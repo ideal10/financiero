@@ -4,7 +4,7 @@
  * Comprobantes incompletos now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletosController.php,
- * App\Accounting\VoucherTotals), which lists the same rows. No screen links
+ * Modules\Contabilidad\TotalesComprobantes), which lists the same rows. No screen links
  * here with parameters, so this page only forwards. The code below is kept
  * only as a record. See docs/es/comprobantes-incompletos-completos.md.
  */

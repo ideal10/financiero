@@ -620,9 +620,9 @@ date_default_timezone_set("America/Bogota");
 								// $consec=$concecc;
 								//***cabecera comprobante
 								/* The voucher (type 42, the receipt's number) is written through VoucherStore, in one transaction with the receipt: closed period, balance, unique number. */
-								$voucherKey = new \App\Accounting\Voucher\VoucherKey(42, (int) $concecc);
-								\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
-								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+								$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(42, (int) $concecc);
+								\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+								$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
 
 								$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($concecc,23,'$fechaf','INGRESOS SERV PUBLICOS $_POST[concepto]',$vigusu,0,0,0,'1')";
 								mysqli_query($linkbd_v7, $sqlr);
@@ -680,7 +680,7 @@ date_default_timezone_set("America/Bogota");
 													//echo "ppt:$sqlr";
 													//************ FIN MODIFICACION PPTAL
 
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacont, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+													$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacont, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 													//echo $sqlr."<br>";						
 													//***cuenta caja o banco
 													if ($_POST['modorec'] == 'caja') {
@@ -703,7 +703,7 @@ date_default_timezone_set("America/Bogota");
 													//$valordeb=$_POST[dvalores][$x]*($porce/100);
 													//$valorcred=0;
 													//echo "bc:$_POST[modorec] - $cuentacb";
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 
 													//echo "Conc: $sqlr <br>";					
 												}
@@ -713,12 +713,12 @@ date_default_timezone_set("America/Bogota");
 								}
 								/* A receipt without accounting lines gets no voucher (id_comp 0). */
 								if ($draft->lines() === []) {
-									\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+									\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 									$idcomp = 0;
 								} else {
 									try {
-										$idcomp = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']))->headerId;
-									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										$idcomp = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']))->headerId;
+									} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 										$linkbd_v7->rollback();
 										$voucherError = $e->getMessage();
 									}

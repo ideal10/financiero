@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
 use App\Http\Controllers\Controller;
-use App\Accounting\Reflection\BankTransfer\BankTransferPdf;
-use App\Accounting\Reflection\BankTransfer\BankTransferPosting;
-use App\Accounting\Reflection\BankTransfer\BankTransferRepository;
-use App\Accounting\Reflection\VoucherReflector;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherDraft;
-use App\Accounting\Voucher\VoucherKey;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\BankTransferPdf;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\BankTransferPosting;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\BankTransferRepository;
+use Modules\Contabilidad\Reflejo\VoucherReflector;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\VoucherDraft;
+use Modules\Contabilidad\Comprobante\VoucherKey;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -18,7 +18,7 @@ use App\Storage\Branding;
  * Contabilidad > Herramientas > Reflejar documentos > Traslados bancarios:
  * writes the voucher (type 10) of a bank transfer again from the transfer.
  * Replaces cont-trasladosreflejar.php, which now forwards here; the transfer
- * is read by App\Accounting\Reflection\BankTransfer\BankTransferRepository
+ * is read by Modules\Contabilidad\Reflejo\TrasladoBancario\BankTransferRepository
  * and booked by BankTransferPosting as the legacy page booked it. This
  * controller only reads the request and answers.
  */

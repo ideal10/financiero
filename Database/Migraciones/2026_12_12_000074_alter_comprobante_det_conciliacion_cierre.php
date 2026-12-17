@@ -4,7 +4,7 @@
  * (conciliacion_cierres.id) a line was reconciled in, null while it is in
  * none. Closing the reconciliation on Contabilidad › Procesos › Conciliación
  * bancaria marks the bank account's lines of the vouchers reconciled in the
- * period and reopening clears them. App\Accounting\Voucher\VoucherStore does
+ * period and reopening clears them. Modules\Contabilidad\Comprobante\VoucherStore does
  * not change a voucher with a marked line.
  *
  * @var Mysql $con

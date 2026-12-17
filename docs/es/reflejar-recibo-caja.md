@@ -50,7 +50,7 @@ la cabecera del recibo y su detalle de ingresos.
 |---|---|
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarReciboCajaController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/Reflejar/ReciboCaja/ver.php`, `assets/js/Contabilidad/Herramientas/Reflejar/recibo_caja.js` |
-| Lectura del recibo | `App\Accounting\Reflection\CashReceipt\ReflectedReceiptRepository` |
+| Lectura del recibo | `Modules\Contabilidad\Reflejo\ReciboCaja\ReflectedReceiptRepository` |
 | Recibo y detalle | `ReflectedReceipt`, `ReflectedReceiptLine` |
 | Contabilización | `PropertyTaxReflection`, `IndustryAndCommerceReflection`, `OtherCollectionReflection` |
 | Validación, escritura y auditoría | `CashReceiptReflector` |
@@ -112,8 +112,8 @@ conserva tal cual, incluidas sus rarezas:
 
 ## Pruebas
 
-- `tests/Unit/Accounting/Reflection/CashReceipt/ReflectedReceiptTest.php` (sin
+- `tests/Unit/Modules/Contabilidad/Reflejo/ReciboCaja/ReflectedReceiptTest.php` (sin
   base de datos);
-- `tests/Unit/Accounting/Reflection/CashReceipt/CashReceiptReflectorTest.php`
+- `tests/Unit/Modules/Contabilidad/Reflejo/ReciboCaja/CashReceiptReflectorTest.php`
   (base desechable; se salta si no están las variables
   `PROPERTY_TAX_TEST_DB_HOST`, `_PORT`, `_USER` y `_PASSWORD`).

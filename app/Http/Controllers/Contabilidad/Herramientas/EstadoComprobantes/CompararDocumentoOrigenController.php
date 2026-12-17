@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\AccountSearch;
-use App\Accounting\LegacyNames;
-use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonCalculator;
-use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonEntry;
-use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonRequest;
-use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonSpreadsheet;
-use App\Accounting\SourceDocumentComparison\SourceDocumentSource;
+use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\LegacyNames;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonCalculator;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonEntry;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonRequest;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonSpreadsheet;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentSource;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -31,7 +31,7 @@ use App\Storage\Branding;
  * cont-comparacion-nomina_egreso_excel.php), which now forward here; the six
  * screens are one, told apart by the source (SourceDocumentSource) their
  * route renders and their requests post as `fuente`. The rows come from
- * App\Accounting\SourceDocumentComparison, which reproduces the legacy pages.
+ * Modules\Contabilidad\ComparacionDocumentoOrigen, which reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
 class CompararDocumentoOrigenController extends Controller

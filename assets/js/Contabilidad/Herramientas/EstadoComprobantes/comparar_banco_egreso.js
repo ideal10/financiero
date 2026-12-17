@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Estado comprobantes > Comparación >
  * Comparar valor banco - egreso neto. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php,
- * which computes it through App\Accounting\DisbursementComparison like the
+ * which computes it through Modules\Contabilidad\ComparacionBancoEgreso like the
  * legacy cont-comparabancoegreso.php. Opened with ?fecha=&fecha2= (as the
  * screen leaves its URL after Comparar) it compares right away.
  */

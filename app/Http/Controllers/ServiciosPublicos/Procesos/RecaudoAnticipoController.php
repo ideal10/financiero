@@ -212,7 +212,7 @@ class RecaudoAnticipoController extends Controller
 
             try {
                 $this->model->insertComprobante((int) $requestId, $data, (string) $_SESSION['cedulausu']);
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                 $this->model->rollBack();
                 error("No se guardó el recaudo: " . $e->getMessage());
             }
@@ -284,7 +284,7 @@ class RecaudoAnticipoController extends Controller
 
             try {
                 $this->model->setEstadoComprobante($id, (string) $_SESSION['cedulausu']);
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                 $this->model->rollBack();
                 error("No se anuló el anticipo: " . $e->getMessage());
             }

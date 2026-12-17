@@ -70,14 +70,14 @@
                     $this->delete($sql_acti_det);
 
                     $con = \App\Database::mysqli();
-                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(78, (int) $consecutivo);
+                    $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(78, (int) $consecutivo);
                     try {
-                        if ((new \App\Accounting\Voucher\VoucherReader($con))->headerDates($voucherKey) !== []) {
-                            (new \App\Accounting\Voucher\VoucherStore($con))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), (string) $_SESSION['cedulausu']));
+                        if ((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->headerDates($voucherKey) !== []) {
+                            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), (string) $_SESSION['cedulausu']));
                         }
                         $this->commit();
                         $arrResponse = ["status"=>true];
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $this->rollBack();
                         $arrResponse = ["status"=>false,"msg"=>$e->getMessage()];
                     }

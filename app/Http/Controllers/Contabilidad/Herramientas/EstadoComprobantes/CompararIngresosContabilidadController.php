@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonCalculator;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonEntry;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonSpreadsheet;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherSource;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
+use Modules\Contabilidad\ComparacionIngresos\IncomeVoucherComparisonCalculator;
+use Modules\Contabilidad\ComparacionIngresos\IncomeVoucherComparisonEntry;
+use Modules\Contabilidad\ComparacionIngresos\IncomeVoucherComparisonSpreadsheet;
+use Modules\Contabilidad\ComparacionIngresos\IncomeVoucherSource;
+use Modules\Contabilidad\VoucherReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -30,7 +30,7 @@ use App\Storage\Branding;
  * cont-comparacion-liquidacionRecaudoTransferencia.php, which now forward
  * here; the seven screens are one, told apart by the source
  * (IncomeVoucherSource) their route renders and their requests post as
- * `fuente`. The rows come from App\Accounting\IncomeVoucherComparison, which
+ * `fuente`. The rows come from Modules\Contabilidad\ComparacionIngresos, which
  * reproduces the legacy pages.
  * This controller only reads the request and answers.
  */

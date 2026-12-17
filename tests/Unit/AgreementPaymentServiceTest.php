@@ -17,9 +17,9 @@ namespace {
 namespace Tests\Unit {
     use AMS\ApiException;
     use AMS\PropertyTax;
-    use App\Accounting\ClosedPeriod;
-    use App\Accounting\Voucher\InvalidVoucherWrite;
-    use App\Accounting\Voucher\WriteGuard;
+    use Modules\Contabilidad\ClosedPeriod;
+    use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+    use Modules\Contabilidad\Comprobante\WriteGuard;
     use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
     use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
     use PHPUnit\Framework\TestCase;

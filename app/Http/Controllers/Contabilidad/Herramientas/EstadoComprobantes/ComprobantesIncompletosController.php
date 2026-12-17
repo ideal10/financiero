@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
-use App\Accounting\VoucherTotals\VoucherTotalsCalculator;
+use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\TotalesComprobantes\VoucherTotalsCalculator;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -17,7 +17,7 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes incompletos. Replaces cont-compincompleto.php, which now forwards here; the rows
- * come from App\Accounting\VoucherTotals, which reproduces the legacy
+ * come from Modules\Contabilidad\TotalesComprobantes, which reproduces the legacy
  * screen. This controller only reads the request and answers.
  */
 class ComprobantesIncompletosController extends Controller

@@ -79,7 +79,7 @@ pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\ThirdPartyBalance\ThirdPartyBalanceCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceCalculator`.
 
 **Líneas.** Una por cuenta y tercero con movimientos en el periodo, en orden de
 cuenta. En el periodo:
@@ -177,11 +177,11 @@ los valores que iban al PDF.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/ThirdPartyBalance/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
+| Cálculo | `modules/Contabilidad/AuxiliarCuentaTercero/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
 | Filtros y exportaciones | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet`, `ThirdPartyBalancePdf` |
-| Compartido | `App\Accounting\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `App\Accounting\ThirdPartySearch`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `Modules\Contabilidad\ThirdPartySearch`, `Modules\Contabilidad\AccountSearch`, `Modules\Contabilidad\CostCenterRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentaTercero/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuenta_tercero.js` |
-| Tests | `tests/Unit/Accounting/ThirdPartyBalance/`, `LegacyNamesTest`, `ThirdPartySearchTest` |
+| Tests | `tests/Unit/Modules/Contabilidad/AuxiliarCuentaTercero/`, `LegacyNamesTest`, `ThirdPartySearchTest` |

@@ -578,9 +578,9 @@ date_default_timezone_set("America/Bogota");
 			$codingreso = $_POST['idcomp'];
 
 			/* The voucher (type 42) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-			$voucherKey = new \App\Accounting\Voucher\VoucherKey(42, (int) $codingreso);
-			\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $nomconcepto), replaces: true);
-			$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+			$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(42, (int) $codingreso);
+			\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $nomconcepto), replaces: true);
+			$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
 
 			$valorconta = 0;
 
@@ -592,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 							}, 0) : 0; */
 				$valorconta = \App\LegacyNumber::of($_POST['dvalores'][$x]) - abs(\App\LegacyNumber::of($_POST['total_retencionG'])) - \App\LegacyNumber::of($_POST['retencionesAB']) - \App\LegacyNumber::of($_POST['retegeneral']);
 
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), (float) $valorconta, 0.0));
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), (float) $valorconta, 0.0));
 
 				$sqlDetalle = "SELECT cuentapres, concepto FROM tesoingresos_ventas_det WHERE codigo = '" . $_POST['dcoding'][$x] . "'";
 				$resDetalle = mysqli_query($linkbd, $sqlDetalle);
@@ -604,14 +604,14 @@ date_default_timezone_set("America/Bogota");
 				$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 				$cuentaiva = $row1[0];
 
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorconta));
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorconta));
 			}
 
 			for ($x = 0; $x < count((array) $_POST['dcodiva']); $x++) {
 				$valorcesiva = \App\LegacyNumber::of($_POST['dvaliva'][$x]) - \App\LegacyNumber::of($_POST['reteiva']);
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][0], "Iva " . strtoupper($_POST['ddesiva'][$x]), (float) $valorcesiva, 0.0));
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][0], "Iva " . strtoupper($_POST['ddesiva'][$x]), (float) $valorcesiva, 0.0));
 
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "IG " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorcesiva));
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "IG " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorcesiva));
 			}
 			for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 				//$sqlrt = "SELECT id_retencion FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."' AND id_retencion = '".$_POST['ddestipo'][$x]."'";
@@ -630,12 +630,12 @@ date_default_timezone_set("America/Bogota");
 					$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 					$cuentaretencion = $row1[0];
 
-					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "Retención " . strtoupper($_POST['dndescuentos'][$x]), 0.0, (float) $_POST['ddesvalores'][$x]));
+					$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "Retención " . strtoupper($_POST['dndescuentos'][$x]), 0.0, (float) $_POST['ddesvalores'][$x]));
 
-					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaretencion, (string) $numtercero, (string) $_POST['dncc'][0], "Retención " . strtoupper($_POST['dncoding'][$x]), (float) $_POST['ddesvalores'][$x], 0.0));
+					$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaretencion, (string) $numtercero, (string) $_POST['dncc'][0], "Retención " . strtoupper($_POST['dncoding'][$x]), (float) $_POST['ddesvalores'][$x], 0.0));
 				}
 			}
-			$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+			$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 			if ($resultado['status']) {
 				echo "
 						<script>

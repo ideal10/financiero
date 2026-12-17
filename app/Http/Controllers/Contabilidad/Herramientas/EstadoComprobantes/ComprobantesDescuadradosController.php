@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\UnbalancedVouchers\UnbalancedVouchersCalculator;
-use App\Accounting\UnbalancedVouchers\UnbalancedVouchersRequest;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersCalculator;
+use Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersRequest;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -17,7 +17,7 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes descuadrados. Replaces cont-compdescuadrados.php, which now
- * forwards here; the rows come from App\Accounting\UnbalancedVouchers, which
+ * forwards here; the rows come from Modules\Contabilidad\ComprobantesDescuadrados, which
  * reproduces the legacy screen. This controller only reads the request and
  * answers.
  */

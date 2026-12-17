@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Auxiliar por tercero now lives at
  * contabilidad/reportes/auxiliar-tercero
  * (app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroController.php,
- * App\Accounting\ThirdPartyMovements), which gives the same numbers. The
+ * Modules\Contabilidad\AuxiliarTercero), which gives the same numbers. The
  * code below is kept only as a record. See docs/es/auxiliar-tercero.md.
  */
 header('Location: contabilidad/reportes/auxiliar-tercero');

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\VoucherKey;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;

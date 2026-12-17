@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Reportes > Balance de prueba. The numbers come from
  * app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php, which computes them
- * through App\Accounting\TrialBalance like the legacy cont-balancepruebanicsp.php.
+ * through Modules\Contabilidad\BalancePrueba like the legacy cont-balancepruebanicsp.php.
  * A double click on an auxiliary account (the only kind with a ledger)
  * opens its ledger with the same period and the filters the ledger has.
  */
@@ -86,7 +86,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see App\Accounting\TrialBalance\TrialBalanceRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\BalancePrueba\TrialBalanceRequest). */
         filtros() {
             return {
                 ...this.objFiltros,

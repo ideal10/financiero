@@ -419,14 +419,14 @@ date_default_timezone_set("America/Bogota");
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
 				/* The petty cash accounting and its voucher (type 38, written through VoucherStore) are saved together or not at all. */
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(38, (int) $_POST['codigo']);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['objeto']);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(38, (int) $_POST['codigo']);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['objeto']);
 				$linkbd->begin_transaction();
 				try {
 					$sqlr = "INSERT INTO tesocontabilizacajamenor (id_cajamenor,objeto,fecha,valor,estado) VALUES ($_POST[codigo],'$_POST[objeto]','$fechaf',$_POST[total],'1')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						$linkbd->rollback();
-						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 						echo "<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor');</script>";
 					} else {
 						for ($x = 0; $x < count((array) $_POST['atercero']); $x++) {
@@ -435,11 +435,11 @@ date_default_timezone_set("America/Bogota");
 								echo "<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";
 								$cont = $cont + 1;
 							} else {
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['acuenta'][$x], (string) $_POST['atercero'][$x], (string) $_POST['acc'][$x], (string) $_POST['adetalle'][$x], (float) $_POST['avalor'][$x], 0.0));
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['acuentaCaja'][$x], (string) $_POST['atercero'][$x], (string) $_POST['acc'][$x], (string) $_POST['adetalle'][$x], 0.0, (float) $_POST['avalor'][$x]));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['acuenta'][$x], (string) $_POST['atercero'][$x], (string) $_POST['acc'][$x], (string) $_POST['adetalle'][$x], (float) $_POST['avalor'][$x], 0.0));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['acuentaCaja'][$x], (string) $_POST['atercero'][$x], (string) $_POST['acc'][$x], (string) $_POST['adetalle'][$x], 0.0, (float) $_POST['avalor'][$x]));
 							}
 						}
-						\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 						$linkbd->commit();
 						if ($cont != 0) {
 							echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
@@ -447,13 +447,13 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>despliegamodalm('visible','1','Se almaceno el comprobante con exito');</script>";
 						}
 					}
-				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 					$linkbd->rollback();
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 					echo "<script>despliegamodalm('visible','2'," . json_encode('No se almaceno: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 				} catch (\Throwable $e) {
 					$linkbd->rollback();
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 					throw $e;
 				}
 			} else {

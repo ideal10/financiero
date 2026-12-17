@@ -57,7 +57,7 @@
                                             $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
                                             $arrGuardado = is_numeric($requestDet) && $requestDet > 0 ? $this->saveComprobante((int) $requestRecibo,(string) $_SESSION['cedulausu']) : null;
                                             if($arrGuardado === null){
-                                                \App\Accounting\Voucher\LegacyVoucherDrafts::forget(new \App\Accounting\Voucher\VoucherKey(25,(int) $requestRecibo));
+                                                \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget(new \Modules\Contabilidad\Comprobante\VoucherKey(25,(int) $requestRecibo));
                                             }
                                             if($arrGuardado !== null && $arrGuardado['status']){
                                                 $this->updateRecaudo($arrData['codigo']);

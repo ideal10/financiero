@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the Excel of Auxiliar por cuenta y tercero is built by
- * App\Accounting\ThirdPartyBalance\ThirdPartyBalanceSpreadsheet from the new
+ * Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceSpreadsheet from the new
  * screen (contabilidad/reportes/auxiliar-cuenta-tercero); nothing posts here
  * any more.
  */

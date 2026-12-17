@@ -71,7 +71,7 @@ object, a report and its test.
    `Throwable` to hide a failure; to roll back, rethrow.
 7. **Writes**: one transaction per operation; if the caller already opened one on
    the same connection, join it. `comprobante_cab`/`comprobante_det` only through
-   `App\Accounting\Voucher\VoucherStore` (see [es/comprobantes.md](es/comprobantes.md)).
+   `Modules\Contabilidad\Comprobante\VoucherStore` (see [es/comprobantes.md](es/comprobantes.md)).
 8. **Documentation in the class docblock** says what legacy page it reproduces and
    lists the legacy quirks it keeps on purpose, each with a test. PHPDoc on public
    methods with array shapes (`list<ReporteRow>`, `array{total: int}`); `@throws`
@@ -80,7 +80,7 @@ object, a report and its test.
    `Helpers/` class. A function several features need becomes a small class in the
    namespace it belongs to.
 10. **Reuse before writing**: `App\Pdf\Issuer`, `ListingPdf`, `ListingSpreadsheet`,
-    `App\Storage\Branding`, `App\Accounting\LegacyNames`, `App\Pagination`,
+    `App\Storage\Branding`, `Modules\Contabilidad\LegacyNames`, `App\Pagination`,
     `App\Html`, `App\Request`. `ls app/` and grep first.
 
 ## A class, end to end (illustrative)

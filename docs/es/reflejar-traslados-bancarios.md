@@ -33,10 +33,10 @@ el botón **Reflejar** pide confirmación y escribe el comprobante.
 |---|---|
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancariosController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/Reflejar/TrasladosBancarios/ver.php`, `assets/js/Contabilidad/Herramientas/Reflejar/traslados_bancarios.js` |
-| Lectura del traslado | `App\Accounting\Reflection\BankTransfer\BankTransferRepository` |
+| Lectura del traslado | `Modules\Contabilidad\Reflejo\TrasladoBancario\BankTransferRepository` |
 | Traslado y líneas | `BankTransfer`, `BankTransferLine` |
 | Contabilización | `BankTransferPosting` |
-| Escritura | `App\Accounting\Reflection\VoucherReflector` (transacción + `VoucherStore`) |
+| Escritura | `Modules\Contabilidad\Reflejo\VoucherReflector` (transacción + `VoucherStore`) |
 
 El comprobante se escribe solo por `VoucherStore`, que exige periodo abierto,
 balance y líneas completas (ver [comprobantes](comprobantes.md)).
@@ -77,5 +77,5 @@ la legacy `cont-reflejardocsccpet`, con permiso de lectura. Los menús legacy
 
 ## Pruebas
 
-`tests/Unit/Accounting/Reflection/BankTransfer/BankTransferPostingTest.php`
+`tests/Unit/Modules/Contabilidad/Reflejo/TrasladoBancario/BankTransferPostingTest.php`
 (sin base de datos).

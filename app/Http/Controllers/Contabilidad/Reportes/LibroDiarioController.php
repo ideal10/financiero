@@ -7,14 +7,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\GeneralJournal\GeneralJournalCalculator;
-use App\Accounting\GeneralJournal\GeneralJournalCriteria;
-use App\Accounting\GeneralJournal\GeneralJournalCsv;
-use App\Accounting\GeneralJournal\GeneralJournalPdf;
-use App\Accounting\GeneralJournal\GeneralJournalRequest;
-use App\Accounting\GeneralJournal\GeneralJournalSpreadsheet;
-use App\Accounting\MonthRepository;
-use App\Accounting\UnlockedYearRepository;
+use Modules\Contabilidad\LibroDiario\GeneralJournalCalculator;
+use Modules\Contabilidad\LibroDiario\GeneralJournalCriteria;
+use Modules\Contabilidad\LibroDiario\GeneralJournalCsv;
+use Modules\Contabilidad\LibroDiario\GeneralJournalPdf;
+use Modules\Contabilidad\LibroDiario\GeneralJournalRequest;
+use Modules\Contabilidad\LibroDiario\GeneralJournalSpreadsheet;
+use Modules\Contabilidad\MonthRepository;
+use Modules\Contabilidad\UnlockedYearRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Reportes > Libros oficiales > Libro diario. Replaces
  * cont-librodiario.php, which now forwards here; the lines come from
- * App\Accounting\GeneralJournal, which reproduces the legacy screen. This
+ * Modules\Contabilidad\LibroDiario, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class LibroDiarioController extends Controller

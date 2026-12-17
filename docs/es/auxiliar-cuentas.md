@@ -69,7 +69,7 @@ apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\AccountRangeLedger\AccountRangeLedgerCalculator`,
+Lo calcula `Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerCalculator`,
 con las consultas legacy:
 
 1. **Las cuentas:** las de 9 o 10 dígitos entre la inicial y la final
@@ -89,7 +89,7 @@ con las consultas legacy:
 4. **Totales:** la suma de débitos y créditos de todas las cuentas.
 
 Los nombres de las líneas son los de `buscacuenta()` y `buscatercero()`
-(`App\Accounting\LegacyNames`); el de la fila de la cuenta, el de
+(`Modules\Contabilidad\LegacyNames`); el de la fila de la cuenta, el de
 `buscacuentacont()` (ver el error 9).
 
 ## Errores de la lógica legacy que se conservaron
@@ -170,7 +170,7 @@ Los números son los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/AccountRangeLedger/`) cubren cada regla y
+Los tests (`tests/Unit/Modules/Contabilidad/AuxiliarCuentas/`) cubren cada regla y
 cada rareza sobre una base desechable.
 
 Además se comparó la lógica legacy (sus consultas y su ciclo, copiados tal
@@ -188,11 +188,11 @@ Las líneas de un mismo día se compararon sin su orden (ver "Qué cambió").
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/AccountRangeLedger/`: `AccountRangeLedgerCalculator`, `AccountRangeLedgerCriteria`, `AccountRangeLedgerAccount`, `AccountRangeLedgerResult` |
+| Cálculo | `modules/Contabilidad/AuxiliarCuentas/`: `AccountRangeLedgerCalculator`, `AccountRangeLedgerCriteria`, `AccountRangeLedgerAccount`, `AccountRangeLedgerResult` |
 | Filtros y Excel | `AccountRangeLedgerRequest`, `AccountRangeLedgerSpreadsheet` |
-| Compartido | `App\Accounting\AccountLedger\AccountLedgerEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch` |
+| Compartido | `Modules\Contabilidad\AuxiliarCuenta\AccountLedgerEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\AccountSearch` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentas/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuentas.js` |
-| Tests | `tests/Unit/Accounting/AccountRangeLedger/` |
+| Tests | `tests/Unit/Modules/Contabilidad/AuxiliarCuentas/` |

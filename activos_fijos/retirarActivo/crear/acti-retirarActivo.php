@@ -135,8 +135,8 @@
                     ];
     
                     /* The retirement and its voucher (type 77, through VoucherStore) are written together: a refused voucher rolls the retirement back. */
-                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(77, (int) $consecutivo);
-                    $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fecha, (string) $descripcion);
+                    $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(77, (int) $consecutivo);
+                    $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $fecha, (string) $descripcion);
 
                     $this->beginTransaction();
                     $this->insert($sql_retiro_cab, $value_retiro_cab);
@@ -181,17 +181,17 @@
                         $detalle = "Retiro del activo $activo[placa] por motivo $activo[motivo]";
                         $extra = ['asset_number' => (float) $activo['placa']];
                         if ($activo["valorADepreciar"] <> 0) {
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_activo['cuenta_activo'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorDepreciado"], 0.0, $extra));
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_activo['cuenta_retiro'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorADepreciar"], 0.0, $extra));
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_depreciacion['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, 0.0, (float) $activo["valorActivo"], $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentas_activo['cuenta_activo'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorDepreciado"], 0.0, $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentas_activo['cuenta_retiro'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorADepreciar"], 0.0, $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentas_depreciacion['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, 0.0, (float) $activo["valorActivo"], $extra));
                         }
                         else {
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_activo['cuenta_activo'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorDepreciado"], 0.0, $extra));
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_depreciacion['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, 0.0, (float) $activo["valorDepreciado"], $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentas_activo['cuenta_activo'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorDepreciado"], 0.0, $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentas_depreciacion['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, 0.0, (float) $activo["valorDepreciado"], $extra));
                         }
                     }
 
-                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
                     if ($resultadoComprobante['status']) {
                         $this->commit();
                         $arrResponse = ["status"=>true];

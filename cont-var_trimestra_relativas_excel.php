@@ -4,7 +4,7 @@
  * computed the variation the other way round. The new screen
  * (contabilidad/herramientas/estado-comprobantes/variaciones-relativas)
  * exports what it shows through
- * App\Accounting\RelativeVariations\RelativeVariationsSpreadsheet. Only
+ * Modules\Contabilidad\VariacionesRelativas\RelativeVariationsSpreadsheet. Only
  * cont-variacionesRelativas.php posted here, so the page is kept only as a
  * record. See docs/es/variaciones-relativas.md.
  */

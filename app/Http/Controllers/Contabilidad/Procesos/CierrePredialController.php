@@ -5,20 +5,20 @@ namespace App\Http\Controllers\Contabilidad\Procesos;
 use App\Http\Controllers\Controller;
 use InvalidArgumentException;
 use Throwable;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferCalculator;
-use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferRecorder;
-use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferRequest;
-use App\Accounting\UserFiscalYear;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\CierrePredial\PropertyTaxTransferCalculator;
+use Modules\Contabilidad\CierrePredial\PropertyTaxTransferRecorder;
+use Modules\Contabilidad\CierrePredial\PropertyTaxTransferRequest;
+use Modules\Contabilidad\UserFiscalYear;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 
 /**
  * Contabilidad > Procesos > Cierre Predial y Bomberil. Replaces
  * cont-cierrepredial.php; the balances and the voucher lines come from
- * App\Accounting\PropertyTaxTransfer, which reproduces the legacy page. This
+ * Modules\Contabilidad\CierrePredial, which reproduces the legacy page. This
  * controller only reads the request and answers. Like the legacy page,
  * saving recomputes the lines and needs the menu option's write permission.
  */

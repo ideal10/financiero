@@ -776,8 +776,8 @@ if ($_POST['oculto'] == '2') {
 				$consec += 1;
 				//***cabecera comprobante SSF GASTO
 				/* The disbursement and its voucher (type 37, written through VoucherStore) are saved together or not at all. */
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(37, (int) $consec);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['detallegreso']);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(37, (int) $consec);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['detallegreso']);
 				$linkbd_V7->begin_transaction();
 				//echo "<br>$sqlr ";
 				$_POST['idcomp'] = $idcomp;
@@ -786,8 +786,8 @@ if ($_POST['oculto'] == '2') {
 
 				for ($y = 0; $y < count((array) $_POST['dcc']); $y++) {
 					//CONTABILIZACION
-					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], 0.0, (float) $_POST['dvalor'][$y]));
-					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCajaMenor[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], (float) $_POST['dvalor'][$y], 0.0));
+					$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], 0.0, (float) $_POST['dvalor'][$y]));
+					$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowCajaMenor[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], (float) $_POST['dvalor'][$y], 0.0));
 				}
 
 				//***ACTUALIZACION  DEL REGISTRO
@@ -803,7 +803,7 @@ if ($_POST['oculto'] == '2') {
 				$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf','" . $_POST['vigencia'] . "',$_POST[rp],'$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]','$_POST[banco]','','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
 				if (!mysqli_query($linkbd_V7, $sqlr)) {
 					$linkbd_V7->rollback();
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 
 					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 					//	 $e =mysql_error($respquery);
@@ -825,10 +825,10 @@ if ($_POST['oculto'] == '2') {
 											} */
 					}
 					try {
-						\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_V7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_V7), (string) $_SESSION['cedulausu']));
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd_V7, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd_V7), (string) $_SESSION['cedulausu']));
 						$linkbd_V7->commit();
 						$voucherSaved = true;
-					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 						$linkbd_V7->rollback();
 						$voucherSaved = false;
 						echo "<script>despliegamodalm('visible','2'," . json_encode('No se almaceno el Egreso: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

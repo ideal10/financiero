@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\PayrollVoucherComparison\PayrollVoucherComparisonCalculator;
-use App\Accounting\PayrollVoucherComparison\PayrollVoucherComparisonEntry;
-use App\Accounting\PayrollVoucherComparison\PayrollVoucherComparisonSpreadsheet;
-use App\Accounting\PayrollVoucherComparison\PayrollVoucherSource;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
+use Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonCalculator;
+use Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonEntry;
+use Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonSpreadsheet;
+use Modules\Contabilidad\ComparacionNomina\PayrollVoucherSource;
+use Modules\Contabilidad\VoucherReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -24,7 +24,7 @@ use App\Storage\Branding;
  * cont-comparacion-egresoNomina2026.php, which now forward here; the three
  * screens are one, told apart by the source (PayrollVoucherSource) their route
  * renders and their requests post as `fuente`. The rows come from
- * App\Accounting\PayrollVoucherComparison, which reproduces the legacy pages.
+ * Modules\Contabilidad\ComparacionNomina, which reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
 class CompararNominaContabilidadController extends Controller

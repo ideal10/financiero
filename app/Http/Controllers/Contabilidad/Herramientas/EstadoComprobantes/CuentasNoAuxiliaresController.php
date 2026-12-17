@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherIntegrityChecks\VoucherIntegrityChecksCalculator;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\IntegridadComprobantes\VoucherIntegrityChecksCalculator;
+use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -17,7 +17,7 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Cuentas no auxiliares. Replaces cont-cuentasdiferentesvig.php, which now forwards here; the
- * rows come from App\Accounting\VoucherIntegrityChecks, which reproduces the
+ * rows come from Modules\Contabilidad\IntegridadComprobantes, which reproduces the
  * legacy screen. This controller only reads the request and answers.
  */
 class CuentasNoAuxiliaresController extends Controller

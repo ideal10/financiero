@@ -38,7 +38,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\VoucherNumberGaps\VoucherNumberGapsCalculator`.
+Lo calcula `Modules\Contabilidad\ComprobantesSinUtilizar\VoucherNumberGapsCalculator`.
 
 La página legacy preguntaba a la base de datos **una vez por cada número**:
 del 1 al más alto de cada tipo. En las entidades grandes eso son cientos de
@@ -79,7 +79,7 @@ siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/VoucherNumberGaps/`) cubren cada regla sobre
+Los tests (`tests/Unit/Modules/Contabilidad/ComprobantesSinUtilizar/`) cubren cada regla sobre
 una base desechable.
 
 Además, se ejecutó el ciclo de la página legacy, con sus consultas tal cual, y
@@ -97,10 +97,10 @@ unas 650.000 consultas; la pantalla nueva hace una por tipo.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/VoucherNumberGaps/`: `VoucherNumberGapsCalculator`, `VoucherNumberGaps` |
-| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/ComprobantesSinUtilizar/`: `VoucherNumberGapsCalculator`, `VoucherNumberGaps` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizarController.php` |
 | Ruta | `routes/contabilidad.php`: `.../comprobantes-sin-utilizar` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_utilizar.js` y `reporte_comprobantes.js` |
-| Tests | `tests/Unit/Accounting/VoucherNumberGaps/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComprobantesSinUtilizar/` |

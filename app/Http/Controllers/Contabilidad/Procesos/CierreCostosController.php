@@ -6,22 +6,22 @@ use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\CostClosing\CostClosingCalculator;
-use App\Accounting\CostClosing\CostClosingCriteria;
-use App\Accounting\CostClosing\CostClosingRecorder;
-use App\Accounting\CostClosing\CostClosingRequest;
-use App\Accounting\CostClosing\CostClosingResult;
-use App\Accounting\CostClosing\CostClosingVoucher;
-use App\Accounting\MonthRepository;
-use App\Accounting\UserFiscalYear;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\CierreCostos\CostClosingCalculator;
+use Modules\Contabilidad\CierreCostos\CostClosingCriteria;
+use Modules\Contabilidad\CierreCostos\CostClosingRecorder;
+use Modules\Contabilidad\CierreCostos\CostClosingRequest;
+use Modules\Contabilidad\CierreCostos\CostClosingResult;
+use Modules\Contabilidad\CierreCostos\CostClosingVoucher;
+use Modules\Contabilidad\MonthRepository;
+use Modules\Contabilidad\UserFiscalYear;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 
 /**
  * Contabilidad > Procesos > Cierre de Costos. Replaces cont-cierrecostos.php;
- * the balances and the voucher lines come from App\Accounting\CostClosing,
+ * the balances and the voucher lines come from Modules\Contabilidad\CierreCostos,
  * which reproduces the legacy page. This controller only reads the request
  * and answers. Like the legacy page, it needs the menu option's write
  * permission, and saving recomputes the lines.

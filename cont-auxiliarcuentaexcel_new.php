@@ -2,7 +2,7 @@
 /**
  * RETIRED: the Excel of the retired cont-auxiliarcuenta.php. The ledger
  * screen now builds it with
- * App\Accounting\AccountLedger\AccountLedgerSpreadsheet; nothing posts here
+ * Modules\Contabilidad\AuxiliarCuenta\AccountLedgerSpreadsheet; nothing posts here
  * anymore.
  */
 use PhpOffice\PhpSpreadsheet\Cell\DataType;

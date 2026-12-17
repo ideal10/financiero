@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar por cuenta y tercero. The report comes
  * from app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php, which
- * computes it through App\Accounting\ThirdPartyBalance like the legacy
+ * computes it through Modules\Contabilidad\AuxiliarCuentaTercero like the legacy
  * cont-auxiliarcuentatercero.php. Opened with ?cuenta=&cuenta2=&fecha=&fecha2=
  * (as the legacy links do, through cont-auxiliarcuentatercero.php) it
  * generates right away.
@@ -176,7 +176,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see App\Accounting\ThirdPartyBalance\ThirdPartyBalanceRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceRequest). */
         filtros() {
             return { ...this.objFiltros, consolidado: this.objFiltros.consolidado ? "1" : "0" };
         },

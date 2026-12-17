@@ -712,9 +712,9 @@ $linkbd_v7->set_charset("utf8");
 							$esta = 1;
 						else
 							$esta = 0;
-						$voucherKey = new \App\Accounting\Voucher\VoucherKey(14, (int) $consec);
-						\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+						$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(14, (int) $consec);
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+						$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
 						$linkbd_v7->begin_transaction();
 						echo "<input type='hidden' name='ncomp' value='$consec'>";
 
@@ -743,12 +743,12 @@ $linkbd_v7->set_charset("utf8");
 											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
 											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
 											if ($_POST['presupuesto'] == "1") {
 												$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, vigencia) VALUES ('$rowi[2]', $_POST[idcomp], $valordeb, $_POST[vigencia])";
@@ -776,7 +776,7 @@ $linkbd_v7->set_charset("utf8");
 											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
 											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
@@ -785,7 +785,7 @@ $linkbd_v7->set_charset("utf8");
 											$resMedioPago = mysqli_query($linkbd_v7, $sqlrMedioPago);
 											$rowMedioPago = ($resMedioPago ? mysqli_fetch_row($resMedioPago) : null);
 
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
 											if ($_POST['presupuesto'] == "1") {
 												$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, vigencia) VALUES ('$rowi[2]', $_POST[idcomp], $valordeb, $_POST[vigencia])";
@@ -805,15 +805,15 @@ $linkbd_v7->set_charset("utf8");
 						$sqlr = "INSERT INTO tesorecaudotransferencia (id_recaudo, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($consec, $_POST[liquidacion], '$fechaf', " . $_POST['vigencia'] . ", '$_POST[ter]', '$_POST[cb]', '" . strtoupper($_POST['concepto']) . "', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', '$_POST[estadoc]', '$_POST[presupuesto]', '$_POST[medioDePago]')";
 						mysqli_query($linkbd_v7, $sqlr);
 
-						$voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']);
+						$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']);
 						try {
-							\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, $voucherGuard);
+							\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, $voucherGuard);
 							if ($esta == 0) {
-								(new \App\Accounting\Voucher\VoucherStore($linkbd_v7))->annul($voucherKey, $voucherGuard);
+								(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd_v7))->annul($voucherKey, $voucherGuard);
 							}
 							$linkbd_v7->commit();
 							echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha actualizado el Recaudo transferencia con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-						} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 							$linkbd_v7->rollback();
 							echo "<script>despliegamodalm('visible','2'," . json_encode($e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 						}

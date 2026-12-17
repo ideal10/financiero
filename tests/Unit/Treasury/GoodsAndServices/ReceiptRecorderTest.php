@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\GoodsAndServices\Receipt;
 use App\Treasury\GoodsAndServices\ReceiptCatalog;

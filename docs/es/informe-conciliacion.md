@@ -29,7 +29,7 @@ Para cada cuenta auxiliar del plan (`cuentasnicsp`) que empieza por **1110**
 Solo se listan las cuentas con **saldo en libros** o con **movimiento** en el
 periodo (débitos + créditos de los comprobantes activos del periodo).
 
-**Estado** (`App\Accounting\BankReconciliation\BankReconciliationLine::compute()`):
+**Estado** (`Modules\Contabilidad\ConciliacionBancaria\BankReconciliationLine::compute()`):
 
 - **Sin Conciliar** (blanco): no hay conciliación guardada para exactamente
   ese periodo.
@@ -69,12 +69,12 @@ página legacy no revisaba permisos.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Accounting/BankReconciliation/`: `BankReconciliationCalculator` (las consultas), `BankReconciliationLine` (diferencia y estado), `BankReconciliationStatus`, `BankReconciliationCriteria`, `BankReconciliationRequest`, `BankReconciliationPdf`, `BankReconciliationSpreadsheet` |
+| Dominio | `modules/Contabilidad/ConciliacionBancaria/`: `BankReconciliationCalculator` (las consultas), `BankReconciliationLine` (diferencia y estado), `BankReconciliationStatus`, `BankReconciliationCriteria`, `BankReconciliationRequest`, `BankReconciliationPdf`, `BankReconciliationSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
 | Vista | `Vistas/Contabilidad/Reportes/InformeConciliacion/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/informe_conciliacion.js` |
-| Pruebas | `tests/Unit/Accounting/BankReconciliation/` |
+| Pruebas | `tests/Unit/Modules/Contabilidad/ConciliacionBancaria/` |
 
 ## Endpoints
 

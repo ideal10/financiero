@@ -1499,29 +1499,29 @@ ini_set('max_execution_time', 7200);
 				} else {
 					$descripgen = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";
 				}
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $id);
-				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen, replaces: true);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(4, (int) $id);
+				\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen, replaces: true);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
 				$estado_cuentas = 0;
 				if ($_POST['causacion'] != '2') {
 					for ($x = 0; $x < count($listacuentas); $x++) {
-						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
+						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
 						if (trim($listacuentas[$x]) == '') {
 							$estado_cuentas++;
 						}
 					}
 				}
 				if ($draft->lines() !== []) {
-					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 				} else {
 					/* Without causation lines (e.g. a payroll that does not require accounting causation) there is no voucher (the store writes no empty voucher): the stored one is removed. */
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 					$resultado = ['status' => true, 'msg' => ''];
 					try {
-						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 						}
-					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 						$resultado = ['status' => false, 'msg' => $e->getMessage()];
 					}
 				}

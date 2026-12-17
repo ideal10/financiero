@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Estado comprobantes > Comparación >
  * Comparar valor banco - egreso nómina neto. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php,
- * which computes it through App\Accounting\PayrollDisbursementComparison like
+ * which computes it through Modules\Contabilidad\ComparacionBancoEgresoNomina like
  * the legacy cont-comparabancoegresonomina.php, and exports it to Excel with
  * the filters of the last Comparar. Opened with ?fecha=&fecha2= (as the
  * screen leaves its URL after Comparar) it compares right away.

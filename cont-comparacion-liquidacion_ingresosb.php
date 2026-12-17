@@ -4,7 +4,7 @@
  * Comparar liquidación ingresos - recibos de caja now lives at
  * contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-recibos
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigenController.php,
- * App\Accounting\SourceDocumentComparison), which lists the same rows and
+ * Modules\Contabilidad\ComparacionDocumentoOrigen), which lists the same rows and
  * exports them to Excel. Only this page and the legacy comparison menus
  * (which forward to the new one) link here, so this page only forwards.
  * The code below is kept only as a record.

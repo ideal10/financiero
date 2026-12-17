@@ -1,8 +1,8 @@
 <?php
 
-use App\Accounting\CostCenterRepository;
-use App\Accounting\TrialBalance\TrialBalancePdf;
-use App\Accounting\TrialBalance\TrialBalanceReport;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\BalancePrueba\TrialBalancePdf;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceReport;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 

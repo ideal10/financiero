@@ -551,7 +551,7 @@ date_default_timezone_set("America/Bogota");
 						//***busca el consecutivo del comprobante contable
 						if ($_POST['estadoc'] == 'ANULADO') {
 							/* The voucher (type 51) is annulled through VoucherStore, header and lines. */
-							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(51, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
+							$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(51, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
 							if (! $resultado['status']) {
 								echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 							}
@@ -566,8 +566,8 @@ date_default_timezone_set("America/Bogota");
 							$vigencia = $fecha[3];
 
 							/* The voucher is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-							$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $_POST['idcomp']);
-							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $tipoComprobante, (int) $_POST['idcomp']);
+							$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 
 							/* Creación del detalle de comprobante */
 							for ($x = 0; $x < count((array) $_POST['codart']); $x++) {
@@ -581,26 +581,26 @@ date_default_timezone_set("America/Bogota");
 								$extra = ['asset_number' => (float) $codigoArticulo, 'quantity' => (float) $cantidad, 'warehouse_location' => (string) $bodega];
 
 								//Debito
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $tercero, (string) $cc, (string) $_POST['concepto'], (float) $valor, 0.0, $extra));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $tercero, (string) $cc, (string) $_POST['concepto'], (float) $valor, 0.0, $extra));
 
 								//Credito
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $tercero, (string) $cc, (string) $_POST['concepto'], 0.0, (float) $valor, $extra));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCredito, (string) $tercero, (string) $cc, (string) $_POST['concepto'], 0.0, (float) $valor, $extra));
 							}
 
 
 							if ($draft->lines() === []) {
 								/* No lines: no voucher is written, the stored one is deleted. */
-								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 								$resultado = ['status' => true, 'msg' => ''];
-								if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+								if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
 									try {
-										(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 										$resultado = ['status' => false, 'msg' => $e->getMessage()];
 									}
 								}
 							} else {
-								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+								$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 							}
 							if (! $resultado['status']) {
 								echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

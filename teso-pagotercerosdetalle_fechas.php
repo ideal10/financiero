@@ -985,8 +985,8 @@ date_default_timezone_set("America/Bogota");
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//************CREACION DEL COMPROBANTE CONTABLE ************************
 						/* The payment and its voucher (type 12, written through VoucherStore) are saved together or not at all. */
-						$voucherKey = new \App\Accounting\Voucher\VoucherKey(12, (int) $_POST['idcomp']);
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+						$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(12, (int) $_POST['idcomp']);
+						$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
 						$chequeTransferencia = $_POST['ncheque'] . $_POST['ntransfe'];
 						$linkbd->begin_transaction();
 						try {
@@ -996,24 +996,24 @@ date_default_timezone_set("America/Bogota");
 							//***busca el consecutivo del comprobante contable
 							//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
 							for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['mdctas'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], (float) $_POST['mddesvalores'][$x], 0.0, ['cheque' => $chequeTransferencia]));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['mdctas'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], (float) $_POST['mddesvalores'][$x], 0.0, ['cheque' => $chequeTransferencia]));
 
 								//*** Cuenta BANCO **
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], 0.0, (float) $_POST['mddesvalores'][$x], ['cheque' => $chequeTransferencia]));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], 0.0, (float) $_POST['mddesvalores'][$x], ['cheque' => $chequeTransferencia]));
 
 								$sqlr = "insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) values ($_POST[idcomp],'" . $_POST['mddescuentos'][$x] . "','" . $_POST['mtdescuentos'][$x] . "'," . $_POST['mddesvalores'][$x] . ",'" . $_POST['mdctas'][$x] . "','S')";
 								mysqli_query($linkbd, $sqlr);
 							}
-							\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+							\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 							$linkbd->commit();
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
-						} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 							$linkbd->rollback();
-							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 							echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>No se guardó el pago: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</center></td></tr></table>";
 						} catch (\Throwable $e) {
 							$linkbd->rollback();
-							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 							throw $e;
 						}
 					} //*** if de guardado

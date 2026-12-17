@@ -199,9 +199,9 @@ date_default_timezone_set("America/Bogota");
 					if ($row1 === null) {
 						continue; // no active liquidation: no voucher
 					}
-					// Voucher 40 of the liquidation, rewritten through App\Accounting\Voucher\VoucherStore below.
-					$voucherKey = new \App\Accounting\Voucher\VoucherKey(40, (int) $xx);
-					$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechag, "LIQUIDACION SERVICIOS PUBLICOS USUARIO $row1[1] $nomter", replaces: true);
+					// Voucher 40 of the liquidation, rewritten through Modules\Contabilidad\Comprobante\VoucherStore below.
+					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(40, (int) $xx);
+					$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $fechag, "LIQUIDACION SERVICIOS PUBLICOS USUARIO $row1[1] $nomter", replaces: true);
 					$voucherKeys[] = $voucherKey;
 					$sql3 = "SELECT servicio, cargofijo, tercero, tarifa, subsidio FROM servliquidaciones_det WHERE id_liquidacion = '$xx' ORDER BY servicio";
 					$res3 = mysqli_query($linkbd, $sql3);
@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 									$debito = 0;
 									$credito = $valortarcf;
 								}
-								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentascon[$x][0], (string) $row3[2], (string) $centrocosto, "TARIFA SERVICIO: $row3[0]", (float) $debito, (float) $credito));
+								$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentascon[$x][0], (string) $row3[2], (string) $centrocosto, "TARIFA SERVICIO: $row3[0]", (float) $debito, (float) $credito));
 							}
 						}
 						//subsidios
@@ -241,22 +241,22 @@ date_default_timezone_set("America/Bogota");
 									$debito = 0;
 									$credito = $row3[4];
 								}
-								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentascon[$x][0], (string) $row3[2], (string) $centrocosto, "SUBSIDIO SERVICIO: $row3[0]", (float) $debito, (float) $credito));
+								$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentascon[$x][0], (string) $row3[2], (string) $centrocosto, "SUBSIDIO SERVICIO: $row3[0]", (float) $debito, (float) $credito));
 							}
 						}
 					}
 				}
 				// A liquidation without lines gets no voucher; the others are written together or not at all.
 				foreach ($voucherKeys as $voucherKey) {
-					if (\App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey)->lines() === []) {
-						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					if (\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey)->lines() === []) {
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 					}
 				}
 				$linkbd->begin_transaction();
 				try {
-					\App\Accounting\Voucher\LegacyVoucherDrafts::saveAll($linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveAll($linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
 					$linkbd->commit();
-				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible','2'," . json_encode('No se reflejaron las liquidaciones: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 				} catch (\Throwable $e) {

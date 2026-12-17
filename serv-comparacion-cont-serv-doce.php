@@ -344,11 +344,11 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 				$cuentasp = '131802001';
 				$valor = $rowsp['valor_pago'];
 
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey($tipoComprobante, (int) $_POST['codigoComprobante']);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) ($rowsp['fecha'] ?? ''), (string) ($rowsp['concepto'] ?? ''), replaces: true);
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, '02', (string) ($rowsp['concepto'] ?? ''), (float) $valor, 0.0));
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of($cuentasp, (string) $documento, '02', (string) ($rowsp['concepto'] ?? ''), 0.0, (float) $valor));
-				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey($tipoComprobante, (int) $_POST['codigoComprobante']);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) ($rowsp['fecha'] ?? ''), (string) ($rowsp['concepto'] ?? ''), replaces: true);
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $numeroCuenta, (string) $documento, '02', (string) ($rowsp['concepto'] ?? ''), (float) $valor, 0.0));
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of($cuentasp, (string) $documento, '02', (string) ($rowsp['concepto'] ?? ''), 0.0, (float) $valor));
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
 
 				if ($resultado['status']) {
 					echo "
@@ -395,11 +395,11 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 				$cuentasp = '131802001';
 				$valor = $rowsp['valor_pago'];
 
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey($tipoComprobante, (int) $rowsp['consecutivo']);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $rowsp['fecha'], (string) $rowsp['concepto'], replaces: true);
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, '02', (string) $rowsp['concepto'], (float) $valor, 0.0));
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of($cuentasp, (string) $documento, '02', (string) $rowsp['concepto'], 0.0, (float) $valor));
-				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey($tipoComprobante, (int) $rowsp['consecutivo']);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $rowsp['fecha'], (string) $rowsp['concepto'], replaces: true);
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $numeroCuenta, (string) $documento, '02', (string) $rowsp['concepto'], (float) $valor, 0.0));
+				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of($cuentasp, (string) $documento, '02', (string) $rowsp['concepto'], 0.0, (float) $valor));
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
 				if (!$resultado['status']) {
 					$erroresReflejo[] = $rowsp['consecutivo'] . ': ' . $resultado['msg'];
 				}

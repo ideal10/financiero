@@ -372,9 +372,9 @@ date_default_timezone_set("America/Bogota");
 							$fechaf = $_POST['fecha'];
 							$nid = $_POST['idpres'];
 							/* The voucher (type 18) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-							$voucherKey = new \App\Accounting\Voucher\VoucherKey(18, (int) $nid);
-							\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, "PRESCRIPCION PREDIAL COD CAT: " . $_POST['catastral'], replaces: true);
-							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(18, (int) $nid);
+							\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, "PRESCRIPCION PREDIAL COD CAT: " . $_POST['catastral'], replaces: true);
+							$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
 
 							if ($_POST['tipop'] == 'urbano') {
 								$esra = $_POST['estrato'];
@@ -418,10 +418,10 @@ date_default_timezone_set("America/Bogota");
 								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION BOMBERIL COD CAT " . $_POST['catastral'] . " - $vig", (float) $bomberil, 0.0));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION BOMBERIL COD CAT " . $_POST['catastral'] . " - $vig", (float) $bomberil, 0.0));
 										}
 										if ($row2[6] == 'N') {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION BOMBERIL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $bomberil));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION BOMBERIL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $bomberil));
 										}
 									}
 								}
@@ -436,10 +436,10 @@ date_default_timezone_set("America/Bogota");
 								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION SOBRETASA AMBIENTAL COD CAT " . $_POST['catastral'] . " - $vig", (float) $ambiental, 0.0));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION SOBRETASA AMBIENTAL COD CAT " . $_POST['catastral'] . " - $vig", (float) $ambiental, 0.0));
 										}
 										if ($row2[6] == 'N') {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION SOBRETASA AMBIENTAL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $ambiental));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION SOBRETASA AMBIENTAL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $ambiental));
 										}
 									}
 								}
@@ -454,10 +454,10 @@ date_default_timezone_set("America/Bogota");
 								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION PREDIAL COD CAT " . $_POST['catastral'] . " - $vig", (float) $predial, 0.0));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION PREDIAL COD CAT " . $_POST['catastral'] . " - $vig", (float) $predial, 0.0));
 										}
 										if ($row2[6] == 'N') {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION PREDIAL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $predial));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "PRESCRIPCION PREDIAL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $predial));
 										}
 									}
 								}
@@ -471,17 +471,17 @@ date_default_timezone_set("America/Bogota");
 							}
 							if ($draft->lines() === []) {
 								// No lines: no voucher; the stored one, if any, is removed through the store.
-								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 								$resultado = ['status' => true, 'msg' => ''];
-								if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+								if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
 									try {
-										(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 										$resultado = ['status' => false, 'msg' => $e->getMessage()];
 									}
 								}
 							} else {
-								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+								$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 							}
 							if ($resultado['status']) {
 								if ($tam > 0) {

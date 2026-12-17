@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\TreasuryVoucherComparison\TreasuryVoucherComparisonCalculator;
-use App\Accounting\TreasuryVoucherComparison\TreasuryVoucherComparisonEntry;
-use App\Accounting\TreasuryVoucherComparison\TreasuryVoucherComparisonSpreadsheet;
-use App\Accounting\TreasuryVoucherComparison\TreasuryVoucherSource;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
+use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonCalculator;
+use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonEntry;
+use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonSpreadsheet;
+use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherSource;
+use Modules\Contabilidad\VoucherReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use App\Storage\Branding;
  * cont-compararrecaudoterceros.php and cont-compararotrosegresos.php, which
  * now forward here; the three screens are one, told apart by the source
  * (TreasuryVoucherSource) their route renders and their requests post as
- * `fuente`. The rows come from App\Accounting\TreasuryVoucherComparison,
+ * `fuente`. The rows come from Modules\Contabilidad\ComparacionTesoreria,
  * which reproduces the legacy endpoint. This controller only reads the
  * request and answers.
  */

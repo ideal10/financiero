@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar de varias cuentas. The report comes
  * from app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php, which computes
- * it through App\Accounting\AccountRangeLedger like the legacy
+ * it through Modules\Contabilidad\AuxiliarCuentas like the legacy
  * cont-auxiliarcuentas.php. Opened with ?cuenta=&cuenta2=&fecha=&fecha2= it
  * generates right away.
  */
@@ -167,7 +167,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see App\Accounting\AccountRangeLedger\AccountRangeLedgerRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerRequest). */
         filtros() {
             const bandera = (valor) => (valor ? "1" : "0");
             return {

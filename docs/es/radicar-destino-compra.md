@@ -3,7 +3,7 @@
 Esta guía describe Radicar destino de compra
 (`/contabilidad/procesos/radicar-destino/…`): **Crear**, **Buscar** y **Ver**.
 Las tres pantallas ya estaban en Vue; su lógica se rehízo sobre
-`App\Accounting\PurchaseDestination` sin cambiar lo que guardan ni lo que
+`Modules\Contabilidad\DestinoCompra` sin cambiar lo que guardan ni lo que
 muestran. `RadicarDestinoModel` quedó retirado (nota `RETIRED`); no se borra
 porque el núcleo MVC lo carga con el controlador.
 
@@ -137,7 +137,7 @@ encabezado fijo con filtros y hoja horizontal a una página de ancho.
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/PurchaseDestination/`) cubren los filtros,
+Los tests (`tests/Unit/Modules/Contabilidad/DestinoCompra/`) cubren los filtros,
 el Excel y, sobre una base desechable, la búsqueda contra la consulta legacy
 tal cual con quince combinaciones de filtros y páginas; la consulta de RPs y
 cada motivo de rechazo; el selector; las cuentas débito; y crear, actualizar
@@ -164,18 +164,18 @@ páginas en todos los casos.
 
 | Pieza | Archivo |
 |---|---|
-| Radicados (búsqueda, lectura y escritura) | `app/Accounting/PurchaseDestination/PurchaseDestinationRepository.php` |
-| RPs | `app/Accounting/PurchaseDestination/BudgetCommitmentRepository.php` |
-| Reglas de Crear, Actualizar y Anular | `app/Accounting/PurchaseDestination/PurchaseDestinationEditor.php` |
-| Destinos, retenciones y cuentas débito | `app/Accounting/PurchaseDestination/PurchaseDestinationCatalog.php`, `DebitAccounts.php` |
-| Auditoría | `app/Accounting/PurchaseDestination/PurchaseDestinationAudit.php` |
-| JSON de la pantalla | `app/Accounting/PurchaseDestination/PurchaseDestinationScreen.php` |
-| Filtros | `app/Accounting/PurchaseDestination/PurchaseDestinationSearch.php` |
-| Excel | `app/Accounting/PurchaseDestination/PurchaseDestinationSpreadsheet.php` |
+| Radicados (búsqueda, lectura y escritura) | `modules/Contabilidad/DestinoCompra/PurchaseDestinationRepository.php` |
+| RPs | `modules/Contabilidad/DestinoCompra/BudgetCommitmentRepository.php` |
+| Reglas de Crear, Actualizar y Anular | `modules/Contabilidad/DestinoCompra/PurchaseDestinationEditor.php` |
+| Destinos, retenciones y cuentas débito | `modules/Contabilidad/DestinoCompra/PurchaseDestinationCatalog.php`, `DebitAccounts.php` |
+| Auditoría | `modules/Contabilidad/DestinoCompra/PurchaseDestinationAudit.php` |
+| JSON de la pantalla | `modules/Contabilidad/DestinoCompra/PurchaseDestinationScreen.php` |
+| Filtros | `modules/Contabilidad/DestinoCompra/PurchaseDestinationSearch.php` |
+| Excel | `modules/Contabilidad/DestinoCompra/PurchaseDestinationSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php` |
 | Vistas | `Vistas/Contabilidad/Procesos/RadicarDestino/` |
 | Vue | `assets/js/Contabilidad/Procesos/radicar_destino_buscar.js` (Buscar) y `radicar_destino.js` (Crear y Ver) |
-| Tests | `tests/Unit/Accounting/PurchaseDestination/` |
+| Tests | `tests/Unit/Modules/Contabilidad/DestinoCompra/` |
 
 Quedó retirado (con nota `RETIRED`, sin borrar)
 `Modelos/Contabilidad/Procesos/RadicarDestinoModel.php`.

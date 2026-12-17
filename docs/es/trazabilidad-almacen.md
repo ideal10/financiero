@@ -152,7 +152,7 @@ siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/WarehouseTraceability/`) cubren cada regla y
+Los tests (`tests/Unit/Modules/Contabilidad/TrazabilidadAlmacen/`) cubren cada regla y
 cada error sobre una base desechable, y los dos Excel.
 
 Además, se ejecutó la lógica del endpoint legacy tal cual (las dos acciones,
@@ -168,11 +168,11 @@ entradas, rubros, totales y repeticiones.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/WarehouseTraceability/`: `StockPurchaseTraceCalculator`, `StockPurchaseTrace`, `TracedDocument`, `WarehouseEntryTraceCalculator`, `WarehouseEntryTrace`, `WarehouseEntryDestination`, `TraceFormat` |
-| Reportes y filtros | `WarehouseTraceabilityReport` (las dos pantallas), `WarehouseTraceabilityCriteria` y `App\Accounting\VoucherReportRequest::dateRange()` |
+| Cálculo | `modules/Contabilidad/TrazabilidadAlmacen/`: `StockPurchaseTraceCalculator`, `StockPurchaseTrace`, `TracedDocument`, `WarehouseEntryTraceCalculator`, `WarehouseEntryTrace`, `WarehouseEntryDestination`, `TraceFormat` |
+| Reportes y filtros | `WarehouseTraceabilityReport` (las dos pantallas), `WarehouseTraceabilityCriteria` y `Modules\Contabilidad\VoucherReportRequest::dateRange()` |
 | Excel | `StockPurchaseTraceSpreadsheet` y `WarehouseEntryTraceSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `reporte`) |
 | Rutas | `routes/contabilidad.php`: `trazabilidad-radicados` y `trazabilidad-entradas-almacen` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/trazabilidad_almacen.js` |
-| Tests | `tests/Unit/Accounting/WarehouseTraceability/` |
+| Tests | `tests/Unit/Modules/Contabilidad/TrazabilidadAlmacen/` |

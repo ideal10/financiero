@@ -142,7 +142,7 @@ estas acciones quedaba registrada.
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/ChartOfAccounts/`) cubren la selección sin
+Los tests (`tests/Unit/Modules/Contabilidad/CatalogoCuentas/`) cubren la selección sin
 base de datos (mayores con y sin auxiliares, número igual, `AUXILIAR` en
 mayúsculas, repetidas), los filtros, el Excel y, sobre una base desechable,
 la búsqueda contra la consulta legacy tal cual con doce combinaciones de
@@ -164,16 +164,16 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 
 | Pieza | Archivo |
 |---|---|
-| Búsqueda, acciones y lectura/escritura | `app/Accounting/ChartOfAccounts/ChartOfAccountsRepository.php` |
-| Crear, actualizar, Anular y Eliminar | `app/Accounting/ChartOfAccounts/ChartOfAccountsEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
-| Auditoría | `app/Accounting/ChartOfAccounts/ChartOfAccountsAudit.php` |
-| Catálogo con auxiliares | `app/Accounting/ChartOfAccounts/ChartOfAccountsSelection.php` |
-| Filtros | `app/Accounting/ChartOfAccounts/ChartOfAccountsFilters.php` |
-| Excel | `app/Accounting/ChartOfAccounts/ChartOfAccountsSpreadsheet.php` |
+| Búsqueda, acciones y lectura/escritura | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsRepository.php` |
+| Crear, actualizar, Anular y Eliminar | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
+| Auditoría | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsAudit.php` |
+| Catálogo con auxiliares | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsSelection.php` |
+| Filtros | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsFilters.php` |
+| Excel | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Recursos/CatalogoCuentasController.php` |
 | Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php` |
 | Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver) |
-| Tests | `tests/Unit/Accounting/ChartOfAccounts/` |
+| Tests | `tests/Unit/Modules/Contabilidad/CatalogoCuentas/` |
 
 Quedaron retirados (con nota `RETIRED`, sin borrar) `CatalogoCuentasModel`
 y la vista `catalogo-cuentas-excel-buscar.php`.

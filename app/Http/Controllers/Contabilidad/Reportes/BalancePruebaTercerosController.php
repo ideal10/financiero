@@ -7,14 +7,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\TrialBalance\TrialBalanceCriteria;
-use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyCalculator;
-use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyPdf;
-use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyRequest;
-use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyResult;
-use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartySpreadsheet;
+use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceCriteria;
+use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyCalculator;
+use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyPdf;
+use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyRequest;
+use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyResult;
+use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartySpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Auxiliares > Balance de prueba por tercero. Replaces
  * cont-balanceportercero.php, which now forwards here; the numbers come from
- * App\Accounting\TrialBalanceByThirdParty, which reproduces the legacy
+ * Modules\Contabilidad\BalancePruebaTerceros, which reproduces the legacy
  * screen. This controller only reads the request and answers.
  */
 class BalancePruebaTercerosController extends Controller

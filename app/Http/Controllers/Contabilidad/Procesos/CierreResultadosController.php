@@ -6,23 +6,23 @@ use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\ResultsClosing\ResultsClosingCalculator;
-use App\Accounting\ResultsClosing\ResultsClosingCriteria;
-use App\Accounting\ResultsClosing\ResultsClosingRecorder;
-use App\Accounting\ResultsClosing\ResultsClosingRequest;
-use App\Accounting\ResultsClosing\ResultsClosingResult;
-use App\Accounting\ResultsClosing\ResultsClosingVoucher;
-use App\Accounting\UserFiscalYear;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\CierreResultados\ResultsClosingCalculator;
+use Modules\Contabilidad\CierreResultados\ResultsClosingCriteria;
+use Modules\Contabilidad\CierreResultados\ResultsClosingRecorder;
+use Modules\Contabilidad\CierreResultados\ResultsClosingRequest;
+use Modules\Contabilidad\CierreResultados\ResultsClosingResult;
+use Modules\Contabilidad\CierreResultados\ResultsClosingVoucher;
+use Modules\Contabilidad\UserFiscalYear;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 
 /**
  * Contabilidad > Procesos > Cierre de Resultados. Replaces
  * cont-cierreresultados.php; the balances and the voucher lines come from
- * App\Accounting\ResultsClosing, which reproduces the legacy page. This
+ * Modules\Contabilidad\CierreResultados, which reproduces the legacy page. This
  * controller only reads the request and answers. Like the legacy page,
  * saving recomputes the lines and needs only the menu option's read
  * permission.

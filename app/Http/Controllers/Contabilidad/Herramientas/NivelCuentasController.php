@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Contabilidad\Herramientas;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use App\Accounting\ChartOfAccounts\AccountLevel;
-use App\Accounting\ChartOfAccounts\AccountLevelRepository;
-use App\Accounting\ChartOfAccounts\AccountLevels;
-use App\Accounting\ChartOfAccounts\InvalidAccountLevels;
+use Modules\Contabilidad\CatalogoCuentas\AccountLevel;
+use Modules\Contabilidad\CatalogoCuentas\AccountLevelRepository;
+use Modules\Contabilidad\CatalogoCuentas\AccountLevels;
+use Modules\Contabilidad\CatalogoCuentas\InvalidAccountLevels;
 use App\Audit\AuditContext;
 use App\Database;
 
@@ -16,7 +16,7 @@ use App\Database;
  * Contabilidad > Herramientas > Nivel de cuentas: the levels of the NICSP
  * chart (`nivelesctasing`), the digits each one adds to the account codes.
  * Replaces cont-nivelcuentas.php, which now forwards here; the logic lives
- * in App\Accounting\ChartOfAccounts. This controller only reads the request
+ * in Modules\Contabilidad\CatalogoCuentas. This controller only reads the request
  * and answers.
  */
 class NivelCuentasController extends Controller
@@ -71,7 +71,7 @@ class NivelCuentasController extends Controller
     }
 
     /**
-     * POST niveles (see App\Accounting\ChartOfAccounts\AccountLevels::fromInput()).
+     * POST niveles (see Modules\Contabilidad\CatalogoCuentas\AccountLevels::fromInput()).
      */
     public function guardar(): void
     {

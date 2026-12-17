@@ -25,17 +25,17 @@
 
         /**
          * Annuls the voucher whose header id is $id (header and lines) through
-         * App\Accounting\Voucher\VoucherStore, for the user $strUsuario.
+         * Modules\Contabilidad\Comprobante\VoucherStore, for the user $strUsuario.
          *
          * @return array{status: bool, msg: string}
          */
         public function anularComprobanteCab($id, string $strUsuario){
             $arrComp = $this->select("SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE id_comp = ".intval($id));
             if(empty($arrComp)){
-                return ["status"=>false,"msg"=>\App\Accounting\Voucher\VoucherStore::NOT_FOUND];
+                return ["status"=>false,"msg"=>\Modules\Contabilidad\Comprobante\VoucherStore::NOT_FOUND];
             }
-            return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
-                new \App\Accounting\Voucher\VoucherKey((int) $arrComp['tipo_comp'], (int) $arrComp['numerotipo']),
+            return \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
+                new \Modules\Contabilidad\Comprobante\VoucherKey((int) $arrComp['tipo_comp'], (int) $arrComp['numerotipo']),
                 \App\Database::mysqli(),
                 $strUsuario
             );
@@ -155,8 +155,8 @@
             $this->floatTotal = $floatTotal;
             $this->intIdComp = $comp;
             // Opens the causation voucher; insertLiquidacionDet() adds its lines and saveComprobanteLiquidacion() writes it.
-            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
-                new \App\Accounting\Voucher\VoucherKey((int) $this->intIdComp, $this->intConsecutivo),
+            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
+                new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intIdComp, $this->intConsecutivo),
                 $this->strFecha,
                 $this->strConcepto
             );
@@ -164,7 +164,7 @@
         }
         /**
          * Writes the causation voucher opened by insertComprobanteCab() through
-         * App\Accounting\Voucher\VoucherStore and links it to the liquidation
+         * Modules\Contabilidad\Comprobante\VoucherStore and links it to the liquidation
          * (id_comp). A liquidation that does not require causation has no lines
          * and gets no voucher (id_comp 0). Called inside the liquidation's
          * transaction, which the caller rolls back on a refusal.
@@ -172,19 +172,19 @@
          * @return array{status: bool, msg: string}
          */
         public function saveComprobanteLiquidacion(int $intConsecutivo,int $intIdRecaudo,string $strUsuario,int $comp = 86){
-            $key = new \App\Accounting\Voucher\VoucherKey($comp, $intConsecutivo);
+            $key = new \Modules\Contabilidad\Comprobante\VoucherKey($comp, $intConsecutivo);
             $intIdComp = 0;
-            if(\App\Accounting\Voucher\LegacyVoucherDrafts::get($key)->lines() === []){
-                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($key);
+            if(\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($key)->lines() === []){
+                \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($key);
             }else{
                 try{
                     $con = \App\Database::mysqli();
-                    $intIdComp = \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+                    $intIdComp = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save(
                         $key,
                         $con,
-                        \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                        \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
                     )->headerId;
-                }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                }catch(\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e){
                     return ["status"=>false,"msg"=>$e->getMessage()];
                 }
             }
@@ -223,8 +223,8 @@
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
-                        \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey(86, $intConsecLiquid))
-                            ->add(\App\Accounting\Voucher\VoucherLine::of(
+                        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get(new \Modules\Contabilidad\Comprobante\VoucherKey(86, $intConsecLiquid))
+                            ->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
                                 (string) $concepto['cuenta'],
                                 $this->strTercero,
                                 $centroCosto,
@@ -280,7 +280,7 @@
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
-                        $arrLineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                        $arrLineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of(
                             (string) $concepto['cuenta'],
                             $this->strTercero,
                             (string) $centroCosto,
@@ -303,11 +303,11 @@
                 ];
                 $request = $this->insert($sql,$arrValues); */
             }
-            $key = new \App\Accounting\Voucher\VoucherKey(86, $this->intConsecutivo);
+            $key = new \Modules\Contabilidad\Comprobante\VoucherKey(86, $this->intConsecutivo);
             try{
                 $con = \App\Database::mysqli();
-                $store = new \App\Accounting\Voucher\VoucherStore($con);
-                $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario);
+                $store = new \Modules\Contabilidad\Comprobante\VoucherStore($con);
+                $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario);
                 if($arrLineas !== []){
                     $store->replaceLines($key, $arrLineas, $guard);
                     $request = 1;
@@ -317,7 +317,7 @@
                     $this->update("UPDATE trans_sin_recaudos_cab SET id_comp=? WHERE id_recaudo = $this->intConsecutivo AND tipo_mov <> 301",[0]);
                     $request = 1;
                 }
-            }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+            }catch(\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e){
                 return ["status"=>false,"msg"=>$e->getMessage()];
             }
             return $request;
@@ -354,7 +354,7 @@
                         // The reversal voucher (type 86 + 2000, the liquidation's number): the causation lines swapped.
                         $arrLineas = [];
                         foreach ($arrDetComp as $det) {
-                            $arrLineas[] = new \App\Accounting\Voucher\VoucherLine(
+                            $arrLineas[] = new \Modules\Contabilidad\Comprobante\VoucherLine(
                                 (string) $det['cuenta'],
                                 (string) $det['tercero'],
                                 (string) $det['centrocosto'],
@@ -365,16 +365,16 @@
                         }
                         try{
                             $con = \App\Database::mysqli();
-                            $this->intIdComp = (new \App\Accounting\Voucher\VoucherStore($con))->create(
-                                \App\Accounting\Voucher\VoucherKey::REVERSAL_TYPE_OFFSET + (int) $data['comprobante']['cab']['tipo_comp'],
+                            $this->intIdComp = (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->create(
+                                \Modules\Contabilidad\Comprobante\VoucherKey::REVERSAL_TYPE_OFFSET + (int) $data['comprobante']['cab']['tipo_comp'],
                                 $this->intConsecutivo,
                                 $this->strFecha,
                                 $this->strConcepto,
                                 $arrLineas,
-                                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
-                                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                                \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
+                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
                             )->headerId;
-                        }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                        }catch(\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e){
                             $this->rollBack();
                             return ["status"=>false,"msg"=>$e->getMessage()];
                         }
@@ -475,8 +475,8 @@
             // The liquidation is annulled only when its voucher is (header and lines, through the store).
             $this->beginTransaction();
             $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['N']);
-            $arrAnulado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
-                new \App\Accounting\Voucher\VoucherKey(86, $this->intConsecutivo),
+            $arrAnulado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
+                new \Modules\Contabilidad\Comprobante\VoucherKey(86, $this->intConsecutivo),
                 \App\Database::mysqli(),
                 $strUsuario
             );

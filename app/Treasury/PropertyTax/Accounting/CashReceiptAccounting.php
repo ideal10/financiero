@@ -2,10 +2,10 @@
 
 namespace App\Treasury\PropertyTax\Accounting;
 
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\HeaderTotals;
+use Modules\Contabilidad\Comprobante\VoucherLine;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use InvalidArgumentException;
 use mysqli;
 use RuntimeException;

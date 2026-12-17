@@ -4,7 +4,7 @@
  * contabilidad: one script for the three screens, told apart by the source
  * (`fuente`) the view leaves in #fuente-comparacion. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php,
- * which computes it through App\Accounting\TreasuryVoucherComparison like the
+ * which computes it through Modules\Contabilidad\ComparacionTesoreria like the
  * legacy cont-comparartrasladosbancos.php, cont-compararrecaudoterceros.php
  * and cont-compararotrosegresos.php, and exports it to Excel with the filters
  * of the last Comparar. Opened with ?fecha=&fecha2= (as the screen leaves its

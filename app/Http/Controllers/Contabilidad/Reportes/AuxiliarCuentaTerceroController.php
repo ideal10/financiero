@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceCalculator;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalancePdf;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceRequest;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceResult;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceSpreadsheet;
-use App\Accounting\ThirdPartySearch;
+use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceCalculator;
+use Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalancePdf;
+use Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceRequest;
+use Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceResult;
+use Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceSpreadsheet;
+use Modules\Contabilidad\ThirdPartySearch;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Contabilidad > Auxiliares > Auxiliar por cuenta y tercero. Replaces
  * cont-auxiliarcuentatercero.php, which now forwards here keeping its link
  * contract (`?cod=&fec=&fec1=`); the numbers come from
- * App\Accounting\ThirdPartyBalance, which reproduces the legacy screen. This
+ * Modules\Contabilidad\AuxiliarCuentaTercero, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class AuxiliarCuentaTerceroController extends Controller

@@ -1348,10 +1348,10 @@ date_default_timezone_set("America/Bogota");
 					}
 					$consec = $_POST['orden'];
 					/* Creation writes the voucher; reversal annuls it, header and lines (no annulled copies of the lines are added any more). */
-					$voucherKey = new \App\Accounting\Voucher\VoucherKey(70, (int) $consec);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(70, (int) $consec);
 					$draft = null;
 					if ($_POST['tipomov'] == '1') {
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, "CREACION ACTIVO FIJO $_POST[placa]");
+						$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, "CREACION ACTIVO FIJO $_POST[placa]");
 					}
 					{
 						//**** detalle del comp contable
@@ -1365,13 +1365,13 @@ date_default_timezone_set("America/Bogota");
 								$rowCuentaDestino = $respCuentaDestino instanceof \mysqli_result ? mysqli_fetch_row($respCuentaDestino) : null;
 								if ($rowCuentaDestino[0] != '') {
 									/**** concepto contable */
-									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaDestino[0], (string) $nit, (string) $_POST['cc'], 'Cta Destino compra ' . $origen, 0.0, (float) $_POST['valor']));
+									$draft?->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowCuentaDestino[0], (string) $nit, (string) $_POST['cc'], 'Cta Destino compra ' . $origen, 0.0, (float) $_POST['valor']));
 								}
 								$sqlr = "Select * from acti_activos_det where disposicion_activos='" . $_POST['ddispo'][$x] . "' AND centro_costos='$_POST[cc]' and tipo like '" . substr($_POST['dplaca'][$x], 0, 6) . "'";
 								$resp = mysqli_query($linkbd, $sqlr);
 								//echo $sqlr;
 								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[3], (string) $nit, (string) $_POST['cc'], 'Cta Clasificacion Activo ' . $_POST['clasificacion'], (float) $_POST['valor'], 0.0));
+									$draft?->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row[3], (string) $nit, (string) $_POST['cc'], 'Cta Clasificacion Activo ' . $_POST['clasificacion'], (float) $_POST['valor'], 0.0));
 								}
 							} else {
 								$codOrigenInt = $_POST['origen'] - 4;
@@ -1381,20 +1381,20 @@ date_default_timezone_set("America/Bogota");
 								$rowCuentaDestino = $respCuentaDestino instanceof \mysqli_result ? mysqli_fetch_row($respCuentaDestino) : null;
 								if ($rowCuentaDestino[0] != '') {
 									/**** concepto contable */
-									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaDestino[0], (string) $nit, (string) $_POST['cc'], 'Cta Destino compra ' . $origen, 0.0, (float) $_POST['valor']));
+									$draft?->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowCuentaDestino[0], (string) $nit, (string) $_POST['cc'], 'Cta Destino compra ' . $origen, 0.0, (float) $_POST['valor']));
 								}
 								$sqlr = "Select * from acti_activos_det where disposicion_activos='" . $_POST['ddispo'][$x] . "' AND centro_costos='$_POST[cc]' and tipo like '" . substr($_POST['dplaca'][$x], 0, 6) . "'";
 								$resp = mysqli_query($linkbd, $sqlr);
 								//echo $sqlr;
 								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[3], (string) $nit, (string) $_POST['cc'], 'Cta Clasificacion Activo ' . $_POST['clasificacion'], (float) $_POST['valor'], 0.0));
+									$draft?->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row[3], (string) $nit, (string) $_POST['cc'], 'Cta Clasificacion Activo ' . $_POST['clasificacion'], (float) $_POST['valor'], 0.0));
 								}
 							}
 						}
 						if ($draft !== null) {
-							$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						} else {
-							$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						}
 						if (! $resultadoComprobante['status']) {
 							$linkbd->rollback();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\BankChange;
 
-use App\Accounting\ClosedPeriod;
+use Modules\Contabilidad\ClosedPeriod;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;

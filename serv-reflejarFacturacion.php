@@ -218,8 +218,8 @@ date_default_timezone_set("America/Bogota");
 					$rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					/* The type 29 voucher is written again through VoucherStore (it replaces the stored one). */
-					$voucherKey = new \App\Accounting\Voucher\VoucherKey(29, (int) $rowCorteDetalle[0]);
-					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $rowDatosFactura[0], "Facturacion de la factura numero $rowCorteDetalle[0]", replaces: true);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(29, (int) $rowCorteDetalle[0]);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $rowDatosFactura[0], "Facturacion de la factura numero $rowCorteDetalle[0]", replaces: true);
 
 					$sqlFacturaUsuario = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowCorteDetalle[0]' AND tipo_movimiento = '101' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
 					$resFacturaUsuario = mysqli_query($linkbd, $sqlFacturaUsuario);
@@ -237,12 +237,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -257,12 +257,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -277,12 +277,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]", (float) $rowFacturaUsuario[3], 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]", (float) $rowFacturaUsuario[3], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[3]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[3]));
 									}
 								}
 								break;
@@ -297,12 +297,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]", (float) $rowFacturaUsuario[3], 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]", (float) $rowFacturaUsuario[3], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[3]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[3]));
 									}
 								}
 								break;
@@ -317,12 +317,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -337,12 +337,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -351,17 +351,17 @@ date_default_timezone_set("America/Bogota");
 
 					if ($draft->lines() === []) {
 						/* An invoice without billing lines gets no voucher: the store refuses one with no lines, so a stored one is deleted. */
-						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
-						$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+						$voucherStore = new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd);
 						if ($voucherStore->reader()->headerDates($voucherKey) !== []) {
 							try {
-								$voucherStore->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
-							} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+								$voucherStore->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+							} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 								$erroresReflejo[] = $rowCorteDetalle[0] . ': ' . $e->getMessage();
 							}
 						}
 					} else {
-						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+						$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
 						if (!$resultado['status']) {
 							$erroresReflejo[] = $rowCorteDetalle[0] . ': ' . $resultado['msg'];
 						}

@@ -1,10 +1,10 @@
 <?php
-    use App\Accounting\ClosedPeriod;
-    use App\Accounting\Voucher\HeaderTotals;
-    use App\Accounting\Voucher\VoucherKey;
-    use App\Accounting\Voucher\VoucherLine;
-    use App\Accounting\Voucher\VoucherStore;
-    use App\Accounting\Voucher\WriteGuard;
+    use Modules\Contabilidad\ClosedPeriod;
+    use Modules\Contabilidad\Comprobante\HeaderTotals;
+    use Modules\Contabilidad\Comprobante\VoucherKey;
+    use Modules\Contabilidad\Comprobante\VoucherLine;
+    use Modules\Contabilidad\Comprobante\VoucherStore;
+    use Modules\Contabilidad\Comprobante\WriteGuard;
 
     /**
      * The vouchers of an agreement payment ("abono"), written through

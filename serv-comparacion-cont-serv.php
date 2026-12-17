@@ -338,21 +338,21 @@
 			 * the active voucher is rewritten with its lines plus the adjustment, or
 			 * created with the adjustment when the payment has none. Answers ['status', 'msg'].
 			 */
-			$repararComprobante = function (\App\Accounting\Voucher\VoucherKey $voucherKey, string $fecha, string $concepto, array $lineas) use ($linkbd): array {
-				$store = new \App\Accounting\Voucher\VoucherStore($linkbd);
-				$guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+			$repararComprobante = function (\Modules\Contabilidad\Comprobante\VoucherKey $voucherKey, string $fecha, string $concepto, array $lineas) use ($linkbd): array {
+				$store = new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd);
+				$guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
 				try {
 					$cabecera = $store->reader()->activeHeader($voucherKey);
 					if ($cabecera !== null) {
 						$store->update($voucherKey, $cabecera->date, $cabecera->concept, [...$store->reader()->lines($voucherKey), ...$lineas], $guard);
 					} elseif ($store->reader()->headerDates($voucherKey) === []) {
-						$store->create($voucherKey->type, $voucherKey->number, $fecha, $concepto, $lineas, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guard);
+						$store->create($voucherKey->type, $voucherKey->number, $fecha, $concepto, $lineas, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, $guard);
 					} else {
-						return ['status' => false, 'msg' => \App\Accounting\Voucher\VoucherStore::ALREADY_ANNULLED];
+						return ['status' => false, 'msg' => \Modules\Contabilidad\Comprobante\VoucherStore::ALREADY_ANNULLED];
 					}
 
 					return ['status' => true, 'msg' => ''];
-				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 					return ['status' => false, 'msg' => $e->getMessage()];
 				}
 			};
@@ -383,19 +383,19 @@
 					if (\App\LegacyNumber::of($_POST['diferencia']) > 0) {
 						$valorAjuste = (float) $_POST['diferencia'];
 						$lineasAjuste = [
-							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
-							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+							\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+							\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
 						];
 					} else {
 
 						$_POST['diferencia'] = \App\LegacyNumber::of($_POST['diferencia']) * -1;
 						$valorAjuste = (float) $_POST['diferencia'];
 						$lineasAjuste = [
-							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
-							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+							\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+							\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
 						];
 					}
-					$resultado = $repararComprobante(new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $_POST['codigoComprobante']), (string) ($rowsp['fecha_recaudo'] ?? ''), $detalleAjuste, $lineasAjuste);
+					$resultado = $repararComprobante(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $codigoComprobante, (int) $_POST['codigoComprobante']), (string) ($rowsp['fecha_recaudo'] ?? ''), $detalleAjuste, $lineasAjuste);
 					if (!$resultado['status']) {
 						echo "
 								<script>
@@ -471,8 +471,8 @@
 						$valorUndServicio = $valorUndServicio / 2;
 
 						/* The type 30 voucher is written again through VoucherStore (it replaces the stored one). */
-						$voucherKey = new \App\Accounting\Voucher\VoucherKey(30, (int) $rowRecaudoFactura['codigo_recaudo']);
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $rowRecaudoFactura['fecha_recaudo'], "Pago completo de la factura $rowRecaudoFactura[numero_factura]", replaces: true);
+						$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(30, (int) $rowRecaudoFactura['codigo_recaudo']);
+						$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $rowRecaudoFactura['fecha_recaudo'], "Pago completo de la factura $rowRecaudoFactura[numero_factura]", replaces: true);
 
 						while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 
@@ -488,9 +488,9 @@
 								}
 							}
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", (float) $valorUndServicio, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", (float) $valorUndServicio, 0.0));
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorUndServicio));
+							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorUndServicio));
 
 
 							$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[2] ";
@@ -505,9 +505,9 @@
 								}
 							}
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", (float) $valorUndServicio, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", (float) $valorUndServicio, 0.0));
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorUndServicio));
+							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorUndServicio));
 						}
 
 						if ($valortotal != $rowRecaudoFactura['valor_pago']) {
@@ -528,9 +528,9 @@
 									}
 								}
 
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", (float) $valorAjuste, 0.0));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", (float) $valorAjuste, 0.0));
 
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorAjuste));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorAjuste));
 							} else {
 
 								$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1 ";
@@ -547,9 +547,9 @@
 
 								$valorAjuste = $valorAjuste * -1;
 
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", (float) $valorAjuste, 0.0));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", (float) $valorAjuste, 0.0));
 
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorAjuste));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorAjuste));
 							}
 						}
 
@@ -571,7 +571,7 @@
 						$diferenciaRecaudo = number_format(round($diferencia), 2, ',', '.');
 
 						$infoDetalle[] = "$codigoRecaudo|$fechaRecaudo|$codUsuario|$valorPago|$valorBanco|$diferenciaRecaudo"; */
-						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+						$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
 						if (!$resultado['status']) {
 							$erroresReflejo[] = $rowRecaudoFactura['codigo_recaudo'] . ': ' . $resultado['msg'];
 						}

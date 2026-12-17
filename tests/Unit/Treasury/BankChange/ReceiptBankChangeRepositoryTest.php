@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\BankChange;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankAccountDirectory;
 use App\Treasury\BankChange\BankChangeSearch;

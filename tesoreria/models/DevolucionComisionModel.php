@@ -59,7 +59,7 @@
          * Writes the type 49 voucher of the refund through VoucherStore for
          * $strUsuario.
          *
-         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
          */
         public function insertDevolucionContabilidad($id, $form, string $strUsuario = "") {
             $sql_obligacion = "SELECT cuenta_deb, seccion_presupuestal FROM tesoordenpago_cuenta WHERE id_orden = $form[cod_obligacion] AND estado = 'S'";
@@ -72,17 +72,17 @@
             $cuenta_credito = (string) $row_obligacion["cuenta_deb"];
 
             $con = \App\Database::mysqli();
-            (new \App\Accounting\Voucher\VoucherStore($con))->create(
+            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->create(
                 $this->tipoComprobante,
                 (int) $id,
                 $form["fecha"],
                 $form["detalle"],
                 [
-                    \App\Accounting\Voucher\VoucherLine::of((string) $form["cuenta_contable"], (string) $form["doc_tercero"], $cc, "Devolucion de comision", (float) $form["valor_devolucion"], 0.0),
-                    \App\Accounting\Voucher\VoucherLine::of($cuenta_credito, (string) $form["doc_tercero"], $cc, "Devolucion de comision", 0.0, (float) $form["valor_devolucion"]),
+                    \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $form["cuenta_contable"], (string) $form["doc_tercero"], $cc, "Devolucion de comision", (float) $form["valor_devolucion"], 0.0),
+                    \Modules\Contabilidad\Comprobante\VoucherLine::of($cuenta_credito, (string) $form["doc_tercero"], $cc, "Devolucion de comision", 0.0, (float) $form["valor_devolucion"]),
                 ],
-                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
-                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
             );
 
             return 1;
@@ -92,13 +92,13 @@
          * Deletes the type 49 voucher of the refund through VoucherStore for
          * $strUsuario.
          *
-         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
          */
         public function revertirDevolucionContabilidad($id, string $strUsuario = "") {
             $con = \App\Database::mysqli();
-            (new \App\Accounting\Voucher\VoucherStore($con))->delete(
-                new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $id),
-                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->delete(
+                new \Modules\Contabilidad\Comprobante\VoucherKey($this->tipoComprobante, (int) $id),
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
             );
         }
 
@@ -147,7 +147,7 @@
          * Annuls the refund and its type 49 voucher (header and lines,
          * through VoucherStore, for $strUsuario).
          *
-         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
          */
         public function anulaDevolucion($id, string $strUsuario = "") {
             $sql_devolucion = "UPDATE teso_devolucion_comision SET estado = ? WHERE id = $id";
@@ -155,11 +155,11 @@
             $this->update($sql_devolucion, ["N"]);
 
             $con = \App\Database::mysqli();
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $id);
-            if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)){
-                (new \App\Accounting\Voucher\VoucherStore($con))->annul(
+            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey($this->tipoComprobante, (int) $id);
+            if((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($voucherKey)){
+                (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul(
                     $voucherKey,
-                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                    \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
                 );
             }
         }

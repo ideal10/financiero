@@ -101,7 +101,7 @@ no revisaban permisos.
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonCalculator`, con
+`Modules\Contabilidad\ComparacionIngresos\IncomeVoucherComparisonCalculator`, con
 las consultas legacy, que son una para los documentos y, por cada uno, una
 para el total del detalle, una para el concepto del comprobante (donde aplica)
 y una para sus sumas. Los ids de tesorería son `FLOAT` y los del comprobante
@@ -192,7 +192,7 @@ que abren son los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/IncomeVoucherComparison/`) cubren cada
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionIngresos/`) cubren cada
 fuente, cada regla de estado y cada error sobre una base desechable, y el
 Excel.
 
@@ -222,12 +222,12 @@ internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/IncomeVoucherComparison/`: `IncomeVoucherComparisonCalculator`, `IncomeVoucherComparisonEntry`, `IncomeVoucherComparisonStatus`, `IncomeVoucherSource` |
-| Excel | `app/Accounting/IncomeVoucherComparison/IncomeVoucherComparisonSpreadsheet.php` |
-| Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
+| Cálculo | `modules/Contabilidad/ComparacionIngresos/`: `IncomeVoucherComparisonCalculator`, `IncomeVoucherComparisonEntry`, `IncomeVoucherComparisonStatus`, `IncomeVoucherSource` |
+| Excel | `modules/Contabilidad/ComparacionIngresos/IncomeVoucherComparisonSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos`, `comparar-retenciones-ica`, `comparar-liquidacion-ingresos-internos` y `comparar-liquidacion-recaudo-transferencia` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_ingresos_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |
-| Tests | `tests/Unit/Accounting/IncomeVoucherComparison/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComparacionIngresos/` |

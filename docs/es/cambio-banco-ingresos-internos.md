@@ -60,7 +60,7 @@ El concepto y el tercero salen de la liquidación del recibo (`tesosinrecaudos`)
 | El comprobante debe tener líneas en la cuenta bancaria del recibo; si no, no se sabe qué líneas cambiar. | `InternalIncomeReceiptDetails::changeBlocker()` |
 | La cuenta nueva debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. La actual puede estar inactiva o no estar registrada. | `ReceiptBankChangeRequest::fromInput()` |
 | La **causa** del cambio es obligatoria. | `ReceiptBankChangeRequest::fromInput()` |
-| El **periodo** del recibo debe estar abierto para el usuario. | `App\Accounting\ClosedPeriod` |
+| El **periodo** del recibo debe estar abierto para el usuario. | `Modules\Contabilidad\ClosedPeriod` |
 | Si la cuenta es la misma, no se guarda nada. | `InternalIncomeBankChangeRecorder` |
 | Un recibo se puede cambiar **varias veces**, como en la página legacy. | — |
 | Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `InternalIncomeBankChangeRepository::record()` |
@@ -75,7 +75,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/BankChange/`: `InternalIncomeBankChangeRepository`, `InternalIncomeBankChangeRecorder`, `InternalIncomeReceiptDetails`, `InternalIncomeReceiptSummary`, `InternalIncomeBankChangeAudit` |
-| Compartido | `ReceiptBankChangeRequest` y `ReceiptBankChangeRecord` (de recibos de caja: el historial tiene las mismas columnas), `BankChangeQueries`, `BankChangeSearch`, `BankAccountDirectory`, `BankAccount`, `InvalidBankChange`, `App\Pagination`, `App\Accounting\ClosedPeriod`, `App\Audit` |
+| Compartido | `ReceiptBankChangeRequest` y `ReceiptBankChangeRecord` (de recibos de caja: el historial tiene las mismas columnas), `BankChangeQueries`, `BankChangeSearch`, `BankAccountDirectory`, `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\ClosedPeriod`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoIngresoInternoController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/ingresos-internos/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoIngresoInterno/buscar.php` y `ver.php` |
@@ -143,7 +143,7 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   esos recibos ("Error de datos"). Ahora sí se pueden pasar a una cuenta activa.
 - **Periodo cerrado:** la página legacy no lo revisaba.
 - **Comprobante:** las líneas se mueven con
-  `App\Accounting\Voucher\VoucherStore::reassignLines()`, que exige un
+  `Modules\Contabilidad\Comprobante\VoucherStore::reassignLines()`, que exige un
   comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
   y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.

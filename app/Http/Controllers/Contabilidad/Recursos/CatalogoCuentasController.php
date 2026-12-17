@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsEditor;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsFilters;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet;
-use App\Accounting\ChartOfAccounts\InvalidAccount;
+use Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsEditor;
+use Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsFilters;
+use Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository;
+use Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsSpreadsheet;
+use Modules\Contabilidad\CatalogoCuentas\InvalidAccount;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Recursos > Catálogo de cuentas NICSP: Buscar (with its Excel
  * and its Anular / Eliminar actions), Crear and Ver. The logic lives in
- * App\Accounting\ChartOfAccounts; this controller only reads the request and
+ * Modules\Contabilidad\CatalogoCuentas; this controller only reads the request and
  * answers. Creating needs the write permission of the option, updating the
  * update one and Anular / Eliminar the delete one.
  */

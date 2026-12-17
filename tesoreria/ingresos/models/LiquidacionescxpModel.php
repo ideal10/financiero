@@ -27,8 +27,8 @@ class LiquidacionescxpModel extends Mysql{
      * @return array{status: bool, msg: string}
      */
     public function anularComprobanteCab($id, string $strCedula){
-        return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
-            new \App\Accounting\Voucher\VoucherKey(11, (int) $id),
+        return \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
+            new \Modules\Contabilidad\Comprobante\VoucherKey(11, (int) $id),
             \App\Database::mysqli(),
             $strCedula
         );

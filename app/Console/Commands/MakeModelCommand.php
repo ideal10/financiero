@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 /**
  * An Eloquent model over a legacy table, in the feature folder (ADR 0001):
  * for simple CRUD and route model binding. Vouchers are never written through
- * Eloquent (App\Accounting\Voucher\VoucherStore only).
+ * Eloquent (Modules\Contabilidad\Comprobante\VoucherStore only).
  */
 final class MakeModelCommand extends MakeModuleClassCommand
 {

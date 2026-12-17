@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\UnbalancedVouchers\UnbalancedVouchersCalculator;
-use App\Accounting\UnbalancedVouchers\UnbalancedVouchersRequest;
-use App\Accounting\UnbalancedVouchersByCostCenter\UnbalancedVouchersByCostCenterCalculator;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersCalculator;
+use Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersRequest;
+use Modules\Contabilidad\ComprobantesDescuadradosCentroCosto\UnbalancedVouchersByCostCenterCalculator;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -19,9 +19,9 @@ use App\Storage\Branding;
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes descuadrados por centros de costo. Replaces
  * cont-compdescuadradoscc.php, which now forwards here; the rows come from
- * App\Accounting\UnbalancedVouchersByCostCenter, which reproduces the legacy
+ * Modules\Contabilidad\ComprobantesDescuadradosCentroCosto, which reproduces the legacy
  * screen. The filters are those of Comprobantes descuadrados
- * (App\Accounting\UnbalancedVouchers). This controller only reads the request
+ * (Modules\Contabilidad\ComprobantesDescuadrados). This controller only reads the request
  * and answers.
  */
 class ComprobantesDescuadradosCentroCostoController extends Controller

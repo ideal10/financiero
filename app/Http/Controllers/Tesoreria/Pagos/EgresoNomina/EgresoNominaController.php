@@ -342,23 +342,23 @@ class EgresoNominaController extends Controller
                         if (!($request > 0)) {
                             $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
                         } else {
-                            \App\Accounting\Voucher\LegacyVoucherDrafts::saveAll(
+                            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveAll(
                                 $conComprobantes,
-                                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), (string) $_SESSION['cedulausu'])
+                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conComprobantes), (string) $_SESSION['cedulausu'])
                             );
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         }
                         $this->model->commit();
                         $conComprobantes->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $this->model->rollback();
                         $conComprobantes->rollback();
-                        \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
+                        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reset();
                         $arrResponse = ["status" => false,"msg" => "No se guardó el egreso: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $conComprobantes->rollback();
-                        \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
+                        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reset();
                         error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
                         $arrResponse = [
                             "status" => false,

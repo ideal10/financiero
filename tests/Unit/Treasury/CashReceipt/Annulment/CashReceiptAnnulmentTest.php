@@ -6,7 +6,7 @@ namespace Tests\Unit\Treasury\CashReceipt\Annulment;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
-use App\Accounting\ClosedPeriod;
+use Modules\Contabilidad\ClosedPeriod;
 use App\Treasury\CashReceipt\Annulment\AnnulmentRepository;
 use App\Treasury\CashReceipt\Annulment\CashReceiptAnnulment;
 use App\Treasury\CashReceipt\InvalidCashReceipt;

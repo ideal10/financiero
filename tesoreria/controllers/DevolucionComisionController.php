@@ -63,7 +63,7 @@
                         "msg" => "Guardado exitoso de devolución de comisión!",
                         "id" => $id
                     ];
-                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                     $this->rollBack();
                     $arrResponse = [
                         "status" => false,
@@ -122,7 +122,7 @@
                         "status" => true,
                         "msg" => "Anulada devolución de comisión $id!",
                     ];
-                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                     $this->rollBack();
                     $arrResponse = [
                         "status" => false,

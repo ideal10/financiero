@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\UnclassifiedCollection\Identification;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\UnclassifiedCollection\Identification\Identification;
 use App\Treasury\UnclassifiedCollection\Identification\IdentificationAnnulment;
 use App\Treasury\UnclassifiedCollection\Identification\IdentificationRecorder;

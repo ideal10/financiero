@@ -444,7 +444,7 @@ class RecaudosController extends Controller
                         }
 
                         $this->model->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $this->model->rollback();
                         $arrResponse = ["status" => false,"msg" => "No se guardó el recaudo: ".$e->getMessage()];
                     } catch (Exception $e) {
@@ -513,7 +513,7 @@ class RecaudosController extends Controller
                         $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
                     }
                     $this->model->commit();
-                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                     $this->model->rollback();
                     $arrResponse = ["status" => false,"msg" => "No se reflejó el recaudo: ".$e->getMessage()];
                 } catch (Exception $e) {
@@ -660,7 +660,7 @@ class RecaudosController extends Controller
                         }
 
                         $this->model->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $this->model->rollback();
                         $arrResponse = ["status" => false,"msg" => "No se anuló el recaudo: ".$e->getMessage()];
                     } catch (Exception $e) {

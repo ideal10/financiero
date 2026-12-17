@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\WithholdingComparison\WithholdingComparisonCalculator;
-use App\Accounting\WithholdingComparison\WithholdingComparisonCriteria;
-use App\Accounting\WithholdingComparison\WithholdingComparisonEntry;
-use App\Accounting\WithholdingComparison\WithholdingComparisonMode;
-use App\Accounting\WithholdingComparison\WithholdingComparisonSpreadsheet;
+use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionRetenciones\WithholdingComparisonCalculator;
+use Modules\Contabilidad\ComparacionRetenciones\WithholdingComparisonCriteria;
+use Modules\Contabilidad\ComparacionRetenciones\WithholdingComparisonEntry;
+use Modules\Contabilidad\ComparacionRetenciones\WithholdingComparisonMode;
+use Modules\Contabilidad\ComparacionRetenciones\WithholdingComparisonSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -24,7 +24,7 @@ use App\Treasury\TreasuryParameters;
  * cont-comparacxp.php and cont-comparaegresocxp.php, which now forward here:
  * one screen with two modes, which the entity's treasury parameters pick
  * (it pays through payables or not, as the comparison menu read it). The rows
- * come from App\Accounting\WithholdingComparison, which reproduces the legacy
+ * come from Modules\Contabilidad\ComparacionRetenciones, which reproduces the legacy
  * pages. This controller only reads the request and answers.
  */
 class CompararRetencionesContabilidadController extends Controller

@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: Catálogo de cuentas NICSP (Buscar, Crear and Ver) runs on
- * App\Accounting\ChartOfAccounts; nothing calls these methods. The
+ * Modules\Contabilidad\CatalogoCuentas; nothing calls these methods. The
  * Controllers base still instantiates the model while the file exists.
  */
 class CatalogoCuentasModel extends Mysql
@@ -43,7 +43,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::natures() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::natures() instead.
      */
     public function getNaturalezas()
     {
@@ -53,7 +53,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::statuses() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::statuses() instead.
      */
     public function getEstados()
     {
@@ -67,7 +67,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::search(), which gives the same rows without the quadratic self-join instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::search(), which gives the same rows without the quadratic self-join instead.
      */
     public function getAllCuentas($cuenta, $descripcion, $naturaleza, $estado, $tipoCatalogo, $limitePagina, $paginaActual)
     {
@@ -156,7 +156,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::deactivate() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::deactivate() instead.
      */
     public function cambiarEstado($cuenta)
     {
@@ -166,7 +166,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::delete() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::delete() instead.
      */
     public function eliminarCuenta($cuenta)
     {

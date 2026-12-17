@@ -4,7 +4,7 @@
  * Variaciones relativas now lives at
  * contabilidad/herramientas/estado-comprobantes/variaciones-relativas
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativasController.php,
- * App\Accounting\RelativeVariations), which lists the same rows, with the
+ * Modules\Contabilidad\VariacionesRelativas), which lists the same rows, with the
  * notes and the Excel. No screen links here with parameters, so this page
  * only forwards. The code below is kept only as a record. See
  * docs/es/variaciones-relativas.md.

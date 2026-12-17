@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Treasury\CashReceipt;
 
 use AMS\ApiException;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\Comprobante\HeaderTotals;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Treasury\BankChange\ReceiptType;

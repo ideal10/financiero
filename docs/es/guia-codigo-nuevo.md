@@ -72,7 +72,7 @@ un informe y su prueba.
    demás. No capture `Throwable` para esconder una falla; para deshacer, relance.
 7. **Escrituras**: una transacción por operación; si quien llama ya abrió una en la
    misma conexión, únase a ella. `comprobante_cab`/`comprobante_det` solo por
-   `App\Accounting\Voucher\VoucherStore` (ver [comprobantes.md](comprobantes.md)).
+   `Modules\Contabilidad\Comprobante\VoucherStore` (ver [comprobantes.md](comprobantes.md)).
 8. **La documentación va en el docblock de la clase**: dice qué página legacy reproduce
    y lista las rarezas legacy que conserva a propósito, cada una con su prueba. PHPDoc
    en los métodos públicos con formas de arreglo (`list<ReporteRow>`,
@@ -81,7 +81,7 @@ un informe y su prueba.
    clases `Helpers/`. Lo que necesiten varias funcionalidades pasa a una clase pequeña
    en el namespace que le corresponda.
 10. **Reutilice antes de escribir**: `App\Pdf\Issuer`, `ListingPdf`,
-    `ListingSpreadsheet`, `App\Storage\Branding`, `App\Accounting\LegacyNames`,
+    `ListingSpreadsheet`, `App\Storage\Branding`, `Modules\Contabilidad\LegacyNames`,
     `App\Pagination`, `App\Html`, `App\Request`. Haga `ls app/` y busque primero.
 
 ## Una clase de punta a punta (ilustrativa)

@@ -94,7 +94,7 @@ no revisaban permisos.
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonCalculator`,
+`Modules\Contabilidad\ComparacionRecibosCaja\CashReceiptVoucherComparisonCalculator`,
 con las consultas legacy: una para los recibos y, por cada uno, una para las
 sumas del comprobante unido a su encabezado y el estado de este. Los ids de
 tesorería son `FLOAT` (o `DOUBLE`) y los del comprobante `DOUBLE`: se comparan
@@ -172,7 +172,7 @@ abren son los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/CashReceiptVoucherComparison/`) cubren cada
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionRecibosCaja/`) cubren cada
 fuente, cada regla de estado y cada error sobre una base desechable, y el
 Excel.
 
@@ -191,12 +191,12 @@ contabilidad y comprobante que abre.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/CashReceiptVoucherComparison/`: `CashReceiptVoucherComparisonCalculator`, `CashReceiptVoucherComparisonEntry`, `CashReceiptVoucherComparisonStatus`, `CashReceiptVoucherSource` |
-| Excel | `app/Accounting/CashReceiptVoucherComparison/CashReceiptVoucherComparisonSpreadsheet.php` |
-| Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
+| Cálculo | `modules/Contabilidad/ComparacionRecibosCaja/`: `CashReceiptVoucherComparisonCalculator`, `CashReceiptVoucherComparisonEntry`, `CashReceiptVoucherComparisonStatus`, `CashReceiptVoucherSource` |
+| Excel | `modules/Contabilidad/ComparacionRecibosCaja/CashReceiptVoucherComparisonSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-recibos-caja` y `comparar-recaudo-servicios-publicos` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_recibos_caja_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple`, `.status-red` y `.badge` |
-| Tests | `tests/Unit/Accounting/CashReceiptVoucherComparison/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComparacionRecibosCaja/` |

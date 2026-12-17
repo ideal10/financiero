@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Http\Controllers\Controller;
-use App\Accounting\ClosedPeriod;
+use Modules\Contabilidad\ClosedPeriod;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;

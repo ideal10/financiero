@@ -23,7 +23,7 @@
 
     class Articulo{
         private $linkbd;
-        /** @var \App\Accounting\Voucher\VoucherKey the voucher insertComprobante() opened */
+        /** @var \Modules\Contabilidad\Comprobante\VoucherKey the voucher insertComprobante() opened */
         private $voucherKey;
         private $strCodigoArticulo;
         private $strCodigoGrupo;
@@ -159,7 +159,7 @@
                                             $arrDetalle[$i]['bodega'],
                                         );
                                     }
-                                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($this->voucherKey, $this->linkbd, (string) $strUsuario);
+                                    $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($this->voucherKey, $this->linkbd, (string) $strUsuario);
                                     if(!$resultadoComprobante['status']){
                                         $this->linkbd->rollback();
                                         $arrResponse = ["status"=>false,"msg"=>$resultadoComprobante['msg']];
@@ -358,8 +358,8 @@
          * VoucherStore.
          */
         public function insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado,$intConsecEntrada){
-            $this->voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $intTipoComprobante, (int) $intConsecutivo);
-            \App\Accounting\Voucher\LegacyVoucherDrafts::open($this->voucherKey, (string) $strFecha, (string) $strDescripcion);
+            $this->voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $intTipoComprobante, (int) $intConsecutivo);
+            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($this->voucherKey, (string) $strFecha, (string) $strDescripcion);
             return 1;
         }
         public function insertCompDetalleDeb($idComprobante,$cuenta,$tercero,$centro,$detalle,
@@ -371,7 +371,7 @@
             return $this->addCompDetalle($cuenta,$tercero,$centro,$detalle,$valorDeb,$valorCre,$codigo,$cantidad,$bodega);
         }
         private function addCompDetalle($cuenta,$tercero,$centro,$detalle,$valorDeb,$valorCre,$codigo,$cantidad,$bodega){
-            \App\Accounting\Voucher\LegacyVoucherDrafts::get($this->voucherKey)->add(\App\Accounting\Voucher\VoucherLine::of(
+            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($this->voucherKey)->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
                 (string) $cuenta,
                 (string) $tercero,
                 (string) $centro,

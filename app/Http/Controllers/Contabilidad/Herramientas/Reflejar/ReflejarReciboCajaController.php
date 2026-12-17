@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use App\Accounting\Reflection\CashReceipt\CashReceiptReflector;
-use App\Accounting\Reflection\CashReceipt\ReflectedReceiptPdf;
-use App\Accounting\Reflection\CashReceipt\ReflectedReceiptRepository;
-use App\Accounting\UserFiscalYear;
+use Modules\Contabilidad\Reflejo\ReciboCaja\CashReceiptReflector;
+use Modules\Contabilidad\Reflejo\ReciboCaja\ReflectedReceiptPdf;
+use Modules\Contabilidad\Reflejo\ReciboCaja\ReflectedReceiptRepository;
+use Modules\Contabilidad\UserFiscalYear;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -18,7 +18,7 @@ use App\Storage\Branding;
  * Contabilidad > Herramientas > Reflejar documentos > Recibos de caja:
  * writes the voucher (type 5) of a cash receipt again from the receipt.
  * Replaces cont-recibocaja-reflejar.php, which now forwards here; the
- * receipt is read by App\Accounting\Reflection\CashReceipt\
+ * receipt is read by Modules\Contabilidad\Reflejo\ReciboCaja\
  * ReflectedReceiptRepository and booked by CashReceiptReflector as the
  * legacy page booked it. This controller only reads the request and
  * answers.

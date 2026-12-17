@@ -6,7 +6,7 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;

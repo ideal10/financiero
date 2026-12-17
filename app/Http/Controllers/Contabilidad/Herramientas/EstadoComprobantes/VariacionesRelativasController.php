@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\RelativeVariations\AccountNoteRepository;
-use App\Accounting\RelativeVariations\RelativeVariationsCalculator;
-use App\Accounting\RelativeVariations\RelativeVariationsCriteria;
-use App\Accounting\RelativeVariations\RelativeVariationsRequest;
-use App\Accounting\RelativeVariations\RelativeVariationsSpreadsheet;
-use App\Accounting\RelativeVariations\ReportingPeriod;
-use App\Accounting\UserFiscalYear;
+use Modules\Contabilidad\VariacionesRelativas\AccountNoteRepository;
+use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsCalculator;
+use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsCriteria;
+use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsRequest;
+use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsSpreadsheet;
+use Modules\Contabilidad\VariacionesRelativas\ReportingPeriod;
+use Modules\Contabilidad\UserFiscalYear;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Variaciones relativas. Replaces cont-variacionesRelativas.php, which now
  * forwards here, and its notes window (notascontabilidad.php) and Excel
  * (cont-var_trimestra_relativas_excel.php); the rows come from
- * App\Accounting\RelativeVariations, which reproduces the legacy screen.
+ * Modules\Contabilidad\VariacionesRelativas, which reproduces the legacy screen.
  * This controller only reads the request and answers.
  */
 class VariacionesRelativasController extends Controller

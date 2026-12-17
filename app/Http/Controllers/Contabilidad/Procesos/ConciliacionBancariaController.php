@@ -8,16 +8,16 @@ use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
 use mysqli_sql_exception;
-use App\Accounting\BankReconciliation\ClosedReconciliation;
-use App\Accounting\BankReconciliation\ReconciliationCalculator;
-use App\Accounting\BankReconciliation\ReconciliationClosing;
-use App\Accounting\BankReconciliation\ReconciliationCriteria;
-use App\Accounting\BankReconciliation\ReconciliationEntry;
-use App\Accounting\BankReconciliation\ReconciliationExport;
-use App\Accounting\BankReconciliation\ReconciliationPdf;
-use App\Accounting\BankReconciliation\ReconciliationRecorder;
-use App\Accounting\BankReconciliation\ReconciliationRepository;
-use App\Accounting\BankReconciliation\ReconciliationSpreadsheet;
+use Modules\Contabilidad\ConciliacionBancaria\ClosedReconciliation;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationCalculator;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationClosing;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationCriteria;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationEntry;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationExport;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationPdf;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationRecorder;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationRepository;
+use Modules\Contabilidad\ConciliacionBancaria\ReconciliationSpreadsheet;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Contabilidad > Procesos > Conciliación bancaria. Replaces
  * cont-conciliacionNuevo.php, which now forwards here, and the
  * contabilidad_vue/procesos controllers it called; the logic lives in
- * App\Accounting\BankReconciliation, which reproduces the legacy screen
+ * Modules\Contabilidad\ConciliacionBancaria, which reproduces the legacy screen
  * (see docs/es/conciliacion-bancaria.md). This controller only reads the
  * request and answers.
  */

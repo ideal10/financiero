@@ -580,7 +580,7 @@ trait ObligacionesConsultasTrait
      * Annuls the obligation, restores the RP balance and annuls its type 11
      * voucher (header and lines, through VoucherStore, for $strUsuario).
      *
-     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite
      */
     public function anularOrden(int $id, string $strUsuario = ""){
         $orden = $this->selectOrden($id);
@@ -611,11 +611,11 @@ trait ObligacionesConsultasTrait
         $this->restaurarSaldoRpOrden($orden, $detalles);
 
         $con = \App\Database::mysqli();
-        $key = new \App\Accounting\Voucher\VoucherKey((int) $this->tipoComprobante, $id);
-        if(new \App\Accounting\Voucher\VoucherReader($con)->activeHeaderExists($key)){
-            new \App\Accounting\Voucher\VoucherStore($con)->annul(
+        $key = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->tipoComprobante, $id);
+        if(new \Modules\Contabilidad\Comprobante\VoucherReader($con)->activeHeaderExists($key)){
+            new \Modules\Contabilidad\Comprobante\VoucherStore($con)->annul(
                 $key,
-                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
             );
         }
 

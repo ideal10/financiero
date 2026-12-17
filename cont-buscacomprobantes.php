@@ -638,9 +638,9 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
         if ($_POST['estadoc'] != "ANULADO") {
             /* Annulled through VoucherStore: header and lines, closed period, closed bank reconciliation. */
             try {
-                (new \App\Accounting\Voucher\VoucherStore($linkbd))->annul(new \App\Accounting\Voucher\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']), \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
-                $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+                (new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->annul(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']), \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite | \InvalidArgumentException $e) {
+                $mensajeError = $e instanceof \Modules\Contabilidad\Comprobante\InvalidVoucherWrite ? $e->getMessage() : \Modules\Contabilidad\Comprobante\VoucherStore::NOT_FOUND;
                 echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
             }
         } else {
@@ -1027,17 +1027,17 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                     $fechaf = $_POST['fecha'];
                     try {
                         if ($_POST['estado'] == '0') {
-                            throw new \App\Accounting\Voucher\InvalidVoucherWrite(\App\Accounting\Voucher\VoucherChangeRules::ANNULLED_OR_REVERSED);
+                            throw new \Modules\Contabilidad\Comprobante\InvalidVoucherWrite(\Modules\Contabilidad\Comprobante\VoucherChangeRules::ANNULLED_OR_REVERSED);
                         }
                         $voucherLines = [];
                         for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-                            $voucherLines[] = \App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
+                            $voucherLines[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
                         }
-                        (new \App\Accounting\Voucher\VoucherStore($linkbd))->update(new \App\Accounting\Voucher\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']), (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                        (new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->update(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']), (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
                         echo "<script>despliegamodalm('visible','3','Se ha modificado el encabezado con Exito');</script>";
                         echo "<script>despliegamodalm('visible','3','Se ha modificado el comprobante con Exito ');</script>";
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
-                        $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite | \InvalidArgumentException $e) {
+                        $mensajeError = $e instanceof \Modules\Contabilidad\Comprobante\InvalidVoucherWrite ? $e->getMessage() : \Modules\Contabilidad\Comprobante\VoucherStore::NOT_FOUND;
                         echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }
                 } //**** fin validacion tipo comprobante
@@ -1061,11 +1061,11 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                     try {
                         $voucherLines = [];
                         for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-                            $voucherLines[] = \App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
+                            $voucherLines[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
                         }
-                        $voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
-                        $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
-                        $duplicado = $voucherStore->create((int) $_POST['tipocomprobante'], null, (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $voucherGuard);
+                        $voucherStore = new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd);
+                        $voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+                        $duplicado = $voucherStore->create((int) $_POST['tipocomprobante'], null, (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, $voucherGuard);
                         if ($_POST['estado'] == '0') {
                             $voucherStore->annul($duplicado->key, $voucherGuard);
                         }
@@ -1079,9 +1079,9 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
 												setTimeout (\"alert ('Duplicando');\", 8000);
 												document.form2.submit();
 											</script>";
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite | \InvalidArgumentException $e) {
                         $linkbd->rollback();
-                        $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+                        $mensajeError = $e instanceof \Modules\Contabilidad\Comprobante\InvalidVoucherWrite ? $e->getMessage() : \Modules\Contabilidad\Comprobante\VoucherStore::NOT_FOUND;
                         echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }
                 } //**** fin validacion tipo comprobante

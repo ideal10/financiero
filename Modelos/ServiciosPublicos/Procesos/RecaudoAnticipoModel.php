@@ -187,7 +187,7 @@ class RecaudoAnticipoModel extends Mysql {
      * Writes the advance payment's type 40 voucher (numbered as the payment) through
      * VoucherStore for $strUsuario.
      *
-     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
      */
     public function insertComprobante(int $recaudoAnticipoId, array $params, string $strUsuario) {
         $cuentaPago = $params['medio_pago'] == 'caja' ? $this->getCuentaCaja() : $params['banco'];
@@ -195,19 +195,19 @@ class RecaudoAnticipoModel extends Mysql {
         $cuentaAnticipo = $this->getCuentaAnticipos("SA", 10, $centroCostos);
 
         $lineas = [
-            \App\Accounting\Voucher\VoucherLine::of((string) $cuentaPago, (string) $params['documento_tercero'], (string) $centroCostos, "Recaudo por anticipo", (float) $params['total_abono'], 0.0),
-            \App\Accounting\Voucher\VoucherLine::of((string) $cuentaAnticipo, (string) $params['documento_tercero'], (string) $centroCostos, "Recaudo por anticipo", 0.0, (float) $params['total_abono']),
+            \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPago, (string) $params['documento_tercero'], (string) $centroCostos, "Recaudo por anticipo", (float) $params['total_abono'], 0.0),
+            \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaAnticipo, (string) $params['documento_tercero'], (string) $centroCostos, "Recaudo por anticipo", 0.0, (float) $params['total_abono']),
         ];
 
         $con = \App\Database::mysqli();
-        (new \App\Accounting\Voucher\VoucherStore($con))->create(
+        (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->create(
             (int) $this->tipoComprobante,
             $recaudoAnticipoId,
             (string) $params['fecha_recaudo'],
             "Pago por anticipo del usuario $params[codigo_usuario]",
             $lineas,
-            \App\Accounting\Voucher\HeaderTotals::DebitCredit,
-            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
+            \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
         );
         return true;
     }
@@ -360,13 +360,13 @@ class RecaudoAnticipoModel extends Mysql {
      * Annuls the payment's type 40 voucher (header and lines) through VoucherStore for
      * $strUsuario; a payment without an active voucher has nothing to annul.
      *
-     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the annulment is refused
+     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the annulment is refused
      */
     public function setEstadoComprobante($id, string $strUsuario) {
         $con = \App\Database::mysqli();
-        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $this->tipoComprobante, (int) $id);
-        if ((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)) {
-            (new \App\Accounting\Voucher\VoucherStore($con))->annul($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
+        $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->tipoComprobante, (int) $id);
+        if ((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($voucherKey)) {
+            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario));
         }
         return 1;
     }

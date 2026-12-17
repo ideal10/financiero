@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonCalculator;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonEntry;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonSpreadsheet;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherSource;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
+use Modules\Contabilidad\ComparacionRecibosCaja\CashReceiptVoucherComparisonCalculator;
+use Modules\Contabilidad\ComparacionRecibosCaja\CashReceiptVoucherComparisonEntry;
+use Modules\Contabilidad\ComparacionRecibosCaja\CashReceiptVoucherComparisonSpreadsheet;
+use Modules\Contabilidad\ComparacionRecibosCaja\CashReceiptVoucherSource;
+use Modules\Contabilidad\VoucherReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use App\Storage\Branding;
  * cont-recibocajasp-cont.php, which now forward here; the two screens are one,
  * told apart by the source (CashReceiptVoucherSource) their route renders and
  * their requests post as `fuente`. The rows come from
- * App\Accounting\CashReceiptVoucherComparison, which reproduces the legacy
+ * Modules\Contabilidad\ComparacionRecibosCaja, which reproduces the legacy
  * pages. This controller only reads the request and answers.
  */
 class CompararRecibosCajaContabilidadController extends Controller

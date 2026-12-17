@@ -7,15 +7,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\TrialBalance\TrialBalanceCalculator;
-use App\Accounting\TrialBalance\TrialBalancePdf;
-use App\Accounting\TrialBalance\TrialBalanceReport;
-use App\Accounting\TrialBalance\TrialBalanceRequest;
-use App\Accounting\TrialBalance\TrialBalanceResult;
-use App\Accounting\TrialBalance\TrialBalanceSource;
-use App\Accounting\TrialBalance\TrialBalanceSpreadsheet;
+use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceCalculator;
+use Modules\Contabilidad\BalancePrueba\TrialBalancePdf;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceReport;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceRequest;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceResult;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceSource;
+use Modules\Contabilidad\BalancePrueba\TrialBalanceSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -24,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Reportes > Balance de prueba NICSP. Replaces
  * cont-balancepruebanicsp.php; the numbers come from
- * App\Accounting\TrialBalance, which reproduces the legacy screen. This
+ * Modules\Contabilidad\BalancePrueba, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class BalancePruebaController extends Controller

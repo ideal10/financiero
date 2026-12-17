@@ -2,13 +2,13 @@
 
 namespace App\Treasury\PropertyTax\Accounting;
 
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherReader;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\HeaderTotals;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\VoucherKey;
+use Modules\Contabilidad\Comprobante\VoucherLine;
+use Modules\Contabilidad\Comprobante\VoucherReader;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use DateTime;
 use InvalidArgumentException;
 use mysqli;

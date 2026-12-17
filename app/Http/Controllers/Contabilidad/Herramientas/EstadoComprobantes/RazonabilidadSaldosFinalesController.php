@@ -7,10 +7,10 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\BalanceReasonableness\BalanceReasonablenessCalculator;
-use App\Accounting\BalanceReasonableness\BalanceReasonablenessRequest;
-use App\Accounting\BalanceReasonableness\BalanceReasonablenessSpreadsheet;
-use App\Accounting\CostCenterRepository;
+use Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessCalculator;
+use Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessRequest;
+use Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessSpreadsheet;
+use Modules\Contabilidad\CostCenterRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Razonabilidad saldos finales. Replaces cont-razonabilidadsaldofinal.php,
  * which now forwards here; the rows come from
- * App\Accounting\BalanceReasonableness, which reproduces the legacy screen.
+ * Modules\Contabilidad\RazonabilidadSaldos, which reproduces the legacy screen.
  * This controller only reads the request and answers.
  */
 class RazonabilidadSaldosFinalesController extends Controller

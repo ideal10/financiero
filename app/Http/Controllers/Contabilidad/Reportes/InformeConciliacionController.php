@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\BankReconciliation\BankReconciliationCalculator;
-use App\Accounting\BankReconciliation\BankReconciliationCriteria;
-use App\Accounting\BankReconciliation\BankReconciliationLine;
-use App\Accounting\BankReconciliation\BankReconciliationPdf;
-use App\Accounting\BankReconciliation\BankReconciliationRequest;
-use App\Accounting\BankReconciliation\BankReconciliationSpreadsheet;
+use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationCalculator;
+use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationCriteria;
+use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationLine;
+use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationPdf;
+use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationRequest;
+use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage;
@@ -22,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Contabilidad > Reportes > Informe Conciliación. Replaces
  * cont-buscaconciliacion.php, which now forwards here, and the
  * cont-conciliacionexcel.php and pdfreporteconciliacion.php exports it posted
- * to; the rows come from App\Accounting\BankReconciliation, which reproduces
+ * to; the rows come from Modules\Contabilidad\ConciliacionBancaria, which reproduces
  * the legacy screen. This controller only reads the request and answers.
  */
 class InformeConciliacionController extends Controller

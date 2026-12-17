@@ -2,7 +2,7 @@
 /**
  * RETIRED: the PDF of the legacy Libro diario, which printed the rows the
  * screen posted. The new screen (contabilidad/reportes/libro-diario) exports
- * it through App\Accounting\GeneralJournal\GeneralJournalPdf. Only
+ * it through Modules\Contabilidad\LibroDiario\GeneralJournalPdf. Only
  * cont-librodiario.php posted here, so the page is kept only as a record.
  * See docs/es/libros-oficiales.md.
  */

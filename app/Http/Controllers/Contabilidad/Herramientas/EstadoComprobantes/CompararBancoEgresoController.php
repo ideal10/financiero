@@ -6,17 +6,17 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCalculator;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\DisbursementComparison\DisbursementComparisonEntry;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCalculator;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonEntry;
+use Modules\Contabilidad\VoucherReportRequest;
 use App\Database;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación >
  * Comparar valor banco - egreso neto. Replaces cont-comparabancoegreso.php,
  * which now forwards here; the rows come from
- * App\Accounting\DisbursementComparison, which reproduces the legacy screen.
+ * Modules\Contabilidad\ComparacionBancoEgreso, which reproduces the legacy screen.
  * This controller only reads the request and answers.
  */
 class CompararBancoEgresoController extends Controller

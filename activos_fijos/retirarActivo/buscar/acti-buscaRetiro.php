@@ -47,7 +47,7 @@
                         $this->update($update_estado, ['S']);
                     }
 
-                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(77, (int) $consecutivo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(77, (int) $consecutivo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
                     if ($resultadoComprobante['status']) {
                         $this->commit();
                         $arrResponse = ["status"=>true];

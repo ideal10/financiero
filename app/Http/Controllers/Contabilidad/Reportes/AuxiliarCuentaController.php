@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\AccountLedger\AccountLedgerCalculator;
-use App\Accounting\AccountLedger\AccountLedgerCriteria;
-use App\Accounting\AccountLedger\AccountLedgerPdf;
-use App\Accounting\AccountLedger\AccountLedgerRequest;
-use App\Accounting\AccountLedger\AccountLedgerResult;
-use App\Accounting\AccountLedger\AccountLedgerSpreadsheet;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
+use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerCalculator;
+use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerCriteria;
+use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerPdf;
+use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerRequest;
+use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerResult;
+use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerSpreadsheet;
+use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\CostCenterRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -22,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Auxiliares > Auxiliar por cuenta. Replaces
  * cont-auxiliarcuenta.php, which now forwards here keeping its link contract
- * (`?cod=&fec=&fec1=`); the numbers come from App\Accounting\AccountLedger,
+ * (`?cod=&fec=&fec1=`); the numbers come from Modules\Contabilidad\AuxiliarCuenta,
  * which reproduces the legacy screen. This controller only reads the request
  * and answers.
  */

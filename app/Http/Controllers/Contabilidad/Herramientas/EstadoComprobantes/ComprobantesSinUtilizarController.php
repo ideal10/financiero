@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherNumberGaps\VoucherNumberGaps;
-use App\Accounting\VoucherNumberGaps\VoucherNumberGapsCalculator;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\ComprobantesSinUtilizar\VoucherNumberGaps;
+use Modules\Contabilidad\ComprobantesSinUtilizar\VoucherNumberGapsCalculator;
+use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -18,7 +18,7 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin utilizar. Replaces cont-compsinutilizar.php, which now
- * forwards here; the gaps come from App\Accounting\VoucherNumberGaps, which
+ * forwards here; the gaps come from Modules\Contabilidad\ComprobantesSinUtilizar, which
  * reproduces the legacy screen. This controller only reads the request and
  * answers.
  */

@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonCalculator;
-use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonEntry;
-use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonSpreadsheet;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
+use Modules\Contabilidad\ComparacionBancoEgresoNomina\PayrollDisbursementComparisonCalculator;
+use Modules\Contabilidad\ComparacionBancoEgresoNomina\PayrollDisbursementComparisonEntry;
+use Modules\Contabilidad\ComparacionBancoEgresoNomina\PayrollDisbursementComparisonSpreadsheet;
+use Modules\Contabilidad\VoucherReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -19,7 +19,7 @@ use App\Storage\Branding;
  * Contabilidad > Herramientas > Estado comprobantes > Comparación >
  * Comparar valor banco - egreso nómina neto. Replaces
  * cont-comparabancoegresonomina.php, which now forwards here; the rows come
- * from App\Accounting\PayrollDisbursementComparison, which reproduces the
+ * from Modules\Contabilidad\ComparacionBancoEgresoNomina, which reproduces the
  * legacy screen. This controller only reads the request and answers.
  */
 class CompararBancoEgresoNominaController extends Controller

@@ -408,8 +408,8 @@ date_default_timezone_set("America/Bogota");
 				//*********************CREACION DEL COMPROBANTE CONTABLE ***************************	
 				//***busca el consecutivo del comprobante contable
 				//***cabecera comprobante
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(24, (int) $consec);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(24, (int) $consec);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					//***** BUSQUEDA INGRESO ********
@@ -436,7 +436,7 @@ date_default_timezone_set("America/Bogota");
 									$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valordeb = 0;
 								}
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], 'CONPES ' . $_POST['dncoding'][$x], (float) str_replace(",", ".", (string) $valordeb), (float) str_replace(",", ".", (string) $valorcred)));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], 'CONPES ' . $_POST['dncoding'][$x], (float) str_replace(",", ".", (string) $valordeb), (float) str_replace(",", ".", (string) $valorcred)));
 								//echo "Conc: $sqlr <br>";
 							}
 							if ($_POST['dmovs'][$x] == 'D') {
@@ -448,16 +448,16 @@ date_default_timezone_set("America/Bogota");
 									$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valordeb = 0;
 								}
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], 'CONPES ' . $_POST['dncoding'][$x], (float) str_replace(",", ".", (string) $valordeb), (float) str_replace(",", ".", (string) $valorcred)));
+								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], 'CONPES ' . $_POST['dncoding'][$x], (float) str_replace(",", ".", (string) $valordeb), (float) str_replace(",", ".", (string) $valorcred)));
 								//echo "Conc: $sqlr <br>";
 							}
 						}
 					}
 				}
 				try {
-					$comprobanteGuardado = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					$comprobanteGuardado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 					echo "<input type='hidden' name='ncomp' value='$comprobanteGuardado->headerId'>";
-				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 					$comprobanteGuardado = null;
 					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible', '2', " . json_encode($e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

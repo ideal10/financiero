@@ -162,14 +162,14 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "UPDATE humnom_presupuestal SET estado='S' WHERE id_nom='$_POST[descod]'";
 				mysqli_query($linkbd, $sqlr);
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $_POST['descod']);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(4, (int) $_POST['descod']);
 				try {
-					if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-						(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+						(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 					}
 					$linkbd->commit();
 					echo "<script>despliegamodalm('visible','3','Se Deshizo la aprobaciÃ³n de la nomina NÂº:$_POST[descod]');</script>";
-				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible', '2', " . json_encode($e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 				}

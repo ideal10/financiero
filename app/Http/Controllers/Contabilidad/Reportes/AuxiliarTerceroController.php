@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCalculator;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCriteria;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsPdf;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsRequest;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsResult;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsSpreadsheet;
-use App\Accounting\ThirdPartySearch;
-use App\Accounting\UserFiscalYear;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsCalculator;
+use Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsCriteria;
+use Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsPdf;
+use Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsRequest;
+use Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsResult;
+use Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsSpreadsheet;
+use Modules\Contabilidad\ThirdPartySearch;
+use Modules\Contabilidad\UserFiscalYear;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Auxiliares > Auxiliar por tercero. Replaces
  * cont-auxiliartercero.php, which now forwards here; the numbers come from
- * App\Accounting\ThirdPartyMovements, which reproduces the legacy screen.
+ * Modules\Contabilidad\AuxiliarTercero, which reproduces the legacy screen.
  * This controller only reads the request and answers.
  */
 class AuxiliarTerceroController extends Controller

@@ -197,9 +197,9 @@ class RecaudoDoceModel extends Mysql
             $this->update($sqlFactura, ["S"]);
 
             $con = \App\Database::mysqli();
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey(30, (int) $consecutivo);
-            if ((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)) {
-                (new \App\Accounting\Voucher\VoucherStore($con))->annul($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
+            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(30, (int) $consecutivo);
+            if ((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($voucherKey)) {
+                (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario));
             }
 
             $this->commit();

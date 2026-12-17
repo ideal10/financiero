@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Cierre Predial y Bomberil now lives at
  * contabilidad/procesos/cierre-predial (app/Http/Controllers/Contabilidad/Procesos/CierrePredialController.php,
- * App\Accounting\PropertyTaxTransfer), which computes and saves the same voucher.
+ * Modules\Contabilidad\CierrePredial), which computes and saves the same voucher.
  * This page only forwards the menu option, old links and bookmarks there;
  * the code below is kept only as a record. See docs/es/cierre-predial.md.
  */

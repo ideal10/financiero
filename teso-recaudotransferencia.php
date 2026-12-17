@@ -618,9 +618,9 @@ $linkbd->set_charset("utf8");
 
 
 						/* The voucher (type 14, the collection's number) is written through VoucherStore, in one transaction with the collection: closed period, balance, unique number. */
-						$voucherKey = new \App\Accounting\Voucher\VoucherKey(14, (int) $_POST['idcomp']);
-						\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+						$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(14, (int) $_POST['idcomp']);
+						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+						$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
 
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 						echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
@@ -643,12 +643,12 @@ $linkbd->set_charset("utf8");
 											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
 
 											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
 
 											/* $fuenteIngreso = consularFuenteIngresos($rowi[2], $_POST['vigencia']);
 
@@ -675,14 +675,14 @@ $linkbd->set_charset("utf8");
 										if ($cuentaCont[2] == 'S') {
 											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
 
 											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 											$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[mediodepagosgr]' AND estado='S'";
 											$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
 											$rowMedioPago = ($resMedioPago ? mysqli_fetch_row($resMedioPago) : null);
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
 										}
 									}
 								}
@@ -690,10 +690,10 @@ $linkbd->set_charset("utf8");
 						}
 						/* A collection without accounting lines (it does not require accounting causation) gets no voucher. */
 						if ($draft->lines() === []) {
-							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 							$resultado = ['status' => true, 'msg' => ''];
 						} else {
-							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						}
 						if (!$resultado['status']) {
 							$linkbd->rollback();

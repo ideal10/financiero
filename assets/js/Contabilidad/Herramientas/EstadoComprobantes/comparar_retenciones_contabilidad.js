@@ -5,7 +5,7 @@
  * modes, which the entity's treasury parameters pick on the server (the view
  * draws the columns of its mode). The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php,
- * which computes it through App\Accounting\WithholdingComparison like the
+ * which computes it through Modules\Contabilidad\ComparacionRetenciones like the
  * legacy cont-comparacxp.php and cont-comparaegresocxp.php, and exports it to
  * Excel with the filters of the last Comparar. Opened with ?fecha=&fecha2= (as
  * the screen leaves its URL after Comparar) it compares right away.

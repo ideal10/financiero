@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherChangeRules;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\VoucherChangeRules;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 

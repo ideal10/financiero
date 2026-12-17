@@ -7,16 +7,16 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\GeneralLedger\GeneralLedgerCalculator;
-use App\Accounting\GeneralLedger\GeneralLedgerCriteria;
-use App\Accounting\GeneralLedger\GeneralLedgerCsv;
-use App\Accounting\GeneralLedger\GeneralLedgerPdf;
-use App\Accounting\GeneralLedger\GeneralLedgerRequest;
-use App\Accounting\GeneralLedger\GeneralLedgerResult;
-use App\Accounting\GeneralLedger\GeneralLedgerSpreadsheet;
-use App\Accounting\MonthRepository;
-use App\Accounting\UnlockedYearRepository;
+use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerCalculator;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerCriteria;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerCsv;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerPdf;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerRequest;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerResult;
+use Modules\Contabilidad\LibroMayor\GeneralLedgerSpreadsheet;
+use Modules\Contabilidad\MonthRepository;
+use Modules\Contabilidad\UnlockedYearRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -25,7 +25,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Reportes > Libros oficiales > Libro mayor y balances.
  * Replaces cont-mayorybalance.php, which now forwards here; the numbers
- * come from App\Accounting\GeneralLedger, which reproduces the legacy
+ * come from Modules\Contabilidad\LibroMayor, which reproduces the legacy
  * screen. This controller only reads the request and answers.
  */
 class LibroMayorController extends Controller

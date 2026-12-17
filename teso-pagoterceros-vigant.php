@@ -876,8 +876,8 @@
 								if ($numerorecaudos == 0) {
 
 									/* The payment and its voucher (type 15, written through VoucherStore) are saved together or not at all. */
-									$voucherKey = new \App\Accounting\Voucher\VoucherKey(15, (int) $_POST['idcomp']);
-									$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+									$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(15, (int) $_POST['idcomp']);
+									$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
 									$linkbd->begin_transaction();
 									try {
 									//************CREACION DEL COMPROBANTE CONTABLE ************************
@@ -908,11 +908,11 @@
 
 										$valorEgreso = (\App\LegacyNumber::of($_POST['totalDescuentos']) > 0) ? round(\App\LegacyNumber::of($_POST['dvalores'][$x]) - ((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['totalpago2'])) * \App\LegacyNumber::of($_POST['totalDescuentos'])), 2) : round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2);
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcontable'][$x], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], $_POST['concepto'] . ' - ' . $_POST['dndescuentos'][$x], (float) $valorEgreso, 0.0, ['cheque' => $_POST['ncheque'] . $_POST['ntransfe']]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['dcontable'][$x], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], $_POST['concepto'] . ' - ' . $_POST['dndescuentos'][$x], (float) $valorEgreso, 0.0, ['cheque' => $_POST['ncheque'] . $_POST['ntransfe']]));
 
 										//*** Cuenta BANCO **
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBanco, (string) $_POST['tercero'], (string) $_POST['dcc'][$x], $_POST['concepto'] . ' - ' . $_POST['dndescuentos'][$x], 0.0, (float) $valorEgreso, ['cheque' => $_POST['ncheque'] . $_POST['ntransfe']]));
+										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaBanco, (string) $_POST['tercero'], (string) $_POST['dcc'][$x], $_POST['concepto'] . ' - ' . $_POST['dndescuentos'][$x], 0.0, (float) $valorEgreso, ['cheque' => $_POST['ncheque'] . $_POST['ntransfe']]));
 
 										$tm = strlen($_POST['ddescuentos'][$x]);
 										$sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ({$_POST['idcomp']}, '" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "', '{$_POST['dtdescuentos'][$x]}', {$_POST['dvalores'][$x]}, '{$_POST['dcontable'][$x]}','S')";
@@ -969,23 +969,23 @@
 
 											if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 												if ($valorProcentaje <= 100) {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $nomDescuento, 0.0, (float) $valordes));
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $nomDescuento, (float) $valordes, 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $nomDescuento, 0.0, (float) $valordes));
+													$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $nomDescuento, (float) $valordes, 0.0));
 												}
 											}
 										}
 										$sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, " . $_POST['idcomp'] . ", '" . $_POST['ddesvaloresRet'][$x] . "', 'S')";
 										mysqli_query($linkbd, $sqlrRet);
 									}
-									\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 									$linkbd->commit();
-									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+									} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
 										$linkbd->rollback();
-										\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+										\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 										$voucherError = $e->getMessage();
 									} catch (\Throwable $e) {
 										$linkbd->rollback();
-										\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+										\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
 										throw $e;
 									}
 									if (isset($voucherError)) {

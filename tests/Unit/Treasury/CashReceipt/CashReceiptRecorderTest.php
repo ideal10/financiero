@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\CashReceipt;
 
 use AMS\ApiException;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\VoucherChangeRules;
+use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\Comprobante\VoucherChangeRules;
 use App\Audit\AuditContext;
 use App\Treasury\CashReceipt\CashReceipt;
 use App\Treasury\CashReceipt\CashReceiptCatalog;

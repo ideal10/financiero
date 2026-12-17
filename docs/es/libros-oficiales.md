@@ -57,7 +57,7 @@ página legacy.
 
 ### Cómo calcula
 
-Lo calcula `App\Accounting\GeneralLedger\GeneralLedgerCalculator` sobre los
+Lo calcula `Modules\Contabilidad\LibroMayor\GeneralLedgerCalculator` sobre los
 comprobantes activos (`estado = 1`) y solo con las líneas que tienen débito o
 crédito mayor que cero. Las cuentas se cortan a los dígitos del nivel. Para el
 mes escogido suma:
@@ -169,7 +169,7 @@ La página legacy no tenía esta opción.
 
 ### Cómo calcula
 
-Lo calcula `App\Accounting\GeneralJournal\GeneralJournalCalculator` con la
+Lo calcula `Modules\Contabilidad\LibroDiario\GeneralJournalCalculator` con la
 consulta legacy del orden por fecha:
 
 - comprobantes activos (`estado = 1`) con fecha en el mes, sin los tipos 7,
@@ -179,7 +179,7 @@ consulta legacy del orden por fecha:
   suma los montos.
 
 Los nombres de cuenta y tercero son los de `buscacuenta()` y `buscatercero()`
-(`App\Accounting\LegacyNames`); el del tipo de comprobante, el de
+(`Modules\Contabilidad\LegacyNames`); el del tipo de comprobante, el de
 `buscacomprobante()`.
 
 ### Errores de la lógica legacy que se conservaron
@@ -237,8 +237,8 @@ mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/GeneralLedger/` y
-`tests/Unit/Accounting/GeneralJournal/`) cubren cada regla y cada rareza sobre
+Los tests (`tests/Unit/Modules/Contabilidad/LibroMayor/` y
+`tests/Unit/Modules/Contabilidad/LibroDiario/`) cubren cada regla y cada rareza sobre
 una base desechable, más los filtros y las exportaciones.
 
 Además se ejecutó la lógica de las páginas legacy, con sus consultas y sus
@@ -268,13 +268,13 @@ san_juan, santa_rosalia y financiero):
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo del libro mayor | `app/Accounting/GeneralLedger/`: `GeneralLedgerCalculator`, `GeneralLedgerCriteria`, `GeneralLedgerBalance`, `GeneralLedgerLine`, `GeneralLedgerResult` |
+| Cálculo del libro mayor | `modules/Contabilidad/LibroMayor/`: `GeneralLedgerCalculator`, `GeneralLedgerCriteria`, `GeneralLedgerBalance`, `GeneralLedgerLine`, `GeneralLedgerResult` |
 | Filtros y exportaciones del libro mayor | `GeneralLedgerRequest`, `GeneralLedgerSpreadsheet`, `GeneralLedgerPdf`, `GeneralLedgerCsv` |
-| Cálculo del libro diario | `app/Accounting/GeneralJournal/`: `GeneralJournalCalculator`, `GeneralJournalCriteria`, `GeneralJournalOrder`, `GeneralJournalEntry`, `GeneralJournalResult` |
+| Cálculo del libro diario | `modules/Contabilidad/LibroDiario/`: `GeneralJournalCalculator`, `GeneralJournalCriteria`, `GeneralJournalOrder`, `GeneralJournalEntry`, `GeneralJournalResult` |
 | Filtros y exportaciones del libro diario | `GeneralJournalRequest`, `GeneralJournalSpreadsheet`, `GeneralJournalPdf`, `GeneralJournalCsv` |
-| Compartido | `App\Accounting\TrialBalance\Amount`, `App\Accounting\LegacyNames`, `App\Accounting\MonthRepository`, `App\Accounting\UnlockedYearRepository`, `App\Accounting\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\BalancePrueba\Amount`, `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\MonthRepository`, `Modules\Contabilidad\UnlockedYearRepository`, `Modules\Contabilidad\CostCenterRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/LibrosOficialesController.php`, `LibroMayorController.php`, `LibroDiarioController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/libros-oficiales/menu`, `libro-mayor`, `libro-diario` |
 | Vistas | `Vistas/Contabilidad/Reportes/LibrosOficiales/menu.php`, `LibroMayor/reporte.php`, `LibroDiario/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/libro_mayor.js` y `libro_diario.js` |
-| Tests | `tests/Unit/Accounting/GeneralLedger/`, `tests/Unit/Accounting/GeneralJournal/`, `tests/Unit/Accounting/UnlockedYearRepositoryTest.php` |
+| Tests | `tests/Unit/Modules/Contabilidad/LibroMayor/`, `tests/Unit/Modules/Contabilidad/LibroDiario/`, `tests/Unit/Modules/Contabilidad/UnlockedYearRepositoryTest.php` |

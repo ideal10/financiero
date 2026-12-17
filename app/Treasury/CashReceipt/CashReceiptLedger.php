@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\CashReceipt;
 
-use App\Accounting\Voucher\VoucherLine;
+use Modules\Contabilidad\Comprobante\VoucherLine;
 use App\Query;
 use mysqli;
 

@@ -2,7 +2,7 @@
 
 /**
  * RETIRED: Radicar destino de compra (Buscar, Crear and Ver) reads and writes
- * through App\Accounting\PurchaseDestination (PurchaseDestinationRepository,
+ * through Modules\Contabilidad\DestinoCompra (PurchaseDestinationRepository,
  * BudgetCommitmentRepository, PurchaseDestinationCatalog and
  * PurchaseDestinationEditor) instead. The MVC core still loads this model
  * for the RadicarDestino controller, so the file stays.

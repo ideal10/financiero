@@ -157,7 +157,7 @@
         
         //Anular en contabilidad: through VoucherStore, in one transaction with the payment's own reversal
         $linkbd->begin_transaction();
-        $annulment = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(30, (int) $consecRec), $linkbd, (string) $cedula);
+        $annulment = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(30, (int) $consecRec), $linkbd, (string) $cedula);
         if (! $annulment['status']) {
             $linkbd->rollback();
             $out["insertaBien"] = false;
@@ -580,19 +580,19 @@
                     try {
                         /* A payment without accounting lines gets no voucher, as the store refuses an empty one. */
                         if ($voucherLines !== []) {
-                        (new \App\Accounting\Voucher\VoucherStore($linkbd))->create(
+                        (new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->create(
                             (int) $tipoComprobante,
                             (int) $consecutivo,
                             $fecha,
                             $voucherConcept,
-                            array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $voucherLines),
-                            \App\Accounting\Voucher\HeaderTotals::Zero,
-                            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $cedula),
+                            array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\VoucherLine => \Modules\Contabilidad\Comprobante\VoucherLine::of(...$line), $voucherLines),
+                            \Modules\Contabilidad\Comprobante\HeaderTotals::Zero,
+                            \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $cedula),
                         );
                         }
                         $linkbd->commit();
                         $out['insertaBien'] = true;
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $linkbd->rollback();
                         $out['insertaBien'] = false;
                         $out['msg'] = $e->getMessage();

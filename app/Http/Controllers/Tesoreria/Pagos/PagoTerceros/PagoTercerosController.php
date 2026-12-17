@@ -262,7 +262,7 @@ class PagoTercerosController extends Controller
 
                     $this->model->commit();
 
-                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                     $this->model->rollback();
                     $arrResponse = array("status" => false,"msg" => "No se guardó el pago: ".$e->getMessage());
                 } catch (\Throwable $th) {
@@ -340,7 +340,7 @@ class PagoTercerosController extends Controller
                         $arrResponse = array("status" => true,"msg" => "Datos reflejados.");
 
                         $this->model->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $this->model->rollback();
                         $arrResponse = array("status" => false,"msg" => "No se reflejó el pago: ".$e->getMessage());
                     } catch (Exception $e) {
@@ -586,7 +586,7 @@ class PagoTercerosController extends Controller
                         HelperVarios::auditoria($request["consecutivo"], 'anular', "", $info);
 
                         $this->model->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
                         $this->model->rollback();
                         $arrResponse = array("status" => false,"msg" => "No se anuló el pago: ".$e->getMessage());
                     } catch (Exception $e) {

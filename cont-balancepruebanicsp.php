@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Balance de prueba NICSP now lives at
  * contabilidad/reportes/balance-prueba (app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php,
- * App\Accounting\TrialBalance), which gives the same numbers. This page only
+ * Modules\Contabilidad\BalancePrueba), which gives the same numbers. This page only
  * forwards the menu option, old links and bookmarks there; the code below is
  * kept only as a record. See docs/es/balance-prueba.md.
  */

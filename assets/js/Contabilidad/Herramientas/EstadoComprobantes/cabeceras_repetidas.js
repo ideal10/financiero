@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Cabeceras repetidas. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidasController.php,
- * which computes it through App\Accounting\VoucherIntegrityChecks like the
+ * which computes it through Modules\Contabilidad\IntegridadComprobantes like the
  * legacy cont-cabecerarepetida.php. Opened with ?fecha=&fecha2= (as the screen
  * leaves its URL after Buscar) it searches right away.
  */

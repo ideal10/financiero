@@ -7,15 +7,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\WarehouseTraceability\StockPurchaseTrace;
-use App\Accounting\WarehouseTraceability\StockPurchaseTraceCalculator;
-use App\Accounting\WarehouseTraceability\StockPurchaseTraceSpreadsheet;
-use App\Accounting\WarehouseTraceability\WarehouseEntryTrace;
-use App\Accounting\WarehouseTraceability\WarehouseEntryTraceCalculator;
-use App\Accounting\WarehouseTraceability\WarehouseEntryTraceSpreadsheet;
-use App\Accounting\WarehouseTraceability\WarehouseTraceabilityCriteria;
-use App\Accounting\WarehouseTraceability\WarehouseTraceabilityReport;
+use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\TrazabilidadAlmacen\StockPurchaseTrace;
+use Modules\Contabilidad\TrazabilidadAlmacen\StockPurchaseTraceCalculator;
+use Modules\Contabilidad\TrazabilidadAlmacen\StockPurchaseTraceSpreadsheet;
+use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseEntryTrace;
+use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseEntryTraceCalculator;
+use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseEntryTraceSpreadsheet;
+use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseTraceabilityCriteria;
+use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseTraceabilityReport;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -28,7 +28,7 @@ use App\Storage\Branding;
  * vue/cont-trazabilidadRadicados.php), which now forward here; the two
  * screens share the filters and the view, told apart by the report
  * (WarehouseTraceabilityReport) their route renders and their requests post
- * as `reporte`. The rows come from App\Accounting\WarehouseTraceability,
+ * as `reporte`. The rows come from Modules\Contabilidad\TrazabilidadAlmacen,
  * which reproduces the legacy endpoint. This controller only reads the
  * request and answers.
  */

@@ -11,7 +11,7 @@ use Throwable;
  * Saves a {{ entity }} as TODO (legacy page) did, in one transaction. List the
  * legacy quirks it keeps on purpose here, each with a test. Voucher rows
  * (`comprobante_cab`/`comprobante_det`) are written only through
- * App\Accounting\Voucher\VoucherStore.
+ * Modules\Contabilidad\Comprobante\VoucherStore.
  */
 final readonly class {{ class }}
 {

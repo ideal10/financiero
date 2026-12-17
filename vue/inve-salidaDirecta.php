@@ -422,8 +422,8 @@
             $sqlInventarioCabecera = "INSERT INTO almginventario (consec, fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, bodega1, bodega2, vigenciadoc, tercero, cod_dependencia) VALUES ('$consecutivo', '$fecha', '$tipoMovimiento', '06', $totalSalida, '$usuario', 'S', '$descripcion', '$bodega', '$bodega', '$vigencia', '$terceroDestino', '$codDependencia')";
             mysqli_query($linkbd, $sqlInventarioCabecera);        
 
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
-            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, (string) $descripcion);
+            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
+            $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fecha, (string) $descripcion);
             
             for($x = 0; $x < count((array) $_POST["detalles"]); $x++) {
                 
@@ -458,13 +458,13 @@
                 $extra = ['asset_number' => (float) $codigoArticulo, 'quantity' => (float) $cantidadSalida, 'warehouse_location' => (string) $bodega];
 
                 //ComprobanteDebito
-                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $codigoCuentaContable, (string) $nitEntidad, (string) $centroCostosArticulo, (string) $descripcion, (float) $valorTotal, 0.0, $extra));
+                $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $codigoCuentaContable, (string) $nitEntidad, (string) $centroCostosArticulo, (string) $descripcion, (float) $valorTotal, 0.0, $extra));
 
                 //ComprobanteCredito
-                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaContableArticulo, (string) $nitEntidad, (string) $centroCostosArticulo, (string) $descripcion, 0.0, (float) $valorTotal, $extra));
+                $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaContableArticulo, (string) $nitEntidad, (string) $centroCostosArticulo, (string) $descripcion, 0.0, (float) $valorTotal, $extra));
             }
 
-            $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $usuario);
+            $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $usuario);
             if ($resultadoComprobante['status']) {
                 $linkbd->commit();
                 $out['insertaBien'] = true;
@@ -579,8 +579,8 @@
             $sqlInveCab = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, vigenciadoc) VALUES ('$fecha', '4', '06', $total, '$usuario', 'S', '$descripcion', $consecutivo, '$vigencia')";
             
             /* The reversal voucher (type 2065, through VoucherStore) is written with the reversal in one transaction. */
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
-            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, $descripcion);
+            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
+            $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fecha, $descripcion);
 
             $sql_update = "UPDATE almginventario SET estado = 'R' WHERE tipomov = 2 AND tiporeg = '06' AND consec = $documento";
 
@@ -601,8 +601,8 @@
 
                 $valuesInve[] = "($consecutivo, '$codArticulo', $cantidad, $valorUnitario, $valorTotal, '$unidadMedida', '4', '06', '$bodega', '$cuentaCredito', '$cc', '$cuentaDebito')";
                 $extra = ['asset_number' => (float) $codArticulo, 'quantity' => (float) $cantidad, 'warehouse_location' => (string) $bodega];
-                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $nitEntidad, (string) $cc, $descripcion, 0.0, (float) $valorTotal, $extra));
-                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $nitEntidad, (string) $cc, $descripcion, (float) $valorTotal, 0.0, $extra));
+                $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCredito, (string) $nitEntidad, (string) $cc, $descripcion, 0.0, (float) $valorTotal, $extra));
+                $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $nitEntidad, (string) $cc, $descripcion, (float) $valorTotal, 0.0, $extra));
             }
 
             $sqlInve = "INSERT INTO almginventario_det (codigo, codart, cantidad_entrada, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES \n" . implode(",\n", $valuesInve);
@@ -612,7 +612,7 @@
             mysqli_query($linkbd, $sql_update);
             mysqli_query($linkbd, $sqlInve);
 
-            $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $usuario);
+            $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $usuario);
             if ($resultadoComprobante['status']) {
                 $linkbd->commit();
                 $out['respuesta'] = "0";

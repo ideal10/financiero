@@ -140,15 +140,15 @@ class PagoTercerosModel extends Mysql
     }
 
     /**
-     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite
      */
     private function guardarComprobante(string $strUsuario): void
     {
         $con = \App\Database::mysqli();
-        \App\Accounting\Voucher\LegacyVoucherDrafts::save(
-            new \App\Accounting\Voucher\VoucherKey((int) $this->comprobante, (int) $this->id),
+        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save(
+            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->comprobante, (int) $this->id),
             $con,
-            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
         );
     }
 
@@ -439,16 +439,16 @@ class PagoTercerosModel extends Mysql
      * Annuls the payment and its type 12 voucher (header and lines, through
      * VoucherStore, for $strUsuario).
      *
-     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite
      */
     public function delDatos($id, string $strUsuario = "")
     {
         $con = \App\Database::mysqli();
-        $key = new \App\Accounting\Voucher\VoucherKey((int) $this->comprobante, (int) $id);
-        if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($key)){
-            (new \App\Accounting\Voucher\VoucherStore($con))->annul(
+        $key = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->comprobante, (int) $id);
+        if((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($key)){
+            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul(
                 $key,
-                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
             );
         }
         $this->update("UPDATE tesopagoterceros SET estado =? WHERE id_pago = ? ", ["N", $id]);

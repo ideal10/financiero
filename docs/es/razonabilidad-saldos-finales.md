@@ -61,7 +61,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\BalanceReasonableness\BalanceReasonablenessCalculator`, con las
+`Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessCalculator`, con las
 consultas legacy tal cual, sobre los comprobantes activos (`estado = 1`) y las
 cuentas de `1` a `9999999999999`, cortadas al largo del quinto nivel activo de
 `nivelesctas` (9 dígitos en todas las entidades):
@@ -195,7 +195,7 @@ doble clic son los mismos que daba la página en PHP 7. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/BalanceReasonableness/`) cubren cada regla y
+Los tests (`tests/Unit/Modules/Contabilidad/RazonabilidadSaldos/`) cubren cada regla y
 cada rareza sobre una base desechable.
 
 Además se ejecutó la página legacy original en el contenedor de la
@@ -212,11 +212,11 @@ Excel a las columnas de la pantalla.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/BalanceReasonableness/`: `BalanceReasonablenessCalculator`, `BalanceReasonablenessCriteria`, `BalanceReasonablenessLine`, `BalanceReasonablenessResult` |
+| Cálculo | `modules/Contabilidad/RazonabilidadSaldos/`: `BalanceReasonablenessCalculator`, `BalanceReasonablenessCriteria`, `BalanceReasonablenessLine`, `BalanceReasonablenessResult` |
 | Filtros | `BalanceReasonablenessRequest` |
 | Excel | `BalanceReasonablenessSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/razonabilidad_saldos_finales.js` |
-| Tests | `tests/Unit/Accounting/BalanceReasonableness/` |
+| Tests | `tests/Unit/Modules/Contabilidad/RazonabilidadSaldos/` |

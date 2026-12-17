@@ -6,12 +6,12 @@
     require '../../../vendor/autoload.php';
 
     use AMS\PropertyTax;
-    use App\Accounting\ClosedPeriod;
-    use App\Accounting\Voucher\HeaderTotals;
-    use App\Accounting\Voucher\InvalidVoucherWrite;
-    use App\Accounting\Voucher\VoucherLine;
-    use App\Accounting\Voucher\VoucherStore;
-    use App\Accounting\Voucher\WriteGuard;
+    use Modules\Contabilidad\ClosedPeriod;
+    use Modules\Contabilidad\Comprobante\HeaderTotals;
+    use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+    use Modules\Contabilidad\Comprobante\VoucherLine;
+    use Modules\Contabilidad\Comprobante\VoucherStore;
+    use Modules\Contabilidad\Comprobante\WriteGuard;
 
     if (session_status() === PHP_SESSION_NONE) {
         /*ini_set('display_errors', '1');

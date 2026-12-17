@@ -2,8 +2,8 @@
 /**
  * RETIRED: the "Exportar Excel Ant" of the retired cont-auxiliarcuenta.php
  * and the Excel of the retired cont-auxiliarcuentas.php. The ledger screens
- * now build them with App\Accounting\AccountLedger\AccountLedgerSpreadsheet
- * and App\Accounting\AccountRangeLedger\AccountRangeLedgerSpreadsheet;
+ * now build them with Modules\Contabilidad\AuxiliarCuenta\AccountLedgerSpreadsheet
+ * and Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerSpreadsheet;
  * nothing posts here anymore.
  */
 	header("content-disposition: attachment;filename=auxiliarcuentas.xls");

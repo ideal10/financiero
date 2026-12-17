@@ -4,11 +4,11 @@ namespace App\Treasury\PropertyTax\Agreements;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\HeaderTotals;
+use Modules\Contabilidad\Comprobante\VoucherKey;
+use Modules\Contabilidad\Comprobante\VoucherLine;
+use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\TreasuryParameters;
 use Exception;

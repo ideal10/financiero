@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			/* The type 3 voucher is annulled through VoucherStore (header and lines estado 0, amounts kept), in the same transaction as the document. */
 			$linkbd->begin_transaction();
-			$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(3, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+			$resultadoAnulacion = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(3, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
 			if ($resultadoAnulacion['status']) {
 				//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'	
 				$sqlr = "UPDATE tesoindustria SET estado = 'N' WHERE id_industria = {$row[0]}";

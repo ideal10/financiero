@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
-use App\Accounting\PurchaseDestination\BudgetCommitmentRepository;
-use App\Accounting\PurchaseDestination\InvalidPurchaseDestination;
-use App\Accounting\PurchaseDestination\PurchaseDestinationCatalog;
-use App\Accounting\PurchaseDestination\PurchaseDestinationEditor;
-use App\Accounting\PurchaseDestination\PurchaseDestinationRepository;
-use App\Accounting\PurchaseDestination\PurchaseDestinationScreen;
-use App\Accounting\PurchaseDestination\PurchaseDestinationSearch;
-use App\Accounting\PurchaseDestination\PurchaseDestinationSpreadsheet;
+use Modules\Contabilidad\DestinoCompra\BudgetCommitmentRepository;
+use Modules\Contabilidad\DestinoCompra\InvalidPurchaseDestination;
+use Modules\Contabilidad\DestinoCompra\PurchaseDestinationCatalog;
+use Modules\Contabilidad\DestinoCompra\PurchaseDestinationEditor;
+use Modules\Contabilidad\DestinoCompra\PurchaseDestinationRepository;
+use Modules\Contabilidad\DestinoCompra\PurchaseDestinationScreen;
+use Modules\Contabilidad\DestinoCompra\PurchaseDestinationSearch;
+use Modules\Contabilidad\DestinoCompra\PurchaseDestinationSpreadsheet;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Procesos > Radicar destino de compra: Buscar, Crear and Ver.
  * The pages only read the request and answer the JSON their scripts read;
- * the data and the rules live in App\Accounting\PurchaseDestination.
+ * the data and the rules live in Modules\Contabilidad\DestinoCompra.
  */
 class RadicarDestinoController extends Controller
 {

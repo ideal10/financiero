@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\AccountRangeLedger\AccountRangeLedgerCalculator;
-use App\Accounting\AccountRangeLedger\AccountRangeLedgerRequest;
-use App\Accounting\AccountRangeLedger\AccountRangeLedgerResult;
-use App\Accounting\AccountRangeLedger\AccountRangeLedgerSpreadsheet;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
+use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerCalculator;
+use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerRequest;
+use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerResult;
+use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerSpreadsheet;
+use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\CostCenterRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Auxiliares > Auxiliar de varias cuentas. Replaces
  * cont-auxiliarcuentas.php, which now forwards here; the numbers come from
- * App\Accounting\AccountRangeLedger, which reproduces the legacy screen. This
+ * Modules\Contabilidad\AuxiliarCuentas, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class AuxiliarCuentasController extends Controller

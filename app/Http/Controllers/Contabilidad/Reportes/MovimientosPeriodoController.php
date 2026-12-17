@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\PeriodMovements\PeriodMovementsCalculator;
-use App\Accounting\PeriodMovements\PeriodMovementsCriteria;
-use App\Accounting\PeriodMovements\PeriodMovementsCsv;
-use App\Accounting\PeriodMovements\PeriodMovementsPdf;
-use App\Accounting\PeriodMovements\PeriodMovementsRequest;
-use App\Accounting\PeriodMovements\PeriodMovementsResult;
-use App\Accounting\PeriodMovements\PeriodMovementsSpreadsheet;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCalculator;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCriteria;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCsv;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsPdf;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsRequest;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsResult;
+use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -21,7 +21,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Auxiliares > Movimientos por periodo. Replaces
  * cont-auxiliarmovimientos.php, which now forwards here; the lines come from
- * App\Accounting\PeriodMovements, which reproduces the legacy screen. This
+ * Modules\Contabilidad\MovimientosPeriodo, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class MovimientosPeriodoController extends Controller
