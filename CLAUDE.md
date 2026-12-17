@@ -13,7 +13,7 @@ controller calls it; the old page is kept only as a retired record. Read
 deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > **Status.** The standard below is the target. Parts of it are not done yet
-> (the move of `App\<Modulo>`, existing queries on `illuminate/database`; the
+> (existing queries on `illuminate/database`; the
 > container, router, `illuminate/database`, the `Modules\` autoload and
 > `modules/` already exist): see "Adoption status" in [docs/architecture.md](docs/architecture.md).
 > Until they land, fix existing features where they are and ask before starting
@@ -71,15 +71,15 @@ database access was the removed `conectar_bd()` were deleted in December 2026;
 a page that still calls `conectar_bd()` or `mysql_*` in one branch but
 otherwise works through `conectar_v7()` stays as it is.
 
-### Existing `App\<Modulo>` code
+### Former `App\<Modulo>` code
 
-`app/Accounting`, `app/Treasury`, `app/Budget`, … hold business logic written
-before `modules/` existed (English names). It is transitional: it moves to
-`Modules\<Modulo>` module by module, with the Spanish names of the glossary
-([ADR 0001](docs/adr/0001-module-structure.md)); each move is a commit of its
-own with only the `git mv` and the name changes. Until a module has moved, new
-business code goes in `modules/`, a feature never straddles both, and a small
-fix stays where the feature is.
+The six business domains that lived in `app/` (`Accounting`, `Treasury`,
+`Budget`, `Planning`, `Contracting`, `Inventory`) moved to `Modules\<Modulo>`
+in December 2026, with the Spanish names of the glossary
+([ADR 0001](docs/adr/0001-module-structure.md)), through
+`php artisan modules:move` and `modules:verify`. Older commits, ADRs and
+reviews use the English names; `app/Console/Rename/Glossary.php` maps each
+old class to its new one.
 
 ## Commands
 

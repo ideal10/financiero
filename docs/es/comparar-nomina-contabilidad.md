@@ -201,7 +201,7 @@ impresos), estado y comprobante que abre.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionNomina/`: `PayrollVoucherComparisonCalculator`, `PayrollVoucherComparisonEntry`, `PayrollVoucherComparisonStatus`, `PayrollVoucherSource` |
+| Cálculo | `modules/Contabilidad/ComparacionNomina/`: `ComparacionNominaCalculator`, `ComparacionNominaEntry`, `ComparacionNominaStatus`, `ComparacionNominaSource` |
 | Excel | `modules/Contabilidad/ComparacionNomina/ComparacionNominaSpreadsheet.php` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente` y `estado`) |

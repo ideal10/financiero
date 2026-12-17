@@ -36,7 +36,7 @@ Tiene dos pantallas:
 
   **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
   la búsqueda (no solo la página), en el Excel de listados del sistema
-  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `CambioBancoSpreadsheet`):
   - Recaudos: recaudo, liquidación, medio de pago, cédula/NIT, tercero, fecha,
     valor, concepto y estado; los anulados y reversados salen en gris y fuera
     del total;
@@ -54,16 +54,16 @@ Tiene dos pantallas:
 
 | Regla | Dónde |
 |---|---|
-| Solo se cambia un recaudo **activo** (`estado = 'S'`). | `TransferCollectionBankDetails::changeBlocker()` |
-| Solo se cambia un recaudo **con situación de fondos** (CSF, `mediopago = '1'`, o vacío en los anteriores a 2019). Los SSF (`mediopago` `2` en adelante, de `tesomediodepago`: FONPET, ADRES, Ministerio de Educación, EMSA…) no entran a un banco: su comprobante va a una cuenta `19…` o `13…`. | `TransferCollectionBankDetails::changeBlocker()` |
-| El comprobante debe tener líneas en **una sola** cuenta bancaria (`1110…`). Si no tiene ninguna, el recaudo no entró a un banco (pasa con recaudos CSF de giros como los de ADRES); si tiene varias, no se sabe cuál cambiar. | `TransferCollectionBankDetails::changeBlocker()` |
-| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `TransferCollectionBankChangeRequest::fromInput()` |
-| La **causa** del cambio es obligatoria. | `TransferCollectionBankChangeRequest::fromInput()` |
+| Solo se cambia un recaudo **activo** (`estado = 'S'`). | `BancoRecaudoTransferenciaDetails::changeBlocker()` |
+| Solo se cambia un recaudo **con situación de fondos** (CSF, `mediopago = '1'`, o vacío en los anteriores a 2019). Los SSF (`mediopago` `2` en adelante, de `tesomediodepago`: FONPET, ADRES, Ministerio de Educación, EMSA…) no entran a un banco: su comprobante va a una cuenta `19…` o `13…`. | `BancoRecaudoTransferenciaDetails::changeBlocker()` |
+| El comprobante debe tener líneas en **una sola** cuenta bancaria (`1110…`). Si no tiene ninguna, el recaudo no entró a un banco (pasa con recaudos CSF de giros como los de ADRES); si tiene varias, no se sabe cuál cambiar. | `BancoRecaudoTransferenciaDetails::changeBlocker()` |
+| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `CambioBancoRecaudoTransferenciaRequest::fromInput()` |
+| La **causa** del cambio es obligatoria. | `CambioBancoRecaudoTransferenciaRequest::fromInput()` |
 | El **periodo** del recaudo debe estar abierto para el usuario. | `Modules\Contabilidad\PeriodoCerrado` |
-| Si el número de cuenta y la cuenta del comprobante ya son los de la cuenta elegida, no se guarda nada. | `TransferCollectionBankChangeRequest::changes()` |
+| Si el número de cuenta y la cuenta del comprobante ya son los de la cuenta elegida, no se guarda nada. | `CambioBancoRecaudoTransferenciaRequest::changes()` |
 | Un recaudo se puede cambiar **varias veces**, como en la página legacy. | — |
-| Si otra persona cambió el banco o el comprobante mientras tanto, no se guarda y se pide recargar. | `TransferCollectionBankChangeRepository::record()` |
-| Las escrituras (recaudo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `TransferCollectionBankChangeRepository::record()` (transacción) |
+| Si otra persona cambió el banco o el comprobante mientras tanto, no se guarda y se pide recargar. | `CambioBancoRecaudoTransferenciaRepository::record()` |
+| Las escrituras (recaudo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `CambioBancoRecaudoTransferenciaRepository::record()` (transacción) |
 
 La cuenta actual se toma de `tesobancosctas` por el número del recaudo. Hay
 recaudos CSF cuyo número no está registrado (en cubarral, 262 activos, 207 de
@@ -78,8 +78,8 @@ Guardar solo aparece cuando el usuario tiene `u` y el recaudo se puede cambiar.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/CambioBanco/`: `TransferCollectionBankChangeRepository`, `TransferCollectionBankChangeRecorder`, `TransferCollectionBankChangeRequest`, `TransferCollectionBankDetails`, `TransferCollectionSummary`, `TransferCollectionBankChangeRecord`, `TransferCollectionBankChangeAudit` |
-| Compartido | `BankChangeQueries` (filtros, conteo, página y nombre del tercero, también de recibos), `BankChangeSearch`, `BankAccountDirectory` (`active()`, `findByNumber()`), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
+| Dominio | `modules/Tesoreria/CambioBanco/`: `CambioBancoRecaudoTransferenciaRepository`, `CambioBancoRecaudoTransferenciaRecorder`, `CambioBancoRecaudoTransferenciaRequest`, `BancoRecaudoTransferenciaDetails`, `RecaudoTransferenciaSummary`, `CambioBancoRecaudoTransferenciaRecord`, `CambioBancoRecaudoTransferenciaAudit` |
+| Compartido | `CambioBancoQueries` (filtros, conteo, página y nombre del tercero, también de recibos), `CambioBancoSearch`, `CuentaBancariaDirectory` (`active()`, `findByNumber()`), `CuentaBancaria`, `InvalidCambioBanco`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoRecaudoTransferenciaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recaudos-transferencia/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/buscar.php` y `ver.php` |

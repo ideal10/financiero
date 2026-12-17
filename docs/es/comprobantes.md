@@ -13,16 +13,16 @@ están guardados no se reparan; se listan abajo para decidir después.
 ## Reglas
 
 Toda escritura pasa por estas reglas. Si alguna falla, se lanza
-`InvalidVoucherWrite` con el mensaje en español para mostrarlo al usuario y no
+`InvalidComprobanteWrite` con el mensaje en español para mostrarlo al usuario y no
 se escribe nada.
 
 1. **Cierre contable.** El usuario que escribe debe tener abierta cada fecha
    que se toca: la nueva y, al reflejar, editar, anular o borrar, también la
-   guardada (`ClosedPeriod`, dominio `PERMISO_MODIFICA_DOC`).
+   guardada (`PeriodoCerrado`, dominio `PERMISO_MODIFICA_DOC`).
    - Las pantallas pasan `$_SESSION['cedulausu']`:
-     `WriteGuard::forUser(new ClosedPeriod($con), $cedula)`.
+     `WriteGuard::forUser(new PeriodoCerrado($con), $cedula)`.
    - Los endpoints que llama AMS exigen `user_document` (la cédula del
-     usuario de AMS) y responden 422 si falta (`AmsUser::guard()`).
+     usuario de AMS) y responden 422 si falta (`UsuarioAms::guard()`).
    - La **única excepción** son los pagos electrónicos de AMS
      (`api/electronic-payment-voucher.php`,
      `api/ica-electronic-payment-voucher.php`):
@@ -40,7 +40,7 @@ se escribe nada.
    conserva los valores. No se borran líneas ni se ponen en cero.
 7. **Reversar** crea el tipo `original + 2000` con el mismo número y las
    líneas invertidas; el original queda activo y los dos se compensan.
-8. **Totales de cabecera** según el llamador (`HeaderTotals`): `Zero`,
+8. **Totales de cabecera** según el llamador (`CabeceraTotals`): `Zero`,
    `DebitCredit` (total 0, débito y crédito = sumas de las líneas) o `Full`
    (total = débitos).
 9. **Una transacción por operación.** Si el llamador ya abrió una en la misma
@@ -52,25 +52,25 @@ se escribe nada.
     `markReconciliationClosed()` y `clearReconciliationClosure()`; ver
     [conciliacion-bancaria.md](conciliacion-bancaria.md).
 
-Una prueba (`VoucherStoreIsTheOnlyWriterTest`) falla si algún archivo de
-`app/` o `api/` distinto de `VoucherStore.php` escribe en `comprobante_*`.
+Una prueba (`ComprobanteStoreIsTheOnlyWriterTest`) falla si algún archivo de
+`app/`, `modules/` o `api/` distinto de `ComprobanteStore.php` escribe en `comprobante_*`.
 
 ## Cómo usarla
 
 ### Código nuevo (`app/`, `api/`)
 
 ```php
-$store = new VoucherStore($con);
-$guard = WriteGuard::forUser(new ClosedPeriod($con), $userDocument);
+$store = new ComprobanteStore($con);
+$guard = WriteGuard::forUser(new PeriodoCerrado($con), $userDocument);
 
-$stored = $store->create(17, $number, $date, $concept, $lines, HeaderTotals::DebitCredit, $guard);
-$store->rewrite($key, $date, $concept, $lines, HeaderTotals::DebitCredit, $guard); // reflejar
+$stored = $store->create(17, $number, $date, $concept, $lines, CabeceraTotals::DebitCredit, $guard);
+$store->rewrite($key, $date, $concept, $lines, CabeceraTotals::DebitCredit, $guard); // reflejar
 $store->annul($key, $guard);
-$store->addReversal($key, $date, $concept, HeaderTotals::DebitCredit, $guard);
+$store->addReversal($key, $date, $concept, CabeceraTotals::DebitCredit, $guard);
 $store->reassignLines($key, $fromAccount, $toAccount, $guard);                     // cambio de banco
 ```
 
-Las lecturas van por `VoucherReader` (`activeHeader`, `activeHeaderExists`,
+Las lecturas van por `ComprobanteReader` (`activeHeader`, `activeHeaderExists`,
 `lines`).
 
 ### Pantallas legacy
@@ -83,9 +83,9 @@ completo.
 | `setComprobanteCab()` / `HelperContabilidad::setComprobanteCab()` | Abre el borrador; con `$reflejar` reemplaza el guardado |
 | `setComprobanteDet()` / `HelperContabilidad::setComprobanteDet()` | Agrega una línea por cuenta del concepto contable |
 | `guardarComprobante($tipo, $numero)` | Escribe el borrador para el usuario de la sesión; devuelve `['status', 'msg']` |
-| `LegacyVoucherDrafts::saveAll($con, $guard)` | Escribe todos los borradores abiertos (un documento con varios comprobantes) |
+| `LegacyComprobanteDrafts::saveAll($con, $guard)` | Escribe todos los borradores abiertos (un documento con varios comprobantes) |
 | `anularComprobante($tipo, $numero)` | Anula cabecera y líneas para el usuario de la sesión |
-| `LegacyVoucherDrafts::reflectForUser($key, $con, $cedula, $activo)` | Reflejar: reescribe el comprobante y, si el documento está anulado, lo anula (cabecera y líneas) en la misma transacción |
+| `LegacyComprobanteDrafts::reflectForUser($key, $con, $cedula, $activo)` | Reflejar: reescribe el comprobante y, si el documento está anulado, lo anula (cabecera y líneas) en la misma transacción |
 
 Una pantalla que llama `setComprobanteCab()` y no llama
 `guardarComprobante()` **no guarda el comprobante**. Si el documento se guarda
@@ -102,8 +102,8 @@ En Tesorería también pasan por la interfaz:
 | Archivo | Comprobante |
 |---|---|
 | `teso-editaconsignaciones.php` | Consignaciones (8) |
-| `teso-editaidentificar.php` (RETIRED) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificationAnnulment` (ver [identificar recaudo](identificar-recaudo.md)) |
-| `teso-editasinidentificar.php` (RETIRED) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `CollectionAnnulment` (ver [recaudo por clasificar](recaudo-por-clasificar.md)) |
+| `teso-editaidentificar.php` (RETIRED) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificacionAnnulment` (ver [identificar recaudo](identificar-recaudo.md)) |
+| `teso-editasinidentificar.php` (RETIRED) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `RecaudoAnnulment` (ver [recaudo por clasificar](recaudo-por-clasificar.md)) |
 | `teso-editarecaudotransferencia.php` | Recaudo por transferencia (14); antes escribía solo líneas, sin cabecera |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |

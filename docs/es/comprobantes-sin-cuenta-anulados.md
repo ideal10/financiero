@@ -135,8 +135,8 @@ sin cuenta; sus reglas están cubiertas además por los tests.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/InconsistenciasDetalle/`: `VoucherLineIssuesCalculator`, `VoucherLineIssuesEntry`, `VoucherLineIssuesResult` |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/InconsistenciasDetalle/`: `InconsistenciasDetalleCalculator`, `InconsistenciasDetalleEntry`, `InconsistenciasDetalleResult` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuentaController.php`, `ComprobantesAnuladosController.php` |
 | Rutas | `routes/contabilidad.php`: `.../comprobantes-sin-cuenta` y `.../comprobantes-anulados` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte.php`, `ComprobantesAnulados/reporte.php` |

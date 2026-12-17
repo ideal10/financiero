@@ -53,7 +53,7 @@ la funcionalidad; no copie sentencias `CREATE TABLE` entre clases de prueba.
 - Sin red ni `.env`: `tests/bootstrap.php` marca el entorno como cargado, así que
   cada prueba define las variables que necesita.
 - Las pruebas de arquitectura son bienvenidas donde una regla no debe retroceder
-  (por ejemplo `VoucherStoreIsTheOnlyWriterTest` falla si algo distinto escribe
+  (por ejemplo `ComprobanteStoreIsTheOnlyWriterTest` falla si algo distinto escribe
   `comprobante_*`).
 
 ## Ejecutar

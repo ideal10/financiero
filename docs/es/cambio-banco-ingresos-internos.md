@@ -35,7 +35,7 @@ Tiene dos pantallas:
 
   **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
   la búsqueda (no solo la página), en el Excel de listados del sistema
-  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `CambioBancoSpreadsheet`):
   - Recibos: recibo, liquidación, recaudado (caja o banco), cédula/NIT, tercero,
     fecha, valor, concepto y estado; los anulados y reversados salen en gris y
     fuera del total;
@@ -55,16 +55,16 @@ El concepto y el tercero salen de la liquidación del recibo (`tesosinrecaudos`)
 
 | Regla | Dónde |
 |---|---|
-| Solo se cambia un recibo **activo** (`estado = 'S'`). | `InternalIncomeReceiptDetails::changeBlocker()` |
-| Un recibo **recaudado por caja** no se cambia: no tiene banco. La página legacy tampoco podía guardarlo. | `InternalIncomeReceiptDetails::changeBlocker()` |
-| El comprobante debe tener líneas en la cuenta bancaria del recibo; si no, no se sabe qué líneas cambiar. | `InternalIncomeReceiptDetails::changeBlocker()` |
-| La cuenta nueva debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. La actual puede estar inactiva o no estar registrada. | `ReceiptBankChangeRequest::fromInput()` |
-| La **causa** del cambio es obligatoria. | `ReceiptBankChangeRequest::fromInput()` |
+| Solo se cambia un recibo **activo** (`estado = 'S'`). | `ReciboIngresoInternoDetails::changeBlocker()` |
+| Un recibo **recaudado por caja** no se cambia: no tiene banco. La página legacy tampoco podía guardarlo. | `ReciboIngresoInternoDetails::changeBlocker()` |
+| El comprobante debe tener líneas en la cuenta bancaria del recibo; si no, no se sabe qué líneas cambiar. | `ReciboIngresoInternoDetails::changeBlocker()` |
+| La cuenta nueva debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. La actual puede estar inactiva o no estar registrada. | `CambioBancoReciboRequest::fromInput()` |
+| La **causa** del cambio es obligatoria. | `CambioBancoReciboRequest::fromInput()` |
 | El **periodo** del recibo debe estar abierto para el usuario. | `Modules\Contabilidad\PeriodoCerrado` |
-| Si la cuenta es la misma, no se guarda nada. | `InternalIncomeBankChangeRecorder` |
+| Si la cuenta es la misma, no se guarda nada. | `CambioBancoIngresoInternoRecorder` |
 | Un recibo se puede cambiar **varias veces**, como en la página legacy. | — |
-| Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `InternalIncomeBankChangeRepository::record()` |
-| Las escrituras (recibo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `InternalIncomeBankChangeRepository::record()` (transacción) |
+| Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `CambioBancoIngresoInternoRepository::record()` |
+| Las escrituras (recibo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `CambioBancoIngresoInternoRepository::record()` (transacción) |
 
 Los permisos son los de la opción del menú **Cambio de Banco**
 (`teso-modificabancos`): `r` para buscar y ver, `u` para guardar. El botón
@@ -74,8 +74,8 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/CambioBanco/`: `InternalIncomeBankChangeRepository`, `InternalIncomeBankChangeRecorder`, `InternalIncomeReceiptDetails`, `InternalIncomeReceiptSummary`, `InternalIncomeBankChangeAudit` |
-| Compartido | `ReceiptBankChangeRequest` y `ReceiptBankChangeRecord` (de recibos de caja: el historial tiene las mismas columnas), `BankChangeQueries`, `BankChangeSearch`, `BankAccountDirectory`, `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
+| Dominio | `modules/Tesoreria/CambioBanco/`: `CambioBancoIngresoInternoRepository`, `CambioBancoIngresoInternoRecorder`, `ReciboIngresoInternoDetails`, `ReciboIngresoInternoSummary`, `CambioBancoIngresoInternoAudit` |
+| Compartido | `CambioBancoReciboRequest` y `CambioBancoReciboRecord` (de recibos de caja: el historial tiene las mismas columnas), `CambioBancoQueries`, `CambioBancoSearch`, `CuentaBancariaDirectory`, `CuentaBancaria`, `InvalidCambioBanco`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoIngresoInternoController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/ingresos-internos/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoIngresoInterno/buscar.php` y `ver.php` |

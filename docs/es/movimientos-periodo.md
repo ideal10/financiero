@@ -155,8 +155,8 @@ totales con los 14 dígitos que iban al PDF legacy y el CSV byte a byte.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/MovimientosPeriodo/`: `PeriodMovementsCalculator`, `PeriodMovementsCriteria`, `PeriodMovementsEntry`, `PeriodMovementsResult` |
-| Filtros y exportaciones | `PeriodMovementsRequest`, `PeriodMovementsSpreadsheet`, `PeriodMovementsPdf`, `PeriodMovementsCsv` |
+| Cálculo | `modules/Contabilidad/MovimientosPeriodo/`: `MovimientosPeriodoCalculator`, `MovimientosPeriodoCriteria`, `MovimientosPeriodoEntry`, `MovimientosPeriodoResult` |
+| Filtros y exportaciones | `MovimientosPeriodoRequest`, `MovimientosPeriodoSpreadsheet`, `MovimientosPeriodoPdf`, `MovimientosPeriodoCsv` |
 | Formato del Excel y del PDF | `App\Spreadsheet\ListingSpreadsheet`, `App\Pdf\ListingPdf` |
 | Compartido | `Modules\Contabilidad\LegacyNames` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/MovimientosPeriodoController.php` |

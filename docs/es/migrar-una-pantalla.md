@@ -35,7 +35,7 @@ lector/escritor, generadores de PDF y Excel, una excepción `Invalid…`. Reprod
 las consultas y reglas legacy, con las rarezas que decidió conservar. Escriba cada
 rareza en el docblock de la clase.
 
-Las escrituras de comprobantes pasan por `VoucherStore`; si la pantalla legacy
+Las escrituras de comprobantes pasan por `ComprobanteStore`; si la pantalla legacy
 escribía distinto (sin cierre de periodo, descuadrado), la regla es *corregir al
 escribir* y la diferencia va en la guía.
 
@@ -153,7 +153,7 @@ un enlace.
 - [ ] Rarezas legacy listadas; cada una conservada / corregida / descartada
 - [ ] La lógica solo en `modules/`; nada en `modules/` lee superglobales ni envía salida
 - [ ] Sentencias preparadas; HTML escapado; permiso en cada método del controlador
-- [ ] Escrituras de comprobantes por `VoucherStore`
+- [ ] Escrituras de comprobantes por `ComprobanteStore`
 - [ ] Pruebas por clase y por rareza conservada; suite en verde
 - [ ] Equivalencia comprobada en copias de inquilinos y escrita en el commit
 - [ ] El menú apunta a la ruta nueva; páginas viejas `RETIRED`, con reenvío o 410

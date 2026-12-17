@@ -32,14 +32,14 @@ medida que se baja; los totales y las exportaciones usan siempre todas.
 **Exportaciones** (recalculan el balance con los filtros del último
 **Generar**):
 
-- PDF (`TrialBalanceByThirdPartyPdf`, sobre el listado compartido
+- PDF (`BalancePruebaTercerosPdf`, sobre el listado compartido
   `ListingPdf`): horizontal, con el periodo y el nivel en el encabezado, el
   rango de cuentas y los centros de costo en recuadros, las cuentas en el
   orden de la pantalla, cada cuenta del nivel que tiene terceros como franja
   sobre ellos (documento, nombre, débitos y créditos), y los totales del
   reporte. Antes era el PDF del balance de prueba (`pdfbalance.php`), que
   listaba los terceros como si fueran cuentas;
-- Excel (`TrialBalanceByThirdPartySpreadsheet`, .xlsx, sobre el listado
+- Excel (`BalancePruebaTercerosSpreadsheet`, .xlsx, sobre el listado
   compartido `ListingSpreadsheet`): la entidad con su logo, el título y los
   filtros arriba; las cuentas mayores en negrilla, cada cuenta del nivel con
   terceros como franja y sus terceros debajo (sin saldo anterior ni final,
@@ -175,9 +175,9 @@ cuentas y totales.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/BalancePruebaTerceros/`: `TrialBalanceByThirdPartyCalculator`, `TrialBalanceByThirdPartyResult`, `TrialBalanceByThirdPartyEntry` |
-| Filtros, Excel y PDF | `TrialBalanceByThirdPartyRequest`, `TrialBalanceByThirdPartySpreadsheet`, `TrialBalanceByThirdPartyPdf` |
-| Compartido | `Modules\Contabilidad\BalancePrueba\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
+| Cálculo | `modules/Contabilidad/BalancePruebaTerceros/`: `BalancePruebaTercerosCalculator`, `BalancePruebaTercerosResult`, `BalancePruebaTercerosEntry` |
+| Filtros, Excel y PDF | `BalancePruebaTercerosRequest`, `BalancePruebaTercerosSpreadsheet`, `BalancePruebaTercerosPdf` |
+| Compartido | `Modules\Contabilidad\BalancePrueba\` (`BalancePruebaCalculator`, `BalancePruebaCriteria`, `BalancePruebaRequest`, `BalancePruebaPdf`), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
 | Vista | `Vistas/Contabilidad/Reportes/BalancePruebaTerceros/reporte.php` |

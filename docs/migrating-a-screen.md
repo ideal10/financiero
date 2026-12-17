@@ -35,7 +35,7 @@ PDF and Excel builders, an `Invalid…` exception. Reproduce the legacy queries
 and rules including the quirks you decided to keep. Write each quirk down in the
 class docblock.
 
-Voucher writes go through `VoucherStore`; if the legacy screen wrote vouchers
+Voucher writes go through `ComprobanteStore`; if the legacy screen wrote vouchers
 differently (no period lock, unbalanced), the rule is *correct on write*, and
 the difference goes in the guide.
 
@@ -149,7 +149,7 @@ a link changed.
 - [ ] Legacy oddities listed; each kept / fixed / dropped
 - [ ] Logic only in `modules/`; nothing in `modules/` reads superglobals or sends output
 - [ ] Prepared statements; HTML escaped; permission on every controller method
-- [ ] Voucher writes through `VoucherStore`
+- [ ] Voucher writes through `ComprobanteStore`
 - [ ] Tests per class and per kept quirk; suite green
 - [ ] Parity checked on tenant copies and written in the commit
 - [ ] Menu points to the new route; old pages `RETIRED`, forwarding or 410

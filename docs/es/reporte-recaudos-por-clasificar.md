@@ -60,12 +60,12 @@ El texto del estado:
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/RecaudoPorClasificar/`: `IdentificationReport` (la consulta y el estado), `IdentificationReportFilters` (fechas y estado), `IdentificationReportRow` (una fila y su texto de estado), `IdentificationReportSpreadsheet` (el Excel) |
+| Dominio | `modules/Tesoreria/RecaudoPorClasificar/`: `IdentificacionReport` (la consulta y el estado), `IdentificacionReportFilters` (fechas y estado), `IdentificacionReportRow` (una fila y su texto de estado), `IdentificacionReportSpreadsheet` (el Excel) |
 | Controlador | `app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php` |
 | Ruta | `routes/tesoreria.php`: `tesoreria/informes/recaudos-por-clasificar` |
 | Vista | `Vistas/Tesoreria/Informes/ReporteRecaudosPorClasificar/reporte.php` |
 | Vue | `assets/js/Tesoreria/Informes/reporte_recaudos_por_clasificar.js` |
-| Pruebas | `tests/Unit/Treasury/UnclassifiedCollection/IdentificationReport*Test.php` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/IdentificacionReport*Test.php` |
 
 ## Endpoints
 
@@ -91,7 +91,7 @@ SQL no estricto, como producción.
 
 Además, sobre copias locales de cinco bases se ejecutó la lógica legacy (la
 consulta, el cálculo del estado y el nombre del tercero, copiados tal cual de
-`teso-reporteidentificados.php`) y `IdentificationReport`, con los mismos
+`teso-reporteidentificados.php`) y `IdentificacionReport`, con los mismos
 filtros, y se compararon fila por fila: número, concepto, tercero, cuenta
 bancaria, fecha, valor, texto del estado y orden. Cada base se probó sin fechas,
 con cada año de 2014 a 2026 (1 de enero a 31 de diciembre), con solo fecha

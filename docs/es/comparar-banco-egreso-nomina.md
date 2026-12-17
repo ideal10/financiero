@@ -156,7 +156,7 @@ egresos de nómina reversados, que quedan cubiertos por los tests.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionBancoEgresoNomina/`: `PayrollDisbursementComparisonCalculator`, `PayrollDisbursementComparisonEntry`, `PayrollDisbursementComparisonStatus` |
+| Cálculo | `modules/Contabilidad/ComparacionBancoEgresoNomina/`: `ComparacionBancoEgresoNominaCalculator`, `ComparacionBancoEgresoNominaEntry`, `ComparacionBancoEgresoNominaStatus` |
 | Excel | `modules/Contabilidad/ComparacionBancoEgresoNomina/ComparacionBancoEgresoNominaSpreadsheet.php` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php` |

@@ -52,11 +52,12 @@ identifiers with AMS nomenclature for new code.
 
 ## Module glossary
 
-The business domains. Existing English `App\<Modulo>` folders map to the Spanish
-module they move to (see
-[Existing `App\<Modulo>` code](architecture.md#existing-appmodulo-code)).
+The business domains, and the English `App\<Modulo>` folders they moved from in
+December 2026 (see
+[Former `App\<Modulo>` code](architecture.md#former-appmodulo-code)).
+`app/Console/Rename/Glossary.php` maps every class.
 
-| Existing `App\` folder | `Modules\` name | Notes |
+| Former `App\` folder | `Modules\` name | Notes |
 |---|---|---|
 | `Accounting` | `Contabilidad` | |
 | `Treasury` | `Tesoreria` | |
@@ -67,11 +68,11 @@ module they move to (see
 | `Contracting` | `Contratacion` | |
 | `Inventory` | `Almacen` | The legacy menu and `app/Http/Controllers/Almacen` say *Almacén*; the stock and purchasing flows live there. `Inventario` is not used. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Purchase plan and its certificates |
-| `Home` | *open* | Home page and publications: business or kernel? |
-| `Users` | *open* | |
-| `Help` | *open* | Reads Ayuda from ideal-10.com |
-| `Audit` | *open* | |
-| `Navigation` | *open* | Menu and permissions; probably kernel |
+| `Home` | stays `App\Home` | Kernel, English: home page and publications |
+| `Users` | stays `App\Users` | Kernel, English |
+| `Help` | stays `App\Help` | Kernel, English: reads Ayuda from ideal-10.com |
+| `Audit` | stays `App\Audit` | Kernel, English |
+| `Navigation` | stays `App\Navigation` | Kernel, English: menu and permissions |
 
 Shared kernel names that stay English in `app/`: `Database`, `Query`, `Env`,
 `Request`, `Storage`, `Pdf`, `Spreadsheet`, `Http`, `Logging`, `Tenancy`,
@@ -83,7 +84,7 @@ Add entries as modules move; keep the table sorted.
 
 | Spanish (use in code) | Legacy / old English name | Notes |
 |---|---|---|
-| `Comprobante` | voucher | `VoucherStore` is renamed with its module |
+| `Comprobante` | voucher | `VoucherStore` became `ComprobanteStore`, `ClosedPeriod` `PeriodoCerrado`; `WriteGuard` keeps its name |
 | `Recaudo` | collection | A cash receipt of money received |
 | `Recaudo por clasificar` | unclassified collection | Money received whose concept is not yet known |
 | `Recibo de caja` | cash receipt | |
@@ -95,10 +96,6 @@ Add entries as modules move; keep the table sorted.
 
 ## Open items
 
-- Spanish names of the *open* rows above, decided when each is moved.
-- Whether `VoucherStore` and the other kernel-like accounting classes
-  (`ClosedPeriod`, `WriteGuard`) are renamed on move or keep English names as
-  accounting infrastructure.
 - Whether properties of value objects serialized to JSON for Vue (`toArray()`)
   keep the current English keys (`number`, `value`) or become Spanish. Vue files
   and tests read them today; changing them is a contract change, so decide

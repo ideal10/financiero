@@ -35,7 +35,7 @@ Tiene dos pantallas:
 
   **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
   la búsqueda (no solo la página), en el Excel de listados del sistema
-  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `CambioBancoSpreadsheet`):
   - Egresos: egreso, orden de pago (o nómina), cédula/NIT, tercero, fecha,
     valor, concepto y estado, con el total;
   - Cambios: egreso, orden de pago (o nómina), tercero, fechas del egreso y del
@@ -54,14 +54,14 @@ Son las de la página legacy, ahora en `Modules\Tesoreria\CambioBanco`:
 
 | Regla | Dónde |
 |---|---|
-| Un egreso se cambia **una sola vez**. Si ya tiene un registro en `tesoegresos_banco`, la pantalla lo muestra en solo lectura. | `DisbursementBankDetails::changeBlocker()`, y otra vez dentro de la transacción en `BankChangeRepository::record()` |
-| Solo se cambia un egreso **activo** (`estado = 'S'`). | `DisbursementBankDetails::changeBlocker()` |
-| La **causa** del cambio es obligatoria. | `BankChangeRequest::fromInput()` |
-| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), y para **cheque**, una cuenta **corriente**. | `PaymentMethod::accepts()`, `BankChangeRequest::fromInput()` |
+| Un egreso se cambia **una sola vez**. Si ya tiene un registro en `tesoegresos_banco`, la pantalla lo muestra en solo lectura. | `BancoEgresoDetails::changeBlocker()`, y otra vez dentro de la transacción en `CambioBancoRepository::record()` |
+| Solo se cambia un egreso **activo** (`estado = 'S'`). | `BancoEgresoDetails::changeBlocker()` |
+| La **causa** del cambio es obligatoria. | `CambioBancoRequest::fromInput()` |
+| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), y para **cheque**, una cuenta **corriente**. | `FormaPago::accepts()`, `CambioBancoRequest::fromInput()` |
 | El **periodo** del egreso debe estar abierto para el usuario (la misma consulta de `bloqueos()`: `dominios` `PERMISO_MODIFICA_DOC`). | `Modules\Contabilidad\PeriodoCerrado` |
-| Si no cambia ni la cuenta, ni la referencia, ni la forma de pago, no se guarda nada. | `BankChangeRequest::changes()` |
-| Las escrituras (egreso, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `BankChangeRepository::record()` (transacción) |
-| Todo cambio queda en la **auditoría** (Administración › Reportes › Auditoría). | `BankChangeAudit`, `App\Audit\AuditLog` |
+| Si no cambia ni la cuenta, ni la referencia, ni la forma de pago, no se guarda nada. | `CambioBancoRequest::changes()` |
+| Las escrituras (egreso, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `CambioBancoRepository::record()` (transacción) |
+| Todo cambio queda en la **auditoría** (Administración › Reportes › Auditoría). | `CambioBancoAudit`, `App\Audit\AuditLog` |
 
 Los permisos son los de la opción del menú **Cambio de Banco**
 (`teso-modificabancos`): `r` para buscar y ver, `u` para guardar. El botón
@@ -83,19 +83,19 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 
 Las clases de `Modules\Tesoreria\CambioBanco`:
 
-- `BankChangeSearch`: los filtros de la búsqueda (`buscar`, `tercero`,
+- `CambioBancoSearch`: los filtros de la búsqueda (`buscar`, `tercero`,
   `pagina`, `por_pagina`).
-- `BankChangeRepository`: todo el SQL, con sentencias preparadas. Los nombres de
+- `CambioBancoRepository`: todo el SQL, con sentencias preparadas. Los nombres de
   tablas y columnas legacy solo aparecen aquí y en los `fromRow()`.
-- `DisbursementSummary`, `BankChangeRecord`, `DisbursementBankDetails` y
-  `BankAccount`: los datos que muestra la pantalla, con nombres en inglés.
-- `BankChangeRequest`: el formulario validado.
-- `BankChangeRecorder`: aplica las reglas en orden y guarda.
-- `PaymentMethod`: cheque o transferencia.
-- `DisbursementBook`: egreso o egreso de nómina. Dice qué tablas y qué tipo de
+- `EgresoSummary`, `CambioBancoRecord`, `BancoEgresoDetails` y
+  `CuentaBancaria`: los datos que muestra la pantalla, con nombres en inglés.
+- `CambioBancoRequest`: el formulario validado.
+- `CambioBancoRecorder`: aplica las reglas en orden y guarda.
+- `FormaPago`: cheque o transferencia.
+- `TipoEgreso`: egreso o egreso de nómina. Dice qué tablas y qué tipo de
   comprobante usa el repositorio.
-- `InvalidBankChange`: un error que se le muestra al usuario tal cual (en español).
-- `BankChangeAudit`: arma la entrada de auditoría del cambio.
+- `InvalidCambioBanco`: un error que se le muestra al usuario tal cual (en español).
+- `CambioBancoAudit`: arma la entrada de auditoría del cambio.
 
 El patrón es el mismo de `Parametrización › Presupuesto › Plantillas de
 contratos` (`PlantillasContrato`). El controlador MVC solo pone la ruta, los
@@ -254,5 +254,5 @@ Las demás opciones ya siguen este camino dentro de `Modules\Tesoreria\CambioBan
 [recibos de caja](cambio-banco-recibos-caja.md),
 [recaudos por transferencia](cambio-banco-recaudos-transferencia.md) e
 [ingresos internos](cambio-banco-ingresos-internos.md). Cada una tiene su propio
-repositorio y comparte la búsqueda (`BankChangeQueries`, `BankChangeSearch`), las
-cuentas (`BankAccountDirectory`, `BankAccount`), `Pagination` y `ClosedPeriod`.
+repositorio y comparte la búsqueda (`CambioBancoQueries`, `CambioBancoSearch`), las
+cuentas (`CuentaBancariaDirectory`, `CuentaBancaria`), `Pagination` y `PeriodoCerrado`.
