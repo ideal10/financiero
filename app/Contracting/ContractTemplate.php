@@ -43,6 +43,6 @@ enum ContractTemplate: string
      */
     public function path(): string
     {
-        return "plantillas/{$this->value}.docx";
+        return "plantillas/{$this->value}.docx"; // @storage-path
     }
 }
