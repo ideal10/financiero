@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Unit\Console\Rename;
 
 use App\Console\Rename\Glossary;
+use App\Console\Rename\MovedClass;
+use App\Console\Rename\RenameMap;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * The glossary the module move is driven by: complete, unambiguous, valid
+ * The glossary the module move is driven by: complete (each class is in one
+ * of its places, before, between or after the two steps), unambiguous, valid
  * PSR-4, and "Spanish domain, English roles" (only the last word of a class
  * name is checked: `CatalogoCuentas` and `InconsistenciasDetalle` are screen
  * names, not translated roles).
@@ -48,18 +51,27 @@ final class GlossaryTest extends TestCase
     public function test_every_class_of_the_six_domains_is_mapped_and_nothing_else(): void
     {
         $root = dirname(__DIR__, 4);
-        $classes = [];
+        $left = [];
         foreach (array_keys(Glossary::MODULES) as $domain) {
+            if (! is_dir("{$root}/app/{$domain}")) {
+                continue;
+            }
             $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/app/{$domain}", RecursiveDirectoryIterator::SKIP_DOTS));
             foreach ($files as $file) {
                 if ($file->getExtension() === 'php') {
-                    $classes[] = 'App\\'.str_replace('/', '\\', substr($file->getPathname(), strlen("{$root}/app/"), -4));
+                    $left[] = 'App\\'.str_replace('/', '\\', substr($file->getPathname(), strlen("{$root}/app/"), -4));
                 }
             }
         }
-        sort($classes);
+        $this->assertSame([], array_values(array_diff($left, array_keys(Glossary::CLASSES))), 'classes in app/ the glossary does not map');
 
-        $this->assertSame($classes, array_keys(Glossary::CLASSES));
+        foreach (RenameMap::fromGlossary($root)->all() as $class) {
+            if ($class->isTest) {
+                continue;
+            }
+            $found = array_filter([$class->old, $class->moved, $class->new], fn (string $fqcn): bool => is_file($root.'/'.MovedClass::fileOf($fqcn)));
+            $this->assertNotSame([], $found, "{$class->old} is in none of its places (old, moved, renamed)");
+        }
     }
 
     public function test_targets_are_unique_by_fqcn_and_by_short_name(): void
