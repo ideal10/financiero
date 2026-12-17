@@ -24,7 +24,7 @@ final class RegistroContratoRepositoryTest extends TestCase
         $this->seedCdpDetail($con);
         $this->seedRegistration($con);
 
-        $registration = (new RegistroContratoRepository($con))->registration($this->print(), 'Admin Sistema');
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration($this->print(), 'Admin Sistema');
 
         $this->assertSame(['287', '12/11/2026', '371', '2026', 1500.0], [$registration->number, $registration->date, $registration->cdpNumber, $registration->fiscalYear, $registration->amount]);
         $this->assertSame(RegistroContrato::INVESTMENT, $registration->budgetType);
@@ -74,7 +74,7 @@ final class RegistroContratoRepositoryTest extends TestCase
         $this->seedRequest($con);
         $this->seedCdpDetail($con);
 
-        $registration = (new RegistroContratoRepository($con))->registration($this->print());
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration($this->print());
 
         $this->assertSame(['2.1.1.01.01.001-01-1.2.1.0.00', '190503001-2025000038879-1.2.4.3.03'], array_column($registration->items, 'code'));
         $this->assertSame([500.0, 1000.0], array_column($registration->items, 'value'));
@@ -87,7 +87,7 @@ final class RegistroContratoRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1);
         $this->seedCdpDetail($con);
 
-        $registration = (new RegistroContratoRepository($con))->registration($this->print());
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration($this->print());
 
         $this->assertSame(0, $registration->budgetType);
         $this->assertSame([500.0], array_column($registration->operatingLines, 'value'));
@@ -99,7 +99,7 @@ final class RegistroContratoRepositoryTest extends TestCase
         $con = $this->database();
         $this->seedCatalogs($con, itemFormat: 1);
 
-        $registration = (new RegistroContratoRepository($con))->registration($this->print(), 'Admin Sistema');
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration($this->print(), 'Admin Sistema');
 
         $this->assertEquals(new Signatory('ADMIN SISTEMA', ''), $registration->certifier);
         $this->assertSame('Admin Sistema', $registration->madeBy);
@@ -109,7 +109,7 @@ final class RegistroContratoRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        $registration = (new RegistroContratoRepository($con))->registration(new RegistroContratoPrintRequest('1', '2026-11-12', '', documentType: 2, contractType: 4, actNumber: '45', actDate: '2026-11-10'));
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration(new RegistroContratoPrintRequest('1', '2026-11-12', '', documentType: 2, contractType: 4, actNumber: '45', actDate: '2026-11-10'));
 
         $this->assertFalse($registration->isContract);
         $this->assertTrue($registration->isAdministrativeAct);
@@ -124,7 +124,7 @@ final class RegistroContratoRepositoryTest extends TestCase
         $this->seedCdpDetail($con);
         $this->seedRegistration($con);
 
-        $registration = (new RegistroContratoRepository($con))->registration(new RegistroContratoPrintRequest("x' OR '1'='1", '2026-11-12', "x' OR '1'='1"));
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration(new RegistroContratoPrintRequest("x' OR '1'='1", '2026-11-12', "x' OR '1'='1"));
 
         $this->assertSame([[], [], [], []], [$registration->scope, $registration->operatingLines, $registration->investmentLines, $registration->items]);
         $this->assertSame('', $registration->madeBy);
@@ -132,7 +132,8 @@ final class RegistroContratoRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $registration = (new RegistroContratoRepository($this->throwawayDatabase()))->registration($this->print(), 'Admin');
+        $registration = $this->throwawayDatabase();
+        $registration = (new RegistroContratoRepository($this->throwawayConnection()))->registration($this->print(), 'Admin');
 
         $this->assertSame([[], [], [], []], [$registration->scope, $registration->operatingLines, $registration->investmentLines, $registration->items]);
         $this->assertSame('Admin', $registration->madeBy);
