@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting\Registration;
+namespace Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
 use App\Query;
@@ -19,7 +19,7 @@ use RuntimeException;
  * prepared statement; a query that fails reads as no rows, as the legacy
  * page's did.
  */
-final class ContractRegistrationRepository
+final class RegistroContratoRepository
 {
     /** The CDP movement that creates it; reversals are not part of the registration. */
     private const string CREATION = '201';
@@ -43,7 +43,7 @@ final class ContractRegistrationRepository
      *                             certifies when the audit log does not
      *                             say who registered it
      */
-    public function registration(ContractRegistrationPrintRequest $print, string $printedBy = ''): ContractRegistration
+    public function registration(RegistroContratoPrintRequest $print, string $printedBy = ''): RegistroContrato
     {
         $fiscalYear = $print->fiscalYear();
         $requestId = (int) ($this->value('SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = ? AND vigencia = ?', [$print->cdpNumber, $fiscalYear], $print->cdpNumber !== '') ?? 0);
@@ -54,11 +54,11 @@ final class ContractRegistrationRepository
         $audit = $this->audit($print->number);
         $registeredBy = (string) ($audit['usuario'] ?? '');
         $registeredById = (string) ($audit['cedula'] ?? '');
-        $isContract = $print->documentType === ContractRegistrationPrintRequest::CONTRACT;
+        $isContract = $print->documentType === RegistroContratoPrintRequest::CONTRACT;
 
-        return new ContractRegistration(
+        return new RegistroContrato(
             number: $print->number,
-            date: ContractRegistrationPrintRequest::printedDate($print->date),
+            date: RegistroContratoPrintRequest::printedDate($print->date),
             cdpNumber: $print->cdpNumber,
             fiscalYear: $fiscalYear,
             amount: $print->amount,
@@ -67,11 +67,11 @@ final class ContractRegistrationRepository
             procurementMethod: $print->procurementMethod,
             budgetType: (int) ($this->value('SELECT tipo_presupuesto FROM plan_solicitud_cdp WHERE id = ?', [$requestId]) ?? 0),
             isContract: $isContract,
-            isAdministrativeAct: $print->documentType === ContractRegistrationPrintRequest::ADMINISTRATIVE_ACT,
+            isAdministrativeAct: $print->documentType === RegistroContratoPrintRequest::ADMINISTRATIVE_ACT,
             contractType: $isContract ? (self::CONTRACT_TYPES[$print->contractType] ?? 'Otro') : '',
             contractNumber: $print->contractNumber,
             actNumber: $print->actNumber,
-            actDate: ContractRegistrationPrintRequest::printedDate($print->actDate),
+            actDate: RegistroContratoPrintRequest::printedDate($print->actDate),
             durationMonths: $print->durationMonths,
             durationDays: $print->durationDays,
             hasGuarantees: $print->hasGuarantees,
@@ -155,7 +155,7 @@ final class ContractRegistrationRepository
      * @param  array<string, string>  $names
      * @return list<array{budgetType: string, expenseType: string, expenseDivision: string, expenseSubdivision: string, account: string, cpc: string, source: string, value: float}>
      */
-    private function operatingLines(ContractRegistrationPrintRequest $print, int $requestId, array &$names): array
+    private function operatingLines(RegistroContratoPrintRequest $print, int $requestId, array &$names): array
     {
         $rows = $this->rows("SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = ? AND indicador = ''", [$requestId]);
         if ($rows === []) {
@@ -207,7 +207,7 @@ final class ContractRegistrationRepository
      * @param  array<string, string>  $names
      * @return list<array{sector: string, program: string, subprogram: string, product: string, indicator: string, bpin: string, goal: string, source: string, account: string, value: float}>
      */
-    private function investmentLines(ContractRegistrationPrintRequest $print, int $requestId, array &$names): array
+    private function investmentLines(RegistroContratoPrintRequest $print, int $requestId, array &$names): array
     {
         $rows = $this->rows(
             "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta
@@ -268,7 +268,7 @@ final class ContractRegistrationRepository
      * @param  array<string, string>  $names
      * @return list<array{code: string, description: string, value: float}>
      */
-    private function items(ContractRegistrationPrintRequest $print, array $names): array
+    private function items(RegistroContratoPrintRequest $print, array $names): array
     {
         $rows = $this->rows(
             'SELECT cuenta, fuente, indicador_producto, bpim, meta, valor

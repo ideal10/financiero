@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting;
+namespace Modules\Contratacion;
 
 /**
  * The Word templates the contract registration fills in. Each tenant keeps
  * its own copy in its assets zone, under the file name the legacy clones
  * used (plantillas/<value>.docx).
  */
-enum ContractTemplate: string
+enum PlantillaContrato: string
 {
     /** Filled in by presupuesto_ccpet/registroContrato/controllers/registroActaInicio_controller.php. */
     case StartRecord = 'ACTA_DE_INICIO';

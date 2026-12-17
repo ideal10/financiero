@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting\Registration;
+namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
-use App\Contracting\Registration\ContractRegistration;
-use App\Contracting\Registration\ContractRegistrationPdf;
+use Modules\Contratacion\RegistroContrato\RegistroContrato;
+use Modules\Contratacion\RegistroContrato\RegistroContratoPdf;
 use App\Pdf\Issuer;
 use PHPUnit\Framework\TestCase;
 
-final class ContractRegistrationPdfTest extends TestCase
+final class RegistroContratoPdfTest extends TestCase
 {
     public function test_an_operating_registration_fits_one_page(): void
     {
-        $pdf = $this->pdf($this->registration(ContractRegistration::OPERATING, 1));
+        $pdf = $this->pdf($this->registration(RegistroContrato::OPERATING, 1));
 
         $pdf->render();
 
@@ -24,7 +24,7 @@ final class ContractRegistrationPdfTest extends TestCase
 
     public function test_long_scopes_and_breakdowns_flow_onto_more_pages(): void
     {
-        $pdf = $this->pdf($this->registration(ContractRegistration::INVESTMENT, 25));
+        $pdf = $this->pdf($this->registration(RegistroContrato::INVESTMENT, 25));
 
         $pdf->render();
 
@@ -33,28 +33,28 @@ final class ContractRegistrationPdfTest extends TestCase
 
     public function test_it_renders_both_budget_types_an_act_and_watermarks(): void
     {
-        $registration = $this->registration(ContractRegistration::BOTH, 3);
-        $pdf = new ContractRegistrationPdf(new Issuer('Municipio', '1'), $registration, null, 'jdoe', '10.0.0.1', ['/nonexistent/anulado.png']);
+        $registration = $this->registration(RegistroContrato::BOTH, 3);
+        $pdf = new RegistroContratoPdf(new Issuer('Municipio', '1'), $registration, null, 'jdoe', '10.0.0.1', ['/nonexistent/anulado.png']);
 
         $this->assertStringStartsWith('%PDF-', $pdf->render()->Output('', 'S'));
     }
 
     public function test_it_renders_an_empty_registration(): void
     {
-        $registration = new ContractRegistration('', '', '', '', 0.0, new Signatory('', ''));
-        $pdf = new ContractRegistrationPdf(new Issuer('', ''), $registration, '/nonexistent/logo.jpg');
+        $registration = new RegistroContrato('', '', '', '', 0.0, new Signatory('', ''));
+        $pdf = new RegistroContratoPdf(new Issuer('', ''), $registration, '/nonexistent/logo.jpg');
 
         $this->assertStringStartsWith('%PDF-', $pdf->render()->Output('', 'S'));
     }
 
-    private function pdf(ContractRegistration $registration): ContractRegistrationPdf
+    private function pdf(RegistroContrato $registration): RegistroContratoPdf
     {
         $issuer = new Issuer('Municipio de Prueba', '800000000', 'Calle 1', '3000000000', 'www.prueba.gov.co', 'hacienda@prueba.gov.co');
 
-        return new ContractRegistrationPdf($issuer, $registration, null, 'jdoe', '10.0.0.1');
+        return new RegistroContratoPdf($issuer, $registration, null, 'jdoe', '10.0.0.1');
     }
 
-    private function registration(int $budgetType, int $lineCount): ContractRegistration
+    private function registration(int $budgetType, int $lineCount): RegistroContrato
     {
         $scope = [];
         $operating = [];
@@ -87,7 +87,7 @@ final class ContractRegistrationPdfTest extends TestCase
             $items[] = ['code' => "2.1.2.01.01.003-1.2.1.0.0{$index}", 'description' => 'Maquinaria y equipo - 1.2.1.0.00 Ingresos corrientes de libre destinación', 'value' => 185000.0];
         }
 
-        return new ContractRegistration(
+        return new RegistroContrato(
             '287',
             '12/11/2026',
             '371',
@@ -97,8 +97,8 @@ final class ContractRegistrationPdfTest extends TestCase
             procurementPlan: '58',
             procurementMethod: 'MÍNIMA CUANTÍA',
             budgetType: $budgetType,
-            isContract: $budgetType !== ContractRegistration::BOTH,
-            isAdministrativeAct: $budgetType === ContractRegistration::BOTH,
+            isContract: $budgetType !== RegistroContrato::BOTH,
+            isAdministrativeAct: $budgetType === RegistroContrato::BOTH,
             contractType: 'Suministro y/o compraventa',
             contractNumber: 'MC-012',
             actNumber: '45',
@@ -112,8 +112,8 @@ final class ContractRegistrationPdfTest extends TestCase
             purpose: 'Suministro de papelería y útiles de oficina para las dependencias de la administración municipal',
             paymentTerms: 'Un pago contra entrega, previa certificación del supervisor',
             scope: $scope,
-            operatingLines: $budgetType === ContractRegistration::INVESTMENT ? [] : $operating,
-            investmentLines: $budgetType === ContractRegistration::OPERATING ? [] : $investment,
+            operatingLines: $budgetType === RegistroContrato::INVESTMENT ? [] : $operating,
+            investmentLines: $budgetType === RegistroContrato::OPERATING ? [] : $investment,
             items: $items,
             madeBy: 'Carlos hernan vega murcia',
         );

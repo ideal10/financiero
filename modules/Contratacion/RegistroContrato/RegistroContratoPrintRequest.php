@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting\Registration;
+namespace Modules\Contratacion\RegistroContrato;
 
 /**
  * What the contract registration screens (ccp-registroContrato*) post to
  * print a registration: the fields shown on screen, as the user sees them.
  */
-final readonly class ContractRegistrationPrintRequest
+final readonly class RegistroContratoPrintRequest
 {
     public const int CONTRACT = 1;
 
