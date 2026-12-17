@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting\Registration;
+namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
-use App\Contracting\Registration\ContractRegistration;
+use Modules\Contratacion\RegistroContrato\RegistroContrato;
 use PHPUnit\Framework\TestCase;
 
-final class ContractRegistrationTest extends TestCase
+final class RegistroContratoTest extends TestCase
 {
     public function test_it_adds_up_the_scope_and_the_items(): void
     {
-        $registration = new ContractRegistration(
+        $registration = new RegistroContrato(
             '1',
             '',
             '1',

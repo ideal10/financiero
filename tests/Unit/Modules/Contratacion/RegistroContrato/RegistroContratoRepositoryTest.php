@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting\Registration;
+namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
-use App\Contracting\Registration\ContractRegistration;
-use App\Contracting\Registration\ContractRegistrationPrintRequest;
-use App\Contracting\Registration\ContractRegistrationRepository;
+use Modules\Contratacion\RegistroContrato\RegistroContrato;
+use Modules\Contratacion\RegistroContrato\RegistroContratoPrintRequest;
+use Modules\Contratacion\RegistroContrato\RegistroContratoRepository;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
 
-final class ContractRegistrationRepositoryTest extends TestCase
+final class RegistroContratoRepositoryTest extends TestCase
 {
     use ThrowawayDatabase;
 
@@ -24,10 +24,10 @@ final class ContractRegistrationRepositoryTest extends TestCase
         $this->seedCdpDetail($con);
         $this->seedRegistration($con);
 
-        $registration = (new ContractRegistrationRepository($con))->registration($this->print(), 'Admin Sistema');
+        $registration = (new RegistroContratoRepository($con))->registration($this->print(), 'Admin Sistema');
 
         $this->assertSame(['287', '12/11/2026', '371', '2026', 1500.0], [$registration->number, $registration->date, $registration->cdpNumber, $registration->fiscalYear, $registration->amount]);
-        $this->assertSame(ContractRegistration::INVESTMENT, $registration->budgetType);
+        $this->assertSame(RegistroContrato::INVESTMENT, $registration->budgetType);
         $this->assertTrue($registration->isContract);
         $this->assertFalse($registration->isAdministrativeAct);
         $this->assertSame(['Prestación de servicios', 'CPS-165', '10/11/2026'], [$registration->contractType, $registration->contractNumber, $registration->actDate]);
@@ -74,7 +74,7 @@ final class ContractRegistrationRepositoryTest extends TestCase
         $this->seedRequest($con);
         $this->seedCdpDetail($con);
 
-        $registration = (new ContractRegistrationRepository($con))->registration($this->print());
+        $registration = (new RegistroContratoRepository($con))->registration($this->print());
 
         $this->assertSame(['2.1.1.01.01.001-01-1.2.1.0.00', '190503001-2025000038879-1.2.4.3.03'], array_column($registration->items, 'code'));
         $this->assertSame([500.0, 1000.0], array_column($registration->items, 'value'));
@@ -87,7 +87,7 @@ final class ContractRegistrationRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1);
         $this->seedCdpDetail($con);
 
-        $registration = (new ContractRegistrationRepository($con))->registration($this->print());
+        $registration = (new RegistroContratoRepository($con))->registration($this->print());
 
         $this->assertSame(0, $registration->budgetType);
         $this->assertSame([500.0], array_column($registration->operatingLines, 'value'));
@@ -99,7 +99,7 @@ final class ContractRegistrationRepositoryTest extends TestCase
         $con = $this->database();
         $this->seedCatalogs($con, itemFormat: 1);
 
-        $registration = (new ContractRegistrationRepository($con))->registration($this->print(), 'Admin Sistema');
+        $registration = (new RegistroContratoRepository($con))->registration($this->print(), 'Admin Sistema');
 
         $this->assertEquals(new Signatory('ADMIN SISTEMA', ''), $registration->certifier);
         $this->assertSame('Admin Sistema', $registration->madeBy);
@@ -109,7 +109,7 @@ final class ContractRegistrationRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        $registration = (new ContractRegistrationRepository($con))->registration(new ContractRegistrationPrintRequest('1', '2026-11-12', '', documentType: 2, contractType: 4, actNumber: '45', actDate: '2026-11-10'));
+        $registration = (new RegistroContratoRepository($con))->registration(new RegistroContratoPrintRequest('1', '2026-11-12', '', documentType: 2, contractType: 4, actNumber: '45', actDate: '2026-11-10'));
 
         $this->assertFalse($registration->isContract);
         $this->assertTrue($registration->isAdministrativeAct);
@@ -124,7 +124,7 @@ final class ContractRegistrationRepositoryTest extends TestCase
         $this->seedCdpDetail($con);
         $this->seedRegistration($con);
 
-        $registration = (new ContractRegistrationRepository($con))->registration(new ContractRegistrationPrintRequest("x' OR '1'='1", '2026-11-12', "x' OR '1'='1"));
+        $registration = (new RegistroContratoRepository($con))->registration(new RegistroContratoPrintRequest("x' OR '1'='1", '2026-11-12', "x' OR '1'='1"));
 
         $this->assertSame([[], [], [], []], [$registration->scope, $registration->operatingLines, $registration->investmentLines, $registration->items]);
         $this->assertSame('', $registration->madeBy);
@@ -132,20 +132,20 @@ final class ContractRegistrationRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $registration = (new ContractRegistrationRepository($this->throwawayDatabase()))->registration($this->print(), 'Admin');
+        $registration = (new RegistroContratoRepository($this->throwawayDatabase()))->registration($this->print(), 'Admin');
 
         $this->assertSame([[], [], [], []], [$registration->scope, $registration->operatingLines, $registration->investmentLines, $registration->items]);
         $this->assertSame('Admin', $registration->madeBy);
     }
 
-    private function print(): ContractRegistrationPrintRequest
+    private function print(): RegistroContratoPrintRequest
     {
-        return new ContractRegistrationPrintRequest(
+        return new RegistroContratoPrintRequest(
             number: '287',
             date: '2026-11-12',
             cdpNumber: '371',
             amount: 1500.0,
-            documentType: ContractRegistrationPrintRequest::CONTRACT,
+            documentType: RegistroContratoPrintRequest::CONTRACT,
             contractType: 4,
             contractNumber: 'CPS-165',
             actDate: '2026-11-10',

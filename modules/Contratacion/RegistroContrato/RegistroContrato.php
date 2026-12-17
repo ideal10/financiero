@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting\Registration;
+namespace Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
 
@@ -12,7 +12,7 @@ use App\Budget\Signatory;
  * contractor, the scope items, the budget breakdown and items of its CDP and
  * who certifies it.
  */
-final readonly class ContractRegistration
+final readonly class RegistroContrato
 {
     public const int OPERATING = 1;
 

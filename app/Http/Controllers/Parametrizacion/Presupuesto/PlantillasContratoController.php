@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Parametrizacion\Presupuesto;
 
 use App\Http\Controllers\Controller;
-use App\Contracting\ContractTemplate;
-use App\Contracting\ContractTemplateLibrary;
-use App\Contracting\InvalidContractTemplate;
+use Modules\Contratacion\PlantillaContrato;
+use Modules\Contratacion\PlantillaContratoLibrary;
+use Modules\Contratacion\InvalidPlantillaContrato;
 
 /**
  * Parametrización > Presupuesto > Plantillas de contratos: each tenant
@@ -45,21 +45,21 @@ class PlantillasContratoController extends Controller
     public function getData(): void
     {
         $this->respond([
-            'plantillas' => ContractTemplateLibrary::current()->all(),
-            'tamano_maximo' => ContractTemplateLibrary::MAX_BYTES,
+            'plantillas' => PlantillaContratoLibrary::current()->all(),
+            'tamano_maximo' => PlantillaContratoLibrary::MAX_BYTES,
         ]);
     }
 
     public function save(): void
     {
-        $template = ContractTemplate::tryFrom((string) ($_POST['plantilla'] ?? ''));
+        $template = PlantillaContrato::tryFrom((string) ($_POST['plantilla'] ?? ''));
         if ($template === null) {
             $this->respond(['status' => false, 'msg' => 'Plantilla no válida.']);
         }
 
         try {
-            ContractTemplateLibrary::current()->store($template, $_FILES['archivo'] ?? []);
-        } catch (InvalidContractTemplate $e) {
+            PlantillaContratoLibrary::current()->store($template, $_FILES['archivo'] ?? []);
+        } catch (InvalidPlantillaContrato $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -68,12 +68,12 @@ class PlantillasContratoController extends Controller
 
     public function delete(): void
     {
-        $template = ContractTemplate::tryFrom((string) ($_POST['plantilla'] ?? ''));
+        $template = PlantillaContrato::tryFrom((string) ($_POST['plantilla'] ?? ''));
         if ($template === null) {
             $this->respond(['status' => false, 'msg' => 'Plantilla no válida.']);
         }
 
-        ContractTemplateLibrary::current()->remove($template);
+        PlantillaContratoLibrary::current()->remove($template);
         $this->respond(['status' => true, 'msg' => 'Plantilla eliminada.']);
     }
 

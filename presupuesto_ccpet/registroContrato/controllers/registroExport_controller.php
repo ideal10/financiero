@@ -8,12 +8,12 @@
         public function exportPdf(){
             if(!empty($_SESSION)){
                 $linkbd = App\Database::mysqli();
-                $print = App\Contracting\Registration\ContractRegistrationPrintRequest::fromForm($_POST);
+                $print = Modules\Contratacion\RegistroContrato\RegistroContratoPrintRequest::fromForm($_POST);
                 $printedBy = (new App\Users\UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? ''));
 
-                $pdf = new App\Contracting\Registration\ContractRegistrationPdf(
+                $pdf = new Modules\Contratacion\RegistroContrato\RegistroContratoPdf(
                     App\Pdf\Issuer::current($linkbd),
-                    (new App\Contracting\Registration\ContractRegistrationRepository($linkbd))->registration($print, $printedBy),
+                    (new Modules\Contratacion\RegistroContrato\RegistroContratoRepository($linkbd))->registration($print, $printedBy),
                     App\Storage\Branding::logoPath(),
                     (string) ($_SESSION['nickusu'] ?? ''),
                     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
