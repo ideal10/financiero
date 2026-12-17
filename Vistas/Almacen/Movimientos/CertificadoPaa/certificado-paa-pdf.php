@@ -9,7 +9,7 @@ use App\Users\UserRepository;
 
 $linkbd = App\Database::mysqli();
 
-$certificate = (new CertificadoPaaRepository($linkbd))->certificate((int) ($data['id'] ?? 0));
+$certificate = (new CertificadoPaaRepository(App\Database::connection()))->certificate((int) ($data['id'] ?? 0));
 if ($certificate === null) {
     die();
 }
