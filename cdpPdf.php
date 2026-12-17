@@ -1,7 +1,7 @@
 <?php
 
-use Modules\Presupuesto\Cdp\CdpCertificatePdf;
-use Modules\Presupuesto\Cdp\CdpCertificateRepository;
+use Modules\Presupuesto\Cdp\CertificadoCdpPdf;
+use Modules\Presupuesto\Cdp\CertificadoCdpRepository;
 use Modules\Presupuesto\Cdp\CdpPrintRequest;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -25,9 +25,9 @@ if ($print->isVoided()) {
     $watermarks[] = 'assets/img/anulado.png';
 }
 
-$pdf = new CdpCertificatePdf(
+$pdf = new CertificadoCdpPdf(
     Issuer::current($linkbd),
-    (new CdpCertificateRepository($linkbd))->certificate($print),
+    (new CertificadoCdpRepository($linkbd))->certificate($print),
     Branding::logoPath(),
     (string) ($_SESSION['nickusu'] ?? ''),
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),

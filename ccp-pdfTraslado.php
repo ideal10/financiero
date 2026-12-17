@@ -1,8 +1,8 @@
 <?php
 
-use Modules\Presupuesto\SignatoryRepository;
-use Modules\Presupuesto\Traslados\TransferCertificate;
-use Modules\Presupuesto\Traslados\TransferCertificatePdf;
+use Modules\Presupuesto\FirmanteRepository;
+use Modules\Presupuesto\Traslados\CertificadoTraslado;
+use Modules\Presupuesto\Traslados\CertificadoTrasladoPdf;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 
@@ -15,14 +15,14 @@ if (session_status() === PHP_SESSION_NONE) {
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 
-$signatories = (new SignatoryRepository($linkbd))->forDocument(
-    SignatoryRepository::TRANSFER,
+$signatories = (new FirmanteRepository($linkbd))->forDocument(
+    FirmanteRepository::TRANSFER,
     (string) ($_POST['vigencia'] ?? ''),
     (string) ($_POST['tercero'] ?? ''),
 );
-$certificate = TransferCertificate::fromRequest($_POST, $signatories);
+$certificate = CertificadoTraslado::fromRequest($_POST, $signatories);
 
-$pdf = new TransferCertificatePdf(
+$pdf = new CertificadoTrasladoPdf(
     Issuer::current($linkbd),
     $certificate,
     Branding::logoPath(),
