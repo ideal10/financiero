@@ -10,7 +10,10 @@
 			}
         }
         public function login(){
-            runMigrations("migrate");
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
+            runMigrations("migrate", true);
             $this->updateInfo();
             $configBasica = configBasica();
             $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
