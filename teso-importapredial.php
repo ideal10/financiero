@@ -3,7 +3,7 @@
  * RETIRED - predial retirement (gen-1 -> AMS).
  * Superseded by AMS Predial > Actualizacion IGAC (ams-treasury/property_mutations).
  * Kept in place because menu options are not moved; writes are blocked by
- * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
+ * Modules\Tesoreria\ImpuestoPredial\RetiredScreen. Do not extend or reuse.
  */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 						require_once __DIR__ . '/vendor/autoload.php';
-						\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Actualizacion IGAC (ams-treasury/property_mutations)');
+						\Modules\Tesoreria\ImpuestoPredial\RetiredScreen::blockPage('AMS Predial > Actualizacion IGAC (ams-treasury/property_mutations)');
 						$location_file = $_FILES['archivotexto']['tmp_name'];
 						$name_file = $_FILES['archivotexto']['name'];
 						$type_file = $_FILES['archivotexto']['type'];

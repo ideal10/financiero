@@ -50,7 +50,7 @@ Tiene dos pantallas:
 
 ## Reglas
 
-Son las de la página legacy, ahora en `App\Treasury\BankChange`:
+Son las de la página legacy, ahora en `Modules\Tesoreria\CambioBanco`:
 
 | Regla | Dónde |
 |---|---|
@@ -71,7 +71,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 
 | Pieza | Archivo | Qué hace |
 |---|---|---|
-| Dominio | `app/Treasury/BankChange/` | Reglas, validación, consultas y escritura. Sin `$_POST` ni `$_SESSION`. |
+| Dominio | `modules/Tesoreria/CambioBanco/` | Reglas, validación, consultas y escritura. Sin `$_POST` ni `$_SESSION`. |
 | Paginación | `app/Pagination.php` | Calcula el `LIMIT` y los botones que dibuja el componente compartido `paginacion`. Sirve para cualquier búsqueda. |
 | Periodo cerrado | `modules/Contabilidad/PeriodoCerrado.php` | La versión con consulta preparada de `bloqueos()`. |
 | Controladores | `app/Http/Controllers/Tesoreria/Pagos/CambioBancoEgresoController.php` y `CambioBancoEgresoNominaController.php` | Delgados: leen la petición, llaman a `App\` y responden HTML o JSON. El de nómina hereda del de egresos y solo cambia el libro, las URLs y el título. |
@@ -79,9 +79,9 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 | Vistas | `Vistas/Tesoreria/Pagos/CambioBancoEgreso/` | `buscar.php` y `ver.php`, con `headerAdmin` y `footerAdmin`, para las dos pantallas (`$data['nomina']`). |
 | Vue | `assets/js/Tesoreria/Pagos/cambio_banco_egreso.js` | Vue 3, para las dos pantallas: deduce cuál es de la URL. Llama a `getBuscar`, `getDatos` y `guardar`. |
 | Migración | `Database/Migraciones/2026_12_10_000068_alter_tesoegresos_banco_tipo_nu.php` | Ver abajo. |
-| Tests | `tests/Unit/PaginationTest.php`, `tests/Unit/Treasury/BankChange/` | Puros y con base de datos desechable. |
+| Tests | `tests/Unit/PaginationTest.php`, `tests/Unit/Modules/Tesoreria/CambioBanco/` | Puros y con base de datos desechable. |
 
-Las clases de `App\Treasury\BankChange`:
+Las clases de `Modules\Tesoreria\CambioBanco`:
 
 - `BankChangeSearch`: los filtros de la búsqueda (`buscar`, `tercero`,
   `pagina`, `por_pagina`).
@@ -234,7 +234,7 @@ Además de las correcciones de egresos, respecto a las páginas legacy de nómin
 ## Pruebas
 
 ```bash
-vendor/bin/phpunit tests/Unit/PaginationTest.php tests/Unit/Treasury/BankChange
+vendor/bin/phpunit tests/Unit/PaginationTest.php tests/Unit/Modules/Tesoreria/CambioBanco
 ```
 
 `BankChangeRepositoryTest` crea las tablas en una base de datos desechable y se
@@ -250,7 +250,7 @@ formato del detalle y la escritura).
 
 ## Para las otras opciones de Cambio de Banco
 
-Las demás opciones ya siguen este camino dentro de `App\Treasury\BankChange`:
+Las demás opciones ya siguen este camino dentro de `Modules\Tesoreria\CambioBanco`:
 [recibos de caja](cambio-banco-recibos-caja.md),
 [recaudos por transferencia](cambio-banco-recaudos-transferencia.md) e
 [ingresos internos](cambio-banco-ingresos-internos.md). Cada una tiene su propio

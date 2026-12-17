@@ -59,7 +59,7 @@ la funcionalidad; no copie sentencias `CREATE TABLE` entre clases de prueba.
 ## Ejecutar
 
 ```
-./sail vendor/bin/phpunit tests/Unit/Treasury/UnclassifiedCollection/IdentificationReportTest.php
+./sail vendor/bin/phpunit tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/IdentificacionReportTest.php
 ./sail vendor/bin/phpunit --filter test_the_status_filter
 ./sail composer test            # toda la suite, un proceso por núcleo (paratest)
 ```

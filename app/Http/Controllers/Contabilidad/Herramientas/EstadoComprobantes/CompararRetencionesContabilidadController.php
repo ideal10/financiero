@@ -15,7 +15,7 @@ use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesSpreadshee
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\TreasuryParameters;
+use Modules\Tesoreria\ParametrosContables;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar
@@ -100,7 +100,7 @@ class CompararRetencionesContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        $mode = ComparacionRetencionesMode::forPayablePayments(TreasuryParameters::paysThroughPayables($connection));
+        $mode = ComparacionRetencionesMode::forPayablePayments(ParametrosContables::paysThroughPayables($connection));
         $entries = (new ComparacionRetencionesCalculator($connection))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo));
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionRetencionesEntry $entry): array => $entry->toArray(), $entries)]);
     }
@@ -122,7 +122,7 @@ class CompararRetencionesContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        $mode = ComparacionRetencionesMode::forPayablePayments(TreasuryParameters::paysThroughPayables($connection));
+        $mode = ComparacionRetencionesMode::forPayablePayments(ParametrosContables::paysThroughPayables($connection));
         (new ComparacionRetencionesSpreadsheet(
             Issuer::current($connection),
             $mode,
@@ -136,7 +136,7 @@ class CompararRetencionesContabilidadController extends Controller
 
     private function mode(): ComparacionRetencionesMode
     {
-        return ComparacionRetencionesMode::forPayablePayments(TreasuryParameters::paysThroughPayables(Database::mysqli()));
+        return ComparacionRetencionesMode::forPayablePayments(ParametrosContables::paysThroughPayables(Database::mysqli()));
     }
 
     private function today(): DateTimeImmutable

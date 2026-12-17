@@ -2,7 +2,7 @@
  * Tesorería > Liquidación bienes y servicios: crear (tipo_pagina 1), ver
  * (tipo_pagina 2) and buscar (tipo_pagina 3). The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php, which
- * reads and saves it through App\Treasury\GoodsAndServices like the legacy
+ * reads and saves it through Modules\Tesoreria\BienesServicios like the legacy
  * teso-liquidabienesservicios*.php pages. The screen keeps the legacy rules
  * on purpose (see docs/es/liquidacion-bienes-servicios.md).
  */

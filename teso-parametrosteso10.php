@@ -4,7 +4,7 @@
  * menu. Parametrización > Parámetros Tesorería now lives at
  * parametrizacion/tesoreria/parametros
  * (app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php,
- * App\Treasury\Settings). This page deleted and inserted the whole
+ * Modules\Tesoreria\Parametros). This page deleted and inserted the whole
  * tesoparametros row, which would now overwrite the primary cash box's
  * account, so it only forwards old links and bookmarks there; the code below
  * is kept only as a record.

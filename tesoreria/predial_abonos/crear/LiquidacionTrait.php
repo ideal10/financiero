@@ -3,7 +3,7 @@
      * The liquidation of the fiscal years an abono settles. In v0.1 it was a
      * `factura_predials` row written straight into the AMS tenant database;
      * against AMS 0.2 it is an AMS authorized invoice made through the bridge
-     * (App\Treasury\PropertyTax\Agreements\SettledYearsInvoice), and AMS
+     * (Modules\Tesoreria\ImpuestoPredial\Acuerdos\FacturaVigenciasSaldadas), and AMS
      * mirrors it into `tesoliquidapredial*` itself.
      */
     trait LiquidacionTrait{

@@ -8,7 +8,7 @@ class looks like.
 
 > **Status.** `modules/` and the namespaced controllers are the target and are not
 > wired yet ([Adoption status](architecture.md#adoption-status)). The reference
-> implementation of the *shape* is `App\Treasury\UnclassifiedCollection\` and its
+> implementation of the *shape* is `Modules\Tesoreria\RecaudoPorClasificar\` and its
 > tests; it will move to `Modules\Tesoreria\RecaudoPorClasificar\`. The code
 > samples below are illustrative: those `Modules\` classes do not exist yet.
 

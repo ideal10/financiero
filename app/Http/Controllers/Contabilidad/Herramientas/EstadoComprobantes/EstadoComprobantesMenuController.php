@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use App\Database;
-use App\Treasury\TreasuryParameters;
+use Modules\Tesoreria\ParametrosContables;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes: the menu and its three
@@ -51,7 +51,7 @@ class EstadoComprobantesMenuController extends Controller
     public function comparacion(): void
     {
         $this->render('comparacion', 'Comparación frente a documento origen', '/menu', [
-            'pagos_por_cxp' => TreasuryParameters::paysThroughPayables(Database::mysqli()),
+            'pagos_por_cxp' => ParametrosContables::paysThroughPayables(Database::mysqli()),
         ]);
     }
 

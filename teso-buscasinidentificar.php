@@ -3,7 +3,7 @@
  * RETIRED: the unclassified collection search now lives at
  * tesoreria/recaudos/por-clasificar/buscar
  * (app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php,
- * App\Treasury\UnclassifiedCollection\Collection*), which does the same
+ * Modules\Tesoreria\RecaudoPorClasificar\Recaudo*), which does the same
  * and annuls from the list. This page only forwards old links and bookmarks
  * there, keeping ?idcta= (the collection the search highlighted) as
  * ?recibo=; the code below is kept only as a record.

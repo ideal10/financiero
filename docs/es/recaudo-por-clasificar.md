@@ -33,7 +33,7 @@ Tiene tres pantallas:
   fechas o ninguna. Cada fila activa tiene el botón **Anular** (solo si el
   usuario puede modificar documentos de esa fecha); doble clic abre el
   recaudo. El botón **Excel** repite en el servidor la última búsqueda
-  (`App\Treasury\UnclassifiedCollection\CollectionSpreadsheet`, sobre el Excel
+  (`Modules\Tesoreria\RecaudoPorClasificar\RecaudoSpreadsheet`, sobre el Excel
   de listados común): entidad, título y filtros arriba; número, concepto,
   fecha, documento, contribuyente, valor y estado; y el total de los activos
   (los anulados y reversados salen en gris y no suman).
@@ -107,12 +107,12 @@ Excel; `w` para crear, anular y la identificación manual. No usa `d`.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/UnclassifiedCollection/`: `Collection` (lo que se guarda), `CollectionLine`, `CollectionRecorder` (guardar), `CollectionAnnulment` (anular), `ManualIdentification`, `CollectionCatalog` (consecutivo, ingreso fijo, centros de costo, fecha de bloqueo, cuentas bancarias), `CollectionRepository` (buscar, ver, vecinos), `CollectionSearch`, `CollectionDetail`, `CollectionPdf`, `CollectionSpreadsheet`, `InvalidCollection` |
+| Dominio | `modules/Tesoreria/RecaudoPorClasificar/`: `Collection` (lo que se guarda), `CollectionLine`, `CollectionRecorder` (guardar), `CollectionAnnulment` (anular), `ManualIdentification`, `CollectionCatalog` (consecutivo, ingreso fijo, centros de costo, fecha de bloqueo, cuentas bancarias), `CollectionRepository` (buscar, ver, vecinos), `CollectionSearch`, `CollectionDetail`, `CollectionPdf`, `CollectionSpreadsheet`, `InvalidCollection` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/por-clasificar/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/RecaudoPorClasificar/` |
 | Vue | `assets/js/Tesoreria/Recaudos/recaudo_por_clasificar.js` |
-| Pruebas | `tests/Unit/Treasury/UnclassifiedCollection/` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/` |
 
 ## Endpoints
 
@@ -135,7 +135,7 @@ responden JSON, salvo `pdf` y `excel`.
 
 ## Cómo se verificó contra las páginas legacy
 
-Las pruebas de `tests/Unit/Treasury/UnclassifiedCollection/` arman una base
+Las pruebas de `tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/` arman una base
 descartable con el esquema real de las tablas (copiado de `cubarral_alcal`)
 y modo SQL no estricto, como producción, y comprueban fila por fila lo que
 las páginas legacy escribían (recaudo, líneas y comprobante), lo que

@@ -2,7 +2,7 @@
 /**
  * RETIRED: Tesorería > Recibo de caja (crear) now lives at
  * tesoreria/recaudos/recibos-caja/crear
- * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, App\Treasury\CashReceipt),
+ * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, Modules\Tesoreria\ReciboCaja),
  * which saves the same rows. This page only forwards the menu option, old
  * links and bookmarks there; the code below is kept only as a record.
  */

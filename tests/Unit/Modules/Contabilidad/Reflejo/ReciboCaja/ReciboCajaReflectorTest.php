@@ -10,7 +10,7 @@ use Modules\Contabilidad\Reflejo\ReciboCaja\ReciboReflejadoLine;
 use App\Audit\AuditContext;
 use mysqli;
 use PHPUnit\Framework\TestCase;
-use Tests\Unit\Treasury\CashReceipt\CashReceiptTables;
+use Tests\Unit\Modules\Tesoreria\ReciboCaja\CashReceiptTables;
 
 final class ReciboCajaReflectorTest extends TestCase
 {

@@ -68,7 +68,7 @@ Comunes a los tres tipos:
    liquidación en `P` y marca pagados los años (`tesoprediosavaluos`).
 3. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
    concepto (predial, sobretasa ambiental y bomberil, intereses, descuentos,
-   alumbrado, papelería), en `App\Treasury\CashReceipt\PropertyTaxPosting`.
+   alumbrado, papelería), en `Modules\Tesoreria\ReciboCaja\ContabilizacionPredial`.
    El recibo guarda en `id_comp` el id de su comprobante.
 4. Al final registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`).
    Si AMS lo rechaza, o si algo local falló antes, no queda nada guardado.
@@ -114,12 +114,12 @@ auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/CashReceipt/`: `CashReceipt` (lo que se guarda), `CashReceiptRecorder` (guardar), `PropertyTaxPosting`, `IndustryAndCommercePosting`, `OtherCollectionPosting`, `CashReceiptLedger` (consultas y estado compartido), `PostingContext`, `CashReceiptCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `CashReceiptSettlement`, `CashReceiptLine`, `ReceiptFee`, `CashReceiptRepository` (buscar, ver, nota), `CashReceiptSearch`, `CashReceiptDetail`, `CashReceiptSpreadsheet` (Excel), `CashReceiptAudit`, `InvalidCashReceipt` |
+| Dominio | `modules/Tesoreria/ReciboCaja/`: `CashReceipt` (lo que se guarda), `CashReceiptRecorder` (guardar), `PropertyTaxPosting`, `IndustryAndCommercePosting`, `OtherCollectionPosting`, `CashReceiptLedger` (consultas y estado compartido), `PostingContext`, `CashReceiptCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `CashReceiptSettlement`, `CashReceiptLine`, `ReceiptFee`, `CashReceiptRepository` (buscar, ver, nota), `CashReceiptSearch`, `CashReceiptDetail`, `CashReceiptSpreadsheet` (Excel), `CashReceiptAudit`, `InvalidCashReceipt` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |
 | Vue | `assets/js/Tesoreria/Recaudos/recibo_caja.js` |
-| Pruebas | `tests/Unit/Treasury/CashReceipt/` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/ReciboCaja/` |
 
 ## Endpoints
 

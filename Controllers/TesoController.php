@@ -184,7 +184,7 @@ class  TesoController{
 
 	 * teso-parametrosteso10.php called it. Parametrización > Parámetros Tesorería now saves
 
-	 * through App\Treasury\Settings\TreasurySettingsRepository, which keeps
+	 * through Modules\Tesoreria\Parametros\ParametrosTesoreriaRepository, which keeps
 
 	 * tesoparametros.cuentacaja in step with the primary cash box (teso_cajas).
 

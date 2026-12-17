@@ -3,7 +3,7 @@
  * RETIRED - predial retirement (gen-1 -> AMS).
  * Superseded by AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes).
  * Kept in place because menu options are not moved; writes are blocked by
- * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
+ * Modules\Tesoreria\ImpuestoPredial\RetiredScreen. Do not extend or reuse.
  */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 
 		if ($_POST['oculto'] == '2') {
 			require_once __DIR__ . '/vendor/autoload.php';
-			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes)');
+			\Modules\Tesoreria\ImpuestoPredial\RetiredScreen::blockPage('AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes)');
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sql = "SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND avaluo_fijo<>''";

@@ -12,17 +12,17 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\GoodsAndServices\InvalidReceipt;
-use App\Treasury\GoodsAndServices\Receipt;
-use App\Treasury\GoodsAndServices\ReceiptCatalog;
-use App\Treasury\GoodsAndServices\ReceiptLine;
-use App\Treasury\GoodsAndServices\ReceiptPdf;
-use App\Treasury\GoodsAndServices\ReceiptRecorder;
-use App\Treasury\GoodsAndServices\ReceiptRepository;
-use App\Treasury\GoodsAndServices\ReceiptSearch;
-use App\Treasury\GoodsAndServices\ReceiptSpreadsheet;
-use App\Treasury\GoodsAndServices\ReceiptWithholding;
-use App\Treasury\GoodsAndServices\SettlementCatalog;
+use Modules\Tesoreria\BienesServicios\InvalidIngreso;
+use Modules\Tesoreria\BienesServicios\Ingreso;
+use Modules\Tesoreria\BienesServicios\IngresoCatalog;
+use Modules\Tesoreria\BienesServicios\IngresoLine;
+use Modules\Tesoreria\BienesServicios\IngresoPdf;
+use Modules\Tesoreria\BienesServicios\IngresoRecorder;
+use Modules\Tesoreria\BienesServicios\IngresoRepository;
+use Modules\Tesoreria\BienesServicios\IngresoSearch;
+use Modules\Tesoreria\BienesServicios\IngresoSpreadsheet;
+use Modules\Tesoreria\BienesServicios\RetencionIngreso;
+use Modules\Tesoreria\BienesServicios\LiquidacionCatalog;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * teso-ingresoBienesServicios.php, teso-buscarIngresosBienesServicios.php,
  * teso-visualizarIngresosBienesServicios.php and
  * teso-pdfIngresoBienesServicios.php; the logic lives in
- * App\Treasury\GoodsAndServices (Receipt*), which reproduces the legacy pages.
+ * Modules\Tesoreria\BienesServicios (Ingreso*), which reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
 class IngresoBienesServiciosController extends Controller
@@ -128,12 +128,12 @@ class IngresoBienesServiciosController extends Controller
         $this->requirePermission('w', json: true);
 
         $connection = Database::mysqli();
-        $catalog = new ReceiptCatalog($connection);
+        $catalog = new IngresoCatalog($connection);
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
             'liquidaciones' => $catalog->pendingSettlements(),
-            'retenciones' => (new SettlementCatalog($connection))->withholdings(),
+            'retenciones' => (new LiquidacionCatalog($connection))->withholdings(),
             'letras' => $this->inWords(0),
         ]);
     }
@@ -156,10 +156,10 @@ class IngresoBienesServiciosController extends Controller
             'status' => true,
             'data' => [
                 ...$settlement,
-                'lines' => array_map(fn (ReceiptLine $line): array => $line->toArray(), $settlement['lines']),
-                'withholdings' => array_map(fn (ReceiptWithholding $withholding): array => $withholding->toArray(), $settlement['withholdings']),
+                'lines' => array_map(fn (IngresoLine $line): array => $line->toArray(), $settlement['lines']),
+                'withholdings' => array_map(fn (RetencionIngreso $withholding): array => $withholding->toArray(), $settlement['withholdings']),
                 'vat' => $vat,
-                'in_words' => $this->inWords(array_sum(array_map(fn (ReceiptLine $line): float => $line->total, $settlement['lines']))),
+                'in_words' => $this->inWords(array_sum(array_map(fn (IngresoLine $line): float => $line->total, $settlement['lines']))),
             ],
         ]);
     }
@@ -175,7 +175,7 @@ class IngresoBienesServiciosController extends Controller
     }
 
     /**
-     * POST the receipt (see App\Treasury\GoodsAndServices\Receipt).
+     * POST the receipt (see Modules\Tesoreria\BienesServicios\Ingreso).
      */
     public function guardar(): void
     {
@@ -183,12 +183,12 @@ class IngresoBienesServiciosController extends Controller
 
         $connection = Database::mysqli();
         try {
-            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(
-                Receipt::fromInput($_POST),
+            $number = (new IngresoRecorder($connection, new IngresoCatalog($connection)))->record(
+                Ingreso::fromInput($_POST),
                 WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')),
                 $this->auditContext(),
             );
-        } catch (InvalidReceipt|InvalidComprobanteWrite $e) {
+        } catch (InvalidIngreso|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -202,7 +202,7 @@ class IngresoBienesServiciosController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->repository()->search(ReceiptSearch::fromInput($_POST))]);
+        $this->respond(['status' => true, 'data' => $this->repository()->search(IngresoSearch::fromInput($_POST))]);
     }
 
     /**
@@ -214,17 +214,17 @@ class IngresoBienesServiciosController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = ReceiptSearch::fromInput($_POST);
-        $spreadsheet = (new ReceiptSpreadsheet(
+        $search = IngresoSearch::fromInput($_POST);
+        $spreadsheet = (new IngresoSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new ReceiptRepository($connection))->search($search),
+            (new IngresoRepository($connection))->search($search),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.ReceiptSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.IngresoSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -260,14 +260,14 @@ class IngresoBienesServiciosController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $receipt = (new ReceiptRepository($connection))->find($this->input('recibo'));
+        $receipt = (new IngresoRepository($connection))->find($this->input('recibo'));
         if ($receipt === null) {
             http_response_code(404);
             die();
         }
 
         date_default_timezone_set('America/Bogota');
-        $pdf = new ReceiptPdf(
+        $pdf = new IngresoPdf(
             Issuer::current($connection),
             $receipt,
             $this->inWords($receipt->netValue),
@@ -292,14 +292,14 @@ class IngresoBienesServiciosController extends Controller
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
-    private function catalog(): ReceiptCatalog
+    private function catalog(): IngresoCatalog
     {
-        return new ReceiptCatalog(Database::mysqli());
+        return new IngresoCatalog(Database::mysqli());
     }
 
-    private function repository(): ReceiptRepository
+    private function repository(): IngresoRepository
     {
-        return new ReceiptRepository(Database::mysqli());
+        return new IngresoRepository(Database::mysqli());
     }
 
     /**

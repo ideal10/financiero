@@ -7,20 +7,20 @@ use Modules\Contabilidad\PeriodoCerrado;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\CashReceipt\Annulment\AnnulmentRepository;
-use App\Treasury\CashReceipt\Annulment\AnnulmentSearch;
-use App\Treasury\CashReceipt\Annulment\CashReceiptAnnulment;
-use App\Treasury\CashReceipt\CashReceiptRepository;
-use App\Treasury\CashReceipt\CashReceiptSpreadsheet;
-use App\Treasury\CashReceipt\InvalidCashReceipt;
-use App\Treasury\PropertyTax\ReceiptAnnulment;
+use Modules\Tesoreria\ReciboCaja\Anulacion\AnulacionRepository;
+use Modules\Tesoreria\ReciboCaja\Anulacion\AnulacionSearch;
+use Modules\Tesoreria\ReciboCaja\Anulacion\ReciboCajaAnnulment;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaRepository;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet;
+use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
+use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Anular recibo de caja: buscar (with the Anular button) and
  * ver. Replaces teso-anularecibocaja.php, teso-anularrecibover.php and
  * teso-anularrecibodecajaexcel.php; the logic lives in
- * App\Treasury\CashReceipt\Annulment, which reproduces the legacy pages. This
+ * Modules\Tesoreria\ReciboCaja\Anulacion, which reproduces the legacy pages. This
  * controller only reads the request and answers. The receipt PDF is still
  * teso-pdfrecaja01.php.
  */
@@ -102,11 +102,11 @@ class AnularReciboCajaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $search = AnnulmentSearch::fromInput($_POST);
+        $search = AnulacionSearch::fromInput($_POST);
         if (! $search->isFiltered()) {
             $this->respond(['status' => false, 'msg' => 'Utilice el filtro de busqueda', 'data' => []]);
         }
-        $result = (new CashReceiptRepository(Database::mysqli()))->search($search);
+        $result = (new ReciboCajaRepository(Database::mysqli()))->search($search);
 
         $this->respond(['status' => true, 'data' => $result['rows'], ...$result['pagination']->toArray()]);
     }
@@ -119,12 +119,12 @@ class AnularReciboCajaController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = AnnulmentSearch::fromInput($_POST)->allRows();
+        $search = AnulacionSearch::fromInput($_POST)->allRows();
         date_default_timezone_set('America/Bogota');
-        $spreadsheet = (new CashReceiptSpreadsheet(
+        $spreadsheet = (new ReciboCajaSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new CashReceiptRepository($connection))->search($search, withAddress: true)['rows'],
+            (new ReciboCajaRepository($connection))->search($search, withAddress: true)['rows'],
             date('d/m/Y H:i'),
             Branding::logoPath(),
             'ANULAR RECIBOS DE CAJA',
@@ -138,7 +138,7 @@ class AnularReciboCajaController extends Controller
     }
 
     /**
-     * POST recibo: annuls it (see CashReceiptAnnulment). As on the legacy
+     * POST recibo: annuls it (see ReciboCajaAnnulment). As on the legacy
      * screen, the read permission of the option is enough.
      */
     public function anular(): void
@@ -148,13 +148,13 @@ class AnularReciboCajaController extends Controller
         $connection = Database::mysqli();
         $number = $this->input('recibo');
         try {
-            (new CashReceiptAnnulment(
+            (new ReciboCajaAnnulment(
                 $connection,
                 new PeriodoCerrado($connection),
-                new ReceiptAnnulment($connection),
-                new AnnulmentRepository($connection),
+                new ReciboPredialAnnulment($connection),
+                new AnulacionRepository($connection),
             ))->annul($number, (string) ($_SESSION['cedulausu'] ?? ''));
-        } catch (InvalidCashReceipt $e) {
+        } catch (InvalidReciboCaja $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -170,7 +170,7 @@ class AnularReciboCajaController extends Controller
 
         $number = $this->input('recibo');
         $connection = Database::mysqli();
-        $receipt = (new AnnulmentRepository($connection))->find($number);
+        $receipt = (new AnulacionRepository($connection))->find($number);
         if ($receipt === null) {
             $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe."]);
         }
@@ -179,7 +179,7 @@ class AnularReciboCajaController extends Controller
             'status' => true,
             'recibo' => $receipt,
             'letras' => $receipt['total'] != 0 ? $this->inWords($receipt['total']) : '',
-            'vecinos' => (new CashReceiptRepository($connection))->neighbors($receipt['number']),
+            'vecinos' => (new ReciboCajaRepository($connection))->neighbors($receipt['number']),
         ]);
     }
 

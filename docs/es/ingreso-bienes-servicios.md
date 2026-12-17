@@ -33,7 +33,7 @@ Tiene tres pantallas:
 - **Buscar** (`/tesoreria/recaudos/bienes-servicios/buscar`): por número de
   recibo, por concepto, por documento del contribuyente o por fechas; doble
   clic abre el recibo. El botón **Excel** repite en el servidor la última
-  búsqueda (`App\Treasury\GoodsAndServices\ReceiptSpreadsheet`, sobre el
+  búsqueda (`Modules\Tesoreria\BienesServicios\IngresoSpreadsheet`, sobre el
   Excel de listados común): la entidad, el título y el filtro arriba; por
   recibo el número, la liquidación, la fecha, el concepto, el documento y el
   nombre del contribuyente, el valor y el estado; y al final el total de los
@@ -91,7 +91,7 @@ guardaron. Las páginas legacy no auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/GoodsAndServices/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `ReceiptSpreadsheet` (Excel de Buscar), `InvalidReceipt` |
+| Dominio | `modules/Tesoreria/BienesServicios/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `ReceiptSpreadsheet` (Excel de Buscar), `InvalidReceipt` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` |

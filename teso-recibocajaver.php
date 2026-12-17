@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: a cash receipt now opens at tesoreria/recaudos/recibos-caja/ver/{number}
- * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, App\Treasury\CashReceipt),
+ * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, Modules\Tesoreria\ReciboCaja),
  * which shows the same. This page only forwards old links (the budget income
  * ledgers, the bulk reflect screens) and bookmarks there, keeping ?idrecibo=;
  * without a number it opens the search. The code below is kept only as a

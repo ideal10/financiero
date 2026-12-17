@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use App\Treasury\CashReceipt\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaQueries;
 
 /**
  * The voucher lines of a property tax receipt, as
@@ -16,7 +16,7 @@ use App\Treasury\CashReceipt\CashReceiptLedger;
  *
  * Kept from the legacy page, on purpose:
  * - the reflect page booked its own copy of the receipt's accounting, which
- *   differs from the Recibo de Caja screen's (App\Treasury\CashReceipt\
+ *   differs from the Recibo de Caja screen's (Modules\Tesoreria\ReciboCaja\
  *   PropertyTaxPosting): the charge per receipt takes its accounts from
  *   `tesoingresos_det`, the year is compared with the user's year, and the
  *   descriptions are its own ("Sobtretasa", "Alumbrado Público");
@@ -29,7 +29,7 @@ use App\Treasury\CashReceipt\CashReceiptLedger;
  *   normal one (`tipocuenta`), as the legacy page did not check it there;
  * - the accounts are those of the latest parametrization dated strictly
  *   before the receipt, and a concept with none keeps the previous concept's
- *   date (CashReceiptLedger::causationDate);
+ *   date (ReciboCajaQueries::causationDate);
  * - each of the other years sets the receipts of the settlement to point at
  *   the receipt's number (`tesoreciboscaja.id_comp`), which the caller
  *   writes with the voucher;
@@ -46,7 +46,7 @@ final class ReflejoPredial
 
     private string $debitAccount = '';
 
-    public function __construct(private readonly CashReceiptLedger $ledger)
+    public function __construct(private readonly ReciboCajaQueries $ledger)
     {
     }
 
@@ -107,13 +107,13 @@ final class ReflejoPredial
                 if ($account['credito'] !== 'S') {
                     continue;
                 }
-                $credit = $line->value * (CashReceiptLedger::number((string) $income['porcentaje']) / 100);
+                $credit = $line->value * (ReciboCajaQueries::number((string) $income['porcentaje']) / 100);
                 if ($account['tipocuenta'] !== 'N') {
                     continue;
                 }
                 $detail = 'Ingreso '.strtoupper($line->name);
-                $this->add($account['cuenta'], $account['cc'], $detail, 0, CashReceiptLedger::round($credit, 0));
-                $this->add($this->debitAccount, $account['cc'], $detail, CashReceiptLedger::round($credit, 0), 0);
+                $this->add($account['cuenta'], $account['cc'], $detail, 0, ReciboCajaQueries::round($credit, 0));
+                $this->add($this->debitAccount, $account['cc'], $detail, ReciboCajaQueries::round($credit, 0), 0);
             }
         }
     }
@@ -188,11 +188,11 @@ final class ReflejoPredial
             if ($account['debito'] !== 'S') {
                 continue;
             }
-            $credit = $this->number($year['predial']) + CashReceiptLedger::round($year['descuentos'], 0);
+            $credit = $this->number($year['predial']) + ReciboCajaQueries::round($year['descuentos'], 0);
             if ($account['tipocuenta'] === 'N' && $credit > 0) {
                 $detail = 'Ingreso Impuesto Predial Vigente '.$year['vigliquidada'];
-                $this->add($account['cuenta'], $costCenter, $detail, 0, CashReceiptLedger::round($credit, 0));
-                $this->add($this->debitAccount, $costCenter, $detail, CashReceiptLedger::round(CashReceiptLedger::round($year['predial'], 0), 0), 0);
+                $this->add($account['cuenta'], $costCenter, $detail, 0, ReciboCajaQueries::round($credit, 0));
+                $this->add($this->debitAccount, $costCenter, $detail, ReciboCajaQueries::round(ReciboCajaQueries::round($year['predial'], 0), 0), 0);
             }
         }
     }
@@ -214,8 +214,8 @@ final class ReflejoPredial
             $credit = $this->number($year['predial']) + $this->number($year['descuentos']);
             if ($account['tipocuenta'] === 'N' && $credit > 0) {
                 $detail = 'Ingreso Impuesto Predial Otras Vigencias '.$year['vigliquidada'];
-                $this->add($account['cuenta'], $costCenter, $detail, 0, CashReceiptLedger::round($credit, 0));
-                $this->add($this->debitAccount, $costCenter, $detail, CashReceiptLedger::round($year['predial'], 0), 0);
+                $this->add($account['cuenta'], $costCenter, $detail, 0, ReciboCajaQueries::round($credit, 0));
+                $this->add($this->debitAccount, $costCenter, $detail, ReciboCajaQueries::round($year['predial'], 0), 0);
             }
         }
     }
@@ -233,14 +233,14 @@ final class ReflejoPredial
             $isNormal = $account['tipocuenta'] === 'N';
             if (str_starts_with($account['cuenta'], '2')) {
                 if ($account['credito'] === 'S' && $isNormal && $credit > 0) {
-                    $this->add($account['cuenta'], $costCenter, "{$label} {$vig}", 0, CashReceiptLedger::round($credit, 0));
-                    $this->add($this->debitAccount, $costCenter, "{$label} {$vig}", CashReceiptLedger::round($credit, 0), 0);
+                    $this->add($account['cuenta'], $costCenter, "{$label} {$vig}", 0, ReciboCajaQueries::round($credit, 0));
+                    $this->add($this->debitAccount, $costCenter, "{$label} {$vig}", ReciboCajaQueries::round($credit, 0), 0);
                 }
 
                 continue;
             }
             if ($account['credito'] === 'S' && $isNormal && $credit > 0) {
-                $this->add($account['cuenta'], $costCenter, "{$recognitionLabel} {$vig}", 0, CashReceiptLedger::round($credit, 0));
+                $this->add($account['cuenta'], $costCenter, "{$recognitionLabel} {$vig}", 0, ReciboCajaQueries::round($credit, 0));
             }
             if ($account['debito'] === 'S' && $isNormal && $credit > 0) {
                 $this->recognizeAndCollect($account['cuenta'], $costCenter, $credit, "{$recognitionLabel} {$vig}", "{$label} {$vig}");
@@ -260,7 +260,7 @@ final class ReflejoPredial
             $costCenter = self::costCenter($account['cc']);
             $isNormal = $account['tipocuenta'] === 'N';
             if ($account['credito'] === 'S' && $isNormal && $credit > 0) {
-                $this->add($account['cuenta'], $costCenter, "{$recognitionLabel} {$vig}", 0, CashReceiptLedger::round($credit, 0));
+                $this->add($account['cuenta'], $costCenter, "{$recognitionLabel} {$vig}", 0, ReciboCajaQueries::round($credit, 0));
             }
             if ($account['debito'] === 'S' && $isNormal && $credit > 0) {
                 $this->recognizeAndCollect($account['cuenta'], $costCenter, $credit, "{$recognitionLabel} {$vig}", "{$label} {$vig}");
@@ -280,8 +280,8 @@ final class ReflejoPredial
             $costCenter = self::costCenter($account['cc']);
             if (str_starts_with($account['cuenta'], '2')) {
                 if ($account['credito'] === 'S' && $account['tipocuenta'] === 'N' && $credit > 0) {
-                    $this->add($account['cuenta'], $costCenter, "Ingreso Sobretasa Ambiental {$vig}", 0, CashReceiptLedger::round($credit, 0));
-                    $this->add($this->debitAccount, $costCenter, "Ingreso Sobretasa Ambiental {$vig}", CashReceiptLedger::round($credit, 0), 0);
+                    $this->add($account['cuenta'], $costCenter, "Ingreso Sobretasa Ambiental {$vig}", 0, ReciboCajaQueries::round($credit, 0));
+                    $this->add($this->debitAccount, $costCenter, "Ingreso Sobretasa Ambiental {$vig}", ReciboCajaQueries::round($credit, 0), 0);
                 }
 
                 continue;
@@ -328,8 +328,8 @@ final class ReflejoPredial
             $costCenter = self::costCenter($account['cc']);
             if (str_starts_with($account['cuenta'], '2')) {
                 if ($account['credito'] === 'S' && $account['tipocuenta'] === 'N' && $credit > 0) {
-                    $this->add($account['cuenta'], $costCenter, "Intereses Sobtretasa Ambiental {$vig}", 0, CashReceiptLedger::round($credit, 0));
-                    $this->add($this->debitAccount, $costCenter, "Intereses Sobtretasa Ambiental {$vig}", CashReceiptLedger::round($credit, 0), 0);
+                    $this->add($account['cuenta'], $costCenter, "Intereses Sobtretasa Ambiental {$vig}", 0, ReciboCajaQueries::round($credit, 0));
+                    $this->add($this->debitAccount, $costCenter, "Intereses Sobtretasa Ambiental {$vig}", ReciboCajaQueries::round($credit, 0), 0);
                 }
 
                 continue;
@@ -351,9 +351,9 @@ final class ReflejoPredial
             if ($account['credito'] !== 'S') {
                 continue;
             }
-            $debit = $userYear ? CashReceiptLedger::round($year['descuentos'], 0) : $this->number($year['descuentos']);
+            $debit = $userYear ? ReciboCajaQueries::round($year['descuentos'], 0) : $this->number($year['descuentos']);
             if ($account['tipocuenta'] === 'N' && $debit > 0) {
-                $this->add($account['cuenta'], self::costCenter($account['cc']), "{$label} {$year['vigliquidada']}", CashReceiptLedger::round($debit, 0), 0);
+                $this->add($account['cuenta'], self::costCenter($account['cc']), "{$label} {$year['vigliquidada']}", ReciboCajaQueries::round($debit, 0), 0);
             }
         }
     }
@@ -406,7 +406,7 @@ final class ReflejoPredial
             }
             $isNormal = $account['tipocuenta'] === 'N';
             if ($account['credito'] === 'S' && $isNormal && $credit > 0) {
-                $this->add($account['cuenta'], $costCenter, "{$recognitionLabel} {$vig}", 0, CashReceiptLedger::round($credit, 0));
+                $this->add($account['cuenta'], $costCenter, "{$recognitionLabel} {$vig}", 0, ReciboCajaQueries::round($credit, 0));
             }
             if ($account['debito'] === 'S' && $isNormal && $credit > 0) {
                 $this->recognizeAndCollect($account['cuenta'], $costCenter, $credit, "{$recognitionLabel} {$vig}", "{$label} {$vig}");
@@ -425,7 +425,7 @@ final class ReflejoPredial
     {
         if ($account['credito'] === 'S') {
             if ($credit > 0) {
-                $this->add($account['cuenta'], $costCenter, $recognition, 0, CashReceiptLedger::round($credit, 0));
+                $this->add($account['cuenta'], $costCenter, $recognition, 0, ReciboCajaQueries::round($credit, 0));
             }
 
             return;
@@ -444,9 +444,9 @@ final class ReflejoPredial
      */
     private function recognizeAndCollect(string $account, string $costCenter, int|float $credit, string $recognition, string $label, int $collectedPrecision = 0): void
     {
-        $this->add($account, $costCenter, $recognition, CashReceiptLedger::round($credit, 0), 0);
-        $this->add($account, $costCenter, $label, 0, CashReceiptLedger::round($credit, 0));
-        $this->add($this->debitAccount, $costCenter, $label, CashReceiptLedger::round($credit, $collectedPrecision), 0);
+        $this->add($account, $costCenter, $recognition, ReciboCajaQueries::round($credit, 0), 0);
+        $this->add($account, $costCenter, $label, 0, ReciboCajaQueries::round($credit, 0));
+        $this->add($this->debitAccount, $costCenter, $label, ReciboCajaQueries::round($credit, $collectedPrecision), 0);
     }
 
     /**
@@ -467,7 +467,7 @@ final class ReflejoPredial
 
     private function number(mixed $value): int|float
     {
-        return CashReceiptLedger::number($value === null ? null : (string) $value);
+        return ReciboCajaQueries::number($value === null ? null : (string) $value);
     }
 
     private static function costCenter(string $costCenter): string

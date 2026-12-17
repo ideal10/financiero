@@ -55,7 +55,7 @@ la cabecera del recibo y su detalle de ingresos.
 | Contabilización | `PropertyTaxReflection`, `IndustryAndCommerceReflection`, `OtherCollectionReflection` |
 | Validación, escritura y auditoría | `CashReceiptReflector` |
 
-Las cuentas de cada concepto se leen con `App\Treasury\CashReceipt\CashReceiptLedger`.
+Las cuentas de cada concepto se leen con `Modules\Tesoreria\ReciboCaja\ReciboCajaQueries`.
 El comprobante se escribe solo por `VoucherStore` (ver [comprobantes](comprobantes.md)).
 
 ## PDF
@@ -80,7 +80,7 @@ búsqueda enlazan a `/contabilidad/herramientas/reflejar/recibo-caja/ver/{n}`;
 ## Comportamiento legacy que se conserva
 
 La página de reflejar tenía su propia copia de la contabilización, distinta de la
-del Recibo de Caja de Tesorería (`App\Treasury\CashReceipt\*Posting`). Se
+del Recibo de Caja de Tesorería (`Modules\Tesoreria\ReciboCaja\*Posting`). Se
 conserva tal cual, incluidas sus rarezas:
 
 - descripciones propias ("Sobtretasa", "Alumbrado Público", la de industria y

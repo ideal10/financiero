@@ -7,7 +7,7 @@ versión en inglés es [../new-code-guide.md](../new-code-guide.md). Las capas e
 
 > **Estado.** `modules/` y los controladores con namespace son la meta y todavía no
 > están conectados ([Estado de adopción](arquitectura.md#estado-de-adopción)). La
-> implementación de referencia de la *forma* es `App\Treasury\UnclassifiedCollection\`
+> implementación de referencia de la *forma* es `Modules\Tesoreria\RecaudoPorClasificar\`
 > y sus pruebas; pasará a `Modules\Tesoreria\RecaudoPorClasificar\`. Los ejemplos de
 > código de abajo son ilustrativos: esas clases `Modules\` aún no existen.
 

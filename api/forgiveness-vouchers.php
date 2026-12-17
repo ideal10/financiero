@@ -8,9 +8,9 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\AmsUser;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
-use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionLiquidacion;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -19,7 +19,7 @@ ams_require_inbound_token();
 /**
  * Books an AMS forgiveness (prescripción) as comprobante type 18: one line per
  * forgiven fiscal year and concept, from the assessments AMS sends (see
- * SettlementVoucherAccounting). Idempotent on `forgiveness_consecutive`.
+ * ContabilizacionLiquidacion). Idempotent on `forgiveness_consecutive`.
  */
 $input = json_decode(file_get_contents('php://input'), true);
 
@@ -33,13 +33,13 @@ try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    JsonResponse::send(200, SettlementVoucherAccounting::book(
+    JsonResponse::send(200, ContabilizacionLiquidacion::book(
         $con,
         $input,
         'forgiveness_consecutive',
-        SettlementVoucherAccounting::FORGIVENESS,
+        ContabilizacionLiquidacion::FORGIVENESS,
         'Prescripcion',
-        AmsUser::guard($con, $input)
+        UsuarioAms::guard($con, $input)
     ));
 } catch (InvalidPayloadException|InvalidComprobanteWrite $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
