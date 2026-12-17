@@ -33,4 +33,22 @@ final class PeriodoCerrado
 
         return (int) ($rows[0]['locks'] ?? 0) >= 1;
     }
+
+    /**
+     * Whether some active user may change a document dated $date (Y-m-d), for
+     * a write nobody in particular makes. A lock date the administrator never
+     * set (blank on a new user) does not open the period here, nor does that of
+     * a user who was disabled or deleted: either would keep it open for good.
+     */
+    public function isOpenForAnyone(string $date): bool
+    {
+        return Query::select(
+            $this->connection,
+            "SELECT 1 FROM dominios d
+               JOIN usuarios u ON u.cc_usu = d.valor_inicial AND u.est_usu = '1'
+              WHERE d.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND d.valor_final <> '' AND d.valor_final <= ?
+              LIMIT 1",
+            [$date],
+        ) !== [];
+    }
 }

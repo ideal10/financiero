@@ -27,9 +27,9 @@ marca un `SELECT *`.
 | `update` | modifica un usuario (contraseña, rol, estado, foto) | 8 | 6 |
 | `delete` | elimina usuarios | 0 | 0 |
 | `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 9 | 7 |
-| `join` | lee `usuarios` junto con otras tablas | 6 | 5 |
+| `join` | lee `usuarios` junto con otras tablas | 7 | 6 |
 | `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 6 | 5 |
-| **Total** | | **30** | **18** |
+| **Total** | | **31** | **19** |
 
 ## Por módulo
 
@@ -75,6 +75,12 @@ marca un `SELECT *`.
 | Archivo | Acceso | Columnas |
 |---|---|---|
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
+
+### `modules/`
+
+| Archivo | Acceso | Columnas |
+|---|---|---|
+| `modules/Contabilidad/PeriodoCerrado.php` | join | `cc_usu`, `est_usu` |
 
 ### `nuevo-*`
 
