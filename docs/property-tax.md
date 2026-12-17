@@ -158,11 +158,15 @@ The voucher is written only if that user's period is open in financiero
 without `user_document`, the endpoint answers 422 with the reason. Electronic
 payments (`electronic-payment-voucher.php`, `ica-electronic-payment-voucher.php`)
 are the one exception: nobody in AMS makes them, so they skip the
-closed-period check (`WriteGuard::amsElectronicPayment()`).
+closed-period check (`WriteGuard::amsElectronicPayment()`). Their reversal
+(`electronic-payment-voucher-reversal.php`) skips it too when AMS sends no
+`user_document`; when it sends one, that user's period must be open (422).
 
 | Endpoint | AMS caller | Does | Writes |
 |---|---|---|---|
-| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt, linked to its voucher (`id_comp`); idempotent on `electronic_payment_id`; no `user_document` | receipt tables, `ams_electronic_payment_vouchers` |
+| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt, linked to its voucher (`id_comp`); idempotent on `electronic_payment_id` and `booking_cycle` (see below); no `user_document` | receipt tables, `ams_electronic_payment_vouchers` |
+| `ica-electronic-payment-voucher.php` | `FinancieroIcaLiquidation` | Books an electronic payment of one ICA installment as a type 5 receipt and advances the liquidation (`tesoindustria.pagos`, `P` on the last one); idempotent on the payment, `id_industria`, `installment` and `booking_cycle`; no `user_document` | receipt tables, `tesoindustria`, `ams_ica_payment_vouchers` |
+| `electronic-payment-voucher-reversal.php` | the reversal of an electronic payment | Undoes either booking: voids the voucher and the receipt, deletes its budget lines and gives an ICA installment back; optional `user_document` | same as both |
 | `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive`; requires `user_document` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
 | `agreement-payment-voucher-reversal.php` | same | Voids (header and lines) the type 34 voucher and its receipts; requires `user_document` | same |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |
@@ -178,6 +182,23 @@ closed-period check (`WriteGuard::amsElectronicPayment()`).
 The mirror payload names each year's amounts after the AMS detail types
 (`property`, `fire_department`, `environmental` and their interest); the old
 `predial`/`bomberil`/`ambiental` keys are accepted until the cutover.
+
+**Booking cycles.** AMS can reverse an electronic payment and book it again. It
+numbers each round from 0 in `booking_cycle` (0 when a booking omits it; the
+reversal requires it), and `App\Treasury\ElectronicPayment\BookingRegistry`
+keeps the latest one per payment:
+
+- booking an active booking answers `already_processed` and, for a higher
+  cycle, takes that cycle;
+- booking a reversed one books again only for a higher cycle; otherwise it
+  answers `already_reversed`, so a late replay never books;
+- reversing cycle N undoes the active booking of cycle N or lower, never of a
+  higher one. It answers `reversed`, `already_reversed` or
+  `nothing_to_reverse`, or 422 with the reason when it is refused.
+
+`tesoindustria.pagos` only counts installments, so an ICA installment can be
+given back only while it is the last one paid. With later ones paid the
+reversal answers 422 until those are reversed, newest first.
 
 ### The AMS client (`ams/`)
 
@@ -374,6 +395,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | File | Status | Tables | Writes |
 |---|---|---|---|
 | `app/Http/JsonResponse.php` | autoloaded | — | — |
+| `app/Treasury/ElectronicPayment/BookingRegistry.php` | autoloaded | `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers` | the same |
+| `app/Treasury/ElectronicPayment/ElectronicPaymentReversal.php` | autoloaded | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `app/Treasury/PropertyTax/Accounting/CashReceiptAccounting.php` | autoloaded | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `app/Treasury/PropertyTax/Accounting/SettlementVoucherAccounting.php` | autoloaded | `ams_settlement_vouchers`, `conceptoscontables_det`, `configbasica` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
 | `app/Treasury/PropertyTax/Agreements/AgreementPaymentService.php` | autoloaded | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
@@ -391,6 +414,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `api/barcode-configuration.php` | retired | — | — |
 | `api/cash-receipt.php` | endpoint | — | — |
 | `api/electronic-payment-voucher.php` | endpoint | `ams_electronic_payment_vouchers` | `ams_electronic_payment_vouchers` |
+| `api/electronic-payment-voucher-reversal.php` | endpoint | `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `tesoindustria` | the same, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `api/exemption-voucher-reversal.php` | endpoint | — | — |
 | `api/exemption-vouchers.php` | endpoint | — | — |
 | `api/forgiveness-voucher-reversal.php` | endpoint | — | — |
