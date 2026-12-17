@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: Contabilidad > Auxiliar por cuenta now lives at
- * contabilidad/reportes/auxiliar-cuenta (Controladores/Contabilidad/Reportes/AuxiliarCuenta.php,
+ * contabilidad/reportes/auxiliar-cuenta (app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaController.php,
  * App\Accounting\AccountLedger), which gives the same numbers. About twenty
  * screens link here with ?cod=&fec=dd/mm/yyyy&fec1=dd/mm/yyyy; this page
  * forwards them with the same filters (the new screen opens with Resumido and

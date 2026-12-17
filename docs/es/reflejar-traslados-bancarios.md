@@ -31,7 +31,7 @@ el botón **Reflejar** pide confirmación y escribe el comprobante.
 
 | Pieza | Archivo |
 |---|---|
-| Controlador | `Controladores/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancarios.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancariosController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/Reflejar/TrasladosBancarios/ver.php`, `assets/js/Contabilidad/Herramientas/Reflejar/traslados_bancarios.js` |
 | Lectura del traslado | `App\Accounting\Reflection\BankTransfer\BankTransferRepository` |
 | Traslado y líneas | `BankTransfer`, `BankTransferLine` |

@@ -7,9 +7,9 @@ unclassified collections, the accounting comparisons and the official books were
 moved; their commits (`feat(<module>): move … to the new interface`) are the
 examples to read.
 
-> **Status.** The target layout (`modules/`, namespaced controllers) is not wired
-> yet ([Adoption status](architecture.md#adoption-status)). The screens named above
-> were built in the previous layout (`App\<Modulo>` + a thin `Controladores/` class);
+> **Status.** The target layout is partly wired: `modules/` and the router are
+> in, `App\<Modulo>` has not moved yet ([Adoption status](architecture.md#adoption-status)). The screens named above
+> were built in the previous layout (`App\<Modulo>` + a thin controller, then in `Controladores/`);
 > they are examples of the *method*, and they will be moved to the standard. Do not
 > copy their folder layout.
 
@@ -66,10 +66,10 @@ Only registration and presentation; the logic is already in `modules/`.
   (`App\Http\Controllers\<Modulo>\…`), Laravel-style: session check,
   `requirePermission()` on every method (`checkPermiso('r', '<menu option>')`; the
   JSON variant answers `{status: false, msg}`), read request → `Modules\` class →
-  respond. No SQL. Do **not** add a class to `Controladores/` and do not create a
-  `Modelos/` file: both are legacy.
-- **Route**: `Rutas/<modulo>.php` (transitional), kebab-case URL that mirrors the
-  menu path, one route per page **and per endpoint Vue posts to**.
+  respond. No SQL. Do **not** create a `Modelos/` file: it is legacy.
+- **Route**: `routes/<modulo>.php`, kebab-case URL that mirrors the menu path, one
+  route per page **and per endpoint Vue posts to**
+  (`Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`).
 - **View**: `Vistas/<Modulo>/…` (transitional): `headerAdmin($data)` …
   `footerAdmin($data)`, Vue directives, Spanish labels. Empty and loading states are
   mandatory. Render with `getView(..., manual: true)`.
@@ -80,9 +80,8 @@ PDF and Excel: the controller sets headers and writes `php://output`; the builde
 `modules/` only returns the object.
 
 `./sail php artisan make:feature` and `make:controller` generate the classes of steps 2
-and 5 ([ADR 0001](adr/0001-module-structure.md)). Until the router accepts namespaced
-controllers, there is no supported way to wire step 5; see the
-[Adoption status](architecture.md#adoption-status) and ask before starting.
+and 5 ([ADR 0001](adr/0001-module-structure.md)); `make:controller --route=<url>`
+also registers the route in `routes/<modulo>.php`.
 
 ## 6. Wire the menu and retire the legacy page
 

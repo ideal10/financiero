@@ -215,8 +215,8 @@ Excel a las columnas de la pantalla.
 | Cálculo | `app/Accounting/BalanceReasonableness/`: `BalanceReasonablenessCalculator`, `BalanceReasonablenessCriteria`, `BalanceReasonablenessLine`, `BalanceReasonablenessResult` |
 | Filtros | `BalanceReasonablenessRequest` |
 | Excel | `BalanceReasonablenessSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/razonabilidad_saldos_finales.js` |
 | Tests | `tests/Unit/Accounting/BalanceReasonableness/` |

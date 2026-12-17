@@ -2,7 +2,7 @@
 /**
  * RETIRED: Estado comprobantes > Comparación frente a documento origen now lives at
  * contabilidad/herramientas/estado-comprobantes/comparacion
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu.php).
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenuController.php).
  * About thirty legacy screens link back here, so this page forwards them. The code below is kept only as a record.
  */
 header('Location: contabilidad/herramientas/estado-comprobantes/comparacion');

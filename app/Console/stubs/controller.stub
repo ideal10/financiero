@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\{{ module }};
 
+use App\Http\Controllers\Controller;
+
 /**
  * {{ module }} > TODO menu path. Thin: reads the request, checks the permission,
  * calls the Modules\{{ module }} classes and answers. No SQL, no business rules.
- * Needs the router to accept namespaced controllers (docs/architecture.md,
- * "Adoption status").
+ * Its URL is registered in routes/{{ routes }}.php.
  */
-final class {{ class }} extends \Controllers
+final class {{ class }} extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = '{{ option }}';

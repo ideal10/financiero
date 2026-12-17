@@ -31,7 +31,7 @@ final class HeaderAdminTemplateTest extends TestCase
     public function test_the_home_page_paints_with_the_header_without_vue(): void
     {
         $root = dirname(__DIR__, 2);
-        $controller = (string) file_get_contents($root.'/Controladores/General/Inicio.php');
+        $controller = (string) file_get_contents($root.'/app/Http/Controllers/General/InicioController.php');
         $view = (string) file_get_contents($root.'/Vistas/General/inicio.php');
 
         preg_match('~public function inicio\(\).*?getView\(\$this,"inicio",\$data\);~s', $controller, $home);

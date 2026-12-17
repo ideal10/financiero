@@ -1,7 +1,7 @@
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso and Modificar banco
  * egreso nómina: the search (tipo_pagina 3) and the view (tipo_pagina 2).
- * The data comes from Controladores/Tesoreria/Pagos/CambioBancoEgreso.php
+ * The data comes from app/Http/Controllers/Tesoreria/Pagos/CambioBancoEgresoController.php
  * (or CambioBancoEgresoNomina.php), which reads it through
  * App\Treasury\BankChange.
  */

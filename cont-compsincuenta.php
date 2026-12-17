@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin cuenta contable now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuentaController.php,
  * App\Accounting\VoucherLineIssues), which lists the same rows. No screen
  * links here with parameters, so this page only forwards. The code below is
  * kept only as a record. See docs/es/comprobantes-sin-cuenta-anulados.md.

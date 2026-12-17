@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Reportes > Balance de prueba. The numbers come from
- * Controladores/Contabilidad/Reportes/BalancePrueba.php, which computes them
+ * app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php, which computes them
  * through App\Accounting\TrialBalance like the legacy cont-balancepruebanicsp.php.
  * A double click on an auxiliary account (the only kind with a ledger)
  * opens its ledger with the same period and the filters the ledger has.

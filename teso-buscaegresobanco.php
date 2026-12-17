@@ -2,7 +2,7 @@
 /**
  * RETIRED: Tesorería > Cambio de banco > Modificar banco egreso (buscar) now
  * lives at tesoreria/cambio-banco/egresos/buscar
- * (Controladores/Tesoreria/Pagos/CambioBancoEgreso.php, App\Treasury\BankChange).
+ * (app/Http/Controllers/Tesoreria/Pagos/CambioBancoEgresoController.php, App\Treasury\BankChange).
  * This page only forwards old links and bookmarks there; ?idcta= (the
  * disbursement to mark) becomes ?egreso=. See docs/es/cambio-banco-egresos.md.
  */

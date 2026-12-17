@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar por tercero y cuenta. The report comes
- * from Controladores/Contabilidad/Reportes/AuxiliarTerceroCuenta.php, which
+ * from app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php, which
  * computes it through App\Accounting\ThirdPartyLedger like the legacy
  * cont-auxiliartercerocuenta.php. Opened with
  * ?tercero=&cuenta=&cuenta2=&fecha=&fecha2= (as the legacy links do, through

@@ -3,7 +3,7 @@
  * RETIRED: Estado comprobantes > Comparación >
  * Comparar recaudo servicios públicos - contabilidad now lives at
  * contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php,
  * App\Accounting\CashReceiptVoucherComparison), which lists the same rows and
  * exports them to Excel. Only this page and the legacy comparison menus
  * (which forward to the new one) link here, so this page only forwards.

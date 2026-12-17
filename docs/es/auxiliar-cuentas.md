@@ -191,8 +191,8 @@ Las líneas de un mismo día se compararon sin su orden (ver "Qué cambió").
 | Cálculo | `app/Accounting/AccountRangeLedger/`: `AccountRangeLedgerCalculator`, `AccountRangeLedgerCriteria`, `AccountRangeLedgerAccount`, `AccountRangeLedgerResult` |
 | Filtros y Excel | `AccountRangeLedgerRequest`, `AccountRangeLedgerSpreadsheet` |
 | Compartido | `App\Accounting\AccountLedger\AccountLedgerEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch` |
-| Controlador | `Controladores/Contabilidad/Reportes/AuxiliarCuentas.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentas/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuentas.js` |
 | Tests | `tests/Unit/Accounting/AccountRangeLedger/` |

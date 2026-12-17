@@ -2,7 +2,7 @@
 /**
  * RETIRED: Tesorería > Recibo de caja (buscar) now lives at
  * tesoreria/recaudos/recibos-caja/buscar
- * (Controladores/Tesoreria/Recaudos/ReciboCaja.php, App\Treasury\CashReceipt),
+ * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, App\Treasury\CashReceipt),
  * which lists the same receipts. This page only forwards old links and
  * bookmarks there, keeping ?idcta= as the receipt to highlight; the code
  * below is kept only as a record.

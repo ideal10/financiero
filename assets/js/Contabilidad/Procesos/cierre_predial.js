@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Procesos > Cierre predial y bomberil. The balances and the
- * voucher come from Controladores/Contabilidad/Procesos/CierrePredial.php,
+ * voucher come from app/Http/Controllers/Contabilidad/Procesos/CierrePredialController.php,
  * which computes them through App\Accounting\PropertyTaxTransfer like the
  * legacy cont-cierrepredial.php.
  *

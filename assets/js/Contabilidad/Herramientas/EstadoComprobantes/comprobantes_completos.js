@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes completos. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletosController.php,
  * which computes it through App\Accounting\VoucherTotals like the legacy
  * cont-compcompleto.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Buscar) it searches right away.

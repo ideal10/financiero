@@ -6,10 +6,10 @@ por una pantalla de la interfaz nueva. La versión en inglés es
 por clasificar, las comparaciones contables y los libros oficiales; sus commits
 (`feat(<módulo>): move … to the new interface`) son los ejemplos para leer.
 
-> **Estado.** El esquema meta (`modules/`, controladores con namespace) todavía no
-> está conectado ([Estado de adopción](arquitectura.md#estado-de-adopción)). Las
+> **Estado.** El esquema meta está conectado en parte: `modules/` y el router ya
+> están, `App\<Modulo>` todavía no se ha movido ([Estado de adopción](arquitectura.md#estado-de-adopción)). Las
 > pantallas mencionadas arriba se construyeron con el esquema anterior (`App\<Modulo>`
-> más una clase delgada en `Controladores/`); son ejemplos del *método* y se moverán
+> más un controlador delgado, entonces en `Controladores/`); son ejemplos del *método* y se moverán
 > al estándar. No copie su organización de carpetas.
 
 El principio: **mismos resultados, mejor estructura, un pull request por familia
@@ -67,10 +67,10 @@ Solo registro y presentación; la lógica ya está en `modules/`.
   (`App\Http\Controllers\<Modulo>\…`), estilo Laravel: revisión de sesión,
   `requirePermission()` en cada método (`checkPermiso('r', '<opción de menú>')`; la
   variante JSON responde `{status: false, msg}`), leer la petición → clase de
-  `Modules\` → responder. Sin SQL. **No** agregue una clase a `Controladores/` ni cree
-  un archivo en `Modelos/`: ambos son legacy.
-- **Ruta**: `Rutas/<modulo>.php` (transitoria), URL en kebab-case que refleja la ruta
-  del menú, una ruta por página **y por endpoint al que envía Vue**.
+  `Modules\` → responder. Sin SQL. **No** cree un archivo en `Modelos/`: es legacy.
+- **Ruta**: `routes/<modulo>.php`, URL en kebab-case que refleja la ruta del menú,
+  una ruta por página **y por endpoint al que envía Vue**
+  (`Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`).
 - **Vista**: `Vistas/<Modulo>/…` (transitoria): `headerAdmin($data)` …
   `footerAdmin($data)`, directivas Vue, rótulos en español. El estado vacío y el de
   carga son obligatorios. Se muestra con `getView(..., manual: true)`.
@@ -81,9 +81,8 @@ PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; 
 generador en `modules/` solo devuelve el objeto.
 
 `./sail php artisan make:feature` y `make:controller` generan las clases de los pasos 2
-y 5 ([ADR 0001](adr/0001-estructura-de-modulos.md)). Hasta que el router acepte controladores
-con namespace, no hay una forma soportada de conectar el paso 5; vea el
-[Estado de adopción](arquitectura.md#estado-de-adopción) y pregunte antes de empezar.
+y 5 ([ADR 0001](adr/0001-estructura-de-modulos.md)); `make:controller --route=<url>`
+también registra la ruta en `routes/<modulo>.php`.
 
 ## 6. Conectar el menú y retirar la página legacy
 

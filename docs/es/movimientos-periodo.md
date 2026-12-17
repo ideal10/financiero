@@ -159,8 +159,8 @@ totales con los 14 dígitos que iban al PDF legacy y el CSV byte a byte.
 | Filtros y exportaciones | `PeriodMovementsRequest`, `PeriodMovementsSpreadsheet`, `PeriodMovementsPdf`, `PeriodMovementsCsv` |
 | Formato del Excel y del PDF | `App\Spreadsheet\ListingSpreadsheet`, `App\Pdf\ListingPdf` |
 | Compartido | `App\Accounting\LegacyNames` |
-| Controlador | `Controladores/Contabilidad/Reportes/MovimientosPeriodo.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/movimientos-periodo` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/MovimientosPeriodoController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/movimientos-periodo` |
 | Vista | `Vistas/Contabilidad/Reportes/MovimientosPeriodo/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/movimientos_periodo.js` |
 | Tests | `tests/Unit/Accounting/PeriodMovements/` |

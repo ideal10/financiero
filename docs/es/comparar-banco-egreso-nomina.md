@@ -159,8 +159,8 @@ egresos de nómina reversados, que quedan cubiertos por los tests.
 | Cálculo | `app/Accounting/PayrollDisbursementComparison/`: `PayrollDisbursementComparisonCalculator`, `PayrollDisbursementComparisonEntry`, `PayrollDisbursementComparisonStatus` |
 | Excel | `app/Accounting/PayrollDisbursementComparison/PayrollDisbursementComparisonSpreadsheet.php` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso_nomina.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple` y `.status-teal`; la insignia es `.badge-danger` |

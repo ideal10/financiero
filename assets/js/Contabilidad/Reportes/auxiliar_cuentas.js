@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar de varias cuentas. The report comes
- * from Controladores/Contabilidad/Reportes/AuxiliarCuentas.php, which computes
+ * from app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php, which computes
  * it through App\Accounting\AccountRangeLedger like the legacy
  * cont-auxiliarcuentas.php. Opened with ?cuenta=&cuenta2=&fecha=&fecha2= it
  * generates right away.

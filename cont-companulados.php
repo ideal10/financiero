@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes anulados now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-anulados
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnulados.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnuladosController.php,
  * App\Accounting\VoucherLineIssues), which lists the same rows. No screen
  * links here with parameters, so this page only forwards. The code below is
  * kept only as a record. See docs/es/comprobantes-sin-cuenta-anulados.md.

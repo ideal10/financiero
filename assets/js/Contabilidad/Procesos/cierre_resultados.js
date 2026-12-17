@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Procesos > Cierre de resultados. The balances and the
- * vouchers come from Controladores/Contabilidad/Procesos/CierreResultados.php,
+ * vouchers come from app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php,
  * which computes them through App\Accounting\ResultsClosing like the legacy
  * cont-cierreresultados.php.
  *

@@ -2,7 +2,7 @@
 /**
  * RETIRED: a goods and services settlement now opens at
  * tesoreria/liquidaciones/bienes-servicios/ver/{number}
- * (Controladores/Tesoreria/Recaudos/LiquidacionBienesServicios.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php,
  * App\Treasury\GoodsAndServices), which does the same. This page only
  * forwards the menu option, old links and bookmarks there; the code below is
  * kept only as a record. See docs/es/liquidacion-bienes-servicios.md.

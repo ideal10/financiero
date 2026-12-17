@@ -161,8 +161,8 @@ conceptos, doble clic y página de reflejar.
 | Cálculo | `app/Accounting/UnpostedVouchers/`: `UnpostedVouchersCalculator`, `UnpostedVouchersCriteria`, `UnpostedVouchersEntry` |
 | Filtros | `UnpostedVouchersRequest` |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacionController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_contabilizacion.js` |
 | Tests | `tests/Unit/Accounting/UnpostedVouchers/` |

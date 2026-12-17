@@ -5,7 +5,7 @@
  * recaudo transferencia - contabilidad: one script for the seven screens,
  * told apart by the source (`fuente`) the view leaves in
  * #fuente-comparacion. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php,
  * which computes it through App\Accounting\IncomeVoucherComparison like the
  * legacy cont-comparacion-*-contabilidad.php pages, and exports it to Excel
  * with the filters of the last Comparar. Opened with ?fecha=&fecha2= (as the

@@ -247,7 +247,7 @@ de eliminar el espejo.
 ### Causación y reconocimiento
 
 - **Reconocimiento de Liquidaciones** (menú `tesoreria/predial/reconocimiento`,
-  `Rutas/tesoreria.php` → `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php`):
+  `routes/tesoreria.php` → `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php`):
   lee las filas pagadas del espejo y contabiliza comprobantes tipo 1.
 - **Reconocimiento predial** (`tesoreria/reconocimiento_predial/…`) y
   **causación** (`teso-causacionpredial.php`): leen `bulkAssessments` de AMS (y
@@ -464,7 +464,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php` | movido | `ams_settlement_vouchers` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
 | `Modelos/Tesoreria/Predial/ContabilidadPredialShared.php` | movido | `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | sin menú activo | `tesoliquidapredial`, `tesoliquidapredial_det` | `comprobante_cab`, `comprobante_det` |
-| `Rutas/tesoreria.php` | activo | — | — |
+| `routes/tesoreria.php` | activo | — | — |
 | `ccp-informescgr.php` | sin menú activo | `tesoliquidapredial`, `tesopredios` | — |
 | `ccp-recibocaja-reflejarppto.php` | activo | `tesoingresos_predial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | `pptorecibocajappto` |
 | `cont-buscarecibocaja-reflejar.php` | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

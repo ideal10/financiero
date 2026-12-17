@@ -24,7 +24,6 @@ return RectorConfig::configure()
     ->withPaths([
         __DIR__.'/*.php',
         __DIR__.'/*.inc',
-        __DIR__.'/Controladores',
         __DIR__.'/Controllers',
         __DIR__.'/Database',
         __DIR__.'/FunctionsAux',
@@ -33,7 +32,6 @@ return RectorConfig::configure()
         __DIR__.'/Librerias',
         __DIR__.'/Modelos',
         __DIR__.'/Models',
-        __DIR__.'/Rutas',
         __DIR__.'/Vistas',
         __DIR__.'/activos_fijos',
         __DIR__.'/almacen',

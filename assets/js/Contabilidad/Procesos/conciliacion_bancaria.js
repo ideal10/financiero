@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Procesos > Conciliación bancaria. The data comes from
- * Controladores/Contabilidad/Procesos/ConciliacionBancaria.php, which computes
+ * app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php, which computes
  * it through App\Accounting\BankReconciliation like the legacy
  * cont-conciliacionNuevo.php. Opened with ?cod=&fec=&fec1= (as the Informe
  * Conciliación and choosing an account leave it) it reconciles right away.

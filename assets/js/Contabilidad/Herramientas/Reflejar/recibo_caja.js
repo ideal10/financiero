@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Reflejar documentos > Recibos de caja.
  * The receipt comes from
- * Controladores/Contabilidad/Herramientas/Reflejar/ReflejarReciboCaja.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarReciboCajaController.php,
  * which reads and books it through App\Accounting\Reflection\CashReceipt
  * as the legacy cont-recibocaja-reflejar.php did.
  */
