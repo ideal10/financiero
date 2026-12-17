@@ -1,25 +1,24 @@
 <?php
 
-use App\Env;
 use App\Tenancy;
+use Dotenv\Dotenv;
+use Illuminate\Support\Env;
 
 /**
  * General helpers, loaded on every request through composer's autoload
  * `files` (legacy pages, the MVC core and api/*.php alike). They must work
  * under both FrankenPHP and Apache+mod_php. Integration-specific helpers
  * build on these in their own files (e.g. ams/Helpers.php).
+ *
+ * Settings are read with Illuminate's env(). This file loads `.env` into
+ * Illuminate's repository once per request, as Laravel's
+ * LoadEnvironmentVariables does. The load is immutable: a variable the
+ * container or the web server already set wins over the file, whether it
+ * arrives in $_SERVER (FrankenPHP) or only through getenv() (Apache+mod_php).
+ * env() casts "true", "false", "null" and "empty" and returns "" for a blank
+ * value instead of the default; callers that treat blank as unset say so.
  */
-if (! function_exists('env')) {
-    /**
-     * The value of $key from the process environment, else `.env` (see
-     * App\Env), or $default when it is unset or empty. Values are not cast:
-     * "true" stays a string.
-     */
-    function env(string $key, ?string $default = null): ?string
-    {
-        return Env::get($key) ?? $default;
-    }
-}
+Dotenv::create(Env::getRepository(), dirname(__DIR__))->safeLoad();
 
 if (! function_exists('current_subdomain')) {
     /**
