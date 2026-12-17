@@ -8,7 +8,7 @@ namespace Modules\Almacen\Adquisiciones;
  * A certificate that an annual procurement plan entry (PAA) includes the
  * products it lists, as printed by the warehouse.
  */
-final readonly class ProcurementPlanCertificate
+final readonly class CertificadoPaa
 {
     public const string VOIDED = 'N';
 

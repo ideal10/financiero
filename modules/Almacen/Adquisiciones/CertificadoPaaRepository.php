@@ -14,7 +14,7 @@ use RuntimeException;
  * plan entry (`contraplancompras`) and products. Every query is a prepared
  * statement; a query that fails reads as no rows.
  */
-final class ProcurementPlanCertificateRepository
+final class CertificadoPaaRepository
 {
     private const array MONTHS = [
         1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 5 => 'Mayo', 6 => 'Junio',
@@ -28,7 +28,7 @@ final class ProcurementPlanCertificateRepository
     /**
      * The certificate with the given id, or null when there is none.
      */
-    public function certificate(int $id): ?ProcurementPlanCertificate
+    public function certificate(int $id): ?CertificadoPaa
     {
         $row = $this->first(
             'SELECT c.codigo, c.vigencia, c.fecha, c.estado, c.codigo_paa, c.valor_solicitado,
@@ -45,7 +45,7 @@ final class ProcurementPlanCertificateRepository
             return null;
         }
 
-        return new ProcurementPlanCertificate(
+        return new CertificadoPaa(
             number: (string) $row['codigo'],
             fiscalYear: (string) $row['vigencia'],
             date: self::date((string) $row['fecha']),
@@ -55,10 +55,10 @@ final class ProcurementPlanCertificateRepository
             planDescription: (string) ($row['descripcion'] ?? ''),
             planValue: (float) ($row['valorestvigactual'] ?? 0),
             requestedValue: (float) $row['valor_solicitado'],
-            procurementMethod: ProcurementMethod::label((string) ($row['modalidad'] ?? '')),
+            procurementMethod: ModalidadSeleccion::label((string) ($row['modalidad'] ?? '')),
             fundingSource: (string) ($row['fuente'] ?? ''),
             contractingMonth: self::month((string) ($row['fechaestinicio'] ?? '')),
-            duration: ProcurementPlanList::duration((int) ($row['duracionest'] ?? 0), (int) ($row['dias'] ?? 0)),
+            duration: ListadoPaa::duration((int) ($row['duracionest'] ?? 0), (int) ($row['dias'] ?? 0)),
             responsible: trim((string) preg_replace('/\s+/u', ' ', (string) ($row['contacto_respon'] ?? ''))),
             products: $this->products($id),
         );

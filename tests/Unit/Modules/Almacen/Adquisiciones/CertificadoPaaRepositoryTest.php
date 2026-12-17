@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
-use Modules\Almacen\Adquisiciones\ProcurementPlanCertificateRepository;
+use Modules\Almacen\Adquisiciones\CertificadoPaaRepository;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
 
-final class ProcurementPlanCertificateRepositoryTest extends TestCase
+final class CertificadoPaaRepositoryTest extends TestCase
 {
     use ThrowawayDatabase;
 
@@ -17,7 +17,7 @@ final class ProcurementPlanCertificateRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        $certificate = (new ProcurementPlanCertificateRepository($con))->certificate(7);
+        $certificate = (new CertificadoPaaRepository($con))->certificate(7);
 
         $this->assertNotNull($certificate);
         $this->assertSame(['12', '2026', '14/01/2026', '2026-01-14', 'S', '4'], [$certificate->number, $certificate->fiscalYear, $certificate->date, $certificate->issuedOn, $certificate->status, $certificate->planCode]);
@@ -39,7 +39,7 @@ final class ProcurementPlanCertificateRepositoryTest extends TestCase
 
     public function test_a_missing_certificate_reads_as_null(): void
     {
-        $this->assertNull((new ProcurementPlanCertificateRepository($this->database()))->certificate(99));
+        $this->assertNull((new CertificadoPaaRepository($this->database()))->certificate(99));
     }
 
     public function test_a_certificate_without_its_plan_entry_prints_blanks(): void
@@ -47,7 +47,7 @@ final class ProcurementPlanCertificateRepositoryTest extends TestCase
         $con = $this->database();
         $con->query('DELETE FROM contraplancompras');
 
-        $certificate = (new ProcurementPlanCertificateRepository($con))->certificate(7);
+        $certificate = (new CertificadoPaaRepository($con))->certificate(7);
 
         $this->assertNotNull($certificate);
         $this->assertSame(['', '', '', '0 meses y 0 días', 0.0], [$certificate->planDescription, $certificate->procurementMethod, $certificate->contractingMonth, $certificate->duration, $certificate->planValue]);

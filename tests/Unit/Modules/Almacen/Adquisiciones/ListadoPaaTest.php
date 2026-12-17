@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
-use Modules\Almacen\Adquisiciones\ProcurementPlanList;
+use Modules\Almacen\Adquisiciones\ListadoPaa;
 use PHPUnit\Framework\TestCase;
 
-final class ProcurementPlanListTest extends TestCase
+final class ListadoPaaTest extends TestCase
 {
     public function test_it_reads_the_screen_rows(): void
     {
-        $list = ProcurementPlanList::fromScreen([
+        $list = ListadoPaa::fromScreen([
             ['codigo' => '12', 'descripcion' => 'Compra de papelería', 'fecha' => '2026-02-01', 'duracion_estimada' => '3', 'dias' => '15', 'nombre_modalidad' => 'CONTRATACION_MINIMA_CUANTIA', 'nombre_fuente' => 'Recursos propios', 'valor_estimado' => '1500000', 'valor_vigencia' => '1000000', 'contacto_respon' => ' DIANA DUQUE      SECRETARIA DE GOBIERNO ', 'codigos_unspsc' => '44121600-44122000'],
             ['codigo' => 13, 'fecha' => '01/03/2026', 'duracion_estimada' => 1, 'dias' => 1, 'valor_estimado' => 250000.5],
             'not a row',
@@ -27,13 +27,13 @@ final class ProcurementPlanListTest extends TestCase
 
     public function test_it_lists_the_unspsc_codes_with_commas(): void
     {
-        $this->assertSame('43211500, 43211507', ProcurementPlanList::unspscCodes('43211500-43211507-'));
-        $this->assertSame('', ProcurementPlanList::unspscCodes(''));
+        $this->assertSame('43211500, 43211507', ListadoPaa::unspscCodes('43211500-43211507-'));
+        $this->assertSame('', ListadoPaa::unspscCodes(''));
     }
 
     public function test_it_spells_the_duration(): void
     {
-        $this->assertSame('0 meses y 0 días', ProcurementPlanList::duration(0, 0));
-        $this->assertSame('12 meses y 1 día', ProcurementPlanList::duration(12, 1));
+        $this->assertSame('0 meses y 0 días', ListadoPaa::duration(0, 0));
+        $this->assertSame('12 meses y 1 día', ListadoPaa::duration(12, 1));
     }
 }

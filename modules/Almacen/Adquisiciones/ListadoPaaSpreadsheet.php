@@ -14,9 +14,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  * screen's columns plus its UNSPSC codes, and the totals of the estimated
  * and current-year values.
  *
- *     $spreadsheet = (new ProcurementPlanListSpreadsheet($issuer, $list, '12/12/2026 10:30', Branding::logoPath()))->build();
+ *     $spreadsheet = (new ListadoPaaSpreadsheet($issuer, $list, '12/12/2026 10:30', Branding::logoPath()))->build();
  */
-final readonly class ProcurementPlanListSpreadsheet
+final readonly class ListadoPaaSpreadsheet
 {
     public const string FILE_NAME = 'plan_anual_adquisiciones.xlsx';
 
@@ -39,7 +39,7 @@ final readonly class ProcurementPlanListSpreadsheet
      */
     public function __construct(
         private Issuer $issuer,
-        private ProcurementPlanList $list,
+        private ListadoPaa $list,
         private string $generatedAt,
         private string $logoPath = '',
     ) {
