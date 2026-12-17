@@ -12,11 +12,11 @@ use App\Html;
 use Modules\Planeacion\Agenda\AgendaCatalog;
 use Modules\Planeacion\Agenda\AgendaFormat;
 use Modules\Planeacion\Agenda\AgendaTime;
-use Modules\Planeacion\Agenda\DayLayout;
-use Modules\Planeacion\Agenda\DomainValue;
-use Modules\Planeacion\Agenda\EventRepository;
-use Modules\Planeacion\Agenda\MonthGrid;
-use Modules\Planeacion\Agenda\ReminderRepository;
+use Modules\Planeacion\Agenda\DiaLayout;
+use Modules\Planeacion\Agenda\ValorDominio;
+use Modules\Planeacion\Agenda\EventoRepository;
+use Modules\Planeacion\Agenda\MesGrid;
+use Modules\Planeacion\Agenda\RecordatorioRepository;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
@@ -29,7 +29,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION['nivel'] ?? '');
 date_default_timezone_set('America/Bogota');
 
 $connection = Database::mysqli();
-$events = new EventRepository($connection);
+$events = new EventoRepository($connection);
 $catalog = new AgendaCatalog($connection);
 $user = (string) ($_SESSION['cedulausu'] ?? '');
 $today = date('Y-m-d');
@@ -42,10 +42,10 @@ $eventTypes = $catalog->eventTypes();
 $priorities = $catalog->priorities();
 $counts = $events->counts($user, $today);
 $dayEvents = $events->on($user, $date);
-$reminders = (new ReminderRepository($connection))->activeOn($user, $date);
-$month = MonthGrid::for($date);
+$reminders = (new RecordatorioRepository($connection))->activeOn($user, $date);
+$month = MesGrid::for($date);
 $datesWithEvents = $events->datesWithEvents($user, $month->start->format('Y-m-d'), $month->end->format('Y-m-d'));
-$layout = DayLayout::for($dayEvents);
+$layout = DiaLayout::for($dayEvents);
 $selected = new DateTimeImmutable($date);
 $now = (int) date('G') * 60 + (int) date('i');
 ?>
@@ -231,7 +231,7 @@ $now = (int) date('G') * 60 + (int) date('i');
                         <?php } ?>
                     </div>
                     <div class="agenda-column">
-                        <?php for ($minutes = $layout->firstHour * 60; $minutes < $layout->lastHour * 60; $minutes += DayLayout::SLOT_MINUTES) {
+                        <?php for ($minutes = $layout->firstHour * 60; $minutes < $layout->lastHour * 60; $minutes += DiaLayout::SLOT_MINUTES) {
                             $slotTime = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
                             ?>
                             <button type="button" class="agenda-slot<?php echo $minutes % 60 === 0 ? ' on-the-hour' : ''; ?>" onclick="newEvent('<?php echo $slotTime; ?>')" title="Nuevo evento a las <?php echo Html::escape(AgendaFormat::twelveHour($slotTime)); ?>"></button>
@@ -239,13 +239,13 @@ $now = (int) date('G') * 60 + (int) date('i');
 
                         <?php foreach ($layout->blocks as $block) {
                             $event = $block->event;
-                            $priority = $priorities[$event->priorityCode] ?? new DomainValue('');
+                            $priority = $priorities[$event->priorityCode] ?? new ValorDominio('');
                             $width = 100 / $block->lanes;
                             $style = sprintf(
                                 '--agenda-event-color:%s; top:calc(var(--agenda-slot-height) * %s + 1px); height:calc(var(--agenda-slot-height) * %s - 2px); left:calc(%s%% + 4px); width:calc(%s%% - 8px);',
                                 $priority->color !== '' ? $priority->color : 'var(--agenda-accent)',
                                 $layout->slotOffset($block->start),
-                                ($block->end - $block->start) / DayLayout::SLOT_MINUTES,
+                                ($block->end - $block->start) / DiaLayout::SLOT_MINUTES,
                                 $width * $block->lane,
                                 $width
                             );

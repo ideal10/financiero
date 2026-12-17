@@ -21,7 +21,7 @@ final class AgendaCatalog
     }
 
     /**
-     * @return array<string, DomainValue> keyed by type code
+     * @return array<string, ValorDominio> keyed by type code
      */
     public function eventTypes(): array
     {
@@ -29,7 +29,7 @@ final class AgendaCatalog
     }
 
     /**
-     * @return array<string, DomainValue> keyed by priority code
+     * @return array<string, ValorDominio> keyed by priority code
      */
     public function priorities(): array
     {
@@ -37,7 +37,7 @@ final class AgendaCatalog
     }
 
     /**
-     * @return array<string, DomainValue>
+     * @return array<string, ValorDominio>
      */
     private function domain(string $name): array
     {
@@ -49,7 +49,7 @@ final class AgendaCatalog
 
         $values = [];
         foreach ($rows as $row) {
-            $values[(string) $row['valor_inicial']] = new DomainValue(
+            $values[(string) $row['valor_inicial']] = new ValorDominio(
                 label: (string) $row['descripcion_valor'],
                 color: (string) ($row['valor_final'] ?? ''),
             );

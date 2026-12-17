@@ -8,10 +8,10 @@ namespace Modules\Planeacion\Agenda;
  * Where an event sits in the day view: its span in minutes since midnight
  * and the lane it takes among the $lanes of its group of overlapping events.
  */
-final readonly class EventBlock
+final readonly class EventoBlock
 {
     public function __construct(
-        public Event $event,
+        public Evento $event,
         public int $start,
         public int $end,
         public int $lane,

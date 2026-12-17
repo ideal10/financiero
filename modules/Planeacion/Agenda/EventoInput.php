@@ -7,7 +7,7 @@ namespace Modules\Planeacion\Agenda;
 /**
  * Validates the event form of plan-agendaevento.php.
  */
-final class EventInput
+final class EventoInput
 {
     public const int MAX_DESCRIPTION_LENGTH = 200;
 
@@ -24,7 +24,7 @@ final class EventInput
      *
      * @throws InvalidAgendaInput
      */
-    public static function parse(array $input, array $eventTypes, array $priorities): Event
+    public static function parse(array $input, array $eventTypes, array $priorities): Evento
     {
         $date = AgendaTime::date($input['date'] ?? null);
         $startTime = AgendaTime::time($input['start_time'] ?? null);
@@ -48,7 +48,7 @@ final class EventInput
             throw new InvalidAgendaInput('La descripción admite máximo '.self::MAX_DESCRIPTION_LENGTH.' caracteres.');
         }
 
-        return new Event(
+        return new Evento(
             date: $date,
             startTime: $startTime,
             endTime: $endTime,

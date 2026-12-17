@@ -12,13 +12,13 @@ use mysqli;
  * scoped to one user (`usrecibe`); events are created as sent by that same
  * user (`usremitente`).
  */
-final class EventRepository
+final class EventoRepository
 {
     public function __construct(private readonly mysqli $connection)
     {
     }
 
-    public function find(string $user, string $date, string $startTime): ?Event
+    public function find(string $user, string $date, string $startTime): ?Evento
     {
         $row = Query::select(
             $this->connection,
@@ -26,11 +26,11 @@ final class EventRepository
             [$user, $date, $startTime],
         )[0] ?? null;
 
-        return $row === null ? null : Event::fromRow($row);
+        return $row === null ? null : Evento::fromRow($row);
     }
 
     /**
-     * @return list<Event> ordered by start and end time
+     * @return list<Evento> ordered by start and end time
      */
     public function on(string $user, string $date): array
     {
@@ -43,7 +43,7 @@ final class EventRepository
     /**
      * Pending events from $today on, soonest first.
      *
-     * @return list<Event>
+     * @return list<Evento>
      */
     public function upcoming(string $user, string $today): array
     {
@@ -91,7 +91,7 @@ final class EventRepository
         ];
     }
 
-    public function create(string $user, Event $event): void
+    public function create(string $user, Evento $event): void
     {
         Query::execute(
             $this->connection,
@@ -107,7 +107,7 @@ final class EventRepository
     /**
      * Replaces the event that starts on $date at $startTime; its state is kept.
      */
-    public function update(string $user, string $date, string $startTime, Event $event): void
+    public function update(string $user, string $date, string $startTime, Evento $event): void
     {
         Query::execute(
             $this->connection,
@@ -131,10 +131,10 @@ final class EventRepository
 
     /**
      * @param  list<scalar>  $parameters
-     * @return list<Event>
+     * @return list<Evento>
      */
     private function events(string $sql, array $parameters): array
     {
-        return array_map(Event::fromRow(...), Query::select($this->connection, $sql, $parameters));
+        return array_map(Evento::fromRow(...), Query::select($this->connection, $sql, $parameters));
     }
 }

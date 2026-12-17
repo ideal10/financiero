@@ -10,7 +10,7 @@ namespace Modules\Planeacion\Agenda;
  * The table has no id: an event is identified by the user who receives it,
  * its date and its start time.
  */
-final readonly class Event
+final readonly class Evento
 {
     public function __construct(
         public string $date,

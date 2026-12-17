@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use Modules\Planeacion\Agenda\DomainValue;
-use Modules\Planeacion\Agenda\Event;
-use Modules\Planeacion\Agenda\EventInput;
+use Modules\Planeacion\Agenda\ValorDominio;
+use Modules\Planeacion\Agenda\Evento;
+use Modules\Planeacion\Agenda\EventoInput;
 use Modules\Planeacion\Agenda\InvalidAgendaInput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class EventInputTest extends TestCase
+final class EventoInputTest extends TestCase
 {
     /**
      * @param  array<string, mixed>  $overrides
      */
-    private static function parse(array $overrides = []): Event
+    private static function parse(array $overrides = []): Evento
     {
-        return EventInput::parse(
+        return EventoInput::parse(
             [
                 'date' => '2026-11-17',
                 'start_time' => '08:00',
@@ -31,15 +31,15 @@ final class EventInputTest extends TestCase
                 'alert_days' => '15',
                 ...$overrides,
             ],
-            ['2' => new DomainValue('Reunión')],
-            ['1' => new DomainValue('Alta', '#dc3545')],
+            ['2' => new ValorDominio('Reunión')],
+            ['1' => new ValorDominio('Alta', '#dc3545')],
         );
     }
 
     public function test_a_valid_form_becomes_a_pending_event(): void
     {
         $this->assertEquals(
-            new Event('2026-11-17', '08:00:00', '09:30:00', '2', '1', 'Comité de hacienda', 1, 15, '00:30', true),
+            new Evento('2026-11-17', '08:00:00', '09:30:00', '2', '1', 'Comité de hacienda', 1, 15, '00:30', true),
             self::parse(),
         );
     }
@@ -48,7 +48,7 @@ final class EventInputTest extends TestCase
     {
         $event = self::parse(['alert_months' => '500', 'alert_days' => '-3']);
 
-        $this->assertSame(EventInput::MAX_ALERT_MONTHS, $event->alertMonthsBefore);
+        $this->assertSame(EventoInput::MAX_ALERT_MONTHS, $event->alertMonthsBefore);
         $this->assertSame(0, $event->alertDaysBefore);
     }
 

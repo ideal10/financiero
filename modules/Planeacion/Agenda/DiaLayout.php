@@ -11,7 +11,7 @@ namespace Modules\Planeacion\Agenda;
  * first free lane, and every event of a group of overlapping events gets
  * the lane count of its group.
  */
-final readonly class DayLayout
+final readonly class DiaLayout
 {
     public const int DEFAULT_FIRST_HOUR = 6;
 
@@ -20,7 +20,7 @@ final readonly class DayLayout
     public const int SLOT_MINUTES = 15;
 
     /**
-     * @param  list<EventBlock>  $blocks
+     * @param  list<EventoBlock>  $blocks
      */
     public function __construct(
         public int $firstHour,
@@ -62,12 +62,12 @@ final readonly class DayLayout
      */
     public function firstEventStart(): int
     {
-        return $this->blocks === [] ? 8 * 60 : min(array_map(fn (EventBlock $block): int => $block->start, $this->blocks));
+        return $this->blocks === [] ? 8 * 60 : min(array_map(fn (EventoBlock $block): int => $block->start, $this->blocks));
     }
 
     /**
      * @param  list<Event>  $events
-     * @return list<EventBlock>
+     * @return list<EventoBlock>
      */
     private static function blocks(array $events): array
     {
@@ -105,14 +105,14 @@ final readonly class DayLayout
 
     /**
      * @param  list<array{event: Event, start: int, end: int, lane: int}>  $group
-     * @return list<EventBlock>
+     * @return list<EventoBlock>
      */
     private static function closeGroup(array $group): array
     {
         $lanes = $group === [] ? 0 : max(array_column($group, 'lane')) + 1;
 
         return array_map(
-            fn (array $placed): EventBlock => new EventBlock($placed['event'], $placed['start'], $placed['end'], $placed['lane'], $lanes),
+            fn (array $placed): EventoBlock => new EventoBlock($placed['event'], $placed['start'], $placed['end'], $placed['lane'], $lanes),
             $group,
         );
     }

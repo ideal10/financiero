@@ -11,13 +11,13 @@ use mysqli;
  * Reads and writes the daily reminders of the legacy `alertasdiarias`
  * table, always scoped to one user (`usuario`).
  */
-final class ReminderRepository
+final class RecordatorioRepository
 {
     public function __construct(private readonly mysqli $connection)
     {
     }
 
-    public function find(string $user, string $id): ?Reminder
+    public function find(string $user, string $id): ?Recordatorio
     {
         $row = Query::select(
             $this->connection,
@@ -25,14 +25,14 @@ final class ReminderRepository
             [$id, $user],
         )[0] ?? null;
 
-        return $row === null ? null : Reminder::fromRow($row);
+        return $row === null ? null : Recordatorio::fromRow($row);
     }
 
     /**
      * The active reminders that show up on $date: already started and whose
      * event is still ahead.
      *
-     * @return list<Reminder>
+     * @return list<Recordatorio>
      */
     public function activeOn(string $user, string $date): array
     {
@@ -44,13 +44,13 @@ final class ReminderRepository
             [$user, $date, $date],
         );
 
-        return array_map(Reminder::fromRow(...), $rows);
+        return array_map(Recordatorio::fromRow(...), $rows);
     }
 
     /**
      * Inserts the reminder with the next `codigo` and returns that id.
      */
-    public function create(string $user, Reminder $reminder): string
+    public function create(string $user, Recordatorio $reminder): string
     {
         $id = (string) ((int) (Query::select($this->connection, 'SELECT MAX(codigo) AS codigo FROM alertasdiarias')[0]['codigo'] ?? 0) + 1);
 
@@ -64,7 +64,7 @@ final class ReminderRepository
         return $id;
     }
 
-    public function update(string $user, string $id, Reminder $reminder): void
+    public function update(string $user, string $id, Recordatorio $reminder): void
     {
         Query::execute(
             $this->connection,

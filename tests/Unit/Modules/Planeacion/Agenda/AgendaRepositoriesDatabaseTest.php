@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Planeacion\Agenda;
 
 use Modules\Planeacion\Agenda\AgendaCatalog;
-use Modules\Planeacion\Agenda\Event;
-use Modules\Planeacion\Agenda\EventRepository;
-use Modules\Planeacion\Agenda\Reminder;
-use Modules\Planeacion\Agenda\ReminderRepository;
+use Modules\Planeacion\Agenda\Evento;
+use Modules\Planeacion\Agenda\EventoRepository;
+use Modules\Planeacion\Agenda\Recordatorio;
+use Modules\Planeacion\Agenda\RecordatorioRepository;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
@@ -71,21 +71,21 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
         $this->database = null;
     }
 
-    private static function event(string $date, string $start, string $end, string $description = 'Comité'): Event
+    private static function event(string $date, string $start, string $end, string $description = 'Comité'): Evento
     {
-        return new Event($date, $start, $end, '2', '1', $description, 0, 5, '00:30');
+        return new Evento($date, $start, $end, '2', '1', $description, 0, 5, '00:30');
     }
 
     public function test_events_are_created_found_listed_updated_and_deleted_per_user(): void
     {
-        $events = new EventRepository($this->connection);
+        $events = new EventoRepository($this->connection);
         $events->create('100', self::event('2026-11-17', '10:00:00', '11:00:00'));
         $events->create('100', self::event('2026-11-17', '08:00:00', '09:00:00'));
         $events->create('200', self::event('2026-11-17', '08:00:00', '09:00:00', 'Otro usuario'));
 
         $this->assertEquals(self::event('2026-11-17', '08:00:00', '09:00:00'), $events->find('100', '2026-11-17', '08:00:00'));
         $this->assertNull($events->find('100', '2026-11-18', '08:00:00'));
-        $this->assertSame(['08:00:00', '10:00:00'], array_map(fn (Event $event): string => $event->startTime, $events->on('100', '2026-11-17')));
+        $this->assertSame(['08:00:00', '10:00:00'], array_map(fn (Evento $event): string => $event->startTime, $events->on('100', '2026-11-17')));
 
         $events->update('100', '2026-11-17', '08:00:00', self::event('2026-11-20', '14:00:00', '15:00:00', 'Movido'));
         $this->assertNull($events->find('100', '2026-11-17', '08:00:00'));
@@ -98,7 +98,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
 
     public function test_counts_upcoming_and_dates_with_events(): void
     {
-        $events = new EventRepository($this->connection);
+        $events = new EventoRepository($this->connection);
         $events->create('100', self::event('2026-11-10', '08:00:00', '09:00:00'));
         $events->create('100', self::event('2026-11-17', '09:00:00', '10:00:00'));
         $events->create('100', self::event('2026-11-20', '08:00:00', '09:00:00'));
@@ -108,7 +108,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
         $this->assertSame(['total' => 4, 'overdue' => 1, 'pending' => 2], $events->counts('100', '2026-11-17'));
         $this->assertSame(
             [['2026-11-17', '07:00:00'], ['2026-11-17', '09:00:00']],
-            array_map(fn (Event $event): array => [$event->date, $event->startTime], $events->upcoming('100', '2026-11-17')),
+            array_map(fn (Evento $event): array => [$event->date, $event->startTime], $events->upcoming('100', '2026-11-17')),
         );
 
         $dates = $events->datesWithEvents('100', '2026-11-01', '2026-11-17');
@@ -119,19 +119,19 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
     public function test_reminders_get_the_next_code_and_show_up_while_active(): void
     {
         $this->connection->query("INSERT INTO alertasdiarias VALUES (41, '200', '2026-12-01', '2026-11-01 08:00:00', '01:00', 'Otro', '', 'A')");
-        $reminders = new ReminderRepository($this->connection);
+        $reminders = new RecordatorioRepository($this->connection);
 
-        $id = $reminders->create('100', new Reminder('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina'));
+        $id = $reminders->create('100', new Recordatorio('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina'));
         $this->assertSame('42', $id);
-        $this->assertEquals(new Reminder('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina', '42'), $reminders->find('100', $id));
+        $this->assertEquals(new Recordatorio('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina', '42'), $reminders->find('100', $id));
         $this->assertNull($reminders->find('200', $id));
 
         $this->assertSame([], $reminders->activeOn('100', '2026-11-19'));
-        $this->assertSame(['42'], array_map(fn (Reminder $reminder): ?string => $reminder->id, $reminders->activeOn('100', '2026-11-20')));
+        $this->assertSame(['42'], array_map(fn (Recordatorio $reminder): ?string => $reminder->id, $reminders->activeOn('100', '2026-11-20')));
         $this->assertSame([], $reminders->activeOn('100', '2026-12-01'));
 
-        $reminders->update('100', $id, new Reminder('2026-12-05', '2026-12-01', 17, '00:15', 'Pagar la prima'));
-        $this->assertEquals(new Reminder('2026-12-05', '2026-12-01', 17, '00:15', 'Pagar la prima', '42'), $reminders->find('100', $id));
+        $reminders->update('100', $id, new Recordatorio('2026-12-05', '2026-12-01', 17, '00:15', 'Pagar la prima'));
+        $this->assertEquals(new Recordatorio('2026-12-05', '2026-12-01', 17, '00:15', 'Pagar la prima', '42'), $reminders->find('100', $id));
     }
 
     public function test_the_catalog_reads_types_and_priorities_from_dominios(): void

@@ -13,9 +13,9 @@ use App\Html;
 use Modules\Planeacion\Agenda\AgendaCatalog;
 use Modules\Planeacion\Agenda\AgendaFormat;
 use Modules\Planeacion\Agenda\AgendaTime;
-use Modules\Planeacion\Agenda\DomainValue;
-use Modules\Planeacion\Agenda\EventInput;
-use Modules\Planeacion\Agenda\EventRepository;
+use Modules\Planeacion\Agenda\ValorDominio;
+use Modules\Planeacion\Agenda\EventoInput;
+use Modules\Planeacion\Agenda\EventoRepository;
 use Modules\Planeacion\Agenda\InvalidAgendaInput;
 use Modules\Planeacion\Agenda\ModalResponse;
 
@@ -29,7 +29,7 @@ if (session_status() === PHP_SESSION_NONE) {
 date_default_timezone_set('America/Bogota');
 
 $connection = Database::mysqli();
-$events = new EventRepository($connection);
+$events = new EventoRepository($connection);
 $catalog = new AgendaCatalog($connection);
 $user = (string) ($_SESSION['cedulausu'] ?? '');
 $eventTypes = $catalog->eventTypes();
@@ -56,7 +56,7 @@ if ($operation === 'delete' && $event) {
 
 if ($operation === 'save') {
     try {
-        $submitted = EventInput::parse($_POST, $eventTypes, $priorities);
+        $submitted = EventoInput::parse($_POST, $eventTypes, $priorities);
         $isSameEvent = $mode === 'editar' && $submitted->date === $originalDate && $submitted->startTime === $originalStart;
         if (! $isSameEvent && $events->find($user, $submitted->date, $submitted->startTime)) {
             throw new InvalidAgendaInput('Ya tienes un evento que empieza el '.$submitted->date.' a las '.AgendaFormat::twelveHour($submitted->startTime).'.');
@@ -102,12 +102,12 @@ $titles = ['nuevo' => 'Nuevo evento', 'ver' => 'Evento', 'editar' => 'Modificar 
 $selfUrl = fn (string $targetMode): string => 'plan-agendaevento.php?'.http_build_query(['modo' => $targetMode, 'fecha' => $originalDate, 'horaini' => $originalStart]);
 
 /**
- * @param  array<string, DomainValue|string>  $choices
+ * @param  array<string, ValorDominio|string>  $choices
  */
 $options = function (array $choices, string $selected): string {
     $html = '<option value="">Seleccione...</option>';
     foreach ($choices as $value => $choice) {
-        $label = $choice instanceof DomainValue ? $choice->label : $choice;
+        $label = $choice instanceof ValorDominio ? $choice->label : $choice;
         $html .= '<option value="'.Html::escape($value).'"'.((string) $value === $selected ? ' selected' : '').'>'.Html::escape($label).'</option>';
     }
 
@@ -169,7 +169,7 @@ $options = function (array $choices, string $selected): string {
         <?php } ?>
 
         <?php if ($mode === 'ver') {
-            $priority = $priorities[$form['priority']] ?? new DomainValue($form['priority']);
+            $priority = $priorities[$form['priority']] ?? new ValorDominio($form['priority']);
             ?>
             <dl class="agenda-details">
                 <dt>Tipo de evento</dt>
@@ -223,8 +223,8 @@ $options = function (array $choices, string $selected): string {
                     <div class="form-control">
                         <label class="form-label">Recordar desde <span class="agenda-modal-help">(antes del evento)</span></label>
                         <div class="d-flex" style="gap:6px">
-                            <input type="number" name="alert_months" min="0" max="<?php echo EventInput::MAX_ALERT_MONTHS; ?>" value="<?php echo Html::escape($form['alert_months']); ?>" title="Meses">
-                            <input type="number" name="alert_days" min="0" max="<?php echo EventInput::MAX_ALERT_DAYS; ?>" value="<?php echo Html::escape($form['alert_days']); ?>" title="Días">
+                            <input type="number" name="alert_months" min="0" max="<?php echo EventoInput::MAX_ALERT_MONTHS; ?>" value="<?php echo Html::escape($form['alert_months']); ?>" title="Meses">
+                            <input type="number" name="alert_days" min="0" max="<?php echo EventoInput::MAX_ALERT_DAYS; ?>" value="<?php echo Html::escape($form['alert_days']); ?>" title="Días">
                         </div>
                         <span class="agenda-modal-help">Meses · días</span>
                     </div>
@@ -236,7 +236,7 @@ $options = function (array $choices, string $selected): string {
                 </div>
                 <div class="form-control">
                     <label class="form-label" for="description">Descripción</label>
-                    <textarea id="description" name="description" maxlength="<?php echo EventInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
+                    <textarea id="description" name="description" maxlength="<?php echo EventoInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
                 </div>
             </div>
             <footer class="agenda-modal-footer">

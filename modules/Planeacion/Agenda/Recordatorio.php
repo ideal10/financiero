@@ -8,7 +8,7 @@ namespace Modules\Planeacion\Agenda;
  * A daily reminder of a user (legacy table `alertasdiarias`): it shows up
  * every day from $remindFromDate at $remindFromHour until $eventDate.
  */
-final readonly class Reminder
+final readonly class Recordatorio
 {
     public const int FIRST_HOUR = 8;
 
