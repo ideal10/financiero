@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\PaymentOrder;
 
-use App\Budget\BudgetBreakdownTables;
+use Modules\Presupuesto\BudgetBreakdownTables;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\TitleCase;

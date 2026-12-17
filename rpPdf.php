@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\Rp\RpCertificatePdf;
-use App\Budget\Rp\RpCertificateRepository;
-use App\Budget\Rp\RpPrintRequest;
+use Modules\Presupuesto\Rp\RpCertificatePdf;
+use Modules\Presupuesto\Rp\RpCertificateRepository;
+use Modules\Presupuesto\Rp\RpPrintRequest;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 

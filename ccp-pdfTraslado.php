@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\SignatoryRepository;
-use App\Budget\Transfers\TransferCertificate;
-use App\Budget\Transfers\TransferCertificatePdf;
+use Modules\Presupuesto\SignatoryRepository;
+use Modules\Presupuesto\Traslados\TransferCertificate;
+use Modules\Presupuesto\Traslados\TransferCertificatePdf;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 

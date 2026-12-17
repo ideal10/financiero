@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\Payroll;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Pdf\Issuer;
 use App\Treasury\Payroll\PayrollDisbursement;
 use App\Treasury\Payroll\PayrollDisbursementPdf;

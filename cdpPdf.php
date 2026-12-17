@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\Cdp\CdpCertificatePdf;
-use App\Budget\Cdp\CdpCertificateRepository;
-use App\Budget\Cdp\CdpPrintRequest;
+use Modules\Presupuesto\Cdp\CdpCertificatePdf;
+use Modules\Presupuesto\Cdp\CdpCertificateRepository;
+use Modules\Presupuesto\Cdp\CdpPrintRequest;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 

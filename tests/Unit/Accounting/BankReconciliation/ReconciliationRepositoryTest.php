@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Accounting\BankReconciliation;
 
 use App\Accounting\BankReconciliation\ReconciliationRepository;
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;

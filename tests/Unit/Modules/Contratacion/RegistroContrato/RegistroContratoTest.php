@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use Modules\Contratacion\RegistroContrato\RegistroContrato;
 use PHPUnit\Framework\TestCase;
 

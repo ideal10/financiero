@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\Modifications\BudgetModification;
-use App\Budget\Modifications\BudgetModificationPdf;
-use App\Budget\Signatory;
+use Modules\Presupuesto\Modificaciones\BudgetModification;
+use Modules\Presupuesto\Modificaciones\BudgetModificationPdf;
+use App\Pdf\Signatory;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 

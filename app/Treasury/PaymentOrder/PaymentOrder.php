@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\PaymentOrder;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 
 /**
  * A payment order (obligación, `tesoordenpago`): what the entity owes a

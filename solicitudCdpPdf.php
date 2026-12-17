@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\Cdp\CdpRequestPdf;
-use App\Budget\Cdp\CdpRequestPrintRequest;
-use App\Budget\Cdp\CdpRequestRepository;
+use Modules\Presupuesto\Cdp\CdpRequestPdf;
+use Modules\Presupuesto\Cdp\CdpRequestPrintRequest;
+use Modules\Presupuesto\Cdp\CdpRequestRepository;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use App\Users\UserRepository;
