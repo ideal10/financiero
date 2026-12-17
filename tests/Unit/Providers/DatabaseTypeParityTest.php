@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Providers;
 
-use App\Providers\DatabaseServiceProvider;
 use App\Query;
 use Illuminate\Container\Container;
-use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -115,16 +113,6 @@ final class DatabaseTypeParityTest extends TestCase
                 (4, NULL, NULL, 127, NULL, -2.5, NULL, '2024-01-01 08:00:00', '0', 'año', NULL)
             SQL);
 
-        DatabaseServiceProvider::bindParametersAsStrings();
-        $capsule = new Capsule(new Container());
-        $capsule->addConnection(DatabaseServiceProvider::connectionConfig([
-            'host' => (string) getenv('PROPERTY_TAX_TEST_DB_HOST'),
-            'port' => (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306),
-            'database' => (string) $this->database,
-            'username' => (string) getenv('PROPERTY_TAX_TEST_DB_USER'),
-            'password' => (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'),
-        ]), 'tenant');
-
-        return [$con, $capsule->getConnection('tenant')];
+        return [$con, $this->throwawayConnection()];
     }
 }

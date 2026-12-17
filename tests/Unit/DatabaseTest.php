@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\CentralDatabase;
 use App\Database;
+use Illuminate\Container\Container;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -295,6 +296,21 @@ final class DatabaseTest extends TestCase
             Database::forDatabase($env, 'cubarral_regalias', 'regalias', null),
         );
         $this->assertSame([...$env, 'username' => 'app'], Database::forDatabase($env, null, null, null));
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_legacy_page_without_the_application_gets_the_tenant_connection_unopened(): void
+    {
+        self::putenv([...self::ENV, 'DB_PORT' => '3307', 'TENANCY_ENABLED' => 'false']);
+        Container::setInstance(null);
+
+        $connection = Database::connection();
+
+        $this->assertSame('tenant', $connection->getName());
+        $this->assertSame('financiero', $connection->getDatabaseName());
+        $this->assertSame(['db', 3307, 'app'], [$connection->getConfig('host'), $connection->getConfig('port'), $connection->getConfig('username')]);
+        $this->assertSame($connection, Database::connection(), 'the same connection for the rest of the request');
+        $this->assertNotInstanceOf(\PDO::class, $connection->getRawPdo(), 'nothing opened yet');
     }
 
     /**
