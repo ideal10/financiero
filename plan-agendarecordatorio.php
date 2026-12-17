@@ -2,7 +2,7 @@
 /**
  * Agenda reminder modal (`alertasdiarias`): create, view and edit one
  * reminder of the logged-in user. Opened in an iframe by plan-agenda.php and
- * the reminder search pages. The logic lives in App\Planning\Agenda; this
+ * the reminder search pages. The logic lives in Modules\Planeacion\Agenda; this
  * page only renders it.
  *
  * GET: fecha (Y-m-d, for a new reminder), id (codigo), modo (nuevo|ver|editar).
@@ -10,13 +10,13 @@
 
 use App\Database;
 use App\Html;
-use App\Planning\Agenda\AgendaFormat;
-use App\Planning\Agenda\AgendaTime;
-use App\Planning\Agenda\InvalidAgendaInput;
-use App\Planning\Agenda\ModalResponse;
-use App\Planning\Agenda\Reminder;
-use App\Planning\Agenda\ReminderInput;
-use App\Planning\Agenda\ReminderRepository;
+use Modules\Planeacion\Agenda\AgendaFormat;
+use Modules\Planeacion\Agenda\AgendaTime;
+use Modules\Planeacion\Agenda\InvalidAgendaInput;
+use Modules\Planeacion\Agenda\ModalResponse;
+use Modules\Planeacion\Agenda\Recordatorio;
+use Modules\Planeacion\Agenda\RecordatorioInput;
+use Modules\Planeacion\Agenda\RecordatorioRepository;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
@@ -27,7 +27,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 date_default_timezone_set('America/Bogota');
 
-$reminders = new ReminderRepository(Database::mysqli());
+$reminders = new RecordatorioRepository(Database::connection());
 $user = (string) ($_SESSION['cedulausu'] ?? '');
 $frequencies = AgendaTime::reminderFrequencies();
 $today = date('Y-m-d');
@@ -44,7 +44,7 @@ $error = '';
 $isSaving = ($_POST['operation'] ?? '') === 'save';
 if ($isSaving) {
     try {
-        $submitted = ReminderInput::parse($_POST);
+        $submitted = RecordatorioInput::parse($_POST);
         if ($mode === 'editar') {
             $reminders->update($user, $id, $submitted);
         } else {
@@ -63,13 +63,13 @@ $initialDate = AgendaTime::date($_GET['fecha'] ?? '') ?? $today;
 $form = $isSaving ? [
     'event_date' => (string) ($_POST['event_date'] ?? ''),
     'remind_from_date' => (string) ($_POST['remind_from_date'] ?? ''),
-    'remind_from_hour' => (int) ($_POST['remind_from_hour'] ?? Reminder::FIRST_HOUR),
+    'remind_from_hour' => (int) ($_POST['remind_from_hour'] ?? Recordatorio::FIRST_HOUR),
     'frequency' => (string) ($_POST['frequency'] ?? ''),
     'description' => (string) ($_POST['description'] ?? ''),
 ] : [
     'event_date' => $reminder->eventDate ?? $initialDate,
     'remind_from_date' => ($reminder?->remindFromDate ?: null) ?? min($today, $initialDate),
-    'remind_from_hour' => $reminder->remindFromHour ?? Reminder::FIRST_HOUR,
+    'remind_from_hour' => $reminder->remindFromHour ?? Recordatorio::FIRST_HOUR,
     'frequency' => $reminder->frequency ?? '',
     'description' => $reminder->description ?? '',
 ];
@@ -144,7 +144,7 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
                     <div class="form-control">
                         <label class="form-label" for="remind_from_hour">A partir de las</label>
                         <select id="remind_from_hour" name="remind_from_hour">
-                            <?php for ($hour = Reminder::FIRST_HOUR; $hour <= Reminder::LAST_HOUR; $hour++) { ?>
+                            <?php for ($hour = Recordatorio::FIRST_HOUR; $hour <= Recordatorio::LAST_HOUR; $hour++) { ?>
                                 <option value="<?php echo $hour; ?>" <?php echo $hour === $form['remind_from_hour'] ? 'selected' : ''; ?>><?php echo Html::escape($hourLabel($hour)); ?></option>
                             <?php } ?>
                         </select>
@@ -162,7 +162,7 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
                 </div>
                 <div class="form-control">
                     <label class="form-label" for="description">Descripción</label>
-                    <textarea id="description" name="description" maxlength="<?php echo ReminderInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
+                    <textarea id="description" name="description" maxlength="<?php echo RecordatorioInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
                 </div>
             </div>
             <footer class="agenda-modal-footer">

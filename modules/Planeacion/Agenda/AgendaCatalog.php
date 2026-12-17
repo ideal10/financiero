@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * The event types and priorities the agenda offers, from `dominios`.
@@ -16,12 +15,12 @@ final class AgendaCatalog
 
     private const string PRIORITIES = 'PRIORIDAD_EVENTOS_AG';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
     /**
-     * @return array<string, DomainValue> keyed by type code
+     * @return array<string, ValorDominio> keyed by type code
      */
     public function eventTypes(): array
     {
@@ -29,7 +28,7 @@ final class AgendaCatalog
     }
 
     /**
-     * @return array<string, DomainValue> keyed by priority code
+     * @return array<string, ValorDominio> keyed by priority code
      */
     public function priorities(): array
     {
@@ -37,19 +36,20 @@ final class AgendaCatalog
     }
 
     /**
-     * @return array<string, DomainValue>
+     * @return array<string, ValorDominio>
      */
     private function domain(string $name): array
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio = ? ORDER BY valor_inicial + 0',
-            [$name],
-        );
+        $rows = $this->db->table('dominios')
+            ->select('valor_inicial', 'valor_final', 'descripcion_valor')
+            ->where('nombre_dominio', $name)
+            ->orderByRaw('valor_inicial + 0')
+            ->get()
+            ->map(fn (object $row): array => (array) $row);
 
         $values = [];
         foreach ($rows as $row) {
-            $values[(string) $row['valor_inicial']] = new DomainValue(
+            $values[(string) $row['valor_inicial']] = new ValorDominio(
                 label: (string) $row['descripcion_valor'],
                 color: (string) ($row['valor_final'] ?? ''),
             );
