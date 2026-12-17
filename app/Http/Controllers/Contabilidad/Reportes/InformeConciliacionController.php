@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\BankReconciliation\BankReconciliationCalculator;
 use App\Accounting\BankReconciliation\BankReconciliationCriteria;
 use App\Accounting\BankReconciliation\BankReconciliationLine;

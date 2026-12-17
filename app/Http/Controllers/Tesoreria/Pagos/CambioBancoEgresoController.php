@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Pagos;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-
-
 use App\Accounting\ClosedPeriod;
 use App\Audit\AuditContext;
 use App\Database;

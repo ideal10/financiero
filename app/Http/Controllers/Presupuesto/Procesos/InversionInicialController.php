@@ -1,32 +1,36 @@
 <?php
+
 namespace App\Http\Controllers\Presupuesto\Procesos;
 
 use App\Http\Controllers\Controller;
 use HelperPlaneacion;
 use HelperVarios;
 
-class InversionInicialController extends Controller{
-    public function __construct(){
+class InversionInicialController extends Controller
+{
+    public function __construct()
+    {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         parent::__construct();
         $this->middleware('menu:ccp-capturapresupuestoinicial');
-        if(!isset($_SESSION['login'])){
+        if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
         }
     }
 
     /* Vistas */
-    public function buscar(){
-        if(checkPermiso("w", "ccp-capturapresupuestoinicial")){
+    public function buscar()
+    {
+        if (checkPermiso("w", "ccp-capturapresupuestoinicial")) {
             $data['botones'] = [
-                "ventana" => ["mostrar"=>true],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar"],
-                "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
-                "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
-                "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
+                "ventana" => ["mostrar" => true],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar"],
+                "excel" => ["mostrar" => true,"funcion" => "exportData()"],
+                "pdf" => ["mostrar" => true,"funcion" => "exportPdf()"],
+                "atras" => ["mostrar" => true, "url" => URL."/ccp-capturapresupuestoinicial"]
             ];
             $data['titulo_pagina'] = "Captura inicial del presupuesto de inversión";
             $data['nombre_tipo_pagina'] = "Buscar";
@@ -35,15 +39,16 @@ class InversionInicialController extends Controller{
             $data['vue'] = true;
             $data['flag_meta'] = $this->model->getFlagMetaInversion();
             $data['js'] = "/Presupuesto/Procesos/inversion_inicial.js";
-            $this->view->getView($this,"Presupuesto/Procesos/InversionInicial/inversion-inicial",$data,true);
-        }else{
+            $this->view->getView($this, "Presupuesto/Procesos/InversionInicial/inversion-inicial", $data, true);
+        } else {
             header("location: ".URL);
             die();
         }
     }
 
-    public function pdf(){
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
+    public function pdf()
+    {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $vigencia = strClean($_POST['vigencia']);
             $pdtId = strClean($_POST['pdt_id']);
             $seccionPresupuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
@@ -60,45 +65,48 @@ class InversionInicialController extends Controller{
         }
     }
 
-    public function excel(){
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
+    public function excel()
+    {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $vigencia = strClean($_POST['vigencia']);
             $pdtId = strClean($_POST['pdt_id']);
             $seccionPresupuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
             $data['arrData'] = $this->model->getDatosPdf($pdtId, $vigencia, $seccionPresupuestal);
             $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INVERSION";
             $data['modulo'] = "PRESUPUESTO";
-            $data['nombre_archivo'] ="presupuesto_inicial_inversion_".rand()*1000;
+            $data['nombre_archivo'] = "presupuesto_inicial_inversion_".rand() * 1000;
             $data['vigencia'] = $vigencia;
             $this->view->getView($this, "Presupuesto/Procesos/InversionInicial/inversion-inicial-excel", $data, true);
-        }else{
+        } else {
             header("location: ".URL);
             die();
         }
     }
 
-    public function getDatosIniciales() {
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+    public function getDatosIniciales()
+    {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $arrResponse = [
                 "pdts" => $this->model->getAllPdtActivos(),
                 "vigencias" => getVigencias("N"),
                 "dependencias" => getAllDependencias(),
-                "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
-                "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
-                "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
-                "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
+                "sectores" => HelperPlaneacion::getSectoresBancoProyectos(),
+                "programas" => HelperPlaneacion::getProgramasBancoProyectos(),
+                "productos" => HelperPlaneacion::getProductosBancoProyectos(),
+                "indicadores" => HelperPlaneacion::getIndicadoresBancoProyectos(),
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
                 "flag_meta" => $this->model->getFlagMetaInversion() == 1,
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function getEstructuraPresupuestalPoai() {
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+    public function getEstructuraPresupuestalPoai()
+    {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $pdtId = isset($_POST['pdt_id']) ? $_POST['pdt_id'] : '';
             $vigencia = isset($_POST['vigencia']) ? $_POST['vigencia'] : '';
             $seccionPresuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
@@ -112,13 +120,14 @@ class InversionInicialController extends Controller{
             $arrResponse = [
                 "estructura_presupuestal" => $request
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function getAllValoresPresupuesto() {
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+    public function getAllValoresPresupuesto()
+    {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $vigencia = isset($_POST['vigencia']) ? $_POST['vigencia'] : '';
             $checkIndicador = isset($_POST['check_indicador']) ? $_POST['check_indicador'] : '';
             $checkMeta = isset($_POST['check_meta']) ? $_POST['check_meta'] : '';
@@ -129,14 +138,14 @@ class InversionInicialController extends Controller{
             $arrResponse = [
                 "estructura_presupuestal" => $arrNewEstructuraPresupuestal
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
     public function getSectores()
     {
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $filtroDetalleSectorial = $_POST['filtroDetalleSectorial'] ?? 'NO APLICA';
             $filtroGastoSectorial = $_POST['filtroGastoSectorial'] ?? 0;
 
@@ -145,13 +154,14 @@ class InversionInicialController extends Controller{
                 "sectorial_gasto" => getSectorialGastos($filtroGastoSectorial)
             ];
 
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function getValorPresupuesto() {
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+    public function getValorPresupuesto()
+    {
+        if (checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $bpin = $_POST['bpin'] ?? '';
             $vigencia = $_POST['vigencia'] ?? '';
             $fuente = $_POST['fuente'] ?? '';
@@ -165,12 +175,13 @@ class InversionInicialController extends Controller{
             $arrResponse = [
                 "data_presupuesto" => $dataPresupuesto
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    private function buildAuditoriaInfo($consecutivo, $arrItem, $vigencia, $medioPago, $valor, $codigoMeta, $checkIndicador, $checkMeta, $politicaPublica, $vigenciaGasto, $detalleSectorial, $gastoSectorial) {
+    private function buildAuditoriaInfo($consecutivo, $arrItem, $vigencia, $medioPago, $valor, $codigoMeta, $checkIndicador, $checkMeta, $politicaPublica, $vigenciaGasto, $detalleSectorial, $gastoSectorial)
+    {
         return [
             "cabecera" => [
                 "Consecutivo|" . $consecutivo,
@@ -222,8 +233,9 @@ class InversionInicialController extends Controller{
         ];
     }
 
-    public function saveAtributos() {
-        if(checkPermiso("w", "ccp-capturapresupuestoinicial")) {
+    public function saveAtributos()
+    {
+        if (checkPermiso("w", "ccp-capturapresupuestoinicial")) {
             $vigencia = strClean($_POST['vigencia'] ?? '');
             $medioPago = strtoupper(strClean($_POST['medio_pago'] ?? 'CSF')) === 'SSF' ? 'SSF' : 'CSF';
             $valor = is_numeric($_POST['valor'] ?? null) ? (float)$_POST['valor'] : -1;
@@ -346,7 +358,8 @@ class InversionInicialController extends Controller{
         die();
     }
 
-    public function deleteAtributos() {
+    public function deleteAtributos()
+    {
         if (checkPermiso("w", "ccp-capturapresupuestoinicial") || checkPermiso("d", "ccp-capturapresupuestoinicial")) {
             $vigencia = strClean($_POST['vigencia'] ?? '');
             $checkIndicador = $_POST['check_indicador'] ?? 1;

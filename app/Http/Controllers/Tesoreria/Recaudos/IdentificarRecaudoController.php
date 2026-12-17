@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-
-
 use App\Accounting\ClosedPeriod;
 use App\Accounting\UserFiscalYear;
 use App\Accounting\Voucher\InvalidVoucherWrite;

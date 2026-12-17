@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\VoucherIntegrityChecks\VoucherIntegrityChecksCalculator;
 use App\Accounting\VoucherReportRequest;
 use App\Accounting\VoucherStatus\VoucherStatusReport;

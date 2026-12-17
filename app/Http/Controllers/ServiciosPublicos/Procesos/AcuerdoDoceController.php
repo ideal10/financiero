@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\ServiciosPublicos\Procesos;
 
 use App\Http\Controllers\Controller;
@@ -124,7 +125,7 @@ class AcuerdoDoceController extends Controller
     }
 
     /* Metodos */
-    public function getMesFactura() 
+    public function getMesFactura()
     {
         $factura = $this->request['numero_factura'];
         $mes = $this->model->getMesFactura($factura);
@@ -134,30 +135,36 @@ class AcuerdoDoceController extends Controller
     public function save()
     {
         $formAcuerdo = $this->request['form_acuerdo'];
-    
-        $errores = validator()->validate([
-            "fechaAcuerdo"=>"required|string; fecha de acuerdo",
-            "numeroFactura"=>"required|numeric; numero de factura",
-        ],$formAcuerdo['busqueda'])->getErrors();
-
-        if (!empty($errores)) error("Por favor, revise los campos", $errores);
 
         $errores = validator()->validate([
-            "codigo"=>"required|string; codigo de usuario",
-            "documento"=>"required|string; documento de usuario",
-        ],$formAcuerdo['suscriptor'])->getErrors();
+            "fechaAcuerdo" => "required|string; fecha de acuerdo",
+            "numeroFactura" => "required|numeric; numero de factura",
+        ], $formAcuerdo['busqueda'])->getErrors();
 
-        if (!empty($errores)) error("Por favor, revise los campos", $errores);
+        if (!empty($errores)) {
+            error("Por favor, revise los campos", $errores);
+        }
 
         $errores = validator()->validate([
-            "valorFactura"=>"required|numeric; valor de factura",
-            "valorAbono"=>"required|string; valor de abono",
-            "numeroCuotas"=>"required|numeric; numero de cuotas",
-            "valorCuota"=>"required|numeric; valor de la cuota",
-            "medioPago"=>"required|string; medio de pago",
-        ],$formAcuerdo['liquidacion'])->getErrors();
+            "codigo" => "required|string; codigo de usuario",
+            "documento" => "required|string; documento de usuario",
+        ], $formAcuerdo['suscriptor'])->getErrors();
 
-        if (!empty($errores)) error("Por favor, revise los campos", $errores);
+        if (!empty($errores)) {
+            error("Por favor, revise los campos", $errores);
+        }
+
+        $errores = validator()->validate([
+            "valorFactura" => "required|numeric; valor de factura",
+            "valorAbono" => "required|string; valor de abono",
+            "numeroCuotas" => "required|numeric; numero de cuotas",
+            "valorCuota" => "required|numeric; valor de la cuota",
+            "medioPago" => "required|string; medio de pago",
+        ], $formAcuerdo['liquidacion'])->getErrors();
+
+        if (!empty($errores)) {
+            error("Por favor, revise los campos", $errores);
+        }
 
         $result = $this->model->saveAcuerdo($formAcuerdo, (string) $_SESSION['cedulausu']);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);

@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Procesos;
 
 use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
-
-
 use App\Accounting\ClosedPeriod;
 use App\Accounting\CostClosing\CostClosingCalculator;
 use App\Accounting\CostClosing\CostClosingCriteria;

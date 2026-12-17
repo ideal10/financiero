@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\RelativeVariations\AccountNoteRepository;
 use App\Accounting\RelativeVariations\RelativeVariationsCalculator;
 use App\Accounting\RelativeVariations\RelativeVariationsCriteria;

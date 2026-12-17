@@ -1,8 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
-
 
 /**
  * Contabilidad > Reportes > Auxiliares: the menu of the auxiliary reports

@@ -26,7 +26,7 @@ delgado alrededor de ella, código técnico compartido o legacy.
 | Rutas | `routes/<modulo>.php` | — | Archivos de rutas de illuminate/routing (`App\Http\Kernel`) | Sí |
 | Transitorio | `Vistas/`, `assets/js/`, el archivo de menú `Librerias/services/Navegacion/Utiles/Variables.php` | — | Vistas, archivos Vue y entradas de menú de las pantallas nuevas | Sí, por ahora; solo presentación |
 | Pruebas | `tests/` | `Tests\` | Pruebas PHPUnit de todo lo anterior | Sí |
-| Legacy | los controladores movidos en `app/Http/Controllers/` (en `notPath` de `pint.json`), `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, pantallas `*.php` de la raíz, `*.inc`, carpetas por pantalla (`tesoreria/`, `presupuesto_ccpet/`…) | — | La aplicación vieja | **No**: puede llamar a `modules/` y `app/`, no debe crecer |
+| Legacy | los controladores movidos en `app/Http/Controllers/` (formateados a PSR-12, cuerpos sin cambios), `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, pantallas `*.php` de la raíz, `*.inc`, carpetas por pantalla (`tesoreria/`, `presupuesto_ccpet/`…) | — | La aplicación vieja | **No**: puede llamar a `modules/` y `app/`, no debe crecer |
 
 Dos cosas que hay que tener claras:
 
@@ -122,9 +122,11 @@ cada método de controlador, las opciones de menú y las URLs de `assets/js`.
 Comprueba el resultado, el controlador, el método, `$params`, la ruta del permiso
 y la opción de menú. Un cambio de rutas que altere alguno de ellos lo hace fallar.
 
-Los controladores movidos están en `notPath` de `pint.json`, así que
-`composer lint` no los reformatea. Quite un controlador de la lista cuando lo
-reescriba.
+Los controladores movidos se formatearon a PSR-12 con Pint, como el resto de
+`app/` (una comparación token por token mostró que solo cambiaron formas
+equivalentes: `else if` por `elseif`, llaves, el `?>` final, mayúsculas de
+`NULL`/`TRUE` e imports sin uso), así que `composer lint` los mantiene en
+forma. Sus cuerpos siguen siendo legacy.
 
 ## Endpoints JSON para AMS (`api/`)
 
