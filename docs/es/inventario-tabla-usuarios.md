@@ -26,10 +26,10 @@ marca un `SELECT *`.
 | `insert` | crea un usuario | 2 | 2 |
 | `update` | modifica un usuario (contraseña, rol, estado, foto) | 12 | 7 |
 | `delete` | elimina usuarios | 2 | 2 |
-| `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 14 | 12 |
-| `join` | lee `usuarios` junto con otras tablas | 49 | 38 |
-| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 73 | 59 |
-| **Total** | | **152** | **107** |
+| `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 10 | 8 |
+| `join` | lee `usuarios` junto con otras tablas | 38 | 27 |
+| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 80 | 64 |
+| **Total** | | **144** | **97** |
 
 ## Por módulo
 
@@ -37,20 +37,13 @@ marca un `SELECT *`.
 
 | Archivo | Acceso | Columnas |
 |---|---|---|
-| `cdpPdf.php` | lookup | `nom_usu`, `usu_usu` |
 | `comun.inc` | credentials | `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol` |
-| `egresoPdf.php` | lookup ×2 | `nom_usu`, `usu_usu` |
 | `generaEgresosPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `generaObligacionesPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `generaOtrosEgresosPdf.php` | lookup ×2 | `nom_usu`, `cc_usu` |
-| `obligacionPdf.php` | lookup | `nom_usu`, `usu_usu` |
 | `pdfcxp.php` | lookup | `usu_usu`, `cc_usu` |
 | `pdfegreso.php` | lookup | `usu_usu`, `cc_usu` |
-| `principal - copia.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
 | `principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
-| `principalw.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
-| `rpPdf.php` | lookup | `nom_usu`, `usu_usu` |
-| `solicitudCdpPdf.php` | lookup | `*`, `cc_usu` |
 | `usuarios.php` | lookup | `*`, `id_usu`, `nom_usu` |
 | `verusuario.php` | update, lookup | `*`, `id_usu`, `nom_usu`, `cc_usu`, `est_usu`, `id_rol` |
 
@@ -71,7 +64,6 @@ marca un `SELECT *`.
 | `adm-bloqueos.php` | join | `usu_usu`, `cc_usu`, `id_rol` |
 | `adm-cambiacontra.php` | update, lookup | `*`, `id_usu`, `pass_usu` |
 | `adm-usuarios.php` | update ×2, lookup ×2 | `*`, `id_usu`, `nom_usu`, `cc_usu`, `est_usu` |
-| `adm-val.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
 | `adm-verusuario.php` | update, lookup | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol` |
 
 ### `api/`
@@ -80,19 +72,21 @@ marca un `SELECT *`.
 |---|---|---|
 | `api/payroll-sheet-audit.php` | lookup | `usu_usu`, `cc_usu` |
 
+### `app/`
+
+| Archivo | Acceso | Columnas |
+|---|---|---|
+| `app/Identity/Legacy/LegacyUserDirectory.php` | join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
+| `app/Users/UserRepository.php` | lookup | `nom_usu`, `cc_usu` |
+
 ### `ccp-*`
 
 | Archivo | Acceso | Columnas |
 |---|---|---|
 | `ccp-adicioning.php` | join | `cc_usu` |
-| `ccp-cdp-crear.php` | join | `cc_usu` |
-| `ccp-cdp-reversarp.php` | join | `cc_usu` |
 | `ccp-cdp.php` | join | `cc_usu` |
-| `ccp-cdpcontra.php` | join | `cc_usu` |
 | `ccp-cdpnomina.php` | join | `cc_usu` |
 | `ccp-rp.php` | join | `cc_usu` |
-| `ccp-rpn.php` | join | `cc_usu` |
-| `ccp-traslados.php` | join | `cc_usu` |
 
 ### `cont-*`
 
@@ -137,12 +131,21 @@ marca un `SELECT *`.
 | `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
 | `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
+| `Modelos/Tesoreria/Pagos/Obligaciones/Traits/ObligacionesPdfTrait.php` | lookup | `nom_usu`, `usu_usu` |
 
-### `nom-*`
+### `modules/`
 
 | Archivo | Acceso | Columnas |
 |---|---|---|
-| `nom-principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
+| `modules/Contabilidad/Comprobante/ComprobanteNames.php` | lookup | `nom_usu`, `cc_usu` |
+| `modules/Contabilidad/ConciliacionBancaria/ConciliacionRepository.php` | lookup | `nom_usu`, `cc_usu` |
+| `modules/Contabilidad/PeriodoCerrado.php` | join | `cc_usu`, `est_usu` |
+| `modules/Tesoreria/CambioBanco/CambioBancoIngresoInternoRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
+| `modules/Tesoreria/CambioBanco/CambioBancoRecaudoTransferenciaRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
+| `modules/Tesoreria/CambioBanco/CambioBancoReciboRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
+| `modules/Tesoreria/Egreso/EgresoRepository.php` | lookup | `nom_usu`, `usu_usu` |
+| `modules/Tesoreria/OrdenPago/OrdenPagoRepository.php` | lookup | `nom_usu`, `usu_usu` |
+| `modules/Tesoreria/RecaudoPorClasificar/RecaudoCatalog.php` | join | `cc_usu` |
 
 ### `nuevo-*`
 
@@ -165,17 +168,10 @@ marca un `SELECT *`.
 
 | Archivo | Acceso | Columnas |
 |---|---|---|
-| `presu-adicioning.php` | join | `cc_usu` |
-| `presu-cdp-crear.php` | join | `cc_usu` |
-| `presu-cdp-reversarp.php` | join | `cc_usu` |
 | `presu-cdp.php` | join | `cc_usu` |
-| `presu-cdpcontra.php` | join | `cc_usu` |
 | `presu-cdpnomina.php` | join | `cc_usu` |
 | `presu-principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
 | `presu-rp.php` | join | `cc_usu` |
-| `presu-rpcontrato.php` | join | `cc_usu` |
-| `presu-rpn.php` | join | `cc_usu` |
-| `presu-traslados.php` | join | `cc_usu` |
 
 ### `serv-*`
 
@@ -195,13 +191,12 @@ marca un `SELECT *`.
 |---|---|---|
 | `teso-abonosPredialPdf.php` | lookup | `*`, `cc_usu` |
 | `teso-acuerdoCuotaPredialPdf.php` | lookup | `*`, `cc_usu` |
+| `teso-acuerdosPredialPdf.php` | lookup | `*`, `cc_usu` |
 | `teso-certificadoPredialPdf.php` | lookup | `*`, `cc_usu` |
 | `teso-egreso-ccpet.php` | join | `cc_usu` |
 | `teso-egreso.php` | join | `cc_usu` |
-| `teso-egresobanco.php` | join | `cc_usu` |
 | `teso-egresos-multicuenta-ccpet.php` | join | `cc_usu` |
 | `teso-girarcheques-ccpet.php` | join | `cc_usu` |
-| `teso-girarcheques.php` | join | `cc_usu` |
 | `teso-historicoPredialPdf.php` | lookup | `*`, `cc_usu` |
 | `teso-inscripcionIndustriaCertificadoPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `teso-inscripcionIndustriaPdf.php` | lookup | `*`, `cc_usu` |
