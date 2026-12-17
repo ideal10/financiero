@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Foundation\Application;
+use Illuminate\Container\Container;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The helpers read $_SERVER, which each case sets and restores.
@@ -133,5 +137,30 @@ final class HelpersTest extends TestCase
     public function test_is_static_asset_path_matches_only_file_paths(string $path, bool $expected): void
     {
         $this->assertSame($expected, is_static_asset_path($path));
+    }
+
+    public function test_abort_throws_the_http_exception_the_kernel_answers(): void
+    {
+        try {
+            abort(403, 'Sin permiso', ['X-Reason' => 'menu']);
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+            $this->assertSame('Sin permiso', $e->getMessage());
+            $this->assertSame(['X-Reason' => 'menu'], $e->getHeaders());
+        }
+
+        $this->expectException(NotFoundHttpException::class);
+        abort(404);
+    }
+
+    public function test_app_and_base_path_read_the_global_container(): void
+    {
+        $app = new Application('/srv/app');
+
+        $this->assertSame($app, app());
+        $this->assertSame('/srv/app', base_path());
+        $this->assertSame('/srv/app/lang/es', base_path('/lang/es'));
+        $this->assertSame($app, app('app'));
+        Container::setInstance(null);
     }
 }

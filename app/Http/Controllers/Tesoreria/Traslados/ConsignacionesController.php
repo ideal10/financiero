@@ -55,9 +55,9 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $identificador = ''){
             if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
-                $arrParams = explode(",",$params);
+                $arrParams = explode(",",$identificador);
                 $id = intval ($arrParams[0]);
                 $data['consignacion'] = $this->model->selectDato($id);
                 $estado = !empty($data['consignacion']) && $data['consignacion']['estado'] == 'S';
@@ -82,9 +82,9 @@ use HelperVarios;
             }
         }
         
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
-                $intId = intval($params);
+                $intId = intval($id);
                 $request = $this->model->selectDato($intId);
                 if(!empty($request)){
                     $data['titulo_pagina'] = "Comprobante de consignación No.$intId";

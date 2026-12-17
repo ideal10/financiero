@@ -190,7 +190,7 @@ final class MakeCommandsTest extends TestCase
         $routes = (string) file_get_contents($this->path('routes/gestion_humana.php'));
         $this->assertStringStartsWith("<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n", $routes);
         $this->assertStringContainsString(
-            "Route::any('gestionhumana/reportes/nomina/{params?}', [\\App\\Http\\Controllers\\GestionHumana\\ReporteNominaController::class, 'index'])->where('params', '.*');",
+            "Route::get('gestionhumana/reportes/nomina', [\\App\\Http\\Controllers\\GestionHumana\\ReporteNominaController::class, 'index']);",
             $routes,
         );
         $this->assertStringContainsString('routes/gestion_humana.php', (string) file_get_contents($this->path('app/Http/Controllers/GestionHumana/ReporteNominaController.php')));
@@ -203,7 +203,68 @@ final class MakeCommandsTest extends TestCase
 
         $this->artisan('make:controller', ['module' => 'ServiciosPublicos', 'name' => 'Lecturas', '--route' => 'serviciospublicos/lecturas']);
 
-        $this->assertStringContainsString('serviciospublicos/lecturas/{params?}', (string) file_get_contents($this->path('routes/serviciospublicos.php')));
+        $this->assertStringContainsString("Route::get('serviciospublicos/lecturas',", (string) file_get_contents($this->path('routes/serviciospublicos.php')));
         $this->assertFileDoesNotExist($this->path('routes/servicios_publicos.php'));
+    }
+
+    public function test_make_controller_resource_binds_the_model_and_registers_route_resource(): void
+    {
+        $this->artisan('make:controller', [
+            'module' => 'Almacen',
+            'name' => 'Bodegas',
+            '--resource' => true,
+            '--model' => 'Modules\\Almacen\\Bodegas\\Bodega',
+            '--route' => 'almacen/bodegas',
+        ]);
+
+        $controller = (string) file_get_contents($this->path('app/Http/Controllers/Almacen/BodegasController.php'));
+        $this->assertStringContainsString('use Modules\\Almacen\\Bodegas\\Bodega;', $controller);
+        foreach (['index()', 'create()', 'store(Request $request)', 'show(Bodega $bodega)', 'edit(Bodega $bodega)', 'update(Request $request, Bodega $bodega)', 'destroy(Bodega $bodega)'] as $action) {
+            $this->assertStringContainsString('public function '.$action, $controller);
+        }
+        $this->assertStringContainsString(
+            "Route::resource('almacen/bodegas', \\App\\Http\\Controllers\\Almacen\\BodegasController::class)->parameters(['bodegas' => 'bodega']);",
+            (string) file_get_contents($this->path('routes/almacen.php')),
+        );
+        $this->assertSame(0, $this->lint($this->path('app/Http/Controllers/Almacen/BodegasController.php')));
+    }
+
+    public function test_make_controller_resource_without_a_model_takes_the_id(): void
+    {
+        $this->artisan('make:controller', ['module' => 'Almacen', 'name' => 'Bodegas', '--resource' => true]);
+
+        $controller = (string) file_get_contents($this->path('app/Http/Controllers/Almacen/BodegasController.php'));
+        $this->assertStringContainsString('public function show(string $id)', $controller);
+        $this->assertStringNotContainsString('{{', $controller);
+    }
+
+    public function test_make_model_maps_a_legacy_table_in_the_feature_folder(): void
+    {
+        $this->artisan('make:model', ['module' => 'Almacen', 'feature' => 'Bodegas', 'name' => 'Bodega', '--table' => 'almbodegas', '--key' => 'codigo']);
+
+        $model = (string) file_get_contents($this->path('modules/Almacen/Bodegas/Bodega.php'));
+        $this->assertStringContainsString('namespace Modules\\Almacen\\Bodegas;', $model);
+        $this->assertStringContainsString('final class Bodega extends Model', $model);
+        $this->assertStringContainsString("protected \$table = 'almbodegas';", $model);
+        $this->assertStringContainsString("protected \$primaryKey = 'codigo';", $model);
+        $this->assertStringContainsString('`{bodega}`', $model);
+        $test = (string) file_get_contents($this->path('tests/Unit/Modules/Almacen/Bodegas/BodegaTest.php'));
+        $this->assertStringContainsString("assertSame('almbodegas', \$model->getTable())", $test);
+        $this->assertSame(0, $this->lint($this->path('modules/Almacen/Bodegas/Bodega.php')));
+    }
+
+    public function test_make_model_defaults_the_table_to_the_snake_case_name(): void
+    {
+        $this->artisan('make:model', ['module' => 'Tesoreria', 'feature' => 'Bancos', 'name' => 'CuentaBancaria', '--no-test' => true]);
+
+        $this->assertStringContainsString("protected \$table = 'cuenta_bancaria';", (string) file_get_contents($this->path('modules/Tesoreria/Bancos/CuentaBancaria.php')));
+        $this->assertFileDoesNotExist($this->path('tests/Unit/Modules/Tesoreria/Bancos/CuentaBancariaTest.php'));
+    }
+
+    private function lint(string $file): int
+    {
+        exec(PHP_BINARY.' -l '.escapeshellarg($file).' 2>&1', $output, $code);
+
+        return $code;
     }
 }

@@ -41,9 +41,9 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
-                $arrParams = explode(",",$params);
+                $arrParams = explode(",",$id);
                 $intId = intval($arrParams[0]);
                 $request = $this->model->selectDato($intId);
                 $estado = $request["estado"] == "S" && checkPermiso("u","tesoreria/pagos/terceros/buscar") ? true : false;
@@ -106,9 +106,9 @@ use HelperVarios;
             }
         }
 
-        public function verReflejar($params){
+        public function verReflejar(string $id = ''){
             if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
-                $arrParams = explode(",",$params);
+                $arrParams = explode(",",$id);
                 $intId = intval($arrParams[0]);
                 $request = $this->model->selectDato($intId);
                 $estado = $request["estado"] == "S" && 
@@ -135,9 +135,9 @@ use HelperVarios;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
-                $intId = intval($params);
+                $intId = intval($id);
                 $request = $this->model->selectDato($intId);
                 if(!empty($request)){
                     $data['titulo_pagina'] = "COMPROBANTE PAGO RECAUDO A TERCEROS No.$intId";

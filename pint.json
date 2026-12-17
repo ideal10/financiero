@@ -18,7 +18,6 @@
         "Http/Controllers/Almacen/Recursos/ArticuloController.php",
         "Http/Controllers/Almacen/Recursos/UnidadController.php",
         "Http/Controllers/Auth/LoginController.php",
-        "Http/Controllers/Auth/LogoutController.php",
         "Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidasController.php",
         "Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php",
         "Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php",

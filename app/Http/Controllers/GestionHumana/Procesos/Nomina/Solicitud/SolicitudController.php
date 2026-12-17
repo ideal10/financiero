@@ -57,9 +57,9 @@ use HelperNomina;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = $params;
+                $intId = $id;
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],

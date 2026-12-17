@@ -7,7 +7,9 @@
  * (app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php), where this
  * page now forwards; the code below is kept only as a record.
  */
-header('Location: tesoreria/recaudos/bienes-servicios/ver/'.(int) ($_GET['idrecibo'] ?? 0));
+$number = (int) ($_GET['idrecibo'] ?? 0);
+// Without a number the old route sent the browser home; ver/0 would now reach the screen.
+header('Location: '.($number > 0 ? 'tesoreria/recaudos/bienes-servicios/ver/'.$number : 'principal/inicio'));
 exit;
 ?>
 <?php

@@ -29,7 +29,7 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/crear"],
@@ -39,11 +39,11 @@ namespace App\Http\Controllers;
                     "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites ".$params;
+                $data['titulo_pagina'] = "liquidación de trámites ".$consecutivo;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['modulo'] = "trans";
                 $data['tipo_pagina'] = 2;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "trans_liquidacion_tramite.js";
                 $this->view->getView($this,"trans-liquidacion-tramite-ver",$data);
             }else{

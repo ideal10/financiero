@@ -18,80 +18,76 @@ use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoCon
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
-use App\Http\Routing\LegacyRouteAction;
 use Illuminate\Support\Facades\Route;
 
 /* Procesos */
 
 //Cdp nomina
-Route::any('presupuesto/procesos/cdp/nomina/crear/{params?}', [CdpNominaController::class, 'crear'])->where('params', '.*');
-Route::any('presupuesto/procesos/cdp/nomina/buscar/{params?}', [CdpNominaController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/procesos/cdp/nomina/ver/{params?}', [CdpNominaController::class, 'ver'])->where('params', '.*');
+Route::any('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
 
 //Rp
-Route::any('presupuesto/procesos/registro-presupuestal/menu/{params?}', [RegistroPresupuestalController::class, 'menu'])->where('params', '.*');
-Route::any('presupuesto/procesos/registro-presupuestal/nomina-crear/{params?}', [RegistroPresupuestalController::class, 'crearNomina'])->where('params', '.*');
+Route::any('presupuesto/procesos/registro-presupuestal/menu', [RegistroPresupuestalController::class, 'menu']);
+Route::any('presupuesto/procesos/registro-presupuestal/nomina-crear', [RegistroPresupuestalController::class, 'crearNomina']);
 
 //Captura presupuesto inicial
-Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar/{params?}', [IngresosInicialController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar/{params?}', [GastosInicialController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar/{params?}', [InversionInicialController::class, 'buscar'])->where('params', '.*');
+Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);
+Route::any('presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar', [GastosInicialController::class, 'buscar']);
+Route::any('presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar', [InversionInicialController::class, 'buscar']);
 
 //Acto administrativo
-Route::any('presupuesto/procesos/acto-administrativo/crear/{params?}', [ActoAdministrativoController::class, 'crear'])->where('params', '.*');
-Route::any('presupuesto/procesos/acto-administrativo/ver/{params?}', [ActoAdministrativoController::class, 'ver'])->where('params', '.*');
-Route::any('presupuesto/procesos/acto-administrativo/buscar/{params?}', [ActoAdministrativoController::class, 'buscar'])->where('params', '.*');
+Route::any('presupuesto/procesos/acto-administrativo/crear', [ActoAdministrativoController::class, 'crear']);
+Route::any('presupuesto/procesos/acto-administrativo/ver/{consecutivo?}', [ActoAdministrativoController::class, 'ver']);
+Route::any('presupuesto/procesos/acto-administrativo/buscar', [ActoAdministrativoController::class, 'buscar']);
 
 //Modificaciones
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/crear/{params?}', [ModificacionesController::class, 'crear'])->where('params', '.*');
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/buscar/{params?}', [ModificacionesController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/pdf/{params?}', [ModificacionesController::class, 'pdf'])->where('params', '.*');
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/excel/{params?}', [ModificacionesController::class, 'excel'])->where('params', '.*');
+Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/crear/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'crear']);
+Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/buscar/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'buscar']);
+Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/pdf/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'pdf']);
+Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/excel/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'excel']);
 
 //Creación de rubros
-Route::any('presupuesto/procesos/creacion-rubros/crear/{params?}', [CrearRubrosController::class, 'crear'])->where('params', '.*');
+Route::any('presupuesto/procesos/creacion-rubros/crear', [CrearRubrosController::class, 'crear']);
 
 /* Herramientas */
 
 //Selecciona cuentas ingresos
-Route::any('presupuesto/herramientas/seleccion-cuentas-ingresos/buscar/{params?}', [SeleccionCuentasIngresosController::class, 'buscar'])->where('params', '.*');
+Route::any('presupuesto/herramientas/seleccion-cuentas-ingresos/buscar', [SeleccionCuentasIngresosController::class, 'buscar']);
 
 //Seleccion cuentas gastos
-Route::any('presupuesto/herramientas/seleccion-cuentas-gastos/buscar/{params?}', [SeleccionCuentasGastosController::class, 'buscar'])->where('params', '.*');
+Route::any('presupuesto/herramientas/seleccion-cuentas-gastos/buscar', [SeleccionCuentasGastosController::class, 'buscar']);
 
 //Reversion rubros
-Route::any('presupuesto/herramientas/reversion-rubros/crear/{params?}', [ReversionRubrosController::class, 'crear'])->where('params', '.*');
-Route::any('presupuesto/herramientas/reversion-rubros/buscar/{params?}', [ReversionRubrosController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/herramientas/reversion-rubros/ver/{params?}', [ReversionRubrosController::class, 'ver'])->where('params', '.*');
+Route::any('presupuesto/herramientas/reversion-rubros/crear', [ReversionRubrosController::class, 'crear']);
+Route::any('presupuesto/herramientas/reversion-rubros/buscar', [ReversionRubrosController::class, 'buscar']);
+Route::any('presupuesto/herramientas/reversion-rubros/ver/{identificador?}', [ReversionRubrosController::class, 'ver']);
 
 //Clasificacion Ingresos
-Route::any('presupuesto/herramientas/clasificadores-ingresos/crear/{params?}', [ClasificadoresIngresosController::class, 'crear'])->where('params', '.*');
-Route::any('presupuesto/herramientas/clasificadores-ingresos/buscar/{params?}', [ClasificadoresIngresosController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/herramientas/clasificadores-ingresos/ver/{params?}', [ClasificadoresIngresosController::class, 'ver'])->where('params', '.*');
+Route::any('presupuesto/herramientas/clasificadores-ingresos/crear', [ClasificadoresIngresosController::class, 'crear']);
+Route::any('presupuesto/herramientas/clasificadores-ingresos/buscar', [ClasificadoresIngresosController::class, 'buscar']);
+Route::any('presupuesto/herramientas/clasificadores-ingresos/ver/{identificador?}', [ClasificadoresIngresosController::class, 'ver']);
 
 //Clasificacion Gastos
-Route::any('presupuesto/herramientas/clasificadores-gastos/crear/{params?}', [ClasificadoresGastosController::class, 'crear'])->where('params', '.*');
-Route::any('presupuesto/herramientas/clasificadores-gastos/buscar/{params?}', [ClasificadoresGastosController::class, 'buscar'])->where('params', '.*');
-Route::any('presupuesto/herramientas/clasificadores-gastos/ver/{params?}', [ClasificadoresGastosController::class, 'ver'])->where('params', '.*');
+Route::any('presupuesto/herramientas/clasificadores-gastos/crear', [ClasificadoresGastosController::class, 'crear']);
+Route::any('presupuesto/herramientas/clasificadores-gastos/buscar', [ClasificadoresGastosController::class, 'buscar']);
+Route::any('presupuesto/herramientas/clasificadores-gastos/ver/{identificador?}', [ClasificadoresGastosController::class, 'ver']);
 
 /* Reportes */
 
 //Ejecuciones presupuestales
-Route::any('presupuesto/reportes/ejecuciones/gastos/{params?}', [EjecucionGastosPttoController::class, 'reporte'])->where('params', '.*');
-Route::any('presupuesto/reportes/ejecuciones/excel/{params?}', [EjecucionGastosPttoController::class, 'excel'])->where('params', '.*');
+Route::any('presupuesto/reportes/ejecuciones/gastos', [EjecucionGastosPttoController::class, 'reporte']);
+Route::any('presupuesto/reportes/ejecuciones/excel', [EjecucionGastosPttoController::class, 'excel']);
 
-Route::any('presupuesto/reportes/ejecuciones/ingresos/{params?}', [EjecucionIngresosPttoController::class, 'reporte'])->where('params', '.*');
-Route::any('presupuesto/reportes/ejecuciones/ingresos-general-excel/{params?}', [EjecucionIngresosPttoController::class, 'excel'])->where('params', '.*');
+Route::any('presupuesto/reportes/ejecuciones/ingresos', [EjecucionIngresosPttoController::class, 'reporte']);
+Route::any('presupuesto/reportes/ejecuciones/ingresos-general-excel', [EjecucionIngresosPttoController::class, 'excel']);
 
-Route::any('presupuesto/reportes/auxiliar/gastos/{params?}', [AuxiliarController::class, 'gastos'])->where('params', '.*');
-Route::any('presupuesto/reportes/auxiliar/ingresos/{params?}', [AuxiliarController::class, 'ingresos'])->where('params', '.*');
-Route::any('presupuesto/reportes/auxiliar/excel/{params?}', [AuxiliarController::class, 'excel'])->where('params', '.*');
+Route::any('presupuesto/reportes/auxiliar/gastos', [AuxiliarController::class, 'gastos']);
+Route::any('presupuesto/reportes/auxiliar/ingresos', [AuxiliarController::class, 'ingresos']);
+Route::any('presupuesto/reportes/auxiliar/excel', [AuxiliarController::class, 'excel']);
 
 //Otros reportes
-Route::any('presupuesto/reportes/otros/consolidado-rp/{params?}', [ConsolidadoRpController::class, 'reporte'])->where('params', '.*');
-Route::any('presupuesto/reportes/otros/consolidado-cdp/{params?}', [ConsolidadoCdpController::class, 'reporte'])->where('params', '.*');
-Route::any('presupuesto/reportes/otros/consolidado-rp-excel/{params?}', [ConsolidadoRpController::class, 'excel'])->where('params', '.*');
-Route::any('presupuesto/reportes/otros/consolidado-cdp-excel/{params?}', [ConsolidadoCdpController::class, 'excel'])->where('params', '.*');
+Route::any('presupuesto/reportes/otros/consolidado-rp', [ConsolidadoRpController::class, 'reporte']);
+Route::any('presupuesto/reportes/otros/consolidado-cdp', [ConsolidadoCdpController::class, 'reporte']);
+Route::any('presupuesto/reportes/otros/consolidado-rp-excel', [ConsolidadoRpController::class, 'excel']);
+Route::any('presupuesto/reportes/otros/consolidado-cdp-excel', [ConsolidadoCdpController::class, 'excel']);
 
 //comparar Nomina - CDP - RP - Egresos
-Route::any('presupuesto/reportes/nomina-cdp-rp-egreso/{params?}', ['uses' => LegacyRouteAction::class, 'error' => 2])->where('params', '.*'); // Presupuesto/Reportes/NominaCdpRpEgreso/reporte does not exist

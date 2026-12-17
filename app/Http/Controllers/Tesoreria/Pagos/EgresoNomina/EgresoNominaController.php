@@ -102,11 +102,10 @@ use NominaModel;
             return !empty($request) && $request['estado'] == 'S' && checkPermiso("d","tesoreria/pagos/nomina/menu");
         }
 
-        public function verEmpleados($params){
+        public function verEmpleados(string $tipoEgreso = '', string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
-                $arrParams = explode(",",$params);
-                $intTipoEgreso = $arrParams[0];
-                $intId = intval($arrParams[1]);
+                $intTipoEgreso = $tipoEgreso;
+                $intId = intval($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/nomina/menu"),"url"=>URL."/tesoreria/pagos/nomina/empleados/crear"],
                     "anular" => ["mostrar"=>$this->puedeAnular($intId),"funcion"=>"anular($intId)"],
@@ -127,11 +126,10 @@ use NominaModel;
             }
         }
 
-        public function verPlanilla($params){
+        public function verPlanilla(string $tipoEgreso = '', string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
-                $arrParams = explode(",",$params);
-                $intTipoEgreso = $arrParams[0];
-                $intId = intval($arrParams[1]);
+                $intTipoEgreso = $tipoEgreso;
+                $intId = intval($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/nomina/menu"),"url"=>URL."/tesoreria/pagos/nomina/planilla/crear"],
                     "anular" => ["mostrar"=>$this->puedeAnular($intId),"funcion"=>"anular($intId)"],
@@ -152,11 +150,10 @@ use NominaModel;
             }
         }
 
-        public function verDescuentos($params){
+        public function verDescuentos(string $tipoEgreso = '', string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
-                $arrParams = explode(",",$params);
-                $intTipoEgreso = $arrParams[0];
-                $intId = intval($arrParams[1]);
+                $intTipoEgreso = $tipoEgreso;
+                $intId = intval($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/nomina/menu"),"url"=>URL."/tesoreria/pagos/nomina/descuentos/crear"],
                     "anular" => ["mostrar"=>$this->puedeAnular($intId),"funcion"=>"anular($intId)"],
@@ -234,11 +231,10 @@ use NominaModel;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $tipoEgreso = '', string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
-                $arrParams = explode(",",$params);
-                $intTipoEgreso = intval($arrParams[0]);
-                $intId = intval($arrParams[1]);
+                $intTipoEgreso = intval($tipoEgreso);
+                $intId = intval($id);
                 $strTitulo = "";
                 $strNombreArchivo="";
                 if($intTipoEgreso== 1){
@@ -264,9 +260,9 @@ use NominaModel;
             }
         }
 
-        public function excel($params){
+        public function excel(string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
-                $intTipoEgreso = intval($params);
+                $intTipoEgreso = intval($id);
                 $strTitulo = "";
                 $strNombreArchivo="";
                 if($intTipoEgreso== 1){

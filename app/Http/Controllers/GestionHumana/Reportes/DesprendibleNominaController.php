@@ -30,14 +30,13 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function pdf($params){
+        public function pdf(string $id = '', string $fechaInicial = '', string $fechaFinal = '', string $codigo = '', string $mes = ''){
             if(checkPermiso("r","gestion-humana/reportes/desprendible")){
-                $arrParams = explode(",",$params);
-                $intId = intval($arrParams[0]);
-                $strFechaInicial = strClean($arrParams[1]);
-                $strFechaFinal = strClean($arrParams[2]);
-                $intMes = strClean($arrParams[4]);
-                $strCodigo = strClean($arrParams[3]);
+                $intId = intval($id);
+                $strFechaInicial = strClean($fechaInicial);
+                $strFechaFinal = strClean($fechaFinal);
+                $intMes = strClean($mes);
+                $strCodigo = strClean($codigo);
                 $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo);
                 $data['fecha_inicial'] =!empty($strFechaInicial) && ($legacyDate = date_create($strFechaInicial)) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : "";
                 $data['fecha_final'] =!empty($strFechaFinal) && ($legacyDate = date_create($strFechaFinal)) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : "";

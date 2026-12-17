@@ -35,13 +35,13 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/generales/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/generales/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/generales/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/generales/ver/$consecutivo"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/generales/buscar"],
                 ];
@@ -49,7 +49,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['vue'] = 1;
                 $data['js'] = "/Parametrizacion/Nomina/generales.js";
                 $this->view->getView($this,"Parametrizacion/Nomina/Generales/generales-ver",$data,true);

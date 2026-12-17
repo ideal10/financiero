@@ -46,13 +46,13 @@ class ReflejarTrasladosBancariosController extends Controller
     }
 
     /**
-     * @param  string  $params  the transfer number; blank opens the last one
+     * @param  string  $id  the transfer number; blank opens the last one
      */
-    public function ver($params = ''): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission();
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $data['botones'] = [
             'reflejar' => ['mostrar' => true, 'funcion' => 'reflejar()'],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],

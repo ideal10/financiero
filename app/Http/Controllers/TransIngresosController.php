@@ -69,21 +69,21 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function verRecaudo($params){
+        public function verRecaudo(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransIngresos/crearRecaudo"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TransIngresos/buscarRecaudo"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransIngresos/verRecaudo/".$params],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransIngresos/verRecaudo/".$consecutivo],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TransIngresos/buscarRecaudo"],
                 ];
                 $data['titulo_pagina'] = "recaudo de impuestos";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "trans";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "trans_ingresos_recaudos.js";
                 $this->view->getView($this,"trans-ingresos-recaudo-ver",$data);
             }else{
@@ -130,21 +130,21 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function verSancion($params){
+        public function verSancion(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransIngresos/crearSancion"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TransIngresos/buscarSanciones"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransIngresos/verSancion/".$params],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransIngresos/verSancion/".$consecutivo],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TransIngresos/buscarSanciones"],
                 ];
                 $data['titulo_pagina'] = "sanciones";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "trans";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "trans_ingresos_sanciones.js";
                 $this->view->getView($this,"trans-ingresos-sanciones-ver",$data);
             }else{

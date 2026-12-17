@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Routing;
+
+use App\Foundation\Application;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Controller;
+use App\Http\Kernel;
+use App\Http\Routing\Fallback;
+use App\Http\Routing\MenuPermission;
+use Illuminate\Routing\RedirectController;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Holds the router (routes/ plus the fallback) to what the legacy router did
+ * with every known URL: tests/fixtures/routing/legacy-resolution.php was
+ * recorded from Librerias/core/Router.php before it was removed (the named
+ * routes, every controller method as an automatic URL, the menu options and
+ * the URLs written in assets/js). Nothing is dispatched.
+ *
+ * Where a URL reaches a controller now and did before, the class, the method,
+ * the arguments (the old `$params` comma string, now one argument per URL
+ * segment) and the menu option left in `$_SESSION['permisos']` must be the
+ * same. Every other difference must be one of the quirks the Laravel-style
+ * router fixed on purpose (see differenceCategory()); an unexplained one fails.
+ */
+final class RoutingTest extends TestCase
+{
+    /**
+     * Helper classes that lived in Controladores/ but are not controllers: the
+     * legacy router instantiated them for a URL naming them and failed with a
+     * fatal error. URLs recorded as `class-missing` (a file declaring another
+     * class, so `new` failed) are skipped for the same reason.
+     */
+    private const array NOT_CONTROLLERS = [
+        'Controladores/GestionHumana/Traits/LiquidacionTrait.php',
+        'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasFiltro.php',
+        'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasOrdenar.php',
+        'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasReporte.php',
+        'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasUtiles.php',
+    ];
+
+    #[RunInSeparateProcess]
+    public function test_every_recorded_url_resolves_as_before_or_differs_by_a_fixed_quirk(): void
+    {
+        $root = dirname(__DIR__, 4);
+        chdir($root);
+        require_once $root.'/Librerias/core/Autoload.php';
+        if (! defined('BASE_URL')) {
+            define('BASE_URL', $root);
+        }
+
+        $fixture = require $root.'/tests/fixtures/routing/legacy-resolution.php';
+        $permissions = [];
+        foreach ($fixture['permissions'] as $key) {
+            $permissions[$key] = ['ruta' => $key];
+        }
+
+        $app = Application::configure($root);
+        $router = $app->make('router');
+        $fallback = $app->make(Fallback::class);
+        $unexplained = [];
+        $categories = [];
+
+        foreach ($fixture['urls'] as $url => $expected) {
+            $url = (string) $url;
+            if ($expected['outcome'] === 'class-missing'
+                || (isset($expected['file']) && in_array($expected['file'], self::NOT_CONTROLLERS, true))) {
+                continue;
+            }
+
+            $actual = $this->resolve($router, $fallback, $url, $permissions);
+            $before = $this->comparable($expected);
+            if ($actual === $before) {
+                continue;
+            }
+            $withoutSlash = str_ends_with($url, '/') ? $this->resolve($router, $fallback, rtrim($url, '/'), $permissions) : null;
+            $category = $this->differenceCategory($url, $before, $actual, $withoutSlash);
+            if ($category === null) {
+                $unexplained[$url] = ['before' => $before, 'now' => $actual];
+
+                continue;
+            }
+            $categories[$category] = ($categories[$category] ?? 0) + 1;
+        }
+
+        if (getenv('ROUTING_REPORT')) {
+            file_put_contents((string) getenv('ROUTING_REPORT'), json_encode(['categories' => $categories, 'unexplained' => $unexplained], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
+        $this->assertSame([], array_slice($unexplained, 0, 25, true), count($unexplained).' URLs resolve differently for no known reason');
+    }
+
+    /**
+     * Why a URL resolves differently now, or null when no fixed quirk
+     * explains it.
+     *
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $now
+     * @param  array<string, mixed>|null  $withoutSlash  how the URL resolves without its trailing slash
+     */
+    private function differenceCategory(string $url, array $before, array $now, ?array $withoutSlash): ?string
+    {
+        $wentHome = $now['outcome'] === 'home';
+        $sameTarget = $now['outcome'] === 'controller' && $before['outcome'] === 'controller'
+            && $now['class'] === $before['class'] && $now['method'] === $before['method'];
+
+        $viaFallback = $before['outcome'] === 'controller' && $before['named']
+            && $now['outcome'] === 'controller' && ! $now['named'] && $now['class'] === $before['class'];
+
+        return match (true) {
+            // `…/crear/` with a trailing slash resolved apart from `…/crear`.
+            $withoutSlash !== null && $now === $withoutSlash => 'trailing slash is ignored',
+            // A parameter in capitals, with a comma or equal to 0 did not match.
+            $before['outcome'] === 'home' && $now['outcome'] === 'controller' && $now['named'] => 'parameter now matches',
+            // A missing method redirected to `<method>.php` or showed error 3;
+            // a base/Illuminate/private method was callable from the fallback;
+            // the class name stood in for a missing method.
+            $wentHome && in_array($before['outcome'], ['error3', 'redirect-php'], true) => 'missing method goes home',
+            $wentHome && $before['outcome'] === 'controller' && ! $before['named'] => 'method not callable from a URL goes home',
+            // Extra segments after a route's parameters were dropped silently;
+            // now the route does not match. Where the path names the
+            // controller, the fallback serves it: the same action (menu
+            // option from the controller's middleware), or the method the
+            // segment names (`auditoria/pdf` ran index('pdf')).
+            $viaFallback && $now['method'] === $before['method'] && $now['args'] === $before['args'] => 'extra segments reach the same action',
+            $viaFallback && $now['method'] === strtolower((string) ($before['args'][0] ?? '')) && $now['args'] === array_slice($before['args'], 1) => 'extra segment names the method',
+            $wentHome && in_array($before['outcome'], ['controller', 'redirect'], true) && ($before['named'] ?? true) => 'extra segments go home',
+            // Routes to controllers that do not exist (error 2).
+            $wentHome && $before['outcome'] === 'error2' => 'route to a missing controller removed',
+            // Helper classes with no controller base were instantiated.
+            $wentHome && $before['outcome'] === 'constructor' => 'non-controller class goes home',
+            default => null,
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $entry
+     * @return array<string, mixed>
+     */
+    private function comparable(array $entry): array
+    {
+        return match ($entry['outcome']) {
+            'controller' => [
+                'outcome' => 'controller',
+                'class' => self::classOf($entry['file']),
+                'method' => strtolower($entry['method']),
+                'args' => is_array($entry['params']) || $entry['params'] === '' ? [] : explode(',', $entry['params']),
+                'permisos' => $entry['permisos'],
+                'named' => ! str_ends_with($entry['permission_route'], '//'),
+            ],
+            'redirect', 'redirect-php' => ['outcome' => $entry['outcome'], 'redirect' => $entry['redirect']],
+            'constructor' => ['outcome' => 'constructor'],
+            default => ['outcome' => $entry['outcome']],
+        };
+    }
+
+    /**
+     * @param  array<string, array{ruta: string}>  $permissions
+     * @return array<string, mixed>
+     */
+    private function resolve(Router $router, Fallback $fallback, string $url, array $permissions): array
+    {
+        $request = Kernel::request($url);
+        $route = $router->getRoutes()->match($request);
+
+        if ($route->isFallback) {
+            $target = $fallback->resolve($url);
+            if ($target === null) {
+                return ['outcome' => is_static_asset_path($url) ? 'asset404' : 'home'];
+            }
+            [$class, $method, $args] = $target;
+        } else {
+            $action = $route->getAction('uses');
+            if (is_string($action) && str_starts_with(ltrim($action, '\\'), RedirectController::class)) {
+                return ['outcome' => 'redirect', 'redirect' => $route->defaults['destination']];
+            }
+            if ($action === LogoutController::class) {
+                return ['outcome' => 'constructor'];
+            }
+            [$class, $method] = explode('@', $action);
+            $route->bind($request);
+            $args = array_map('strval', array_values($route->parametersWithoutNulls()));
+        }
+
+        if (! is_subclass_of($class, Controller::class)) {
+            return ['outcome' => 'constructor'];
+        }
+
+        $_SESSION['opciones_permisos'] = $permissions;
+        $_SESSION['permisos'] = null;
+        MenuPermission::apply(Controller::permissionRouteFor($route, $url));
+
+        return [
+            'outcome' => 'controller',
+            'class' => $class,
+            'method' => strtolower($method),
+            'args' => $args,
+            'permisos' => $_SESSION['permisos']['ruta'] ?? null,
+            'named' => ! $route->isFallback,
+        ];
+    }
+
+    private static function classOf(string $legacyFile): string
+    {
+        $relative = substr($legacyFile, strlen('Controladores/'), -4);
+
+        return 'App\\Http\\Controllers\\'.str_replace('/', '\\', $relative).'Controller';
+    }
+}

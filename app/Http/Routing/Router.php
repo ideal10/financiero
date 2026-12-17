@@ -7,14 +7,13 @@ namespace App\Http\Routing;
 use Illuminate\Routing\Router as BaseRouter;
 
 /**
- * Illuminate's router with routes matched as the legacy router matched them
- * (see LegacyRoute).
+ * Illuminate's router with case-insensitive routes (see Route).
  */
 final class Router extends BaseRouter
 {
     public function newRoute($methods, $uri, $action)
     {
-        return (new LegacyRoute($methods, $uri, $action))
+        return (new Route($methods, $uri, $action))
             ->setRouter($this)
             ->setContainer($this->container);
     }

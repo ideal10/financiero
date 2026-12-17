@@ -60,7 +60,7 @@ class UsuariosController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         if(!empty($_SESSION)){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/usuarios/crear"],
@@ -73,7 +73,7 @@ class UsuariosController extends Controller{
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Procesos/usuarios.js";
             $this->view->getView($this,"ServiciosPublicos/Procesos/Usuarios/usuarios-ver",$data,true);
         }else{

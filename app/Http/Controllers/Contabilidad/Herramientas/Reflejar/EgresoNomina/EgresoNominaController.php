@@ -33,9 +33,9 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $id = ''){
             if(!empty($_SESSION)){
-                $intId = intval($params);
+                $intId = intval($id);
                 $data['botones'] = [
                     "reflejar" => ["mostrar"=>true,"funcion"=>"reflejar($intId)"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/egreso-nomina/buscar"],

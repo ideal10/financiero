@@ -76,9 +76,9 @@ class RecaudosController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $id = ''){
         if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
-            $intId = $params;
+            $intId = $id;
             $request = $this->model->selectDato($intId,"ingresos");
 
             $estado = $request["estado"] == "S" ? true: false;
@@ -147,9 +147,9 @@ class RecaudosController extends Controller{
         }
     }
 
-    public function verTransferencia($params){
+    public function verTransferencia(string $id = ''){
         if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
-            $intId = $params;
+            $intId = $id;
             $request = $this->model->selectDato($intId,"transferencia");
 
             $estado = $request["estado"] == "S" ? true: false;
@@ -198,9 +198,9 @@ class RecaudosController extends Controller{
         }
     }
 
-    public function verReflejar($params){
+    public function verReflejar(string $id = ''){
         if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
-            $intId = $params;
+            $intId = $id;
             $request = $this->model->selectDato($intId,"ingresos");
 
             $estado = $request["estado"] != "N" ? true: false;
@@ -249,9 +249,9 @@ class RecaudosController extends Controller{
         }
     }
 
-    public function verTransferenciaReflejar($params){
+    public function verTransferenciaReflejar(string $id = ''){
         if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
-            $intId = $params;
+            $intId = $id;
             $request = $this->model->selectDato($intId,"transferencia");
 
             $estado = $request["estado"] != "N" ? true: false;
@@ -278,10 +278,9 @@ class RecaudosController extends Controller{
         }
     }
 
-    public function pdf($params){
-        $arrParams = explode(",",$params);
-        $intId = intval($arrParams[0]);
-        $tipoLiquidacion = strClean($arrParams[1]);
+    public function pdf(string $id = '', string $tipo = ''){
+        $intId = intval($id);
+        $tipoLiquidacion = strClean($tipo);
         if(checkPermiso("r",$this->rutas[$tipoLiquidacion]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $request = $this->model->selectDato($intId,$tipoLiquidacion);
             if(!empty($request)){

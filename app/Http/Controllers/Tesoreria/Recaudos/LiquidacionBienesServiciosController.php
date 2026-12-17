@@ -97,13 +97,13 @@ class LiquidacionBienesServiciosController extends Controller
     }
 
     /**
-     * @param  string  $params  the settlement number
+     * @param  string  $id  the settlement number
      */
-    public function ver($params): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission('r');
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $annulment = $this->repository()->annulment((string) $number);
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],

@@ -78,7 +78,7 @@ class ComprobanteController extends Controller{
      * (comprobante-ver.php) does not exist; the Buscar screen shows, edits
      * and annuls a voucher.
      */
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         $this->requirePermission('r');
         if(!empty($_SESSION)){  
             $data['botones'] = [
@@ -94,7 +94,7 @@ class ComprobanteController extends Controller{
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "cont";
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['vue'] = true;
             $data['js'] = "/Contabilidad/Procesos/comprobante.js";
             $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-ver",$data,true);
@@ -103,7 +103,7 @@ class ComprobanteController extends Controller{
             die();
         }
     }
-    public function buscar($params){
+    public function buscar(string $categoria = '', string $tipoComprobante = '', string $idComprobante = ''){
         $this->requirePermission('r');
         if(!empty($_SESSION)){
             $data['botones'] = [
@@ -120,7 +120,8 @@ class ComprobanteController extends Controller{
             $data['puede_anular'] = checkPermiso('d', self::OPTION);
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "cont";
-            $data['consecutivo'] = $params;
+            // comprobante.js reads the three values from this hidden field, comma-separated.
+            $data['consecutivo'] = $categoria === '' ? '' : implode(',', [$categoria, $tipoComprobante, $idComprobante]);
             $data['vue'] = true;
             $data['js'] = "/Contabilidad/Procesos/comprobante.js";
             $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-buscar",$data,true);

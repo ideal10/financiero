@@ -60,7 +60,7 @@ class OtrosCobrosController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         if(checkPermiso("u", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/otros-cobros/crear"],
@@ -73,7 +73,7 @@ class OtrosCobrosController extends Controller{
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Recursos/otros_cobros.js";
             $this->view->getView($this,"ServiciosPublicos/Recursos/OtrosCobros/otros-cobros-ver",$data,true);
         }else{

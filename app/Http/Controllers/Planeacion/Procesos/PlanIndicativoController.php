@@ -38,14 +38,14 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/ver/$consecutivo"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
                 ];
                 $data['titulo_pagina'] = "Plan indicativo";
@@ -53,7 +53,7 @@ use HelperVarios;
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Planeacion/Procesos/plan_indicativo.js";
                 $this->view->getView($this,"Planeacion/Procesos/PlanIndicativo/plan-indicativo-ver",$data,true);
             }else{

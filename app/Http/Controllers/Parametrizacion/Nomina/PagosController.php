@@ -34,13 +34,13 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/pagos/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/pagos/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/pagos/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/pagos/ver/$consecutivo"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/pagos/buscar"],
@@ -49,7 +49,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Nomina/pagos.js";
                 $this->view->getView($this,"Parametrizacion/Nomina/Pagos/pagos-ver",$data,true);
             }else{

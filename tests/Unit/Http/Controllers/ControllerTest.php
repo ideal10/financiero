@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Controllers;
 
+use App\Foundation\Application;
 use App\Http\Controllers\Administracion\Reportes\AuditoriaController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\General\InicioController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
+use App\Http\Routing\LegacyOutputResponse;
+use App\Providers\ValidationServiceProvider;
+use Illuminate\Container\Container;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -50,10 +57,59 @@ final class ControllerTest extends TestCase
         $this->assertGreaterThan(100, $models);
     }
 
-    public function test_actions_get_the_legacy_params_and_the_menu_permission(): void
+    public function test_an_action_gets_its_arguments_and_the_menu_permission_of_the_matched_route(): void
     {
-        $controller = new class () extends Controller {
+        $controller = $this->controller();
+        $container = new Container();
+        Container::setInstance($container);
+        $route = new Route(['GET'], 'x/ver/{id?}', []);
+        $container->instance(Route::class, $route);
+        $container->instance('request', Request::create('/x/ver/15'));
+        $_SESSION = ['opciones_permisos' => ['x/ver' => ['ruta' => 'x/ver']]];
+
+        $response = $controller->callAction('ver', ['id' => '15']);
+
+        $this->assertTrue($controller->loaded);
+        $this->assertSame('15', $controller->received);
+        $this->assertSame(['ruta' => 'x/ver'], $_SESSION['permisos']);
+        $this->assertInstanceOf(LegacyOutputResponse::class, $response, 'an action returning nothing echoed its output');
+        $this->assertSame(['ok' => true], $controller->callAction('data', []));
+        $_SESSION = [];
+        Container::setInstance(null);
+    }
+
+    public function test_the_permission_route_is_the_fixed_part_of_the_route_or_the_fallback_url(): void
+    {
+        $this->assertSame('tesoreria/recaudos/ver/', Controller::permissionRouteFor(new Route(['GET'], 'tesoreria/recaudos/ver/{id?}', []), 'x'));
+        $this->assertSame('a/b/', Controller::permissionRouteFor(new Route(['GET'], 'A/B', []), 'x'));
+        $fallback = (new Route(['GET'], '{fallbackPlaceholder}', []))->fallback();
+        $this->assertSame('tesoreria/x/getdata/7//', Controller::permissionRouteFor($fallback, 'Tesoreria/X/getData.php/7'));
+    }
+
+    public function test_validate_returns_the_validated_values_or_throws_with_spanish_messages(): void
+    {
+        $app = new Application(dirname(__DIR__, 4));
+        $app->register(ValidationServiceProvider::class);
+        $controller = $this->controller();
+
+        $this->assertSame(['nombre' => 'Caja'], $controller->check(['nombre' => 'Caja', 'otro' => 1], ['nombre' => 'required|string']));
+
+        try {
+            $controller->check([], ['nombre' => 'required']);
+            $this->fail('validation passed');
+        } catch (ValidationException $e) {
+            $this->assertSame(['nombre' => ['El campo nombre es obligatorio.']], $e->errors());
+        } finally {
+            Container::setInstance(null);
+        }
+    }
+
+    private function controller(): Controller
+    {
+        return new class () extends Controller {
             public mixed $received = null;
+
+            public bool $loaded = false;
 
             public function __construct()
             {
@@ -61,19 +117,29 @@ final class ControllerTest extends TestCase
 
             public function load(): void
             {
+                $this->loaded = true;
             }
 
-            public function ver($params): void
+            public function ver(string $id = ''): void
             {
-                $this->received = $params;
+                $this->received = $id;
+            }
+
+            /** @return array{ok: bool} */
+            public function data(): array
+            {
+                return ['ok' => true];
+            }
+
+            /**
+             * @param  array<string, mixed>  $data
+             * @param  array<string, string>  $rules
+             * @return array<string, mixed>
+             */
+            public function check(array $data, array $rules): array
+            {
+                return $this->validate($data, $rules);
             }
         };
-        $_SESSION = ['opciones_permisos' => ['x/ver' => ['ruta' => 'x/ver']]];
-
-        $controller->dispatchLegacy('ver', '15,abc', 'x/ver/');
-
-        $this->assertSame('15,abc', $controller->received);
-        $this->assertSame(['ruta' => 'x/ver'], $_SESSION['permisos']);
-        $_SESSION = [];
     }
 }

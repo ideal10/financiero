@@ -70,13 +70,13 @@ class CambioBancoIngresoInternoController extends Controller
     }
 
     /**
-     * @param  string  $params  the receipt number
+     * @param  string  $id  the receipt number
      */
-    public function ver($params): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission('r');
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $receipt = $this->repository()->receipt($number);
         $data['botones'] = [
             'guardar' => ['mostrar' => $receipt !== null && $this->canSave($receipt->changeBlocker()), 'funcion' => 'save()'],

@@ -66,10 +66,10 @@ class EntradaNoContableController extends Controller
         }
     }
 
-    public function ver(string $params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("u", "inve-menu-registro-no-contable")) {
-            $arrParams = explode(",",$params);
+            $arrParams = explode(",",$consecutivo);
             $intId = $arrParams[0];
 
             $data['botones'] = [
@@ -86,7 +86,7 @@ class EntradaNoContableController extends Controller
             $data['modulo'] = 'inve';
             $data['vue'] = true;
             $data['js'] = '/Almacen/Movimientos/entrada_no_contable.js';
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $this->view->getView($this, "Almacen/Movimientos/EntradaNoContable/entrada-no-contable-ver", $data, true);
         } else {
             header("location: " . URL);
@@ -94,10 +94,10 @@ class EntradaNoContableController extends Controller
         }
     }
 
-    public function pdf(string $params)
+    public function pdf(string $identificador = '')
     {
         if (checkPermiso("r", "inve-menu-registro-no-contable")) {
-            $id = intval($params);
+            $id = intval($identificador);
             $request = $this->model->getDataView($id);
 
             $data['titulo_pagina'] = "ENTRADA NO CONTABLE";

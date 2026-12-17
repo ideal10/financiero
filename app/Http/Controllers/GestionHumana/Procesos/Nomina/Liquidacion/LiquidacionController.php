@@ -71,9 +71,9 @@ use NovedadModel;
             }
         }
 
-        public function verPlanilla($params){
+        public function verPlanilla(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = intval($params);
+                $intId = intval($id);
                 $request = $this->model->selectLiquidacion($intId);
                 $estado = $request['estado'];
                 $flag = false;
@@ -86,8 +86,8 @@ use NovedadModel;
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/ver/$intId"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel',$params)"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf',$params)"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel',$id)"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf',$id)"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
                 ];
                 $data['vue'] =true;
@@ -147,9 +147,9 @@ use NovedadModel;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = intval($params);
+                $intId = intval($id);
                 $request = $this->model->selectLiquidacion($intId);
                 $estado = $request['estado'];
                 $flag = false;
@@ -162,8 +162,8 @@ use NovedadModel;
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/ver/$intId"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel',$params)"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf',$params)"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel',$id)"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf',$id)"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                 ];
                 $data['vue'] =true;
@@ -180,10 +180,10 @@ use NovedadModel;
             }
         }
 
-        public function excel($params){
+        public function excel(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intTipo = intval($_POST['tipo']);
-                $intId = intval($params);
+                $intId = intval($id);
 
                 $request = $this->model->selectLiquidacion($intId);
                 $liquidacion = $this->model->ordenarLiquidacion($request);
@@ -205,10 +205,10 @@ use NovedadModel;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intTipo = intval($_POST['tipo']);
-                $intId = intval($params);
+                $intId = intval($id);
 
                 $request = $this->model->selectLiquidacion($intId);
                 $liquidacion = $this->model->ordenarLiquidacion($request);

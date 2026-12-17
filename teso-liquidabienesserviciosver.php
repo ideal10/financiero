@@ -7,7 +7,9 @@
  * forwards the menu option, old links and bookmarks there; the code below is
  * kept only as a record. See docs/es/liquidacion-bienes-servicios.md.
  */
-header('Location: tesoreria/liquidaciones/bienes-servicios/ver/'.(int) ($_GET['idrecaudo'] ?? 0));
+$number = (int) ($_GET['idrecaudo'] ?? 0);
+// Without a number the old route sent the browser home; ver/0 would now reach the screen.
+header('Location: '.($number > 0 ? 'tesoreria/liquidaciones/bienes-servicios/ver/'.$number : 'principal/inicio'));
 exit;
 ?>
 <?php

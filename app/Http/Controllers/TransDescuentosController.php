@@ -32,21 +32,21 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransDescuentos/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TransDescuentos/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransDescuentos/ver/".$params],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransDescuentos/ver/".$consecutivo],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TransDescuentos/buscar"],
                 ];
                 $data['titulo_pagina'] = "descuentos";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "trans";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "trans_descuentos.js";
                 $this->view->getView($this,"trans-descuentos-ver",$data);
             }else{

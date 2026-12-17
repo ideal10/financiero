@@ -59,7 +59,7 @@ class SeccionesPresupuestalesController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         if(checkPermiso("r")){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
@@ -72,7 +72,7 @@ class SeccionesPresupuestalesController extends Controller{
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "para";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Parametrizacion/Presupuesto/secciones_presupuestales.js";
             $this->view->getView($this,"Parametrizacion/Presupuesto/SeccionesPresupuestales/secciones-presupuestales-ver",$data,true);
         }else{

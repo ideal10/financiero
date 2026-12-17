@@ -37,7 +37,7 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/crear/"],
@@ -51,7 +51,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Almacen/bodega.js";
                 $this->view->getView($this,"Parametrizacion/Almacen/Bodega/bodega-ver",$data,true);
             }else{

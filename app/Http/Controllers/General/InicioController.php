@@ -73,11 +73,11 @@ use Navegacion;
          * name and description. It also leaves the module in the session,
          * where the sidebar and the toolbar of its screens read it.
          *
-         * @param  string  $params  the module's path, e.g. contabilidad
+         * @param  string  $slug  the module's path, e.g. contabilidad
          */
-        public function modulo($params){
+        public function modulo(string $slug = ''){
             getPermisos();
-            $module = \App\Home\HomeModules::find($_SESSION['navegacion'] ?? [], strClean((string) $params));
+            $module = \App\Home\HomeModules::find($_SESSION['navegacion'] ?? [], strClean((string) $slug));
             if($module === null){
                 header("location: ".URL."/principal/inicio");
                 die();

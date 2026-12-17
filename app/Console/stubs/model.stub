@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * A row of the legacy `{{ table }}` table. Eloquent is for simple CRUD and route
+ * model binding (`{{{ variable }}}` in a route resolves it, or redirects home
+ * when it does not exist); business rules stay in the feature's classes.
+ *
+ * @property int ${{ key }}
+ */
+final class {{ class }} extends Model
+{
+    protected $table = '{{ table }}';
+
+    protected $primaryKey = '{{ key }}';
+
+    /** Legacy tables have no created_at/updated_at columns. */
+    public $timestamps = false;
+
+    /**
+     * Columns a request may fill.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [];
+}

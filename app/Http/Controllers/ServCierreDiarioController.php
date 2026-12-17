@@ -34,7 +34,7 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/ServCierreDiario/crear"],
@@ -42,14 +42,14 @@ namespace App\Http\Controllers;
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ServCierreDiario/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
                     "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/ServCierreDiario/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/ServCierreDiario/pdf/".$params."','','');mypop.focus();"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/ServCierreDiario/pdf/".$consecutivo."','','');mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ServCierreDiario/buscar"],
                 ];
                 $data['titulo_pagina'] = "Cierre diario";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "serv";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "serv_cierre_diario.js";
                 $this->view->getView($this,"serv-cierre-diario-ver",$data);
             }else{
@@ -78,12 +78,12 @@ namespace App\Http\Controllers;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "CIERRE DIARIO";
                 $data['modulo'] = "SERVICIOS PÚBLICOS";
-                $data['nombre_archivo'] = "cierre_diario_$params";
-                $request = $this->model->getViewCierre($params);
+                $data['nombre_archivo'] = "cierre_diario_$id";
+                $request = $this->model->getViewCierre($id);
                 $recaudos = $this->model->getRecaudos($request["fecha_cierre"]);
                 $acuerdos = $this->model->getAcuerdos($request["fecha_cierre"]);
                 $arrRecaudos = array_merge($recaudos, $acuerdos);

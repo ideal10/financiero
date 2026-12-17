@@ -25,82 +25,82 @@ use Illuminate\Support\Facades\Route;
 /* Procesos */
 
 //Contratos
-Route::any('gestion-humana/procesos/contratos/menu/{params?}', [ContratosMenuController::class, 'menu'])->where('params', '.*');
+Route::any('gestion-humana/procesos/contratos/menu', [ContratosMenuController::class, 'menu']);
 
-Route::any('gestion-humana/procesos/contratos/contratos-laborales/crear/{params?}', [ContratosLaboralesController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/contratos-laborales/ver/{params?}', [ContratosLaboralesController::class, 'ver'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/contratos-laborales/buscar/{params?}', [ContratosLaboralesController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/contratos-laborales/pdf/{params?}', [ContratosLaboralesController::class, 'pdf'])->where('params', '.*');
+Route::any('gestion-humana/procesos/contratos/contratos-laborales/crear', [ContratosLaboralesController::class, 'crear']);
+Route::any('gestion-humana/procesos/contratos/contratos-laborales/ver/{id?}', [ContratosLaboralesController::class, 'ver']);
+Route::any('gestion-humana/procesos/contratos/contratos-laborales/buscar', [ContratosLaboralesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/contratos/contratos-laborales/pdf', [ContratosLaboralesController::class, 'pdf']);
 
-Route::any('gestion-humana/procesos/contratos/motivos-retiro/buscar/{params?}', [MotivosRetiroController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/motivos-retiro/crear/{params?}', [MotivosRetiroController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/motivos-retiro/ver/{params?}', [MotivosRetiroController::class, 'ver'])->where('params', '.*');
+Route::any('gestion-humana/procesos/contratos/motivos-retiro/buscar', [MotivosRetiroController::class, 'buscar']);
+Route::any('gestion-humana/procesos/contratos/motivos-retiro/crear', [MotivosRetiroController::class, 'crear']);
+Route::any('gestion-humana/procesos/contratos/motivos-retiro/ver/{id?}', [MotivosRetiroController::class, 'ver']);
 
-Route::any('gestion-humana/procesos/contratos/contratos-novedades/buscar/{params?}', [ContratosNovedadesController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/contratos-novedades/crear/{params?}', [ContratosNovedadesController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/contratos/contratos-novedades/ver/{params?}', [ContratosNovedadesController::class, 'ver'])->where('params', '.*');
+Route::any('gestion-humana/procesos/contratos/contratos-novedades/buscar', [ContratosNovedadesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/contratos/contratos-novedades/crear', [ContratosNovedadesController::class, 'crear']);
+Route::any('gestion-humana/procesos/contratos/contratos-novedades/ver/{id?}', [ContratosNovedadesController::class, 'ver']);
 
 /**Nómina */
 
-Route::any('gestion-humana/procesos/nomina/menu/{params?}', [NominaMenuController::class, 'menu'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/menu', [NominaMenuController::class, 'menu']);
 //Descuentos
-Route::any('gestion-humana/procesos/nomina/descuentos/buscar/{params?}', [DescuentosController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/descuentos/crear/{params?}', [DescuentosController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/descuentos/ver/{params?}', [DescuentosController::class, 'ver'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/descuentos/plantilla/{params?}', [DescuentosController::class, 'plantilla'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/descuentos/buscar', [DescuentosController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/descuentos/crear', [DescuentosController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/descuentos/ver/{id?}', [DescuentosController::class, 'ver']);
+Route::any('gestion-humana/procesos/nomina/descuentos/plantilla', [DescuentosController::class, 'plantilla']);
 //Vacaciones
-Route::any('gestion-humana/procesos/nomina/vacaciones/buscar/{params?}', [VacacionesController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/vacaciones/crear/{params?}', [VacacionesController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/vacaciones/ver/{params?}', [VacacionesController::class, 'ver'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/vacaciones/buscar', [VacacionesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/vacaciones/crear', [VacacionesController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/vacaciones/ver/{id?}', [VacacionesController::class, 'ver']);
 //Incapacidades
-Route::any('gestion-humana/procesos/nomina/incapacidades/buscar/{params?}', [IncapacidadesController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/incapacidades/crear/{params?}', [IncapacidadesController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/incapacidades/ver/{params?}', [IncapacidadesController::class, 'ver'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/incapacidades/buscar', [IncapacidadesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/incapacidades/crear', [IncapacidadesController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/incapacidades/ver/{id?}', [IncapacidadesController::class, 'ver']);
 //Preliquidaciones
-Route::any('gestion-humana/procesos/nomina/preliquidacion/buscar/{params?}', [PreliquidacionController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/preliquidacion/crear/{params?}', [PreliquidacionController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/preliquidacion/ver/{params?}', [PreliquidacionController::class, 'ver'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/preliquidacion/buscar', [PreliquidacionController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/preliquidacion/crear', [PreliquidacionController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/preliquidacion/ver/{id?}', [PreliquidacionController::class, 'ver']);
 //Retenciones
-Route::any('gestion-humana/procesos/nomina/retenciones/buscar/{params?}', [RetencionesController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/retenciones/crear/{params?}', [RetencionesController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/retenciones/ver/{params?}', [RetencionesController::class, 'ver'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/retenciones/buscar', [RetencionesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/retenciones/crear', [RetencionesController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/retenciones/ver/{id?}', [RetencionesController::class, 'ver']);
 //Pagos
-Route::any('gestion-humana/procesos/nomina/pagos/buscar/{params?}', [LiquidacionController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/pagos/crear/{params?}', [LiquidacionController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/pagos/ver/{params?}', [LiquidacionController::class, 'ver'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/pagos/excel/{params?}', [LiquidacionController::class, 'excel'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/liquidacion-pdf/{params?}', [LiquidacionController::class, 'pdf'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/liquidacion-excel/{params?}', [LiquidacionController::class, 'excel'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/pagos/buscar', [LiquidacionController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/pagos/crear', [LiquidacionController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/pagos/ver/{id?}', [LiquidacionController::class, 'ver']);
+Route::any('gestion-humana/procesos/nomina/pagos/excel/{id?}', [LiquidacionController::class, 'excel']);
+Route::any('gestion-humana/procesos/nomina/liquidacion-pdf/{id?}', [LiquidacionController::class, 'pdf']);
+Route::any('gestion-humana/procesos/nomina/liquidacion-excel/{id?}', [LiquidacionController::class, 'excel']);
 //Planilla
-Route::any('gestion-humana/procesos/nomina/planilla/buscar/{params?}', [LiquidacionController::class, 'buscarPlanilla'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/planilla/crear/{params?}', [LiquidacionController::class, 'crearPlanilla'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/planilla/ver/{params?}', [LiquidacionController::class, 'verPlanilla'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/planilla/buscar', [LiquidacionController::class, 'buscarPlanilla']);
+Route::any('gestion-humana/procesos/nomina/planilla/crear', [LiquidacionController::class, 'crearPlanilla']);
+Route::any('gestion-humana/procesos/nomina/planilla/ver/{id?}', [LiquidacionController::class, 'verPlanilla']);
 //Solicitud cdp
-Route::any('gestion-humana/procesos/nomina/solicitud/buscar/{params?}', [SolicitudController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/solicitud/crear/{params?}', [SolicitudController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/solicitud/ver/{params?}', [SolicitudController::class, 'ver'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/solicitud/pdf/{params?}', [SolicitudController::class, 'pdf'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/solicitud/buscar', [SolicitudController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/solicitud/crear', [SolicitudController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/solicitud/ver/{id?}', [SolicitudController::class, 'ver']);
+Route::any('gestion-humana/procesos/nomina/solicitud/pdf', [SolicitudController::class, 'pdf']);
 //Aprobar
-Route::any('gestion-humana/procesos/nomina/aprobar/buscar/{params?}', [AprobarController::class, 'buscar'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/aprobar/crear/{params?}', [AprobarController::class, 'crear'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/aprobar/ver/{params?}', [AprobarController::class, 'ver'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/aprobar/pdf/{params?}', [AprobarController::class, 'pdf'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/aprobar/buscar', [AprobarController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/aprobar/crear', [AprobarController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/aprobar/ver/{id?}', [AprobarController::class, 'ver']);
+Route::any('gestion-humana/procesos/nomina/aprobar/pdf/{id?}', [AprobarController::class, 'pdf']);
 //Otros
-Route::any('gestion-humana/procesos/nomina/validar/{params?}', [ValidarController::class, 'ver'])->where('params', '.*');
-Route::any('gestion-humana/procesos/nomina/retroactivos/{params?}', [RetroactivosController::class, 'crear'])->where('params', '.*');
+Route::any('gestion-humana/procesos/nomina/validar/{id?}', [ValidarController::class, 'ver']);
+Route::any('gestion-humana/procesos/nomina/retroactivos', [RetroactivosController::class, 'crear']);
 
 /* Reportes */
 
 //Reporte de nómina por entidad
-Route::any('gestion-humana/reportes/nomina-entidad/{params?}', [ReporteEntidadController::class, 'nominas'])->where('params', '.*');
-Route::any('gestion-humana/reportes/nomina-entidad-pdf/{params?}', [ReporteEntidadController::class, 'pdf'])->where('params', '.*');
+Route::any('gestion-humana/reportes/nomina-entidad', [ReporteEntidadController::class, 'nominas']);
+Route::any('gestion-humana/reportes/nomina-entidad-pdf/{consecutivo?}', [ReporteEntidadController::class, 'pdf']);
 
-Route::any('gestion-humana/reportes/desprendible/{params?}', [DesprendibleNominaController::class, 'reporte'])->where('params', '.*');
+Route::any('gestion-humana/reportes/desprendible', [DesprendibleNominaController::class, 'reporte']);
 
-Route::any('gestion-humana/reportes/reportes-nomina/{params?}', [ReportesNominaController::class, 'index'])->where('params', '.*');
-Route::any('gestion-humana/reportes/reportes-nomina-pdf/{params?}', [ReportesNominaController::class, 'pdf'])->where('params', '.*');
-Route::any('gestion-humana/reportes/reportes-nomina-excel/{params?}', [ReportesNominaController::class, 'excel'])->where('params', '.*');
+Route::any('gestion-humana/reportes/reportes-nomina', [ReportesNominaController::class, 'index']);
+Route::any('gestion-humana/reportes/reportes-nomina-pdf/{id?}', [ReportesNominaController::class, 'pdf']);
+Route::any('gestion-humana/reportes/reportes-nomina-excel/{id?}', [ReportesNominaController::class, 'excel']);
 
-Route::any('gestion-humana/reportes/reporte-descuentos-globalizado/reporte/{params?}', [ReporteDescuentosGlobalizadoController::class, 'ReporteDescuentosGlobalizado'])->where('params', '.*');
+Route::any('gestion-humana/reportes/reporte-descuentos-globalizado/reporte', [ReporteDescuentosGlobalizadoController::class, 'ReporteDescuentosGlobalizado']);
 
-Route::any('gestion-humana/reportes/reporte-variables-pago/reporte/{params?}', [ReporteVariablesPagoController::class, 'ReporteVariablesPago'])->where('params', '.*');
+Route::any('gestion-humana/reportes/reporte-variables-pago/reporte', [ReporteVariablesPagoController::class, 'ReporteVariablesPago']);

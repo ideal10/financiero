@@ -29,14 +29,14 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $consecutivo = ''){
             if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
-                $intId = strClean($params);
+                $intId = strClean($consecutivo);
                 $request = $this->getLiquidacion($intId);
                 $data['titulo_pagina'] = "REPORTE NÓMINA POR ENTIDAD";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="reporte_nomina_entidad_".random_int(0, mt_getrandmax())*1000;
-                $data['consecutivo'] = $params; 
+                $data['consecutivo'] = $consecutivo; 
                 $data['data'] = $request;
                 $this->view->getView($this,"reporte-nomina-entidad-pdf",$data);
             }else{

@@ -20,6 +20,74 @@ use Illuminate\Support\Env;
  */
 Dotenv::create(Env::getRepository(), dirname(__DIR__))->safeLoad();
 
+if (! function_exists('app')) {
+    /**
+     * The service container (App\Foundation\Application), or $abstract
+     * resolved from it, as Laravel's app() helper.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    function app(?string $abstract = null, array $parameters = []): mixed
+    {
+        $container = Illuminate\Container\Container::getInstance();
+
+        return $abstract === null ? $container : $container->make($abstract, $parameters);
+    }
+}
+
+if (! function_exists('base_path')) {
+    /**
+     * The project root, or $path under it, as Laravel's base_path().
+     */
+    function base_path(string $path = ''): string
+    {
+        $base = rtrim((string) app('path.base'), '/');
+
+        return $path === '' ? $base : $base.'/'.ltrim($path, '/');
+    }
+}
+
+if (! function_exists('route')) {
+    /**
+     * The URL of a named route, as Laravel's route() helper.
+     *
+     * @param  array<array-key, mixed>|string|int  $parameters
+     */
+    function route(string $name, mixed $parameters = [], bool $absolute = true): string
+    {
+        return app('url')->route($name, $parameters, $absolute);
+    }
+}
+
+if (! function_exists('url')) {
+    /**
+     * An absolute URL of the application for $path, as Laravel's url() helper.
+     *
+     * @param  array<array-key, mixed>  $parameters
+     */
+    function url(string $path = '', array $parameters = []): string
+    {
+        return app('url')->to($path, $parameters);
+    }
+}
+
+if (! function_exists('abort')) {
+    /**
+     * Stops the request with an HTTP error, as Laravel's abort(): the kernel
+     * answers it (a 404 redirects to the home page).
+     *
+     * @param  array<string, string>  $headers
+     */
+    function abort(int $code, string $message = '', array $headers = []): never
+    {
+        if ($code === 404) {
+            throw new Symfony\Component\HttpKernel\Exception\NotFoundHttpException($message, null, 0, $headers);
+        }
+
+        throw new Symfony\Component\HttpKernel\Exception\HttpException($code, $message, null, $headers);
+    }
+}
+
 if (! function_exists('current_subdomain')) {
     /**
      * The first label of the request's host, without the port: "demo" for

@@ -48,15 +48,15 @@ use Exception;
             }
         }
 
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
                 $tipoActo = 1;
-                $request = $this->model->selectDato($params,$tipoActo);
+                $request = $this->model->selectDato($consecutivo,$tipoActo);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/acto-administrativo/crear"],
                     "guardar" => ["mostrar"=>$request['estado'] != "N" ? checkPermiso("u") : false,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/acto-administrativo/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/acto-administrativo/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/acto-administrativo/ver/$consecutivo"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/acto-administrativo/buscar"],
                 ];
                 $data['titulo_pagina'] = "Acto administrativo";
@@ -64,7 +64,7 @@ use Exception;
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['tipo_acto'] = $tipoActo;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
                 $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-ver",$data,true);
             }else{
@@ -113,15 +113,15 @@ use Exception;
             }
         }
 
-        public function verActo($params){
+        public function verActo(string $consecutivo = ''){
             if(checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 $tipoActo = 2;
-                $request = $this->model->selectDato($params,$tipoActo);
+                $request = $this->model->selectDato($consecutivo,$tipoActo);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/acto-administrativo/crear"],
                     "guardar" => ["mostrar"=>$request['estado'] != "N" ? checkPermiso("u") : false,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/ver/$consecutivo"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
                 ];
                 $data['titulo_pagina'] = "Acto administrativo";
@@ -129,7 +129,7 @@ use Exception;
                 $data['tipo_pagina'] = 2;
                 $data['tipo_acto'] = $tipoActo;
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
                 $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-ver",$data,true);
             }else{

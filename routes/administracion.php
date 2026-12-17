@@ -14,49 +14,49 @@ use Illuminate\Support\Facades\Route;
 /* Sistema */
 
 //Modulos
-Route::any('administracion/sistema/modulos/buscar/{params?}', [ModulosController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/sistema/modulos/crear/{params?}', [ModulosController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/sistema/modulos/ver/{params?}', [ModulosController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/sistema/modulos/buscar', [ModulosController::class, 'buscar']);
+Route::any('administracion/sistema/modulos/crear', [ModulosController::class, 'crear']);
+Route::any('administracion/sistema/modulos/ver/{id?}', [ModulosController::class, 'ver']);
 
 //Menú de módulos
-Route::any('administracion/sistema/menu/buscar/{params?}', [MenuController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/sistema/menu/crear/{params?}', [MenuController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/sistema/menu/ver/{params?}', [MenuController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/sistema/menu/buscar', [MenuController::class, 'buscar']);
+Route::any('administracion/sistema/menu/crear', [MenuController::class, 'crear']);
+Route::any('administracion/sistema/menu/ver/{id?}', [MenuController::class, 'ver']);
 
 //Secciones de menú
-Route::any('administracion/sistema/seccion/buscar/{params?}', [SeccionController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/sistema/seccion/crear/{params?}', [SeccionController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/sistema/seccion/ver/{params?}', [SeccionController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/sistema/seccion/buscar', [SeccionController::class, 'buscar']);
+Route::any('administracion/sistema/seccion/crear', [SeccionController::class, 'crear']);
+Route::any('administracion/sistema/seccion/ver/{id?}', [SeccionController::class, 'ver']);
 
 //Opciones de menú
-Route::any('administracion/sistema/opcion/buscar/{params?}', [OpcionController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/sistema/opcion/crear/{params?}', [OpcionController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/sistema/opcion/ver/{params?}', [OpcionController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/sistema/opcion/buscar', [OpcionController::class, 'buscar']);
+Route::any('administracion/sistema/opcion/crear', [OpcionController::class, 'crear']);
+Route::any('administracion/sistema/opcion/ver/{id?}', [OpcionController::class, 'ver']);
 
 //Puente AMS (sin entrada de menú: solo por URL directa)
-Route::any('administracion/sistema/ams-bridge/estado/{params?}', [AmsBridgeController::class, 'estado'])->where('params', '.*');
-Route::any('administracion/sistema/ams-bridge/comprobar/{params?}', [AmsBridgeController::class, 'comprobar'])->where('params', '.*');
-Route::any('administracion/sistema/ams-bridge/guardar/{params?}', [AmsBridgeController::class, 'guardar'])->where('params', '.*');
+Route::any('administracion/sistema/ams-bridge/estado', [AmsBridgeController::class, 'estado']);
+Route::any('administracion/sistema/ams-bridge/comprobar', [AmsBridgeController::class, 'comprobar']);
+Route::any('administracion/sistema/ams-bridge/guardar', [AmsBridgeController::class, 'guardar']);
 
 //Perfiles
-Route::any('administracion/sistema/perfiles/buscar/{params?}', [PerfilesController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/sistema/perfiles/crear/{params?}', [PerfilesController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/sistema/perfiles/ver/{params?}', [PerfilesController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/sistema/perfiles/buscar', [PerfilesController::class, 'buscar']);
+Route::any('administracion/sistema/perfiles/crear', [PerfilesController::class, 'crear']);
+Route::any('administracion/sistema/perfiles/ver/{id?}', [PerfilesController::class, 'ver']);
 
 //Usuarios
-Route::any('administracion/sistema/usuarios/perfil/{params?}', [UsuariosController::class, 'perfil'])->where('params', '.*');
-Route::any('administracion/sistema/usuarios/buscar/{params?}', [UsuariosController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/sistema/usuarios/crear/{params?}', [UsuariosController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/sistema/usuarios/ver/{params?}', [UsuariosController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/sistema/usuarios/perfil', [UsuariosController::class, 'perfil']);
+Route::any('administracion/sistema/usuarios/buscar', [UsuariosController::class, 'buscar']);
+Route::any('administracion/sistema/usuarios/crear', [UsuariosController::class, 'crear']);
+Route::any('administracion/sistema/usuarios/ver/{id?}', [UsuariosController::class, 'ver']);
 
 /* Recursos */
 
 //Firmas PDF
-Route::any('administracion/recursos/firmas/buscar/{params?}', [FirmasController::class, 'buscar'])->where('params', '.*');
-Route::any('administracion/recursos/firmas/crear/{params?}', [FirmasController::class, 'crear'])->where('params', '.*');
-Route::any('administracion/recursos/firmas/ver/{params?}', [FirmasController::class, 'ver'])->where('params', '.*');
+Route::any('administracion/recursos/firmas/buscar', [FirmasController::class, 'buscar']);
+Route::any('administracion/recursos/firmas/crear', [FirmasController::class, 'crear']);
+Route::any('administracion/recursos/firmas/ver/{id?}', [FirmasController::class, 'ver']);
 
 //Reportes
-Route::any('administracion/reportes/auditoria/{params?}', [AuditoriaController::class, 'index'])->where('params', '.*');
-Route::any('administracion/reportes/auditoria-pdf/{params?}', [AuditoriaController::class, 'pdf'])->where('params', '.*');
-Route::any('administracion/reportes/auditoria-excel/{params?}', [AuditoriaController::class, 'excel'])->where('params', '.*');
+Route::any('administracion/reportes/auditoria', [AuditoriaController::class, 'index']);
+Route::any('administracion/reportes/auditoria-pdf', [AuditoriaController::class, 'pdf']);
+Route::any('administracion/reportes/auditoria-excel', [AuditoriaController::class, 'excel']);

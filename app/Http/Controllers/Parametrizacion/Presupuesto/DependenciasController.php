@@ -37,13 +37,13 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/parametrizacion/presupuesto/dependencias/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/ver/$consecutivo"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/buscar"],
@@ -53,7 +53,7 @@ use App\Http\Controllers\Controller;
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Presupuesto/dependencias.js";
                 $this->view->getView($this,"Parametrizacion/Presupuesto/Dependencias/dependencias-ver",$data,true);
             }else{

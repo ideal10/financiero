@@ -25,17 +25,16 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function index($params){
-            $segments = explode(",", (string) $params);
-            $source = PublicationSource::tryFrom($segments[0] ?? '');
-            $id = isset($segments[1]) && ctype_digit($segments[1]) ? (int) $segments[1] : 0;
+        public function index(string $fuente = '', string $publicacion = ''){
+            $source = PublicationSource::tryFrom($fuente);
+            $id = ctype_digit($publicacion) ? (int) $publicacion : 0;
             $publications = HomePublications::forCurrentTenant();
             $listUrl = URL."/principal/publicaciones";
 
             $data['publication'] = null;
             $data['publications'] = [];
             $data['notice'] = null;
-            if ($params == "") {
+            if ($fuente == "") {
                 $data['publications'] = $publications->active($_SESSION, date('Y-m-d'), time());
             } else {
                 try {

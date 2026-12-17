@@ -65,7 +65,7 @@ class AcuerdoDoceController extends Controller
         }
     }
 
-    public function ver(string $params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("r")) {
             $data['botones'] = [
@@ -80,7 +80,7 @@ class AcuerdoDoceController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Procesos/acuerdo_doce.js";
             $this->view->getView($this, "ServiciosPublicos/Procesos/AcuerdoDoce/acuerdo-doce-ver", $data, true);
         } else {

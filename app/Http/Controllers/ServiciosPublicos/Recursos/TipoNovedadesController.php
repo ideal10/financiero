@@ -62,7 +62,7 @@ class TipoNovedadesController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         if(!empty($_SESSION)){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/tipo-novedades/crear"],
@@ -75,7 +75,7 @@ class TipoNovedadesController extends Controller{
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Recursos/tipo_novedades.js";
             $this->view->getView($this,"ServiciosPublicos/Recursos/TipoNovedades/tipo-novedades-ver",$data,true);
         }else{

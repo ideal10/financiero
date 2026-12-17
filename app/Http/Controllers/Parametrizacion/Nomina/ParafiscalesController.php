@@ -34,13 +34,13 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/parafiscales/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/parafiscales/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/parafiscales/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/parafiscales/ver/$consecutivo"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/parafiscales/buscar"],
@@ -49,7 +49,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Nomina/parafiscales.js";
                 $this->view->getView($this,"Parametrizacion/Nomina/Parafiscales/parafiscales-ver",$data,true);
             }else{
