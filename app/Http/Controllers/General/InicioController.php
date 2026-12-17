@@ -48,7 +48,7 @@ class InicioController extends Controller
                 "ventana" => ["mostrar" => true,"url" => URL."/inicio"],
             ];
             $data['modules'] = $this->homeModules()->cards($_SESSION['navegacion'] ?? []);
-            $connection = \App\Database::mysqli();
+            $connection = \App\Database::connection();
             $feed = new \App\Home\HomeFeedRepository($connection);
             $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
             /* The general publications (ideal-10.com) and the entity's own;
@@ -57,8 +57,8 @@ class InicioController extends Controller
             $data['publications'] = \App\Home\Publications\HomePublications::forCurrentTenant()->active($_SESSION, date('Y-m-d'), time());
             $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION, $this->acknowledgedPublications($connection));
             $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
-            $agendaCatalog = new \Modules\Planeacion\Agenda\AgendaCatalog(\App\Database::connection());
-            $data['eventos'] = (new \Modules\Planeacion\Agenda\EventoRepository(\App\Database::connection()))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
+            $agendaCatalog = new \Modules\Planeacion\Agenda\AgendaCatalog($connection);
+            $data['eventos'] = (new \Modules\Planeacion\Agenda\EventoRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
             $data['tiposEvento'] = $agendaCatalog->eventTypes();
             $data['prioridadesEvento'] = $agendaCatalog->priorities();
             $data['js'] = "inicio.js";
@@ -162,8 +162,7 @@ class InicioController extends Controller
             echo json_encode(["status" => false,"msg" => "Opción no disponible"], JSON_UNESCAPED_UNICODE);
             die();
         }
-        $connection = \App\Database::mysqli();
-        $favorites = new \App\Home\FavoriteOptionRepository($connection);
+        $favorites = new \App\Home\FavoriteOptionRepository(\App\Database::connection());
         $userId = (int) $_SESSION['id'];
         $pinned = $favorites->forUser($userId);
         if ($pin && !in_array($optionId, $pinned, true) && !\App\Home\FavoriteOptions::hasRoomFor($pinned, $visible)) {
@@ -190,7 +189,7 @@ class InicioController extends Controller
             echo json_encode(["status" => false], JSON_UNESCAPED_UNICODE);
             die();
         }
-        (new \App\Home\Publications\AcknowledgedPublicationRepository(\App\Database::mysqli()))->acknowledge((int) $_SESSION['id'], array_slice($keys, 0, 50));
+        (new \App\Home\Publications\AcknowledgedPublicationRepository(\App\Database::connection()))->acknowledge((int) $_SESSION['id'], array_slice($keys, 0, 50));
         echo json_encode(["status" => true], JSON_UNESCAPED_UNICODE);
         die();
     }
@@ -201,11 +200,11 @@ class InicioController extends Controller
      *
      * @return list<string>
      */
-    private function acknowledgedPublications(\mysqli $connection): array
+    private function acknowledgedPublications(\Illuminate\Database\Connection $connection): array
     {
         try {
             return (new \App\Home\Publications\AcknowledgedPublicationRepository($connection))->keysFor((int) ($_SESSION['id'] ?? 0));
-        } catch (\RuntimeException $e) {
+        } catch (\Illuminate\Database\QueryException $e) {
             error_log('Acknowledged publications unavailable: '.$e->getMessage());
             return [];
         }

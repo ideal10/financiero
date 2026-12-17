@@ -15,14 +15,16 @@ final class AcknowledgedPublicationRepositoryTest extends TestCase
 
     public function test_a_user_who_acknowledged_nothing_gets_an_empty_list(): void
     {
-        $repository = new AcknowledgedPublicationRepository($this->databaseWithAcknowledgements());
+        $this->databaseWithAcknowledgements();
+        $repository = new AcknowledgedPublicationRepository($this->throwawayConnection());
 
         $this->assertSame([], $repository->keysFor(7));
     }
 
     public function test_it_keeps_each_users_acknowledged_publications_of_both_sources(): void
     {
-        $repository = new AcknowledgedPublicationRepository($this->databaseWithAcknowledgements());
+        $this->databaseWithAcknowledgements();
+        $repository = new AcknowledgedPublicationRepository($this->throwawayConnection());
 
         $repository->acknowledge(7, ['general:12', 'entidad:3']);
         $repository->acknowledge(8, ['entidad:4']);
@@ -35,7 +37,8 @@ final class AcknowledgedPublicationRepositoryTest extends TestCase
 
     public function test_acknowledging_one_again_keeps_one_row(): void
     {
-        $repository = new AcknowledgedPublicationRepository($this->databaseWithAcknowledgements());
+        $this->databaseWithAcknowledgements();
+        $repository = new AcknowledgedPublicationRepository($this->throwawayConnection());
 
         $repository->acknowledge(7, ['general:12']);
         $repository->acknowledge(7, ['general:12', 'general:12']);
@@ -45,7 +48,8 @@ final class AcknowledgedPublicationRepositoryTest extends TestCase
 
     public function test_keys_that_do_not_name_a_publication_are_skipped(): void
     {
-        $repository = new AcknowledgedPublicationRepository($this->databaseWithAcknowledgements());
+        $this->databaseWithAcknowledgements();
+        $repository = new AcknowledgedPublicationRepository($this->throwawayConnection());
 
         $repository->acknowledge(7, ['otra:1', 'general:0', 'general:-1', 'general:abc', 'general:99999999999', 'entidad:5 ', '', 'entidad:5']);
 

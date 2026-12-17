@@ -19,9 +19,10 @@ final class PinnedOptionCacheTest extends TestCase
         $con = $this->throwawayDatabase();
         $con->query('CREATE TABLE opciones_favoritas (id_usuario INT NOT NULL, id_opcion INT NOT NULL, creado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id_usuario, id_opcion))');
         $con->query("INSERT INTO opciones_favoritas (id_usuario, id_opcion, creado) VALUES (7, 30, '2026-12-01 08:00:00'), (7, 10, '2026-12-02 08:00:00'), (8, 99, '2026-12-01 08:00:00')");
+        $db = $this->throwawayConnection();
         $session = ['id' => '7'];
 
-        $ids = PinnedOptionCache::ids($session, static fn (): FavoriteOptionRepository => new FavoriteOptionRepository($con));
+        $ids = PinnedOptionCache::ids($session, static fn (): FavoriteOptionRepository => new FavoriteOptionRepository($db));
 
         $this->assertSame([30, 10], $ids);
         $this->assertSame(['user' => 7, 'ids' => [30, 10]], $session[PinnedOptionCache::SESSION_KEY]);
