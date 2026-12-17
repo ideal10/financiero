@@ -15,10 +15,10 @@ use App\Pdf\Palette;
  * scope items, the budget breakdown and items of its CDP, the compliance
  * statement and the signature card of who certifies it.
  *
- *     $pdf = new ContractRegistrationPdf($issuer, $registration, Branding::logoPath(), 'jdoe', '10.0.0.1', ['assets/img/anulado.png']);
+ *     $pdf = new RegistroContratoPdf($issuer, $registration, Branding::logoPath(), 'jdoe', '10.0.0.1', ['assets/img/anulado.png']);
  *     $pdf->render()->Output('registro_contrato_12.pdf', 'I');
  */
-final class ContractRegistrationPdf extends DocumentPdf
+final class RegistroContratoPdf extends DocumentPdf
 {
     use BudgetBreakdownTables;
 
@@ -30,7 +30,7 @@ final class ContractRegistrationPdf extends DocumentPdf
      */
     public function __construct(
         Issuer $issuer,
-        private readonly ContractRegistration $registration,
+        private readonly RegistroContrato $registration,
         ?string $logoPath = null,
         string $printedBy = '',
         string $ipAddress = '',
@@ -122,9 +122,9 @@ final class ContractRegistrationPdf extends DocumentPdf
             ['label' => 'Modalidad de contratación', 'value' => $registration->procurementMethod, 'labelWidth' => 45.0, 'valueWidth' => $width - 100.0],
         ]);
         $this->optionRow('Tipo de presupuesto asignado', 50.0, [
-            'Funcionamiento' => $registration->budgetType === ContractRegistration::OPERATING,
-            'Inversión' => $registration->budgetType === ContractRegistration::INVESTMENT,
-            'Fun/Inv' => $registration->budgetType === ContractRegistration::BOTH,
+            'Funcionamiento' => $registration->budgetType === RegistroContrato::OPERATING,
+            'Inversión' => $registration->budgetType === RegistroContrato::INVESTMENT,
+            'Fun/Inv' => $registration->budgetType === RegistroContrato::BOTH,
         ]);
         $this->optionRow('Tipo de documento', 50.0, [
             'Por tipo de contrato' => $registration->isContract,

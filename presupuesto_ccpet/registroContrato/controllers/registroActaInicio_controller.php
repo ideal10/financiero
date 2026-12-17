@@ -20,12 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Cargar plantilla
-$plantilla = Modules\Contratacion\ContractTemplateLibrary::current()->localPath(Modules\Contratacion\ContractTemplate::StartRecord);
+$plantilla = Modules\Contratacion\PlantillaContratoLibrary::current()->localPath(Modules\Contratacion\PlantillaContrato::StartRecord);
 
 if ($plantilla === null) {
     http_response_code(404);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['status' => false, 'msg' => Modules\Contratacion\ContractTemplate::StartRecord->missingMessage()], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['status' => false, 'msg' => Modules\Contratacion\PlantillaContrato::StartRecord->missingMessage()], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

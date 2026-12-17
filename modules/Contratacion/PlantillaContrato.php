@@ -9,7 +9,7 @@ namespace Modules\Contratacion;
  * its own copy in its assets zone, under the file name the legacy clones
  * used (plantillas/<value>.docx).
  */
-enum ContractTemplate: string
+enum PlantillaContrato: string
 {
     /** Filled in by presupuesto_ccpet/registroContrato/controllers/registroActaInicio_controller.php. */
     case StartRecord = 'ACTA_DE_INICIO';
