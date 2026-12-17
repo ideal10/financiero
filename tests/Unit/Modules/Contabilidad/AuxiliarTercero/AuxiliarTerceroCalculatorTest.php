@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\AuxiliarTercero;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCalculator;
 use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCriteria;
 use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroEntry;
@@ -208,7 +209,9 @@ final class AuxiliarTerceroCalculatorTest extends TestCase
 
     private function calculate(AuxiliarTerceroCriteria $criteria, ?mysqli $con = null): AuxiliarTerceroResult
     {
-        return (new AuxiliarTerceroCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new AuxiliarTerceroCalculator($this->throwawayConnection(), new LegacyNames($con)))->calculate($criteria);
     }
 
     /**
