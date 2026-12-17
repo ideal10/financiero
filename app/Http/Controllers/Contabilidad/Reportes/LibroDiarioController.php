@@ -7,6 +7,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCalculator;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCriteria;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCsv;
@@ -82,7 +83,7 @@ class LibroDiarioController extends Controller
             'status' => true,
             'meses' => (new MesRepository($connection))->active(),
             'anios' => (new VigenciaDesbloqueadaRepository($connection))->unlocked(),
-            'ordenes' => (new LibroDiarioCalculator($connection))->orders(),
+            'ordenes' => (new LibroDiarioCalculator(Database::connection(), new LegacyNames($connection)))->orders(),
         ]);
     }
 
@@ -99,7 +100,7 @@ class LibroDiarioController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $report = (new LibroDiarioCalculator(Database::mysqli()))->calculate($criteria)->toArray();
+        $report = (new LibroDiarioCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate($criteria)->toArray();
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $report = $this->withFormatted($report, ['total_debits', 'total_credits']);
         $this->respond(['status' => true, 'data' => $report]);
@@ -120,7 +121,7 @@ class LibroDiarioController extends Controller
             die();
         }
         $connection = Database::mysqli();
-        $calculator = new LibroDiarioCalculator($connection);
+        $calculator = new LibroDiarioCalculator(Database::connection(), new LegacyNames($connection));
         $result = $calculator->calculate($criteria);
         $format = (string) ($_POST['formato'] ?? '');
 

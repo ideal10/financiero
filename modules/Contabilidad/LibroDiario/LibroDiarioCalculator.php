@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\LibroDiario;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the Libro diario the way the legacy cont-librodiario.php did for
@@ -33,11 +34,8 @@ final class LibroDiarioCalculator
     /** @var array<string, array{name: string, category: string}> */
     private array $voucherTypes = [];
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($entity);
     }
 
     /**
@@ -47,10 +45,13 @@ final class LibroDiarioCalculator
      */
     public function orders(): array
     {
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['valor_inicial'], 'name' => trim((string) $row['valor_final'])],
-            Query::select($this->entity, "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio = 'ORDENA_LIBROS' ORDER BY valor_inicial"),
-        );
+        return $this->db->table('dominios')
+            ->select('valor_inicial', 'valor_final')
+            ->where('nombre_dominio', 'ORDENA_LIBROS')
+            ->orderBy('valor_inicial')
+            ->get()
+            ->map(fn (object $row): array => ['code' => (string) $row->valor_inicial, 'name' => trim((string) $row->valor_final)])
+            ->all();
     }
 
     public function calculate(LibroDiarioCriteria $criteria): LibroDiarioResult
@@ -59,7 +60,8 @@ final class LibroDiarioCalculator
         $totalDebits = 0.0;
         $totalCredits = 0.0;
         $previousGroup = null;
-        foreach (Query::select($this->entity, $this->sql($criteria), [$criteria->dateFrom(), $criteria->dateTo()]) as $row) {
+        foreach ($this->query($criteria)->get() as $line) {
+            $row = (array) $line;
             $type = isset($row['tipo']) ? (string) $row['tipo'] : '';
             $voucherType = $type === '' ? ['name' => '', 'category' => ''] : $this->voucherType($type);
             $account = (string) $row['cuenta'];
@@ -108,48 +110,49 @@ final class LibroDiarioCalculator
      * The legacy query of the date order, with the column list it had (the
      * values Resumido picks depend on it), sorted as each order needs. The
      * amounts are also read as text, as the legacy CSV wrote them: a plain
-     * CAST AS CHAR is cut to 22 characters when the result is sorted.
+     * CAST AS CHAR is cut to 22 characters when the result is sorted. The
+     * voucher state is compared with the number 1, as the legacy query did
+     * (compared with the text '1' the database picks another index and adds
+     * the amounts up in another order).
      */
-    private function sql(LibroDiarioCriteria $criteria): string
+    private function query(LibroDiarioCriteria $criteria): Builder
     {
-        $from = 'FROM comprobante_cab, comprobante_det
-                WHERE comprobante_cab.fecha BETWEEN ? AND ?
-                  AND comprobante_cab.estado = 1
-                  AND comprobante_det.tipo_comp NOT IN (7, 102, 100, 101, 103, 104)
-                  AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp
-                  AND comprobante_det.numerotipo = comprobante_cab.numerotipo';
+        $query = $this->db->table('comprobante_cab as cab')
+            ->join('comprobante_det as det', fn (JoinClause $join) => $join->on('det.tipo_comp', '=', 'cab.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'))
+            ->whereBetween('cab.fecha', [$criteria->dateFrom(), $criteria->dateTo()])
+            ->whereRaw('cab.estado = 1')
+            ->whereRaw('det.tipo_comp NOT IN (7, 102, 100, 101, 103, 104)');
 
         if ($criteria->summarized && $criteria->order === OrdenLibroDiario::ByAccount) {
-            return "SELECT comprobante_det.cuenta AS cuenta,
-                           SUM(comprobante_det.valdebito) AS debito, SUM(comprobante_det.valcredito) AS credito,
-                           CAST(SUM(comprobante_det.valdebito) AS CHAR(64)) AS debito_texto, CAST(SUM(comprobante_det.valcredito) AS CHAR(64)) AS credito_texto
-                    {$from}
-                    GROUP BY comprobante_det.cuenta ORDER BY comprobante_det.cuenta";
+            return $query
+                ->select('det.cuenta as cuenta')
+                ->selectRaw('SUM(det.valdebito) AS debito, SUM(det.valcredito) AS credito')
+                ->selectRaw('CAST(SUM(det.valdebito) AS CHAR(64)) AS debito_texto, CAST(SUM(det.valcredito) AS CHAR(64)) AS credito_texto')
+                ->groupBy('det.cuenta')
+                ->orderBy('det.cuenta');
         }
 
         $order = match ($criteria->order) {
-            OrdenLibroDiario::ByDate => 'comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det',
-            OrdenLibroDiario::ByVoucher => 'comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.id_det',
-            OrdenLibroDiario::ByAccount => 'comprobante_det.cuenta, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.id_det',
+            OrdenLibroDiario::ByDate => ['cab.fecha', 'cab.tipo_comp', 'cab.numerotipo', 'det.id_det'],
+            OrdenLibroDiario::ByVoucher => ['cab.tipo_comp', 'cab.numerotipo', 'cab.fecha', 'det.id_det'],
+            OrdenLibroDiario::ByAccount => ['det.cuenta', 'cab.tipo_comp', 'cab.numerotipo', 'cab.fecha', 'det.id_det'],
         };
+        $query->select('cab.id_comp', 'cab.numerotipo as numero', 'cab.tipo_comp as tipo', 'cab.fecha as fecha');
 
         if ($criteria->summarized) {
-            return "SELECT comprobante_cab.id_comp, comprobante_cab.numerotipo AS numero, comprobante_cab.tipo_comp AS tipo, comprobante_cab.fecha AS fecha,
-                           comprobante_cab.concepto AS detalle, comprobante_cab.estado, comprobante_det.cuenta AS cuenta, comprobante_det.tercero AS tercero,
-                           comprobante_det.centrocosto AS cc, comprobante_det.detalle AS detalle_linea, comprobante_det.vigencia, comprobante_det.numerotipo AS numero_linea,
-                           comprobante_det.tipo_comp AS tipo_linea, SUM(comprobante_det.valdebito) AS debito, SUM(comprobante_det.valcredito) AS credito,
-                           CAST(SUM(comprobante_det.valdebito) AS CHAR(64)) AS debito_texto, CAST(SUM(comprobante_det.valcredito) AS CHAR(64)) AS credito_texto
-                    {$from}
-                    GROUP BY comprobante_cab.numerotipo, comprobante_cab.tipo_comp ORDER BY {$order}";
+            $query->addSelect('cab.concepto as detalle', 'cab.estado', 'det.cuenta as cuenta', 'det.tercero as tercero', 'det.centrocosto as cc', 'det.detalle as detalle_linea', 'det.vigencia', 'det.numerotipo as numero_linea', 'det.tipo_comp as tipo_linea')
+                ->selectRaw('SUM(det.valdebito) AS debito, SUM(det.valcredito) AS credito')
+                ->selectRaw('CAST(SUM(det.valdebito) AS CHAR(64)) AS debito_texto, CAST(SUM(det.valcredito) AS CHAR(64)) AS credito_texto')
+                ->groupBy('cab.numerotipo', 'cab.tipo_comp');
+        } else {
+            $query->addSelect('det.detalle as detalle', 'cab.estado', 'det.cuenta as cuenta', 'det.tercero as tercero', 'det.centrocosto as cc', 'det.detalle as detalle_linea', 'det.vigencia', 'det.numerotipo as numero_linea', 'det.tipo_comp as tipo_linea', 'det.valdebito as debito', 'det.valcredito as credito')
+                ->selectRaw('CAST(det.valdebito AS CHAR(64)) AS debito_texto, CAST(det.valcredito AS CHAR(64)) AS credito_texto');
+        }
+        foreach ($order as $column) {
+            $query->orderBy($column);
         }
 
-        return "SELECT comprobante_cab.id_comp, comprobante_cab.numerotipo AS numero, comprobante_cab.tipo_comp AS tipo, comprobante_cab.fecha AS fecha,
-                       comprobante_det.detalle AS detalle, comprobante_cab.estado, comprobante_det.cuenta AS cuenta, comprobante_det.tercero AS tercero,
-                       comprobante_det.centrocosto AS cc, comprobante_det.detalle AS detalle_linea, comprobante_det.vigencia, comprobante_det.numerotipo AS numero_linea,
-                       comprobante_det.tipo_comp AS tipo_linea, comprobante_det.valdebito AS debito, comprobante_det.valcredito AS credito,
-                       CAST(comprobante_det.valdebito AS CHAR(64)) AS debito_texto, CAST(comprobante_det.valcredito AS CHAR(64)) AS credito_texto
-                {$from}
-                ORDER BY {$order}";
+        return $query;
     }
 
     /**
@@ -162,7 +165,7 @@ final class LibroDiarioCalculator
     private function voucherType(string $type): array
     {
         if (! isset($this->voucherTypes[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre, id_cat FROM tipo_comprobante WHERE codigo = ?', [$type])[0] ?? null;
+            $row = (array) $this->db->table('tipo_comprobante')->select('nombre', 'id_cat')->where('codigo', $type)->get()->first();
             $this->voucherTypes[$type] = ['name' => (string) ($row['nombre'] ?? ''), 'category' => (string) ($row['id_cat'] ?? '')];
         }
 
