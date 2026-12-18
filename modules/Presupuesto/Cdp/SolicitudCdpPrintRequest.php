@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Cdp;
 
 /**
- * What the CDP request screen (plan-visualizarSolicitudCdp.php) posts to
- * print a request: which request it is and the fields shown on screen.
+ * What the CDP request view (presupuesto/procesos/solicitud-cdp/ver,
+ * solicitud_cdp_ver.js; before it plan-visualizarSolicitudCdp.php) posts to
+ * print a request: which request it is and its saved header fields.
  */
 final readonly class SolicitudCdpPrintRequest
 {

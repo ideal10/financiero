@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the backend of the legacy CDP request screens
+ * (plan-creaSolicitudCdp.php, plan-buscaSolicitudCdp.php,
+ * plan-visualizarSolicitudCdp.php), whose actions now live in
+ * SolicitudCdpController (presupuesto/procesos/solicitud-cdp/*) and
+ * Modules\Presupuesto\SolicitudCdp. Nothing posts here any more, so it
+ * answers 410 Gone. The code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/cdp_model.php';
     if (session_status() === PHP_SESSION_NONE) {

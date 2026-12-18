@@ -1,0 +1,351 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Presupuesto\SolicitudCdp;
+
+use App\Audit\AuditAction;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Cdp\AuditoriaCdp;
+use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
+use Modules\Presupuesto\Cdp\VigenciaFutura;
+
+/**
+ * Creates, edits and annuls CDP requests (`plan_solicitud_cdp`, its lines
+ * and future years), as planeacion/solicitudCdp/controllers/cdp_controller.php
+ * did, each in one transaction with its audit entries under the
+ * "Solicitud Cdp" function.
+ *
+ * Kept quirks, each with a test:
+ * - the request takes the user's fiscal year, whatever its date, and the
+ *   year's highest number plus one;
+ * - a new request may not be dated before the latest pending one (of any
+ *   year): approved and annulled requests do not count;
+ * - an edited date may not be before the previous request's of the year nor
+ *   after the next one's, annulled requests aside;
+ * - a line's `tipo_presupuesto` is the request's.
+ *
+ * Deliberate differences, each with a test:
+ * - the expiry is the date plus 120 days but never past December 31 of the
+ *   request's year (annual budget); the legacy screen let it run into the
+ *   next year;
+ * - the server makes the checks the legacy screen made in the browser:
+ *   required fields, duplicated lines, the CPC, the sectoral codes of
+ *   sectors 19 and 22, and each budget line's balance (the lines on the
+ *   same budget line add up);
+ * - the number is read with FOR UPDATE, so two users saving at once never
+ *   get the same one;
+ * - an edit may also change the lines of a pending request without a CDP;
+ *   each budget line may then take up to its balance or up to what the
+ *   request already asked of it, so a request saved over the balance can
+ *   still lower its values;
+ * - only a pending request without a CDP is annulled (the legacy controller
+ *   annulled any id it was sent);
+ * - the edit's audit entry carries the request's number, not its id.
+ */
+final readonly class SolicitudCdpRecorder
+{
+    public const string PENDING = 'S';
+
+    public const string APPROVED = 'A';
+
+    public const string ANNULLED = 'N';
+
+    public function __construct(
+        private Connection $db,
+        private SaldoSolicitudQuery $balances,
+        private SolicitudCdpCatalog $catalog,
+    ) {
+    }
+
+    /**
+     * @return array{id: int, number: int}
+     *
+     * @throws InvalidSolicitudCdp
+     */
+    public function create(NuevaSolicitudCdp $request, string $fiscalYear, AuditoriaCdp $audit): array
+    {
+        return $this->db->transaction(function () use ($request, $fiscalYear, $audit): array {
+            $number = 1 + (int) $this->db->table('plan_solicitud_cdp')->where('vigencia', $fiscalYear)->lockForUpdate()->max('consecutivo');
+
+            $latest = $this->catalog->latestPendingDate();
+            if ($latest !== null && $request->requestDate < $latest) {
+                throw new InvalidSolicitudCdp('La fecha de solicitud debe ser igual o mayor a la ultima solicitud de CDP creada');
+            }
+            $lines = $this->checkedLines($request->lines, $fiscalYear, null);
+
+            $id = (int) $this->db->table('plan_solicitud_cdp')->insertGetId([
+                'vigencia' => $fiscalYear, 'consecutivo' => $number, 'fecha_solicitud' => $request->requestDate,
+                'fecha_vencimiento' => $request->expiryDate(), 'id_area_solicitante' => $request->areaCode,
+                'id_paa' => $request->procurementId, 'tipo_presupuesto' => (int) $request->budgetType,
+                'tipo_gasto' => $request->expenseType, 'sector' => $request->sector,
+                'tipo_contrato_o_acto' => $request->documentType, 'tipo_contrato' => $request->contractType,
+                'numero_acto' => (int) $request->actNumber, 'fecha_acto' => $request->actDate ?? '0000-00-00',
+                'objeto' => $request->purpose, 'estado' => self::PENDING, 'tipo_cdp' => 0,
+                'numero_vigencia_futura' => '', 'objeto_vigencia_futura' => '', 'total_vigencia_futura' => 0,
+            ]);
+            $this->writeLines($id, (int) $request->budgetType, $lines);
+            $this->writeFutureYears($id, $request->futureYears);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record($audit, AuditAction::Create, 'Crear', $number);
+
+            return ['id' => $id, 'number' => $number];
+        });
+    }
+
+    /**
+     * @throws InvalidSolicitudCdp
+     */
+    public function update(EdicionSolicitudCdp $edit, AuditoriaCdp $audit): void
+    {
+        $this->db->transaction(function () use ($edit, $audit): void {
+            $request = $this->header()->where('id', $edit->id)->lockForUpdate()->first();
+            if ($request === null) {
+                throw new InvalidSolicitudCdp('La solicitud no existe.');
+            }
+            if ($request->estado === self::ANNULLED) {
+                throw new InvalidSolicitudCdp("La solicitud {$request->consecutivo} está anulada y no se puede modificar.");
+            }
+            $this->checkNeighbours((string) $request->vigencia, (int) $request->consecutivo, $edit->requestDate);
+
+            if ($edit->lines !== null) {
+                if ($this->lockReason($request) !== null) {
+                    throw new InvalidSolicitudCdp("Los rubros de la solicitud {$request->consecutivo} no se pueden cambiar: ya tiene CDP.");
+                }
+                $lines = $this->checkedLines($edit->lines, (string) $request->vigencia, (int) $request->id, $this->storedTotals((int) $request->id));
+                $this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $request->id)->delete();
+                $this->writeLines((int) $request->id, (int) $request->tipo_presupuesto, $lines);
+            }
+
+            $this->header()->where('id', $request->id)->update([
+                'fecha_solicitud' => $edit->requestDate,
+                'fecha_vencimiento' => NuevaSolicitudCdp::expiryFor($edit->requestDate),
+                'objeto' => $edit->purpose,
+            ]);
+            $this->writeFutureYears((int) $request->id, $edit->futureYears);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record($audit, AuditAction::Edit, 'Update', (int) $request->consecutivo);
+        });
+    }
+
+    /**
+     * Why a request cannot be annulled (or its lines changed), null when it can.
+     */
+    public function refusal(int $id): ?string
+    {
+        $request = $this->header()->where('id', $id)->first();
+
+        return $request === null ? 'La solicitud no existe.' : $this->lockReason($request);
+    }
+
+    /**
+     * @throws InvalidSolicitudCdp
+     */
+    public function annul(int $id, AuditoriaCdp $audit): void
+    {
+        $this->db->transaction(function () use ($id, $audit): void {
+            $request = $this->header()->where('id', $id)->lockForUpdate()->first();
+            $refusal = $request === null ? 'La solicitud no existe.' : $this->lockReason($request);
+            if ($refusal !== null) {
+                throw new InvalidSolicitudCdp($refusal);
+            }
+            $this->header()->where('id', $id)->update(['estado' => self::ANNULLED]);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record($audit, AuditAction::Annul, 'Anular', (int) $request->consecutivo);
+        });
+    }
+
+    /**
+     * Why a request is closed to annulment and line changes: annulled,
+     * approved, or with an active CDP.
+     */
+    private function lockReason(object $request): ?string
+    {
+        $number = (int) $request->consecutivo;
+        if ($request->estado === self::ANNULLED) {
+            return "La solicitud {$number} ya está anulada.";
+        }
+        $cdp = $this->db->table('ccpet_solicitud_cdp as cs')
+            ->join('ccpetcdp as c', function ($join): void {
+                $join->on('c.consvigencia', '=', 'cs.consecutivo')->on('c.vigencia', '=', 'cs.vigencia')->where('c.tipo_mov', '=', '201');
+            })
+            ->where('cs.id_solicitud_cdp', $request->id)
+            ->where('c.estado', '!=', 'N')
+            ->value('cs.consecutivo');
+        if ($cdp !== null) {
+            return "La solicitud {$number} ya tiene el CDP {$cdp}.";
+        }
+        if ($request->estado !== self::PENDING) {
+            return "La solicitud {$number} ya fue aprobada.";
+        }
+
+        return null;
+    }
+
+    /**
+     * @throws InvalidSolicitudCdp
+     */
+    private function checkNeighbours(string $fiscalYear, int $number, string $date): void
+    {
+        $previous = $this->header()->where('vigencia', $fiscalYear)->where('consecutivo', '<', $number)->where('estado', '!=', self::ANNULLED)
+            ->orderByDesc('consecutivo')->first();
+        if ($previous !== null && $date < (string) $previous->fecha_solicitud) {
+            throw new InvalidSolicitudCdp("La fecha de solicitud no puede ser anterior a la de la solicitud Nº {$previous->consecutivo} ({$previous->fecha_solicitud})");
+        }
+        $next = $this->header()->where('vigencia', $fiscalYear)->where('consecutivo', '>', $number)->where('estado', '!=', self::ANNULLED)
+            ->orderBy('consecutivo')->first();
+        if ($next !== null && $date > (string) $next->fecha_solicitud) {
+            throw new InvalidSolicitudCdp("La fecha de solicitud no puede ser posterior a la de la solicitud Nº {$next->consecutivo} ({$next->fecha_solicitud})");
+        }
+    }
+
+    /**
+     * What an edited request already asked of each budget line, by
+     * LineaSolicitud::budgetKey().
+     *
+     * @return array<string, float>
+     */
+    private function storedTotals(int $id): array
+    {
+        $rows = $this->db->table('plan_solicitud_cdp_det as d')
+            ->leftJoin('ccpproyectospresupuesto as p', 'p.id', '=', 'd.id_bpin')
+            ->where('d.id_solicitud_cdp', $id)
+            ->get(['d.*', 'p.codigo as proyecto_codigo']);
+
+        $totals = [];
+        foreach ($rows as $row) {
+            $line = LineaSolicitud::fromRow((array) $row);
+            $totals[$line->budgetKey()] = round(($totals[$line->budgetKey()] ?? 0) + $line->value, 2);
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Checks the lines and gives them back with their project's id. Each
+     * budget line may take up to its balance or, on an edit, up to what the
+     * request already asked of it, so a request saved over the balance (the
+     * legacy screen only compared each line with the balance) can still
+     * lower its values.
+     *
+     * @param  list<LineaSolicitud>  $lines
+     * @param  array<string, float>  $storedTotals  what the edited request asked of each budget line
+     * @return list<LineaSolicitud>
+     *
+     * @throws InvalidSolicitudCdp
+     */
+    private function checkedLines(array $lines, string $fiscalYear, ?int $excludingRequest, array $storedTotals = []): array
+    {
+        $entity = $this->catalog->entity();
+        $checked = [];
+        $totals = [];
+        foreach ($lines as $line) {
+            foreach ($checked as $previous) {
+                if ($previous->sameAs($line)) {
+                    throw new InvalidSolicitudCdp('Este detalle ya ha sido agregado');
+                }
+            }
+            if ($line->account === '') {
+                throw new InvalidSolicitudCdp('Falta incluir valor CCPET. ');
+            }
+            $required = [$line->budgetSection, $line->paymentMethod, $line->expenseValidity, $line->source];
+            if ($line->isInvestment()) {
+                array_push($required, $line->project, $line->sectoralDetail, $line->publicPolicy);
+            }
+            if (in_array('', $required, true) || $line->value <= 0) {
+                throw new InvalidSolicitudCdp(NuevaSolicitudCdp::MISSING_DATA);
+            }
+            if ($line->cpc === '' && $this->catalog->cpc($line->account) !== []) {
+                throw new InvalidSolicitudCdp('Falta incluir el cpc');
+            }
+            if ($line->isInvestment()) {
+                $this->checkSectoralCodes($line, $entity);
+                $projectId = $this->db->table('ccpproyectospresupuesto')->where('codigo', $line->project)->where('vigencia', $fiscalYear)->value('id');
+                if ($projectId === null) {
+                    throw new InvalidSolicitudCdp("El proyecto {$line->project} no existe en la vigencia {$fiscalYear}.");
+                }
+                $line = new LineaSolicitud(
+                    $line->budgetSection,
+                    $line->paymentMethod,
+                    $line->expenseValidity,
+                    $line->account,
+                    $line->source,
+                    $line->cpc,
+                    $line->value,
+                    $line->program,
+                    $line->project,
+                    (int) $projectId,
+                    $line->goal,
+                    $line->sectoralDetail,
+                    $line->sectoralExpense,
+                    $line->publicPolicy,
+                );
+            }
+            $key = $line->budgetKey();
+            $totals[$key] = ['line' => $line, 'value' => round(($totals[$key]['value'] ?? 0) + $line->value, 2)];
+            $checked[] = $line;
+        }
+
+        foreach ($totals as $key => ['line' => $line, 'value' => $value]) {
+            $balance = $this->balances->balance($line, $fiscalYear, $excludingRequest);
+            if ($value > max($balance, $storedTotals[$key] ?? 0.0) + 0.001) {
+                $budgetLine = ($line->isInvestment() ? "{$line->project} / {$line->program}" : $line->account).' - '.$line->source;
+                throw new InvalidSolicitudCdp('El valor no puede ser mayor al saldo: el rubro '.$budgetLine.' tiene $'.number_format($balance, 2).' y se piden $'.number_format($value, 2).'.');
+            }
+        }
+
+        return $checked;
+    }
+
+    /**
+     * Sectors 19 and 22 need their sectoral detail (and 19 its sectoral
+     * expense) other than 0 in a regional (Dptal) general entity (EG).
+     *
+     * @param  array{order: string, entityType: string}  $entity
+     *
+     * @throws InvalidSolicitudCdp
+     */
+    private function checkSectoralCodes(LineaSolicitud $line, array $entity): void
+    {
+        $sector = substr($line->program, 0, 2);
+        if (! in_array($sector, ['19', '22'], true) || $entity['order'] !== 'Dptal' || $entity['entityType'] !== 'EG') {
+            return;
+        }
+        if (in_array($line->sectoralDetail, ['', '0'], true)) {
+            throw new InvalidSolicitudCdp('El detalle sectorial debe ser distinto a 0');
+        }
+        if ($sector === '19' && in_array($line->sectoralExpense, ['', '0'], true)) {
+            throw new InvalidSolicitudCdp('El sectorial gasto debe ser distinto a 0');
+        }
+    }
+
+    /**
+     * @param  list<LineaSolicitud>  $lines
+     */
+    private function writeLines(int $requestId, int $budgetType, array $lines): void
+    {
+        foreach ($lines as $line) {
+            $this->db->table('plan_solicitud_cdp_det')->insert($line->toRow($requestId, $budgetType));
+        }
+    }
+
+    private function writeFutureYears(int $requestId, VigenciasFuturasSolicitud $futureYears): void
+    {
+        $this->db->table('plan_solicitud_cdp_vigencias_futuras')->where('solicitud_id', $requestId)->delete();
+        foreach ($futureYears->lines as $line) {
+            /** @var VigenciaFutura $line */
+            $this->db->table('plan_solicitud_cdp_vigencias_futuras')->insert([
+                'solicitud_id' => $requestId, 'vigencia' => $line->year, 'sector' => $line->sector,
+                'proyecto' => $line->project, 'fuente' => $line->source, 'valor' => $line->value,
+            ]);
+        }
+        $this->header()->where('id', $requestId)->update([
+            'numero_vigencia_futura' => $futureYears->agreementNumber,
+            'objeto_vigencia_futura' => $futureYears->agreementPurpose,
+            'total_vigencia_futura' => $futureYears->total(),
+        ]);
+    }
+
+    private function header(): Builder
+    {
+        return $this->db->table('plan_solicitud_cdp');
+    }
+}
