@@ -10,13 +10,22 @@ use Modules\Presupuesto\Cdp\AuditoriaCdp;
 /**
  * Reads from the session who is acting on a CDP, from where and when, for
  * both audit logs (see Modules\Presupuesto\Cdp\AuditoriaCdpLog). The module,
- * option and name come from the ccp-gestioncdp menu option.
+ * option and name come from the ccp-gestioncdp menu option, or from the
+ * option given to auditFor().
  */
 trait ReadsCdpAudit
 {
     private function audit(): AuditoriaCdp
     {
-        $option = $_SESSION['opciones_permisos']['ccp-gestioncdp'] ?? [];
+        return $this->auditFor('ccp-gestioncdp');
+    }
+
+    /**
+     * The audit of an action taken from another menu option (the RP's).
+     */
+    private function auditFor(string $menuOption): AuditoriaCdp
+    {
+        $option = $_SESSION['opciones_permisos'][$menuOption] ?? [];
 
         return new AuditoriaCdp(
             new AuditContext(

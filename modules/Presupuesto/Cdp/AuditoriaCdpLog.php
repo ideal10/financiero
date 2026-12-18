@@ -8,18 +8,22 @@ use App\Audit\AuditAction;
 use Illuminate\Database\Connection;
 
 /**
- * Writes the two audit entries of a CDP action, as insertAuditoria()
- * (Librerias/core/Helpers.php) did: `ccpet_auditoria` under the 'Cdp'
- * function, and `auditoria` when the context carries a module, naming the
+ * Writes the two audit entries of a CDP action (or, given the 'Rp'
+ * function, of an RP action), as insertAuditoria()
+ * (Librerias/core/Helpers.php) did: `ccpet_auditoria` under the function,
+ * and `auditoria` when the context carries a module, naming the
  * menu option with ucfirst(strtolower()), which leaves accented capitals as
  * they are. Runs inside the caller's transaction.
  */
 final readonly class AuditoriaCdpLog
 {
     /** `ccpet_funciones.nombre` of the CDP. */
-    private const string AUDIT_FUNCTION = 'Cdp';
+    public const string CDP = 'Cdp';
 
-    public function __construct(private Connection $db)
+    /** `ccpet_funciones.nombre` of the RP. */
+    public const string RP = 'Rp';
+
+    public function __construct(private Connection $db, private string $function = self::CDP)
     {
     }
 
@@ -28,7 +32,7 @@ final readonly class AuditoriaCdpLog
      */
     public function record(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $number): void
     {
-        $functionId = (int) ($this->db->table('ccpet_funciones')->where('nombre', self::AUDIT_FUNCTION)->value('id') ?? 0);
+        $functionId = (int) ($this->db->table('ccpet_funciones')->where('nombre', $this->function)->value('id') ?? 0);
         $this->db->table('ccpet_auditoria')->insert([
             'ccpet_funciones_id' => $functionId, 'nombre' => '', 'accion' => $legacyAction,
             'cedula' => $audit->userDocument, 'usuario' => mb_substr($audit->userName, 0, 25),
