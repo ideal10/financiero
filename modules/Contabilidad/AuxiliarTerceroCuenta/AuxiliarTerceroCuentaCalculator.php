@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\AuxiliarTerceroCuenta;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the Auxiliar por Tercero x Cuenta report the way the legacy screen
@@ -35,31 +36,29 @@ final class AuxiliarTerceroCuentaCalculator
     /** @var array<string, array{name: string, code: string, category: string}> */
     private array $voucherTypes = [];
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($entity);
     }
 
     public function calculate(AuxiliarTerceroCuentaCriteria $criteria): AuxiliarTerceroCuentaResult
     {
         $openingBalance = $this->openingVouchers($criteria) + $this->priorMovements($criteria);
 
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT comprobante_det.id_det, comprobante_cab.numerotipo, comprobante_cab.tipo_comp, comprobante_cab.fecha,
-                    comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle,
-                    comprobante_det.valdebito, comprobante_det.valcredito
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_det.tercero LIKE ? AND comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_det.cuenta BETWEEN ? AND ?
-                AND comprobante_cab.estado = '1' AND comprobante_cab.tipo_comp <> '7'
-                AND comprobante_det.centrocosto LIKE ?
-              GROUP BY comprobante_det.id_det
-              ORDER BY comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-            ['%'.$criteria->thirdParty.'%', $criteria->dateFrom, $criteria->dateTo, $criteria->accountFrom, $criteria->accountTo, '%'.$criteria->costCenter.'%'],
+        $rows = $this->rows(
+            $this->vouchers()
+                ->distinct()
+                ->select('det.id_det', 'cab.numerotipo', 'cab.tipo_comp', 'cab.fecha', 'det.cuenta', 'det.tercero', 'det.centrocosto', 'det.detalle', 'det.valdebito', 'det.valcredito')
+                ->where('det.tercero', 'like', '%'.$criteria->thirdParty.'%')
+                ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+                ->whereBetween('det.cuenta', [$criteria->accountFrom, $criteria->accountTo])
+                ->where('cab.estado', '1')
+                ->where('cab.tipo_comp', '<>', '7')
+                ->where('det.centrocosto', 'like', '%'.$criteria->costCenter.'%')
+                ->groupBy('det.id_det')
+                ->orderBy('cab.fecha')
+                ->orderBy('cab.tipo_comp')
+                ->orderBy('cab.numerotipo')
+                ->orderBy('det.id_det'),
         );
 
         $entries = [];
@@ -123,18 +122,22 @@ final class AuxiliarTerceroCuentaCalculator
      */
     private function priorMovements(AuxiliarTerceroCuentaCriteria $criteria): float
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT comprobante_det.cuenta, (SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito)) AS saldof
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_det.tercero = ? AND comprobante_det.cuenta BETWEEN ? AND ?
-                AND comprobante_cab.fecha BETWEEN '' AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = '1' AND comprobante_cab.tipo_comp <> '7' AND comprobante_det.tipo_comp <> 19
-                AND comprobante_det.centrocosto LIKE ?
-              GROUP BY comprobante_det.cuenta
-              ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-            [$criteria->thirdParty, $criteria->accountFrom, $criteria->accountTo, $criteria->dayBefore(), '%'.$criteria->costCenter.'%'],
+        $rows = $this->rows(
+            $this->vouchers()
+                ->distinct()
+                ->select('det.cuenta')
+                ->selectRaw('(SUM(det.valdebito) - SUM(det.valcredito)) AS saldof')
+                ->where('det.tercero', $criteria->thirdParty)
+                ->whereBetween('det.cuenta', [$criteria->accountFrom, $criteria->accountTo])
+                ->whereBetween('cab.fecha', ['', $criteria->dayBefore()])
+                ->where('cab.estado', '1')
+                ->where('cab.tipo_comp', '<>', '7')
+                ->whereRaw('det.tipo_comp <> 19')
+                ->where('det.centrocosto', 'like', '%'.$criteria->costCenter.'%')
+                ->groupBy('det.cuenta')
+                ->orderBy('cab.tipo_comp')
+                ->orderBy('cab.numerotipo')
+                ->orderBy('det.id_det'),
         );
 
         return (float) ($rows[0]['saldof'] ?? 0);
@@ -152,18 +155,22 @@ final class AuxiliarTerceroCuentaCalculator
             return 0.0;
         }
 
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT comprobante_det.cuenta, (SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito)) AS saldof
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_det.tercero = ? AND comprobante_det.cuenta BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = '1' AND comprobante_cab.tipo_comp = '7'
-                AND YEAR(comprobante_cab.fecha) = ? AND comprobante_det.tipo_comp <> 19
-                AND comprobante_det.centrocosto LIKE ?
-              GROUP BY comprobante_det.cuenta
-              ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-            [$criteria->thirdParty, $criteria->accountFrom, $criteria->accountTo, substr($criteria->dateFrom, 0, 4), '%'.$criteria->costCenter.'%'],
+        $rows = $this->rows(
+            $this->vouchers()
+                ->distinct()
+                ->select('det.cuenta')
+                ->selectRaw('(SUM(det.valdebito) - SUM(det.valcredito)) AS saldof')
+                ->where('det.tercero', $criteria->thirdParty)
+                ->whereBetween('det.cuenta', [$criteria->accountFrom, $criteria->accountTo])
+                ->where('cab.estado', '1')
+                ->where('cab.tipo_comp', '7')
+                ->whereRaw('YEAR(cab.fecha) = ?', [substr($criteria->dateFrom, 0, 4)])
+                ->whereRaw('det.tipo_comp <> 19')
+                ->where('det.centrocosto', 'like', '%'.$criteria->costCenter.'%')
+                ->groupBy('det.cuenta')
+                ->orderBy('cab.tipo_comp')
+                ->orderBy('cab.numerotipo')
+                ->orderBy('det.id_det'),
         );
 
         return (float) ($rows[0]['saldof'] ?? 0);
@@ -179,7 +186,11 @@ final class AuxiliarTerceroCuentaCalculator
     private function voucherType(string $type): array
     {
         if (! isset($this->voucherTypes[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null;
+            $row = (array) $this->db->table('tipo_comprobante')
+                ->select('nombre', 'codigo', 'id_cat')
+                ->whereRaw('codigo = ? + 0', [$type])
+                ->get()
+                ->first();
             $this->voucherTypes[$type] = [
                 'name' => (string) ($row['nombre'] ?? ''),
                 'code' => (string) ($row['codigo'] ?? $type),
@@ -188,5 +199,23 @@ final class AuxiliarTerceroCuentaCalculator
         }
 
         return $this->voucherTypes[$type];
+    }
+
+    /**
+     * The vouchers (`cab`) joined to their lines (`det`) by type and number,
+     * as the legacy comma join did.
+     */
+    private function vouchers(): Builder
+    {
+        return $this->db->table('comprobante_cab as cab')
+            ->join('comprobante_det as det', fn (JoinClause $join) => $join->on('det.tipo_comp', '=', 'cab.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 }

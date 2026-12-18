@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionBancoEgresoNomina;
 
+use Illuminate\Database\Connection;
 use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the Comparar valor banco - egreso nómina neto report with the
@@ -48,9 +47,9 @@ final class ComparacionBancoEgresoNominaCalculator
 
     private readonly TipoComprobanteCatalog $catalog;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     /**
@@ -63,16 +62,18 @@ final class ComparacionBancoEgresoNominaCalculator
          * same group as T.id_egreso (the key), which also runs under
          * ONLY_FULL_GROUP_BY.
          */
-        $disbursements = Query::select(
-            $this->entity,
-            'SELECT T.id_egreso, SUM(TD.valor) AS amount, T.estado, T.concepto, T.fecha, T.medio_pago
-               FROM tesoegresosnomina AS T
-              INNER JOIN tesoegresosnomina_det AS TD ON TD.id_egreso = T.id_egreso
-              WHERE T.fecha >= ? AND T.fecha <= ?
-              GROUP BY T.id_egreso
-              ORDER BY T.id_egreso DESC',
-            [$criteria->dateFrom, $criteria->dateTo],
-        );
+        $disbursements = $this->db->table('tesoegresosnomina as T')
+            ->select('T.id_egreso')
+            ->selectRaw('SUM(TD.valor) AS amount')
+            ->addSelect('T.estado', 'T.concepto', 'T.fecha', 'T.medio_pago')
+            ->join('tesoegresosnomina_det as TD', 'TD.id_egreso', '=', 'T.id_egreso')
+            ->where('T.fecha', '>=', $criteria->dateFrom)
+            ->where('T.fecha', '<=', $criteria->dateTo)
+            ->groupBy('T.id_egreso')
+            ->orderByDesc('T.id_egreso')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return array_map(fn (array $row): ComparacionBancoEgresoNominaEntry => $this->entry($row), $disbursements);
     }
@@ -86,14 +87,18 @@ final class ComparacionBancoEgresoNominaCalculator
         $disbursementStatus = (string) $disbursement['estado'];
         $paymentMethod = (string) $disbursement['medio_pago'];
 
-        $voucher = Query::select(
-            $this->entity,
-            "SELECT C.numerotipo, SUM(C.valcredito) AS credit, C.cuenta, C.tipo_comp, CB.estado
-               FROM comprobante_det C, comprobante_cab CB
-              WHERE C.numerotipo = ? AND C.tipo_comp = ? AND C.numerotipo = CB.numerotipo AND C.tipo_comp = CB.tipo_comp
-                AND LEFT(cuenta, 2) = '11'",
-            [$disbursementId, self::PAYROLL_DISBURSEMENT_VOUCHER_TYPE],
-        )[0] ?? [];
+        $voucher = (array) $this->db->query()
+            ->fromRaw('comprobante_det C, comprobante_cab CB')
+            ->select('C.numerotipo')
+            ->selectRaw('SUM(C.valcredito) AS credit')
+            ->addSelect('C.cuenta', 'C.tipo_comp', 'CB.estado')
+            ->where('C.numerotipo', $disbursementId)
+            ->where('C.tipo_comp', self::PAYROLL_DISBURSEMENT_VOUCHER_TYPE)
+            ->whereColumn('C.numerotipo', 'CB.numerotipo')
+            ->whereColumn('C.tipo_comp', 'CB.tipo_comp')
+            ->whereRaw("LEFT(cuenta, 2) = '11'")
+            ->get()
+            ->first();
 
         $treasuryAmount = round((float) $disbursement['amount']);
         $accountingAmount = round((float) ($voucher['credit'] ?? 0));

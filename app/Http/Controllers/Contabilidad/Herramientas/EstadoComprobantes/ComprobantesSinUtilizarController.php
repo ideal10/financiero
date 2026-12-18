@@ -67,7 +67,7 @@ class ComprobantesSinUtilizarController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'tipos' => (new ComprobantesSinUtilizarCalculator(Database::mysqli()))->voucherTypes()]);
+        $this->respond(['status' => true, 'tipos' => (new ComprobantesSinUtilizarCalculator(Database::connection()))->voucherTypes()]);
     }
 
     /**
@@ -84,7 +84,7 @@ class ComprobantesSinUtilizarController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $gaps = (new ComprobantesSinUtilizarCalculator(Database::mysqli()))->calculate($voucherType);
+        $gaps = (new ComprobantesSinUtilizarCalculator(Database::connection()))->calculate($voucherType);
         $this->respond(['status' => true, 'data' => ['types' => array_map(fn (ComprobantesSinUtilizar $type): array => $type->toArray(), $gaps)]]);
     }
 
@@ -105,7 +105,7 @@ class ComprobantesSinUtilizarController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new ComprobantesSinUtilizarCalculator($connection);
+        $calculator = new ComprobantesSinUtilizarCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::UnusedNumbers,

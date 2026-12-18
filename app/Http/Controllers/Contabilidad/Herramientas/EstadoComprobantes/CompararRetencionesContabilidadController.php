@@ -101,7 +101,7 @@ class CompararRetencionesContabilidadController extends Controller
 
         $connection = Database::mysqli();
         $mode = ComparacionRetencionesMode::forPayablePayments(ParametrosContables::paysThroughPayables($connection));
-        $entries = (new ComparacionRetencionesCalculator($connection))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo));
+        $entries = (new ComparacionRetencionesCalculator(Database::connection()))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo));
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionRetencionesEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
@@ -128,7 +128,7 @@ class CompararRetencionesContabilidadController extends Controller
             $mode,
             $dateFrom,
             $dateTo,
-            (new ComparacionRetencionesCalculator($connection))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo)),
+            (new ComparacionRetencionesCalculator(Database::connection()))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();

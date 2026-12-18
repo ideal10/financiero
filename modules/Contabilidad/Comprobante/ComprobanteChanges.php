@@ -7,6 +7,7 @@ namespace Modules\Contabilidad\Comprobante;
 use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use App\Audit\AuditEntry;
+use Illuminate\Database\Connection;
 use mysqli;
 
 /**
@@ -22,9 +23,13 @@ final class ComprobanteChanges
 
     private readonly ComprobanteRepository $vouchers;
 
-    public function __construct(private readonly mysqli $connection)
+    /**
+     * @param  mysqli  $connection  the one the voucher is written on
+     * @param  Connection  $db  the one it is read on, before and after the write
+     */
+    public function __construct(private readonly mysqli $connection, private readonly Connection $db)
     {
-        $this->vouchers = new ComprobanteRepository($connection);
+        $this->vouchers = new ComprobanteRepository($db, new ComprobanteReader($connection));
     }
 
     /**
@@ -121,7 +126,7 @@ final class ComprobanteChanges
      */
     private function before(CabeceraComprobante $stored, string $type): ComprobanteExport
     {
-        return new ComprobanteExport($stored, $this->vouchers->typeName($type) ?? '', $this->vouchers->lines($type, $stored->number, new ComprobanteNames($this->connection)));
+        return new ComprobanteExport($stored, $this->vouchers->typeName($type) ?? '', $this->vouchers->lines($type, $stored->number, new ComprobanteNames($this->db)));
     }
 
     private function editor(string $user): ComprobanteEditor

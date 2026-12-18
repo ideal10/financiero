@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCalculator;
 use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCriteria;
 use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCsv;
@@ -76,7 +77,7 @@ class MovimientosPeriodoController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'tipos' => (new MovimientosPeriodoCalculator(Database::mysqli()))->voucherTypes()]);
+        $this->respond(['status' => true, 'tipos' => (new MovimientosPeriodoCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->voucherTypes()]);
     }
 
     /**
@@ -113,7 +114,7 @@ class MovimientosPeriodoController extends Controller
             die();
         }
         $connection = Database::mysqli();
-        $calculator = new MovimientosPeriodoCalculator($connection);
+        $calculator = new MovimientosPeriodoCalculator(Database::connection(), new LegacyNames($connection));
         $result = $calculator->calculate($criteria);
         $format = (string) ($_POST['formato'] ?? '');
 
@@ -180,7 +181,7 @@ class MovimientosPeriodoController extends Controller
      */
     private function calculate(array $input): MovimientosPeriodoResult
     {
-        return (new MovimientosPeriodoCalculator(Database::mysqli()))->calculate(MovimientosPeriodoRequest::criteria($input));
+        return (new MovimientosPeriodoCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate(MovimientosPeriodoRequest::criteria($input));
     }
 
     /**

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\ComprobantesDescuadrados;
 
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 
 /**
  * Builds the Comprobantes Descuadrados report the way the legacy screen
@@ -57,19 +58,13 @@ final class ComprobantesDescuadradosCalculator
     /** @var array<string, string> */
     private array $voucherTypeNames = [];
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     public function calculate(ComprobantesDescuadradosCriteria $criteria): ComprobantesDescuadradosResult
     {
-        $voucherTypeFilter = $criteria->voucherType === '' ? '' : ' AND comprobante_cab.tipo_comp LIKE ?';
-        $parameters = [$criteria->dateFrom, $criteria->dateTo];
-        if ($criteria->voucherType !== '') {
-            $parameters[] = $criteria->voucherType;
-        }
-
         $entries = [];
         $totalDebits = 0.0;
         $totalCredits = 0.0;
@@ -80,18 +75,16 @@ final class ComprobantesDescuadradosCalculator
          * before it, and the first one had none.
          */
         $reflectPage = '';
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,
-                    SUM(comprobante_det.valdebito) AS debit, SUM(comprobante_det.valcredito) AS credit
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = '1'{$voucherTypeFilter}
-              GROUP BY comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo
-              ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo",
-            $parameters,
-        );
+        $rows = $this->vouchers($criteria, $criteria->dateTo)
+            ->distinct()
+            ->select('comprobante_det.id_comp', 'comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo', 'comprobante_cab.fecha', 'comprobante_cab.concepto')
+            ->selectRaw('SUM(comprobante_det.valdebito) AS debit, SUM(comprobante_det.valcredito) AS credit')
+            ->groupBy('comprobante_det.id_comp', 'comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo')
+            ->orderBy('comprobante_cab.tipo_comp')
+            ->orderBy('comprobante_cab.numerotipo')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
         foreach ($rows as $row) {
             $debit = (float) $row['debit'];
             $credit = (float) $row['credit'];
@@ -117,19 +110,17 @@ final class ComprobantesDescuadradosCalculator
             $totalCredits += $credit;
         }
 
-        $parameters[1] = implode('/', array_reverse(explode('-', $criteria->dateTo)));
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,
-                    comprobante_det.valdebito, comprobante_det.valcredito, comprobante_det.cuenta
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = '1' AND comprobante_det.cuenta = ''{$voucherTypeFilter}
-              GROUP BY comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo
-              ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo",
-            $parameters,
-        );
+        $postedEndDate = implode('/', array_reverse(explode('-', $criteria->dateTo)));
+        $rows = $this->vouchers($criteria, $postedEndDate)
+            ->distinct()
+            ->select('comprobante_det.id_comp', 'comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo', 'comprobante_cab.fecha', 'comprobante_cab.concepto', 'comprobante_det.valdebito', 'comprobante_det.valcredito', 'comprobante_det.cuenta')
+            ->where('comprobante_det.cuenta', '')
+            ->groupBy('comprobante_det.id_comp', 'comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo')
+            ->orderBy('comprobante_cab.tipo_comp')
+            ->orderBy('comprobante_cab.numerotipo')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
         foreach ($rows as $row) {
             $debit = (float) $row['valdebito'];
             $credit = (float) $row['valcredito'];
@@ -149,17 +140,23 @@ final class ComprobantesDescuadradosCalculator
             $totalCredits += $credit;
         }
 
-        $rows = Query::select(
-            $this->entity,
-            "SELECT comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,
-                    COUNT(comprobante_det.cuenta) AS line_count, comprobante_cab.estado
-               FROM comprobante_cab
-               LEFT JOIN comprobante_det ON comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-              WHERE comprobante_cab.fecha BETWEEN ? AND ? AND comprobante_cab.estado = '1'{$voucherTypeFilter}
-              GROUP BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo
-              ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo",
-            $parameters,
-        );
+        $rows = $this->db->table('comprobante_cab')
+            ->select('comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo', 'comprobante_cab.fecha', 'comprobante_cab.concepto')
+            ->selectRaw('COUNT(comprobante_det.cuenta) AS line_count')
+            ->addSelect('comprobante_cab.estado')
+            ->leftJoin('comprobante_det', function (JoinClause $join): void {
+                $join->on('comprobante_det.tipo_comp', '=', 'comprobante_cab.tipo_comp')
+                    ->on('comprobante_det.numerotipo', '=', 'comprobante_cab.numerotipo');
+            })
+            ->whereBetween('comprobante_cab.fecha', [$criteria->dateFrom, $postedEndDate])
+            ->where('comprobante_cab.estado', '1')
+            ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('comprobante_cab.tipo_comp', 'like', $criteria->voucherType))
+            ->groupBy('comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo')
+            ->orderBy('comprobante_cab.tipo_comp')
+            ->orderBy('comprobante_cab.numerotipo')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
         foreach ($rows as $row) {
             if ((int) $row['line_count'] > 0) {
                 continue;
@@ -179,6 +176,22 @@ final class ComprobantesDescuadradosCalculator
         }
 
         return new ComprobantesDescuadradosResult($entries, $totalDebits, $totalCredits);
+    }
+
+    /**
+     * The active vouchers' lines of the period joined to their headers, as the
+     * legacy `FROM comprobante_cab, comprobante_det` read them, of the voucher
+     * type when the criteria has one.
+     */
+    private function vouchers(ComprobantesDescuadradosCriteria $criteria, string $endDate): Builder
+    {
+        return $this->db->query()
+            ->fromRaw('comprobante_cab, comprobante_det')
+            ->whereBetween('comprobante_cab.fecha', [$criteria->dateFrom, $endDate])
+            ->whereColumn('comprobante_det.tipo_comp', 'comprobante_cab.tipo_comp')
+            ->whereColumn('comprobante_det.numerotipo', 'comprobante_cab.numerotipo')
+            ->where('comprobante_cab.estado', '1')
+            ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('comprobante_cab.tipo_comp', 'like', $criteria->voucherType));
     }
 
     /**
@@ -210,8 +223,8 @@ final class ComprobantesDescuadradosCalculator
     private function voucherTypeName(string $type): string
     {
         if (! isset($this->voucherTypeNames[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre FROM tipo_comprobante WHERE codigo = ?', [$type])[0] ?? null;
-            $this->voucherTypeNames[$type] = (string) ($row['nombre'] ?? '');
+            $row = $this->db->table('tipo_comprobante')->select('nombre')->where('codigo', $type)->get()->first();
+            $this->voucherTypeNames[$type] = (string) ($row->nombre ?? '');
         }
 
         return $this->voucherTypeNames[$type];

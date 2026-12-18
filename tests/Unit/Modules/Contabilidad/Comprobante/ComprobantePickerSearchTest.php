@@ -23,7 +23,7 @@ final class ComprobantePickerSearchTest extends TestCase
             ('240501001', 'CUENTAS POR PAGAR', 'CREDITO', 'N', 'N', 'Auxiliar', 'S'),
             ('240502001', 'OTRA 2405', 'CREDITO', 'N', 'N', 'Auxiliar', 'N'),
             ('110505001', 'Caja muebles', 'DEBITO', 'N', 'N', 'Auxiliar', 'S')");
-        $search = new ComprobantePickerSearch($con);
+        $search = new ComprobantePickerSearch($this->throwawayConnection());
 
         $page = $search->accounts('2405', 2, 1);
         $this->assertSame(['152405', '152405001'], array_column($page['rows'], 'code'));
@@ -43,7 +43,7 @@ final class ComprobantePickerSearchTest extends TestCase
         $con = $this->voucherDatabase();
         $con->query("INSERT INTO terceros (nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) VALUES
             ('ANA', '', 'PEREZ', '', '', '1001'), ('', '', '', '', 'EMPRESA 892', '9001'), ('', '', '', '', 'MUNICIPIO', '892000812')");
-        $search = new ComprobantePickerSearch($con);
+        $search = new ComprobantePickerSearch($this->throwawayConnection());
 
         $this->assertSame([['document' => '9001', 'name' => 'EMPRESA 892'], ['document' => '892000812', 'name' => 'MUNICIPIO']], $search->thirdParties('892', 25, 1)['rows']);
         $this->assertSame([['document' => '1001', 'name' => 'ANA  PEREZ ']], $search->thirdParties('perez', 25, 1)['rows']);

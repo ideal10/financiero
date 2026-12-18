@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * Reads the years not locked in `admbloqueoanio`, which the legacy screens
@@ -13,7 +12,7 @@ use mysqli;
  */
 final class VigenciaDesbloqueadaRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -24,9 +23,12 @@ final class VigenciaDesbloqueadaRepository
      */
     public function unlocked(): array
     {
-        return array_map(
-            fn (array $row): string => trim((string) $row['anio']),
-            Query::select($this->connection, "SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC"),
-        );
+        return $this->db->table('admbloqueoanio')
+            ->select('anio')
+            ->where('bloqueado', 'N')
+            ->orderByDesc('anio')
+            ->get()
+            ->map(fn (object $row): string => trim((string) $row->anio))
+            ->all();
     }
 }

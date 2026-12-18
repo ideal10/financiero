@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Reads accounting vouchers (`comprobante_cab`, `comprobante_det`) and their
@@ -16,7 +16,7 @@ final class ComprobanteRepository
     /** A voucher's reversal has its type plus this, and the same number. */
     public const int REVERSAL_TYPE_OFFSET = 2000;
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db, private readonly ComprobanteReader $reader)
     {
     }
 
@@ -29,7 +29,7 @@ final class ComprobanteRepository
     {
         return array_map(
             fn (array $row): array => ['id' => (string) $row['id'], 'name' => (string) $row['nombre']],
-            Query::select($this->connection, "SELECT id, nombre FROM categoria_compro WHERE estado = 'S'"),
+            $this->rows($this->db->table('categoria_compro')->select('id', 'nombre')->where('estado', 'S')),
         );
     }
 
@@ -41,14 +41,14 @@ final class ComprobanteRepository
      */
     public function types(string $category): array
     {
-        $byCategory = $category !== '' ? ' AND id_cat = ?' : '';
-
         return array_map(
             fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre'], 'fixed' => (string) $row['fijo']],
-            Query::select(
-                $this->connection,
-                "SELECT codigo, nombre, fijo FROM tipo_comprobante WHERE estado = 'S'{$byCategory} ORDER BY CONVERT(codigo, SIGNED) ASC",
-                $category !== '' ? [$category] : [],
+            $this->rows(
+                $this->db->table('tipo_comprobante')
+                    ->select('codigo', 'nombre', 'fijo')
+                    ->where('estado', 'S')
+                    ->when($category !== '', fn (Builder $query): Builder => $query->where('id_cat', $category))
+                    ->orderByRaw('CONVERT(codigo, SIGNED) ASC'),
             ),
         );
     }
@@ -63,7 +63,7 @@ final class ComprobanteRepository
     {
         return array_map(
             fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre']],
-            Query::select($this->connection, "SELECT codigo, nombre FROM tipo_comprobante WHERE estado = 'S' AND fijo = 'N' ORDER BY CONVERT(codigo, SIGNED) ASC"),
+            $this->rows($this->db->table('tipo_comprobante')->select('codigo', 'nombre')->where('estado', 'S')->where('fijo', 'N')->orderByRaw('CONVERT(codigo, SIGNED) ASC')),
         );
     }
 
@@ -73,7 +73,7 @@ final class ComprobanteRepository
      */
     public function category(string $type): ?string
     {
-        $rows = Query::select($this->connection, 'SELECT id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type]);
+        $rows = $this->rows($this->db->table('tipo_comprobante')->select('id_cat')->whereRaw('codigo = ? + 0', [$type]));
 
         return isset($rows[0]) ? (string) $rows[0]['id_cat'] : null;
     }
@@ -85,7 +85,7 @@ final class ComprobanteRepository
      */
     public function nextNumber(string $type): string
     {
-        return (string) ((new ComprobanteReader($this->connection))->lastNumber((int) $type) + 1);
+        return (string) ($this->reader->lastNumber((int) $type) + 1);
     }
 
     /**
@@ -96,7 +96,7 @@ final class ComprobanteRepository
      */
     public function fixedFlag(string $type): ?string
     {
-        $rows = Query::select($this->connection, 'SELECT fijo FROM tipo_comprobante WHERE codigo = ? + 0', [$type]);
+        $rows = $this->rows($this->db->table('tipo_comprobante')->select('fijo')->whereRaw('codigo = ? + 0', [$type]));
 
         return isset($rows[0]) ? (string) $rows[0]['fijo'] : null;
     }
@@ -107,7 +107,7 @@ final class ComprobanteRepository
      */
     public function typeName(string $type): ?string
     {
-        $rows = Query::select($this->connection, 'SELECT nombre FROM tipo_comprobante WHERE codigo = ? + 0', [$type]);
+        $rows = $this->rows($this->db->table('tipo_comprobante')->select('nombre')->whereRaw('codigo = ? + 0', [$type]));
 
         return isset($rows[0]) ? (string) $rows[0]['nombre'] : null;
     }
@@ -118,17 +118,10 @@ final class ComprobanteRepository
      */
     public function header(string $type, string $number = ''): ?CabeceraComprobante
     {
-        $rows = $number === ''
-            ? Query::select(
-                $this->connection,
-                'SELECT numerotipo, tipo_comp, fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = ? ORDER BY numerotipo DESC LIMIT 1',
-                [$type],
-            )
-            : Query::select(
-                $this->connection,
-                'SELECT numerotipo, tipo_comp, fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?',
-                [$type, $number],
-            );
+        $query = $this->db->table('comprobante_cab')
+            ->select('numerotipo', 'tipo_comp', 'fecha', 'concepto', 'estado')
+            ->where('tipo_comp', $type);
+        $rows = $this->rows($number === '' ? $query->orderByDesc('numerotipo')->limit(1) : $query->where('numerotipo', $number));
 
         return isset($rows[0]) ? CabeceraComprobante::fromRow($rows[0]) : null;
     }
@@ -140,10 +133,11 @@ final class ComprobanteRepository
      */
     public function reversal(string $type, string $number): ?array
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?',
-            [(int) $type + self::REVERSAL_TYPE_OFFSET, $number],
+        $rows = $this->rows(
+            $this->db->table('comprobante_cab')
+                ->select('tipo_comp', 'numerotipo')
+                ->where('tipo_comp', (int) $type + self::REVERSAL_TYPE_OFFSET)
+                ->where('numerotipo', $number),
         );
 
         return isset($rows[0]) ? ['type' => (string) $rows[0]['tipo_comp'], 'number' => (string) $rows[0]['numerotipo']] : null;
@@ -170,11 +164,11 @@ final class ComprobanteRepository
                 $names->thirdParty((string) $row['tercero']),
                 $names->costCenter((string) $row['centrocosto']),
             ),
-            Query::select(
-                $this->connection,
-                'SELECT cuenta, tercero, centrocosto, detalle, CAST(valdebito AS CHAR) AS valdebito, CAST(valcredito AS CHAR) AS valcredito
-                   FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ?',
-                [$type, $number],
+            $this->rows(
+                $this->db->table('comprobante_det')
+                    ->selectRaw('cuenta, tercero, centrocosto, detalle, CAST(valdebito AS CHAR) AS valdebito, CAST(valcredito AS CHAR) AS valcredito')
+                    ->where('tipo_comp', $type)
+                    ->where('numerotipo', $number),
             ),
         );
     }
@@ -188,10 +182,18 @@ final class ComprobanteRepository
     {
         $numbers = array_map(
             fn (array $row): float => (float) $row['numerotipo'],
-            Query::select($this->connection, 'SELECT numerotipo FROM comprobante_cab WHERE tipo_comp = ?', [$type]),
+            $this->rows($this->db->table('comprobante_cab')->select('numerotipo')->where('tipo_comp', $type)),
         );
         sort($numbers);
 
         return array_map(fn (float $number): string => (string) $number, $numbers);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 }

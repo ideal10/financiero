@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Reads cost centers (`centrocosto`).
  */
 final class CentroCostoRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -22,13 +22,15 @@ final class CentroCostoRepository
      */
     public function activeName(string $id): ?string
     {
-        $rows = Query::select(
-            $this->connection,
-            "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = ? LIMIT 1",
-            [$id],
-        );
+        $row = $this->db->table('centrocosto')
+            ->select('nombre')
+            ->where('estado', 'S')
+            ->where('id_cc', $id)
+            ->limit(1)
+            ->get()
+            ->first();
 
-        return isset($rows[0]) ? trim((string) $rows[0]['nombre']) : null;
+        return $row === null ? null : trim((string) $row->nombre);
     }
 
     /**
@@ -40,11 +42,13 @@ final class CentroCostoRepository
      */
     public function active(bool $ownEntityOnly = false): array
     {
-        $ownEntity = $ownEntityOnly ? " AND entidad = 'S'" : '';
-
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['id_cc'], 'name' => trim((string) $row['nombre'])],
-            Query::select($this->connection, "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'{$ownEntity} ORDER BY id_cc"),
-        );
+        return $this->db->table('centrocosto')
+            ->select('id_cc', 'nombre')
+            ->where('estado', 'S')
+            ->when($ownEntityOnly, fn (Builder $query): Builder => $query->where('entidad', 'S'))
+            ->orderBy('id_cc')
+            ->get()
+            ->map(fn (object $row): array => ['code' => (string) $row->id_cc, 'name' => trim((string) $row->nombre)])
+            ->all();
     }
 }

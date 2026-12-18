@@ -90,7 +90,7 @@ class CompararRecibosCajaContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new ComparacionRecibosCajaCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $entries = (new ComparacionRecibosCajaCalculator(Database::connection()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionRecibosCajaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
@@ -123,7 +123,7 @@ class CompararRecibosCajaContabilidadController extends Controller
             $source,
             $dateFrom,
             $dateTo,
-            (new ComparacionRecibosCajaCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
+            (new ComparacionRecibosCajaCalculator(Database::connection()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();

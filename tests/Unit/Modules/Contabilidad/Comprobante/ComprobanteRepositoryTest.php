@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\Contabilidad\Comprobante;
 use Modules\Contabilidad\Comprobante\CabeceraComprobante;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteNames;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteRepository;
 use PHPUnit\Framework\TestCase;
 
@@ -24,7 +25,7 @@ final class ComprobanteRepositoryTest extends TestCase
 
         $this->assertSame(
             [['id' => '1', 'name' => 'TESORERIA'], ['id' => '5', 'name' => 'CONTABILIDAD']],
-            (new ComprobanteRepository($con))->categories(),
+            (new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con)))->categories(),
         );
     }
 
@@ -33,7 +34,7 @@ final class ComprobanteRepositoryTest extends TestCase
         $con = $this->voucherDatabase();
         $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES
             ('NOTA 10', 'S', '10', 'N', '5', 1), ('NOTA 9', 'S', '9', 'N', '5', 1), ('INACTIVA', 'N', '8', 'N', '5', 1), ('EGRESO', 'S', '6', 'S', '1', 1)");
-        $repository = new ComprobanteRepository($con);
+        $repository = new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con));
 
         $this->assertSame(
             [['code' => '9', 'name' => 'NOTA 9', 'fixed' => 'N'], ['code' => '10', 'name' => 'NOTA 10', 'fixed' => 'N']],
@@ -48,14 +49,14 @@ final class ComprobanteRepositoryTest extends TestCase
         $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES
             ('NOTA 10', 'S', '10', 'N', '5', 1), ('NOTA 9', 'S', '9', 'N', '5', 1), ('INACTIVA', 'N', '8', 'N', '5', 1), ('EGRESO', 'S', '6', 'S', '1', 1)");
 
-        $this->assertSame([['code' => '9', 'name' => 'NOTA 9'], ['code' => '10', 'name' => 'NOTA 10']], (new ComprobanteRepository($con))->creatableTypes());
+        $this->assertSame([['code' => '9', 'name' => 'NOTA 9'], ['code' => '10', 'name' => 'NOTA 10']], (new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con)))->creatableTypes());
     }
 
     public function test_it_reads_the_category_of_a_type(): void
     {
         $con = $this->voucherDatabase();
         $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES ('NOTA', 'S', '16', 'N', '5', 1)");
-        $repository = new ComprobanteRepository($con);
+        $repository = new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con));
 
         $this->assertSame('5', $repository->category('16'));
         $this->assertNull($repository->category('17'));
@@ -67,7 +68,7 @@ final class ComprobanteRepositoryTest extends TestCase
         foreach ([9, 100, 10] as $number) {
             $this->seedVoucher($con, 16, $number);
         }
-        $repository = new ComprobanteRepository($con);
+        $repository = new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con));
 
         $this->assertSame('101', $repository->nextNumber('16'));
         $this->assertSame('1', $repository->nextNumber('17'));
@@ -77,7 +78,7 @@ final class ComprobanteRepositoryTest extends TestCase
     {
         $con = $this->voucherDatabase();
         $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES ('EGRESO', 'S', '06', 'S', '1', 1)");
-        $repository = new ComprobanteRepository($con);
+        $repository = new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con));
 
         $this->assertSame('S', $repository->fixedFlag('6'));
         $this->assertNull($repository->fixedFlag('7'));
@@ -89,7 +90,7 @@ final class ComprobanteRepositoryTest extends TestCase
         $this->seedVoucher($con, 16, 9, '2024-01-05', 'NUEVE');
         $this->seedVoucher($con, 16, 10, '2024-01-06', 'DIEZ', '0');
         $this->seedVoucher($con, 17, 50);
-        $repository = new ComprobanteRepository($con);
+        $repository = new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con));
 
         $this->assertEquals(new CabeceraComprobante('9', '16', '2024-01-05', 'NUEVE', '1'), $repository->header('16', '9'));
         $this->assertEquals(new CabeceraComprobante('10', '16', '2024-01-06', 'DIEZ', '0'), $repository->header('16'));
@@ -101,7 +102,7 @@ final class ComprobanteRepositoryTest extends TestCase
     {
         $con = $this->voucherDatabase();
         $this->seedVoucher($con, 2016, 9);
-        $repository = new ComprobanteRepository($con);
+        $repository = new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con));
 
         $this->assertSame(['type' => '2016', 'number' => '9'], $repository->reversal('16', '9'));
         $this->assertNull($repository->reversal('16', '10'));
@@ -120,7 +121,7 @@ final class ComprobanteRepositoryTest extends TestCase
         $this->assertEquals([
             new ComprobanteLine('110505001', '1001', '01', 'DETALLE', '123456789012.34567', '0', 'CAJA PRINCIPAL', 'ANA PEREZ', 'CENTRAL'),
             new ComprobanteLine('2405', '999', '99', 'DETALLE', '0', '17366'),
-        ], (new ComprobanteRepository($con))->lines('16', '9', new ComprobanteNames($con)));
+        ], (new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con)))->lines('16', '9', new ComprobanteNames($this->throwawayConnection())));
     }
 
     public function test_numbers_are_in_numeric_order(): void
@@ -131,6 +132,6 @@ final class ComprobanteRepositoryTest extends TestCase
         }
         $this->seedVoucher($con, 17, 5);
 
-        $this->assertSame(['1', '9', '10', '100'], (new ComprobanteRepository($con))->numbers('16'));
+        $this->assertSame(['1', '9', '10', '100'], (new ComprobanteRepository($this->throwawayConnection(), new ComprobanteReader($con)))->numbers('16'));
     }
 }

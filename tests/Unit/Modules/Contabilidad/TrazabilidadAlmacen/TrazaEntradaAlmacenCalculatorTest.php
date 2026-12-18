@@ -117,7 +117,7 @@ final class TrazaEntradaAlmacenCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, string $from = '2026-03-01', string $to = '2026-03-31'): array
     {
-        return (new TrazaEntradaAlmacenCalculator($con))->calculate(new TrazabilidadAlmacenCriteria($from, $to));
+        return (new TrazaEntradaAlmacenCalculator($this->throwawayConnection()))->calculate(new TrazabilidadAlmacenCriteria($from, $to));
     }
 
     /**

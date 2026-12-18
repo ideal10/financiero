@@ -19,7 +19,7 @@ final class TerceroSearchTest extends TestCase
         $con->query("INSERT INTO terceros VALUES ('1001', 'ANA', '', 'ZAPATA', '', '', 'S'), ('1002', 'LUIS', '', 'ARIAS', '', '', 'S'),
             ('2001', '', '', '', '', 'EMPRESA SAS', 'S'), ('1003', 'ANA', '', 'VIEJA', '', '', 'N')");
 
-        $search = new TerceroSearch($con);
+        $search = new TerceroSearch($this->throwawayConnection());
 
         $this->assertSame([['document' => '1002', 'name' => 'LUIS ARIAS'], ['document' => '1001', 'name' => 'ANA ZAPATA']], $search->search('100'));
         $this->assertSame(['2001'], array_column($search->search('empresa'), 'document'));

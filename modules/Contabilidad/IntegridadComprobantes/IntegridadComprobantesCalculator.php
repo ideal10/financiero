@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\IntegridadComprobantes;
 
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 
 /**
  * Builds the four integrity checks of Estado comprobantes > Estructura with
@@ -32,9 +33,9 @@ final class IntegridadComprobantesCalculator
 {
     private readonly TipoComprobanteCatalog $catalog;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     /**
@@ -46,23 +47,28 @@ final class IntegridadComprobantesCalculator
      */
     public function nonAuxiliaryAccounts(string $dateFrom, string $dateTo): IntegridadComprobantesResult
     {
-        $digits = Query::select($this->entity, 'SELECT SUM(digitos) AS digits FROM nivelesctas')[0]['digits'] ?? null;
+        $digits = $this->db->table('nivelesctas')->selectRaw('SUM(digitos) AS digits')->get()->first()?->digits;
         if ($digits === null) {
             return new IntegridadComprobantesResult([]);
         }
 
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.cuenta,
-                    SUM(comprobante_det.valdebito) AS debit, SUM(comprobante_det.valcredito) AS credit
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND LENGTH(comprobante_det.cuenta) != ? AND comprobante_cab.estado = '1' AND comprobante_det.tipo_comp != '101'
-              GROUP BY comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo
-              ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo",
-            [$dateFrom, $dateTo, (string) $digits],
-        );
+        $rows = $this->db->query()
+            ->fromRaw('comprobante_cab, comprobante_det')
+            ->distinct()
+            ->select('comprobante_det.id_comp', 'comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo', 'comprobante_cab.fecha', 'comprobante_det.cuenta')
+            ->selectRaw('SUM(comprobante_det.valdebito) AS debit, SUM(comprobante_det.valcredito) AS credit')
+            ->whereBetween('comprobante_cab.fecha', [$dateFrom, $dateTo])
+            ->whereColumn('comprobante_det.tipo_comp', 'comprobante_cab.tipo_comp')
+            ->whereColumn('comprobante_det.numerotipo', 'comprobante_cab.numerotipo')
+            ->whereRaw('LENGTH(comprobante_det.cuenta) != ?', [(string) $digits])
+            ->where('comprobante_cab.estado', '1')
+            ->where('comprobante_det.tipo_comp', '!=', '101')
+            ->groupBy('comprobante_det.id_comp', 'comprobante_cab.tipo_comp', 'comprobante_cab.numerotipo')
+            ->orderBy('comprobante_cab.tipo_comp')
+            ->orderBy('comprobante_cab.numerotipo')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $entries = [];
         $debit = 0.0;
@@ -84,16 +90,22 @@ final class IntegridadComprobantesCalculator
      */
     public function unknownAccounts(string $dateFrom, string $dateTo): IntegridadComprobantesResult
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT TB1.id_comp, TB3.tipo_comp, TB3.numerotipo, TB3.fecha, TB1.cuenta
-               FROM comprobante_cab AS TB3, comprobante_det AS TB1
-               LEFT JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta AND TB2.tipo = 'Auxiliar'
-              WHERE TB2.cuenta IS NULL AND TB3.tipo_comp = TB1.tipo_comp AND TB3.numerotipo = TB1.numerotipo
-                AND TB3.fecha BETWEEN ? AND ? AND TB3.estado = '1'
-              GROUP BY TB1.cuenta, TB3.tipo_comp, TB3.numerotipo, TB3.fecha",
-            [$dateFrom, $dateTo],
-        );
+        $rows = $this->db->query()
+            ->fromRaw('comprobante_cab AS TB3, comprobante_det AS TB1')
+            ->leftJoin('cuentasnicsp as TB2', function (JoinClause $join): void {
+                $join->on('TB1.cuenta', '=', 'TB2.cuenta')->where('TB2.tipo', '=', 'Auxiliar');
+            })
+            ->distinct()
+            ->select('TB1.id_comp', 'TB3.tipo_comp', 'TB3.numerotipo', 'TB3.fecha', 'TB1.cuenta')
+            ->whereNull('TB2.cuenta')
+            ->whereColumn('TB3.tipo_comp', 'TB1.tipo_comp')
+            ->whereColumn('TB3.numerotipo', 'TB1.numerotipo')
+            ->whereBetween('TB3.fecha', [$dateFrom, $dateTo])
+            ->where('TB3.estado', '1')
+            ->groupBy('TB1.cuenta', 'TB3.tipo_comp', 'TB3.numerotipo', 'TB3.fecha')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return new IntegridadComprobantesResult(array_map(fn (array $row): IntegridadComprobantesEntry => $this->entry($row, account: (string) $row['cuenta']), $rows));
     }
@@ -105,25 +117,30 @@ final class IntegridadComprobantesCalculator
      */
     public function repeatedHeaders(string $dateFrom, string $dateTo): IntegridadComprobantesResult
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT TB1.tipo_comp, TB1.numerotipo, COUNT(*) AS repeticiones
-               FROM comprobante_cab AS TB1
-              WHERE TB1.fecha BETWEEN ? AND ? AND TB1.estado = '1'
-              GROUP BY TB1.tipo_comp, TB1.numerotipo HAVING repeticiones > 1
-              ORDER BY TB1.tipo_comp, TB1.numerotipo",
-            [$dateFrom, $dateTo],
-        );
+        $rows = $this->db->table('comprobante_cab as TB1')
+            ->select('TB1.tipo_comp', 'TB1.numerotipo')
+            ->selectRaw('COUNT(*) AS repeticiones')
+            ->whereBetween('TB1.fecha', [$dateFrom, $dateTo])
+            ->where('TB1.estado', '1')
+            ->groupBy('TB1.tipo_comp', 'TB1.numerotipo')
+            ->havingRaw('repeticiones > 1')
+            ->orderBy('TB1.tipo_comp')
+            ->orderBy('TB1.numerotipo')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $entries = [];
         foreach ($rows as $row) {
-            $first = Query::select(
-                $this->entity,
-                "SELECT CAB.fecha, CAB.concepto FROM comprobante_cab AS CAB
-                  WHERE CAB.tipo_comp = ? AND CAB.numerotipo = ? AND CAB.estado = '1'
-                  ORDER BY CAB.fecha, CAB.concepto LIMIT 1",
-                [(string) $row['tipo_comp'], (string) $row['numerotipo']],
-            )[0];
+            $first = (array) $this->db->table('comprobante_cab as CAB')
+                ->select('CAB.fecha', 'CAB.concepto')
+                ->where('CAB.tipo_comp', (string) $row['tipo_comp'])
+                ->where('CAB.numerotipo', (string) $row['numerotipo'])
+                ->where('CAB.estado', '1')
+                ->orderBy('CAB.fecha')
+                ->orderBy('CAB.concepto')
+                ->limit(1)
+                ->first();
             $entries[] = $this->entry(['fecha' => $first['fecha'], 'tipo_comp' => $row['tipo_comp'], 'numerotipo' => $row['numerotipo']], concept: (string) $first['concepto'], reflects: false);
         }
 
@@ -136,17 +153,22 @@ final class IntegridadComprobantesCalculator
      */
     public function negativeLines(string $dateFrom, string $dateTo): IntegridadComprobantesResult
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT DISTINCT TB1.id_comp, TB3.tipo_comp, TB3.numerotipo, TB3.fecha, TB1.cuenta
-               FROM comprobante_cab AS TB3, comprobante_det AS TB1
-              WHERE TB3.tipo_comp = TB1.tipo_comp AND TB3.numerotipo = TB1.numerotipo
-                AND (TB1.valdebito < 0 OR TB1.valcredito < 0)
-                AND TB3.fecha BETWEEN ? AND ? AND TB3.estado = '1'
-              GROUP BY TB1.cuenta, TB3.tipo_comp, TB3.numerotipo, TB3.fecha
-              ORDER BY TB3.tipo_comp, TB3.numerotipo, TB3.fecha",
-            [$dateFrom, $dateTo],
-        );
+        $rows = $this->db->query()
+            ->fromRaw('comprobante_cab AS TB3, comprobante_det AS TB1')
+            ->distinct()
+            ->select('TB1.id_comp', 'TB3.tipo_comp', 'TB3.numerotipo', 'TB3.fecha', 'TB1.cuenta')
+            ->whereColumn('TB3.tipo_comp', 'TB1.tipo_comp')
+            ->whereColumn('TB3.numerotipo', 'TB1.numerotipo')
+            ->where(fn (Builder $query): Builder => $query->where('TB1.valdebito', '<', 0)->orWhere('TB1.valcredito', '<', 0))
+            ->whereBetween('TB3.fecha', [$dateFrom, $dateTo])
+            ->where('TB3.estado', '1')
+            ->groupBy('TB1.cuenta', 'TB3.tipo_comp', 'TB3.numerotipo', 'TB3.fecha')
+            ->orderBy('TB3.tipo_comp')
+            ->orderBy('TB3.numerotipo')
+            ->orderBy('TB3.fecha')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return new IntegridadComprobantesResult(array_map(fn (array $row): IntegridadComprobantesEntry => $this->entry($row, account: (string) $row['cuenta']), $rows));
     }

@@ -9,6 +9,7 @@ use Modules\Contabilidad\ComparacionNomina\ComparacionNominaCalculator;
 use Modules\Contabilidad\ComparacionNomina\ComparacionNominaEntry;
 use Modules\Contabilidad\ComparacionNomina\ComparacionNominaStatus;
 use Modules\Contabilidad\ComparacionNomina\ComparacionNominaSource;
+use Modules\Contabilidad\LegacyNames;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -321,7 +322,7 @@ final class ComparacionNominaCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, ComparacionNominaSource $source, string $dateFrom = '2026-03-01', string $dateTo = '2026-03-31', bool $onlyDifferences = false): array
     {
-        return (new ComparacionNominaCalculator($con))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $onlyDifferences);
+        return (new ComparacionNominaCalculator($this->throwawayConnection(), new LegacyNames($con)))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $onlyDifferences);
     }
 
     /**

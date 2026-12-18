@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionRetenciones;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Builds the Comparar valor CxP contabilidad - CxP tesorería (retenciones) and
@@ -33,7 +33,7 @@ use mysqli;
  */
 final class ComparacionRetencionesCalculator
 {
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -42,9 +42,13 @@ final class ComparacionRetencionesCalculator
      */
     public function calculate(ComparacionRetencionesMode $mode, ComparacionRetencionesCriteria $criteria): array
     {
-        $voucherType = Query::select($this->entity, "SELECT id_cat, codigo FROM tipo_comprobante WHERE codigo = {$mode->voucherType()}")[0] ?? null;
-        $voucherCategory = (string) ($voucherType['id_cat'] ?? '');
-        $voucherCode = (string) ($voucherType['codigo'] ?? '');
+        $voucherType = $this->db->table('tipo_comprobante')
+            ->select('id_cat', 'codigo')
+            ->whereRaw('codigo = ? + 0', [$mode->voucherType()])
+            ->get()
+            ->first();
+        $voucherCategory = (string) ($voucherType->id_cat ?? '');
+        $voucherCode = (string) ($voucherType->codigo ?? '');
 
         return match ($mode) {
             ComparacionRetencionesMode::Payable => $this->payables($criteria, $voucherCategory, $voucherCode),
@@ -58,11 +62,13 @@ final class ComparacionRetencionesCalculator
     private function payables(ComparacionRetencionesCriteria $criteria, string $voucherCategory, string $voucherCode): array
     {
         $mode = ComparacionRetencionesMode::Payable;
-        $orders = Query::select(
-            $this->entity,
-            "SELECT id_orden, estado, conceptorden, fecha, vigencia, valorretenciones FROM tesoordenpago WHERE tipo_mov = '201'".($criteria->isFiltered() ? ' AND fecha >= ? AND fecha <= ?' : ''),
-            $criteria->isFiltered() ? [$criteria->dateFrom, $criteria->dateTo] : [],
-        );
+        $orders = $this->db->table('tesoordenpago')
+            ->select('id_orden', 'estado', 'conceptorden', 'fecha', 'vigencia', 'valorretenciones')
+            ->where('tipo_mov', '201')
+            ->when($criteria->isFiltered(), fn (Builder $query): Builder => $query->where('fecha', '>=', $criteria->dateFrom)->where('fecha', '<=', $criteria->dateTo))
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $entries = [];
         foreach ($orders as $order) {
@@ -96,11 +102,15 @@ final class ComparacionRetencionesCalculator
     private function disbursements(ComparacionRetencionesCriteria $criteria, string $voucherCategory, string $voucherCode): array
     {
         $mode = ComparacionRetencionesMode::Disbursement;
-        $orders = Query::select(
-            $this->entity,
-            "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones, TE.valortotal, TEO.medio_pago FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden".($criteria->isFiltered() ? ' AND TE.fecha >= ? AND TE.fecha <= ?' : ''),
-            $criteria->isFiltered() ? [$criteria->dateFrom, $criteria->dateTo] : [],
-        );
+        $orders = $this->db->query()
+            ->fromRaw('tesoordenpago AS TEO, tesoegresos AS TE')
+            ->select('TE.id_egreso', 'TEO.id_orden', 'TEO.estado', 'TE.concepto', 'TE.fecha', 'TEO.vigencia', 'TEO.valorretenciones', 'TE.valortotal', 'TEO.medio_pago')
+            ->where('TEO.tipo_mov', '201')
+            ->whereColumn('TEO.id_orden', 'TE.id_orden')
+            ->when($criteria->isFiltered(), fn (Builder $query): Builder => $query->where('TE.fecha', '>=', $criteria->dateFrom)->where('TE.fecha', '<=', $criteria->dateTo))
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $entries = [];
         foreach ($orders as $order) {
@@ -109,11 +119,14 @@ final class ComparacionRetencionesCalculator
             $treasuryTotal = $this->orderTotal($orderId);
             $voucherTotal = $this->voucherDebit($mode, $orderId, 'cuenta_cred', $disbursementId);
 
-            $bankCredit = Query::select(
-                $this->entity,
-                "SELECT SUM(valcredito) AS credit FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = ? AND SUBSTRING(cuenta, 1, 4) = '1110'",
-                [$disbursementId],
-            )[0]['credit'] ?? null;
+            $bankCredit = $this->db->table('comprobante_det')
+                ->selectRaw('SUM(valcredito) AS credit')
+                ->where('tipo_comp', '6')
+                ->where('numerotipo', $disbursementId)
+                ->whereRaw("SUBSTRING(cuenta, 1, 4) = '1110'")
+                ->get()
+                ->first()
+                ?->credit;
             $voucherWithholdings = round((float) $order['valortotal'] - (float) $bankCredit, 2);
             $treasuryWithholdings = (float) $order['valorretenciones'];
 
@@ -144,11 +157,14 @@ final class ComparacionRetencionesCalculator
      */
     private function orderTotal(string $orderId): float
     {
-        $total = Query::select(
-            $this->entity,
-            "SELECT SUM(valor) AS total FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = '201' AND valor > '0'",
-            [$orderId],
-        )[0]['total'] ?? null;
+        $total = $this->db->table('tesoordenpago_det')
+            ->selectRaw('SUM(valor) AS total')
+            ->where('id_orden', $orderId)
+            ->where('tipo_mov', '201')
+            ->where('valor', '>', '0')
+            ->get()
+            ->first()
+            ?->total;
 
         return (float) $total;
     }
@@ -163,15 +179,22 @@ final class ComparacionRetencionesCalculator
      */
     private function voucherDebit(ComparacionRetencionesMode $mode, string $orderId, string $accountColumn, string $documentNumber): float
     {
-        $accounts = Query::select($this->entity, "SELECT DISTINCT {$accountColumn} AS account FROM tesoordenpago_cuenta WHERE id_orden = ?", [$orderId]);
+        $accounts = $this->db->table('tesoordenpago_cuenta')
+            ->distinct()
+            ->select("{$accountColumn} as account")
+            ->where('id_orden', $orderId)
+            ->get();
 
         $total = 0.0;
         foreach ($accounts as $account) {
-            $debit = Query::select(
-                $this->entity,
-                'SELECT SUM(valdebito) AS debit FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
-                [$mode->voucherType(), $documentNumber, $account['account']],
-            )[0]['debit'] ?? null;
+            $debit = $this->db->table('comprobante_det')
+                ->selectRaw('SUM(valdebito) AS debit')
+                ->where('tipo_comp', $mode->voucherType())
+                ->where('numerotipo', $documentNumber)
+                ->whereRaw('cuenta = ?', [$account->account])
+                ->get()
+                ->first()
+                ?->debit;
             $total += (float) $debit;
         }
 

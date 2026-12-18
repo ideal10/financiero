@@ -80,7 +80,7 @@ class VariacionesRelativasController extends Controller
                 (new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? '')),
                 new DateTimeImmutable('today', new DateTimeZone('America/Bogota')),
             ),
-            'periodos' => array_map(fn (PeriodoChip $period): array => $period->toArray(), PeriodoChip::active($connection)),
+            'periodos' => array_map(fn (PeriodoChip $period): array => $period->toArray(), PeriodoChip::active(Database::connection())),
         ]);
     }
 
@@ -92,7 +92,7 @@ class VariacionesRelativasController extends Controller
         $this->requirePermission(json: true);
 
         $criteria = $this->criteria(json: true);
-        $result = (new VariacionesRelativasCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new VariacionesRelativasCalculator(Database::connection()))->calculate($criteria);
         $this->respond(['status' => true, 'data' => [
             ...$result->toArray(),
             'fecha' => $criteria->dateFrom(),
@@ -109,7 +109,7 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: false);
         $connection = Database::mysqli();
-        $result = (new VariacionesRelativasCalculator($connection))->calculate($criteria);
+        $result = (new VariacionesRelativasCalculator(Database::connection()))->calculate($criteria);
         $spreadsheet = (new VariacionesRelativasSpreadsheet(
             Issuer::current($connection),
             $criteria,
@@ -133,7 +133,7 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $note = $this->note();
-        $text = (new NotaCuentaRepository(Database::mysqli()))->find($criteria->fiscalYear, $criteria->period->code, $note['account']);
+        $text = (new NotaCuentaRepository(Database::connection()))->find($criteria->fiscalYear, $criteria->period->code, $note['account']);
         $this->respond(['status' => true, 'nota' => $text ?? '']);
     }
 
@@ -147,7 +147,7 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $note = $this->note();
-        $notes = new NotaCuentaRepository(Database::mysqli());
+        $notes = new NotaCuentaRepository(Database::connection());
         $notes->save(
             $criteria->fiscalYear,
             $criteria->period->code,
@@ -169,7 +169,7 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $note = $this->note();
-        $notes = new NotaCuentaRepository(Database::mysqli());
+        $notes = new NotaCuentaRepository(Database::connection());
         $notes->clear($criteria->fiscalYear, $criteria->period->code, $note['account']);
         $this->respond(['status' => true, 'tiene_nota' => $notes->find($criteria->fiscalYear, $criteria->period->code, $note['account']) !== null]);
     }
@@ -177,7 +177,7 @@ class VariacionesRelativasController extends Controller
     private function criteria(bool $json): VariacionesRelativasCriteria
     {
         try {
-            return VariacionesRelativasRequest::criteria($_POST, PeriodoChip::active(Database::mysqli()));
+            return VariacionesRelativasRequest::criteria($_POST, PeriodoChip::active(Database::connection()));
         } catch (InvalidArgumentException $e) {
             if ($json) {
                 $this->respond(['status' => false, 'msg' => $e->getMessage()]);

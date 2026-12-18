@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\LibroDiario;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCalculator;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCriteria;
 use Modules\Contabilidad\LibroDiario\LibroDiarioEntry;
@@ -140,13 +141,18 @@ final class LibroDiarioCalculatorTest extends TestCase
     {
         $this->assertSame(
             [['code' => '1', 'name' => 'Fecha'], ['code' => '2', 'name' => 'Comprobantes'], ['code' => '3', 'name' => 'Cuenta']],
-            (new LibroDiarioCalculator($this->database()))->orders(),
+            $this->libroDiario($this->database())->orders(),
         );
     }
 
     private function calculate(LibroDiarioCriteria $criteria, ?mysqli $con = null): LibroDiarioResult
     {
-        return (new LibroDiarioCalculator($con ?? $this->database()))->calculate($criteria);
+        return $this->libroDiario($con ?? $this->database())->calculate($criteria);
+    }
+
+    private function libroDiario(mysqli $con): LibroDiarioCalculator
+    {
+        return new LibroDiarioCalculator($this->throwawayConnection(), new LegacyNames($con));
     }
 
     /**

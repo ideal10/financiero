@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\TrazabilidadAlmacen;
 
-use App\Query;
-use mysqli;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 
 /**
  * Builds Trazabilidad entradas almacén with the queries of the legacy
@@ -32,7 +32,7 @@ use RuntimeException;
  */
 final readonly class TrazaEntradaAlmacenCalculator
 {
-    public function __construct(private mysqli $entity)
+    public function __construct(private Connection $db)
     {
     }
 
@@ -44,9 +44,17 @@ final readonly class TrazaEntradaAlmacenCalculator
         $entries = [];
         $destinationsByNumber = [];
         $names = [];
-        foreach ($this->rows('SELECT consec, tiporeg, fecha FROM almginventario WHERE tipomov = 1 AND fecha BETWEEN ? AND ? ORDER BY consec ASC', [$criteria->dateFrom, $criteria->dateTo]) as $entry) {
+        foreach ($this->rows($this->db->table('almginventario')->select('consec', 'tiporeg', 'fecha')->where('tipomov', 1)->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])->orderBy('consec')) as $entry) {
             $number = TrazaFormat::number($entry['consec']);
-            $lines = $this->rows('SELECT DISTINCT solicitud, SUM(valortotal) AS total FROM almginventario_det WHERE codigo = ? AND tipomov = 1 AND tiporeg = ?', [$number, (string) $entry['tiporeg']])[0] ?? null;
+            $lines = $this->rows(
+                $this->db->table('almginventario_det')
+                    ->distinct()
+                    ->select('solicitud')
+                    ->selectRaw('SUM(valortotal) AS total')
+                    ->where('codigo', $number)
+                    ->where('tipomov', 1)
+                    ->where('tiporeg', (string) $entry['tiporeg']),
+            )[0] ?? null;
             $rp = $lines === null || $lines['solicitud'] === null ? null : TrazaFormat::number($lines['solicitud']);
             $entries[] = [
                 'number' => $number,
@@ -83,11 +91,11 @@ final readonly class TrazaEntradaAlmacenCalculator
         }
 
         $destinations = [];
-        foreach ($this->rows('SELECT id FROM ccpetdc WHERE consvigencia = ? AND fecha BETWEEN ? AND ?', [$rp, $criteria->dateFrom, $criteria->dateTo]) as $filing) {
+        foreach ($this->rows($this->db->table('ccpetdc')->select('id')->where('consvigencia', $rp)->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])) as $filing) {
             $filingId = TrazaFormat::number($filing['id']);
-            foreach ($this->rows('SELECT cuenta, destino_compra FROM ccpetdc_detalle WHERE consvigencia = ?', [$filingId]) as $line) {
+            foreach ($this->rows($this->db->table('ccpetdc_detalle')->select('cuenta', 'destino_compra')->where('consvigencia', $filingId)) as $line) {
                 $code = (string) $line['destino_compra'];
-                $names[$code] ??= (string) ($this->rows('SELECT nombre FROM almdestinocompra WHERE codigo = ?', [$code])[0]['nombre'] ?? '');
+                $names[$code] ??= (string) ($this->rows($this->db->table('almdestinocompra')->select('nombre')->where('codigo', $code))[0]['nombre'] ?? '');
                 $destinations[] = new DestinoEntradaAlmacen($filingId, (string) $line['cuenta'], $names[$code]);
             }
         }
@@ -101,14 +109,13 @@ final readonly class TrazaEntradaAlmacenCalculator
      * on an entity without warehouse) and went on with no rows, and so does
      * this.
      *
-     * @param  list<string|null>  $parameters
      * @return list<array<string, mixed>>
      */
-    private function rows(string $sql, array $parameters): array
+    private function rows(Builder $query): array
     {
         try {
-            return Query::select($this->entity, $sql, $parameters);
-        } catch (RuntimeException) {
+            return $query->get()->map(fn (object $row): array => (array) $row)->all();
+        } catch (QueryException) {
             return [];
         }
     }

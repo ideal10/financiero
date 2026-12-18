@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionTesoreria;
 
-use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
-use App\Query;
 use App\TenantNetwork;
 use Closure;
-use mysqli;
+use Illuminate\Database\Connection;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
 
 /**
  * Builds the Comparar traslados bancarios, pagos recaudos terceros and pagos
@@ -56,7 +55,7 @@ final class ComparacionTesoreriaCalculator
     /**
      * @param  Closure(): ?string|null  $localUnitResolver  the code of the entity's own unit; by default the first internal member of the tenant network, as the legacy page read it
      */
-    public function __construct(private readonly mysqli $entity, private readonly ?Closure $localUnitResolver = null)
+    public function __construct(private readonly Connection $db, private readonly ?Closure $localUnitResolver = null)
     {
     }
 
@@ -84,16 +83,17 @@ final class ComparacionTesoreriaCalculator
          * selects columns that are not in the group, which a server running
          * ONLY_FULL_GROUP_BY rejects (the production servers do not).
          */
-        $transfers = Query::select(
-            $this->entity,
-            'SELECT T1.id_trasladocab, T1.fecha, T1.ncuentaban1, T1.tipo_traslado, SUM(T1.valor) AS amount, T2.concepto, T2.origen, T2.estado
-               FROM tesotraslados AS T1
-              INNER JOIN tesotraslados_cab AS T2 ON T1.id_trasladocab = T2.id_consignacion
-              WHERE T1.fecha BETWEEN ? AND ?
-              GROUP BY T1.id_trasladocab
-              ORDER BY T1.id_trasladocab DESC',
-            [$criteria->dateFrom, $criteria->dateTo],
-        );
+        $transfers = $this->db->table('tesotraslados as T1')
+            ->select('T1.id_trasladocab', 'T1.fecha', 'T1.ncuentaban1', 'T1.tipo_traslado')
+            ->selectRaw('SUM(T1.valor) AS amount')
+            ->addSelect('T2.concepto', 'T2.origen', 'T2.estado')
+            ->join('tesotraslados_cab as T2', 'T1.id_trasladocab', '=', 'T2.id_consignacion')
+            ->whereBetween('T1.fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->groupBy('T1.id_trasladocab')
+            ->orderByDesc('T1.id_trasladocab')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $entries = [];
         foreach ($transfers as $transfer) {
@@ -129,22 +129,14 @@ final class ComparacionTesoreriaCalculator
     private function thirdPartyPayments(ComparacionTesoreriaSource $source, ComparacionBancoEgresoCriteria $criteria, bool $isAdjusted): array
     {
         $payments = $isAdjusted
-            ? Query::select(
-                $this->entity,
-                'SELECT id_pago, fecha, banco, cc, valor, concepto, estado, ajuste
-                   FROM tesopagoterceros
-                  WHERE fecha BETWEEN ? AND ?
-                  ORDER BY id_pago DESC',
-                [$criteria->dateFrom, $criteria->dateTo],
-            )
-            : Query::select(
-                $this->entity,
-                'SELECT id_pago, fecha, banco, cc, valor, concepto, estado
-                   FROM tesopagotercerosvigant
-                  WHERE fecha BETWEEN ? AND ?
-                  ORDER BY id_pago DESC',
-                [$criteria->dateFrom, $criteria->dateTo],
-            );
+            ? $this->db->table('tesopagoterceros')->select('id_pago', 'fecha', 'banco', 'cc', 'valor', 'concepto', 'estado', 'ajuste')
+            : $this->db->table('tesopagotercerosvigant')->select('id_pago', 'fecha', 'banco', 'cc', 'valor', 'concepto', 'estado');
+        $payments = $payments
+            ->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->orderByDesc('id_pago')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return array_map(function (array $payment) use ($source, $isAdjusted): ComparacionTesoreriaEntry {
             $documentId = (string) $payment['id_pago'];
@@ -189,13 +181,14 @@ final class ComparacionTesoreriaCalculator
      */
     private function isVoucherActive(ComparacionTesoreriaSource $source, string $documentId): bool
     {
-        $header = Query::select(
-            $this->entity,
-            'SELECT estado FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?',
-            [$source->voucherType(), $documentId],
-        )[0] ?? null;
+        $header = $this->db->table('comprobante_cab')
+            ->select('estado')
+            ->where('tipo_comp', $source->voucherType())
+            ->where('numerotipo', $documentId)
+            ->get()
+            ->first();
 
-        return ! (($header['estado'] ?? null) == 0);
+        return ! (($header->estado ?? null) == 0);
     }
 
     /**
@@ -206,13 +199,15 @@ final class ComparacionTesoreriaCalculator
      */
     private function sums(ComparacionTesoreriaSource $source, string $documentId, string $accountCondition, string $account): array
     {
-        $sums = Query::select(
-            $this->entity,
-            "SELECT SUM(valdebito) AS debit, SUM(valcredito) AS credit FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? AND {$accountCondition}",
-            [$source->voucherType(), $documentId, $account],
-        )[0] ?? [];
+        $sums = $this->db->table('comprobante_det')
+            ->selectRaw('SUM(valdebito) AS debit, SUM(valcredito) AS credit')
+            ->where('tipo_comp', $source->voucherType())
+            ->where('numerotipo', $documentId)
+            ->whereRaw($accountCondition, [$account])
+            ->get()
+            ->first();
 
-        return [(float) ($sums['debit'] ?? 0), (float) ($sums['credit'] ?? 0)];
+        return [(float) ($sums->debit ?? 0), (float) ($sums->credit ?? 0)];
     }
 
     /**

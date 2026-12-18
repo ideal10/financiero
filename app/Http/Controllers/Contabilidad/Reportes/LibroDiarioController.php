@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use mysqli;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCalculator;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCriteria;
 use Modules\Contabilidad\LibroDiario\LibroDiarioCsv;
@@ -80,9 +80,9 @@ class LibroDiarioController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'meses' => (new MesRepository($connection))->active(),
-            'anios' => (new VigenciaDesbloqueadaRepository($connection))->unlocked(),
-            'ordenes' => (new LibroDiarioCalculator($connection))->orders(),
+            'meses' => (new MesRepository(Database::connection()))->active(),
+            'anios' => (new VigenciaDesbloqueadaRepository(Database::connection()))->unlocked(),
+            'ordenes' => (new LibroDiarioCalculator(Database::connection(), new LegacyNames($connection)))->orders(),
         ]);
     }
 
@@ -99,7 +99,7 @@ class LibroDiarioController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $report = (new LibroDiarioCalculator(Database::mysqli()))->calculate($criteria)->toArray();
+        $report = (new LibroDiarioCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate($criteria)->toArray();
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $report = $this->withFormatted($report, ['total_debits', 'total_credits']);
         $this->respond(['status' => true, 'data' => $report]);
@@ -120,7 +120,7 @@ class LibroDiarioController extends Controller
             die();
         }
         $connection = Database::mysqli();
-        $calculator = new LibroDiarioCalculator($connection);
+        $calculator = new LibroDiarioCalculator(Database::connection(), new LegacyNames($connection));
         $result = $calculator->calculate($criteria);
         $format = (string) ($_POST['formato'] ?? '');
 
@@ -131,7 +131,7 @@ class LibroDiarioController extends Controller
             die();
         }
 
-        $monthName = $this->monthName($connection, $criteria->month);
+        $monthName = $this->monthName($criteria->month);
         $orderName = $this->orderName($calculator, $criteria);
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
@@ -162,9 +162,9 @@ class LibroDiarioController extends Controller
     /**
      * The month's name as the `meses` table has it, blank when it has none.
      */
-    private function monthName(mysqli $connection, int $month): string
+    private function monthName(int $month): string
     {
-        foreach ((new MesRepository($connection))->active() as $row) {
+        foreach ((new MesRepository(Database::connection()))->active() as $row) {
             if ($row['number'] === $month) {
                 return $row['name'];
             }

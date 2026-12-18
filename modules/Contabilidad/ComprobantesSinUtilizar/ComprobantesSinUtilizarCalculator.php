@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\ComprobantesSinUtilizar;
 
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * Builds the Comprobantes sin utilizar report of the legacy screen
@@ -25,9 +24,9 @@ final class ComprobantesSinUtilizarCalculator
 {
     private readonly TipoComprobanteCatalog $catalog;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     /**
@@ -66,8 +65,8 @@ final class ComprobantesSinUtilizarCalculator
     {
         $used = [];
         $highest = null;
-        foreach (Query::select($this->entity, 'SELECT DISTINCT numerotipo FROM comprobante_cab WHERE tipo_comp = ?', [$code]) as $row) {
-            $number = (float) $row['numerotipo'];
+        foreach ($this->db->table('comprobante_cab')->distinct()->select('numerotipo')->where('tipo_comp', $code)->get() as $row) {
+            $number = (float) $row->numerotipo;
             $highest = $highest === null ? $number : max($highest, $number);
             if ($number >= 1 && floor($number) === $number) {
                 $used[(int) $number] = true;

@@ -15,7 +15,7 @@ use RecursiveIteratorIterator;
  * (app/ and modules/) and the AMS endpoints, so every write gets the same rules (closed period,
  * balance, unique active number, complete lines).
  */
-final class VoucherStoreIsTheOnlyWriterTest extends TestCase
+final class ComprobanteStoreIsTheOnlyWriterTest extends TestCase
 {
     private const string WRITE = '/\b(INSERT\s+(IGNORE\s+)?INTO|REPLACE\s+INTO|UPDATE|DELETE\s+FROM)\s+`?comprobante_(cab|det)\b/i';
 

@@ -361,7 +361,7 @@ final class ComparacionIngresosCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, ComparacionIngresosSource $source, string $dateFrom = '2026-03-01', string $dateTo = '2026-03-31'): array
     {
-        return (new ComparacionIngresosCalculator($con))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        return (new ComparacionIngresosCalculator($this->throwawayConnection()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
     }
 
     /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Reads a cash receipt as cont-recibocaja-reflejar.php did when it was
@@ -28,7 +28,7 @@ use mysqli;
  */
 final class ReciboReflejadoRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -37,7 +37,7 @@ final class ReciboReflejadoRepository
      */
     public function latestNumber(): ?int
     {
-        $row = $this->first('SELECT id_recibos FROM tesoreciboscaja ORDER BY id_recibos DESC');
+        $row = $this->first($this->db->table('tesoreciboscaja')->select('id_recibos')->orderByDesc('id_recibos'));
 
         return $row === null ? null : (int) $row['id_recibos'];
     }
@@ -47,13 +47,19 @@ final class ReciboReflejadoRepository
      */
     public function find(int $number, string $userFiscalYear): ?ReciboReflejado
     {
-        $receipt = $this->first('SELECT * FROM tesoreciboscaja WHERE id_recibos = ?', [$number]);
+        $receipt = $this->first($this->db->table('tesoreciboscaja')->where('id_recibos', $number));
         if ($receipt === null) {
             return null;
         }
 
-        $parameters = $this->last('SELECT cuentacaja, cobro_ambiental FROM tesoparametros') ?? [];
-        $fee = $this->last("SELECT valor_inicial, valor_final, tipo FROM dominios WHERE nombre_dominio = 'COBRO_RECIBOS' AND descripcion_valor = ? AND tipo = 'S'", [$userFiscalYear]) ?? [];
+        $parameters = $this->last($this->db->table('tesoparametros')->select('cuentacaja', 'cobro_ambiental')) ?? [];
+        $fee = $this->last(
+            $this->db->table('dominios')
+                ->select('valor_inicial', 'valor_final', 'tipo')
+                ->where('nombre_dominio', 'COBRO_RECIBOS')
+                ->where('descripcion_valor', $userFiscalYear)
+                ->where('tipo', 'S'),
+        ) ?? [];
 
         $collectionType = (string) $receipt['tipo'];
         $mode = (string) $receipt['recaudado'];
@@ -83,11 +89,11 @@ final class ReciboReflejadoRepository
 
         $hasSettlementPayments = $collectionType === ReciboReflejado::PROPERTY_TAX
             && $state['kind'] === ReciboReflejado::BY_SETTLEMENT
-            && $this->first('SELECT cierre FROM tesoabono WHERE cierre = ?', [$state['settlement']]) !== null;
+            && $this->first($this->db->table('tesoabono')->select('cierre')->where('cierre', $state['settlement'])) !== null;
         $bridgeAccount = '';
         if ($hasSettlementPayments && $state['settlement'] !== '') {
             $state['mode'] = '';
-            $bridgeAccount = (string) ($this->first('SELECT cuentapuente FROM tesoparametros')['cuentapuente'] ?? '');
+            $bridgeAccount = (string) ($this->first($this->db->table('tesoparametros')->select('cuentapuente'))['cuentapuente'] ?? '');
         }
 
         $bank = ['number' => '', 'type' => '', 'name' => null, 'listed' => false];
@@ -139,7 +145,7 @@ final class ReciboReflejadoRepository
             bankName: $bank['name'],
             isBankListed: $bank['listed'],
             lastIncome: $lastIncome,
-            note: (string) ($this->first("SELECT nota FROM teso_notasrevelaciones WHERE modulo = 'teso' AND tipo_documento = '5' AND numero_documento = ?", [$number])['nota'] ?? ''),
+            note: (string) ($this->first($this->db->table('teso_notasrevelaciones')->select('nota')->where('modulo', 'teso')->where('tipo_documento', '5')->where('numero_documento', $number))['nota'] ?? ''),
         );
     }
 
@@ -153,7 +159,7 @@ final class ReciboReflejadoRepository
     private function propertyTax(int $number, array $state): array
     {
         $agreement = null;
-        foreach (Query::select($this->connection, 'SELECT FIND_IN_SET(?, recibo) AS position, idacuerdo FROM tesoacuerdopredial', [$number]) as $row) {
+        foreach ($this->rows($this->db->table('tesoacuerdopredial')->selectRaw('FIND_IN_SET(?, recibo) AS position', [$number])->addSelect('idacuerdo')) as $row) {
             if ((int) $row['position'] !== 0) {
                 $agreement = (string) $row['idacuerdo'];
                 break;
@@ -163,8 +169,13 @@ final class ReciboReflejadoRepository
         if ($agreement !== null) {
             $state['kind'] = ReciboReflejado::BY_AGREEMENT;
             $state['settlement'] = $agreement;
-            $years = array_map(fn (array $row): string => (string) $row['vigencia'], Query::select($this->connection, 'SELECT vigencia FROM tesoacuerdopredial_det WHERE idacuerdo = ?', [$agreement]));
-            $row = $this->last("SELECT codcatastral, valor_pago, tercero FROM tesoacuerdopredial WHERE idacuerdo = ? AND (estado = 'S' OR estado = 'P')", [$agreement]);
+            $years = array_map(fn (array $row): string => (string) $row['vigencia'], $this->rows($this->db->table('tesoacuerdopredial_det')->select('vigencia')->where('idacuerdo', $agreement)));
+            $row = $this->last(
+                $this->db->table('tesoacuerdopredial')
+                    ->select('codcatastral', 'valor_pago', 'tercero')
+                    ->where('idacuerdo', $agreement)
+                    ->where(fn (Builder $status): Builder => $status->where('estado', 'S')->orWhere('estado', 'P')),
+            );
             if ($row !== null) {
                 $state['cadastral_code'] = (string) $row['codcatastral'];
                 $state['concept'] = 'Años liquidados: '.implode('-', $years).' Cod Catastral No '.$row['codcatastral'];
@@ -176,10 +187,11 @@ final class ReciboReflejadoRepository
         } else {
             $state['kind'] = ReciboReflejado::BY_SETTLEMENT;
             $row = $this->last(
-                "SELECT L.codigocatastral, L.vigencia, L.concepto, L.totaliquida, L.tercero, R.id_recaudo
-                   FROM tesoliquidapredial AS L, tesoreciboscaja AS R
-                  WHERE L.idpredial = R.id_recaudo AND R.estado != '' AND R.id_recibos = ?",
-                [$number],
+                $this->db->table('tesoliquidapredial as L')
+                    ->select('L.codigocatastral', 'L.vigencia', 'L.concepto', 'L.totaliquida', 'L.tercero', 'R.id_recaudo')
+                    ->join('tesoreciboscaja as R', 'L.idpredial', '=', 'R.id_recaudo')
+                    ->where('R.estado', '!=', '')
+                    ->where('R.id_recibos', $number),
             );
             if ($row !== null) {
                 $state['cadastral_code'] = (string) $row['codigocatastral'];
@@ -193,7 +205,13 @@ final class ReciboReflejadoRepository
             }
         }
 
-        $receipt = $state['settlement'] === '' ? null : $this->first("SELECT fecha, recaudado, cuentabanco, estado FROM tesoreciboscaja WHERE tipo = '1' AND id_recaudo = ? AND id_recibos = ?", [$state['settlement'], $number]);
+        $receipt = $state['settlement'] === '' ? null : $this->first(
+            $this->db->table('tesoreciboscaja')
+                ->select('fecha', 'recaudado', 'cuentabanco', 'estado')
+                ->where('tipo', '1')
+                ->where('id_recaudo', $state['settlement'])
+                ->where('id_recibos', $number),
+        );
         $status = (string) ($receipt['estado'] ?? '');
         $state['status_label'] = match ($status) {
             'N' => 'ANULADO',
@@ -214,7 +232,7 @@ final class ReciboReflejadoRepository
      */
     private function industryAndCommerce(int $number, array $state): array
     {
-        $row = $this->last('SELECT ageliquidado, valortotal, tercero FROM tesoindustria WHERE id_industria = ?', [$state['settlement']]);
+        $row = $this->last($this->db->table('tesoindustria')->select('ageliquidado', 'valortotal', 'tercero')->where('id_industria', $state['settlement']));
         if ($row !== null) {
             $state['concept'] = 'Liquidacion Industria y Comercio avisos y tableros - '.$row['ageliquidado'];
             $state['value'] = (string) $row['valortotal'];
@@ -232,7 +250,7 @@ final class ReciboReflejadoRepository
      */
     private function otherCollection(int $number, array $state): array
     {
-        $row = $this->last('SELECT concepto, valortotal, tercero FROM tesorecaudos WHERE id_recaudo = ?', [$state['settlement']]);
+        $row = $this->last($this->db->table('tesorecaudos')->select('concepto', 'valortotal', 'tercero')->where('id_recaudo', $state['settlement']));
         if ($row !== null) {
             $state['concept'] = (string) $row['concepto'];
             $state['value'] = (string) $row['valortotal'];
@@ -254,7 +272,7 @@ final class ReciboReflejadoRepository
      */
     private function receiptStatus(int $number, array $state): array
     {
-        $receipt = $this->first('SELECT fecha, recaudado, cuentabanco, estado FROM tesoreciboscaja WHERE id_recibos = ?', [$number]) ?? [];
+        $receipt = $this->first($this->db->table('tesoreciboscaja')->select('fecha', 'recaudado', 'cuentabanco', 'estado')->where('id_recibos', $number)) ?? [];
         $status = (string) ($receipt['estado'] ?? '');
         $state['status_label'] = match ($status) {
             'N' => 'ANULADO',
@@ -280,17 +298,17 @@ final class ReciboReflejadoRepository
     {
         $lines = [];
         $income = null;
-        $years = Query::select(
-            $this->connection,
-            "SELECT D.vigliquidada, D.totaliquidavig, L.codigocatastral
-               FROM tesoliquidapredial_det AS D, tesoliquidapredial AS L
-              WHERE D.idpredial = ? AND D.idpredial = L.idpredial AND D.estado = 'S'",
-            [$settlement],
+        $years = $this->rows(
+            $this->db->table('tesoliquidapredial_det as D')
+                ->select('D.vigliquidada', 'D.totaliquidavig', 'L.codigocatastral')
+                ->join('tesoliquidapredial as L', 'D.idpredial', '=', 'L.idpredial')
+                ->where('D.idpredial', $settlement)
+                ->where('D.estado', 'S'),
         );
         foreach ($years as $year) {
             $isUserYear = (string) $year['vigliquidada'] == $userFiscalYear;
             $code = str_starts_with((string) $year['codigocatastral'], '00') ? ($isUserYear ? '03' : '04') : ($isUserYear ? '01' : '02');
-            $row = $this->first('SELECT codigo, nombre FROM tesoingresos_predial WHERE codigo = ?', [$code]);
+            $row = $this->first($this->db->table('tesoingresos_predial')->select('codigo', 'nombre')->where('codigo', $code));
             $income = ['code' => (string) ($row['codigo'] ?? ''), 'name' => (string) ($row['nombre'] ?? '')];
             $lines[] = new ReciboReflejadoLine($income['code'], $income['name'].' '.$year['vigliquidada'], (float) $year['totaliquidavig']);
         }
@@ -307,8 +325,8 @@ final class ReciboReflejadoRepository
     private function industryAndCommerceLines(string $settlement): array
     {
         $lines = [];
-        foreach (Query::select($this->connection, 'SELECT tipoingreso, valortotal, ncuotas FROM tesoindustria WHERE id_industria = ?', [$settlement]) as $row) {
-            $income = $this->first('SELECT codigo, nombre FROM tesoingresos_ica WHERE codigo = ?', [$row['tipoingreso']]);
+        foreach ($this->rows($this->db->table('tesoindustria')->select('tipoingreso', 'valortotal', 'ncuotas')->where('id_industria', $settlement)) as $row) {
+            $income = $this->first($this->db->table('tesoingresos_ica')->select('codigo', 'nombre')->where('codigo', $row['tipoingreso']));
             $value = (float) $row['valortotal'];
             $installments = (float) $row['ncuotas'];
             $lines[] = new ReciboReflejadoLine((string) ($income['codigo'] ?? ''), (string) ($income['nombre'] ?? ''), $installments > 1 ? $value / $installments : $value);
@@ -323,8 +341,8 @@ final class ReciboReflejadoRepository
     private function otherCollectionLines(string $settlement): array
     {
         $lines = [];
-        foreach (Query::select($this->connection, 'SELECT ingreso, valor FROM tesorecaudos_det WHERE id_recaudo = ?', [$settlement]) as $row) {
-            $name = $this->first('SELECT nombre FROM tesoingresos WHERE codigo = ?', [$row['ingreso']]);
+        foreach ($this->rows($this->db->table('tesorecaudos_det')->select('ingreso', 'valor')->where('id_recaudo', $settlement)) as $row) {
+            $name = $this->first($this->db->table('tesoingresos')->select('nombre')->where('codigo', $row['ingreso']));
             $lines[] = new ReciboReflejadoLine((string) $row['ingreso'], (string) ($name['nombre'] ?? ''), (float) $row['valor']);
         }
 
@@ -340,9 +358,11 @@ final class ReciboReflejadoRepository
     private function bank(string $account): array
     {
         $bank = ['number' => '', 'type' => '', 'name' => '', 'listed' => false];
-        $rows = Query::select(
-            $this->connection,
-            "SELECT TB1.cuenta, TB1.ncuentaban, TB1.tipo, TB2.razonsocial FROM tesobancosctas TB1, terceros TB2 WHERE TB1.tercero = TB2.cedulanit AND TB1.estado = 'S'",
+        $rows = $this->rows(
+            $this->db->table('tesobancosctas as TB1')
+                ->select('TB1.cuenta', 'TB1.ncuentaban', 'TB1.tipo', 'TB2.razonsocial')
+                ->join('terceros as TB2', 'TB1.tercero', '=', 'TB2.cedulanit')
+                ->where('TB1.estado', 'S'),
         );
         foreach ($rows as $row) {
             if ((string) $row['cuenta'] == $account) {
@@ -358,7 +378,7 @@ final class ReciboReflejadoRepository
      */
     private function incomeName(string $code): string
     {
-        return (string) ($this->last("SELECT nombre FROM tesoingresos WHERE codigo = ? AND estado = 'S'", [$code])['nombre'] ?? '');
+        return (string) ($this->last($this->db->table('tesoingresos')->select('nombre')->where('codigo', $code)->where('estado', 'S'))['nombre'] ?? '');
     }
 
     /**
@@ -367,7 +387,7 @@ final class ReciboReflejadoRepository
      */
     private function thirdPartyName(string $document): string
     {
-        $row = $this->first('SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ?', [$document]) ?? [];
+        $row = $this->first($this->db->table('terceros')->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')->where('cedulanit', $document)) ?? [];
 
         return implode(' ', array_filter([$row['nombre1'] ?? null, $row['nombre2'] ?? null, $row['apellido1'] ?? null, $row['apellido2'] ?? null, $row['razonsocial'] ?? null]));
     }
@@ -378,33 +398,39 @@ final class ReciboReflejadoRepository
      */
     private function ownerName(string $cadastralCode, string $fallbackCadastralCode): string
     {
-        $owner = (string) ($this->first("SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = ? AND estado = 'S'", [$cadastralCode])['nombrepropietario'] ?? '');
+        $owner = (string) ($this->first($this->db->table('tesopredios')->select('nombrepropietario')->where('cedulacatastral', $cadastralCode)->where('estado', 'S'))['nombrepropietario'] ?? '');
         if ($owner !== '') {
             return $owner;
         }
 
-        return (string) ($this->first('SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = ?', [$fallbackCadastralCode])['nombrepropietario'] ?? '');
+        return (string) ($this->first($this->db->table('tesopredios')->select('nombrepropietario')->where('cedulacatastral', $fallbackCadastralCode))['nombrepropietario'] ?? '');
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
      * @return array<string, mixed>|null
      */
-    private function first(string $sql, array $parameters = []): ?array
+    private function first(Builder $query): ?array
     {
-        return Query::select($this->connection, $sql, $parameters)[0] ?? null;
+        return $this->rows($query)[0] ?? null;
     }
 
     /**
      * The last row the database returns, as the legacy loops kept it.
      *
-     * @param  list<scalar|null>  $parameters
      * @return array<string, mixed>|null
      */
-    private function last(string $sql, array $parameters = []): ?array
+    private function last(Builder $query): ?array
     {
-        $rows = Query::select($this->connection, $sql, $parameters);
+        $rows = $this->rows($query);
 
         return $rows === [] ? null : $rows[array_key_last($rows)];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 }

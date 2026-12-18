@@ -69,7 +69,7 @@ class ComprobantesIncompletosController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new ComprobanteTotalsCalculator(Database::mysqli()))->voucherTypes(byCode: false),
+            'tipos' => (new ComprobanteTotalsCalculator(Database::connection()))->voucherTypes(byCode: false),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
@@ -88,7 +88,7 @@ class ComprobantesIncompletosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new ComprobanteTotalsCalculator(Database::mysqli()))->incomplete($criteria);
+        $result = (new ComprobanteTotalsCalculator(Database::connection()))->incomplete($criteria);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
@@ -109,7 +109,7 @@ class ComprobantesIncompletosController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new ComprobanteTotalsCalculator($connection);
+        $calculator = new ComprobanteTotalsCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::Incomplete,

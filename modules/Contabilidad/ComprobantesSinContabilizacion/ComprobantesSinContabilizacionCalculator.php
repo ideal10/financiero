@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\ComprobantesSinContabilizacion;
 
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Builds the Comprobantes sin contabilización report with the queries of the
@@ -51,9 +51,9 @@ final class ComprobantesSinContabilizacionCalculator
 
     private readonly TipoComprobanteCatalog $catalog;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     /**
@@ -61,44 +61,48 @@ final class ComprobantesSinContabilizacionCalculator
      */
     public function calculate(ComprobantesSinContabilizacionCriteria $criteria): array
     {
-        $parameters = [$criteria->dateFrom, $criteria->dateTo];
-        $voucherTypeFilter = '';
-        if ($criteria->voucherType !== '') {
-            $voucherTypeFilter = ' AND cab.tipo_comp = ?';
-            $parameters[] = $criteria->voucherType;
-        }
-        $parameters[] = self::NO_POSTING_NEEDED;
-        $receipt916Filter = $criteria->excludesReceipt916 ? ' AND cab.tipo_comp != 5 AND cab.numerotipo != 916' : '';
-
         if ($criteria->zeroVouchers) {
-            $rows = Query::select(
-                $this->entity,
-                "SELECT cab.tipo_comp, cab.numerotipo, cab.fecha, cab.concepto, cab.total_debito, cab.total_credito,
-                        SUM(det.valcredito) AS credit, SUM(det.valdebito) AS debit
-                   FROM comprobante_cab cab, comprobante_det det
-                  WHERE cab.fecha BETWEEN ? AND ?{$voucherTypeFilter} AND cab.estado = '1'
-                    AND det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-                    AND (det.valdebito = 0 OR det.valdebito = 'N/A') AND (det.valcredito = 0 OR det.valcredito = 'N/A')
-                    AND cab.concepto NOT LIKE ?{$receipt916Filter}
-                  ORDER BY cab.tipo_comp, cab.numerotipo",
-                $parameters,
-            );
+            $rows = $this->db->query()
+                ->fromRaw('comprobante_cab cab, comprobante_det det')
+                ->select('cab.tipo_comp', 'cab.numerotipo', 'cab.fecha', 'cab.concepto', 'cab.total_debito', 'cab.total_credito')
+                ->selectRaw('SUM(det.valcredito) AS credit, SUM(det.valdebito) AS debit')
+                ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+                ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('cab.tipo_comp', $criteria->voucherType))
+                ->where('cab.estado', '1')
+                ->whereColumn('det.numerotipo', 'cab.numerotipo')
+                ->whereColumn('det.tipo_comp', 'cab.tipo_comp')
+                ->where(fn (Builder $query): Builder => $query->where('det.valdebito', 0)->orWhere('det.valdebito', 'N/A'))
+                ->where(fn (Builder $query): Builder => $query->where('det.valcredito', 0)->orWhere('det.valcredito', 'N/A'))
+                ->where('cab.concepto', 'not like', self::NO_POSTING_NEEDED)
+                ->when($criteria->excludesReceipt916, fn (Builder $query): Builder => $query->where('cab.tipo_comp', '!=', 5)->where('cab.numerotipo', '!=', 916))
+                ->orderBy('cab.tipo_comp')
+                ->orderBy('cab.numerotipo')
+                ->get()
+                ->map(fn (object $row): array => (array) $row)
+                ->all();
             /*
              * With no matching line the sum is NULL, which the legacy
              * `== '0'` did not take as zero.
              */
             $rows = array_values(array_filter($rows, fn (array $row): bool => $row['credit'] !== null && (float) $row['credit'] == 0));
         } else {
-            $rows = Query::select(
-                $this->entity,
-                "SELECT cab.tipo_comp, cab.numerotipo, cab.fecha, cab.concepto, cab.total_debito, cab.total_credito
-                   FROM comprobante_cab cab
-                  WHERE cab.fecha BETWEEN ? AND ?{$voucherTypeFilter} AND cab.estado = '1'
-                    AND NOT EXISTS (SELECT * FROM comprobante_det det WHERE cab.numerotipo = det.numerotipo AND cab.tipo_comp = det.tipo_comp)
-                    AND cab.concepto NOT LIKE ?{$receipt916Filter}
-                  ORDER BY cab.tipo_comp, cab.numerotipo",
-                $parameters,
-            );
+            $rows = $this->db->table('comprobante_cab as cab')
+                ->select('cab.tipo_comp', 'cab.numerotipo', 'cab.fecha', 'cab.concepto', 'cab.total_debito', 'cab.total_credito')
+                ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+                ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('cab.tipo_comp', $criteria->voucherType))
+                ->where('cab.estado', '1')
+                ->whereNotExists(function (Builder $query): void {
+                    $query->from('comprobante_det as det')
+                        ->whereColumn('cab.numerotipo', 'det.numerotipo')
+                        ->whereColumn('cab.tipo_comp', 'det.tipo_comp');
+                })
+                ->where('cab.concepto', 'not like', self::NO_POSTING_NEEDED)
+                ->when($criteria->excludesReceipt916, fn (Builder $query): Builder => $query->where('cab.tipo_comp', '!=', 5)->where('cab.numerotipo', '!=', 916))
+                ->orderBy('cab.tipo_comp')
+                ->orderBy('cab.numerotipo')
+                ->get()
+                ->map(fn (object $row): array => (array) $row)
+                ->all();
         }
 
         return array_map(function (array $row): ComprobantesSinContabilizacionEntry {

@@ -77,7 +77,7 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new ComprobantesDescuadradosCalculator(Database::mysqli()))->voucherTypes(),
+            'tipos' => (new ComprobantesDescuadradosCalculator(Database::connection()))->voucherTypes(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
@@ -97,7 +97,7 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new ComprobantesDescuadradosCentroCostoCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new ComprobantesDescuadradosCentroCostoCalculator(Database::connection()))->calculate($criteria);
         $report = $this->withFormatted($result->toArray(), self::TOTALS);
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $this->respond(['status' => true, 'data' => $report]);
@@ -120,11 +120,11 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new ComprobantesDescuadradosCentroCostoCalculator($connection);
+        $calculator = new ComprobantesDescuadradosCentroCostoCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::UnbalancedByCostCenter,
-            ComprobanteStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, (new ComprobantesDescuadradosCalculator($connection))->voucherTypes()),
+            ComprobanteStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, (new ComprobantesDescuadradosCalculator(Database::connection()))->voucherTypes()),
             $calculator->calculate($criteria)->toArray(),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),

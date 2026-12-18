@@ -81,8 +81,7 @@ class ReflejarReciboCajaController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $connection = Database::mysqli();
-        $repository = new ReciboReflejadoRepository($connection);
+        $repository = new ReciboReflejadoRepository(Database::connection());
         $latest = $repository->latestNumber();
         $number = (int) ($_POST['recibo'] ?? 0);
         $number = $number > 0 ? $number : (int) $latest;
@@ -109,7 +108,7 @@ class ReflejarReciboCajaController extends Controller
         $connection = Database::mysqli();
         $number = (int) ($_POST['recibo'] ?? 0);
         $userFiscalYear = $this->userFiscalYear();
-        $receipt = (new ReciboReflejadoRepository($connection))->find($number, $userFiscalYear);
+        $receipt = (new ReciboReflejadoRepository(Database::connection()))->find($number, $userFiscalYear);
         if ($receipt === null) {
             $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe."]);
         }
@@ -134,7 +133,7 @@ class ReflejarReciboCajaController extends Controller
         $this->requirePermission();
 
         $connection = Database::mysqli();
-        $receipt = (new ReciboReflejadoRepository($connection))->find((int) ($_POST['recibo'] ?? 0), $this->userFiscalYear());
+        $receipt = (new ReciboReflejadoRepository(Database::connection()))->find((int) ($_POST['recibo'] ?? 0), $this->userFiscalYear());
         if ($receipt === null) {
             http_response_code(404);
             die();

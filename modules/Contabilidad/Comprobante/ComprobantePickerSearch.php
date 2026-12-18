@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\Comprobante;
 
 use App\Pagination;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * The account and third party pickers of the voucher screens: one page of
@@ -14,7 +14,7 @@ use mysqli;
  */
 final class ComprobantePickerSearch
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -27,21 +27,19 @@ final class ComprobantePickerSearch
      */
     public function accounts(string $term, ?int $perPage, int $page): array
     {
-        $where = "estado = 'S'";
-        $parameters = [];
-        if ($term !== '') {
-            $where .= ' AND (cuenta LIKE ? OR nombre LIKE ?)';
-            $parameters = ['%'.$term.'%', '%'.strtoupper($term).'%'];
-        }
+        $matches = fn (): Builder => $this->db->table('cuentasnicsp')
+            ->where('estado', 'S')
+            ->when($term !== '', fn (Builder $query): Builder => $query->where(
+                fn (Builder $match): Builder => $match->where('cuenta', 'like', '%'.$term.'%')->orWhere('nombre', 'like', '%'.strtoupper($term).'%'),
+            ));
 
-        $total = (int) Query::select($this->connection, "SELECT COUNT(*) AS total FROM cuentasnicsp WHERE {$where}", $parameters)[0]['total'];
+        $total = (int) $matches()->selectRaw('COUNT(*) AS total')->get()->first()->total;
         $pagination = new Pagination($total, $page, $perPage);
 
-        $rows = Query::select(
-            $this->connection,
-            "SELECT cuenta, nombre, naturaleza, tipo FROM cuentasnicsp WHERE {$where} ORDER BY cuenta{$this->limit($pagination)}",
-            $parameters,
-        );
+        $rows = $this->limit($matches()->select('cuenta', 'nombre', 'naturaleza', 'tipo')->orderBy('cuenta'), $pagination)
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return [
             'rows' => array_map(
@@ -67,20 +65,22 @@ final class ComprobantePickerSearch
      */
     public function thirdParties(string $term, ?int $perPage, int $page): array
     {
-        $where = "cedulanit LIKE ? OR CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE ?";
-        $parameters = [$term.'%', '%'.$term.'%'];
+        $matches = fn (): Builder => $this->db->table('terceros')
+            ->where('cedulanit', 'like', $term.'%')
+            ->orWhereRaw("CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE ?", ['%'.$term.'%']);
 
-        $total = (int) Query::select($this->connection, "SELECT COUNT(*) AS total FROM terceros WHERE {$where}", $parameters)[0]['total'];
+        $total = (int) $matches()->selectRaw('COUNT(*) AS total')->get()->first()->total;
         $pagination = new Pagination($total, $page, $perPage);
 
-        $rows = Query::select(
-            $this->connection,
-            "SELECT cedulanit, CASE WHEN razonsocial IS NULL OR razonsocial = ''
+        $rows = $this->limit(
+            $matches()->select('cedulanit')->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)
-                    ELSE razonsocial END AS nombre
-               FROM terceros WHERE {$where}{$this->limit($pagination)}",
-            $parameters,
-        );
+                    ELSE razonsocial END AS nombre"),
+            $pagination,
+        )
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return [
             'rows' => array_map(
@@ -91,8 +91,8 @@ final class ComprobantePickerSearch
         ];
     }
 
-    private function limit(Pagination $pagination): string
+    private function limit(Builder $query, Pagination $pagination): Builder
     {
-        return $pagination->perPage === null ? '' : " LIMIT {$pagination->offset()}, {$pagination->perPage}";
+        return $pagination->perPage === null ? $query : $query->offset($pagination->offset())->limit($pagination->perPage);
     }
 }

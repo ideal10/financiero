@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * Reads the months (`meses`) the legacy screens offered in their month
@@ -13,7 +12,7 @@ use mysqli;
  */
 final class MesRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -25,9 +24,11 @@ final class MesRepository
      */
     public function active(): array
     {
-        return array_map(
-            fn (array $row): array => ['number' => (int) $row['id'], 'name' => trim((string) $row['nombre'])],
-            Query::select($this->connection, "SELECT id, nombre FROM meses WHERE estado = 'S'"),
-        );
+        return $this->db->table('meses')
+            ->select('id', 'nombre')
+            ->where('estado', 'S')
+            ->get()
+            ->map(fn (object $row): array => ['number' => (int) $row->id, 'name' => trim((string) $row->nombre)])
+            ->all();
     }
 }

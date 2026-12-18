@@ -174,7 +174,9 @@ final class ComprobantesDescuadradosCentroCostoCalculatorTest extends TestCase
 
     private function calculate(ComprobantesDescuadradosCriteria $criteria, ?mysqli $con = null): ComprobantesDescuadradosCentroCostoResult
     {
-        return (new ComprobantesDescuadradosCentroCostoCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new ComprobantesDescuadradosCentroCostoCalculator($this->throwawayConnection()))->calculate($criteria);
     }
 
     /**

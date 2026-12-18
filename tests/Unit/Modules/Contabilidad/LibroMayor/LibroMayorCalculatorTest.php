@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\LibroMayor;
 
+use Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator;
 use Modules\Contabilidad\LibroMayor\LibroMayorCalculator;
 use Modules\Contabilidad\LibroMayor\LibroMayorCriteria;
 use Modules\Contabilidad\LibroMayor\LibroMayorLine;
@@ -190,12 +191,17 @@ final class LibroMayorCalculatorTest extends TestCase
 
     public function test_it_reads_the_active_levels(): void
     {
-        $this->assertSame([1 => 1, 2 => 2, 3 => 4, 4 => 6, 5 => 9], (new LibroMayorCalculator($this->database()))->levels());
+        $this->assertSame([1 => 1, 2 => 2, 3 => 4, 4 => 6, 5 => 9], $this->libroMayor($this->database())->levels());
     }
 
     private function calculate(LibroMayorCriteria $criteria, ?mysqli $con = null): LibroMayorResult
     {
-        return (new LibroMayorCalculator($con ?? $this->database()))->calculate($criteria);
+        return $this->libroMayor($con ?? $this->database())->calculate($criteria);
+    }
+
+    private function libroMayor(mysqli $con): LibroMayorCalculator
+    {
+        return new LibroMayorCalculator($this->throwawayConnection(), new BalancePruebaCalculator($con));
     }
 
     private function line(LibroMayorResult $result, string $code): LibroMayorLine

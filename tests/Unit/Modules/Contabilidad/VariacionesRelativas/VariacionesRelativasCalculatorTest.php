@@ -198,7 +198,7 @@ final class VariacionesRelativasCalculatorTest extends TestCase
 
     private function calculate(mysqli $con): VariacionesRelativasResult
     {
-        return (new VariacionesRelativasCalculator($con))->calculate(new VariacionesRelativasCriteria(2026, new PeriodoChip(2, self::QUARTER, 'Abr-Jun')));
+        return (new VariacionesRelativasCalculator($this->throwawayConnection()))->calculate(new VariacionesRelativasCriteria(2026, new PeriodoChip(2, self::QUARTER, 'Abr-Jun')));
     }
 
     /**

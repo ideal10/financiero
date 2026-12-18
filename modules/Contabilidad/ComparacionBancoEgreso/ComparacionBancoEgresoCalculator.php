@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionBancoEgreso;
 
+use Illuminate\Database\Connection;
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the Comparar valor banco - egreso neto report with the queries of
@@ -41,9 +40,9 @@ final class ComparacionBancoEgresoCalculator
 
     private readonly TipoComprobanteCatalog $catalog;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     /**
@@ -51,13 +50,14 @@ final class ComparacionBancoEgresoCalculator
      */
     public function calculate(ComparacionBancoEgresoCriteria $criteria): array
     {
-        $disbursements = Query::select(
-            $this->entity,
-            "SELECT T.id_egreso, T.valorpago, T.estado, T.concepto, T.fecha, T.id_orden
-               FROM tesoegresos T
-              WHERE T.tipo_mov = '201' AND T.fecha >= ? AND T.fecha <= ?",
-            [$criteria->dateFrom, $criteria->dateTo],
-        );
+        $disbursements = $this->db->table('tesoegresos as T')
+            ->select('T.id_egreso', 'T.valorpago', 'T.estado', 'T.concepto', 'T.fecha', 'T.id_orden')
+            ->where('T.tipo_mov', '201')
+            ->where('T.fecha', '>=', $criteria->dateFrom)
+            ->where('T.fecha', '<=', $criteria->dateTo)
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return array_map(fn (array $row): ComparacionBancoEgresoEntry => $this->entry($row), $disbursements);
     }
@@ -71,14 +71,18 @@ final class ComparacionBancoEgresoCalculator
         $disbursementStatus = (string) $disbursement['estado'];
         $paymentMethod = $this->isWithoutFunds((string) $disbursement['id_orden']) ? 'SSF' : 'CSF';
 
-        $voucher = Query::select(
-            $this->entity,
-            "SELECT C.numerotipo, SUM(C.valcredito) AS credit, C.cuenta, C.tipo_comp, CB.estado
-               FROM comprobante_det C, comprobante_cab CB
-              WHERE C.numerotipo = ? AND C.tipo_comp = ? AND C.numerotipo = CB.numerotipo AND C.tipo_comp = CB.tipo_comp
-                AND LEFT(cuenta, 2) = '11'",
-            [$disbursementId, self::DISBURSEMENT_VOUCHER_TYPE],
-        )[0] ?? [];
+        $voucher = (array) $this->db->query()
+            ->fromRaw('comprobante_det C, comprobante_cab CB')
+            ->select('C.numerotipo')
+            ->selectRaw('SUM(C.valcredito) AS credit')
+            ->addSelect('C.cuenta', 'C.tipo_comp', 'CB.estado')
+            ->where('C.numerotipo', $disbursementId)
+            ->where('C.tipo_comp', self::DISBURSEMENT_VOUCHER_TYPE)
+            ->whereColumn('C.numerotipo', 'CB.numerotipo')
+            ->whereColumn('C.tipo_comp', 'CB.tipo_comp')
+            ->whereRaw("LEFT(cuenta, 2) = '11'")
+            ->get()
+            ->first();
 
         $treasuryAmount = round((float) $disbursement['valorpago'], 2);
         $accountingAmount = round((float) ($voucher['credit'] ?? 0), 2);
@@ -129,11 +133,12 @@ final class ComparacionBancoEgresoCalculator
      */
     private function isWithoutFunds(string $paymentOrderId): bool
     {
-        $paymentMethod = Query::select(
-            $this->entity,
-            'SELECT medio_pago FROM tesoordenpago WHERE id_orden = ?',
-            [$paymentOrderId],
-        )[0]['medio_pago'] ?? null;
+        $paymentMethod = $this->db->table('tesoordenpago')
+            ->select('medio_pago')
+            ->where('id_orden', $paymentOrderId)
+            ->get()
+            ->first()
+            ?->medio_pago;
 
         return is_numeric($paymentMethod) && (float) $paymentMethod == self::WITHOUT_FUNDS;
     }

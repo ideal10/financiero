@@ -82,7 +82,7 @@ class CuentasNoExistentesController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new IntegridadComprobantesCalculator(Database::mysqli()))->unknownAccounts($dateFrom, $dateTo);
+        $result = (new IntegridadComprobantesCalculator(Database::connection()))->unknownAccounts($dateFrom, $dateTo);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
@@ -103,7 +103,7 @@ class CuentasNoExistentesController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new IntegridadComprobantesCalculator($connection);
+        $calculator = new IntegridadComprobantesCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::UnknownAccounts,

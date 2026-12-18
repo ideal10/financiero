@@ -36,7 +36,7 @@ final class PlantillaComprobanteTest extends TestCase
             ['240501001', '1001', '01', 'Cuenta por pagar', null, '1500.76'],
         ], null, 'A4', true);
 
-        $lines = PlantillaComprobante::read($sheet, new ComprobanteNames($this->database()), fn (string $text): string => strtoupper(trim($text)));
+        $lines = PlantillaComprobante::read($sheet, $this->names(), fn (string $text): string => strtoupper(trim($text)));
 
         $this->assertEquals([
             new ComprobanteLine('110505001', '1001', '01', 'PAGO   DE CAJA', '1500.76', '0', 'CAJA PRINCIPAL', 'ANA PEREZ', 'CENTRAL'),
@@ -46,7 +46,7 @@ final class PlantillaComprobanteTest extends TestCase
 
     public function test_the_first_unknown_code_refuses_the_template_with_its_row(): void
     {
-        $names = new ComprobanteNames($this->database());
+        $names = $this->names();
         $cases = [
             [[1105, 1001, '01', 'MAYOR', 10, 0], 'La cuenta 1105 en la fila 4 no existe'],
             [[110505001, 2002, '01', 'X', 10, 0], 'El tercero 2002 en la fila 4 no existe'],
@@ -63,7 +63,14 @@ final class PlantillaComprobanteTest extends TestCase
 
     public function test_an_empty_template_gives_no_lines(): void
     {
-        $this->assertSame([], PlantillaComprobante::read(PlantillaComprobante::build()->getActiveSheet(), new ComprobanteNames($this->database()), fn (string $text): string => $text));
+        $this->assertSame([], PlantillaComprobante::read(PlantillaComprobante::build()->getActiveSheet(), $this->names(), fn (string $text): string => $text));
+    }
+
+    private function names(): ComprobanteNames
+    {
+        $this->database();
+
+        return new ComprobanteNames($this->throwawayConnection());
     }
 
     private function database(): mysqli

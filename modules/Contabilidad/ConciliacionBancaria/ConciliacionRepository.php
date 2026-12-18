@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\ConciliacionBancaria;
 
 use App\Pdf\Signatory;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * What the Conciliación bancaria screen reads and writes around the
@@ -27,7 +27,7 @@ final class ConciliacionRepository
     /** What a date the database cannot read is stored as, as MySQL did with the legacy values. */
     private const string ZERO_DATE = '0000-00-00';
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -39,12 +39,12 @@ final class ConciliacionRepository
      */
     public function bankAccounts(): array
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT nic.cuenta, nic.nombre, ban.ncuentaban
-               FROM cuentasnicsp nic
-              INNER JOIN tesobancosctas AS ban ON ban.cuenta = nic.cuenta
-              WHERE nic.tipo = 'Auxiliar' AND nic.estado = 'S'",
+        $rows = $this->rows(
+            $this->db->table('cuentasnicsp as nic')
+                ->select('nic.cuenta', 'nic.nombre', 'ban.ncuentaban')
+                ->join('tesobancosctas as ban', 'ban.cuenta', '=', 'nic.cuenta')
+                ->where('nic.tipo', 'Auxiliar')
+                ->where('nic.estado', 'S'),
         );
 
         return array_map(fn (array $row): array => [
@@ -63,18 +63,12 @@ final class ConciliacionRepository
      */
     public function notes(string $account, string $noteType, string $voucherType = '', string $voucherNumber = ''): array
     {
-        $rows = $noteType === 'D'
-            ? Query::select(
-                $this->entity,
-                "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros
-                  WHERE cuenta = ? AND num_comprobante = ? AND tipo_comprobante = ? AND tiponota = 'D'",
-                [$account, $voucherNumber, $voucherType],
-            )
-            : Query::select(
-                $this->entity,
-                "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = ? AND tiponota = 'G'",
-                [$account],
-            );
+        $query = $this->db->table('conciliacion_registros')
+            ->select('id', 'nota', 'debito', 'credito', 'fechaaux')
+            ->where('cuenta', $account);
+        $rows = $this->rows($noteType === 'D'
+            ? $query->where('num_comprobante', $voucherNumber)->where('tipo_comprobante', $voucherType)->where('tiponota', 'D')
+            : $query->where('tiponota', 'G'));
 
         return array_map(fn (array $row): array => [
             'id' => (int) $row['id'],
@@ -93,11 +87,11 @@ final class ConciliacionRepository
      */
     public function allNotes(string $account): array
     {
-        $rows = Query::select(
-            $this->entity,
-            'SELECT num_comprobante, nom_comprobante, nota, tiponota, debito, credito, fechaaux
-               FROM conciliacion_registros WHERE cuenta = ? ORDER BY tiponota DESC',
-            [$account],
+        $rows = $this->rows(
+            $this->db->table('conciliacion_registros')
+                ->select('num_comprobante', 'nom_comprobante', 'nota', 'tiponota', 'debito', 'credito', 'fechaaux')
+                ->where('cuenta', $account)
+                ->orderByDesc('tiponota'),
         );
 
         return array_map(fn (array $row): array => [
@@ -131,22 +125,24 @@ final class ConciliacionRepository
         float $value,
         string $auxiliaryDate,
     ): int {
-        Query::execute(
-            $this->entity,
-            "INSERT INTO conciliacion_registros (tipo_comprobante, fecha, cuenta, num_comprobante, nom_comprobante, nota, estado, tiponota, debito, credito, fechaaux)
-             VALUES (?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?)",
-            [
-                (int) $voucherType, self::storedDate($date), $account, (int) $voucherNumber, $voucherName, $note, $noteType,
-                $movement === 'debito' ? $value : 0.0, $movement === 'debito' ? 0.0 : $value, self::storedDate($auxiliaryDate),
-            ],
-        );
-
-        return (int) $this->entity->insert_id;
+        return (int) $this->db->table('conciliacion_registros')->insertGetId([
+            'tipo_comprobante' => (int) $voucherType,
+            'fecha' => self::storedDate($date),
+            'cuenta' => $account,
+            'num_comprobante' => (int) $voucherNumber,
+            'nom_comprobante' => $voucherName,
+            'nota' => $note,
+            'estado' => 'S',
+            'tiponota' => $noteType,
+            'debito' => $movement === 'debito' ? $value : 0.0,
+            'credito' => $movement === 'debito' ? 0.0 : $value,
+            'fechaaux' => self::storedDate($auxiliaryDate),
+        ]);
     }
 
     public function deleteNote(int $id): void
     {
-        Query::execute($this->entity, 'DELETE FROM conciliacion_registros WHERE id = ?', [$id]);
+        $this->db->table('conciliacion_registros')->where('id', $id)->delete();
     }
 
     /**
@@ -155,11 +151,15 @@ final class ConciliacionRepository
      */
     public function latestStatementFile(string $account, string $dateFrom, string $dateTo): string
     {
-        $row = Query::select(
-            $this->entity,
-            "SELECT archivo FROM cont_extractos_conciliacion
-              WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' ORDER BY id DESC LIMIT 1",
-            [$account, $dateFrom, $dateTo],
+        $row = $this->rows(
+            $this->db->table('cont_extractos_conciliacion')
+                ->select('archivo')
+                ->where('cuenta', $account)
+                ->where('fechaini', $dateFrom)
+                ->where('fechafin', $dateTo)
+                ->where('estado', 'S')
+                ->orderByDesc('id')
+                ->limit(1),
         )[0] ?? null;
 
         return (string) ($row['archivo'] ?? '');
@@ -173,11 +173,14 @@ final class ConciliacionRepository
      */
     public function statements(string $account, string $dateFrom, string $dateTo): array
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT id, archivo, saldo, usuario, creado FROM cont_extractos_conciliacion
-              WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' ORDER BY id DESC",
-            [$account, $dateFrom, $dateTo],
+        $rows = $this->rows(
+            $this->db->table('cont_extractos_conciliacion')
+                ->select('id', 'archivo', 'saldo', 'usuario', 'creado')
+                ->where('cuenta', $account)
+                ->where('fechaini', $dateFrom)
+                ->where('fechafin', $dateTo)
+                ->where('estado', 'S')
+                ->orderByDesc('id'),
         );
 
         return array_map(fn (array $row): array => [
@@ -198,7 +201,7 @@ final class ConciliacionRepository
      */
     public function statementPeriod(int $id): ?array
     {
-        $row = Query::select($this->entity, 'SELECT cuenta, fechaini, fechafin FROM cont_extractos_conciliacion WHERE id = ? LIMIT 1', [$id])[0] ?? null;
+        $row = $this->rows($this->db->table('cont_extractos_conciliacion')->select('cuenta', 'fechaini', 'fechafin')->where('id', $id)->limit(1))[0] ?? null;
 
         return $row === null ? null : [
             'account' => (string) $row['cuenta'],
@@ -209,7 +212,7 @@ final class ConciliacionRepository
 
     public function deleteStatement(int $id): void
     {
-        Query::execute($this->entity, 'DELETE FROM cont_extractos_conciliacion WHERE id = ?', [$id]);
+        $this->db->table('cont_extractos_conciliacion')->where('id', $id)->delete();
     }
 
     /**
@@ -232,28 +235,39 @@ final class ConciliacionRepository
         string $userDocument,
         string $today,
     ): void {
-        $nextId = (int) (Query::select($this->entity, 'SELECT MAX(CONVERT(id, INT)) AS id FROM cont_extractos_conciliacion')[0]['id'] ?? 0) + 1;
+        $nextId = (int) ($this->rows($this->db->table('cont_extractos_conciliacion')->selectRaw('MAX(CONVERT(id, INT)) AS id'))[0]['id'] ?? 0) + 1;
 
-        Query::execute(
-            $this->entity,
-            "UPDATE cont_extractos_conciliacion SET estado = 'N' WHERE cuenta = ? AND fechaini >= ? AND fechafin <= ?",
-            [$account, $dateFrom, $dateTo],
-        );
-        Query::execute(
-            $this->entity,
-            "INSERT INTO cont_extractos_conciliacion (id, cuenta, archivo, saldo, fechaini, fechafin, usuario, creado, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'S')",
-            [$nextId, $account, $file, $statementBalance, $dateFrom, $dateTo, $userDocument, $today],
-        );
-        Query::execute(
-            $this->entity,
-            'DELETE FROM conciliacion_cab WHERE cuenta = ? AND periodo1 = ? AND periodo2 = ?',
-            [$account, $dateFrom, $dateTo],
-        );
-        Query::execute(
-            $this->entity,
-            'INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [$account, $statementBalance, $calculatedBalance, $difference, $today, substr($today, 0, 4), $dateFrom, $dateTo],
-        );
+        $this->db->table('cont_extractos_conciliacion')
+            ->where('cuenta', $account)
+            ->where('fechaini', '>=', $dateFrom)
+            ->where('fechafin', '<=', $dateTo)
+            ->update(['estado' => 'N']);
+        $this->db->table('cont_extractos_conciliacion')->insert([
+            'id' => $nextId,
+            'cuenta' => $account,
+            'archivo' => $file,
+            'saldo' => $statementBalance,
+            'fechaini' => $dateFrom,
+            'fechafin' => $dateTo,
+            'usuario' => $userDocument,
+            'creado' => $today,
+            'estado' => 'S',
+        ]);
+        $this->db->table('conciliacion_cab')
+            ->where('cuenta', $account)
+            ->where('periodo1', $dateFrom)
+            ->where('periodo2', $dateTo)
+            ->delete();
+        $this->db->table('conciliacion_cab')->insert([
+            'cuenta' => $account,
+            'extractobanc' => $statementBalance,
+            'extractocalc' => $calculatedBalance,
+            'diferencia' => $difference,
+            'fecha' => $today,
+            'vigencia' => substr($today, 0, 4),
+            'periodo1' => $dateFrom,
+            'periodo2' => $dateTo,
+        ]);
     }
 
     /**
@@ -263,10 +277,11 @@ final class ConciliacionRepository
      */
     public function signatories(): array
     {
-        $rows = Query::select(
-            $this->entity,
-            "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = ? AND estado = 'S'",
-            [self::SIGNATURE_SET],
+        $rows = $this->rows(
+            $this->db->table('firmaspdf_det')
+                ->select('funcionario', 'nomcargo')
+                ->where('idfirmas', self::SIGNATURE_SET)
+                ->where('estado', 'S'),
         );
 
         return array_map(fn (array $row): Signatory => new Signatory((string) $row['funcionario'], (string) $row['nomcargo']), $rows);
@@ -277,7 +292,7 @@ final class ConciliacionRepository
      */
     public function userName(string $document): string
     {
-        $row = Query::select($this->entity, 'SELECT nom_usu FROM usuarios WHERE cc_usu = ? LIMIT 1', [$document])[0] ?? null;
+        $row = $this->rows($this->db->table('usuarios')->select('nom_usu')->where('cc_usu', $document)->limit(1))[0] ?? null;
 
         return (string) ($row['nom_usu'] ?? '');
     }
@@ -288,16 +303,24 @@ final class ConciliacionRepository
      */
     private function thirdPartyName(string $document): string
     {
-        $row = Query::select(
-            $this->entity,
-            "SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
+        $row = $this->rows(
+            $this->db->table('terceros')
+                ->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = ''
                          THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)
-                         ELSE razonsocial END AS nombre
-               FROM terceros WHERE cedulanit LIKE ? LIMIT 1",
-            [$document.'%'],
+                         ELSE razonsocial END AS nombre")
+                ->where('cedulanit', 'like', $document.'%')
+                ->limit(1),
         )[0] ?? null;
 
         return $row === null ? '' : (string) preg_replace('/\s+/', ' ', trim((string) $row['nombre']));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 
     private static function storedDate(string $date): string

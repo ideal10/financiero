@@ -19,7 +19,7 @@ final class CuentaSearchTest extends TestCase
         $con->query("INSERT INTO cuentasnicsp VALUES ('1110', 'DEPOSITOS', 'Mayor', 'S'), ('111005001', 'BANCO UNO ', 'Auxiliar', 'S'),
             ('111005002', 'BANCO VIEJO', 'Auxiliar', 'N'), ('2110', 'CUENTAS BANCO', 'Mayor', 'S')");
 
-        $search = new CuentaSearch($con);
+        $search = new CuentaSearch($this->throwawayConnection());
 
         $this->assertSame(['1110', '111005001'], array_column($search->search('1110'), 'code'));
         $this->assertSame(['111005001', '2110'], array_column($search->search('banco'), 'code'));
@@ -34,7 +34,7 @@ final class CuentaSearchTest extends TestCase
             ('110501001', 'CAJA PRINCIPAL', 'Auxiliar', 'S'), ('1110', 'DEPOSITOS', 'Mayor', 'S'), ('111005', 'CUENTA CORRIENTE', 'Mayor', 'S'),
             ('111005001', 'BANCO UNO', 'Auxiliar', 'S'), ('111005002', 'BANCO VIEJO', 'Auxiliar', 'N'), ('1120', 'FONDOS SIN AUXILIARES', 'Mayor', 'S'),
             ('2', 'PASIVO', 'Mayor', 'S'), ('2110', 'CUENTAS BANCO', 'Mayor', 'S')");
-        $search = new CuentaSearch($con);
+        $search = new CuentaSearch($this->throwawayConnection());
 
         $this->assertSame(['1', '11', '1105', '110501001', '1110', '111005', '111005001'], array_column($search->searchAuxiliaryWithParents(''), 'code'));
         $this->assertSame(['1', '11', '1110', '111005', '111005001'], array_column($search->searchAuxiliaryWithParents('banco'), 'code'));
@@ -51,7 +51,7 @@ final class CuentaSearchTest extends TestCase
         $rows = implode(', ', array_map(fn (int $i): string => "('".(100000 + $i)."', 'CUENTA {$i}', 'Auxiliar', 'S')", range(1, 150)));
         $con->query("INSERT INTO cuentasnicsp VALUES {$rows}, ('999999', 'INACTIVA', 'Auxiliar', 'N')");
 
-        $codes = array_column((new CuentaSearch($con))->search(''), 'code');
+        $codes = array_column((new CuentaSearch($this->throwawayConnection()))->search(''), 'code');
 
         $this->assertCount(150, $codes);
         $this->assertSame('100001', $codes[0]);

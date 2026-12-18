@@ -134,7 +134,7 @@ class LiquidacionBienesServiciosController extends Controller
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
             'retenciones' => $catalog->withholdings(),
             'retenciones_iniciales' => array_map(fn (RetencionLiquidacion $withholding): array => $withholding->toArray(), $catalog->defaultWithholdings()),
         ]);
@@ -182,7 +182,7 @@ class LiquidacionBienesServiciosController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search($this->input('buscar'))]);
     }
 
     /**

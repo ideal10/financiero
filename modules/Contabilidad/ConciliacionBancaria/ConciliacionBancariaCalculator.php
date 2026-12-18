@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ConciliacionBancaria;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 
 /**
  * Builds the Informe Conciliación report with the queries of the legacy
@@ -26,7 +27,7 @@ use mysqli;
  */
 final class ConciliacionBancariaCalculator
 {
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -35,9 +36,12 @@ final class ConciliacionBancariaCalculator
      */
     public function calculate(ConciliacionBancariaCriteria $criteria): array
     {
-        $accounts = Query::select(
-            $this->entity,
-            "SELECT cuenta, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta",
+        $accounts = $this->rows(
+            $this->db->table('cuentasnicsp')
+                ->select('cuenta', 'nombre')
+                ->where('cuenta', 'like', '1110%')
+                ->where(fn (Builder $type): Builder => $type->where('tipo', 'Auxiliar')->orWhere('tipo', 'AUXILIAR'))
+                ->orderBy('cuenta'),
         );
 
         $lines = [];
@@ -68,10 +72,14 @@ final class ConciliacionBancariaCalculator
      */
     private function statementFile(string $account, ConciliacionBancariaCriteria $criteria): string
     {
-        $row = Query::select(
-            $this->entity,
-            "SELECT archivo FROM cont_extractos_conciliacion WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' LIMIT 1",
-            [$account, $criteria->dateFrom, $criteria->dateTo],
+        $row = $this->rows(
+            $this->db->table('cont_extractos_conciliacion')
+                ->select('archivo')
+                ->where('cuenta', $account)
+                ->where('fechaini', $criteria->dateFrom)
+                ->where('fechafin', $criteria->dateTo)
+                ->where('estado', 'S')
+                ->limit(1),
         )[0] ?? null;
 
         return (string) ($row['archivo'] ?? '');
@@ -85,10 +93,13 @@ final class ConciliacionBancariaCalculator
      */
     private function reconciliation(string $account, ConciliacionBancariaCriteria $criteria): ?array
     {
-        $row = Query::select(
-            $this->entity,
-            'SELECT extractobanc, extractocalc FROM conciliacion_cab WHERE cuenta = ? AND periodo1 = ? AND periodo2 = ? LIMIT 1',
-            [$account, $criteria->dateFrom, $criteria->dateTo],
+        $row = $this->rows(
+            $this->db->table('conciliacion_cab')
+                ->select('extractobanc', 'extractocalc')
+                ->where('cuenta', $account)
+                ->where('periodo1', $criteria->dateFrom)
+                ->where('periodo2', $criteria->dateTo)
+                ->limit(1),
         )[0] ?? null;
 
         return $row !== null ? ['extractobanc' => $row['extractobanc'], 'extractocalc' => $row['extractocalc']] : null;
@@ -101,14 +112,13 @@ final class ConciliacionBancariaCalculator
      */
     private function bookBalance(string $account, string $dateTo): float
     {
-        $row = Query::select(
-            $this->entity,
-            "SELECT SUM(det.valdebito) - SUM(det.valcredito) AS balance
-               FROM comprobante_cab AS cab
-              INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
-              WHERE det.cuenta = ? AND cab.fecha BETWEEN '' AND ? AND cab.estado = '1'
-              GROUP BY det.cuenta",
-            [$account, $dateTo],
+        $row = $this->rows(
+            $this->vouchers()
+                ->selectRaw('SUM(det.valdebito) - SUM(det.valcredito) AS balance')
+                ->where('det.cuenta', $account)
+                ->whereBetween('cab.fecha', ['', $dateTo])
+                ->where('cab.estado', '1')
+                ->groupBy('det.cuenta'),
         )[0] ?? null;
 
         return (float) ($row['balance'] ?? 0);
@@ -120,16 +130,32 @@ final class ConciliacionBancariaCalculator
      */
     private function movement(string $account, ConciliacionBancariaCriteria $criteria): float
     {
-        $row = Query::select(
-            $this->entity,
-            "SELECT SUM(det.valdebito) + SUM(det.valcredito) AS movement
-               FROM comprobante_cab AS cab
-              INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
-              WHERE det.cuenta = ? AND cab.fecha BETWEEN ? AND ? AND cab.estado = '1'
-              GROUP BY det.cuenta",
-            [$account, $criteria->dateFrom, $criteria->dateTo],
+        $row = $this->rows(
+            $this->vouchers()
+                ->selectRaw('SUM(det.valdebito) + SUM(det.valcredito) AS movement')
+                ->where('det.cuenta', $account)
+                ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+                ->where('cab.estado', '1')
+                ->groupBy('det.cuenta'),
         )[0] ?? null;
 
         return (float) ($row['movement'] ?? 0);
+    }
+
+    /**
+     * The vouchers (`cab`) joined to their lines (`det`) by type and number.
+     */
+    private function vouchers(): Builder
+    {
+        return $this->db->table('comprobante_cab as cab')
+            ->join('comprobante_det as det', fn (JoinClause $join) => $join->on('det.tipo_comp', '=', 'cab.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 }

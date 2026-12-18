@@ -24,7 +24,7 @@ final class ComprobanteChangesTest extends TestCase
     {
         $con = $this->database();
 
-        $this->assertNull((new ComprobanteChanges($con))->update('100', '16', '9', '2024-05-05', 'NUEVO', $this->balanced()));
+        $this->assertNull((new ComprobanteChanges($con, $this->throwawayConnection()))->update('100', '16', '9', '2024-05-05', 'NUEVO', $this->balanced()));
         $this->assertSame(['2024-05-05', 'NUEVO'], $con->query('SELECT fecha, concepto FROM comprobante_cab WHERE tipo_comp = 16 AND numerotipo = 9')->fetch_row());
         $this->assertSame('2', $con->query('SELECT COUNT(*) FROM comprobante_det')->fetch_row()[0]);
     }
@@ -33,7 +33,7 @@ final class ComprobanteChangesTest extends TestCase
     {
         $con = $this->database();
 
-        $header = (new ComprobanteChanges($con))->create('100', '16', '2024-05-05', 'NUEVO', $this->balanced());
+        $header = (new ComprobanteChanges($con, $this->throwawayConnection()))->create('100', '16', '2024-05-05', 'NUEVO', $this->balanced());
 
         $this->assertInstanceOf(CabeceraComprobante::class, $header);
         $this->assertSame('11', $header->number);
@@ -47,7 +47,7 @@ final class ComprobanteChangesTest extends TestCase
     public function test_a_creation_the_rules_or_the_closed_period_refuse_writes_nothing(): void
     {
         $con = $this->database();
-        $changes = new ComprobanteChanges($con);
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
 
         $this->assertSame(ComprobanteChangeRules::TYPE_NOT_CREATABLE, $changes->create('100', '6', '2024-05-05', 'NUEVO', $this->balanced()));
         $this->assertSame(ComprobanteChangeRules::TYPE_NOT_FOUND, $changes->create('100', '99', '2024-05-05', 'NUEVO', $this->balanced()));
@@ -64,13 +64,13 @@ final class ComprobanteChangesTest extends TestCase
         $con = $this->database();
         $context = new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00');
 
-        (new ComprobanteChanges($con))->create('100', '16', '2024-05-05', 'NUEVO', $this->balanced(), $context);
+        (new ComprobanteChanges($con, $this->throwawayConnection()))->create('100', '16', '2024-05-05', 'NUEVO', $this->balanced(), $context);
         $this->assertSame([['crear', '16-11']], $con->query('SELECT accion, consecutivo FROM auditoria')->fetch_all());
         $this->assertStringContainsString('NOTA', (string) $con->query('SELECT detalle FROM auditoria')->fetch_row()[0]);
 
         $con->query('DROP TABLE auditoria');
         try {
-            (new ComprobanteChanges($con))->create('100', '16', '2024-05-06', 'OTRO', $this->balanced(), $context);
+            (new ComprobanteChanges($con, $this->throwawayConnection()))->create('100', '16', '2024-05-06', 'OTRO', $this->balanced(), $context);
             $this->fail('The creation should have failed.');
         } catch (Throwable) {
         }
@@ -81,7 +81,7 @@ final class ComprobanteChangesTest extends TestCase
     public function test_an_update_the_rules_refuse_writes_nothing(): void
     {
         $con = $this->database();
-        $changes = new ComprobanteChanges($con);
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
 
         $this->assertSame(ComprobanteChangeRules::NOT_EDITABLE, $changes->update('100', '6', '5', '2024-05-05', 'NUEVO', $this->balanced()));
         $this->assertSame(ComprobanteChangeRules::UNBALANCED, $changes->update('100', '16', '9', '2024-05-05', 'NUEVO', [new ComprobanteLine('1', '1', '01', 'X', '5', '0')]));
@@ -96,7 +96,7 @@ final class ComprobanteChangesTest extends TestCase
     public function test_annul_checks_the_stored_voucher(): void
     {
         $con = $this->database();
-        $changes = new ComprobanteChanges($con);
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
 
         $this->assertSame(ComprobanteChangeRules::NOT_EDITABLE, $changes->annul('100', '6', '5'));
         $this->assertNull($changes->annul('100', '16', '9'));
@@ -108,7 +108,7 @@ final class ComprobanteChangesTest extends TestCase
     {
         $con = $this->database();
         $this->seedVoucher($con, 16, 20, '2022-06-30');
-        $changes = new ComprobanteChanges($con);
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
 
         $this->assertSame(ComprobanteChanges::CLOSED_PERIOD, $changes->update('100', '16', '20', '2024-05-05', 'NUEVO', $this->balanced()));
         $this->assertSame(ComprobanteChanges::CLOSED_PERIOD, $changes->annul('100', '16', '20'));
@@ -118,7 +118,7 @@ final class ComprobanteChangesTest extends TestCase
     public function test_changes_are_logged_with_the_audit_context(): void
     {
         $con = $this->database();
-        $changes = new ComprobanteChanges($con);
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
         $context = new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00');
 
         $this->assertNull($changes->update('100', '16', '9', '2024-05-05', 'NUEVO', $this->balanced(), $context));
@@ -138,7 +138,7 @@ final class ComprobanteChangesTest extends TestCase
         $con->query('DROP TABLE auditoria');
 
         try {
-            (new ComprobanteChanges($con))->annul('100', '16', '9', new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00'));
+            (new ComprobanteChanges($con, $this->throwawayConnection()))->annul('100', '16', '9', new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00'));
             $this->fail('The annulment should have failed.');
         } catch (Throwable) {
         }

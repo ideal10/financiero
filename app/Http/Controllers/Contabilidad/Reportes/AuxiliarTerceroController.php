@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCalculator;
 use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCriteria;
@@ -80,8 +81,8 @@ class AuxiliarTerceroController extends Controller
         $thirdParty = trim((string) ($_POST['tercero'] ?? ''));
         $this->respond([
             'status' => true,
-            'centros' => (new CentroCostoRepository($connection))->active(),
-            'nombre_tercero' => $thirdParty === '' ? '' : (new AuxiliarTerceroCalculator($connection))->thirdPartyName($thirdParty),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
+            'nombre_tercero' => $thirdParty === '' ? '' : (new AuxiliarTerceroCalculator(Database::connection(), new LegacyNames($connection)))->thirdPartyName($thirdParty),
         ]);
     }
 
@@ -119,7 +120,7 @@ class AuxiliarTerceroController extends Controller
             die();
         }
         $connection = Database::mysqli();
-        $result = (new AuxiliarTerceroCalculator($connection))->calculate($criteria);
+        $result = (new AuxiliarTerceroCalculator(Database::connection(), new LegacyNames($connection)))->calculate($criteria);
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
         if ((string) ($_POST['formato'] ?? '') === 'pdf') {
@@ -151,7 +152,7 @@ class AuxiliarTerceroController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
@@ -159,7 +160,7 @@ class AuxiliarTerceroController extends Controller
      */
     private function calculate(array $input): AuxiliarTerceroResult
     {
-        return (new AuxiliarTerceroCalculator(Database::mysqli()))->calculate($this->criteria($input));
+        return (new AuxiliarTerceroCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate($this->criteria($input));
     }
 
     /**

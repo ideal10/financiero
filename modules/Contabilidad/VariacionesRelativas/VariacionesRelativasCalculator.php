@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\VariacionesRelativas;
 
 use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosCalculator;
-use App\Query;
 use DateTimeImmutable;
-use mysqli;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Database\QueryException;
 
 /**
  * Builds the Variaciones relativas report as the legacy screen
@@ -54,16 +55,18 @@ final class VariacionesRelativasCalculator
     /** The `nombrecuenta` column of the legacy temporary table. */
     private const int NAME_LENGTH = 100;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
     public function calculate(VariacionesRelativasCriteria $criteria): VariacionesRelativasResult
     {
-        $levels = array_map(
-            fn (array $row): int => (int) $row['posiciones'],
-            Query::select($this->entity, "SELECT posiciones FROM nivelesctas WHERE estado = 'S' ORDER BY id_nivel"),
-        );
+        $levels = $this->db->table('nivelesctas')
+            ->where('estado', 'S')
+            ->orderBy('id_nivel')
+            ->pluck('posiciones')
+            ->map(fn (mixed $positions): int => (int) $positions)
+            ->all();
         if (! isset($levels[self::LEVEL])) {
             /* The legacy queries came out with an empty length and failed. */
             return new VariacionesRelativasResult([]);
@@ -107,7 +110,7 @@ final class VariacionesRelativasCalculator
         return new VariacionesRelativasResult($this->lines(
             $balances,
             $digits,
-            (new NotaCuentaRepository($this->entity))->accountsWithNotes($criteria->fiscalYear, $criteria->period->code),
+            (new NotaCuentaRepository($this->db))->accountsWithNotes($criteria->fiscalYear, $criteria->period->code),
         ));
     }
 
@@ -185,22 +188,9 @@ final class VariacionesRelativasCalculator
      */
     private function periodMovements(int $digits, string $from, string $to): array
     {
-        return $this->amounts(
-            "SELECT DISTINCT SUBSTR(comprobante_det.cuenta, 1, {$digits}) AS account,
-                    CAST(SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito) AS CHAR) AS balance
-               FROM comprobante_det, comprobante_cab
-              WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = 1
-                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101
-                AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp <> 104 AND comprobante_det.tipo_comp <> 13 AND comprobante_det.tipo_comp <> 19
-                AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) >= ? AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) <= ?
-              GROUP BY SUBSTR(comprobante_det.cuenta, 1, {$digits})
-              ORDER BY comprobante_det.cuenta",
-            [$from, $to, self::ACCOUNT_FROM, self::ACCOUNT_TO],
-        );
+        return $this->amounts($this->balances($digits)
+            ->whereBetween('cab.fecha', [$from, $to])
+            ->whereRaw('det.tipo_comp <> 7 AND det.tipo_comp <> 102 AND det.tipo_comp <> 100 AND det.tipo_comp <> 101 AND det.tipo_comp <> 103 AND det.tipo_comp <> 104 AND det.tipo_comp <> 13 AND det.tipo_comp <> 19'));
     }
 
     /**
@@ -211,23 +201,15 @@ final class VariacionesRelativasCalculator
      */
     private function openingBalances(int $digits, string $openingType, array $excludedCostCenters): array
     {
-        $costCenters = str_repeat(' AND comprobante_det.centrocosto <> ?', count($excludedCostCenters));
+        $query = $this->balances($digits)
+            ->where('det.tipo_comp', $openingType)
+            ->where('det.centrocosto', 'like', '%%')
+            ->whereRaw('det.tipo_comp <> 19');
+        foreach ($excludedCostCenters as $costCenter) {
+            $query->where('det.centrocosto', '<>', $costCenter);
+        }
 
-        return $this->amounts(
-            "SELECT DISTINCT SUBSTR(comprobante_det.cuenta, 1, {$digits}) AS account,
-                    CAST(SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito) AS CHAR) AS balance
-               FROM comprobante_det, comprobante_cab
-              WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = 1
-                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp = ?
-                AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) >= ? AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) <= ?
-                AND comprobante_det.centrocosto LIKE '%%' AND comprobante_det.tipo_comp <> 19{$costCenters}
-              GROUP BY SUBSTR(comprobante_det.cuenta, 1, {$digits})
-              ORDER BY comprobante_det.cuenta",
-            [$openingType, self::ACCOUNT_FROM, self::ACCOUNT_TO, ...$excludedCostCenters],
-        );
+        return $this->amounts($query);
     }
 
     /**
@@ -238,39 +220,52 @@ final class VariacionesRelativasCalculator
      */
     private function earlierMovements(int $digits, string $dayBefore, array $excludedCostCenters): array
     {
-        $costCenters = str_repeat(' AND comprobante_det.centrocosto <> ?', count($excludedCostCenters));
+        $query = $this->balances($digits)
+            ->whereRaw('det.tipo_comp <> 100 AND det.tipo_comp <> 101 AND det.tipo_comp <> 103 AND det.tipo_comp <> 102 AND det.tipo_comp <> 104')
+            ->where('det.cuenta', '!=', '')
+            ->whereRaw('det.tipo_comp <> 7 AND det.tipo_comp <> 19');
+        foreach ($excludedCostCenters as $costCenter) {
+            $query->where('det.centrocosto', '<>', $costCenter);
+        }
 
-        return $this->amounts(
-            "SELECT DISTINCT SUBSTR(comprobante_det.cuenta, 1, {$digits}) AS account,
-                    CAST(SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito) AS CHAR) AS balance
-               FROM comprobante_det, comprobante_cab
-              WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = 1
-                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103
-                AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 104
-                AND comprobante_det.cuenta != ''
-                AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 19{$costCenters}
-                AND comprobante_cab.fecha BETWEEN ? AND ?
-                AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) >= ? AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) <= ?
-                AND comprobante_det.centrocosto LIKE '%%'
-              GROUP BY SUBSTR(comprobante_det.cuenta, 1, {$digits})
-              ORDER BY comprobante_det.cuenta",
-            [...$excludedCostCenters, self::PREVIOUS_MOVEMENTS_FROM, $dayBefore, self::ACCOUNT_FROM, self::ACCOUNT_TO],
-        );
+        return $this->amounts($query
+            ->whereBetween('cab.fecha', [self::PREVIOUS_MOVEMENTS_FROM, $dayBefore])
+            ->where('det.centrocosto', 'like', '%%'));
     }
 
     /**
-     * @param  list<int|string>  $parameters
+     * The balance (debits minus credits) of the active vouchers' lines with
+     * an amount, by account cut to the digits of the level, within the
+     * account range and in account order. The caller adds the rest of the
+     * filters. The state is compared with the number 1, as the legacy queries did:
+     * `estado` is text, so compared with the text '1' the database picks
+     * another index and adds the amounts up in another order, which moves
+     * their last digits.
+     */
+    private function balances(int $digits): Builder
+    {
+        $account = "SUBSTR(det.cuenta, 1, {$digits})";
+
+        return $this->db->table('comprobante_det as det')
+            ->join('comprobante_cab as cab', fn (JoinClause $join) => $join->on('cab.tipo_comp', '=', 'det.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'))
+            ->distinct()
+            ->selectRaw("{$account} AS account, CAST(SUM(det.valdebito) - SUM(det.valcredito) AS CHAR) AS balance")
+            ->whereRaw('cab.estado = 1')
+            ->where(fn (Builder $amount): Builder => $amount->where('det.valdebito', '>', 0)->orWhere('det.valcredito', '>', 0))
+            ->whereRaw("{$account} >= ?", [self::ACCOUNT_FROM])
+            ->whereRaw("{$account} <= ?", [self::ACCOUNT_TO])
+            ->groupByRaw($account)
+            ->orderBy('det.cuenta');
+    }
+
+    /**
      * @return list<array{string, float}>
      */
-    private function amounts(string $sql, array $parameters): array
+    private function amounts(Builder $query): array
     {
-        return array_map(
-            fn (array $row): array => [(string) $row['account'], (float) $row['balance']],
-            Query::select($this->entity, $sql, $parameters),
-        );
+        return $query->get()
+            ->map(fn (object $row): array => [(string) $row->account, (float) $row->balance])
+            ->all();
     }
 
     /**
@@ -281,16 +276,18 @@ final class VariacionesRelativasCalculator
      */
     private function chartAccounts(int $digits): array
     {
-        return array_map(
-            fn (array $row): string => (string) $row['cuenta'],
-            Query::select(
-                $this->entity,
-                "SELECT DISTINCT cuenta, tipo FROM cuentasnicsp
-                  WHERE estado = 'S' AND LENGTH(cuenta) = {$digits} AND LEFT(cuenta, {$digits}) >= ? AND LEFT(cuenta, {$digits}) <= ?
-                  GROUP BY cuenta, tipo ORDER BY cuenta",
-                [self::ACCOUNT_FROM, self::ACCOUNT_TO],
-            ),
-        );
+        return $this->db->table('cuentasnicsp')
+            ->distinct()
+            ->select('cuenta', 'tipo')
+            ->where('estado', 'S')
+            ->whereRaw("LENGTH(cuenta) = {$digits}")
+            ->whereRaw("LEFT(cuenta, {$digits}) >= ?", [self::ACCOUNT_FROM])
+            ->whereRaw("LEFT(cuenta, {$digits}) <= ?", [self::ACCOUNT_TO])
+            ->groupBy('cuenta', 'tipo')
+            ->orderBy('cuenta')
+            ->get()
+            ->map(fn (object $row): string => (string) $row->cuenta)
+            ->all();
     }
 
     /**
@@ -302,12 +299,12 @@ final class VariacionesRelativasCalculator
     private function excludedCostCenters(): array
     {
         try {
-            $rows = Query::select($this->entity, "SELECT id_cc FROM centrocosto WHERE entidad = 'N'");
-        } catch (RuntimeException) {
+            $codes = $this->db->table('centrocosto')->where('entidad', 'N')->pluck('id_cc');
+        } catch (QueryException) {
             return [];
         }
 
-        return array_map(fn (array $row): string => (string) $row['id_cc'], $rows);
+        return $codes->map(fn (mixed $code): string => (string) $code)->all();
     }
 
     /**
@@ -315,9 +312,9 @@ final class VariacionesRelativasCalculator
      */
     private function openingVoucherType(): string
     {
-        $row = Query::select($this->entity, 'SELECT codigo FROM tipo_comprobante WHERE codigo = 102')[0] ?? null;
+        $row = (array) $this->db->table('tipo_comprobante')->select('codigo')->whereRaw('codigo = 102')->get()->first();
 
-        return $row !== null && (string) $row['codigo'] !== '' ? '102' : '7';
+        return $row !== [] && (string) $row['codigo'] !== '' ? '102' : '7';
     }
 
     /**
@@ -329,8 +326,8 @@ final class VariacionesRelativasCalculator
     private function accountNames(): array
     {
         $names = [];
-        foreach (Query::select($this->entity, 'SELECT cuenta, nombre FROM cuentasnicsp') as $row) {
-            $names[self::lookupKey((string) $row['cuenta'])] = (string) $row['nombre'];
+        foreach ($this->db->table('cuentasnicsp')->select('cuenta', 'nombre')->get() as $row) {
+            $names[self::lookupKey((string) $row->cuenta)] = (string) $row->nombre;
         }
 
         return $names;

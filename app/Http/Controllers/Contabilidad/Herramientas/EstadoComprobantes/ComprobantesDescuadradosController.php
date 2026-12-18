@@ -74,7 +74,7 @@ class ComprobantesDescuadradosController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new ComprobantesDescuadradosCalculator(Database::mysqli()))->voucherTypes(),
+            'tipos' => (new ComprobantesDescuadradosCalculator(Database::connection()))->voucherTypes(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
@@ -94,7 +94,7 @@ class ComprobantesDescuadradosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new ComprobantesDescuadradosCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new ComprobantesDescuadradosCalculator(Database::connection()))->calculate($criteria);
         $report = $this->withFormatted($result->toArray(), self::TOTALS);
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $this->respond(['status' => true, 'data' => $report]);
@@ -117,7 +117,7 @@ class ComprobantesDescuadradosController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new ComprobantesDescuadradosCalculator($connection);
+        $calculator = new ComprobantesDescuadradosCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::Unbalanced,

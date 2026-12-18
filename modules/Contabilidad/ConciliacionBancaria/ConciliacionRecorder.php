@@ -8,8 +8,7 @@ use App\Audit\AuditAction;
 use App\Audit\AuditContext;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * Saves a bank account's reconciliation as the legacy screen did
@@ -25,14 +24,16 @@ use mysqli;
  *   again with the debit and credit the screen sent, through the period's
  *   end or the end it already had.
  *
- * As on the legacy screen there is no transaction.
+ * As on the legacy screen there is no transaction. The audit log (`auditoria`)
+ * is written through the AuditLog it is given, which keeps its own mysqli
+ * connection.
  */
 final class ConciliacionRecorder
 {
     /** The `cont_funciones` row of the bank reconciliation. */
     private const int LEGACY_FUNCTION = 7;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly AuditLog $auditLog)
     {
     }
 
@@ -59,42 +60,56 @@ final class ConciliacionRecorder
         [$from, $to] = $criteria->savedPeriod();
         $year = substr($today, 0, 4);
 
-        Query::execute(
-            $this->entity,
-            'DELETE FROM conciliacion_cab WHERE cuenta = ? AND periodo1 = ? AND periodo2 = ?',
-            [$criteria->account, $from, $to],
-        );
-        Query::execute(
-            $this->entity,
-            'INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [$criteria->account, $statementBalance, $calculatedBalance, $difference, $today, $year, $from, $to],
-        );
-        $headerId = (int) $this->entity->insert_id;
+        $this->db->table('conciliacion_cab')
+            ->where('cuenta', $criteria->account)
+            ->where('periodo1', $from)
+            ->where('periodo2', $to)
+            ->delete();
+        $headerId = (int) $this->db->table('conciliacion_cab')->insertGetId([
+            'cuenta' => $criteria->account,
+            'extractobanc' => $statementBalance,
+            'extractocalc' => $calculatedBalance,
+            'diferencia' => $difference,
+            'fecha' => $today,
+            'vigencia' => $year,
+            'periodo1' => $from,
+            'periodo2' => $to,
+        ]);
 
         if ($context !== null) {
-            (new AuditLog($this->entity))->record(new AuditEntry($context, AuditAction::Create, $functionName, (string) $headerId));
+            $this->auditLog->record(new AuditEntry($context, AuditAction::Create, $functionName, (string) $headerId));
         }
-        Query::execute(
-            $this->entity,
-            "INSERT INTO cont_auditoria (cont_funciones_id, nombre, accion, cedula, usuario, ip, consecutivo) VALUES (?, '', 'Crear', ?, ?, ?, ?)",
-            [self::LEGACY_FUNCTION, $userDocument, $userName, $ipAddress, (string) $headerId],
-        );
+        $this->db->table('cont_auditoria')->insert([
+            'cont_funciones_id' => self::LEGACY_FUNCTION,
+            'nombre' => '',
+            'accion' => 'Crear',
+            'cedula' => $userDocument,
+            'usuario' => $userName,
+            'ip' => $ipAddress,
+            'consecutivo' => (string) $headerId,
+        ]);
 
         foreach ($entries as $entry) {
             if (! $entry->canToggle) {
                 continue;
             }
-            Query::execute(
-                $this->entity,
-                'DELETE FROM conciliacion WHERE id_comp = ? AND cuenta = ? AND periodo2 BETWEEN ? AND ?',
-                [$entry->voucherKey, $criteria->account, $from, $to],
-            );
+            $this->db->table('conciliacion')
+                ->where('id_comp', $entry->voucherKey)
+                ->where('cuenta', $criteria->account)
+                ->whereBetween('periodo2', [$from, $to])
+                ->delete();
             if ($entry->isChecked) {
-                Query::execute(
-                    $this->entity,
-                    'INSERT INTO conciliacion (id_comp, cuenta, id_det, valordeb, valorcred, fecha, vigencia, periodo1, periodo2) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [$entry->voucherKey, $entry->account, $entry->lineId, $entry->debit, $entry->credit, $today, $year, $from, $entry->reconciledThrough !== '' ? $entry->reconciledThrough : $to],
-                );
+                $this->db->table('conciliacion')->insert([
+                    'id_comp' => $entry->voucherKey,
+                    'cuenta' => $entry->account,
+                    'id_det' => $entry->lineId,
+                    'valordeb' => $entry->debit,
+                    'valorcred' => $entry->credit,
+                    'fecha' => $today,
+                    'vigencia' => $year,
+                    'periodo1' => $from,
+                    'periodo2' => $entry->reconciledThrough !== '' ? $entry->reconciledThrough : $to,
+                ]);
             }
         }
 

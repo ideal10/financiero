@@ -77,7 +77,7 @@ class BalancePruebaController extends Controller
         $this->respond([
             'status' => true,
             'niveles' => array_keys((new BalancePruebaCalculator($connection))->levels()),
-            'centros' => (new CentroCostoRepository($connection))->active(ownEntityOnly: true),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(ownEntityOnly: true),
             'externos' => BalancePruebaSource::externalEntities(),
         ]);
     }
@@ -122,7 +122,7 @@ class BalancePruebaController extends Controller
 
         $connection = Database::mysqli();
         $criteria = $request->criteria;
-        $costCenter = $request->externalCode !== '' ? (new CentroCostoRepository($connection))->activeName($request->externalCode) ?? '' : '';
+        $costCenter = $request->externalCode !== '' ? (new CentroCostoRepository(Database::connection()))->activeName($request->externalCode) ?? '' : '';
         $report = BalancePruebaReport::fromResult(
             $result,
             $criteria->accountFrom,
@@ -185,7 +185,7 @@ class BalancePruebaController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

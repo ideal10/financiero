@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\CierreCostos;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the two steps of the Cierre de Costos screen with the queries of
@@ -47,11 +48,8 @@ final class CierreCostosCalculator
     /** The `tercero` column of the legacy temporary table. */
     private const int THIRD_PARTY_LENGTH = 30;
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($connection);
     }
 
     /**
@@ -64,7 +62,7 @@ final class CierreCostosCalculator
     {
         return array_map(
             fn (array $row): ParametroCierreCostos => new ParametroCierreCostos((string) $row['cuentacerrar'], (string) $row['cuentacierre'], (string) $row['cuentatras']),
-            Query::select($this->connection, 'SELECT cuentacerrar, cuentacierre, cuentatras FROM contparametroscierrecostos'),
+            $this->rows($this->db->table('contparametroscierrecostos')->select('cuentacerrar', 'cuentacierre', 'cuentatras')),
         );
     }
 
@@ -74,7 +72,7 @@ final class CierreCostosCalculator
      */
     public function entityNit(): string
     {
-        $rows = Query::select($this->connection, 'SELECT nit FROM configbasica');
+        $rows = $this->rows($this->db->table('configbasica')->select('nit'));
 
         return $rows === [] ? '' : (string) $rows[array_key_last($rows)]['nit'];
     }
@@ -92,18 +90,21 @@ final class CierreCostosCalculator
 
         foreach ($this->parameters() as $parameter) {
             $prefix = $parameter->accountToClose;
-            $rows = Query::select(
-                $this->connection,
-                "SELECT DISTINCT comprobante_det.cuenta, comprobante_det.tercero, SUM(comprobante_det.valdebito) AS debits, SUM(comprobante_det.valcredito) AS credits, comprobante_det.centrocosto
-                   FROM comprobante_cab, comprobante_det
-                  WHERE SUBSTR(comprobante_det.cuenta, 1, ?) BETWEEN ? AND ?
-                    AND comprobante_cab.fecha BETWEEN ? AND ?
-                    AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp
-                    AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                    AND comprobante_cab.estado = '1'
-                  GROUP BY comprobante_det.cuenta, comprobante_det.tercero
-                  ORDER BY comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-                [strlen($prefix), $prefix, $prefix, $criteria->firstDay(), $criteria->lastDay()],
+            $rows = $this->rows(
+                $this->vouchers()
+                    ->distinct()
+                    ->select('comprobante_det.cuenta', 'comprobante_det.tercero')
+                    ->selectRaw('SUM(comprobante_det.valdebito) AS debits, SUM(comprobante_det.valcredito) AS credits')
+                    ->addSelect('comprobante_det.centrocosto')
+                    ->whereRaw('SUBSTR(comprobante_det.cuenta, 1, ?) BETWEEN ? AND ?', [strlen($prefix), $prefix, $prefix])
+                    ->whereBetween('comprobante_cab.fecha', [$criteria->firstDay(), $criteria->lastDay()])
+                    ->where('comprobante_cab.estado', '1')
+                    ->groupBy('comprobante_det.cuenta', 'comprobante_det.tercero')
+                    ->orderBy('comprobante_det.cuenta')
+                    ->orderBy('comprobante_cab.fecha')
+                    ->orderBy('comprobante_cab.tipo_comp')
+                    ->orderBy('comprobante_cab.numerotipo')
+                    ->orderBy('comprobante_det.id_det'),
             );
 
             foreach ($rows as $row) {
@@ -142,18 +143,21 @@ final class CierreCostosCalculator
         $lines = [];
 
         foreach ($this->firstRowPerClosingAccount() as $parameter) {
-            $rows = Query::select(
-                $this->connection,
-                "SELECT DISTINCT comprobante_det.cuenta, SUM(comprobante_det.valdebito) AS debits, SUM(comprobante_det.valcredito) AS credits, comprobante_det.centrocosto
-                   FROM comprobante_cab, comprobante_det
-                  WHERE comprobante_det.cuenta BETWEEN ? AND ?
-                    AND comprobante_cab.fecha BETWEEN ? AND ?
-                    AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp
-                    AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                    AND comprobante_cab.estado = '1'
-                  GROUP BY comprobante_det.cuenta, comprobante_det.centrocosto
-                  ORDER BY comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-                [$parameter->closingAccount, $parameter->closingAccount, $criteria->firstDay(), $criteria->lastDay()],
+            $rows = $this->rows(
+                $this->vouchers()
+                    ->distinct()
+                    ->select('comprobante_det.cuenta')
+                    ->selectRaw('SUM(comprobante_det.valdebito) AS debits, SUM(comprobante_det.valcredito) AS credits')
+                    ->addSelect('comprobante_det.centrocosto')
+                    ->whereBetween('comprobante_det.cuenta', [$parameter->closingAccount, $parameter->closingAccount])
+                    ->whereBetween('comprobante_cab.fecha', [$criteria->firstDay(), $criteria->lastDay()])
+                    ->where('comprobante_cab.estado', '1')
+                    ->groupBy('comprobante_det.cuenta', 'comprobante_det.centrocosto')
+                    ->orderBy('comprobante_det.cuenta')
+                    ->orderBy('comprobante_cab.fecha')
+                    ->orderBy('comprobante_cab.tipo_comp')
+                    ->orderBy('comprobante_cab.numerotipo')
+                    ->orderBy('comprobante_det.id_det'),
             );
 
             foreach ($rows as $row) {
@@ -220,6 +224,24 @@ final class CierreCostosCalculator
             fn (array $group): CierreCostosLine => new CierreCostosLine($group['account'], $group['third_party'], $group['cost_center'], $group['debit'], $group['credit']),
             $groups,
         ));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
+    }
+
+    /**
+     * The vouchers (`comprobante_cab`) joined to their lines
+     * (`comprobante_det`) by type and number, as the legacy comma join did.
+     */
+    private function vouchers(): Builder
+    {
+        return $this->db->table('comprobante_cab')
+            ->join('comprobante_det', fn (JoinClause $join) => $join->on('comprobante_det.tipo_comp', '=', 'comprobante_cab.tipo_comp')->on('comprobante_det.numerotipo', '=', 'comprobante_cab.numerotipo'));
     }
 
     private function line(string $account, string $thirdParty, string $costCenter, float $debit, float $credit): CierreCostosLine

@@ -85,7 +85,7 @@ class CompararBancoEgresoController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new ComparacionBancoEgresoCalculator(Database::mysqli()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $entries = (new ComparacionBancoEgresoCalculator(Database::connection()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionBancoEgresoEntry $entry): array => $entry->toArray(), $entries)]);
     }
 

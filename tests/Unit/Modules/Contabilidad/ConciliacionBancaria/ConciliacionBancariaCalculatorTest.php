@@ -125,7 +125,9 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
      */
     private function calculate(ConciliacionBancariaCriteria $criteria, ?mysqli $con = null): array
     {
-        return (new ConciliacionBancariaCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new ConciliacionBancariaCalculator($this->throwawayConnection()))->calculate($criteria);
     }
 
     /**

@@ -256,7 +256,7 @@ final class DestinoCompraEditorTest extends TestCase
 
     private function editor(mysqli $con): DestinoCompraEditor
     {
-        return new DestinoCompraEditor(new DestinoCompraRepository($con), new RpRepository($con), new DestinoCompraCatalog($con));
+        return new DestinoCompraEditor(new DestinoCompraRepository($con), new RpRepository($this->throwawayConnection()), new DestinoCompraCatalog($this->throwawayConnection()));
     }
 
     private function audit(): AuditContext

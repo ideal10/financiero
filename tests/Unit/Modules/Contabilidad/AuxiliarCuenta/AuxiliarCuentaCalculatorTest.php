@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\AuxiliarCuenta;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaCalculator;
 use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaCriteria;
 use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry;
@@ -143,8 +144,8 @@ final class AuxiliarCuentaCalculatorTest extends TestCase
         $con = $this->database();
         $con->query("INSERT INTO cuentas VALUES ('".self::BANK."', 'NOMBRE PLAN ANTERIOR', 'Auxiliar')");
 
-        $this->assertSame('NOMBRE PLAN ANTERIOR', (new AuxiliarCuentaCalculator($con))->accountName(self::BANK));
-        $this->assertSame('', (new AuxiliarCuentaCalculator($con))->accountName('999'));
+        $this->assertSame('NOMBRE PLAN ANTERIOR', (new AuxiliarCuentaCalculator($this->throwawayConnection(), new LegacyNames($con)))->accountName(self::BANK));
+        $this->assertSame('', (new AuxiliarCuentaCalculator($this->throwawayConnection(), new LegacyNames($con)))->accountName('999'));
     }
 
     public function test_entries_of_the_same_day_follow_the_voucher_type_and_number(): void
@@ -188,7 +189,9 @@ final class AuxiliarCuentaCalculatorTest extends TestCase
 
     private function calculate(AuxiliarCuentaCriteria $criteria, ?mysqli $con = null): AuxiliarCuentaResult
     {
-        return (new AuxiliarCuentaCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new AuxiliarCuentaCalculator($this->throwawayConnection(), new LegacyNames($con)))->calculate($criteria);
     }
 
     /**

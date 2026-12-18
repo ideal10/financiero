@@ -96,7 +96,7 @@ class CompararTesoreriaContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new ComparacionTesoreriaCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $entries = (new ComparacionTesoreriaCalculator(Database::connection()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionTesoreriaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
@@ -129,7 +129,7 @@ class CompararTesoreriaContabilidadController extends Controller
             $source,
             $dateFrom,
             $dateTo,
-            (new ComparacionTesoreriaCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
+            (new ComparacionTesoreriaCalculator(Database::connection()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();

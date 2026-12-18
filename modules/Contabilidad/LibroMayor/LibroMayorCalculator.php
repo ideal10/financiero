@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\LibroMayor;
 
-use Modules\Contabilidad\BalancePrueba\Valor;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator;
-use App\Query;
-use mysqli;
+use Modules\Contabilidad\BalancePrueba\Valor;
 
 /**
  * Computes the Libro mayor y balances exactly as the legacy
@@ -47,13 +48,7 @@ final class LibroMayorCalculator
     /** The legacy temporary table kept account names in a VARCHAR(100). */
     private const int NAME_LENGTH = 100;
 
-    private const string JOIN = 'FROM comprobante_det, comprobante_cab
-                               WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                                 AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                                 AND comprobante_cab.estado = 1
-                                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)';
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly BalancePruebaCalculator $trialBalance)
     {
     }
 
@@ -65,7 +60,7 @@ final class LibroMayorCalculator
      */
     public function levels(): array
     {
-        return (new BalancePruebaCalculator($this->entity))->levels();
+        return $this->trialBalance->levels();
     }
 
     public function calculate(LibroMayorCriteria $criteria): LibroMayorResult
@@ -75,64 +70,56 @@ final class LibroMayorCalculator
 
         /** @var array<array-key, SaldoLibroMayor> $balances */
         $balances = [];
-        foreach (Query::select($this->entity, "SELECT DISTINCT cuenta FROM cuentasnicsp WHERE estado = 'S' AND LENGTH(cuenta) = ? ORDER BY cuenta", [$digits]) as $row) {
-            $balances[(string) $row['cuenta']] = SaldoLibroMayor::zero((string) $row['cuenta']);
+        $charted = $this->db->table('cuentasnicsp')
+            ->distinct()
+            ->select('cuenta')
+            ->where('estado', 'S')
+            ->whereRaw('LENGTH(cuenta) = ?', [$digits])
+            ->orderBy('cuenta')
+            ->get();
+        foreach ($charted as $row) {
+            $balances[(string) $row->cuenta] = SaldoLibroMayor::zero((string) $row->cuenta);
         }
 
-        $account = "SUBSTR(comprobante_det.cuenta, 1, {$digits})";
-        $range = "AND {$account} >= ? AND {$account} <= ?";
         $costCenter = '%'.$criteria->costCenterFilter().'%';
-        [$otherEntitiesFilter, $otherEntities] = $criteria->consolidated ? ['', []] : $this->otherEntitiesFilter();
-        $closingFilter = $criteria->includeClosing ? '' : 'AND comprobante_det.tipo_comp <> 13';
-        $columns = "{$account} AS cuenta, SUM(comprobante_det.valdebito) AS debito, SUM(comprobante_det.valcredito) AS credito";
+        $otherEntities = $criteria->consolidated ? [] : $this->otherEntities();
 
-        $movements = Query::select(
-            $this->entity,
-            "SELECT {$columns} ".self::JOIN."
-                {$range}
-                AND comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp NOT IN (7, 102, 100, 101, 103, 104) {$otherEntitiesFilter} {$closingFilter}
-                AND comprobante_det.centrocosto LIKE ?
-              GROUP BY {$account} ORDER BY comprobante_det.cuenta",
-            [self::FIRST_ACCOUNT, self::LAST_ACCOUNT, $criteria->dateFrom(), $criteria->dateTo(), ...$otherEntities, $costCenter],
-        );
+        $query = $this->lines($digits)
+            ->whereBetween('cab.fecha', [$criteria->dateFrom(), $criteria->dateTo()])
+            ->whereRaw('det.tipo_comp NOT IN (7, 102, 100, 101, 103, 104)');
+        $this->withoutCostCenters($query, $otherEntities);
+        if (! $criteria->includeClosing) {
+            $query->whereRaw('det.tipo_comp <> 13');
+        }
+        $movements = $query->where('det.centrocosto', 'like', $costCenter)->get();
         foreach ($movements as $row) {
-            $balance = $balances[(string) $row['cuenta']] ??= new SaldoLibroMayor((string) $row['cuenta']);
-            $balance->debits = $balance->debits->add((float) $row['debito'], false);
-            $balance->credits = $balance->credits->add((float) $row['credito'], false);
+            $balance = $balances[(string) $row->cuenta] ??= new SaldoLibroMayor((string) $row->cuenta);
+            $balance->debits = $balance->debits->add((float) $row->debito, false);
+            $balance->credits = $balance->credits->add((float) $row->credito, false);
         }
 
-        $opening = Query::select(
-            $this->entity,
-            "SELECT {$columns} ".self::JOIN."
-                AND comprobante_det.tipo_comp = ?
-                AND comprobante_det.centrocosto LIKE ?
-                {$range}
-              GROUP BY {$account} ORDER BY comprobante_det.cuenta",
-            [$this->openingVoucherType(), $costCenter, self::FIRST_ACCOUNT, self::LAST_ACCOUNT],
-        );
+        $opening = $this->lines($digits)
+            ->where('det.tipo_comp', $this->openingVoucherType())
+            ->where('det.centrocosto', 'like', $costCenter)
+            ->get();
         foreach ($opening as $row) {
-            $balance = $balances[(string) $row['cuenta']] ??= new SaldoLibroMayor((string) $row['cuenta']);
-            $balance->openingDebits = $balance->openingDebits->add((float) $row['debito'], false);
-            $balance->openingCredits = $balance->openingCredits->add((float) $row['credito'], false);
+            $balance = $balances[(string) $row->cuenta] ??= new SaldoLibroMayor((string) $row->cuenta);
+            $balance->openingDebits = $balance->openingDebits->add((float) $row->debito, false);
+            $balance->openingCredits = $balance->openingCredits->add((float) $row->credito, false);
         }
 
         if ($criteria->dayBefore() >= self::LEDGER_START) {
-            $prior = Query::select(
-                $this->entity,
-                "SELECT {$columns} ".self::JOIN."
-                    AND comprobante_det.tipo_comp NOT IN (100, 101, 103, 102, 104, 7)
-                    AND comprobante_det.cuenta <> ''
-                    {$range} {$otherEntitiesFilter}
-                    AND comprobante_cab.fecha BETWEEN ? AND ?
-                    AND comprobante_det.centrocosto LIKE ?
-                  GROUP BY {$account} ORDER BY comprobante_det.cuenta",
-                [self::FIRST_ACCOUNT, self::LAST_ACCOUNT, ...$otherEntities, self::LEDGER_START, $criteria->dayBefore(), $costCenter],
-            );
+            $query = $this->lines($digits)
+                ->whereRaw('det.tipo_comp NOT IN (100, 101, 103, 102, 104, 7)')
+                ->where('det.cuenta', '<>', '');
+            $prior = $this->withoutCostCenters($query, $otherEntities)
+                ->whereBetween('cab.fecha', [self::LEDGER_START, $criteria->dayBefore()])
+                ->where('det.centrocosto', 'like', $costCenter)
+                ->get();
             foreach ($prior as $row) {
-                $balance = $balances[(string) $row['cuenta']] ??= new SaldoLibroMayor((string) $row['cuenta']);
-                $balance->openingDebits = $balance->openingDebits->add((float) $row['debito'], true);
-                $balance->openingCredits = $balance->openingCredits->add((float) $row['credito'], true);
+                $balance = $balances[(string) $row->cuenta] ??= new SaldoLibroMayor((string) $row->cuenta);
+                $balance->openingDebits = $balance->openingDebits->add((float) $row->debito, true);
+                $balance->openingCredits = $balance->openingCredits->add((float) $row->credito, true);
             }
         }
 
@@ -205,11 +192,35 @@ final class LibroMayorCalculator
     }
 
     /**
+     * The active vouchers' lines with a debit or a credit, summed by account
+     * cut to the digits of the level, within the account range the legacy
+     * screen always used, in account order. The caller adds the rest of the
+     * filters. The state is compared with the number 1, as the legacy queries did:
+     * `estado` is text, so compared with the text '1' the database picks
+     * another index and adds the amounts up in another order, which moves
+     * their last digits.
+     */
+    private function lines(int $digits): Builder
+    {
+        $account = "SUBSTR(det.cuenta, 1, {$digits})";
+
+        return $this->db->table('comprobante_det as det')
+            ->join('comprobante_cab as cab', fn (JoinClause $join) => $join->on('cab.tipo_comp', '=', 'det.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'))
+            ->selectRaw("{$account} AS cuenta, SUM(det.valdebito) AS debito, SUM(det.valcredito) AS credito")
+            ->whereRaw('cab.estado = 1')
+            ->where(fn (Builder $amount): Builder => $amount->where('det.valdebito', '>', 0)->orWhere('det.valcredito', '>', 0))
+            ->whereRaw("{$account} >= ?", [self::FIRST_ACCOUNT])
+            ->whereRaw("{$account} <= ?", [self::LAST_ACCOUNT])
+            ->groupByRaw($account)
+            ->orderBy('det.cuenta');
+    }
+
+    /**
      * The opening vouchers' type: 102 when the entity has it, 7 otherwise.
      */
     private function openingVoucherType(): int
     {
-        return Query::select($this->entity, 'SELECT codigo FROM tipo_comprobante WHERE codigo = 102') === [] ? 7 : 102;
+        return $this->db->table('tipo_comprobante')->select('codigo')->whereRaw('codigo = 102')->get()->isEmpty() ? 7 : 102;
     }
 
     /**
@@ -223,13 +234,9 @@ final class LibroMayorCalculator
     {
         $names = [];
         foreach (array_chunk($codes, 500) as $chunk) {
-            $rows = Query::select(
-                $this->entity,
-                'SELECT cuenta, nombre FROM cuentasnicsp WHERE cuenta IN ('.implode(', ', array_fill(0, count($chunk), '?')).')',
-                $chunk,
-            );
+            $rows = $this->db->table('cuentasnicsp')->select('cuenta', 'nombre')->whereIn('cuenta', $chunk)->get();
             foreach ($rows as $row) {
-                $names[(string) $row['cuenta']] = (string) $row['nombre'];
+                $names[(string) $row->cuenta] = (string) $row->nombre;
             }
         }
 
@@ -237,17 +244,30 @@ final class LibroMayorCalculator
     }
 
     /**
+     * Leaves out the lines of the given cost centers.
+     *
+     * @param  list<string>  $costCenters
+     */
+    private function withoutCostCenters(Builder $query, array $costCenters): Builder
+    {
+        foreach ($costCenters as $costCenter) {
+            $query->where('det.centrocosto', '<>', $costCenter);
+        }
+
+        return $query;
+    }
+
+    /**
      * The cost centers of other entities.
      *
-     * @return array{0: string, 1: list<string>}
+     * @return list<string>
      */
-    private function otherEntitiesFilter(): array
+    private function otherEntities(): array
     {
-        $codes = array_map(
-            fn (array $row): string => (string) $row['id_cc'],
-            Query::select($this->entity, "SELECT id_cc FROM centrocosto WHERE entidad = 'N'"),
-        );
-
-        return [implode(' ', array_fill(0, count($codes), 'AND comprobante_det.centrocosto <> ?')), $codes];
+        return $this->db->table('centrocosto')
+            ->where('entidad', 'N')
+            ->pluck('id_cc')
+            ->map(fn (mixed $code): string => (string) $code)
+            ->all();
     }
 }

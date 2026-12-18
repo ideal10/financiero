@@ -128,8 +128,8 @@ final class ComparacionRecibosCajaCalculatorTest extends TestCase
             $this->cashReceipt($con, $id, '2026-03-05', 100);
         }
 
-        $excluded = (new ComparacionRecibosCajaCalculator($con, fn (): bool => true))->calculate(ComparacionRecibosCajaSource::CashReceipt, new ComparacionBancoEgresoCriteria('2026-03-01', '2026-03-31'));
-        $kept = (new ComparacionRecibosCajaCalculator($con, fn (): bool => false))->calculate(ComparacionRecibosCajaSource::CashReceipt, new ComparacionBancoEgresoCriteria('2026-03-01', '2026-03-31'));
+        $excluded = (new ComparacionRecibosCajaCalculator($this->throwawayConnection(), fn (): bool => true))->calculate(ComparacionRecibosCajaSource::CashReceipt, new ComparacionBancoEgresoCriteria('2026-03-01', '2026-03-31'));
+        $kept = (new ComparacionRecibosCajaCalculator($this->throwawayConnection(), fn (): bool => false))->calculate(ComparacionRecibosCajaSource::CashReceipt, new ComparacionBancoEgresoCriteria('2026-03-01', '2026-03-31'));
 
         $this->assertSame(['1187', '1190', '3210'], $this->sortedIds($excluded));
         $this->assertCount(9, $kept);
@@ -187,7 +187,7 @@ final class ComparacionRecibosCajaCalculatorTest extends TestCase
             $this->voucher($con, $id, 30, [[self::BANK, 800, 300]]);
         }
 
-        $entries = (new ComparacionRecibosCajaCalculator($con, fn (): bool => true))->calculate(ComparacionRecibosCajaSource::PublicServiceReceipt, new ComparacionBancoEgresoCriteria('2026-03-01', '2026-03-31'));
+        $entries = (new ComparacionRecibosCajaCalculator($this->throwawayConnection(), fn (): bool => true))->calculate(ComparacionRecibosCajaSource::PublicServiceReceipt, new ComparacionBancoEgresoCriteria('2026-03-01', '2026-03-31'));
 
         $this->assertSame(['1188', '1189'], $this->sortedIds($entries));
         $this->assertSame([0.0, ComparacionRecibosCajaStatus::Matching], [$entries[0]->difference, $entries[0]->status]);
@@ -252,7 +252,7 @@ final class ComparacionRecibosCajaCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, ComparacionRecibosCajaSource $source, string $dateFrom = '2026-03-01', string $dateTo = '2026-03-31'): array
     {
-        return (new ComparacionRecibosCajaCalculator($con, fn (): bool => false))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        return (new ComparacionRecibosCajaCalculator($this->throwawayConnection(), fn (): bool => false))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
     }
 
     /**

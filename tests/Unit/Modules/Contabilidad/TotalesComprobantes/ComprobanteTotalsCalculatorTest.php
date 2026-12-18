@@ -196,7 +196,7 @@ final class ComprobanteTotalsCalculatorTest extends TestCase
 
     private function calculator(mysqli $con): ComprobanteTotalsCalculator
     {
-        return new ComprobanteTotalsCalculator($con);
+        return new ComprobanteTotalsCalculator($this->throwawayConnection());
     }
 
     /**
