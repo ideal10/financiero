@@ -82,7 +82,7 @@ class CuentasNoAuxiliaresController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new IntegridadComprobantesCalculator(Database::mysqli()))->nonAuxiliaryAccounts($dateFrom, $dateTo);
+        $result = (new IntegridadComprobantesCalculator(Database::connection()))->nonAuxiliaryAccounts($dateFrom, $dateTo);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
@@ -103,7 +103,7 @@ class CuentasNoAuxiliaresController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new IntegridadComprobantesCalculator($connection);
+        $calculator = new IntegridadComprobantesCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::NonAuxiliaryAccounts,

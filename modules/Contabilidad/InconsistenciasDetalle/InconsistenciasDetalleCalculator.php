@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\InconsistenciasDetalle;
 
-use Modules\Contabilidad\LegacyNames;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\ComprobanteReportCriteria;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the Comprobantes sin cuenta contable (`cont-compsincuenta.php`) and
@@ -34,47 +34,40 @@ final class InconsistenciasDetalleCalculator
 {
     private readonly TipoComprobanteCatalog $catalog;
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
-        $this->names = new LegacyNames($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     public function withoutAccount(ComprobanteReportCriteria $criteria): InconsistenciasDetalleResult
     {
-        [$typeFilter, $parameters] = $this->filters($criteria);
-
-        $rows = Query::select(
-            $this->entity,
-            "SELECT * FROM comprobante_det, comprobante_cab
-              WHERE (comprobante_det.cuenta = '' OR comprobante_det.cuenta = 'N/A' OR comprobante_det.cuenta = 'Sin Cuenta')
-                AND comprobante_cab.estado = '1'
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp
-                AND comprobante_cab.fecha BETWEEN ? AND ?{$typeFilter}
-              GROUP BY comprobante_det.numerotipo, comprobante_det.tipo_comp",
-            $parameters,
-        );
+        $rows = $this->linesWithVoucher()
+            ->where(fn (Builder $query): Builder => $query->where('comprobante_det.cuenta', '')->orWhere('comprobante_det.cuenta', 'N/A')->orWhere('comprobante_det.cuenta', 'Sin Cuenta'))
+            ->where('comprobante_cab.estado', '1')
+            ->whereColumn('comprobante_det.numerotipo', 'comprobante_cab.numerotipo')
+            ->whereColumn('comprobante_det.tipo_comp', 'comprobante_cab.tipo_comp')
+            ->whereBetween('comprobante_cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('comprobante_det.tipo_comp', $criteria->voucherType))
+            ->groupBy('comprobante_det.numerotipo', 'comprobante_det.tipo_comp')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return $this->result($rows, conceptColumn: 'concepto', withTotals: false);
     }
 
     public function annulled(ComprobanteReportCriteria $criteria): InconsistenciasDetalleResult
     {
-        [$typeFilter, $parameters] = $this->filters($criteria);
-
-        $rows = Query::select(
-            $this->entity,
-            "SELECT * FROM comprobante_det, comprobante_cab
-              WHERE (comprobante_cab.estado = '0' OR comprobante_det.estado = '0')
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp
-                AND comprobante_cab.fecha BETWEEN ? AND ?{$typeFilter}
-              GROUP BY comprobante_cab.numerotipo, comprobante_cab.tipo_comp",
-            $parameters,
-        );
+        $rows = $this->linesWithVoucher()
+            ->where(fn (Builder $query): Builder => $query->where('comprobante_cab.estado', '0')->orWhere('comprobante_det.estado', '0'))
+            ->whereColumn('comprobante_det.numerotipo', 'comprobante_cab.numerotipo')
+            ->whereColumn('comprobante_det.tipo_comp', 'comprobante_cab.tipo_comp')
+            ->whereBetween('comprobante_cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('comprobante_det.tipo_comp', $criteria->voucherType))
+            ->groupBy('comprobante_cab.numerotipo', 'comprobante_cab.tipo_comp')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return $this->result($rows, conceptColumn: 'detalle', withTotals: true);
     }
@@ -91,17 +84,12 @@ final class InconsistenciasDetalleCalculator
     }
 
     /**
-     * @return array{0: string, 1: list<string>}
+     * Every column of the lines and of their vouchers, from the legacy
+     * `FROM comprobante_det, comprobante_cab`.
      */
-    private function filters(ComprobanteReportCriteria $criteria): array
+    private function linesWithVoucher(): Builder
     {
-        $parameters = [$criteria->dateFrom, $criteria->dateTo];
-        if ($criteria->voucherType === '') {
-            return ['', $parameters];
-        }
-        $parameters[] = $criteria->voucherType;
-
-        return [' AND comprobante_det.tipo_comp = ?', $parameters];
+        return $this->db->query()->fromRaw('comprobante_det, comprobante_cab');
     }
 
     /**

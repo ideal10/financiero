@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\TotalesComprobantes;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\ComprobanteReportCriteria;
 use Modules\Contabilidad\TipoComprobanteCatalog;
-use App\Query;
-use mysqli;
-use mysqli_stmt;
-use RuntimeException;
 
 /**
  * Builds the Comprobantes incompletos (`cont-compincompleto.php`) and
@@ -41,23 +39,21 @@ final class ComprobanteTotalsCalculator
      * The types the complete vouchers screen left out, as it wrote them:
      * '11x' is compared with the type as a number, so it leaves out type 11.
      */
-    private const string COMPLETE_EXCLUDED_TYPES = "cab.tipo_comp != '1' AND cab.tipo_comp != '2' AND cab.tipo_comp != '3' AND cab.tipo_comp != '4'"
-        ." AND cab.tipo_comp != '5' AND cab.tipo_comp != '10' AND cab.tipo_comp != '11x'";
+    private const array COMPLETE_EXCLUDED_TYPES = ['1', '2', '3', '4', '5', '10', '11x'];
 
     private readonly TipoComprobanteCatalog $catalog;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
-        $this->catalog = new TipoComprobanteCatalog($entity);
+        $this->catalog = new TipoComprobanteCatalog($db);
     }
 
     public function incomplete(ComprobanteReportCriteria $criteria): ComprobanteTotalsResult
     {
-        $lines = $this->lineSums(activeLinesOnly: false);
         $entries = [];
         $totals = [0.0, 0.0, 0.0, 0.0];
-        foreach ($this->vouchers($criteria, '') as $row) {
-            [$lineDebit, $lineCredit] = $this->sum($lines, $row);
+        foreach ($this->vouchers($criteria, []) as $row) {
+            [$lineDebit, $lineCredit] = $this->sum($row, activeLinesOnly: false);
             $headerDebit = (float) $row['total_debito'];
             $headerCredit = (float) $row['total_credito'];
             if ($lineCredit === null || ($headerDebit == $lineDebit && $headerCredit == $lineCredit)) {
@@ -71,18 +67,16 @@ final class ComprobanteTotalsCalculator
             $totals[2] += (float) $lineDebit;
             $totals[3] += $lineCredit;
         }
-        $lines->close();
 
         return new ComprobanteTotalsResult($entries, ...$totals);
     }
 
     public function complete(ComprobanteReportCriteria $criteria): ComprobanteTotalsResult
     {
-        $lines = $this->lineSums(activeLinesOnly: true);
         $entries = [];
         $totals = [0.0, 0.0];
-        foreach ($this->vouchers($criteria, ' AND '.self::COMPLETE_EXCLUDED_TYPES) as $row) {
-            [$lineDebit, $lineCredit] = $this->sum($lines, $row);
+        foreach ($this->vouchers($criteria, self::COMPLETE_EXCLUDED_TYPES) as $row) {
+            [$lineDebit, $lineCredit] = $this->sum($row, activeLinesOnly: true);
             if ($lineDebit != $lineCredit) {
                 continue;
             }
@@ -91,7 +85,6 @@ final class ComprobanteTotalsCalculator
             $totals[0] += (float) $lineDebit;
             $totals[1] += (float) $lineCredit;
         }
-        $lines->close();
 
         return new ComprobanteTotalsResult($entries, 0.0, 0.0, ...$totals);
     }
@@ -112,59 +105,46 @@ final class ComprobanteTotalsCalculator
      * query did, so within a type they come in the order the database reads
      * them.
      *
+     * @param  list<string>  $excludedTypes
      * @return list<array<string, mixed>>
      */
-    private function vouchers(ComprobanteReportCriteria $criteria, string $excludedTypes): array
+    private function vouchers(ComprobanteReportCriteria $criteria, array $excludedTypes): array
     {
-        $parameters = [$criteria->dateFrom, $criteria->dateTo];
-        $typeFilter = '';
+        $query = $this->db->table('comprobante_cab as cab')
+            ->select('cab.tipo_comp', 'cab.numerotipo', 'cab.fecha', 'cab.concepto', 'cab.total_debito', 'cab.total_credito')
+            ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo]);
+        foreach ($excludedTypes as $type) {
+            $query->where('cab.tipo_comp', '!=', $type);
+        }
         if ($criteria->voucherType !== '') {
-            $typeFilter = ' AND cab.tipo_comp = ?';
-            $parameters[] = $criteria->voucherType;
+            $query->where('cab.tipo_comp', $criteria->voucherType);
         }
 
-        return Query::select(
-            $this->entity,
-            "SELECT cab.tipo_comp, cab.numerotipo, cab.fecha, cab.concepto, cab.total_debito, cab.total_credito
-               FROM comprobante_cab cab
-              WHERE cab.fecha BETWEEN ? AND ?{$excludedTypes}{$typeFilter} AND cab.estado = '1'
-              ORDER BY cab.tipo_comp",
-            $parameters,
-        );
+        return $query->where('cab.estado', '1')
+            ->orderBy('cab.tipo_comp')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
     }
 
     /**
-     * The statement that adds up one voucher's lines, as the legacy screens
-     * ran it for each voucher.
-     */
-    private function lineSums(bool $activeLinesOnly): mysqli_stmt
-    {
-        $statusFilter = $activeLinesOnly ? " AND det.estado = '1'" : '';
-        $statement = $this->entity->prepare(
-            "SELECT SUM(det.valdebito), SUM(det.valcredito) FROM comprobante_det det WHERE det.tipo_comp = ? AND det.numerotipo = ?{$statusFilter}",
-        );
-        if ($statement === false) {
-            throw new RuntimeException('Could not prepare the query: '.$this->entity->error);
-        }
-
-        return $statement;
-    }
-
-    /**
+     * Adds up one voucher's lines, as the legacy screens did for each
+     * voucher.
+     *
      * @param  array<string, mixed>  $voucher
      * @return array{0: float|null, 1: float|null}
      */
-    private function sum(mysqli_stmt $lines, array $voucher): array
+    private function sum(array $voucher, bool $activeLinesOnly): array
     {
-        $type = (string) $voucher['tipo_comp'];
-        $number = (string) $voucher['numerotipo'];
-        $lines->bind_param('ss', $type, $number);
-        if (! $lines->execute()) {
-            throw new RuntimeException('Could not run the query: '.$lines->error);
-        }
-        $row = $lines->get_result()->fetch_row() ?? [null, null];
+        $row = (array) $this->db->table('comprobante_det as det')
+            ->selectRaw('SUM(det.valdebito) AS debit, SUM(det.valcredito) AS credit')
+            ->where('det.tipo_comp', (string) $voucher['tipo_comp'])
+            ->where('det.numerotipo', (string) $voucher['numerotipo'])
+            ->when($activeLinesOnly, fn (Builder $query): Builder => $query->where('det.estado', '1'))
+            ->get()
+            ->first();
 
-        return [$row[0] === null ? null : (float) $row[0], $row[1] === null ? null : (float) $row[1]];
+        return [($row['debit'] ?? null) === null ? null : (float) $row['debit'], ($row['credit'] ?? null) === null ? null : (float) $row['credit']];
     }
 
     /**

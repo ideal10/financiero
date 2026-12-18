@@ -10,6 +10,7 @@ use Modules\Contabilidad\InconsistenciasDetalle\InconsistenciasDetalleCalculator
 use Modules\Contabilidad\ComprobanteReportRequest;
 use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusReport;
 use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusSpreadsheet;
+use Modules\Contabilidad\LegacyNames;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -69,7 +70,7 @@ class ComprobantesAnuladosController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new InconsistenciasDetalleCalculator(Database::mysqli()))->voucherTypes(),
+            'tipos' => (new InconsistenciasDetalleCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->voucherTypes(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
@@ -88,7 +89,7 @@ class ComprobantesAnuladosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new InconsistenciasDetalleCalculator(Database::mysqli()))->annulled($criteria);
+        $result = (new InconsistenciasDetalleCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->annulled($criteria);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
@@ -109,7 +110,7 @@ class ComprobantesAnuladosController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new InconsistenciasDetalleCalculator($connection);
+        $calculator = new InconsistenciasDetalleCalculator(Database::connection(), new LegacyNames($connection));
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::Annulled,

@@ -8,6 +8,7 @@ use Modules\Contabilidad\InconsistenciasDetalle\InconsistenciasDetalleCalculator
 use Modules\Contabilidad\InconsistenciasDetalle\InconsistenciasDetalleEntry;
 use Modules\Contabilidad\InconsistenciasDetalle\InconsistenciasDetalleResult;
 use Modules\Contabilidad\ComprobanteReportCriteria;
+use Modules\Contabilidad\LegacyNames;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -137,7 +138,7 @@ final class InconsistenciasDetalleCalculatorTest extends TestCase
 
     private function calculator(mysqli $con): InconsistenciasDetalleCalculator
     {
-        return new InconsistenciasDetalleCalculator($con);
+        return new InconsistenciasDetalleCalculator($this->throwawayConnection(), new LegacyNames($con));
     }
 
     /**

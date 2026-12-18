@@ -202,7 +202,7 @@ final class ComparacionBancoEgresoNominaCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, string $dateFrom, string $dateTo): array
     {
-        return (new ComparacionBancoEgresoNominaCalculator($con))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        return (new ComparacionBancoEgresoNominaCalculator($this->throwawayConnection()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
     }
 
     /**

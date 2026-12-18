@@ -89,7 +89,7 @@ class CompararBancoEgresoNominaController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new ComparacionBancoEgresoNominaCalculator(Database::mysqli()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $entries = (new ComparacionBancoEgresoNominaCalculator(Database::connection()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionBancoEgresoNominaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
@@ -114,7 +114,7 @@ class CompararBancoEgresoNominaController extends Controller
             Issuer::current($connection),
             $dateFrom,
             $dateTo,
-            (new ComparacionBancoEgresoNominaCalculator($connection))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
+            (new ComparacionBancoEgresoNominaCalculator(Database::connection()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();

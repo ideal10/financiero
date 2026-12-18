@@ -8,6 +8,7 @@ use Modules\Contabilidad\ComprobantesSinContabilizacion\ComprobantesSinContabili
 use Modules\Contabilidad\ComprobantesSinContabilizacion\ComprobantesSinContabilizacionCriteria;
 use Modules\Contabilidad\ComprobantesSinContabilizacion\ComprobantesSinContabilizacionEntry;
 use InvalidArgumentException;
+use Illuminate\Database\Connection;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -167,7 +168,7 @@ final class ComprobantesSinContabilizacionCalculatorTest extends TestCase
     {
         $this->assertSame(
             [['code' => '6', 'name' => 'Egreso'], ['code' => '5', 'name' => 'Recibo']],
-            (new ComprobantesSinContabilizacionCalculator($this->database()))->voucherTypes(),
+            (new ComprobantesSinContabilizacionCalculator($this->connection()))->voucherTypes(),
         );
     }
 
@@ -188,7 +189,9 @@ final class ComprobantesSinContabilizacionCalculatorTest extends TestCase
      */
     private function calculate(ComprobantesSinContabilizacionCriteria $criteria, ?mysqli $con = null): array
     {
-        return (new ComprobantesSinContabilizacionCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new ComprobantesSinContabilizacionCalculator($this->throwawayConnection()))->calculate($criteria);
     }
 
     /**
@@ -235,6 +238,13 @@ final class ComprobantesSinContabilizacionCalculatorTest extends TestCase
      * lines, a March receipt with lines, an annulled March receipt with no
      * lines and the voucher types (one inactive).
      */
+    private function connection(): Connection
+    {
+        $this->database();
+
+        return $this->throwawayConnection();
+    }
+
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();

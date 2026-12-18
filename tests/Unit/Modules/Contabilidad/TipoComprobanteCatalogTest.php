@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad;
 
+use Illuminate\Database\Connection;
 use Modules\Contabilidad\TipoComprobanteCatalog;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -15,7 +16,7 @@ final class TipoComprobanteCatalogTest extends TestCase
 
     public function test_the_active_types_by_name_or_by_code(): void
     {
-        $catalog = new TipoComprobanteCatalog($this->database());
+        $catalog = new TipoComprobanteCatalog($this->connection());
 
         $this->assertSame([
             ['code' => '6', 'name' => 'Egreso'],
@@ -27,7 +28,7 @@ final class TipoComprobanteCatalogTest extends TestCase
 
     public function test_the_numeric_lookup_reads_the_code_as_a_number_and_any_status(): void
     {
-        $catalog = new TipoComprobanteCatalog($this->database());
+        $catalog = new TipoComprobanteCatalog($this->connection());
 
         $this->assertSame(['name' => 'Recibo', 'code' => '5', 'category' => '2'], $catalog->byNumericCode('5'));
         $this->assertSame(['name' => 'Traslado', 'code' => '1', 'category' => '1'], $catalog->byNumericCode('1'));
@@ -35,9 +36,8 @@ final class TipoComprobanteCatalogTest extends TestCase
 
     public function test_the_numeric_lookup_can_take_the_first_type_by_code(): void
     {
-        $con = $this->database();
-        $con->query("INSERT INTO tipo_comprobante VALUES (5, 'Egreso viejo', 'N', '006', 'S', '9', 0)");
-        $catalog = new TipoComprobanteCatalog($con);
+        $this->database()->query("INSERT INTO tipo_comprobante VALUES (5, 'Egreso viejo', 'N', '006', 'S', '9', 0)");
+        $catalog = new TipoComprobanteCatalog($this->throwawayConnection());
 
         $this->assertSame('Egreso', $catalog->byNumericCode('6')['name']);
         $this->assertSame(['name' => 'Egreso viejo', 'code' => '6', 'category' => '9'], $catalog->byNumericCode('6', orderedByCode: true));
@@ -45,7 +45,7 @@ final class TipoComprobanteCatalogTest extends TestCase
 
     public function test_the_text_lookup_takes_only_active_types_with_the_same_text_code(): void
     {
-        $catalog = new TipoComprobanteCatalog($this->database());
+        $catalog = new TipoComprobanteCatalog($this->connection());
 
         $this->assertSame(['name' => 'Recibo', 'code' => '5', 'category' => '2'], $catalog->activeByCode('05'));
         $this->assertSame(['name' => '', 'code' => '', 'category' => ''], $catalog->activeByCode('5'));
@@ -54,7 +54,7 @@ final class TipoComprobanteCatalogTest extends TestCase
 
     public function test_a_type_with_no_row_or_a_category_that_is_not_a_number_does_not_open(): void
     {
-        $catalog = new TipoComprobanteCatalog($this->database());
+        $catalog = new TipoComprobanteCatalog($this->connection());
 
         $this->assertSame(['name' => '', 'code' => '', 'category' => ''], $catalog->byNumericCode('99'));
         $this->assertSame(['name' => 'Sin categoria', 'code' => '', 'category' => ''], $catalog->byNumericCode('7'));
@@ -64,6 +64,13 @@ final class TipoComprobanteCatalogTest extends TestCase
     {
         $this->assertCount(15, TipoComprobanteCatalog::REFLECT_PAGES);
         $this->assertSame('cont-pagotercerosvigant-reflejar.php', TipoComprobanteCatalog::REFLECT_PAGES['15']);
+    }
+
+    private function connection(): Connection
+    {
+        $this->database();
+
+        return $this->throwawayConnection();
     }
 
     private function database(): mysqli
