@@ -56,7 +56,7 @@ date_default_timezone_set("America/Bogota");
 		function visualizarNotas(id) {
 			let fecha1 = document.getElementById('fc_1198971545').value;
 			let fecha2 = document.getElementById('fc_1198971546').value;
-			window.open("teso-editanotasbancarias_new.php?id=" + id + "&fechab1=" + fecha1 + "&fechab2=" + fecha2);
+			window.open("tesoreria/pagos/notas-bancarias/ver/" + id);
 		}
 	</script>
 </head>

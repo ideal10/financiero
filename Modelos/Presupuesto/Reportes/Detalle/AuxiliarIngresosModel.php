@@ -518,7 +518,7 @@
                 foreach ($request as $e) {
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
-                    $url = URL."/teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
+                    $url = URL."/tesoreria/pagos/egresos/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
@@ -661,7 +661,7 @@
                 if(!empty($request)){
                     foreach ($request as $e) {
                         $estado = "";
-                        $url = URL."/teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
+                        $url = URL."/tesoreria/pagos/notas-bancarias/ver/".$e['idrecibo'];
                         array_push($arrData,[
                             "url"=>$url,
                             "tipo"=>"D",

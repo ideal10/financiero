@@ -337,7 +337,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
-                    $url = "teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
+                    $url = "tesoreria/pagos/egresos/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
@@ -460,7 +460,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $estado = "";
-                    $url = "teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
+                    $url = "tesoreria/pagos/notas-bancarias/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",

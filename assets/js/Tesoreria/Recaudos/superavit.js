@@ -10,6 +10,13 @@ const urlBase = base_url + "/tesoreria/recaudos/superavit/";
 /** Two decimals and comma thousands, as number_format() showed the amounts. */
 const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** Y-m-d of a date in the browser's local time (toISOString() would shift it to UTC). */
+const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const hoy = new Date();
+/** Searches start on this year: from January 1 to today. */
+const fechaInicialBusqueda = `${hoy.getFullYear()}-01-01`;
+const fechaFinalBusqueda = fechaLocal(hoy);
+
 const app = {
     data() {
         return {
@@ -25,8 +32,8 @@ const app = {
             arrIngresos: [],
             strSinIngresos: "",
 
-            // Buscar: as the legacy screen, nothing is listed until the user searches.
-            objBuscar: { numero: "", acuerdo: "", fecha_inicial: "", fecha_final: "" },
+            // Buscar: as the legacy screen, nothing is listed until the user searches; the dates start on this year.
+            objBuscar: { numero: "", acuerdo: "", fecha_inicial: fechaInicialBusqueda, fecha_final: fechaFinalBusqueda },
             strPorPagina: "10",
             objBuscado: null,
             isBuscado: false,

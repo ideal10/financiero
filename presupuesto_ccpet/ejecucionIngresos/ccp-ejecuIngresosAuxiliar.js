@@ -159,7 +159,7 @@ var app = new Vue({
                     break;
 
                     case 'Notas bancarias':
-                        var x = "teso-editanotasbancarias_new.php?id="+auxiliar[2];
+                        var x = "tesoreria/pagos/notas-bancarias/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;
@@ -171,7 +171,7 @@ var app = new Vue({
                     break;
 
                     case 'Egresos':
-                        var x = "teso-girarchequesver-ccpet.php?idegre="+auxiliar[2];
+                        var x = "tesoreria/pagos/egresos/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;
