@@ -17,13 +17,16 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
   completo, reversado, anulado o todos) y filas por página (o todas). El texto
   y el número buscan mientras se escribe.
 - **Doble clic** en una fila abre el CDP en `/presupuesto/procesos/cdp/ver/<número>?vigencia=<año>`.
-- **Anular:** solo aparece en un CDP activo cuyo saldo sea igual a su valor (sin
-  RP ni reversiones), y solo para quien tiene el permiso `d`.
-- **Exportar PDF o Excel:** exporta las filas de la página, con
+- **Anular** se hace desde el ver del CDP (ver [cdp-ver.md](cdp-ver.md)).
+- **Exportar Excel:** el servidor arma el Excel con **todos** los CDP que
+  encuentran los filtros, no solo los de la página: vigencia, número, fecha,
+  solicitante, objeto, valor, saldo y estado, con los anulados en gris y los
+  totales de valor y saldo. Bajo el título dice los filtros usados.
+- **Exportar PDF:** exporta las filas de la página, con
   `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php`,
   igual que antes.
-- **Permisos:** la opción es `ccp-gestioncdp`. Para buscar se necesita `r`; para
-  anular, `d`.
+- **Permisos:** la opción es `ccp-gestioncdp`. Para buscar y exportar se
+  necesita `r`.
 
 ## Reglas
 
@@ -33,28 +36,24 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
 - **Al buscar, los CDP activos de la página con saldo exactamente 0 pasan a
   completo (C).** Lo hacía la página legacy y otras pantallas dependen de eso:
   un CDP completo ya no se ofrece para RP ni para reversiones.
-- **Anular** pone el estado N en todas las filas del CDP y deja en 0 el valor de
-  sus líneas (el saldo de la línea no cambia). También quita el CDP de la nómina
-  (`hum_nom_cdp_rp.cdp` = 0), escribe la auditoría "Anular" y, si el CDP salió de
-  una solicitud, devuelve esa solicitud a activa (S).
 
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Presupuesto/Cdp/`: `BusquedaCdpFilters` (los filtros), `BusquedaCdpQuery` (la lista y el saldo), `CdpEncontrado` (una fila), `CdpCompletoRecorder` (marcar completo), `AnulacionCdpRecorder` (anular), `AuditoriaCdpLog` (las dos auditorías, compartida con CDP básico) |
+| Dominio | `modules/Presupuesto/Cdp/`: `BusquedaCdpFilters` (los filtros), `BusquedaCdpQuery` (la lista y el saldo), `CdpEncontrado` (una fila), `CdpCompletoRecorder` (marcar completo), `BusquedaCdpSpreadsheet` (el Excel) |
 | Controlador | `app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php` |
-| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/cdp/buscar`, `presupuesto/procesos/cdp/busqueda`, `presupuesto/procesos/cdp/anular` |
+| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/cdp/buscar`, `presupuesto/procesos/cdp/busqueda`, `presupuesto/procesos/cdp/excel` |
 | Vista | `Vistas/Presupuesto/Procesos/Cdp/buscar.php` |
 | Vue | `assets/js/Presupuesto/Procesos/Cdp/cdp_buscar.js` |
-| Pruebas | `tests/Unit/Modules/Presupuesto/Cdp/BusquedaCdpFiltersTest.php`, `BusquedaCdpQueryTest.php`, `CdpCompletoRecorderTest.php`, `AnulacionCdpRecorderTest.php` |
+| Pruebas | `tests/Unit/Modules/Presupuesto/Cdp/BusquedaCdpFiltersTest.php`, `BusquedaCdpQueryTest.php`, `CdpCompletoRecorderTest.php`, `BusquedaCdpSpreadsheetTest.php` |
 
 ## Endpoints
 
 | Ruta | Recibe | Responde |
 |---|---|---|
 | `POST busqueda` (permiso `r`) | `text`, `number`, `date_from`, `date_to` (Y-m-d), `status`, `per_page` (vacío = todas), `page` | las filas, el total y el número de páginas |
-| `POST anular` (permiso `d`) | `fiscal_year`, `cdp` | mensaje |
+| `POST excel` (permiso `r`) | los mismos filtros de `busqueda`, sin página | el archivo `certificados_disponibilidad.xlsx` |
 
 ## Enlaces viejos
 
@@ -98,9 +97,7 @@ anular un CDP.
    muestra el estado que tenían al leerla
    (`test_only_the_listed_active_cdps_with_nothing_left_become_complete_in_every_row`,
    `test_a_cdp_is_spent_only_when_its_balance_is_exactly_zero`).
-5. **Anular deja el saldo de las líneas como estaba** y solo pone su valor en 0
-   (`test_it_annuls_every_row_zeroes_the_line_values_unlinks_payroll_and_reopens_the_request`).
-6. **Se exportan solo las filas de la página,** como antes.
+5. **El PDF exporta solo las filas de la página,** como antes.
 
 ## Diferencias deliberadas
 
@@ -112,16 +109,15 @@ anular un CDP.
 2. **El total y las páginas cuentan todos los filtros.** El legacy no contaba el
    número ni el estado, así que mostraba páginas vacías. "Resultados" mostraba
    las filas de la página; ahora muestra el total.
-3. **El servidor revisa que el CDP se pueda anular** (activo y con todo su saldo).
-   El legacy confiaba en el navegador
-   (`test_only_an_active_cdp_with_its_whole_value_left_is_annulled`).
-4. **Se quitó la segunda actualización de la solicitud.** El controlador legacy
-   también ponía en S la solicitud cuyo *consecutivo* era igual al *id* de la
-   solicitud del CDP, es decir, reabría otra solicitud. En Cubarral eso coincide
-   en 1 de 377 solicitudes
-   (`test_the_second_request_update_of_the_legacy_controller_is_not_made`).
-5. **Anular se hace en una transacción** y responde un error claro si falta el
-   permiso `d`. El legacy no respondía nada y la pantalla se quedaba cargando.
-6. **El filtro de estado** ofrece activo, completo, reversado y anulado. El
+3. **Anular se pasó al ver del CDP,** con sus reglas (ver
+   [cdp-ver.md](cdp-ver.md#anular)). La búsqueda ya no tiene la columna de
+   anular.
+4. **El filtro de estado** ofrece activo, completo, reversado y anulado. El
    legacy ofrecía "Reservado" (para R), "Pagado" (P, que no existe) y no tenía
    completo.
+5. **El Excel lo arma el servidor con todos los CDP que encuentran los
+   filtros.** El legacy escribía las filas de la página que mandaba el
+   navegador, con los valores como texto, R como "Reservado" y C como
+   "Desconocido". Ahora los valores son números con formato, las fechas son
+   fechas, cada estado tiene su nombre y hay totales
+   (`BusquedaCdpSpreadsheetTest`).

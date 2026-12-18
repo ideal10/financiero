@@ -31,22 +31,14 @@ final readonly class CdpEncontrado
     }
 
     /**
-     * Whether the screen offers to annul it: active, with nothing used or reversed.
-     */
-    public function canBeAnnulled(): bool
-    {
-        return $this->status === 'S' && $this->balance > 0 && $this->value === $this->balance;
-    }
-
-    /**
-     * @return array{fiscalYear: string, number: int, date: string, value: float, status: string, requestedBy: string, purpose: string, headerBalance: float, balance: float, canBeAnnulled: bool}
+     * @return array{fiscalYear: string, number: int, date: string, value: float, status: string, requestedBy: string, purpose: string, headerBalance: float, balance: float}
      */
     public function toArray(): array
     {
         return [
             'fiscalYear' => $this->fiscalYear, 'number' => $this->number, 'date' => $this->date, 'value' => $this->value,
             'status' => $this->status, 'requestedBy' => $this->requestedBy, 'purpose' => $this->purpose,
-            'headerBalance' => $this->headerBalance, 'balance' => $this->balance, 'canBeAnnulled' => $this->canBeAnnulled(),
+            'headerBalance' => $this->headerBalance, 'balance' => $this->balance,
         ];
     }
 }
