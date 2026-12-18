@@ -2538,9 +2538,7 @@ div:has(> .menu-sidebar){
 }
 /*
  * User menu (Vistas/Templates/Components/userMenu.php): when the session
- * started is a muted note above a line, not a row that looks clickable, and
- * the Navegación button takes the list's font instead of the browser's
- * smaller button font.
+ * started is a muted note above a line, not a row that looks clickable.
  */
 .dropdown-content ul.user-menu .user-menu-session,
 .dropdown-content ul.user-menu .user-menu-session:hover{
@@ -2557,11 +2555,6 @@ div:has(> .menu-sidebar){
 }
 .dropdown-content ul.user-menu .user-menu-session span:first-child{
     font-weight: 600;
-}
-.dropdown-content ul.user-menu button.dropdown-item{
-    font: inherit;
-    color: inherit;
-    text-align: left;
 }
 .img-fluid{
     height: auto;

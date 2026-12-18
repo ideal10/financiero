@@ -7,6 +7,9 @@
  *
  * It starts with when the session started, as a muted note, then the
  * actions: every row is clickable as a whole and has the same font size.
+ * The super user's "Navegación" entry (the screens that edit modulos,
+ * niveles and opciones) is gone: Librerias/services/Navegacion/Utiles/Variables.php
+ * syncs the menu on every login and overwrote what they saved.
  *
  * @var string $userMenuUrl the app root the links point at
  */
@@ -19,22 +22,6 @@ $userMenuLink = static fn (string $path): string => htmlspecialchars("location.h
         <span>Sesión iniciada</span>
         <span><?= htmlspecialchars($userMenuStarted, ENT_QUOTES, 'UTF-8') ?></span>
     </li>
-    <?php } ?>
-    <?php if (($_SESSION['id'] ?? null) == 1) { ?>
-    <div class="dropdown-container">
-        <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
-            <span class="text-nowrap">Navegación</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M480-360 280-560h400L480-360Z"/></svg>
-        </button>
-        <div class="dropdown-content-submenu d-none w-100">
-            <ul class="border-none">
-                <li class="dropdown-item" onclick="<?= $userMenuLink('/administracion/sistema/modulos/buscar') ?>">Módulos</li>
-                <li class="dropdown-item" onclick="<?= $userMenuLink('/administracion/sistema/menu/buscar') ?>">Menú</li>
-                <li class="dropdown-item" onclick="<?= $userMenuLink('/administracion/sistema/seccion/buscar') ?>">Secciones</li>
-                <li class="dropdown-item" onclick="<?= $userMenuLink('/administracion/sistema/opcion/buscar') ?>">Opciones</li>
-            </ul>
-        </div>
-    </div>
     <?php } ?>
     <li class="dropdown-item d-flex align-items-center justify-between" onclick="<?= $userMenuLink('/administracion/sistema/usuarios/perfil') ?>">
         <span>Mi perfil</span>

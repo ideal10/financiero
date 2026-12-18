@@ -64,15 +64,13 @@ final class UserMenuTemplateTest extends TestCase
         $this->assertStringNotContainsString('<a ', $html);
     }
 
-    public function test_only_the_super_user_gets_the_navigation_settings(): void
+    public function test_not_even_the_super_user_gets_the_navigation_settings(): void
     {
-        $this->assertStringNotContainsString('Navegación', $this->render());
-
         $_SESSION['id'] = 1;
         $html = $this->render();
 
-        $this->assertStringContainsString('<span class="text-nowrap">Navegación</span>', $html);
-        $this->assertStringContainsString('/administracion/sistema/opcion/buscar', $html);
+        $this->assertStringNotContainsString('Navegación', $html);
+        $this->assertStringNotContainsString('/administracion/sistema/opcion/buscar', $html);
     }
 
     public function test_the_three_headers_share_it(): void
