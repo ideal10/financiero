@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoPorClasificar;
 
-use Modules\Contabilidad\LegacyNames;
-use App\Query;
 use DateTimeImmutable;
 use DateTimeZone;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Modules\Contabilidad\LegacyNames;
 
 /**
  * Reads unclassified collections (`tesosinidentificar`, movement 201) as
@@ -16,14 +16,14 @@ use mysqli;
  */
 final class RecaudoRepository
 {
-    private readonly LegacyNames $names;
-
-    private readonly RecaudoCatalog $catalog;
-
-    public function __construct(private readonly mysqli $connection)
-    {
-        $this->names = new LegacyNames($connection);
-        $this->catalog = new RecaudoCatalog($connection);
+    /**
+     * @param  LegacyNames  $names  and $catalog stay on mysqli, as the voucher transactions use them
+     */
+    public function __construct(
+        private readonly Connection $db,
+        private readonly LegacyNames $names,
+        private readonly RecaudoCatalog $catalog,
+    ) {
     }
 
     /**
@@ -38,21 +38,21 @@ final class RecaudoRepository
             return [];
         }
 
-        $conditions = ["id_recaudo > -1 AND tipo_mov = '201'"];
-        $parameters = [];
+        $query = $this->db->table('tesosinidentificar')
+            ->select('id_recaudo', 'fecha', 'concepto', 'tercero')
+            ->selectRaw('CAST(valortotal AS CHAR) AS valortotal')
+            ->addSelect('estado')
+            ->whereRaw('id_recaudo > -1')
+            ->where('tipo_mov', '201');
         if ($search->number !== '') {
-            $conditions[] = 'id_recaudo LIKE ?';
-            $parameters[] = $search->number;
+            $query->where('id_recaudo', 'like', $search->number);
         }
         if ($search->concept !== '') {
-            $conditions[] = 'concepto LIKE ?';
-            $parameters[] = $search->concept;
+            $query->where('concepto', 'like', $search->concept);
         }
         $period = $search->period((new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d'));
         if ($period !== null) {
-            $conditions[] = 'fecha BETWEEN ? AND ?';
-            $parameters[] = $period['from'];
-            $parameters[] = $period['to'];
+            $query->whereBetween('fecha', [$period['from'], $period['to']]);
         }
 
         return array_map(fn (array $row): array => [
@@ -63,11 +63,7 @@ final class RecaudoRepository
             'third_party_name' => $this->names->thirdParty((string) $row['tercero']),
             'value' => (float) $row['valortotal'],
             'status' => (string) $row['estado'],
-        ], Query::select(
-            $this->connection,
-            'SELECT id_recaudo, fecha, concepto, tercero, CAST(valortotal AS CHAR) AS valortotal, estado FROM tesosinidentificar WHERE '.implode(' AND ', $conditions).' ORDER BY id_recaudo DESC',
-            $parameters,
-        ));
+        ], $this->rows($query->orderByDesc('id_recaudo')));
     }
 
     /**
@@ -78,12 +74,11 @@ final class RecaudoRepository
      */
     public function neighbors(string $number): array
     {
-        $row = Query::select(
-            $this->connection,
-            "SELECT (SELECT MAX(id_recaudo) FROM tesosinidentificar WHERE tipo_mov = '201' AND id_recaudo < ?) AS previous,
-                    (SELECT MIN(id_recaudo) FROM tesosinidentificar WHERE tipo_mov = '201' AND id_recaudo > ?) AS next",
-            [$number, $number],
-        )[0];
+        $row = (array) $this->db->query()
+            ->selectSub(fn (Builder $previous): Builder => $previous->from('tesosinidentificar')->selectRaw('MAX(id_recaudo)')->where('tipo_mov', '201')->where('id_recaudo', '<', $number), 'previous')
+            ->selectSub(fn (Builder $next): Builder => $next->from('tesosinidentificar')->selectRaw('MIN(id_recaudo)')->where('tipo_mov', '201')->where('id_recaudo', '>', $number), 'next')
+            ->get()
+            ->first();
 
         return [
             'previous' => $row['previous'] === null ? null : $this->number($row['previous']),
@@ -99,41 +94,45 @@ final class RecaudoRepository
      */
     public function find(string $number): ?RecaudoDetail
     {
-        $header = Query::select(
-            $this->connection,
-            "SELECT id_recaudo, fecha, vigencia, ncuentaban, concepto, tercero, cc, estado FROM tesosinidentificar WHERE id_recaudo = ? AND tipo_mov = '201' LIMIT 1",
-            [$number],
-        )[0] ?? null;
+        $header = $this->first($this->db->table('tesosinidentificar')
+            ->select('id_recaudo', 'fecha', 'vigencia', 'ncuentaban', 'concepto', 'tercero', 'cc', 'estado')
+            ->where('id_recaudo', $number)
+            ->where('tipo_mov', '201')
+            ->limit(1));
         if ($header === null) {
             return null;
         }
 
-        $bank = Query::select(
-            $this->connection,
-            "SELECT TB3.nombre, TB2.cuenta FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3
-              WHERE TB2.tercero = TB1.cedulanit AND TB2.estado = 'S' AND TB3.cuenta = TB2.cuenta AND TB2.ncuentaban = ? LIMIT 1",
-            [(string) $header['ncuentaban']],
-        )[0] ?? [];
+        $bank = $this->first($this->db->table('terceros as TB1')
+            ->select('TB3.nombre', 'TB2.cuenta')
+            ->join('tesobancosctas as TB2', 'TB2.tercero', '=', 'TB1.cedulanit')
+            ->join('cuentasnicsp as TB3', 'TB3.cuenta', '=', 'TB2.cuenta')
+            ->where('TB2.estado', 'S')
+            ->where('TB2.ncuentaban', (string) $header['ncuentaban'])
+            ->limit(1)) ?? [];
 
         $lines = array_map(fn (array $row): array => [
             'code' => (string) $row['ingreso'],
             'name' => $this->catalog->incomeName((string) $row['ingreso']),
             'value' => (string) $row['valor'],
-        ], Query::select(
-            $this->connection,
-            "SELECT ingreso, CAST(valor AS CHAR) AS valor FROM tesosinidentificar_det WHERE id_recaudo = ? AND tipo_mov = '201' ORDER BY id_det",
-            [$number],
-        ));
+        ], $this->rows($this->db->table('tesosinidentificar_det')
+            ->select('ingreso')
+            ->selectRaw('CAST(valor AS CHAR) AS valor')
+            ->where('id_recaudo', $number)
+            ->where('tipo_mov', '201')
+            ->orderBy('id_det')));
 
         $costCenter = (string) $header['cc'];
-        $voucher = Query::select($this->connection, 'SELECT comprobante FROM tesoidentidicadoscont WHERE id_identificado = ?', [$number])[0]['comprobante'] ?? null;
+        $voucher = $this->first($this->db->table('tesoidentidicadoscont')->select('comprobante')->where('id_identificado', $number))['comprobante'] ?? null;
         $manual = RecaudoDetail::manualState((string) $header['estado'], $voucher === null ? null : (string) $voucher);
         $thirdParty = (string) $header['tercero'];
-        $identification = Query::select(
-            $this->connection,
-            "SELECT id FROM tesoidentificar WHERE idcomp = ? AND tipo_mov = '201' ORDER BY estado = 'S' DESC, id DESC LIMIT 1",
-            [$number],
-        )[0]['id'] ?? null;
+        $identification = $this->first($this->db->table('tesoidentificar')
+            ->select('id')
+            ->where('idcomp', $number)
+            ->where('tipo_mov', '201')
+            ->orderByRaw("estado = 'S' DESC")
+            ->orderByDesc('id')
+            ->limit(1))['id'] ?? null;
 
         return new RecaudoDetail(
             $this->number($header['id_recaudo']),
@@ -144,7 +143,7 @@ final class RecaudoRepository
             $thirdParty,
             $this->names->thirdParty($thirdParty),
             $costCenter,
-            (string) (Query::select($this->connection, 'SELECT nombre FROM centrocosto WHERE id_cc = ? LIMIT 1', [$costCenter])[0]['nombre'] ?? ''),
+            (string) ($this->first($this->db->table('centrocosto')->select('nombre')->where('id_cc', $costCenter)->limit(1))['nombre'] ?? ''),
             (string) $header['ncuentaban'],
             (string) ($bank['nombre'] ?? ''),
             (string) ($bank['cuenta'] ?? ''),
@@ -153,6 +152,24 @@ final class RecaudoRepository
             $manual['voucher'],
             $identification === null ? null : (string) $identification,
         );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function first(Builder $query): ?array
+    {
+        $row = $query->get()->first();
+
+        return $row === null ? null : (array) $row;
     }
 
     /**
