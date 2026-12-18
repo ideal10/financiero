@@ -78,7 +78,12 @@ Solo registro y presentación; la lógica ya está en `modules/`.
   `footerAdmin($data)`, directivas Vue, rótulos en español. El estado vacío y el de
   carga son obligatorios. Se muestra con `getView(..., manual: true)`.
 - **Vue**: `assets/js/<Modulo>/…` (transitorio): envía a la ruta, muestra los errores
-  con `Swal`, guarda los filtros de la última búsqueda para el Excel.
+  con `Swal`, guarda los filtros de la última búsqueda para el Excel. Un formulario
+  de creación o edición usa `assets/js/utils/cambios_sin_guardar.js`: un computed
+  `hayCambios`, `protegerSalida()` en `mounted`, `confirmarDescartar()` antes de
+  reemplazar el formulario en la misma página, `permitirSalida()` antes de
+  redirigir después de guardar, y la etiqueta `<estado-formulario>`. Un PDF imprime
+  el registro guardado, no la pantalla.
 
 PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; el
 generador en `modules/` solo devuelve el objeto.

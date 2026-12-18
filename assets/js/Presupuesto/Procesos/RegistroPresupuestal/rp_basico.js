@@ -6,6 +6,7 @@
  * which reads the CDP lines again when it saves and checks every rule (see
  * docs/es/rp-basico.md).
  */
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/basico/";
 const urlVer = base_url + "/ccp-rpVisualizar.php";
 
@@ -71,6 +72,10 @@ const app = {
         };
     },
     computed: {
+        /** Whether the user has written something that leaving the page would lose. */
+        hayCambios() {
+            return this.objRegistro !== null || this.objCdp !== null || this.strContrato.trim() !== "" || this.strObjeto.trim() !== "" || this.strTercero.trim() !== "" || this.objRp !== null || this.strDescripcion.trim() !== "";
+        },
         vigencia() {
             return this.strFecha.slice(0, 4);
         },
@@ -118,6 +123,7 @@ const app = {
         },
     },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         this.getDatosIniciales();
     },
     methods: {
@@ -528,6 +534,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            permitirSalida();
             window.location.href = urlVer + "?is=" + objData.consecutivo + "&vig=" + (esCreacion ? this.vigencia : this.vigenciaReversion);
         },
     },
@@ -535,4 +542,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

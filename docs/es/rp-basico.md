@@ -271,6 +271,11 @@ cuáles corregir.
 14. **Una orden de pago de comisión con valor 0 no cuenta como pendiente.** En
     el legacy la división por cero hacía fallar el aviso, y el RP no se
     guardaba.
+15. **Aviso de cambios sin guardar.** Una etiqueta junto al tipo de
+    movimiento dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+    cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
+    confirmar antes de salir de la página (cerrar, recargar, el menú o los
+    botones Nuevo, Buscar y Atrás). El legacy no avisaba.
 
 ## Pendiente: saldo del CDP con reparto de CPC
 
