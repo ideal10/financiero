@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Http\Controllers\Controller;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use App\Database;
 use App\Pdf\Issuer;
@@ -10,6 +11,8 @@ use App\Storage\Branding;
 use Modules\Tesoreria\ReciboCaja\Anulacion\AnulacionRepository;
 use Modules\Tesoreria\ReciboCaja\Anulacion\AnulacionSearch;
 use Modules\Tesoreria\ReciboCaja\Anulacion\ReciboCajaAnnulment;
+use Modules\Tesoreria\Parametros\CajaRepository;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRepository;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
@@ -106,7 +109,7 @@ class AnularReciboCajaController extends Controller
         if (! $search->isFiltered()) {
             $this->respond(['status' => false, 'msg' => 'Utilice el filtro de busqueda', 'data' => []]);
         }
-        $result = (new ReciboCajaRepository(Database::mysqli()))->search($search);
+        $result = $this->receipts()->search($search);
 
         $this->respond(['status' => true, 'data' => $result['rows'], ...$result['pagination']->toArray()]);
     }
@@ -124,7 +127,7 @@ class AnularReciboCajaController extends Controller
         $spreadsheet = (new ReciboCajaSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new ReciboCajaRepository($connection))->search($search, withAddress: true)['rows'],
+            $this->receipts()->search($search, withAddress: true)['rows'],
             date('d/m/Y H:i'),
             Branding::logoPath(),
             'ANULAR RECIBOS DE CAJA',
@@ -179,7 +182,7 @@ class AnularReciboCajaController extends Controller
             'status' => true,
             'recibo' => $receipt,
             'letras' => $receipt['total'] != 0 ? $this->inWords($receipt['total']) : '',
-            'vecinos' => (new ReciboCajaRepository($connection))->neighbors($receipt['number']),
+            'vecinos' => $this->receipts()->neighbors($receipt['number']),
         ]);
     }
 
@@ -193,6 +196,13 @@ class AnularReciboCajaController extends Controller
         $words = convertir((int) $pesos).' PESOS';
 
         return ($cents !== '00' ? $words.' CON '.convertir((int) $cents).' CENTAVOS' : $words).' M/CTE';
+    }
+
+    private function receipts(): ReciboCajaRepository
+    {
+        $connection = Database::mysqli();
+
+        return new ReciboCajaRepository(Database::connection(), new LegacyNames($connection), new ReciboCajaCatalog($connection), new CajaRepository($connection));
     }
 
     private function input(string $key): string

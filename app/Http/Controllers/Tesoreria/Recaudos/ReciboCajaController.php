@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use AMS\PropertyTax;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\VigenciaUsuario;
 use App\Audit\AuditContext;
@@ -22,6 +23,7 @@ use Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
 use Modules\Tesoreria\ReciboCaja\LiquidacionesPendientes;
 use Modules\Tesoreria\Parametros\Caja;
+use Modules\Tesoreria\Parametros\CajaRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -176,7 +178,7 @@ class ReciboCajaController extends Controller
         if ($type === null) {
             $this->respond(['status' => false, 'msg' => 'Seleccione el tipo de recaudo.']);
         }
-        $result = (new LiquidacionesPendientes(Database::mysqli()))->search($type, $this->input('buscar'), max(1, (int) $this->input('pagina')));
+        $result = $this->pendingSettlements()->search($type, $this->input('buscar'), max(1, (int) $this->input('pagina')));
         $this->respond(['status' => true, 'data' => $result['rows'], ...$result['pagination']->toArray()]);
     }
 
@@ -251,7 +253,7 @@ class ReciboCajaController extends Controller
         $spreadsheet = (new ReciboCajaSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new ReciboCajaRepository($connection))->search($search, withAddress: true)['rows'],
+            $this->repository()->search($search, withAddress: true)['rows'],
             date('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -328,9 +330,18 @@ class ReciboCajaController extends Controller
         return new ReciboCajaCatalog(Database::mysqli());
     }
 
+    private function pendingSettlements(): LiquidacionesPendientes
+    {
+        $connection = Database::mysqli();
+
+        return new LiquidacionesPendientes(Database::connection(), new LegacyNames($connection), new ReciboCajaCatalog($connection));
+    }
+
     private function repository(): ReciboCajaRepository
     {
-        return new ReciboCajaRepository(Database::mysqli());
+        $connection = Database::mysqli();
+
+        return new ReciboCajaRepository(Database::connection(), new LegacyNames($connection), new ReciboCajaCatalog($connection), new CajaRepository($connection));
     }
 
     /**

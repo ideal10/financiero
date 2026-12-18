@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\ReciboCaja\Anulacion;
 
+use Modules\Contabilidad\LegacyNames;
+use Modules\Tesoreria\Parametros\CajaRepository;
 use Modules\Tesoreria\ReciboCaja\Anulacion\AnulacionRepository;
 use Modules\Tesoreria\ReciboCaja\Anulacion\AnulacionSearch;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRepository;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +25,7 @@ final class AnulacionRepositoryTest extends TestCase
         $con = $this->annulmentDatabase();
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 15, 'fecha' => '2026-03-11', 'estado' => 'N', 'tipo' => '3', 'id_recaudo' => 40, 'descripcion' => 'Arriendo', 'tipo_mov' => '301']);
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 16, 'fecha' => '2026-03-11', 'estado' => 'S', 'tipo' => '3', 'id_recaudo' => 40, 'descripcion' => 'Arriendo de marzo']);
-        $repository = new ReciboCajaRepository($con);
+        $repository = new ReciboCajaRepository($this->throwawayConnection(), new LegacyNames($con), new ReciboCajaCatalog($con), new CajaRepository($con));
 
         $result = $repository->search(new AnulacionSearch(concept: 'Arriendo', perPage: 3));
 
