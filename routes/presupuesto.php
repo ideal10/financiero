@@ -17,6 +17,7 @@ use App\Http\Controllers\Presupuesto\Procesos\IngresosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\InversionInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionesController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
@@ -83,6 +84,18 @@ Route::post('presupuesto/procesos/registro-presupuestal/basico/rps', [RpBasicoCo
 Route::post('presupuesto/procesos/registro-presupuestal/basico/rp', [RpBasicoController::class, 'getRp']);
 Route::post('presupuesto/procesos/registro-presupuestal/basico/guardar', [RpBasicoController::class, 'guardar']);
 Route::post('presupuesto/procesos/registro-presupuestal/basico/reversar', [RpBasicoController::class, 'reversar']);
+
+// Buscar RP
+Route::get('presupuesto/procesos/registro-presupuestal/buscar', [RpController::class, 'buscar']);
+Route::post('presupuesto/procesos/registro-presupuestal/busqueda', [RpController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/registro-presupuestal/excel', [RpController::class, 'excel']);
+Route::post('presupuesto/procesos/registro-presupuestal/anular', [RpController::class, 'anular']);
+
+// Ver RP
+Route::get('presupuesto/procesos/registro-presupuestal/ver/{consecutivo}', [RpController::class, 'ver']);
+Route::post('presupuesto/procesos/registro-presupuestal/datos', [RpController::class, 'getDatos']);
+Route::post('presupuesto/procesos/registro-presupuestal/supervisores', [RpController::class, 'getSupervisores']);
+Route::post('presupuesto/procesos/registro-presupuestal/guardar', [RpController::class, 'guardar']);
 
 //Captura presupuesto inicial
 Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);

@@ -8,7 +8,7 @@
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/basico/";
-const urlVer = base_url + "/ccp-rpVisualizar.php";
+const urlVer = base_url + "/presupuesto/procesos/registro-presupuestal/ver/";
 
 /** Y-m-d of a Date, in local time. */
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
@@ -535,7 +535,7 @@ const app = {
             }
             await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
             permitirSalida();
-            window.location.href = urlVer + "?is=" + objData.consecutivo + "&vig=" + (esCreacion ? this.vigencia : this.vigenciaReversion);
+            window.location.href = urlVer + objData.consecutivo + "?vigencia=" + (esCreacion ? this.vigencia : this.vigenciaReversion);
         },
     },
 };

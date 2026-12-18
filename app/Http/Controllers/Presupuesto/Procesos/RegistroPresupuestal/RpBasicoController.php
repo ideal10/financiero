@@ -68,7 +68,7 @@ class RpBasicoController extends Controller
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.'/ccp-rrp-buscar.php'],
+            'buscar' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/registro-presupuestal/buscar'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'atras' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/registro-presupuestal/menu'],
         ];
