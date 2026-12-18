@@ -160,7 +160,7 @@ var app = new Vue({
                     break;
             
                     case 'Egreso':
-                        var x = "teso-girarchequesver-ccpet.php?idegre="+partsAux[0];
+                        var x = "tesoreria/pagos/egresos/ver/"+partsAux[0];
                         window.open(x, '_blank');
                         window.focus();
                     break;

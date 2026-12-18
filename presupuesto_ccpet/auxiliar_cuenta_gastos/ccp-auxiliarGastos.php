@@ -219,7 +219,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     array_push($arrData,[
-                        "url"=>'teso-girarchequesver-ccpet.php?idegre='.$e['id_egreso'],
+                        "url"=>'tesoreria/pagos/egresos/ver/'.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
                         "consecutivo"=>$e['id_egreso'],

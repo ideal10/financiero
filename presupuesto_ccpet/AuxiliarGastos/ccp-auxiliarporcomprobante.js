@@ -153,8 +153,7 @@ const app = Vue.createApp({
         },
 
         redirectEgreso(egreso){
-            const datos = "idegre="+egreso;
-            mypop=window.open("teso-girarchequesver-ccpet.php?" + datos,'','');
+            mypop=window.open("tesoreria/pagos/egresos/ver/" + egreso,'','');
             mypop.focus();
         },
 

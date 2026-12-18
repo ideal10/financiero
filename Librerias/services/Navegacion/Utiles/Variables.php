@@ -1383,7 +1383,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.141",
@@ -1489,7 +1489,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.154",
@@ -1497,7 +1497,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.155",
@@ -1505,7 +1505,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.156",

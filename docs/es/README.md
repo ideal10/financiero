@@ -89,6 +89,7 @@ antes de cambiar la pantalla.
 [devolucion-comision.md](devolucion-comision.md),
 [superavit.md](superavit.md),
 [retenciones-pago.md](retenciones-pago.md),
+[egresos.md](egresos.md),
 [parametros-tesoreria.md](parametros-tesoreria.md).
 
 ### Presupuesto
