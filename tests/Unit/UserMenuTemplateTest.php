@@ -73,6 +73,23 @@ final class UserMenuTemplateTest extends TestCase
         $this->assertStringNotContainsString('/administracion/sistema/opcion/buscar', $html);
     }
 
+    public function test_it_ends_with_the_deployed_version(): void
+    {
+        putenv('APP_VERSION=2026-12-18 8c75d1d');
+        try {
+            $html = $this->render();
+        } finally {
+            putenv('APP_VERSION');
+        }
+
+        $this->assertMatchesRegularExpression('~<li class="user-menu-version">Ideal 10 · versión del 18/12/2026 · 8c75d1d</li>\s*</ul>\s*$~', $html);
+    }
+
+    public function test_a_checkout_without_a_version_shows_no_version_line(): void
+    {
+        $this->assertStringNotContainsString('user-menu-version', $this->render());
+    }
+
     public function test_the_three_headers_share_it(): void
     {
         $root = dirname(__DIR__, 2);

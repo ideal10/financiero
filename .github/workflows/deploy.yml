@@ -36,6 +36,7 @@ jobs:
       - name: Build and Push Image with cache
         run: |
           docker buildx build -t ghcr.io/ideal10/financiero:$IMAGE_TAG -f ./docker/deploy/Dockerfile \
+          --build-arg APP_VERSION="$(git log -1 --format=%cd --date=format:%Y-%m-%d) $(git rev-parse --short HEAD)" \
           --cache-from type=registry,ref=ghcr.io/ideal10/financiero:$IMAGE_TAG-buildcache \
           --cache-to type=registry,ref=ghcr.io/ideal10/financiero:$IMAGE_TAG-buildcache,mode=max \
           --push .

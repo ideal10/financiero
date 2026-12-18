@@ -2538,7 +2538,8 @@ div:has(> .menu-sidebar){
 }
 /*
  * User menu (Vistas/Templates/Components/userMenu.php): when the session
- * started is a muted note above a line, not a row that looks clickable.
+ * started and the deployed version are muted notes set apart by a line, not
+ * rows that look clickable.
  */
 .dropdown-content ul.user-menu .user-menu-session,
 .dropdown-content ul.user-menu .user-menu-session:hover{
@@ -2555,6 +2556,16 @@ div:has(> .menu-sidebar){
 }
 .dropdown-content ul.user-menu .user-menu-session span:first-child{
     font-weight: 600;
+}
+.dropdown-content ul.user-menu .user-menu-version,
+.dropdown-content ul.user-menu .user-menu-version:hover{
+    padding: 8px 5px 0;
+    margin-top: 3px;
+    border-top: 1px solid var(--color-gray-light);
+    background: none;
+    color: var(--color-gray);
+    font-size: 0.75em;
+    cursor: default;
 }
 .img-fluid{
     height: auto;

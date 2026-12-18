@@ -10,9 +10,11 @@
  * The super user's "Navegación" entry (the screens that edit modulos,
  * niveles and opciones) is gone: Librerias/services/Navegacion/Utiles/Variables.php
  * syncs the menu on every login and overwrote what they saved.
+ * It ends with the deployed version (App\AppVersion), for support.
  *
  * @var string $userMenuUrl the app root the links point at
  */
+$userMenuVersion = \App\AppVersion::label();
 $userMenuStarted = \App\Navigation\UserMenu::sessionStarted($_SESSION[\App\Navigation\UserMenu::SESSION_KEY] ?? null);
 $userMenuLink = static fn (string $path): string => htmlspecialchars("location.href='".$userMenuUrl.$path."'", ENT_QUOTES, 'UTF-8');
 ?>
@@ -31,4 +33,7 @@ $userMenuLink = static fn (string $path): string => htmlspecialchars("location.h
         <span>Cerrar sesión</span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
     </li>
+    <?php if ($userMenuVersion !== null) { ?>
+    <li class="user-menu-version"><?= htmlspecialchars($userMenuVersion, ENT_QUOTES, 'UTF-8') ?></li>
+    <?php } ?>
 </ul>
