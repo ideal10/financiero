@@ -1,22 +1,14 @@
 <?php headerAdmin($data); ?>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-10">
+    <div class="d-flex">
+        <div class="form-control w-15">
             <label class="form-label">N° nota:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBusqueda(1)">
         </div>
-        <div class="form-control w-25">
+        <div class="form-control">
             <label class="form-label">Concepto:</label>
             <input type="search" v-model="objBuscar.texto" @keyup.enter="getBusqueda(1)">
         </div>
         <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha inicial:</label>
-            <input type="date" v-model="objBuscar.fecha_inicial">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha final:</label>
-            <input type="date" v-model="objBuscar.fecha_final">
-        </div>
-        <div class="form-control w-10">
             <label class="form-label">Estado:</label>
             <select v-model="objBuscar.estado" @change="getBusqueda(1)">
                 <option value="">Todos</option>
@@ -25,7 +17,17 @@
                 <option value="R">Reversada</option>
             </select>
         </div>
-        <div class="form-control w-10">
+    </div>
+    <div class="d-flex align-items-end">
+        <div class="form-control w-15">
+            <label class="form-label text-nowrap">Fecha inicial:</label>
+            <input type="date" v-model="objBuscar.fecha_inicial">
+        </div>
+        <div class="form-control w-15">
+            <label class="form-label text-nowrap">Fecha final:</label>
+            <input type="date" v-model="objBuscar.fecha_final">
+        </div>
+        <div class="form-control w-15">
             <label class="form-label text-nowrap">Por página:</label>
             <select v-model="strPorPagina" @change="getBusqueda(1)">
                 <option v-for="tamano in [25, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
