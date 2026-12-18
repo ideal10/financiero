@@ -100,8 +100,13 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $this->assertStringContainsString("location.href='http://demo.test/financiero/ams-treasury'", $html);
         /* Wrapped like the dropdowns: the separator padding stays outside the button's hover background. */
-        $this->assertMatchesRegularExpression('~<div>\s*<button type="button" onClick="location\.href=\'http://demo\.test/financiero/ams-treasury\'"~', $html);
+        $this->assertMatchesRegularExpression('~<div>\s*<button type="button" data-url="http://demo\.test/financiero/ams-treasury" onClick="location\.href=\'http://demo\.test/financiero/ams-treasury\'"~', $html);
         $this->assertMatchesRegularExpression('~<div><button[^>]*/principal/ayuda[^>]*>Ayuda</button></div>~', $html);
+        /* Highlighted like a dropdown option while its page is open. */
+        $this->assertMatchesRegularExpression(
+            '~\.menu-sidebar \.dropdown-item\.is-current,\s*\.menu-sidebar \.btn-dropdown\.is-current\{~',
+            (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css')
+        );
         /* And still bold like the other menus. */
         $this->assertMatchesRegularExpression(
             '~\.menu-sidebar > div > div > \.btn-dropdown\{\s*font-weight: 600;~',
@@ -183,7 +188,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertMatchesRegularExpression(
-            '~<script>.*querySelectorAll\(\'li\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*optionOf\(page\).*memory\.click\.from === referrer.*optionOf\(referrer\).*memory\.click = null.*memory\.pages\.push\(\{ page: page, option: .*\}\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*memory\.click = \{ from: page, option: .*</script>~s',
+            '~<script>.*querySelectorAll\(\'li\[data-url\], \.btn-dropdown\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*optionOf\(page\).*memory\.click\.from === referrer.*optionOf\(referrer\).*memory\.click = null.*memory\.pages\.push\(\{ page: page, option: .*\}\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*memory\.click = \{ from: page, option: .*</script>~s',
             $html
         );
     }

@@ -31,7 +31,7 @@ $arrModulo = \AMS\MenuModule::resolve(
         ?>
         <?php /* Wrapped like the dropdowns, so the separator above it stays outside the button's hover background. */ ?>
         <div>
-            <button type="button" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
+            <button type="button" data-url="<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
                 <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
             </button>
         </div>

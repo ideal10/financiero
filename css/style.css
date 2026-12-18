@@ -702,7 +702,8 @@ li.is-selected > .menu-search-star svg,
 .menu-sidebar .dropdown-content-submenu .dropdown-item{
     margin-bottom: 2px;
 }
-.menu-sidebar .dropdown-item.is-current{
+.menu-sidebar .dropdown-item.is-current,
+.menu-sidebar .btn-dropdown.is-current{
     background-color: var(--color-secondary);
     border-color: var(--color-secondary);
     color: var(--color-success);

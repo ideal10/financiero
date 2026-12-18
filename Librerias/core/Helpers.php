@@ -1012,7 +1012,7 @@
                 $ruta = $directOption['ruta'] !="" ? $directOption['ruta'] : "inicio";
                 $htmlNav .= '
                     <div>
-                        <button type="button" onClick="location.href=\''.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'\'" class="btn btn-dropdown d-flex align-items-center">
+                        <button type="button" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onClick="location.href=\''.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'\'" class="btn btn-dropdown d-flex align-items-center">
                             <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
                         </button>
                     </div>
