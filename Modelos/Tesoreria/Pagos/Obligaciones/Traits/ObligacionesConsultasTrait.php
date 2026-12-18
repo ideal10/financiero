@@ -563,7 +563,7 @@ trait ObligacionesConsultasTrait
         }
 
         if($totalRestaurar <= 0){
-            $totalRestaurar = floatval($orden["valorpagar"] ?? 0) + floatval($orden["valorretenciones"] ?? 0);
+            $totalRestaurar = floatval($orden["valorpagar"] ?? 0);
         }
 
         if($totalRestaurar > 0){
