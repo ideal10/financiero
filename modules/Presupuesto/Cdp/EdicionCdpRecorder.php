@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Presupuesto\Cdp;
+
+use Illuminate\Database\Connection;
+
+/**
+ * Saves what the CDP screen (ccp-cdpVisualizar.php) lets users change, in
+ * one transaction. It keeps the legacy rules:
+ *
+ * - the date of a 201 may not be earlier than that of the year's previous
+ *   201 nor later than that of the next one, skipping annulled CDPs; a
+ *   reversal's date is not checked;
+ * - only the header row of the movement shown is updated;
+ * - the future years are replaced: the agreement is saved only when it has
+ *   lines, so an agreement without lines is dropped.
+ */
+final readonly class EdicionCdpRecorder
+{
+    public function __construct(private Connection $db)
+    {
+    }
+
+    /**
+     * @throws InvalidCdpBasico
+     */
+    public function update(EdicionCdp $edit): void
+    {
+        $this->db->transaction(function () use ($edit): void {
+            $exists = $this->db->table('ccpetcdp')
+                ->where('vigencia', $edit->fiscalYear)
+                ->where('consvigencia', $edit->number)
+                ->where('tipo_mov', $edit->movementType)
+                ->lockForUpdate()
+                ->exists();
+            if (! $exists) {
+                throw new InvalidCdpBasico("El CDP {$edit->number} no existe.");
+            }
+            if ($edit->movementType === '201') {
+                $this->assertDateBetweenNeighbors($edit);
+            }
+
+            $this->replaceFutureYears($edit);
+
+            $this->db->table('ccpetcdp')
+                ->where('vigencia', $edit->fiscalYear)
+                ->where('consvigencia', $edit->number)
+                ->where('tipo_mov', $edit->movementType)
+                ->update(['objeto' => $edit->purpose, 'solicita' => $edit->requestedBy, 'fecha' => $edit->date]);
+        });
+    }
+
+    /**
+     * @throws InvalidCdpBasico
+     */
+    private function assertDateBetweenNeighbors(EdicionCdp $edit): void
+    {
+        $neighbors = fn () => $this->db->table('ccpetcdp')
+            ->select('consvigencia', 'fecha')
+            ->where('vigencia', $edit->fiscalYear)
+            ->where('tipo_mov', '201')
+            ->where('estado', '!=', 'N');
+
+        $previous = $neighbors()->where('consvigencia', '<', $edit->number)->orderByDesc('consvigencia')->first();
+        if ($previous !== null && $edit->date < (string) $previous->fecha) {
+            throw new InvalidCdpBasico("La fecha del CDP no puede ser anterior a la del CDP Nº {$previous->consvigencia} ({$previous->fecha})");
+        }
+
+        $next = $neighbors()->where('consvigencia', '>', $edit->number)->orderBy('consvigencia')->first();
+        if ($next !== null && $edit->date > (string) $next->fecha) {
+            throw new InvalidCdpBasico("La fecha del CDP no puede ser posterior a la del CDP Nº {$next->consvigencia} ({$next->fecha})");
+        }
+    }
+
+    /**
+     * The legacy page deleted the agreement before reading its id, so the
+     * old lines stayed behind without one; here they go with it.
+     */
+    private function replaceFutureYears(EdicionCdp $edit): void
+    {
+        $agreements = $this->db->table('ccpetcdp_vigencias_futuras')
+            ->where('vigencia', $edit->fiscalYear)
+            ->where('consvigencia', $edit->number);
+        $ids = (clone $agreements)->pluck('id')->all();
+        if ($ids !== []) {
+            $this->db->table('ccpetcdp_vigencias_futuras_det')->whereIn('idccpetcdp_vigencia_futura', $ids)->delete();
+        }
+        $agreements->delete();
+
+        if ($edit->futureYears === []) {
+            return;
+        }
+
+        $id = $this->db->table('ccpetcdp_vigencias_futuras')->insertGetId([
+            'vigencia' => $edit->fiscalYear,
+            'consvigencia' => $edit->number,
+            'num_acuerdo' => $edit->agreementNumber,
+            'objeto' => $edit->agreementPurpose,
+        ]);
+        foreach ($edit->futureYears as $line) {
+            $this->db->table('ccpetcdp_vigencias_futuras_det')->insert([
+                'idccpetcdp_vigencia_futura' => $id,
+                'vigencia' => $line->year,
+                'sector' => $line->sector,
+                'fuente' => $line->source,
+                'proyecto' => $line->project,
+                'valor' => $line->value,
+            ]);
+        }
+    }
+}

@@ -8,8 +8,8 @@ use Illuminate\Database\Connection;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * A throwaway database with the tables the CDP básico screen reads and
- * writes, with the columns of production (taken from a tenant copy, keys
+ * A throwaway database with the tables the CDP básico and CDP screens read
+ * and write, with the columns of production (taken from a tenant copy, keys
  * left out), and helpers to seed them.
  */
 trait CdpBasicoDatabase
@@ -42,7 +42,9 @@ trait CdpBasicoDatabase
         'ccpetservicios' => "CREATE TABLE `ccpetservicios` ( `id` int(11) NOT NULL AUTO_INCREMENT, `grupo` varchar(30) NOT NULL, `padre` varchar(10) NOT NULL, `titulo` varchar(200) NOT NULL, `ciiu` varchar(20) NOT NULL, `cpc` varchar(15) NOT NULL, `version` int(2) NOT NULL, `concuipocpc` varchar(10) NOT NULL, PRIMARY KEY (`id`) )",
         'ccpetprogramarclasificadoresgastos' => "CREATE TABLE `ccpetprogramarclasificadoresgastos` ( `id` int(11) NOT NULL AUTO_INCREMENT, `cuenta` varchar(30) NOT NULL, `clasificadores` varchar(100) NOT NULL, PRIMARY KEY (`id`) )",
         'ccpetproductos' => "CREATE TABLE `ccpetproductos` ( `id` int(11) NOT NULL AUTO_INCREMENT, `cod_producto` varchar(10) NOT NULL, `producto` varchar(200) NOT NULL, `descripcion` varchar(500) NOT NULL, `medio_a_traves` varchar(100) NOT NULL, `codigo_indicador` varchar(11) NOT NULL, `indicador_producto` varchar(200) NOT NULL, `unidad_medida` varchar(30) NOT NULL, `indicador_principal` varchar(2) NOT NULL, `version` int(2) NOT NULL, `concuipom1` varchar(10) NOT NULL, `concuipom2` varchar(10) NOT NULL, PRIMARY KEY (`id`) )",
-        'configbasica' => "CREATE TABLE `configbasica` ( `nit` varchar(30) NOT NULL DEFAULT '', `restriccion_fechas` varchar(2) NOT NULL DEFAULT 'S' )",
+        'configbasica' => "CREATE TABLE `configbasica` ( `nit` varchar(30) NOT NULL DEFAULT '', `restriccion_fechas` varchar(2) NOT NULL DEFAULT 'S', `version` int(11) NOT NULL DEFAULT 1 )",
+        'ccpetcdp_vigencias_futuras' => "CREATE TABLE `ccpetcdp_vigencias_futuras` ( `id` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(4) NOT NULL, `consvigencia` int(11) NOT NULL, `num_acuerdo` varchar(30) NOT NULL, `objeto` varchar(500) NOT NULL, PRIMARY KEY (`id`) )",
+        'ccpetcdp_vigencias_futuras_det' => "CREATE TABLE `ccpetcdp_vigencias_futuras_det` ( `id` int(11) NOT NULL AUTO_INCREMENT, `idccpetcdp_vigencia_futura` int(11) NOT NULL, `vigencia` varchar(4) NOT NULL, `sector` varchar(100) NOT NULL, `fuente` varchar(100) NOT NULL, `proyecto` varchar(500) NOT NULL, `valor` double(20,2) NOT NULL, PRIMARY KEY (`id`) )",
     ];
 
     private Connection $db;

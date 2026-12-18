@@ -30,8 +30,9 @@ formulario:
   escoge la fecha de reversión y el CDP, con doble clic para ver los CDP del año
   que tienen saldo. La pantalla muestra cada línea con su saldo y el valor a
   reversar, que por defecto es todo el saldo de la línea.
-- Al guardar se abre `ccp-cdpVisualizar.php?is=<cdp>&vig=<año>`, igual que
-  antes. Esa página no se migró.
+- Al guardar se abre el CDP en `/presupuesto/procesos/cdp/ver/<cdp>?vigencia=<año>`
+  (ver [cdp-ver.md](cdp-ver.md)). Antes se abría `ccp-cdpVisualizar.php`, que
+  ahora redirige ahí.
 - **Permisos:** la opción del menú es `ccp-gestioncdp`, la misma que revisaba
   la página legacy. Para abrir la pantalla y consultar se necesita `r`; para
   guardar o reversar, `w`.

@@ -8,7 +8,7 @@
  * saves.
  */
 const urlBase = base_url + "/presupuesto/procesos/cdp/basico/";
-const urlVer = base_url + "/ccp-cdpVisualizar.php";
+const urlVer = base_url + "/presupuesto/procesos/cdp/ver/";
 const urlCrear = urlBase + "crear";
 
 /** Y-m-d of a Date, in local time. */
@@ -567,7 +567,7 @@ const app = {
             }
             await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
             const vigencia = esCreacion ? this.vigencia : this.vigenciaReversion;
-            window.location.href = urlVer + "?is=" + objData.consecutivo + "&vig=" + vigencia;
+            window.location.href = urlVer + objData.consecutivo + "?vigencia=" + vigencia;
         },
     },
 };

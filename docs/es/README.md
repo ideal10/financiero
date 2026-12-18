@@ -90,7 +90,7 @@ antes de cambiar la pantalla.
 
 ### Presupuesto
 
-[cdp-basico.md](cdp-basico.md).
+[cdp-basico.md](cdp-basico.md), [cdp-ver.md](cdp-ver.md).
 
 ## Cómo escribir documentación
 
