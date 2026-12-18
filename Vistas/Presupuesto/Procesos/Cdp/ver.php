@@ -39,7 +39,7 @@
     <div class="d-flex">
         <div class="form-control">
             <label class="form-label">Objeto:</label>
-            <textarea class="resize-vertical" rows="2" v-model="objCdp.purpose" :disabled="!objCdp.number" style="max-height: 100px;"></textarea>
+            <textarea class="form-textarea" rows="2" v-model="objCdp.purpose" :disabled="!objCdp.number"></textarea>
         </div>
     </div>
 

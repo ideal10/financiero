@@ -33,7 +33,7 @@
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Objeto<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="resize-vertical" rows="2" v-model="strObjeto" style="max-height: 100px;"></textarea>
+                <textarea class="form-textarea" rows="2" v-model="strObjeto"></textarea>
             </div>
         </div>
 
@@ -213,7 +213,7 @@
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Descripción<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="resize-vertical" rows="2" v-model="strDescripcion" style="max-height: 100px;"></textarea>
+                <textarea class="form-textarea" rows="2" v-model="strDescripcion"></textarea>
             </div>
         </div>
 
@@ -231,7 +231,7 @@
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Objeto:</label>
-                <textarea class="resize-vertical" rows="2" :value="objCdp ? objCdp.purpose : ''" disabled style="max-height: 100px;"></textarea>
+                <textarea class="form-textarea" rows="2" :value="objCdp ? objCdp.purpose : ''" disabled></textarea>
             </div>
         </div>
 
