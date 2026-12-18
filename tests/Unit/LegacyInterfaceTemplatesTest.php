@@ -69,7 +69,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_a_menu_with_a_single_option_is_a_plain_link_instead_of_a_dropdown(): void
+    public function test_a_menu_whose_only_option_has_its_name_is_a_plain_link_instead_of_a_dropdown(): void
     {
         $_SESSION['navegacion'] = [[
             'id' => 7,
@@ -99,7 +99,42 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertStringContainsString("location.href='http://demo.test/financiero/ams-treasury'", $html);
+        /* Wrapped like the dropdowns: the separator padding stays outside the button's hover background. */
+        $this->assertMatchesRegularExpression('~<div>\s*<button type="button" data-url="http://demo\.test/financiero/ams-treasury" onClick="location\.href=\'http://demo\.test/financiero/ams-treasury\'"~', $html);
+        $this->assertMatchesRegularExpression('~<div><button[^>]*/principal/ayuda[^>]*>Ayuda</button></div>~', $html);
+        /* Highlighted like a dropdown option while its page is open. */
+        $this->assertMatchesRegularExpression(
+            '~\.menu-sidebar \.dropdown-item\.is-current,\s*\.menu-sidebar \.btn-dropdown\.is-current\{~',
+            (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css')
+        );
+        /* And still bold like the other menus. */
+        $this->assertMatchesRegularExpression(
+            '~\.menu-sidebar > div > div > \.btn-dropdown\{\s*font-weight: 600;~',
+            (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css')
+        );
         $this->assertSame(1, substr_count($html, 'onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center"'));
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_menu_with_one_option_of_another_name_stays_a_dropdown(): void
+    {
+        $_SESSION['navegacion'] = [[
+            'id' => 13,
+            'ruta_temp' => 'acti-principal',
+            'niveles' => ['data' => [[
+                'r' => 1,
+                'nombre' => 'Procesos',
+                'opciones' => ['data' => [
+                    ['r' => 1, 'ruta' => 'acti-gestiondelosactivos', 'nombre' => 'Gestion de los activos', 'comando' => ''],
+                ]],
+                'secciones' => ['data' => []],
+            ]]],
+        ]];
+
+        $html = $this->render('legacySidebar', ['modulo' => 'acti']);
+
+        $this->assertSame(1, substr_count($html, 'onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center"'));
+        $this->assertStringContainsString('<span>Gestion de los activos</span>', $html);
     }
 
     #[RunInSeparateProcess]
@@ -153,7 +188,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertMatchesRegularExpression(
-            '~<script>.*querySelectorAll\(\'li\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*optionOf\(page\).*memory\.click\.from === referrer.*optionOf\(referrer\).*memory\.click = null.*memory\.pages\.push\(\{ page: page, option: .*\}\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*memory\.click = \{ from: page, option: .*</script>~s',
+            '~<script>.*querySelectorAll\(\'li\[data-url\], \.btn-dropdown\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*optionOf\(page\).*memory\.click\.from === referrer.*optionOf\(referrer\).*memory\.click = null.*memory\.pages\.push\(\{ page: page, option: .*\}\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*memory\.click = \{ from: page, option: .*</script>~s',
             $html
         );
     }

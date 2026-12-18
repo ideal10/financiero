@@ -24,15 +24,17 @@ $arrModulo = \AMS\MenuModule::resolve(
         <button type="button" onClick="location.href='<?= $url ?>/principal/inicio'" class="btn btn-dropdown">Inicio</button>
         <?php foreach ($arrModulo['niveles']['data'] ?? [] as $nivel) { if (!$nivel['r']) { continue; } ?>
         <?php
-        // A menu whose only visible entry is one option is a plain link (e.g. "Predial"), not a dropdown.
-        $visibleOptions = array_values(array_filter($nivel['opciones']['data'] ?? [], fn ($opcion) => $opcion['r']));
-        $visibleSections = array_filter($nivel['secciones']['data'] ?? [], fn ($seccion) => $seccion['r']);
-        if (count($visibleOptions) === 1 && $visibleSections === []) {
-            $singleUrl = $url.'/'.($visibleOptions[0]['ruta'] != "" ? $visibleOptions[0]['ruta'] : "inicio");
+        // A menu whose only option has its own name is a plain link (e.g. "Predial"), not a dropdown.
+        $directOption = \App\Navigation\SidebarLevel::directOption($nivel);
+        if ($directOption !== null) {
+            $singleUrl = $url.'/'.($directOption['ruta'] != "" ? $directOption['ruta'] : "inicio");
         ?>
-        <button type="button" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
-            <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
-        </button>
+        <?php /* Wrapped like the dropdowns, so the separator above it stays outside the button's hover background. */ ?>
+        <div>
+            <button type="button" data-url="<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
+                <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
+            </button>
+        </div>
         <?php continue; } ?>
         <div class="dropdown-container">
             <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
@@ -65,7 +67,7 @@ $arrModulo = \AMS\MenuModule::resolve(
             </div>
         </div>
         <?php } ?>
-        <button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button>
+        <div><button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button></div>
     </div>
 </div>
 <?php require __DIR__.'/Components/sidebarState.php'; ?>

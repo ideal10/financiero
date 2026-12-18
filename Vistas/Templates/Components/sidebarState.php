@@ -14,7 +14,8 @@
  * stays visible when the sidebar is folded.
  *
  * Finally it opens the group and section of the option the page belongs to
- * and highlights it. The page is that option when their URLs match, or when
+ * and highlights it; a menu that is a direct link (Predial) is highlighted
+ * itself. The page is that option when their URLs match, or when
  * the option's URL is the longest leading part of the page's path (a routed
  * ver/editar page under it). Otherwise it is looked up in what this tab
  * remembers (sessionStorage, since the PHP session is shared by every tab):
@@ -67,7 +68,7 @@
                 return '';
             }
         };
-        const options = Array.from(sidebar.querySelectorAll('li[data-url]'));
+        const options = Array.from(sidebar.querySelectorAll('li[data-url], .btn-dropdown[data-url]'));
         const page = normalize(window.location.href);
 
         let current = options.find(function (option) { return normalize(option.dataset.url) === page; });
@@ -167,7 +168,7 @@
         });
 
         sidebar.addEventListener('click', function (event) {
-            const option = event.target.closest('li[data-url]');
+            const option = event.target.closest('li[data-url], .btn-dropdown[data-url]');
             if (option) {
                 memory.click = { from: page, option: normalize(option.dataset.url) };
                 save();
