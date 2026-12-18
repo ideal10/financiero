@@ -88,6 +88,10 @@ antes de cambiar la pantalla.
 [liquidacion-bienes-servicios.md](liquidacion-bienes-servicios.md),
 [parametros-tesoreria.md](parametros-tesoreria.md).
 
+### Presupuesto
+
+[cdp-basico.md](cdp-basico.md).
+
 ## Cómo escribir documentación
 
 - Las guías de desarrollo están en inglés en `docs/`; su gemela en español va en

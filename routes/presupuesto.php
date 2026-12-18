@@ -6,6 +6,7 @@ use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasIngresosController;
 use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\CrearRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\GastosInicialController;
@@ -21,6 +22,22 @@ use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
 use Illuminate\Support\Facades\Route;
 
 /* Procesos */
+
+//Cdp basico
+Route::get('presupuesto/procesos/cdp/basico/crear', [CdpBasicoController::class, 'crear']);
+Route::post('presupuesto/procesos/cdp/basico/datos-iniciales', [CdpBasicoController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/cdp/basico/consecutivo', [CdpBasicoController::class, 'getConsecutivo']);
+Route::post('presupuesto/procesos/cdp/basico/cuentas', [CdpBasicoController::class, 'getCuentas']);
+Route::post('presupuesto/procesos/cdp/basico/cuenta', [CdpBasicoController::class, 'getCuenta']);
+Route::post('presupuesto/procesos/cdp/basico/fuentes', [CdpBasicoController::class, 'getFuentes']);
+Route::post('presupuesto/procesos/cdp/basico/nombre', [CdpBasicoController::class, 'getNombre']);
+Route::post('presupuesto/procesos/cdp/basico/listado', [CdpBasicoController::class, 'getListado']);
+Route::post('presupuesto/procesos/cdp/basico/cpc', [CdpBasicoController::class, 'getCpc']);
+Route::post('presupuesto/procesos/cdp/basico/saldo-rubro', [CdpBasicoController::class, 'getSaldoRubro']);
+Route::post('presupuesto/procesos/cdp/basico/cdps-reversibles', [CdpBasicoController::class, 'getCdpsReversibles']);
+Route::post('presupuesto/procesos/cdp/basico/cdp', [CdpBasicoController::class, 'getCdp']);
+Route::post('presupuesto/procesos/cdp/basico/guardar', [CdpBasicoController::class, 'guardar']);
+Route::post('presupuesto/procesos/cdp/basico/reversar', [CdpBasicoController::class, 'reversar']);
 
 //Cdp nomina
 Route::any('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
