@@ -26,8 +26,8 @@ el menú, el controlador usa la clave vieja).
   escribir el número), banco (doble clic), valor de la devolución y detalle.
   Muestra el beneficiario, el objeto, el valor de la obligación y el saldo que
   queda. Al guardar abre Ver.
-- **Buscar**: al abrir lista todas las devoluciones, de la más nueva a la más
-  vieja, de 25 en 25. Filtra por texto (consecutivo, obligación o documento del
+- **Buscar**: al abrir lista las devoluciones del año (fechas del 1 de enero a
+  hoy, editables), de la más nueva a la más vieja, de 25 en 25. Filtra por texto (consecutivo, obligación o documento del
   beneficiario) y fechas. Anula una devolución activa. Exporta a Excel todas las
   devoluciones que encuentra el filtro, no solo la página.
 - **Ver**: los datos de la devolución y de la obligación, la discriminación
@@ -116,6 +116,8 @@ columnas de producción. Rarezas conservadas, cada una con su prueba:
   esté bloqueada para el usuario; el botón aparece desde la fecha de bloqueo
   inclusive (antes, solo después), como exige el almacén de comprobantes.
 - Un texto de búsqueda con letras ya no rompe la consulta; no encuentra nada.
+- Buscar abre con las fechas del 1 de enero del año a hoy (antes, sin fechas:
+  listaba todo).
 - La paginación cuenta páginas (antes mostraba el total de filas como páginas).
 - El PDF imprime el valor de la obligación y el de la devolución (antes un campo
   que nunca recibía y salía en $0.00) y usa el diseño compartido de documentos.

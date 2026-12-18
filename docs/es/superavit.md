@@ -28,7 +28,8 @@ el controlador usa la clave vieja).
   (antes, con doble clic y una ventana; ahora, en la misma tabla). Al elegir un
   acuerdo se propone su vigencia. Al guardar abre Ver.
 - **Buscar**: como la legacy, no lista nada hasta buscar. Filtra por
-  consecutivo, ID del acuerdo y fechas; de 10 en 10 o todos. Desde cada fila se
+  consecutivo, ID del acuerdo y fechas (por defecto, del 1 de enero del año a
+  hoy); de 10 en 10 o todos. Desde cada fila se
   edita o se anula. Exporta a Excel todos los superávit que encuentra el filtro.
 - **Ver**: los datos, el acuerdo, los ingresos con su total, flechas al anterior
   y al siguiente, el botón Editar (si está activo y hay permiso) y el PDF.
@@ -121,7 +122,8 @@ conservadas, cada una con su prueba:
 - El interruptor de Buscar podía "desanular", pero como Buscar solo lista
   activos nunca se alcanzaba; no se portó. Anular pide confirmación y solo anula
   activos.
-- Buscar valida que estén las dos fechas antes de buscar (antes, igual) y la
-  paginación cuenta páginas.
+- Buscar valida que estén las dos fechas antes de buscar (antes, igual), abre
+  con las fechas del 1 de enero del año a hoy (antes, vacías) y la paginación
+  cuenta páginas.
 - El Excel trae todos los superávit del filtro con el total, en el diseño
   compartido (antes, solo la página visible).
