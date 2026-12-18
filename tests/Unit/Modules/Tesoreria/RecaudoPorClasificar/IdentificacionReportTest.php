@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReport;
 use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReportFilters;
 use mysqli;
@@ -162,7 +163,12 @@ final class IdentificacionReportTest extends TestCase
 
     private function report(): IdentificacionReport
     {
-        return $this->report ??= new IdentificacionReport($this->database());
+        if ($this->report === null) {
+            $con = $this->database();
+            $this->report = new IdentificacionReport($this->throwawayConnection(), new LegacyNames($con));
+        }
+
+        return $this->report;
     }
 
     private function database(): mysqli
