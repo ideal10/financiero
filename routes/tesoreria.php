@@ -31,7 +31,28 @@ use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionIngresosInternos
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
 use App\Http\Controllers\Tesoreria\Recaudos\SuperavitController;
+use App\Http\Controllers\Tesoreria\Recursos\RetencionesPagoController;
 use Illuminate\Support\Facades\Route;
+
+/* Recursos */
+
+//Retenciones pagos
+Route::get('tesoreria/recursos/retenciones-pagos/buscar', [RetencionesPagoController::class, 'buscar']);
+Route::get('tesoreria/recursos/retenciones-pagos/crear', [RetencionesPagoController::class, 'crear']);
+Route::get('tesoreria/recursos/retenciones-pagos/ver/{codigo}', [RetencionesPagoController::class, 'ver']);
+Route::get('tesoreria/recursos/retenciones-pagos/editar/{codigo}', [RetencionesPagoController::class, 'editar']);
+Route::post('tesoreria/recursos/retenciones-pagos/busqueda', [RetencionesPagoController::class, 'getBusqueda']);
+Route::post('tesoreria/recursos/retenciones-pagos/estado', [RetencionesPagoController::class, 'cambiarEstado']);
+Route::post('tesoreria/recursos/retenciones-pagos/datos-iniciales', [RetencionesPagoController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recursos/retenciones-pagos/cuentas', [RetencionesPagoController::class, 'getCuentas']);
+Route::post('tesoreria/recursos/retenciones-pagos/cuenta', [RetencionesPagoController::class, 'getCuenta']);
+Route::post('tesoreria/recursos/retenciones-pagos/fuentes', [RetencionesPagoController::class, 'getFuentes']);
+Route::post('tesoreria/recursos/retenciones-pagos/clasificadoras', [RetencionesPagoController::class, 'getClasificadoras']);
+Route::post('tesoreria/recursos/retenciones-pagos/guardar', [RetencionesPagoController::class, 'guardar']);
+Route::post('tesoreria/recursos/retenciones-pagos/actualizar', [RetencionesPagoController::class, 'actualizar']);
+Route::post('tesoreria/recursos/retenciones-pagos/datos', [RetencionesPagoController::class, 'getDatos']);
+Route::post('tesoreria/recursos/retenciones-pagos/pdf', [RetencionesPagoController::class, 'pdf']);
+Route::post('tesoreria/recursos/retenciones-pagos/excel', [RetencionesPagoController::class, 'excel']);
 
 /* Pagos */
 

@@ -899,7 +899,7 @@
 						"comando"=>"TRB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-retencionesPagoBuscar",
+						"ruta"=>"tesoreria/recursos/retenciones-pagos/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.88",
