@@ -1,5 +1,6 @@
 <?php
 
+use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\OrdenPago\OrdenPago;
@@ -39,7 +40,7 @@ foreach ((array) ($_POST['dseccion'] ?? []) as $index => $section) {
     ];
 }
 
-$repository = new OrdenPagoRepository($linkbd);
+$repository = new OrdenPagoRepository(Database::connection());
 $procurement = $repository->procurement($budgetRegistration, $fiscalYear);
 $budget = $repository->budget($number, $fiscalYear, $lineSegments);
 
