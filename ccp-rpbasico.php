@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Registro presupuestal > Básico now lives at
+ * presupuesto/procesos/registro-presupuestal/basico/crear
+ * (app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpBasicoController.php,
+ * Modules\Presupuesto\Rp\RpBasicoRecorder), which makes and reverses RPs
+ * with bound values, one transaction, the number taken on the server and
+ * the balances checked there. This page only forwards old links and
+ * bookmarks there; the code below is kept only as a record.
+ */
+header('Location: presupuesto/procesos/registro-presupuestal/basico/crear');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

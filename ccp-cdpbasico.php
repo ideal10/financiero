@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Presupuesto > CDP básico now lives at
+ * presupuesto/procesos/cdp/basico/crear
+ * (app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpBasicoController.php,
+ * Modules\Presupuesto\Cdp), which creates and reverses the same CDPs with
+ * bound values, one transaction and the balances checked on the server. This
+ * page only forwards old links and bookmarks there; the code below is kept
+ * only as a record. Its backend, vue/presupuesto_ccp/ccp-cdpbasico.php, is
+ * NOT retired: other screens still call its lookups.
+ */
+header('Location: presupuesto/procesos/cdp/basico/crear');
+exit;
+?>
+<?php
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
 

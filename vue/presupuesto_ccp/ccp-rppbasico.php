@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the backend of the RP básico screen (ccp-rpbasico.php), whose
+ * actions now live in RpBasicoController
+ * (presupuesto/procesos/registro-presupuestal/basico/*) and
+ * Modules\Presupuesto\Rp. The CDP básico and CDP-from-request screens that
+ * also called it were retired before; nothing posts here any more, so it
+ * answers 410 Gone. The code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
 	require_once '../../comun.inc';
 	require '../../validaciones.inc';
     require '../../funciones.inc';

@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the backend of the CDP-from-request screen
+ * (ccp-solicitudcdp.php), whose actions now live in CdpSolicitudController
+ * (presupuesto/procesos/cdp/solicitud/*). The RP básico screen called its
+ * tieneCpc action until it moved to RpBasicoController, which reads the
+ * CPC classifier itself; nothing posts here any more, so it answers 410
+ * Gone. The code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
 require_once '../../comun.inc';
 require '../../funciones.inc';
 require '../../validaciones.inc';

@@ -1,3 +1,9 @@
+/*
+ * RETIRED: nothing loads this file since ccp-rpbasico.php forwards to
+ * presupuesto/procesos/registro-presupuestal/basico/crear
+ * (assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_basico.js).
+ * Kept only as a record.
+ */
 var app = new Vue({
     el: '#myapp',
 	data:{

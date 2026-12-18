@@ -90,4 +90,11 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('~class="[^"]*\bz-1\b~', $view);
         $this->assertMatchesRegularExpression('~\.module-cover \.module-cover-text\s*\{\s*z-index:\s*1;\s*\}~', $css);
     }
+
+    public function test_the_page_title_is_centered(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertStringContainsString('<h2 class="titulos m-0 text-center"><?=$strTitulo?></h2>', $source);
+    }
 }

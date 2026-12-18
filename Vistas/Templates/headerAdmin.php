@@ -122,7 +122,7 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                     <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                     <?php if($strNombrePagina != "" || $strTitulo != ""){?>
-                    <h2 class="titulos m-0"><?=$strTitulo?></h2>
+                    <h2 class="titulos m-0 text-center"><?=$strTitulo?></h2>
                     <?php }?>
         
 

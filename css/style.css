@@ -2937,6 +2937,20 @@ div:has(> .menu-sidebar){
     font-size: 0.8rem;
     width: 100%;
 }
+.form-control textarea.form-textarea{
+    display: block;
+    min-height: 3.6rem;
+    max-height: 8rem;
+    padding: 0.4rem 1rem;
+    line-height: 1.4;
+    border: 1px solid var(--color-gray);
+    resize: vertical;
+}
+.form-control textarea.form-textarea:disabled{
+    background-color: var(--color-gray-light);
+    color: inherit;
+    resize: none;
+}
 .form-control input[type="file"]{
     cursor: pointer;
     color: var(--color-black);
