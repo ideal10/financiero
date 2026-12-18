@@ -17,6 +17,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteNames;
 use Modules\Contabilidad\Comprobante\ComprobantePdf;
 use Modules\Contabilidad\Comprobante\ComprobantePickerSearch;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteRepository;
 use Modules\Contabilidad\Comprobante\ComprobanteScreenRequest;
 use Modules\Contabilidad\Comprobante\ComprobanteScreenResponse;
@@ -180,7 +181,7 @@ class ComprobanteController extends Controller
         $pdf = new ComprobantePdf(
             Issuer::current($connection),
             $export,
-            (new ComprobanteNames($connection))->user((string) ($_SESSION['cedulausu'] ?? '')),
+            (new ComprobanteNames(Database::connection()))->user((string) ($_SESSION['cedulausu'] ?? '')),
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
@@ -201,7 +202,7 @@ class ComprobanteController extends Controller
         $this->requirePermission('w', json: true);
         $connection = Database::mysqli();
         $this->respond(ComprobanteScreenResponse::createOptions(
-            (new ComprobanteRepository($connection))->creatableTypes(),
+            (new ComprobanteRepository(Database::connection(), new ComprobanteReader($connection)))->creatableTypes(),
             (new CentroCostoRepository(Database::connection()))->active(),
         ));
     }
@@ -213,7 +214,7 @@ class ComprobanteController extends Controller
     public function getConsecutivo()
     {
         $this->requirePermission('w', json: true);
-        $this->respond(['consecutivo' => (new ComprobanteRepository(Database::mysqli()))->nextNumber((string) ($_POST['tipo_comprobante'] ?? ''))]);
+        $this->respond(['consecutivo' => (new ComprobanteRepository(Database::connection(), new ComprobanteReader(Database::mysqli())))->nextNumber((string) ($_POST['tipo_comprobante'] ?? ''))]);
     }
 
     /**
@@ -223,7 +224,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $page = ComprobanteScreenRequest::pickerPage($_POST);
-        $search = (new ComprobantePickerSearch(Database::mysqli()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $search = (new ComprobantePickerSearch(Database::connection()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
         $this->respond(ComprobanteScreenResponse::accounts($search));
     }
 
@@ -234,7 +235,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
-        $this->respond(ComprobanteScreenResponse::accountName((new ComprobanteNames(Database::mysqli()))->account($account)));
+        $this->respond(ComprobanteScreenResponse::accountName((new ComprobanteNames(Database::connection()))->account($account)));
     }
 
     /**
@@ -244,7 +245,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $page = ComprobanteScreenRequest::pickerPage($_POST);
-        $search = (new ComprobantePickerSearch(Database::mysqli()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $search = (new ComprobantePickerSearch(Database::connection()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
         $this->respond(ComprobanteScreenResponse::thirdParties($search));
     }
 
@@ -255,7 +256,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $document = replaceChar(strClean($_POST['documento'] ?? ''));
-        $this->respond(ComprobanteScreenResponse::thirdPartyName((new ComprobanteNames(Database::mysqli()))->thirdParty($document)));
+        $this->respond(ComprobanteScreenResponse::thirdPartyName((new ComprobanteNames(Database::connection()))->thirdParty($document)));
     }
 
     /**
@@ -273,7 +274,7 @@ class ComprobanteController extends Controller
 
         $this->respond(ComprobanteScreenResponse::templateLines(PlantillaComprobante::read(
             $sheet,
-            new ComprobanteNames(Database::mysqli()),
+            new ComprobanteNames(Database::connection()),
             fn (string $text): string => replaceChar(strClean($text)),
         )));
     }
@@ -291,7 +292,7 @@ class ComprobanteController extends Controller
         $connection = Database::mysqli();
         $type = (string) ($_POST['tipo_comprobante'] ?? '');
         try {
-            $result = (new ComprobanteChanges($connection))->create(
+            $result = (new ComprobanteChanges($connection, Database::connection()))->create(
                 (string) $_SESSION['cedulausu'],
                 $type,
                 (string) ($_POST['fecha'] ?? ''),
@@ -305,7 +306,7 @@ class ComprobanteController extends Controller
         }
 
         $this->respond($result instanceof CabeceraComprobante
-            ? ComprobanteScreenResponse::created($result, (string) (new ComprobanteRepository($connection))->category($type))
+            ? ComprobanteScreenResponse::created($result, (string) (new ComprobanteRepository(Database::connection(), new ComprobanteReader($connection)))->category($type))
             : ['status' => false, 'msg' => $result]);
     }
 
@@ -317,7 +318,7 @@ class ComprobanteController extends Controller
         $this->requirePermission('r', json: true);
         $connection = Database::mysqli();
         $this->respond(ComprobanteScreenResponse::searchOptions(
-            (new ComprobanteRepository($connection))->categories(),
+            (new ComprobanteRepository(Database::connection(), new ComprobanteReader($connection)))->categories(),
             (new CentroCostoRepository(Database::connection()))->active(),
         ));
     }
@@ -328,7 +329,7 @@ class ComprobanteController extends Controller
     public function tipoComprobantes()
     {
         $this->requirePermission('r', json: true);
-        $this->respond(ComprobanteScreenResponse::types((new ComprobanteRepository(Database::mysqli()))->types((string) ($_POST['categoria'] ?? ''))));
+        $this->respond(ComprobanteScreenResponse::types((new ComprobanteRepository(Database::connection(), new ComprobanteReader(Database::mysqli())))->types((string) ($_POST['categoria'] ?? ''))));
     }
 
     /**
@@ -341,7 +342,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $connection = Database::mysqli();
-        $vouchers = new ComprobanteRepository($connection);
+        $vouchers = new ComprobanteRepository(Database::connection(), new ComprobanteReader($connection));
         $type = (string) ($_POST['tipo_comprobante'] ?? '');
 
         $fixedFlag = $vouchers->fixedFlag($type);
@@ -352,7 +353,7 @@ class ComprobanteController extends Controller
 
         $this->respond(ComprobanteScreenResponse::voucher(
             $header,
-            $vouchers->lines($type, $header->number, new ComprobanteNames($connection)),
+            $vouchers->lines($type, $header->number, new ComprobanteNames(Database::connection())),
             $vouchers->numbers($type),
             $vouchers->reversal($type, $header->number),
             $fixedFlag,
@@ -372,7 +373,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('u', json: true);
         try {
-            $error = (new ComprobanteChanges(Database::mysqli()))->update(
+            $error = (new ComprobanteChanges(Database::mysqli(), Database::connection()))->update(
                 (string) $_SESSION['cedulausu'],
                 (string) ($_POST['tipo_comprobante'] ?? ''),
                 (string) ($_POST['consecutivo'] ?? ''),
@@ -400,7 +401,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('d', json: true);
         try {
-            $error = (new ComprobanteChanges(Database::mysqli()))->annul(
+            $error = (new ComprobanteChanges(Database::mysqli(), Database::connection()))->annul(
                 (string) $_SESSION['cedulausu'],
                 (string) ($_POST['tipo_comprobante'] ?? ''),
                 (string) ($_POST['consecutivo'] ?? ''),
@@ -423,8 +424,8 @@ class ComprobanteController extends Controller
     private function storedVoucher(mysqli $connection): ComprobanteExport
     {
         $export = ComprobanteExport::load(
-            new ComprobanteRepository($connection),
-            new ComprobanteNames($connection),
+            new ComprobanteRepository(Database::connection(), new ComprobanteReader($connection)),
+            new ComprobanteNames(Database::connection()),
             (string) ($_POST['tipo_comprobante'] ?? ''),
             (string) ($_POST['consecutivo'] ?? ''),
         );
