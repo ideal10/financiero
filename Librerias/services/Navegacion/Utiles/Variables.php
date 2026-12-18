@@ -1181,7 +1181,7 @@
 						"comando"=>"TBJ",
 						"orden"=>19,
 						"estado"=>1,
-						"ruta"=>"teso-superavit-ccpet",
+						"ruta"=>"tesoreria/recaudos/superavit/crear",
 					],
 					//DESACTIVA
 					[

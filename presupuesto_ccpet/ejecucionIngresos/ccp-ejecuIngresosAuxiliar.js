@@ -135,7 +135,7 @@ var app = new Vue({
                     break;
 
                     case 'Superavit':
-                        var x = "teso-verSuperavit-ccpet.php?is="+auxiliar[2];
+                        var x = "tesoreria/recaudos/superavit/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

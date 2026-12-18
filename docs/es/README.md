@@ -87,6 +87,7 @@ antes de cambiar la pantalla.
 [ingreso-bienes-servicios.md](ingreso-bienes-servicios.md),
 [liquidacion-bienes-servicios.md](liquidacion-bienes-servicios.md),
 [devolucion-comision.md](devolucion-comision.md),
+[superavit.md](superavit.md),
 [parametros-tesoreria.md](parametros-tesoreria.md).
 
 ### Presupuesto

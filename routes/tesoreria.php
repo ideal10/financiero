@@ -30,6 +30,7 @@ use App\Http\Controllers\Tesoreria\Recaudos\ReciboCajaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionIngresosInternosController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
+use App\Http\Controllers\Tesoreria\Recaudos\SuperavitController;
 use Illuminate\Support\Facades\Route;
 
 /* Pagos */
@@ -45,6 +46,20 @@ Route::post('tesoreria/pagos/devolucion-comision/anular', [DevolucionComisionCon
 Route::post('tesoreria/pagos/devolucion-comision/excel', [DevolucionComisionController::class, 'excel']);
 Route::post('tesoreria/pagos/devolucion-comision/datos', [DevolucionComisionController::class, 'getDatos']);
 Route::post('tesoreria/pagos/devolucion-comision/pdf', [DevolucionComisionController::class, 'pdf']);
+
+Route::get('tesoreria/recaudos/superavit/crear', [SuperavitController::class, 'crear']);
+Route::get('tesoreria/recaudos/superavit/buscar', [SuperavitController::class, 'buscar']);
+Route::get('tesoreria/recaudos/superavit/ver/{consecutivo}', [SuperavitController::class, 'ver']);
+Route::get('tesoreria/recaudos/superavit/editar/{consecutivo}', [SuperavitController::class, 'editar']);
+Route::post('tesoreria/recaudos/superavit/datos-iniciales', [SuperavitController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recaudos/superavit/ingresos', [SuperavitController::class, 'getIngresos']);
+Route::post('tesoreria/recaudos/superavit/guardar', [SuperavitController::class, 'guardar']);
+Route::post('tesoreria/recaudos/superavit/actualizar', [SuperavitController::class, 'actualizar']);
+Route::post('tesoreria/recaudos/superavit/busqueda', [SuperavitController::class, 'getBusqueda']);
+Route::post('tesoreria/recaudos/superavit/anular', [SuperavitController::class, 'anular']);
+Route::post('tesoreria/recaudos/superavit/excel', [SuperavitController::class, 'excel']);
+Route::post('tesoreria/recaudos/superavit/datos', [SuperavitController::class, 'getDatos']);
+Route::post('tesoreria/recaudos/superavit/pdf', [SuperavitController::class, 'pdf']);
 
 //Pagos de nómina
 Route::any('tesoreria/pagos/nomina/menu', [EgresoNominaController::class, 'menu']);
