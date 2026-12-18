@@ -69,7 +69,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_a_menu_with_a_single_option_is_a_plain_link_instead_of_a_dropdown(): void
+    public function test_a_menu_whose_only_option_has_its_name_is_a_plain_link_instead_of_a_dropdown(): void
     {
         $_SESSION['navegacion'] = [[
             'id' => 7,
@@ -100,6 +100,28 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $this->assertStringContainsString("location.href='http://demo.test/financiero/ams-treasury'", $html);
         $this->assertSame(1, substr_count($html, 'onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center"'));
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_menu_with_one_option_of_another_name_stays_a_dropdown(): void
+    {
+        $_SESSION['navegacion'] = [[
+            'id' => 13,
+            'ruta_temp' => 'acti-principal',
+            'niveles' => ['data' => [[
+                'r' => 1,
+                'nombre' => 'Procesos',
+                'opciones' => ['data' => [
+                    ['r' => 1, 'ruta' => 'acti-gestiondelosactivos', 'nombre' => 'Gestion de los activos', 'comando' => ''],
+                ]],
+                'secciones' => ['data' => []],
+            ]]],
+        ]];
+
+        $html = $this->render('legacySidebar', ['modulo' => 'acti']);
+
+        $this->assertSame(1, substr_count($html, 'onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center"'));
+        $this->assertStringContainsString('<span>Gestion de los activos</span>', $html);
     }
 
     #[RunInSeparateProcess]
