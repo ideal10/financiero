@@ -57,8 +57,9 @@ reversados. Cada suma usa `LIKE` por clasificador (`%` = todos) y
 
 **Crear:**
 
-- el número es el mayor `consvigencia` 201 del año + 1. Se calcula al guardar,
-  con la fila bloqueada, y el que muestra la pantalla es solo informativo;
+- el número es el mayor `consvigencia` 201 del año + 1 (`ConsecutivoCdp`). Se
+  toma al guardar, con las filas bloqueadas, como primer paso de la
+  transacción, y el que muestra la pantalla es solo informativo;
 - con `configbasica.restriccion_fechas = 'S'`, la fecha no puede ser anterior a
   la del último CDP 201 del año en estado S o C;
 - el valor de cada línea no puede pasar del saldo del rubro menos lo que ya
@@ -178,9 +179,16 @@ cuáles corregir.
    valores del formulario: un objeto con comillas rompía el `INSERT` de la
    cabecera y dejaba las líneas sin cabecera. Ahora se guarda tal como se
    escribió (`test_a_purpose_with_quotes_is_saved_as_typed`).
-2. **El número se calcula con la fila bloqueada,** dentro de la transacción. El
-   legacy también lo calculaba al guardar (`MAX + 1`), pero sin bloqueo: dos
-   CDP guardados a la vez podían quedar con el mismo número.
+2. **El número se toma con las filas bloqueadas, antes de leer nada más**
+   (`ConsecutivoCdpTest`,
+   `test_the_number_is_reserved_before_anything_is_read_so_a_save_waiting_on_it_sees_the_cdp_saved_before`).
+   El legacy también lo calculaba al guardar (`MAX + 1`), pero sin bloqueo: dos
+   CDP guardados a la vez podían quedar con el mismo número. Si dos usuarios
+   guardan a la vez, el segundo espera al primero y después valida la fecha y
+   los saldos con ese CDP ya guardado. Las páginas legacy que aún crean CDP
+   (`ccp-cdp.php`, CDP de nómina) leen el máximo sin bloqueo: mientras un
+   guardado de aquí está abierto, sus inserciones esperan, pero entre ellas
+   todavía pueden chocar.
 3. **Guardar exige el permiso `w`.** La página legacy guardaba con `r`.
 4. **El servidor revisa el saldo y las líneas.** Antes solo lo hacía el
    navegador. Se revisa el saldo del rubro en la creación

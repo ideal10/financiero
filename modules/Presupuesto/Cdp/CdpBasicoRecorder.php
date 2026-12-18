@@ -50,15 +50,10 @@ final readonly class CdpBasicoRecorder
     {
         return $this->db->transaction(function () use ($cdp, $userLogin, $audit): int {
             $fiscalYear = $cdp->fiscalYear();
+            $number = (new ConsecutivoCdp($this->db))->reserve($fiscalYear);
             $this->assertDateAllowed($cdp);
             $expenseTypes = array_column($this->catalog->expenseTypes(), 'name', 'id');
             $this->assertLines($cdp, $expenseTypes);
-
-            $number = 1 + (int) $this->db->table('ccpetcdp')
-                ->where('vigencia', $fiscalYear)
-                ->where('tipo_mov', '201')
-                ->lockForUpdate()
-                ->max('consvigencia');
 
             $total = $cdp->total();
             $this->db->table('ccpetcdp')->insert([

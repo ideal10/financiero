@@ -205,6 +205,16 @@ final class CdpBasicoRecorderTest extends TestCase
         $this->assertInvalid('Sin saldo. No tiene saldo en este cdp.', fn () => $this->recorder()->reverse(new ReversionCdp('401', '2026-06-01', 9, 'x', [1 => 1.0]), 'ana', $this->audit()));
     }
 
+    public function test_the_number_is_reserved_before_anything_is_read_so_a_save_waiting_on_it_sees_the_cdp_saved_before(): void
+    {
+        $this->budget();
+        $this->db->enableQueryLog();
+
+        $this->recorder()->create($this->cdp([$this->line()]), 'cvega', $this->audit());
+
+        $this->assertMatchesRegularExpression('/^select max\\(`consvigencia`\\) as `aggregate` from `ccpetcdp` .* for update$/', $this->db->getQueryLog()[0]['query']);
+    }
+
     /**
      * The catalogs and a budget line with 1,000 available, in a database
      * with the date restriction on.
