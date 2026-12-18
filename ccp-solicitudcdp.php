@@ -7,8 +7,7 @@
  * a pending request and reverses CDPs with bound values, one transaction and
  * the balances checked on the server. This page only forwards old links and
  * bookmarks there; the code below is kept only as a record. Its backend,
- * presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php, stays for the RP
- * básico screen.
+ * presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php, is retired too.
  */
 header('Location: presupuesto/procesos/cdp/solicitud/crear');
 exit;

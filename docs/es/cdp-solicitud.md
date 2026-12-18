@@ -40,7 +40,8 @@ la opción del menú (ver [Reglas](#reglas)):
 
 ## Reglas
 
-**Tipos de movimiento:** 201, 401 y 402 para todos, como en el CDP básico. Abrir la pantalla pide el permiso `r` de la opción `ccp-gestioncdp`;
+**Tipos de movimiento:** 201, 401 y 402 para todos, como en el CDP básico y el
+RP básico. Abrir la pantalla pide el permiso `r` de la opción `ccp-gestioncdp`;
 guardar y reversar, el `w`. No se lee `permisos_movimientos`.
 
 **Crear** (`CdpDesdeSolicitudRecorder`):
@@ -116,8 +117,9 @@ Para reversar, la pantalla lee los CDP con saldo y el detalle del CDP en
   Gestión CDP (`/presupuesto/procesos/cdp/menu`) ya enlaza a la nueva.
 - `presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.js` (RETIRED) ya no lo carga
   nadie.
-- `presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php` **sigue activo**: el RP
-  básico (`vue/presupuesto_ccp/ccp-rpbasico.js`) usa su acción `tieneCpc`.
+- `presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php` (RETIRED) responde
+  410: su último cliente, el RP básico, ya lee el clasificador CPC por su cuenta
+  (ver [rp-basico.md](rp-basico.md)).
 
 ## Cómo se verificó contra la página legacy
 
@@ -214,7 +216,7 @@ cuáles corregir.
 8. **Los tipos de movimiento no salen de `permisos_movimientos`.** El legacy
    ofrecía solo los movimientos del usuario en esa tabla (en Cubarral, los 26
    usuarios con fila `T` tenían los tres). Ahora se ofrecen los tres a todos y
-   el permiso lo da la opción del menú, como en el CDP básico.
+   el permiso lo da la opción del menú, como en el CDP básico y el RP básico.
 9. **El número se toma antes de leer nada** (`ConsecutivoCdpTest`,
    `test_the_number_is_reserved_before_anything_is_read_so_a_save_waiting_on_it_sees_the_cdp_saved_before`).
    Dos usuarios que guardan a la vez no reciben el mismo número, y el segundo

@@ -16,6 +16,7 @@ use App\Http\Controllers\Presupuesto\Procesos\GastosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\IngresosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\InversionInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionesController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
@@ -68,6 +69,20 @@ Route::any('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class,
 //Rp
 Route::any('presupuesto/procesos/registro-presupuestal/menu', [RegistroPresupuestalController::class, 'menu']);
 Route::any('presupuesto/procesos/registro-presupuestal/nomina-crear', [RegistroPresupuestalController::class, 'crearNomina']);
+
+// RP básico
+Route::get('presupuesto/procesos/registro-presupuestal/basico/crear', [RpBasicoController::class, 'crear']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/datos-iniciales', [RpBasicoController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/cdps', [RpBasicoController::class, 'getCdps']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/cdp', [RpBasicoController::class, 'getCdp']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/contratos', [RpBasicoController::class, 'getContratos']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/terceros', [RpBasicoController::class, 'getTerceros']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/tercero', [RpBasicoController::class, 'getTercero']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/cpc', [RpBasicoController::class, 'getCpc']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/rps', [RpBasicoController::class, 'getRps']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/rp', [RpBasicoController::class, 'getRp']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/guardar', [RpBasicoController::class, 'guardar']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/reversar', [RpBasicoController::class, 'reversar']);
 
 //Captura presupuesto inicial
 Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);

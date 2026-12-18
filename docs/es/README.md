@@ -90,7 +90,8 @@ antes de cambiar la pantalla.
 
 ### Presupuesto
 
-[cdp-basico.md](cdp-basico.md), [cdp-solicitud.md](cdp-solicitud.md), [cdp-ver.md](cdp-ver.md), [cdp-buscar.md](cdp-buscar.md).
+[cdp-basico.md](cdp-basico.md), [cdp-solicitud.md](cdp-solicitud.md), [cdp-ver.md](cdp-ver.md), [cdp-buscar.md](cdp-buscar.md),
+[rp-basico.md](rp-basico.md).
 
 ## Cómo escribir documentación
 
