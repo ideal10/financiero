@@ -99,6 +99,14 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertStringContainsString("location.href='http://demo.test/financiero/ams-treasury'", $html);
+        /* Wrapped like the dropdowns: the separator padding stays outside the button's hover background. */
+        $this->assertMatchesRegularExpression('~<div>\s*<button type="button" onClick="location\.href=\'http://demo\.test/financiero/ams-treasury\'"~', $html);
+        $this->assertMatchesRegularExpression('~<div><button[^>]*/principal/ayuda[^>]*>Ayuda</button></div>~', $html);
+        /* And still bold like the other menus. */
+        $this->assertMatchesRegularExpression(
+            '~\.menu-sidebar > div > div > \.btn-dropdown\{\s*font-weight: 600;~',
+            (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css')
+        );
         $this->assertSame(1, substr_count($html, 'onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center"'));
     }
 

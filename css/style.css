@@ -688,7 +688,7 @@ li.is-selected > .menu-search-star svg,
     padding-top: calc(0.5 * var(--spacer));
 }
 .menu-sidebar > div > .btn-dropdown,
-.menu-sidebar > div > .dropdown-container > .btn-dropdown{
+.menu-sidebar > div > div > .btn-dropdown{
     font-weight: 600;
 }
 .menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown{

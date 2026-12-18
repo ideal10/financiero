@@ -29,9 +29,12 @@ $arrModulo = \AMS\MenuModule::resolve(
         if ($directOption !== null) {
             $singleUrl = $url.'/'.($directOption['ruta'] != "" ? $directOption['ruta'] : "inicio");
         ?>
-        <button type="button" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
-            <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
-        </button>
+        <?php /* Wrapped like the dropdowns, so the separator above it stays outside the button's hover background. */ ?>
+        <div>
+            <button type="button" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
+                <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
+            </button>
+        </div>
         <?php continue; } ?>
         <div class="dropdown-container">
             <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
@@ -64,7 +67,7 @@ $arrModulo = \AMS\MenuModule::resolve(
             </div>
         </div>
         <?php } ?>
-        <button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button>
+        <div><button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button></div>
     </div>
 </div>
 <?php require __DIR__.'/Components/sidebarState.php'; ?>

@@ -1011,9 +1011,11 @@
             if($directOption !== null){
                 $ruta = $directOption['ruta'] !="" ? $directOption['ruta'] : "inicio";
                 $htmlNav .= '
-                    <button type="button" onClick="location.href=\''.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'\'" class="btn btn-dropdown d-flex align-items-center">
-                        <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
-                    </button>
+                    <div>
+                        <button type="button" onClick="location.href=\''.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'\'" class="btn btn-dropdown d-flex align-items-center">
+                            <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
+                        </button>
+                    </div>
                 ';
             }elseif($nivel['r']){
                 foreach ($nivel['opciones']['data'] as $opcion) {
@@ -1071,7 +1073,7 @@
         }
 
         $htmlNav.='
-            <button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
+            <div><button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button></div>
         </div>
         ';
         echo $htmlNav;
