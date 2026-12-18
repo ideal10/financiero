@@ -66,6 +66,7 @@ class LoginController extends Controller
                     $_SESSION['id'] = $request['id'];
                     $this->model->sessionLogin($request['id']);
                     $_SESSION['login'] = true;
+                    $_SESSION[\App\Navigation\UserMenu::SESSION_KEY] = time();
                     $arrResponse = ["status" => true, "msg" => 'Sesión iniciada.'];
                 }
             }

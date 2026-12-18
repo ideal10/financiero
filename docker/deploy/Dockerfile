@@ -70,6 +70,12 @@ RUN chmod +x /entrypoints/*.sh
 
 USER www-data
 
+# "<commit date> <short hash>" of the code, shown at the bottom of the user
+# menu (App\AppVersion); the deploy workflows pass it, as .git is not copied.
+# Last, so a new commit only rebuilds this layer.
+ARG APP_VERSION=""
+ENV APP_VERSION=$APP_VERSION
+
 EXPOSE 80
 
 ENTRYPOINT ["/entrypoints/app.sh"]
