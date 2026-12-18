@@ -107,7 +107,7 @@ Excel; `w` para crear, anular y la identificación manual. No usa `d`.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/RecaudoPorClasificar/`: `Collection` (lo que se guarda), `CollectionLine`, `CollectionRecorder` (guardar), `CollectionAnnulment` (anular), `ManualIdentification`, `CollectionCatalog` (consecutivo, ingreso fijo, centros de costo, fecha de bloqueo, cuentas bancarias), `CollectionRepository` (buscar, ver, vecinos), `CollectionSearch`, `CollectionDetail`, `CollectionPdf`, `CollectionSpreadsheet`, `InvalidCollection` |
+| Dominio | `modules/Tesoreria/RecaudoPorClasificar/`: `Recaudo` (lo que se guarda), `RecaudoLine`, `RecaudoRecorder` (guardar), `RecaudoAnnulment` (anular), `IdentificacionManual`, `RecaudoCatalog` (consecutivo, ingreso fijo, centros de costo, fecha de bloqueo, cuentas bancarias), `RecaudoRepository` (buscar, ver, vecinos), `RecaudoSearch`, `RecaudoDetail`, `RecaudoPdf`, `RecaudoSpreadsheet`, `InvalidRecaudo` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/por-clasificar/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/RecaudoPorClasificar/` |
@@ -142,7 +142,7 @@ las páginas legacy escribían (recaudo, líneas y comprobante), lo que
 buscaban y lo que anulaban.
 
 Además, sobre copias locales de cinco bases se reconstruyó con
-`CollectionRecorder` el comprobante 27 de cada recaudo guardado (movimiento
+`RecaudoRecorder` el comprobante 27 de cada recaudo guardado (movimiento
 201) y se comparó, línea por línea (cuenta, tercero, centro de costo,
 detalle, débito y crédito), con el que escribió la página legacy:
 

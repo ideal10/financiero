@@ -97,7 +97,7 @@ Las páginas legacy no auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/BienesServicios/`: `SettlementLine` (cálculo del IVA), `Settlement` (lo que se guarda), `SettlementWithholding`, `SettlementRecorder` (guardar), `SettlementAudit` (auditoría), `SettlementCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `SettlementRepository` (buscar, ver, anular), `SettlementSearch`, `SettlementDetail`, `SettlementPdf`, `InvalidSettlement` |
+| Dominio | `modules/Tesoreria/BienesServicios/`: `LiquidacionLine` (cálculo del IVA), `Liquidacion` (lo que se guarda), `RetencionLiquidacion`, `LiquidacionRecorder` (guardar), `LiquidacionAudit` (auditoría), `LiquidacionCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `LiquidacionRepository` (buscar, ver, anular), `LiquidacionSearch`, `LiquidacionDetail`, `LiquidacionPdf`, `InvalidLiquidacion` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/liquidaciones/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/LiquidacionBienesServicios/` |

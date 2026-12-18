@@ -188,9 +188,9 @@ Las líneas de un mismo día se compararon sin su orden (ver "Qué cambió").
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/AuxiliarCuentas/`: `AccountRangeLedgerCalculator`, `AccountRangeLedgerCriteria`, `AccountRangeLedgerAccount`, `AccountRangeLedgerResult` |
-| Filtros y Excel | `AccountRangeLedgerRequest`, `AccountRangeLedgerSpreadsheet` |
-| Compartido | `Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch` |
+| Cálculo | `modules/Contabilidad/AuxiliarCuentas/`: `AuxiliarCuentasCalculator`, `AuxiliarCuentasCriteria`, `CuentaAuxiliarCuentas`, `AuxiliarCuentasResult` |
+| Filtros y Excel | `AuxiliarCuentasRequest`, `AuxiliarCuentasSpreadsheet` |
+| Compartido | `Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry` (cada línea), `AuxiliarCuentaSpreadsheet` (sus columnas detalladas), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentas/reporte.php` |

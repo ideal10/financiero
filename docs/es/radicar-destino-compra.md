@@ -167,7 +167,7 @@ páginas en todos los casos.
 | Radicados (búsqueda, lectura y escritura) | `modules/Contabilidad/DestinoCompra/DestinoCompraRepository.php` |
 | RPs | `modules/Contabilidad/DestinoCompra/RpRepository.php` |
 | Reglas de Crear, Actualizar y Anular | `modules/Contabilidad/DestinoCompra/DestinoCompraEditor.php` |
-| Destinos, retenciones y cuentas débito | `modules/Contabilidad/DestinoCompra/DestinoCompraCatalog.php`, `DebitAccounts.php` |
+| Destinos, retenciones y cuentas débito | `modules/Contabilidad/DestinoCompra/DestinoCompraCatalog.php`, `CuentasDebito.php` |
 | Auditoría | `modules/Contabilidad/DestinoCompra/DestinoCompraAudit.php` |
 | JSON de la pantalla | `modules/Contabilidad/DestinoCompra/DestinoCompraScreen.php` |
 | Filtros | `modules/Contabilidad/DestinoCompra/DestinoCompraSearch.php` |

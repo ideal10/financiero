@@ -97,8 +97,8 @@ unas 650.000 consultas; la pantalla nueva hace una por tipo.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComprobantesSinUtilizar/`: `VoucherNumberGapsCalculator`, `VoucherNumberGaps` |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/ComprobantesSinUtilizar/`: `ComprobantesSinUtilizarCalculator`, `ComprobantesSinUtilizar` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizarController.php` |
 | Ruta | `routes/contabilidad.php`: `.../comprobantes-sin-utilizar` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte.php` |

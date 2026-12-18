@@ -161,7 +161,7 @@ cada caso: **cero diferencias**.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/VariacionesRelativas/`: `RelativeVariationsCalculator`, `RelativeVariationsCriteria`, `RelativeVariationsLine`, `RelativeVariationsResult`, `ReportingPeriod` |
+| Cálculo | `modules/Contabilidad/VariacionesRelativas/`: `VariacionesRelativasCalculator`, `VariacionesRelativasCriteria`, `VariacionesRelativasLine`, `VariacionesRelativasResult`, `PeriodoChip` |
 | Notas | `modules/Contabilidad/VariacionesRelativas/NotaCuentaRepository.php` |
 | Filtros | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasRequest.php` |
 | Excel | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasSpreadsheet.php` |

@@ -177,8 +177,8 @@ los valores que iban al PDF.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/AuxiliarCuentaTercero/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
-| Filtros y exportaciones | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet`, `ThirdPartyBalancePdf` |
+| Cálculo | `modules/Contabilidad/AuxiliarCuentaTercero/`: `AuxiliarCuentaTerceroCalculator`, `AuxiliarCuentaTerceroCriteria`, `AuxiliarCuentaTerceroLine`, `AuxiliarCuentaTerceroResult` |
+| Filtros y exportaciones | `AuxiliarCuentaTerceroRequest`, `AuxiliarCuentaTerceroSpreadsheet`, `AuxiliarCuentaTerceroPdf` |
 | Compartido | `Modules\Contabilidad\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |

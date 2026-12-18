@@ -27,6 +27,8 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
 
     private ?string $database = null;
 
+    private ?Capsule $capsule = null;
+
     protected function setUp(): void
     {
         $host = getenv('TEST_DB_HOST');
@@ -66,6 +68,8 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->capsule?->getDatabaseManager()->disconnect('tenant');
+        $this->capsule = null;
         if ($this->connection !== null && $this->database !== null) {
             $this->connection->query("DROP DATABASE `{$this->database}`");
             $this->connection->close();
@@ -81,6 +85,10 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
      */
     private function db(): Connection
     {
+        if ($this->capsule !== null) {
+            return $this->capsule->getConnection('tenant');
+        }
+
         DatabaseServiceProvider::bindParametersAsStrings();
         $capsule = new Capsule(new Container());
         $capsule->addConnection(DatabaseServiceProvider::connectionConfig([
@@ -90,6 +98,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
             'username' => (string) getenv('TEST_DB_USER'),
             'password' => (string) getenv('TEST_DB_PASSWORD'),
         ]), 'tenant');
+        $this->capsule = $capsule;
 
         return $capsule->getConnection('tenant');
     }

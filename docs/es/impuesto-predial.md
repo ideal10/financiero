@@ -145,7 +145,7 @@ devuelve una cuota de un acuerdo gen-1.
 
 `RetiredScreen::blockPage()` / `blockJson()` detienen la rama de guardado de una
 pantalla gen-1 e indican la página de AMS a usar (410 en AJAX).
-`TreasuryParameters::load()` lee de `tesoparametros` la cuenta puente, la cuenta
+`ParametrosContables::load()` lee de `tesoparametros` la cuenta puente, la cuenta
 de caja y el parámetro de sobretasa ambiental.
 
 ### `app/Http/JsonResponse`
@@ -188,8 +188,8 @@ las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | pantalla de creación de acuerdos (bloqueada) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (bloqueada) |
 | `recordPaymentReceipt` (opcionalmente con el número de recibo local y la distribución por vigencia y concepto) | `POST payment-receipts` | `teso-recibocaja.php` |
-| `reverseInvoicePaymentIfRecorded` (envuelve `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReceiptAnnulment` |
-| `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AgreementPaymentService` |
+| `reverseInvoicePaymentIfRecorded` (envuelve `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReciboPredialAnnulment` |
+| `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AbonoAcuerdoService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
 | `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | nadie aún; la caja, las páginas de reflejar y los reportes pasan a usarlos (fase 5) |
@@ -229,7 +229,7 @@ desde ese módulo.
   `Modules\Tesoreria\ReciboCaja\Anulacion`, que reemplazó a
   `teso-anularecibocaja.php`; ver [anular-recibo-caja.md](anular-recibo-caja.md)),
   **Buscar** (`teso-buscarecibocaja.php`) y **búsqueda para reflejar**
-  (`cont-buscarecibocaja-reflejar.php`): anulan con `ReceiptAnnulment`, primero
+  (`cont-buscarecibocaja-reflejar.php`): anulan con `ReciboPredialAnnulment`, primero
   en AMS y después comprobantes, presupuesto, espejo y recibo. Anular rechaza
   los recibos de abonos a acuerdos (`tesoabono`), cuyo número de liquidación
   no es una factura.
@@ -273,7 +273,7 @@ de cuenta en `tesoacuerdopredial.recibo` y el propietario principal más recient
 del predio, ambos leídos de AMS. `tesoreria/predial_abonos/crear` registra y
 reversa los abonos localmente (`tesoabono*`, el recibo tipo 1, los comprobantes
 34 / 2034 y el comprobante tipo 5 del recibo, en una transacción) y salda las
-vigencias en AMS con `SettledYearsInvoice`, de último, así que si AMS se niega
+vigencias en AMS con `FacturaVigenciasSaldadas`, de último, así que si AMS se niega
 no se guarda nada. `tesoreria/predial_abonos/buscar` y `editar` listan y muestran
 los abonos; los nombres de propietarios y los avalúos vienen del directorio de
 predios de AMS.

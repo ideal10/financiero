@@ -41,11 +41,11 @@ Tiene dos pantallas:
       todas sus líneas, **conservando los valores**. Si el recibo no tiene
       comprobante activo, sigue sin él;
    2. reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1
-      (`ReceiptAnnulment::reopenLocally()`), la liquidación de ICA
+      (`ReciboPredialAnnulment::reopenLocally()`), la liquidación de ICA
       (`tesoindustria.estado = 'S'`) o el recaudo (`tesorecaudos.estado = 'S'`);
    3. marca el recibo `N`;
    4. Predial: pide a AMS reversar el pago de la factura
-      (`ReceiptAnnulment::reverseInAms()`). Si AMS falla, se deshace todo.
+      (`ReciboPredialAnnulment::reverseInAms()`). Si AMS falla, se deshace todo.
 5. Vuelve a buscar.
 
 ## Conexiones con AMS
@@ -65,7 +65,7 @@ Tiene dos pantallas:
 ### Abonos a acuerdos
 
 Los abonos a acuerdos de pago (registrados en la caja de financiero o desde
-AMS, `AgreementPaymentService`) crean un recibo tipo 1 cuyo `id_recaudo` es
+AMS, `AbonoAcuerdoService`) crean un recibo tipo 1 cuyo `id_recaudo` es
 el número del abono (`tesoabono.id_abono`), no el de una factura. La pantalla
 legacy los anulaba como si fueran de una factura: pedía a AMS reversar el pago
 de la factura con ese número, que puede ser otra cualquiera, reabría esa
@@ -81,7 +81,7 @@ comprobante puente tipo 34 y su recibo.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/Anulacion/`: `AnnulmentSearch` (filtros), `AnnulmentRepository` (Ver y abonos), `CashReceiptAnnulment` (anular). Reutiliza `CashReceiptRepository::search()` y `neighbors()`, `CashReceiptSpreadsheet` (Excel), `CashReceiptFilters` y `Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment` (AMS y espejo) |
+| Dominio | `modules/Tesoreria/ReciboCaja/Anulacion/`: `AnulacionSearch` (filtros), `AnulacionRepository` (Ver y abonos), `ReciboCajaAnnulment` (anular). Reutiliza `ReciboCajaRepository::search()` y `neighbors()`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaFilters` y `Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment` (AMS y espejo) |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/anular-recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/AnularReciboCaja/` |

@@ -175,10 +175,10 @@ repetirlos dieron cero diferencias:
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/TotalesComprobantes/`: `VoucherTotalsCalculator`, `VoucherTotalsEntry`, `VoucherTotalsResult` |
+| Cálculo | `modules/Contabilidad/TotalesComprobantes/`: `ComprobanteTotalsCalculator`, `ComprobanteTotalsEntry`, `ComprobanteTotalsResult` |
 | Tipos de comprobante | `modules/Contabilidad/TipoComprobanteCatalog.php` |
-| Filtros | `modules/Contabilidad/ComprobanteReportRequest.php`, `VoucherReportCriteria.php` |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Filtros | `modules/Contabilidad/ComprobanteReportRequest.php`, `ComprobanteReportCriteria.php` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletosController.php`, `ComprobantesCompletosController.php` |
 | Rutas | `routes/contabilidad.php`: `.../comprobantes-incompletos` y `.../comprobantes-completos` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos/reporte.php`, `ComprobantesCompletos/reporte.php` |

@@ -160,9 +160,9 @@ reflejar.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComprobantesDescuadrados/`: `UnbalancedVouchersCalculator`, `UnbalancedVouchersCriteria`, `UnbalancedVouchersEntry`, `UnbalancedVoucherIssue`, `UnbalancedVouchersResult` |
-| Filtros | `UnbalancedVouchersRequest` |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/ComprobantesDescuadrados/`: `ComprobantesDescuadradosCalculator`, `ComprobantesDescuadradosCriteria`, `ComprobantesDescuadradosEntry`, `DescuadreComprobante`, `ComprobantesDescuadradosResult` |
+| Filtros | `ComprobantesDescuadradosRequest` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte.php` |

@@ -222,7 +222,7 @@ internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionIngresos/`: `IncomeVoucherComparisonCalculator`, `IncomeVoucherComparisonEntry`, `IncomeVoucherComparisonStatus`, `IncomeVoucherSource` |
+| Cálculo | `modules/Contabilidad/ComparacionIngresos/`: `ComparacionIngresosCalculator`, `ComparacionIngresosEntry`, `ComparacionIngresosStatus`, `ComparacionIngresosSource` |
 | Excel | `modules/Contabilidad/ComparacionIngresos/ComparacionIngresosSpreadsheet.php` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |

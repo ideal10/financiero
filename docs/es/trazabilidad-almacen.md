@@ -81,7 +81,7 @@ no revisaban permisos.
 
 ## Cómo calcula
 
-**Radicados** (`StockPurchaseTraceCalculator`):
+**Radicados** (`TrazaRadicadoCalculator`):
 
 1. `ccpetdc` con `estado = 'S'` y fecha en el periodo, por `id`.
 2. Por cada uno, `SUM(valor)` e `idrp` de `ccpetdc_detalle` con
@@ -92,7 +92,7 @@ no revisaban permisos.
    `vigenciadoc` = año de la fecha inicial, `tipomov = 1` y `tiporeg` de `01`
    a `06`, por `consec`. Los totales se suman en ese orden.
 
-**Entradas** (`WarehouseEntryTraceCalculator`):
+**Entradas** (`TrazaEntradaAlmacenCalculator`):
 
 1. `almginventario` con `tipomov = 1` y fecha en el periodo, por `consec`.
 2. Por cada una, `solicitud` (el RP) y `SUM(valortotal)` de
@@ -168,9 +168,9 @@ entradas, rubros, totales y repeticiones.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/TrazabilidadAlmacen/`: `StockPurchaseTraceCalculator`, `StockPurchaseTrace`, `TracedDocument`, `WarehouseEntryTraceCalculator`, `WarehouseEntryTrace`, `WarehouseEntryDestination`, `TraceFormat` |
-| Reportes y filtros | `WarehouseTraceabilityReport` (las dos pantallas), `WarehouseTraceabilityCriteria` y `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
-| Excel | `StockPurchaseTraceSpreadsheet` y `WarehouseEntryTraceSpreadsheet` |
+| Cálculo | `modules/Contabilidad/TrazabilidadAlmacen/`: `TrazaRadicadoCalculator`, `TrazaRadicado`, `DocumentoTrazado`, `TrazaEntradaAlmacenCalculator`, `TrazaEntradaAlmacen`, `DestinoEntradaAlmacen`, `TrazaFormat` |
+| Reportes y filtros | `TrazabilidadAlmacenReport` (las dos pantallas), `TrazabilidadAlmacenCriteria` y `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
+| Excel | `TrazaRadicadoSpreadsheet` y `TrazaEntradaAlmacenSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `reporte`) |
 | Rutas | `routes/contabilidad.php`: `trazabilidad-radicados` y `trazabilidad-entradas-almacen` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/reporte.php` |

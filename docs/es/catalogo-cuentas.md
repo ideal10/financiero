@@ -44,10 +44,10 @@ Eliminar (auxiliares: no se borra si la usa un comprobante,
 
 ### Cómo lo hace ahora
 
-- `ChartOfAccountsRepository::search()` lee el catálogo una vez, con los
+- `CatalogoCuentasRepository::search()` lee el catálogo una vez, con los
   filtros como parámetros de una consulta preparada. En "Con auxiliares" lee
   aparte los números de las cuentas auxiliares, y
-  `ChartOfAccountsSelection` arma con ellos el conjunto de sus prefijos y
+  `CatalogoCuentasSelection` arma con ellos el conjunto de sus prefijos y
   busca ahí cada cuenta mayor. Las mayores repetidas salen una vez, como con
   el `DISTINCT` legacy.
 - La tabla dibuja 200 filas y agrega otras 200 al acercarse al final del
@@ -77,7 +77,7 @@ Las filas, su orden y las acciones son los mismos. Cambió lo siguiente:
 ## Crear
 
 Al salir del número de cuenta, la pantalla lo revisa y llena la naturaleza y
-el tipo. Las reglas (`NewAccountRules`) son las de la pantalla legacy:
+el tipo. Las reglas (`CuentaNuevaRules`) son las de la pantalla legacy:
 
 - solo dígitos, y que la cuenta no exista;
 - el largo debe ser el de un nivel activo de `nivelesctasing` (1, 2, 4, 6 y
@@ -90,7 +90,7 @@ el tipo. Las reglas (`NewAccountRules`) son las de la pantalla legacy:
 - una cuenta mayor se guarda sin centro de costo ni tercero (`N`), una
   auxiliar con ambos (`S`). Queda activa.
 
-Al guardar, el servidor revisa todo de nuevo (`ChartOfAccountsEditor`) y abre
+Al guardar, el servidor revisa todo de nuevo (`CatalogoCuentasEditor`) y abre
 Ver de la cuenta nueva.
 
 ## Ver
@@ -127,7 +127,7 @@ el tipo no cambian. Guardar exige el permiso de actualizar.
 
 Crear, actualizar, Anular y Eliminar quedan en la auditoría (Administración ›
 Reportes › Auditoría) bajo la función **Catálogo de cuentas NICSP**, con el
-número de cuenta como consecutivo (`ChartOfAccountsAudit`):
+número de cuenta como consecutivo (`CatalogoCuentasAudit`):
 
 | Acción | Detalle |
 |---|---|
@@ -165,7 +165,7 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 | Pieza | Archivo |
 |---|---|
 | Búsqueda, acciones y lectura/escritura | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasRepository.php` |
-| Crear, actualizar, Anular y Eliminar | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
+| Crear, actualizar, Anular y Eliminar | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasEditor.php`, `CuentaNuevaRules.php`, `NivelCuenta.php`, `InvalidCuenta.php` |
 | Auditoría | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasAudit.php` |
 | Catálogo con auxiliares | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasSelection.php` |
 | Filtros | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasFilters.php` |

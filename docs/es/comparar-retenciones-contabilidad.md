@@ -186,10 +186,10 @@ clic, con comparación estricta; todo igual.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionRetenciones/`: `WithholdingComparisonCalculator`, `WithholdingComparisonEntry`, `WithholdingComparisonMode`, `WithholdingComparisonStatus`, `WithholdingComparisonCriteria` |
+| Cálculo | `modules/Contabilidad/ComparacionRetenciones/`: `ComparacionRetencionesCalculator`, `ComparacionRetencionesEntry`, `ComparacionRetencionesMode`, `ComparacionRetencionesStatus`, `ComparacionRetencionesCriteria` |
 | Excel | `modules/Contabilidad/ComparacionRetenciones/ComparacionRetencionesSpreadsheet.php` |
 | Modo | `Modules\Tesoreria\ParametrosContables::paysThroughPayables()` |
-| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `ComparacionRetencionesCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php` |
 | Ruta | `routes/contabilidad.php`: `comparar-retenciones` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte.php` |

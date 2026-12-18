@@ -152,9 +152,9 @@ orden.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/CierrePredial/`: `PropertyTaxTransferCalculator`, `PropertyTaxTransferCriteria`, `PropertyTaxTransferResult`, `PropertyTaxTransferSection`, `PropertyTaxTransferBalance`, `PropertyTaxTransferLine`, `PropertyTaxTransferSettings`, `PropertyTaxTransferAccounts` |
-| Formulario | `PropertyTaxTransferRequest` |
-| Grabación | `PropertyTaxTransferRecorder` |
+| Cálculo | `modules/Contabilidad/CierrePredial/`: `CierrePredialCalculator`, `CierrePredialCriteria`, `CierrePredialResult`, `SeccionCierrePredial`, `SaldoCierrePredial`, `CierrePredialLine`, `ParametrosCierrePredial`, `CuentasCierrePredial` |
+| Formulario | `CierrePredialRequest` |
+| Grabación | `CierrePredialRecorder` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierrePredialController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-predial` |
 | Vista | `Vistas/Contabilidad/Procesos/CierrePredial/crear.php` |

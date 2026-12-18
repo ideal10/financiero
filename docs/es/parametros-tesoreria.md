@@ -69,7 +69,7 @@ la cuenta de la caja principal.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/Parametros/`: `TreasurySettings`, `CashBox`, `TreasurySettingsRepository`, `CashBoxRepository`, `TreasurySettingsAudit`, `InvalidTreasurySettings` |
+| Dominio | `modules/Tesoreria/Parametros/`: `ParametrosTesoreria`, `Caja`, `ParametrosTesoreriaRepository`, `CajaRepository`, `ParametrosTesoreriaAudit`, `InvalidParametrosTesoreria` |
 | Controlador | `app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php` |
 | Ruta | `routes/parametrizacion.php`: `parametrizacion/tesoreria/parametros` |
 | Vista | `Vistas/Parametrizacion/Tesoreria/ParametrosTesoreria/editar.php` |

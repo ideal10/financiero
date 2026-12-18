@@ -34,17 +34,17 @@ el botón **Reflejar** pide confirmación y escribe el comprobante.
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancariosController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/Reflejar/TrasladosBancarios/ver.php`, `assets/js/Contabilidad/Herramientas/Reflejar/traslados_bancarios.js` |
 | Lectura del traslado | `Modules\Contabilidad\Reflejo\TrasladoBancario\TrasladoBancarioRepository` |
-| Traslado y líneas | `BankTransfer`, `BankTransferLine` |
-| Contabilización | `BankTransferPosting` |
-| Escritura | `Modules\Contabilidad\Reflejo\ComprobanteReflector` (transacción + `VoucherStore`) |
+| Traslado y líneas | `TrasladoBancario`, `TrasladoBancarioLine` |
+| Contabilización | `ContabilizacionTrasladoBancario` |
+| Escritura | `Modules\Contabilidad\Reflejo\ComprobanteReflector` (transacción + `ComprobanteStore`) |
 
-El comprobante se escribe solo por `VoucherStore`, que exige periodo abierto,
+El comprobante se escribe solo por `ComprobanteStore`, que exige periodo abierto,
 balance y líneas completas (ver [comprobantes](comprobantes.md)).
 
 ## PDF
 
 El botón **PDF** abre el traslado en el formato de documentos del sistema
-(`BankTransferPdf`, sobre `App\Pdf\DocumentPdf`, horizontal): origen,
+(`TrasladoBancarioPdf`, sobre `App\Pdf\DocumentPdf`, horizontal): origen,
 movimiento, estado y total, concepto, total en letras y el detalle con origen,
 destino, centros de costo, cuentas y valor. Un traslado anulado o reversado
 lleva su marca de agua. La página legacy no tenía PDF ni Excel propios (el de
@@ -73,7 +73,7 @@ la legacy `cont-reflejardocsccpet`, con permiso de lectura. Los menús legacy
 - Las consultas usan sentencias preparadas y el comprobante se escribe en una
   transacción: si algo falla no queda a medias.
 - La página legacy no avisaba si la escritura fallaba; ahora se muestra el
-  error de `VoucherStore` (periodo cerrado, comprobante descuadrado…).
+  error de `ComprobanteStore` (periodo cerrado, comprobante descuadrado…).
 
 ## Pruebas
 

@@ -37,10 +37,10 @@ Two things to keep straight:
   `Modelos/`): that is the old pattern and is not extended. A new controller is
   thin and calls `Modules\` classes.
 - **`app/` is not the home of business logic any more.** It was, before
-  `modules/`. The existing `App\Accounting`, `App\Treasury`, `App\Budget`,
-  `App\Planning`, `App\Contracting`, `App\Inventory`, `App\Home`… folders hold
-  business logic with English module names; see
-  [Existing `App\<Modulo>` code](#existing-appmodulo-code).
+  `modules/`. The six domains it held (`App\Accounting`, `App\Treasury`,
+  `App\Budget`, `App\Planning`, `App\Contracting`, `App\Inventory`) moved to
+  `modules/`; see [Former `App\<Modulo>` code](#former-appmodulo-code).
+  `App\Home`, `App\Users`, `App\Audit`… stay as the kernel.
 
 ## Request flow of a new screen (target)
 
@@ -195,9 +195,9 @@ Constraints that shape the rollout:
 
 - **mysqli vs PDO.** `App\Database::mysqli()`, `App\Query` and the root screens
   use mysqli; the legacy MVC models (`Conexion`) and Illuminate use PDO. A
-  mysqli transaction and a PDO one cannot be shared. `VoucherStore` joins the
+  mysqli transaction and a PDO one cannot be shared. `ComprobanteStore` joins the
   caller's transaction on the same mysqli connection, so a write that touches
-  vouchers stays on mysqli until `VoucherStore` has a PDO counterpart. One write
+  vouchers stays on mysqli until `ComprobanteStore` has a PDO counterpart. One write
   never mixes both drivers.
 - **Tenancy.** The PDO connection of a module is built from
   `App\Database::configFor()`; tenant resolution stays in `App\Database`.
@@ -217,30 +217,35 @@ Constraints that shape the rollout:
   (`^13.0`).
 
 
-## Existing `App\<Modulo>` code
+## Former `App\<Modulo>` code
 
-`App\Accounting`, `App\Treasury`, `App\Budget`, … are the business logic that was
-written when `app/` was the home of the domain layer. As
-[ADR 0001](adr/0001-module-structure.md) decides, they move to
-`Modules\<Modulo>` **module by module**, with the Spanish names of the
+`App\Accounting`, `App\Treasury`, `App\Budget`, `App\Planning`,
+`App\Contracting` and `App\Inventory` were the business logic written when
+`app/` was the home of the domain layer. As
+[ADR 0001](adr/0001-module-structure.md) decided, they moved to
+`Modules\<Modulo>` in December 2026, with the Spanish names of the
 [glossary](naming-and-language.md):
 
-- each module (or batch of a large one) moves in two commits of its own: first
-  the `git mv` and the namespace change, then the class names; neither changes
-  anything else, and a token comparison proves it;
-- order: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad (in
-  batches, `Comprobante` first), Tesoreria;
+- each module moved in two commits of its own: `php artisan modules:move
+  <Modulo>` (the `git mv` and the namespace change), then `modules:move
+  <Modulo> --names` (the class names); `modules:verify` proved that each
+  changed nothing but names (every PHP file compared as tokens with class
+  references resolved) and that no class name in the repository points at a
+  missing file;
+- order: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad,
+  Tesoreria; Contabilidad moved whole rather than in batches, since the
+  verifier covered it in one step;
 - `Audit`, `Home`, `Help`, `Users`, `Navigation`, `Ideal10` and the technical
   folders stay in `app/` as the kernel, in English;
-- until a module has moved: new business code goes in `modules/`, a feature
-  never straddles `App\<Modulo>` and `Modules\<Modulo>`, and a small fix stays
-  where the feature is.
+- older commits, ADRs and reviews use the English names;
+  `app/Console/Rename/Glossary.php` maps each old class to its new one.
 
 ## Retiring legacy
 
-Replaced pages are kept, marked `RETIRED`, and forward or answer 410; the full
-procedure is in [migrating-a-screen.md](migrating-a-screen.md). Dead or
-duplicated code found elsewhere is flagged the same way and not deleted.
+Since December 2026 replaced pages are deleted with the backends only they
+used; git history keeps what they did. Pages retired earlier (`RETIRED`,
+forwarding or answering 410) stay until their area is migrated. The full
+procedure is in [migrating-a-screen.md](migrating-a-screen.md).
 
 ## Adoption status
 
@@ -250,13 +255,13 @@ is wired:
 | Piece | State |
 |---|---|
 | `app/` kernel, `ams/`, `api/` | Exist and work |
-| `App\<Modulo>` domain code (English) | Exists: ≈560 files, imported by ≈1,277 legacy files |
+| `App\<Modulo>` domain code (English) | **Gone**: moved to `modules/` in December 2026 |
 | Moved controllers + `Vistas/` + Vue | Exist and are how recent screens were built; now legacy (controllers, bodies unchanged) / transitional (views) |
-| `modules/` folder and `"Modules\\": "modules/"` PSR-4 entry | **Done.** In `composer.json`, `lint`, `lint:check` and `rector.php`; the folder only holds a `.gitkeep` until the first module lands |
+| `modules/` folder and `"Modules\\": "modules/"` PSR-4 entry | **Done.** In `composer.json`, `lint`, `lint:check` and `rector.php`; it holds the six business domains |
 | Router, container and controllers | **Done.** `App\Foundation\Application` with providers, `App\Http\Kernel` with middleware, illuminate/routing with named parameters, dependency injection, route model binding and `Route::resource`; the 216 `Controladores/` classes are in `app/Http/Controllers/`, each naming its menu option in a middleware; the automatic `/<Folder>/<Class>/<method>` URLs work through the fallback. `tests/Unit/Http/Routing/RoutingTest.php` holds every known URL to the old router or to a deliberate fix |
 | `illuminate/database`, `validation` | **Installed and wired**; existing queries still use mysqli/`App\Query` |
 | `artisan` (`App\Console`) | **Done.** `./sail php artisan list`; generators for the `modules/` layout, replacing the removed `tools/scaffold` ([ADR 0001](adr/0001-module-structure.md)). `make:controller --route=` registers the route, `--resource [--model=]` a `Route::resource`; `make:model` writes an Eloquent model in a feature folder |
-| Move of `App\<Modulo>` → `Modules\<Modulo>` | Decided, not started: module by module with artisan commands (glossary map, Rector `RenameClassRector`, token verification), see [Existing `App\<Modulo>` code](#existing-appmodulo-code) |
+| Move of `App\<Modulo>` → `Modules\<Modulo>` | **Done** (December 2026) with `modules:map`, `modules:move` and `modules:verify`; see [Former `App\<Modulo>` code](#former-appmodulo-code) |
 
 Order: the module moves next (the autoload entry, `modules/`, `artisan`, the
 router and `illuminate/database` are in), then moving queries to the query

@@ -52,11 +52,12 @@ identificadores en inglés con la nomenclatura de AMS para el código nuevo.
 
 ## Glosario de módulos
 
-Los dominios de negocio. Las carpetas `App\<Modulo>` existentes, en inglés, se
-corresponden con el módulo en español al que pasarán (vea
-[Código `App\<Modulo>` existente](arquitectura.md#código-appmodulo-existente)).
+Los dominios de negocio, y las carpetas `App\<Modulo>` en inglés de las que
+salieron en diciembre de 2026 (vea
+[Antiguo código `App\<Modulo>`](arquitectura.md#antiguo-código-appmodulo)).
+`app/Console/Rename/Glossary.php` relaciona cada clase.
 
-| Carpeta `App\` existente | Nombre en `Modules\` | Notas |
+| Antigua carpeta `App\` | Nombre en `Modules\` | Notas |
 |---|---|---|
 | `Accounting` | `Contabilidad` | |
 | `Treasury` | `Tesoreria` | |
@@ -67,11 +68,11 @@ corresponden con el módulo en español al que pasarán (vea
 | `Contracting` | `Contratacion` | |
 | `Inventory` | `Almacen` | El menú legacy y `app/Http/Controllers/Almacen` dicen *Almacén*; allí viven los flujos de existencias y compras. `Inventario` no se usa. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Plan de compras y sus certificados |
-| `Home` | *abierto* | Página de inicio y publicaciones: ¿negocio o núcleo? |
-| `Users` | *abierto* | |
-| `Help` | *abierto* | Lee Ayuda de ideal-10.com |
-| `Audit` | *abierto* | |
-| `Navigation` | *abierto* | Menú y permisos; probablemente núcleo |
+| `Home` | sigue en `App\Home` | Núcleo, en inglés: página de inicio y publicaciones |
+| `Users` | sigue en `App\Users` | Núcleo, en inglés |
+| `Help` | sigue en `App\Help` | Núcleo, en inglés: lee Ayuda de ideal-10.com |
+| `Audit` | sigue en `App\Audit` | Núcleo, en inglés |
+| `Navigation` | sigue en `App\Navigation` | Núcleo, en inglés: menú y permisos |
 
 Nombres del núcleo compartido que siguen en inglés en `app/`: `Database`, `Query`,
 `Env`, `Request`, `Storage`, `Pdf`, `Spreadsheet`, `Http`, `Logging`, `Tenancy`,
@@ -84,7 +85,7 @@ Agregue entradas a medida que se muevan los módulos; mantenga la tabla ordenada
 | Español (úselo en el código) | Nombre legacy / inglés anterior | Notas |
 |---|---|---|
 | `Centro de costo` | cost center | |
-| `Comprobante` | voucher | `VoucherStore` se renombra con su módulo |
+| `Comprobante` | voucher | `VoucherStore` pasó a `ComprobanteStore` y `ClosedPeriod` a `PeriodoCerrado`; `WriteGuard` conserva su nombre |
 | `Cuenta` | account | Entrada del catálogo de cuentas |
 | `Predial` | property tax | `ImpuestoPredial` para el módulo |
 | `Recaudo` | collection | Recibo de dinero recibido |
@@ -95,11 +96,6 @@ Agregue entradas a medida que se muevan los módulos; mantenga la tabla ordenada
 
 ## Pendientes
 
-- Los nombres en español de las filas *abierto* de arriba, que se deciden cuando se
-  mueva cada una.
-- Si `VoucherStore` y las demás clases contables que parecen núcleo (`ClosedPeriod`,
-  `WriteGuard`) se renombran al moverlas o conservan nombres en inglés como
-  infraestructura contable.
 - Si las propiedades de los objetos de valor serializadas a JSON para Vue
   (`toArray()`) conservan las claves actuales en inglés (`number`, `value`) o pasan a
   español. Los archivos Vue y las pruebas las leen hoy; cambiarlas es cambiar un

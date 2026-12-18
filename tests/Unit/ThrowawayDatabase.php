@@ -21,8 +21,15 @@ trait ThrowawayDatabase
 
     private ?string $database = null;
 
+    private ?Capsule $throwawayCapsule = null;
+
     protected function tearDown(): void
     {
+        // PHPUnit keeps every test case alive until the run ends, so a PDO
+        // connection left open here would count against max_connections.
+        $this->throwawayCapsule?->getDatabaseManager()->disconnect('tenant');
+        $this->throwawayCapsule = null;
+
         if ($this->con !== null && $this->database !== null) {
             $this->con->query("DROP DATABASE `{$this->database}`");
         }
@@ -63,6 +70,10 @@ trait ThrowawayDatabase
      */
     private function throwawayConnection(): Connection
     {
+        if ($this->throwawayCapsule !== null) {
+            return $this->throwawayCapsule->getConnection('tenant');
+        }
+
         DatabaseServiceProvider::bindParametersAsStrings();
         $capsule = new Capsule(new Container());
         $capsule->addConnection(DatabaseServiceProvider::connectionConfig([
@@ -72,6 +83,7 @@ trait ThrowawayDatabase
             'username' => (string) getenv('PROPERTY_TAX_TEST_DB_USER'),
             'password' => (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'),
         ]), 'tenant');
+        $this->throwawayCapsule = $capsule;
 
         return $capsule->getConnection('tenant');
     }

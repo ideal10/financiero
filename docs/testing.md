@@ -51,7 +51,7 @@ test classes.
 - No network, no `.env`: `tests/bootstrap.php` marks the environment loaded, so
   tests set the variables they need.
 - Architecture tests are welcome where a rule must not regress (e.g.
-  `VoucherStoreIsTheOnlyWriterTest` fails if anything else writes
+  `ComprobanteStoreIsTheOnlyWriterTest` fails if anything else writes
   `comprobante_*`).
 
 ## Running

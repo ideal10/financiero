@@ -183,8 +183,8 @@ totales.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/AuxiliarTerceroCuenta/`: `ThirdPartyLedgerCalculator`, `ThirdPartyLedgerCriteria`, `ThirdPartyLedgerEntry`, `ThirdPartyLedgerResult` |
-| Filtros y Excel | `ThirdPartyLedgerRequest`, `ThirdPartyLedgerSpreadsheet` |
+| Cálculo | `modules/Contabilidad/AuxiliarTerceroCuenta/`: `AuxiliarTerceroCuentaCalculator`, `AuxiliarTerceroCuentaCriteria`, `AuxiliarTerceroCuentaEntry`, `AuxiliarTerceroCuentaResult` |
+| Filtros y Excel | `AuxiliarTerceroCuentaRequest`, `AuxiliarTerceroCuentaSpreadsheet` |
 | Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero-cuenta` |

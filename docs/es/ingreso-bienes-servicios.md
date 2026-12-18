@@ -91,12 +91,12 @@ guardaron. Las páginas legacy no auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/BienesServicios/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `ReceiptSpreadsheet` (Excel de Buscar), `InvalidReceipt` |
+| Dominio | `modules/Tesoreria/BienesServicios/`: `Ingreso` (lo que se guarda), `IngresoLine`, `RetencionIngreso`, `IngresoRecorder` (guardar), `IngresoAudit` (auditoría), `IngresoCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `IngresoRepository` (buscar, ver), `IngresoSearch`, `IngresoDetail`, `IngresoPdf`, `IngresoSpreadsheet` (Excel de Buscar), `InvalidIngreso` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` |
 | Vue | `assets/js/Tesoreria/Recaudos/ingreso_bienes_servicios.js` |
-| Pruebas | `tests/Unit/Treasury/GoodsAndServices/Receipt*` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/BienesServicios/Ingreso*` |
 
 ## Endpoints
 

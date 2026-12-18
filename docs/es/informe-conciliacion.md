@@ -49,12 +49,12 @@ de los filtros.
 
 **Exportar PDF / Excel:** piden antes Buscar y recalculan el informe en el
 servidor con las fechas de la última búsqueda. El Excel
-(`BankReconciliationSpreadsheet`, sobre el Excel de listados común
+(`ConciliacionBancariaSpreadsheet`, sobre el Excel de listados común
 `ListingSpreadsheet`) lleva la entidad con su logo, el título y el periodo
 arriba; una fila numerada por cuenta con los valores como números y el estado
 como texto; al final los totales y una nota con cuántas cuentas hay de cada
 estado. El encabezado queda fijo y con filtros, y se imprime horizontal a una
-página de ancho. El PDF (`BankReconciliationPdf`, sobre `ListingPdf`) lleva el
+página de ancho. El PDF (`ConciliacionBancariaPdf`, sobre `ListingPdf`) lleva el
 periodo en el encabezado, un recuadro por estado con su número de cuentas, las
 mismas filas y los totales.
 
@@ -69,7 +69,7 @@ página legacy no revisaba permisos.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Contabilidad/ConciliacionBancaria/`: `BankReconciliationCalculator` (las consultas), `BankReconciliationLine` (diferencia y estado), `BankReconciliationStatus`, `BankReconciliationCriteria`, `BankReconciliationRequest`, `BankReconciliationPdf`, `BankReconciliationSpreadsheet` |
+| Dominio | `modules/Contabilidad/ConciliacionBancaria/`: `ConciliacionBancariaCalculator` (las consultas), `ConciliacionBancariaLine` (diferencia y estado), `ConciliacionBancariaStatus`, `ConciliacionBancariaCriteria`, `ConciliacionBancariaRequest`, `ConciliacionBancariaPdf`, `ConciliacionBancariaSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
 | Vista | `Vistas/Contabilidad/Reportes/InformeConciliacion/reporte.php` |

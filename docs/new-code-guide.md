@@ -27,7 +27,7 @@ from this set:
 | Input / filters | `RecaudoSearch`, `ReporteFilters` | A `final readonly` value object with a `fromInput(array $input)` named constructor that trims, types and drops invalid values (a bad date becomes empty). The only place that knows the form field names. |
 | Entity / value | `Recaudo`, `RecaudoLine`, `ReporteRow` | `final readonly`, Spanish business properties, `toArray()` for JSON. Built from a database row by a `fromRow()` named constructor, the one boundary that sees legacy column names. |
 | Reader | `…Repository`, `…Detail`, `…Catalog` | Read-only queries, scoped by arguments. A catalog holds lookups (accounts, banks, third parties). |
-| Writer | `…Recorder`, `…Annulment` | Mutations in **one transaction**; check the period lock and the user first. Voucher writes go through `VoucherStore`. |
+| Writer | `…Recorder`, `…Annulment` | Mutations in **one transaction**; check the period lock and the user first. Voucher writes go through `ComprobanteStore`. |
 | Report | `…Report` | A query plus the shaping of its rows; `static total(array $rows)` for totals. |
 | Outputs | `…Pdf`, `…Spreadsheet` | Build the PDF (`App\Pdf\*`) or Excel (`ListingSpreadsheet`) from data they are given; they never query or send headers. The controller streams them. |
 | Error | `InvalidRecaudo` | `final class … extends DomainException`. The message is Spanish and shown to the user as it is. |

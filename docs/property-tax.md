@@ -97,7 +97,7 @@ and the type 34 voucher (money into the collecting account against
 `tesoparametros.cuentapuente`). The fiscal years the payment settles get a type
 5 receipt that settles against the bridge account. Local writes run in one
 transaction; if they fail, the AMS payment is reversed. Every voucher goes
-through `VoucherStore` with the caller's guard. A reversal (movement 401)
+through `ComprobanteStore` with the caller's guard. A reversal (movement 401)
 leaves the original vouchers active and books their opposite: the receipt's
 as type 2005 with the receipt's number, the payment's as type 2034 with the
 reversal's number. It reverses the AMS payment last, so an AMS refusal leaves
@@ -136,7 +136,7 @@ one gen-1 agreement installment.
 ### `modules/Tesoreria/ImpuestoPredial/RetiredScreen` and `modules/Tesoreria/ParametrosContables`
 
 `RetiredScreen::blockPage()` / `blockJson()` stop a gen-1 screen's save branch
-and name the AMS page to use (410 for AJAX). `TreasuryParameters::load()` reads
+and name the AMS page to use (410 for AJAX). `ParametrosContables::load()` reads
 the bridge account, cash account and environmental-surcharge setting from
 `tesoparametros`.
 
@@ -192,8 +192,8 @@ The mirror payload names each year's amounts after the AMS detail types
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | agreement create screen (guarded) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (guarded) |
 | `recordPaymentReceipt` (optionally with the local receipt number and an allocation per year and concept) | `POST payment-receipts` | `teso-recibocaja.php` |
-| `reverseInvoicePaymentIfRecorded` (wraps `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReceiptAnnulment` |
-| `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AgreementPaymentService` |
+| `reverseInvoicePaymentIfRecorded` (wraps `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReciboPredialAnnulment` |
+| `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AbonoAcuerdoService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
 | `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | none yet; the cash desk, re-post pages and reports move to them (phase 5) |
@@ -232,7 +232,7 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
   `Modules\Tesoreria\ReciboCaja\Anulacion`, which replaced
   `teso-anularecibocaja.php`), **Buscar** (`teso-buscarecibocaja.php`) and
   **re-post search** (`cont-buscarecibocaja-reflejar.php`): annul through
-  `ReceiptAnnulment`, AMS first, then the vouchers, budget, mirror and
+  `ReciboPredialAnnulment`, AMS first, then the vouchers, budget, mirror and
   receipt. Anular refuses the receipts of agreement payments (`tesoabono`),
   whose settlement number is not an invoice.
 - **Cierre diario** (`teso-cierrecaja.php`, `teso-cierrecajaver.php`): read
@@ -273,7 +273,7 @@ account statement created that day: it stores the statement's consecutive in
 from AMS. `tesoreria/predial_abonos/crear` records and reverses abonos
 locally (`tesoabono*`, the type 1 receipt, vouchers 34 / 2034 and the receipt's
 type 5 voucher, in one transaction) and settles the years in AMS through
-`SettledYearsInvoice`, last, so an AMS refusal leaves nothing saved.
+`FacturaVigenciasSaldadas`, last, so an AMS refusal leaves nothing saved.
 `tesoreria/predial_abonos/buscar` and `editar` list and show abonos; owner
 names and appraisals come from AMS's property directory.
 

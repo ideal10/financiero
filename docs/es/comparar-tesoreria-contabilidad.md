@@ -184,7 +184,7 @@ la clase nueva.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionTesoreria/`: `TreasuryVoucherComparisonCalculator`, `TreasuryVoucherComparisonEntry`, `TreasuryVoucherComparisonStatus`, `TreasuryVoucherSource` |
+| Cálculo | `modules/Contabilidad/ComparacionTesoreria/`: `ComparacionTesoreriaCalculator`, `ComparacionTesoreriaEntry`, `ComparacionTesoreriaStatus`, `ComparacionTesoreriaSource` |
 | Excel | `modules/Contabilidad/ComparacionTesoreria/ComparacionTesoreriaSpreadsheet.php` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |

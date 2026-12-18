@@ -158,9 +158,9 @@ conceptos, doble clic y página de reflejar.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComprobantesSinContabilizacion/`: `UnpostedVouchersCalculator`, `UnpostedVouchersCriteria`, `UnpostedVouchersEntry` |
-| Filtros | `UnpostedVouchersRequest` |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/ComprobantesSinContabilizacion/`: `ComprobantesSinContabilizacionCalculator`, `ComprobantesSinContabilizacionCriteria`, `ComprobantesSinContabilizacionEntry` |
+| Filtros | `ComprobantesSinContabilizacionRequest` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacionController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte.php` |
