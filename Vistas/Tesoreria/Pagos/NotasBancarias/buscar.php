@@ -1,22 +1,22 @@
 <?php headerAdmin($data); ?>
     <div class="d-flex align-items-end">
-        <div class="form-control" style="width: 10%;">
+        <div class="form-control" style="flex: 0 0 10%;">
             <label class="form-label">N° nota:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBusqueda(1)">
         </div>
-        <div class="form-control">
+        <div class="form-control" style="flex: 1 1 0; min-width: 0;">
             <label class="form-label">Concepto:</label>
             <input type="search" v-model="objBuscar.texto" @keyup.enter="getBusqueda(1)">
         </div>
-        <div class="form-control" style="width: 16%;">
+        <div class="form-control" style="flex: 0 0 16%;">
             <label class="form-label text-nowrap">Fecha inicial:</label>
             <input type="date" v-model="objBuscar.fecha_inicial">
         </div>
-        <div class="form-control" style="width: 16%;">
+        <div class="form-control" style="flex: 0 0 16%;">
             <label class="form-label text-nowrap">Fecha final:</label>
             <input type="date" v-model="objBuscar.fecha_final">
         </div>
-        <div class="form-control" style="width: 14%;">
+        <div class="form-control" style="flex: 0 0 14%;">
             <label class="form-label">Estado:</label>
             <select v-model="objBuscar.estado" @change="getBusqueda(1)">
                 <option value="">Todos</option>
@@ -25,14 +25,14 @@
                 <option value="R">Reversada</option>
             </select>
         </div>
-        <div class="form-control" style="width: 13%;">
+        <div class="form-control" style="flex: 0 0 13%;">
             <label class="form-label text-nowrap">Por página:</label>
             <select v-model="strPorPagina" @change="getBusqueda(1)">
                 <option v-for="tamano in [25, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
                 <option value="0">Todos</option>
             </select>
         </div>
-        <div class="form-control justify-end" style="width: auto;">
+        <div class="form-control justify-end" style="flex: 0 0 auto; width: auto;">
             <button type="button" @click="getBusqueda(1)" class="btn btn-primary">Buscar</button>
         </div>
     </div>
