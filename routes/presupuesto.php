@@ -9,6 +9,7 @@ use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpMenuController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpSolicitudController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\CrearRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\GastosInicialController;
@@ -54,6 +55,13 @@ Route::post('presupuesto/procesos/cdp/basico/cdp', [CdpBasicoController::class, 
 Route::post('presupuesto/procesos/cdp/basico/guardar', [CdpBasicoController::class, 'guardar']);
 Route::post('presupuesto/procesos/cdp/basico/reversar', [CdpBasicoController::class, 'reversar']);
 
+//Cdp desde solicitud
+Route::get('presupuesto/procesos/cdp/solicitud/crear', [CdpSolicitudController::class, 'crear']);
+Route::post('presupuesto/procesos/cdp/solicitud/datos-iniciales', [CdpSolicitudController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/cdp/solicitud/solicitudes', [CdpSolicitudController::class, 'getSolicitudes']);
+Route::post('presupuesto/procesos/cdp/solicitud/solicitud', [CdpSolicitudController::class, 'getSolicitud']);
+Route::post('presupuesto/procesos/cdp/solicitud/guardar', [CdpSolicitudController::class, 'guardar']);
+Route::post('presupuesto/procesos/cdp/solicitud/reversar', [CdpSolicitudController::class, 'reversar']);
 //Cdp nomina
 Route::any('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
 

@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Gestión CDP > Certificado de disponibilidad
+ * presupuestal now lives at presupuesto/procesos/cdp/solicitud/crear
+ * (app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpSolicitudController.php,
+ * Modules\Presupuesto\Cdp\CdpDesdeSolicitudRecorder), which makes the CDP of
+ * a pending request and reverses CDPs with bound values, one transaction and
+ * the balances checked on the server. This page only forwards old links and
+ * bookmarks there; the code below is kept only as a record. Its backend,
+ * presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php, stays for the RP
+ * básico screen.
+ */
+header('Location: presupuesto/procesos/cdp/solicitud/crear');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

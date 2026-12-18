@@ -8,10 +8,9 @@ use Illuminate\Database\Connection;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * A throwaway database with the tables the CDP básico, CDP and CDP search
- * screens read and write, with the columns of production (taken from a
- * tenant copy, keys left out; `plan_solicitud_cdp` keeps only the columns
- * the annulment touches), and helpers to seed them.
+ * A throwaway database with the tables the CDP básico, CDP, CDP search and
+ * CDP-from-request screens read and write, with the columns of production
+ * (taken from a tenant copy, keys left out), and helpers to seed them.
  */
 trait CdpBasicoDatabase
 {
@@ -47,7 +46,11 @@ trait CdpBasicoDatabase
         'ccpetcdp_vigencias_futuras' => "CREATE TABLE `ccpetcdp_vigencias_futuras` ( `id` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(4) NOT NULL, `consvigencia` int(11) NOT NULL, `num_acuerdo` varchar(30) NOT NULL, `objeto` varchar(500) NOT NULL, PRIMARY KEY (`id`) )",
         'hum_nom_cdp_rp' => "CREATE TABLE `hum_nom_cdp_rp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `nomina` int(11) NOT NULL, `cdp` int(11) NOT NULL, `rp` int(11) NOT NULL, `codaprobado` double NOT NULL, `vigencia` int(4) NOT NULL, `estado` varchar(2) NOT NULL, `solicitud` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`) )",
         'ccpet_solicitud_cdp' => "CREATE TABLE `ccpet_solicitud_cdp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `id_solicitud_cdp` int(11) NOT NULL, `vigencia` varchar(4) NOT NULL, `consecutivo` int(11) NOT NULL, PRIMARY KEY (`id`) )",
-        'plan_solicitud_cdp' => "CREATE TABLE `plan_solicitud_cdp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(4) NOT NULL, `consecutivo` int(11) NOT NULL, `estado` char(1) NOT NULL, PRIMARY KEY (`id`) )",
+        'plan_solicitud_cdp' => "CREATE TABLE `plan_solicitud_cdp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(4) NOT NULL, `consecutivo` int(11) NOT NULL, `fecha_solicitud` date NOT NULL, `fecha_vencimiento` date NOT NULL, `id_area_solicitante` int(11) NOT NULL, `id_paa` int(11) NOT NULL, `tipo_presupuesto` int(11) NOT NULL, `tipo_gasto` varchar(5) NOT NULL, `sector` varchar(2) NOT NULL, `tipo_contrato_o_acto` int(11) NOT NULL, `tipo_contrato` int(11) NOT NULL, `numero_acto` int(11) NOT NULL, `fecha_acto` date NOT NULL, `objeto` text NOT NULL, `estado` char(1) NOT NULL, `tipo_cdp` tinyint(1) NOT NULL, `numero_vigencia_futura` text NOT NULL, `objeto_vigencia_futura` text NOT NULL, `total_vigencia_futura` double NOT NULL, PRIMARY KEY (`id`) )",
+        'plan_solicitud_cdp_det' => "CREATE TABLE `plan_solicitud_cdp_det` ( `id` int(11) NOT NULL AUTO_INCREMENT, `id_solicitud_cdp` int(11) NOT NULL, `tipo_presupuesto` int(11) NOT NULL, `dependencia` varchar(2) NOT NULL, `medio_pago` varchar(3) NOT NULL, `id_vig_gasto` int(11) NOT NULL, `cuenta` varchar(30) NOT NULL, `fuente` varchar(30) NOT NULL, `cpc` varchar(10) NOT NULL, `indicador` varchar(10) NOT NULL, `id_bpin` int(11) NOT NULL, `id_detalle_sectorial` varchar(10) NOT NULL, `id_politica_publica` int(11) NOT NULL, `valor` double NOT NULL, `id_sectorial_gasto` varchar(10) NOT NULL, `meta` varchar(200) NOT NULL, PRIMARY KEY (`id`) )",
+        'planacareas' => "CREATE TABLE `planacareas` ( `codarea` int(11) NOT NULL AUTO_INCREMENT, `nombrearea` varchar(100) NOT NULL, `codpadrearea` int(11) NOT NULL, `estado` varchar(2) NOT NULL, PRIMARY KEY (`codarea`) )",
+        'ccpetsectores' => "CREATE TABLE `ccpetsectores` ( `id` int(11) NOT NULL AUTO_INCREMENT, `codigo` varchar(3) NOT NULL, `nombre` varchar(200) NOT NULL, `aplicacion` varchar(30) NOT NULL, `version` int(2) NOT NULL, PRIMARY KEY (`id`) )",
+        'ccpetprogramas' => "CREATE TABLE `ccpetprogramas` ( `id` int(11) NOT NULL AUTO_INCREMENT, `codigo` varchar(5) NOT NULL, `nombre` varchar(200) NOT NULL, `codigo_subprograma` varchar(5) NOT NULL, `nombre_subprograma` varchar(200) NOT NULL, `aplicacion` varchar(30) NOT NULL, `version` int(2) NOT NULL, PRIMARY KEY (`id`) )",
         'ccpetcdp_vigencias_futuras_det' => "CREATE TABLE `ccpetcdp_vigencias_futuras_det` ( `id` int(11) NOT NULL AUTO_INCREMENT, `idccpetcdp_vigencia_futura` int(11) NOT NULL, `vigencia` varchar(4) NOT NULL, `sector` varchar(100) NOT NULL, `fuente` varchar(100) NOT NULL, `proyecto` varchar(500) NOT NULL, `valor` double(20,2) NOT NULL, PRIMARY KEY (`id`) )",
     ];
 
