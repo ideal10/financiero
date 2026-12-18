@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: the Excel of the CDP request search, now made by
+ * SolicitudCdpController::excel() (POST presupuesto/procesos/solicitud-cdp/excel,
+ * Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpSpreadsheet).
+ * Nothing posts here any more, so it answers 410 Gone. The code below is
+ * kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
 	use PhpOffice\PhpSpreadsheet\Cell\DataType;
 	use PhpOffice\PhpSpreadsheet\IOFactory;
 	use PhpOffice\PhpSpreadsheet\Spreadsheet;

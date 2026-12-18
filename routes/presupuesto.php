@@ -17,7 +17,9 @@ use App\Http\Controllers\Presupuesto\Procesos\IngresosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\InversionInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionesController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
+use App\Http\Controllers\Presupuesto\Procesos\SolicitudCdp\SolicitudCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
@@ -33,6 +35,7 @@ Route::get('presupuesto/procesos/cdp/menu', [CdpMenuController::class, 'menu']);
 //Buscar cdp
 Route::get('presupuesto/procesos/cdp/buscar', [CdpController::class, 'buscar']);
 Route::post('presupuesto/procesos/cdp/busqueda', [CdpController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/cdp/excel', [CdpController::class, 'excel']);
 Route::post('presupuesto/procesos/cdp/anular', [CdpController::class, 'anular']);
 
 //Ver cdp
@@ -83,6 +86,36 @@ Route::post('presupuesto/procesos/registro-presupuestal/basico/rps', [RpBasicoCo
 Route::post('presupuesto/procesos/registro-presupuestal/basico/rp', [RpBasicoController::class, 'getRp']);
 Route::post('presupuesto/procesos/registro-presupuestal/basico/guardar', [RpBasicoController::class, 'guardar']);
 Route::post('presupuesto/procesos/registro-presupuestal/basico/reversar', [RpBasicoController::class, 'reversar']);
+
+// Buscar RP
+Route::get('presupuesto/procesos/registro-presupuestal/buscar', [RpController::class, 'buscar']);
+Route::post('presupuesto/procesos/registro-presupuestal/busqueda', [RpController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/registro-presupuestal/excel', [RpController::class, 'excel']);
+Route::post('presupuesto/procesos/registro-presupuestal/anular', [RpController::class, 'anular']);
+
+// Ver RP
+Route::get('presupuesto/procesos/registro-presupuestal/ver/{consecutivo}', [RpController::class, 'ver']);
+Route::post('presupuesto/procesos/registro-presupuestal/datos', [RpController::class, 'getDatos']);
+Route::post('presupuesto/procesos/registro-presupuestal/supervisores', [RpController::class, 'getSupervisores']);
+Route::post('presupuesto/procesos/registro-presupuestal/guardar', [RpController::class, 'guardar']);
+
+// Solicitud de CDP
+Route::get('presupuesto/procesos/solicitud-cdp/crear', [SolicitudCdpController::class, 'crear']);
+Route::get('presupuesto/procesos/solicitud-cdp/buscar', [SolicitudCdpController::class, 'buscar']);
+Route::get('presupuesto/procesos/solicitud-cdp/ver/{consecutivo}', [SolicitudCdpController::class, 'ver']);
+Route::post('presupuesto/procesos/solicitud-cdp/datos-iniciales', [SolicitudCdpController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/solicitud-cdp/tipos-gasto', [SolicitudCdpController::class, 'getTiposGasto']);
+Route::post('presupuesto/procesos/solicitud-cdp/cuentas', [SolicitudCdpController::class, 'getCuentas']);
+Route::post('presupuesto/procesos/solicitud-cdp/cpc', [SolicitudCdpController::class, 'getCpc']);
+Route::post('presupuesto/procesos/solicitud-cdp/fuentes', [SolicitudCdpController::class, 'getFuentes']);
+Route::post('presupuesto/procesos/solicitud-cdp/saldo', [SolicitudCdpController::class, 'getSaldo']);
+Route::post('presupuesto/procesos/solicitud-cdp/rubros-inversion', [SolicitudCdpController::class, 'getRubrosInversion']);
+Route::post('presupuesto/procesos/solicitud-cdp/guardar', [SolicitudCdpController::class, 'guardar']);
+Route::post('presupuesto/procesos/solicitud-cdp/busqueda', [SolicitudCdpController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/solicitud-cdp/excel', [SolicitudCdpController::class, 'excel']);
+Route::post('presupuesto/procesos/solicitud-cdp/datos', [SolicitudCdpController::class, 'getDatos']);
+Route::post('presupuesto/procesos/solicitud-cdp/actualizar', [SolicitudCdpController::class, 'actualizar']);
+Route::post('presupuesto/procesos/solicitud-cdp/anular', [SolicitudCdpController::class, 'anular']);
 
 //Captura presupuesto inicial
 Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);

@@ -1,6 +1,9 @@
 <?php headerAdmin($data); ?>
     <input type="hidden" ref="vigencia" value="<?= htmlspecialchars((string) $data['vigencia'], ENT_QUOTES, 'UTF-8') ?>">
 
+    <div v-if="blnPuedeGuardar && objCdp.number" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+        <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <h2 class="titulos m-0">Certificado de disponibilidad presupuestal</h2>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
@@ -17,7 +20,7 @@
         </div>
         <div class="form-control w-25">
             <label class="form-label">Movimiento:</label>
-            <select v-model="strMovimiento" @change="getDatos()">
+            <select v-model="strMovimiento" @change="cambiarMovimiento()">
                 <option v-for="tipo in arrMovimientos" :key="tipo" :value="tipo">{{ nombresMovimiento[tipo] ?? tipo }}</option>
             </select>
         </div>

@@ -58,6 +58,18 @@ final class AnulacionCdpRecorderTest extends TestCase
         $this->assertSame(0, $this->db->table('ccpet_auditoria')->count());
     }
 
+    public function test_the_screen_is_told_why_a_cdp_cannot_be_annulled_without_changing_anything(): void
+    {
+        $this->seedAnnullableCdp();
+        $this->seedCdpHeader(['consvigencia' => 8, 'valor' => 50, 'estado' => 'C']);
+        $this->seedCdpLine(['consvigencia' => 8, 'valor' => 50]);
+
+        $this->assertNull($this->recorder()->refusal('2026', 7));
+        $this->assertSame('El CDP 8 no se puede anular: solo se anula un CDP activo que no tenga RP ni reversiones.', $this->recorder()->refusal('2026', 8));
+        $this->assertSame('El CDP 9 no existe en la vigencia 2026.', $this->recorder()->refusal('2026', 9));
+        $this->assertSame(0, $this->db->table('ccpetcdp')->where('estado', 'N')->count());
+    }
+
     private function seedAnnullableCdp(): void
     {
         $this->cdpDatabase();

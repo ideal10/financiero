@@ -26,7 +26,7 @@ class RegistroPresupuestalController extends Controller
         if (checkPermiso("w", "presupuesto/procesos/registro-presupuestal/menu")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/ccp-rrp-buscar.php"],
+                "buscar" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/registro-presupuestal/buscar"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/registro-presupuestal/nomina"],
                 "atras" => ["mostrar" => true, "url" => URL."/presupuesto/procesos/registro-presupuestal/menu"]
             ];
@@ -47,7 +47,7 @@ class RegistroPresupuestalController extends Controller
         if (checkPermiso("r", "presupuesto/procesos/registro-presupuestal/menu")) {
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/registro-presupuestal/menu"],
-                "buscar" => ["mostrar" => true,"url" => URL."/ccp-rrp-buscar.php"],
+                "buscar" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/registro-presupuestal/buscar"],
             ];
             $data['titulo_pagina'] = "Registro presupuestal";
             $data['nombre_tipo_pagina'] = "Menú";

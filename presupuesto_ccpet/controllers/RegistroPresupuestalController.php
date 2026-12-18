@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the RP search and annulment of ccp-rrp-buscar.php moved to
+ * presupuesto/procesos/registro-presupuestal/busqueda and
+ * presupuesto/procesos/registro-presupuestal/anular (RpController,
+ * Modules\Presupuesto\Rp\BusquedaRpQuery, AnulacionRpRecorder). Nothing
+ * posts here any more, so it answers 410 Gone; the code below is kept only
+ * as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
  require_once '../../Librerias/core/Helpers.php';
  require_once '../models/RegistroPresupuestalModel.php';
 

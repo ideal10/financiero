@@ -211,3 +211,8 @@ cuáles corregir.
    creados aquí no cambia nada, porque sus líneas no tienen esos datos
    (`test_a_reversal_line_copies_the_sectoral_detail_area_and_goal_of_the_line_it_reverses`).
    Ver [cdp-solicitud.md](cdp-solicitud.md).
+9. **Aviso de cambios sin guardar.** Una etiqueta junto al tipo de
+   movimiento dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+   cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
+   confirmar antes de salir de la página (cerrar, recargar, el menú o los
+   botones Nuevo, Buscar y Atrás). El legacy no avisaba.

@@ -1,9 +1,9 @@
 /**
  * Presupuesto > CDP > Buscar: lists the 201 CDPs with their balance, opens
- * one, annuls an unused one and exports the page. The data comes from
+ * one and exports it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php, which
  * reads it through Modules\Presupuesto\Cdp like the legacy ccp-cdp-buscar.php
- * did (see docs/es/cdp-buscar.md). The export is still made by
+ * did (see docs/es/cdp-buscar.md). The PDF is still made by
  * presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php,
  * which gets the rows with the legacy field names.
  */
@@ -24,7 +24,6 @@ const app = {
         const hoy = new Date();
         return {
             isLoading: false,
-            puedeAnular: false,
             strTexto: "",
             strNumero: "",
             strFechaInicial: ymd(new Date(hoy.getFullYear(), 0, 1)),
@@ -53,7 +52,6 @@ const app = {
         },
     },
     mounted() {
-        this.puedeAnular = this.$refs.puedeAnular.value === "1";
         this.buscar();
     },
     methods: {
@@ -74,18 +72,21 @@ const app = {
             this.pausa = setTimeout(() => this.buscar(), 300);
         },
 
-        async buscar(pagina = 1) {
-            this.intPagina = pagina;
-            this.isLoading = true;
-            const objData = await this.post("busqueda", {
+        /** The filters on screen, as the search and the Excel read them. */
+        filtros() {
+            return {
                 text: this.strTexto,
                 number: this.strNumero,
                 date_from: this.strFechaInicial,
                 date_to: this.strFechaFinal,
                 status: this.strEstado,
-                per_page: this.strPorPagina,
-                page: pagina,
-            });
+            };
+        },
+
+        async buscar(pagina = 1) {
+            this.intPagina = pagina;
+            this.isLoading = true;
+            const objData = await this.post("busqueda", { ...this.filtros(), per_page: this.strPorPagina, page: pagina });
             this.isLoading = false;
             if (!objData.status) {
                 this.arrResultados = [];
@@ -103,31 +104,37 @@ const app = {
             window.location.href = urlBase + "ver/" + cdp.number + "?vigencia=" + cdp.fiscalYear;
         },
 
-        async anular(cdp) {
-            const confirmacion = await Swal.fire({
-                title: "¿Está seguro de anular el CDP Nº " + cdp.number + "?",
-                text: "Sus líneas quedan en 0 y la solicitud de CDP, si la tiene, vuelve a quedar activa.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Sí, anular",
-                cancelButtonText: "Cancelar",
+
+        /** Posts the fields to a page that answers with a file, in a new tab. */
+        enviar(url, campos) {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = url;
+            Object.entries(campos).forEach(([nombre, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = nombre;
+                input.value = valor ?? "";
+                form.appendChild(input);
             });
-            if (!confirmacion.isConfirmed) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("anular", { fiscal_year: cdp.fiscalYear, cdp: cdp.number });
-            this.isLoading = false;
-            Swal.fire(objData.status ? "Estado actualizado" : "Error", objData.msg, objData.status ? "success" : "error");
-            this.buscar(this.intPagina);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
-        /** Posts the rows on screen to the legacy export, with the fields it reads. */
+        /**
+         * The Excel is made by the server with every row the filters find;
+         * the PDF still by the legacy export, with the rows on screen and the
+         * fields it reads.
+         */
         exportar(tipo) {
             if (!this.arrResultados.length) {
                 Swal.fire("Atención!", "No puede exportar sin datos", "warning");
+                return;
+            }
+            if (tipo === "excel") {
+                this.enviar(urlBase + "excel", this.filtros());
                 return;
             }
             const filas = this.arrResultados.map((cdp) => ({
@@ -141,20 +148,7 @@ const app = {
                 fecha: cdp.date,
                 estado: cdp.status,
             }));
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlExportar;
-            [["action", tipo], ["data", JSON.stringify(filas)]].forEach(([nombre, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = nombre;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+            this.enviar(urlExportar, { action: tipo, data: JSON.stringify(filas) });
         },
     },
 };

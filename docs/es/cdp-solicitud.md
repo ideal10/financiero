@@ -223,6 +223,11 @@ cuáles corregir.
    valida saldos y fecha con el CDP del primero ya guardado.
 10. **Subprograma:** se muestra como "código - nombre" del subprograma (1603 -
    Arte y cultura). El legacy lo pegaba al código del programa ("33011603").
+11. **Aviso de cambios sin guardar.** Una etiqueta junto al tipo de
+    movimiento dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+    cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
+    confirmar antes de salir de la página (cerrar, recargar, el menú o los
+    botones Nuevo, Buscar y Atrás). El legacy no avisaba.
 
 ## Pendiente: datos ya guardados
 

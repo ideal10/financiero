@@ -1,6 +1,4 @@
 <?php headerAdmin($data); ?>
-    <input type="hidden" ref="puedeAnular" value="<?= $data['puede_anular'] ? '1' : '0' ?>">
-
     <div class="d-flex flex-wrap align-items-end">
         <div class="form-control" style="flex: 3 1 0; min-width: 14rem;">
             <label class="form-label">Buscar:</label>
@@ -50,7 +48,6 @@
                     <th>Objeto</th>
                     <th style="width: 1%;">Fecha</th>
                     <th style="width: 1%;">Estado</th>
-                    <th v-if="puedeAnular" style="width: 1%;"></th>
                 </tr>
             </thead>
             <tbody>
@@ -65,12 +62,9 @@
                     <td class="text-center">
                         <span :class="['badge', estados[cdp.status]?.clase ?? 'badge-warning']">{{ estados[cdp.status]?.nombre ?? cdp.status }}</span>
                     </td>
-                    <td v-if="puedeAnular" class="text-center">
-                        <button v-if="cdp.canBeAnnulled" type="button" class="btn btn-sm btn-danger" title="Anular el CDP" @click.stop="anular(cdp)">Anular</button>
-                    </td>
                 </tr>
                 <tr v-if="!arrResultados.length">
-                    <td :colspan="puedeAnular ? 9 : 8" class="text-center">{{ isLoading ? 'Buscando…' : 'No se encontraron CDP con esos filtros.' }}</td>
+                    <td colspan="8" class="text-center">{{ isLoading ? 'Buscando…' : 'No se encontraron CDP con esos filtros.' }}</td>
                 </tr>
             </tbody>
         </table>

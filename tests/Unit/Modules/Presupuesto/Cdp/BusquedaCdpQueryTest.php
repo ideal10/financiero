@@ -103,13 +103,4 @@ final class BusquedaCdpQueryTest extends TestCase
         $this->assertSame([4], array_map(fn (CdpEncontrado $row): int => $row->number, $result['rows']));
     }
 
-    public function test_only_an_active_cdp_with_its_whole_value_left_can_be_annulled(): void
-    {
-        $row = fn (string $status, float $value, float $balance): CdpEncontrado => new CdpEncontrado('2026', 1, '01/01/2026', $value, $status, '', '', 0, $balance, false);
-
-        $this->assertTrue($row('S', 100, 100)->canBeAnnulled());
-        $this->assertFalse($row('S', 100, 99.99)->canBeAnnulled());
-        $this->assertFalse($row('C', 100, 100)->canBeAnnulled());
-        $this->assertFalse($row('S', 0, 0)->canBeAnnulled());
-    }
 }

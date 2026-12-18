@@ -6,9 +6,10 @@ namespace Modules\Presupuesto\Cdp;
 
 use App\Audit\AuditAction;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
- * Annuls a CDP from the search, as the anular action of
+ * Annuls a CDP from the CDP screen (the search until December 2026), as the anular action of
  * presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalController.php
  * did, in one transaction.
  *
@@ -31,20 +32,23 @@ final readonly class AnulacionCdpRecorder
     }
 
     /**
+     * Why the CDP cannot be annulled, or null when it can: what the CDP
+     * screen tells the user before asking to confirm.
+     */
+    public function refusal(string $fiscalYear, int $number): ?string
+    {
+        return $this->check($fiscalYear, $number, $this->header($fiscalYear, $number)->first());
+    }
+
+    /**
      * @throws InvalidCdpBasico
      */
     public function annul(string $fiscalYear, int $number, AuditoriaCdp $audit): void
     {
         $this->db->transaction(function () use ($fiscalYear, $number, $audit): void {
-            $header = $this->db->table('ccpetcdp')
-                ->where('vigencia', $fiscalYear)->where('consvigencia', $number)->where('tipo_mov', '201')
-                ->lockForUpdate()->first();
-            if ($header === null) {
-                throw new InvalidCdpBasico("El CDP {$number} no existe en la vigencia {$fiscalYear}.");
-            }
-            $balance = round($this->search->balance($fiscalYear, $number), 2);
-            if ($header->estado !== 'S' || $balance <= 0 || round((float) $header->valor, 2) !== $balance) {
-                throw new InvalidCdpBasico("El CDP {$number} no se puede anular: solo se anula un CDP activo que no tenga RP ni reversiones.");
+            $refusal = $this->check($fiscalYear, $number, $this->header($fiscalYear, $number)->lockForUpdate()->first());
+            if ($refusal !== null) {
+                throw new InvalidCdpBasico($refusal);
             }
 
             $this->db->table('ccpetcdp')->where('consvigencia', $number)->where('vigencia', $fiscalYear)->update(['estado' => 'N']);
@@ -57,5 +61,23 @@ final readonly class AnulacionCdpRecorder
                 $this->db->table('plan_solicitud_cdp')->where('id', $requestId)->where('vigencia', $fiscalYear)->update(['estado' => 'S']);
             }
         });
+    }
+
+    private function header(string $fiscalYear, int $number): Builder
+    {
+        return $this->db->table('ccpetcdp')->where('vigencia', $fiscalYear)->where('consvigencia', $number)->where('tipo_mov', '201');
+    }
+
+    private function check(string $fiscalYear, int $number, ?object $header): ?string
+    {
+        if ($header === null) {
+            return "El CDP {$number} no existe en la vigencia {$fiscalYear}.";
+        }
+        $balance = round($this->search->balance($fiscalYear, $number), 2);
+        if ($header->estado !== 'S' || $balance <= 0 || round((float) $header->valor, 2) !== $balance) {
+            return "El CDP {$number} no se puede anular: solo se anula un CDP activo que no tenga RP ni reversiones.";
+        }
+
+        return null;
     }
 }

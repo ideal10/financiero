@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Buscar solicitud de CDP now lives at
+ * presupuesto/procesos/solicitud-cdp/buscar
+ * (app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php,
+ * Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpQuery), which lists,
+ * opens and exports the same requests (annulling moved to the request view).
+ * This page only forwards old links there; the code below is kept only as a
+ * record.
+ */
+header('Location: presupuesto/procesos/solicitud-cdp/buscar');
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

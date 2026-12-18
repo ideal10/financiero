@@ -1,4 +1,30 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Solicitud de CDP (ver) now lives at
+ * presupuesto/procesos/solicitud-cdp/ver/{consecutivo}?vigencia=
+ * (app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php,
+ * Modules\Presupuesto\SolicitudCdp\SolicitudCdpQuery and SolicitudCdpRecorder),
+ * which shows, edits, annuls and prints the same requests. Old links named
+ * the request by its id (?id=): this page looks up its number and year and
+ * forwards there (to the search when the id is unknown); the code below is
+ * kept only as a record.
+ */
+require_once __DIR__.'/vendor/autoload.php';
+$target = 'presupuesto/procesos/solicitud-cdp/buscar';
+$requestId = (int) ($_GET['id'] ?? 0);
+if ($requestId > 0) {
+    $statement = App\Database::mysqli()->prepare('SELECT consecutivo, vigencia FROM plan_solicitud_cdp WHERE id = ?');
+    $statement->bind_param('i', $requestId);
+    $statement->execute();
+    $found = $statement->get_result()->fetch_assoc();
+    if ($found !== null) {
+        $target = 'presupuesto/procesos/solicitud-cdp/ver/'.(int) $found['consecutivo'].'?vigencia='.rawurlencode((string) $found['vigencia']);
+    }
+}
+header('Location: '.$target);
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

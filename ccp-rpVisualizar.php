@@ -1,4 +1,20 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Registro presupuestal (ver) now lives at
+ * presupuesto/procesos/registro-presupuestal/ver/{consecutivo}?vigencia=
+ * (app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php,
+ * Modules\Presupuesto\Rp\RpRepository and EdicionRpRecorder), which shows,
+ * edits and prints the same RP movements. This page only forwards old links
+ * and bookmarks there, keeping ?is= as the number and ?vig= as the year
+ * (without a number it goes to the RP search); the code below is kept only
+ * as a record.
+ */
+$number = (int) ($_GET['is'] ?? 0);
+$fiscalYear = preg_match('/^\d{4}$/', (string) ($_GET['vig'] ?? '')) === 1 ? (string) $_GET['vig'] : '';
+header('Location: '.($number > 0 ? "presupuesto/procesos/registro-presupuestal/ver/{$number}".($fiscalYear !== '' ? "?vigencia={$fiscalYear}" : '') : 'presupuesto/procesos/registro-presupuestal/buscar'));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";

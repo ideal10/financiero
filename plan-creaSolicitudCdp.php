@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Solicitud de CDP (crear) now lives at
+ * presupuesto/procesos/solicitud-cdp/crear
+ * (app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php,
+ * Modules\Presupuesto\SolicitudCdp\SolicitudCdpRecorder), which creates the
+ * same requests. This page only forwards the menu and old links there; the
+ * code below is kept only as a record.
+ */
+header('Location: presupuesto/procesos/solicitud-cdp/crear');
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

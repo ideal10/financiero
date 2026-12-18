@@ -77,7 +77,11 @@ Only registration and presentation; the logic is already in `modules/`.
   `footerAdmin($data)`, Vue directives, Spanish labels. Empty and loading states are
   mandatory. Render with `getView(..., manual: true)`.
 - **Vue**: `assets/js/<Modulo>/…` (transitional): post to the route, show errors with
-  `Swal`, keep the filters of the last search for the Excel.
+  `Swal`, keep the filters of the last search for the Excel. A create or edit form
+  uses `assets/js/utils/cambios_sin_guardar.js`: a `hayCambios` computed,
+  `protegerSalida()` in `mounted`, `confirmarDescartar()` before replacing the form
+  in place, `permitirSalida()` before a redirect after saving, and the
+  `<estado-formulario>` badge. A PDF prints the saved record, not the screen.
 
 PDF and Excel: the controller sets headers and writes `php://output`; the builder in
 `modules/` only returns the object.

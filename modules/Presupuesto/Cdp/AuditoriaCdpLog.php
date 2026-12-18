@@ -8,8 +8,8 @@ use App\Audit\AuditAction;
 use Illuminate\Database\Connection;
 
 /**
- * Writes the two audit entries of a CDP action (or, given the 'Rp'
- * function, of an RP action), as insertAuditoria()
+ * Writes the two audit entries of a CDP action (or, given the 'Rp' or
+ * 'Solicitud Cdp' function, of an RP or CDP request action), as insertAuditoria()
  * (Librerias/core/Helpers.php) did: `ccpet_auditoria` under the function,
  * and `auditoria` when the context carries a module, naming the
  * menu option with ucfirst(strtolower()), which leaves accented capitals as
@@ -22,6 +22,9 @@ final readonly class AuditoriaCdpLog
 
     /** `ccpet_funciones.nombre` of the RP. */
     public const string RP = 'Rp';
+
+    /** `ccpet_funciones.nombre` of the CDP request. */
+    public const string SOLICITUD = 'Solicitud Cdp';
 
     public function __construct(private Connection $db, private string $function = self::CDP)
     {

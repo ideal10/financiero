@@ -1,3 +1,9 @@
+/**
+ * RETIRED: nothing loads this file since ccp-rrp-buscar.php forwards to
+ * presupuesto/procesos/registro-presupuestal/buscar
+ * (assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_buscar.js).
+ * Kept only as a record.
+ */
 const URL ='presupuesto_ccpet/controllers/RegistroPresupuestalController.php';
 const URLEXPORT = 'presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php';
 

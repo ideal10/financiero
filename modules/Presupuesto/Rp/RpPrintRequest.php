@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Rp;
 
 /**
- * What the budget registration screen (ccp-rpVisualizar.php) posts to print
- * a certificate: the RP, its CDP and movement, the fields shown on screen and
+ * What the RP screen (presupuesto/procesos/registro-presupuestal/ver, before
+ * it ccp-rpVisualizar.php) posts to print a certificate: the RP, its CDP and movement, the fields shown on screen and
  * the detail rows' budget sections, expense validities and payment means.
  */
 final readonly class RpPrintRequest
