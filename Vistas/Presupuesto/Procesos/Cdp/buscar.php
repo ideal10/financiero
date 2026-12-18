@@ -1,34 +1,31 @@
 <?php headerAdmin($data); ?>
     <input type="hidden" ref="puedeAnular" value="<?= $data['puede_anular'] ? '1' : '0' ?>">
 
-    <h2 class="titulos m-0">Buscar certificados de disponibilidad presupuestal</h2>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-35">
+    <div class="d-flex flex-wrap align-items-end">
+        <div class="form-control" style="flex: 3 1 0; min-width: 14rem;">
             <label class="form-label">Buscar:</label>
             <input type="search" v-model="strTexto" placeholder="Número, solicitante o parte del objeto" @input="buscarConPausa()">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="flex: 1 1 0; min-width: 7rem;">
             <label class="form-label">Número:</label>
             <input type="search" v-model="strNumero" inputmode="numeric" placeholder="Parte del número" @input="buscarConPausa()">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="flex: 1.3 1 0; min-width: 9rem;">
             <label class="form-label">Fecha inicial:</label>
             <input type="date" v-model="strFechaInicial">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="flex: 1.3 1 0; min-width: 9rem;">
             <label class="form-label">Fecha final:</label>
             <input type="date" v-model="strFechaFinal">
         </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
+        <div class="form-control" style="flex: 1.3 1 0; min-width: 8rem;">
             <label class="form-label">Estado:</label>
             <select v-model="strEstado" @change="buscar()">
                 <option value="">Todos</option>
                 <option v-for="(estado, codigo) in estados" :key="codigo" :value="codigo">{{ estado.nombre }}</option>
             </select>
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="flex: 0.8 1 0; min-width: 6rem;">
             <label class="form-label">Por página:</label>
             <select v-model="strPorPagina" @change="buscar()">
                 <option v-for="cantidad in ['25', '50', '100', '250', '500', '1000']" :key="cantidad" :value="cantidad">{{ cantidad }}</option>
@@ -57,7 +54,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="cdp in arrResultados" :key="cdp.fiscalYear + '-' + cdp.number" class="colordobleclik" title="Doble clic para ver el CDP" @dblclick="ver(cdp)">
+                <tr v-for="cdp in arrResultados" :key="cdp.fiscalYear + '-' + cdp.number" title="Doble clic para ver el CDP" @dblclick="ver(cdp)">
                     <td class="text-center">{{ cdp.fiscalYear }}</td>
                     <td class="text-center">{{ cdp.number }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(cdp.value) }}</td>

@@ -38,6 +38,7 @@ const app = {
             strObjetoAcuerdo: "",
             arrVigenciasFuturas: [],
             objVigenciaFutura: vigenciaFuturaVacia(),
+            blnMostrarFormularioVigencia: false,
         };
     },
     mounted() {

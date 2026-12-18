@@ -99,31 +99,36 @@
             <input type="text" v-model="strObjetoAcuerdo" maxlength="500" :disabled="!objCdp.number">
         </div>
     </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Vigencia<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="text-center" v-model="objVigenciaFutura.year" maxlength="4" inputmode="numeric" :disabled="!objCdp.number">
-        </div>
-        <div class="form-control w-30">
-            <label class="form-label">Sector<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="objVigenciaFutura.sector" maxlength="100" :disabled="!objCdp.number">
-        </div>
-        <div class="form-control w-30">
-            <label class="form-label">Fuente<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="objVigenciaFutura.source" maxlength="100" :disabled="!objCdp.number">
-        </div>
+    <div class="d-flex justify-end mt-1">
+        <button type="button" class="btn btn-sm btn-primary" :aria-expanded="blnMostrarFormularioVigencia ? 'true' : 'false'" @click="blnMostrarFormularioVigencia = !blnMostrarFormularioVigencia">{{ blnMostrarFormularioVigencia ? 'Ocultar formulario' : 'Agregar vigencia futura' }}</button>
     </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-65">
-            <label class="form-label">Proyecto<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="objVigenciaFutura.project" maxlength="500" :disabled="!objCdp.number">
+    <div v-show="blnMostrarFormularioVigencia">
+        <div class="d-flex flex-wrap">
+            <div class="form-control w-15">
+                <label class="form-label">Vigencia<span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" class="text-center" v-model="objVigenciaFutura.year" maxlength="4" inputmode="numeric" :disabled="!objCdp.number">
+            </div>
+            <div class="form-control w-30">
+                <label class="form-label">Sector<span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" v-model="objVigenciaFutura.sector" maxlength="100" :disabled="!objCdp.number">
+            </div>
+            <div class="form-control w-30">
+                <label class="form-label">Fuente<span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" v-model="objVigenciaFutura.source" maxlength="100" :disabled="!objCdp.number">
+            </div>
         </div>
-        <div class="form-control w-25">
-            <label class="form-label">Valor<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="text-right" v-model="objVigenciaFutura.value" inputmode="decimal" :disabled="!objCdp.number" @input="objVigenciaFutura.value = soloDecimal(objVigenciaFutura.value)" @keyup.enter="agregarVigenciaFutura()">
-        </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" class="btn btn-primary" :disabled="!objCdp.number" @click="agregarVigenciaFutura()">Agregar</button>
+        <div class="d-flex flex-wrap">
+            <div class="form-control w-65">
+                <label class="form-label">Proyecto<span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" v-model="objVigenciaFutura.project" maxlength="500" :disabled="!objCdp.number">
+            </div>
+            <div class="form-control w-25">
+                <label class="form-label">Valor<span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" class="text-right" v-model="objVigenciaFutura.value" inputmode="decimal" :disabled="!objCdp.number" @input="objVigenciaFutura.value = soloDecimal(objVigenciaFutura.value)" @keyup.enter="agregarVigenciaFutura()">
+            </div>
+            <div class="form-control justify-end" style="width: auto;">
+                <button type="button" class="btn btn-primary" :disabled="!objCdp.number" @click="agregarVigenciaFutura()">Agregar</button>
+            </div>
         </div>
     </div>
     <div class="table-responsive" style="height: auto;">
