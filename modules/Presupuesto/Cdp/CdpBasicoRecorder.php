@@ -33,9 +33,6 @@ use Illuminate\Database\Connection;
  */
 final readonly class CdpBasicoRecorder
 {
-    /** `ccpet_funciones.nombre` of the CDP. */
-    private const string AUDIT_FUNCTION = 'Cdp';
-
     public function __construct(
         private Connection $db,
         private SaldoRubroQuery $budgetBalances,
@@ -84,7 +81,7 @@ final readonly class CdpBasicoRecorder
                     'chip' => $line->chip,
                 ]);
             }
-            $this->audit($audit, AuditAction::Create, 'Crear', $number);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Create, 'Crear', $number);
 
             return $number;
         });
@@ -163,7 +160,7 @@ final readonly class CdpBasicoRecorder
                     'chip' => $line->chip,
                 ]);
             }
-            $this->audit($audit, AuditAction::Reverse, 'Reversar', $reversal->cdpNumber);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Reverse, 'Reversar', $reversal->cdpNumber);
         });
     }
 
@@ -233,26 +230,6 @@ final readonly class CdpBasicoRecorder
             'vigencia' => $fiscalYear, 'consvigencia' => $number, 'valor' => $value, 'estado' => $state, 'saldo' => $value,
             'saldo_liberado' => 0, 'tipo_mov' => $movementType, 'codigo_politicap' => '', 'meta' => '',
             ...$classifiers,
-        ]);
-    }
-
-    private function audit(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $number): void
-    {
-        $functionId = (int) ($this->db->table('ccpet_funciones')->where('nombre', self::AUDIT_FUNCTION)->value('id') ?? 0);
-        $this->db->table('ccpet_auditoria')->insert([
-            'ccpet_funciones_id' => $functionId, 'nombre' => '', 'accion' => $legacyAction,
-            'cedula' => $audit->userDocument, 'usuario' => mb_substr($audit->userName, 0, 25),
-            'ip' => $audit->context->ipAddress, 'consecutivo' => (string) $number,
-        ]);
-
-        $context = $audit->context;
-        if ($context->moduleId === 0) {
-            return;
-        }
-        $this->db->table('auditoria')->insert([
-            'modulo_id' => $context->moduleId, 'opcion_id' => $context->optionId, 'usuario_id' => $context->userId,
-            'accion' => $action->value, 'ip' => $context->ipAddress, 'nombre_funcion' => ucfirst(strtolower($audit->optionName)),
-            'fecha' => $context->recordedAt, 'consecutivo' => (string) $number, 'detalle' => '',
         ]);
     }
 }

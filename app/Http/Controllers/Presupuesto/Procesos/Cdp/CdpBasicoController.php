@@ -2,13 +2,9 @@
 
 namespace App\Http\Controllers\Presupuesto\Procesos\Cdp;
 
-use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
-use DateTimeImmutable;
-use DateTimeZone;
 use Illuminate\Database\Connection;
-use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\CdpBasico;
 use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\CdpBasicoRecorder;
@@ -29,6 +25,8 @@ use Modules\Presupuesto\Cdp\SaldoRubroQuery;
  */
 class CdpBasicoController extends Controller
 {
+    use ReadsCdpAudit;
+
     /** The menu option the legacy page checked, which carries the permissions. */
     private const string OPTION = 'ccp-gestioncdp';
 
@@ -331,27 +329,6 @@ class CdpBasicoController extends Controller
         }
 
         $this->respond(['status' => false, 'msg' => 'Falta escoger el tipo de gasto.']);
-    }
-
-    /**
-     * Who is acting, from where and when, for both audit logs.
-     */
-    private function audit(): AuditoriaCdp
-    {
-        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
-
-        return new AuditoriaCdp(
-            new AuditContext(
-                (int) ($option['modulo'] ?? 0),
-                (int) ($option['id_opcion'] ?? 0),
-                (int) ($_SESSION['id'] ?? 0),
-                (string) getRealIP(),
-                (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
-            ),
-            (string) ($_SESSION['cedulausu'] ?? ''),
-            (string) ($_SESSION['usuario'] ?? ''),
-            (string) ($option['nombre'] ?? ''),
-        );
     }
 
     /**
