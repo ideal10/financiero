@@ -532,7 +532,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $estado = "";
-                    $url = "teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
+                    $url = "tesoreria/pagos/notas-bancarias/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",

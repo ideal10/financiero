@@ -1408,7 +1408,7 @@
 						"comando"=>"TPE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"teso-notasbancarias_new",
+						"ruta"=>"tesoreria/pagos/notas-bancarias/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.144",
@@ -1529,7 +1529,7 @@
 						"comando"=>"TPE",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"teso-notasbancarias_new",
+						"ruta"=>"tesoreria/pagos/notas-bancarias/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.159",
