@@ -11,6 +11,7 @@ use App\Http\Controllers\Tesoreria\Informes\ReporteRecaudosPorClasificarControll
 use App\Http\Controllers\Tesoreria\Ingresos\OtrosRecaudosController;
 use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoController;
 use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoNominaController;
+use App\Http\Controllers\Tesoreria\Pagos\DevolucionComisionController;
 use App\Http\Controllers\Tesoreria\Pagos\EgresoNomina\EgresoNominaController;
 use App\Http\Controllers\Tesoreria\Pagos\Obligaciones\ObligacionesController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
@@ -32,6 +33,18 @@ use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
 use Illuminate\Support\Facades\Route;
 
 /* Pagos */
+
+//Devolución de comisión
+Route::get('tesoreria/pagos/devolucion-comision/crear', [DevolucionComisionController::class, 'crear']);
+Route::get('tesoreria/pagos/devolucion-comision/buscar', [DevolucionComisionController::class, 'buscar']);
+Route::get('tesoreria/pagos/devolucion-comision/ver/{consecutivo}', [DevolucionComisionController::class, 'ver']);
+Route::post('tesoreria/pagos/devolucion-comision/datos-iniciales', [DevolucionComisionController::class, 'getDatosIniciales']);
+Route::post('tesoreria/pagos/devolucion-comision/guardar', [DevolucionComisionController::class, 'guardar']);
+Route::post('tesoreria/pagos/devolucion-comision/busqueda', [DevolucionComisionController::class, 'getBusqueda']);
+Route::post('tesoreria/pagos/devolucion-comision/anular', [DevolucionComisionController::class, 'anular']);
+Route::post('tesoreria/pagos/devolucion-comision/excel', [DevolucionComisionController::class, 'excel']);
+Route::post('tesoreria/pagos/devolucion-comision/datos', [DevolucionComisionController::class, 'getDatos']);
+Route::post('tesoreria/pagos/devolucion-comision/pdf', [DevolucionComisionController::class, 'pdf']);
 
 //Pagos de nómina
 Route::any('tesoreria/pagos/nomina/menu', [EgresoNominaController::class, 'menu']);
