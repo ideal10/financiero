@@ -83,7 +83,7 @@ class AuxiliarCuentaController extends Controller
         $account = trim((string) ($_POST['cuenta'] ?? ''));
         $this->respond([
             'status' => true,
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
             'nombre_cuenta' => $account === '' ? '' : (new AuxiliarCuentaCalculator(Database::connection(), new LegacyNames($connection)))->accountName($account),
         ]);
     }
@@ -191,7 +191,7 @@ class AuxiliarCuentaController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

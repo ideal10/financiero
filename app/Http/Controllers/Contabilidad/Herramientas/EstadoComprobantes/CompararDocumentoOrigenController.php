@@ -110,7 +110,7 @@ class CompararDocumentoOrigenController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

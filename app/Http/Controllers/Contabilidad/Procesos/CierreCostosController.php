@@ -75,7 +75,7 @@ class CierreCostosController extends Controller
         $this->respond([
             'status' => true,
             'vigencias' => CierreCostosRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'meses' => (new MesRepository($connection))->active(),
+            'meses' => (new MesRepository(Database::connection()))->active(),
         ]);
     }
 

@@ -202,7 +202,7 @@ class ComprobanteController extends Controller
         $connection = Database::mysqli();
         $this->respond(ComprobanteScreenResponse::createOptions(
             (new ComprobanteRepository($connection))->creatableTypes(),
-            (new CentroCostoRepository($connection))->active(),
+            (new CentroCostoRepository(Database::connection()))->active(),
         ));
     }
 
@@ -318,7 +318,7 @@ class ComprobanteController extends Controller
         $connection = Database::mysqli();
         $this->respond(ComprobanteScreenResponse::searchOptions(
             (new ComprobanteRepository($connection))->categories(),
-            (new CentroCostoRepository($connection))->active(),
+            (new CentroCostoRepository(Database::connection()))->active(),
         ));
     }
 

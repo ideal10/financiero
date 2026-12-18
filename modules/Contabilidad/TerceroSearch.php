@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * Finds active third parties (`terceros`) by a part of their document or
@@ -17,7 +16,7 @@ final class TerceroSearch
     /** The most third parties one search returns. */
     public const int LIMIT = 100;
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -26,19 +25,20 @@ final class TerceroSearch
      */
     public function search(string $term): array
     {
-        return array_map(
-            fn (array $row): array => [
-                'document' => (string) $row['cedulanit'],
-                'name' => implode(' ', array_filter([$row['nombre1'], $row['nombre2'], $row['apellido1'], $row['apellido2'], $row['razonsocial']])),
-            ],
-            Query::select(
-                $this->connection,
-                "SELECT cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros
-                  WHERE estado = 'S' AND CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ?
-                  ORDER BY apellido1, apellido2, nombre1, nombre2
-                  LIMIT ".self::LIMIT,
-                ['%'.trim($term).'%'],
-            ),
-        );
+        return $this->db->table('terceros')
+            ->select('cedulanit', 'nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')
+            ->where('estado', 'S')
+            ->whereRaw("CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ?", ['%'.trim($term).'%'])
+            ->orderBy('apellido1')
+            ->orderBy('apellido2')
+            ->orderBy('nombre1')
+            ->orderBy('nombre2')
+            ->limit(self::LIMIT)
+            ->get()
+            ->map(fn (object $row): array => [
+                'document' => (string) $row->cedulanit,
+                'name' => implode(' ', array_filter([$row->nombre1, $row->nombre2, $row->apellido1, $row->apellido2, $row->razonsocial])),
+            ])
+            ->all();
     }
 }

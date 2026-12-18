@@ -81,7 +81,7 @@ class BalancePruebaTercerosController extends Controller
         $this->respond([
             'status' => true,
             'niveles' => array_keys((new BalancePruebaTercerosCalculator($connection))->levels()),
-            'centros' => (new CentroCostoRepository($connection))->active(ownEntityOnly: true),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(ownEntityOnly: true),
         ]);
     }
 
@@ -199,7 +199,7 @@ class BalancePruebaTercerosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

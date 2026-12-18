@@ -81,7 +81,7 @@ class AuxiliarTerceroCuentaController extends Controller
         $name = fn (string $key, callable $lookup): string => ($value = trim((string) ($_POST[$key] ?? ''))) === '' ? '' : $lookup($value);
         $this->respond([
             'status' => true,
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
             'nombre_tercero' => $name('tercero', $calculator->thirdPartyName(...)),
             'nombre_cuenta' => $name('cuenta', $calculator->accountName(...)),
             'nombre_cuenta2' => $name('cuenta2', $calculator->accountName(...)),
@@ -150,7 +150,7 @@ class AuxiliarTerceroCuentaController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
@@ -160,7 +160,7 @@ class AuxiliarTerceroCuentaController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

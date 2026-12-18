@@ -18,6 +18,6 @@ final class VigenciaDesbloqueadaRepositoryTest extends TestCase
         $con->query('CREATE TABLE admbloqueoanio (anio VARCHAR(10) NOT NULL PRIMARY KEY, bloqueado VARCHAR(2) NOT NULL)');
         $con->query("INSERT INTO admbloqueoanio VALUES ('2024', 'N'), ('2026', 'N'), ('2025', 'S')");
 
-        $this->assertSame(['2026', '2024'], (new VigenciaDesbloqueadaRepository($con))->unlocked());
+        $this->assertSame(['2026', '2024'], (new VigenciaDesbloqueadaRepository($this->throwawayConnection()))->unlocked());
     }
 }

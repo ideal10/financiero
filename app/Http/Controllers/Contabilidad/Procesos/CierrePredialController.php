@@ -71,7 +71,7 @@ class CierrePredialController extends Controller
         $this->respond([
             'status' => true,
             'vigencias' => CierrePredialRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
         ]);
     }
 

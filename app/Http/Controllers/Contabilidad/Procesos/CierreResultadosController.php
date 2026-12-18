@@ -79,7 +79,7 @@ class CierreResultadosController extends Controller
         $this->respond([
             'status' => true,
             'vigencias' => CierreResultadosRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
         ]);
     }
 

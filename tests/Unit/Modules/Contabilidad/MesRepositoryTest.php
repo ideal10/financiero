@@ -18,6 +18,6 @@ final class MesRepositoryTest extends TestCase
         $con->query('CREATE TABLE meses (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(50) NOT NULL, tipo VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query("INSERT INTO meses VALUES (1, 'ENERO', 'M', 'S'), (2, 'FEBRERO ', 'M', 'S'), (3, 'MARZO', 'M', 'N')");
 
-        $this->assertSame([['number' => 1, 'name' => 'ENERO'], ['number' => 2, 'name' => 'FEBRERO']], (new MesRepository($con))->active());
+        $this->assertSame([['number' => 1, 'name' => 'ENERO'], ['number' => 2, 'name' => 'FEBRERO']], (new MesRepository($this->throwawayConnection()))->active());
     }
 }

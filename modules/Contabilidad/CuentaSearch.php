@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Finds accounts of the NICSP chart (`cuentasnicsp`) by the start of their
@@ -14,7 +14,7 @@ use mysqli;
  */
 final class CuentaSearch
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -25,18 +25,16 @@ final class CuentaSearch
     public function search(string $term, bool $auxiliaryOnly = false): array
     {
         $term = trim($term);
-        $auxiliary = $auxiliaryOnly ? "AND tipo = 'Auxiliar'" : '';
 
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['cuenta'], 'name' => trim((string) $row['nombre']), 'type' => (string) $row['tipo']],
-            Query::select(
-                $this->connection,
-                "SELECT cuenta, nombre, tipo FROM cuentasnicsp
-                  WHERE estado = 'S' {$auxiliary} AND (cuenta LIKE ? OR nombre LIKE ?)
-                  ORDER BY cuenta",
-                [$term.'%', '%'.$term.'%'],
-            ),
-        );
+        return $this->db->table('cuentasnicsp')
+            ->select('cuenta', 'nombre', 'tipo')
+            ->where('estado', 'S')
+            ->when($auxiliaryOnly, fn (Builder $query): Builder => $query->where('tipo', 'Auxiliar'))
+            ->where(fn (Builder $match): Builder => $match->where('cuenta', 'like', $term.'%')->orWhere('nombre', 'like', '%'.$term.'%'))
+            ->orderBy('cuenta')
+            ->get()
+            ->map(fn (object $row): array => ['code' => (string) $row->cuenta, 'name' => trim((string) $row->nombre), 'type' => (string) $row->tipo])
+            ->all();
     }
 
     /**
@@ -51,10 +49,22 @@ final class CuentaSearch
     {
         $term = trim($term);
         $found = array_flip(array_map(
-            fn (array $row): string => (string) $row['cuenta'],
-            Query::select($this->connection, "SELECT cuenta FROM cuentasnicsp WHERE estado = 'S' AND (cuenta LIKE ? OR nombre LIKE ?)", [$term.'%', '%'.$term.'%']),
+            fn (object $row): string => (string) $row->cuenta,
+            $this->db->table('cuentasnicsp')
+                ->select('cuenta')
+                ->where('estado', 'S')
+                ->where(fn (Builder $match): Builder => $match->where('cuenta', 'like', $term.'%')->orWhere('nombre', 'like', '%'.$term.'%'))
+                ->get()
+                ->all(),
         ));
-        $chart = Query::select($this->connection, "SELECT cuenta, nombre, tipo FROM cuentasnicsp WHERE estado = 'S' AND tipo IN ('Mayor', 'Auxiliar') ORDER BY cuenta");
+        $chart = $this->db->table('cuentasnicsp')
+            ->select('cuenta', 'nombre', 'tipo')
+            ->where('estado', 'S')
+            ->whereIn('tipo', ['Mayor', 'Auxiliar'])
+            ->orderBy('cuenta')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $parentCodes = [];
         foreach ($chart as $row) {

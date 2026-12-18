@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use mysqli;
 use Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\LibroMayor\LibroMayorCalculator;
@@ -82,9 +81,9 @@ class LibroMayorController extends Controller
         $this->respond([
             'status' => true,
             'niveles' => array_keys((new LibroMayorCalculator(Database::connection(), new BalancePruebaCalculator($connection)))->levels()),
-            'meses' => (new MesRepository($connection))->active(),
-            'anios' => (new VigenciaDesbloqueadaRepository($connection))->unlocked(),
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'meses' => (new MesRepository(Database::connection()))->active(),
+            'anios' => (new VigenciaDesbloqueadaRepository(Database::connection()))->unlocked(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
         ]);
     }
 
@@ -134,8 +133,8 @@ class LibroMayorController extends Controller
             die();
         }
 
-        $monthName = $this->monthName($connection, $criteria->month);
-        $costCenterName = $criteria->costCenterFilter() !== '' ? (new CentroCostoRepository($connection))->activeName($criteria->costCenter) ?? '' : '';
+        $monthName = $this->monthName($criteria->month);
+        $costCenterName = $criteria->costCenterFilter() !== '' ? (new CentroCostoRepository(Database::connection()))->activeName($criteria->costCenter) ?? '' : '';
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
         if ($format === 'pdf') {
@@ -170,9 +169,9 @@ class LibroMayorController extends Controller
     /**
      * The month's name as the `meses` table has it, blank when it has none.
      */
-    private function monthName(mysqli $connection, int $month): string
+    private function monthName(int $month): string
     {
-        foreach ((new MesRepository($connection))->active() as $row) {
+        foreach ((new MesRepository(Database::connection()))->active() as $row) {
             if ($row['number'] === $month) {
                 return $row['name'];
             }
