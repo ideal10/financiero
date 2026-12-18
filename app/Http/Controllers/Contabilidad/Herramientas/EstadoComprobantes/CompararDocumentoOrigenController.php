@@ -133,7 +133,7 @@ class CompararDocumentoOrigenController extends Controller
         }
 
         $connection = Database::mysqli();
-        $entries = (new ComparacionDocumentoOrigenCalculator($connection))->calculate($source, $criteria);
+        $entries = (new ComparacionDocumentoOrigenCalculator(Database::connection(), new LegacyNames($connection)))->calculate($source, $criteria);
         $this->respond([
             'status' => true,
             'account_name' => $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
@@ -170,7 +170,7 @@ class CompararDocumentoOrigenController extends Controller
             $source,
             $criteria,
             $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
-            (new ComparacionDocumentoOrigenCalculator($connection))->calculate($source, $criteria),
+            (new ComparacionDocumentoOrigenCalculator(Database::connection(), new LegacyNames($connection)))->calculate($source, $criteria),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
