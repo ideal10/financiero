@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contabilidad\Procesos;
 use App\Http\Controllers\Controller;
 use InvalidArgumentException;
 use Throwable;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\CierrePredial\CierrePredialCalculator;
@@ -110,7 +111,7 @@ class CierrePredialController extends Controller
         }
 
         $connection = Database::mysqli();
-        $result = (new CierrePredialCalculator($connection))->transfer($criteria);
+        $result = (new CierrePredialCalculator(Database::connection(), new LegacyNames($connection)))->transfer($criteria);
 
         $number = null;
         if ($save) {

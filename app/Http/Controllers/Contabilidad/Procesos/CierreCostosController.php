@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\CierreCostos\CierreCostosCalculator;
 use Modules\Contabilidad\CierreCostos\CierreCostosCriteria;
@@ -138,7 +139,7 @@ class CierreCostosController extends Controller
         }
 
         $connection = Database::mysqli();
-        $result = $step(new CierreCostosCalculator($connection), $criteria);
+        $result = $step(new CierreCostosCalculator(Database::connection(), new LegacyNames($connection)), $criteria);
 
         $number = null;
         if ($voucher !== null) {
