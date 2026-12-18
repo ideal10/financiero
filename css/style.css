@@ -725,6 +725,19 @@ li.is-selected > .menu-search-star svg,
     transition: all ease 0.5s;
     overflow: auto;
 }
+/*
+ * The toolbar of the new screens (Nuevo, Guardar, Buscar…) stays at the top
+ * while the page scrolls (.content-display is what scrolls). Its wrapper
+ * takes the body colour so the content does not show through the toolbar's
+ * margins; it sits under the modals (500) and their backdrops (90).
+ */
+.content-display > div:has(> #newNavStyle){
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--color-body);
+    padding-bottom: 0.25rem;
+}
 
 /*
  * Module cover page (principal/modulo): the cover fills the space left below
