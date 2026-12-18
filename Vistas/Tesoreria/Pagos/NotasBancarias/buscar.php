@@ -1,6 +1,6 @@
 <?php headerAdmin($data); ?>
     <div class="d-flex align-items-end">
-        <div class="form-control" style="width: 9%;">
+        <div class="form-control" style="width: 10%;">
             <label class="form-label">N° nota:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBusqueda(1)">
         </div>
@@ -8,15 +8,15 @@
             <label class="form-label">Concepto:</label>
             <input type="search" v-model="objBuscar.texto" @keyup.enter="getBusqueda(1)">
         </div>
-        <div class="form-control" style="width: 13%;">
+        <div class="form-control" style="width: 16%;">
             <label class="form-label text-nowrap">Fecha inicial:</label>
             <input type="date" v-model="objBuscar.fecha_inicial">
         </div>
-        <div class="form-control" style="width: 13%;">
+        <div class="form-control" style="width: 16%;">
             <label class="form-label text-nowrap">Fecha final:</label>
             <input type="date" v-model="objBuscar.fecha_final">
         </div>
-        <div class="form-control" style="width: 10%;">
+        <div class="form-control" style="width: 14%;">
             <label class="form-label">Estado:</label>
             <select v-model="objBuscar.estado" @change="getBusqueda(1)">
                 <option value="">Todos</option>
@@ -25,7 +25,7 @@
                 <option value="R">Reversada</option>
             </select>
         </div>
-        <div class="form-control" style="width: 9%;">
+        <div class="form-control" style="width: 13%;">
             <label class="form-label text-nowrap">Por página:</label>
             <select v-model="strPorPagina" @change="getBusqueda(1)">
                 <option v-for="tamano in [25, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
