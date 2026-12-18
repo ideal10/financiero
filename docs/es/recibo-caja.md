@@ -80,14 +80,14 @@ Comunes a los tres tipos:
 2. Suma la cuota pagada a `tesoindustria.pagos` y la cierra (`P`) en la
    última.
 3. Contabiliza anticipo, impuesto, sanciones, avisos y bomberil por cuota, el
-   presupuesto y un ajuste de redondeo, en `IndustryAndCommercePosting`.
+   presupuesto y un ajuste de redondeo, en `ContabilizacionIndustriaComercio`.
 
 **Otros Recaudos:**
 
 1. Rechaza el recaudo si ya tiene un recibo activo.
 2. El número es `MAX(id_recibos) + 1`. Escribe el comprobante, la
    contabilidad y el presupuesto de cada línea por su porcentaje
-   (`OtherCollectionPosting`), y después el recibo (movimiento `101`).
+   (`ContabilizacionOtrosRecaudos`), y después el recibo (movimiento `101`).
 3. Pone el recaudo en `P`.
 
 Al final escribe el detalle (`tesoreciboscaja_det`) y la nota.
@@ -114,7 +114,7 @@ auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/`: `CashReceipt` (lo que se guarda), `CashReceiptRecorder` (guardar), `PropertyTaxPosting`, `IndustryAndCommercePosting`, `OtherCollectionPosting`, `CashReceiptLedger` (consultas y estado compartido), `PostingContext`, `CashReceiptCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `CashReceiptSettlement`, `CashReceiptLine`, `ReceiptFee`, `CashReceiptRepository` (buscar, ver, nota), `CashReceiptSearch`, `CashReceiptDetail`, `CashReceiptSpreadsheet` (Excel), `CashReceiptAudit`, `InvalidCashReceipt` |
+| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `ReciboCajaRecorder` (guardar), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar, ver, nota), `ReciboCajaSearch`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |

@@ -128,7 +128,7 @@ montos formateados, color y doble clic. Salieron filas de todos los colores.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionBancoEgreso/`: `DisbursementComparisonCalculator`, `DisbursementComparisonCriteria`, `DisbursementComparisonEntry`, `DisbursementComparisonStatus` |
+| Cálculo | `modules/Contabilidad/ComparacionBancoEgreso/`: `ComparacionBancoEgresoCalculator`, `ComparacionBancoEgresoCriteria`, `ComparacionBancoEgresoEntry`, `ComparacionBancoEgresoStatus` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso` |

@@ -191,7 +191,7 @@ contabilidad y comprobante que abre.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComparacionRecibosCaja/`: `CashReceiptVoucherComparisonCalculator`, `CashReceiptVoucherComparisonEntry`, `CashReceiptVoucherComparisonStatus`, `CashReceiptVoucherSource` |
+| Cálculo | `modules/Contabilidad/ComparacionRecibosCaja/`: `ComparacionRecibosCajaCalculator`, `ComparacionRecibosCajaEntry`, `ComparacionRecibosCajaStatus`, `ComparacionRecibosCajaSource` |
 | Excel | `modules/Contabilidad/ComparacionRecibosCaja/ComparacionRecibosCajaSpreadsheet.php` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |

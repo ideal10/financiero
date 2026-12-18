@@ -190,9 +190,9 @@ comprobante, en el mismo orden.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/CierreCostos/`: `CostClosingCalculator`, `CostClosingCriteria`, `CostClosingParameter`, `CostClosingResult`, `CostClosingBalance`, `CostClosingLine` |
-| Formulario | `CostClosingRequest`, `Modules\Contabilidad\MesRepository` |
-| Grabación | `CostClosingRecorder`, `CostClosingVoucher` |
+| Cálculo | `modules/Contabilidad/CierreCostos/`: `CierreCostosCalculator`, `CierreCostosCriteria`, `ParametroCierreCostos`, `CierreCostosResult`, `SaldoCierreCostos`, `CierreCostosLine` |
+| Formulario | `CierreCostosRequest`, `Modules\Contabilidad\MesRepository` |
+| Grabación | `CierreCostosRecorder`, `ComprobanteCierreCostos` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreCostosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-costos` |
 | Vista | `Vistas/Contabilidad/Procesos/CierreCostos/crear.php` |

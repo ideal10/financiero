@@ -37,10 +37,10 @@ Dos cosas que hay que tener claras:
   archivos de modelo en `Modelos/`): ese es el patrón viejo y no se extiende. Un
   controlador nuevo es delgado y llama clases de `Modules\`.
 - **`app/` ya no es el hogar de la lógica de negocio.** Lo era antes de `modules/`.
-  Las carpetas `App\Accounting`, `App\Treasury`, `App\Budget`, `App\Planning`,
-  `App\Contracting`, `App\Inventory`, `App\Home`… existentes tienen lógica de
-  negocio con nombres de módulo en inglés; vea
-  [Código `App\<Modulo>` existente](#código-appmodulo-existente).
+  Los seis dominios que tenía (`App\Accounting`, `App\Treasury`, `App\Budget`,
+  `App\Planning`, `App\Contracting`, `App\Inventory`) pasaron a `modules/`; vea
+  [Antiguo código `App\<Modulo>`](#antiguo-código-appmodulo). `App\Home`,
+  `App\Users`, `App\Audit`… se quedan como núcleo.
 
 ## Flujo de una pantalla nueva (meta)
 
@@ -205,9 +205,9 @@ Restricciones que condicionan el despliegue:
 
 - **mysqli vs PDO.** `App\Database::mysqli()`, `App\Query` y las pantallas de la raíz
   usan mysqli; los modelos MVC legacy (`Conexion`) e Illuminate usan PDO. Una
-  transacción de mysqli y una de PDO no se pueden compartir. `VoucherStore` se une a
+  transacción de mysqli y una de PDO no se pueden compartir. `ComprobanteStore` se une a
   la transacción de quien lo llama sobre la misma conexión mysqli, así que una
-  escritura que toca comprobantes sigue en mysqli hasta que `VoucherStore` tenga su
+  escritura que toca comprobantes sigue en mysqli hasta que `ComprobanteStore` tenga su
   contraparte PDO. Una escritura nunca mezcla los dos drivers.
 - **Tenencia.** La conexión PDO de un módulo se construye con
   `App\Database::configFor()`; la resolución del inquilino sigue en `App\Database`.
@@ -227,31 +227,34 @@ Restricciones que condicionan el despliegue:
   versión mayor (`^13.0`).
 
 
-## Código `App\<Modulo>` existente
+## Antiguo código `App\<Modulo>`
 
-`App\Accounting`, `App\Treasury`, `App\Budget`, … son la lógica de negocio escrita
-cuando `app/` era el hogar de la capa de dominio. Como decide el
-[ADR 0001](adr/0001-estructura-de-modulos.md), pasan a `Modules\<Modulo>`
-**módulo por módulo**, con los nombres en español del [glosario](nombres-e-idioma.md):
+`App\Accounting`, `App\Treasury`, `App\Budget`, `App\Planning`,
+`App\Contracting` y `App\Inventory` eran la lógica de negocio escrita cuando
+`app/` era el hogar de la capa de dominio. Como decidió el
+[ADR 0001](adr/0001-estructura-de-modulos.md), pasaron a `Modules\<Modulo>` en
+diciembre de 2026, con los nombres en español del [glosario](nombres-e-idioma.md):
 
-- cada módulo (o lote de uno grande) se mueve en dos commits propios: primero el
-  `git mv` y el cambio de namespace, luego los nombres de clase; ninguno cambia nada
-  más, y una comparación de tokens lo prueba;
-- orden: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad (por lotes,
-  primero `Comprobante`), Tesoreria;
+- cada módulo se movió en dos commits propios: `php artisan modules:move
+  <Modulo>` (el `git mv` y el cambio de namespace) y luego `modules:move
+  <Modulo> --names` (los nombres de clase); `modules:verify` probó que ninguno
+  cambió nada más que nombres (cada archivo PHP comparado por tokens, con las
+  referencias de clase resueltas) y que ningún nombre de clase del repositorio
+  apunta a un archivo que no existe;
+- orden: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad,
+  Tesoreria; Contabilidad se movió entera y no por lotes, porque el verificador
+  la cubrió en un solo paso;
 - `Audit`, `Home`, `Help`, `Users`, `Navigation`, `Ideal10` y las carpetas técnicas
   se quedan en `app/` como núcleo, en inglés;
-- mientras un módulo no se haya movido: el código de negocio nuevo va en
-  `modules/`, una funcionalidad nunca queda repartida entre `App\<Modulo>` y
-  `Modules\<Modulo>`, y una corrección pequeña se queda donde está la
-  funcionalidad.
+- los commits, ADR y revisiones anteriores usan los nombres en inglés;
+  `app/Console/Rename/Glossary.php` relaciona cada clase vieja con la nueva.
 
 ## Retirar lo legacy
 
-Las páginas reemplazadas se conservan, se marcan `RETIRED` y reenvían o responden
-410; el procedimiento completo está en [migrar-una-pantalla.md](migrar-una-pantalla.md).
-El código muerto o duplicado que se encuentre en otro sitio se marca igual y no se
-borra.
+Desde diciembre de 2026 las páginas reemplazadas se eliminan junto con los
+backends que solo ellas usaban; el historial de git conserva lo que hacían. Las
+retiradas antes (`RETIRED`, con reenvío o 410) se quedan hasta que se migre su
+área. El procedimiento completo está en [migrar-una-pantalla.md](migrar-una-pantalla.md).
 
 ## Estado de adopción
 
@@ -261,13 +264,13 @@ conectado lo demás:
 | Pieza | Estado |
 |---|---|
 | Núcleo `app/`, `ams/`, `api/` | Existen y funcionan |
-| Código de dominio `App\<Modulo>` (en inglés) | Existe: ≈560 archivos, importados por ≈1.277 archivos legacy |
+| Código de dominio `App\<Modulo>` (en inglés) | **Ya no existe**: pasó a `modules/` en diciembre de 2026 |
 | Controladores movidos + `Vistas/` + Vue | Existen y así se construyeron las pantallas recientes; ahora son legacy (controladores, cuerpo sin cambios) / transitorios (vistas) |
-| Carpeta `modules/` y entrada PSR-4 `"Modules\\": "modules/"` | **Hecho.** En `composer.json`, `lint`, `lint:check` y `rector.php`; la carpeta solo tiene un `.gitkeep` hasta que llegue el primer módulo |
+| Carpeta `modules/` y entrada PSR-4 `"Modules\\": "modules/"` | **Hecho.** En `composer.json`, `lint`, `lint:check` y `rector.php`; tiene los seis dominios de negocio |
 | Router, contenedor y controladores | **Hecho.** `App\Foundation\Application` con providers, `App\Http\Kernel` con middleware, illuminate/routing con parámetros con nombre, inyección de dependencias, route model binding y `Route::resource`; las 216 clases de `Controladores/` están en `app/Http/Controllers/`, cada una con su opción de menú en un middleware; las URLs automáticas `/<Carpeta>/<Clase>/<método>` funcionan con el fallback. `tests/Unit/Http/Routing/RoutingTest.php` obliga a cada URL conocida a dar lo mismo que el router viejo o una corrección deliberada |
 | `illuminate/database`, `validation` | **Instalados y conectados**; las consultas existentes siguen en mysqli/`App\Query` |
 | `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). `make:controller --route=` registra la ruta, `--resource [--model=]` un `Route::resource`; `make:model` escribe un modelo Eloquent en la carpeta de una funcionalidad |
-| Paso de `App\<Modulo>` → `Modules\<Modulo>` | Decidido, no iniciado: módulo por módulo con comandos de artisan (mapa del glosario, `RenameClassRector` de Rector, verificación por tokens); ver [Código `App\<Modulo>` existente](#código-appmodulo-existente) |
+| Paso de `App\<Modulo>` → `Modules\<Modulo>` | **Hecho** (diciembre de 2026) con `modules:map`, `modules:move` y `modules:verify`; ver [Antiguo código `App\<Modulo>`](#antiguo-código-appmodulo) |
 
 Orden: ahora los traslados de módulos (la entrada PSR-4, `modules/`, `artisan`, el
 router e `illuminate/database` ya están), luego el paso de las consultas al

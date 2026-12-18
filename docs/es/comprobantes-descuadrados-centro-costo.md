@@ -187,9 +187,9 @@ esquema aparte.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/ComprobantesDescuadradosCentroCosto/`: `UnbalancedVouchersByCostCenterCalculator`, `UnbalancedVouchersByCostCenterEntry`, `UnbalancedCostCenterIssue`, `UnbalancedVouchersByCostCenterResult` |
-| Filtros | `Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/ComprobantesDescuadradosCentroCosto/`: `ComprobantesDescuadradosCentroCostoCalculator`, `ComprobantesDescuadradosCentroCostoEntry`, `DescuadreCentroCosto`, `ComprobantesDescuadradosCentroCostoResult` |
+| Filtros | `Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosRequest` y `ComprobantesDescuadradosCriteria`, compartidos con Comprobantes descuadrados |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCostoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte.php` |

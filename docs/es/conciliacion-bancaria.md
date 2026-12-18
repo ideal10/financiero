@@ -64,10 +64,10 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    conciliados en el periodo (`conciliacion` con `periodo2` dentro de las
    fechas) quedan marcadas con el id del cierre en
    `comprobante_det.conciliacion_cierre`. Mientras tengan la marca,
-   `VoucherStore` no deja reflejar, editar, anular, borrar ni cambiar de
+   `ComprobanteStore` no deja reflejar, editar, anular, borrar ni cambiar de
    banco esos comprobantes ("El comprobante tiene movimientos en una
    conciliación bancaria cerrada…"). Todas las páginas vivas escriben por
-   `VoucherStore`, así que ninguna se salta la marca ni la borra (ver
+   `ComprobanteStore`, así que ninguna se salta la marca ni la borra (ver
    [comprobantes.md](comprobantes.md)). En Contabilidad › Procesos ›
    Comprobantes › Buscar, el campo *Conciliación* muestra "Cerrada" (con la
    cuenta, el periodo y quién la cerró al pasar el mouse) o "Abierta", y un
@@ -90,11 +90,11 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
 | Vista | `Vistas/Contabilidad/Procesos/ConciliacionBancaria/` |
 | JS (Vue 3) | `assets/js/Contabilidad/Procesos/conciliacion_bancaria.js` |
 | Cálculo | `Modules\Contabilidad\ConciliacionBancaria\ConciliacionCalculator` |
-| Guardado | `ReconciliationRecorder` |
-| Cierre | `ReconciliationClosing`, `ReconciliationClosure` |
-| Notas, extractos, cuentas, firmas | `ReconciliationRepository` |
-| Exportaciones | `ReconciliationExport`, `ReconciliationPdf`, `ReconciliationSpreadsheet` |
-| Pruebas | `tests/Unit/Accounting/BankReconciliation/Reconciliation*Test.php` |
+| Guardado | `ConciliacionRecorder` |
+| Cierre | `CierreConciliacion`, `CierreConciliacionRecord` |
+| Notas, extractos, cuentas, firmas | `ConciliacionRepository` |
+| Exportaciones | `ConciliacionExport`, `ConciliacionPdf`, `ConciliacionSpreadsheet` |
+| Pruebas | `tests/Unit/Modules/Contabilidad/ConciliacionBancaria/Conciliacion*Test.php` |
 
 ## Cómo se comparó con la página legacy
 

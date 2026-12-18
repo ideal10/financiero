@@ -212,9 +212,9 @@ Excel a las columnas de la pantalla.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/RazonabilidadSaldos/`: `BalanceReasonablenessCalculator`, `BalanceReasonablenessCriteria`, `BalanceReasonablenessLine`, `BalanceReasonablenessResult` |
-| Filtros | `BalanceReasonablenessRequest` |
-| Excel | `BalanceReasonablenessSpreadsheet` |
+| Cálculo | `modules/Contabilidad/RazonabilidadSaldos/`: `RazonabilidadSaldosCalculator`, `RazonabilidadSaldosCriteria`, `RazonabilidadSaldosLine`, `RazonabilidadSaldosResult` |
+| Filtros | `RazonabilidadSaldosRequest` |
+| Excel | `RazonabilidadSaldosSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte.php` |

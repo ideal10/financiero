@@ -171,9 +171,9 @@ comprobante, en el mismo orden.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/CierreResultados/`: `ResultsClosingCalculator`, `ResultsClosingCriteria`, `ResultsClosingResult`, `ResultsClosingBalance`, `ResultsClosingLine`, `ResultsClosingSettings` |
-| Formulario | `ResultsClosingRequest` |
-| Grabación | `ResultsClosingRecorder`, `ResultsClosingVoucher` |
+| Cálculo | `modules/Contabilidad/CierreResultados/`: `CierreResultadosCalculator`, `CierreResultadosCriteria`, `CierreResultadosResult`, `SaldoCierreResultados`, `CierreResultadosLine`, `ParametrosCierreResultados` |
+| Formulario | `CierreResultadosRequest` |
+| Grabación | `CierreResultadosRecorder`, `ComprobanteCierreResultados` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-resultados` |
 | Vista | `Vistas/Contabilidad/Procesos/CierreResultados/crear.php` |

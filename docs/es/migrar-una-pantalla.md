@@ -35,7 +35,7 @@ lector/escritor, generadores de PDF y Excel, una excepción `Invalid…`. Reprod
 las consultas y reglas legacy, con las rarezas que decidió conservar. Escriba cada
 rareza en el docblock de la clase.
 
-Las escrituras de comprobantes pasan por `VoucherStore`; si la pantalla legacy
+Las escrituras de comprobantes pasan por `ComprobanteStore`; si la pantalla legacy
 escribía distinto (sin cierre de periodo, descuadrado), la regla es *corregir al
 escribir* y la diferencia va en la guía.
 
@@ -87,37 +87,21 @@ generador en `modules/` solo devuelve el objeto.
 y 5 ([ADR 0001](adr/0001-estructura-de-modulos.md)); `make:controller --route=<url>`
 también registra la ruta en `routes/<modulo>.php`.
 
-## 6. Conectar el menú y retirar la página legacy
+## 6. Conectar el menú y eliminar la página legacy
 
 1. Apunte la entrada del menú a la ruta nueva en
    `Librerias/services/Navegacion/Utiles/Variables.php` (y toda página legacy que
    enlace a la vieja, como el índice `teso-informes*.php`). Conserve la misma clave
    de permiso para que los roles sigan funcionando. Una entrada obsoleta se retira
    con `estado => 0`; la sincronización nunca borra filas.
-2. Marque cada página reemplazada con un docblock `RETIRED` **al comienzo**, que
-   diga dónde vive ahora la pantalla, y reenvíe los enlaces y favoritos viejos:
-
-   ```php
-   <?php
-   /**
-    * RETIRED: the report of unclassified collections now lives at
-    * tesoreria/informes/recaudos-por-clasificar
-    * (App\Http\Controllers\Tesoreria\ReporteRecaudosPorClasificarController,
-    * Modules\Tesoreria\RecaudoPorClasificar\ReporteRepository). This page only
-    * forwards old links there; the code below is kept only as a record.
-    */
-   header('Location: tesoreria/informes/recaudos-por-clasificar');
-   exit;
-   ?>
-   <?php
-   // …código viejo, intacto…
-   ```
-
-   Conserve los parámetros que otras páginas envían (`?idrecaudo=`). Los backends
-   a los que ya nada envía (Excel, PDF, AJAX) responden
-   `http_response_code(410); exit;`.
-3. No borre el código viejo ni lo edite más allá del encabezado: queda como
-   registro de lo que hacía la pantalla legacy.
+2. Elimine cada página reemplazada y los backends, modelos y scripts que solo
+   ella usaba (`git rm`), después de comprobar con `grep -rn` que nada más los
+   incluye ni enlaza. Apunte a la URL nueva las páginas legacy que enlazaban a
+   ella. El historial de git es el registro de lo que hacía la pantalla legacy;
+   la guía del paso 7 nombra los archivos eliminados.
+3. Las páginas retiradas antes de diciembre de 2026 con un docblock `RETIRED`
+   (que reenvían o responden 410) se quedan hasta que se migre su área; entonces
+   se eliminan igual.
 
 ## 7. Documentar
 
@@ -129,7 +113,7 @@ plantilla. Contiene:
 2. Las reglas, en tabla donde ayude.
 3. Dónde vive el código (dominio, controlador, ruta, vista, Vue, pruebas).
 4. Endpoints (método, entrada, salida).
-5. Enlaces viejos (qué hacen las páginas retiradas).
+5. Enlaces viejos: las páginas eliminadas y qué reemplaza a cada una.
 6. Cómo se verificó la equivalencia y las rarezas conservadas a propósito, cada
    una con su prueba.
 7. Diferencias con la pantalla legacy, si las hay, con su razón.
@@ -140,7 +124,7 @@ un enlace.
 ## 8. Commit y revisión
 
 - Commits atómicos, Conventional Commits en inglés: el código de dominio con sus
-  pruebas, luego el cascarón y el menú, luego el retiro y la guía, o un commit por
+  pruebas, luego el cascarón y el menú, luego la eliminación y la guía, o un commit por
   pantalla si es pequeña:
   `feat(treasury): move the unclassified collections report to the new interface`.
 - El cuerpo dice qué se movió, qué quedó idéntico, cómo se verificó la
@@ -153,9 +137,9 @@ un enlace.
 - [ ] Rarezas legacy listadas; cada una conservada / corregida / descartada
 - [ ] La lógica solo en `modules/`; nada en `modules/` lee superglobales ni envía salida
 - [ ] Sentencias preparadas; HTML escapado; permiso en cada método del controlador
-- [ ] Escrituras de comprobantes por `VoucherStore`
+- [ ] Escrituras de comprobantes por `ComprobanteStore`
 - [ ] Pruebas por clase y por rareza conservada; suite en verde
 - [ ] Equivalencia comprobada en copias de inquilinos y escrita en el commit
-- [ ] El menú apunta a la ruta nueva; páginas viejas `RETIRED`, con reenvío o 410
+- [ ] El menú apunta a la ruta nueva; páginas viejas y sus backends eliminados
 - [ ] `docs/es/<pantalla>.md` agregada; guías relacionadas enlazadas
 - [ ] Pint solo sobre las carpetas autocargadas (`composer lint`); commit convencional, en inglés, sin trailer de IA

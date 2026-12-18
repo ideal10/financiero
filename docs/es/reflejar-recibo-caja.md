@@ -37,7 +37,7 @@ Antes de escribir se valida, con los mismos mensajes de la página legacy:
 
 1. que el recibo tenga fecha y diga dónde quedó el dinero ("Faltan datos para
    poder reflejar");
-2. que el usuario pueda modificar documentos de esa fecha (`ClosedPeriod`, "No
+2. que el usuario pueda modificar documentos de esa fecha (`PeriodoCerrado`, "No
    Tiene los Permisos para Modificar este Documento").
 
 Cada intento que pasa esas dos validaciones queda en la **auditoría** (acción
@@ -51,17 +51,17 @@ la cabecera del recibo y su detalle de ingresos.
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarReciboCajaController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/Reflejar/ReciboCaja/ver.php`, `assets/js/Contabilidad/Herramientas/Reflejar/recibo_caja.js` |
 | Lectura del recibo | `Modules\Contabilidad\Reflejo\ReciboCaja\ReciboReflejadoRepository` |
-| Recibo y detalle | `ReflectedReceipt`, `ReflectedReceiptLine` |
-| Contabilización | `PropertyTaxReflection`, `IndustryAndCommerceReflection`, `OtherCollectionReflection` |
-| Validación, escritura y auditoría | `CashReceiptReflector` |
+| Recibo y detalle | `ReciboReflejado`, `ReciboReflejadoLine` |
+| Contabilización | `ReflejoPredial`, `ReflejoIndustriaComercio`, `ReflejoOtrosRecaudos` |
+| Validación, escritura y auditoría | `ReciboCajaReflector` |
 
 Las cuentas de cada concepto se leen con `Modules\Tesoreria\ReciboCaja\ReciboCajaQueries`.
-El comprobante se escribe solo por `VoucherStore` (ver [comprobantes](comprobantes.md)).
+El comprobante se escribe solo por `ComprobanteStore` (ver [comprobantes](comprobantes.md)).
 
 ## PDF
 
 El botón **PDF** abre el recibo en el formato de documentos del sistema
-(`ReflectedReceiptPdf`, sobre `App\Pdf\DocumentPdf`): contribuyente, estado y
+(`ReciboReflejadoPdf`, sobre `App\Pdf\DocumentPdf`): contribuyente, estado y
 total, recaudo, liquidación, dónde se recaudó y la cuenta, concepto, nota, total
 en letras y el detalle de ingresos. Un recibo anulado lleva la marca de agua.
 La página legacy no tenía PDF ni Excel: su función `pdf()` no tenía botón y
@@ -108,7 +108,7 @@ conserva tal cual, incluidas sus rarezas:
   lee cada recibo de la base.
 - Los enlaces `?idrecibo=` y `?consecutivo=`, que la página legacy ignoraba,
   ahora abren ese recibo.
-- Si la escritura falla se muestra el error de `VoucherStore`.
+- Si la escritura falla se muestra el error de `ComprobanteStore`.
 
 ## Pruebas
 

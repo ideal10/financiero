@@ -268,10 +268,10 @@ san_juan, santa_rosalia y financiero):
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo del libro mayor | `modules/Contabilidad/LibroMayor/`: `GeneralLedgerCalculator`, `GeneralLedgerCriteria`, `GeneralLedgerBalance`, `GeneralLedgerLine`, `GeneralLedgerResult` |
-| Filtros y exportaciones del libro mayor | `GeneralLedgerRequest`, `GeneralLedgerSpreadsheet`, `GeneralLedgerPdf`, `GeneralLedgerCsv` |
-| Cálculo del libro diario | `modules/Contabilidad/LibroDiario/`: `GeneralJournalCalculator`, `GeneralJournalCriteria`, `GeneralJournalOrder`, `GeneralJournalEntry`, `GeneralJournalResult` |
-| Filtros y exportaciones del libro diario | `GeneralJournalRequest`, `GeneralJournalSpreadsheet`, `GeneralJournalPdf`, `GeneralJournalCsv` |
+| Cálculo del libro mayor | `modules/Contabilidad/LibroMayor/`: `LibroMayorCalculator`, `LibroMayorCriteria`, `SaldoLibroMayor`, `LibroMayorLine`, `LibroMayorResult` |
+| Filtros y exportaciones del libro mayor | `LibroMayorRequest`, `LibroMayorSpreadsheet`, `LibroMayorPdf`, `LibroMayorCsv` |
+| Cálculo del libro diario | `modules/Contabilidad/LibroDiario/`: `LibroDiarioCalculator`, `LibroDiarioCriteria`, `OrdenLibroDiario`, `LibroDiarioEntry`, `LibroDiarioResult` |
+| Filtros y exportaciones del libro diario | `LibroDiarioRequest`, `LibroDiarioSpreadsheet`, `LibroDiarioPdf`, `LibroDiarioCsv` |
 | Compartido | `Modules\Contabilidad\BalancePrueba\Valor`, `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\MesRepository`, `Modules\Contabilidad\VigenciaDesbloqueadaRepository`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/LibrosOficialesController.php`, `LibroMayorController.php`, `LibroDiarioController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/libros-oficiales/menu`, `libro-mayor`, `libro-diario` |

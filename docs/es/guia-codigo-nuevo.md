@@ -26,7 +26,7 @@ de este conjunto:
 | Entrada / filtros | `RecaudoSearch`, `ReporteFilters` | Un objeto de valor `final readonly` con un constructor nombrado `fromInput(array $input)` que recorta, tipa y descarta valores inválidos (una fecha mala queda vacía). Es el único lugar que conoce los nombres de los campos del formulario. |
 | Entidad / valor | `Recaudo`, `RecaudoLine`, `ReporteRow` | `final readonly`, propiedades de negocio en español, `toArray()` para el JSON. Se construye desde una fila con un constructor nombrado `fromRow()`, la única frontera que ve los nombres de columnas legacy. |
 | Lector | `…Repository`, `…Detail`, `…Catalog` | Consultas de solo lectura, acotadas por argumentos. Un catálogo guarda búsquedas auxiliares (cuentas, bancos, terceros). |
-| Escritor | `…Recorder`, `…Annulment` | Cambios en **una transacción**; revisan el cierre de periodo y al usuario primero. Las escrituras de comprobantes pasan por `VoucherStore`. |
+| Escritor | `…Recorder`, `…Annulment` | Cambios en **una transacción**; revisan el cierre de periodo y al usuario primero. Las escrituras de comprobantes pasan por `ComprobanteStore`. |
 | Informe | `…Report` | Una consulta y el armado de sus filas; `static total(array $rows)` para los totales. |
 | Salidas | `…Pdf`, `…Spreadsheet` | Construyen el PDF (`App\Pdf\*`) o el Excel (`ListingSpreadsheet`) con los datos que reciben; nunca consultan ni envían encabezados. El controlador los entrega. |
 | Error | `InvalidRecaudo` | `final class … extends DomainException`. El mensaje es en español y se muestra al usuario tal cual. |

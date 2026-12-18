@@ -37,7 +37,7 @@ Tiene dos pantallas:
 
   **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
   la búsqueda (no solo la página), en el Excel de listados del sistema
-  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `CambioBancoSpreadsheet`):
   - Recibos: recibo, liquidación, tipo, cédula/NIT, tercero, fecha, valor,
     concepto y estado; los anulados y reversados salen en gris y fuera del
     total;
@@ -61,15 +61,15 @@ El tercero y el detalle dependen del tipo de recibo, como en la página legacy:
 
 | Regla | Dónde |
 |---|---|
-| Solo se cambia un recibo **activo** (`estado = 'S'`). | `ReceiptBankDetails::changeBlocker()` |
-| Un recibo **recaudado por banco** necesita su cuenta bancaria, y uno **recaudado por caja**, su cuenta de caja: sin ella no se sabe qué líneas del comprobante mover. | `ReceiptBankDetails::changeBlocker()` |
-| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `ReceiptBankChangeRequest::fromInput()` |
-| La **causa** del cambio es obligatoria. | `ReceiptBankChangeRequest::fromInput()` |
+| Solo se cambia un recibo **activo** (`estado = 'S'`). | `BancoReciboDetails::changeBlocker()` |
+| Un recibo **recaudado por banco** necesita su cuenta bancaria, y uno **recaudado por caja**, su cuenta de caja: sin ella no se sabe qué líneas del comprobante mover. | `BancoReciboDetails::changeBlocker()` |
+| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `CambioBancoReciboRequest::fromInput()` |
+| La **causa** del cambio es obligatoria. | `CambioBancoReciboRequest::fromInput()` |
 | El **periodo** del recibo debe estar abierto para el usuario. | `Modules\Contabilidad\PeriodoCerrado` |
-| Si la cuenta es la misma, no se guarda nada. Un recibo de caja siempre cambia, porque pasa a banco. | `ReceiptBankChangeRequest::changes()` |
+| Si la cuenta es la misma, no se guarda nada. Un recibo de caja siempre cambia, porque pasa a banco. | `CambioBancoReciboRequest::changes()` |
 | Un recibo se puede cambiar **varias veces**, como en la página legacy. | — |
-| Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `ReceiptBankChangeRepository::record()` |
-| Las escrituras (recibo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `ReceiptBankChangeRepository::record()` (transacción) |
+| Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `CambioBancoReciboRepository::record()` |
+| Las escrituras (recibo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `CambioBancoReciboRepository::record()` (transacción) |
 
 Los permisos son los de la opción del menú **Cambio de Banco**
 (`teso-modificabancos`): `r` para buscar y ver, `u` para guardar. El botón
@@ -79,8 +79,8 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/CambioBanco/`: `ReceiptBankChangeRepository`, `ReceiptBankChangeRecorder`, `ReceiptBankChangeRequest`, `ReceiptBankDetails`, `ReceiptSummary`, `ReceiptBankChangeRecord`, `ReceiptType`, `ReceiptBankChangeAudit` |
-| Compartido | `BankChangeQueries` (búsqueda, también de recaudos por transferencia), `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
+| Dominio | `modules/Tesoreria/CambioBanco/`: `CambioBancoReciboRepository`, `CambioBancoReciboRecorder`, `CambioBancoReciboRequest`, `BancoReciboDetails`, `ReciboSummary`, `CambioBancoReciboRecord`, `TipoRecibo`, `CambioBancoReciboAudit` |
+| Compartido | `CambioBancoQueries` (búsqueda, también de recaudos por transferencia), `CambioBancoSearch` (filtros), `CuentaBancariaDirectory` (cuentas bancarias), `CuentaBancaria`, `InvalidCambioBanco`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoReciboController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecibo/buscar.php` y `ver.php` |

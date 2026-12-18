@@ -45,11 +45,11 @@ los débitos y créditos del periodo y el saldo final.
 
 **Exportaciones:**
 
-- PDF (`TrialBalancePdf`, sobre el listado compartido `ListingPdf`, el mismo
+- PDF (`BalancePruebaPdf`, sobre el listado compartido `ListingPdf`, el mismo
   de `pdfbalance.php`): horizontal, con el periodo en el encabezado, el rango
   de cuentas y el centro de costo en recuadros, una fila por cuenta y los
   totales del reporte;
-- Excel (`TrialBalanceSpreadsheet`, .xlsx, sobre el listado compartido
+- Excel (`BalancePruebaSpreadsheet`, .xlsx, sobre el listado compartido
   `ListingSpreadsheet`): la entidad con su logo, el periodo, el rango de
   cuentas y el centro de costo arriba; una fila por cuenta con el código como
   número (para que un BUSCARV contra otra hoja lo encuentre) y los valores como
@@ -236,11 +236,11 @@ tests.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo del balance | `modules/Contabilidad/BalancePrueba/`: `TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceResult`, `AccountBalance`, `Amount` |
-| Filtros y origen del balance | `TrialBalanceRequest`, `TrialBalanceSource` |
-| Exportaciones del balance | `TrialBalanceReport`, `TrialBalancePdf`, `TrialBalanceSpreadsheet` |
-| Cálculo del auxiliar | `modules/Contabilidad/AuxiliarCuenta/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
-| Filtros y exportaciones del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet`, `AccountLedgerPdf` |
+| Cálculo del balance | `modules/Contabilidad/BalancePrueba/`: `BalancePruebaCalculator`, `BalancePruebaCriteria`, `BalancePruebaResult`, `SaldoCuenta`, `Valor` |
+| Filtros y origen del balance | `BalancePruebaRequest`, `BalancePruebaSource` |
+| Exportaciones del balance | `BalancePruebaReport`, `BalancePruebaPdf`, `BalancePruebaSpreadsheet` |
+| Cálculo del auxiliar | `modules/Contabilidad/AuxiliarCuenta/`: `AuxiliarCuentaCalculator`, `AuxiliarCuentaCriteria`, `AuxiliarCuentaResult`, `AuxiliarCuentaEntry` |
+| Filtros y exportaciones del auxiliar | `AuxiliarCuentaRequest`, `AuxiliarCuentaSpreadsheet`, `AuxiliarCuentaPdf` |
 | Compartido | `Modules\Contabilidad\CuentaSearch` (buscador de cuentas), `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php` y `AuxiliarCuentaController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |

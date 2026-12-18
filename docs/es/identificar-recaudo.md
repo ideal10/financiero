@@ -86,7 +86,7 @@ Excel; `w` para crear y anular. No usa `d`.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/RecaudoPorClasificar/Identificacion/`: `Identification` (lo que se digita), `IdentificationLine`, `CollectionToIdentify` (el recaudo elegido), `IdentificationRecorder` (guardar), `IdentificationAnnulment` (anular), `IdentificationRepository` (recaudos pendientes, recaudo elegido, buscar, ver, vecinos), `IdentificationSearch`, `IdentificationDetail`, `IdentificationPdf`, `IdentificationSpreadsheet`, `InvalidIdentification` |
+| Dominio | `modules/Tesoreria/RecaudoPorClasificar/Identificacion/`: `Identificacion` (lo que se digita), `IdentificacionLine`, `RecaudoPorIdentificar` (el recaudo elegido), `IdentificacionRecorder` (guardar), `IdentificacionAnnulment` (anular), `IdentificacionRepository` (recaudos pendientes, recaudo elegido, buscar, ver, vecinos), `IdentificacionSearch`, `IdentificacionDetail`, `IdentificacionPdf`, `IdentificacionSpreadsheet`, `InvalidIdentificacion` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/identificar/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IdentificarRecaudo/` |
@@ -118,7 +118,7 @@ comprueban fila por fila lo que las páginas legacy escribían (ingreso, líneas
 comprobante y recaudo), lo que buscaban y lo que anulaban.
 
 Además, sobre copias locales de cinco bases se reconstruyeron con
-`IdentificationRecorder` las líneas del comprobante 35 de cada ingreso
+`IdentificacionRecorder` las líneas del comprobante 35 de cada ingreso
 identificado (movimiento 201) y se compararon, línea por línea (cuenta,
 tercero, centro de costo, detalle, débito y crédito), con las que escribió la
 página legacy:

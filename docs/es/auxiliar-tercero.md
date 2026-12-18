@@ -168,8 +168,8 @@ los 14 dígitos que iban a las exportaciones y totales.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/AuxiliarTercero/`: `ThirdPartyMovementsCalculator`, `ThirdPartyMovementsCriteria`, `ThirdPartyMovementsEntry`, `ThirdPartyMovementsResult` |
-| Filtros y exportaciones | `ThirdPartyMovementsRequest`, `ThirdPartyMovementsSpreadsheet`, `ThirdPartyMovementsPdf` |
+| Cálculo | `modules/Contabilidad/AuxiliarTercero/`: `AuxiliarTerceroCalculator`, `AuxiliarTerceroCriteria`, `AuxiliarTerceroEntry`, `AuxiliarTerceroResult` |
+| Filtros y exportaciones | `AuxiliarTerceroRequest`, `AuxiliarTerceroSpreadsheet`, `AuxiliarTerceroPdf` |
 | Vigencia del usuario | `Modules\Contabilidad\VigenciaUsuario` |
 | Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroController.php` |

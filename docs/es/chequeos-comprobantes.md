@@ -123,8 +123,8 @@ chequeo.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `modules/Contabilidad/IntegridadComprobantes/`: `VoucherIntegrityChecksCalculator`, `VoucherIntegrityEntry`, `VoucherIntegrityResult` |
-| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/IntegridadComprobantes/`: `IntegridadComprobantesCalculator`, `IntegridadComprobantesEntry`, `IntegridadComprobantesResult` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliaresController.php`, `CuentasNoExistentesController.php`, `CabecerasRepetidasController.php`, `ComprobantesNegativosController.php` |
 | Rutas | `routes/contabilidad.php` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/{Pantalla}/reporte.php` |
