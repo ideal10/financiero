@@ -21,7 +21,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $this->seedRequest($con, budgetType: 1, isContract: true);
         $con->query("INSERT INTO cuentasccpet (codigo, nombre, nivel, version) VALUES ('2.1.2', 'Adquisicion de bienes', 3, 1), ('2.1.2', 'Version nueva', 3, 2)");
 
-        $procurement = (new OrdenPagoRepository($con))->procurement('310', '2026');
+        $procurement = (new OrdenPagoRepository($this->throwawayConnection()))->procurement('310', '2026');
 
         $this->assertSame([
             'procurementPlan' => '58',
@@ -43,7 +43,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $this->seedRequest($con, budgetType: 2, isContract: false);
         $con->query("INSERT INTO ccpetsectores VALUES ('19', 'Salud y proteccion social')");
 
-        $procurement = (new OrdenPagoRepository($con))->procurement('310', '2026');
+        $procurement = (new OrdenPagoRepository($this->throwawayConnection()))->procurement('310', '2026');
 
         $this->assertSame(OrdenPago::INVESTMENT, $procurement['budgetType']);
         $this->assertSame(['19', 'SALUD Y PROTECCION SOCIAL'], [$procurement['sectorCode'], $procurement['sectorName']]);
@@ -52,7 +52,7 @@ final class OrdenPagoRepositoryTest extends TestCase
 
     public function test_a_registration_without_a_cdp_request_has_no_procurement_data(): void
     {
-        $procurement = (new OrdenPagoRepository($this->database()))->procurement('999', '2026');
+        $procurement = $this->repository()->procurement('999', '2026');
 
         $this->assertSame('', $procurement['procurementPlan']);
         $this->assertSame(0, $procurement['budgetType']);
@@ -65,7 +65,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $con->query("INSERT INTO configbasica VALUES ('S', 1)");
         $this->seedLines($con);
 
-        $lines = (new OrdenPagoRepository($con))->budget('14474', '2026')['operatingLines'];
+        $lines = (new OrdenPagoRepository($this->throwawayConnection()))->budget('14474', '2026')['operatingLines'];
 
         $this->assertSame([[
             'budgetType' => '2.1 - Funcionamiento',
@@ -85,7 +85,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $con->query("INSERT INTO configbasica VALUES ('S', 1)");
         $this->seedLines($con);
 
-        $lines = (new OrdenPagoRepository($con))->budget('14474', '2026')['investmentLines'];
+        $lines = (new OrdenPagoRepository($this->throwawayConnection()))->budget('14474', '2026')['investmentLines'];
 
         $this->assertSame([
             'sector' => '19 - Salud',
@@ -109,7 +109,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $con->query("INSERT INTO configbasica VALUES ('S', 1)");
         $this->seedLines($con);
 
-        $items = (new OrdenPagoRepository($con))->budget('14474', '2026')['items'];
+        $items = (new OrdenPagoRepository($this->throwawayConnection()))->budget('14474', '2026')['items'];
 
         $this->assertSame([
             ['code' => '2.1.1.01.01.001-01-1.2.1.0.00', 'description' => 'Sueldo básico - Planta central - 1.2.1.0.00 Libre destinación', 'value' => 500.0],
@@ -125,7 +125,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $this->seedLines($con);
         $segments = array_fill(0, 4, ['section' => '16 - Alcaldía', 'validity' => '1 - Actual', 'paymentMethod' => 'CSF']);
 
-        $items = (new OrdenPagoRepository($con))->budget('14474', '2026', $segments)['items'];
+        $items = (new OrdenPagoRepository($this->throwawayConnection()))->budget('14474', '2026', $segments)['items'];
 
         $this->assertSame('1905030019-2025000038879-1.2.4.3.03-16-1-CSF', $items[1]['code']);
         $this->assertSame('Salud pública', $items[1]['description']);
@@ -134,7 +134,7 @@ final class OrdenPagoRepositoryTest extends TestCase
 
     public function test_an_order_without_a_number_has_no_budget(): void
     {
-        $budget = (new OrdenPagoRepository($this->database()))->budget('', '2026');
+        $budget = $this->repository()->budget('', '2026');
 
         $this->assertSame(['operatingLines' => [], 'investmentLines' => [], 'items' => []], $budget);
     }
@@ -149,7 +149,7 @@ final class OrdenPagoRepositoryTest extends TestCase
             ('111005001', 'Otra cuenta', 5, 0, 11, 14474), ('999', 'Otra orden', 5, 0, 11, 1), ('550706001', 'Otro tipo', 5, 0, 6, 14474)");
         $con->query("INSERT INTO cuentasnicsp VALUES ('550706001', 'ASIGNACIÓN DE BIENES Y SERVICIOS')");
 
-        $entries = (new OrdenPagoRepository($con))->accountingEntries('14474');
+        $entries = (new OrdenPagoRepository($this->throwawayConnection()))->accountingEntries('14474');
 
         $this->assertSame([
             ['account' => '550706001', 'name' => 'ASIGNACIÓN DE BIENES Y SERVICIOS', 'detail' => 'Causación', 'debit' => 1000.0, 'credit' => 0.0],
@@ -166,7 +166,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $con->query("INSERT INTO planestructura_terceros VALUES ('5', '111', 'S'), ('7', '222', 'S')");
         $con->query("INSERT INTO terceros VALUES ('111', 'BRAYHANN', 'CAMILO', 'VELASQUEZ', 'SUAREZ', ''), ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
 
-        $signatories = (new OrdenPagoRepository($con))->signatories('2026', '900', '/firmas/alcalde.png');
+        $signatories = (new OrdenPagoRepository($this->throwawayConnection()))->signatories('2026', '900', '/firmas/alcalde.png');
 
         $this->assertEquals([
             new Signatory('CONSTRUCTORA SAS', 'Beneficiario'),
@@ -180,7 +180,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $con = $this->database();
         $con->query("INSERT INTO usuarios VALUES ('cvega', 'Carlos Vega')");
 
-        $repository = new OrdenPagoRepository($con);
+        $repository = new OrdenPagoRepository($this->throwawayConnection());
 
         $this->assertSame('Carlos Vega', $repository->userName('cvega'));
         $this->assertSame('', $repository->userName("x' OR '1'='1"));
@@ -188,7 +188,9 @@ final class OrdenPagoRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $repository = new OrdenPagoRepository($this->throwawayDatabase());
+        $this->throwawayDatabase();
+
+        $repository = new OrdenPagoRepository($this->throwawayConnection());
 
         $this->assertSame([], $repository->accountingEntries('1'));
         $this->assertSame(['operatingLines' => [], 'investmentLines' => [], 'items' => []], $repository->budget('1', '2026'));
@@ -230,6 +232,13 @@ final class OrdenPagoRepositoryTest extends TestCase
     /**
      * The tables the repository reads, with the columns it uses.
      */
+    private function repository(): OrdenPagoRepository
+    {
+        $this->database();
+
+        return new OrdenPagoRepository($this->throwawayConnection());
+    }
+
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();

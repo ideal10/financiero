@@ -805,7 +805,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $estado = "";
-                    $url = URL."/teso-verSuperavit-ccpet.php?is=".$e['id'];
+                    $url = URL."/tesoreria/recaudos/superavit/ver/".$e['id'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",

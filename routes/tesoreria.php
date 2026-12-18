@@ -11,6 +11,7 @@ use App\Http\Controllers\Tesoreria\Informes\ReporteRecaudosPorClasificarControll
 use App\Http\Controllers\Tesoreria\Ingresos\OtrosRecaudosController;
 use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoController;
 use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoNominaController;
+use App\Http\Controllers\Tesoreria\Pagos\DevolucionComisionController;
 use App\Http\Controllers\Tesoreria\Pagos\EgresoNomina\EgresoNominaController;
 use App\Http\Controllers\Tesoreria\Pagos\Obligaciones\ObligacionesController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
@@ -29,9 +30,36 @@ use App\Http\Controllers\Tesoreria\Recaudos\ReciboCajaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionIngresosInternosController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
+use App\Http\Controllers\Tesoreria\Recaudos\SuperavitController;
 use Illuminate\Support\Facades\Route;
 
 /* Pagos */
+
+//Devolución de comisión
+Route::get('tesoreria/pagos/devolucion-comision/crear', [DevolucionComisionController::class, 'crear']);
+Route::get('tesoreria/pagos/devolucion-comision/buscar', [DevolucionComisionController::class, 'buscar']);
+Route::get('tesoreria/pagos/devolucion-comision/ver/{consecutivo}', [DevolucionComisionController::class, 'ver']);
+Route::post('tesoreria/pagos/devolucion-comision/datos-iniciales', [DevolucionComisionController::class, 'getDatosIniciales']);
+Route::post('tesoreria/pagos/devolucion-comision/guardar', [DevolucionComisionController::class, 'guardar']);
+Route::post('tesoreria/pagos/devolucion-comision/busqueda', [DevolucionComisionController::class, 'getBusqueda']);
+Route::post('tesoreria/pagos/devolucion-comision/anular', [DevolucionComisionController::class, 'anular']);
+Route::post('tesoreria/pagos/devolucion-comision/excel', [DevolucionComisionController::class, 'excel']);
+Route::post('tesoreria/pagos/devolucion-comision/datos', [DevolucionComisionController::class, 'getDatos']);
+Route::post('tesoreria/pagos/devolucion-comision/pdf', [DevolucionComisionController::class, 'pdf']);
+
+Route::get('tesoreria/recaudos/superavit/crear', [SuperavitController::class, 'crear']);
+Route::get('tesoreria/recaudos/superavit/buscar', [SuperavitController::class, 'buscar']);
+Route::get('tesoreria/recaudos/superavit/ver/{consecutivo}', [SuperavitController::class, 'ver']);
+Route::get('tesoreria/recaudos/superavit/editar/{consecutivo}', [SuperavitController::class, 'editar']);
+Route::post('tesoreria/recaudos/superavit/datos-iniciales', [SuperavitController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recaudos/superavit/ingresos', [SuperavitController::class, 'getIngresos']);
+Route::post('tesoreria/recaudos/superavit/guardar', [SuperavitController::class, 'guardar']);
+Route::post('tesoreria/recaudos/superavit/actualizar', [SuperavitController::class, 'actualizar']);
+Route::post('tesoreria/recaudos/superavit/busqueda', [SuperavitController::class, 'getBusqueda']);
+Route::post('tesoreria/recaudos/superavit/anular', [SuperavitController::class, 'anular']);
+Route::post('tesoreria/recaudos/superavit/excel', [SuperavitController::class, 'excel']);
+Route::post('tesoreria/recaudos/superavit/datos', [SuperavitController::class, 'getDatos']);
+Route::post('tesoreria/recaudos/superavit/pdf', [SuperavitController::class, 'pdf']);
 
 //Pagos de nómina
 Route::any('tesoreria/pagos/nomina/menu', [EgresoNominaController::class, 'menu']);

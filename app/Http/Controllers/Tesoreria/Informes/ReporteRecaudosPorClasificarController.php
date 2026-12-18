@@ -7,6 +7,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use App\Database;
 use App\Pdf\Issuer;
+use Modules\Contabilidad\LegacyNames;
 use App\Storage\Branding;
 use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReport;
 use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReportFilters;
@@ -73,7 +74,7 @@ class ReporteRecaudosPorClasificarController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $rows = (new IdentificacionReport(Database::mysqli()))->rows(IdentificacionReportFilters::fromInput($_POST));
+        $rows = (new IdentificacionReport(Database::connection(), new LegacyNames(Database::mysqli())))->rows(IdentificacionReportFilters::fromInput($_POST));
 
         $this->respond([
             'status' => true,
@@ -95,7 +96,7 @@ class ReporteRecaudosPorClasificarController extends Controller
         $spreadsheet = (new IdentificacionReportSpreadsheet(
             Issuer::current($connection),
             $filters,
-            (new IdentificacionReport($connection))->rows($filters),
+            (new IdentificacionReport(Database::connection(), new LegacyNames($connection)))->rows($filters),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();

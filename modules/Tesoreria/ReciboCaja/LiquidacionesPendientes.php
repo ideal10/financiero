@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReciboCaja;
 
-use Modules\Contabilidad\LegacyNames;
 use App\Pagination;
-use App\Query;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
-use mysqli;
 
 /**
  * The settlements a cash receipt can still collect, by collection type: the
@@ -20,17 +20,16 @@ final class LiquidacionesPendientes
     public const int PER_PAGE = 20;
 
     /** The name of a third party as LegacyNames builds it, for the LIKE filter. */
-    private const string THIRD_PARTY_NAME = "EXISTS (SELECT 1 FROM terceros AS t WHERE t.cedulanit = s.tercero
-            AND CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial) LIKE ?)";
+    private const string THIRD_PARTY_NAME = "CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial)";
 
-    private readonly LegacyNames $names;
-
-    private readonly ReciboCajaCatalog $catalog;
-
-    public function __construct(private readonly mysqli $connection)
-    {
-        $this->names = new LegacyNames($connection);
-        $this->catalog = new ReciboCajaCatalog($connection);
+    /**
+     * @param  LegacyNames  $names  and $catalog stay on mysqli, as the voucher transactions use them
+     */
+    public function __construct(
+        private readonly Connection $db,
+        private readonly LegacyNames $names,
+        private readonly ReciboCajaCatalog $catalog,
+    ) {
     }
 
     /**
@@ -42,46 +41,44 @@ final class LiquidacionesPendientes
      */
     public function search(TipoRecibo $type, string $term = '', int $page = 1, int $perPage = self::PER_PAGE): array
     {
-        [$from, $columns, $searchable] = match ($type) {
-            TipoRecibo::PropertyTax => [
-                'tesoliquidapredial AS s',
-                "s.idpredial AS numero, s.fecha, s.tercero, CAST(s.totaliquida AS CHAR) AS valor, CONCAT_WS(' ', s.concepto, 'Cod Catastral No', s.codigocatastral) AS detalle, s.codigocatastral",
-                ['s.idpredial', 's.tercero', 's.concepto', 's.codigocatastral'],
-            ],
-            TipoRecibo::IndustryAndCommerce => [
-                'tesoindustria AS s',
-                "s.id_industria AS numero, s.fecha, s.tercero, CAST(s.valortotal AS CHAR) AS valor, CONCAT('Año gravable ', s.ageliquidado, IF(s.ncuotas > 1, CONCAT(' - cuota ', s.pagos + 1, ' de ', s.ncuotas), '')) AS detalle, '' AS codigocatastral",
-                ['s.id_industria', 's.tercero', 's.ageliquidado'],
-            ],
-            TipoRecibo::Other => [
-                'tesorecaudos AS s',
-                "s.id_recaudo AS numero, s.fecha, s.tercero, CAST(s.valortotal AS CHAR) AS valor, s.concepto AS detalle, '' AS codigocatastral",
-                ['s.id_recaudo', 's.tercero', 's.concepto'],
-            ],
+        [$from, $searchable] = match ($type) {
+            TipoRecibo::PropertyTax => ['tesoliquidapredial as s', ['s.idpredial', 's.tercero', 's.concepto', 's.codigocatastral']],
+            TipoRecibo::IndustryAndCommerce => ['tesoindustria as s', ['s.id_industria', 's.tercero', 's.ageliquidado']],
+            TipoRecibo::Other => ['tesorecaudos as s', ['s.id_recaudo', 's.tercero', 's.concepto']],
         };
         $numberColumn = $searchable[0];
 
-        $where = " WHERE s.estado = 'S'";
-        $parameters = [];
+        $query = $this->db->table($from)->where('s.estado', 'S');
         $term = trim($term);
         if ($term !== '') {
             $like = '%'.$term.'%';
-            $conditions = array_map(fn (string $column): string => "{$column} LIKE ?", $searchable);
-            $conditions[] = self::THIRD_PARTY_NAME;
-            if ($type === TipoRecibo::PropertyTax) {
-                $conditions[] = 'EXISTS (SELECT 1 FROM predios AS p, predio_propietarios AS o WHERE p.codigo_catastro = s.codigocatastral AND o.predio_id = p.id AND o.nombre_propietario LIKE ?)';
-            }
-            $where .= ' AND ('.implode(' OR ', $conditions).')';
-            $parameters = array_fill(0, count($conditions), $like);
+            $query->where(function (Builder $any) use ($searchable, $type, $like): void {
+                foreach ($searchable as $column) {
+                    $any->orWhere($column, 'like', $like);
+                }
+                $any->orWhereExists(fn (Builder $name): Builder => $name->from('terceros as t')
+                    ->selectRaw('1')
+                    ->whereColumn('t.cedulanit', 's.tercero')
+                    ->whereRaw(self::THIRD_PARTY_NAME.' LIKE ?', [$like]));
+                if ($type === TipoRecibo::PropertyTax) {
+                    $any->orWhereExists(fn (Builder $owner): Builder => $owner->from('predios as p')
+                        ->join('predio_propietarios as o', 'o.predio_id', '=', 'p.id')
+                        ->selectRaw('1')
+                        ->whereColumn('p.codigo_catastro', 's.codigocatastral')
+                        ->where('o.nombre_propietario', 'like', $like));
+                }
+            });
         }
 
-        $total = (int) (Query::select($this->connection, "SELECT COUNT(*) AS total FROM {$from}{$where}", $parameters)[0]['total'] ?? 0);
+        $total = (clone $query)->count();
         $pagination = new Pagination($total, $page, $perPage);
-        $rows = Query::select(
-            $this->connection,
-            "SELECT {$columns} FROM {$from}{$where} ORDER BY {$numberColumn} DESC LIMIT {$pagination->offset()}, {$perPage}",
-            $parameters,
-        );
+        $rows = $this->columns($query, $type)
+            ->orderByDesc($numberColumn)
+            ->offset($pagination->offset())
+            ->limit($perPage)
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         return [
             'rows' => array_map(fn (array $row): array => [
@@ -94,6 +91,30 @@ final class LiquidacionesPendientes
             ], $rows),
             'pagination' => $pagination,
         ];
+    }
+
+    /**
+     * The columns of the settlements of the type, as the list shows them.
+     */
+    private function columns(Builder $query, TipoRecibo $type): Builder
+    {
+        return match ($type) {
+            TipoRecibo::PropertyTax => $query
+                ->select('s.idpredial as numero', 's.fecha', 's.tercero')
+                ->selectRaw('CAST(s.totaliquida AS CHAR) AS valor')
+                ->selectRaw("CONCAT_WS(' ', s.concepto, 'Cod Catastral No', s.codigocatastral) AS detalle")
+                ->addSelect('s.codigocatastral'),
+            TipoRecibo::IndustryAndCommerce => $query
+                ->select('s.id_industria as numero', 's.fecha', 's.tercero')
+                ->selectRaw('CAST(s.valortotal AS CHAR) AS valor')
+                ->selectRaw("CONCAT('Año gravable ', s.ageliquidado, IF(s.ncuotas > 1, CONCAT(' - cuota ', s.pagos + 1, ' de ', s.ncuotas), '')) AS detalle")
+                ->selectRaw("'' AS codigocatastral"),
+            TipoRecibo::Other => $query
+                ->select('s.id_recaudo as numero', 's.fecha', 's.tercero')
+                ->selectRaw('CAST(s.valortotal AS CHAR) AS valor')
+                ->addSelect('s.concepto as detalle')
+                ->selectRaw("'' AS codigocatastral"),
+        };
     }
 
     /** Property tax shows the owner, as Crear does; the rest, the third party. */

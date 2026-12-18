@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\BienesServicios;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
 
 /**
  * Reads goods and services receipts (`teso_ingreso_bienes_servicios`) as
@@ -15,13 +15,11 @@ use mysqli;
  */
 final class IngresoRepository
 {
-    private const string LINE_COLUMNS = 'codigo, nombre, porcentaje, CAST(valor AS CHAR) AS valor, cc, fuente';
-
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $connection)
+    /**
+     * @param  LegacyNames  $names  stays on mysqli, as the voucher transactions use it
+     */
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($connection);
     }
 
     /**
@@ -36,21 +34,23 @@ final class IngresoRepository
             return [];
         }
 
-        $select = 'SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, CAST(T1.valor AS CHAR) AS valor, T1.estado
-                     FROM teso_ingreso_bienes_servicios AS T1
-                    INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos
-                    WHERE ';
-        $order = ' ORDER BY T1.id_recibos DESC';
+        $query = $this->db->table('teso_ingreso_bienes_servicios as T1')
+            ->distinct()
+            ->select('T1.id_recibos', 'T1.id_recaudo', 'T1.fecha', 'T1.concepto', 'T1.tercero')
+            ->selectRaw('CAST(T1.valor AS CHAR) AS valor')
+            ->addSelect('T1.estado')
+            ->join('teso_ingreso_bienes_servicios_det as T2', 'T1.id_recibos', '=', 'T2.id_recibos')
+            ->orderByDesc('T1.id_recibos');
         if ($search->number !== '') {
-            $rows = Query::select($this->connection, $select.'T1.id_recibos LIKE ?'.$order, [$search->number]);
+            $rows = $this->rows($query->where('T1.id_recibos', 'like', $search->number));
         } elseif ($search->concept !== '') {
-            $rows = Query::select($this->connection, $select.'T1.concepto LIKE ?'.$order, ['%'.$search->concept.'%']);
+            $rows = $this->rows($query->where('T1.concepto', 'like', '%'.$search->concept.'%'));
         } elseif ($search->document !== '') {
             $pattern = $search->documentPattern();
-            $rows = $pattern === null ? [] : Query::select($this->connection, $select.'T1.tercero LIKE ?'.$order, [$pattern]);
+            $rows = $pattern === null ? [] : $this->rows($query->where('T1.tercero', 'like', $pattern));
         } else {
             // An empty date reached the legacy query as '--'.
-            $rows = Query::select($this->connection, $select.'T1.fecha BETWEEN ? AND ?'.$order, [$search->dateFrom !== '' ? $search->dateFrom : '--', $search->dateTo !== '' ? $search->dateTo : '--']);
+            $rows = $this->rows($query->whereBetween('T1.fecha', [$search->dateFrom !== '' ? $search->dateFrom : '--', $search->dateTo !== '' ? $search->dateTo : '--']));
         }
 
         return array_map(fn (array $row): array => [
@@ -73,11 +73,11 @@ final class IngresoRepository
      */
     public function neighbors(string $number): array
     {
-        $row = Query::select(
-            $this->connection,
-            'SELECT (SELECT MAX(id_recibos) FROM teso_ingreso_bienes_servicios WHERE id_recibos < ?) AS previous, (SELECT MIN(id_recibos) FROM teso_ingreso_bienes_servicios WHERE id_recibos > ?) AS next',
-            [$number, $number],
-        )[0];
+        $row = (array) $this->db->query()
+            ->selectSub(fn (Builder $previous): Builder => $previous->from('teso_ingreso_bienes_servicios')->selectRaw('MAX(id_recibos)')->where('id_recibos', '<', $number), 'previous')
+            ->selectSub(fn (Builder $next): Builder => $next->from('teso_ingreso_bienes_servicios')->selectRaw('MIN(id_recibos)')->where('id_recibos', '>', $number), 'next')
+            ->get()
+            ->first();
 
         return [
             'previous' => $row['previous'] === null ? null : $this->number($row['previous']),
@@ -95,25 +95,27 @@ final class IngresoRepository
      */
     public function find(string $number): ?IngresoDetail
     {
-        $header = Query::select(
-            $this->connection,
-            'SELECT id_recibos, fecha, vigencia, cuentabanco, concepto, id_recaudo, CAST(valor AS CHAR) AS valor, tercero,
-                    CAST(retencion AS CHAR) AS retencion, CAST(iva AS CHAR) AS iva, CAST(neto_pagar AS CHAR) AS neto_pagar, estado
-               FROM teso_ingreso_bienes_servicios WHERE id_recibos = ?',
-            [$number],
-        )[0] ?? null;
+        $header = $this->first($this->db->table('teso_ingreso_bienes_servicios')
+            ->select('id_recibos', 'fecha', 'vigencia', 'cuentabanco', 'concepto', 'id_recaudo')
+            ->selectRaw('CAST(valor AS CHAR) AS valor')
+            ->addSelect('tercero')
+            ->selectRaw('CAST(retencion AS CHAR) AS retencion')
+            ->selectRaw('CAST(iva AS CHAR) AS iva')
+            ->selectRaw('CAST(neto_pagar AS CHAR) AS neto_pagar')
+            ->addSelect('estado')
+            ->where('id_recibos', $number));
         if ($header === null) {
             return null;
         }
 
         $settlement = $this->number($header['id_recaudo']);
-        $settlementConcept = Query::select($this->connection, 'SELECT concepto FROM tesobienesservicios WHERE id_recaudo = ? LIMIT 1', [$settlement])[0]['concepto'] ?? null;
+        $settlementConcept = $this->first($this->db->table('tesobienesservicios')->select('concepto')->where('id_recaudo', $settlement)->limit(1))['concepto'] ?? null;
 
         $bankAccount = (string) $header['cuentabanco'];
         $bankAccountNumber = '';
         $bankAccountLabel = '';
         if ($bankAccount !== '') {
-            $bank = Query::select($this->connection, 'SELECT ncuentaban, tercero, tipo FROM tesobancosctas WHERE cuenta = ? LIMIT 1', [$bankAccount])[0] ?? [];
+            $bank = $this->first($this->db->table('tesobancosctas')->select('ncuentaban', 'tercero', 'tipo')->where('cuenta', $bankAccount)->limit(1)) ?? [];
             $bankAccountNumber = (string) ($bank['ncuentaban'] ?? '');
             $bankAccountLabel = $this->names->thirdParty((string) ($bank['tercero'] ?? '')).' '.($bank['tipo'] ?? '').' '.$bankAccountNumber;
         }
@@ -137,16 +139,16 @@ final class IngresoRepository
             (float) $header['iva'],
             (float) $header['neto_pagar'],
             (string) $header['estado'],
-            $this->lines($number, "tipo = 'D'"),
-            $this->lines($number, "tipo LIKE 'R%'"),
-            $this->lines($number, "tipo LIKE 'I'"),
+            $this->lines($number, '=', 'D'),
+            $this->lines($number, 'like', 'R%'),
+            $this->lines($number, 'like', 'I'),
         );
     }
 
     /**
      * @return list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string}>
      */
-    private function lines(string $number, string $type): array
+    private function lines(string $number, string $operator, string $type): array
     {
         return array_map(fn (array $row): array => [
             'code' => (string) $row['codigo'],
@@ -155,7 +157,30 @@ final class IngresoRepository
             'value' => (float) $row['valor'],
             'cost_center' => (string) $row['cc'],
             'source' => (string) $row['fuente'],
-        ], Query::select($this->connection, 'SELECT '.self::LINE_COLUMNS." FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = ? AND {$type}", [$number]));
+        ], $this->rows($this->db->table('teso_ingreso_bienes_servicios_det')
+            ->select('codigo', 'nombre', 'porcentaje')
+            ->selectRaw('CAST(valor AS CHAR) AS valor')
+            ->addSelect('cc', 'fuente')
+            ->where('id_recibos', $number)
+            ->where('tipo', $operator, $type)));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function first(Builder $query): ?array
+    {
+        $row = $query->get()->first();
+
+        return $row === null ? null : (array) $row;
     }
 
     /**

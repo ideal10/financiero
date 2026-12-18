@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\BienesServicios;
 
 use App\Audit\AuditContext;
+use App\Audit\AuditLog;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\BienesServicios\InvalidLiquidacion;
 use Modules\Tesoreria\BienesServicios\LiquidacionRepository;
 use Modules\Tesoreria\BienesServicios\LiquidacionSearch;
@@ -221,6 +223,8 @@ final class LiquidacionRepositoryTest extends TestCase
 
     private function repository(?mysqli $con = null): LiquidacionRepository
     {
-        return new LiquidacionRepository($con ?? $this->database());
+        $con ??= $this->database();
+
+        return new LiquidacionRepository($this->throwawayConnection(), new LegacyNames($con), new AuditLog($con));
     }
 }

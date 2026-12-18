@@ -114,7 +114,7 @@ En Tesorería también pasan por la interfaz:
 | `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | Reconocimiento de liquidaciones de predial (1) |
 | `Modelos/Tesoreria/Recaudos/LiquidacionesModel.php` | Liquidaciones de ingresos internos y transferencias (26 y 28); sin causación no queda comprobante |
 | `Modelos/Tesoreria/Recaudos/RecaudosModel.php` | Recaudos de ingresos internos y transferencias (25 y 14) |
-| `tesoreria/models/DevolucionComisionModel.php` | Devolución de comisiones (49) |
+| `Modules\Tesoreria\DevolucionComision\DevolucionComisionRecorder` y `DevolucionComisionAnnulment` | Devolución de comisiones (49) (ver [devolución de comisión](devolucion-comision.md)) |
 
 En Contabilidad pasan por la interfaz todas las páginas de reflejar vivas
 (`cont-*-reflejar*.php`, `cont-reflejaractivo.php`,

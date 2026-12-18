@@ -1,5 +1,6 @@
 <?php
 
+use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\Egreso\Egreso;
@@ -14,7 +15,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
-$repository = new EgresoRepository($linkbd);
+$repository = new EgresoRepository(Database::connection());
 
 $number = (string) ($_POST['egreso'] ?? '');
 $fiscalYear = (string) ($_POST['vigencia'] ?? '');

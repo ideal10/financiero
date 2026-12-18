@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar;
 
+use Modules\Contabilidad\LegacyNames;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoCatalog;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoRepository;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoSearch;
 use DateTimeImmutable;
@@ -21,7 +23,7 @@ final class RecaudoRepositoryTest extends TestCase
 
     public function test_the_search_by_dates_lists_the_collections_newest_first(): void
     {
-        $repository = new RecaudoRepository($this->database());
+        $repository = $this->repositoryOver($this->database());
 
         $found = $repository->search(new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31'));
 
@@ -34,7 +36,7 @@ final class RecaudoRepositoryTest extends TestCase
 
     public function test_the_dates_include_both_ends(): void
     {
-        $repository = new RecaudoRepository($this->database());
+        $repository = $this->repositoryOver($this->database());
 
         $this->assertSame(['6', '5'], array_column($repository->search(new RecaudoSearch(dateFrom: '2026-03-10', dateTo: '2026-03-20')), 'number'));
     }
@@ -43,7 +45,7 @@ final class RecaudoRepositoryTest extends TestCase
     {
         $con = $this->database();
         $this->savedCollection($con, 5, '2026-03-10', 'R', movement: '401');
-        $repository = new RecaudoRepository($con);
+        $repository = $this->repositoryOver($con);
 
         $this->assertSame(['7', '6', '5'], array_column($repository->search(new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31')), 'number'));
     }
@@ -55,26 +57,26 @@ final class RecaudoRepositoryTest extends TestCase
         $tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone('America/Bogota')))->format('Y-m-d');
         $this->savedCollection($con, 20, $today);
         $this->savedCollection($con, 21, $tomorrow);
-        $repository = new RecaudoRepository($con);
+        $repository = $this->repositoryOver($con);
 
         $this->assertSame(['20', '8', '7', '6', '5'], array_column($repository->search(new RecaudoSearch(dateFrom: '2026-03-01')), 'number'));
     }
 
     public function test_an_end_date_alone_lists_every_collection(): void
     {
-        $repository = new RecaudoRepository($this->database());
+        $repository = $this->repositoryOver($this->database());
 
         $this->assertSame(['8', '7', '6', '5', '4'], array_column($repository->search(new RecaudoSearch(dateTo: '2026-03-01')), 'number'));
     }
 
     public function test_without_a_filter_nothing_is_listed(): void
     {
-        $this->assertSame([], (new RecaudoRepository($this->database()))->search(new RecaudoSearch()));
+        $this->assertSame([], $this->repositoryOver($this->database())->search(new RecaudoSearch()));
     }
 
     public function test_the_number_and_the_concept_are_patterns_without_wildcards_added(): void
     {
-        $repository = new RecaudoRepository($this->database());
+        $repository = $this->repositoryOver($this->database());
 
         $this->assertSame(['6'], array_column($repository->search(new RecaudoSearch(number: '6')), 'number'));
         $this->assertSame(['8', '7', '6', '5', '4'], array_column($repository->search(new RecaudoSearch(number: '%')), 'number'));
@@ -87,7 +89,7 @@ final class RecaudoRepositoryTest extends TestCase
 
     public function test_the_filters_are_added_together(): void
     {
-        $repository = new RecaudoRepository($this->database());
+        $repository = $this->repositoryOver($this->database());
 
         $this->assertSame(['7'], array_column($repository->search(new RecaudoSearch(number: '7', concept: 'APORTES MARZO', dateFrom: '2026-03-01', dateTo: '2026-03-31')), 'number'));
         $this->assertSame([], $repository->search(new RecaudoSearch(number: '7', concept: 'OTRO')));
@@ -95,14 +97,14 @@ final class RecaudoRepositoryTest extends TestCase
 
     public function test_a_quote_in_the_search_is_just_text(): void
     {
-        $this->assertSame([], (new RecaudoRepository($this->database()))->search(new RecaudoSearch(concept: "x' OR '1'='1")));
+        $this->assertSame([], $this->repositoryOver($this->database())->search(new RecaudoSearch(concept: "x' OR '1'='1")));
     }
 
     public function test_the_neighbors_skip_the_other_movements(): void
     {
         $con = $this->database();
         $this->savedCollection($con, 5, '2026-03-10', 'R', movement: '401');
-        $repository = new RecaudoRepository($con);
+        $repository = $this->repositoryOver($con);
 
         $this->assertSame(['previous' => '4', 'next' => '6'], $repository->neighbors('5'));
         $this->assertSame(['previous' => null, 'next' => '5'], $repository->neighbors('4'));
@@ -111,7 +113,7 @@ final class RecaudoRepositoryTest extends TestCase
 
     public function test_it_finds_a_collection_as_ver_showed_it(): void
     {
-        $detail = (new RecaudoRepository($this->database()))->find('6');
+        $detail = $this->repositoryOver($this->database())->find('6');
 
         $this->assertNotNull($detail);
         $this->assertSame(['6', '2026-03-20', '2025', 'S', 'APORTES MARZO', '900', 'ANA PEREZ', '01', 'ADMINISTRACION'], [$detail->number, $detail->date, $detail->fiscalYear, $detail->status, $detail->concept, $detail->thirdParty, $detail->thirdPartyName, $detail->costCenter, $detail->costCenterName]);
@@ -125,7 +127,7 @@ final class RecaudoRepositoryTest extends TestCase
         $con = $this->database();
         $this->savedCollection($con, 6, '2026-03-20', 'R', values: ['9999'], movement: '401');
 
-        $detail = (new RecaudoRepository($con))->find('6');
+        $detail = $this->repositoryOver($con)->find('6');
 
         $this->assertSame(['1000', '500.5'], array_column($detail?->lines ?? [], 'value'));
     }
@@ -136,7 +138,7 @@ final class RecaudoRepositoryTest extends TestCase
         $con->query("UPDATE tesosinidentificar SET estado = 'I' WHERE id_recaudo = 5");
         $con->query("UPDATE tesosinidentificar SET estado = 'I' WHERE id_recaudo = 6");
         $con->query("INSERT INTO tesoidentidicadoscont (id_identificado, comprobante) VALUES (6, 12)");
-        $repository = new RecaudoRepository($con);
+        $repository = $this->repositoryOver($con);
 
         $this->assertSame(['open', '12'], [$repository->find('6')?->manualMode, $repository->find('6')?->manualVoucher]);
         $this->assertSame(['locked', 'Con comprobante'], [$repository->find('5')?->manualMode, $repository->find('5')?->manualVoucher]);
@@ -146,7 +148,7 @@ final class RecaudoRepositoryTest extends TestCase
     public function test_it_links_the_identification_of_the_collection_preferring_the_active_one(): void
     {
         $con = $this->database();
-        $repository = new RecaudoRepository($con);
+        $repository = $this->repositoryOver($con);
         $this->assertNull($repository->find('6')?->identification);
 
         $this->savedIdentification($con, 3, 6, status: 'N');
@@ -166,10 +168,15 @@ final class RecaudoRepositoryTest extends TestCase
     {
         $con = $this->database();
         $this->savedCollection($con, 20, '2026-03-10', 'R', movement: '401');
-        $repository = new RecaudoRepository($con);
+        $repository = $this->repositoryOver($con);
 
         $this->assertNull($repository->find('99'));
         $this->assertNull($repository->find('20'));
+    }
+
+    private function repositoryOver(mysqli $con): RecaudoRepository
+    {
+        return new RecaudoRepository($this->throwawayConnection(), new LegacyNames($con), new RecaudoCatalog($con));
     }
 
     private function database(): mysqli

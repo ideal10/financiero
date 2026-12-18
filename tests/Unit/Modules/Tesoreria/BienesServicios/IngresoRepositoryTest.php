@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\BienesServicios;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\BienesServicios\IngresoRepository;
 use Modules\Tesoreria\BienesServicios\IngresoSearch;
 use mysqli;
@@ -19,7 +20,7 @@ final class IngresoRepositoryTest extends TestCase
 
     public function test_the_search_by_dates_lists_the_receipts_with_lines_newest_first(): void
     {
-        $repository = new IngresoRepository($this->database());
+        $repository = $this->repository();
 
         $found = $repository->search(new IngresoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31'));
 
@@ -32,7 +33,7 @@ final class IngresoRepositoryTest extends TestCase
 
     public function test_a_filter_replaces_the_dates(): void
     {
-        $repository = new IngresoRepository($this->database());
+        $repository = $this->repository();
 
         $this->assertSame(['5'], array_column($repository->search(new IngresoSearch(number: '5', dateFrom: '2020-01-01', dateTo: '2020-01-31')), 'number'));
         $this->assertSame(['5'], array_column($repository->search(new IngresoSearch(concept: 'soft', dateFrom: '2020-01-01', dateTo: '2020-01-31')), 'number'));
@@ -41,7 +42,7 @@ final class IngresoRepositoryTest extends TestCase
 
     public function test_the_number_is_a_pattern_without_wildcards_added(): void
     {
-        $repository = new IngresoRepository($this->database());
+        $repository = $this->repository();
 
         $this->assertSame([], $repository->search(new IngresoSearch(number: '50', dateFrom: '2026-03-01', dateTo: '2026-03-31')));
         $this->assertSame(['6', '5'], array_column($repository->search(new IngresoSearch(number: '%', dateFrom: '2026-03-01', dateTo: '2026-03-31')), 'number'));
@@ -49,7 +50,7 @@ final class IngresoRepositoryTest extends TestCase
 
     public function test_two_filters_or_a_document_with_letters_find_nothing(): void
     {
-        $repository = new IngresoRepository($this->database());
+        $repository = $this->repository();
 
         $this->assertSame([], $repository->search(new IngresoSearch(number: '5', concept: 'soft', dateFrom: '2026-03-01', dateTo: '2026-03-31')));
         $this->assertSame([], $repository->search(new IngresoSearch(document: '900-1', dateFrom: '2026-03-01', dateTo: '2026-03-31')));
@@ -58,7 +59,7 @@ final class IngresoRepositoryTest extends TestCase
 
     public function test_it_finds_a_receipt_as_ver_showed_it(): void
     {
-        $receipt = (new IngresoRepository($this->database()))->find('5');
+        $receipt = $this->repository()->find('5');
 
         $this->assertNotNull($receipt);
         $this->assertSame('banco', $receipt->mode());
@@ -77,22 +78,29 @@ final class IngresoRepositoryTest extends TestCase
 
     public function test_a_cash_receipt_or_a_missing_settlement_shows_empty(): void
     {
-        $receipt = (new IngresoRepository($this->database()))->find('6');
+        $receipt = $this->repository()->find('6');
 
         $this->assertNotNull($receipt);
         $this->assertSame('caja', $receipt->mode());
         $this->assertSame(['', '', ''], [$receipt->bankAccountNumber, $receipt->bankAccountLabel, $receipt->settlement]);
         $this->assertSame('', $receipt->toArray()['bank_account_label']);
-        $this->assertNull((new IngresoRepository($this->database()))->find('99'));
+        $this->assertNull($this->repository()->find('99'));
     }
 
     public function test_it_tells_the_receipts_before_and_after_a_number(): void
     {
-        $repository = new IngresoRepository($this->database());
+        $repository = $this->repository();
 
         $this->assertSame(['previous' => '5', 'next' => '7'], $repository->neighbors('6'));
         $this->assertSame(['previous' => null, 'next' => '6'], $repository->neighbors('5'));
         $this->assertSame(['previous' => '6', 'next' => null], $repository->neighbors('7'));
+    }
+
+    private function repository(): IngresoRepository
+    {
+        $con = $this->database();
+
+        return new IngresoRepository($this->throwawayConnection(), new LegacyNames($con));
     }
 
     private function database(): mysqli

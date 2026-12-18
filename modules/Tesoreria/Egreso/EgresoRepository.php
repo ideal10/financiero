@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\Egreso;
 
 use App\Pdf\Signatory;
-use App\Query;
-use mysqli;
-use mysqli_sql_exception;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 
 /**
  * Reads what the disbursement (egreso) PDF prints besides the screen's
  * fields: the procurement data of the payment order's CDP request, the
  * budget items paid, the accounting entries, the third-party accounts and
- * the signers. Every query is a prepared statement; a query that fails
- * reads as no rows, as the legacy screen's did.
+ * the signers. A query that fails reads as no rows, as the legacy screen's
+ * did.
  */
 final class EgresoRepository
 {
@@ -36,7 +35,7 @@ final class EgresoRepository
         '4' => 'PRESTACIÓN DE SERVICIOS',
     ];
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -48,23 +47,23 @@ final class EgresoRepository
      */
     public function procurement(string $paymentOrder, string $fiscalYear): array
     {
-        $rp = $this->firstValue('SELECT id_rp FROM tesoordenpago WHERE id_orden = ?', [$paymentOrder]);
-        $cdp = $this->firstValue('SELECT idcdp FROM ccpetrp WHERE consvigencia = ? AND vigencia = ?', [$rp ?? '', $fiscalYear]);
-        $requestId = $this->firstValue('SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = ? AND vigencia = ?', [$cdp ?? '', $fiscalYear]);
+        $rp = $this->firstValue($this->db->table('tesoordenpago')->select('id_rp')->where('id_orden', $paymentOrder));
+        $cdp = $this->firstValue($this->db->table('ccpetrp')->select('idcdp')->where('consvigencia', $rp ?? '')->where('vigencia', $fiscalYear));
+        $requestId = $this->firstValue($this->db->table('ccpet_solicitud_cdp')->select('id_solicitud_cdp')->where('consecutivo', $cdp ?? '')->where('vigencia', $fiscalYear));
 
         $request = $requestId === null ? [] : $this->first(
-            'SELECT id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto
-               FROM plan_solicitud_cdp WHERE id = ?',
-            [$requestId],
+            $this->db->table('plan_solicitud_cdp')
+                ->select('id_paa', 'tipo_presupuesto', 'tipo_gasto', 'sector', 'tipo_contrato_o_acto', 'tipo_contrato', 'numero_acto', 'fecha_acto')
+                ->where('id', $requestId),
         );
 
         $planId = (string) ($request['id_paa'] ?? '');
         $plan = $planId === '' ? [] : $this->first(
-            "SELECT p.codplan, m.nombre
-               FROM contraplancompras AS p
-              INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo
-              WHERE p.id = ? AND p.estado = 'S'",
-            [$planId],
+            $this->db->table('contraplancompras as p')
+                ->select('p.codplan', 'm.nombre')
+                ->join('plan_modalidad_seleccion as m', 'p.modalidad', '=', 'm.codigo')
+                ->where('p.id', $planId)
+                ->where('p.estado', 'S'),
         );
 
         $budgetType = (int) ($request['tipo_presupuesto'] ?? 0);
@@ -72,12 +71,11 @@ final class EgresoRepository
         if ($budgetType === Egreso::OPERATING) {
             $version = $this->latestBudgetVersion();
             $expenseType = $version === null ? '' : (string) $this->firstValue(
-                'SELECT nombre FROM cuentasccpet WHERE codigo = ? AND nivel = 3 AND version = ?',
-                [(string) ($request['tipo_gasto'] ?? ''), $version],
+                $this->db->table('cuentasccpet')->select('nombre')->where('codigo', (string) ($request['tipo_gasto'] ?? ''))->whereRaw('nivel = 3')->where('version', $version),
             );
         } elseif ($budgetType === Egreso::INVESTMENT) {
             $sectorCode = (string) ($request['sector'] ?? '');
-            $sectorName = (string) $this->firstValue('SELECT nombre FROM ccpetsectores WHERE codigo = ?', [$sectorCode]);
+            $sectorName = (string) $this->firstValue($this->db->table('ccpetsectores')->select('nombre')->where('codigo', $sectorCode));
         }
 
         $isContract = (int) ($request['tipo_contrato_o_acto'] ?? 0) === 1;
@@ -114,13 +112,13 @@ final class EgresoRepository
         }
 
         $lines = $this->rows(
-            'SELECT cuentap, fuente, indicador_producto, bpim, meta, valor, seccion_presupuestal, codigo_vigenciag, medio_pago
-               FROM tesoordenpago_det WHERE id_orden = ?',
-            [$paymentOrder],
+            $this->db->table('tesoordenpago_det')
+                ->select('cuentap', 'fuente', 'indicador_producto', 'bpim', 'meta', 'valor', 'seccion_presupuestal', 'codigo_vigenciag', 'medio_pago')
+                ->where('id_orden', $paymentOrder),
         );
         $version = $this->latestBudgetVersion();
         $names = $this->itemNames($lines, $fiscalYear, $version);
-        $format = (string) $this->firstValue("SELECT formato_rubro FROM configbasica WHERE estado = 'S'");
+        $format = (string) $this->firstValue($this->db->table('configbasica')->select('formato_rubro')->where('estado', 'S'));
 
         $items = [];
         foreach ($lines as $line) {
@@ -137,7 +135,7 @@ final class EgresoRepository
                 $code = "{$indicator}-{$bpin}-{$source}-{$line['seccion_presupuestal']}-{$line['codigo_vigenciag']}-{$line['medio_pago']}";
                 $description = $names[$bpin] ?? '';
             } else {
-                $subprogram = (string) $this->firstValue('SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE ?', [substr($indicator, 0, 4)]);
+                $subprogram = (string) $this->firstValue($this->db->table('ccpetprogramas')->select('codigo_subprograma')->where('codigo', 'like', substr($indicator, 0, 4)));
                 $program = substr($indicator, 0, 2).'.'.substr($indicator, 2, 2).'.'.$subprogram.'.'.substr($indicator, 4, 3).'.'.substr($indicator, 7, 2);
                 $code = $goal === '' ? "{$program}-{$bpin}-{$source}" : "{$program}-{$bpin}-{$goal}-{$source}";
                 $description = 'Proyecto: '.($names[$bpin] ?? '').' - Meta: '.($names[$goal] ?? '')." - {$source} ".($names[$source] ?? '');
@@ -158,16 +156,17 @@ final class EgresoRepository
     public function accountingEntries(string $number): array
     {
         $rows = $this->rows(
-            'SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito
-               FROM comprobante_det
-              WHERE tipo_comp = ? AND numerotipo = ?
-              GROUP BY cuenta
-              ORDER BY cuenta ASC',
-            [self::VOUCHER_TYPE, $number],
+            $this->db->table('comprobante_det')
+                ->select('cuenta', 'detalle')
+                ->selectRaw('SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito')
+                ->where('tipo_comp', self::VOUCHER_TYPE)
+                ->where('numerotipo', $number)
+                ->groupBy('cuenta')
+                ->orderBy('cuenta'),
         );
 
         return array_map(function (array $row): array {
-            $name = (string) $this->firstValue('SELECT nombre FROM cuentasnicsp WHERE cuenta = ?', [(string) $row['cuenta']]);
+            $name = (string) $this->firstValue($this->db->table('cuentasnicsp')->select('nombre')->where('cuenta', (string) $row['cuenta']));
 
             return [
                 'account' => (string) $row['cuenta'],
@@ -185,7 +184,7 @@ final class EgresoRepository
      */
     public function thirdPartyAccounts(string $number): array
     {
-        $rows = $this->rows('SELECT tercero, cuentabanco, banco, valor FROM tesoegresos_multicuentas WHERE id_egreso = ?', [$number]);
+        $rows = $this->rows($this->db->table('tesoegresos_multicuentas')->select('tercero', 'cuentabanco', 'banco', 'valor')->where('id_egreso', $number));
 
         return array_map(fn (array $row): array => [
             'document' => (string) $row['tercero'],
@@ -201,7 +200,7 @@ final class EgresoRepository
      */
     public function userName(string $login): string
     {
-        return (string) $this->firstValue('SELECT nom_usu FROM usuarios WHERE usu_usu = ?', [$login]);
+        return (string) $this->firstValue($this->db->table('usuarios')->select('nom_usu')->where('usu_usu', $login));
     }
 
     /**
@@ -213,7 +212,7 @@ final class EgresoRepository
      */
     public function signatories(string $fiscalYear, string $beneficiaryDocument, string $madeBy, ?string $mayorSignature = null): array
     {
-        $positions = $this->rows('SELECT id_cargo FROM pptofirmas WHERE id_comprobante = ? AND vigencia = ?', [self::SIGNATURE_DOCUMENT, $fiscalYear]);
+        $positions = $this->rows($this->db->table('pptofirmas')->select('id_cargo')->where('id_comprobante', self::SIGNATURE_DOCUMENT)->where('vigencia', $fiscalYear));
 
         $signatories = [];
         foreach ($positions as $position) {
@@ -225,9 +224,11 @@ final class EgresoRepository
                 $signatories[] = new Signatory($madeBy, 'Profesional');
             } else {
                 $holder = $this->first(
-                    "SELECT cedulanit, (SELECT nombrecargo FROM planaccargos WHERE codcargo = ?) AS cargo
-                       FROM planestructura_terceros WHERE codcargo = ? AND estado = 'S'",
-                    [$positionId, $positionId],
+                    $this->db->table('planestructura_terceros')
+                        ->select('cedulanit')
+                        ->selectSub(fn (Builder $title): Builder => $title->from('planaccargos')->select('nombrecargo')->where('codcargo', $positionId), 'cargo')
+                        ->where('codcargo', $positionId)
+                        ->where('estado', 'S'),
                 );
                 $title = (string) ($holder['cargo'] ?? '');
 
@@ -255,30 +256,31 @@ final class EgresoRepository
         foreach ($lines as $line) {
             $account = (string) $line['cuentap'];
             $source = (string) $line['fuente'];
-            $sourceName = (string) $this->firstValue('SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = ?', [$source]);
+            $sourceName = (string) $this->firstValue($this->db->table('ccpet_fuentes_cuipo')->select('nombre')->where('codigo_fuente', $source));
 
             if (substr($account, 0, 3) === '2.3') {
                 $bpin = (string) $line['bpim'];
                 $goal = (string) $line['meta'];
 
-                $names[$bpin] = (string) $this->firstValue('SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = ? AND vigencia = ?', [$bpin, $fiscalYear]);
+                $names[$bpin] = (string) $this->firstValue($this->db->table('ccpproyectospresupuesto')->select('nombre')->where('codigo', $bpin)->where('vigencia', $fiscalYear));
                 $names[$goal] = $goal === '' ? '' : (string) $this->firstValue(
-                    'SELECT det.nombre
-                       FROM plan_inscripcion_proyectos cab
-                      INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
-                      INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
-                      INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
-                      WHERE cab.vigencia = ? AND pro.bpin = ? AND det.indicador = ? AND det.codigo = ?',
-                    [$fiscalYear, $bpin, (string) $line['indicador_producto'], $goal],
+                    $this->db->table('plan_inscripcion_proyectos as cab')
+                        ->select('det.nombre')
+                        ->join('plan_banco_proyectos as pro', 'pro.id', '=', 'cab.banco_proyecto_id')
+                        ->join('plan_indicativo_cab as ind', 'ind.pdt_id', '=', 'pro.pdt_id')
+                        ->join('plan_indicativo_det_metas as det', 'ind.id', '=', 'det.plan_id')
+                        ->where('cab.vigencia', $fiscalYear)
+                        ->where('pro.bpin', $bpin)
+                        ->where('det.indicador', (string) $line['indicador_producto'])
+                        ->where('det.codigo', $goal),
                 );
             } else {
                 $parts = explode('-', $account);
-                $name = $version === null ? '' : (string) $this->firstValue('SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version = ?', [$parts[0], $version]);
+                $name = $version === null ? '' : (string) $this->firstValue($this->db->table('cuentasccpet')->select('nombre')->where('codigo', $parts[0])->where('version', $version));
 
                 if (($parts[1] ?? '') !== '') {
                     $auxiliary = $version === null ? '' : (string) $this->firstValue(
-                        'SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = ? AND codigo_auxiliar = ? AND version = ?',
-                        [$parts[0], $parts[1], $version],
+                        $this->db->table('cuentasccpet')->select('nombre_auxiliar')->where('codigo', $parts[0])->where('codigo_auxiliar', $parts[1])->where('version', $version),
                     );
                     $name = "{$name} - {$auxiliary}";
                 }
@@ -294,7 +296,7 @@ final class EgresoRepository
 
     private function latestBudgetVersion(): ?string
     {
-        $version = $this->firstValue('SELECT MAX(version) FROM cuentasccpet');
+        $version = $this->firstValue($this->db->table('cuentasccpet')->selectRaw('MAX(version)'));
 
         return $version === null ? null : (string) $version;
     }
@@ -305,7 +307,7 @@ final class EgresoRepository
      */
     private function thirdPartyName(string $document): string
     {
-        $row = $this->first('SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ?', [$document]);
+        $row = $this->first($this->db->table('terceros')->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')->where('cedulanit', $document));
 
         return implode(' ', array_filter([
             $row['nombre1'] ?? null,
@@ -322,7 +324,7 @@ final class EgresoRepository
      */
     private function auxiliaryAccountName(string $account): string
     {
-        $rows = $this->rows("SELECT nombre FROM cuentas WHERE cuenta = ? AND tipo = 'Auxiliar'", [$account]);
+        $rows = $this->rows($this->db->table('cuentas')->select('nombre')->where('cuenta', $account)->where('tipo', 'Auxiliar'));
 
         return $rows === [] ? '' : (string) $rows[array_key_last($rows)]['nombre'];
     }
@@ -334,45 +336,44 @@ final class EgresoRepository
     private function employeeName(string $document): string
     {
         $rows = $this->rows(
-            "SELECT CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS nombre
-               FROM terceros t, planestructura_terceros pt, planaccargos pl
-              WHERE pt.estado = 'S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo
-                AND t.cedulanit LIKE CONCAT('%', ?, '%')
-              ORDER BY t.apellido1, t.apellido2, t.nombre1, t.nombre2",
-            [$document],
+            $this->db->table('terceros as t')
+                ->selectRaw("CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS nombre")
+                ->join('planestructura_terceros as pt', 'pt.cedulanit', '=', 't.cedulanit')
+                ->join('planaccargos as pl', 'pl.codcargo', '=', 'pt.codcargo')
+                ->where('pt.estado', 'S')
+                ->whereRaw("t.cedulanit LIKE CONCAT('%', ?, '%')", [$document])
+                ->orderBy('t.apellido1')
+                ->orderBy('t.apellido2')
+                ->orderBy('t.nombre1')
+                ->orderBy('t.nombre2'),
         );
 
         return $rows === [] ? '' : (string) $rows[array_key_last($rows)]['nombre'];
     }
 
-    /**
-     * @param  list<scalar|null>  $parameters
-     */
-    private function firstValue(string $sql, array $parameters = []): mixed
+    private function firstValue(Builder $query): mixed
     {
-        $row = $this->first($sql, $parameters);
+        $row = $this->first($query);
 
         return $row === [] ? null : reset($row);
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
      * @return array<string, mixed>
      */
-    private function first(string $sql, array $parameters = []): array
+    private function first(Builder $query): array
     {
-        return $this->rows($sql, $parameters)[0] ?? [];
+        return $this->rows($query)[0] ?? [];
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
      * @return list<array<string, mixed>>
      */
-    private function rows(string $sql, array $parameters = []): array
+    private function rows(Builder $query): array
     {
         try {
-            return Query::select($this->connection, $sql, $parameters);
-        } catch (RuntimeException|mysqli_sql_exception) {
+            return $query->get()->map(fn (object $row): array => (array) $row)->all();
+        } catch (QueryException) {
             return [];
         }
     }

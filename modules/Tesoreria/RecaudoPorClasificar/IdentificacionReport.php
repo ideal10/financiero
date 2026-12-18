@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoPorClasificar;
 
+use Illuminate\Database\Connection;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
-use RuntimeException;
 
 /**
  * The Reporte de recaudos por clasificar (teso-reporteidentificados.php):
@@ -18,11 +16,11 @@ use RuntimeException;
  */
 final readonly class IdentificacionReport
 {
-    private LegacyNames $names;
-
-    public function __construct(private mysqli $connection)
+    /**
+     * @param  LegacyNames  $names  stays on mysqli, as the voucher transactions use it
+     */
+    public function __construct(private Connection $db, private LegacyNames $names)
     {
-        $this->names = new LegacyNames($connection);
     }
 
     /**
@@ -30,51 +28,36 @@ final readonly class IdentificacionReport
      */
     public function rows(IdentificacionReportFilters $filters): array
     {
-        $conditions = ["tipo_mov = '201'"];
-        $parameters = [];
+        $query = $this->db->table('tesosinidentificar')
+            ->selectRaw('CAST(id_recaudo AS CHAR) AS number')
+            ->addSelect('concepto', 'tercero', 'ncuentaban', 'fecha')
+            ->selectRaw('CAST(valortotal AS CHAR) AS valortotal')
+            ->addSelect('estado')
+            ->where('tipo_mov', '201');
         if ($filters->dateFrom !== '' && $filters->dateTo !== '') {
-            $conditions[] = 'fecha BETWEEN ? AND ?';
-            $parameters[] = $filters->dateFrom;
-            $parameters[] = $filters->dateTo;
+            $query->whereBetween('fecha', [$filters->dateFrom, $filters->dateTo]);
         } elseif ($filters->dateFrom !== '') {
-            $conditions[] = 'fecha >= ?';
-            $parameters[] = $filters->dateFrom;
+            $query->where('fecha', '>=', $filters->dateFrom);
         } elseif ($filters->dateTo !== '') {
-            $conditions[] = 'fecha <= ?';
-            $parameters[] = $filters->dateTo;
+            $query->where('fecha', '<=', $filters->dateTo);
         }
         if ($filters->status !== '') {
-            $conditions[] = 'estado = ?';
-            $parameters[] = $filters->status;
+            $query->where('estado', $filters->status);
         }
 
-        $collections = Query::select(
-            $this->connection,
-            'SELECT CAST(id_recaudo AS CHAR) AS number, concepto, tercero, ncuentaban, fecha, CAST(valortotal AS CHAR) AS valortotal, estado
-               FROM tesosinidentificar WHERE '.implode(' AND ', $conditions).' ORDER BY id_recaudo DESC',
-            $parameters,
-        );
+        $collections = $query->orderByDesc('id_recaudo')->get()->map(fn (object $row): array => (array) $row)->all();
 
-        $statement = $this->connection->prepare('SELECT id FROM tesoidentificar WHERE idcomp = ?');
-        if ($statement === false) {
-            throw new RuntimeException('Could not prepare the query: '.$this->connection->error);
-        }
-
-        try {
-            return array_map(fn (array $collection): IdentificacionReportRow => new IdentificacionReportRow(
-                (string) $collection['number'],
-                (string) $collection['concepto'],
-                (string) $collection['tercero'],
-                $this->names->thirdParty((string) $collection['tercero']),
-                (string) $collection['ncuentaban'],
-                (string) $collection['fecha'],
-                (float) $collection['valortotal'],
-                (string) $collection['estado'],
-                $collection['estado'] === IdentificacionReportFilters::PENDING ? null : $this->firstIdentification($statement, (string) $collection['number']),
-            ), $collections);
-        } finally {
-            $statement->close();
-        }
+        return array_map(fn (array $collection): IdentificacionReportRow => new IdentificacionReportRow(
+            (string) $collection['number'],
+            (string) $collection['concepto'],
+            (string) $collection['tercero'],
+            $this->names->thirdParty((string) $collection['tercero']),
+            (string) $collection['ncuentaban'],
+            (string) $collection['fecha'],
+            (float) $collection['valortotal'],
+            (string) $collection['estado'],
+            $collection['estado'] === IdentificacionReportFilters::PENDING ? null : $this->firstIdentification((string) $collection['number']),
+        ), $collections);
     }
 
     /**
@@ -91,15 +74,10 @@ final readonly class IdentificacionReport
      * The first row the identifications table gives for the collection, with
      * no ordering and whatever its status, as the legacy report took it.
      */
-    private function firstIdentification(\mysqli_stmt $statement, string $collection): ?string
+    private function firstIdentification(string $collection): ?string
     {
-        $statement->bind_param('s', $collection);
-        $statement->execute();
-        $statement->store_result();
-        $statement->bind_result($id);
-        $found = $statement->fetch() === true;
-        $statement->free_result();
+        $row = $this->db->table('tesoidentificar')->select('id')->where('idcomp', $collection)->get()->first();
 
-        return $found ? (string) $id : null;
+        return $row === null ? null : (string) $row->id;
     }
 }

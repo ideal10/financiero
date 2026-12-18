@@ -233,7 +233,7 @@ class RecaudoPorClasificarController extends Controller
         $user = $this->userDocument();
         $rows = array_map(
             fn (array $row): array => [...$row, 'can_annul' => $annulment->canAnnul($row['status'], $row['date'], $user)],
-            (new RecaudoRepository($connection))->search(RecaudoSearch::fromInput($_POST)),
+            $this->repository()->search(RecaudoSearch::fromInput($_POST)),
         );
 
         $this->respond(['status' => true, 'data' => $rows]);
@@ -272,7 +272,7 @@ class RecaudoPorClasificarController extends Controller
         $spreadsheet = (new RecaudoSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new RecaudoRepository($connection))->search($search),
+            $this->repository()->search($search),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -330,7 +330,7 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $collection = (new RecaudoRepository($connection))->find($this->input('recaudo'));
+        $collection = $this->repository()->find($this->input('recaudo'));
         if ($collection === null) {
             http_response_code(404);
             die();
@@ -383,7 +383,9 @@ class RecaudoPorClasificarController extends Controller
 
     private function repository(): RecaudoRepository
     {
-        return new RecaudoRepository(Database::mysqli());
+        $connection = Database::mysqli();
+
+        return new RecaudoRepository(Database::connection(), new LegacyNames($connection), new RecaudoCatalog($connection));
     }
 
     /**

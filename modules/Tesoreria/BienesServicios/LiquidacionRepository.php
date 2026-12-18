@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\BienesServicios;
 
-use Modules\Contabilidad\LegacyNames;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Modules\Contabilidad\LegacyNames;
 
 /**
  * Reads and annuls goods and services settlements (`tesobienesservicios`) as
@@ -17,14 +17,17 @@ use mysqli;
  */
 final class LiquidacionRepository
 {
-    private readonly LegacyNames $names;
-
     /** Whether `tesobienesservicios_det` has the `iva` column, checked once. */
     private ?bool $linesHaveVat = null;
 
-    public function __construct(private readonly mysqli $connection)
-    {
-        $this->names = new LegacyNames($connection);
+    /**
+     * @param  LegacyNames  $names  and $auditLog read and write over mysqli, as the vouchers' transactions do
+     */
+    public function __construct(
+        private readonly Connection $db,
+        private readonly LegacyNames $names,
+        private readonly AuditLog $auditLog,
+    ) {
     }
 
     /**
@@ -43,16 +46,17 @@ final class LiquidacionRepository
         }
 
         $vat = $this->linesHaveVat() ? 'COALESCE((SELECT SUM(d.iva) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0)' : '0';
-        $select = "SELECT b.*,
-            COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_value,
-            {$vat} AS line_vat,
-            COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total
-            FROM tesobienesservicios b";
-        $rows = match (true) {
-            $search->number !== '' => Query::select($this->connection, $select.' WHERE b.id_recaudo LIKE ? ORDER BY b.id_recaudo DESC', [$search->number]),
-            $search->concept !== '' => Query::select($this->connection, $select.' WHERE b.concepto LIKE ? ORDER BY b.id_recaudo DESC', [$search->concept]),
-            default => Query::select($this->connection, $select.' WHERE b.fecha BETWEEN ? AND ? ORDER BY b.id_recaudo DESC', [$search->dateFrom, $search->dateTo]),
+        $query = $this->db->table('tesobienesservicios as b')
+            ->select('b.*')
+            ->selectRaw('COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_value')
+            ->selectRaw("{$vat} AS line_vat")
+            ->selectRaw('COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total');
+        match (true) {
+            $search->number !== '' => $query->where('b.id_recaudo', 'like', $search->number),
+            $search->concept !== '' => $query->where('b.concepto', 'like', $search->concept),
+            default => $query->whereBetween('b.fecha', [$search->dateFrom, $search->dateTo]),
         };
+        $rows = $this->rows($query->orderByDesc('b.id_recaudo'));
 
         return array_map(function (array $row): array {
             $number = $this->number($row['id_recaudo']);
@@ -81,7 +85,7 @@ final class LiquidacionRepository
      */
     public function annulment(string $number): ?array
     {
-        $status = Query::select($this->connection, 'SELECT estado FROM tesobienesservicios WHERE id_recaudo = ?', [$number])[0]['estado'] ?? null;
+        $status = $this->first($this->db->table('tesobienesservicios')->select('estado')->where('id_recaudo', $number))['estado'] ?? null;
 
         return $status === null ? null : $this->collection($number, (string) $status);
     }
@@ -94,11 +98,11 @@ final class LiquidacionRepository
      */
     public function neighbors(string $number): array
     {
-        $row = Query::select(
-            $this->connection,
-            'SELECT (SELECT MAX(id_recaudo) FROM tesobienesservicios WHERE id_recaudo < ?) AS previous, (SELECT MIN(id_recaudo) FROM tesobienesservicios WHERE id_recaudo > ?) AS next',
-            [$number, $number],
-        )[0];
+        $row = (array) $this->db->query()
+            ->selectSub(fn (Builder $previous): Builder => $previous->from('tesobienesservicios')->selectRaw('MAX(id_recaudo)')->where('id_recaudo', '<', $number), 'previous')
+            ->selectSub(fn (Builder $next): Builder => $next->from('tesobienesservicios')->selectRaw('MIN(id_recaudo)')->where('id_recaudo', '>', $number), 'next')
+            ->get()
+            ->first();
 
         return [
             'previous' => $row['previous'] === null ? null : $this->number($row['previous']),
@@ -127,11 +131,11 @@ final class LiquidacionRepository
             throw new InvalidLiquidacion("La liquidación {$number} ya está anulada.");
         }
 
-        Query::execute($this->connection, "UPDATE tesobienesservicios SET estado = 'N' WHERE id_recaudo = ?", [$number]);
+        $this->db->table('tesobienesservicios')->where('id_recaudo', $number)->update(['estado' => 'N']);
         if ($audit !== null) {
-            $row = Query::select($this->connection, 'SELECT fecha, tercero, concepto, CAST(valortotal AS CHAR) AS valortotal FROM tesobienesservicios WHERE id_recaudo = ?', [$number])[0];
+            $row = $this->rows($this->db->table('tesobienesservicios')->select('fecha', 'tercero', 'concepto')->selectRaw('CAST(valortotal AS CHAR) AS valortotal')->where('id_recaudo', $number))[0];
             $thirdParty = (string) $row['tercero'];
-            (new AuditLog($this->connection))->record(LiquidacionAudit::annulled($audit, $number, [
+            $this->auditLog->record(LiquidacionAudit::annulled($audit, $number, [
                 'date' => (string) $row['fecha'],
                 'third_party' => trim($thirdParty.' - '.$this->names->thirdParty($thirdParty), ' -'),
                 'concept' => (string) $row['concepto'],
@@ -154,16 +158,22 @@ final class LiquidacionRepository
      */
     public function find(string $number, array $defaultWithholdings = []): ?LiquidacionDetail
     {
-        $header = Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE id_recaudo = ?', [$number])[0] ?? null;
+        $header = $this->first($this->db->table('tesobienesservicios')->where('id_recaudo', $number));
         if ($header === null) {
             return null;
         }
 
         // The amounts are read as text, as the legacy screen read them (15 significant digits), so the totals and the words match.
         $vat = $this->linesHaveVat() ? 'CAST(iva AS CHAR)' : "'0'";
-        $details = Query::select($this->connection, "SELECT ingreso, CAST(valor AS CHAR) AS valor, cc, fuente, {$vat} AS iva FROM tesobienesservicios_det WHERE id_recaudo = ? ORDER BY id_det", [$number]);
+        $details = $this->rows($this->db->table('tesobienesservicios_det')
+            ->select('ingreso')
+            ->selectRaw('CAST(valor AS CHAR) AS valor')
+            ->addSelect('cc', 'fuente')
+            ->selectRaw("{$vat} AS iva")
+            ->where('id_recaudo', $number)
+            ->orderBy('id_det'));
         $income = isset($details[0])
-            ? Query::select($this->connection, "SELECT nombre, gravado FROM tesoingresos_ventas WHERE codigo = ? AND estado = 'S' ORDER BY codigo LIMIT 1", [(string) $details[0]['ingreso']])[0] ?? null
+            ? $this->first($this->db->table('tesoingresos_ventas')->select('nombre', 'gravado')->where('codigo', (string) $details[0]['ingreso'])->where('estado', 'S')->orderBy('codigo')->limit(1))
             : null;
         $incomeName = (string) ($income['nombre'] ?? '');
 
@@ -181,13 +191,13 @@ final class LiquidacionRepository
                 'vat' => $vat,
                 'total' => $value + $vat,
             ];
-            $previousName = (string) (Query::select($this->connection, "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = ? LIMIT 1", [(string) $detail['cc']])[0]['nombre'] ?? '');
+            $previousName = (string) ($this->first($this->db->table('centrocosto')->select('nombre')->where('estado', 'S')->where('id_cc', (string) $detail['cc'])->limit(1))['nombre'] ?? '');
         }
 
         $withholdings = [];
-        foreach (Query::select($this->connection, 'SELECT id_retencion, porcentaje, CAST(valor AS CHAR) AS valor FROM tesobienesservicios_retenciones WHERE id_orden = ?', [$number]) as $row) {
+        foreach ($this->rows($this->db->table('tesobienesservicios_retenciones')->select('id_retencion', 'porcentaje')->selectRaw('CAST(valor AS CHAR) AS valor')->where('id_orden', $number)) as $row) {
             $code = strlen((string) $row['id_retencion']) > 1 ? (string) $row['id_retencion'] : '0'.$row['id_retencion'];
-            $name = Query::select($this->connection, 'SELECT nombre FROM tesoretenciones WHERE codigo = ? LIMIT 1', [$code])[0]['nombre'] ?? '';
+            $name = $this->first($this->db->table('tesoretenciones')->select('nombre')->where('codigo', $code)->limit(1))['nombre'] ?? '';
             $withholdings[] = new RetencionLiquidacion($code, (string) $name, (string) $row['porcentaje'], (float) $row['valor']);
         }
 
@@ -210,7 +220,7 @@ final class LiquidacionRepository
      */
     private function collection(string $number, string $status): array
     {
-        $receipt = Query::select($this->connection, 'SELECT id_recibos, estado FROM teso_ingreso_bienes_servicios WHERE id_recaudo = ? LIMIT 1', [$number])[0] ?? null;
+        $receipt = $this->first($this->db->table('teso_ingreso_bienes_servicios')->select('id_recibos', 'estado')->where('id_recaudo', $number)->limit(1));
 
         return [
             'receipt' => $receipt === null ? '0' : $this->number($receipt['id_recibos']),
@@ -229,7 +239,27 @@ final class LiquidacionRepository
      */
     private function linesHaveVat(): bool
     {
-        return $this->linesHaveVat ??= Query::select($this->connection, "SHOW COLUMNS FROM tesobienesservicios_det LIKE 'iva'") !== [];
+        return $this->linesHaveVat ??= $this->db->getSchemaBuilder()->hasColumn('tesobienesservicios_det', 'iva');
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
+    }
+
+    /**
+     * The first row the query gives, or null; the query keeps its own limit.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function first(Builder $query): ?array
+    {
+        $row = $query->get()->first();
+
+        return $row === null ? null : (array) $row;
     }
 
     /**

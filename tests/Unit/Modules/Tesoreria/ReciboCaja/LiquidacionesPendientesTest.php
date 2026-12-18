@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\ReciboCaja;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\ReciboCaja\LiquidacionesPendientes;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +20,7 @@ final class LiquidacionesPendientesTest extends TestCase
 
     public function test_only_the_pending_property_tax_settlements_are_listed_newest_first_with_the_owner(): void
     {
-        $result = (new LiquidacionesPendientes($this->database()))->search(TipoRecibo::PropertyTax);
+        $result = $this->pending()->search(TipoRecibo::PropertyTax);
 
         $this->assertSame(
             [
@@ -32,7 +34,7 @@ final class LiquidacionesPendientesTest extends TestCase
 
     public function test_industry_and_commerce_shows_the_year_and_the_next_installment(): void
     {
-        $rows = (new LiquidacionesPendientes($this->database()))->search(TipoRecibo::IndustryAndCommerce)['rows'];
+        $rows = $this->pending()->search(TipoRecibo::IndustryAndCommerce)['rows'];
 
         $this->assertSame(['50'], array_column($rows, 'number'));
         $this->assertSame(['Año gravable 2025 - cuota 2 de 3', 'ANA PEREZ', 300.0], [$rows[0]['detail'], $rows[0]['third_party_name'], $rows[0]['value']]);
@@ -40,14 +42,14 @@ final class LiquidacionesPendientesTest extends TestCase
 
     public function test_other_collections_show_their_concept(): void
     {
-        $rows = (new LiquidacionesPendientes($this->database()))->search(TipoRecibo::Other)['rows'];
+        $rows = $this->pending()->search(TipoRecibo::Other)['rows'];
 
         $this->assertSame([['40', 'Arriendo local']], array_map(fn (array $row): array => [$row['number'], $row['detail']], $rows));
     }
 
     public function test_the_term_matches_number_document_name_concept_and_owner(): void
     {
-        $pending = new LiquidacionesPendientes($this->database());
+        $pending = $this->pending();
         $numbers = fn (TipoRecibo $type, string $term): array => array_column($pending->search($type, $term)['rows'], 'number');
 
         $this->assertSame(['31'], $numbers(TipoRecibo::PropertyTax, '0102'));
@@ -61,10 +63,17 @@ final class LiquidacionesPendientesTest extends TestCase
 
     public function test_the_list_is_paginated(): void
     {
-        $result = (new LiquidacionesPendientes($this->database()))->search(TipoRecibo::PropertyTax, '', 2, 1);
+        $result = $this->pending()->search(TipoRecibo::PropertyTax, '', 2, 1);
 
         $this->assertSame(['31'], array_column($result['rows'], 'number'));
         $this->assertSame(2, $result['pagination']->toArray()['total_pages']);
+    }
+
+    private function pending(): LiquidacionesPendientes
+    {
+        $con = $this->database();
+
+        return new LiquidacionesPendientes($this->throwawayConnection(), new LegacyNames($con), new ReciboCajaCatalog($con));
     }
 
     private function database(): mysqli
