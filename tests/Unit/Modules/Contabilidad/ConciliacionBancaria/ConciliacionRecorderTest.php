@@ -8,6 +8,7 @@ use Modules\Contabilidad\ConciliacionBancaria\ConciliacionCriteria;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionEntry;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionRecorder;
 use App\Audit\AuditContext;
+use App\Audit\AuditLog;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -79,7 +80,7 @@ final class ConciliacionRecorderTest extends TestCase
      */
     private function record(mysqli $con, array $entries, bool $withContext = true): int
     {
-        return (new ConciliacionRecorder($con))->record(
+        return (new ConciliacionRecorder($this->throwawayConnection(), new AuditLog($con)))->record(
             new ConciliacionCriteria(self::BANK, '2026-10-05', '2026-11-20'),
             1000.0,
             990.0,

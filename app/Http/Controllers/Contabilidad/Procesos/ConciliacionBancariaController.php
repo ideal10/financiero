@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contabilidad\Procesos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Database\QueryException;
 use InvalidArgumentException;
 use mysqli;
 use mysqli_sql_exception;
@@ -19,6 +20,7 @@ use Modules\Contabilidad\ConciliacionBancaria\ConciliacionRecorder;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionRepository;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionSpreadsheet;
 use App\Audit\AuditContext;
+use App\Audit\AuditLog;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage;
@@ -200,7 +202,7 @@ class ConciliacionBancariaController extends Controller
 
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         try {
-            $headerId = (new ConciliacionRecorder($connection))->record(
+            $headerId = (new ConciliacionRecorder(Database::connection(), new AuditLog($connection)))->record(
                 $criteria,
                 (float) $this->input('extracto_banco'),
                 (float) $this->input('extracto_calculado'),
@@ -213,7 +215,7 @@ class ConciliacionBancariaController extends Controller
                 (string) ($_SESSION['usuario'] ?? ''),
                 (string) getRealIP(),
             );
-        } catch (mysqli_sql_exception) {
+        } catch (mysqli_sql_exception|QueryException) {
             $this->respond(['status' => false, 'msg' => 'Error al guardar los datos']);
         }
 
@@ -363,7 +365,7 @@ class ConciliacionBancariaController extends Controller
 
         $connection = Database::mysqli();
         $export = ConciliacionExport::fromInput($_POST);
-        $repository = new ConciliacionRepository($connection);
+        $repository = new ConciliacionRepository(Database::connection());
 
         date_default_timezone_set('America/Bogota');
         $pdf = new ConciliacionPdf(
@@ -434,7 +436,7 @@ class ConciliacionBancariaController extends Controller
 
     private function repository(): ConciliacionRepository
     {
-        return new ConciliacionRepository(Database::mysqli());
+        return new ConciliacionRepository(Database::connection());
     }
 
     private function now(): DateTimeImmutable
