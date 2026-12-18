@@ -21,7 +21,7 @@ final class EgresoRepositoryTest extends TestCase
         $this->seedRequest($con, budgetType: 1, isContract: true);
         $con->query("INSERT INTO cuentasccpet (codigo, nombre, nivel, version) VALUES ('2.1.2', 'Adquisición de bienes y servicios', 3, 1), ('2.1.2', 'Versión nueva', 3, 2)");
 
-        $procurement = (new EgresoRepository($con))->procurement('14474', '2026');
+        $procurement = (new EgresoRepository($this->throwawayConnection()))->procurement('14474', '2026');
 
         $this->assertSame([
             'procurementPlan' => '58',
@@ -43,7 +43,7 @@ final class EgresoRepositoryTest extends TestCase
         $this->seedRequest($con, budgetType: 2, isContract: false);
         $con->query("INSERT INTO ccpetsectores VALUES ('19', 'Salud y protección social')");
 
-        $procurement = (new EgresoRepository($con))->procurement('14474', '2026');
+        $procurement = (new EgresoRepository($this->throwawayConnection()))->procurement('14474', '2026');
 
         $this->assertSame(Egreso::INVESTMENT, $procurement['budgetType']);
         $this->assertSame(['19', 'SALUD Y PROTECCIÓN SOCIAL'], [$procurement['sectorCode'], $procurement['sectorName']]);
@@ -52,7 +52,7 @@ final class EgresoRepositoryTest extends TestCase
 
     public function test_a_payment_order_without_a_cdp_request_has_no_procurement_data(): void
     {
-        $procurement = (new EgresoRepository($this->database()))->procurement('999', '2026');
+        $procurement = $this->repository()->procurement('999', '2026');
 
         $this->assertSame('', $procurement['procurementPlan']);
         $this->assertSame(0, $procurement['budgetType']);
@@ -65,7 +65,7 @@ final class EgresoRepositoryTest extends TestCase
         $con->query("INSERT INTO configbasica VALUES ('S', 1)");
         $this->seedItems($con);
 
-        $items = (new EgresoRepository($con))->items('14474', '2026');
+        $items = (new EgresoRepository($this->throwawayConnection()))->items('14474', '2026');
 
         $this->assertSame([
             ['code' => '2.1.1.01-01-1.2.1.0.00', 'description' => 'Sueldo básico - Planta - 1.2.1.0.00 Libre destinación', 'value' => 500.0],
@@ -80,7 +80,7 @@ final class EgresoRepositoryTest extends TestCase
         $con->query("INSERT INTO configbasica VALUES ('S', 2)");
         $this->seedItems($con);
 
-        $items = (new EgresoRepository($con))->items('14474', '2026');
+        $items = (new EgresoRepository($this->throwawayConnection()))->items('14474', '2026');
 
         $this->assertSame('1905030019-2025000038879-1.2.4.3.03-16-1-CSF', $items[1]['code']);
         $this->assertSame('Salud pública', $items[1]['description']);
@@ -94,7 +94,7 @@ final class EgresoRepositoryTest extends TestCase
             ('111006017', 'Pago banco', 0, 700, 6, 13884), ('999', 'Otro egreso', 5, 0, 6, 1), ('555', 'Otro tipo', 5, 0, 5, 13884)");
         $con->query("INSERT INTO cuentasnicsp VALUES ('240102001', 'PROYECTOS DE INVERSIÓN')");
 
-        $entries = (new EgresoRepository($con))->accountingEntries('13884');
+        $entries = (new EgresoRepository($this->throwawayConnection()))->accountingEntries('13884');
 
         $this->assertSame([
             ['account' => '111006017', 'name' => 'Cuenta no creada', 'detail' => 'Pago banco', 'debit' => 0.0, 'credit' => 700.0],
@@ -109,7 +109,7 @@ final class EgresoRepositoryTest extends TestCase
         $con->query("INSERT INTO terceros VALUES ('52030162', 'NURY', '', 'ROMERO', '', '')");
         $con->query("INSERT INTO cuentas VALUES ('11100501', 'BANCO AGRARIO', 'Auxiliar')");
 
-        $accounts = (new EgresoRepository($con))->thirdPartyAccounts('13884');
+        $accounts = (new EgresoRepository($this->throwawayConnection()))->thirdPartyAccounts('13884');
 
         $this->assertSame([
             ['document' => '52030162', 'name' => 'NURY ROMERO', 'account' => '45053000608', 'accountName' => 'BANCO AGRARIO', 'value' => 1500.5],
@@ -124,7 +124,7 @@ final class EgresoRepositoryTest extends TestCase
         $con->query("INSERT INTO planestructura_terceros VALUES ('5', '111', 'S'), ('7', '222', 'S')");
         $con->query("INSERT INTO terceros VALUES ('111', 'BRAYHANN', 'CAMILO', 'VELASQUEZ', 'SUAREZ', ''), ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
 
-        $signatories = (new EgresoRepository($con))->signatories('2026', '900', 'Carlos Vega', '/firmas/alcalde.png');
+        $signatories = (new EgresoRepository($this->throwawayConnection()))->signatories('2026', '900', 'Carlos Vega', '/firmas/alcalde.png');
 
         $this->assertEquals([
             new Signatory('CONSTRUCTORA SAS', 'Beneficiario'),
@@ -139,7 +139,7 @@ final class EgresoRepositoryTest extends TestCase
         $con = $this->database();
         $con->query("INSERT INTO usuarios VALUES ('cvega', 'Carlos Vega')");
 
-        $repository = new EgresoRepository($con);
+        $repository = new EgresoRepository($this->throwawayConnection());
 
         $this->assertSame('Carlos Vega', $repository->userName('cvega'));
         $this->assertSame('', $repository->userName("x' OR '1'='1"));
@@ -147,9 +147,9 @@ final class EgresoRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $con = $this->throwawayDatabase();
+        $this->throwawayDatabase();
 
-        $repository = new EgresoRepository($con);
+        $repository = new EgresoRepository($this->throwawayConnection());
 
         $this->assertSame([], $repository->accountingEntries('1'));
         $this->assertSame([], $repository->signatories('2026', '900', 'Carlos Vega'));
@@ -186,6 +186,13 @@ final class EgresoRepositoryTest extends TestCase
     /**
      * The tables the repository reads, with the columns it uses.
      */
+    private function repository(): EgresoRepository
+    {
+        $this->database();
+
+        return new EgresoRepository($this->throwawayConnection());
+    }
+
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();
