@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\DestinoCompra;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * The options of Radicar destino de compra › Crear and Ver: the purchase
@@ -15,7 +15,7 @@ use mysqli;
  */
 final class DestinoCompraCatalog
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -28,7 +28,7 @@ final class DestinoCompraCatalog
     {
         return array_map(
             fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre']],
-            Query::select($this->connection, "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo ASC"),
+            $this->rows($this->db->table('almdestinocompra')->select('codigo', 'nombre')->where('estado', 'S')->orderBy('codigo')),
         );
     }
 
@@ -41,13 +41,12 @@ final class DestinoCompraCatalog
     {
         return array_map(
             fn (array $row): array => array_map(fn (mixed $value): string => (string) $value, $row),
-            Query::select(
-                $this->connection,
-                "SELECT CAST(id AS CHAR) AS id, codigo, nombre, CONCAT(codigo, ' - ', nombre) AS nombre_completo, tipo, estado,
-                        CAST(retencion AS CHAR) AS retencion, terceros, iva, destino, nomina, participacion
-                   FROM tesoretenciones
-                  WHERE estado = 'S'
-                  ORDER BY tesoretenciones.id ASC",
+            $this->rows(
+                $this->db->table('tesoretenciones')
+                    ->selectRaw("CAST(id AS CHAR) AS id, codigo, nombre, CONCAT(codigo, ' - ', nombre) AS nombre_completo, tipo, estado,
+                        CAST(retencion AS CHAR) AS retencion, terceros, iva, destino, nomina, participacion")
+                    ->where('estado', 'S')
+                    ->orderBy('tesoretenciones.id'),
             ),
         );
     }
@@ -59,7 +58,7 @@ final class DestinoCompraCatalog
      */
     public function withholding(int $id): ?array
     {
-        $row = Query::select($this->connection, 'SELECT CAST(id AS CHAR) AS id, codigo, nombre FROM tesoretenciones WHERE id = ? LIMIT 1', [$id])[0] ?? null;
+        $row = $this->rows($this->db->table('tesoretenciones')->selectRaw('CAST(id AS CHAR) AS id, codigo, nombre')->where('id', $id)->limit(1))[0] ?? null;
 
         return $row === null ? null : ['id' => (string) $row['id'], 'code' => (string) $row['codigo'], 'name' => (string) $row['nombre']];
     }
@@ -69,7 +68,7 @@ final class DestinoCompraCatalog
      */
     public function withholdingIdByCode(string $code): int
     {
-        return (int) (Query::select($this->connection, 'SELECT id FROM tesoretenciones WHERE codigo = ? LIMIT 1', [$code])[0]['id'] ?? 0);
+        return (int) ($this->rows($this->db->table('tesoretenciones')->select('id')->where('codigo', $code)->limit(1))[0]['id'] ?? 0);
     }
 
     /**
@@ -87,15 +86,18 @@ final class DestinoCompraCatalog
     public function debitAccounts(string $budgetAccount, string $sector, string $destination, string $budgetSection): array
     {
         $baseAccount = explode('-', $budgetAccount)[0];
-        $concept = Query::select(
-            $this->connection,
-            "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = ? AND estado = 'S' LIMIT 1",
-            [$baseAccount],
+        $concept = $this->rows(
+            $this->db->table('ccpetcuentas_concepto_contable')
+                ->select('concepto_cont', 'tipo')
+                ->where('cuenta_p', $baseAccount)
+                ->where('estado', 'S')
+                ->limit(1),
         )[0] ?? null;
-        $costCenter = Query::select(
-            $this->connection,
-            'SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = ? OR id_sp = ?) LIMIT 1',
-            [(string) (int) $budgetSection, $budgetSection],
+        $costCenter = $this->rows(
+            $this->db->table('centrocostos_seccionpresupuestal')
+                ->select('id_cc')
+                ->where(fn (Builder $section): Builder => $section->where('id_sp', (string) (int) $budgetSection)->orWhere('id_sp', $budgetSection))
+                ->limit(1),
         )[0] ?? null;
         if ($concept === null || $costCenter === null) {
             return [];
@@ -103,10 +105,9 @@ final class DestinoCompraCatalog
 
         $sectorAccounts = array_map(
             fn (array $row): string => (string) $row['id_cuenta'],
-            Query::select($this->connection, 'SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = ?', [$sector]),
+            $this->rows($this->db->table('ccpet_cuentasectores')->select('id_cuenta')->where('id_sector', $sector)),
         );
-        $rows = Query::select(
-            $this->connection,
+        $rows = array_map(fn (object $row): array => (array) $row, $this->db->select(
             "SELECT det.cuenta, det.asociado_a, det.cc,
                     COALESCE(
                         NULLIF((SELECT c.nombre FROM cuentas AS c WHERE c.cuenta = det.cuenta AND c.tipo = 'Auxiliar' LIMIT 1), ''),
@@ -117,7 +118,7 @@ final class DestinoCompraCatalog
               WHERE det.codigo = ? AND det.cc = ? AND det.tipo = ? AND det.debito = 'S' AND det.destino_compra = ?
               GROUP BY det.cuenta",
             [(string) $concept['concepto_cont'], (string) $costCenter['id_cc'], (string) $concept['tipo'], $destination],
-        );
+        ));
 
         $accounts = array_map(fn (array $row): array => [
             'account' => (string) $row['cuenta'],
@@ -130,5 +131,13 @@ final class DestinoCompraCatalog
             $accounts,
             fn (array $account): bool => CuentasDebito::allowed($account['account'], $baseAccount, $destination, $sectorAccounts),
         ));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 }

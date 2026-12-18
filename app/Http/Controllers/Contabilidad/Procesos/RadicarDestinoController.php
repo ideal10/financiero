@@ -149,7 +149,7 @@ class RadicarDestinoController extends Controller
     public function getDataCreate(): void
     {
         $this->requirePermission('r');
-        $catalog = new DestinoCompraCatalog(Database::mysqli());
+        $catalog = new DestinoCompraCatalog(Database::connection());
         $this->respond(DestinoCompraScreen::options($catalog->destinations(), $catalog->withholdings()));
     }
 
@@ -166,12 +166,12 @@ class RadicarDestinoController extends Controller
 
         $connection = Database::mysqli();
         $filings = new DestinoCompraRepository($connection);
-        $filing = $filings->read($id, (new RpRepository($connection))->budgetChartVersion());
+        $filing = $filings->read($id, (new RpRepository(Database::connection()))->budgetChartVersion());
         if ($filing === null) {
             $this->respond(['status' => false, 'msg' => 'El radicado no fue encontrado.']);
         }
 
-        $catalog = new DestinoCompraCatalog($connection);
+        $catalog = new DestinoCompraCatalog(Database::connection());
         $this->respond(DestinoCompraScreen::filing($filing, $catalog->destinations(), $catalog->withholdings(), $filings->ids()));
     }
 
@@ -184,7 +184,7 @@ class RadicarDestinoController extends Controller
         $this->requirePermission('r');
         $perPage = $this->request['limite_pagina'] ?? 25;
         $perPage = is_numeric($perPage) && (int) $perPage > 0 ? (int) $perPage : null;
-        $result = (new RpRepository(Database::mysqli()))->pickable(
+        $result = (new RpRepository(Database::connection()))->pickable(
             DestinoCompraScreen::text($this->request, 'vigencia'),
             DestinoCompraScreen::text($this->request, 'txt_search'),
             max(1, (int) DestinoCompraScreen::text($this->request, 'pagina_actual')),
@@ -218,7 +218,7 @@ class RadicarDestinoController extends Controller
     public function getDataCuentasDebito(): void
     {
         $this->requirePermission('r');
-        $this->respond(DestinoCompraScreen::debitAccounts((new DestinoCompraCatalog(Database::mysqli()))->debitAccounts(
+        $this->respond(DestinoCompraScreen::debitAccounts((new DestinoCompraCatalog(Database::connection()))->debitAccounts(
             DestinoCompraScreen::text($this->request, 'cuenta'),
             DestinoCompraScreen::text($this->request, 'sector'),
             DestinoCompraScreen::text($this->request, 'destino'),
@@ -314,8 +314,8 @@ class RadicarDestinoController extends Controller
 
         return new DestinoCompraEditor(
             new DestinoCompraRepository($connection),
-            new RpRepository($connection),
-            new DestinoCompraCatalog($connection),
+            new RpRepository(Database::connection()),
+            new DestinoCompraCatalog(Database::connection()),
         );
     }
 
