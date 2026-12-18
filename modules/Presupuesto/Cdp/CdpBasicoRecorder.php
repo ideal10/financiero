@@ -28,8 +28,12 @@ use Illuminate\Database\Connection;
  *   which leaves accented capitals as they are ("Cdp bÁsico").
  *
  * Deliberate differences, each with a test: every value is bound, the
- * whole save is one transaction, and the balance of each line is checked
- * here (the legacy screen only checked it in the browser).
+ * whole save is one transaction, the balance of each line is checked
+ * here (the legacy screen only checked it in the browser), and a reversal
+ * line copies the sectoral detail, area and goal of the line it reverses
+ * (the legacy screen left them empty, so the reversal of a line made from
+ * a CDP request, which carries a sectoral detail, did not lower that
+ * line's balance; the request screen copied them).
  */
 final readonly class CdpBasicoRecorder
 {
@@ -153,6 +157,9 @@ final readonly class CdpBasicoRecorder
                     'tipo_gasto' => $line->expenseType,
                     'divipola' => $line->divipola,
                     'chip' => $line->chip,
+                    'area' => $line->area,
+                    'detalle_sectorial' => $line->sectoralDetail,
+                    'meta' => $line->goal,
                 ]);
             }
             (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Reverse, 'Reversar', $reversal->cdpNumber);
@@ -217,7 +224,7 @@ final readonly class CdpBasicoRecorder
      * Writes a `ccpetcdp_detalle` row. The columns the legacy INSERT left
      * out get the empty values the server filled in.
      *
-     * @param  array<string, string>  $classifiers
+     * @param  array<string, string|null>  $classifiers
      */
     private function insertLine(string $fiscalYear, int $number, string $movementType, string $state, float $value, array $classifiers): void
     {

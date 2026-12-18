@@ -6,7 +6,8 @@ namespace Modules\Presupuesto\Cdp;
 
 /**
  * A stored line of a CDP (`ccpetcdp_detalle`), with the classifiers its
- * balance and its reversal are matched on.
+ * balance and its reversal are matched on, and the requesting area and
+ * goal a line made from a CDP request carries (null and '' on the others).
  */
 final readonly class LineaCdp
 {
@@ -25,6 +26,8 @@ final readonly class LineaCdp
         public string $divipola,
         public string $chip,
         public string $sectoralDetail,
+        public ?string $area = null,
+        public string $goal = '',
     ) {
     }
 
@@ -50,6 +53,8 @@ final readonly class LineaCdp
             divipola: $text('divipola'),
             chip: $text('chip'),
             sectoralDetail: $text('detalle_sectorial'),
+            area: isset($row['area']) ? (string) $row['area'] : null,
+            goal: $text('meta'),
         );
     }
 

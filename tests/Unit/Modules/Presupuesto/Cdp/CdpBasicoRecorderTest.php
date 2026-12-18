@@ -10,6 +10,7 @@ use Modules\Presupuesto\Cdp\CdpBasico;
 use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\CdpBasicoRecorder;
 use Modules\Presupuesto\Cdp\InvalidCdpBasico;
+use Modules\Presupuesto\Cdp\LineaCdp;
 use Modules\Presupuesto\Cdp\ReversionCdp;
 use Modules\Presupuesto\Cdp\SaldoCdpQuery;
 use Modules\Presupuesto\Cdp\SaldoRubroQuery;
@@ -183,6 +184,21 @@ final class CdpBasicoRecorderTest extends TestCase
         $this->assertSame(1, $this->db->table('ccpetcdp')->where('tipo_mov', '402')->count());
         $this->assertSame(4, $this->db->table('ccpetcdp_detalle')->where('tipo_mov', '402')->count());
         $this->assertSame(850.0, (new SaldoCdpQuery($this->db))->balance(5, '2026', '2026-12-31'));
+    }
+
+    public function test_a_reversal_line_copies_the_sectoral_detail_area_and_goal_of_the_line_it_reverses(): void
+    {
+        $this->budget();
+        $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-03-01', 'solicita' => 'Gobierno', 'valor' => 600, 'saldo' => 600]);
+        $this->seedCdpLine(['id_cdpdetalle' => 1, 'consvigencia' => 5, 'cuenta' => self::ACCOUNT, 'valor' => 600, 'area' => '4', 'detalle_sectorial' => '19.01.17', 'meta' => 'Meta 4']);
+        $this->seedCdpLine(['id_cdpdetalle' => 2, 'consvigencia' => 5, 'cuenta' => '2.1.1.01', 'valor' => 0]);
+
+        $this->recorder()->reverse($this->reversal(ReversionCdp::PARTIAL, [1 => '100', 2 => '0']), 'ana', $this->audit());
+
+        $lines = $this->db->table('ccpetcdp_detalle')->where('tipo_mov', '402')->orderByDesc('cuenta')->get()->map(fn ($row): array => (array) $row)->all();
+        $this->assertSame([['4', '19.01.17', 'Meta 4'], [null, '', '']], array_map(fn (array $row): array => [$row['area'], $row['detalle_sectorial'], $row['meta']], $lines));
+        $line = LineaCdp::fromRow((array) $this->db->table('ccpetcdp_detalle')->where('id_cdpdetalle', 1)->first());
+        $this->assertSame(500.0, (new SaldoCdpQuery($this->db))->balance(5, '2026', '2026-12-31', $line));
     }
 
     public function test_a_reversal_may_not_exceed_a_line_balance_nor_go_below_zero(): void

@@ -160,7 +160,8 @@ cuáles corregir.
 5. **La línea guarda el nombre del tipo de gasto, cortado a 15 caracteres,** y
    no su id: "Servicio de la "
    (`test_a_line_stores_the_expense_type_name_cut_to_fifteen_characters`).
-6. **`detalle_sectorial` no se escribe** (queda vacío), como antes.
+6. **Al crear, `detalle_sectorial` no se escribe** (queda vacío), como antes.
+   En la reversión sí se copia (ver la diferencia 8).
 7. **La auditoría general nombra la opción con `ucfirst(strtolower())`,** que
    deja las mayúsculas con tilde como están ("Cdp bÁsico")
    (`test_it_writes_both_audit_logs`). Si la opción no viene del módulo, solo se
@@ -203,3 +204,10 @@ cuáles corregir.
    búsqueda no hacía nada.
 7. **Si no existe la función 'Cdp' en `ccpet_funciones`,** la auditoría queda
    con id 0 en lugar de fallar.
+8. **Cada línea de una reversión copia el detalle sectorial, el área y la meta**
+   de la línea que reversa. El legacy las dejaba vacías. Como el saldo de cada
+   línea compara también el detalle sectorial, reversar un CDP hecho desde una
+   solicitud (que sí lo trae) no bajaba el saldo de sus líneas. Para los CDP
+   creados aquí no cambia nada, porque sus líneas no tienen esos datos
+   (`test_a_reversal_line_copies_the_sectoral_detail_area_and_goal_of_the_line_it_reverses`).
+   Ver [cdp-solicitud.md](cdp-solicitud.md).
