@@ -1,13 +1,13 @@
 <?php headerAdmin($data); ?>
     <div v-if="objNota">
         <h2 class="titulos m-0">Nota bancaria</h2>
-        <div class="d-flex flex-wrap">
+        <div class="d-flex align-items-end">
             <div class="form-control w-15">
                 <label class="form-label">N° nota:</label>
                 <div class="d-flex">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Nota anterior">&lt;</button>
-                    <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Nota siguiente">&gt;</button>
+                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Nota anterior">&lt;</button>
+                    <input type="text" class="text-center" style="min-width: 0;" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
+                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Nota siguiente">&gt;</button>
                 </div>
             </div>
             <div class="form-control w-15">
@@ -18,19 +18,19 @@
                 <label class="form-label">Tipo de movimiento:</label>
                 <input type="text" class="text-center" :value="objNota.movement_type" readonly>
             </div>
-            <div class="form-control w-25">
+            <div class="form-control w-15">
                 <label class="form-label">Estado:</label>
-                <div class="d-flex align-items-center gap-2" style="height: 1.8rem;">
-                    <span class="badge" :class="objNota.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objNota.status_label }}</span>
-                    <template v-if="isCambiable">
-                        <button type="button" class="btn btn-sm btn-primary" @click="editar(objNota.number)">Editar</button>
-                        <button type="button" class="btn btn-sm btn-danger" @click="anular(objNota.number)">Anular</button>
-                    </template>
-                </div>
+                <input type="text" class="text-center fw-bold" :class="objNota.status == 'S' ? 'text-success' : 'text-danger'" :value="objNota.status_label" readonly>
             </div>
-            <div class="form-control w-25">
+            <div class="form-control w-15">
                 <label class="form-label">Valor total:</label>
                 <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(objNota.total)" readonly>
+            </div>
+            <div v-if="isCambiable" class="form-control justify-end" style="flex: 0 0 auto; width: auto;">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary" @click="editar(objNota.number)">Editar</button>
+                    <button type="button" class="btn btn-danger" @click="anular(objNota.number)">Anular</button>
+                </div>
             </div>
         </div>
         <div class="d-flex">
@@ -47,7 +47,7 @@
         </div>
 
         <h2 class="titulos m-0 mt-2">Detalle</h2>
-        <div class="table-responsive">
+        <div class="table-responsive" style="height: auto">
             <table class="table fw-normal">
                 <thead>
                     <tr class="text-center">
@@ -79,7 +79,7 @@
         </div>
 
         <h2 class="titulos m-0 mt-2">Comprobante contable</h2>
-        <div class="table-responsive">
+        <div class="table-responsive" style="height: auto">
             <table class="table fw-normal">
                 <thead>
                     <tr class="text-center">
