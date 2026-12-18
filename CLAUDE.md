@@ -8,7 +8,7 @@ Laravel/Sail rules of the parent `ams/CLAUDE.md` do not apply here.
 
 The method: business logic lives in `modules/`, one folder per business domain
 (`Modules\Tesoreria\…`), tested without the screen; a thin Laravel-style
-controller calls it; the old page is kept only as a retired record. Read
+controller calls it; the old page is deleted. Read
 [docs/README.md](docs/README.md) before your first change. Branch, commit and
 deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -30,7 +30,7 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 | Add an Eloquent model (simple CRUD, route model binding) | `modules/<Modulo>/<Funcionalidad>/` (`make:model`); never for vouchers | [architecture](docs/architecture.md) |
 | Add a service provider or middleware | `app/Providers/`, `app/Http/Middleware/` (registered in `App\Foundation\Application` / `App\Http\Kernel`) | [architecture](docs/architecture.md) |
 | Write a view or its Vue file | `Vistas/`, `assets/js/` (**transitional**, see below) | [migrating-a-screen](docs/migrating-a-screen.md) |
-| Replace a legacy screen | All of the above, then retire the old page | [migrating-a-screen](docs/migrating-a-screen.md) |
+| Replace a legacy screen | All of the above, then delete the old page | [migrating-a-screen](docs/migrating-a-screen.md) |
 | Add a JSON endpoint AMS calls | `api/` (thin script) + `modules/` logic | [architecture](docs/architecture.md) |
 | Talk to AMS | `ams/` (`AMS\`, PSR-4) | [ams-modules](docs/ams-modules.md) |
 | Name a module, class or concept | Spanish domain, English roles | [naming-and-language](docs/naming-and-language.md) |
@@ -64,9 +64,11 @@ move a legacy pattern into a new place: a `Helpers/` class, a model method or a
 page-local function is still the legacy pattern. A kept root page is a thin
 view: it reads the request, calls the classes, renders HTML.
 
-A replaced page is not deleted: it gets a `RETIRED` file docblock with the
-reason, forwards old links to the new URL (or answers 410 for backends nothing
-posts to any more), and keeps its old code below as a record. Pages whose only
+A replaced page is deleted (since December 2026), together with its
+backends, models and scripts that nothing else uses: git history is the record
+of what it did, and the screen's guide in `docs/es/` says what was kept. The
+menu entry points at the new route. Pages retired earlier with a `RETIRED`
+docblock stay until their area is touched. Pages whose only
 database access was the removed `conectar_bd()` were deleted in December 2026;
 a page that still calls `conectar_bd()` or `mysql_*` in one branch but
 otherwise works through `conectar_v7()` stays as it is.

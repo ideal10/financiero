@@ -242,9 +242,10 @@ Constraints that shape the rollout:
 
 ## Retiring legacy
 
-Replaced pages are kept, marked `RETIRED`, and forward or answer 410; the full
-procedure is in [migrating-a-screen.md](migrating-a-screen.md). Dead or
-duplicated code found elsewhere is flagged the same way and not deleted.
+Since December 2026 replaced pages are deleted with the backends only they
+used; git history keeps what they did. Pages retired earlier (`RETIRED`,
+forwarding or answering 410) stay until their area is migrated. The full
+procedure is in [migrating-a-screen.md](migrating-a-screen.md).
 
 ## Adoption status
 

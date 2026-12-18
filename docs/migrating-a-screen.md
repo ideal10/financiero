@@ -86,36 +86,21 @@ PDF and Excel: the controller sets headers and writes `php://output`; the builde
 and 5 ([ADR 0001](adr/0001-module-structure.md)); `make:controller --route=<url>`
 also registers the route in `routes/<modulo>.php`.
 
-## 6. Wire the menu and retire the legacy page
+## 6. Wire the menu and delete the legacy page
 
 1. Point the menu entry at the new route in
    `Librerias/services/Navegacion/Utiles/Variables.php` (and any legacy page that
    links to the old one, e.g. the `teso-informes*.php` index). Keep the same
    permission key so roles keep working. Retire an obsolete entry with
    `estado => 0`; the sync never deletes rows.
-2. Mark every replaced page with a `RETIRED` docblock **at the top**, saying
-   where the screen lives now, and forward old links and bookmarks:
-
-   ```php
-   <?php
-   /**
-    * RETIRED: the report of unclassified collections now lives at
-    * tesoreria/informes/recaudos-por-clasificar
-    * (App\Http\Controllers\Tesoreria\ReporteRecaudosPorClasificarController,
-    * Modules\Tesoreria\RecaudoPorClasificar\ReporteRepository). This page only
-    * forwards old links there; the code below is kept only as a record.
-    */
-   header('Location: tesoreria/informes/recaudos-por-clasificar');
-   exit;
-   ?>
-   <?php
-   // …old code, untouched…
-   ```
-
-   Keep query parameters other pages pass (`?idrecaudo=`). Backends nothing
-   posts to any more (Excel, PDF, AJAX) answer `http_response_code(410); exit;`.
-3. Do not delete the old code and do not edit it beyond the header: it stays
-   as the record of what the legacy screen did.
+2. Delete every replaced page and the backends, models and scripts only it
+   used (`git rm`), after `grep -rn` shows nothing else includes or links to
+   them. Point the legacy pages that linked to it at the new URL. Git history
+   is the record of what the legacy screen did; the guide of step 7 names the
+   deleted files.
+3. Pages retired before December 2026 with a `RETIRED` docblock (forwarding
+   or answering 410) stay until their area is migrated; then they are deleted
+   the same way.
 
 ## 7. Document
 
@@ -127,7 +112,7 @@ template. It contains:
 2. The rules, as a table where useful.
 3. Where the code lives (domain, controller, route, view, Vue, tests).
 4. Endpoints (method, input, output).
-5. Old links (what the retired pages do).
+5. Old links: the deleted pages and what replaced each.
 6. How parity was verified and the quirks kept on purpose, each with its test.
 7. Differences from the legacy screen, if any, with the reason.
 
@@ -137,7 +122,7 @@ a link changed.
 ## 8. Commit and review
 
 - Atomic Conventional Commits in English: the domain code with its tests, then
-  the shell and menu, then the retirement and the guide, or one commit per
+  the shell and menu, then the deletion and the guide, or one commit per
   screen when small: `feat(treasury): move the unclassified collections report to the new interface`.
 - The body says what moved, what stayed identical, how parity was verified and
   what differs on purpose.
@@ -152,6 +137,6 @@ a link changed.
 - [ ] Voucher writes through `ComprobanteStore`
 - [ ] Tests per class and per kept quirk; suite green
 - [ ] Parity checked on tenant copies and written in the commit
-- [ ] Menu points to the new route; old pages `RETIRED`, forwarding or 410
+- [ ] Menu points to the new route; old pages and their backends deleted
 - [ ] `docs/es/<screen>.md` added; related guides linked
 - [ ] Pint run on the autoloaded folders only (`composer lint`); conventional commit, English, no AI trailer
