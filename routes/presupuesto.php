@@ -7,6 +7,7 @@ use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasGastosControll
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasIngresosController;
 use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpBasicoController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpMenuController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\CrearRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\GastosInicialController;
@@ -22,6 +23,9 @@ use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
 use Illuminate\Support\Facades\Route;
 
 /* Procesos */
+
+//Gestion cdp
+Route::get('presupuesto/procesos/cdp/menu', [CdpMenuController::class, 'menu']);
 
 //Cdp basico
 Route::get('presupuesto/procesos/cdp/basico/crear', [CdpBasicoController::class, 'crear']);

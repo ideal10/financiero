@@ -61,7 +61,7 @@ class CdpBasicoController extends Controller
             'guardar' => ['mostrar' => $canWrite, 'funcion' => 'save()'],
             'buscar' => ['mostrar' => true, 'url' => URL.'/ccp-cdp-buscar.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
-            'atras' => ['mostrar' => true, 'url' => URL.'/ccp-gestioncdp.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/cdp/menu'],
         ];
         $data['titulo_pagina'] = 'Certificado de disponibilidad presupuestal';
         $data['nombre_tipo_pagina'] = 'Crear';

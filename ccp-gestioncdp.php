@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Gestión CDP (the menu of the CDP screens) now lives
+ * at presupuesto/procesos/cdp/menu
+ * (app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpMenuController.php). This
+ * page only forwards the menu option, old links and bookmarks there; the code
+ * below is kept only as a record. The option keeps the route ccp-gestioncdp,
+ * which carries the permissions of every CDP screen.
+ */
+header('Location: presupuesto/procesos/cdp/menu');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

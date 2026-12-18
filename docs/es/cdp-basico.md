@@ -104,8 +104,11 @@ permiso `w`; el resto pide `r`. Una entrada inválida responde 422
 
 ## Enlaces viejos
 
-- `ccp-cdpbasico.php` (RETIRED) redirige a la pantalla nueva. El enlace de
-  `ccp-gestioncdp.php` ya apunta ahí.
+- `ccp-cdpbasico.php` (RETIRED) redirige a la pantalla nueva.
+- `ccp-gestioncdp.php` (RETIRED), el menú Gestión CDP, redirige a
+  `/presupuesto/procesos/cdp/menu` (`CdpMenuController`), que enlaza a la
+  pantalla nueva. La opción del menú conserva la ruta `ccp-gestioncdp`, que
+  lleva los permisos de todas las pantallas de CDP.
 - `vue/presupuesto_ccp/ccp-cdpbasico.js` (RETIRED) ya no lo carga nadie.
 - `vue/presupuesto_ccp/ccp-cdpbasico.php` **sigue activo**: lo usan adición,
   reducción, traslados, auxiliar de gastos, ejecución presupuestal y RP básico.
