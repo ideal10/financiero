@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasCalculator;
 use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasRequest;
 use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasResult;
@@ -74,7 +75,7 @@ class AuxiliarCuentasController extends Controller
         $this->requirePermission(json: true);
 
         $connection = Database::mysqli();
-        $calculator = new AuxiliarCuentasCalculator($connection);
+        $calculator = new AuxiliarCuentasCalculator(Database::connection(), new LegacyNames($connection));
         $name = fn (string $key): string => ($account = trim((string) ($_POST[$key] ?? ''))) === '' ? '' : $calculator->accountName($account);
         $this->respond([
             'status' => true,
@@ -126,7 +127,7 @@ class AuxiliarCuentasController extends Controller
         $spreadsheet = (new AuxiliarCuentasSpreadsheet(
             Issuer::current($connection),
             $criteria,
-            (new AuxiliarCuentasCalculator($connection))->calculate($criteria),
+            (new AuxiliarCuentasCalculator(Database::connection(), new LegacyNames($connection)))->calculate($criteria),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -153,7 +154,7 @@ class AuxiliarCuentasController extends Controller
      */
     private function calculate(array $input): AuxiliarCuentasResult
     {
-        return (new AuxiliarCuentasCalculator(Database::mysqli()))->calculate(AuxiliarCuentasRequest::criteria($input));
+        return (new AuxiliarCuentasCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate(AuxiliarCuentasRequest::criteria($input));
     }
 
     /**

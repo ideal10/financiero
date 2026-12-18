@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\AuxiliarCuentas;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry;
 use Modules\Contabilidad\AuxiliarCuentas\CuentaAuxiliarCuentas;
 use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasCalculator;
@@ -200,8 +201,8 @@ final class AuxiliarCuentasCalculatorTest extends TestCase
     {
         $con = $this->database();
 
-        $this->assertSame('CAJA GENERAL', (new AuxiliarCuentasCalculator($con))->accountName(self::CASH));
-        $this->assertSame('', (new AuxiliarCuentasCalculator($con))->accountName('999'));
+        $this->assertSame('CAJA GENERAL', (new AuxiliarCuentasCalculator($this->throwawayConnection(), new LegacyNames($con)))->accountName(self::CASH));
+        $this->assertSame('', (new AuxiliarCuentasCalculator($this->throwawayConnection(), new LegacyNames($con)))->accountName('999'));
     }
 
     public function test_the_criteria_need_account_codes_and_y_m_d_dates(): void
@@ -233,7 +234,9 @@ final class AuxiliarCuentasCalculatorTest extends TestCase
 
     private function calculate(AuxiliarCuentasCriteria $criteria, ?mysqli $con = null): AuxiliarCuentasResult
     {
-        return (new AuxiliarCuentasCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new AuxiliarCuentasCalculator($this->throwawayConnection(), new LegacyNames($con)))->calculate($criteria);
     }
 
     /**
