@@ -1,0 +1,341 @@
+/**
+ * Tesorería > Recaudo > Superávit: crear (tipo_pagina 1), ver (2), buscar
+ * (3) and editar (4). The data comes from
+ * app/Http/Controllers/Tesoreria/Recaudos/SuperavitController.php, which
+ * reads and saves it through Modules\Tesoreria\Superavit as the legacy
+ * teso-*Superavit-ccpet.php pages did (see docs/es/superavit.md).
+ */
+const urlBase = base_url + "/tesoreria/recaudos/superavit/";
+
+/** Two decimals and comma thousands, as number_format() showed the amounts. */
+const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const app = {
+    data() {
+        return {
+            isLoading: false,
+
+            // Crear y editar
+            strFecha: "",
+            strVigencia: "",
+            strAcuerdo: "",
+            strConcepto: "",
+            arrAcuerdos: [],
+            arrVigencias: [],
+            arrIngresos: [],
+            strSinIngresos: "",
+
+            // Buscar: as the legacy screen, nothing is listed until the user searches.
+            objBuscar: { numero: "", acuerdo: "", fecha_inicial: "", fecha_final: "" },
+            strPorPagina: "10",
+            objBuscado: null,
+            isBuscado: false,
+            isEscritura: false,
+            arrData: [],
+            intTotal: 0,
+            intPagina: 1,
+            intPaginas: 1,
+
+            // Ver y editar
+            objSuperavit: null,
+            objVecinos: { previous: null, next: null },
+            objTopes: {},
+            strNumero: "",
+            strError: "",
+        };
+    },
+    computed: {
+        /** As the legacy screen, the total adds the whole part of each value (parseInt). */
+        total() {
+            return this.arrIngresos.reduce((suma, ingreso) => suma + Math.trunc(Number(ingreso.typed) || 0), 0);
+        },
+        totalEdicion() {
+            return this.objSuperavit ? this.objSuperavit.lines.reduce((suma, linea) => suma + Math.trunc(Number(linea.typed ?? linea.value) || 0), 0) : 0;
+        },
+        botonesPagina() {
+            const inicio = Math.max(1, Math.min(this.intPagina - 2, this.intPaginas - 4));
+            const fin = Math.min(this.intPaginas, inicio + 4);
+            const botones = [];
+            for (let pagina = inicio; pagina <= fin; pagina++) {
+                botones.push(pagina);
+            }
+            return botones;
+        },
+    },
+    mounted() {
+        const pageType = Number(this.$refs.pageType.value);
+        if (pageType === 1) {
+            this.getDatosIniciales();
+        } else if (pageType === 2) {
+            this.getDatos(this.$refs.intConsecutivo.value);
+        } else if (pageType === 4) {
+            this.getDatos(this.$refs.intEditar.value);
+        }
+    },
+    methods: {
+        async post(metodo, datos = {}) {
+            const formData = new FormData();
+            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
+            try {
+                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
+                const objData = await response.json();
+                if (!response.ok && objData.status === undefined) {
+                    return { status: false, msg: objData.message ?? "Datos no válidos." };
+                }
+                return objData;
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
+            }
+        },
+
+        alerta(texto, icono = "error") {
+            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
+        },
+
+        /** Y-m-d → d/m/Y. */
+        fechaCorta(fecha) {
+            const partes = String(fecha ?? "").split("-");
+            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
+        },
+
+        /** The legacy check: whole parts, not negative and not above the ceiling. */
+        fueraDeRango(valor, tope) {
+            const entero = Math.trunc(Number(valor));
+            return valor === "" || Number.isNaN(entero) || entero < 0 || entero > Math.trunc(Number(tope));
+        },
+
+        enviarFormulario(metodo, datos) {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlBase + metodo;
+            Object.entries(datos).forEach(([clave, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = clave;
+                input.value = valor;
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        async confirmar(titulo, texto = "") {
+            const result = await Swal.fire({
+                icon: "warning",
+                title: titulo,
+                text: texto,
+                showCancelButton: true,
+                confirmButtonText: "Sí",
+                cancelButtonText: "No, cancelar",
+            });
+            return result.isConfirmed;
+        },
+
+        // ---------- Crear ----------
+
+        async getDatosIniciales() {
+            this.isLoading = true;
+            const objData = await this.post("datos-iniciales");
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrAcuerdos = objData.acuerdos;
+            this.arrVigencias = objData.vigencias;
+        },
+
+        limpiarIngresos() {
+            this.arrIngresos = [];
+            this.getIngresos();
+        },
+
+        cambiarAcuerdo() {
+            // The agreement's own year is the one with its additions; picking it saves a step.
+            const acuerdo = this.arrAcuerdos.find((e) => String(e.id) === this.strAcuerdo);
+            if (acuerdo && this.arrVigencias.includes(acuerdo.fiscal_year)) {
+                this.strVigencia = acuerdo.fiscal_year;
+            }
+            this.limpiarIngresos();
+        },
+
+        async getIngresos() {
+            if (this.strAcuerdo === "" || this.strVigencia === "") {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("ingresos", { acuerdo: this.strAcuerdo, vigencia: this.strVigencia });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrIngresos = objData.ingresos.map((ingreso) => ({ ...ingreso, typed: ingreso.value }));
+            const acuerdo = this.arrAcuerdos.find((e) => String(e.id) === this.strAcuerdo);
+            this.strSinIngresos = acuerdo && acuerdo.fiscal_year !== this.strVigencia
+                ? `El acuerdo pertenece a la vigencia ${acuerdo.fiscal_year}. Seleccione esa vigencia para cargar sus ingresos.`
+                : `El acuerdo no tiene adiciones de ingresos en la vigencia ${this.strVigencia}.`;
+        },
+
+        async save() {
+            if (this.strFecha === "" || this.strVigencia === "" || this.strAcuerdo === "" || this.strConcepto.trim() === "") {
+                this.alerta("Falta informacion para guardar.", "warning");
+                return;
+            }
+            if (this.arrIngresos.some((ingreso) => this.fueraDeRango(ingreso.typed, ingreso.value))) {
+                this.alerta("Hay valores menores a 0 o mayores al valor adicionado.", "warning");
+                return;
+            }
+            if (!(await this.confirmar("¿Estás segur@ de guardar?"))) {
+                return;
+            }
+            const valores = Object.fromEntries(this.arrIngresos.map((ingreso) => [ingreso.id, ingreso.typed]));
+            this.isLoading = true;
+            const objData = await this.post("guardar", {
+                fecha: this.strFecha,
+                vigencia: this.strVigencia,
+                acuerdo: this.strAcuerdo,
+                concepto: this.strConcepto,
+                valores: JSON.stringify(valores),
+            });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            window.location.href = urlBase + "ver/" + objData.consecutivo;
+        },
+
+        // ---------- Buscar ----------
+
+        async getBusqueda(pagina) {
+            const { fecha_inicial, fecha_final } = this.objBuscar;
+            if ((fecha_inicial === "") !== (fecha_final === "")) {
+                this.alerta("Falta digitar fecha", "warning");
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("busqueda", { ...this.objBuscar, pagina, por_pagina: this.strPorPagina });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.isBuscado = true;
+            this.objBuscado = { ...this.objBuscar };
+            this.isEscritura = objData.puede_escribir;
+            this.arrData = objData.data;
+            this.intTotal = objData.total;
+            this.intPagina = pagina;
+            this.intPaginas = objData.paginas;
+        },
+
+        ver(numero) {
+            window.location.href = urlBase + "ver/" + numero;
+        },
+
+        editar(numero) {
+            window.location.href = urlBase + "editar/" + numero;
+        },
+
+        async anular(superavit) {
+            if (!(await this.confirmar("¿Desea anular este superávit?", "Superávit " + superavit.number + ": " + superavit.concept))) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("anular", { superavit: superavit.number });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            Swal.fire({ icon: "success", title: "Anulado", text: objData.msg, confirmButtonText: "Continuar", timer: 2000 });
+            await this.getBusqueda(this.intPagina);
+        },
+
+        /** The Excel recomputes the last search on the server with every surplus found, not only this page. */
+        excel() {
+            if (!this.objBuscado) {
+                this.alerta("Realice una búsqueda primero.", "warning");
+                return;
+            }
+            this.enviarFormulario("excel", this.objBuscado);
+        },
+
+        // ---------- Ver y editar ----------
+
+        async getDatos(superavit) {
+            this.isLoading = true;
+            const objData = await this.post("datos", { superavit });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            const datos = objData.superavit;
+            datos.lines = datos.lines.map((linea) => ({ ...linea, typed: linea.value }));
+            this.objSuperavit = datos;
+            this.objVecinos = objData.vecinos;
+            this.objTopes = objData.topes;
+            this.strNumero = String(datos.number);
+            this.strFecha = datos.date;
+            this.strConcepto = datos.concept;
+        },
+
+        irA(superavit) {
+            const numero = String(superavit ?? "").trim();
+            if (numero === "" || numero === String(this.objSuperavit.number)) {
+                this.strNumero = String(this.objSuperavit.number);
+                return;
+            }
+            window.location.href = urlBase + "ver/" + encodeURIComponent(numero);
+        },
+
+        pdf() {
+            this.enviarFormulario("pdf", { superavit: this.objSuperavit.number });
+        },
+
+        async saveEdit() {
+            if (!this.objSuperavit) {
+                return;
+            }
+            if (this.objSuperavit.status !== "S") {
+                this.alerta("Solo se pueden editar los superávit activos.", "warning");
+                return;
+            }
+            if (this.strFecha === "" || this.strConcepto.trim() === "") {
+                this.alerta("Falta informacion para guardar.", "warning");
+                return;
+            }
+            const lineas = this.objSuperavit.lines;
+            if (lineas.some((linea) => this.fueraDeRango(linea.typed, this.objTopes[linea.id] ?? linea.value))) {
+                this.alerta("Hay valores menores a 0 o mayores al valor adicionado.", "warning");
+                return;
+            }
+            if (!(await this.confirmar("¿Estás segur@ de guardar los cambios?"))) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("actualizar", {
+                superavit: this.objSuperavit.number,
+                fecha: this.strFecha,
+                concepto: this.strConcepto,
+                valores: JSON.stringify(Object.fromEntries(lineas.map((linea) => [linea.id, linea.typed]))),
+            });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            window.location.href = urlBase + "ver/" + objData.consecutivo;
+        },
+    },
+};
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.mount("#myapp");

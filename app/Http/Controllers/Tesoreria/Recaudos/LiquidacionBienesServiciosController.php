@@ -11,6 +11,7 @@ use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Audit\AuditContext;
+use App\Audit\AuditLog;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -267,7 +268,7 @@ class LiquidacionBienesServiciosController extends Controller
         $spreadsheet = (new LiquidacionSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new LiquidacionRepository($connection))->search($search),
+            $this->repository()->search($search),
             date('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -338,7 +339,7 @@ class LiquidacionBienesServiciosController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $settlement = (new LiquidacionRepository($connection))->find($this->input('liquidacion'));
+        $settlement = $this->repository()->find($this->input('liquidacion'));
         if ($settlement === null) {
             http_response_code(404);
             die();
@@ -382,7 +383,9 @@ class LiquidacionBienesServiciosController extends Controller
 
     private function repository(): LiquidacionRepository
     {
-        return new LiquidacionRepository(Database::mysqli());
+        $connection = Database::mysqli();
+
+        return new LiquidacionRepository(Database::connection(), new LegacyNames($connection), new AuditLog($connection));
     }
 
     /**

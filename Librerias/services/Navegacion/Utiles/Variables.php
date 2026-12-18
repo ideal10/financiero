@@ -1052,7 +1052,7 @@
 						"comando"=>"TBL",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"teso-devolucion-comision-crear",
+						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.114",
@@ -1181,7 +1181,7 @@
 						"comando"=>"TBJ",
 						"orden"=>19,
 						"estado"=>1,
-						"ruta"=>"teso-superavit-ccpet",
+						"ruta"=>"tesoreria/recaudos/superavit/crear",
 					],
 					//DESACTIVA
 					[
@@ -1432,7 +1432,7 @@
 						"comando"=>"TPH",
 						"orden"=>8,
 						"estado"=>1,
-						"ruta"=>"teso-devolucion-comision-crear",
+						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.147",
@@ -1449,7 +1449,7 @@
 						"comando"=>"TPH",
 						"orden"=>8,
 						"estado"=>0,
-						"ruta"=>"teso-devolucion-comision-crear",
+						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.149",
@@ -1457,7 +1457,7 @@
 						"comando"=>"TPH",
 						"orden"=>8,
 						"estado"=>0,
-						"ruta"=>"teso-devolucion-comision-crear",
+						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.150",
@@ -1465,7 +1465,7 @@
 						"comando"=>"TPH",
 						"orden"=>8,
 						"estado"=>0,
-						"ruta"=>"teso-devolucion-comision-crear",
+						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.151",
