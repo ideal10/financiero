@@ -282,7 +282,7 @@
         <div class="d-flex flex-wrap">
             <div class="form-control w-15">
                 <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFechaReversion" @change="limpiarReversion()">
+                <input type="date" v-model="strFechaReversion" @change="cambiarFechaReversion()">
             </div>
             <div class="form-control w-15">
                 <label class="form-label">Vigencia:</label>

@@ -29,7 +29,10 @@ formulario; los tres se ofrecen a todos los usuarios, como antes:
 
   La pantalla muestra la fecha y quién solicita el CDP, su objeto (editable) y
   sus cuentas con el **saldo en la fecha del RP**. El valor de cada cuenta
-  empieza en todo su saldo y se puede bajar. Se escoge el tercero (doble clic
+  empieza en todo su saldo y se puede bajar. Si después se cambia la fecha, los
+  saldos se recalculan y el valor escrito en cada cuenta (con su reparto de CPC)
+  y el objeto se conservan mientras el nuevo saldo alcance; si no alcanza, la
+  cuenta vuelve a su saldo y la pantalla avisa cuáles se ajustaron. Se escoge el tercero (doble clic
   para buscarlo) y su cuenta bancaria. Si el tercero tiene comisiones (viáticos)
   sin legalizar, la pantalla avisa pero deja guardar, como antes. Si una cuenta
   del CDP no tiene CPC y su cuenta CCPET lo exige, **Agregar CPC** reparte su
@@ -38,7 +41,9 @@ formulario; los tres se ofrecen a todos los usuarios, como antes:
 - **401 · Reversar documento total.** Se escoge la fecha y el RP (doble clic
   para ver los RP del año con saldo). Se reversa todo el saldo de cada cuenta.
 - **402 · Reversar documento parcial.** Igual, pero el valor a reversar de cada
-  cuenta se escribe.
+  cuenta se escribe. Cambiar la fecha dentro del mismo año conserva el RP y los
+  valores escritos que quepan en el saldo; cambiarla a otro año limpia la
+  reversión.
 
 Al guardar se abre el RP en `ccp-rpVisualizar.php?is=<rp>&vig=<año>`.
 

@@ -240,10 +240,11 @@ const app = {
         // ---------- Crear ----------
 
         /** Balances depend on the date, so the CDP is read again; the year may change the number. */
+        /** Reloads the CDP's balances on the new date, keeping the values written that still fit. */
         async cambiarFecha() {
             this.getDatosIniciales();
             if (this.strCdp !== "") {
-                await this.getCdp();
+                await this.getCdp(true);
             }
         },
 
@@ -263,7 +264,15 @@ const app = {
             await this.getCdp();
         },
 
-        async getCdp() {
+        /**
+         * Loads the CDP with each line's balance on the RP's date. With keepValues (the
+         * date changed), a value written before, with its CPC split, and the purpose stay
+         * when the line's new balance allows it; a value over it goes back to the balance.
+         */
+        async getCdp(keepValues = false) {
+            const anterior = keepValues && this.objCdp
+                ? { valores: { ...this.objValores }, cpcs: Object.fromEntries(this.arrLineas.map((linea) => [linea.id, linea.cpcs])), objeto: this.strObjeto }
+                : null;
             this.objCdp = null;
             this.arrLineas = [];
             this.objValores = {};
@@ -283,6 +292,29 @@ const app = {
             this.arrLineas = objData.cdp.lines.map((linea) => ({ ...linea, cpcs: {} }));
             this.objValores = Object.fromEntries(objData.cdp.lines.map((linea) => [linea.id, String(Math.max(linea.balance, 0))]));
             this.strObjeto = objData.cdp.purpose;
+            if (anterior) {
+                this.conservarValores(anterior);
+            }
+        },
+
+        /** Puts back the values written before a date change that fit the new balances, and says which did not. */
+        conservarValores(anterior) {
+            const ajustadas = [];
+            this.arrLineas.forEach((linea) => {
+                if (!(linea.id in anterior.valores)) {
+                    return;
+                }
+                if (centavos(Number(anterior.valores[linea.id] || 0)) <= centavos(Math.max(linea.balance, 0))) {
+                    this.objValores[linea.id] = anterior.valores[linea.id];
+                    linea.cpcs = anterior.cpcs[linea.id] || {};
+                } else if (centavos(Number(anterior.valores[linea.id] || 0)) !== centavos(Math.max(linea.balance, 0))) {
+                    ajustadas.push(linea.account);
+                }
+            });
+            this.strObjeto = anterior.objeto;
+            if (ajustadas.length) {
+                this.alerta("Con la nueva fecha el saldo no alcanza para el valor escrito en " + ajustadas.join(", ") + ". Se dejó el saldo disponible.", "warning");
+            }
         },
 
         valorLinea(linea) {
@@ -377,7 +409,20 @@ const app = {
             await this.getRp();
         },
 
-        async getRp() {
+        /**
+         * A new reversal date of the same year keeps the RP and the values written that
+         * still fit its balances; another year clears the reversal.
+         */
+        async cambiarFechaReversion() {
+            if (!this.objRp || this.strFechaReversion.slice(0, 4) !== String(this.objRp.date).slice(0, 4)) {
+                this.limpiarReversion();
+                return;
+            }
+            await this.getRp(true);
+        },
+
+        async getRp(keepValues = false) {
+            const anteriores = keepValues ? { ...this.objValoresReversion } : {};
             const numero = this.strRpReversion;
             this.objRp = null;
             this.arrLineasReversion = [];
@@ -400,7 +445,11 @@ const app = {
             }
             this.objRp = objData.rp;
             this.arrLineasReversion = objData.rp.lines;
-            this.objValoresReversion = Object.fromEntries(objData.rp.lines.map((linea) => [linea.id, String(Math.max(linea.balance, 0))]));
+            this.objValoresReversion = Object.fromEntries(objData.rp.lines.map((linea) => {
+                const saldo = Math.max(linea.balance, 0);
+                const anterior = anteriores[linea.id];
+                return [linea.id, anterior !== undefined && centavos(Number(anterior || 0)) <= centavos(saldo) ? anterior : String(saldo)];
+            }));
         },
 
         validarValorReversion(linea) {
