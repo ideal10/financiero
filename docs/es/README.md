@@ -88,6 +88,9 @@ antes de cambiar la pantalla.
 [liquidacion-bienes-servicios.md](liquidacion-bienes-servicios.md),
 [devolucion-comision.md](devolucion-comision.md),
 [superavit.md](superavit.md),
+[retenciones-pago.md](retenciones-pago.md),
+[egresos.md](egresos.md),
+[notas-bancarias.md](notas-bancarias.md),
 [parametros-tesoreria.md](parametros-tesoreria.md).
 
 ### Presupuesto

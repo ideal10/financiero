@@ -603,7 +603,7 @@
                 foreach ($request as $e) {
                     $arrTercero = getTercero($e['tercero']);
                     array_push($arrData,[
-                        "url"=>URL.'/teso-girarchequesver-ccpet.php?idegre='.$e['id_egreso'],
+                        "url"=>URL.'/tesoreria/pagos/egresos/ver/'.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
                         "consecutivo"=>$e['id_egreso'],

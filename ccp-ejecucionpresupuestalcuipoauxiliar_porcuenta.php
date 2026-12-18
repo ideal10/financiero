@@ -62,7 +62,7 @@ ini_set('max_execution_time', 720);
 		}
 
 		function ir_egresos(numegreso) {
-			document.form2.action = "teso-girarchequesver-ccpet.php?idegre=" + numegreso;
+			document.form2.action = "tesoreria/pagos/egresos/ver/" + numegreso;
 			document.form2.target = "_BLANK";
 			document.form2.submit();
 			document.form2.action = "";

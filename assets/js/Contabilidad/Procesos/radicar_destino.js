@@ -528,7 +528,7 @@ const app = ({
         editarRetencion(item) {
             const idTeso = item ? (item.idretencion || item.id) : null;
             if (idTeso) {
-                window.open(base_url + "/teso-retencionesPagoEditar.php?id=" + idTeso, "_blank");
+                window.open(base_url + "/tesoreria/recursos/retenciones-pagos/editar/" + idTeso, "_blank");
             }
         },
 

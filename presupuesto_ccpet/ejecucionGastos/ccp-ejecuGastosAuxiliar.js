@@ -148,7 +148,7 @@ var app = new Vue({
                     break;
             
                     case 'Egreso':
-                        var x = "teso-girarchequesver-ccpet.php?idegre="+auxiliar[2];
+                        var x = "tesoreria/pagos/egresos/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

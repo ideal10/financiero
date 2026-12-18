@@ -465,7 +465,7 @@ date_default_timezone_set("America/Bogota");
 				</path>
 			</svg>
 		</button>
-		<button type="button" onclick="mypop=window.open('/financiero/teso-girarcheques-ccpet.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+		<button type="button" onclick="mypop=window.open('/financiero/teso-egresos-multicuenta-ccpet.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span class="group-hover:text-white">Duplicar pantalla</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path

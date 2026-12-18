@@ -13,6 +13,8 @@ use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoController;
 use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoNominaController;
 use App\Http\Controllers\Tesoreria\Pagos\DevolucionComisionController;
 use App\Http\Controllers\Tesoreria\Pagos\EgresoNomina\EgresoNominaController;
+use App\Http\Controllers\Tesoreria\Pagos\EgresosController;
+use App\Http\Controllers\Tesoreria\Pagos\NotasBancariasController;
 use App\Http\Controllers\Tesoreria\Pagos\Obligaciones\ObligacionesController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
 use App\Http\Controllers\Tesoreria\Predial\ReconocimientoLiquidacionController;
@@ -31,7 +33,28 @@ use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionIngresosInternos
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
 use App\Http\Controllers\Tesoreria\Recaudos\SuperavitController;
+use App\Http\Controllers\Tesoreria\Recursos\RetencionesPagoController;
 use Illuminate\Support\Facades\Route;
+
+/* Recursos */
+
+//Retenciones pagos
+Route::get('tesoreria/recursos/retenciones-pagos/buscar', [RetencionesPagoController::class, 'buscar']);
+Route::get('tesoreria/recursos/retenciones-pagos/crear', [RetencionesPagoController::class, 'crear']);
+Route::get('tesoreria/recursos/retenciones-pagos/ver/{codigo}', [RetencionesPagoController::class, 'ver']);
+Route::get('tesoreria/recursos/retenciones-pagos/editar/{codigo}', [RetencionesPagoController::class, 'editar']);
+Route::post('tesoreria/recursos/retenciones-pagos/busqueda', [RetencionesPagoController::class, 'getBusqueda']);
+Route::post('tesoreria/recursos/retenciones-pagos/estado', [RetencionesPagoController::class, 'cambiarEstado']);
+Route::post('tesoreria/recursos/retenciones-pagos/datos-iniciales', [RetencionesPagoController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recursos/retenciones-pagos/cuentas', [RetencionesPagoController::class, 'getCuentas']);
+Route::post('tesoreria/recursos/retenciones-pagos/cuenta', [RetencionesPagoController::class, 'getCuenta']);
+Route::post('tesoreria/recursos/retenciones-pagos/fuentes', [RetencionesPagoController::class, 'getFuentes']);
+Route::post('tesoreria/recursos/retenciones-pagos/clasificadoras', [RetencionesPagoController::class, 'getClasificadoras']);
+Route::post('tesoreria/recursos/retenciones-pagos/guardar', [RetencionesPagoController::class, 'guardar']);
+Route::post('tesoreria/recursos/retenciones-pagos/actualizar', [RetencionesPagoController::class, 'actualizar']);
+Route::post('tesoreria/recursos/retenciones-pagos/datos', [RetencionesPagoController::class, 'getDatos']);
+Route::post('tesoreria/recursos/retenciones-pagos/pdf', [RetencionesPagoController::class, 'pdf']);
+Route::post('tesoreria/recursos/retenciones-pagos/excel', [RetencionesPagoController::class, 'excel']);
 
 /* Pagos */
 
@@ -46,6 +69,39 @@ Route::post('tesoreria/pagos/devolucion-comision/anular', [DevolucionComisionCon
 Route::post('tesoreria/pagos/devolucion-comision/excel', [DevolucionComisionController::class, 'excel']);
 Route::post('tesoreria/pagos/devolucion-comision/datos', [DevolucionComisionController::class, 'getDatos']);
 Route::post('tesoreria/pagos/devolucion-comision/pdf', [DevolucionComisionController::class, 'pdf']);
+
+Route::get('tesoreria/pagos/egresos/crear', [EgresosController::class, 'crear']);
+Route::get('tesoreria/pagos/egresos/buscar', [EgresosController::class, 'buscar']);
+Route::get('tesoreria/pagos/egresos/ver/{numero}', [EgresosController::class, 'ver']);
+Route::get('tesoreria/pagos/egresos/editar/{numero}', [EgresosController::class, 'editar']);
+Route::post('tesoreria/pagos/egresos/datos-iniciales', [EgresosController::class, 'getDatosIniciales']);
+Route::post('tesoreria/pagos/egresos/ordenes', [EgresosController::class, 'getOrdenes']);
+Route::post('tesoreria/pagos/egresos/orden', [EgresosController::class, 'getOrden']);
+Route::post('tesoreria/pagos/egresos/cuentas', [EgresosController::class, 'getCuentas']);
+Route::post('tesoreria/pagos/egresos/cheque', [EgresosController::class, 'getCheque']);
+Route::post('tesoreria/pagos/egresos/guardar', [EgresosController::class, 'guardar']);
+Route::post('tesoreria/pagos/egresos/busqueda', [EgresosController::class, 'getBusqueda']);
+Route::post('tesoreria/pagos/egresos/anular', [EgresosController::class, 'anular']);
+Route::post('tesoreria/pagos/egresos/reversar', [EgresosController::class, 'reversar']);
+Route::post('tesoreria/pagos/egresos/actualizar', [EgresosController::class, 'actualizar']);
+Route::post('tesoreria/pagos/egresos/datos', [EgresosController::class, 'getDatos']);
+Route::post('tesoreria/pagos/egresos/pdf', [EgresosController::class, 'pdf']);
+Route::post('tesoreria/pagos/egresos/excel', [EgresosController::class, 'excel']);
+
+Route::get('tesoreria/pagos/notas-bancarias/crear', [NotasBancariasController::class, 'crear']);
+Route::get('tesoreria/pagos/notas-bancarias/buscar', [NotasBancariasController::class, 'buscar']);
+Route::get('tesoreria/pagos/notas-bancarias/ver/{numero}', [NotasBancariasController::class, 'ver']);
+Route::get('tesoreria/pagos/notas-bancarias/editar/{numero}', [NotasBancariasController::class, 'editar']);
+Route::post('tesoreria/pagos/notas-bancarias/datos-iniciales', [NotasBancariasController::class, 'getDatosIniciales']);
+Route::post('tesoreria/pagos/notas-bancarias/gastos', [NotasBancariasController::class, 'getGastos']);
+Route::post('tesoreria/pagos/notas-bancarias/cuenta', [NotasBancariasController::class, 'getCuenta']);
+Route::post('tesoreria/pagos/notas-bancarias/guardar', [NotasBancariasController::class, 'guardar']);
+Route::post('tesoreria/pagos/notas-bancarias/actualizar', [NotasBancariasController::class, 'actualizar']);
+Route::post('tesoreria/pagos/notas-bancarias/busqueda', [NotasBancariasController::class, 'getBusqueda']);
+Route::post('tesoreria/pagos/notas-bancarias/anular', [NotasBancariasController::class, 'anular']);
+Route::post('tesoreria/pagos/notas-bancarias/excel', [NotasBancariasController::class, 'excel']);
+Route::post('tesoreria/pagos/notas-bancarias/datos', [NotasBancariasController::class, 'getDatos']);
+Route::post('tesoreria/pagos/notas-bancarias/pdf', [NotasBancariasController::class, 'pdf']);
 
 Route::get('tesoreria/recaudos/superavit/crear', [SuperavitController::class, 'crear']);
 Route::get('tesoreria/recaudos/superavit/buscar', [SuperavitController::class, 'buscar']);

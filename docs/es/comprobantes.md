@@ -109,7 +109,7 @@ En Tesorería también pasan por la interfaz:
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |
 | `teso-editapagoterceros.php`, `teso-editapagotercerosvigant.php`, `teso-pagoterceros-editar.php` | Pago a terceros (12 y 15) |
 | `teso-recibocajabancover.php` (RETIRED) | Recibo de caja (5) |
-| `vue/tesoreria/teso-notasbancarias_new.php` | Notas bancarias (9) |
+| `Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder` | Notas bancarias (9) (ver [notas bancarias](notas-bancarias.md)) |
 | `Modelos/Tesoreria/Ica/RetencionesModel.php` | Retenciones ICA (43) |
 | `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | Reconocimiento de liquidaciones de predial (1) |
 | `Modelos/Tesoreria/Recaudos/LiquidacionesModel.php` | Liquidaciones de ingresos internos y transferencias (26 y 28); sin causación no queda comprobante |

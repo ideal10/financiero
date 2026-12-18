@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Modules\Tesoreria\Egreso;
+
+use Modules\Tesoreria\Egreso\FormaPago;
+use Modules\Tesoreria\Egreso\OrdenPorPagarLinea;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * What the disbursement screens read, as teso-girarcheques-ccpet.php and
+ * its pickers read it.
+ */
+final class EgresoCatalogTest extends TestCase
+{
+    use DisbursementTables;
+
+    public function test_the_payable_orders_are_active_without_an_active_disbursement_and_not_of_2017(): void
+    {
+        $con = $this->disbursementDatabase();
+        $con->query("INSERT INTO tesoegresos (id_egreso, id_orden, fecha, vigencia, estado, tipo_mov) VALUES (1, 51, '2026-03-01', '2026', 'N', '201')");
+
+        $this->assertSame(['51', '50'], array_column($this->catalog()->availableOrders(), 'number'));
+        $this->assertSame(['50'], array_column($this->catalog()->availableOrders('honorarios'), 'number'));
+        $this->assertSame(['51', '50'], array_column($this->catalog()->availableOrders('ana perez'), 'number'));
+
+        $con->query("UPDATE tesoegresos SET estado = 'S'");
+        $this->assertSame(['50'], array_column($this->catalog()->availableOrders(), 'number'));
+    }
+
+    public function test_an_order_carries_its_active_lines_with_the_account_it_credited_and_the_cost_center(): void
+    {
+        $this->disbursementDatabase();
+
+        $order = $this->catalog()->order('50');
+
+        $this->assertNotNull($order);
+        $this->assertSame(940.0, $order->netValue());
+        $this->assertSame('ANA PEREZ', $order->thirdPartyName);
+        $this->assertSame('AHORROS 555', $order->thirdPartyAccount);
+        $this->assertSame([
+            ['2.1.01', 'HONORARIOS', 'SGP', 'SERVICIOS PROFESIONALES', 600.0, '2401', '02'],
+            ['2.1.02', 'MATERIALES', 'RECURSOS PROPIOS', 'PINTURAS', 400.0, '2402', '03'],
+        ], array_map(fn (OrdenPorPagarLinea $line): array => [$line->account, $line->accountName, $line->sourceName, $line->productServiceName, $line->value, $line->debitAccount, $line->costCenter], $order->lines));
+    }
+
+    public function test_an_order_carries_every_withholding_with_its_lines_and_own_budget_lines(): void
+    {
+        $con = $this->disbursementDatabase();
+        $con->query("UPDATE tesoordenpago_retenciones SET estado = 'N' WHERE id_retencion = '2'");
+
+        $order = $this->catalog()->order('50');
+
+        $this->assertSame(['01', '02'], array_map(fn ($w) => $w->code, $order->withholdings));
+        $this->assertSame([50.0, 50.0], $order->withholdings[0]->splits);
+        $this->assertSame(['1.1.01', '1.1.02'], array_column($order->withholdings[0]->budgetLines, 'account'));
+        $this->assertTrue($order->withholdings[1]->isForThirdParties);
+        $this->assertSame(['01'], array_column($order->toArray()['withholdings'], 'code'));
+    }
+
+    public function test_paid_orders_and_others_are_not_payable(): void
+    {
+        $this->disbursementDatabase();
+
+        $this->assertNull($this->catalog()->order('52'));
+        $this->assertNull($this->catalog()->order('99'));
+        $this->assertNotNull($this->catalog()->order('52', payableOnly: false));
+        $this->assertTrue($this->catalog()->order('51')->isPaidThroughMedium());
+    }
+
+    public function test_cheques_draw_on_active_current_accounts_and_transfers_on_any_active_account(): void
+    {
+        $this->disbursementDatabase();
+
+        $this->assertSame(['123-45'], array_column($this->catalog()->bankAccounts(FormaPago::CHEQUE), 'number'));
+        $this->assertSame(['123-45', '678'], array_column($this->catalog()->bankAccounts(FormaPago::TRANSFER), 'number'));
+        $this->assertNull($this->catalog()->bankAccount('678', FormaPago::CHEQUE));
+        $this->assertSame('111006', $this->catalog()->bankAccount('678', FormaPago::TRANSFER)['account']);
+    }
+
+    public function test_a_transfer_is_limited_to_the_banks_tied_to_the_orders_sources_when_any_is(): void
+    {
+        $con = $this->disbursementDatabase();
+        $con->query("INSERT INTO teso_banco_fuente (banco, fuente) VALUES ('111006', '1.2.1')");
+
+        $this->assertSame(['678'], array_column($this->catalog()->bankAccounts(FormaPago::TRANSFER, ['1.2.1']), 'number'));
+        $this->assertSame(['123-45', '678'], array_column($this->catalog()->bankAccounts(FormaPago::TRANSFER, ['9.9']), 'number'));
+    }
+
+    public function test_the_proposed_cheque_is_the_first_unused_in_text_order(): void
+    {
+        $this->disbursementDatabase();
+
+        $this->assertSame('10', $this->catalog()->nextCheque('123-45'));
+    }
+
+    public function test_settings_mediums_and_cash(): void
+    {
+        $this->disbursementDatabase('2');
+
+        $this->assertSame('2', $this->catalog()->withholdingAccounting());
+        $this->assertFalse($this->catalog()->roundsToThousands());
+        $this->assertSame(['1'], array_column($this->catalog()->paymentMediums(), 'id'));
+        $this->assertSame(['account' => '110501', 'name' => 'CAJA GENERAL'], $this->catalog()->cashAccount());
+    }
+}

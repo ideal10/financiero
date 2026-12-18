@@ -899,7 +899,7 @@
 						"comando"=>"TRB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-retencionesPagoBuscar",
+						"ruta"=>"tesoreria/recursos/retenciones-pagos/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.88",
@@ -1383,7 +1383,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.141",
@@ -1408,7 +1408,7 @@
 						"comando"=>"TPE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"teso-notasbancarias_new",
+						"ruta"=>"tesoreria/pagos/notas-bancarias/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.144",
@@ -1488,7 +1488,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.154",
@@ -1496,7 +1496,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.155",
@@ -1504,7 +1504,7 @@
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-girarcheques-ccpet",
+						"ruta"=>"tesoreria/pagos/egresos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.156",
@@ -1528,7 +1528,7 @@
 						"comando"=>"TPE",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"teso-notasbancarias_new",
+						"ruta"=>"tesoreria/pagos/notas-bancarias/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.159",

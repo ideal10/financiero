@@ -18,6 +18,13 @@ const estados = {
     N: { texto: "Anulado", clase: "badge-danger" },
 };
 
+/** Y-m-d of a date in the browser's local time (toISOString() would shift it to UTC). */
+const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const hoy = new Date();
+/** Searches start on this year: from January 1 to today. */
+const fechaInicialBusqueda = `${hoy.getFullYear()}-01-01`;
+const fechaFinalBusqueda = fechaLocal(hoy);
+
 const app = {
     data() {
         return {
@@ -35,11 +42,11 @@ const app = {
             strModal: "",
             strBuscarModal: "",
 
-            // Buscar: as the legacy screen, it lists every refund on opening.
+            // Buscar: on opening it lists the refunds of this year (January 1 to today).
             objBuscar: {
                 texto: "",
-                fecha_inicial: "",
-                fecha_final: "",
+                fecha_inicial: fechaInicialBusqueda,
+                fecha_final: fechaFinalBusqueda,
             },
             strPorPagina: "25",
             objBuscado: null,
