@@ -146,7 +146,7 @@ class RpBasicoController extends Controller
         $this->requirePermission('r', json: true);
         $input = $this->validate($_POST, ['keyword' => 'nullable|string']);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($input['keyword'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search((string) ($input['keyword'] ?? ''))]);
     }
 
     /**
