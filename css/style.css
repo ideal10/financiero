@@ -727,16 +727,18 @@ li.is-selected > .menu-search-star svg,
 }
 /*
  * The toolbar of the new screens (Nuevo, Guardar, Buscar…) stays at the top
- * while the page scrolls (.content-display is what scrolls). Its wrapper
- * takes the body colour so the content does not show through the toolbar's
- * margins; it sits under the modals (500) and their backdrops (90).
+ * while the page scrolls (.content-display is what scrolls). Only the bar
+ * shows: its wrapper has no background and lets clicks through its margins
+ * to the content below. It sits under the modals (500) and their backdrops (90).
  */
 .content-display > div:has(> #newNavStyle){
     position: sticky;
     top: 0;
     z-index: 40;
-    background-color: var(--color-body);
-    padding-bottom: 0.25rem;
+    pointer-events: none;
+}
+.content-display > div > #newNavStyle{
+    pointer-events: auto;
 }
 
 /*
