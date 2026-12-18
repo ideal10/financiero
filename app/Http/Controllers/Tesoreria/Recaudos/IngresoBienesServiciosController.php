@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
@@ -218,7 +219,7 @@ class IngresoBienesServiciosController extends Controller
         $spreadsheet = (new IngresoSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new IngresoRepository($connection))->search($search),
+            $this->repository()->search($search),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -260,7 +261,7 @@ class IngresoBienesServiciosController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $receipt = (new IngresoRepository($connection))->find($this->input('recibo'));
+        $receipt = $this->repository()->find($this->input('recibo'));
         if ($receipt === null) {
             http_response_code(404);
             die();
@@ -299,7 +300,7 @@ class IngresoBienesServiciosController extends Controller
 
     private function repository(): IngresoRepository
     {
-        return new IngresoRepository(Database::mysqli());
+        return new IngresoRepository(Database::connection(), new LegacyNames(Database::mysqli()));
     }
 
     /**
