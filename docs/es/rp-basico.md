@@ -45,7 +45,8 @@ formulario; los tres se ofrecen a todos los usuarios, como antes:
   valores escritos que quepan en el saldo; cambiarla a otro año limpia la
   reversión.
 
-Al guardar se abre el RP en `ccp-rpVisualizar.php?is=<rp>&vig=<año>`.
+Al guardar se abre el RP en `/presupuesto/procesos/registro-presupuestal/ver/<rp>?vigencia=<año>`
+(ver [rp-ver.md](rp-ver.md)).
 
 **Permisos:** la opción del menú es `presupuesto/procesos/registro-presupuestal/menu`,
 la misma de la página legacy. Para abrir la pantalla y guardar se necesita `w`,
@@ -137,9 +138,10 @@ reversar piden el permiso `w`; el resto, `r`. Las fechas van en d/m/Y.
 
 ## Enlaces viejos
 
-- `ccp-rpbasico.php` (RETIRED) redirige a la pantalla nueva. Los botones
-  "nuevo" de `ccp-rpVisualizar.php`, `ccp-rrp-buscar.php` y `ccp-buscarrp.php`
-  siguen apuntando a la página vieja y llegan por esa redirección.
+- `ccp-rpbasico.php` (RETIRED) redirige a la pantalla nueva. El botón "nuevo"
+  de `ccp-buscarrp.php` sigue apuntando a la página vieja y llega por esa
+  redirección. El de ver RP abre la pantalla nueva, y el de buscar RP abre el
+  menú del registro presupuestal.
 - `vue/presupuesto_ccp/ccp-rpbasico.js` (RETIRED) ya no lo carga nadie.
 - `vue/presupuesto_ccp/ccp-rppbasico.php` (RETIRED) responde 410: sus otros
   clientes, el CDP básico y el CDP desde solicitud, ya se habían migrado.
@@ -271,6 +273,11 @@ cuáles corregir.
 14. **Una orden de pago de comisión con valor 0 no cuenta como pendiente.** En
     el legacy la división por cero hacía fallar el aviso, y el RP no se
     guardaba.
+15. **Aviso de cambios sin guardar.** Una etiqueta junto al tipo de
+    movimiento dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+    cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
+    confirmar antes de salir de la página (cerrar, recargar, el menú o los
+    botones Nuevo, Buscar y Atrás). El legacy no avisaba.
 
 ## Pendiente: saldo del CDP con reparto de CPC
 

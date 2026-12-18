@@ -68,7 +68,7 @@ class RpBasicoController extends Controller
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.'/ccp-rrp-buscar.php'],
+            'buscar' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/registro-presupuestal/buscar'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'atras' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/registro-presupuestal/menu'],
         ];
@@ -146,7 +146,7 @@ class RpBasicoController extends Controller
         $this->requirePermission('r', json: true);
         $input = $this->validate($_POST, ['keyword' => 'nullable|string']);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($input['keyword'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search((string) ($input['keyword'] ?? ''))]);
     }
 
     /**

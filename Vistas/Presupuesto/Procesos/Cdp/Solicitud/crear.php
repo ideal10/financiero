@@ -66,6 +66,9 @@
                 <option v-for="tipo in arrTiposMovimiento" :key="tipo.code" :value="tipo.code">{{ tipo.code }} - {{ tipo.name }}</option>
             </select>
         </div>
+        <div class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
+            <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+        </div>
     </div>
 
     <!-- Crear (201) desde una solicitud -->

@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Buscar RP now lives at
+ * presupuesto/procesos/registro-presupuestal/buscar
+ * (app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php,
+ * Modules\Presupuesto\Rp\BusquedaRpQuery), which lists, opens and exports
+ * the same RPs (annulling moved to the RP view, AnulacionRpRecorder). This
+ * page only forwards old links there; the code below is kept only as a
+ * record.
+ */
+header('Location: presupuesto/procesos/registro-presupuestal/buscar');
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

@@ -1,3 +1,8 @@
+/*
+ * RETIRED: nothing loads this file since the plan-*SolicitudCdp.php pages
+ * forward to presupuesto/procesos/solicitud-cdp/* (assets/js/Presupuesto/Procesos/SolicitudCdp/).
+ * Kept only as a record.
+ */
 const URL = "planeacion/solicitudCdp/controllers/cdp_controller.php";
 const URLEXCEL = "plan-solicitudCdpExcel.php";
 const URLPDF = "solicitudCdpPdf.php";

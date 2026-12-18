@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Presupuesto\Procesos\Cdp;
 
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use DateTimeImmutable;
+use DateTimeZone;
 use Modules\Contabilidad\VigenciaUsuario;
 use Modules\Presupuesto\Cdp\AnulacionCdpRecorder;
 use Modules\Presupuesto\Cdp\BusquedaCdpFilters;
 use Modules\Presupuesto\Cdp\BusquedaCdpQuery;
+use Modules\Presupuesto\Cdp\BusquedaCdpSpreadsheet;
 use Modules\Presupuesto\Cdp\CdpCompletoRecorder;
 use Modules\Presupuesto\Cdp\CdpEncontrado;
 use Modules\Presupuesto\Cdp\CdpRepository;
@@ -15,14 +20,15 @@ use Modules\Presupuesto\Cdp\EdicionCdp;
 use Modules\Presupuesto\Cdp\EdicionCdpRecorder;
 use Modules\Presupuesto\Cdp\InvalidCdpBasico;
 use Modules\Presupuesto\Cdp\VigenciaFutura;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Presupuesto > CDP: searches the CDPs and annuls one (replaces
+ * Presupuesto > CDP: searches the CDPs and exports them to Excel (replaces
  * ccp-cdp-buscar.php), and shows a CDP movement (201, 401, 402), lets users
- * change its date, requester and purpose and the CDP's future years, and
- * prints it (replaces ccp-cdpVisualizar.php). The logic lives in
+ * change its date, requester and purpose and the CDP's future years, annul
+ * it, and prints it (replaces ccp-cdpVisualizar.php). The logic lives in
  * Modules\Presupuesto\Cdp. The PDF is still printed by cdpPdf.php or
- * ccp-cdpPdf.php, and the search export by
+ * ccp-cdpPdf.php, and the search PDF by
  * presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php,
  * which read the fields the legacy forms posted.
  */
@@ -64,7 +70,6 @@ class CdpController extends Controller
         $data['titulo_pagina'] = 'Certificados de disponibilidad presupuestal';
         $data['nombre_tipo_pagina'] = 'Buscar';
         $data['tipo_pagina'] = 3;
-        $data['puede_anular'] = (bool) checkPermiso('d', self::OPTION);
         $data['vue'] = true;
         $data['js'] = 'Presupuesto/Procesos/Cdp/cdp_buscar.js';
         $this->view->getView($this, 'Presupuesto/Procesos/Cdp/buscar', $data, true);
@@ -91,6 +96,26 @@ class CdpController extends Controller
             'total' => $result['total'],
             'paginas' => $filters->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $filters->perPage)),
         ]);
+    }
+
+    /**
+     * POST the filters (see BusquedaCdpFilters::fromInput()): the Excel of
+     * every CDP they find, not only the page on screen.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $filters = BusquedaCdpFilters::fromInput([...$_POST, 'per_page' => '']);
+        $rows = (new BusquedaCdpQuery(Database::connection()))->search($filters)['rows'];
+        $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
+        $spreadsheet = (new BusquedaCdpSpreadsheet(Issuer::current(Database::mysqli()), $filters, $rows, $generatedAt, Branding::logoPath()))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.BusquedaCdpSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /**
@@ -137,6 +162,7 @@ class CdpController extends Controller
             'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number.'?vigencia='.$fiscalYear],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'anular' => ['mostrar' => (bool) checkPermiso('d', self::OPTION), 'funcion' => 'anular()'],
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
         ];
         $data['titulo_pagina'] = 'Certificado de disponibilidad presupuestal';
@@ -151,7 +177,8 @@ class CdpController extends Controller
 
     /**
      * POST fiscal_year, cdp, movement_type: the movement as the screen shows
-     * it, the movements the CDP has and the last number of its type.
+     * it, the movements the CDP has, the last number of its type and, for
+     * whoever may annul, why the CDP cannot be annulled (null when it can).
      */
     public function getDatos(): void
     {
@@ -183,6 +210,7 @@ class CdpController extends Controller
             'letras' => convertir($cdp['total']),
             'pdf' => $repository->printsCertificate() ? 'cdpPdf.php' : 'ccp-cdpPdf.php',
             'puede_guardar' => (bool) checkPermiso('w', self::OPTION),
+            'anulacion' => $this->annulment($input['fiscal_year'], $number),
         ]);
     }
 
@@ -201,6 +229,22 @@ class CdpController extends Controller
         }
 
         $this->respond(['status' => true, 'msg' => "Se actualizó con éxito el CDP Nº {$edit->number}"]);
+    }
+
+    /**
+     * For whoever may annul: whether the CDP can be annulled and, if not, why.
+     *
+     * @return array{posible: bool, motivo: string}|null
+     */
+    private function annulment(string $fiscalYear, int $number): ?array
+    {
+        if (! checkPermiso('d', self::OPTION)) {
+            return null;
+        }
+        $db = Database::connection();
+        $refusal = (new AnulacionCdpRecorder($db, new BusquedaCdpQuery($db)))->refusal($fiscalYear, $number);
+
+        return ['posible' => $refusal === null, 'motivo' => $refusal ?? ''];
     }
 
     private function requirePermission(string $permission, bool $json = false): void
