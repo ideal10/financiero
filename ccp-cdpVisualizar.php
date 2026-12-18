@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Presupuesto > CDP (ver) now lives at
+ * presupuesto/procesos/cdp/ver/{consecutivo}?vigencia=
+ * (app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php,
+ * Modules\Presupuesto\Cdp\CdpRepository and EdicionCdpRecorder), which shows,
+ * edits and prints the same CDP movements. This page only forwards old links
+ * and bookmarks there, keeping ?is= as the number and ?vig= as the year; the
+ * code below is kept only as a record.
+ */
+$number = (int) ($_GET['is'] ?? 0);
+$fiscalYear = preg_match('/^\d{4}$/', (string) ($_GET['vig'] ?? '')) === 1 ? (string) $_GET['vig'] : '';
+header('Location: '.($number > 0 ? "presupuesto/procesos/cdp/ver/{$number}".($fiscalYear !== '' ? "?vigencia={$fiscalYear}" : '') : 'ccp-cdp-buscar.php'));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

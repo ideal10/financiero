@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Gestión CDP (the menu of the CDP screens) now lives
+ * at presupuesto/procesos/cdp/menu
+ * (app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpMenuController.php). This
+ * page only forwards the menu option, old links and bookmarks there; the code
+ * below is kept only as a record. The option keeps the route ccp-gestioncdp,
+ * which carries the permissions of every CDP screen.
+ */
+header('Location: presupuesto/procesos/cdp/menu');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -73,7 +85,7 @@ date_default_timezone_set("America/Bogota");
             <tr>
                 <td class='saludo1' width='70%'>
                     <ol id="lista2">
-                        <li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
+                        <li onClick="location.href='<?= URL ?>/presupuesto/procesos/cdp/basico/crear'" style="cursor:pointer">CDP B&aacute;sico</li>
                         <li onClick="location.href='ccp-solicitudcdp.php'" style="cursor:pointer">Certificado de Disponibilidad Presupuestal</li>
                         <!-- <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina</li> -->
                         <li onClick="location.href='<?= URL ?>/presupuesto/procesos/cdp/nomina/crear'" style="cursor:pointer">CDP N&oacute;mina V2</li>

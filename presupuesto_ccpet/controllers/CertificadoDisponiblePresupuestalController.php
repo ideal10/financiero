@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: the CDP search and annulment of ccp-cdp-buscar.php moved to
+ * presupuesto/procesos/cdp/busqueda and presupuesto/procesos/cdp/anular
+ * (CdpController, Modules\Presupuesto\Cdp\BusquedaCdpQuery,
+ * CdpCompletoRecorder, AnulacionCdpRecorder). Nothing posts here any more, so
+ * it answers 410 Gone; the code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
  require_once '../../Librerias/core/Helpers.php';
  require_once '../models/CertificadoDisponiblePresupuestalModel.php';
 

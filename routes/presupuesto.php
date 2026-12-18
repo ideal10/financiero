@@ -6,12 +6,17 @@ use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasIngresosController;
 use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpBasicoController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpMenuController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpSolicitudController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\CrearRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\GastosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\IngresosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\InversionInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionesController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
@@ -22,12 +27,62 @@ use Illuminate\Support\Facades\Route;
 
 /* Procesos */
 
+//Gestion cdp
+Route::get('presupuesto/procesos/cdp/menu', [CdpMenuController::class, 'menu']);
+
+//Buscar cdp
+Route::get('presupuesto/procesos/cdp/buscar', [CdpController::class, 'buscar']);
+Route::post('presupuesto/procesos/cdp/busqueda', [CdpController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/cdp/anular', [CdpController::class, 'anular']);
+
+//Ver cdp
+Route::get('presupuesto/procesos/cdp/ver/{consecutivo}', [CdpController::class, 'ver']);
+Route::post('presupuesto/procesos/cdp/datos', [CdpController::class, 'getDatos']);
+Route::post('presupuesto/procesos/cdp/guardar', [CdpController::class, 'guardar']);
+
+//Cdp basico
+Route::get('presupuesto/procesos/cdp/basico/crear', [CdpBasicoController::class, 'crear']);
+Route::post('presupuesto/procesos/cdp/basico/datos-iniciales', [CdpBasicoController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/cdp/basico/consecutivo', [CdpBasicoController::class, 'getConsecutivo']);
+Route::post('presupuesto/procesos/cdp/basico/cuentas', [CdpBasicoController::class, 'getCuentas']);
+Route::post('presupuesto/procesos/cdp/basico/cuenta', [CdpBasicoController::class, 'getCuenta']);
+Route::post('presupuesto/procesos/cdp/basico/fuentes', [CdpBasicoController::class, 'getFuentes']);
+Route::post('presupuesto/procesos/cdp/basico/nombre', [CdpBasicoController::class, 'getNombre']);
+Route::post('presupuesto/procesos/cdp/basico/listado', [CdpBasicoController::class, 'getListado']);
+Route::post('presupuesto/procesos/cdp/basico/cpc', [CdpBasicoController::class, 'getCpc']);
+Route::post('presupuesto/procesos/cdp/basico/saldo-rubro', [CdpBasicoController::class, 'getSaldoRubro']);
+Route::post('presupuesto/procesos/cdp/basico/cdps-reversibles', [CdpBasicoController::class, 'getCdpsReversibles']);
+Route::post('presupuesto/procesos/cdp/basico/cdp', [CdpBasicoController::class, 'getCdp']);
+Route::post('presupuesto/procesos/cdp/basico/guardar', [CdpBasicoController::class, 'guardar']);
+Route::post('presupuesto/procesos/cdp/basico/reversar', [CdpBasicoController::class, 'reversar']);
+
+//Cdp desde solicitud
+Route::get('presupuesto/procesos/cdp/solicitud/crear', [CdpSolicitudController::class, 'crear']);
+Route::post('presupuesto/procesos/cdp/solicitud/datos-iniciales', [CdpSolicitudController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/cdp/solicitud/solicitudes', [CdpSolicitudController::class, 'getSolicitudes']);
+Route::post('presupuesto/procesos/cdp/solicitud/solicitud', [CdpSolicitudController::class, 'getSolicitud']);
+Route::post('presupuesto/procesos/cdp/solicitud/guardar', [CdpSolicitudController::class, 'guardar']);
+Route::post('presupuesto/procesos/cdp/solicitud/reversar', [CdpSolicitudController::class, 'reversar']);
 //Cdp nomina
 Route::any('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
 
 //Rp
 Route::any('presupuesto/procesos/registro-presupuestal/menu', [RegistroPresupuestalController::class, 'menu']);
 Route::any('presupuesto/procesos/registro-presupuestal/nomina-crear', [RegistroPresupuestalController::class, 'crearNomina']);
+
+// RP básico
+Route::get('presupuesto/procesos/registro-presupuestal/basico/crear', [RpBasicoController::class, 'crear']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/datos-iniciales', [RpBasicoController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/cdps', [RpBasicoController::class, 'getCdps']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/cdp', [RpBasicoController::class, 'getCdp']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/contratos', [RpBasicoController::class, 'getContratos']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/terceros', [RpBasicoController::class, 'getTerceros']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/tercero', [RpBasicoController::class, 'getTercero']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/cpc', [RpBasicoController::class, 'getCpc']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/rps', [RpBasicoController::class, 'getRps']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/rp', [RpBasicoController::class, 'getRp']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/guardar', [RpBasicoController::class, 'guardar']);
+Route::post('presupuesto/procesos/registro-presupuestal/basico/reversar', [RpBasicoController::class, 'reversar']);
 
 //Captura presupuesto inicial
 Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);

@@ -1,3 +1,8 @@
+/**
+ * RETIRED: nothing loads this file since ccp-cdp-buscar.php forwards to
+ * presupuesto/procesos/cdp/buscar (assets/js/Presupuesto/Procesos/Cdp/cdp_buscar.js).
+ * Kept only as a record.
+ */
 const URL ='presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalController.php';
 const URLEXPORT = 'presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php';
 

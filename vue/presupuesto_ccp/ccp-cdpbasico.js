@@ -1,3 +1,8 @@
+/*
+ * RETIRED: nothing loads this file since ccp-cdpbasico.php forwards to
+ * presupuesto/procesos/cdp/basico/crear (assets/js/Presupuesto/Procesos/Cdp/cdp_basico.js).
+ * Kept only as a record.
+ */
 import { divideRubro } from "../../funciones.js";
 
 var app = new Vue({

@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: Presupuesto > Buscar CDP now lives at presupuesto/procesos/cdp/buscar
+ * (app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php,
+ * Modules\Presupuesto\Cdp\BusquedaCdpQuery, CdpCompletoRecorder and
+ * AnulacionCdpRecorder), which lists, opens, annuls and exports the same CDPs.
+ * This page only forwards old links and menu entries there; the code below is
+ * kept only as a record.
+ */
+header('Location: presupuesto/procesos/cdp/buscar');
+exit;
+?>
+<?php
 
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
