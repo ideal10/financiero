@@ -38,7 +38,7 @@ class CdpMenuController extends Controller
         }
 
         $data['botones'] = [
-            'buscar' => ['mostrar' => true, 'url' => URL.'/ccp-cdp-buscar.php'],
+            'buscar' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/cdp/buscar'],
             'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::MENU_URL],
         ];

@@ -8,9 +8,10 @@ use Illuminate\Database\Connection;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * A throwaway database with the tables the CDP básico and CDP screens read
- * and write, with the columns of production (taken from a tenant copy, keys
- * left out), and helpers to seed them.
+ * A throwaway database with the tables the CDP básico, CDP and CDP search
+ * screens read and write, with the columns of production (taken from a
+ * tenant copy, keys left out; `plan_solicitud_cdp` keeps only the columns
+ * the annulment touches), and helpers to seed them.
  */
 trait CdpBasicoDatabase
 {
@@ -44,6 +45,9 @@ trait CdpBasicoDatabase
         'ccpetproductos' => "CREATE TABLE `ccpetproductos` ( `id` int(11) NOT NULL AUTO_INCREMENT, `cod_producto` varchar(10) NOT NULL, `producto` varchar(200) NOT NULL, `descripcion` varchar(500) NOT NULL, `medio_a_traves` varchar(100) NOT NULL, `codigo_indicador` varchar(11) NOT NULL, `indicador_producto` varchar(200) NOT NULL, `unidad_medida` varchar(30) NOT NULL, `indicador_principal` varchar(2) NOT NULL, `version` int(2) NOT NULL, `concuipom1` varchar(10) NOT NULL, `concuipom2` varchar(10) NOT NULL, PRIMARY KEY (`id`) )",
         'configbasica' => "CREATE TABLE `configbasica` ( `nit` varchar(30) NOT NULL DEFAULT '', `restriccion_fechas` varchar(2) NOT NULL DEFAULT 'S', `version` int(11) NOT NULL DEFAULT 1 )",
         'ccpetcdp_vigencias_futuras' => "CREATE TABLE `ccpetcdp_vigencias_futuras` ( `id` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(4) NOT NULL, `consvigencia` int(11) NOT NULL, `num_acuerdo` varchar(30) NOT NULL, `objeto` varchar(500) NOT NULL, PRIMARY KEY (`id`) )",
+        'hum_nom_cdp_rp' => "CREATE TABLE `hum_nom_cdp_rp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `nomina` int(11) NOT NULL, `cdp` int(11) NOT NULL, `rp` int(11) NOT NULL, `codaprobado` double NOT NULL, `vigencia` int(4) NOT NULL, `estado` varchar(2) NOT NULL, `solicitud` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`) )",
+        'ccpet_solicitud_cdp' => "CREATE TABLE `ccpet_solicitud_cdp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `id_solicitud_cdp` int(11) NOT NULL, `vigencia` varchar(4) NOT NULL, `consecutivo` int(11) NOT NULL, PRIMARY KEY (`id`) )",
+        'plan_solicitud_cdp' => "CREATE TABLE `plan_solicitud_cdp` ( `id` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(4) NOT NULL, `consecutivo` int(11) NOT NULL, `estado` char(1) NOT NULL, PRIMARY KEY (`id`) )",
         'ccpetcdp_vigencias_futuras_det' => "CREATE TABLE `ccpetcdp_vigencias_futuras_det` ( `id` int(11) NOT NULL AUTO_INCREMENT, `idccpetcdp_vigencia_futura` int(11) NOT NULL, `vigencia` varchar(4) NOT NULL, `sector` varchar(100) NOT NULL, `fuente` varchar(100) NOT NULL, `proyecto` varchar(500) NOT NULL, `valor` double(20,2) NOT NULL, PRIMARY KEY (`id`) )",
     ];
 

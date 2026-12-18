@@ -57,7 +57,7 @@ class CdpBasicoController extends Controller
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'guardar' => ['mostrar' => $canWrite, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.'/ccp-cdp-buscar.php'],
+            'buscar' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/cdp/buscar'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'atras' => ['mostrar' => true, 'url' => URL.'/presupuesto/procesos/cdp/menu'],
         ];

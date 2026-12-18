@@ -61,7 +61,8 @@ toma la del usuario, como antes.
 ## Enlaces viejos
 
 `ccp-cdpVisualizar.php?is=<número>&vig=<año>` (RETIRED) redirige a la pantalla
-nueva. Sin número va a la búsqueda de CDP (`ccp-cdp-buscar.php`).
+nueva. Sin número va a la búsqueda de CDP
+([cdp-buscar.md](cdp-buscar.md)).
 
 ## Cómo se verificó contra la página legacy
 

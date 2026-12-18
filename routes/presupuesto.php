@@ -28,6 +28,11 @@ use Illuminate\Support\Facades\Route;
 //Gestion cdp
 Route::get('presupuesto/procesos/cdp/menu', [CdpMenuController::class, 'menu']);
 
+//Buscar cdp
+Route::get('presupuesto/procesos/cdp/buscar', [CdpController::class, 'buscar']);
+Route::post('presupuesto/procesos/cdp/busqueda', [CdpController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/cdp/anular', [CdpController::class, 'anular']);
+
 //Ver cdp
 Route::get('presupuesto/procesos/cdp/ver/{consecutivo}', [CdpController::class, 'ver']);
 Route::post('presupuesto/procesos/cdp/datos', [CdpController::class, 'getDatos']);
