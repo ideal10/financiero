@@ -8,11 +8,11 @@
             <label class="form-label">Concepto:</label>
             <input type="search" v-model="objBuscar.texto" @keyup.enter="getBusqueda(1)">
         </div>
-        <div class="form-control" style="flex: 0 0 16%;">
+        <div class="form-control" style="flex: 0 0 9.5rem;">
             <label class="form-label text-nowrap">Fecha inicial:</label>
             <input type="date" v-model="objBuscar.fecha_inicial">
         </div>
-        <div class="form-control" style="flex: 0 0 16%;">
+        <div class="form-control" style="flex: 0 0 9.5rem;">
             <label class="form-label text-nowrap">Fecha final:</label>
             <input type="date" v-model="objBuscar.fecha_final">
         </div>
