@@ -166,7 +166,7 @@ class RecaudoPorClasificarController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search($this->input('buscar'))]);
     }
 
     /**

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\AuxiliarCuentas;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
 
 /**
  * Builds the Auxiliar de varias cuentas report the way the legacy screen
@@ -38,40 +39,32 @@ final class AuxiliarCuentasCalculator
     /** @var array<string, array{name: string, code: string, category: string}> */
     private array $voucherTypes = [];
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($entity);
     }
 
     public function calculate(AuxiliarCuentasCriteria $criteria): AuxiliarCuentasResult
     {
         $costCenter = '%'.$criteria->costCenter.'%';
         $reversals = $this->reversedDocuments($criteria);
-        $placeholders = implode(', ', array_fill(0, count($reversals), '?'));
-        [$otherEntitiesFilter, $otherEntities] = $criteria->consolidated ? ['', []] : $this->otherEntitiesFilter('comprobante_det');
-        $consolidatedFilter = $criteria->consolidated ? '' : 'AND comprobante_det.tipo_comp <> 19';
 
-        $accounts = array_map(
-            fn (array $row): string => (string) $row['cuenta'],
-            Query::select(
-                $this->entity,
-                "SELECT comprobante_det.cuenta, SUM(comprobante_det.valdebito), SUM(comprobante_det.valcredito)
-                   FROM comprobante_cab, comprobante_det
-                  WHERE comprobante_det.cuenta BETWEEN ? AND ? AND (LENGTH(comprobante_det.cuenta) = 9 OR LENGTH(comprobante_det.cuenta) = 10)
-                    AND comprobante_cab.fecha BETWEEN '' AND ?
-                    AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                    AND comprobante_cab.tipo_comp <> '102' AND comprobante_cab.tipo_comp <> '100' AND comprobante_cab.tipo_comp <> '101'
-                    AND comprobante_cab.tipo_comp <> '103' AND comprobante_cab.tipo_comp <> '104'
-                    AND comprobante_cab.estado = '1' AND comprobante_det.id_comp NOT IN ({$placeholders})
-                    {$consolidatedFilter} {$otherEntitiesFilter}
-                    AND comprobante_det.centrocosto LIKE ? AND comprobante_det.cuenta != ''
-                  GROUP BY comprobante_det.cuenta
-                  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-                [$criteria->accountFrom, $criteria->accountTo, $criteria->dateTo, ...$reversals, ...$otherEntities, $costCenter],
-            ),
-        );
+        $query = $this->vouchers()
+            ->select('det.cuenta')
+            ->selectRaw('SUM(det.valdebito), SUM(det.valcredito)')
+            ->whereBetween('det.cuenta', [$criteria->accountFrom, $criteria->accountTo])
+            ->where(fn (Builder $length): Builder => $length->whereRaw('LENGTH(det.cuenta) = 9')->orWhereRaw('LENGTH(det.cuenta) = 10'))
+            ->whereBetween('cab.fecha', ['', $criteria->dateTo])
+            ->tap(fn (Builder $query): Builder => $this->withoutTypes($query, ['102', '100', '101', '103', '104']))
+            ->where('cab.estado', '1')
+            ->whereNotIn('det.id_comp', $reversals);
+        $this->forTheEntity($query, $criteria->consolidated, $criteria->consolidated ? [] : $this->otherEntities())
+            ->where('det.centrocosto', 'like', $costCenter)
+            ->where('det.cuenta', '!=', '')
+            ->groupBy('det.cuenta')
+            ->orderBy('cab.tipo_comp')
+            ->orderBy('cab.numerotipo')
+            ->orderBy('det.id_det');
+        $accounts = array_map(fn (array $row): string => (string) $row['cuenta'], $this->rows($query));
 
         $ledgers = [];
         $totalDebits = 0.0;
@@ -138,45 +131,33 @@ final class AuxiliarCuentasCalculator
      */
     private function openingBalance(AuxiliarCuentasCriteria $criteria, string $account, array $reversals, bool $isFirstAccount): float
     {
-        $placeholders = implode(', ', array_fill(0, count($reversals), '?'));
-
         $openingVouchers = 0.0;
         if ($criteria->consolidated || $isFirstAccount) {
-            [$otherEntitiesFilter, $otherEntities] = $criteria->consolidated ? ['', []] : $this->otherEntitiesFilter('comprobante_det');
-            $consolidatedFilter = $criteria->consolidated ? '' : 'AND comprobante_det.tipo_comp <> 19';
-            $rows = Query::select(
-                $this->entity,
-                "SELECT comprobante_det.cuenta, (SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito)) AS saldof
-                   FROM comprobante_cab, comprobante_det
-                  WHERE comprobante_det.cuenta = ?
-                    AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                    AND comprobante_cab.estado = '1' AND comprobante_cab.tipo_comp = '102'
-                    AND comprobante_det.id_comp NOT IN ({$placeholders})
-                    {$consolidatedFilter} {$otherEntitiesFilter}
-                    AND comprobante_det.cuenta != ''
-                  GROUP BY comprobante_det.cuenta",
-                [$account, ...$reversals, ...$otherEntities],
-            );
+            $query = $this->vouchers()
+                ->selectRaw('det.cuenta, (SUM(det.valdebito) - SUM(det.valcredito)) AS saldof')
+                ->where('det.cuenta', $account)
+                ->where('cab.estado', '1')
+                ->where('cab.tipo_comp', '102')
+                ->whereNotIn('det.id_comp', $reversals);
+            $this->forTheEntity($query, $criteria->consolidated, $criteria->consolidated ? [] : $this->otherEntities())
+                ->where('det.cuenta', '!=', '')
+                ->groupBy('det.cuenta');
+            $rows = $this->rows($query);
             $openingVouchers = (float) ($rows[0]['saldof'] ?? 0);
         }
 
         $filtered = ! $criteria->consolidated && ! $isFirstAccount;
-        [$otherEntitiesFilter, $otherEntities] = $filtered ? $this->otherEntitiesFilter('comprobante_det') : ['', []];
-        $consolidatedFilter = $filtered ? 'AND comprobante_det.tipo_comp <> 19' : '';
-        $rows = Query::select(
-            $this->entity,
-            "SELECT (SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito)) AS saldof
-               FROM comprobante_cab, comprobante_det
-              WHERE comprobante_det.cuenta = ?
-                AND comprobante_cab.fecha BETWEEN '' AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.tipo_comp <> '102' AND comprobante_cab.tipo_comp <> '100' AND comprobante_cab.tipo_comp <> '101'
-                AND comprobante_cab.tipo_comp <> '103' AND comprobante_cab.tipo_comp <> '104'
-                AND comprobante_cab.estado = '1' AND comprobante_det.id_comp NOT IN ({$placeholders})
-                {$consolidatedFilter} {$otherEntitiesFilter}
-                AND comprobante_det.centrocosto LIKE ? AND comprobante_det.cuenta != ''",
-            [$account, $criteria->dayBefore(), ...$reversals, ...$otherEntities, '%'.$criteria->costCenter.'%'],
-        );
+        $query = $this->vouchers()
+            ->selectRaw('(SUM(det.valdebito) - SUM(det.valcredito)) AS saldof')
+            ->where('det.cuenta', $account)
+            ->whereBetween('cab.fecha', ['', $criteria->dayBefore()])
+            ->tap(fn (Builder $query): Builder => $this->withoutTypes($query, ['102', '100', '101', '103', '104']))
+            ->where('cab.estado', '1')
+            ->whereNotIn('det.id_comp', $reversals);
+        $this->forTheEntity($query, ! $filtered, $filtered ? $this->otherEntities() : [])
+            ->where('det.centrocosto', 'like', '%'.$criteria->costCenter.'%')
+            ->where('det.cuenta', '!=', '');
+        $rows = $this->rows($query);
         $priorMovements = (float) ($rows[0]['saldof'] ?? 0);
 
         return round($openingVouchers + $priorMovements, 2);
@@ -191,27 +172,27 @@ final class AuxiliarCuentasCalculator
      */
     private function periodRows(AuxiliarCuentasCriteria $criteria, string $account, array $reversals): array
     {
-        [$otherEntitiesFilter, $otherEntities] = $criteria->consolidated ? ['', []] : $this->otherEntitiesFilter('det');
-        $consolidatedFilter = $criteria->consolidated ? '' : 'AND det.tipo_comp <> 19';
-        $placeholders = implode(', ', array_fill(0, count($reversals), '?'));
-        [$amounts, $grouping, $order] = $criteria->summarized
-            ? ['SUM(det.valdebito) AS valdebito, SUM(det.valcredito) AS valcredito', 'GROUP BY cab.numerotipo, cab.tipo_comp', '']
-            : ['det.valdebito, det.valcredito', '', ', det.id_det ASC'];
+        $query = $this->vouchers()
+            ->select('cab.numerotipo', 'cab.tipo_comp', 'cab.fecha', 'cab.concepto', 'det.cuenta', 'det.tercero', 'det.centrocosto', 'det.detalle')
+            ->where('det.cuenta', $account)
+            ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->where('cab.estado', '1')
+            ->tap(fn (Builder $query): Builder => $this->withoutTypes($query, ['7', '102', '103', '101']))
+            ->whereNotIn('det.id_comp', $reversals);
+        $this->forTheEntity($query, $criteria->consolidated, $criteria->consolidated ? [] : $this->otherEntities())
+            ->where('det.centrocosto', 'like', '%'.$criteria->costCenter.'%')
+            ->where('det.cuenta', '!=', '');
+        if ($criteria->summarized) {
+            $query->selectRaw('SUM(det.valdebito) AS valdebito, SUM(det.valcredito) AS valcredito')->groupBy('cab.numerotipo', 'cab.tipo_comp');
+        } else {
+            $query->addSelect('det.valdebito', 'det.valcredito');
+        }
+        $query->orderBy('cab.fecha')->orderBy('cab.tipo_comp')->orderBy('cab.numerotipo');
+        if (! $criteria->summarized) {
+            $query->orderBy('det.id_det');
+        }
 
-        return Query::select(
-            $this->entity,
-            "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, {$amounts}
-               FROM comprobante_cab cab, comprobante_det det
-              WHERE det.cuenta = ? AND cab.fecha BETWEEN ? AND ?
-                AND det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
-                AND cab.estado = '1' AND cab.tipo_comp <> '7' AND cab.tipo_comp <> '102' AND cab.tipo_comp <> '103' AND cab.tipo_comp <> '101'
-                AND det.id_comp NOT IN ({$placeholders})
-                {$consolidatedFilter} {$otherEntitiesFilter}
-                AND det.centrocosto LIKE ? AND det.cuenta != ''
-              {$grouping}
-              ORDER BY cab.fecha ASC, cab.tipo_comp ASC, cab.numerotipo ASC{$order}",
-            [$account, $criteria->dateFrom, $criteria->dateTo, ...$reversals, ...$otherEntities, '%'.$criteria->costCenter.'%'],
-        );
+        return $this->rows($query);
     }
 
     /**
@@ -221,7 +202,7 @@ final class AuxiliarCuentasCalculator
      */
     private function oldChartName(string $account): string
     {
-        $rows = Query::select($this->entity, 'SELECT nombre FROM cuentas WHERE cuenta = ?', [$account]);
+        $rows = $this->rows($this->db->table('cuentas')->select('nombre')->where('cuenta', $account));
 
         return $rows === [] ? '' : (string) $rows[array_key_last($rows)]['nombre'];
     }
@@ -236,7 +217,11 @@ final class AuxiliarCuentasCalculator
     private function voucherType(string $type): array
     {
         if (! isset($this->voucherTypes[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null;
+            $row = (array) $this->db->table('tipo_comprobante')
+                ->select('nombre', 'codigo', 'id_cat')
+                ->whereRaw('codigo = ? + 0', [$type])
+                ->get()
+                ->first();
             $this->voucherTypes[$type] = [
                 'name' => (string) ($row['nombre'] ?? ''),
                 'code' => (string) ($row['codigo'] ?? $type),
@@ -248,18 +233,68 @@ final class AuxiliarCuentasCalculator
     }
 
     /**
-     * Leaves out the cost centers of the other entities (`entidad = 'N'`).
-     *
-     * @return array{0: string, 1: list<string>}
+     * The vouchers (`cab`) joined to their lines (`det`) by type and number,
+     * as the legacy comma join did.
      */
-    private function otherEntitiesFilter(string $table): array
+    private function vouchers(): Builder
     {
-        $codes = array_map(
-            fn (array $row): string => (string) $row['id_cc'],
-            Query::select($this->entity, "SELECT id_cc FROM centrocosto WHERE entidad = 'N'"),
-        );
+        return $this->db->table('comprobante_cab as cab')
+            ->join('comprobante_det as det', fn (JoinClause $join) => $join->on('det.tipo_comp', '=', 'cab.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'));
+    }
 
-        return [implode(' ', array_fill(0, count($codes), "AND {$table}.centrocosto <> ?")), $codes];
+    /**
+     * Unless consolidated, leaves out type 19; leaves out the given cost
+     * centers (the other entities').
+     *
+     * @param  list<string>  $otherEntities
+     */
+    private function forTheEntity(Builder $query, bool $consolidated, array $otherEntities): Builder
+    {
+        if (! $consolidated) {
+            $query->whereRaw('det.tipo_comp <> 19');
+        }
+        foreach ($otherEntities as $costCenter) {
+            $query->where('det.centrocosto', '<>', $costCenter);
+        }
+
+        return $query;
+    }
+
+    /**
+     * The cost centers of the other entities (`entidad = 'N'`).
+     *
+     * @return list<string>
+     */
+    private function otherEntities(): array
+    {
+        return $this->db->table('centrocosto')
+            ->where('entidad', 'N')
+            ->pluck('id_cc')
+            ->map(fn (mixed $code): string => (string) $code)
+            ->all();
+    }
+
+    /**
+     * Leaves out the vouchers of the given types, one comparison each as the
+     * legacy query had them.
+     *
+     * @param  list<string>  $types
+     */
+    private function withoutTypes(Builder $query, array $types): Builder
+    {
+        foreach ($types as $type) {
+            $query->where('cab.tipo_comp', '<>', $type);
+        }
+
+        return $query;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 
     /**
@@ -274,13 +309,17 @@ final class AuxiliarCuentasCalculator
     {
         $documents = [];
         if ($criteria->withoutReversals) {
-            foreach (Query::select(
-                $this->entity,
-                "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha BETWEEN ? AND ? AND estado = '1' ORDER BY tipo_comp, numerotipo",
-                [$criteria->dateFrom, $criteria->dateTo],
-            ) as $row) {
-                $documents[] = "{$row['tipo_comp']} {$row['numerotipo']}";
-                $documents[] = ((int) $row['tipo_comp'] - 2000).' '.$row['numerotipo'];
+            $reversed = $this->db->table('comprobante_cab')
+                ->select('tipo_comp', 'numerotipo')
+                ->where('tipo_comp', '>', 2000)
+                ->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])
+                ->where('estado', '1')
+                ->orderBy('tipo_comp')
+                ->orderBy('numerotipo')
+                ->get();
+            foreach ($reversed as $row) {
+                $documents[] = "{$row->tipo_comp} {$row->numerotipo}";
+                $documents[] = ((int) $row->tipo_comp - 2000).' '.$row->numerotipo;
             }
         }
 

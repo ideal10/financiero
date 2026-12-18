@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * The account, third party and cost center names the voucher screen shows
@@ -23,7 +23,7 @@ final class ComprobanteNames
     /** @var array<string, string|null> */
     private array $costCenterNames = [];
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -34,7 +34,7 @@ final class ComprobanteNames
     public function auxiliaryAccount(string $account): ?string
     {
         if (! array_key_exists($account, $this->auxiliaryAccountNames)) {
-            $rows = Query::select($this->connection, "SELECT nombre FROM cuentasnicsp WHERE cuenta = ? AND tipo = 'Auxiliar'", [$account]);
+            $rows = $this->rows($this->db->table('cuentasnicsp')->select('nombre')->where('cuenta', $account)->where('tipo', 'Auxiliar'));
             $this->auxiliaryAccountNames[$account] = isset($rows[0]) ? (string) $rows[0]['nombre'] : null;
         }
 
@@ -49,7 +49,7 @@ final class ComprobanteNames
      */
     public function account(string $account): ?array
     {
-        $rows = Query::select($this->connection, 'SELECT nombre, tipo FROM cuentasnicsp WHERE cuenta = ?', [$account]);
+        $rows = $this->rows($this->db->table('cuentasnicsp')->select('nombre', 'tipo')->where('cuenta', $account));
 
         return isset($rows[0]) ? ['name' => (string) $rows[0]['nombre'], 'type' => (string) $rows[0]['tipo']] : null;
     }
@@ -61,13 +61,12 @@ final class ComprobanteNames
     public function thirdParty(string $document): ?string
     {
         if (! array_key_exists($document, $this->thirdPartyNames)) {
-            $rows = Query::select(
-                $this->connection,
-                "SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            $rows = $this->rows(
+                $this->db->table('terceros')
+                    ->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = ''
                         THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)
-                        ELSE razonsocial END AS nombre
-                   FROM terceros WHERE cedulanit = ?",
-                [$document],
+                        ELSE razonsocial END AS nombre")
+                    ->where('cedulanit', $document),
             );
             $this->thirdPartyNames[$document] = isset($rows[0])
                 ? (string) preg_replace('/\s+/', ' ', trim((string) $rows[0]['nombre']))
@@ -84,7 +83,7 @@ final class ComprobanteNames
     public function costCenter(string $id): ?string
     {
         if (! array_key_exists($id, $this->costCenterNames)) {
-            $rows = Query::select($this->connection, 'SELECT nombre FROM centrocosto WHERE id_cc = ?', [$id]);
+            $rows = $this->rows($this->db->table('centrocosto')->select('nombre')->where('id_cc', $id));
             $this->costCenterNames[$id] = isset($rows[0]) ? (string) $rows[0]['nombre'] : null;
         }
 
@@ -97,8 +96,16 @@ final class ComprobanteNames
      */
     public function user(string $document): string
     {
-        $rows = Query::select($this->connection, 'SELECT nom_usu FROM usuarios WHERE cc_usu = ? LIMIT 1', [$document]);
+        $rows = $this->rows($this->db->table('usuarios')->select('nom_usu')->where('cc_usu', $document)->limit(1));
 
         return (string) ($rows[0]['nom_usu'] ?? '');
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\CierreResultados;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\CierreResultados\SaldoCierreResultados;
 use Modules\Contabilidad\CierreResultados\CierreResultadosCalculator;
 use Modules\Contabilidad\CierreResultados\CierreResultadosCriteria;
@@ -236,7 +237,7 @@ final class CierreResultadosCalculatorTest extends TestCase
         $con->query("INSERT INTO dominios (nombre_dominio, valor_inicial) VALUES ('CUENTA_EXCEDENTE', '311001999')");
         $con->query("DELETE FROM dominios WHERE nombre_dominio = 'CUENTA_DEFICIT'");
 
-        $settings = (new CierreResultadosCalculator($con))->settings();
+        $settings = (new CierreResultadosCalculator($this->throwawayConnection(), new LegacyNames($con)))->settings();
 
         $this->assertSame([self::CLOSING, '311001999', '', self::NIT], [$settings->closingAccount, $settings->surplusAccount, $settings->deficitAccount, $settings->entityNit]);
     }
@@ -270,12 +271,12 @@ final class CierreResultadosCalculatorTest extends TestCase
 
     private function closing(mysqli $con, string $costCenter = '01'): CierreResultadosResult
     {
-        return (new CierreResultadosCalculator($con))->closing(new CierreResultadosCriteria('2025', $costCenter));
+        return (new CierreResultadosCalculator($this->throwawayConnection(), new LegacyNames($con)))->closing(new CierreResultadosCriteria('2025', $costCenter));
     }
 
     private function transfer(mysqli $con, string $costCenter = '01'): CierreResultadosResult
     {
-        return (new CierreResultadosCalculator($con))->transfer(new CierreResultadosCriteria('2025', $costCenter));
+        return (new CierreResultadosCalculator($this->throwawayConnection(), new LegacyNames($con)))->transfer(new CierreResultadosCriteria('2025', $costCenter));
     }
 
     /**

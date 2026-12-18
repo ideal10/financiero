@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\CierreCostos;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\CierreCostos\SaldoCierreCostos;
 use Modules\Contabilidad\CierreCostos\CierreCostosCalculator;
 use Modules\Contabilidad\CierreCostos\CierreCostosCriteria;
@@ -275,7 +276,7 @@ final class CierreCostosCalculatorTest extends TestCase
     {
         $con = $this->database();
 
-        $calculator = new CierreCostosCalculator($con);
+        $calculator = new CierreCostosCalculator($this->throwawayConnection(), new LegacyNames($con));
 
         $this->assertSame([['7502', self::CLOSING, self::TRANSFER]], array_map(fn ($parameter): array => [$parameter->accountToClose, $parameter->closingAccount, $parameter->transferAccount], $calculator->parameters()));
         $this->assertSame(self::NIT, $calculator->entityNit());
@@ -312,12 +313,12 @@ final class CierreCostosCalculatorTest extends TestCase
 
     private function closing(mysqli $con): CierreCostosResult
     {
-        return (new CierreCostosCalculator($con))->closing(new CierreCostosCriteria('2025', 3));
+        return (new CierreCostosCalculator($this->throwawayConnection(), new LegacyNames($con)))->closing(new CierreCostosCriteria('2025', 3));
     }
 
     private function transfer(mysqli $con): CierreCostosResult
     {
-        return (new CierreCostosCalculator($con))->transfer(new CierreCostosCriteria('2025', 3));
+        return (new CierreCostosCalculator($this->throwawayConnection(), new LegacyNames($con)))->transfer(new CierreCostosCriteria('2025', 3));
     }
 
     /**

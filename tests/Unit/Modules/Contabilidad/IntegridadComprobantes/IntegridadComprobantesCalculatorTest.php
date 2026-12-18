@@ -139,7 +139,7 @@ final class IntegridadComprobantesCalculatorTest extends TestCase
 
     private function calculator(mysqli $con): IntegridadComprobantesCalculator
     {
-        return new IntegridadComprobantesCalculator($con);
+        return new IntegridadComprobantesCalculator($this->throwawayConnection());
     }
 
     /**

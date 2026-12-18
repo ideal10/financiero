@@ -10,6 +10,7 @@ use Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosCriter
 use Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosEntry;
 use Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosResult;
 use InvalidArgumentException;
+use Illuminate\Database\Connection;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -139,7 +140,7 @@ final class ComprobantesDescuadradosCalculatorTest extends TestCase
     {
         $this->assertSame(
             [['code' => '6', 'name' => 'Egreso'], ['code' => '5', 'name' => 'Recibo']],
-            (new ComprobantesDescuadradosCalculator($this->database()))->voucherTypes(),
+            (new ComprobantesDescuadradosCalculator($this->connection()))->voucherTypes(),
         );
     }
 
@@ -164,7 +165,9 @@ final class ComprobantesDescuadradosCalculatorTest extends TestCase
 
     private function calculate(ComprobantesDescuadradosCriteria $criteria, ?mysqli $con = null): ComprobantesDescuadradosResult
     {
-        return (new ComprobantesDescuadradosCalculator($con ?? $this->database()))->calculate($criteria);
+        $con ??= $this->database();
+
+        return (new ComprobantesDescuadradosCalculator($this->throwawayConnection()))->calculate($criteria);
     }
 
     /**
@@ -209,6 +212,13 @@ final class ComprobantesDescuadradosCalculatorTest extends TestCase
      * a balanced March receipt, an annulled unbalanced March receipt and the
      * voucher types (one inactive).
      */
+    private function connection(): Connection
+    {
+        $this->database();
+
+        return $this->throwawayConnection();
+    }
+
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();

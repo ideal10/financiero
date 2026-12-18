@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\DestinoCompra;
 
 use App\Pagination;
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * The budget commitments (RP: `ccpetrp`, `ccpetrp_detalle`) Radicar destino
@@ -46,7 +45,7 @@ final class RpRepository
                 AND dc.vigencia IS NULL
                 AND hnr.rp IS NULL";
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -71,11 +70,10 @@ final class RpRepository
             array_push($parameters, ...array_fill(0, 5, '%'.$text.'%'));
         }
 
-        $total = (int) (Query::select($this->connection, 'SELECT COUNT(*) AS total '.self::PICKER_FROM.$search, $parameters)[0]['total'] ?? 0);
+        $total = (int) ($this->select('SELECT COUNT(*) AS total '.self::PICKER_FROM.$search, $parameters)[0]['total'] ?? 0);
         $pagination = new Pagination($total, $page, $perPage);
         $limit = $perPage === null ? '' : " LIMIT {$pagination->offset()}, {$perPage}";
-        $rows = Query::select(
-            $this->connection,
+        $rows = $this->select(
             'SELECT CAST(rp.consvigencia AS CHAR) AS consvigencia, rp.detalle, rp.vigencia, rp.fecha, CAST(rp.valor AS CHAR) AS valor, rp.tercero, '
                 .self::THIRD_PARTY_NAME.' AS nombre_tercero '
                 .self::PICKER_FROM.$search
@@ -106,8 +104,7 @@ final class RpRepository
      */
     public function find(int $number, string $fiscalYear): ?array
     {
-        $row = Query::select(
-            $this->connection,
+        $row = $this->select(
             "SELECT CAST(rp.consvigencia AS CHAR) AS consvigencia, rp.vigencia, rp.fecha, rp.vigenciacdp, rp.contrato,
                     CAST(rp.idcdp AS CHAR) AS idcdp, rp.tercero, ".self::THIRD_PARTY_NAME." AS nombre_tercero,
                     COALESCE(NULLIF(TRIM(cdp.objeto), ''), rp.detalle) AS objeto,
@@ -155,8 +152,7 @@ final class RpRepository
      */
     public function lines(int $number, string $fiscalYear): array
     {
-        $rows = Query::select(
-            $this->connection,
+        $rows = $this->select(
             'SELECT CAST(det.id_cdpdetalle AS CHAR) AS id_cdpdetalle, det.cuenta, det.productoservicio, det.fuente,
                     CAST(det.valor AS CHAR) AS valor, det.estado, det.indicador_producto, det.medio_pago,
                     det.codigo_vigenciag, COALESCE(det.codigo_politicap, \'\') AS codigo_politicap, det.bpim,
@@ -178,8 +174,7 @@ final class RpRepository
      */
     public function isPayroll(int $number, string $fiscalYear): bool
     {
-        return (bool) Query::select(
-            $this->connection,
+        return (bool) $this->select(
             'SELECT EXISTS(SELECT 1 FROM hum_nom_cdp_rp WHERE rp = ? AND vigencia = ?) AS nomina',
             [$number, $fiscalYear],
         )[0]['nomina'];
@@ -190,8 +185,7 @@ final class RpRepository
      */
     public function hasPaymentOrders(string $number, string $fiscalYear): bool
     {
-        return (bool) Query::select(
-            $this->connection,
+        return (bool) $this->select(
             "SELECT EXISTS(SELECT 1 FROM tesoordenpago WHERE id_rp = ? AND vigencia = ? AND estado IN ('S', 'P')) AS ordenes",
             [$number, $fiscalYear],
         )[0]['ordenes'];
@@ -203,7 +197,21 @@ final class RpRepository
      */
     public function budgetChartVersion(): string
     {
-        return (string) (Query::select($this->connection, 'SELECT MAX(version) AS version FROM cuentasccpet')[0]['version'] ?? '');
+        $row = $this->db->table('cuentasccpet')->selectRaw('MAX(version) AS version')->get()->first();
+
+        return (string) ($row->version ?? '');
+    }
+
+    /**
+     * The long picker and detail queries are kept as the SQL the legacy
+     * screen ran.
+     *
+     * @param  list<scalar|null>  $parameters
+     * @return list<array<string, mixed>>
+     */
+    private function select(string $sql, array $parameters = []): array
+    {
+        return array_map(fn (object $row): array => (array) $row, $this->db->select($sql, $parameters));
     }
 
     private static function nullableText(mixed $value): ?string

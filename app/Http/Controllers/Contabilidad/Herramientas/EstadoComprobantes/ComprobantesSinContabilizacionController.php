@@ -78,7 +78,7 @@ class ComprobantesSinContabilizacionController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new ComprobantesSinContabilizacionCalculator(Database::mysqli()))->voucherTypes(),
+            'tipos' => (new ComprobantesSinContabilizacionCalculator(Database::connection()))->voucherTypes(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
@@ -99,7 +99,7 @@ class ComprobantesSinContabilizacionController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new ComprobantesSinContabilizacionCalculator(Database::mysqli()))->calculate($criteria);
+        $entries = (new ComprobantesSinContabilizacionCalculator(Database::connection()))->calculate($criteria);
         $this->respond(['status' => true, 'data' => array_map(fn (ComprobantesSinContabilizacionEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
@@ -121,7 +121,7 @@ class ComprobantesSinContabilizacionController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new ComprobantesSinContabilizacionCalculator($connection);
+        $calculator = new ComprobantesSinContabilizacionCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::Unposted,

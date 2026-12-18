@@ -18,7 +18,7 @@ final class CentroCostoRepositoryTest extends TestCase
         $con->query('CREATE TABLE centrocosto (id_cc VARCHAR(10), nombre VARCHAR(100), estado CHAR(1))');
         $con->query("INSERT INTO centrocosto VALUES ('01', 'ADMINISTRACIÓN ', 'S'), ('02', 'OBRAS', 'N')");
 
-        $repository = new CentroCostoRepository($con);
+        $repository = new CentroCostoRepository($this->throwawayConnection());
 
         $this->assertSame('ADMINISTRACIÓN', $repository->activeName('01'));
         $this->assertNull($repository->activeName('02'));
@@ -31,7 +31,7 @@ final class CentroCostoRepositoryTest extends TestCase
         $con->query('CREATE TABLE centrocosto (id_cc VARCHAR(10), nombre VARCHAR(100), estado CHAR(1), entidad CHAR(1))');
         $con->query("INSERT INTO centrocosto VALUES ('05', 'CONCEJO', 'S', 'N'), ('01', 'CENTRAL ', 'S', 'S'), ('02', 'OBRAS', 'N', 'S')");
 
-        $repository = new CentroCostoRepository($con);
+        $repository = new CentroCostoRepository($this->throwawayConnection());
 
         $this->assertSame([['code' => '01', 'name' => 'CENTRAL'], ['code' => '05', 'name' => 'CONCEJO']], $repository->active());
         $this->assertSame([['code' => '01', 'name' => 'CENTRAL']], $repository->active(ownEntityOnly: true));

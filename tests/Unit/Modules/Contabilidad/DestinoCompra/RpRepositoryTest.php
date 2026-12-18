@@ -16,7 +16,7 @@ final class RpRepositoryTest extends TestCase
         $con = $this->seededPurchaseDestinations();
         $con->query("INSERT INTO ccpetrp VALUES ('2026', 19, 11, 'S', '2026-03-06', '52111', 100, 100, '', '2026', '201', 'YA RADICADO'), ('2026', 20, 12, 'S', '2026-03-07', '52111', 100, 100, '', '2026', '201', 'RADICADO Y ANULADO')");
         $con->query("INSERT INTO ccpetdc (id, vigencia, consvigencia, estado, fecha, tercero, valor, saldo, contrato, idcdp, tipo_mov, detalle, editable) VALUES (1, '2026', 19, 'S', '2026-03-06', '52111', 100, 0, '', '11', '201', '', 0), (2, '2026', 20, 'N', '2026-03-07', '52111', 100, 0, '', '12', '201', '', 0)");
-        $repository = new RpRepository($con);
+        $repository = new RpRepository($this->throwawayConnection());
 
         $all = $repository->pickable('2026', '', 1, null);
 
@@ -34,7 +34,7 @@ final class RpRepositoryTest extends TestCase
     {
         $con = $this->seededPurchaseDestinations();
         $con->query("INSERT INTO tesoordenpago (vigencia, id_rp, estado) VALUES ('2026', 15, 'N'), ('2026', 16, 'S')");
-        $repository = new RpRepository($con);
+        $repository = new RpRepository($this->throwawayConnection());
 
         $this->assertTrue($repository->isPayroll(16, '2026'));
         $this->assertFalse($repository->isPayroll(15, '2026'));

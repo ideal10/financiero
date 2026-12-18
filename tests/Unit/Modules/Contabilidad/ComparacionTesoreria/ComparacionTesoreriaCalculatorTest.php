@@ -105,7 +105,7 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
         $con = $this->database();
         $this->transfer($con, 15, '2026-03-05', 'SDF', [100], origin: self::LOCAL_UNIT);
 
-        $entry = (new ComparacionTesoreriaCalculator($con, fn (): ?string => null))->calculate(ComparacionTesoreriaSource::BankTransfer, new ComparacionBancoEgresoCriteria('2026-03-05', '2026-03-05'))[0];
+        $entry = (new ComparacionTesoreriaCalculator($this->throwawayConnection(), fn (): ?string => null))->calculate(ComparacionTesoreriaSource::BankTransfer, new ComparacionBancoEgresoCriteria('2026-03-05', '2026-03-05'))[0];
 
         $this->assertSame(['ENTRADA', 100.0], [$entry->direction, $entry->difference]);
     }
@@ -115,7 +115,7 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
         $con = $this->database();
         $this->transfer($con, 16, '2026-03-05', 'SDF', [100], origin: '1');
 
-        $entry = (new ComparacionTesoreriaCalculator($con, fn (): ?string => '01'))->calculate(ComparacionTesoreriaSource::BankTransfer, new ComparacionBancoEgresoCriteria('2026-03-05', '2026-03-05'))[0];
+        $entry = (new ComparacionTesoreriaCalculator($this->throwawayConnection(), fn (): ?string => '01'))->calculate(ComparacionTesoreriaSource::BankTransfer, new ComparacionBancoEgresoCriteria('2026-03-05', '2026-03-05'))[0];
 
         $this->assertSame('SALIDA', $entry->direction);
     }
@@ -281,7 +281,7 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, ComparacionTesoreriaSource $source, string $dateFrom = '2026-03-01', string $dateTo = '2026-03-31'): array
     {
-        return (new ComparacionTesoreriaCalculator($con, fn (): ?string => self::LOCAL_UNIT))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        return (new ComparacionTesoreriaCalculator($this->throwawayConnection(), fn (): ?string => self::LOCAL_UNIT))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
     }
 
     /**

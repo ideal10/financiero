@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use mysqli;
 use Modules\Contabilidad\ComprobanteReportRequest;
 use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicado;
 use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicadoCalculator;
@@ -98,7 +97,7 @@ class TrazabilidadAlmacenController extends Controller
 
         $this->respond([
             'status' => true,
-            'data' => array_map(fn (TrazaRadicado|TrazaEntradaAlmacen $trace): array => $trace->toArray(), $this->traces($report, $criteria, Database::mysqli())),
+            'data' => array_map(fn (TrazaRadicado|TrazaEntradaAlmacen $trace): array => $trace->toArray(), $this->traces($report, $criteria)),
         ]);
     }
 
@@ -127,7 +126,7 @@ class TrazabilidadAlmacenController extends Controller
         }
 
         $connection = Database::mysqli();
-        $traces = $this->traces($report, $criteria, $connection);
+        $traces = $this->traces($report, $criteria);
         $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
         $spreadsheet = $report === TrazabilidadAlmacenReport::StockPurchases
             ? new TrazaRadicadoSpreadsheet(Issuer::current($connection), $criteria, $traces, $generatedAt, Branding::logoPath())
@@ -138,11 +137,11 @@ class TrazabilidadAlmacenController extends Controller
     /**
      * @return list<TrazaRadicado>|list<TrazaEntradaAlmacen>
      */
-    private function traces(TrazabilidadAlmacenReport $report, TrazabilidadAlmacenCriteria $criteria, mysqli $connection): array
+    private function traces(TrazabilidadAlmacenReport $report, TrazabilidadAlmacenCriteria $criteria): array
     {
         return $report === TrazabilidadAlmacenReport::StockPurchases
-            ? (new TrazaRadicadoCalculator($connection))->calculate($criteria)
-            : (new TrazaEntradaAlmacenCalculator($connection))->calculate($criteria);
+            ? (new TrazaRadicadoCalculator(Database::connection()))->calculate($criteria)
+            : (new TrazaEntradaAlmacenCalculator(Database::connection()))->calculate($criteria);
     }
 
     private function reporte(TrazabilidadAlmacenReport $report): void

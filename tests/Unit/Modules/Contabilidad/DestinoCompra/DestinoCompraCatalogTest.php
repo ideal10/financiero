@@ -14,7 +14,8 @@ final class DestinoCompraCatalogTest extends TestCase
 
     public function test_it_lists_the_active_destinations_and_withholdings(): void
     {
-        $catalog = new DestinoCompraCatalog($this->seededPurchaseDestinations());
+        $this->seededPurchaseDestinations();
+        $catalog = new DestinoCompraCatalog($this->throwawayConnection());
 
         $this->assertSame([['code' => '01', 'name' => 'GASTOS DE ADMINISTRACIÓN'], ['code' => '02', 'name' => 'GASTOS DE VENTAS']], $catalog->destinations());
         $withholdings = $catalog->withholdings();
@@ -28,7 +29,8 @@ final class DestinoCompraCatalogTest extends TestCase
 
     public function test_the_debit_accounts_come_from_the_concept_of_the_budget_account_and_the_cost_center_of_the_section(): void
     {
-        $catalog = new DestinoCompraCatalog($this->debitAccounts());
+        $this->debitAccounts();
+        $catalog = new DestinoCompraCatalog($this->throwawayConnection());
 
         $accounts = $catalog->debitAccounts('2.3.2.02.02.008-01', '45', '00', '1');
 
@@ -42,7 +44,8 @@ final class DestinoCompraCatalogTest extends TestCase
 
     public function test_there_are_no_debit_accounts_without_concept_or_cost_center(): void
     {
-        $catalog = new DestinoCompraCatalog($this->debitAccounts());
+        $this->debitAccounts();
+        $catalog = new DestinoCompraCatalog($this->throwawayConnection());
 
         $this->assertSame([], $catalog->debitAccounts('2.1.1.01', '45', '00', '1'));
         $this->assertSame([], $catalog->debitAccounts('2.3.2.02.02.008', '45', '00', '7'));

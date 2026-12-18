@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contabilidad\Procesos;
 use App\Http\Controllers\Controller;
 use InvalidArgumentException;
 use Throwable;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\CierrePredial\CierrePredialCalculator;
@@ -71,7 +72,7 @@ class CierrePredialController extends Controller
         $this->respond([
             'status' => true,
             'vigencias' => CierrePredialRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
         ]);
     }
 
@@ -110,7 +111,7 @@ class CierrePredialController extends Controller
         }
 
         $connection = Database::mysqli();
-        $result = (new CierrePredialCalculator($connection))->transfer($criteria);
+        $result = (new CierrePredialCalculator(Database::connection(), new LegacyNames($connection)))->transfer($criteria);
 
         $number = null;
         if ($save) {

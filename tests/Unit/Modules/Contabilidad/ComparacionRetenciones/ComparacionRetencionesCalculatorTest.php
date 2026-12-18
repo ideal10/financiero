@@ -273,7 +273,7 @@ final class ComparacionRetencionesCalculatorTest extends TestCase
      */
     private function calculate(mysqli $con, ComparacionRetencionesMode $mode, ?ComparacionRetencionesCriteria $criteria = null): array
     {
-        return (new ComparacionRetencionesCalculator($con))->calculate($mode, $criteria ?? new ComparacionRetencionesCriteria());
+        return (new ComparacionRetencionesCalculator($this->throwawayConnection()))->calculate($mode, $criteria ?? new ComparacionRetencionesCriteria());
     }
 
     /**

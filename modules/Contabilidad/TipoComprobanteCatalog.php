@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * The voucher types (`tipo_comprobante`) as the Estado comprobantes reports
- * read them: the list for their filter, the type of each voucher row, and the
+ * read them, through the query builder: the list for their filter, the type of each voucher row, and the
  * legacy page that reflects each type again.
  *
  * Each legacy screen looked the type up its own way, so each lookup is kept:
@@ -51,7 +51,7 @@ final class TipoComprobanteCatalog
     /** @var array<string, array{name: string, code: string, category: string}> */
     private array $activeTypes = [];
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -63,12 +63,13 @@ final class TipoComprobanteCatalog
      */
     public function activeTypes(bool $byCode = false): array
     {
-        $order = $byCode ? 'codigo' : 'nombre';
-
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre']],
-            Query::select($this->entity, "SELECT codigo, nombre FROM tipo_comprobante WHERE estado = 'S' ORDER BY {$order}"),
-        );
+        return $this->db->table('tipo_comprobante')
+            ->select('codigo', 'nombre')
+            ->where('estado', 'S')
+            ->orderBy($byCode ? 'codigo' : 'nombre')
+            ->get()
+            ->map(fn (object $row): array => ['code' => (string) $row->codigo, 'name' => (string) $row->nombre])
+            ->all();
     }
 
     /**
@@ -80,11 +81,14 @@ final class TipoComprobanteCatalog
      */
     public function byNumericCode(string $type, bool $orderedByCode = false): array
     {
-        $order = $orderedByCode ? ' ORDER BY codigo' : '';
+        $key = ($orderedByCode ? ' ORDER BY codigo' : '').$type;
 
-        return $this->numericTypes[$order.$type] ??= self::opening(
-            Query::select($this->entity, "SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0{$order}", [$type])[0] ?? null,
-        );
+        return $this->numericTypes[$key] ??= self::opening($this->firstType(
+            $this->db->table('tipo_comprobante')
+                ->select('nombre', 'codigo', 'id_cat')
+                ->whereRaw('codigo = ? + 0', [$type])
+                ->when($orderedByCode, fn (Builder $query): Builder => $query->orderBy('codigo')),
+        ));
     }
 
     /**
@@ -96,9 +100,24 @@ final class TipoComprobanteCatalog
      */
     public function activeByCode(string $type): array
     {
-        return $this->activeTypes[$type] ??= self::opening(
-            Query::select($this->entity, "SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE estado = 'S' AND codigo = ?", [$type])[0] ?? null,
-        );
+        return $this->activeTypes[$type] ??= self::opening($this->firstType(
+            $this->db->table('tipo_comprobante')
+                ->select('nombre', 'codigo', 'id_cat')
+                ->where('estado', 'S')
+                ->where('codigo', $type),
+        ));
+    }
+
+    /**
+     * The first row of the query, as an array, or null with none.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function firstType(Builder $query): ?array
+    {
+        $row = $query->get()->first();
+
+        return $row === null ? null : (array) $row;
     }
 
     /**

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use mysqli;
 use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosCalculator;
 use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosRequest;
 use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosSpreadsheet;
@@ -73,7 +72,7 @@ class RazonabilidadSaldosFinalesController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'centros' => (new CentroCostoRepository(Database::mysqli()))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
@@ -92,7 +91,7 @@ class RazonabilidadSaldosFinalesController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new RazonabilidadSaldosCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new RazonabilidadSaldosCalculator(Database::connection()))->calculate($criteria);
         $lines = array_map(
             /* As the legacy screen showed it: number_format, two decimals, comma thousands. */
             fn (array $line): array => [...$line, 'closing_balance_formato' => number_format($line['closing_balance'], 2)],
@@ -118,12 +117,12 @@ class RazonabilidadSaldosFinalesController extends Controller
         }
 
         $connection = Database::mysqli();
-        $result = (new RazonabilidadSaldosCalculator($connection))->calculate($criteria);
+        $result = (new RazonabilidadSaldosCalculator(Database::connection()))->calculate($criteria);
         $spreadsheet = (new RazonabilidadSaldosSpreadsheet(
             Issuer::current($connection),
             $result,
             $criteria,
-            $this->costCenterName($connection, $criteria->costCenter),
+            $this->costCenterName($criteria->costCenter),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -138,12 +137,12 @@ class RazonabilidadSaldosFinalesController extends Controller
      * The filtered cost center as the filter shows it ("01 - Central"),
      * blank for every cost center.
      */
-    private function costCenterName(mysqli $connection, string $costCenter): string
+    private function costCenterName(string $costCenter): string
     {
         if ($costCenter === '') {
             return '';
         }
-        foreach ((new CentroCostoRepository($connection))->active() as $center) {
+        foreach ((new CentroCostoRepository(Database::connection()))->active() as $center) {
             if ($center['code'] === $costCenter) {
                 return $center['code'].' - '.$center['name'];
             }

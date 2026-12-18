@@ -82,7 +82,7 @@ class ComprobantesNegativosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new IntegridadComprobantesCalculator(Database::mysqli()))->negativeLines($dateFrom, $dateTo);
+        $result = (new IntegridadComprobantesCalculator(Database::connection()))->negativeLines($dateFrom, $dateTo);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
@@ -103,7 +103,7 @@ class ComprobantesNegativosController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new IntegridadComprobantesCalculator($connection);
+        $calculator = new IntegridadComprobantesCalculator(Database::connection());
         (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
             ComprobanteStatusReport::NegativeLines,

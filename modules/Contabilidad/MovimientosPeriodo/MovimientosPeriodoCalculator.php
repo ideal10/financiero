@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\MovimientosPeriodo;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
-use mysqli_result;
-use RuntimeException;
 
 /**
  * Builds the Movimientos por Periodo report the way the legacy screen
@@ -29,29 +28,13 @@ final class MovimientosPeriodoCalculator
     /** @var array<string, array{name: string, code: string, category: string}> */
     private array $voucherTypes = [];
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($entity);
     }
 
     public function calculate(MovimientosPeriodoCriteria $criteria): MovimientosPeriodoResult
     {
-        $voucherTypeFilter = $criteria->voucherType === '' ? '' : ' AND comprobante_cab.tipo_comp = ?';
-        $parameters = [$criteria->dateFrom, $criteria->dateTo];
-        if ($criteria->voucherType !== '') {
-            $parameters[] = $criteria->voucherType;
-        }
-
-        $rows = $this->voucherLines(
-            "SELECT DISTINCT * FROM comprobante_cab, comprobante_det
-              WHERE comprobante_cab.fecha BETWEEN ? AND ?
-                AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = '1'{$voucherTypeFilter}
-              ORDER BY comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_det.id_det",
-            $parameters,
-        );
+        $rows = $this->voucherLines($criteria);
         $storedAmounts = $this->storedAmounts(array_column($rows, 'comprobante_det.id_det'));
 
         $entries = [];
@@ -95,29 +78,35 @@ final class MovimientosPeriodoCalculator
     /**
      * Runs the legacy `SELECT DISTINCT *` as it was: any other column list
      * lets the database order the lines of a voucher stored twice another
-     * way. Each column is keyed by table and name, since both tables share
-     * some names.
+     * way. So it reads every column of both tables, in their order, and each
+     * is keyed by table and name, since both tables share some names.
      *
-     * @param  list<string>  $parameters
      * @return list<array<string, mixed>>
      */
-    private function voucherLines(string $sql, array $parameters): array
+    private function voucherLines(MovimientosPeriodoCriteria $criteria): array
     {
-        $statement = $this->entity->prepare($sql);
-        if ($statement === false) {
-            throw new RuntimeException('Could not prepare the query: '.$this->entity->error);
+        $schema = $this->db->getSchemaBuilder();
+        $columns = [];
+        foreach (['comprobante_cab', 'comprobante_det'] as $table) {
+            foreach ($schema->getColumnListing($table) as $column) {
+                $columns[] = "{$table}.{$column} as {$table}.{$column}";
+            }
         }
-        $statement->bind_param(str_repeat('s', count($parameters)), ...$parameters);
-        if (! $statement->execute()) {
-            throw new RuntimeException('Could not run the query: '.$statement->error);
-        }
-        $result = $statement->get_result();
-        if (! $result instanceof mysqli_result) {
-            return [];
-        }
-        $keys = array_map(fn (object $field): string => "{$field->table}.{$field->name}", $result->fetch_fields());
 
-        return array_map(fn (array $row): array => array_combine($keys, $row), $result->fetch_all(MYSQLI_NUM));
+        return $this->db->table('comprobante_cab')
+            ->distinct()
+            ->select($columns)
+            ->join('comprobante_det', fn (JoinClause $join) => $join->on('comprobante_det.tipo_comp', '=', 'comprobante_cab.tipo_comp')->on('comprobante_det.numerotipo', '=', 'comprobante_cab.numerotipo'))
+            ->whereBetween('comprobante_cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->where('comprobante_cab.estado', '1')
+            ->when($criteria->voucherType !== '', fn (Builder $query): Builder => $query->where('comprobante_cab.tipo_comp', $criteria->voucherType))
+            ->orderBy('comprobante_cab.fecha')
+            ->orderBy('comprobante_cab.tipo_comp')
+            ->orderBy('comprobante_cab.numerotipo')
+            ->orderBy('comprobante_det.id_det')
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
     }
 
     /**
@@ -132,12 +121,11 @@ final class MovimientosPeriodoCalculator
     {
         $amounts = [];
         foreach (array_chunk(array_values(array_unique($lineIds)), 1000) as $chunk) {
-            $placeholders = implode(', ', array_fill(0, count($chunk), '?'));
-            $rows = Query::select(
-                $this->entity,
-                "SELECT id_det, CAST(valdebito AS CHAR) AS debit, CAST(valcredito AS CHAR) AS credit FROM comprobante_det WHERE id_det IN ({$placeholders})",
-                $chunk,
-            );
+            $rows = $this->db->table('comprobante_det')
+                ->selectRaw('id_det, CAST(valdebito AS CHAR) AS debit, CAST(valcredito AS CHAR) AS credit')
+                ->whereIn('id_det', $chunk)
+                ->get()
+                ->map(fn (object $row): array => (array) $row);
             foreach ($rows as $row) {
                 $amounts[(string) $row['id_det']] = ['debit' => (string) $row['debit'], 'credit' => (string) $row['credit']];
             }
@@ -154,10 +142,13 @@ final class MovimientosPeriodoCalculator
      */
     public function voucherTypes(): array
     {
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre']],
-            Query::select($this->entity, "SELECT codigo, nombre FROM tipo_comprobante WHERE estado = 'S' ORDER BY nombre"),
-        );
+        return $this->db->table('tipo_comprobante')
+            ->select('codigo', 'nombre')
+            ->where('estado', 'S')
+            ->orderBy('nombre')
+            ->get()
+            ->map(fn (object $row): array => ['code' => (string) $row->codigo, 'name' => (string) $row->nombre])
+            ->all();
     }
 
     /**
@@ -170,7 +161,11 @@ final class MovimientosPeriodoCalculator
     private function voucherType(string $type): array
     {
         if (! isset($this->voucherTypes[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null;
+            $row = (array) $this->db->table('tipo_comprobante')
+                ->select('nombre', 'codigo', 'id_cat')
+                ->whereRaw('codigo = ? + 0', [$type])
+                ->get()
+                ->first();
             $this->voucherTypes[$type] = [
                 'name' => (string) ($row['nombre'] ?? ''),
                 'code' => (string) ($row['codigo'] ?? $type),

@@ -78,7 +78,7 @@ class ParametrosTesoreriaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->search($this->input('buscar'), auxiliaryOnly: true)]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->search($this->input('buscar'), auxiliaryOnly: true)]);
     }
 
     /**
@@ -88,7 +88,7 @@ class ParametrosTesoreriaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search($this->input('buscar'))]);
     }
 
     /**

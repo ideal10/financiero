@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionIngresos;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
-use App\Query;
-use mysqli;
-use RuntimeException;
 
 /**
  * Builds the Comparar ingresos internos, recaudo por clasificar, recaudo por
@@ -40,7 +40,7 @@ final class ComparacionIngresosCalculator
     /** The prefix of the accounts the voucher lines are read from. */
     private const string BANK_ACCOUNTS_CONDITION = 'LEFT(cuenta, 2) = \'11\'';
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -68,7 +68,7 @@ final class ComparacionIngresosCalculator
     {
         try {
             return $this->documentsQuery($source, $criteria);
-        } catch (RuntimeException) {
+        } catch (QueryException) {
             return [];
         }
     }
@@ -78,17 +78,24 @@ final class ComparacionIngresosCalculator
      */
     private function documentsQuery(ComparacionIngresosSource $source, ComparacionBancoEgresoCriteria $criteria): array
     {
-        $period = [$criteria->dateFrom, $criteria->dateTo];
-
-        return match ($source) {
-            ComparacionIngresosSource::InternalIncome => Query::select($this->entity, "SELECT id_recibos AS id, fecha FROM tesosinreciboscaja WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id_recibos ASC", $period),
-            ComparacionIngresosSource::UnclassifiedCollection => Query::select($this->entity, "SELECT id_recaudo AS id, fecha, concepto FROM tesosinidentificar WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
-            ComparacionIngresosSource::TransferCollection => Query::select($this->entity, "SELECT id_recaudo AS id, fecha, concepto, mediopago FROM tesorecaudotransferencia WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
-            ComparacionIngresosSource::OtherCollection => Query::select($this->entity, "SELECT id_recaudo AS id, fecha FROM tesorecaudos WHERE estado != 'N' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
-            ComparacionIngresosSource::IcaWithholding => Query::select($this->entity, "SELECT id, fecha FROM tesoindustriaretenciones_cab WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id ASC", $period),
-            ComparacionIngresosSource::InternalIncomeLiquidation => Query::select($this->entity, "SELECT id_recaudo AS id, fecha FROM tesosinrecaudos WHERE estado != 'N' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
-            ComparacionIngresosSource::TransferCollectionLiquidation => Query::select($this->entity, "SELECT id_recaudo AS id, fecha FROM tesorecaudotransferencialiquidar WHERE estado != 'N' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
+        [$table, $columns, $statusOperator, $key] = match ($source) {
+            ComparacionIngresosSource::InternalIncome => ['tesosinreciboscaja', ['id_recibos as id', 'fecha'], '=', 'id_recibos'],
+            ComparacionIngresosSource::UnclassifiedCollection => ['tesosinidentificar', ['id_recaudo as id', 'fecha', 'concepto'], '=', 'id_recaudo'],
+            ComparacionIngresosSource::TransferCollection => ['tesorecaudotransferencia', ['id_recaudo as id', 'fecha', 'concepto', 'mediopago'], '=', 'id_recaudo'],
+            ComparacionIngresosSource::OtherCollection => ['tesorecaudos', ['id_recaudo as id', 'fecha'], '!=', 'id_recaudo'],
+            ComparacionIngresosSource::IcaWithholding => ['tesoindustriaretenciones_cab', ['id', 'fecha'], '=', 'id'],
+            ComparacionIngresosSource::InternalIncomeLiquidation => ['tesosinrecaudos', ['id_recaudo as id', 'fecha'], '!=', 'id_recaudo'],
+            ComparacionIngresosSource::TransferCollectionLiquidation => ['tesorecaudotransferencialiquidar', ['id_recaudo as id', 'fecha'], '!=', 'id_recaudo'],
         };
+
+        return $this->db->table($table)
+            ->select($columns)
+            ->where('estado', $statusOperator, $statusOperator === '=' ? 'S' : 'N')
+            ->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->orderBy($key)
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
     }
 
     /**
@@ -144,9 +151,9 @@ final class ComparacionIngresosCalculator
      */
     private function voucherCategory(ComparacionIngresosSource $source): string
     {
-        $type = Query::select($this->entity, 'SELECT id_cat FROM tipo_comprobante WHERE codigo = ?', [$source->voucherType()])[0] ?? null;
+        $type = $this->db->table('tipo_comprobante')->select('id_cat')->where('codigo', $source->voucherType())->get()->first();
 
-        return (string) ($type['id_cat'] ?? '');
+        return (string) ($type->id_cat ?? '');
     }
 
     /**
@@ -154,9 +161,14 @@ final class ComparacionIngresosCalculator
      */
     private function voucherConcept(ComparacionIngresosSource $source, string $documentId): string
     {
-        $header = Query::select($this->entity, 'SELECT concepto FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?', [$source->voucherType(), $documentId])[0] ?? null;
+        $header = $this->db->table('comprobante_cab')
+            ->select('concepto')
+            ->where('tipo_comp', $source->voucherType())
+            ->where('numerotipo', $documentId)
+            ->get()
+            ->first();
 
-        return (string) ($header['concepto'] ?? '');
+        return (string) ($header->concepto ?? '');
     }
 
     /**
@@ -164,19 +176,24 @@ final class ComparacionIngresosCalculator
      */
     private function income(ComparacionIngresosSource $source, string $documentId): float
     {
-        $table = match ($source) {
-            ComparacionIngresosSource::InternalIncome => 'tesosinreciboscaja_det WHERE id_recibos',
-            ComparacionIngresosSource::UnclassifiedCollection => 'tesosinidentificar_det WHERE id_recaudo',
-            ComparacionIngresosSource::TransferCollection => 'tesorecaudotransferencia_det WHERE id_recaudo',
-            ComparacionIngresosSource::OtherCollection => 'tesorecaudos_det WHERE id_recaudo',
-            ComparacionIngresosSource::IcaWithholding => 'tesoindustriaretenciones_det WHERE id_cab',
-            ComparacionIngresosSource::InternalIncomeLiquidation => 'tesosinrecaudos_det WHERE id_recaudo',
-            ComparacionIngresosSource::TransferCollectionLiquidation => 'tesorecaudotransferencialiquidar_det WHERE id_recaudo',
+        [$table, $key] = match ($source) {
+            ComparacionIngresosSource::InternalIncome => ['tesosinreciboscaja_det', 'id_recibos'],
+            ComparacionIngresosSource::UnclassifiedCollection => ['tesosinidentificar_det', 'id_recaudo'],
+            ComparacionIngresosSource::TransferCollection => ['tesorecaudotransferencia_det', 'id_recaudo'],
+            ComparacionIngresosSource::OtherCollection => ['tesorecaudos_det', 'id_recaudo'],
+            ComparacionIngresosSource::IcaWithholding => ['tesoindustriaretenciones_det', 'id_cab'],
+            ComparacionIngresosSource::InternalIncomeLiquidation => ['tesosinrecaudos_det', 'id_recaudo'],
+            ComparacionIngresosSource::TransferCollectionLiquidation => ['tesorecaudotransferencialiquidar_det', 'id_recaudo'],
         };
 
-        $detail = Query::select($this->entity, "SELECT SUM(valor) AS total FROM {$table} = ? AND estado = 'S'", [$documentId])[0] ?? [];
+        $detail = $this->db->table($table)
+            ->selectRaw('SUM(valor) AS total')
+            ->where($key, $documentId)
+            ->where('estado', 'S')
+            ->get()
+            ->first();
 
-        return (float) ($detail['total'] ?? 0);
+        return (float) ($detail->total ?? 0);
     }
 
     /**
@@ -187,14 +204,18 @@ final class ComparacionIngresosCalculator
      */
     private function voucherSums(ComparacionIngresosSource $source, string $documentId): array
     {
-        $condition = $this->countsOnlyDebitLines($source) ? 'valdebito > 0' : self::BANK_ACCOUNTS_CONDITION;
+        $sums = $this->db->table('comprobante_det')
+            ->selectRaw('SUM(valdebito) AS debit, SUM(valcredito) AS credit')
+            ->where('tipo_comp', $source->voucherType())
+            ->where('numerotipo', $documentId)
+            ->when(
+                $this->countsOnlyDebitLines($source),
+                fn (Builder $query): Builder => $query->where('valdebito', '>', 0),
+                fn (Builder $query): Builder => $query->whereRaw(self::BANK_ACCOUNTS_CONDITION),
+            )
+            ->get()
+            ->first();
 
-        $sums = Query::select(
-            $this->entity,
-            "SELECT SUM(valdebito) AS debit, SUM(valcredito) AS credit FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? AND {$condition}",
-            [$source->voucherType(), $documentId],
-        )[0] ?? [];
-
-        return [(float) ($sums['debit'] ?? 0), (float) ($sums['credit'] ?? 0)];
+        return [(float) ($sums->debit ?? 0), (float) ($sums->credit ?? 0)];
     }
 }

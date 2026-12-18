@@ -16,7 +16,7 @@ $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 
 $costCenterId = trim((string) ($_POST['cc'] ?? ''));
-$costCenter = $costCenterId !== '' ? (new CentroCostoRepository($linkbd))->activeName($costCenterId) ?? '' : '';
+$costCenter = $costCenterId !== '' ? (new CentroCostoRepository(App\Database::connection()))->activeName($costCenterId) ?? '' : '';
 $report = BalancePruebaReport::fromRequest($_POST, $costCenter);
 
 $pdf = (new BalancePruebaPdf(

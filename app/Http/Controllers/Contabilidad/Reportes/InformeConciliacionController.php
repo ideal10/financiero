@@ -94,7 +94,7 @@ class InformeConciliacionController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $lines = (new ConciliacionBancariaCalculator(Database::mysqli()))->calculate($criteria);
+        $lines = (new ConciliacionBancariaCalculator(Database::connection()))->calculate($criteria);
         $this->respond(['status' => true, 'data' => array_map(fn (ConciliacionBancariaLine $line): array => [
             ...$line->toArray(),
             /* As the legacy screen showed them: "$1.234,56". */
@@ -168,7 +168,7 @@ class InformeConciliacionController extends Controller
         }
         $connection = Database::mysqli();
 
-        return [$connection, $criteria, (new ConciliacionBancariaCalculator($connection))->calculate($criteria)];
+        return [$connection, $criteria, (new ConciliacionBancariaCalculator(Database::connection()))->calculate($criteria)];
     }
 
     private function now(): string

@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Contabilidad\ConciliacionBancaria;
 
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionRepository;
 use App\Pdf\Signatory;
+use Illuminate\Database\Connection;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -24,13 +25,13 @@ final class ConciliacionRepositoryTest extends TestCase
     {
         $this->assertSame(
             [['code' => self::BANK, 'name' => 'BANCO DE BOGOTA', 'bank_account' => '123-456']],
-            (new ConciliacionRepository($this->database()))->bankAccounts(),
+            (new ConciliacionRepository($this->connection()))->bankAccounts(),
         );
     }
 
     public function test_a_voucher_s_notes_and_the_general_ones_whatever_their_date(): void
     {
-        $repository = new ConciliacionRepository($this->database());
+        $repository = new ConciliacionRepository($this->connection());
 
         $this->assertSame([1], array_column($repository->notes(self::BANK, 'D', '6', '11558'), 'id'));
         $this->assertSame([2, 3], array_column($repository->notes(self::BANK, 'G'), 'id'));
@@ -39,7 +40,7 @@ final class ConciliacionRepositoryTest extends TestCase
 
     public function test_the_pdf_lists_every_note_of_the_account_the_general_ones_first(): void
     {
-        $notes = (new ConciliacionRepository($this->database()))->allNotes(self::BANK);
+        $notes = (new ConciliacionRepository($this->connection()))->allNotes(self::BANK);
 
         $this->assertSame(['G', 'G', 'D'], array_column($notes, 'type'));
         $this->assertSame(['date' => '2026-10-21', 'type' => 'D', 'voucher_name' => 'comprobante de egresos', 'voucher_number' => '11558', 'note' => 'Consignación', 'debit' => 0.0, 'credit' => 293056.0], $notes[2]);
@@ -48,7 +49,7 @@ final class ConciliacionRepositoryTest extends TestCase
     public function test_a_note_goes_to_the_debit_only_for_a_debit_movement(): void
     {
         $con = $this->database();
-        $repository = new ConciliacionRepository($con);
+        $repository = new ConciliacionRepository($this->throwawayConnection());
 
         $debit = $repository->addNote(self::BANK, 'D', '6', '7', 'egreso', '2026-10-05', 'nota', 'debito', 50.5, '2026-10-06');
         $none = $repository->addNote(self::BANK, 'G', '', '', '', '2026-10-01', '', '', 20.0, '');
@@ -66,14 +67,14 @@ final class ConciliacionRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        (new ConciliacionRepository($con))->deleteNote(2);
+        (new ConciliacionRepository($this->throwawayConnection()))->deleteNote(2);
 
         $this->assertSame([['1'], ['3']], $con->query('SELECT id FROM conciliacion_registros ORDER BY id')->fetch_all());
     }
 
     public function test_the_active_statements_of_exactly_the_period_the_latest_first(): void
     {
-        $repository = new ConciliacionRepository($this->database());
+        $repository = new ConciliacionRepository($this->connection());
 
         $this->assertSame('nuevo.pdf', $repository->latestStatementFile(self::BANK, '2026-10-01', '2026-10-31'));
         $this->assertSame('', $repository->latestStatementFile(self::BANK, '2026-10-01', '2026-10-30'));
@@ -90,7 +91,7 @@ final class ConciliacionRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        (new ConciliacionRepository($con))->recordStatement(self::BANK, '2026-10-01', '2026-10-31', 'extracto.pdf', 1234.6, 1200.0, 34.6, '1001', '2026-12-11');
+        (new ConciliacionRepository($this->throwawayConnection()))->recordStatement(self::BANK, '2026-10-01', '2026-10-31', 'extracto.pdf', 1234.6, 1200.0, 34.6, '1001', '2026-12-11');
 
         $this->assertSame(
             [['1', 'N'], ['2', 'S'], ['3', 'N'], ['4', 'S']],
@@ -108,7 +109,7 @@ final class ConciliacionRepositoryTest extends TestCase
 
     public function test_the_account_and_dates_of_a_statement(): void
     {
-        $repository = new ConciliacionRepository($this->database());
+        $repository = new ConciliacionRepository($this->connection());
 
         $this->assertSame(['account' => self::BANK, 'date_from' => '2026-09-01', 'date_to' => '2026-10-31'], $repository->statementPeriod(2));
         $this->assertNull($repository->statementPeriod(99));
@@ -118,17 +119,24 @@ final class ConciliacionRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        (new ConciliacionRepository($con))->deleteStatement(3);
+        (new ConciliacionRepository($this->throwawayConnection()))->deleteStatement(3);
 
         $this->assertSame('2', $con->query('SELECT COUNT(*) FROM cont_extractos_conciliacion')->fetch_row()[0]);
     }
 
     public function test_the_active_signers_and_the_user_s_name(): void
     {
-        $repository = new ConciliacionRepository($this->database());
+        $repository = new ConciliacionRepository($this->connection());
 
         $this->assertEquals([new Signatory('ANA PEREZ', 'CONTADORA')], $repository->signatories());
         $this->assertSame(['Ana Pérez', ''], [$repository->userName('1001'), $repository->userName('2')]);
+    }
+
+    private function connection(): Connection
+    {
+        $this->database();
+
+        return $this->throwawayConnection();
     }
 
     private function database(): mysqli

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\CierrePredial;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\CierrePredial\SaldoCierrePredial;
 use Modules\Contabilidad\CierrePredial\CierrePredialCalculator;
 use Modules\Contabilidad\CierrePredial\CierrePredialCriteria;
@@ -184,7 +185,7 @@ final class CierrePredialCalculatorTest extends TestCase
         $con->query("INSERT INTO dominios (nombre_dominio, valor_inicial) VALUES ('CUENTA_EMISORA_PREDIAL', '13050799')");
         $con->query("DELETE FROM dominios WHERE nombre_dominio = 'CUENTA_RECEPTORA_BOMBERIL'");
 
-        $settings = (new CierrePredialCalculator($con))->settings();
+        $settings = (new CierrePredialCalculator($this->throwawayConnection(), new LegacyNames($con)))->settings();
 
         $this->assertSame(
             ['13050799', self::URBAN_RECEIVING, self::RURAL_ISSUING, self::RURAL_RECEIVING, self::FIRE_ISSUING, ''],
@@ -227,7 +228,7 @@ final class CierrePredialCalculatorTest extends TestCase
 
     private function transfer(mysqli $con, string $costCenter = '01'): CierrePredialResult
     {
-        return (new CierrePredialCalculator($con))->transfer(new CierrePredialCriteria('2025', $costCenter));
+        return (new CierrePredialCalculator($this->throwawayConnection(), new LegacyNames($con)))->transfer(new CierrePredialCriteria('2025', $costCenter));
     }
 
     /**

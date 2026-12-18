@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\CierreResultados\CierreResultadosCalculator;
@@ -79,7 +80,7 @@ class CierreResultadosController extends Controller
         $this->respond([
             'status' => true,
             'vigencias' => CierreResultadosRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'centros' => (new CentroCostoRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository(Database::connection()))->active(),
         ]);
     }
 
@@ -143,7 +144,7 @@ class CierreResultadosController extends Controller
 
         set_time_limit(self::TIME_LIMIT);
         $connection = Database::mysqli();
-        $result = $step(new CierreResultadosCalculator($connection), $criteria);
+        $result = $step(new CierreResultadosCalculator(Database::connection(), new LegacyNames($connection)), $criteria);
 
         $number = null;
         if ($voucher !== null) {

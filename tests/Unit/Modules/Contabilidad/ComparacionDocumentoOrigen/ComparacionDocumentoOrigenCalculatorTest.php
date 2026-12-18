@@ -9,6 +9,7 @@ use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenCr
 use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenEntry;
 use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenStatus;
 use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenSource;
+use Modules\Contabilidad\LegacyNames;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -410,7 +411,7 @@ final class ComparacionDocumentoOrigenCalculatorTest extends TestCase
     {
         $group = $group === '' && $source->groups() !== [] ? (string) array_key_first($source->groups()) : $group;
 
-        return (new ComparacionDocumentoOrigenCalculator($con))->calculate($source, new ComparacionDocumentoOrigenCriteria($from, $to, $account, $grouped, $group));
+        return (new ComparacionDocumentoOrigenCalculator($this->throwawayConnection(), new LegacyNames($con)))->calculate($source, new ComparacionDocumentoOrigenCriteria($from, $to, $account, $grouped, $group));
     }
 
     /**
