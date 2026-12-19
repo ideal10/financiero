@@ -149,6 +149,13 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
   `Modules\Contabilidad\Comprobante\ComprobanteStore` (legacy screens: `setComprobanteCab()` /
   `setComprobanteDet()` then `guardarComprobante()`). A test fails if anything
   else writes them. See [docs/es/comprobantes.md](docs/es/comprobantes.md).
+- Every action that saves or changes something for a user (create, edit,
+  annul, reverse, delete, restore) writes its audit entry with a **detail**
+  (`auditoria.detalle`, built with `App\Audit\AuditDetail`): what was saved
+  on a create; on an edit only what changed, as "before → after", with the
+  lines added and removed (`AuditDetail::changes()` over two
+  `App\Audit\AuditSnapshot`s taken in the same transaction, before and after
+  the write); the state change on an annulment. Never an empty detail. Test it.
 
 ## Behavior when migrating
 

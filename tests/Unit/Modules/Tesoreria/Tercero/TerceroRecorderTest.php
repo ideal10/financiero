@@ -36,6 +36,10 @@ final class TerceroRecorderTest extends TestCase
         $this->assertSame([['41', 'Ahorros', '07', '123'], ['41', 'Corriente', '01', '456']], $this->accounts());
         $this->assertSame(['1', 'Crear', '1006', 'Ana', '41'], array_map('strval', array_values((array) $this->db->table('gen_auditoria')->select('gen_funciones_id', 'accion', 'cedula', 'usuario', 'consecutivo')->first())));
         $this->assertSame(['crear', 'Tercero contribuyente', '41'], array_values((array) $this->db->table('auditoria')->select('accion', 'nombre_funcion', 'consecutivo')->first()));
+        $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
+        $this->assertSame(['Tercero|41', 'Documento|1006'], array_slice($detail['cabecera'], 0, 2));
+        $this->assertSame(['Tipo de cuenta', 'Banco', 'Número'], $detail['detalle']['columnas']);
+        $this->assertSame(['Ahorros|07|123', 'Corriente|01|456'], $detail['detalle']['contenido']);
     }
 
     public function test_a_legal_person_stores_the_company_name_and_its_check_digit(): void
@@ -83,6 +87,9 @@ final class TerceroRecorderTest extends TestCase
         $this->assertSame(['LUIS', 'PEREZ', '1006', '7', '31', '1', '1'], [$row->nombre1, $row->apellido1, $row->cedulanit, $row->codver, (string) $row->tipodoc, (string) $row->regimen, $row->empleado]);
         $this->assertSame([], $this->accounts());
         $this->assertSame(['Editar', '5'], array_values((array) $this->db->table('gen_auditoria')->select('accion', 'consecutivo')->first()));
+        $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
+        $this->assertSame(['Tercero|5', 'Documento|1006', 'Régimen|2 → 1', 'Primer nombre|(vacío) → LUIS', 'Primer apellido|(vacío) → PEREZ', 'E-mail|(vacío) → ana@x.co', 'Proveedor|(vacío) → 0', 'Empleado|(vacío) → 1'], $detail['cabecera']);
+        $this->assertSame(['Eliminada|Ahorros|07|999'], $detail['detalle']['contenido']);
         $this->assertRefused('El tercero no existe.', fn () => $this->recorder()->update(99, $this->form(edit: true), $this->audit()));
     }
 

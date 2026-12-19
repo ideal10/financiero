@@ -34,6 +34,10 @@ final class EdicionRpRecorderTest extends TestCase
             ['tipo_mov' => '401', 'fecha' => '2026-04-01', 'tercero' => '900123', 'contrato' => '', 'supervisor' => '', 'detalle' => ''],
         ], $rows);
         $this->assertSame(['999', '999'], $this->db->table('ccpetrp_banco')->orderBy('id')->pluck('banco')->all());
+        $header = json_decode((string) $this->db->table('auditoria')->value('detalle'), true)['cabecera'];
+        $this->assertContains('Tercero|900123 → 800', $header);
+        $this->assertContains('Cuenta bancaria|123456 → 999', $header);
+        $this->assertNotContains('Tercero (401)|900123 → 900123', $header);
     }
 
     public function test_it_writes_both_audit_logs_under_the_rp_function(): void

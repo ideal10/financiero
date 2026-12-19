@@ -28,6 +28,7 @@ final class AnulacionCdpRecorderTest extends TestCase
         $this->assertSame('S', $this->db->table('plan_solicitud_cdp')->where('id', 11)->value('estado'));
         $this->assertSame(['Anular', '7', '900', 'Ana'], array_values((array) $this->db->table('ccpet_auditoria')->first(['accion', 'consecutivo', 'cedula', 'usuario'])));
         $this->assertSame(['anular', 'Gestion cdp'], array_values((array) $this->db->table('auditoria')->first(['accion', 'nombre_funcion'])));
+        $this->assertContains('Estado|S → N', json_decode((string) $this->db->table('auditoria')->value('detalle'), true)['cabecera']);
     }
 
     public function test_the_second_request_update_of_the_legacy_controller_is_not_made(): void

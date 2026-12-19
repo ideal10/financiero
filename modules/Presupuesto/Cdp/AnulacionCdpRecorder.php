@@ -51,10 +51,11 @@ final readonly class AnulacionCdpRecorder
                 throw new InvalidCdpBasico($refusal);
             }
 
+            $before = (new AuditoriaCdpDetalle($this->db))->snapshot($fiscalYear, $number);
             $this->db->table('ccpetcdp')->where('consvigencia', $number)->where('vigencia', $fiscalYear)->update(['estado' => 'N']);
             $this->db->table('ccpetcdp_detalle')->where('consvigencia', $number)->where('vigencia', $fiscalYear)->update(['valor' => 0]);
             $this->db->table('hum_nom_cdp_rp')->where('cdp', $number)->where('vigencia', $fiscalYear)->update(['cdp' => 0]);
-            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Annul, 'Anular', $number);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Annul, 'Anular', $number, (new AuditoriaCdpDetalle($this->db))->changed($fiscalYear, $number, $before));
 
             $requestId = $this->db->table('ccpet_solicitud_cdp')->where('vigencia', $fiscalYear)->where('consecutivo', $number)->value('id_solicitud_cdp');
             if ($requestId !== null) {

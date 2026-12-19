@@ -119,7 +119,7 @@ final readonly class RpBasicoRecorder
                 $this->db->table('ccp_registro_contrato')->where('codigo', $rp->contractRegistration)->update(['estado' => 'A']);
             }
             $this->db->table('hum_nom_cdp_rp')->where('cdp', $rp->cdpNumber)->where('vigencia', $fiscalYear)->update(['rp' => $number]);
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Create, 'Crear', $number);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Create, 'Crear', $number, (new AuditoriaRpDetalle($this->db))->created($fiscalYear, $number));
 
             return $number;
         });
@@ -175,6 +175,7 @@ final readonly class RpBasicoRecorder
                 throw new InvalidRpBasico('No hay valor para reversar. Escriba el valor de al menos una cuenta.');
             }
 
+            $before = (new AuditoriaRpDetalle($this->db))->snapshot($fiscalYear, $number);
             $this->db->table('ccpetrp')->where('consvigencia', $number)->where('vigencia', $fiscalYear)->update(['estado' => 'R']);
             $hasReversal = $this->db->table('ccpetrp')
                 ->where('consvigencia', $number)
@@ -211,7 +212,7 @@ final readonly class RpBasicoRecorder
                     'meta' => $line->goal,
                 ]);
             }
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Reverse, 'Reversar', $number);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Reverse, 'Reversar', $number, (new AuditoriaRpDetalle($this->db))->changed($fiscalYear, $number, $before));
         });
     }
 

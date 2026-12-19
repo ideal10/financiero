@@ -223,7 +223,7 @@ class CdpController extends Controller
 
         try {
             $edit = EdicionCdp::fromInput($_POST);
-            (new EdicionCdpRecorder(Database::connection()))->update($edit);
+            (new EdicionCdpRecorder(Database::connection()))->update($edit, $this->audit());
         } catch (InvalidCdpBasico $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }

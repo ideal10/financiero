@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\SolicitudCdp;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
+use App\Audit\AuditSnapshot;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
@@ -52,6 +54,22 @@ final readonly class SolicitudCdpRecorder
 
     public const string ANNULLED = 'N';
 
+    /** The columns of a request its audit detail shows. */
+    private const array AUDIT_FIELDS = [
+        'fecha_solicitud' => 'Fecha', 'fecha_vencimiento' => 'Vencimiento', 'id_area_solicitante' => 'Área solicitante',
+        'id_paa' => 'PAA (id)', 'tipo_presupuesto' => 'Tipo de presupuesto', 'tipo_gasto' => 'Tipo de gasto', 'sector' => 'Sector',
+        'tipo_contrato_o_acto' => 'Contrato o acto', 'tipo_contrato' => 'Tipo de contrato', 'numero_acto' => 'Número de acto',
+        'fecha_acto' => 'Fecha de acto', 'objeto' => 'Objeto', 'estado' => 'Estado',
+        'numero_vigencia_futura' => 'Acuerdo de vigencias futuras', 'objeto_vigencia_futura' => 'Objeto de vigencias futuras',
+        'total_vigencia_futura' => 'Total de vigencias futuras',
+    ];
+
+    /** The columns of a request's budget lines its audit detail shows. */
+    private const array AUDIT_LINES = [
+        'dependencia' => 'Dependencia', 'medio_pago' => 'Medio de pago', 'id_vig_gasto' => 'Vig. gasto', 'cuenta' => 'Cuenta',
+        'fuente' => 'Fuente', 'cpc' => 'CPC', 'indicador' => 'Programático', 'id_bpin' => 'Proyecto (id)', 'meta' => 'Meta', 'valor' => 'Valor',
+    ];
+
     public function __construct(
         private Connection $db,
         private SaldoSolicitudQuery $balances,
@@ -87,7 +105,14 @@ final readonly class SolicitudCdpRecorder
             ]);
             $this->writeLines($id, (int) $request->budgetType, $lines);
             $this->writeFutureYears($id, $request->futureYears);
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record($audit, AuditAction::Create, 'Crear', $number);
+            $saved = $this->snapshot($id);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record(
+                $audit,
+                AuditAction::Create,
+                'Crear',
+                $number,
+                new AuditDetail(['Solicitud' => "{$number} de {$fiscalYear}", ...$saved['fields']], array_values(self::AUDIT_LINES), $saved['lines'])
+            );
 
             return ['id' => $id, 'number' => $number];
         });
@@ -107,6 +132,7 @@ final readonly class SolicitudCdpRecorder
                 throw new InvalidSolicitudCdp("La solicitud {$request->consecutivo} está anulada y no se puede modificar.");
             }
             $this->checkNeighbours((string) $request->vigencia, (int) $request->consecutivo, $edit->requestDate);
+            $before = $this->snapshot((int) $request->id);
 
             if ($edit->lines !== null) {
                 if ($this->lockReason($request) !== null) {
@@ -123,7 +149,14 @@ final readonly class SolicitudCdpRecorder
                 'objeto' => $edit->purpose,
             ]);
             $this->writeFutureYears((int) $request->id, $edit->futureYears);
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record($audit, AuditAction::Edit, 'Update', (int) $request->consecutivo);
+            $after = $this->snapshot((int) $request->id);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record(
+                $audit,
+                AuditAction::Edit,
+                'Update',
+                (int) $request->consecutivo,
+                AuditDetail::changes(['Solicitud' => "{$request->consecutivo} de {$request->vigencia}"], $before['fields'], $after['fields'], array_values(self::AUDIT_LINES), $before['lines'], $after['lines'])
+            );
         });
     }
 
@@ -149,7 +182,13 @@ final readonly class SolicitudCdpRecorder
                 throw new InvalidSolicitudCdp($refusal);
             }
             $this->header()->where('id', $id)->update(['estado' => self::ANNULLED]);
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record($audit, AuditAction::Annul, 'Anular', (int) $request->consecutivo);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record(
+                $audit,
+                AuditAction::Annul,
+                'Anular',
+                (int) $request->consecutivo,
+                AuditDetail::changes(['Solicitud' => "{$request->consecutivo} de {$request->vigencia}", 'Objeto' => (string) $request->objeto], ['Estado' => (string) $request->estado], ['Estado' => self::ANNULLED])
+            );
         });
     }
 
@@ -342,6 +381,26 @@ final readonly class SolicitudCdpRecorder
             'objeto_vigencia_futura' => $futureYears->agreementPurpose,
             'total_vigencia_futura' => $futureYears->total(),
         ]);
+    }
+
+    /**
+     * The request's columns and budget lines as its audit detail shows them,
+     * with its future years as one field.
+     *
+     * @return array{fields: array<string, string>, lines: list<list<string>>}
+     */
+    private function snapshot(int $id): array
+    {
+        $fields = AuditSnapshot::fields($this->header()->where('id', $id)->first(), self::AUDIT_FIELDS);
+        $fields['Vigencias futuras'] = implode('; ', array_map(
+            static fn (array $line): string => implode(' ', $line),
+            AuditSnapshot::lines($this->db->table('plan_solicitud_cdp_vigencias_futuras')->where('solicitud_id', $id)->orderBy('id')->get(), ['vigencia' => '', 'sector' => '', 'proyecto' => '', 'fuente' => '', 'valor' => '']),
+        ));
+
+        return [
+            'fields' => $fields,
+            'lines' => AuditSnapshot::lines($this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $id)->orderBy('id')->get(), self::AUDIT_LINES),
+        ];
     }
 
     private function header(): Builder

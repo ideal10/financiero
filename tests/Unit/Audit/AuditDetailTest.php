@@ -36,4 +36,33 @@ final class AuditDetailTest extends TestCase
             json_decode((new AuditDetail(['Número' => '1']))->toJson(), true),
         );
     }
+
+    public function test_an_edit_lists_only_the_fields_that_changed_and_the_lines_added_and_removed(): void
+    {
+        $detail = AuditDetail::changes(
+            ['Registro' => '5'],
+            ['Fecha' => '2026-03-01', 'Objeto' => 'Papel', 'Supervisor' => '', 'Cuenta' => '123'],
+            ['Fecha' => '2026-03-02', 'Objeto' => 'Papel ', 'Supervisor' => '1006 - LUIS'],
+            ['Descripción', 'Valor'],
+            [['Resma', '10.00'], ['Tóner', '20.00'], ['Tóner', '20.00']],
+            [['Tóner', '20.00'], ['Resma', '12.00'], ['Tóner', '20.00']],
+        );
+
+        $this->assertSame([
+            'Registro' => '5',
+            'Fecha' => '2026-03-01 → 2026-03-02',
+            'Supervisor' => '(vacío) → 1006 - LUIS',
+            'Cuenta' => '123 → (vacío)',
+        ], $detail->header);
+        $this->assertSame(['Cambio', 'Descripción', 'Valor'], $detail->columns);
+        $this->assertSame([['Eliminada', 'Resma', '10.00'], ['Agregada', 'Resma', '12.00']], $detail->rows);
+    }
+
+    public function test_an_edit_without_changes_says_so(): void
+    {
+        $detail = AuditDetail::changes(['Registro' => '5'], ['Objeto' => 'Papel'], ['Objeto' => 'Papel'], ['Línea'], [['a']], [['a']]);
+
+        $this->assertSame([['Registro' => '5', 'Cambios' => 'Ninguno'], [], []], [$detail->header, $detail->columns, $detail->rows]);
+        $this->assertSame('1,234,567.80', AuditDetail::amount(1234567.8));
+    }
 }

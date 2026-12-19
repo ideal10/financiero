@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Presupuesto\Cdp;
 
+use App\Audit\AuditContext;
+use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\EdicionCdp;
 use Modules\Presupuesto\Cdp\EdicionCdpRecorder;
 use Modules\Presupuesto\Cdp\InvalidCdpBasico;
@@ -21,7 +23,7 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-03-01', 'solicita' => 'Viejo', 'objeto' => 'Viejo']);
         $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-04-01', 'solicita' => 'Viejo', 'objeto' => 'Viejo', 'tipo_mov' => '402']);
 
-        $this->recorder()->update($this->edit(['movement_type' => '402', 'date' => '20/12/2026', 'requested_by' => "O'Neil", 'purpose' => 'Nuevo']));
+        $this->save($this->edit(['movement_type' => '402', 'date' => '20/12/2026', 'requested_by' => "O'Neil", 'purpose' => 'Nuevo']));
 
         $rows = $this->db->table('ccpetcdp')->orderBy('tipo_mov')->get(['tipo_mov', 'fecha', 'solicita', 'objeto'])->map(fn ($row): array => (array) $row)->all();
         $this->assertSame([
@@ -39,11 +41,11 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 6, 'fecha' => '2026-03-01', 'estado' => 'N']);
         $this->seedCdpHeader(['consvigencia' => 7, 'fecha' => '2026-03-15']);
 
-        $this->assertInvalid('La fecha del CDP no puede ser anterior a la del CDP Nº 3 (2026-02-10)', fn () => $this->recorder()->update($this->edit(['date' => '09/02/2026'])));
-        $this->assertInvalid('La fecha del CDP no puede ser posterior a la del CDP Nº 7 (2026-03-15)', fn () => $this->recorder()->update($this->edit(['date' => '16/03/2026'])));
+        $this->assertInvalid('La fecha del CDP no puede ser anterior a la del CDP Nº 3 (2026-02-10)', fn () => $this->save($this->edit(['date' => '09/02/2026'])));
+        $this->assertInvalid('La fecha del CDP no puede ser posterior a la del CDP Nº 7 (2026-03-15)', fn () => $this->save($this->edit(['date' => '16/03/2026'])));
 
-        $this->recorder()->update($this->edit(['date' => '10/02/2026']));
-        $this->recorder()->update($this->edit(['date' => '15/03/2026']));
+        $this->save($this->edit(['date' => '10/02/2026']));
+        $this->save($this->edit(['date' => '15/03/2026']));
         $this->assertSame('2026-03-15', $this->db->table('ccpetcdp')->where('consvigencia', 5)->value('fecha'));
     }
 
@@ -54,7 +56,7 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-06-01']);
         $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-06-01', 'tipo_mov' => '401']);
 
-        $this->recorder()->update($this->edit(['movement_type' => '401', 'date' => '01/01/2026']));
+        $this->save($this->edit(['movement_type' => '401', 'date' => '01/01/2026']));
 
         $this->assertSame('2026-01-01', $this->db->table('ccpetcdp')->where('tipo_mov', '401')->value('fecha'));
     }
@@ -66,7 +68,7 @@ final class EdicionCdpRecorderTest extends TestCase
         $old = $this->db->table('ccpetcdp_vigencias_futuras')->insertGetId(['vigencia' => '2026', 'consvigencia' => 5, 'num_acuerdo' => '1', 'objeto' => 'Viejo']);
         $this->seed('ccpetcdp_vigencias_futuras_det', ['idccpetcdp_vigencia_futura' => $old, 'vigencia' => '2027', 'sector' => 'X', 'fuente' => 'X', 'proyecto' => 'X', 'valor' => 1]);
 
-        $this->recorder()->update($this->edit([
+        $this->save($this->edit([
             'agreement_number' => '012',
             'agreement_purpose' => 'Vías',
             'future_years' => [['year' => '2027', 'sector' => 'Transporte', 'source' => 'SGP', 'project' => 'Vías', 'value' => '1,500.50']],
@@ -85,7 +87,7 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 5]);
         $this->db->table('ccpetcdp_vigencias_futuras')->insert(['vigencia' => '2026', 'consvigencia' => 5, 'num_acuerdo' => '1', 'objeto' => 'Viejo']);
 
-        $this->recorder()->update($this->edit(['agreement_number' => '012', 'agreement_purpose' => 'Vías', 'future_years' => []]));
+        $this->save($this->edit(['agreement_number' => '012', 'agreement_purpose' => 'Vías', 'future_years' => []]));
 
         $this->assertSame(0, $this->db->table('ccpetcdp_vigencias_futuras')->count());
     }
@@ -94,7 +96,7 @@ final class EdicionCdpRecorderTest extends TestCase
     {
         $this->cdpDatabase();
 
-        $this->assertInvalid('El CDP 5 no existe.', fn () => $this->recorder()->update($this->edit([
+        $this->assertInvalid('El CDP 5 no existe.', fn () => $this->save($this->edit([
             'future_years' => [['year' => '2027', 'sector' => 'T', 'source' => 'S', 'project' => 'P', 'value' => '1']],
         ])));
         $this->assertSame(0, $this->db->table('ccpetcdp_vigencias_futuras')->count());
@@ -107,7 +109,7 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->db->statement('DROP TABLE ccpetcdp_vigencias_futuras_det');
 
         try {
-            $this->recorder()->update($this->edit(['future_years' => [['year' => '2027', 'sector' => 'T', 'source' => 'S', 'project' => 'P', 'value' => '1']]]));
+            $this->save($this->edit(['future_years' => [['year' => '2027', 'sector' => 'T', 'source' => 'S', 'project' => 'P', 'value' => '1']]]));
             $this->fail('The save should have failed.');
         } catch (Throwable) {
         }
@@ -129,6 +131,23 @@ final class EdicionCdpRecorderTest extends TestCase
             $line = [...['year' => '2027', 'sector' => 'T', 'source' => 'S', 'project' => 'P', 'value' => '1'], ...$missing];
             $this->assertInvalid(EdicionCdp::MISSING_FUTURE_YEAR, fn () => EdicionCdp::fromInput($this->input(['future_years' => [$line]])));
         }
+    }
+
+    public function test_the_edit_is_audited_with_what_changed(): void
+    {
+        $this->cdpDatabase();
+        $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-03-01', 'objeto' => 'Viejo', 'solicita' => 'Ana']);
+
+        $this->save($this->edit(['purpose' => 'Nuevo', 'requested_by' => 'Ana', 'date' => '01/03/2026']));
+
+        $this->assertSame(['Editar', '5'], array_values((array) $this->db->table('ccpet_auditoria')->first(['accion', 'consecutivo'])));
+        $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
+        $this->assertSame(['CDP|5 de 2026', 'Objeto|Viejo → Nuevo'], $detail['cabecera']);
+    }
+
+    private function save(EdicionCdp $edit): void
+    {
+        $this->recorder()->update($edit, new AuditoriaCdp(new AuditContext(11, 6593, 1, '10.0.0.1', '2026-03-15 10:00:00'), '900', 'Ana', 'GESTION CDP'));
     }
 
     private function recorder(): EdicionCdpRecorder

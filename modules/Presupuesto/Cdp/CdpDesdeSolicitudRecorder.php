@@ -91,7 +91,7 @@ final readonly class CdpDesdeSolicitudRecorder
             $this->db->table('ccpet_solicitud_cdp')->insert([
                 'id_solicitud_cdp' => $request->id, 'vigencia' => $fiscalYear, 'consecutivo' => $number,
             ]);
-            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Create, 'Crear', $number);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Create, 'Crear', $number, (new AuditoriaCdpDetalle($this->db))->created($fiscalYear, $number));
 
             return $number;
         });

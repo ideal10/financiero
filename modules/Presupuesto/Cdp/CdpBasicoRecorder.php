@@ -80,7 +80,7 @@ final readonly class CdpBasicoRecorder
                     'chip' => $line->chip,
                 ]);
             }
-            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Create, 'Crear', $number);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Create, 'Crear', $number, (new AuditoriaCdpDetalle($this->db))->created($fiscalYear, $number));
 
             return $number;
         });
@@ -114,6 +114,7 @@ final readonly class CdpBasicoRecorder
                 ->all();
 
             $values = [];
+            $before = (new AuditoriaCdpDetalle($this->db))->snapshot($fiscalYear, $reversal->cdpNumber);
             foreach ($lines as $line) {
                 $balance = $this->cdpBalances->balance($reversal->cdpNumber, $fiscalYear, $yearEnd, $line);
                 $value = $reversal->values[$line->id] ?? $balance;
@@ -162,7 +163,7 @@ final readonly class CdpBasicoRecorder
                     'meta' => $line->goal,
                 ]);
             }
-            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Reverse, 'Reversar', $reversal->cdpNumber);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Reverse, 'Reversar', $reversal->cdpNumber, (new AuditoriaCdpDetalle($this->db))->changed($fiscalYear, $reversal->cdpNumber, $before));
         });
     }
 
