@@ -42,6 +42,23 @@ final class SolicitudCdpRecorderTest extends TestCase
             ->map(fn ($row): array => [(int) $row->tipo_presupuesto, (int) $row->id_bpin, $row->indicador, (float) $row->valor])->all());
         $this->assertSame(1, $this->db->table('plan_solicitud_cdp_vigencias_futuras')->where('solicitud_id', $created['id'])->count());
         $this->assertSame(['2', 'Crear', '42'], array_values(array_map('strval', (array) $this->db->table('ccpet_auditoria')->first(['ccpet_funciones_id', 'accion', 'consecutivo']))));
+        $detail = $this->auditDetail();
+        $this->assertContains('Solicitud|42 de 2026', $detail['cabecera']);
+        $this->assertContains('Fecha|2026-12-18', $detail['cabecera']);
+        $this->assertContains('Vigencias futuras|2027 33 P F 500.00', $detail['cabecera']);
+        $this->assertSame('Valor', end($detail['detalle']['columnas']));
+        $this->assertCount(2, $detail['detalle']['contenido']);
+        $this->assertStringEndsWith('|600.00', $detail['detalle']['contenido'][0]);
+    }
+
+    /**
+     * The detail of the last `auditoria` entry, as the audit report reads it.
+     *
+     * @return array{cabecera: list<string>, detalle: array{columnas: list<string>, contenido: list<string>}}
+     */
+    private function auditDetail(): array
+    {
+        return json_decode((string) $this->db->table('auditoria')->orderByDesc('id')->value('detalle'), true);
     }
 
     public function test_only_a_pending_request_dates_the_earliest_new_one(): void
@@ -119,6 +136,12 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->assertSame(['2026-12-02', '2026-12-31', 'Otro objeto'], [$header->fecha_solicitud, $header->fecha_vencimiento, $header->objeto]);
         $this->assertSame([950.0, 100.0], $this->db->table('plan_solicitud_cdp_det')->orderBy('id')->pluck('valor')->map(fn ($value): float => (float) $value)->all());
         $this->assertSame(['Update', '10'], array_values((array) $this->db->table('ccpet_auditoria')->first(['accion', 'consecutivo'])));
+        $detail = $this->auditDetail();
+        $this->assertContains('Fecha|2026-12-01 → 2026-12-02', $detail['cabecera']);
+        $this->assertContains('Objeto|Apertura navideña → Otro objeto', $detail['cabecera']);
+        $this->assertNotContains('Estado|S → S', $detail['cabecera']);
+        $this->assertSame('Cambio', $detail['detalle']['columnas'][0]);
+        $this->assertSame(['Eliminada', 'Agregada', 'Agregada'], array_map(fn (string $row): string => explode('|', $row)[0], $detail['detalle']['contenido']));
     }
 
     public function test_a_request_saved_over_the_balance_may_lower_its_values_but_not_raise_them(): void
@@ -178,6 +201,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->recorder()->annul(1, $this->audit());
 
         $this->assertSame('N', $this->db->table('plan_solicitud_cdp')->where('id', 1)->value('estado'));
+        $this->assertContains('Estado|S → N', $this->auditDetail()['cabecera']);
         $this->assertSame('La solicitud 366 ya está anulada.', $this->recorder()->refusal(1));
         $this->expectExceptionMessage('La solicitud 367 ya tiene el CDP 9.');
         $this->recorder()->annul(2, $this->audit());

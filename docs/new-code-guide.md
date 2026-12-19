@@ -76,6 +76,14 @@ object, a report and its test.
    lists the legacy quirks it keeps on purpose, each with a test. PHPDoc on public
    methods with array shapes (`list<ReporteRow>`, `array{total: int}`); `@throws`
    for the domain exceptions.
+8b. **Audit with detail**: every action that saves or changes something for a
+   user writes its audit entry with `auditoria.detalle` filled through
+   `App\Audit\AuditDetail`: a create shows what was saved (fields and lines);
+   an edit only what changed, as "before → after", and the lines added or
+   removed, via `AuditDetail::changes()` over an `App\Audit\AuditSnapshot` taken
+   before and one after the write, inside the same transaction; an annulment its
+   state change. See `Modules\Presupuesto\Cdp\AuditoriaCdpDetalle` for a record
+   with several movements. A test reads the detail back.
 9. **No new top-level helpers**: no new global functions, no static state, no
    `Helpers/` class. A function several features need becomes a small class in the
    namespace it belongs to.

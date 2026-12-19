@@ -55,12 +55,13 @@ final readonly class AnulacionRpRecorder
                 throw new InvalidRpBasico($refusal);
             }
 
+            $before = (new AuditoriaRpDetalle($this->db))->snapshot($fiscalYear, $number);
             $this->db->table('ccpetrp')->where('consvigencia', $number)->where('vigencia', $fiscalYear)->update(['estado' => 'N']);
             $this->db->table('ccpetrp_detalle')->where('consvigencia', $number)->where('vigencia', $fiscalYear)->update(['valor' => 0]);
             $this->db->table('ccpetcdp')
                 ->where('consvigencia', $header->idcdp)->where('vigencia', $fiscalYear)->where('estado', 'C')
                 ->update(['estado' => 'S']);
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Annul, 'Anular', $number);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Annul, 'Anular', $number, (new AuditoriaRpDetalle($this->db))->changed($fiscalYear, $number, $before));
         });
     }
 

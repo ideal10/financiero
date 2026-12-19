@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\Tercero;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
+use App\Audit\AuditSnapshot;
 use App\LegacyText;
 use Illuminate\Database\Connection;
 
@@ -46,6 +48,18 @@ final readonly class TerceroRecorder
     /** `gen_funciones.nombre` of third parties. */
     public const string AUDIT_FUNCTION = 'Terceros';
 
+    /** The columns of a third party its audit detail shows. */
+    private const array AUDIT_FIELDS = [
+        'cedulanit' => 'Documento', 'codver' => 'DV', 'tipodoc' => 'Tipo de documento', 'persona' => 'Tipo de persona', 'regimen' => 'Régimen',
+        'nombre1' => 'Primer nombre', 'nombre2' => 'Segundo nombre', 'apellido1' => 'Primer apellido', 'apellido2' => 'Segundo apellido',
+        'razonsocial' => 'Razón social', 'direccion' => 'Dirección', 'telefono' => 'Teléfono', 'celular' => 'Celular', 'email' => 'E-mail',
+        'web' => 'Página web', 'depto' => 'Departamento', 'mnpio' => 'Municipio', 'contribuyente' => 'Contribuyente',
+        'proveedor' => 'Proveedor', 'empleado' => 'Empleado', 'estado' => 'Estado',
+    ];
+
+    /** The columns of its bank accounts. */
+    private const array AUDIT_ACCOUNTS = ['tipo_cuenta' => 'Tipo de cuenta', 'codigo_banco' => 'Banco', 'numero_cuenta' => 'Número'];
+
     public function __construct(private Connection $db, private TerceroCatalog $catalog)
     {
     }
@@ -83,7 +97,12 @@ final readonly class TerceroRecorder
                 ...$this->contact($form),
             ]);
             $this->insertAccounts($id, $form);
-            $this->log($audit, AuditAction::Create, 'Crear', $id);
+            $saved = $this->snapshot($id);
+            $this->log($audit, AuditAction::Create, 'Crear', $id, new AuditDetail(
+                ['Tercero' => (string) $id, ...$saved['fields']],
+                array_values(self::AUDIT_ACCOUNTS),
+                $saved['lines'],
+            ));
 
             return $id;
         });
@@ -99,6 +118,7 @@ final readonly class TerceroRecorder
                 throw new InvalidTercero('El tercero no existe.');
             }
             $this->checkReferences($form);
+            $before = $this->snapshot($id);
 
             $this->db->table('terceros')->where('id_tercero', $id)->update([
                 'nombre1' => self::clean($form->firstName),
@@ -110,7 +130,15 @@ final readonly class TerceroRecorder
             ]);
             $this->db->table('teso_cuentas_terceros')->where('id_tercero', $id)->delete();
             $this->insertAccounts($id, $form);
-            $this->log($audit, AuditAction::Edit, 'Editar', $id);
+            $after = $this->snapshot($id);
+            $this->log($audit, AuditAction::Edit, 'Editar', $id, AuditDetail::changes(
+                ['Tercero' => (string) $id, 'Documento' => $after['fields']['Documento']],
+                $before['fields'],
+                $after['fields'],
+                array_values(self::AUDIT_ACCOUNTS),
+                $before['lines'],
+                $after['lines'],
+            ));
         });
     }
 
@@ -172,7 +200,20 @@ final readonly class TerceroRecorder
         return LegacyText::clean(LegacyText::withoutAccents(strtoupper($text)));
     }
 
-    private function log(AuditoriaTercero $audit, AuditAction $action, string $legacyAction, int $id): void
+    /**
+     * The third party's columns and bank accounts as its audit detail shows them.
+     *
+     * @return array{fields: array<string, string>, lines: list<list<string>>}
+     */
+    private function snapshot(int $id): array
+    {
+        return [
+            'fields' => AuditSnapshot::fields($this->db->table('terceros')->where('id_tercero', $id)->first(), self::AUDIT_FIELDS),
+            'lines' => AuditSnapshot::lines($this->db->table('teso_cuentas_terceros')->where('id_tercero', $id)->orderBy('id')->get(), self::AUDIT_ACCOUNTS),
+        ];
+    }
+
+    private function log(AuditoriaTercero $audit, AuditAction $action, string $legacyAction, int $id, AuditDetail $detail): void
     {
         $functionId = (int) ($this->db->table('gen_funciones')->where('nombre', self::AUDIT_FUNCTION)->value('id') ?? 1);
         $this->db->table('gen_auditoria')->insert([
@@ -187,7 +228,7 @@ final readonly class TerceroRecorder
         $this->db->table('auditoria')->insert([
             'modulo_id' => $context->moduleId, 'opcion_id' => $context->optionId, 'usuario_id' => $context->userId,
             'accion' => $action->value, 'ip' => $context->ipAddress, 'nombre_funcion' => ucfirst(strtolower($audit->optionName)),
-            'fecha' => $context->recordedAt, 'consecutivo' => (string) $id, 'detalle' => '',
+            'fecha' => $context->recordedAt, 'consecutivo' => (string) $id, 'detalle' => $detail->toJson(),
         ]);
     }
 }

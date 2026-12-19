@@ -49,7 +49,7 @@ trait SolicitudCdpDatabase
 
     private function audit(): AuditoriaCdp
     {
-        return new AuditoriaCdp(new AuditContext(0, 0, 1, '10.0.0.1', '2026-12-18 10:00:00'), '900', 'Ana', 'SOLICITUD DE CDP');
+        return new AuditoriaCdp(new AuditContext(11, 337, 1, '10.0.0.1', '2026-12-18 10:00:00'), '900', 'Ana', 'SOLICITUD DE CDP');
     }
 
     /**

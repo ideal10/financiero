@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Contratacion\RegistroContrato;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
+use App\Audit\AuditSnapshot;
 use Illuminate\Database\Connection;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
@@ -65,6 +67,23 @@ final readonly class RegistroContratoRecorder
     /** `ccpet_funciones.nombre` of contract registrations. */
     public const string AUDIT_FUNCTION = 'Registro Contrato';
 
+    /** The columns of a registration its audit detail shows. */
+    private const array AUDIT_FIELDS = [
+        'fecha' => 'Fecha', 'cdp' => 'CDP', 'estado' => 'Estado', 'tipo_contrato_gobernacion' => 'Contrato de gobernación',
+        'tipo_documento' => 'Tipo de documento', 'tipo_contrato' => 'Tipo de contrato', 'contrato' => 'Número de contrato',
+        'es_adicion' => 'Es adición', 'es_reserva' => 'Es reserva', 'objeto' => 'Objeto', 'tercero' => 'Tercero',
+        'cuenta_banco' => 'Cuenta bancaria', 'supervisor' => 'Supervisor', 'cesion_contrato' => 'Cesión', 'valor' => 'Valor',
+        'plazo' => 'Duración (meses)', 'plazo_dias' => 'Duración (días)', 'fecha_inicio' => 'Fecha de inicio',
+        'fecha_terminacion' => 'Fecha de terminación', 'garantias' => 'Garantías', 'forma_pago' => 'Forma de pago',
+        'tipo_secop' => 'Tipo SECOP', 'secop_url' => 'URL SECOP', 'secop_codigo' => 'Código SECOP', 'ingresa_almacen' => 'Ingresa almacén',
+    ];
+
+    /** The columns of its scope lines. */
+    private const array AUDIT_LINES = [
+        'cod_articulo' => 'Artículo', 'descripcion' => 'Descripción', 'unidad' => 'Unidad', 'cantidad' => 'Cantidad',
+        'valor_unitario' => 'Valor unitario', 'valor_total' => 'Subtotal',
+    ];
+
     /** The name the legacy screen gave itself in `auditoria.nombre_funcion`. */
     public const string AUDIT_NAME = 'Registro de contratos';
 
@@ -103,7 +122,12 @@ final readonly class RegistroContratoRecorder
                     'registro_id' => $id, 'registro_id_principal' => $principalId, 'cdp' => $form->cdp, 'estado' => 'S',
                 ]);
             }
-            $this->log($audit, AuditAction::Create, 'Crear', $number);
+            $saved = $this->snapshot($id);
+            $this->log($audit, AuditAction::Create, 'Crear', $number, new AuditDetail(
+                ['Registro' => "{$number} de {$fiscalYear}", ...$saved['fields']],
+                array_values(self::AUDIT_LINES),
+                $saved['lines'],
+            ));
 
             return ['id' => $id, 'number' => $number];
         });
@@ -128,6 +152,7 @@ final readonly class RegistroContratoRecorder
             }
             $number = (int) $stored->codigo;
             $cdp = (int) $stored->cdp;
+            $before = $this->snapshot($id);
             $this->checkRules($form, $cdp, $fiscalYear, $id);
             $principalId = $this->principalId($form, $fiscalYear, $id);
 
@@ -155,7 +180,15 @@ final readonly class RegistroContratoRecorder
                     'registro_id' => $id, 'registro_id_principal' => $principalId, 'cdp' => $cdp, 'estado' => 'S',
                 ]);
             }
-            $this->log($audit, AuditAction::Edit, 'Editar', $number);
+            $after = $this->snapshot($id);
+            $this->log($audit, AuditAction::Edit, 'Editar', $number, AuditDetail::changes(
+                ['Registro' => "{$number} de {$fiscalYear}"],
+                $before['fields'],
+                $after['fields'],
+                array_values(self::AUDIT_LINES),
+                $before['lines'],
+                $after['lines'],
+            ));
         });
     }
 
@@ -180,7 +213,11 @@ final readonly class RegistroContratoRecorder
 
             $this->db->table('ccp_registro_contrato')->where('id', $id)->update(['estado' => self::ANNULLED]);
             $this->db->table('ccp_registro_contrato_adiciones')->where('registro_id', $id)->update(['estado' => 'N']);
-            $this->log($audit, AuditAction::Annul, 'Anular', (int) $stored->codigo);
+            $this->log($audit, AuditAction::Annul, 'Anular', (int) $stored->codigo, AuditDetail::changes(
+                ['Registro' => "{$stored->codigo} de {$stored->vigencia}", 'Objeto' => (string) $stored->objeto],
+                ['Estado' => (string) $stored->estado],
+                ['Estado' => self::ANNULLED],
+            ));
         });
     }
 
@@ -337,13 +374,35 @@ final readonly class RegistroContratoRecorder
         return $planId !== 0 && (string) ($this->db->table('contraplancompras')->where('id', $planId)->value('codplan') ?? '0') !== '0';
     }
 
-    private function log(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $number): void
+    private function log(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $number, AuditDetail $detail): void
     {
         (new AuditoriaCdpLog($this->db, self::AUDIT_FUNCTION))->record(
             new AuditoriaCdp($audit->context, $audit->userDocument, $audit->userName, self::AUDIT_NAME),
             $action,
             $legacyAction,
             $number,
+            $detail,
         );
+    }
+
+    /**
+     * The registration's columns, principal and scope lines as its audit
+     * detail shows them.
+     *
+     * @return array{fields: array<string, string>, lines: list<list<string>>}
+     */
+    private function snapshot(int $id): array
+    {
+        $row = $this->db->table('ccp_registro_contrato')->where('id', $id)->first();
+        $fields = AuditSnapshot::fields($row, self::AUDIT_FIELDS);
+        $principal = $this->db->table('ccp_registro_contrato_adiciones as ad')
+            ->join('ccp_registro_contrato as prin', 'prin.id', '=', 'ad.registro_id_principal')
+            ->where('ad.registro_id', $id)->where('ad.estado', 'S')->value('prin.codigo');
+        $fields['Consecutivo principal'] = $principal === null ? '' : (string) $principal;
+
+        return [
+            'fields' => $fields,
+            'lines' => AuditSnapshot::lines($this->db->table('ccp_registro_contrato_det')->where('codigo', $row->codigo ?? 0)->orderBy('id')->get(), self::AUDIT_LINES),
+        ];
     }
 }

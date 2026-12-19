@@ -65,6 +65,10 @@ final class CdpBasicoRecorderTest extends TestCase
         // ucfirst(strtolower()) as HelperVarios::auditoria(): strtolower() leaves accented capitals.
         $log = (array) $this->db->table('auditoria')->first();
         $this->assertSame([11, 6600, 77, 'crear', 'Cdp bÁsico', '2026-03-15 10:00:00', '1'], [$log['modulo_id'], $log['opcion_id'], $log['usuario_id'], $log['accion'], $log['nombre_funcion'], $log['fecha'], $log['consecutivo']]);
+        $detail = json_decode($log['detalle'], true);
+        $this->assertSame(['CDP|1 de 2026', 'Fecha|2026-03-15'], array_slice($detail['cabecera'], 0, 2));
+        $this->assertSame(['Mov.', 'Dependencia', 'Medio de pago', 'Vig. gasto', 'Proyecto', 'Programático', 'Cuenta', 'Fuente', 'CPC', 'Valor'], $detail['detalle']['columnas']);
+        $this->assertCount(1, $detail['detalle']['contenido']);
     }
 
     public function test_the_general_audit_log_needs_a_module(): void
@@ -161,6 +165,10 @@ final class CdpBasicoRecorderTest extends TestCase
         $this->assertSame([[self::ACCOUNT, 100.0, 'R', 'Funcionamiento'], ['2.1.1.01', 0.0, 'R', 'Funcionamiento']], array_map(fn (array $row): array => [$row['cuenta'], $row['valor'], $row['estado'], $row['tipo_gasto']], $lines));
         $this->assertSame('Reversar', $this->db->table('ccpet_auditoria')->value('accion'));
         $this->assertSame('reversar', $this->db->table('auditoria')->value('accion'));
+        $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
+        $this->assertContains('Estado|S → R', $detail['cabecera']);
+        $this->assertContains('Objeto (402)|(vacío) → Se liberan recursos', $detail['cabecera']);
+        $this->assertSame(['Agregada', 'Agregada'], array_map(fn (string $row): string => explode('|', $row)[0], $detail['detalle']['contenido']));
     }
 
     public function test_a_line_left_out_reverses_its_whole_balance(): void

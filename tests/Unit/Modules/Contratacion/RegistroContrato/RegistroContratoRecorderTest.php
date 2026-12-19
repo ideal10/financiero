@@ -36,6 +36,9 @@ final class RegistroContratoRecorderTest extends TestCase
         $this->assertSame([['8', '0', 'Resma', 'UND', '20.5']], $this->db->table('ccp_registro_contrato_det')->get()->map(fn (object $line): array => array_map('strval', [$line->codigo, $line->cod_articulo, $line->descripcion, $line->unidad, $line->valor_total]))->all());
         $this->assertSame(['3', 'Crear', '8', 'Ana'], array_map('strval', array_values((array) $this->db->table('ccpet_auditoria')->select('ccpet_funciones_id', 'accion', 'consecutivo', 'usuario')->first())));
         $this->assertSame(['crear', 'Registro de contratos', '8'], array_values((array) $this->db->table('auditoria')->select('accion', 'nombre_funcion', 'consecutivo')->first()));
+        $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
+        $this->assertSame(['Registro|8 de 2026', 'Fecha|2026-03-10', 'CDP|371'], array_slice($detail['cabecera'], 0, 3));
+        $this->assertSame(['0|Resma|UND|2.00|10.25|20.50'], $detail['detalle']['contenido']);
     }
 
     public function test_a_new_registration_leaves_the_lines_of_another_years_registration_of_its_number(): void
@@ -141,6 +144,10 @@ final class RegistroContratoRecorderTest extends TestCase
         $request = $this->db->table('plan_solicitud_cdp')->where('id', $requestId)->first();
         $this->assertSame(['2', '4', '45', '2026-03-01'], array_map('strval', [$request->tipo_contrato_o_acto, $request->tipo_contrato, $request->numero_acto, $request->fecha_acto]));
         $this->assertSame(['Editar', '5'], array_map('strval', array_values((array) $this->db->table('ccpet_auditoria')->select('accion', 'consecutivo')->first())));
+        $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
+        $this->assertContains('Objeto|Objeto 5 → Nuevo objeto', $detail['cabecera']);
+        $this->assertContains('Ingresa almacén|N → S', $detail['cabecera']);
+        $this->assertSame(['Eliminada', 'Eliminada', 'Agregada'], array_map(fn (string $row): string => explode('|', $row)[0], $detail['detalle']['contenido']));
     }
 
     public function test_an_edit_without_changes_succeeds_and_a_date_of_another_year_is_refused(): void
@@ -191,6 +198,7 @@ final class RegistroContratoRecorderTest extends TestCase
 
         $this->assertSame(['N', 'N'], [$this->db->table('ccp_registro_contrato')->where('id', $pending)->value('estado'), $this->db->table('ccp_registro_contrato_adiciones')->value('estado')]);
         $this->assertSame(['anular', '1'], array_values((array) $this->db->table('auditoria')->select('accion', 'consecutivo')->first()));
+        $this->assertContains('Estado|S → N', json_decode((string) $this->db->table('auditoria')->value('detalle'), true)['cabecera']);
         $this->assertRefused('El registro de contrato ya está anulado.', fn () => $this->recorder()->annul($pending, $this->audit()));
         $this->assertRefused('El registro de contrato ya tiene RP (aprobado) y no se puede anular.', fn () => $this->recorder()->annul($approved, $this->audit()));
     }

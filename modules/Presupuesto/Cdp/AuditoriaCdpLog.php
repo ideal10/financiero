@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Cdp;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
 use Illuminate\Database\Connection;
 
 /**
@@ -32,8 +33,9 @@ final readonly class AuditoriaCdpLog
 
     /**
      * @param  string  $legacyAction  the `ccpet_auditoria.accion` text ("Crear", "Reversar", "Anular")
+     * @param  AuditDetail|null  $detail  what was saved or changed, for `auditoria.detalle`
      */
-    public function record(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $number): void
+    public function record(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $number, ?AuditDetail $detail = null): void
     {
         $functionId = (int) ($this->db->table('ccpet_funciones')->where('nombre', $this->function)->value('id') ?? 0);
         $this->db->table('ccpet_auditoria')->insert([
@@ -49,7 +51,7 @@ final readonly class AuditoriaCdpLog
         $this->db->table('auditoria')->insert([
             'modulo_id' => $context->moduleId, 'opcion_id' => $context->optionId, 'usuario_id' => $context->userId,
             'accion' => $action->value, 'ip' => $context->ipAddress, 'nombre_funcion' => ucfirst(strtolower($audit->optionName)),
-            'fecha' => $context->recordedAt, 'consecutivo' => (string) $number, 'detalle' => '',
+            'fecha' => $context->recordedAt, 'consecutivo' => (string) $number, 'detalle' => $detail?->toJson() ?? '',
         ]);
     }
 }

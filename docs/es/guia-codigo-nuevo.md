@@ -77,6 +77,14 @@ un informe y su prueba.
    y lista las rarezas legacy que conserva a propósito, cada una con su prueba. PHPDoc
    en los métodos públicos con formas de arreglo (`list<ReporteRow>`,
    `array{total: int}`); `@throws` para las excepciones de dominio.
+8b. **Auditoría con detalle**: toda acción que guarda o modifica algo por el
+   usuario escribe su entrada de auditoría con `auditoria.detalle` lleno mediante
+   `App\Audit\AuditDetail`: al crear, lo que se guardó (campos y líneas); al
+   editar, solo lo que cambió, como "antes → después", y las líneas agregadas o
+   eliminadas, con `AuditDetail::changes()` sobre un `App\Audit\AuditSnapshot`
+   tomado antes y otro después de escribir, en la misma transacción; al anular,
+   el cambio de estado. Vea `Modules\Presupuesto\Cdp\AuditoriaCdpDetalle` para
+   un registro con varios movimientos. Una prueba lee el detalle.
 9. **Sin nuevos auxiliares globales**: ni funciones globales, ni estado estático, ni
    clases `Helpers/`. Lo que necesiten varias funcionalidades pasa a una clase pequeña
    en el namespace que le corresponda.

@@ -66,6 +66,7 @@ final readonly class EdicionRpRecorder
                 $this->assertReversalDate($edit);
             }
             $this->assertThirdPartyAndBank($edit, (string) $header->tercero);
+            $before = (new AuditoriaRpDetalle($this->db))->snapshot($edit->fiscalYear, $edit->number);
 
             $this->db->table('ccpetrp')
                 ->where('vigencia', $edit->fiscalYear)
@@ -88,7 +89,7 @@ final readonly class EdicionRpRecorder
                 ]);
             }
 
-            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Edit, 'Editar', $edit->number);
+            (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Edit, 'Editar', $edit->number, (new AuditoriaRpDetalle($this->db))->changed($edit->fiscalYear, $edit->number, $before));
         });
     }
 

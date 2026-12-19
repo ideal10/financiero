@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Cdp;
 
+use App\Audit\AuditAction;
 use Illuminate\Database\Connection;
 
 /**
@@ -16,6 +17,9 @@ use Illuminate\Database\Connection;
  * - only the header row of the movement shown is updated;
  * - the future years are replaced: the agreement is saved only when it has
  *   lines, so an agreement without lines is dropped.
+ *
+ * New (the legacy page left no trace): the edit is audited, with what
+ * changed, under the "Cdp" function.
  */
 final readonly class EdicionCdpRecorder
 {
@@ -26,9 +30,9 @@ final readonly class EdicionCdpRecorder
     /**
      * @throws InvalidCdpBasico
      */
-    public function update(EdicionCdp $edit): void
+    public function update(EdicionCdp $edit, AuditoriaCdp $audit): void
     {
-        $this->db->transaction(function () use ($edit): void {
+        $this->db->transaction(function () use ($edit, $audit): void {
             $exists = $this->db->table('ccpetcdp')
                 ->where('vigencia', $edit->fiscalYear)
                 ->where('consvigencia', $edit->number)
@@ -41,6 +45,7 @@ final readonly class EdicionCdpRecorder
             if ($edit->movementType === '201') {
                 $this->assertDateBetweenNeighbors($edit);
             }
+            $before = (new AuditoriaCdpDetalle($this->db))->snapshot($edit->fiscalYear, $edit->number);
 
             $this->replaceFutureYears($edit);
 
@@ -49,6 +54,7 @@ final readonly class EdicionCdpRecorder
                 ->where('consvigencia', $edit->number)
                 ->where('tipo_mov', $edit->movementType)
                 ->update(['objeto' => $edit->purpose, 'solicita' => $edit->requestedBy, 'fecha' => $edit->date]);
+            (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Edit, 'Editar', $edit->number, (new AuditoriaCdpDetalle($this->db))->changed($edit->fiscalYear, $edit->number, $before));
         });
     }
 
