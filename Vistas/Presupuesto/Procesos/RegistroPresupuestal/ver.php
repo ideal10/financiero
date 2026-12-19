@@ -68,8 +68,12 @@
         </div>
     </div>
 
-    <div v-if="blnPuedeGuardar && objRp.number" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
-        <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+    <div v-if="blnPuedeGuardar && objRp.number" class="d-flex align-items-center" style="margin: 4px 0;">
+        <p class="nota-ayuda nota-ayuda--en-linea">
+            En este RP puede modificar la fecha, el contrato, el tercero y su cuenta bancaria, el supervisor y el objeto (botón Guardar). Los rubros y valores no se modifican aquí.
+            <template v-if="objAnulacion">También puede anularlo con el botón Anular.</template>
+        </p>
+        <estado-formulario modo="edicion" :cambios="hayCambios" style="flex-shrink: 0;"></estado-formulario>
     </div>
     <h2 class="titulos m-0">Certificado de registro presupuestal</h2>
     <div class="d-flex flex-wrap">

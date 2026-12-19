@@ -36,6 +36,7 @@
     </div>
 
     <h2 class="titulos m-0 mt-2">Resultados: {{ intTotal }}</h2>
+    <p class="nota-ayuda">Para anular un CDP, ábralo con doble clic y anúlelo desde su vista (botón Anular).</p>
     <div class="table-responsive" style="height: 55vh;">
         <table class="table table-hover fw-normal">
             <thead>

@@ -2471,6 +2471,72 @@ div:has(> .menu-sidebar){
     position: relative;
     top:100% ;
 }
+
+/* A hint that tells staff what they can do on a screen, in italics on a
+   light warning background: <p class="nota-ayuda">. */
+.nota-ayuda{
+    margin: 4px 8px;
+    padding: 6px 10px;
+    background-color: #fff8e1;
+    border: 1px solid #ffe08a;
+    border-left: 4px solid var(--color-warning);
+    border-radius: 6px;
+    font-style: italic;
+    font-size: .9em;
+}
+.nota-ayuda--en-linea{
+    flex: 1 1 auto;
+    margin: 0 8px 0 0;
+}
+
+/* A title that opens a section (as showDropdown() of css/programas.js does in
+   Solicitud de proyecto), set apart from the plain titles: <button class="titulo-desplegable"
+   :aria-expanded="…"> followed by <div class="contenido-desplegable">, toggled by Vue.
+   Their wrapper must not be a .dropdown-container: css/programas.js hides the
+   second child of those on any click outside them. */
+
+.titulo-desplegable{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--color-blue-light);
+    border: 1px dashed var(--color-primary);
+    border-radius: 10px;
+    color: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+}
+.titulo-desplegable:hover{
+    border-style: solid;
+}
+.titulo-desplegable[aria-expanded="true"]{
+    border-style: solid;
+    border-radius: 10px 10px 0 0;
+}
+.titulo-desplegable__ayuda{
+    font-weight: normal;
+    font-style: italic;
+    font-size: .85em;
+}
+.titulo-desplegable svg{
+    flex-shrink: 0;
+    transition: transform .2s;
+    fill: currentColor;
+}
+.titulo-desplegable[aria-expanded="true"] svg{
+    transform: rotate(180deg);
+}
+.contenido-desplegable{
+    border: 1px solid var(--color-primary);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    padding: 6px;
+}
 /* The legacy css2/css2z/css3/css4 define .top-0 as right:50% !important. */
 .menu-sidebar .dropdown-content-submenu.top-0{
     right: auto !important;

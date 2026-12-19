@@ -58,6 +58,25 @@ final readonly class CdpBasicoLine
         return $line;
     }
 
+    /**
+     * The `ccpetcdp_detalle` row of the line in a CDP's creation (201),
+     * with the empty values the legacy INSERT left to the server; the
+     * expense type is stored by name, cut to 15 characters.
+     *
+     * @return array<string, mixed>
+     */
+    public function detailRow(string $fiscalYear, int $number, string $expenseTypeName): array
+    {
+        return [
+            'vigencia' => $fiscalYear, 'consvigencia' => $number, 'valor' => $this->value, 'estado' => 'S', 'saldo' => $this->value,
+            'saldo_liberado' => 0, 'tipo_mov' => '201', 'codigo_politicap' => '', 'meta' => '',
+            'cuenta' => $this->account, 'productoservicio' => $this->cpc, 'fuente' => $this->source, 'indicador_producto' => $this->program,
+            'medio_pago' => $this->paymentMethod, 'codigo_vigenciag' => $this->expenseValidity, 'bpim' => $this->project,
+            'seccion_presupuestal' => $this->budgetSection, 'tipo_gasto' => mb_substr($expenseTypeName, 0, 15),
+            'divipola' => $this->divipola, 'chip' => $this->chip,
+        ];
+    }
+
     public function isInvestment(): bool
     {
         return $this->expenseType === SaldoRubroFilters::INVESTMENT;

@@ -57,6 +57,71 @@ toma la del usuario, como antes.
   nómina (`hum_nom_cdp_rp.cdp` = 0), escribe las auditorías "Anular" y, si el
   CDP salió de una solicitud, devuelve esa solicitud a activa (S).
 
+## Vigencias futuras desplegables
+
+Las vigencias futuras (número y objeto del acuerdo, formulario para agregar
+y tabla) quedan bajo un título desplegable, cerrado al abrir el CDP: el
+título muestra cuántas tiene y "clic para ver o agregar", con fondo verde
+claro, borde punteado y una flecha, para diferenciarlo de los demás títulos
+(clases `titulo-desplegable` y `contenido-desplegable` de `css/style.css`,
+el mismo comportamiento de `showDropdown()` en Solicitud de proyecto, hecho
+con Vue).
+
+## Solicitud de origen
+
+El encabezado muestra **Solicitud de CDP**: el número y la vigencia de la
+solicitud con la que se creó el CDP (`ccpet_solicitud_cdp`), con enlace a la
+solicitud, o *Creado en CDP básico* cuando no tiene solicitud.
+
+## Editar rubros
+
+Nuevo (la pantalla legacy no lo permitía). Solo un CDP creado en CDP básico
+cambia sus rubros aquí. En uno creado desde una solicitud de CDP la pantalla
+muestra, en cursiva y con enlace a la solicitud, que sus rubros se cambian en
+la solicitud: anular el CDP (la solicitud vuelve a quedar pendiente), editar
+los rubros de la solicitud y generar el CDP de nuevo desde ella. En el
+movimiento 201 de un CDP básico, quien tiene permiso `w` ve **Editar rubros**: en la tabla del detalle cambia el valor de
+cada rubro o lo quita (**Deshacer** lo recupera), y debajo aparece el mismo
+formulario de rubro del CDP básico (tipo de gasto, dependencia, vigencia del
+gasto, medio de pago, proyecto y programático o cuenta, fuente, CPC,
+DIVIPOLA, CHIP, saldo disponible y valor) para agregar rubros nuevos. El
+saldo disponible del formulario ya descuenta lo que se va cambiando en
+pantalla. **Guardar rubros** pide confirmación con el nuevo valor del CDP;
+**Cancelar** descarta los cambios.
+
+| Regla | Mensaje |
+|---|---|
+| Se creó desde una solicitud de CDP | Este CDP se creó desde la solicitud de CDP Nº n, así que sus rubros se cambian en la solicitud: … |
+| El CDP no está activo (`S`) | Los rubros del CDP n no se pueden modificar: no está activo. |
+| Tiene reversiones (401/402) | … no se pueden modificar: tiene reversiones. |
+| Tiene un RP que no está anulado | … no se pueden modificar: ya tiene el RP m. |
+| Queda sin rubros | El CDP debe quedar con al menos un rubro. |
+| Un valor en cero | El valor de cada rubro debe ser mayor a cero. |
+| Un rubro nuevo sin clasificadores o con CPC equivocado | los mensajes del CDP básico |
+| Un rubro nuevo igual a uno que ya tiene | Detalle repetido. … |
+| Un rubro presupuestal cuyo total en el CDP sube más que su saldo | No tiene este saldo disponible. El aumento no puede ser mayor al saldo disponible ($…) de la cuenta/el proyecto … |
+
+Bajar un valor o quitar un rubro siempre se permite. El saldo se comprueba
+en el servidor después de escribir, dentro de la misma transacción: si un
+rubro presupuestal que subió queda con saldo negativo, no se guarda nada. El
+valor y el saldo del CDP pasan a ser la suma de sus rubros, y el saldo de cada
+rubro conservado sigue a su valor. Queda en la auditoría como "Editar rubros",
+con el detalle de los rubros quitados, agregados y cambiados.
+
+Código: `Modules\Presupuesto\Cdp\EdicionRubrosCdp`,
+`EdicionRubrosCdpRecorder` (pruebas en `EdicionRubrosCdpRecorderTest`); el
+formulario de rubro es compartido con el CDP básico:
+`Vistas/Presupuesto/Procesos/Cdp/_rubro.php` y
+`assets/js/Presupuesto/Procesos/Cdp/cdp_rubro.js`.
+
+## Auditoría
+
+Guardar los datos del CDP (fecha, solicita, objeto, vigencias futuras) ahora
+queda en la auditoría ("Editar"; la legacy no la registraba), y todas las
+acciones del CDP (crear, reversar, anular, editar, editar rubros) guardan en
+`auditoria.detalle` lo guardado o lo que cambió ("antes → después" y los
+rubros agregados o eliminados).
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -72,8 +137,9 @@ toma la del usuario, como antes.
 
 | Ruta | Recibe | Responde |
 |---|---|---|
-| `POST datos` (permiso `r`) | `fiscal_year`, `cdp`, `movement_type` | el movimiento, los movimientos del CDP, el último número, el total en letras, la página del PDF y, con permiso `d`, `anulacion` (`posible`, `motivo`) |
+| `POST datos` (permiso `r`) | `fiscal_year`, `cdp`, `movement_type` | el movimiento, los movimientos del CDP, el último número, el total en letras, la página del PDF y, con permiso `d`, `anulacion` (`posible`, `motivo`); con permiso `w` en el 201, `rubros` (`posible`, `motivo`, `solicitud`); `solicitud` de origen (`number`, `fiscalYear`, `url`) o null; y cada línea con su `id` |
 | `POST anular` (permiso `d`) | `fiscal_year`, `cdp` | mensaje |
+| `POST rubros` (permiso `w`) | `fiscal_year`, `cdp`, `lines` (JSON: los rubros que se conservan, `{id, value}`), `new_lines` (JSON, como en el CDP básico) | mensaje |
 | `POST guardar` (permiso `w`) | `fiscal_year`, `cdp`, `movement_type`, `date` (d/m/Y), `requested_by`, `purpose`, `agreement_number`, `agreement_purpose`, `future_years` (JSON) | mensaje |
 
 ## Enlaces viejos
