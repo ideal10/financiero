@@ -59,6 +59,24 @@ final readonly class CdpRepository
     }
 
     /**
+     * The CDP request the CDP was made from (`ccpet_solicitud_cdp`), null for
+     * a CDP made in CDP básico.
+     *
+     * @return array{number: int, fiscalYear: string}|null
+     */
+    public function request(string $fiscalYear, int $number): ?array
+    {
+        $request = $this->db->table('ccpet_solicitud_cdp as cs')
+            ->join('plan_solicitud_cdp as s', 's.id', '=', 'cs.id_solicitud_cdp')
+            ->select('s.consecutivo', 's.vigencia')
+            ->where('cs.vigencia', $fiscalYear)
+            ->where('cs.consecutivo', $number)
+            ->first();
+
+        return $request === null ? null : ['number' => (int) $request->consecutivo, 'fiscalYear' => (string) $request->vigencia];
+    }
+
+    /**
      * A movement of a CDP, or null when the year has none of that type.
      *
      * @return array{
@@ -165,6 +183,7 @@ final readonly class CdpRepository
         $cpc = (string) $row->productoservicio;
 
         return [
+            'id' => (int) $row->id_cdpdetalle,
             'expenseType' => (string) $row->tipo_gasto,
             'budgetSection' => $section,
             'budgetSectionName' => $this->name(

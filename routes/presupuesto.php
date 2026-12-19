@@ -43,6 +43,7 @@ Route::post('presupuesto/procesos/cdp/anular', [CdpController::class, 'anular'])
 Route::get('presupuesto/procesos/cdp/ver/{consecutivo}', [CdpController::class, 'ver']);
 Route::post('presupuesto/procesos/cdp/datos', [CdpController::class, 'getDatos']);
 Route::post('presupuesto/procesos/cdp/guardar', [CdpController::class, 'guardar']);
+Route::post('presupuesto/procesos/cdp/rubros', [CdpController::class, 'guardarRubros']);
 
 //Cdp basico
 Route::get('presupuesto/procesos/cdp/basico/crear', [CdpBasicoController::class, 'crear']);

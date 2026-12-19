@@ -17,6 +17,10 @@ use Modules\Presupuesto\Cdp\CdpCompletoRecorder;
 use Modules\Presupuesto\Cdp\CdpEncontrado;
 use Modules\Presupuesto\Cdp\CdpRepository;
 use Modules\Presupuesto\Cdp\EdicionCdp;
+use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
+use Modules\Presupuesto\Cdp\SaldoRubroQuery;
+use Modules\Presupuesto\Cdp\EdicionRubrosCdpRecorder;
+use Modules\Presupuesto\Cdp\EdicionRubrosCdp;
 use Modules\Presupuesto\Cdp\EdicionCdpRecorder;
 use Modules\Presupuesto\Cdp\InvalidCdpBasico;
 use Modules\Presupuesto\Cdp\VigenciaFutura;
@@ -211,6 +215,8 @@ class CdpController extends Controller
             'pdf' => $repository->printsCertificate() ? 'cdpPdf.php' : 'ccp-cdpPdf.php',
             'puede_guardar' => (bool) checkPermiso('w', self::OPTION),
             'anulacion' => $this->annulment($input['fiscal_year'], $number),
+            'rubros' => $this->lineEdit($input['fiscal_year'], $number, $movementType),
+            'solicitud' => self::requestLink($repository->request($input['fiscal_year'], $number)),
         ]);
     }
 
@@ -229,6 +235,64 @@ class CdpController extends Controller
         }
 
         $this->respond(['status' => true, 'msg' => "Se actualizó con éxito el CDP Nº {$edit->number}"]);
+    }
+
+    /**
+     * POST fiscal_year, cdp, lines (the lines kept: {id, value}) and
+     * new_lines (see EdicionRubrosCdp::fromInput()): changes the CDP's budget lines.
+     */
+    public function guardarRubros(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        try {
+            $edit = EdicionRubrosCdp::fromInput($_POST);
+            $this->lineRecorder()->update($edit, $this->audit());
+        } catch (InvalidCdpBasico $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => "Se actualizaron los rubros del CDP Nº {$edit->number}"]);
+    }
+
+    /**
+     * For whoever may save, on the creation movement: whether the CDP's
+     * lines may change and, if not, why.
+     *
+     * @return array{posible: bool, motivo: string, solicitud: string|null}|null  solicitud: the URL of the CDP request the CDP was made from
+     */
+    private function lineEdit(string $fiscalYear, int $number, string $movementType): ?array
+    {
+        if (! checkPermiso('w', self::OPTION) || $movementType !== '201') {
+            return null;
+        }
+        $recorder = $this->lineRecorder();
+        $refusal = $recorder->refusal($fiscalYear, $number);
+        $request = $recorder->request($fiscalYear, $number);
+
+        return [
+            'posible' => $refusal === null,
+            'motivo' => $refusal ?? '',
+            'solicitud' => self::requestLink($request)['url'] ?? null,
+        ];
+    }
+
+    /**
+     * The CDP request a CDP was made from, with the URL of its view.
+     *
+     * @param  array{number: int, fiscalYear: string}|null  $request
+     * @return array{number: int, fiscalYear: string, url: string}|null
+     */
+    private static function requestLink(?array $request): ?array
+    {
+        return $request === null ? null : [...$request, 'url' => URL.'/presupuesto/procesos/solicitud-cdp/ver/'.$request['number'].'?vigencia='.$request['fiscalYear']];
+    }
+
+    private function lineRecorder(): EdicionRubrosCdpRecorder
+    {
+        $db = Database::connection();
+
+        return new EdicionRubrosCdpRecorder($db, new SaldoRubroQuery($db), new CdpBasicoCatalog($db));
     }
 
     /**

@@ -8,6 +8,7 @@
  * form posted: the saved CDP, not what is on screen.
  */
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
+import { INVERSION, rubroMixin } from "./cdp_rubro.js";
 
 const urlBase = base_url + "/presupuesto/procesos/cdp/";
 
@@ -25,6 +26,7 @@ const guardadoVacio = () => ({ cdp: cdpVacio(), agreementNumber: "", agreementPu
 const vigenciaFuturaVacia = () => ({ year: "", sector: "", source: "", project: "", value: "" });
 
 const app = {
+    mixins: [rubroMixin],
     data() {
         return {
             isLoading: false,
@@ -47,6 +49,10 @@ const app = {
             arrVigenciasFuturas: [],
             objVigenciaFutura: vigenciaFuturaVacia(),
             blnMostrarFormularioVigencia: false,
+            objRubros: null,
+            objSolicitud: null,
+            blnEditandoRubros: false,
+            arrRubrosNuevos: [],
         };
     },
     computed: {
@@ -57,7 +63,16 @@ const app = {
         /** Whether the CDP on screen differs from the one saved. */
         hayCambios() {
             const editables = (g) => [g.cdp.date, g.cdp.requestedBy, g.cdp.purpose, g.agreementNumber, g.agreementPurpose, g.futureYears];
-            return this.blnPuedeGuardar && this.objCdp.number > 0 && huella(editables(this.enPantalla)) !== huella(editables(this.objGuardado));
+            return (this.blnPuedeGuardar && this.objCdp.number > 0 && huella(editables(this.enPantalla)) !== huella(editables(this.objGuardado))) || this.hayCambiosRubros;
+        },
+        /** Whether the line edit removed, changed or added a line. */
+        hayCambiosRubros() {
+            return this.blnEditandoRubros && (this.arrRubrosNuevos.length > 0 || this.objCdp.lines.some((linea) => linea.quitada || Number(linea.nuevoValor || 0) !== Number(linea.value)));
+        },
+        /** The CDP's total with the line edit on screen. */
+        totalRubros() {
+            const kept = this.objCdp.lines.filter((linea) => !linea.quitada).reduce((total, linea) => total + Number(linea.nuevoValor || 0), 0);
+            return kept + this.arrRubrosNuevos.reduce((total, linea) => total + Number(linea.value), 0);
         },
     },
     mounted() {
@@ -117,6 +132,10 @@ const app = {
             if (!objData.status) {
                 this.objCdp = cdpVacio();
                 this.objAnulacion = null;
+                this.objRubros = null;
+                this.objSolicitud = null;
+                this.blnEditandoRubros = false;
+                this.arrRubrosNuevos = [];
                 this.arrMovimientos = [];
                 this.strLetras = "";
                 this.strNumeroAcuerdo = "";
@@ -138,6 +157,125 @@ const app = {
             this.objGuardado = JSON.parse(JSON.stringify(this.enPantalla));
             this.blnPuedeGuardar = Boolean(objData.puede_guardar);
             this.objAnulacion = objData.anulacion ?? null;
+            this.objRubros = objData.rubros ?? null;
+            this.objSolicitud = objData.solicitud ?? null;
+            this.blnEditandoRubros = false;
+            this.arrRubrosNuevos = [];
+        },
+
+        // ---------- Rubros ----------
+
+        /** The fiscal year the line form reads balances for. */
+        vigenciaRubro() {
+            return this.strVigencia;
+        },
+
+        /** The expense type id of a stored line, which keeps its name. */
+        tipoGastoDe(linea) {
+            if (linea.project || linea.program) {
+                return INVERSION;
+            }
+            return this.arrTiposGasto.find((tipo) => tipo.name.slice(0, 15) === linea.expenseType)?.id ?? "";
+        },
+
+        /**
+         * What the edit on screen draws from the balances the server shows
+         * (which already count the stored lines): the new lines and what
+         * each kept line goes up or down.
+         */
+        lineasDelSaldo() {
+            const cambios = this.objCdp.lines.map((linea) => ({
+                expense_type: this.tipoGastoDe(linea),
+                budget_section: linea.budgetSection,
+                payment_method: linea.paymentMethod,
+                expense_validity: linea.expenseValidity,
+                account: linea.account,
+                source: linea.source,
+                project: linea.project,
+                program: linea.program,
+                cpc: linea.cpc,
+                value: (linea.quitada ? 0 : Number(linea.nuevoValor || 0)) - Number(linea.value),
+            }));
+            return [...cambios, ...this.arrRubrosNuevos];
+        },
+
+        async editarRubros() {
+            if (!this.objRubros?.posible) {
+                this.alerta(this.objRubros?.motivo || "Los rubros de este CDP no se pueden modificar.", "info");
+                return;
+            }
+            if (!this.arrTiposGasto.length) {
+                this.isLoading = true;
+                const objData = await this.postRubro("datos-iniciales", { fiscal_year: this.strVigencia });
+                this.isLoading = false;
+                if (!objData.status) {
+                    this.alerta(objData.msg);
+                    return;
+                }
+                this.usarListasRubro(objData);
+            }
+            this.objCdp.lines.forEach((linea) => {
+                linea.nuevoValor = String(linea.value);
+                linea.quitada = false;
+            });
+            this.arrRubrosNuevos = [];
+            this.blnEditandoRubros = true;
+            this.calcularSaldo();
+        },
+
+        async cancelarRubros() {
+            if (!(await confirmarDescartar(this.hayCambiosRubros))) {
+                return;
+            }
+            this.blnEditandoRubros = false;
+            this.arrRubrosNuevos = [];
+        },
+
+        /** Adds the line of the form, checked as CDP básico checks it. */
+        agregarLinea() {
+            const existentes = this.lineasDelSaldo().filter((linea, index) => index < this.objCdp.lines.length && !this.objCdp.lines[index].quitada);
+            const linea = this.lineaCapturada([...existentes, ...this.arrRubrosNuevos]);
+            if (linea) {
+                this.arrRubrosNuevos.push(linea);
+                this.objLinea.value = "";
+            }
+        },
+
+        async guardarRubros() {
+            const conservadas = this.objCdp.lines.filter((linea) => !linea.quitada);
+            if (!conservadas.length && !this.arrRubrosNuevos.length) {
+                this.alerta("El CDP debe quedar con al menos un rubro.", "warning");
+                return;
+            }
+            if (conservadas.some((linea) => !(Number(linea.nuevoValor) > 0))) {
+                this.alerta("El valor de cada rubro debe ser mayor a cero.", "warning");
+                return;
+            }
+            const confirmacion = await Swal.fire({
+                icon: "question",
+                title: "¿Guardar los cambios en los rubros del CDP Nº " + this.objCdp.number + "?",
+                text: "El valor del CDP pasa a $" + formatNumber(this.totalRubros) + ".",
+                showCancelButton: true,
+                confirmButtonText: "Guardar",
+                cancelButtonText: "Cancelar",
+            });
+            if (!confirmacion.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("rubros", {
+                fiscal_year: this.strVigencia,
+                cdp: this.objCdp.number,
+                lines: JSON.stringify(conservadas.map((linea) => ({ id: linea.id, value: linea.nuevoValor }))),
+                new_lines: JSON.stringify(this.arrRubrosNuevos.map(({ names, ...linea }) => linea)),
+            });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 2500 });
+            this.getDatos();
         },
 
         agregarVigenciaFutura() {

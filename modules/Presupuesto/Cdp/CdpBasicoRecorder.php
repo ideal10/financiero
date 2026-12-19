@@ -66,19 +66,7 @@ final readonly class CdpBasicoRecorder
                 'tipo_mov' => '201', 'user' => $userLogin,
             ]);
             foreach ($cdp->lines as $line) {
-                $this->insertLine($fiscalYear, $number, '201', 'S', $line->value, [
-                    'cuenta' => $line->account,
-                    'productoservicio' => $line->cpc,
-                    'fuente' => $line->source,
-                    'indicador_producto' => $line->program,
-                    'medio_pago' => $line->paymentMethod,
-                    'codigo_vigenciag' => $line->expenseValidity,
-                    'bpim' => $line->project,
-                    'seccion_presupuestal' => $line->budgetSection,
-                    'tipo_gasto' => mb_substr($expenseTypes[$line->expenseType] ?? '', 0, 15),
-                    'divipola' => $line->divipola,
-                    'chip' => $line->chip,
-                ]);
+                $this->db->table('ccpetcdp_detalle')->insert($line->detailRow($fiscalYear, $number, $expenseTypes[$line->expenseType] ?? ''));
             }
             (new AuditoriaCdpLog($this->db))->record($audit, AuditAction::Create, 'Crear', $number, (new AuditoriaCdpDetalle($this->db))->created($fiscalYear, $number));
 
@@ -127,6 +115,7 @@ final readonly class CdpBasicoRecorder
                 $values[$line->id] = $value;
             }
 
+            $before = (new AuditoriaCdpDetalle($this->db))->snapshot($fiscalYear, $reversal->cdpNumber);
             $this->db->table('ccpetcdp')
                 ->where('consvigencia', $reversal->cdpNumber)
                 ->where('vigencia', $fiscalYear)
@@ -200,16 +189,7 @@ final readonly class CdpBasicoRecorder
     {
         $used = [];
         foreach ($cdp->lines as $line) {
-            if (! isset($expenseTypes[$line->expenseType])) {
-                throw new InvalidCdpBasico('Falta escoger el tipo de gasto.');
-            }
-            $classifier = $this->catalog->cpcClassifier($line->account);
-            if ($classifier !== '' && $line->cpc === '') {
-                throw new InvalidCdpBasico('Falta escoger el código CPC.');
-            }
-            if ($line->cpc !== '' && ($line->cpc[0] !== substr($line->account, -1) || $this->catalog->cpcName($line->cpc) === null)) {
-                throw new InvalidCdpBasico('Código CPC equivocado. Este código no pertenece a esta cuenta ccpet.');
-            }
+            (new ClasificadoresLineaCdp($this->catalog))->check($line, $expenseTypes);
 
             $filters = $line->balanceFilters($cdp->fiscalYear());
             $key = $filters->key();
