@@ -11,10 +11,10 @@ namespace Modules\Contratacion;
  */
 enum PlantillaContrato: string
 {
-    /** Filled in by presupuesto_ccpet/registroContrato/controllers/registroActaInicio_controller.php. */
+    /** The start record, filled in by RegistroContratoController::actaInicio() (see RegistroContrato\PlantillaContratoFields). */
     case StartRecord = 'ACTA_DE_INICIO';
 
-    /** Filled in by presupuesto_ccpet/registroContrato/controllers/registroMinuta_controller.php. */
+    /** The services contract (minuta), filled in by RegistroContratoController::minuta() (see RegistroContrato\PlantillaContratoFields). */
     case ServicesContract = 'MINUTA_CPS';
 
     /**

@@ -18,6 +18,7 @@ use App\Http\Controllers\Presupuesto\Procesos\InversionInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionesController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroContrato\RegistroContratoController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\SolicitudCdp\SolicitudCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
@@ -116,6 +117,30 @@ Route::post('presupuesto/procesos/solicitud-cdp/excel', [SolicitudCdpController:
 Route::post('presupuesto/procesos/solicitud-cdp/datos', [SolicitudCdpController::class, 'getDatos']);
 Route::post('presupuesto/procesos/solicitud-cdp/actualizar', [SolicitudCdpController::class, 'actualizar']);
 Route::post('presupuesto/procesos/solicitud-cdp/anular', [SolicitudCdpController::class, 'anular']);
+
+// Registro de contratos
+Route::get('presupuesto/procesos/registro-contrato/crear', [RegistroContratoController::class, 'crear']);
+Route::get('presupuesto/procesos/registro-contrato/buscar', [RegistroContratoController::class, 'buscar']);
+Route::get('presupuesto/procesos/registro-contrato/editar/{id}', [RegistroContratoController::class, 'editar']);
+Route::post('presupuesto/procesos/registro-contrato/datos-iniciales', [RegistroContratoController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/registro-contrato/cdps', [RegistroContratoController::class, 'getCdps']);
+Route::post('presupuesto/procesos/registro-contrato/solicitud', [RegistroContratoController::class, 'getSolicitud']);
+Route::post('presupuesto/procesos/registro-contrato/terceros', [RegistroContratoController::class, 'getTerceros']);
+Route::post('presupuesto/procesos/registro-contrato/tercero', [RegistroContratoController::class, 'getTercero']);
+Route::post('presupuesto/procesos/registro-contrato/principales', [RegistroContratoController::class, 'getPrincipales']);
+Route::post('presupuesto/procesos/registro-contrato/articulos', [RegistroContratoController::class, 'getArticulos']);
+Route::post('presupuesto/procesos/registro-contrato/plantilla-inventario', [RegistroContratoController::class, 'plantillaInventario']);
+Route::post('presupuesto/procesos/registro-contrato/cargar-inventario', [RegistroContratoController::class, 'cargarInventario']);
+Route::post('presupuesto/procesos/registro-contrato/guardar', [RegistroContratoController::class, 'guardar']);
+Route::post('presupuesto/procesos/registro-contrato/actualizar', [RegistroContratoController::class, 'actualizar']);
+Route::post('presupuesto/procesos/registro-contrato/busqueda', [RegistroContratoController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/registro-contrato/anular', [RegistroContratoController::class, 'anular']);
+Route::post('presupuesto/procesos/registro-contrato/datos', [RegistroContratoController::class, 'getDatos']);
+Route::post('presupuesto/procesos/registro-contrato/eliminar-archivo', [RegistroContratoController::class, 'eliminarArchivo']);
+Route::post('presupuesto/procesos/registro-contrato/restaurar-archivo', [RegistroContratoController::class, 'restaurarArchivo']);
+Route::post('presupuesto/procesos/registro-contrato/pdf', [RegistroContratoController::class, 'pdf']);
+Route::post('presupuesto/procesos/registro-contrato/minuta', [RegistroContratoController::class, 'minuta']);
+Route::post('presupuesto/procesos/registro-contrato/acta-inicio', [RegistroContratoController::class, 'actaInicio']);
 
 //Captura presupuesto inicial
 Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);

@@ -3626,7 +3626,7 @@
 								"comando"=>"PPCR",
 								"estado"=>1,
 								"orden"=>3,
-								"ruta"=>"ccp-registroContratoCrear",
+								"ruta"=>"presupuesto/procesos/registro-contrato/crear",
 							],
 							[
 								"llave"=>"opciones.legacy.340",
