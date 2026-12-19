@@ -939,7 +939,7 @@
 						"comando"=>"TAE",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-buscaterceros",
+						"ruta"=>"parametrizacion/tesoreria/terceros/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.93",
@@ -5145,7 +5145,7 @@
 						"comando"=>"TAE",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-buscaterceros",
+						"ruta"=>"parametrizacion/tesoreria/terceros/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.491",

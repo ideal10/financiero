@@ -24,6 +24,7 @@ use App\Http\Controllers\Parametrizacion\Presupuesto\ParametrosController as Pre
 use App\Http\Controllers\Parametrizacion\Presupuesto\PlantillasContratoController;
 use App\Http\Controllers\Parametrizacion\Presupuesto\SeccionesPresupuestalesController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\ParametrosTesoreriaController;
+use App\Http\Controllers\Parametrizacion\Tesoreria\TercerosController;
 use Illuminate\Support\Facades\Route;
 
 /* MIPG */
@@ -152,3 +153,16 @@ Route::any('parametrizacion/planeacion/lineas-estrategicas/ver/{params?}', [Line
 
 /* Tesorería */
 Route::any('parametrizacion/tesoreria/parametros', [ParametrosTesoreriaController::class, 'editar']);
+
+/* Tesorería */
+// Terceros
+Route::get('parametrizacion/tesoreria/terceros/buscar', [TercerosController::class, 'buscar']);
+Route::get('parametrizacion/tesoreria/terceros/crear', [TercerosController::class, 'crear']);
+Route::get('parametrizacion/tesoreria/terceros/editar/{id}', [TercerosController::class, 'editar']);
+Route::post('parametrizacion/tesoreria/terceros/datos-iniciales', [TercerosController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/tesoreria/terceros/documento', [TercerosController::class, 'getDocumento']);
+Route::post('parametrizacion/tesoreria/terceros/busqueda', [TercerosController::class, 'getBusqueda']);
+Route::post('parametrizacion/tesoreria/terceros/excel', [TercerosController::class, 'excel']);
+Route::post('parametrizacion/tesoreria/terceros/datos', [TercerosController::class, 'getDatos']);
+Route::post('parametrizacion/tesoreria/terceros/guardar', [TercerosController::class, 'guardar']);
+Route::post('parametrizacion/tesoreria/terceros/actualizar', [TercerosController::class, 'actualizar']);

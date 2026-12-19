@@ -475,10 +475,10 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							if ($_POST['ntercero'] == "") {
 								$editer = " class='icobut1' src='imagenes/usereditd.png'";
 							} else {
-								$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('teso-editaterceros.php?idter=$_POST[idterc]','','');mypop.focus();\"";
+								$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('parametrizacion/tesoreria/terceros/editar/$_POST[idterc]','','');mypop.focus();\"";
 							}
 							?>
-							<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('teso-buscaterceros.php','','');mypop.focus();" />&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
+							<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('parametrizacion/tesoreria/terceros/buscar','','');mypop.focus();" />&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
 						</tr>
 						<tr>
 							<td class="tamano01">.: Direcci&oacute;n:</td>

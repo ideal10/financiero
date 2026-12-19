@@ -738,7 +738,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['ntercero'] == "") {
 								$editer = " class='icobut1' src='imagenes/usereditd.png'";
 							} else {
-								$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('teso-editaterceros.php?idter=" . $_POST['idterc'] . "','','');mypop.focus();\"";
+								$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('parametrizacion/tesoreria/terceros/editar/" . $_POST['idterc'] . "','','');mypop.focus();\"";
 							}
 							?>
 							<td style="width:1.5cm;">&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>

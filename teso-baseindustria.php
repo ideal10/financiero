@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 								$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('hum-terceroseditar01.php?idter=$_POST[idterc]','','');mypop.focus();\"";
 							}
 							?>
-							<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('teso-terceros.php','','');mypop.focus();" />&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
+							<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('parametrizacion/tesoreria/terceros/crear','','');mypop.focus();" />&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
 						</tr>
 						<tr>
 							<td class="saludo1">.: Representante:</td>
@@ -423,7 +423,7 @@ date_default_timezone_set("America/Bogota");
 								$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('hum-terceroseditar01.php?idter=$_POST[idterc]','','');mypop.focus();\"";
 							}
 							?>
-							<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('teso-terceros.php','','');mypop.focus();" />&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
+							<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('parametrizacion/tesoreria/terceros/crear','','');mypop.focus();" />&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
 						</tr>
 						<tr>
 							<td class="saludo1">.: Direcci&oacute;n:</td>
