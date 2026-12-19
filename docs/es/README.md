@@ -97,7 +97,8 @@ antes de cambiar la pantalla.
 
 [cdp-basico.md](cdp-basico.md), [cdp-solicitud.md](cdp-solicitud.md), [cdp-ver.md](cdp-ver.md), [cdp-buscar.md](cdp-buscar.md),
 [rp-basico.md](rp-basico.md), [rp-ver.md](rp-ver.md),
-[rp-buscar.md](rp-buscar.md), [solicitud-cdp.md](solicitud-cdp.md).
+[rp-buscar.md](rp-buscar.md), [solicitud-cdp.md](solicitud-cdp.md),
+[registro-contrato.md](registro-contrato.md).
 
 ## Cómo escribir documentación
 

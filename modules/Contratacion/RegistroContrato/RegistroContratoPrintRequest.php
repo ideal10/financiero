@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Modules\Contratacion\RegistroContrato;
 
 /**
- * What the contract registration screens (ccp-registroContrato*) post to
- * print a registration: the fields shown on screen, as the user sees them.
+ * What the PDF of a contract registration prints from the registration
+ * itself; RegistroContratoQuery::printRequest() builds it from the saved
+ * one. fromForm() reads the fields the legacy screens posted.
  */
 final readonly class RegistroContratoPrintRequest
 {

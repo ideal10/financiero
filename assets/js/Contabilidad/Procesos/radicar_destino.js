@@ -375,7 +375,7 @@ const app = ({
                     Swal.fire("Atención", "No se encontró el código del registro de contrato", "warning");
                     return;
                 }
-                window.open(base_url + "/ccp-registroContratoEditar?id=" + this.informacionRp.idRegistroContrato, "_blank");
+                window.open(base_url + "/presupuesto/procesos/registro-contrato/editar/" + this.informacionRp.idRegistroContrato, "_blank");
             } else if (tipo === 2) {
                 if (!this.informacionRp.secopUrl || this.informacionRp.secopUrl.trim() === "") {
                     Swal.fire("Atención", "No está parametrizada la URL del SECOP en el registro del contrato", "warning");

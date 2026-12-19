@@ -1,0 +1,299 @@
+# Registro de contratos
+
+Presupuesto > Procesos > Ciclo de ejecución presupuestal > Registro de
+contratos: crear, buscar, anular y editar los registros de contratos y/o
+resoluciones (`ccp_registro_contrato`), con sus items o artículos de
+almacén, sus anexos por etapa, sus adiciones, el PDF, la minuta y el acta de
+inicio. Reemplaza tres páginas legacy y su backend:
+
+| Pantalla | Página legacy | Ruta nueva |
+|---|---|---|
+| Crear | `ccp-registroContratoCrear.php` | `/presupuesto/procesos/registro-contrato/crear` |
+| Buscar | `ccp-registroContratoBuscar.php` | `/presupuesto/procesos/registro-contrato/buscar` |
+| Editar | `ccp-registroContratoEditar.php?id=` | `/presupuesto/procesos/registro-contrato/editar/{id}` |
+
+Las tres usan los permisos de la opción de menú (`opciones.legacy.339`,
+antes `ccp-registroContratoCrear`, ahora la ruta de Crear; mientras el menú
+de una base no se sincronice, se leen bajo el nombre viejo): `r` para
+buscar y editar, `w` para abrir Crear y para guardar (crear y editar, como
+antes), `d` para anular.
+
+## Qué hace
+
+**Información general.** Fecha de registro (define la vigencia), fecha de
+inicio y la de terminación (calculada), CDP (doble clic: buscador de CDP;
+en Editar no cambia), ¿es adición? con su consecutivo principal, ¿es
+reserva?, tipo de contrato de gobernación, tipo de documento (contrato o
+acto administrativo) con tipo y número de contrato, o número y fecha del
+acto, objeto, tercero con su cuenta bancaria, supervisor con su cargo
+(se muestra como "Área"), cesión de contrato, PAA y modalidad (de la
+solicitud del CDP, solo lectura), valor, duración en meses y días,
+garantías, forma de pago, tipo de contratación SECOP, URL (con "Ver
+contrato" en Editar) y código SECOP, y si ingresa al almacén.
+
+- **No ingresa al almacén**: items libres (descripción, unidad, cantidad,
+  valor unitario; subtotal y total).
+- **Ingresa al almacén**: artículos del almacén (doble clic: buscador de
+  artículos, con "Crear artículo"), o carga por plantilla de Excel
+  ("Descargar plantilla" / "Cargar plantilla"), que reemplaza la lista.
+
+**Al escoger el CDP** toma su objeto y valor, y de su solicitud: tipo de
+documento y de contrato, número y fecha del acto, código del PAA y
+modalidad ("NO APLICA" si no tiene) y la duración estimada del PAA en
+meses.
+
+**Al escoger el consecutivo principal** (registros de la vigencia de la
+fecha, no anulados ni adiciones; pide escoger antes el CDP) copia: tipo de
+contrato de gobernación, tipo de documento y de contrato, número de
+contrato, tercero, cuenta, supervisor, código SECOP, forma de pago y tipo
+SECOP.
+
+**Anexos** (pestañas Precontractual, Contractual y Postcontractual): un PDF
+por documento; se guardan al guardar el registro. En Editar se ve el último
+archivo de cada documento ("Archivo actual"). "Otro" (precontractual y
+contractual) e "Informes" (postcontractual) admiten varios archivos, cada
+uno con un nombre: se escribe el nombre, se escoge el PDF y se pulsa
+"Agregar archivo" (quedan "Sin guardar" hasta guardar el registro); en
+Editar se listan todos con su nombre. Los que se cargaron antes sin nombre
+se muestran con el nombre del documento.
+
+**Historial y eliminación recuperable.** Cada carga agrega una versión;
+nada se reemplaza. Cada documento con archivos tiene **Historial (n)**: todas
+las versiones, de la más nueva a la más vieja, con quién la subió y cuándo
+(los archivos de la pantalla legacy solo tienen el día y no el usuario),
+su estado (Actual / Activo, Anterior o Eliminado, con quién y cuándo) y
+**Ver**, **Eliminar** o **Restaurar**. Eliminar (también desde la fila del
+documento) solo marca el archivo: el PDF se conserva y se puede restaurar.
+En un documento de un solo archivo se muestra el último activo, así que
+eliminar el actual vuelve a mostrar el anterior, y restaurar uno más nuevo
+lo vuelve actual. Eliminar y restaurar piden el permiso `w` y un registro
+no anulado, y tienen efecto inmediato (no al guardar). Subir, eliminar y
+restaurar dejan una entrada en `auditoria` ("Registro de contratos", el
+consecutivo del registro, y en el detalle la acción, el documento, el nombre
+y el archivo). El nombre se guarda en
+`ccp_registro_contrato_documentos.nombre` (migración
+`2026_12_19_000078_alter_ccp_registro_contrato_documentos_nombre.php`); quién
+subió, el estado y quién eliminó, en `subido_por`, `subido_en`, `estado`,
+`eliminado_por` y `eliminado_en` (migración
+`2026_12_19_000079_alter_ccp_registro_contrato_documentos_historial.php`).
+Las migraciones corren al iniciar sesión; mientras no corran, la pantalla
+lista los anexos pero no guarda archivos con nombre ni elimina o restaura.
+
+**Editar** añade: consecutivo con flechas anterior/siguiente (por id, de
+todas las vigencias), vigencia, estado, el PDF, la pestaña **Minuta**
+("Generar minuta" y "Descargar acta de inicio", con las plantillas Word que
+la entidad carga en Parametrización > Presupuesto > Plantillas de
+contratos) y, en un contrato principal con adiciones, la pestaña
+**Adiciones** (consecutivo, CDP, objeto, valor, fecha; doble clic la
+abre). Un registro anulado se ve pero no se guarda. El formulario avisa si
+hay cambios sin guardar; el PDF, la minuta y el acta usan lo guardado.
+
+**Buscar.** Filtros: consecutivo (inicio), CDP, contrato (inicio del
+número), código SECOP, beneficiario (documento o nombre), objeto, fechas
+(por defecto del 1 de enero a hoy), ¿es adición? y por página. Columnas:
+vigencia, consecutivo, registro principal (si hay adiciones), fecha, CDP,
+contrato, acto administrativo, código SECOP, documento, beneficiario,
+objeto, valor, estado (Pendiente respuesta, Anulado, Aprobado) y el botón
+**Anular** en los pendientes. Doble clic abre Editar.
+
+## Reglas al guardar
+
+| Regla | Mensaje |
+|---|---|
+| Adición sin consecutivo principal | Debe seleccionar el consecutivo principal. |
+| Contrato (no acto) que no es reserva, sin número | El número de contrato no puede quedar vacío. |
+| Ídem, sin código SECOP | El código SECOP no puede quedar vacío. |
+| Número de contrato o código SECOP de otro registro de la vigencia no anulado ni adición (no aplica a una adición, ni a actos o reservas) | El número de contrato / código SECOP ya se encuentra registrado en la vigencia actual. |
+| Sin tipo de gobernación o de SECOP | Debe seleccionar el tipo de … |
+| Sin fecha, CDP, objeto o tercero | Todos los campos con (*) son obligatorios. |
+| Con PAA, duración y garantías vacías | La duración y las garantias son obligatorias llenarlas. |
+| CDP con otro registro no anulado de la vigencia (crear) | El CDP n ya tiene el registro de contrato m en la vigencia a. |
+| Principal de otra vigencia, anulado o adición | El consecutivo principal no existe en la vigencia, está anulado o es una adición. |
+| Editar con fecha de otra vigencia | La fecha debe estar en la vigencia del registro (a). |
+| Item sin datos o subtotal en 0 | Todos los campos de los items son obligatorios. / El subtotal del item … debe ser mayor a 0. |
+| Anexo que no es PDF | El archivo de "…" debe ser un PDF. (el registro se guarda; el aviso lo dice) |
+| Archivo de "Otro" o "Informes" sin nombre | Cada archivo de "…" necesita un nombre. (ídem) |
+
+Crear toma el consecutivo máximo de la vigencia más uno, con estado `S`
+(pendiente). Editar actualiza por id, reemplaza los items del consecutivo y
+escribe en la solicitud del CDP (`plan_solicitud_cdp`) el tipo de documento,
+el tipo de contrato y el número y fecha del acto (el registro no guarda el
+acto). Una adición queda enlazada en `ccp_registro_contrato_adiciones`; al
+desmarcarla, el enlace pasa a `N`. Cada acción escribe la auditoría en
+`auditoria` ("Registro de contratos") y en `ccpet_auditoria` (función
+"Registro Contrato").
+
+**Anular** (desde Buscar, permiso `d`): solo un registro pendiente; uno
+con RP queda aprobado (`A`) y no se anula. Anula también su enlace de
+adición.
+
+## Dónde vive el código
+
+- Dominio: `modules/Contratacion/RegistroContrato/` —
+  `RegistroContratoForm` (lo que se publica y sus reglas), `ItemContrato`,
+  `PlazoContrato` (fecha de terminación), `RegistroContratoRecorder`
+  (crear, editar, anular), `RegistroContratoCatalog` (listas y
+  buscadores), `BusquedaRegistroContratoQuery` / `…Filters` /
+  `RegistroContratoEncontrado`, `RegistroContratoQuery` (Editar, flechas,
+  datos del PDF y de la minuta), `DocumentoContrato` /
+  `DocumentoContratoStore` (anexos), `PlantillaContratoFields` (minuta y
+  acta), `PlantillaInventarioSpreadsheet` / `PlantillaInventarioReader`,
+  `TipoContrato`. El PDF sigue en `RegistroContratoPdf` /
+  `RegistroContratoRepository`.
+- Controlador:
+  `app/Http/Controllers/Presupuesto/Procesos/RegistroContrato/RegistroContratoController.php`.
+- Rutas: `routes/presupuesto.php`.
+- Vistas: `Vistas/Presupuesto/Procesos/RegistroContrato/` (`buscar.php`,
+  `crear.php`, `editar.php`, `_formulario.php`).
+- Vue: `assets/js/Presupuesto/Procesos/RegistroContrato/`
+  (`registro_contrato_buscar.js`, `registro_contrato_formulario.js`,
+  `registro_contrato_comun.js`).
+- Pruebas: `tests/Unit/Modules/Contratacion/RegistroContrato/`.
+
+## Endpoints
+
+Todos `POST` bajo `/presupuesto/procesos/registro-contrato/`; responden
+JSON `{status, msg, …}` salvo los archivos.
+
+| Ruta | Entrada | Salida |
+|---|---|---|
+| `datos-iniciales` | — | tipos de gobernación, SECOP y contrato, áreas, documentos, fecha de hoy |
+| `cdps` | `date_from`, `date_to`, `area`, `number`, `text`, `per_page`, `page` | CDP sin registro, paginados |
+| `solicitud` | `cdp`, `fiscal_year` | tipo de documento y contrato, acto, PAA, modalidad, meses |
+| `terceros` / `tercero` | `keyword` / `document` | terceros / nombre, cuentas y cargo |
+| `principales` | `fiscal_year`, `text`, `per_page`, `page` | registros que una adición puede extender |
+| `articulos` | `text`, `unspsc`, `per_page`, `page` | artículos activos |
+| `plantilla-inventario` | — | Excel de la plantilla |
+| `cargar-inventario` | `file` (.xlsx) | artículos, o errores por fila |
+| `guardar` / `actualizar` | el formulario (ver `RegistroContratoForm::fromInput()`), `id` al actualizar, y los PDF bajo las claves de `DocumentoContrato` | `id` al crear; `avisos` de anexos no guardados |
+| `busqueda` | filtros (ver `BusquedaRegistroContratoFilters`) | filas, total, páginas, si puede anular |
+| `anular` | `id` | — |
+| `datos` | `id` | el registro, sus anexos activos, su historial, vecinos y si puede guardar |
+| `eliminar-archivo` / `restaurar-archivo` | `id`, `file` (nombre guardado del archivo) | los anexos activos y el historial |
+| `pdf` / `minuta` / `acta-inicio` | `id` | PDF / Word (404 con mensaje si falta la plantilla) |
+
+## Enlaces viejos
+
+Borrados: `ccp-registroContratoCrear.php`, `ccp-registroContratoBuscar.php`,
+`ccp-registroContratoEditar.php`, todo `presupuesto_ccpet/registroContrato/`
+(controladores, modelo, JS, exportación PDF, minuta, acta de inicio,
+plantilla de inventario y un `resultado.docx` suelto),
+`Vistas/Templates/Modal/modalCdp.php`, `Vistas/Templates/Modal/modalSupervisor.php`
+y `getPaginacionCdpContratos()` de `Librerias/core/Paginacion.php`. El menú
+apunta a Crear; el botón "Ver registro" de Radicar destino de compra abre
+Editar. En `teso-imprimeOtrosEgresos.php` se quitó el doble clic que abría
+un registro de contrato con el id del egreso.
+
+## Cómo se verificó contra la página legacy
+
+En la base local (360 registros de 2026, 11 anulados, 13 adiciones), con
+las consultas legacy copiadas del código borrado:
+
+- **Búsqueda sin filtros**: 359 filas legacy, 360 nuevas, mismo orden y
+  mismos datos fila por fila (número, CDP, contrato, valor, estado, código
+  SECOP, principal, beneficiario, acto). La fila de más es el registro 69,
+  cuyo tercero (19262005) no está en `terceros`: la legacy lo ocultaba.
+- **Editar**: los 360 registros, sin diferencias en tipo de documento y de
+  contrato, acto, PAA, modalidad, tercero, supervisor, items, artículos y
+  adiciones.
+- **Buscador de CDP** (1 de enero a hoy): los mismos 84 CDP en el mismo
+  orden.
+- **Abrir y guardar sin cambios** los 349 no anulados, en una transacción
+  revertida: 174 se guardan (85 idénticos; el resto cambia solo en lo
+  esperado: `garantias` vacía → `N`, `fecha_terminacion` recalculada,
+  `objeto` sin espacios al final y `tipo_contrato` tomado de la solicitud,
+  como hacía la legacy). 175 se rechazan con las mismas reglas que la
+  legacy: 81 tienen un número de contrato repetido en otro registro que no
+  es adición, 67 no tienen código SECOP, 23 no tienen número de contrato y
+  4 repiten código SECOP. Son datos a corregir, no un cambio de la
+  pantalla.
+
+Pruebas: 98 en `tests/Unit/Modules/Contratacion/` (bases desechables en
+modo estricto). El controlador, las vistas y el Vue se verifican en el
+navegador.
+
+## Comportamientos conservados
+
+Cada uno con su prueba:
+
+- El consecutivo es por vigencia; la búsqueda lista todas las vigencias,
+  del id más nuevo al más viejo (`BusquedaRegistroContratoQueryTest`).
+- Número y contrato buscan por el inicio; el CDP, el número completo.
+- Los items se enlazan solo por el consecutivo (`codigo`, la tabla no tiene
+  vigencia) y Editar reemplaza todos los de ese consecutivo
+  (`RegistroContratoRecorderTest`, `RegistroContratoQueryTest`).
+- El código de artículo va a una columna entera: "0100001" queda 100001.
+- Tipo de documento y de contrato salen de la solicitud del CDP si la hay;
+  el acto solo de la solicitud; un PAA 0 o inexistente es "NO APLICA".
+- Una línea guardada por la legacy conserva los centavos de su total
+  (la legacy truncaba el valor unitario a pesos) (`RegistroContratoFormTest`).
+- Descripción, unidad y forma de pago se guardan como se escribieron.
+- Fecha de terminación: meses enteros (un día que no existe pasa al mes
+  siguiente), la fracción como round(fracción × 30,44) días, y termina el
+  día anterior (`PlazoContratoTest`).
+- Minuta y acta: los mismos campos y textos de la legacy, "N meses y D
+  días" aun con 0 días, valor con comas y los decimales que tenga, "$"
+  solo en la minuta, PRO o GES según el tipo de contrato, actividades de los
+  items libres, `FORMA_PAGO` vacío en el acta, el primer RP del CDP no
+  anulado ni reversado (`PlantillaContratoFieldsTest`).
+- Plantilla de inventario: mismas hojas, listas y fórmulas; números con
+  coma decimal; máximo dos decimales; un error rechaza toda la hoja
+  (`PlantillaInventarioReaderTest`).
+- Anexos con los mismos `nombre_tipo`, `tipo` y nombres de archivo, en
+  `informacion/proyectos/temp/` (`DocumentoContratoTest`, `DocumentoContratoStoreTest`).
+
+## Diferencias deliberadas
+
+Cada una con su prueba:
+
+- **Guardar sin cambios funciona y Editar no cambia la vigencia.** La legacy
+  actualizaba por consecutivo y año de la fecha: si no cambiaba nada, o la
+  fecha pasaba a otro año, respondía "Error en guardado!" y no guardaba
+  items ni anexos. Ahora actualiza por id y rechaza una fecha de otra
+  vigencia con mensaje.
+- **Un principal con adiciones se puede guardar.** La unicidad del número de
+  contrato y del código SECOP ignora las adiciones, que copian los del
+  principal (la legacy contaba la adición y nunca dejaba volver a guardar
+  el principal).
+- **Crear no borra items de otra vigencia.** La legacy borraba los items del
+  consecutivo antes de insertar, aunque fueran de otro año.
+- **El servidor valida** lo que antes solo validaba el navegador, rechaza un
+  CDP que ya tiene registro no anulado en la vigencia, lee el consecutivo
+  con bloqueo, no edita un registro anulado y solo anula uno pendiente.
+- **Solo se guarda la lista visible** (items o artículos), no la oculta.
+- **Valor unitario con decimales** en items nuevos (la legacy lo truncaba a
+  pesos y guardaba el subtotal con centavos).
+- **Garantías sin escoger se guardan `N`** (la legacy dejaba un valor vacío,
+  inválido en el enum `N`/`S`).
+- **Fecha de terminación calculada en el servidor** y sin el desfase de zona
+  horaria: en Colombia, un inicio el día 1 terminaba días antes (1 de marzo
+  + 1 mes daba 28 de marzo; ahora 31).
+- **El tercero se busca por documento exacto** (la legacy tomaba el primero
+  que empezara así) y el buscador de terceros muestra solo los activos,
+  como los demás buscadores nuevos.
+- **Búsqueda**: lista registros cuyo tercero no está en `terceros`; el
+  beneficiario se busca con los nombres separados por espacios; objeto y
+  código SECOP buscan cualquier parte (antes solo el texto completo).
+- **Buscadores**: el de CDP separa dos CDP del mismo número en vigencias
+  distintas; el de principales busca nombres con un solo espacio; el de
+  artículos no muestra inactivos al buscar por nombre y el UNSPSC busca por
+  el inicio.
+- **Minuta y acta usan lo guardado** (no la pantalla), el valor en letras
+  va en mayúsculas con tildes ("MILLÓN"), los datos del contratista salen
+  aunque le falte cuenta, municipio o tipo de documento (antes quedaban
+  todos vacíos) y el banco y tipo de cuenta son los de la cuenta del
+  registro (antes, los de la primera cuenta del tercero).
+- **Plantilla de inventario**: un código que no existe es un error (antes
+  cargaba el artículo sin nombre ni unidad).
+- **Anexos**: solo PDF, con su extensión real (antes tomaba lo que seguía
+  al primer punto del nombre); cada fila recibe el siguiente `id`.
+- **PDF** del registro guardado, no de la pantalla.
+
+## Pendiente: los items de la siguiente vigencia
+
+`ccp_registro_contrato_det` no tiene vigencia y el consecutivo empieza en 1
+cada año: desde 2027, el registro 1 de 2027 y el 1 de 2026 comparten items,
+y editar uno borra los del otro. Lo mismo leen el RP, el almacén y los
+informes que consultan esa tabla. Corregirlo necesita una migración (la
+vigencia o el id del registro en `ccp_registro_contrato_det`) y cambiar
+esos lectores; no se hizo en esta migración de pantalla.
