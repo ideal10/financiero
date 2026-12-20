@@ -1954,7 +1954,7 @@ var app = new Vue({
 		redireccionar: function(){
 			const  cdp = this.consecutivo;
 			const  vig = this.vigencia;
-			location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
+			location.href ="presupuesto/procesos/cdp/ver/"+cdp+"?vigencia="+vig;
 		},
 	}
 });

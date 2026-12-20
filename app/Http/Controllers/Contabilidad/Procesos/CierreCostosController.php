@@ -30,7 +30,7 @@ use App\Database;
 class CierreCostosController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-cierrecostos';
+    private const string OPTION = 'contabilidad/procesos/cierre-costos';
 
     private const string URL_PATH = '/contabilidad/procesos/cierre-costos';
 
@@ -40,7 +40,7 @@ class CierreCostosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-cierrecostos');
+        $this->middleware('menu:contabilidad/procesos/cierre-costos');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

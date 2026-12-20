@@ -60,7 +60,7 @@ genera el auxiliar de una vez.
 | Página | Ahora |
 |---|---|
 | `cont-auxiliartercero.php` | Redirige a la pantalla nueva. No recibía parámetros por URL. |
-| `cont-auxiliarterceroexcel.php` | Retirado: ya nadie lo llama. |
+| `cont-auxiliarterceroexcel.php` | Ya nadie lo llamaba; se eliminó el 2026-12-20. |
 | `pdfauxiliarcuentacon.php` | Sigue igual para otras pantallas; esta ya no lo usa. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la

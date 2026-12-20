@@ -70,7 +70,7 @@ abre esta pantalla con la cuenta en las dos puntas del rango.
 | Página | Ahora |
 |---|---|
 | `cont-auxiliarcuentatercero.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cod=&fec=&fec1=` (lo usaba `cont-auxiliarcuentas.php`, en una función que ningún botón llamaba). La cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
-| `cont-auxiliarcuentaterceroexcel.php` | Retirado: ya nadie lo llama. |
+| `cont-auxiliarcuentaterceroexcel.php` | Ya nadie lo llamaba; se eliminó el 2026-12-20. |
 | `pdfauxiliarcuentacon.php` | Sigue igual para otras pantallas; esta ya no lo usa. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la

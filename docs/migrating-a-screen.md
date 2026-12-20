@@ -102,9 +102,13 @@ also registers the route in `routes/<modulo>.php`.
    them. Point the legacy pages that linked to it at the new URL. Git history
    is the record of what the legacy screen did; the guide of step 7 names the
    deleted files.
-3. Pages retired before December 2026 with a `RETIRED` docblock (forwarding
-   or answering 410) stay until their area is migrated; then they are deleted
-   the same way.
+3. The root pages retired before December 2026 with a `RETIRED` docblock
+   (forwarding, answering 410 or dead) were deleted on 2026-12-20, except the
+   guarded property tax screens the menu still opens read-only (see
+   [property-tax.md](property-tax.md)); those go when their menu options do. A menu option without llave that still opens a
+   deleted page is hidden by a migration through
+   `App\Navigation\RetiredOptions`, which moves its grants to the option that
+   replaced it.
 
 ## 7. Document
 

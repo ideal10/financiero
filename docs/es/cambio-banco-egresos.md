@@ -148,8 +148,8 @@ redirecciones (marcadas `RETIRED`), para no romper enlaces ni marcadores:
 Las de nómina hacen lo mismo hacia `tesoreria/cambio-banco/egresos-nomina/...`.
 El menú **Cambio de Banco** ya enlaza directo a las rutas nuevas. Vive en
 `/tesoreria/cambio-banco/menu` (`app/Http/Controllers/Tesoreria/Herramientas/CambioBancoMenuController.php`).
-`teso-modificabancos.php` quedó como redirección (`RETIRED`), porque es la ruta
-de la opción del menú que lleva los permisos de todas estas pantallas.
+`teso-modificabancos.php` redirigía ahí y se eliminó el 2026-12-20; la opción del menú,
+que lleva los permisos de todas estas pantallas, abre `tesoreria/cambio-banco/menu`.
 
 ## Migración: `tesoegresos_banco.tipo_nu`
 

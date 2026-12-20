@@ -113,8 +113,8 @@ Para reversar, la pantalla lee los CDP con saldo y el detalle del CDP en
 
 ## Enlaces viejos
 
-- `ccp-solicitudcdp.php` (RETIRED) redirige a la pantalla nueva. El menú
-  Gestión CDP (`/presupuesto/procesos/cdp/menu`) ya enlaza a la nueva.
+- `ccp-solicitudcdp.php` redirigía a la pantalla nueva y se eliminó el 2026-12-20. El
+  menú de CDP (`/presupuesto/procesos/cdp/menu`) enlaza a la nueva.
 - `presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.js` (RETIRED) ya no lo carga
   nadie.
 - `presupuesto_ccpet/solicitudcdp/ccp-solicitudcdp.php` (RETIRED) responde

@@ -22,7 +22,7 @@ use App\Database;
 class NivelCuentasController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-nivelcuentas';
+    private const string OPTION = 'contabilidad/herramientas/nivel-cuentas';
 
     private const string PAGE_URL = '/contabilidad/herramientas/nivel-cuentas';
 
@@ -32,7 +32,7 @@ class NivelCuentasController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-nivelcuentas');
+        $this->middleware('menu:contabilidad/herramientas/nivel-cuentas');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

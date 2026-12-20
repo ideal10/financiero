@@ -26,7 +26,7 @@ use App\Database;
 class CierrePredialController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-cierrepredial';
+    private const string OPTION = 'contabilidad/procesos/cierre-predial';
 
     private const string URL_PATH = '/contabilidad/procesos/cierre-predial';
 
@@ -36,7 +36,7 @@ class CierrePredialController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-cierrepredial');
+        $this->middleware('menu:contabilidad/procesos/cierre-predial');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

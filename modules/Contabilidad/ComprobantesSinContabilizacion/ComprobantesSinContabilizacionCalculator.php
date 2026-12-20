@@ -33,7 +33,7 @@ final class ComprobantesSinContabilizacionCalculator
      * screen's switch; any other type had '#', which opened nothing.
      */
     private const array REFLECT_PAGES = [
-        '5' => 'cont-recibocaja-reflejar.php',
+        '5' => 'contabilidad/herramientas/reflejar/recibo-caja/ver',
         '17' => 'cont-pagonominaver-reflejar.php',
         '6' => 'cont-girarcheques-reflejar.php',
         '2' => 'cont-recaudos-reflejar.php',

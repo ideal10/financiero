@@ -28,7 +28,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class MovimientosPeriodoController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-auxiliarescontabilidad';
+    private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
 
     private const string URL_PATH = '/contabilidad/reportes/movimientos-periodo';
 

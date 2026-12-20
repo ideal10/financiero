@@ -259,7 +259,7 @@ var app = new Vue({
 			const arrFechaFinal = this.txtFechaFinal.split("-");
 			const fechaInicial = arrFechaInicial[2] + "/" + arrFechaInicial[1] + "/" + arrFechaInicial[0];
 			const fechaFinal = arrFechaFinal[2] + "/" + arrFechaFinal[1] + "/" + arrFechaFinal[0];
-			window.open("cont-auxiliarcuenta.php?cod=" + this.objCuenta.codigo + "&fec=" + fechaInicial + "&fec1=" + fechaFinal);
+			window.open("contabilidad/reportes/auxiliar-cuenta?cod=" + this.objCuenta.codigo + "&fec=" + fechaInicial + "&fec1=" + fechaFinal);
 		},
 		changeStatus: function (index) {
 			const data = this.arrData[index];
@@ -617,7 +617,7 @@ var app = new Vue({
 			if(this.urlBase == "http://localhost"){
 				this.urlBase = this.urlBase + "/financiero";
 			}
-			const strDireccion = this.urlBase + '/cont-conciliacionNuevo.php?cod=' + this.objCuenta.codigo + '&fec=' + this.txtFechaInicial + '&fec1=' + this.txtFechaFinal;
+			const strDireccion = this.urlBase + '/contabilidad/procesos/conciliacion-bancaria?cod=' + this.objCuenta.codigo + '&fec=' + this.txtFechaInicial + '&fec1=' + this.txtFechaFinal;
 			window.location.href=strDireccion;
 		},
 	},

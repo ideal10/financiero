@@ -26,11 +26,15 @@ final class RecaudoMenuTest extends TestCase
         ];
     }
 
+    /**
+     * Anular Recibo de Caja has no create page: it opens its search.
+     */
     public function test_no_enabled_new_interface_option_opens_a_search(): void
     {
         $searches = array_filter(
             self::recaudoOptions(),
-            fn (array $option): bool => $option['estado'] === 1 && str_ends_with($option['ruta'], '/buscar'),
+            fn (array $option): bool => $option['estado'] === 1 && str_ends_with($option['ruta'], '/buscar')
+                && $option['nombre'] !== 'Anular Recibo de Caja',
         );
 
         $this->assertSame([], array_values(array_column($searches, 'nombre')));

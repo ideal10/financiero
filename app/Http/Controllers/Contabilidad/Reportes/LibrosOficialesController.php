@@ -13,7 +13,7 @@ use App\Http\Controllers\Controller;
 class LibrosOficialesController extends Controller
 {
     /** The menu option the books hang from. */
-    public const string OPTION = 'cont-librosoficiales';
+    public const string OPTION = 'contabilidad/reportes/libros-oficiales/menu';
 
     public function __construct()
     {
@@ -21,7 +21,7 @@ class LibrosOficialesController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-librosoficiales');
+        $this->middleware('menu:contabilidad/reportes/libros-oficiales/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

@@ -762,7 +762,7 @@
                 foreach ($request as $e) {
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
-                    $url = URL."/teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
+                    $url = URL."/tesoreria/recaudos/bienes-servicios/ver/".$e['idrecibo'];
                     $reflejar = "#";
                     
                     array_push($arrData,[
@@ -865,7 +865,7 @@
     
                         $arrTercero = $tercero != "" ? getTercero($tercero['tercero']) : "";
                         $estado = "";
-                        $url = URL."/teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
+                        $url = URL."/tesoreria/recaudos/recibos-caja/ver/".$e['idrecibo'];
                         $reflejar = URL."/ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
                         array_push($arrData,[
                             "reflejar"=>$reflejar,

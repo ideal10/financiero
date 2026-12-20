@@ -104,9 +104,13 @@ también registra la ruta en `routes/<modulo>.php`.
    incluye ni enlaza. Apunte a la URL nueva las páginas legacy que enlazaban a
    ella. El historial de git es el registro de lo que hacía la pantalla legacy;
    la guía del paso 7 nombra los archivos eliminados.
-3. Las páginas retiradas antes de diciembre de 2026 con un docblock `RETIRED`
-   (que reenvían o responden 410) se quedan hasta que se migre su área; entonces
-   se eliminan igual.
+3. Las páginas raíz retiradas antes de diciembre de 2026 con un docblock
+   `RETIRED` (que reenviaban, respondían 410 o estaban muertas) se eliminaron el
+   2026-12-20, salvo las pantallas bloqueadas de predial que el menú todavía
+   abre en solo lectura (ver [impuesto-predial.md](impuesto-predial.md)); esas
+   se van cuando se vayan sus opciones de menú. Una opción de menú sin llave que todavía abre una página
+   eliminada la oculta una migración con `App\Navigation\RetiredOptions`, que
+   pasa sus permisos a la opción que la reemplazó.
 
 ## 7. Documentar
 

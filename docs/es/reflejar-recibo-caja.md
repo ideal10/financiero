@@ -73,9 +73,9 @@ apuntaba a `teso-pdfrecaja.php`, que no existe. El PDF de Tesorería
 Mismas opciones que los traslados: `contabilidad/herramientas/reflejar/menu` o
 `cont-reflejardocsccpet`, con permiso de lectura. El menú de reflejar y la
 búsqueda enlazan a `/contabilidad/herramientas/reflejar/recibo-caja/ver/{n}`;
-`cont-recibocaja-reflejar.php` queda con un docblock `RETIRED` y redirige
-(`?consecutivo=`, `?idrecibo=` o el `ncomp` que envía
-`cont-recibocaja-reflejar_bloque.php`).
+`cont-recibocaja-reflejar.php`, que redirigía, se eliminó el 2026-12-20. La pantalla
+nueva lee `?consecutivo=` o `?idrecibo=` cuando el número no viene en la ruta,
+como hacen los enlaces de los informes de comprobantes.
 
 ## Comportamiento legacy que se conserva
 

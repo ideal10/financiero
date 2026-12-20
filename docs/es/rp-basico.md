@@ -138,10 +138,8 @@ reversar piden el permiso `w`; el resto, `r`. Las fechas van en d/m/Y.
 
 ## Enlaces viejos
 
-- `ccp-rpbasico.php` (RETIRED) redirige a la pantalla nueva. El botón "nuevo"
-  de `ccp-buscarrp.php` sigue apuntando a la página vieja y llega por esa
-  redirección. El de ver RP abre la pantalla nueva, y el de buscar RP abre el
-  menú del registro presupuestal.
+- `ccp-rpbasico.php`, que redirigía a la pantalla nueva, y `ccp-buscarrp.php`
+  se eliminaron el 2026-12-20. Los enlaces de ver RP abren la pantalla nueva.
 - `vue/presupuesto_ccp/ccp-rpbasico.js` (RETIRED) ya no lo carga nadie.
 - `vue/presupuesto_ccp/ccp-rppbasico.php` (RETIRED) responde 410: sus otros
   clientes, el CDP básico y el CDP desde solicitud, ya se habían migrado.

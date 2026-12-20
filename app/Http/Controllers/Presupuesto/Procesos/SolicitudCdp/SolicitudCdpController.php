@@ -41,7 +41,7 @@ class SolicitudCdpController extends Controller
     use ReadsCdpAudit;
 
     /** The menu option the legacy pages checked, which carries the permissions. */
-    private const string OPTION = 'plan-creaSolicitudCdp';
+    private const string OPTION = 'presupuesto/procesos/solicitud-cdp/crear';
 
     private const string BASE_URL = '/presupuesto/procesos/solicitud-cdp/';
 
@@ -51,7 +51,7 @@ class SolicitudCdpController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:plan-creaSolicitudCdp');
+        $this->middleware('menu:presupuesto/procesos/solicitud-cdp/crear');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

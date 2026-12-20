@@ -54,7 +54,8 @@ class ReflejarReciboCajaController extends Controller
     {
         $this->requirePermission();
 
-        $number = (int) $id;
+        // The voucher report links (TipoComprobanteCatalog::REFLECT_PAGES) pass ?consecutivo=.
+        $number = (int) ($id !== '' ? $id : ($_GET['consecutivo'] ?? $_GET['idrecibo'] ?? 0));
         $data['botones'] = [
             'reflejar' => ['mostrar' => true, 'funcion' => 'reflejar()'],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],

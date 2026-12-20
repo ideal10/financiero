@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class AuxiliarCuentaController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-auxiliarescontabilidad';
+    private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
 
     private const string URL_PATH = '/contabilidad/reportes/auxiliar-cuenta';
 
@@ -40,16 +40,27 @@ class AuxiliarCuentaController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-auxiliarescontabilidad');
+        $this->middleware('menu:contabilidad/reportes/auxiliares/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();
         }
     }
 
+    /**
+     * Legacy pages (balances, conciliación) still open the report with the
+     * links of the deleted cont-auxiliarcuenta.php (?cod=&fec=dd/mm/yyyy&fec1=):
+     * they are sent on with the filters this screen reads.
+     */
     public function reporte(): void
     {
         $this->requirePermission();
+
+        if (isset($_GET['cod']) || isset($_GET['fec']) || isset($_GET['fec1'])) {
+            $filters = AuxiliarCuentaRequest::fromLegacyLink($_GET);
+            header('Location: '.URL.self::URL_PATH.($filters === [] ? '' : '?'.http_build_query($filters)));
+            die();
+        }
 
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],

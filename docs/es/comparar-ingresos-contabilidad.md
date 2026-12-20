@@ -91,7 +91,7 @@ una vez.
 
 | Página | Ahora |
 |---|---|
-| `cont-comparacion-ingresosInternos-contabilidad.php`, `cont-comparacion-ingresosClasificar-contabilidad.php`, `cont-comparacion-ingresosTransferencias-contabilidad.php`, `cont-comparacion-otrosRecaudos-contabilidad.php`, `cont-comparacion-retencionica-contabilidad.php`, `cont-comparacion-liquidacionIngresosInternos.php`, `cont-comparacion-liquidacionRecaudoTransferencia.php` | Redirigen a su pantalla nueva y quedan marcadas `RETIRED`. Solo se recibían a sí mismas, el menú Comparación y el menú legacy `cont-estadoComprobantesComparacion.php` (que sigue apuntándoles y reenvía). |
+| `cont-comparacion-ingresosInternos-contabilidad.php`, `cont-comparacion-ingresosClasificar-contabilidad.php`, `cont-comparacion-ingresosTransferencias-contabilidad.php`, `cont-comparacion-otrosRecaudos-contabilidad.php`, `cont-comparacion-retencionica-contabilidad.php`, `cont-comparacion-liquidacionIngresosInternos.php`, `cont-comparacion-liquidacionRecaudoTransferencia.php` | Redirigían a su pantalla nueva y se eliminaron el 2026-12-20, junto con el menú legacy `cont-estadoComprobantesComparacion.php`. |
 | Menú Comparación (`/contabilidad/herramientas/estado-comprobantes/comparacion`) | Sus siete opciones apuntan a las pantallas nuevas, y el botón Atrás vuelve a él. |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en

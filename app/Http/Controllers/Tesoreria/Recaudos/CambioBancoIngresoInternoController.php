@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class CambioBancoIngresoInternoController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'teso-modificabancos';
+    private const string OPTION = 'tesoreria/cambio-banco/menu';
 
     private const string SEARCH_URL = '/tesoreria/cambio-banco/ingresos-internos/buscar';
 
@@ -45,7 +45,7 @@ class CambioBancoIngresoInternoController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-modificabancos');
+        $this->middleware('menu:tesoreria/cambio-banco/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

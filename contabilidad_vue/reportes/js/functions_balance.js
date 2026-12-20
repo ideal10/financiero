@@ -145,7 +145,7 @@ var app = new Vue({
                 const arrFechaFinal = this.txtFechaFinal.split("-");
                 const strFechaInicial = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
                 const strFechaFinal = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0];
-                window.open('cont-auxiliarcuenta.php?cod='+data.comprobante+"&fec=" + strFechaInicial + "&fec1="+strFechaFinal);mypop.focus();
+                window.open('contabilidad/reportes/auxiliar-cuenta?cod='+data.comprobante+"&fec=" + strFechaInicial + "&fec1="+strFechaFinal);mypop.focus();
             }
         },
         formatNumero: function(valor){

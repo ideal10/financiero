@@ -147,7 +147,7 @@ var app = new Vue({
                     break;
 
                     case 'Recibo de caja':
-                        var x = "teso-recibocajaver.php?idrecibo="+auxiliar[2];
+                        var x = "tesoreria/recaudos/recibos-caja/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

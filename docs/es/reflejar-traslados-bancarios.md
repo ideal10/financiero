@@ -56,8 +56,7 @@ cambió).
 La pantalla cuelga de la opción `contabilidad/herramientas/reflejar/menu` o de
 la legacy `cont-reflejardocsccpet`, con permiso de lectura. Los menús legacy
 (`cont-reflejardocsccpet.php` y su versión vieja) ya enlazan a la ruta nueva;
-`cont-trasladosreflejar.php` queda con un docblock `RETIRED` y redirige a ella
-(`?idr=` o `?consecutivo=` abren ese traslado).
+`cont-trasladosreflejar.php`, que redirigía a ella, se eliminó el 2026-12-20.
 
 ## Comportamiento legacy que se conserva
 

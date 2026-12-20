@@ -13,7 +13,7 @@ use App\Http\Controllers\Controller;
 class CdpMenuController extends Controller
 {
     /** The menu option the screens hang from. */
-    private const string OPTION = 'ccp-gestioncdp';
+    private const string OPTION = 'presupuesto/procesos/cdp/menu';
 
     private const string MENU_URL = '/presupuesto/procesos/cdp/menu';
 
@@ -23,7 +23,7 @@ class CdpMenuController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:ccp-gestioncdp');
+        $this->middleware('menu:presupuesto/procesos/cdp/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

@@ -211,7 +211,7 @@ ini_set('max_execution_time', 7200);
 
             let fechPart2 = fech1.split('-');
             let f2 = fechPart2[2] + '/' + fechPart2[1] + '/' + fechPart2[0];
-            window.open("cont-auxiliarcuenta.php?cod=" + cuenta + "&fec=" + f1 + "&fec1=" + f2);
+            window.open("contabilidad/reportes/auxiliar-cuenta?cod=" + cuenta + "&fec=" + f1 + "&fec1=" + f2);
         }
     </script>
 

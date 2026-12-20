@@ -110,7 +110,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		function direcReciboCaja(idCat) {
-			window.open("teso-recibocajaver.php?idrecibo=" + idCat);
+			window.open("tesoreria/recaudos/recibos-caja/ver/" + idCat);
 		}
 	</script>
 	<style>

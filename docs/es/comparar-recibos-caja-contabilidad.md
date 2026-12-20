@@ -84,7 +84,7 @@ una vez.
 
 | Página | Ahora |
 |---|---|
-| `adm-reciboscaja-cont.php`, `cont-recibocajasp-cont.php` | Redirigen a su pantalla nueva y quedan marcadas `RETIRED`. Solo se recibían a sí mismas, el menú Comparación y el menú legacy `cont-estadoComprobantesComparacion.php` (que sigue apuntándoles y reenvía). |
+| `adm-reciboscaja-cont.php`, `cont-recibocajasp-cont.php` | Redirigían a su pantalla nueva y se eliminaron el 2026-12-20, junto con el menú legacy `cont-estadoComprobantesComparacion.php`. |
 | Menú Comparación (`/contabilidad/herramientas/estado-comprobantes/comparacion`) | Sus dos opciones apuntan a las pantallas nuevas, y el botón Atrás vuelve a él. |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en

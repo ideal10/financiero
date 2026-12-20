@@ -69,8 +69,8 @@ pantalla con la cuenta, el tercero y el periodo.
 | Página | Ahora |
 |---|---|
 | `cont-auxiliartercerocuenta.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cuenta=&tercero=&fini=&ffin=`. Como antes, solo toma los filtros si vienen la cuenta y el tercero; la cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
-| `cont-auxiliartercerocuentaexcel_new.php` | Retirado: ya nadie lo llama. |
-| `cont-auxiliartercerocuentaexcel.php` | Retirado: ya nadie lo llamaba antes de esta migración. |
+| `cont-auxiliartercerocuentaexcel_new.php` | Ya nadie lo llamaba; se eliminó el 2026-12-20. |
+| `cont-auxiliartercerocuentaexcel.php` | Ya nadie lo llamaba antes de esta migración; se eliminó el 2026-12-20. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la
 pantalla nueva. El permiso es el de esa opción (`w` en

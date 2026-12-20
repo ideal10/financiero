@@ -56,13 +56,13 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/buscar`.
 
 ## Enlaces viejos
 
-- `ccp-rrp-buscar.php` (RETIRED) redirige a la pantalla nueva.
+- `ccp-rrp-buscar.php` redirigía a la pantalla nueva y se eliminó el 2026-12-20.
 - `presupuesto_ccpet/controllers/RegistroPresupuestalController.php`
   (RETIRED), el backend de la búsqueda, responde 410: ya nadie le envía datos.
 - `presupuesto_ccpet/js/functions_registro_presupuestal.js` (RETIRED) ya no se
   carga.
 - Los botones Buscar y Atrás de RP básico, Ver RP y RP de nómina apuntan a la
-  pantalla nueva. `ccp-rpVisualizar.php` sin número también llega aquí.
+  pantalla nueva.
 
 ## Cómo se verificó contra la página legacy
 

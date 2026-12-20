@@ -243,8 +243,9 @@ Constraints that shape the rollout:
 ## Retiring legacy
 
 Since December 2026 replaced pages are deleted with the backends only they
-used; git history keeps what they did. Pages retired earlier (`RETIRED`,
-forwarding or answering 410) stay until their area is migrated. The full
+used; git history keeps what they did. The root pages retired earlier
+(`RETIRED`) were deleted on 2026-12-20, except the guarded property tax
+screens the menu still opens read-only. The full
 procedure is in [migrating-a-screen.md](migrating-a-screen.md).
 
 ## Adoption status

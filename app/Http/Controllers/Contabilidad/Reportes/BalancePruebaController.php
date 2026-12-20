@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class BalancePruebaController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-balancepruebanicsp';
+    private const string OPTION = 'contabilidad/reportes/balance-prueba';
 
     private const string URL_PATH = '/contabilidad/reportes/balance-prueba';
 
@@ -40,7 +40,7 @@ class BalancePruebaController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-balancepruebanicsp');
+        $this->middleware('menu:contabilidad/reportes/balance-prueba');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

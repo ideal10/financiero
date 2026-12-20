@@ -10,14 +10,14 @@ use Modules\Presupuesto\Cdp\AuditoriaCdp;
 /**
  * Reads from the session who is acting on a CDP, from where and when, for
  * both audit logs (see Modules\Presupuesto\Cdp\AuditoriaCdpLog). The module,
- * option and name come from the ccp-gestioncdp menu option, or from the
+ * option and name come from the CDP menu option, or from the
  * option given to auditFor().
  */
 trait ReadsCdpAudit
 {
     private function audit(): AuditoriaCdp
     {
-        return $this->auditFor('ccp-gestioncdp');
+        return $this->auditFor('presupuesto/procesos/cdp/menu');
     }
 
     /**

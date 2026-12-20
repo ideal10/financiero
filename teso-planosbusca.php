@@ -58,7 +58,7 @@ date_default_timezone_set("America/Bogota");
 	<span id="todastablas2"></span>
 		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 			<div class="d-flex">
-			<button type="button" onClick="location.href='teso-recibocaja.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+			<button type="button" onClick="location.href='tesoreria/recaudos/recibos-caja/crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 		}
 	}
 	?>
-	<form name="form2" method="post" action="teso-buscarecibocaja.php">
+	<form name="form2" method="post" action="tesoreria/recaudos/recibos-caja/buscar">
 		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
 		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
 		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />

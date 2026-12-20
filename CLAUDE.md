@@ -67,8 +67,12 @@ view: it reads the request, calls the classes, renders HTML.
 A replaced page is deleted (since December 2026), together with its
 backends, models and scripts that nothing else uses: git history is the record
 of what it did, and the screen's guide in `docs/es/` says what was kept. The
-menu entry points at the new route. Pages retired earlier with a `RETIRED`
-docblock stay until their area is touched. Pages whose only
+menu entry points at the new route. The root pages retired earlier
+(`RETIRED`: forwarding, answering 410 or dead) were deleted on 2026-12-20,
+and migration `…000081_retire_redirected_menu_options` hides the key-less menu
+options that still opened them (`App\Navigation\RetiredOptions`, grants moved
+to the replacing option). Only the guarded property tax screens the menu still
+opens read-only keep their `RETIRED` docblock. Pages whose only
 database access was the removed `conectar_bd()` were deleted in December 2026;
 a page that still calls `conectar_bd()` or `mysql_*` in one branch but
 otherwise works through `conectar_v7()` stays as it is.

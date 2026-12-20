@@ -584,7 +584,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
-                    $url = "teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
+                    $url = "tesoreria/recaudos/recibos-caja/ver/".$e['idrecibo'];
                     $reflejar = "ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
                     array_push($arrData,[
                         "reflejar"=>$reflejar,

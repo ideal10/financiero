@@ -2877,7 +2877,7 @@ var app = new Vue({
 
 
             //const  vig = this.vigencia;
-            location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
+            location.href ="presupuesto/procesos/cdp/ver/"+cdp+"?vigencia="+vig;
         },
 
         formatonumero: function(valor){

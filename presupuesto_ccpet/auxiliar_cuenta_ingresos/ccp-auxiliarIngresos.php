@@ -629,7 +629,7 @@
                     
                     //dep($requestObj);
                     $estado = "";
-                    $url = "teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
+                    $url = "tesoreria/recaudos/bienes-servicios/ver/".$e['idrecibo'];
                     $reflejar = "#";
                     
                     array_push($arrData,[
@@ -718,7 +718,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$arrTerceroLiquidacion[tercero]'";
                     $arrTercero = (($__r = mysqli_query($this->linkbd, $sql)) ? ($__r->fetch_assoc() ?? []) : []);
                     $estado = "";
-                    $url = "teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
+                    $url = "tesoreria/recaudos/recibos-caja/ver/".$e['idrecibo'];
                     $reflejar = "ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
                     array_push($arrData,[
                         "reflejar"=>$reflejar,

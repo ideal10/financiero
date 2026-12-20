@@ -107,8 +107,8 @@ estado y archivo del extracto):
 
 | Página | Ahora |
 |---|---|
-| `cont-buscaconciliacion.php` | Redirige a la pantalla nueva (`RETIRED`, con su código como registro). Se queda porque es la ruta de la opción del menú que lleva los permisos, y `cont-conciliacionNuevo.php` revisa el permiso `u` de esa opción. |
-| `cont-conciliacionexcel.php`, `pdfreporteconciliacion.php` | Marcados `RETIRED`: ya nadie les envía nada. |
+| `cont-buscaconciliacion.php` | Redirigía a la pantalla nueva y se eliminó el 2026-12-20. La opción del menú, que lleva los permisos, abre `contabilidad/reportes/informe-conciliacion`. |
+| `cont-conciliacionexcel.php`, `pdfreporteconciliacion.php` | Ya nadie les enviaba nada; se eliminaron el 2026-12-20. |
 
 `cont-archivos_extractos.php` no se tocó: la página legacy tenía la función que
 lo abría (`despliegamodal2`) pero nunca la llamaba.

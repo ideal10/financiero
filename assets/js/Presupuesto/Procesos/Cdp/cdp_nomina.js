@@ -1,5 +1,4 @@
 const URL = "presupuesto_ccpet/cdpNomina/controllers/registro_controller.php";
-const URLEXCEL = "plan-solicitudCdpExcel.php";
 const URLPDF = "solicitudCdpPdf.php";
 
 var app = new Vue({
@@ -467,7 +466,7 @@ var app = new Vue({
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id){
 							setTimeout(function(){
-								window.location.href =base_url+"/ccp-cdpVisualizar.php?is="+objData.id+"&vig="+app.vigencia;
+								window.location.href =base_url+"/presupuesto/procesos/cdp/ver/"+objData.id+"?vigencia="+app.vigencia;
 							},1500);
 						}
 					}

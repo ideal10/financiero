@@ -37,7 +37,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class IngresoBienesServiciosController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'teso-ingresoBienesServicios';
+    private const string OPTION = 'tesoreria/recaudos/bienes-servicios/crear';
 
     private const string CREATE_URL = '/tesoreria/recaudos/bienes-servicios/crear';
 
@@ -55,7 +55,7 @@ class IngresoBienesServiciosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-ingresoBienesServicios');
+        $this->middleware('menu:tesoreria/recaudos/bienes-servicios/crear');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

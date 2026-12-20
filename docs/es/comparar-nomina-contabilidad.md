@@ -101,7 +101,7 @@ de una vez.
 
 | Página | Ahora |
 |---|---|
-| `cont-comparacion-liquidacionNomina.php`, `cont-comparacion-liquidacionNomina2026.php`, `cont-comparacion-egresoNomina2026.php` | Redirigen a su pantalla nueva y quedan marcadas `RETIRED`. Solo las enlazaban el menú Comparación y el menú legacy `cont-estadoComprobantesComparacion.php` (que reenvía al nuevo). |
+| `cont-comparacion-liquidacionNomina.php`, `cont-comparacion-liquidacionNomina2026.php`, `cont-comparacion-egresoNomina2026.php` | Redirigían a su pantalla nueva y se eliminaron el 2026-12-20, junto con el menú legacy `cont-estadoComprobantesComparacion.php`. |
 | Menú Comparación (`/contabilidad/herramientas/estado-comprobantes/comparacion`) | Sus tres opciones apuntan a las pantallas nuevas. |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en

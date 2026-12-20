@@ -141,8 +141,8 @@ código como registro):
   funcionando los enlaces del auxiliar de ingresos de presupuesto.
 - `teso-pdfIngresoBienesServicios.php` lleva a Ver del recibo que se le
   envíe (`idcomp`), desde donde se imprime.
-- `teso-verIngresosBienesServicios.php?idrecibo=N`, una copia de otra
-  pantalla a la que solo llevaba una función sin uso, lleva a Ver.
+- `teso-verIngresosBienesServicios.php`, una copia de otra pantalla a la que
+  solo llevaba una función sin uso, se eliminó el 2026-12-20.
 
 `teso-IngresosBienesServiciosreflejar.php` (Contabilidad › Reflejar
 documentos) **no** se migró. Su botón PDF ahora abre Ver del recibo.

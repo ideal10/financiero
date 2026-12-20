@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class CambioBancoEgresoController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    protected const string OPTION = 'teso-modificabancos';
+    protected const string OPTION = 'tesoreria/cambio-banco/menu';
 
     protected const TipoEgreso BOOK = TipoEgreso::Regular;
 
@@ -45,7 +45,7 @@ class CambioBancoEgresoController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-modificabancos');
+        $this->middleware('menu:tesoreria/cambio-banco/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

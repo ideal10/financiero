@@ -39,7 +39,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class ConciliacionBancariaController extends Controller
 {
     /** The menu option whose permissions the legacy screen checked. */
-    private const string OPTION = 'cont-buscaconciliacion';
+    private const string OPTION = 'contabilidad/reportes/informe-conciliacion';
 
     private const string URL_PATH = '/contabilidad/procesos/conciliacion-bancaria';
 
@@ -49,7 +49,7 @@ class ConciliacionBancariaController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-buscaconciliacion');
+        $this->middleware('menu:contabilidad/reportes/informe-conciliacion');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

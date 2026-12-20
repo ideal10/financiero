@@ -13,7 +13,7 @@ use App\Http\Controllers\Controller;
 class CambioBancoMenuController extends Controller
 {
     /** The menu option the screens hang from. */
-    private const string OPTION = 'teso-modificabancos';
+    private const string OPTION = 'tesoreria/cambio-banco/menu';
 
     public function __construct()
     {
@@ -21,7 +21,7 @@ class CambioBancoMenuController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-modificabancos');
+        $this->middleware('menu:tesoreria/cambio-banco/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class AuxiliarTerceroController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-auxiliarescontabilidad';
+    private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
 
     private const string URL_PATH = '/contabilidad/reportes/auxiliar-tercero';
 
@@ -44,7 +44,7 @@ class AuxiliarTerceroController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-auxiliarescontabilidad');
+        $this->middleware('menu:contabilidad/reportes/auxiliares/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

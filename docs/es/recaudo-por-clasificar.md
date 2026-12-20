@@ -171,10 +171,10 @@ código como registro):
 - `teso-sinidentificar.php` lleva a Crear. La opción del menú (`Librerias/services/Navegacion/Utiles/Variables.php`) apunta directo a `tesoreria/recaudos/por-clasificar/crear`, como entraba legacy, y cada base la toma al iniciar sesión.
 - `teso-buscasinidentificar.php` lleva a Buscar; `?idcta=N` pasa a
   `?recibo=N`.
-- `teso-editasinidentificar.php?idrecaudo=N` lleva a Ver del recaudo N.
-- `teso-pdfsinidentificar.php`, `teso-sinidentificarpdf.php` y
-  `teso-ingresossinidentificarexcel.php` responden 410: el PDF se imprime
-  desde Ver y el Excel desde Buscar.
+- `teso-editasinidentificar.php` (llevaba a Ver), `teso-pdfsinidentificar.php`,
+  `teso-sinidentificarpdf.php` y `teso-ingresossinidentificarexcel.php`
+  (respondían 410) se eliminaron el 2026-12-20: el PDF se imprime desde Ver y el Excel
+  desde Buscar.
 
 `teso-sinidentificar-ventana.php` y `teso-identificar*` se migraron después
 (ver [identificar recaudo](identificar-recaudo.md)) y `teso-reporteidentificados.php`

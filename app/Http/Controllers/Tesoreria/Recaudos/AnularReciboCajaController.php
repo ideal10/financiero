@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class AnularReciboCajaController extends Controller
 {
     /** The menu option the screens hang from, which carries their permissions. */
-    private const string OPTION = 'teso-anularecibocaja';
+    private const string OPTION = 'tesoreria/recaudos/anular-recibos-caja/buscar';
 
     private const string SEARCH_URL = '/tesoreria/recaudos/anular-recibos-caja/buscar';
 
@@ -51,7 +51,7 @@ class AnularReciboCajaController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-anularecibocaja');
+        $this->middleware('menu:tesoreria/recaudos/anular-recibos-caja/buscar');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

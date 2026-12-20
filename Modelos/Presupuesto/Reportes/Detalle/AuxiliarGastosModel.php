@@ -407,7 +407,7 @@
                     $arrTercero = getTercero($e['tercero']);
 
                     array_push($arrData,[
-                        "url"=>URL.'/ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
+                        "url"=>URL.'/presupuesto/procesos/registro-presupuestal/ver/'.$e['consvigencia'].'?vigencia='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Compromisos",
                         "consecutivo"=>$e['consvigencia'],
@@ -492,7 +492,7 @@
                     $arrTercero = $this->select($sql);
 
                     array_push($arrData,[
-                        "url"=>URL.'/ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
+                        "url"=>URL.'/presupuesto/procesos/cdp/ver/'.$e['consvigencia'].'?vigencia='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Disponibilidad",
                         "consecutivo"=>$e['consvigencia'],

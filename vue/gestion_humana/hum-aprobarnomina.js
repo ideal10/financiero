@@ -316,7 +316,7 @@ var app = new Vue({
 				}else{
 					vigencia = this.infover[12];
 				}
-				mypop=window.open('ccp-cdpVisualizar.php?is=' + idcdp + '&vig='+ vigencia,'','');mypop.focus();
+				mypop=window.open('presupuesto/procesos/cdp/ver/' + idcdp + '?vigencia='+ vigencia,'','');mypop.focus();
 			}else{
 				Swal.fire({
 					icon: 'error',
@@ -338,7 +338,7 @@ var app = new Vue({
 				}else{
 					vigencia = this.infover[12];
 				}
-				mypop=window.open('ccp-rpVisualizar.php?is=' + idrp + '&vig='+ vigencia,'','');mypop.focus();
+				mypop=window.open('presupuesto/procesos/registro-presupuestal/ver/' + idrp + '?vigencia='+ vigencia,'','');mypop.focus();
 			}else{
 				Swal.fire({
 					icon: 'error',

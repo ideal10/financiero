@@ -151,11 +151,10 @@ como registro):
 
 - `teso-identificar.php` lleva a Crear. La opción del menú (`Librerias/services/Navegacion/Utiles/Variables.php`) apunta directo a `tesoreria/recaudos/identificar/crear`, como entraba legacy, y cada base la toma al iniciar sesión.
 - `teso-buscaidentificar.php` lleva a Buscar; `?idcta=N` pasa a `?recibo=N`.
-- `teso-editaidentificar.php?idrecaudo=N` lleva a Ver del ingreso N.
-- `teso-pdfidentificar.php`, `teso-ingresosidentificarexcel.php`,
-  `teso-sinidentificar-ventana.php` (ahora un modal de Crear) y
-  `reversar-identificar.php` responden 410: el PDF se imprime desde Ver y el
-  Excel desde Buscar.
+- `teso-editaidentificar.php` (llevaba a Ver), `teso-pdfidentificar.php`,
+  `teso-ingresosidentificarexcel.php`, `teso-sinidentificar-ventana.php` (ahora
+  un modal de Crear) y `reversar-identificar.php` (respondían 410) se
+  eliminaron el 2026-12-20: el PDF se imprime desde Ver y el Excel desde Buscar.
 
 ## Errores de lógica conservados
 

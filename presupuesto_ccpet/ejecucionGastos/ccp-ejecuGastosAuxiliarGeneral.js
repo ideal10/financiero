@@ -136,13 +136,13 @@ var app = new Vue({
                     break
 
                     case 'Disponibilidad':
-                        var x = "ccp-cdpVisualizar.php?is="+partsAux[0]+"&vig="+auxiliar[6];
+                        var x = "presupuesto/procesos/cdp/ver/"+partsAux[0]+"?vigencia="+auxiliar[6];
                         window.open(x, '_blank');
                         window.focus();
                     break;
 
                     case 'Compromisos':
-                        var x = "ccp-rpVisualizar.php?is="+partsAux[0]+"&vig="+auxiliar[6];
+                        var x = "presupuesto/procesos/registro-presupuestal/ver/"+partsAux[0]+"?vigencia="+auxiliar[6];
                         window.open(x, '_blank');
                         window.focus();
                     break;

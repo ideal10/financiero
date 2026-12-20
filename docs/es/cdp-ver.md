@@ -144,9 +144,9 @@ rubros agregados o eliminados).
 
 ## Enlaces viejos
 
-`ccp-cdpVisualizar.php?is=<número>&vig=<año>` (RETIRED) redirige a la pantalla
-nueva. Sin número va a la búsqueda de CDP
-([cdp-buscar.md](cdp-buscar.md)).
+`ccp-cdpVisualizar.php?is=<número>&vig=<año>` redirigía a la pantalla nueva y
+se eliminó el 2026-12-20. Los auxiliares de gastos, la nómina, las ejecuciones y los
+demás enlaces abren `presupuesto/procesos/cdp/ver/<número>?vigencia=<año>`.
 
 ## Cómo se verificó contra la página legacy
 

@@ -646,7 +646,7 @@ if ($action == 'saldoPorCuenta') {
 
 
 
-if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
+if ($action == 'guardarCdp' && checkPermiso("w","presupuesto/procesos/cdp/menu")) {
     
     try{
         $mysql->beginTransaction();

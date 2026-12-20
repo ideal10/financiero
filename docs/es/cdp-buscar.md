@@ -57,7 +57,7 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
 
 ## Enlaces viejos
 
-- `ccp-cdp-buscar.php` (RETIRED) redirige a la pantalla nueva.
+- `ccp-cdp-buscar.php` redirigía a la pantalla nueva y se eliminó el 2026-12-20.
 - `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalController.php`
   (RETIRED), el backend de la búsqueda, responde 410: ya nadie le envía datos.
 - `presupuesto_ccpet/js/functions_certificado_presupuestal.js` (RETIRED) ya no

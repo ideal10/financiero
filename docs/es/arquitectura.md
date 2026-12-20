@@ -253,8 +253,9 @@ diciembre de 2026, con los nombres en español del [glosario](nombres-e-idioma.m
 
 Desde diciembre de 2026 las páginas reemplazadas se eliminan junto con los
 backends que solo ellas usaban; el historial de git conserva lo que hacían. Las
-retiradas antes (`RETIRED`, con reenvío o 410) se quedan hasta que se migre su
-área. El procedimiento completo está en [migrar-una-pantalla.md](migrar-una-pantalla.md).
+páginas raíz retiradas antes (`RETIRED`) se eliminaron el 2026-12-20, salvo las
+pantallas bloqueadas de predial que el menú todavía abre en solo lectura. El
+procedimiento completo está en [migrar-una-pantalla.md](migrar-una-pantalla.md).
 
 ## Estado de adopción
 

@@ -64,7 +64,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 			var id = cell.innerHTML;
 			var fech = document.getElementById("fecha").value;
 			var fech1 = document.getElementById("fecha2").value;
-			window.open("cont-auxiliarcuenta.php?cod=" + id + "&fec=" + fech + "&fec1=" + fech1);
+			window.open("contabilidad/reportes/auxiliar-cuenta?cod=" + id + "&fec=" + fech + "&fec1=" + fech1);
 		}
 	</script>
 	<?php titlepag(); ?>
