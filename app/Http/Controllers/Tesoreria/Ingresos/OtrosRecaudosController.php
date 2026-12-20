@@ -15,7 +15,7 @@ class OtrosRecaudosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:tesoreria/ingresos/otros-recaudos/buscar');
+        $this->middleware('menu:tesoreria/ingresos/otros-recaudos/crear');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;
@@ -29,7 +29,7 @@ class OtrosRecaudosController extends Controller
     --------------------------- */
     public function crear()
     {
-        if (checkPermiso("w", "tesoreria/ingresos/otros-recaudos/buscar")) {
+        if (checkPermiso("w", "tesoreria/ingresos/otros-recaudos/crear")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true, "funcion" => "save()"],
                 "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
@@ -50,7 +50,7 @@ class OtrosRecaudosController extends Controller
 
     public function buscar()
     {
-        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/crear")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/crear"],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
@@ -71,7 +71,7 @@ class OtrosRecaudosController extends Controller
 
     public function ver(string $consecutivo = '')
     {
-        if (checkPermiso("u", "tesoreria/ingresos/otros-recaudos/buscar")) {
+        if (checkPermiso("u", "tesoreria/ingresos/otros-recaudos/crear")) {
             $intId = intval($consecutivo);
             $request = $this->model->getOtroRecaudoById($intId);
             $fechaBloqueo = getFechaBlock($_SESSION['cedulausu']);
@@ -109,7 +109,7 @@ class OtrosRecaudosController extends Controller
 
     public function excelBuscar()
     {
-        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/crear")) {
             // 1. Leer los filtros enviados desde JS (exportarPost) en formato JSON
             $filtros = json_decode($_POST['data'] ?? '{}', true) ?: [];
 
@@ -156,7 +156,7 @@ class OtrosRecaudosController extends Controller
 
     public function pdf(string $identificador = '')
     {
-        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/crear")) {
 
             $id = intval($identificador);
             $result = $this->model->getOtroRecaudoById($id);
@@ -174,7 +174,7 @@ class OtrosRecaudosController extends Controller
 
     public function facturaPdf(string $identificador = '')
     {
-        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/crear")) {
             $id = intval($identificador);
             $result = $this->model->getOtroRecaudoById($id);
             $data['titulo_pagina'] = "FACTURA DE LIQUIDACIÓN OTROS TRIBUTOS";

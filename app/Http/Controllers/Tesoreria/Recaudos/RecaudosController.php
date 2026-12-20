@@ -21,8 +21,8 @@ class RecaudosController extends Controller
     ];
 
     private $rutas = [
-        "ingresos" => "tesoreria/recaudos/ingresos-internos/buscar",
-        "transferencia" => "tesoreria/recaudos/transferencia/buscar",
+        "ingresos" => "tesoreria/recaudos/ingresos-internos/crear",
+        "transferencia" => "tesoreria/recaudos/transferencia/crear",
     ];
 
     public function __construct()
@@ -31,8 +31,8 @@ class RecaudosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:tesoreria/recaudos/transferencia/buscar')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
-        $this->middleware('menu:tesoreria/recaudos/ingresos-internos/buscar')->only(['buscar', 'crear', 'ver']);
+        $this->middleware('menu:tesoreria/recaudos/transferencia/crear')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
+        $this->middleware('menu:tesoreria/recaudos/ingresos-internos/crear')->only(['buscar', 'crear', 'ver']);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -41,7 +41,7 @@ class RecaudosController extends Controller
 
     public function buscar()
     {
-        if (checkPermiso("r", "tesoreria/recaudos/ingresos-internos/buscar")) {
+        if (checkPermiso("r", "tesoreria/recaudos/ingresos-internos/crear")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/recaudos/ingresos-internos/crear"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/ingresos-internos/buscar"],
@@ -63,7 +63,7 @@ class RecaudosController extends Controller
 
     public function crear()
     {
-        if (checkPermiso("w", "tesoreria/recaudos/ingresos-internos/buscar")) {
+        if (checkPermiso("w", "tesoreria/recaudos/ingresos-internos/crear")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/ingresos-internos/buscar"],
@@ -85,7 +85,7 @@ class RecaudosController extends Controller
 
     public function ver(string $id = '')
     {
-        if (checkPermiso("r", "tesoreria/recaudos/ingresos-internos/buscar")) {
+        if (checkPermiso("r", "tesoreria/recaudos/ingresos-internos/crear")) {
             $intId = $id;
             $request = $this->model->selectDato($intId, "ingresos");
 
@@ -115,7 +115,7 @@ class RecaudosController extends Controller
 
     public function buscarTransferencia()
     {
-        if (checkPermiso("r", "tesoreria/recaudos/transferencia/buscar")) {
+        if (checkPermiso("r", "tesoreria/recaudos/transferencia/crear")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/recaudos/transferencia/crear"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
@@ -137,7 +137,7 @@ class RecaudosController extends Controller
 
     public function crearTransferencia()
     {
-        if (checkPermiso("w", "tesoreria/recaudos/transferencia/buscar")) {
+        if (checkPermiso("w", "tesoreria/recaudos/transferencia/crear")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
@@ -159,7 +159,7 @@ class RecaudosController extends Controller
 
     public function verTransferencia(string $id = '')
     {
-        if (checkPermiso("r", "tesoreria/recaudos/transferencia/buscar")) {
+        if (checkPermiso("r", "tesoreria/recaudos/transferencia/crear")) {
             $intId = $id;
             $request = $this->model->selectDato($intId, "transferencia");
 
