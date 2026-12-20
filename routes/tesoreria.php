@@ -167,23 +167,23 @@ Route::any('tesoreria/predial/reconocimiento', [ReconocimientoLiquidacionControl
 Route::any('tesoreria/recaudos/transferencia/buscar', [RecaudosController::class, 'buscarTransferencia']);
 Route::any('tesoreria/recaudos/transferencia/crear', [RecaudosController::class, 'crearTransferencia']);
 Route::any('tesoreria/recaudos/transferencia/ver/{id?}', [RecaudosController::class, 'verTransferencia']);
-Route::any('tesoreria/recaudos/transferencia/pdf/{id?}/{tipo?}', [RecaudosController::class, 'pdf'])->middleware('menu:tesoreria/recaudos/transferencia/buscar');
+Route::any('tesoreria/recaudos/transferencia/pdf/{id?}/{tipo?}', [RecaudosController::class, 'pdf'])->middleware('menu:tesoreria/recaudos/transferencia/crear');
 
 Route::any('tesoreria/recaudos/ingresos-internos/buscar', [RecaudosController::class, 'buscar']);
 Route::any('tesoreria/recaudos/ingresos-internos/crear', [RecaudosController::class, 'crear']);
 Route::any('tesoreria/recaudos/ingresos-internos/ver/{id?}', [RecaudosController::class, 'ver']);
-Route::any('tesoreria/recaudos/ingresos-internos/pdf/{id?}/{tipo?}', [RecaudosController::class, 'pdf'])->middleware('menu:tesoreria/recaudos/ingresos-internos/buscar');
+Route::any('tesoreria/recaudos/ingresos-internos/pdf/{id?}/{tipo?}', [RecaudosController::class, 'pdf'])->middleware('menu:tesoreria/recaudos/ingresos-internos/crear');
 
 Route::any('tesoreria/liquidaciones/ingresos-internos/buscar', [LiquidacionesController::class, 'buscar']);
 Route::any('tesoreria/liquidaciones/ingresos-internos/crear', [LiquidacionesController::class, 'crear']);
 Route::any('tesoreria/liquidaciones/ingresos-internos/ver/{id?}', [LiquidacionesController::class, 'ver']);
-Route::any('tesoreria/liquidaciones/ingresos-internos/pdf/{id?}/{tipo?}', [LiquidacionesController::class, 'pdf'])->middleware('menu:tesoreria/liquidaciones/ingresos-internos/buscar');
+Route::any('tesoreria/liquidaciones/ingresos-internos/pdf/{id?}/{tipo?}', [LiquidacionesController::class, 'pdf'])->middleware('menu:tesoreria/liquidaciones/ingresos-internos/crear');
 Route::any('tesoreria/liquidaciones/reversion-liquidacion-ingresos-internos/crear', [ReversionLiquidacionIngresosInternosController::class, 'crear']);
 
 Route::any('tesoreria/liquidaciones/transferencia/buscar', [LiquidacionesController::class, 'buscarTransferencia']);
 Route::any('tesoreria/liquidaciones/transferencia/crear', [LiquidacionesController::class, 'crearTransferencia']);
 Route::any('tesoreria/liquidaciones/transferencia/ver/{id?}', [LiquidacionesController::class, 'verTransferencia']);
-Route::any('tesoreria/liquidaciones/transferencia/pdf/{id?}/{tipo?}', [LiquidacionesController::class, 'pdf'])->middleware('menu:tesoreria/liquidaciones/transferencia/buscar');
+Route::any('tesoreria/liquidaciones/transferencia/pdf/{id?}/{tipo?}', [LiquidacionesController::class, 'pdf'])->middleware('menu:tesoreria/liquidaciones/transferencia/crear');
 Route::any('tesoreria/liquidaciones/reversion-liquidacion-recaudo-transferencia/crear', [ReversionLiquidacionRecaudoTransferenciaController::class, 'crear']);
 Route::any('tesoreria/liquidaciones/bienes-servicios/crear', [LiquidacionBienesServiciosController::class, 'crear']);
 Route::any('tesoreria/liquidaciones/bienes-servicios/buscar', [LiquidacionBienesServiciosController::class, 'buscar']);

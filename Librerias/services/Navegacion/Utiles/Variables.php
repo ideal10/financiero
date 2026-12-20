@@ -1077,7 +1077,7 @@
 						"orden"=>6,
 						"estado"=>1,
 						/* "ruta"=>"teso-ingresosLiquidacionIngresosCrear", */
-						"ruta"=>"tesoreria/liquidaciones/ingresos-internos/buscar",
+						"ruta"=>"tesoreria/liquidaciones/ingresos-internos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.102",
@@ -1085,7 +1085,7 @@
 						"comando"=>"TBA",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
+						"ruta"=>"tesoreria/ingresos/otros-recaudos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.108",
@@ -1093,7 +1093,7 @@
 						"comando"=>"TBF",
 						"orden"=>8,
 						"estado"=>1,
-						"ruta"=>"tesoreria/liquidaciones/transferencia/buscar",
+						"ruta"=>"tesoreria/liquidaciones/transferencia/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.112",
@@ -1109,7 +1109,7 @@
 						"comando"=>"TBE",
 						"orden"=>10,
 						"estado"=>1,
-						"ruta"=>"tesoreria/recaudos/ingresos-internos/buscar",
+						"ruta"=>"tesoreria/recaudos/ingresos-internos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.113",
@@ -1125,7 +1125,17 @@
 						"comando"=>"TBG",
 						"orden"=>12,
 						"estado"=>0,
-						"ruta"=>"tesoreria/recaudos/transferencia/buscar",
+						"ruta"=>"tesoreria/recaudos/transferencia/crear",
+					],
+					[
+						/* The option tenants actually show (and grant): an older row
+						   without llave, linked by this exact name on the next sync. */
+						"llave"=>"opciones.RecaudoTransferencias",
+						"nombre"=>"Recaudo Transferencias",
+						"comando"=>"TBG",
+						"orden"=>12,
+						"estado"=>1,
+						"ruta"=>"tesoreria/recaudos/transferencia/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.110",
@@ -1230,7 +1240,7 @@
 						"comando"=>"TBF",
 						"orden"=>6,
 						"estado"=>0,
-						"ruta"=>"tesoreria/liquidaciones/transferencia/buscar",
+						"ruta"=>"tesoreria/liquidaciones/transferencia/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.124",
@@ -1254,7 +1264,7 @@
 						"comando"=>"TBA",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
+						"ruta"=>"tesoreria/ingresos/otros-recaudos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.127",

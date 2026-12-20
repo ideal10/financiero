@@ -16,8 +16,8 @@ class LiquidacionesController extends Controller
     ];
 
     private $rutas = [
-        "liquidacion_ingresos" => "tesoreria/liquidaciones/ingresos-internos/buscar",
-        "liquidacion_transferencia" => "tesoreria/liquidaciones/transferencia/buscar",
+        "liquidacion_ingresos" => "tesoreria/liquidaciones/ingresos-internos/crear",
+        "liquidacion_transferencia" => "tesoreria/liquidaciones/transferencia/crear",
     ];
 
     public function __construct()
@@ -26,8 +26,8 @@ class LiquidacionesController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:tesoreria/liquidaciones/ingresos-internos/buscar')->only(['buscar', 'crear', 'ver']);
-        $this->middleware('menu:tesoreria/liquidaciones/transferencia/buscar')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
+        $this->middleware('menu:tesoreria/liquidaciones/ingresos-internos/crear')->only(['buscar', 'crear', 'ver']);
+        $this->middleware('menu:tesoreria/liquidaciones/transferencia/crear')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -36,7 +36,7 @@ class LiquidacionesController extends Controller
 
     public function buscar()
     {
-        if (checkPermiso("r", "tesoreria/liquidaciones/ingresos-internos/buscar")) {
+        if (checkPermiso("r", "tesoreria/liquidaciones/ingresos-internos/crear")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/liquidaciones/ingresos-internos/crear"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
@@ -58,7 +58,7 @@ class LiquidacionesController extends Controller
 
     public function crear()
     {
-        if (checkPermiso("w", "tesoreria/liquidaciones/ingresos-internos/buscar")) {
+        if (checkPermiso("w", "tesoreria/liquidaciones/ingresos-internos/crear")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
@@ -80,7 +80,7 @@ class LiquidacionesController extends Controller
 
     public function ver(string $id = '')
     {
-        if (checkPermiso("r", "tesoreria/liquidaciones/ingresos-internos/buscar")) {
+        if (checkPermiso("r", "tesoreria/liquidaciones/ingresos-internos/crear")) {
             $intId = $id;
             $request = $this->model->selectDato($intId, "liquidacion_ingresos");
             $estado = $request["estado"] == "S" ? true : false;
@@ -122,7 +122,7 @@ class LiquidacionesController extends Controller
 
     public function buscarTransferencia()
     {
-        if (checkPermiso("r", "tesoreria/liquidaciones/transferencia/buscar")) {
+        if (checkPermiso("r", "tesoreria/liquidaciones/transferencia/crear")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/liquidaciones/transferencia/crear"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/transferencia/buscar"],
@@ -143,7 +143,7 @@ class LiquidacionesController extends Controller
 
     public function crearTransferencia()
     {
-        if (checkPermiso("w", "tesoreria/liquidaciones/transferencia/buscar")) {
+        if (checkPermiso("w", "tesoreria/liquidaciones/transferencia/crear")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/transferencia/buscar"],
@@ -165,7 +165,7 @@ class LiquidacionesController extends Controller
 
     public function verTransferencia(string $id = '')
     {
-        if (checkPermiso("r", "tesoreria/liquidaciones/transferencia/buscar")) {
+        if (checkPermiso("r", "tesoreria/liquidaciones/transferencia/crear")) {
             $intId = $id;
             $request = $this->model->selectDato($intId, "liquidacion_transferencia");
             $estado = $request["estado"] == "S" ? true : false;
