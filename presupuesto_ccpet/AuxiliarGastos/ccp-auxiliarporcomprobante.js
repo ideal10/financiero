@@ -129,14 +129,14 @@ const app = Vue.createApp({
         },
 
         redirectCdp(consvigencia){
-            const datos = "is="+consvigencia+"&vig="+this.vigencia_fiscal;
-            mypop=window.open("ccp-cdpVisualizar.php?" + datos,'','');
+            const datos = consvigencia+"?vigencia="+this.vigencia_fiscal;
+            mypop=window.open("presupuesto/procesos/cdp/ver/" + datos,'','');
             mypop.focus();
         },
 
         redirectRp(consvigencia){
-            const datos = "is="+consvigencia+"&vig="+this.vigencia_fiscal;
-            mypop=window.open("ccp-rpVisualizar.php?" + datos,'','');
+            const datos = consvigencia+"?vigencia="+this.vigencia_fiscal;
+            mypop=window.open("presupuesto/procesos/registro-presupuestal/ver/" + datos,'','');
             mypop.focus();
         },
 

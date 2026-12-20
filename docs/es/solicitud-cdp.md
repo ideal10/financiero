@@ -157,17 +157,12 @@ Todos bajo `/presupuesto/procesos/solicitud-cdp/`, por POST salvo las páginas.
 
 ## Enlaces viejos
 
-- `plan-creaSolicitudCdp.php` y `plan-buscaSolicitudCdp.php` (RETIRED)
-  redirigen a crear y buscar. El menú sigue apuntando a
-  `plan-creaSolicitudCdp` y llega por esa redirección; los permisos son los
-  de esa opción.
-- `plan-visualizarSolicitudCdp.php?id=` (RETIRED) busca el número y la
-  vigencia de ese id y redirige a ver; con un id desconocido va a buscar.
-- `plan-solicitudCdpExcel.php` y
-  `planeacion/solicitudCdp/controllers/cdp_controller.php` (RETIRED)
-  responden 410: nadie los llama.
-- `planeacion/solicitudCdp/js/cdp_functions.js` (RETIRED) ya no lo carga
-  nadie.
+- `plan-creaSolicitudCdp.php` y `plan-buscaSolicitudCdp.php`, que redirigían
+  a crear y buscar, se eliminaron el 2026-12-20. La opción del menú, que lleva los
+  permisos, abre `presupuesto/procesos/solicitud-cdp/crear`.
+- `plan-visualizarSolicitudCdp.php` (redirigía a ver), `plan-solicitudCdpExcel.php`
+  (respondía 410) y la carpeta `planeacion/solicitudCdp/` (controlador, modelo y
+  JS que ya nadie cargaba) se eliminaron el 2026-12-20.
 - `solicitudCdpPdf.php` **sigue activo**: imprime la solicitud con los campos
   que le enviaba la pantalla vieja.
 

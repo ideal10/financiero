@@ -37,7 +37,7 @@ use App\Storage\Branding;
 class CompararDocumentoOrigenController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-estadocomprobantes';
+    private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
     private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/';
 
@@ -47,7 +47,7 @@ class CompararDocumentoOrigenController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-estadocomprobantes');
+        $this->middleware('menu:contabilidad/herramientas/estado-comprobantes/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

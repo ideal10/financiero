@@ -106,9 +106,9 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$data['botones'] = [
 			"nuevo" => ["mostrar" => checkPermisoLegacy("w"), "evento" => "onclick", "funcion" => "document.form2.submit();"],
-			"guardar" => ["mostrar" => checkPermisoLegacy("w", "cont-nivelcuentas.php"), "evento" => "onclick", "funcion" => "guardar()"],
+			"guardar" => ["mostrar" => checkPermisoLegacy("w", "contabilidad/herramientas/nivel-cuentas"), "evento" => "onclick", "funcion" => "guardar()"],
 			"ventana" => ["mostrar" => true],
-			"duplicar_ventana" => ["mostrar" => true, "url" => URL_LEGACY . "/cont-nivelcuentas.php"],
+			"duplicar_ventana" => ["mostrar" => true, "url" => URL . "/contabilidad/herramientas/nivel-cuentas"],
 		];
 		getTemplateLegacy('navButtons', $data);
 		?>

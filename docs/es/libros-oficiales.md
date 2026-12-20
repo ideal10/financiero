@@ -231,8 +231,8 @@ mismos. Cambió lo siguiente:
 | `cont-librosoficiales.php` | Redirige al menú nuevo. Sigue siendo la ruta de la opción de menú, que lleva los permisos. |
 | `cont-mayorybalance.php` | Redirige al libro mayor nuevo. Solo la enlazaba el menú, sin parámetros. |
 | `cont-librodiario.php` | Redirige al libro diario nuevo. Solo la enlazaba el menú, sin parámetros. |
-| `pdflibrodiario.php` | Retirada: solo la llamaba `cont-librodiario.php`. |
-| `pdfmayorybalance.php` | Sigue igual: la usa `cont-libromayorybalance.php` (Informes CGR). |
+| `pdflibrodiario.php` | Solo la llamaba `cont-librodiario.php`; se eliminó el 2026-12-20. |
+| `pdfmayorybalance.php` | Solo la usaba `cont-libromayorybalance.php`, a la que ya no se llegaba; ambas se eliminaron el 2026-12-20. |
 | `cont-balancepruebaexcel.php` | Sigue igual: la usan otras pantallas. |
 
 ## Cómo se comprobó

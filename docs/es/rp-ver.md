@@ -103,11 +103,9 @@ CDP si estaba completo (C). También escribe las dos auditorías ("Anular").
 
 ## Enlaces viejos
 
-- `ccp-rpVisualizar.php?is=<número>&vig=<año>` (RETIRED) redirige a la pantalla
-  nueva. Sin número va a la búsqueda de RP
-  (`/presupuesto/procesos/registro-presupuestal/buscar`, ver
-  [rp-buscar.md](rp-buscar.md)). Así siguen funcionando los enlaces de los
-  auxiliares de gastos, la nómina y las ejecuciones.
+- `ccp-rpVisualizar.php?is=<número>&vig=<año>` redirigía a la pantalla nueva y
+  se eliminó el 2026-12-20. Los auxiliares de gastos, la nómina y las ejecuciones abren
+  `presupuesto/procesos/registro-presupuestal/ver/<número>?vigencia=<año>`.
 - El RP básico abre directamente la pantalla nueva después de guardar.
 - `terceros-ventana-rp.php`, `ventana-funcionarios.php` y
   `peticionesjquery/getBancosTercero.php` quedan como estaban. Esta pantalla ya

@@ -98,7 +98,7 @@ abierta así, compara de una vez.
 
 | Página | Ahora |
 |---|---|
-| `cont-comparacion-liquidacion_ingresos.php`, `…liquidacion_ingresosb.php`, `…liquidacion_egreso.php`, `…egreso_liquidacion.php`, `…nomina_egreso_Old.php`, `…nomina_egreso.php` y `…nomina_egreso_excel.php` | Redirigen a su pantalla nueva y quedan marcadas `RETIRED`. Solo se recibían a sí mismas (el Excel, de las dos de nómina), el menú Comparación y el menú legacy `cont-estadoComprobantesComparacion.php` (que reenvía). |
+| `cont-comparacion-liquidacion_ingresos.php`, `…liquidacion_ingresosb.php`, `…liquidacion_egreso.php`, `…egreso_liquidacion.php`, `…nomina_egreso_Old.php`, `…nomina_egreso.php` y `…nomina_egreso_excel.php` | Redirigían a su pantalla nueva y se eliminaron el 2026-12-20, junto con el menú legacy `cont-estadoComprobantesComparacion.php`. |
 | Menú Comparación (`/contabilidad/herramientas/estado-comprobantes/comparacion`) | Sus seis opciones apuntan a las pantallas nuevas, y el botón Atrás vuelve a él. |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en

@@ -237,9 +237,11 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
   whose settlement number is not an invoice.
 - **Cierre diario** (`teso-cierrecaja.php`, `teso-cierrecajaver.php`): read
   receipts, the mirror's year detail and `tesoabono`; write `tesocierrecaja`.
-- **Cambio de banco** (`teso-modificabancos.php`,
-  `tesoreria/modificarbanco_*`): read the payer from the mirror.
-- **Bank file** (`teso-planos.php`, `teso-planosmasivo.php`): retired. They paid
+- **Cambio de banco** (`tesoreria/cambio-banco/*`; the legacy
+  `teso-modificabancos.php` and `tesoreria/modificarbanco_*` were deleted on
+  2026-12-20).
+- **Bank file** (`teso-planos.php`, deleted on 2026-12-20, and
+  `teso-planosmasivo.php`): retired. They paid
   invoices without AMS and the mass version does not parse on PHP 7.4.
 
 The cash-desk readers of the mirror are rewired to AMS reads before the
@@ -348,7 +350,10 @@ tipo 01). `treasury:import-document-settings` copies them once.
   `RETIRED` docblock.
 - **Retired** files are dead (unlinked copies, files that use the removed
   `mysql_*` functions, payroll pages with pasted property tax code). They keep a
-  `RETIRED` docblock giving the reason and are not deleted.
+  `RETIRED` docblock giving the reason. The unlinked root pages
+  (`teso-bancopredial`, `teso-buscarecibocajabanco`, `teso-planos`,
+  `teso-predial_autoriza`, `teso-recibocajabancover`) were deleted on
+  2026-12-20; git history keeps them.
 
 ## Testing
 
@@ -440,30 +445,30 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `Modelos/Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCajaModel.php` | no active menu | `tesoliquidapredial` | — |
 | `teso-anularecibocaja.php` (now `Modules\Tesoreria\ReciboCaja\Anulacion`) | live | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
 | `teso-anularrecibover.php` (now `Modules\Tesoreria\ReciboCaja\Anulacion`) | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
-| `teso-bancopredial.php` | retired | `bancopredial` | `bancopredial` |
+| `teso-bancopredial.php` | deleted | `bancopredial` | `bancopredial` |
 | `teso-buscarecibocaja-rg.php` | retired | `tesoliquidapredial` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoreciboscaja` |
 | `teso-buscarecibocaja.php` | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
-| `teso-buscarecibocajabanco.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
+| `teso-buscarecibocajabanco.php` | deleted | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
 | `teso-buscarecibocajaexcel.php` | no active menu | `tesoliquidapredial` | — |
 | `teso-buscarecibocajaexcel1.php` | live | `tesoliquidapredial_det` | — |
 | `teso-cierrecaja.php` | live | `tesoabono`, `tesoliquidapredial_det` | — |
 | `teso-cierrecajaver.php` | live | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
 | `teso-modificabancos.php` | retired | `tesoliquidapredial` | — |
-| `teso-planos.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
+| `teso-planos.php` | deleted | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-planosmasivo.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-recibocaja-regrabarppto.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
 | `teso-recibocaja.php` | live | `predio_propietarios`, `predios`, `tesoabono`, `tesoliquidapredial` | `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
-| `teso-recibocajabancover.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
+| `teso-recibocajabancover.php` | deleted | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-recibocajault.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-recibocajaver.php` | live | `predio_propietarios`, `predios`, `tesoacuerdopredial_det`, `tesoingresos_predial`, `tesoliquidapredial`, `tesoliquidapredial_det` | `tesoreciboscaja` |
 | `teso-recibocajaverestahoy2109.php` | no active menu | `tesoliquidapredial_det` | `comprobante_cab` |
 | `teso-recibocajaverll.php` | no active menu | `tesoliquidapredial_det` | — |
 | `teso-recibocajavermu1.php` | no active menu | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `teso-recibocajaverult.php` | no active menu | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
-| `tesoreria/modificarbanco_ingresos/buscar/teso-ingresosBuscar.php` | live | `tesoliquidapredial` | — |
-| `tesoreria/modificarbanco_ingresos/editar/teso-ingresosEditar.php` | live | `tesoliquidapredial` | `comprobante_det` |
-| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | retired | `tesoliquidapredial` | — |
-| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | retired | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
+| `tesoreria/modificarbanco_ingresos/buscar/teso-ingresosBuscar.php` | deleted | `tesoliquidapredial` | — |
+| `tesoreria/modificarbanco_ingresos/editar/teso-ingresosEditar.php` | deleted | `tesoliquidapredial` | `comprobante_det` |
+| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | deleted | `tesoliquidapredial` | — |
+| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | deleted | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
 
 ### Accounting, accrual and re-post
 
@@ -537,7 +542,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-predial01.php` | retired | `estratos`, `rangoavaluos`, `tesoautorizapredial`, `tesoautorizapredial_det`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | `tesoautorizapredial`, `tesoautorizapredial_det`, `tesoliquidapredial`, `tesoliquidapredial_det` |
 | `teso-predial2.php` | retired | `estratos`, `rangoavaluos`, `tesoautorizapredial`, `tesoautorizapredial_det`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | `tesoautorizapredial`, `tesoautorizapredial_det`, `tesoliquidapredial`, `tesoliquidapredial_det` |
 | `teso-predial_ACTUAL.php` | retired | `estratos`, `rangoavaluos`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | `tesoliquidapredial`, `tesoliquidapredial_det` |
-| `teso-predial_autoriza.php` | retired | `teso_clasificapredios`, `tesoautorizapredial`, `tesoautorizapredial_det`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | `tesoautorizapredial`, `tesoliquidapredial`, `tesoliquidapredial_det` |
+| `teso-predial_autoriza.php` | deleted | `teso_clasificapredios`, `tesoautorizapredial`, `tesoautorizapredial_det`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | `tesoautorizapredial`, `tesoliquidapredial`, `tesoliquidapredial_det` |
 | `teso-predial_manual.php` | guarded | `estratos`, `rangoavaluos`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | `tesoliquidapredial`, `tesoliquidapredial_det` |
 | `teso-predialactualizar.php` | guarded | `estratos`, `rangoavaluos`, `tesopredios`, `tesoprediosavaluos`, `tesopredioshistorico` | `tesopredios`, `tesoprediosavaluos`, `tesopredioshistorico` |
 | `teso-predialactualizarliqui.php` | retired | `estratos`, `rangoavaluos`, `tesoauditapredial`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos`, `tesotasainteres` | `tesoauditapredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det` |

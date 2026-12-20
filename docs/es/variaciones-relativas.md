@@ -135,7 +135,7 @@ mismos. Cambió lo siguiente:
 | Página | Ahora |
 |---|---|
 | `cont-variacionesRelativas.php` | Redirige a la pantalla nueva. Solo se recibía a sí misma por POST. |
-| `cont-var_trimestra_relativas_excel.php` | Retirada: solo la llamaba la página legacy. |
+| `cont-var_trimestra_relativas_excel.php` | Solo la llamaba la página legacy; se eliminó el 2026-12-20. |
 | `notascontabilidad.php` | Sigue igual: la usan también las variaciones trimestrales. |
 | Menú Estructura | Su opción "Variaciones relativas" apunta a la pantalla nueva. |
 

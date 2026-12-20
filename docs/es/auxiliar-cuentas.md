@@ -61,7 +61,7 @@ y, abierta así, genera el auxiliar de una vez.
 | Página | Ahora |
 |---|---|
 | `cont-auxiliarcuentas.php` | Redirige a la pantalla nueva. Ninguna pantalla la abría con parámetros; con su `?cod=&fec=&fec1=` la cuenta final quedaba vacía y no encontraba nada. |
-| `cont-auxiliarcuentaexcel.php` | Retirado: ya nadie lo llama (era también el "Exportar Excel Ant" del auxiliar por cuenta). |
+| `cont-auxiliarcuentaexcel.php` | Ya nadie lo llamaba; se eliminó el 2026-12-20 (era también el "Exportar Excel Ant" del auxiliar por cuenta). |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`)
 apunta a la pantalla nueva. El permiso es el de esa opción (`w` en

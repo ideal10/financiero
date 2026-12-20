@@ -115,9 +115,9 @@ exportaciones usan siempre todos los movimientos.
   el periodo (ver `auxiliar-cuenta-tercero.md`);
 - **Atrás** vuelve al menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`,
   `app/Http/Controllers/Contabilidad/Reportes/AuxiliaresMenuController.php`).
-  `cont-auxiliarescontabilidad.php` quedó como redirección (`RETIRED`), porque
-  es la ruta de la opción del menú que lleva los permisos de todos los
-  auxiliares.
+  `cont-auxiliarescontabilidad.php` redirigía ahí y se eliminó el 2026-12-20; la opción
+  del menú, que lleva los permisos de todos los auxiliares, abre
+  `contabilidad/reportes/auxiliares/menu`.
 
 **Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
 `cuenta` y `fecha`.
@@ -128,8 +128,8 @@ exportaciones usan siempre todos los movimientos.
 |---|---|
 | `cont-balancepruebanicsp.php` | Redirige al balance nuevo. La opción del menú sigue apuntando a ella. |
 | `cont-auxiliarcuenta.php` | Redirige al auxiliar nuevo y **conserva su contrato** `?cod=&fec=dd/mm/aaaa&fec1=dd/mm/aaaa`, que usan unas 20 pantallas. Acepta además `cc`, `consolidado`, `cierre`, `resumido` y `sin_reversion`. |
-| `cont-balancepruebanicspexcel.php`, `cont-auxiliarcuentaexcel_new.php` | Retirados: ya nadie los llama. |
-| `cont-auxiliarcuentaexcel.php` | Retirado: ya nadie lo llama. |
+| `cont-balancepruebanicspexcel.php`, `cont-auxiliarcuentaexcel_new.php` | Ya nadie los llamaba; se eliminaron el 2026-12-20. |
+| `cont-auxiliarcuentaexcel.php` | Ya nadie lo llamaba; se eliminó el 2026-12-20. |
 | `pdfauxiliarcuentacon.php`, `pdfbalance.php` | Siguen igual: otras pantallas los usan; el auxiliar ya no usa `pdfauxiliarcuentacon.php`. |
 
 Las dos páginas conservan su código debajo del `exit`, solo como registro.

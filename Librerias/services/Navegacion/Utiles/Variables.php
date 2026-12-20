@@ -448,7 +448,7 @@
 						"comando"=>"CPC",
 						"orden"=>3,
 						"estado"=>0,
-						"ruta"=>"cont-conciliacionNuevo",
+						"ruta"=>"contabilidad/procesos/conciliacion-bancaria",
 					],
 					[
 						"llave"=>"opciones.legacy.45",
@@ -456,7 +456,7 @@
 						"comando"=>"CPD",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"cont-cierreresultados.php",
+						"ruta"=>"contabilidad/procesos/cierre-resultados",
 					],
 					[
 						"llave"=>"opciones.legacy.46",
@@ -464,7 +464,7 @@
 						"comando"=>"CPE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"cont-cierrecostos",
+						"ruta"=>"contabilidad/procesos/cierre-costos",
 					],
 					[
 						"llave"=>"opciones.legacy.47",
@@ -472,7 +472,7 @@
 						"comando"=>"CPF",
 						"orden"=>6,
 						"estado"=>1,
-						"ruta"=>"cont-cierrepredial",
+						"ruta"=>"contabilidad/procesos/cierre-predial",
 					],
 					[
 						"llave"=>"opciones.legacy.48",
@@ -496,7 +496,7 @@
 						"comando"=>"CHA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"cont-estadocomprobantes",
+						"ruta"=>"contabilidad/herramientas/estado-comprobantes/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.50",
@@ -520,7 +520,7 @@
 						"comando"=>"CHD",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"cont-nivelcuentas",
+						"ruta"=>"contabilidad/herramientas/nivel-cuentas",
 					],
 					[
 						"llave"=>"opciones.legacy.53",
@@ -624,7 +624,7 @@
 						"comando"=>"CRA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"cont-balancepruebanicsp",
+						"ruta"=>"contabilidad/reportes/balance-prueba",
 					],
 					[
 						"llave"=>"opciones.legacy.65",
@@ -632,7 +632,7 @@
 						"comando"=>"CRB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"cont-auxiliarescontabilidad",
+						"ruta"=>"contabilidad/reportes/auxiliares/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.66",
@@ -640,7 +640,7 @@
 						"comando"=>"CRC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"cont-buscaconciliacion",
+						"ruta"=>"contabilidad/reportes/informe-conciliacion",
 					],
 					[
 						"llave"=>"opciones.legacy.67",
@@ -657,7 +657,7 @@
 						"comando"=>"CRE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"cont-librosoficiales",
+						"ruta"=>"contabilidad/reportes/libros-oficiales/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.69",
@@ -721,7 +721,7 @@
 						"comando"=>"CIG",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-buscaconciliacion.php",
+						"ruta"=>"contabilidad/reportes/informe-conciliacion",
 					],
 				]
 			],
@@ -1011,7 +1011,7 @@
 						"comando"=>"TAO",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-parametrosteso",
+						"ruta"=>"parametrizacion/tesoreria/parametros",
 					],
 					
 				],
@@ -1036,7 +1036,7 @@
 						"comando"=>"TBC",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-anularecibocaja",
+						"ruta"=>"tesoreria/recaudos/anular-recibos-caja/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.118",
@@ -1068,7 +1068,7 @@
 						"comando"=>"TBN",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"teso-liquidabienesservicios",
+						"ruta"=>"tesoreria/liquidaciones/bienes-servicios/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.106",
@@ -1101,7 +1101,7 @@
 						"comando"=>"TBO",
 						"orden"=>9,
 						"estado"=>1,
-						"ruta"=>"teso-ingresoBienesServicios",
+						"ruta"=>"tesoreria/recaudos/bienes-servicios/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.107",
@@ -1151,7 +1151,7 @@
 						"comando"=>"TBB",
 						"orden"=>14,
 						"estado"=>1,
-						"ruta"=>"teso-recibocaja",
+						"ruta"=>"tesoreria/recaudos/recibos-caja/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.116",
@@ -1248,7 +1248,7 @@
 						"comando"=>"TBN",
 						"orden"=>14,
 						"estado"=>0,
-						"ruta"=>"teso-liquidabienesservicios",
+						"ruta"=>"tesoreria/liquidaciones/bienes-servicios/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.125",
@@ -1256,7 +1256,7 @@
 						"comando"=>"TBO",
 						"orden"=>15,
 						"estado"=>0,
-						"ruta"=>"teso-ingresoBienesServicios",
+						"ruta"=>"tesoreria/recaudos/bienes-servicios/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.126",
@@ -1280,7 +1280,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"teso-liquidabienesservicios",
+						"ruta"=>"tesoreria/liquidaciones/bienes-servicios/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.129",
@@ -1304,7 +1304,7 @@
 						"comando"=>"TRK",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"teso-sinidentificar",
+						"ruta"=>"tesoreria/recaudos/por-clasificar/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.132",
@@ -1627,7 +1627,7 @@
 						"comando"=>"THE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"teso-modificabancos",
+						"ruta"=>"tesoreria/cambio-banco/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.168",
@@ -1707,7 +1707,7 @@
 						"comando"=>"THI",
 						"orden"=>10,
 						"estado"=>0,
-						"ruta"=>"teso-modificabancos",
+						"ruta"=>"tesoreria/cambio-banco/menu",
 					]
 				]
 			],
@@ -3014,7 +3014,7 @@
 						"comando"=>"EPF",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"plan-informacionbuscar",
+						"ruta"=>"mipg/procesos/publicaciones/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.283",
@@ -3620,7 +3620,7 @@
 								"comando"=>"PPAS",
 								"estado"=>1,
 								"orden"=>1,
-								"ruta"=>"plan-creaSolicitudCdp",
+								"ruta"=>"presupuesto/procesos/solicitud-cdp/crear",
 							],
 							[
 								"llave"=>"opciones.legacy.338",
@@ -3628,7 +3628,7 @@
 								"comando"=>"PPBC",
 								"estado"=>1,
 								"orden"=>2,
-								"ruta"=>"ccp-gestioncdp",
+								"ruta"=>"presupuesto/procesos/cdp/menu",
 							],
 							[
 								"llave"=>"opciones.legacy.339",
@@ -5171,7 +5171,7 @@
 						"comando"=>"TAO",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"teso-parametrosteso",
+						"ruta"=>"parametrizacion/tesoreria/parametros",
 					],
 					[
 						"llave"=>"opciones.legacy.493",

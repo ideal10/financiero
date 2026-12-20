@@ -38,9 +38,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		function pdf() {
-			document.form2.action = "teso-pdfIngresoBienesServicios.php";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
+			window.open("tesoreria/recaudos/bienes-servicios/ver/" + document.form2.idcomp.value, "_blank");
 			document.form2.action = "";
 			document.form2.target = "";
 		}

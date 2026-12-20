@@ -37,10 +37,30 @@ final class RoutingTest extends TestCase
      * class, so `new` failed) are skipped for the same reason.
      */
     /**
-     * Menu options whose path changed (the option opens another page): their
-     * screens run under the new path.
+     * Menu options whose path changed (the option opens another page, or its
+     * legacy page was deleted): their screens run under the new path.
      */
     private const array RENAMED_OPTIONS = [
+        'ccp-gestioncdp' => 'presupuesto/procesos/cdp/menu',
+        'cont-auxiliarescontabilidad' => 'contabilidad/reportes/auxiliares/menu',
+        'cont-balancepruebanicsp' => 'contabilidad/reportes/balance-prueba',
+        'cont-buscaconciliacion' => 'contabilidad/reportes/informe-conciliacion',
+        'cont-cierrecostos' => 'contabilidad/procesos/cierre-costos',
+        'cont-cierrepredial' => 'contabilidad/procesos/cierre-predial',
+        'cont-cierreresultados' => 'contabilidad/procesos/cierre-resultados',
+        'cont-conciliacionNuevo' => 'contabilidad/procesos/conciliacion-bancaria',
+        'cont-estadocomprobantes' => 'contabilidad/herramientas/estado-comprobantes/menu',
+        'cont-librosoficiales' => 'contabilidad/reportes/libros-oficiales/menu',
+        'cont-nivelcuentas' => 'contabilidad/herramientas/nivel-cuentas',
+        'plan-creaSolicitudCdp' => 'presupuesto/procesos/solicitud-cdp/crear',
+        'plan-informacionbuscar' => 'mipg/procesos/publicaciones/buscar',
+        'teso-anularecibocaja' => 'tesoreria/recaudos/anular-recibos-caja/buscar',
+        'teso-ingresoBienesServicios' => 'tesoreria/recaudos/bienes-servicios/crear',
+        'teso-liquidabienesservicios' => 'tesoreria/liquidaciones/bienes-servicios/crear',
+        'teso-modificabancos' => 'tesoreria/cambio-banco/menu',
+        'teso-parametrosteso' => 'parametrizacion/tesoreria/parametros',
+        'teso-recibocaja' => 'tesoreria/recaudos/recibos-caja/crear',
+        'teso-sinidentificar' => 'tesoreria/recaudos/por-clasificar/crear',
         'tesoreria/ingresos/otros-recaudos/buscar' => 'tesoreria/ingresos/otros-recaudos/crear',
         'tesoreria/liquidaciones/ingresos-internos/buscar' => 'tesoreria/liquidaciones/ingresos-internos/crear',
         'tesoreria/liquidaciones/transferencia/buscar' => 'tesoreria/liquidaciones/transferencia/crear',

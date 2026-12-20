@@ -353,7 +353,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     array_push($arrData,[
-                        "url"=>'ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
+                        "url"=>'presupuesto/procesos/registro-presupuestal/ver/'.$e['consvigencia'].'?vigencia='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Compromisos",
                         "consecutivo"=>$e['consvigencia'],
@@ -410,7 +410,7 @@
                     OR razonsocial = '$e[solicita]'";
                     $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     array_push($arrData,[
-                        "url"=>'ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
+                        "url"=>'presupuesto/procesos/cdp/ver/'.$e['consvigencia'].'?vigencia='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Disponibilidad",
                         "consecutivo"=>$e['consvigencia'],

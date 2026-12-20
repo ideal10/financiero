@@ -14,7 +14,7 @@ use App\Http\Controllers\Controller;
 class AuxiliaresMenuController extends Controller
 {
     /** The menu option the reports hang from. */
-    private const string OPTION = 'cont-auxiliarescontabilidad';
+    private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
 
     public function __construct()
     {
@@ -22,7 +22,7 @@ class AuxiliaresMenuController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-auxiliarescontabilidad');
+        $this->middleware('menu:contabilidad/reportes/auxiliares/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

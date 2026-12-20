@@ -194,9 +194,7 @@ date_default_timezone_set("America/Bogota");
 
 		function printPDF() {
 			console.log();
-			document.form2.action = "teso-liquidabienesserviciosverPdf.php";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
+			window.open("tesoreria/liquidaciones/bienes-servicios/ver/" + document.form2.idcomp.value, "_blank");
 			document.form2.action = "";
 			document.form2.target = "";
 			//teso-liquidabienesserviciosverPdf.php?idrecaudo=

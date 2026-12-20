@@ -68,7 +68,7 @@ const app = ({
                         const vigencia = objData.vigencia;
                         const id = objData.id;
                         setTimeout(function(){
-                            window.location.href=`${base_url}/ccp-rpVisualizar.php?is=${id}&vig=${vigencia}`;
+                            window.location.href=`${base_url}/presupuesto/procesos/registro-presupuestal/ver/${id}?vigencia=${vigencia}`;
                         },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");

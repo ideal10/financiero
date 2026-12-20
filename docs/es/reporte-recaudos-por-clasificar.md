@@ -79,10 +79,10 @@ piden el permiso `r`.
 
 ## Enlaces viejos
 
-- `teso-reporteidentificados.php` (RETIRED) redirige al informe nuevo; el enlace
-  de `teso-informestesoreria.php` ya apunta ahí.
-- `teso-reporteidentificadosexcel.php` (RETIRED) responde 410: el Excel sale del
-  botón del informe.
+- `teso-reporteidentificados.php` (redirigía al informe nuevo) y
+  `teso-reporteidentificadosexcel.php` (respondía 410) se eliminaron el 2026-12-20; el
+  enlace de `teso-informestesoreria.php` apunta al informe nuevo y el Excel sale
+  de su botón.
 
 ## Cómo se verificó contra la página legacy
 

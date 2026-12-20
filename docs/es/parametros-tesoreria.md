@@ -94,5 +94,5 @@ y responden JSON.
 ## Enlaces viejos
 
 `teso-parametrosteso.php` (la opción del menú) y su copia antigua
-`teso-parametrosteso10.php` quedan como redirecciones marcadas `RETIRED`,
-con su código como registro.
+`teso-parametrosteso10.php` redirigían ahí y se eliminaron el 2026-12-20; la opción del
+menú abre `parametrizacion/tesoreria/parametros`.

@@ -39,11 +39,6 @@ class RecaudoPorClasificarController extends Controller
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'tesoreria/recaudos/por-clasificar/crear';
 
-    /**
-     * The option's former path, which sessions started before the menu
-     * pointed here still carry their permissions under.
-     */
-    private const string LEGACY_OPTION = 'teso-sinidentificar';
 
     private const string CREATE_URL = '/tesoreria/recaudos/por-clasificar/crear';
 
@@ -393,7 +388,7 @@ class RecaudoPorClasificarController extends Controller
      */
     private function option(): string
     {
-        return isset($_SESSION['opciones_permisos'][self::OPTION]) ? self::OPTION : self::LEGACY_OPTION;
+        return self::OPTION;
     }
 
     private function requirePermission(string $permission, bool $json = false): void

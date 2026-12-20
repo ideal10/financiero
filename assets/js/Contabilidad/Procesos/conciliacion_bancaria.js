@@ -266,7 +266,7 @@ const app = {
                 Swal.fire("Atención", "Debe seleccionar la cuenta que quiere conciliar.", "warning");
                 return;
             }
-            window.open(base_url + "/cont-auxiliarcuenta.php?cod=" + this.objCuenta.code + "&fec=" + fechaFormato(this.txtFechaInicial) + "&fec1=" + fechaFormato(this.txtFechaFinal));
+            window.open(base_url + "/contabilidad/reportes/auxiliar-cuenta?cod=" + this.objCuenta.code + "&fec=" + fechaFormato(this.txtFechaInicial) + "&fec1=" + fechaFormato(this.txtFechaFinal));
         },
 
         /**

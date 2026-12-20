@@ -1055,7 +1055,7 @@ var app = new Vue({
                 rp = this.numRpRev;
             }
 
-            location.href ="ccp-rpVisualizar.php?is="+rp+"&vig="+vig;
+            location.href ="presupuesto/procesos/registro-presupuestal/ver/"+rp+"?vigencia="+vig;
         },
 
         cuentaBancariaTercero: async function() {

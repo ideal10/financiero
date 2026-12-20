@@ -74,7 +74,7 @@ exit;
         die();
     }
     public function changeData(){
-        if(checkPermiso("d","ccp-gestioncdp")){
+        if(checkPermiso("d","presupuesto/procesos/cdp/menu")){
 
             $id = intval($_POST['consvigencia']);
             $vigencia = intval($_POST['vigencia']);

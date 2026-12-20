@@ -28,7 +28,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class InformeConciliacionController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-buscaconciliacion';
+    private const string OPTION = 'contabilidad/reportes/informe-conciliacion';
 
     private const string URL_PATH = '/contabilidad/reportes/informe-conciliacion';
 
@@ -38,7 +38,7 @@ class InformeConciliacionController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-buscaconciliacion');
+        $this->middleware('menu:contabilidad/reportes/informe-conciliacion');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

@@ -23,7 +23,7 @@ use Modules\Tesoreria\Parametros\ParametrosTesoreriaRepository;
 class ParametrosTesoreriaController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'teso-parametrosteso';
+    private const string OPTION = 'parametrizacion/tesoreria/parametros';
 
     private const string PAGE_URL = '/parametrizacion/tesoreria/parametros';
 
@@ -33,7 +33,7 @@ class ParametrosTesoreriaController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-parametrosteso');
+        $this->middleware('menu:parametrizacion/tesoreria/parametros');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

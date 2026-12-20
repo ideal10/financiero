@@ -23,10 +23,10 @@ class CdpNominaController extends Controller
         if (!empty($_SESSION)) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/ccp-cdp-buscar"],
+                "buscar" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/cdp/buscar"],
                 "ventana" => ["mostrar" => true,"url" => URL."/principal/modulo/presupuesto-ccpet"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/cdp/nomina/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/ccp-gestioncdp"],
+                "atras" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/cdp/menu"],
             ];
             $data['titulo_pagina'] = "CDP de nómina";
             $data['nombre_tipo_pagina'] = "Crear";

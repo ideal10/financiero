@@ -31,7 +31,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class LibroMayorController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'cont-librosoficiales';
+    private const string OPTION = 'contabilidad/reportes/libros-oficiales/menu';
 
     private const string URL_PATH = '/contabilidad/reportes/libro-mayor';
 
@@ -41,7 +41,7 @@ class LibroMayorController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:cont-librosoficiales');
+        $this->middleware('menu:contabilidad/reportes/libros-oficiales/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();
