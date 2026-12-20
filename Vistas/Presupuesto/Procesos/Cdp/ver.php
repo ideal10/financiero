@@ -11,6 +11,8 @@
         <estado-formulario modo="edicion" :cambios="hayCambios" style="flex-shrink: 0;"></estado-formulario>
     </div>
     <h2 class="titulos m-0">Certificado de disponibilidad presupuestal</h2>
+    <?php /* Only this part scrolls: the note and the title above stay in place. */ ?>
+    <div class="page-scroll-body">
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Número:</label>
@@ -219,5 +221,6 @@
             </table>
         </div>
         </div>
+    </div>
     </div>
 <?php footerAdmin($data); ?>

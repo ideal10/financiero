@@ -22,9 +22,9 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
   encuentran los filtros, no solo los de la página: vigencia, número, fecha,
   solicitante, objeto, valor, saldo y estado, con los anulados en gris y los
   totales de valor y saldo. Bajo el título dice los filtros usados.
-- **Exportar PDF:** exporta las filas de la página, con
-  `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php`,
-  igual que antes.
+- **Exportar PDF:** el servidor arma el PDF con las mismas filas, columnas y
+  totales del Excel, en hojas horizontales. Arriba dice las fechas, el estado y
+  cuántos CDP salieron, y en recuadros el texto y el número buscados.
 - **Permisos:** la opción es `ccp-gestioncdp`. Para buscar y exportar se
   necesita `r`.
 
@@ -41,12 +41,12 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Presupuesto/Cdp/`: `BusquedaCdpFilters` (los filtros), `BusquedaCdpQuery` (la lista y el saldo), `CdpEncontrado` (una fila), `CdpCompletoRecorder` (marcar completo), `BusquedaCdpSpreadsheet` (el Excel) |
+| Dominio | `modules/Presupuesto/Cdp/`: `BusquedaCdpFilters` (los filtros), `BusquedaCdpQuery` (la lista y el saldo), `CdpEncontrado` (una fila), `CdpCompletoRecorder` (marcar completo), `BusquedaCdpSpreadsheet` (el Excel), `BusquedaCdpPdf` (el PDF) |
 | Controlador | `app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php` |
-| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/cdp/buscar`, `presupuesto/procesos/cdp/busqueda`, `presupuesto/procesos/cdp/excel` |
+| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/cdp/buscar`, `presupuesto/procesos/cdp/busqueda`, `presupuesto/procesos/cdp/excel`, `presupuesto/procesos/cdp/pdf` |
 | Vista | `Vistas/Presupuesto/Procesos/Cdp/buscar.php` |
 | Vue | `assets/js/Presupuesto/Procesos/Cdp/cdp_buscar.js` |
-| Pruebas | `tests/Unit/Modules/Presupuesto/Cdp/BusquedaCdpFiltersTest.php`, `BusquedaCdpQueryTest.php`, `CdpCompletoRecorderTest.php`, `BusquedaCdpSpreadsheetTest.php` |
+| Pruebas | `tests/Unit/Modules/Presupuesto/Cdp/BusquedaCdpFiltersTest.php`, `BusquedaCdpQueryTest.php`, `CdpCompletoRecorderTest.php`, `BusquedaCdpSpreadsheetTest.php`, `BusquedaCdpPdfTest.php` |
 
 ## Endpoints
 
@@ -54,14 +54,17 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
 |---|---|---|
 | `POST busqueda` (permiso `r`) | `text`, `number`, `date_from`, `date_to` (Y-m-d), `status`, `per_page` (vacío = todas), `page` | las filas, el total y el número de páginas |
 | `POST excel` (permiso `r`) | los mismos filtros de `busqueda`, sin página | el archivo `certificados_disponibilidad.xlsx` |
+| `POST pdf` (permiso `r`) | los mismos filtros de `busqueda`, sin página | el archivo `certificados_disponibilidad.pdf` |
 
 ## Enlaces viejos
 
 - `ccp-cdp-buscar.php` redirigía a la pantalla nueva y se eliminó el 2026-12-20.
-- `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalController.php`
-  (RETIRED), el backend de la búsqueda, responde 410: ya nadie le envía datos.
-- `presupuesto_ccpet/js/functions_certificado_presupuestal.js` (RETIRED) ya no
-  se carga.
+- El backend de la búsqueda
+  (`presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalController.php`,
+  que respondía 410, y su modelo), el de la exportación
+  (`CertificadoDisponiblePresupuestalExportController.php`) y
+  `presupuesto_ccpet/js/functions_certificado_presupuestal.js` se eliminaron el
+  2026-12-20.
 - Los botones Buscar y Atrás de CDP básico, Ver CDP y Gestión CDP apuntan a la
   pantalla nueva.
 
@@ -97,7 +100,6 @@ anular un CDP.
    muestra el estado que tenían al leerla
    (`test_only_the_listed_active_cdps_with_nothing_left_become_complete_in_every_row`,
    `test_a_cdp_is_spent_only_when_its_balance_is_exactly_zero`).
-5. **El PDF exporta solo las filas de la página,** como antes.
 
 ## Diferencias deliberadas
 
@@ -121,3 +123,10 @@ anular un CDP.
    "Desconocido". Ahora los valores son números con formato, las fechas son
    fechas, cada estado tiene su nombre y hay totales
    (`BusquedaCdpSpreadsheetTest`).
+6. **El PDF lo arma el servidor con todos los CDP que encuentran los
+   filtros,** igual que el Excel. El legacy imprimía las filas de la página
+   que mandaba el navegador, con el saldo guardado en la cabecera
+   (`ccpetcdp.saldo`) en vez del saldo que muestra la pantalla, sin totales, R
+   como "Reservado" y C como "Desconocido". Ahora el saldo es el de la
+   pantalla, los anulados van en gris, cada estado tiene su nombre y hay
+   totales (`BusquedaCdpPdfTest`).

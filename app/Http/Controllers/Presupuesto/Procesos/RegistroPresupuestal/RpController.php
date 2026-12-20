@@ -14,6 +14,7 @@ use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\SaldoCdpQuery;
 use Modules\Presupuesto\Rp\AnulacionRpRecorder;
 use Modules\Presupuesto\Rp\BusquedaRpFilters;
+use Modules\Presupuesto\Rp\BusquedaRpPdf;
 use Modules\Presupuesto\Rp\BusquedaRpQuery;
 use Modules\Presupuesto\Rp\BusquedaRpSpreadsheet;
 use Modules\Presupuesto\Rp\EdicionRp;
@@ -27,7 +28,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Presupuesto > Registro presupuestal: searches the RPs and exports them to
- * Excel (replaces ccp-rrp-buscar.php), and shows an RP movement (201, 401,
+ * Excel and PDF (replaces ccp-rrp-buscar.php), and shows an RP movement (201, 401,
  * 402), lets users change its date, contract, supervisor, purpose, third
  * party and bank account, annul an unused RP, and prints it. Replaces ccp-rpVisualizar.php; the
  * logic lives in Modules\Presupuesto\Rp. The third party and its bank
@@ -113,6 +114,28 @@ class RpController extends Controller
         header('Content-Disposition: attachment;filename="'.BusquedaRpSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * POST the filters, as for the Excel: the PDF of every row they find.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $filters = BusquedaRpFilters::fromInput([...$_POST, 'per_page' => '']);
+        $rows = (new BusquedaRpQuery(Database::connection()))->search($filters)['rows'];
+        $printedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
+        (new BusquedaRpPdf(
+            Issuer::current(Database::mysqli()),
+            $filters,
+            $rows,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $printedAt,
+        ))->build()->render()->Output(BusquedaRpPdf::FILE_NAME, 'I');
         die();
     }
 

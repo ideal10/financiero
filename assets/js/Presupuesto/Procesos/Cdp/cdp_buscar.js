@@ -3,12 +3,9 @@
  * one and exports it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php, which
  * reads it through Modules\Presupuesto\Cdp like the legacy ccp-cdp-buscar.php
- * did (see docs/es/cdp-buscar.md). The PDF is still made by
- * presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php,
- * which gets the rows with the legacy field names.
+ * did (see docs/es/cdp-buscar.md).
  */
 const urlBase = base_url + "/presupuesto/procesos/cdp/";
-const urlExportar = base_url + "/presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php";
 
 /** How many page buttons the pager shows, as CANT_BTNS did. */
 const BOTONES_PAGINA = 8;
@@ -123,32 +120,13 @@ const app = {
             document.body.removeChild(form);
         },
 
-        /**
-         * The Excel is made by the server with every row the filters find;
-         * the PDF still by the legacy export, with the rows on screen and the
-         * fields it reads.
-         */
+        /** The server makes the Excel or the PDF with every row the filters find. */
         exportar(tipo) {
             if (!this.arrResultados.length) {
                 Swal.fire("Atención!", "No puede exportar sin datos", "warning");
                 return;
             }
-            if (tipo === "excel") {
-                this.enviar(urlBase + "excel", this.filtros());
-                return;
-            }
-            const filas = this.arrResultados.map((cdp) => ({
-                vigencia: cdp.fiscalYear,
-                consvigencia: cdp.number,
-                valor: cdp.value,
-                saldo: cdp.headerBalance,
-                saldoCdp: cdp.balance,
-                solicita: cdp.requestedBy,
-                objeto: cdp.purpose,
-                fecha: cdp.date,
-                estado: cdp.status,
-            }));
-            this.enviar(urlExportar, { action: tipo, data: JSON.stringify(filas) });
+            this.enviar(urlBase + tipo, this.filtros());
         },
     },
 };
