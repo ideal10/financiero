@@ -37,6 +37,7 @@ Route::get('presupuesto/procesos/cdp/menu', [CdpMenuController::class, 'menu']);
 Route::get('presupuesto/procesos/cdp/buscar', [CdpController::class, 'buscar']);
 Route::post('presupuesto/procesos/cdp/busqueda', [CdpController::class, 'getBusqueda']);
 Route::post('presupuesto/procesos/cdp/excel', [CdpController::class, 'excel']);
+Route::post('presupuesto/procesos/cdp/pdf', [CdpController::class, 'pdf']);
 Route::post('presupuesto/procesos/cdp/anular', [CdpController::class, 'anular']);
 
 //Ver cdp
@@ -93,6 +94,7 @@ Route::post('presupuesto/procesos/registro-presupuestal/basico/reversar', [RpBas
 Route::get('presupuesto/procesos/registro-presupuestal/buscar', [RpController::class, 'buscar']);
 Route::post('presupuesto/procesos/registro-presupuestal/busqueda', [RpController::class, 'getBusqueda']);
 Route::post('presupuesto/procesos/registro-presupuestal/excel', [RpController::class, 'excel']);
+Route::post('presupuesto/procesos/registro-presupuestal/pdf', [RpController::class, 'pdf']);
 Route::post('presupuesto/procesos/registro-presupuestal/anular', [RpController::class, 'anular']);
 
 // Ver RP

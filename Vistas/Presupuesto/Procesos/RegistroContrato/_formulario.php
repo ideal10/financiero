@@ -229,11 +229,15 @@
         <div v-if="intId && !objForm.isAddition && arrAdiciones.length" class="nav-item" :class="strTab == 'adiciones' ? 'active' : ''" @click="strTab = 'adiciones'">Adiciones</div>
     </div>
 
+    <?php /* Only this part scrolls: the title, the tabs and each tab's heading stay in place. */ ?>
+    <div class="page-scroll-body">
     <fieldset :disabled="blnBloqueado" style="border: 0; padding: 0; margin: 0; min-width: 0;">
+    <?php /* v-show on a wrapper: .d-flex is display:flex !important and would beat v-show's display:none. */ ?>
     <div v-show="strTab == 'general'">
+    <div class="d-flex flex-column gap-2">
         <h2 class="titulos m-0">Registro de contratos y/o resoluciones</h2>
         <div class="d-flex align-items-end">
-            <div v-if="intId" class="form-control w-15">
+            <div v-if="intId" class="form-control w-10">
                 <label class="form-label">Consecutivo:</label>
                 <div class="d-flex align-items-center">
                     <button type="button" class="btn btn-sm btn-white me-1" title="Anterior" :disabled="!objVecinos.previous" @click="irA(objVecinos.previous)">&lt;</button>
@@ -241,27 +245,27 @@
                     <button type="button" class="btn btn-sm btn-white ms-1" title="Siguiente" :disabled="!objVecinos.next" @click="irA(objVecinos.next)">&gt;</button>
                 </div>
             </div>
-            <div v-if="intId" class="form-control w-15">
+            <div v-if="intId" class="form-control" style="width: 6rem; flex-shrink: 0;">
                 <label class="form-label">Vigencia:</label>
                 <input type="text" class="text-center" :value="strVigencia" disabled>
             </div>
-            <div v-if="intId" class="form-control w-15">
+            <div v-if="intId" class="form-control" style="width: auto;">
                 <label class="form-label">Estado:</label>
                 <span :class="['badge', estados[strEstado]?.clase ?? 'badge-success']">{{ estados[strEstado]?.nombre ?? 'Aprobado' }}</span>
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha de registro<span class="text-danger fw-bolder">*</span>:</label>
+            <div class="form-control w-fill">
+                <label class="form-label text-nowrap">Fecha de registro<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="date" class="text-center" v-model="objForm.date">
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha de inicio:</label>
+            <div class="form-control w-fill">
+                <label class="form-label text-nowrap">Fecha de inicio:</label>
                 <input type="date" class="text-center" v-model="objForm.startDate">
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha de terminación:</label>
+            <div class="form-control w-fill">
+                <label class="form-label text-nowrap">Fecha de terminación:</label>
                 <input type="date" class="text-center" :value="strFechaTerminacion" disabled>
             </div>
-            <div class="form-control w-15">
+            <div class="form-control w-fill">
                 <label class="form-label">CDP<span class="text-danger fw-bolder">*</span>:</label>
                 <input v-if="!intId" type="text" class="colordobleclik text-center" title="Doble clic para buscar el CDP" :value="objForm.cdp || ''" @dblclick="abrirCdps()" readonly>
                 <input v-else type="text" class="text-center" :value="objForm.cdp" disabled>
@@ -272,8 +276,8 @@
                     <label for="esAdicion" class="form-switch"><input type="checkbox" id="esAdicion" v-model="objForm.isAddition" @change="cambiarAdicion()"><span></span></label>
                 </div>
             </div>
-            <div v-show="objForm.isAddition" class="form-control w-15">
-                <label class="form-label">Consecutivo principal<span class="text-danger fw-bolder">*</span>:</label>
+            <div v-show="objForm.isAddition" class="form-control w-10">
+                <label class="form-label text-nowrap">Consecutivo principal<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="colordobleclik text-center" title="Doble clic para buscar el registro principal" :value="objForm.principalNumber" @dblclick="abrirPrincipales()" readonly>
             </div>
             <div class="form-control" style="width: auto;">
@@ -284,7 +288,7 @@
             </div>
         </div>
         <div class="d-flex align-items-end">
-            <div class="form-control w-25">
+            <div class="form-control w-fill">
                 <label class="form-label">Contrato de gobernación:</label>
                 <select v-model="objForm.governmentType">
                     <option v-for="tipo in arrTiposGobernacion" :key="tipo.id" :value="tipo.id">{{ tipo.code }}-{{ tipo.name }}</option>
@@ -298,38 +302,38 @@
                     <option :value="2">Acto administrativo</option>
                 </select>
             </div>
-            <div v-if="objForm.documentType == 1" class="form-control w-25">
+            <div v-if="objForm.documentType == 1" class="form-control w-15">
                 <label class="form-label">Tipo de contrato:</label>
                 <select v-model="objForm.contractType">
                     <option :value="0">Seleccione</option>
                     <option v-for="tipo in arrTiposContrato" :key="tipo.value" :value="tipo.value">{{ tipo.label }}</option>
                 </select>
             </div>
-            <div v-if="objForm.documentType == 1" class="form-control w-15">
-                <label class="form-label">Número contrato<span v-show="!objForm.isReserve" class="text-danger fw-bolder">*</span>:</label>
+            <div v-if="objForm.documentType == 1" class="form-control w-10">
+                <label class="form-label text-nowrap">Número contrato<span v-show="!objForm.isReserve" class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="text-center" v-model="objForm.contractNumber" maxlength="100">
             </div>
-            <div v-if="objForm.documentType == 2" class="form-control w-15">
-                <label class="form-label">Acto administrativo<span class="text-danger fw-bolder">*</span>:</label>
+            <div v-if="objForm.documentType == 2" class="form-control w-10">
+                <label class="form-label text-nowrap">Acto administrativo<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="text-center" v-model="objForm.actNumber" inputmode="numeric">
             </div>
-            <div v-if="objForm.documentType == 2" class="form-control w-15">
-                <label class="form-label">Fecha acto adm.<span class="text-danger fw-bolder">*</span>:</label>
+            <div v-if="objForm.documentType == 2" class="form-control w-10">
+                <label class="form-label text-nowrap">Fecha acto adm.<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="date" class="text-center" v-model="objForm.actDate">
             </div>
         </div>
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Objeto<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="form-textarea resize-vertical" rows="3" v-model="objForm.purpose" maxlength="800"></textarea>
+                <textarea class="form-textarea resize-vertical" rows="2" v-model="objForm.purpose" maxlength="800"></textarea>
             </div>
         </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
+        <div class="d-flex">
+            <div class="form-control w-10">
                 <label class="form-label">Tercero<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="colordobleclik" title="Doble clic para buscar el tercero" v-model="objForm.thirdParty" @change="getTercero('tercero')" @dblclick="abrirTerceros('tercero')" autocomplete="off">
             </div>
-            <div class="form-control w-50">
+            <div class="form-control w-fill">
                 <label class="form-label">Nombre:</label>
                 <div class="d-flex align-items-center">
                     <input type="text" :value="objForm.thirdPartyName" disabled>
@@ -344,12 +348,12 @@
                 <input type="text" class="colordobleclik" title="Doble clic para escoger la cuenta del tercero" :value="objForm.bankAccount" @dblclick="abrirCuentas()" readonly>
             </div>
         </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
+        <div class="d-flex">
+            <div class="form-control w-10">
                 <label class="form-label">Supervisor:</label>
                 <input type="text" class="colordobleclik" title="Doble clic para buscar el supervisor" v-model="objForm.supervisor" @change="getTercero('supervisor')" @dblclick="abrirTerceros('supervisor')" autocomplete="off">
             </div>
-            <div class="form-control w-50">
+            <div class="form-control w-fill">
                 <label class="form-label">Nombre del supervisor:</label>
                 <input type="text" :value="objForm.supervisorName" disabled>
             </div>
@@ -358,22 +362,22 @@
                 <input type="text" :value="objForm.supervisorPost" disabled>
             </div>
         </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Cesión de contrato:</label>
+        <div class="d-flex">
+            <div class="form-control w-10">
+                <label class="form-label text-nowrap">Cesión de contrato:</label>
                 <input type="text" class="colordobleclik" title="Doble clic para buscar el tercero" v-model="objForm.assignee" @change="getTercero('cesion')" @dblclick="abrirTerceros('cesion')" autocomplete="off">
             </div>
-            <div class="form-control w-85">
+            <div class="form-control w-fill">
                 <label class="form-label">Nombre del cesionario:</label>
                 <input type="text" :value="objForm.assigneeName" disabled>
             </div>
         </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
+        <div class="d-flex">
+            <div class="form-control w-10">
                 <label class="form-label">PAA:</label>
                 <input type="text" class="text-center" :value="objForm.procurementPlan" disabled>
             </div>
-            <div class="form-control w-25">
+            <div class="form-control w-fill">
                 <label class="form-label">Modalidad:</label>
                 <input type="text" :value="objForm.procurementMethod" disabled>
             </div>
@@ -381,15 +385,15 @@
                 <label class="form-label">Valor contrato<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="text-right" v-model="strValor" @input="formatearValor()" inputmode="decimal">
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Duración (meses)<span class="text-danger fw-bolder">*</span>:</label>
+            <div class="form-control w-10">
+                <label class="form-label text-nowrap">Duración (meses)<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="text-center" v-model="objForm.months" inputmode="decimal">
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Duración (días)<span class="text-danger fw-bolder">*</span>:</label>
+            <div class="form-control w-10">
+                <label class="form-label text-nowrap">Duración (días)<span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" class="text-center" v-model="objForm.days" inputmode="numeric">
             </div>
-            <div class="form-control w-15">
+            <div class="form-control w-10">
                 <label class="form-label">Garantías:</label>
                 <select v-model="objForm.guarantees">
                     <option value="">Seleccione</option>
@@ -411,18 +415,18 @@
                     <option v-for="tipo in arrTiposSecop" :key="tipo.id" :value="tipo.id">{{ tipo.code }}-{{ tipo.name }}</option>
                 </select>
             </div>
-            <div class="form-control">
+            <div class="form-control w-fill">
                 <label class="form-label">URL SECOP:</label>
                 <div class="d-flex">
                     <input type="text" v-model="objForm.secopUrl" maxlength="255">
                     <a v-if="intId && strUrlGuardada" :href="strUrlGuardada" target="_blank" rel="noopener" class="btn btn-primary text-white ms-1 text-nowrap">Ver contrato</a>
                 </div>
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Código SECOP<span v-show="objForm.documentType != 2 && !objForm.isReserve" class="text-danger fw-bolder">*</span>:</label>
+            <div class="form-control w-10">
+                <label class="form-label text-nowrap">Código SECOP<span v-show="objForm.documentType != 2 && !objForm.isReserve" class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" v-model="objForm.secopCode" maxlength="100">
             </div>
-            <div class="form-control w-15">
+            <div class="form-control w-10">
                 <label class="form-label">Ingresa almacén:</label>
                 <select v-model="objForm.goesToWarehouse">
                     <option value="N">No ingresa</option>
@@ -433,26 +437,24 @@
 
         <template v-if="objForm.goesToWarehouse == 'N'">
             <h2 class="titulos m-0">Items</h2>
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label">Descripción<span class="text-danger fw-bolder">*</span>:</label>
-                    <textarea class="form-textarea resize-vertical" rows="2" v-model="objItem.description" maxlength="300"></textarea>
-                </div>
-            </div>
             <div class="d-flex align-items-end">
-                <div class="form-control">
-                    <label class="form-label">Unidad de medida<span class="text-danger fw-bolder">*</span>:</label>
+                <div class="form-control w-fill">
+                    <label class="form-label">Descripción<span class="text-danger fw-bolder">*</span>:</label>
+                    <input type="text" v-model="objItem.description" maxlength="300">
+                </div>
+                <div class="form-control w-10">
+                    <label class="form-label text-nowrap">Unidad de medida<span class="text-danger fw-bolder">*</span>:</label>
                     <input type="text" class="text-center" v-model="objItem.unit" maxlength="50">
                 </div>
-                <div class="form-control">
+                <div class="form-control w-10">
                     <label class="form-label">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
                     <input type="text" class="text-center" v-model="objItem.quantity" inputmode="decimal">
                 </div>
-                <div class="form-control">
-                    <label class="form-label">Valor unitario<span class="text-danger fw-bolder">*</span>:</label>
+                <div class="form-control w-10">
+                    <label class="form-label text-nowrap">Valor unitario<span class="text-danger fw-bolder">*</span>:</label>
                     <input type="text" class="text-right" v-model="objItem.unitValue" inputmode="decimal">
                 </div>
-                <div class="form-control">
+                <div class="form-control w-10">
                     <label class="form-label">Subtotal:</label>
                     <input type="text" class="text-right" :value="'$' + $formatNumber(subtotal(objItem))" disabled>
                 </div>
@@ -460,7 +462,7 @@
                     <button type="button" class="btn btn-primary text-nowrap" @click="agregarItem(false)">Agregar item</button>
                 </div>
             </div>
-            <div class="table-responsive" style="max-height: 250px;">
+            <div class="table-responsive" style="height: auto; max-height: 250px;">
                 <table class="table table-hover fw-normal">
                     <thead>
                         <tr class="text-center">
@@ -509,28 +511,28 @@
                     <button type="button" class="btn btn-primary btn-sm" @click="cargarPlantilla()">Cargar plantilla</button>
                 </div>
             </div>
-            <div class="d-flex flex-wrap">
-                <div class="form-control w-15">
-                    <label class="form-label">Código artículo<span class="text-danger fw-bolder">*</span>:</label>
+            <div class="d-flex align-items-end">
+                <div class="form-control w-10">
+                    <label class="form-label text-nowrap">Código artículo<span class="text-danger fw-bolder">*</span>:</label>
                     <input type="text" class="colordobleclik text-center" title="Doble clic para buscar el artículo" :value="objArticulo.article_code" @dblclick="abrirArticulos()" readonly>
                 </div>
-                <div class="form-control">
+                <div class="form-control w-fill">
                     <label class="form-label">Descripción:</label>
                     <input type="text" :value="objArticulo.description" disabled>
                 </div>
-                <div class="form-control w-15">
+                <div class="form-control w-10">
                     <label class="form-label">Unidad:</label>
                     <input type="text" class="text-center" :value="objArticulo.unit" disabled>
                 </div>
-                <div class="form-control w-15">
+                <div class="form-control w-10">
                     <label class="form-label">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
                     <input type="text" class="text-center" v-model="objArticulo.quantity" inputmode="decimal">
                 </div>
-                <div class="form-control w-15">
-                    <label class="form-label">Valor unitario<span class="text-danger fw-bolder">*</span>:</label>
+                <div class="form-control w-10">
+                    <label class="form-label text-nowrap">Valor unitario<span class="text-danger fw-bolder">*</span>:</label>
                     <input type="text" class="text-right" v-model="objArticulo.unitValue" inputmode="decimal">
                 </div>
-                <div class="form-control w-15">
+                <div class="form-control w-10">
                     <label class="form-label">Subtotal:</label>
                     <input type="text" class="text-right" :value="'$' + $formatNumber(subtotal(objArticulo))" disabled>
                 </div>
@@ -538,7 +540,7 @@
                     <button type="button" class="btn btn-primary text-nowrap" @click="agregarItem(true)">Agregar artículo</button>
                 </div>
             </div>
-            <div class="table-responsive" style="max-height: 250px;">
+            <div class="table-responsive" style="height: auto; max-height: 250px;">
                 <table class="table table-hover fw-normal">
                     <thead>
                         <tr class="text-center">
@@ -575,6 +577,7 @@
                 </table>
             </div>
         </template>
+    </div>
     </div>
 
     <div v-for="etapa in ['precontractual', 'contractual', 'postcontractual']" :key="etapa" v-show="strTab == etapa">
@@ -675,4 +678,5 @@
                 </tbody>
             </table>
         </div>
+    </div>
     </div>

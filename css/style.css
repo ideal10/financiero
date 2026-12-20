@@ -2143,6 +2143,35 @@ li.is-selected > .menu-search-star svg,
 }
 
 /*
+ * Vue forms whose body scrolls on its own (.page-scroll-body, as in
+ * Registro de contratos): the box fills the window below the toolbar, the
+ * page title and the tabs above the body stay in place, and only the body
+ * scrolls, with the heading of the open tab pinned at its top. The body
+ * keeps at least 18rem, or 30% of short windows, below which the page
+ * scrolls instead.
+ */
+.content-display:has(> .page-content > .page-scroll-body){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .page-scroll-body){
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.page-content > .page-scroll-body{
+    flex: 1 1 0;
+    min-height: min(18rem, 30vh);
+    overflow: auto;
+}
+.page-scroll-body h2.titulos:first-child{
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+/*
  * Vue pages built as section > article > .bg-white (acti-buscaterceros...),
  * or section > article.bg-white (trans-registro-automotor-buscar...), whose
  * last block is a table, or a table and its pagination: the same stretch, so
@@ -3860,8 +3889,16 @@ div:has(> .menu-sidebar){
 .z-5{
     z-index: 5000 !important;
 }
+.w-10{
+    width: 10%!important;
+}
 .w-15{
     width: 15%!important;
+}
+/* Takes the width the other fields of its row leave, so the row ends at the edge. */
+.w-fill{
+    flex: 1 1 0!important;
+    min-width: 0;
 }
 .w-25{
     width: 25%!important;

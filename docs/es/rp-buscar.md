@@ -28,9 +28,9 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/buscar`.
   encuentran los filtros, no solo los de la página: vigencia, número, CDP,
   fecha, documento y nombre del tercero, objeto, valor y estado, con los
   anulados en gris y el total del valor. Bajo el título dice los filtros usados.
-- **Exportar PDF:** exporta las filas de la página con
-  `presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php`,
-  igual que antes.
+- **Exportar PDF:** el servidor arma el PDF con las mismas filas, columnas y
+  total del Excel, en hojas horizontales. Arriba dice las fechas, el estado y
+  cuántos RP salieron, y en recuadros el texto, el número y el tercero buscados.
 - **Permisos:** la opción es `presupuesto/procesos/registro-presupuestal/menu`,
   la misma del RP básico y del ver RP. Para buscar y exportar se necesita `r`.
 
@@ -38,12 +38,12 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/buscar`.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Presupuesto/Rp/`: `BusquedaRpFilters` (los filtros), `BusquedaRpQuery` (la lista), `RpEncontrado` (una fila), `BusquedaRpSpreadsheet` (el Excel) |
+| Dominio | `modules/Presupuesto/Rp/`: `BusquedaRpFilters` (los filtros), `BusquedaRpQuery` (la lista), `RpEncontrado` (una fila), `BusquedaRpSpreadsheet` (el Excel), `BusquedaRpPdf` (el PDF) |
 | Controlador | `app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php` |
-| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/registro-presupuestal/buscar`, `…/busqueda`, `…/excel` |
+| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/registro-presupuestal/buscar`, `…/busqueda`, `…/excel`, `…/pdf` |
 | Vista | `Vistas/Presupuesto/Procesos/RegistroPresupuestal/buscar.php` |
 | Vue | `assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_buscar.js` |
-| Pruebas | `tests/Unit/Modules/Presupuesto/Rp/BusquedaRpFiltersTest.php`, `BusquedaRpQueryTest.php`, `BusquedaRpSpreadsheetTest.php` |
+| Pruebas | `tests/Unit/Modules/Presupuesto/Rp/BusquedaRpFiltersTest.php`, `BusquedaRpQueryTest.php`, `BusquedaRpSpreadsheetTest.php`, `BusquedaRpPdfTest.php` |
 
 ## Endpoints
 
@@ -53,14 +53,16 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/buscar`.
 |---|---|---|
 | `busqueda` (permiso `r`) | `text`, `number`, `third_party`, `date_from`, `date_to` (Y-m-d), `status`, `per_page` (vacío = todas), `page` | las filas, el total y el número de páginas |
 | `excel` (permiso `r`) | los mismos filtros de `busqueda`, sin página | el archivo `registros_presupuestales.xlsx` |
+| `pdf` (permiso `r`) | los mismos filtros de `busqueda`, sin página | el archivo `registros_presupuestales.pdf` |
 
 ## Enlaces viejos
 
 - `ccp-rrp-buscar.php` redirigía a la pantalla nueva y se eliminó el 2026-12-20.
-- `presupuesto_ccpet/controllers/RegistroPresupuestalController.php`
-  (RETIRED), el backend de la búsqueda, responde 410: ya nadie le envía datos.
-- `presupuesto_ccpet/js/functions_registro_presupuestal.js` (RETIRED) ya no se
-  carga.
+- El backend de la búsqueda (`presupuesto_ccpet/controllers/RegistroPresupuestalController.php`,
+  que respondía 410, y su modelo), el de la exportación
+  (`RegistroPresupuestalExportController.php`) y
+  `presupuesto_ccpet/js/functions_registro_presupuestal.js` se eliminaron el
+  2026-12-20.
 - Los botones Buscar y Atrás de RP básico, Ver RP y RP de nómina apuntan a la
   pantalla nueva.
 
@@ -106,7 +108,6 @@ no mostraba (2024/213, 2024/344, 2025/31, 2025/575 y 2025/64).
    `test_the_number_matches_any_part_and_the_total_counts_every_filtered_row`).
 3. **El nombre del tercero** es su razón social, y si no tiene, sus cuatro
    nombres separados por un espacio, también los vacíos ("JUAN  PEREZ ").
-4. **El PDF exporta solo las filas de la página,** como antes.
 
 ## Diferencias deliberadas
 
@@ -133,3 +134,9 @@ no mostraba (2024/213, 2024/344, 2025/31, 2025/575 y 2025/64).
    navegador, con los valores como texto, el tercero sin su documento y R como
    "Reservado". Ahora los valores son números con formato, las fechas son
    fechas, cada estado tiene su nombre y hay total (`BusquedaRpSpreadsheetTest`).
+8. **El PDF lo arma el servidor con todos los RP que encuentran los
+   filtros,** igual que el Excel. El legacy imprimía las filas de la página
+   que mandaba el navegador, el tercero sin su documento, sin total y R como
+   "Reservado". Ahora tiene el documento del tercero, los anulados en gris, el
+   nombre de cada estado y el total (`BusquedaRpPdfTest`). Falta probarlo en
+   el navegador.

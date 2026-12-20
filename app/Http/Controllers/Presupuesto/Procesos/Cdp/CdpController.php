@@ -11,6 +11,7 @@ use DateTimeZone;
 use Modules\Contabilidad\VigenciaUsuario;
 use Modules\Presupuesto\Cdp\AnulacionCdpRecorder;
 use Modules\Presupuesto\Cdp\BusquedaCdpFilters;
+use Modules\Presupuesto\Cdp\BusquedaCdpPdf;
 use Modules\Presupuesto\Cdp\BusquedaCdpQuery;
 use Modules\Presupuesto\Cdp\BusquedaCdpSpreadsheet;
 use Modules\Presupuesto\Cdp\CdpCompletoRecorder;
@@ -27,14 +28,12 @@ use Modules\Presupuesto\Cdp\VigenciaFutura;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Presupuesto > CDP: searches the CDPs and exports them to Excel (replaces
- * ccp-cdp-buscar.php), and shows a CDP movement (201, 401, 402), lets users
+ * Presupuesto > CDP: searches the CDPs and exports them to Excel and PDF
+ * (replaces ccp-cdp-buscar.php), and shows a CDP movement (201, 401, 402), lets users
  * change its date, requester and purpose and the CDP's future years, annul
  * it, and prints it (replaces ccp-cdpVisualizar.php). The logic lives in
- * Modules\Presupuesto\Cdp. The PDF is still printed by cdpPdf.php or
- * ccp-cdpPdf.php, and the search PDF by
- * presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php,
- * which read the fields the legacy forms posted.
+ * Modules\Presupuesto\Cdp. The CDP itself is still printed by cdpPdf.php
+ * or ccp-cdpPdf.php, which read the fields the legacy forms posted.
  */
 class CdpController extends Controller
 {
@@ -119,6 +118,28 @@ class CdpController extends Controller
         header('Content-Disposition: attachment;filename="'.BusquedaCdpSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * POST the filters, as for the Excel: the PDF of every row they find.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $filters = BusquedaCdpFilters::fromInput([...$_POST, 'per_page' => '']);
+        $rows = (new BusquedaCdpQuery(Database::connection()))->search($filters)['rows'];
+        $printedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
+        (new BusquedaCdpPdf(
+            Issuer::current(Database::mysqli()),
+            $filters,
+            $rows,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $printedAt,
+        ))->build()->render()->Output(BusquedaCdpPdf::FILE_NAME, 'I');
         die();
     }
 

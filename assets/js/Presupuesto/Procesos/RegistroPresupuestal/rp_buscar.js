@@ -3,12 +3,9 @@
  * one and exports it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php,
  * which reads it through Modules\Presupuesto\Rp like the legacy
- * ccp-rrp-buscar.php did (see docs/es/rp-buscar.md). The PDF is still
- * made by presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php,
- * which gets the rows with the legacy field names.
+ * ccp-rrp-buscar.php did (see docs/es/rp-buscar.md).
  */
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/";
-const urlExportar = base_url + "/presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php";
 
 /** How many page buttons the pager shows, as CANT_BTNS did. */
 const BOTONES_PAGINA = 8;
@@ -124,32 +121,13 @@ const app = {
             document.body.removeChild(form);
         },
 
-        /**
-         * The Excel is made by the server with every row the filters find;
-         * the PDF still by the legacy export, with the rows on screen and the
-         * fields it reads.
-         */
+        /** The server makes the Excel or the PDF with every row the filters find. */
         exportar(tipo) {
             if (!this.arrResultados.length) {
                 Swal.fire("Atención!", "No puede exportar sin datos", "warning");
                 return;
             }
-            if (tipo === "excel") {
-                this.enviar(urlBase + "excel", this.filtros());
-                return;
-            }
-            const filas = this.arrResultados.map((rp) => ({
-                vigencia: rp.fiscalYear,
-                consvigencia: rp.number,
-                idcdp: rp.cdp,
-                detalle: rp.purpose,
-                tercero: rp.thirdParty,
-                nombre: rp.thirdPartyName,
-                valor: rp.value,
-                fecha: rp.date,
-                estado: rp.status,
-            }));
-            this.enviar(urlExportar, { action: tipo, data: JSON.stringify(filas) });
+            this.enviar(urlBase + tipo, this.filtros());
         },
     },
 };
