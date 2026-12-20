@@ -36,6 +36,18 @@ final class RoutingTest extends TestCase
      * fatal error. URLs recorded as `class-missing` (a file declaring another
      * class, so `new` failed) are skipped for the same reason.
      */
+    /**
+     * Menu options whose path changed (the option opens another page): their
+     * screens run under the new path.
+     */
+    private const array RENAMED_OPTIONS = [
+        'tesoreria/ingresos/otros-recaudos/buscar' => 'tesoreria/ingresos/otros-recaudos/crear',
+        'tesoreria/liquidaciones/ingresos-internos/buscar' => 'tesoreria/liquidaciones/ingresos-internos/crear',
+        'tesoreria/liquidaciones/transferencia/buscar' => 'tesoreria/liquidaciones/transferencia/crear',
+        'tesoreria/recaudos/ingresos-internos/buscar' => 'tesoreria/recaudos/ingresos-internos/crear',
+        'tesoreria/recaudos/transferencia/buscar' => 'tesoreria/recaudos/transferencia/crear',
+    ];
+
     private const array NOT_CONTROLLERS = [
         'Controladores/GestionHumana/Traits/LiquidacionTrait.php',
         'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasFiltro.php',
@@ -123,6 +135,9 @@ final class RoutingTest extends TestCase
         return match (true) {
             // `…/crear/` with a trailing slash resolved apart from `…/crear`.
             $withoutSlash !== null && $now === $withoutSlash => 'trailing slash is ignored',
+            // The same action under the renamed path of its menu option.
+            $sameTarget && $now['args'] === $before['args'] && $now['named'] === $before['named']
+                && (self::RENAMED_OPTIONS[$before['permisos'] ?? ''] ?? null) === $now['permisos'] => 'menu option renamed',
             // A parameter in capitals, with a comma or equal to 0 did not match.
             $before['outcome'] === 'home' && $now['outcome'] === 'controller' && $now['named'] => 'parameter now matches',
             // A missing method redirected to `<method>.php` or showed error 3;
