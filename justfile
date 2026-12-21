@@ -48,3 +48,22 @@ build:
 # Interactive dev setup / menu (docker/dev/bin/setup)
 setup *args:
     docker/dev/bin/setup {{args}}
+
+# Lint commit messages as CI does, e.g. `just commitlint` (the commits not on
+# origin/main) or `just commitlint HEAD~3 HEAD`. Runs on the host: this repo is
+# a submodule of ams, so git does not work in the app container. commitlint is
+# not a project dependency (an `npm ci` prunes it), so the versions the
+# workflow pins are installed once under ~/.cache, as an npm global prefix,
+# where commitlint finds config-conventional.
+commitlint from="origin/main" to="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version=$(grep -o '@commitlint/cli@[0-9.]*' .github/workflows/commitlint.yml | cut -d@ -f3)
+    conventional=$(grep -o '@commitlint/config-conventional@[0-9.]*' .github/workflows/commitlint.yml | cut -d@ -f3)
+    prefix="${XDG_CACHE_HOME:-$HOME/.cache}/financiero-commitlint/$version-$conventional"
+    if [ ! -x "$prefix/bin/commitlint" ]; then
+        npm install -g --prefix "$prefix" --no-audit --no-fund --ignore-scripts \
+            "@commitlint/cli@$version" "@commitlint/config-conventional@$conventional"
+    fi
+    npm_config_prefix="$prefix" "$prefix/bin/commitlint" --config commitlint.config.cjs \
+        --from "{{from}}" --to "{{to}}" --verbose

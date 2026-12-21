@@ -19,7 +19,7 @@ delgado alrededor de ella, código técnico compartido o legacy.
 | Capa | Carpeta | Namespace | Contiene | ¿Código nuevo? |
 |---|---|---|---|---|
 | Dominio | `modules/<Modulo>/<Funcionalidad>/` | `Modules\<Modulo>\<Funcionalidad>\` | Consultas, reglas, cálculos, objetos de valor, generadores de PDF y Excel; una carpeta por dominio de negocio (`Tesoreria`, `Contabilidad`, `Almacen`…) | **Sí: toda la lógica de negocio** |
-| Núcleo compartido | `app/` | `App\` | Código técnico sin reglas de negocio: `Database`, `Query`, `Env`, `Request`, `Storage`, `Pdf`, `Spreadsheet`… nombres en inglés | Sí, poco |
+| Núcleo compartido | `app/` | `App\` | Código técnico sin reglas de negocio: `Database`, `Query`, `Request`, `Storage`, `Pdf`, `Spreadsheet`… nombres en inglés | Sí, poco |
 | Cascarón HTTP | `app/Http/Controllers/<Modulo>/` | `App\Http\Controllers\<Modulo>\` | Controladores estilo Laravel: leen la petición, revisan el permiso, llaman clases de `Modules\` y responden | Sí, delgado |
 | Puente con AMS | `ams/` | `AMS\` | Cliente de AMS, login embebido, alojamiento de módulos | Sí |
 | API JSON | `api/` | — | Endpoints que llama AMS (`api/cash-receipt.php`…) | Sí, delgados |
@@ -189,17 +189,17 @@ conexión (o un repositorio) por el constructor; nunca abren la suya ni leen
 El código de framework hecho a mano (router, modelos, paginación, migraciones) se
 reemplazará por paquetes de Illuminate, **un componente a la vez**. El router, el
 contenedor y la validación ya están reemplazados; el componente de base de datos
-está instalado y conectado, y las consultas pasan a él con las reglas de
-persistencia del ADR 0001.
+está instalado y conectado, y las consultas pasan a él, módulo por módulo, con las
+reglas de persistencia del ADR 0001.
 
 | Hecho a mano hoy | Componente de Illuminate | Estado |
 |---|---|---|
-| `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` en los módulos nuevos | `illuminate/database` (constructor de consultas, Eloquent, migraciones) con `support`, `collections` | **Instalado y conectado** (`DatabaseServiceProvider`: conexiones `tenant`, por defecto, y `central`, abiertas al primer uso, con las opciones PDO legacy). Eloquent para CRUD simple y route model binding (`make:model`); las consultas existentes todavía no se han movido |
+| `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` en los módulos nuevos | `illuminate/database` (constructor de consultas, Eloquent, migraciones) con `support`, `collections` | **Instalado y conectado** (`DatabaseServiceProvider`: conexiones `tenant`, por defecto, y `central`, abiertas al primer uso, con las opciones PDO legacy). Eloquent para CRUD simple y route model binding (`make:model`); la migración de las consultas está en curso (unos 160 de los ~880 archivos de `modules/` ya usan `illuminate/database`; el resto sigue en `App\Query`/mysqli) |
 | `Librerias/core/Paginacion.php`, `App\Pagination` | `illuminate/pagination` | Se decide junto con el de base de datos |
 | `Librerias/core/Router.php`, `Controllers.php`, `Rutas/` (eliminados) | `illuminate/routing`, `http`, `container`, `events` | **Hecho** (vea [Enrutamiento](#enrutamiento)) |
 | `Librerias/core/Views.php` | `illuminate/view` (Blade) | Después, sin decidir |
 | validación ad hoc | `illuminate/validation`, `translation` | **Instalado** para el código nuevo: `Controller::validate()`, 422 con mensajes en español |
-| `$_SESSION` nativo | `illuminate/session` | **No**: 2.447 archivos legacy leen `$_SESSION`; sigue nativo |
+| `$_SESSION` nativo | `illuminate/session` | **No**: unos 2.300 archivos legacy leen `$_SESSION`; sigue nativo |
 
 Restricciones que condicionan el despliegue:
 
@@ -225,7 +225,6 @@ Restricciones que condicionan el despliegue:
   `cont-buscacomprobantes.php`), que el código legacy ya define.
 - **Versiones en bloque.** Todos los paquetes `illuminate/*` se mantienen en la misma
   versión mayor (`^13.0`).
-
 
 ## Antiguo código `App\<Modulo>`
 
@@ -268,12 +267,14 @@ conectado lo demás:
 | Código de dominio `App\<Modulo>` (en inglés) | **Ya no existe**: pasó a `modules/` en diciembre de 2026 |
 | Controladores movidos + `Vistas/` + Vue | Existen y así se construyeron las pantallas recientes; ahora son legacy (controladores, cuerpo sin cambios) / transitorios (vistas) |
 | Carpeta `modules/` y entrada PSR-4 `"Modules\\": "modules/"` | **Hecho.** En `composer.json`, `lint`, `lint:check` y `rector.php`; tiene los seis dominios de negocio |
-| Router, contenedor y controladores | **Hecho.** `App\Foundation\Application` con providers, `App\Http\Kernel` con middleware, illuminate/routing con parámetros con nombre, inyección de dependencias, route model binding y `Route::resource`; las 216 clases de `Controladores/` están en `app/Http/Controllers/`, cada una con su opción de menú en un middleware; las URLs automáticas `/<Carpeta>/<Clase>/<método>` funcionan con el fallback. `tests/Unit/Http/Routing/RoutingTest.php` obliga a cada URL conocida a dar lo mismo que el router viejo o una corrección deliberada |
-| `illuminate/database`, `validation` | **Instalados y conectados**; las consultas existentes siguen en mysqli/`App\Query` |
+| Router, contenedor y controladores | **Hecho.** `App\Foundation\Application` con providers, `App\Http\Kernel` con middleware, illuminate/routing con parámetros con nombre, inyección de dependencias, route model binding y `Route::resource`; las 216 clases de `Controladores/` están en `app/Http/Controllers/` (junto con los controladores nuevos), cada una con su opción de menú en un middleware; las URLs automáticas `/<Carpeta>/<Clase>/<método>` funcionan con el fallback. `tests/Unit/Http/Routing/RoutingTest.php` obliga a cada URL conocida a dar lo mismo que el router viejo o una corrección deliberada |
+| `illuminate/database`, `validation` | **Instalados y conectados**; las consultas se mueven a `illuminate/database` módulo por módulo, y las que aún no se movieron siguen en mysqli/`App\Query` |
 | `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). `make:controller --route=` registra la ruta, `--resource [--model=]` un `Route::resource`; `make:model` escribe un modelo Eloquent en la carpeta de una funcionalidad |
 | Paso de `App\<Modulo>` → `Modules\<Modulo>` | **Hecho** (diciembre de 2026) con `modules:map`, `modules:move` y `modules:verify`; ver [Antiguo código `App\<Modulo>`](#antiguo-código-appmodulo) |
 
-Orden: ahora los traslados de módulos (la entrada PSR-4, `modules/`, `artisan`, el
-router e `illuminate/database` ya están), luego el paso de las consultas al
-constructor de consultas con las reglas de persistencia del ADR 0001. Hasta que un módulo se haya movido, corrija las funcionalidades
-existentes donde están y pregunte antes de empezar un módulo nuevo.
+Orden: los traslados de módulos ya están hechos (la entrada PSR-4, `modules/`,
+`artisan`, el router e `illuminate/database` también); lo que sigue es pasar las
+consultas que quedan en mysqli/`App\Query` al constructor de consultas con las
+reglas de persistencia del ADR 0001. Hasta que eso termine, corrija las
+funcionalidades existentes donde están y pregunte antes de empezar un módulo
+nuevo.
