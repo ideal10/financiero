@@ -3,7 +3,9 @@
  * is left (closing the tab, reloading, the menu or the nav buttons), the
  * screen asks before it replaces the form in place (another number or
  * movement), and the EstadoFormulario badge tells the user the form is being
- * created or edited and whether something is still unsaved.
+ * created or edited and whether something is still unsaved. Its abierto and
+ * cerrado modes mark, in green or red, a state the form shows beside it (an
+ * open or closed bank reconciliation); their text comes from the slot.
  */
 
 let salidaPermitida = false;
@@ -58,6 +60,8 @@ const estilos = `
     font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
 .estado-formulario--creacion { background: #e6f4ea; color: #137333; border-color: #a8dab5; }
 .estado-formulario--edicion { background: #e8f0fe; color: #1a56db; border-color: #a4c2f4; }
+.estado-formulario--abierto { background: #e6f4ea; color: #137333; border-color: #a8dab5; }
+.estado-formulario--cerrado { background: #fdecea; color: #b42318; border-color: #f5b5ae; }
 .estado-formulario--pendiente { background: #fff4e5; color: #b45309; border-color: #f59e0b; }
 .estado-formulario__punto { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .estado-formulario--pendiente .estado-formulario__punto { animation: estado-formulario-pulso 1.2s ease-in-out infinite; }
@@ -84,6 +88,9 @@ export const EstadoFormulario = {
     },
     computed: {
         texto() {
+            if (this.modo === "abierto" || this.modo === "cerrado") {
+                return this.modo === "abierto" ? "Abierto" : "Cerrado";
+            }
             const modo = this.modo === "creacion" ? "En creación" : "En edición";
             return this.cambios ? modo + " · cambios sin guardar" : modo;
         },
@@ -91,6 +98,6 @@ export const EstadoFormulario = {
     template: `
         <span class="estado-formulario" :class="cambios ? 'estado-formulario--pendiente' : 'estado-formulario--' + modo"
             :title="cambios ? 'Guarde para no perder los cambios.' : ''">
-            <span class="estado-formulario__punto"></span>{{ texto }}
+            <span class="estado-formulario__punto"></span><slot>{{ texto }}</slot>
         </span>`,
 };

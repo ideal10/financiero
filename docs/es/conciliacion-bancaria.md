@@ -69,8 +69,9 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    conciliación bancaria cerrada…"). Todas las páginas vivas escriben por
    `ComprobanteStore`, así que ninguna se salta la marca ni la borra (ver
    [comprobantes.md](comprobantes.md)). En Contabilidad › Procesos ›
-   Comprobantes › Buscar, el campo *Conciliación* muestra "Cerrada" (con la
-   cuenta, el periodo y quién la cerró al pasar el mouse) o "Abierta", y un
+   Comprobantes › Buscar, el aviso de arriba a la derecha muestra
+   "Comprobante cerrado" en rojo (con la cuenta, el periodo y quién cerró la
+   conciliación al pasar el mouse) o "Comprobante abierto" en verde, y un
    comprobante cerrado se muestra sin edición y sin el botón *Anular*.
 8. **Reabrir conciliación.** Junto al aviso de cerrada. Pide un motivo
    obligatorio y reabre el cierre que se muestra (sus fechas exactas): borra
@@ -100,6 +101,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
 | Guardado | `ConciliacionRecorder` |
 | Cierre | `CierreConciliacion`, `CierreConciliacionRecord` |
 | Notas, extractos, cuentas, firmas | `ConciliacionRepository` |
+| Archivos de los extractos | `ExtractoStorage` (código de dominio: `App\Storage\DomainCode`) |
 | Exportaciones | `ConciliacionExport`, `ConciliacionPdf`, `ConciliacionSpreadsheet` |
 | Pruebas | `tests/Unit/Modules/Contabilidad/ConciliacionBancaria/Conciliacion*Test.php` |
 
@@ -177,6 +179,25 @@ Se mantienen a propósito; cada uno tiene su prueba.
     traer a otra persona.
 18. Si la subida falla, la pantalla de carga queda encendida.
 
+### Archivos de los extractos
+
+Los PDF quedan en la zona de archivos subidos del tenant
+(`storage/<tenant>/uploads/`, o la raíz de la aplicación sin tenancy), en la
+misma ruta que usaba el legacy, para que los archivos importados de un clon se
+abran sin cambiar nada en la base:
+
+- `informacion/extractos/<código>/` cuando la entidad tiene código de dominio
+  (el de la sesión, `codigo_dominio`, o si no el `legacy_domain_code` del
+  tenant);
+- `informacion/extractos/` si no tiene.
+
+`cont_extractos_conciliacion.archivo` guarda solo el nombre del archivo. Para
+descargarlo se busca primero en la carpeta del código y luego en la carpeta
+sin código, donde quedaron los que se subieron cuando el clon no tenía código.
+Al importar un clon que atendía varias entidades (`storage-import`), solo se
+copian los extractos de la carpeta del código del tenant y los de la carpeta
+sin código.
+
 ### Pantalla y exportaciones
 
 19. Abrir con `?cod=` de una cuenta que no está en la lista (por ejemplo una
@@ -209,5 +230,11 @@ Se mantienen a propósito; cada uno tiene su prueba.
   - el ajuste de `localhost/financiero` (ahora se usa `base_url`);
   - el cálculo intermedio de la diferencia en cada interruptor, que siempre se
     sobrescribía.
+- Un extracto subido con el mismo nombre de un archivo que ya existe se
+  guarda como `nombre-2.pdf`, `nombre-3.pdf`... El legacy sobrescribía el
+  archivo, así que un extracto anterior de otra cuenta o de otro periodo con
+  el mismo nombre abría el PDF nuevo.
+- Si el archivo de un extracto no está guardado, sale el ícono "Sin Extracto"
+  en lugar de un enlace que fallaba.
 - Todas las acciones exigen el permiso `u`. Antes bastaba con tener sesión, y
   subir un extracto ni siquiera la pedía.

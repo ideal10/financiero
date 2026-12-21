@@ -14,7 +14,7 @@ use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaRequest;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
-use App\Storage;
+use Modules\Contabilidad\ConciliacionBancaria\ExtractoStorage;
 use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -177,15 +177,12 @@ class InformeConciliacionController extends Controller
     }
 
     /**
-     * Where the legacy screen linked an uploaded bank statement: under the
-     * session's domain code when there is one.
+     * The link to an uploaded bank statement, empty when it is not stored
+     * (the screen then shows "Sin extracto").
      */
     private function statementUrl(string $file): string
     {
-        $domainCode = $_SESSION['codigo_dominio'] ?? null;
-        $folder = $domainCode ? "informacion/extractos/{$domainCode}/" : 'informacion/extractos/'; // @storage-path
-
-        return Storage::uploads()->url($folder.basename($file));
+        return ExtractoStorage::current()->url($file) ?? '';
     }
 
     private function requirePermission(bool $json = false): void
