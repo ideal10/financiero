@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Presupuesto\EjecucionGastosDependencia;
+
+/**
+ * Un rubro de la ejecución por dependencia, con las partes con que la
+ * legacy agrupaba (EjecucionCuentasOrdenar::setCuentasValores):
+ * - funcionamiento: cuenta, fuente, dependencia, vigencia del gasto y
+ *   medio de pago;
+ * - inversión: programático, BPIN, meta, fuente, dependencia, vigencia del
+ *   gasto y medio de pago.
+ * El área no cuenta: la legacy la leía siempre vacía.
+ */
+final readonly class RubroDependencia
+{
+    public const string FUNCIONAMIENTO = 'funcionamiento';
+
+    public const string INVERSION = 'inversion';
+
+    public function __construct(
+        public string $clase,
+        public string $cuenta,
+        public string $programatico,
+        public string $bpim,
+        public string $meta,
+        public string $fuente,
+        public string $dependencia,
+        public string $vigenciaGasto,
+        public string $medioPago,
+    ) {
+    }
+
+    public static function funcionamiento(string $cuenta, string $fuente, string $dependencia, string $vigenciaGasto, string $medioPago): self
+    {
+        return new self(self::FUNCIONAMIENTO, trim($cuenta), '', '', '', trim($fuente), trim($dependencia), trim($vigenciaGasto), trim($medioPago));
+    }
+
+    public static function inversion(string $programatico, string $bpim, string $meta, string $fuente, string $dependencia, string $vigenciaGasto, string $medioPago): self
+    {
+        $meta = trim($meta);
+
+        return new self(self::INVERSION, '', trim($programatico), trim($bpim), $meta === '0' ? '' : $meta, trim($fuente), trim($dependencia), trim($vigenciaGasto), trim($medioPago));
+    }
+
+    public function llave(): string
+    {
+        return implode('|', [$this->clase, $this->cuenta, $this->programatico, $this->bpim, $this->meta, $this->fuente, $this->dependencia, $this->vigenciaGasto, $this->medioPago]);
+    }
+
+    /**
+     * El código con que se compara el rango de rubros: la cuenta, o el
+     * programático con puntos (`45.99.031.00`), como `formatCodigo()` de la
+     * legacy.
+     */
+    public function codigoRango(): string
+    {
+        if ($this->clase === self::FUNCIONAMIENTO) {
+            return $this->cuenta;
+        }
+        $partes = [];
+        $posicion = 0;
+        foreach ([2, 2, 3, 3] as $largo) {
+            $partes[] = substr($this->programatico, $posicion, $largo);
+            $posicion += $largo;
+        }
+
+        return implode('.', $partes);
+    }
+
+    /**
+     * El rubro completo, como lo copiaba la legacy y lo leen el auxiliar de
+     * gastos y los clasificadores: `cuenta-fuente-dependencia-vigencia-medio`
+     * o `programatico-bpin[-meta]-fuente-dependencia-vigencia-medio`.
+     */
+    public function original(): string
+    {
+        if ($this->clase === self::FUNCIONAMIENTO) {
+            return implode('-', [$this->cuenta, $this->fuente, $this->dependencia, $this->vigenciaGasto, $this->medioPago]);
+        }
+
+        return implode('-', array_merge(
+            [$this->programatico, $this->bpim],
+            $this->meta === '' ? [] : [$this->meta],
+            [$this->fuente, $this->dependencia, $this->vigenciaGasto, $this->medioPago],
+        ));
+    }
+}

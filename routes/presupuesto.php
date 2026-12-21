@@ -27,11 +27,11 @@ use App\Http\Controllers\Presupuesto\Procesos\SolicitudCdp\SolicitudCdpControlle
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarComprobantesController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarGastosController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarIngresosController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosDependenciaController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosGeneralController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosCpcController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosGeneralController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionInversionController;
-use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
@@ -54,6 +54,7 @@ Route::get('presupuesto/procesos/cdp/ver/{consecutivo}', [CdpController::class, 
 Route::post('presupuesto/procesos/cdp/datos', [CdpController::class, 'getDatos']);
 Route::post('presupuesto/procesos/cdp/guardar', [CdpController::class, 'guardar']);
 Route::post('presupuesto/procesos/cdp/rubros', [CdpController::class, 'guardarRubros']);
+Route::post('presupuesto/procesos/cdp/saldos-rubros', [CdpController::class, 'getSaldosRubros']);
 
 //Cdp basico
 Route::get('presupuesto/procesos/cdp/basico/crear', [CdpBasicoController::class, 'crear']);
@@ -314,8 +315,13 @@ Route::post('presupuesto/reportes/ejecuciones/gastos-cpc/fuentes', [EjecucionGas
 Route::post('presupuesto/reportes/ejecuciones/gastos-cpc/datos', [EjecucionGastosCpcController::class, 'getDatos']);
 Route::get('presupuesto/reportes/ejecuciones/gastos-cpc/pdf', [EjecucionGastosCpcController::class, 'pdf']);
 Route::get('presupuesto/reportes/ejecuciones/gastos-cpc/excel', [EjecucionGastosCpcController::class, 'excel']);
-Route::any('presupuesto/reportes/ejecuciones/gastos', [EjecucionGastosPttoController::class, 'reporte']);
-Route::any('presupuesto/reportes/ejecuciones/excel', [EjecucionGastosPttoController::class, 'excel']);
+Route::get('presupuesto/reportes/ejecuciones/gastos', [EjecucionGastosDependenciaController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/gastos/opciones', [EjecucionGastosDependenciaController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/gastos/fuentes', [EjecucionGastosDependenciaController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/gastos/datos', [EjecucionGastosDependenciaController::class, 'getDatos']);
+Route::post('presupuesto/reportes/ejecuciones/gastos/graficas', [EjecucionGastosDependenciaController::class, 'getGraficas']);
+Route::get('presupuesto/reportes/ejecuciones/gastos/pdf', [EjecucionGastosDependenciaController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/gastos/excel', [EjecucionGastosDependenciaController::class, 'excel']);
 
 Route::any('presupuesto/reportes/ejecuciones/ingresos', [EjecucionIngresosPttoController::class, 'reporte']);
 Route::any('presupuesto/reportes/ejecuciones/ingresos-general-excel', [EjecucionIngresosPttoController::class, 'excel']);

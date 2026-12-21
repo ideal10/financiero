@@ -43,6 +43,16 @@ final class EdicionRubrosCdpRecorderTest extends TestCase
         $this->assertSame(0, $this->db->table('auditoria')->count());
     }
 
+    public function test_each_line_gets_the_balance_left_on_its_budget_line_shared_with_the_lines_on_the_same_one(): void
+    {
+        $this->scenario();
+        $this->seedCdpLine(['id_cdpdetalle' => 3, 'consvigencia' => 5, 'cuenta' => self::ACCOUNT, 'fuente' => '1.2.1', 'productoservicio' => '3215401', 'valor' => 100, 'saldo' => 100, 'tipo_gasto' => 'Funcionamiento']);
+        $this->seedCdpLine(['id_cdpdetalle' => 4, 'consvigencia' => 6, 'cuenta' => self::ACCOUNT, 'fuente' => '1.2.1', 'valor' => 50, 'saldo' => 50, 'tipo_gasto' => 'Funcionamiento']);
+
+        $this->assertSame([1 => 250.0, 2 => -400.0, 3 => 250.0], $this->recorder()->balances('2026', 5));
+        $this->assertSame([], $this->recorder()->balances('2026', 9));
+    }
+
     public function test_lowering_or_removing_a_line_is_allowed_even_on_a_budget_line_without_balance(): void
     {
         $this->scenario();

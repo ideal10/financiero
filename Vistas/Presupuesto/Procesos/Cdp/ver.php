@@ -81,6 +81,7 @@
                     <th>Cuenta CCPET</th>
                     <th>Fuente</th>
                     <th>CPC</th>
+                    <th v-if="blnEditandoRubros" class="text-nowrap" style="width: 1%;" title="Lo que le queda al rubro presupuestal con los cambios en pantalla">Saldo disponible</th>
                     <th class="text-nowrap" style="width: 1%;">Valor</th>
                     <th v-if="blnEditandoRubros" style="width: 1%;"></th>
                 </tr>
@@ -95,8 +96,11 @@
                     <td>{{ linea.account }} - {{ linea.accountName }}</td>
                     <td>{{ linea.source }} - {{ linea.sourceName }}</td>
                     <td>{{ linea.cpc }} - {{ linea.cpcName }}</td>
+                    <td v-if="blnEditandoRubros" class="text-right text-nowrap" :class="{ 'text-danger fw-bold': !linea.quitada && excedeSaldo(index) }">
+                        <span v-if="!linea.quitada">${{ $formatNumber(saldoRestante(index)) }}</span>
+                    </td>
                     <td class="text-right text-nowrap">
-                        <input v-if="blnEditandoRubros && !linea.quitada" type="text" class="text-right" style="min-width: 8rem;" :value="conMiles(linea.nuevoValor)" inputmode="decimal" @input="escribirMonto($event, linea, 'nuevoValor')">
+                        <input v-if="blnEditandoRubros && !linea.quitada" type="text" class="text-right" style="min-width: 8rem;" :value="conMiles(linea.nuevoValor)" inputmode="decimal" @input="escribirMonto($event, linea, 'nuevoValor')" @change="validarValorRubro(index)">
                         <span v-else>${{ $formatNumber(linea.value) }}</span>
                     </td>
                     <td v-if="blnEditandoRubros" class="text-center">
@@ -113,14 +117,15 @@
                     <td>{{ linea.account }} - {{ linea.names.cuenta }}</td>
                     <td>{{ linea.source }} - {{ linea.names.fuente }}</td>
                     <td>{{ linea.cpc }}</td>
+                    <td></td>
                     <td class="text-right text-nowrap"><span class="badge badge-warning me-1">Nuevo</span>${{ $formatNumber(linea.value) }}</td>
                     <td class="text-center"><button type="button" class="btn btn-sm btn-danger" title="Quitar el rubro nuevo" @click="arrRubrosNuevos.splice(index, 1)">Quitar</button></td>
                 </tr>
                 <tr v-if="!objCdp.lines.length && !arrRubrosNuevos.length">
-                    <td :colspan="blnEditandoRubros ? 10 : 9" class="text-center">{{ isLoading ? 'Cargando…' : 'El movimiento no tiene detalle.' }}</td>
+                    <td :colspan="blnEditandoRubros ? 11 : 9" class="text-center">{{ isLoading ? 'Cargando…' : 'El movimiento no tiene detalle.' }}</td>
                 </tr>
                 <tr class="fw-bold bg-gray">
-                    <td colspan="8" class="text-right">{{ blnEditandoRubros ? 'Total con los cambios:' : 'Total:' }}</td>
+                    <td :colspan="blnEditandoRubros ? 9 : 8" class="text-right">{{ blnEditandoRubros ? 'Total con los cambios:' : 'Total:' }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(blnEditandoRubros ? totalRubros : objCdp.total) }}</td>
                     <td v-if="blnEditandoRubros"></td>
                 </tr>

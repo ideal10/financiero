@@ -11,7 +11,9 @@ proyecto, con el PDF y el Excel.
 | Ejecución de gastos - general | `/ccp-ejecucionpresupuestal-vue.php` | `/presupuesto/reportes/ejecuciones/gastos-general` |
 
 La URL vieja redirige a la nueva y sigue siendo la opción del menú, con sus
-permisos. Pide permiso `r` de esa opción (la legacy no pedía ninguno). El botón Atrás vuelve al lanzador
+permisos. La misma ejecución agrupada por sección y dependencia, con
+gráficas y predicciones, está en
+[ejecucion-gastos-dependencia.md](ejecucion-gastos-dependencia.md). Pide permiso `r` de esa opción (la legacy no pedía ninguno). El botón Atrás vuelve al lanzador
 `ccp-ejecucionpresupuestal.php`.
 
 ## Qué hace

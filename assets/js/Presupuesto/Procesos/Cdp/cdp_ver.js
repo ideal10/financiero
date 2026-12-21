@@ -53,6 +53,7 @@ const app = {
             objSolicitud: null,
             blnEditandoRubros: false,
             arrRubrosNuevos: [],
+            objSaldosRubros: {},
         };
     },
     computed: {
@@ -60,10 +61,14 @@ const app = {
         enPantalla() {
             return { cdp: this.objCdp, agreementNumber: this.strNumeroAcuerdo, agreementPurpose: this.strObjetoAcuerdo, futureYears: this.arrVigenciasFuturas };
         },
+        /** Whether the date, requester, purpose or future years on screen differ from the ones saved. */
+        hayCambiosCabecera() {
+            const editables = (g) => [g.cdp.date, g.cdp.requestedBy, g.cdp.purpose, g.agreementNumber, g.agreementPurpose, g.futureYears];
+            return this.blnPuedeGuardar && this.objCdp.number > 0 && huella(editables(this.enPantalla)) !== huella(editables(this.objGuardado));
+        },
         /** Whether the CDP on screen differs from the one saved. */
         hayCambios() {
-            const editables = (g) => [g.cdp.date, g.cdp.requestedBy, g.cdp.purpose, g.agreementNumber, g.agreementPurpose, g.futureYears];
-            return (this.blnPuedeGuardar && this.objCdp.number > 0 && huella(editables(this.enPantalla)) !== huella(editables(this.objGuardado))) || this.hayCambiosRubros;
+            return this.hayCambiosCabecera || this.hayCambiosRubros;
         },
         /** Whether the line edit removed, changed or added a line. */
         hayCambiosRubros() {
@@ -214,6 +219,14 @@ const app = {
                 }
                 this.usarListasRubro(objData);
             }
+            this.isLoading = true;
+            const objSaldos = await this.post("saldos-rubros", { fiscal_year: this.strVigencia, cdp: this.objCdp.number });
+            this.isLoading = false;
+            if (!objSaldos.status) {
+                this.alerta(objSaldos.msg);
+                return;
+            }
+            this.objSaldosRubros = objSaldos.saldos;
             this.objCdp.lines.forEach((linea) => {
                 linea.nuevoValor = String(linea.value);
                 linea.quitada = false;
@@ -221,6 +234,51 @@ const app = {
             this.arrRubrosNuevos = [];
             this.blnEditandoRubros = true;
             this.calcularSaldo();
+        },
+
+        /**
+         * The budget line of the stored line at index: its balance as the
+         * server read it (which already counts the CDP as saved) and what
+         * the changes on screen add to it (negative when they free some).
+         */
+        usoRubro(index) {
+            const cambios = this.lineasDelSaldo();
+            const clave = this.claveSaldo(cambios[index]);
+            const usado = cambios.filter((linea) => this.claveSaldo(linea) === clave).reduce((total, linea) => total + Number(linea.value), 0);
+            return { saldo: Number(this.objSaldosRubros[this.objCdp.lines[index].id] ?? 0), usado: Math.round(usado * 100) / 100 };
+        },
+
+        /** What the budget line of the stored line at index has left with the changes on screen. */
+        saldoRestante(index) {
+            const { saldo, usado } = this.usoRubro(index);
+            return Math.round((saldo - usado) * 100) / 100;
+        },
+
+        /**
+         * Whether the changes on screen take more from the budget line of
+         * the stored line at index than it has: the server refuses a budget
+         * line whose total goes up and ends below zero, and lets one that
+         * goes down or stays as it was through.
+         */
+        excedeSaldo(index) {
+            const { usado } = this.usoRubro(index);
+            return usado > 0 && this.saldoRestante(index) < 0;
+        },
+
+        /**
+         * A stored line may go up only by what its budget line has left;
+         * a higher value is brought back to the most it may take.
+         */
+        validarValorRubro(index) {
+            const linea = this.objCdp.lines[index];
+            const aumento = Number(linea.nuevoValor || 0) - Number(linea.value);
+            if (aumento <= 0 || !this.excedeSaldo(index)) {
+                return;
+            }
+            const { saldo, usado } = this.usoRubro(index);
+            const maximo = Math.max(0, Math.round((aumento - usado + Math.max(0, saldo)) * 100) / 100);
+            this.alerta("No tiene este saldo disponible. El aumento no puede ser mayor al saldo disponible ($" + formatNumber(maximo) + ").", "warning");
+            linea.nuevoValor = String(Math.round((Number(linea.value) + maximo) * 100) / 100);
         },
 
         async cancelarRubros() {
@@ -241,14 +299,38 @@ const app = {
             }
         },
 
-        async guardarRubros() {
+        /** Whether the line edit on screen may be sent; tells why not when it may not. */
+        rubrosValidos() {
             const conservadas = this.objCdp.lines.filter((linea) => !linea.quitada);
             if (!conservadas.length && !this.arrRubrosNuevos.length) {
                 this.alerta("El CDP debe quedar con al menos un rubro.", "warning");
-                return;
+                return false;
             }
             if (conservadas.some((linea) => !(Number(linea.nuevoValor) > 0))) {
                 this.alerta("El valor de cada rubro debe ser mayor a cero.", "warning");
+                return false;
+            }
+            const sinSaldo = this.objCdp.lines.findIndex((linea, index) => !linea.quitada && this.excedeSaldo(index));
+            if (sinSaldo >= 0) {
+                const linea = this.objCdp.lines[sinSaldo];
+                this.alerta("No tiene este saldo disponible. Los cambios en " + (linea.project ? "el proyecto " + linea.project : "la cuenta " + linea.account) + " superan lo que le queda al rubro presupuestal ($" + formatNumber(this.saldoRestante(sinSaldo)) + ").", "warning");
+                return false;
+            }
+            return true;
+        },
+
+        /** Sends the line edit on screen: the lines kept with their values and the new ones. */
+        enviarRubros() {
+            return this.post("rubros", {
+                fiscal_year: this.strVigencia,
+                cdp: this.objCdp.number,
+                lines: JSON.stringify(this.objCdp.lines.filter((linea) => !linea.quitada).map((linea) => ({ id: linea.id, value: linea.nuevoValor }))),
+                new_lines: JSON.stringify(this.arrRubrosNuevos.map(({ names, ...linea }) => linea)),
+            });
+        },
+
+        async guardarRubros() {
+            if (!this.rubrosValidos()) {
                 return;
             }
             const confirmacion = await Swal.fire({
@@ -263,12 +345,7 @@ const app = {
                 return;
             }
             this.isLoading = true;
-            const objData = await this.post("rubros", {
-                fiscal_year: this.strVigencia,
-                cdp: this.objCdp.number,
-                lines: JSON.stringify(conservadas.map((linea) => ({ id: linea.id, value: linea.nuevoValor }))),
-                new_lines: JSON.stringify(this.arrRubrosNuevos.map(({ names, ...linea }) => linea)),
-            });
+            const objData = await this.enviarRubros();
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
@@ -304,15 +381,29 @@ const app = {
             }
         },
 
+        /**
+         * The toolbar's Guardar: saves the date, requester, purpose and
+         * future years and, while the lines are being edited with changes,
+         * the lines too (before, it saved only the header and the reload
+         * dropped the line edit). The header goes only when it changed or
+         * when there is no line edit, so a line edit does not trip on a
+         * legacy CDP without requester.
+         */
         async save() {
             const cdp = this.objCdp;
-            if (!cdp.number || cdp.date === "" || cdp.requestedBy.trim() === "") {
+            const conRubros = this.hayCambiosRubros;
+            const conCabecera = this.hayCambiosCabecera || !conRubros;
+            if (!cdp.number || (conCabecera && (cdp.date === "" || cdp.requestedBy.trim() === ""))) {
                 this.alerta("Faltan datos para completar el registro.");
+                return;
+            }
+            if (conRubros && !this.rubrosValidos()) {
                 return;
             }
             const confirmacion = await Swal.fire({
                 icon: "question",
                 title: "¿Seguro que quiere guardar la información?",
+                text: conRubros ? "Se guardan también los cambios en los rubros: el valor del CDP pasa a $" + formatNumber(this.totalRubros) + "." : "",
                 showCancelButton: true,
                 confirmButtonText: "Guardar",
                 cancelButtonText: "Cancelar",
@@ -321,6 +412,20 @@ const app = {
                 return;
             }
             this.isLoading = true;
+            if (conRubros) {
+                const objRubros = await this.enviarRubros();
+                if (!objRubros.status) {
+                    this.isLoading = false;
+                    this.alerta(objRubros.msg);
+                    return;
+                }
+                if (!conCabecera) {
+                    this.isLoading = false;
+                    await Swal.fire({ icon: "success", title: objRubros.msg, showConfirmButton: false, timer: 2500 });
+                    this.getDatos();
+                    return;
+                }
+            }
             const objData = await this.post("guardar", {
                 fiscal_year: this.strVigencia,
                 cdp: cdp.number,
@@ -334,7 +439,13 @@ const app = {
             });
             this.isLoading = false;
             if (!objData.status) {
-                this.alerta(objData.msg);
+                this.alerta(conRubros ? "Los rubros se guardaron, pero el resto no: " + objData.msg : objData.msg);
+                if (conRubros) {
+                    const { cdp: { date, requestedBy, purpose }, agreementNumber, agreementPurpose, futureYears } = JSON.parse(JSON.stringify(this.enPantalla));
+                    await this.getDatos();
+                    Object.assign(this.objCdp, { date, requestedBy, purpose });
+                    Object.assign(this, { strNumeroAcuerdo: agreementNumber, strObjetoAcuerdo: agreementPurpose, arrVigenciasFuturas: futureYears });
+                }
                 return;
             }
             await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 2500 });
