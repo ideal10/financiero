@@ -30,6 +30,7 @@ use App\Http\Controllers\Contabilidad\Herramientas\NivelCuentasController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\AprobarNomina\AprobarNominaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\EgresoNomina\EgresoNominaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\MenuReflejarController;
+use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarRecaudoTransferenciaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarReciboCajaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarTrasladosBancariosController;
 use App\Http\Controllers\Contabilidad\Procesos\CierreCostosController;
@@ -175,8 +176,12 @@ Route::any('contabilidad/herramientas/liquidacion-transferencia/ver/{id?}', [Liq
 Route::any('contabilidad/herramientas/comprobante-ingresos-internos/buscar', [RecaudosController::class, 'buscarReflejar']);
 Route::any('contabilidad/herramientas/comprobante-ingresos-internos/ver/{id?}', [RecaudosController::class, 'verReflejar']);
 
-Route::any('contabilidad/herramientas/comprobante-transferencia/buscar', [RecaudosController::class, 'buscarTransferenciaReflejar']);
-Route::any('contabilidad/herramientas/comprobante-transferencia/ver/{id?}', [RecaudosController::class, 'verTransferenciaReflejar']);
+Route::any('contabilidad/herramientas/comprobante-transferencia/buscar', [ReflejarRecaudoTransferenciaController::class, 'buscar']);
+Route::any('contabilidad/herramientas/comprobante-transferencia/ver/{id?}', [ReflejarRecaudoTransferenciaController::class, 'ver']);
+Route::any('contabilidad/herramientas/comprobante-transferencia/pdf/{id?}', [ReflejarRecaudoTransferenciaController::class, 'pdf']);
+Route::post('contabilidad/herramientas/comprobante-transferencia/busqueda', [ReflejarRecaudoTransferenciaController::class, 'getBusqueda']);
+Route::post('contabilidad/herramientas/comprobante-transferencia/datos', [ReflejarRecaudoTransferenciaController::class, 'getDatos']);
+Route::post('contabilidad/herramientas/comprobante-transferencia/reflejar', [ReflejarRecaudoTransferenciaController::class, 'reflejar']);
 
 Route::any('contabilidad/herramientas/pago-recaudo-terceros/buscar', [PagoTercerosController::class, 'buscarReflejar']);
 Route::any('contabilidad/herramientas/pago-recaudo-terceros/ver/{id?}', [PagoTercerosController::class, 'verReflejar']);

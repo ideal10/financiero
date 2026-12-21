@@ -22,7 +22,11 @@
  * ver/editar page under it), or when the option opens a crear or buscar page
  * and the page is another page of that same screen (`…/transferencia/crear`
  * owns `…/transferencia/ver/12`), so a ver opened in a new window from
- * another screen still shows where it belongs. Otherwise it is looked up in what this tab
+ * another screen still shows where it belongs. A page that is not in the
+ * menu itself names the option it belongs to (data-option on the sidebar,
+ * from $data['menu_option']), so it is found even in a window of its own:
+ * the Conciliación bancaria opened from the Informe conciliación with a
+ * double click. Otherwise it is looked up in what this tab
  * remembers (sessionStorage, since the PHP session is shared by every tab):
  * the option this same page had before (a form post, or going back), the
  * option clicked in the sidebar of the page this one was opened from (an
@@ -96,6 +100,10 @@
                     current = option;
                 }
             });
+        }
+        if (!current && sidebar.dataset.option) {
+            const declared = normalize(sidebar.dataset.option);
+            current = options.find(function (option) { return normalize(option.dataset.url) === declared; });
         }
         let memory = { pages: [], click: null };
         try {

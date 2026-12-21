@@ -71,6 +71,8 @@ class ConciliacionBancariaController extends Controller
                 ['titulo' => 'Auxiliar contable', 'evento' => '@click', 'funcion' => 'auxiliar()', 'icono' => ''],
             ],
         ];
+        /* Its own menu option is hidden: it opens from the Informe conciliación, in a new window. */
+        $data['menu_option'] = self::OPTION;
         $data['titulo_pagina'] = 'Conciliación bancaria NICSP';
         $data['nombre_tipo_pagina'] = 'Proceso';
         $data['tipo_pagina'] = 1;
