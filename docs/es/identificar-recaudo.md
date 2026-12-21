@@ -293,3 +293,9 @@ No cambia lo que se escribe. Cambia:
   por identificar", con `reversar-identificar.php`) ni el re-guardado de Ver
   (`oculto = 2`): ninguna pantalla llegaba a ellos. Las filas `401` que ya
   existan siguen leyéndose como antes.
+- **Aviso de cambios sin guardar.** En Crear, una etiqueta arriba a la
+  derecha dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+  cuanto se elige el recaudo por clasificar o se escribe el concepto (la
+  fecha que viene por defecto no cuenta). Mientras tanto, el navegador pide
+  confirmar antes de salir de la página. Ver es de solo lectura y no la
+  muestra. El legacy no avisaba.

@@ -957,7 +957,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
-                    $url = URL."/teso-verReservas-ccpet.php?is=".$e['id'];
+                    $url = URL."/tesoreria/recaudos/reservas/ver/".$e['id'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",

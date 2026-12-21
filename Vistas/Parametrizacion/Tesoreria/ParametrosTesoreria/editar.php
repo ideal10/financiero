@@ -78,8 +78,11 @@
     <div v-if="!isPuedeGuardar && isCargado" class="border border-radius p-2 mt-2 bg-gray fw-normal">
         Solo lectura: no tiene permiso para modificar estos parámetros.
     </div>
-    <div v-if="isModificado" class="d-flex justify-between align-items-center border border-radius p-1 ps-2 mt-2 bg-green-cyan">
-        <span class="fw-normal"><span class="badge badge-warning me-1">Cambios sin guardar</span>Use Guardar para aplicarlos.</span>
+    <div v-if="isCargado && isPuedeGuardar" class="d-flex align-items-center" style="margin: 4px 0;">
+        <estado-formulario modo="edicion" :cambios="hayCambios" style="margin-left: auto;"></estado-formulario>
+    </div>
+    <div v-if="hayCambios" class="d-flex justify-between align-items-center border border-radius p-1 ps-2 mt-2 bg-green-cyan">
+        <span class="fw-normal">Hay cambios sin guardar. Use Guardar para aplicarlos.</span>
         <button type="button" class="btn btn-white btn-sm" @click="descartar()">Descartar cambios</button>
     </div>
 

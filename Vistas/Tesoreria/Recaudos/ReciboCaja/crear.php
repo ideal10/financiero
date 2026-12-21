@@ -136,6 +136,9 @@
             <label class="form-label">Tipo:</label>
             <input type="text" value="Por Liquidacion" disabled>
         </div>
+        <div class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
+            <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+        </div>
     </div>
     <div class="d-flex flex-wrap">
         <div class="form-control w-25">

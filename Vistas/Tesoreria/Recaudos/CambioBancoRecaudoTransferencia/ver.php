@@ -1,5 +1,8 @@
 <?php headerAdmin($data); ?>
     <div v-if="objRecaudo">
+        <div v-if="isEditable" class="d-flex align-items-center" style="margin: 4px 0;">
+            <estado-formulario modo="edicion" :cambios="hayCambios" style="margin-left: auto;"></estado-formulario>
+        </div>
         <div class="d-flex">
             <div class="form-control w-25">
                 <label class="form-label">No. recaudo:</label>

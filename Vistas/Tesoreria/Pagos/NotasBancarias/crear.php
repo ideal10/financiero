@@ -1,4 +1,7 @@
 <?php headerAdmin($data); ?>
+    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <h2 class="titulos m-0">Notas DB y CR Bancos</h2>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">

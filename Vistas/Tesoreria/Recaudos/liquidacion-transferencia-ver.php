@@ -5,6 +5,9 @@
 ?>
 <input type="hidden" value = "<?=$data['tipo_liquidacion']?>" ref="tipoLiquidacion">
 <input type="hidden" value = "<?=$data['contabilidad']?>" ref="contabilidad">
+<div class="d-flex justify-end align-items-center barra-estado" style="padding: 0 8px;">
+    <estado-formulario modo="edicion" :cambios="hayCambios" v-if="txtStatus == 'S'"></estado-formulario>
+</div>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label" for="">Código:</label>

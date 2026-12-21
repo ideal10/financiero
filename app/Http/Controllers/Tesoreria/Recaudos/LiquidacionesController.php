@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use Exception;
 use HelperPaginacion;
 use HelperTesoreria;
 use HelperVarios;
+use Modules\Tesoreria\IngresosInternos\LiquidacionDetail;
+use Modules\Tesoreria\IngresosInternos\LiquidacionPdf;
 
 class LiquidacionesController extends Controller
 {
@@ -86,6 +91,7 @@ class LiquidacionesController extends Controller
             $estado = $request["estado"] == "S" ? true : false;
 
             $data['botones'] = [
+                "atras" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/liquidaciones/ingresos-internos/crear"],
                 "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/liquidaciones/ingresos-internos/ver/$intId"],
@@ -307,13 +313,21 @@ class LiquidacionesController extends Controller
             $request = $this->model->selectDato($intId, $tipoLiquidacion);
 
             if (!empty($request)) {
-
-                $data['titulo_pagina'] = $tipoLiquidacion == "liquidacion_ingresos" ? "LIQUIDACIÓN DE INGRESOS INTERNOS" : "LIQUIDACIÓN DE TRANSFERENCIA";
-
-                $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] = $tipoLiquidacion."_$intId";
-                $data['data'] = $request;
-                $this->view->getView($this, "liquidacion-transferencia-pdf", $data);
+                date_default_timezone_set('America/Bogota');
+                $pdf = new LiquidacionPdf(
+                    Issuer::current(Database::mysqli()),
+                    LiquidacionDetail::fromRow($request),
+                    $tipoLiquidacion == "liquidacion_ingresos" ? "Liquidación de ingresos internos" : "Liquidación de transferencia",
+                    Branding::logoPath(),
+                    (string) ($_SESSION['nickusu'] ?? ''),
+                    (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                    [
+                        LiquidacionDetail::ANNULLED => 'assets/img/anulado.png',
+                        LiquidacionDetail::REVERSED => 'assets/img/reversado.png',
+                    ],
+                );
+                $pdf->render()->Output($tipoLiquidacion."_$intId.pdf", 'I');
+                die();
             } else {
                 echo "Error de datos";
             }

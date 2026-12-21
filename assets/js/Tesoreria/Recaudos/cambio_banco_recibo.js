@@ -5,6 +5,7 @@
  * through Modules\Tesoreria\CambioBanco.
  */
 import { exportarPost, formatNumber } from "../../utils/generales.js";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
 const urlControlador = base_url + "/Tesoreria/Recaudos/CambioBancoRecibo";
 const urlBuscar = base_url + "/tesoreria/cambio-banco/recibos-caja/buscar";
@@ -41,9 +42,17 @@ const app = {
             isEditable: false,
             strError: "",
             objForm: { cuenta: "", causa: "" },
+            strGuardado: "",
         };
     },
+    computed: {
+        /** Whether the bank or the reason differ from what was loaded (only when the user can save). */
+        hayCambios() {
+            return this.isEditable && this.objRecibo !== null && huella(this.objForm) !== this.strGuardado;
+        },
+    },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         const pageType = Number(this.$refs.pageType.value);
         if (pageType === 3) {
             this.getSearch(this.intPagina);
@@ -141,6 +150,7 @@ const app = {
                 this.isEditable = objData.puede_guardar;
                 // A receipt collected in cash has no bank yet: the user picks one.
                 this.objForm = { cuenta: objData.recibo.collected_by === "caja" ? "" : objData.recibo.account, causa: "" };
+                this.strGuardado = huella(this.objForm);
             } catch (error) {
                 this.strError = "No se pudo cargar el recibo.";
             } finally {
@@ -148,8 +158,13 @@ const app = {
             }
         },
 
-        goTo(recibo) {
+        async goTo(recibo) {
             if (recibo && Number(recibo) !== Number(this.objRecibo?.number)) {
+                if (!(await confirmarDescartar(this.hayCambios))) {
+                    this.intRecibo = this.objRecibo.number;
+                    return;
+                }
+                permitirSalida();
                 window.location.href = urlVer + Number(recibo);
             }
         },
@@ -200,6 +215,7 @@ const app = {
 
             if (objData.status) {
                 await Swal.fire("Guardado", objData.msg, "success");
+                permitirSalida();
                 window.location.reload();
             } else {
                 Swal.fire("Atención!", objData.msg, "warning");
@@ -222,4 +238,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

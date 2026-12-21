@@ -1,5 +1,8 @@
 <?php headerAdmin($data); ?>
 <?php require __DIR__.'/_modales.php'; ?>
+    <div class="d-flex justify-end align-items-center barra-estado" style="padding: 0 8px;">
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div class="nav-tabs p-1">
         <div class="nav-item" :class="{ active: strTab == 'orden' }" @click="strTab = 'orden'">Orden de pago</div>
         <div class="nav-item" :class="{ active: strTab == 'retenciones' }" @click="strTab = 'retenciones'">Retenciones</div>

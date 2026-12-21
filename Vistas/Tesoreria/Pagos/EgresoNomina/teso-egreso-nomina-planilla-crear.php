@@ -5,7 +5,10 @@
     getModal("modalTerceros",$data);
 ?>
 <input type="hidden" ref="tipoEgreso" value="2">
-<p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+<div class="d-flex justify-between align-items-center" style="margin: 4px 0;">
+    <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+    <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+</div>
 <div class="d-flex">
     <div class="d-flex" :class="selectFormaPago != 'caja' ? 'w-50' : 'w-100'">
         <div class="form-control">

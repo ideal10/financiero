@@ -6,6 +6,7 @@
  * the legacy teso-devolucion-comision-*.php pages did (see
  * docs/es/devolucion-comision.md).
  */
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/pagos/devolucion-comision/";
 const urlVer = urlBase + "ver/";
 
@@ -29,6 +30,7 @@ const app = {
     data() {
         return {
             isLoading: false,
+            intTipoPagina: 0,
 
             // Crear
             strFecha: "",
@@ -64,6 +66,10 @@ const app = {
         };
     },
     computed: {
+        /** Create only: something was chosen or typed (the date starts empty). Ver and buscar have nothing to lose. */
+        hayCambios() {
+            return this.intTipoPagina === 1 && (this.strFecha !== "" || this.objObligacion !== null || this.objCuenta !== null || this.strValor.trim() !== "" || this.strDetalle.trim() !== "");
+        },
         valorNumerico() {
             return parseFloat(String(this.strValor).replace(/,/g, "")) || 0;
         },
@@ -90,6 +96,8 @@ const app = {
     },
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
+        this.intTipoPagina = pageType;
+        protegerSalida(() => this.hayCambios);
         if (pageType === 1) {
             this.getDatosIniciales();
         } else if (pageType === 2) {
@@ -229,6 +237,7 @@ const app = {
             }
             // As on the legacy screen, a saved refund opens in Ver.
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlVer + objData.consecutivo;
         },
 
@@ -320,4 +329,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

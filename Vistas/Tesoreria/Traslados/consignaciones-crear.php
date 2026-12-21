@@ -2,6 +2,9 @@
     headerAdmin($data); 
     getModal("modalCuentasBancarias");
 ?>
+<div class="d-flex align-items-center" style="margin: 4px 0;">
+    <estado-formulario modo="creacion" :cambios="hayCambios" style="margin-left: auto;"></estado-formulario>
+</div>
 <div class="w-100">
     <div class= "d-flex">
         <div class="d-flex">

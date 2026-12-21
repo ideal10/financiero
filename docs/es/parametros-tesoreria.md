@@ -27,6 +27,11 @@ Esta guía describe la pantalla **Parametrización › Parámetros Tesorería**
   cajas. Cada cuenta dice para qué se usa, los buscadores filtran mientras
   se escribe, avisa si hay cambios sin guardar y marca en rojo la caja con
   el problema.
+- **Aviso de cambios sin guardar.** Una etiqueta arriba a la derecha dice
+  "En edición" y se vuelve ámbar ("cambios sin guardar") en cuanto algo difiere de
+  lo guardado; aparece además el botón Descartar cambios. Mientras tanto, el
+  navegador pide confirmar antes de salir de la página (cerrar, recargar, el menú
+  o los botones). Solo se muestra a quien puede guardar.
 - Todo el SQL usa sentencias preparadas, se guarda en una transacción y
   queda en **Administración › Reportes › Auditoría** como "Parámetros de
   tesorería".

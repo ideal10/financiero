@@ -258,3 +258,10 @@ No cambia lo que se guarda ni lo que se busca. Cambia:
   existía). Agenda tampoco, como en las demás pantallas nuevas, ni Nueva
   ventana en Crear (abría una URL vacía). Ver tiene Atrás hacia la
   búsqueda.
+- **Aviso de cambios sin guardar.** En Crear, una etiqueta arriba a la
+  derecha dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+  cuanto se elige o escribe algo que se perdería (recaudado en, cuenta,
+  liquidación, concepto o retenciones; la fecha y la vigencia que vienen por
+  defecto no cuentan). Mientras tanto, el navegador pide confirmar antes de
+  salir de la página. Ver es de solo lectura y no la muestra. El legacy no
+  avisaba.

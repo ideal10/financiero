@@ -291,3 +291,12 @@ No cambia lo que se escribe. Cambia:
   filas `401` que ya existan siguen contando para el número siguiente y
   para saber si un número está usado.
 - **Ver es de solo lectura** salvo la identificación manual.
+- **Aviso de cambios sin guardar.** En Crear, una etiqueta arriba a la
+  derecha dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+  cuanto se elige o escribe algo que se perdería (cuenta, concepto,
+  contribuyente, un valor o líneas agregadas; la fecha y el centro de costo
+  que vienen por defecto no cuentan). En Ver, junto a la identificación
+  manual, dice "En edición" y se vuelve ámbar si el número de comprobante
+  difiere del guardado; cambiar de número con las flechas o escribiéndolo
+  pide confirmar antes de descartarlo. Mientras tanto, el navegador pide
+  confirmar antes de salir de la página. El legacy no avisaba.

@@ -5,7 +5,10 @@
  * accounts.
  */
 ?>
-    <p class="ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+    <div class="d-flex justify-between align-items-center" style="margin: 4px 0;">
+        <p class="ms-2 m-0">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+        <estado-formulario :modo="strCodigo ? 'edicion' : 'creacion'" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div class="d-flex flex-wrap">
         <div v-if="strCodigo" class="form-control w-15">
             <label class="form-label">Código:</label>

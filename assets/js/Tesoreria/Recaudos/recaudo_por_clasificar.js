@@ -8,6 +8,7 @@
  * is the one set up for unclassified collections, the date may not be before
  * the user's lock date, and the manual identification is saved as typed.
  */
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Tesoreria/Recaudos/RecaudoPorClasificar";
 const urlCrear = base_url + "/tesoreria/recaudos/por-clasificar/crear";
 const urlBuscar = base_url + "/tesoreria/recaudos/por-clasificar/buscar";
@@ -77,9 +78,23 @@ const app = {
             strError: "",
             strIdentificar: "porIdentificar",
             strComprobante: "",
+            /** 1 crear, 2 ver, 3 buscar. */
+            intTipoPagina: 0,
+            /** The manual voucher as last loaded or saved. */
+            strGuardado: "",
         };
     },
     computed: {
+        /** Crear: something entered that leaving would lose (date and cost center are defaults). Ver: the manual voucher differs from the saved one. */
+        hayCambios() {
+            if (this.intTipoPagina === 1) {
+                return this.objCuenta.numero !== "" || this.strConcepto.trim() !== "" || this.objTercero.documento.trim() !== "" || this.arrLineas.length > 0 || !["", "0"].includes(this.strValor);
+            }
+            if (this.intTipoPagina === 2) {
+                return this.puedeIdentificar && huella(this.strComprobante) !== this.strGuardado;
+            }
+            return false;
+        },
         totalLineas() {
             return this.arrLineas.reduce((total, linea) => total + Number(linea.value), 0);
         },
@@ -95,6 +110,10 @@ const app = {
     },
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
+        this.intTipoPagina = pageType;
+        if (pageType === 1 || pageType === 2) {
+            protegerSalida(() => this.hayCambios);
+        }
         if (pageType === 1) {
             this.getDatosIniciales();
         } else if (pageType === 2) {
@@ -260,6 +279,7 @@ const app = {
             }
             // As on the legacy screen, a saved collection opens in Ver.
             await Swal.fire({ icon: "success", title: objData.msg, text: "Ingreso No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
+            permitirSalida();
             window.location.href = urlVer + objData.consecutivo;
         },
 
@@ -360,15 +380,21 @@ const app = {
             this.strNumero = objData.recaudo.number;
             this.strIdentificar = objData.recaudo.manual_mode === "pending" ? "porIdentificar" : "identificado";
             this.strComprobante = objData.recaudo.manual_voucher;
+            this.strGuardado = huella(this.strComprobante);
         },
 
         /** Opens another collection: the arrows go to the one before or after, Enter to the number typed. */
-        irA(recaudo) {
+        async irA(recaudo) {
             const numero = String(recaudo ?? "").trim();
             if (numero === "" || numero === String(this.objRecaudo.number)) {
                 this.strNumero = this.objRecaudo.number;
                 return;
             }
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                this.strNumero = this.objRecaudo.number;
+                return;
+            }
+            permitirSalida();
             window.location.href = urlVer + encodeURIComponent(numero);
         },
 
@@ -413,4 +439,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

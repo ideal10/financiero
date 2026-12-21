@@ -4,6 +4,7 @@
  * app/Http/Controllers/Tesoreria/Pagos/EgresosController.php, which reads
  * and saves it through Modules\Tesoreria\Egreso (see docs/es/egresos.md).
  */
+import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/pagos/egresos/";
 const urlVer = urlBase + "ver/";
 
@@ -24,6 +25,7 @@ const app = {
     data() {
         return {
             isLoading: false,
+            intTipoPagina: 0,
 
             // Crear
             strFecha: fechaLocal(hoy),
@@ -60,9 +62,24 @@ const app = {
             isReversion: false,
             strFechaReversion: "",
             strDescripcion: "",
+            strGuardado: "",
         };
     },
     computed: {
+        /** Editable values of the disbursement being edited (date and concept). */
+        huellaEgreso() {
+            return huella({ fecha: this.strFecha, concepto: this.strConcepto });
+        },
+        /**
+         * Create: the user chose an order or wrote something (the default date does not count).
+         * Edit: date or concept differ from the last load or save. Ver and buscar have nothing to lose.
+         */
+        hayCambios() {
+            if (this.intTipoPagina === 1) {
+                return this.strOrden.trim() !== "" || this.objOrden !== null || this.strConcepto.trim() !== "" || this.strTipoPago !== "" || this.strDocumento.trim() !== "" || this.strMedio !== "" || this.objCuenta !== null;
+            }
+            return this.intTipoPagina === 4 && this.strGuardado !== "" && this.huellaEgreso !== this.strGuardado;
+        },
         cuentasFiltradas() {
             const buscar = this.strBuscarModal.trim().toLowerCase();
             return this.arrCuentas.filter((e) => buscar === "" || [e.number, e.bank, e.account, e.name].some((v) => String(v).toLowerCase().includes(buscar)));
@@ -80,6 +97,8 @@ const app = {
     },
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
+        this.intTipoPagina = pageType;
+        protegerSalida(() => this.hayCambios);
         if (pageType === 1) {
             this.getDatosIniciales();
         } else if (pageType === 2 || pageType === 4) {
@@ -258,6 +277,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlVer + objData.consecutivo;
         },
 
@@ -328,6 +348,7 @@ const app = {
             this.strFecha = objData.egreso.date;
             this.strConcepto = objData.egreso.concept;
             this.strFechaReversion = objData.hoy;
+            this.strGuardado = this.huellaEgreso;
         },
 
         /** Opens another disbursement: the arrows go to the one before or after, Enter to the number typed. */
@@ -392,6 +413,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlVer + objData.consecutivo;
         },
 
@@ -403,4 +425,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

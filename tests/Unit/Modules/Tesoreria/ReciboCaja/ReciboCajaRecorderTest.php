@@ -34,6 +34,9 @@ final class ReciboCajaRecorderTest extends TestCase
         $con = $this->database();
         $this->otherCollection($con);
 
+        // The AUTO_INCREMENT runs ahead of MAX + 1: the row still takes MAX + 1.
+        $con->query('ALTER TABLE tesoreciboscaja AUTO_INCREMENT = 30');
+
         $number = $this->record($con, $this->receipt('3', '40'));
 
         // The number is the highest plus one, read before the receipt is inserted.
@@ -234,26 +237,31 @@ final class ReciboCajaRecorderTest extends TestCase
     {
         $con = $this->database();
         $this->industryAndCommerce($con);
-        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (20, 5, '2026-01-01', 'X', 0, 0, 0, 0, '1')");
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (8, 5, '2026-01-01', 'X', 0, 0, 0, 0, '1')");
 
-        $this->expectException(InvalidReciboCaja::class);
+        try {
+            $this->record($con, $this->receipt('2', '50'));
+            $this->fail('A receipt whose number has an active voucher was saved.');
+        } catch (InvalidReciboCaja) {
+        }
 
-        $this->record($con, $this->receipt('2', '50', screenNumber: '20'));
+        $this->assertSame([], $this->rows($con, "SELECT * FROM tesoreciboscaja WHERE tipo = '2'"));
     }
 
-    public function test_an_industry_receipt_takes_the_screen_number_and_marks_every_installment_with_its_voucher(): void
+    public function test_an_industry_receipt_takes_the_highest_number_plus_one_and_marks_every_installment_with_its_voucher(): void
     {
         $con = $this->database();
         $this->industryAndCommerce($con);
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 2, 'id_comp' => 0, 'id_recaudo' => 50, 'tipo' => '2', 'estado' => 'S']);
+        // The AUTO_INCREMENT runs ahead of MAX + 1: the row, the voucher and the detail still take MAX + 1.
+        $con->query('ALTER TABLE tesoreciboscaja AUTO_INCREMENT = 30');
 
-        $number = $this->record($con, $this->receipt('2', '50', screenNumber: '20'));
+        $number = $this->record($con, $this->receipt('2', '50'));
 
-        $this->assertSame(20, $number);
-        // The receipt row takes the next id of the table, the voucher and the detail the screen number.
+        $this->assertSame(8, $number);
         $this->assertSame([['2', '1'], ['8', '1']], $this->rows($con, "SELECT id_recibos, id_comp FROM tesoreciboscaja WHERE tipo = '2' ORDER BY id_recibos"));
-        $this->assertSame([['20']], $this->rows($con, 'SELECT numerotipo FROM comprobante_cab'));
-        $this->assertSame([['20', '01', '500']], $this->rows($con, 'SELECT id_recibos, ingreso, valor FROM tesoreciboscaja_det'));
+        $this->assertSame([['8']], $this->rows($con, 'SELECT numerotipo FROM comprobante_cab'));
+        $this->assertSame([['8', '01', '500']], $this->rows($con, 'SELECT id_recibos, ingreso, valor FROM tesoreciboscaja_det'));
         $this->assertSame([['S', '1']], $this->rows($con, 'SELECT estado, pagos FROM tesoindustria'));
     }
 

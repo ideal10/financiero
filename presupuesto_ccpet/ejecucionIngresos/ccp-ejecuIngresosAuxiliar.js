@@ -141,7 +141,7 @@ var app = new Vue({
                     break;
 
                     case 'Recaudos Anteriores':
-                        var x = "teso-verReservas-ccpet.php?is="+auxiliar[2];
+                        var x = "tesoreria/recaudos/reservas/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

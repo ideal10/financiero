@@ -154,3 +154,8 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   y recuerda los filtros al volver desde el ver.
 - **Navegación:** las flechas pasan al recaudo anterior o siguiente que existe, no
   al número ±1.
+- **Aviso de cambios sin guardar:** una etiqueta arriba del ver dice "En edición" y se
+  vuelve ámbar ("cambios sin guardar") cuando se cambia la cuenta bancaria o se escribe la
+  causa. Mientras tanto, el navegador pide confirmar antes de salir de la página, y
+  las flechas o el número para pasar a otro recaudo piden confirmar si se perderían los
+  cambios. El legacy no avisaba.

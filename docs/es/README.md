@@ -91,6 +91,8 @@ antes de cambiar la pantalla.
 [retenciones-pago.md](retenciones-pago.md),
 [egresos.md](egresos.md),
 [notas-bancarias.md](notas-bancarias.md),
+[recaudo-transferencia-sgr.md](recaudo-transferencia-sgr.md),
+[reservas.md](reservas.md),
 [parametros-tesoreria.md](parametros-tesoreria.md),
 [terceros.md](terceros.md).
 

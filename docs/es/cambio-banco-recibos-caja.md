@@ -162,3 +162,8 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   al número ±1.
 - **Código muerto que no se trasladó:** el botón "Agenda" y las librerías de
   Excel que la página cargaba sin usar.
+- **Aviso de cambios sin guardar:** una etiqueta arriba del ver dice "En edición" y se
+  vuelve ámbar ("cambios sin guardar") cuando se cambia la cuenta bancaria o se escribe la
+  causa. Mientras tanto, el navegador pide confirmar antes de salir de la página, y
+  las flechas o el número para pasar a otro recibo piden confirmar si se perderían los
+  cambios. El legacy no avisaba.

@@ -155,5 +155,10 @@ Errores corregidos a propósito, cada uno con su prueba:
   auditoría). La cuenta bancaria se cambia en Cambio de banco de egresos.
 - Nuevo: Editar, PDF desde la base (antes desde el formulario), el valor del
   Excel es el pagado (antes el de la orden), filtro y auditoría de editar.
+- Nuevo: aviso de cambios sin guardar. Una etiqueta sobre el título dice "En
+  creación" (Crear) o "En edición" (Editar) y se vuelve ámbar ("cambios sin
+  guardar") cuando se elige una orden o se escribe algo que se perdería, o
+  cuando la fecha o el concepto difieren de lo guardado. El navegador pide
+  confirmar antes de salir de la página. El legacy no avisaba.
 
 Las pantallas no se probaron en el navegador.

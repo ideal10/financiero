@@ -2143,6 +2143,47 @@ li.is-selected > .menu-search-star svg,
 }
 
 /*
+ * The status of a saved document on its Ver screen, at the top right where
+ * Crear shows <estado-formulario>, with the same pill: green while active,
+ * red when annulled, gray when reversed (the S, N and R of the legacy
+ * tables).
+ */
+.estado-documento{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    background: #e6f4ea;
+    color: #137333;
+    border-color: #a8dab5;
+}
+.estado-documento--N{
+    background: #fdecea;
+    color: #b3261e;
+    border-color: #f3b4ae;
+}
+.estado-documento--R{
+    background: #f1f3f4;
+    color: #5f6368;
+    border-color: #d5d8db;
+}
+.estado-documento__punto{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.estado-documento__nota{
+    font-weight: 400;
+}
+
+/*
  * Vue forms whose body scrolls on its own (.page-scroll-body, as in
  * Registro de contratos): the box fills the window below the toolbar, the
  * page title and the tabs above the body stay in place, and only the body

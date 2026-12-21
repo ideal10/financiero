@@ -9,6 +9,7 @@
  * and the withholdings, and the VAT of the lines may come from the settlement
  * chosen before (see ReceiptCatalog::settlement()).
  */
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Tesoreria/Recaudos/IngresoBienesServicios";
 const urlCrear = base_url + "/tesoreria/recaudos/bienes-servicios/crear";
 const urlBuscar = base_url + "/tesoreria/recaudos/bienes-servicios/buscar";
@@ -81,6 +82,10 @@ const app = {
         };
     },
     computed: {
+        /** Crear only: something chosen or typed that leaving would lose (the date and the vigencia are defaults). */
+        hayCambios() {
+            return this.strModo !== "" || this.objCuenta.numero.trim() !== "" || this.strLiquidacion !== "" || this.strConcepto.trim() !== "" || this.arrRetenciones.length > 0;
+        },
         totalLineas() {
             return this.objLiquidacion.lines.reduce((total, linea) => total + Number(linea.total), 0);
         },
@@ -94,6 +99,7 @@ const app = {
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
         if (pageType === 1) {
+            protegerSalida(() => this.hayCambios);
             this.getDatosIniciales();
         } else if (pageType === 2) {
             this.getDatos(this.$refs.intConsecutivo.value);
@@ -278,6 +284,7 @@ const app = {
             }
             // As on the legacy screen, a saved receipt opens a new one.
             await Swal.fire({ icon: "success", title: objData.msg, text: "Recibo No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
+            permitirSalida();
             window.location.href = urlCrear;
         },
 
@@ -380,4 +387,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

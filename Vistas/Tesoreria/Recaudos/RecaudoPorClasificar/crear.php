@@ -1,5 +1,8 @@
 <?php headerAdmin($data); ?>
 <?php require __DIR__.'/_modales.php'; ?>
+    <div class="d-flex justify-end align-items-center barra-estado" style="padding: 0 8px;">
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Número ingreso:</label>

@@ -1,5 +1,6 @@
 import { formatNumber, viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
 const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
 const { reactive } = window.Vue;
@@ -37,7 +38,14 @@ const app = ({
             fechaBloqueo: '',
         };
     },
+    computed: {
+        /** Whether the user has filled something that leaving the page would lose. */
+        hayCambios() {
+            return this.cabecera.fecha_reversion !== "" || this.cabecera.consecutivo_liquidacion !== "" || this.cabecera.concepto_reversion.trim() !== "";
+        },
+    },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         const intPageVal = this.$refs.pageType.value;
         if (intPageVal == 3) {
             //Funcion buscar
@@ -146,6 +154,7 @@ const app = ({
                         Swal.fire("Guardado", objData.msg, "success");
 
                         setTimeout(() => {
+                            permitirSalida();
                             window.location.reload();
                         }, 1500);
                     } else {
@@ -219,4 +228,5 @@ const app = ({
 const App = Vue.createApp(app);
 App.config.globalProperties.formatNumber = viewFormatNumber;
 App.config.globalProperties.formatFecha = formatFecha;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

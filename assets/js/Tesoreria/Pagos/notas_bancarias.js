@@ -5,6 +5,7 @@
  * reads and saves it through Modules\Tesoreria\NotaBancaria as the legacy
  * teso-*notasbancarias_new.php pages did (see docs/es/notas-bancarias.md).
  */
+import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/pagos/notas-bancarias/";
 
 /** Two decimals and comma thousands, as number_format() showed the amounts. */
@@ -20,6 +21,8 @@ const app = {
     data() {
         return {
             isLoading: false,
+            intTipoPagina: 0,
+            strGuardado: "",
 
             // Crear y editar
             strFecha: fechaLocal(hoy),
@@ -53,6 +56,20 @@ const app = {
         };
     },
     computed: {
+        /** Values the user can save in a bank note: date, concept and lines. */
+        huellaNota() {
+            return huella({ fecha: this.strFecha, concepto: this.strConcepto, lineas: this.arrLineas.map((linea) => [linea.centro_costo, linea.documento, linea.cuenta_bancaria, linea.gasto, linea.valor]) });
+        },
+        /**
+         * Create: the user wrote a concept, filled the line being added or added lines (the default
+         * date, type and cost center do not count). Edit: differs from the last load or save.
+         */
+        hayCambios() {
+            if (this.intTipoPagina === 1) {
+                return this.strConcepto.trim() !== "" || this.arrLineas.length > 0 || this.objLinea.documento.trim() !== "" || this.objLinea.cuenta_bancaria.trim() !== "" || this.objLinea.gasto !== "" || String(this.objLinea.valor) !== "";
+            }
+            return this.intTipoPagina === 4 && this.strGuardado !== "" && this.huellaNota !== this.strGuardado;
+        },
         total() {
             return this.arrLineas.reduce((suma, linea) => suma + Number(linea.valor), 0);
         },
@@ -75,6 +92,8 @@ const app = {
     },
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
+        this.intTipoPagina = pageType;
+        protegerSalida(() => this.hayCambios);
         if (pageType === 1) {
             this.getDatosIniciales();
         } else if (pageType === 2) {
@@ -274,6 +293,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlBase + "ver/" + objData.consecutivo;
         },
 
@@ -289,6 +309,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlBase + "ver/" + objData.consecutivo;
         },
 
@@ -406,6 +427,7 @@ const app = {
                 gasto_nombre: linea.charge_name,
                 valor: linea.value,
             }));
+            this.strGuardado = this.huellaNota;
             this.objLinea.centro_costo = this.arrCentros.length ? this.arrCentros[0].code : "";
             this.getGastos();
         },
@@ -427,4 +449,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

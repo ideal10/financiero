@@ -84,6 +84,9 @@
             <div v-if="puedeIdentificar" class="form-control justify-end" style="width: auto;">
                 <button type="button" class="btn btn-primary" @click="guardarIdentificacion()">Guardar identificación manual</button>
             </div>
+            <div v-if="objRecaudo.manual_mode != 'locked'" class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
+                <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+            </div>
         </div>
         <h2 class="titulos m-0 mt-2">Detalle ingresos sin identificar<span v-if="objRecaudo.lines.length">: {{ objRecaudo.lines.length }} {{ objRecaudo.lines.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>
         <div class="table-responsive" style="height: auto">

@@ -1,6 +1,9 @@
 <?php headerAdmin($data); ?>
     <p v-if="strError" class="text-center fw-normal">{{ strError }}</p>
     <div v-if="objEgreso">
+        <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+        </div>
         <h2 class="titulos m-0">Egreso {{ objEgreso.number }}</h2>
         <div class="d-flex flex-wrap">
             <div class="form-control w-15">

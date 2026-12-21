@@ -122,5 +122,10 @@ Errores del legacy corregidos a propósito, cada uno con su prueba:
 - Nuevo: Ver, PDF, Excel, filtro por estado, auditoría también en `auditoria`.
   Un código digitado busca la cuenta o fuente exacta (el legacy tomaba la
   primera que empezara por lo digitado).
+- **Aviso de cambios sin guardar**: una etiqueta junto a la nota de campos
+  obligatorios dice "En creación" o "En edición" y se vuelve ámbar ("cambios sin
+  guardar") cuando se escribe algo que se perdería (en Editar, cuando el formulario
+  difiere de lo cargado). Mientras tanto, el navegador pide confirmar antes de salir
+  de la página. El legacy no avisaba.
 
 Las pantallas no se probaron en el navegador.

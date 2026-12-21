@@ -1,8 +1,12 @@
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+// This screen runs on Vue 2: the badge is registered globally before the instance is created.
+Vue.component("estado-formulario", EstadoFormulario);
 var app = new Vue({
     el:"#myapp",
     data() {
         return {
             isLoading:false,
+            intTipoPagina:0,
             isModalNominasAprobadas:false,
             isModalCuentasBancarias:false,
             isModalTercero:false,
@@ -67,6 +71,8 @@ var app = new Vue({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         this.intTipoEgreso = this.$refs.tipoEgreso.value;
+        this.intTipoPagina = Number(intPageVal);
+        protegerSalida(() => this.hayCambios);
         if(intPageVal == 2){
             this.getDatos();
         }else if(intPageVal == 3){
@@ -74,6 +80,15 @@ var app = new Vue({
         }else{
 
         }
+    },
+    computed: {
+        /**
+         * Create only: an approved payroll, bank account, third party or transfer number was entered
+         * (the default date, payment form and medium do not count). View and search have nothing to lose.
+         */
+        hayCambios:function(){
+            return this.intTipoPagina == 1 && (String(this.objNomina.id).trim() != "" || String(this.objBanco.cuenta_banco).trim() != "" || String(this.objTercero.cedulanit).trim() != "" || String(this.strTransferencia).trim() != "");
+        },
     },
     methods: {
         save:async function(){
@@ -128,6 +143,7 @@ var app = new Vue({
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.intConsecutivo == 0){
+                            permitirSalida();
                             setTimeout(function(){
                                 window.location.href=app.objRutas[app.intTipoEgreso]+objData.id;
                             },1500);
