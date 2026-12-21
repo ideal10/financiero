@@ -8,9 +8,9 @@ if(!empty($arrData)){
     $request = configBasica();
     $strNit = $request['nit'];
     $strRazon = $request['razonsocial'];
-    $arrArea = $filtrosNombres['area'] != "undefined" ? json_decode($_POST['area'],true) : [];
-    $arrDependencia = $filtrosNombres['dependencia'] != "undefined" ? json_decode($filtrosNombres['dependencia'],true) : [];
-    $arrTipo = $filtrosNombres['tipo'] != "undefined" ? json_decode($filtrosNombres['tipo'],true) : [];
+    $arrArea = isset($filtrosNombres['area']) && $filtrosNombres['area'] != "undefined" ? json_decode($filtrosNombres['area'],true) : [];
+    $arrDependencia = isset($filtrosNombres['dependencia']) && $filtrosNombres['dependencia'] != "undefined" ? json_decode($filtrosNombres['dependencia'],true) : [];
+    $arrTipo = isset($filtrosNombres['tipo']) && $filtrosNombres['tipo'] != "undefined" ? json_decode($filtrosNombres['tipo'],true) : [];
     $strVigencia = $filtrosNombres['vigencia'] != "" ? strClean($filtrosNombres['vigencia']) : "Todas";
     $arrFechaInicial = explode("-",$filtros['fecha_inicial']);
     $arrFechaFinal = explode("-",$filtros['fecha_final']);
@@ -185,7 +185,7 @@ if(!empty($arrData)){
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$row", $data['rp'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$row", $data['rubro'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("C$row", $data['descripcion'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("C$row", $data['descripcion'] ?? $data['nombre_rubro'] ?? '', PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$row", $data['cdp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("F$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
