@@ -76,6 +76,38 @@ final class RoutingTest extends TestCase
         'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasUtiles.php',
     ];
 
+    /**
+     * URL de páginas legacy borradas que ahora redirigen a la ruta de la
+     * pantalla reescrita: URL => destino. La opción del menú conserva la URL
+     * vieja y llega por la redirección, como plan-creaSolicitudCdp.
+     */
+    private const array MOVED = [
+        'ccp-capturapresupuestoinicial' => 'presupuesto/procesos/presupuesto-inicial/menu',
+        'ccp-ejecucionpresupuestal-vue' => 'presupuesto/reportes/ejecuciones/gastos-general',
+        'ccp-ejecucionpresupuestal-inv' => 'presupuesto/reportes/ejecuciones/inversion',
+    ];
+
+    /**
+     * Pantallas reescritas en un controlador nuevo: la URL llega ahora a la
+     * clase y al método nuevos, con la misma opción de menú y los mismos
+     * argumentos. Clase::método antes => Clase::método ahora.
+     */
+    private const array REWRITTEN = [
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::crear',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::ver' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::ver',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionesController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionPresupuestal\\ModificacionPresupuestalController::crear',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionesController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionPresupuestal\\ModificacionPresupuestalController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionesController::pdf' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionPresupuestal\\ModificacionPresupuestalController::pdf',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionesController::excel' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ModificacionPresupuestal\\ModificacionPresupuestalController::excel',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\CrearRubrosController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\CreacionRubros\\CreacionRubrosController::crear',
+        'App\\Http\\Controllers\\Presupuesto\\Herramientas\\SeleccionCuentasGastosController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Herramientas\\SeleccionCuentas\\SeleccionCuentasGastosController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Herramientas\\SeleccionCuentasIngresosController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Herramientas\\SeleccionCuentas\\SeleccionCuentasIngresosController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\IngresosInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\IngresosInicialController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\GastosInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\GastosInicialController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\InversionInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\InversionInicialController::buscar',
+    ];
+
     #[RunInSeparateProcess]
     public function test_every_recorded_url_resolves_as_before_or_differs_by_a_fixed_quirk(): void
     {
@@ -152,7 +184,16 @@ final class RoutingTest extends TestCase
             && $now['outcome'] === 'controller' && ! $now['named'] && $now['class'] === $before['class']
             && ($before['permisos'] === null || $before['permisos'] === $now['permisos']);
 
+        $rewritten = $before['outcome'] === 'controller' && $now['outcome'] === 'controller'
+            && (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? null) === $now['class'].'::'.$now['method']
+            && $now['args'] === $before['args'] && ($now['permisos'] === $before['permisos'] || $before['permisos'] === null);
+
         return match (true) {
+            // Una página legacy borrada redirige a su pantalla reescrita (ver MOVED).
+            $now['outcome'] === 'redirect' && (self::MOVED[$url] ?? null) === $now['redirect'] => 'legacy page redirects to its rewritten screen',
+            // Una pantalla reescrita en un controlador nuevo (ver REWRITTEN); si antes
+            // no resolvía opción de menú, ahora nombra la del controlador.
+            $rewritten => 'screen rewritten in a new controller',
             // `…/crear/` with a trailing slash resolved apart from `…/crear`.
             $withoutSlash !== null && $now === $withoutSlash => 'trailing slash is ignored',
             // The same action under the renamed path of its menu option.

@@ -32,6 +32,34 @@ final class ModificacionPresupuestalPdfTest extends TestCase
         $this->assertGreaterThan(2, $pdf->getNumPages());
     }
 
+    public function test_the_reason_for_unbalanced_sources_goes_under_the_source_control(): void
+    {
+        $text = function (string $justification, bool $balanced): string {
+            $base = $this->modification(ModificacionPresupuestal::TRANSFER, $balanced ? 2 : 1, 2);
+            $modification = new ModificacionPresupuestal(
+                $base->title,
+                $base->number,
+                $base->date,
+                $base->fiscalYear,
+                $base->kind,
+                $base->administrativeAct,
+                $base->amount,
+                $base->lines,
+                $base->signatories,
+                $justification,
+            );
+            $pdf = $this->pdf($modification);
+            $pdf->setCompression(false);
+
+            return $pdf->render()->Output('', 'S');
+        };
+
+        $this->assertStringContainsString('Lo ordena el acuerdo', $text('Lo ordena el acuerdo', balanced: false));
+        $this->assertStringContainsString('(DESCUADRADAS)', $text('Lo ordena el acuerdo', balanced: false));
+        $this->assertStringNotContainsString('(DESCUADRADAS)', $text('', balanced: false));
+        $this->assertStringNotContainsString('(DESCUADRADAS)', $text('Lo ordena el acuerdo', balanced: true), 'Si las fuentes ya cuadran no se muestra.');
+    }
+
     public function test_it_renders_without_lines_signatures_logo_or_contact_details(): void
     {
         $modification = new ModificacionPresupuestal('', '', '', '', ModificacionPresupuestal::REDUCTION, '', 0.0, []);

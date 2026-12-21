@@ -87,7 +87,7 @@ const app = ({
             form.method ="post";
             form.target="_blank";
             if(type=="excel"){
-                urlExport = base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/excelBuscar"
+                // urlExport = base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/excelBuscar"
             }else if(type=="pdf"){
                 // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
             }
