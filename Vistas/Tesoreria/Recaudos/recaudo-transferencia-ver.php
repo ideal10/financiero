@@ -9,80 +9,70 @@
     <estado-formulario modo="edicion" :cambios="hayCambios" v-if="objForm.estado == 'S'"></estado-formulario>
 </div>
 <div class="d-flex">
-    <div class="d-flex w-50">
-        <div class="form-control">
-            <label class="form-label" for="">Código:</label>
-            <div class="d-flex">
-                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                <input type="text" style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
-                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
-            </div>
+    <div class="form-control w-15">
+        <label class="form-label" for="">Código:</label>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+            <input type="text" style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
         </div>
-        <div class="form-control w-25">
-            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="objForm.fecha">
-        </div>
-        <div class="form-control">
-            <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input type="text" :value="objForm.liquidacion.codigo" disabled>
-                <app-button class="btn btn-primary" @click="view(objForm.liquidacion.codigo,'liquidacion_transferencia')">Ver</app-button>
-            </div>
-        </div>
-        <div class="form-control">
-            <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.forma">
-                <option value="banco">Banco</option>
-                <option value="caja" v-if="tipoRecaudo=='ingresos'">Caja</option>
-            </select>
-            <select v-else v-model="objForm.forma">
-                <option value="banco">Medio de pago</option>
-            </select>
-        </div>
-        
     </div>
-    <div class="d-flex w-50" >
-        <div class="form-control" v-if="objForm.forma=='banco'">
-            <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input type="text" class="bg-warning cursor-pointer w-25" v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
-                <input type="text" class="bg-warning cursor-pointer w-25" v-else v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'medios_pago')">
-                <input type="text" :value="objForm.banco.nombre" disabled>
-            </div>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta" :key="index">{{data}}</li></ul>
+    <div class="form-control w-15">
+        <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+        <input type="date" v-model="objForm.fecha">
+    </div>
+    <div class="form-control w-15">
+        <label class="form-label text-nowrap">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="text-center" :value="objForm.liquidacion.codigo" disabled>
+            <app-button class="btn btn-primary" @click="view(objForm.liquidacion.codigo,'liquidacion_transferencia')">Ver</app-button>
         </div>
-        <div class="form-control" v-if="objForm.forma=='caja'">
-            <label class="form-label">Caja <span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input type="text" class="w-25" :value="objForm.caja.cuenta" disabled>
-                <input type="text" :value="objForm.caja.nombre" disabled>
-            </div>
+    </div>
+    <div class="form-control w-10">
+        <label class="form-label">Estado:</label>
+        <div class="d-flex align-items-center" style="height: 1.8rem;">
+            <span class="badge" :class="objForm.estado == 'S' ? 'badge-success' : 'badge-danger'">{{objForm.estado == 'S' ? 'Activo' : 'Anulado'}}</span>
         </div>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.caja" :key="index">{{data}}</li></ul>
-        <div class="form-control w-25">
-            <label class="form-label">Estado:</label>
-            <div>
-                <span class="badge" :class="objForm.estado == 'S' ? 'badge-success' : 'badge-danger'">{{objForm.estado == 'S' ? 'Activo' : 'Anulado'}}</span>
-            </div>
+    </div>
+    <div class="form-control w-fill">
+        <label class="form-label">Contribuyente:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25 me-1" :value="objForm.liquidacion.tercero" disabled>
+            <input type="text" :value="objForm.liquidacion.nombre" :title="objForm.liquidacion.nombre" disabled>
         </div>
     </div>
 </div>
-
 <div class="d-flex">
-    <div class="d-flex w-50">
-        <div class="form-control ">
-            <label class="form-label">Total :</label>
-            <input type="text" :value="objForm.liquidacion.valortotal ? $formatNumber(objForm.liquidacion.valortotal) : ''" disabled>
-        </div>
+    <div class="form-control w-15">
+        <label class="form-label text-nowrap">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
+        <select v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.forma">
+            <option value="banco">Banco</option>
+            <option value="caja" v-if="tipoRecaudo=='ingresos'">Caja</option>
+        </select>
+        <select v-else v-model="objForm.forma">
+            <option value="banco">Medio de pago</option>
+        </select>
     </div>
-    <div class="d-flex w-50">
-        <div class="form-control">
-            <label class="form-label">Contribuyente:</label>
-            <div class="d-flex">
-                <input type="text" class="w-25" :value="objForm.liquidacion.tercero" disabled>
-                <input type="text" :value="objForm.liquidacion.nombre" disabled>
-            </div>
+    <div class="form-control w-fill" v-if="objForm.forma=='banco'">
+        <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="bg-warning cursor-pointer w-25 me-1" v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
+            <input type="text" class="bg-warning cursor-pointer w-25 me-1" v-else v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'medios_pago')">
+            <input type="text" :value="objForm.banco.nombre" :title="objForm.banco.nombre" disabled>
         </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta" :key="index">{{data}}</li></ul>
+    </div>
+    <div class="form-control w-fill" v-if="objForm.forma=='caja'">
+        <label class="form-label">Caja <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25 me-1" :value="objForm.caja.cuenta" disabled>
+            <input type="text" :value="objForm.caja.nombre" disabled>
+        </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.caja" :key="index">{{data}}</li></ul>
+    </div>
+    <div class="form-control w-25">
+        <label class="form-label">Total:</label>
+        <input type="text" class="text-right" :value="objForm.liquidacion.valortotal ? $formatNumber(objForm.liquidacion.valortotal) : ''" disabled>
     </div>
 </div>
 

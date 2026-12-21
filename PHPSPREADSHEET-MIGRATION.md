@@ -331,7 +331,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `teso-notasBancariasExcel.php`
 - [x] `teso-pagonominaexcel.php`
 - [x] `teso-recaudoterceroexcel.php`
-- [x] `teso-recaudotransferenciaexcel.php`
+- [x] `teso-recaudotransferenciaexcel.php` (eliminado: el Excel de `tesoreria/recaudos/transferencia/buscar` lo arma `RecaudoTransferenciaSpreadsheet`)
 - [x] `teso-recibodecajaexcel.php`
 - [x] `teso-reporegresoscsv.php`
 - [x] `teso-reportecodigoingresoxls.php`

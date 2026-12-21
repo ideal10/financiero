@@ -492,7 +492,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = (($__r = mysqli_query($this->linkbd, $sql)) ? ($__r->fetch_assoc() ?? []) : []);
                     $estado = "";
-                    $url = "teso-editarecaudotransferencia.php?idrecaudo=".$e['idrecibo'];
+                    $url = "tesoreria/recaudos/transferencia/ver/".$e['idrecibo'];
                     $reflejar = "ccp-recaudotransferencia-reflejar.php?idrecaudo=".$e['idrecibo'];
                     array_push($arrData,[
                         "reflejar"=>$reflejar,

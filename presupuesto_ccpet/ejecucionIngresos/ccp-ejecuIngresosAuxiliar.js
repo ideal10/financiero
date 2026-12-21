@@ -165,7 +165,7 @@ var app = new Vue({
                     break;
 
                     case 'Recaudos Transferencias':
-                        var x = "teso-editarecaudotransferencia.php?idrecaudo="+auxiliar[2];
+                        var x = "tesoreria/recaudos/transferencia/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

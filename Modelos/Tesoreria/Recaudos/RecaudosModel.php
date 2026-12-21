@@ -1,6 +1,5 @@
 <?php
 class RecaudosModel extends Mysql {
-    private $intConsecutivo;
     private $strConcepto;
     private $floatTotal;
     private $strFecha;
@@ -49,11 +48,10 @@ class RecaudosModel extends Mysql {
      * insertReciboDet() opens it under the receipt's own number, adds its
      * lines and writes it.
      */
-    public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo,$tipoComprobante){
+    public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,$tipoComprobante){
         $this->strFecha = $strFecha;
         $this->strConcepto = $strConcepto;
         $this->floatTotal = $floatTotal;
-        $this->intConsecutivo = $intConsecutivo;
         $this->intComp = $this->arrTipoComprobante[$tipoComprobante]["comprobante"];
         $this->blnVoucherPending = true;
 
@@ -161,7 +159,10 @@ class RecaudosModel extends Mysql {
         $this->delete("DELETE FROM {$arrComprobante['detalle']} WHERE {$arrComprobante['columna_consecutivo']} = ?",[$intConsecutivo]);
         foreach ($arrData as $data) {
             $centroCosto = getCentroCosto($data['codigo_cc'])["id_cc"];
-            $arrIngreso = getIngresosDet($data['codigo_ingreso']);
+            // A transfer collection takes only the latest vigencia's lines of the concept (see IngresoPresupuestoQuery).
+            $arrIngreso = $tipoComprobante == "transferencia"
+                ? (new \Modules\Tesoreria\RecaudoTransferencia\IngresoPresupuestoQuery(\App\Database::connection()))->latestVigenciaLines($data['codigo_ingreso'])
+                : getIngresosDet($data['codigo_ingreso']);
             $valorPtto = $data['valor'];
 
             foreach ($arrIngreso as $ingreso) {
@@ -183,7 +184,10 @@ class RecaudosModel extends Mysql {
                 }
             }
 
-            $arrConcepto = getConceptoDet($arrIngreso[0]['concepto'],4,"C",$centroCosto);
+            // The transfer voucher takes the accounts in force on the document date; getConceptoDet() always takes the newest ones.
+            $arrConcepto = $tipoComprobante == "transferencia"
+                ? (new \Modules\Tesoreria\RecaudoTransferencia\ConceptoCuentaQuery(\App\Database::connection()))->inForceOn((string) $arrIngreso[0]['concepto'],4,"C",(string) $centroCosto,$strFecha)
+                : getConceptoDet($arrIngreso[0]['concepto'],4,"C",$centroCosto);
             foreach($arrConcepto as $concepto){
                 if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
                     $debito = 0;
@@ -265,7 +269,7 @@ class RecaudosModel extends Mysql {
                 cuentacaja=?,
                 cuentabanco=?,
                 valor=?,
-                mediopago =? WHERE id_recibos = ?";
+                mediopago =? WHERE id_recibos = ? AND tipo_mov = '101'";
     
             $arrValues = [
                 $data["fecha"],
@@ -285,7 +289,7 @@ class RecaudosModel extends Mysql {
                 ncuentaban=?, 
                 valortotal=?
                 WHERE 
-                    id_recaudo = ?";
+                    id_recaudo = ? AND tipo_mov = '101'";
 
             $arrValues = [
                 $data["fecha"],
@@ -425,6 +429,7 @@ class RecaudosModel extends Mysql {
 
         $strFechaInicial = $data['fecha_inicial'];
         $strFechaFinal = $data['fecha_final'];
+        $strBuscar = "";
         $strCodigo = "";
         $strLiquidacion = "";
         $strDocumento = "";
@@ -448,6 +453,7 @@ class RecaudosModel extends Mysql {
         tsr.concepto,
         tsr.{$arrComprobante['columna_valor']} as valor,
         tsr.tercero,
+        tsr.medio_pago,
         tr.estado
         FROM {$arrComprobante['cabecera']} tr
         INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
@@ -513,7 +519,7 @@ class RecaudosModel extends Mysql {
         tr.{$arrComprobante['columna_cuenta_bancaria']} as cuenta_bancaria
         FROM {$arrComprobante['cabecera']} tr
         INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
-        WHERE tr.{$arrComprobante['columna_consecutivo']} = ?";
+        WHERE tr.{$arrComprobante['columna_consecutivo']} = ? AND tr.tipo_mov = '101'";
 
         $request = $this->select($sql,[$id]);
         if(!empty($request)){
@@ -576,10 +582,10 @@ class RecaudosModel extends Mysql {
 
         $sql = "SELECT {$arrComprobante['columna_liquidacion']}  as id_recaudo
         FROM {$arrComprobante['cabecera']} 
-        WHERE {$arrComprobante['columna_consecutivo']}  = ?";
+        WHERE {$arrComprobante['columna_consecutivo']}  = ? AND tipo_mov = '101'";
         $request = $this->select($sql,[$id]);
 
-        $sql = "UPDATE {$arrComprobante['cabecera']} SET estado = ? WHERE {$arrComprobante['columna_consecutivo']} = ?";
+        $sql = "UPDATE {$arrComprobante['cabecera']} SET estado = ? WHERE {$arrComprobante['columna_consecutivo']} = ? AND tipo_mov = '101'";
         $return = $this->update($sql,["N",$id]);
 
         $con = \App\Database::mysqli();

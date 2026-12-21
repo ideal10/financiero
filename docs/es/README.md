@@ -96,6 +96,7 @@ cambiar la pantalla.
 [retenciones-pago.md](tesoreria/retenciones-pago.md),
 [egresos.md](tesoreria/egresos.md),
 [notas-bancarias.md](tesoreria/notas-bancarias.md),
+[recaudo-transferencia.md](tesoreria/recaudo-transferencia.md),
 [recaudo-transferencia-sgr.md](tesoreria/recaudo-transferencia-sgr.md),
 [reversion-liquidaciones.md](tesoreria/reversion-liquidaciones.md),
 [reservas.md](tesoreria/reservas.md),

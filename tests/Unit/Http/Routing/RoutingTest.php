@@ -116,6 +116,11 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::gastos' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarGastosController::reporte',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarIngresosController::reporte',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Ejecuciones\\EjecucionGastosPttoController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Ejecuciones\\EjecucionGastosDependenciaController::reporte',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscartransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::creartransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::exceltransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::excel',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::pdf',
     ];
 
     /**
@@ -127,6 +132,11 @@ final class RoutingTest extends TestCase
     private const array REWRITTEN_OPTIONS = [
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'presupuesto/reportes/auxiliar/ingresos',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Ejecuciones\\EjecucionGastosPttoController::reporte' => 'presupuesto/reportes/ejecuciones/gastos',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscartransferencia' => 'tesoreria/recaudos/transferencia/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::creartransferencia' => 'tesoreria/recaudos/transferencia/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferencia' => 'tesoreria/recaudos/transferencia/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::exceltransferencia' => 'tesoreria/recaudos/transferencia/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => 'tesoreria/recaudos/transferencia/crear',
     ];
 
     #[RunInSeparateProcess]
