@@ -25,7 +25,9 @@ use SplFileInfo;
  *   eng, firma*, logo*, photo_*, articulo_*), not the UI icons beside it;
  * - from the per-entity logos and signatures of a clone serving several
  *   entities (assets/img/logos/{escudo,eng,logoentidad}<code>.*,
- *   assets/img/firmas/<code>/), only the tenant's own legacy domain code;
+ *   assets/img/firmas/<code>/) and bank statements
+ *   (informacion/extractos/<code>/), only the tenant's own legacy domain
+ *   code; the statements directly in informacion/extractos/ are kept;
  * - no file the deployed app ships at the same path, which a tenant copy
  *   would shadow, and no executable file type.
  *
@@ -91,7 +93,7 @@ final class Importer
             return 'shipped image';
         }
 
-        if (preg_match('~^assets/img/(?:logos/(?:escudo|eng|logoentidad)|firmas/)([^/.]*)~', $path, $matches) && $this->domainCode !== null && $matches[1] !== $this->domainCode) {
+        if (preg_match('~^assets/img/(?:logos/(?:escudo|eng|logoentidad)|firmas/)([^/.]*)|^informacion/extractos/([^/]+)/~', $path, $matches) && $this->domainCode !== null && ($matches[2] ?? $matches[1]) !== $this->domainCode) {
             return 'other entity';
         }
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Storage;
 
 use App\Storage;
-use App\Tenancy;
 
 /**
  * The entity's branding images in the assets zone: the logo (escudo),
@@ -62,7 +61,7 @@ final class Branding
     public static function signaturePath(string $file): string
     {
         $file = basename($file);
-        $code = self::domainCode();
+        $code = DomainCode::current();
 
         return self::firstPath($code === null
             ? ["imagenes/{$file}"]
@@ -74,7 +73,7 @@ final class Branding
      */
     private static function logoCandidates(): array
     {
-        $code = self::domainCode();
+        $code = DomainCode::current();
 
         return $code === null ? [self::LOGO] : ["assets/img/logos/escudo{$code}.jpg", self::LOGO];
     }
@@ -89,22 +88,5 @@ final class Branding
     private static function firstPath(array $paths): string
     {
         return Storage::assets()->firstLocalPath($paths) ?? Storage::repoPath($paths[array_key_last($paths)]);
-    }
-
-    /**
-     * The legacy domain code (codigo_dominio) of the session, or of the
-     * current tenant, reduced to a safe path segment.
-     */
-    private static function domainCode(): ?string
-    {
-        $code = $_SESSION['codigo_dominio'] ?? null;
-
-        if (($code === null || $code === '') && Tenancy::isEnabled()) {
-            $code = Tenancy::current()['legacy_domain_code'];
-        }
-
-        $code = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $code);
-
-        return $code === '' ? null : $code;
     }
 }
