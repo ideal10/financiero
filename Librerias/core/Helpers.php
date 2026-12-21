@@ -2010,10 +2010,13 @@
     }
 
     function getProgramasBancoProyectos($sector=""){
-        if($sector != ""){
-            $sector = "WHERE cab.sector = '$sector'";
-        }
         $con = getConexion();
+        $params = [];
+        $where = "";
+        if($sector != ""){
+            $where = "WHERE cab.sector = ?";
+            $params[] = $sector;
+        }
         $sql = "SELECT
         cab.sector,
         cab.programa as codigo,
@@ -2021,8 +2024,8 @@
         FROM plan_banco_proyectos cab
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-        $sector GROUP BY cab.programa ORDER BY cab.sector";
-        $request = $con->select_all($sql);
+        $where GROUP BY cab.programa ORDER BY cab.sector";
+        $request = $con->select_all($sql, $params);
         return $request;
     }
 
@@ -2046,40 +2049,8 @@
         return $request;
     }
 
-    function getIndicadores(string $programa){
-        $con = getConexion();
-        $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
-        $request = $con->select_all($sql);
-
-        foreach ($request as &$indicador) {
-            $intIdPlan = $indicador['plan_id'];
-            $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
-            $metas = $con->select_all($sql);
-
-            foreach ($metas as &$meta) {
-                $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
-                $meta['fuentes'] = [];
-                $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>formatNum(0)];
-                $meta["vigencia"] = HelperVarios::setFecha(["formato"=>"Y"]);
-                $meta['valor_total'] = 0;
-            }
-
-            $indicador['metas'] = $metas;
-            $indicador['sector'] = $meta['sector'];
-            $indicador['programa'] = $meta['programa'];
-            $indicador['actividades'] = [];
-            $indicador['actividad'] = "";
-            $indicador['valor_total'] = 0;
-
-            $strCodigoProducto = substr($indicador['codigo'],0,7);
-            $producto = [
-                "codigo" =>$strCodigoProducto,
-                "nombre"=>getPaginacionProductos(1,1,$programa,$strCodigoProducto)['data'][0]['nombre']
-            ];
-            $indicador['producto'] = $producto;
-        }
-        unset($indicador);
-        return $request;
+    function getIndicadores(string $programa, int $pdtId = 0){
+        return HelperPlaneacion::getIndicadores($programa, $pdtId);
     }
 
     function getColores(){

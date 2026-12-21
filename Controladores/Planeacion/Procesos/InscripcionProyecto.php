@@ -21,6 +21,7 @@
                 $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
+                $data['modulo'] = "para";
                 $data['vue'] = 1;
                 $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
                 $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-crear",$data,true);
@@ -44,6 +45,7 @@
                 $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
+                $data['modulo'] = "para";
                 $data['vue'] = 1;
                 $data['consecutivo'] = $params;
                 $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
@@ -97,49 +99,70 @@
         public function guardar(){
             if(checkPermiso("r","planeacion/procesos/inscripcion-proyecto/buscar")){
                 if($_POST){
-                    $arrData = json_decode($_POST['data'],true);
-                    $saldo = $arrData['estado_ptto']['saldo']+1;
+                    $arrData = json_decode($_POST['data'] ?? '', true);
+                    if (!is_array($arrData)) {
+                        echo json_encode(["status"=>false,"msg"=>"Los datos enviados no tienen un formato válido."], JSON_UNESCAPED_UNICODE);
+                        die();
+                    }
 
                     $arrValid = [
-                        "bpin"=>$arrData['bpin'],
-                        "valor"=>$arrData['valor'],
+                        "bpin" => $arrData['bpin'] ?? '',
+                        "fecha" => $arrData['fecha'] ?? '',
+                        "id" => $arrData['id'] ?? '',
                     ];
 
-                    $errores = validator()->validate([ "bpin"=>"required"],$arrValid)->getErrors();
+                    $errores = validator()->validate([
+                        "bpin" => "required;Código BPIN",
+                        "fecha" => "required;Fecha de inscripción",
+                        "id" => "required|numeric;Proyecto del banco",
+                    ], $arrValid)->getErrors();
 
                     if(empty($errores)){
-                        $intConsecutivo = intval($arrData['consecutivo']);
-                        $opcion="";
+                        $intConsecutivo = intval($arrData['consecutivo'] ?? 0);
+                        $opcion = 0;
+                        $request = 0;
+                        $autorizado = false;
 
-                        if($intConsecutivo == 0){
-                            if(checkPermiso("w")){
-                                $opcion = 1;
-                                $request = $this->model->insertDatos($arrData);
-                            }
-                        }else{
-                            if(checkPermiso("u")){
-                                $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo,$arrData);
-                            }
-                        }
-
-                        if($request > 0){
-                            if($opcion == 1){
-                                HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                        try {
+                            if($intConsecutivo == 0){
+                                if(checkPermiso("w")){
+                                    $autorizado = true;
+                                    $opcion = 1;
+                                    $request = $this->model->insertDatos($arrData);
+                                }
                             }else{
-                                HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                if(checkPermiso("u")){
+                                    $autorizado = true;
+                                    $opcion = 2;
+                                    $request = $this->model->updateDatos($intConsecutivo, $arrData);
+                                }
                             }
-                        }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra inscrito.");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+
+                            if (!$autorizado) {
+                                $arrResponse = array("status"=>false,"msg"=>"No tiene permisos para realizar esta acción.");
+                            } else if ($request === "existe") {
+                                $arrResponse = array("status"=>false,"msg"=>"Este proyecto ya cuenta con una inscripción activa en el cuatrenio.");
+                            } else if ($request === "bloqueado") {
+                                $arrResponse = array("status"=>false,"msg"=>"No es posible modificar una inscripción anulada o que ya tiene certificados expedidos.");
+                            } else if ($request > 0 || $request === true) {
+                                if ($opcion == 1) {
+                                    HelperVarios::auditoria($request, 'crear');
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                } else {
+                                    HelperVarios::auditoria($intConsecutivo, 'editar');
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                }
+                            } else {
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                            }
+                        } catch (Exception $e) {
+                            error_log("InscripcionProyecto::guardar error: " . $e->getMessage());
+                            $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar la inscripción. Intente nuevamente.");
                         }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
                     }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
@@ -148,16 +171,16 @@
         public function getDatos(){
             if(checkPermiso("r","planeacion/procesos/inscripcion-proyecto/buscar")){
                 if($_POST){
-                    $intId = intval($_POST['codigo']);
+                    $intId = intval($_POST['codigo'] ?? 0);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
                         $arrResponse = array(
-                            "status"=>true, 
+                            "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("plan_inscripcion_proyectos","id"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_inscripcion_proyectos ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>max(0, searchConsec("plan_inscripcion_proyectos","id")-1));
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -198,18 +221,24 @@
 
         public function changeEstado(){
             if(checkPermiso("d","planeacion/procesos/inscripcion-proyecto/buscar")){
-                $intId = intval($_POST['id']);
-                $request = $this->model->selectDatos($intId);
-                if(!empty($request)){
+                $intId = intval($_POST['id'] ?? 0);
+                try {
                     $request = $this->model->deleteDatos($intId);
-                    if($request == 1){
+                    if($request === true || $request === 1){
                         HelperVarios::auditoria($intId, 'anular');
                         $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                    }else if($request === "con_certificado"){
+                        $arrResponse = array("status"=>false,"msg"=>"No es posible anular esta inscripción porque tiene certificados de proyecto expedidos.");
+                    }else if($request === "ya_anulado"){
+                        $arrResponse = array("status"=>false,"msg"=>"Esta inscripción ya se encuentra anulada.");
+                    }else if($request === "no_existe"){
+                        $arrResponse = array("status"=>false,"msg"=>"El código que intenta anular no existe.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
                     }
-                }else{
-                    $arrResponse = array("status"=>false,"msg"=>"El código que intenta eliminar no existe.");
+                } catch (Exception $e) {
+                    error_log("InscripcionProyecto::changeEstado error: " . $e->getMessage());
+                    $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al anular la inscripción. Intente nuevamente.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -11,6 +11,14 @@
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li></ul>
 </div>
 <div class="form-control">
+    <label class="form-label mb-0" for="selectPlanDesarrollo">Plan de desarrollo territorial <span class="text-danger fw-bolder">*</span>:</label>
+    <select id="selectPlanDesarrollo" v-model="intPlan" @change="changePlan()">
+        <option value="">Seleccione</option>
+        <option v-for="(data,index) in arrPlanes" :key="index" :value="data.id">{{data.nombre + " - " + data.periodo}}</option>
+    </select>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.plan" :key="index">{{data}}</li></ul>
+</div>
+<div class="form-control">
     <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
     <div class="d-flex">
         <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="objSector.codigo" @dblclick="isModalSectores=true;getSearch(1,'sectores');">
@@ -147,7 +155,7 @@
                         <div class="form-control">
                             <label class="form-label">Actividad:</label>
                             <div class="d-flex">
-                                <input type="text" v-model="data.actividad" class="text-right">
+                                <input type="text" v-model="data.actividad">
                                 <app-button color="primary" @click="addItem('actividad',data)">Agregar</app-button>
                             </div>
                         </div>
@@ -163,7 +171,7 @@
                                 <td class="text-center">
                                     <div class="form-control">
                                         <div class="d-flex align-items-center">
-                                            <input type="text" class="text-right" v-model="actividad.descripcion">
+                                            <input type="text" v-model="actividad.descripcion">
                                             <app-button btn="eliminar" @click="delItem('actividad',actividad)"></app-button>
                                         </div>
                                     </div>

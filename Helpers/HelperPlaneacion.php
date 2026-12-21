@@ -1,36 +1,46 @@
 <?php
     class HelperPlaneacion{
 
-        public static function getIndicadores(string $programa){
+        public static function getIndicadores(string $programa, int $pdtId = 0){
             $con = getConexion();
-            $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
-            $request = $con->select_all($sql);
+            $params = [$programa];
+            $filtroPdt = "";
+            if ($pdtId > 0) {
+                $filtroPdt = " AND cab.pdt_id = ?";
+                $params[] = $pdtId;
+            }
+            $sql = "SELECT det.*, cab.sector, cab.programa, cab.pdt_id
+                    FROM plan_indicativo_det_indicadores det
+                    INNER JOIN plan_indicativo_cab cab ON cab.id = det.plan_id
+                    WHERE cab.estado = 'S' AND SUBSTRING(det.codigo,1,4) = ? {$filtroPdt}";
+            $request = $con->select_all($sql, $params);
 
             foreach ($request as &$indicador) {
-                $intIdPlan = $indicador['plan_id'];
-                $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
-                $metas = $con->select_all($sql);
+                $intIdPlan = intval($indicador['plan_id']);
+                $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = ? AND plan_id = ?";
+                $metas = $con->select_all($sql, [$indicador['codigo'], $intIdPlan]);
 
-                foreach ($metas as &$meta) { 
-                    $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
+                foreach ($metas as &$meta) {
+                    $meta['cuatrenio'] = json_decode($meta['cuatrenio'], true) ?: [];
                     $meta['fuentes'] = [];
-                    $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+                    $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>formatNum(0),"medio_pago"=>"CSF"];
+                    $meta['vigencia'] = HelperVarios::setFecha(["formato"=>"Y"]);
                     $meta['valor_total'] = 0;
                 }
+                unset($meta);
 
                 $indicador['metas'] = $metas;
-                $indicador['sector'] = $meta['sector'];
-                $indicador['programa'] = $meta['programa'];
                 $indicador['fuentes'] = [];
                 $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
                 $indicador['actividades'] = [];
                 $indicador['actividad'] = "";
                 $indicador['valor_total'] = 0;
 
-                $strCodigoProducto = substr($indicador['codigo'],0,7);
+                $strCodigoProducto = substr($indicador['codigo'], 0, 7);
+                $arrProductos = getPaginacionProductos(1, 1, $programa, $strCodigoProducto);
                 $producto = [
-                    "codigo" =>$strCodigoProducto,
-                    "nombre"=>getPaginacionProductos(1,1,$programa,$strCodigoProducto)['data'][0]['nombre']
+                    "codigo" => $strCodigoProducto,
+                    "nombre" => isset($arrProductos['data'][0]['nombre']) ? $arrProductos['data'][0]['nombre'] : ""
                 ];
                 $indicador['producto'] = $producto;
             }
@@ -184,15 +194,41 @@
                 P.estado = 'S' AND plan.id = ?
             ORDER BY 
                 P.id";
-            $request = $con->select($sql,[$id]);
-            $vigencias = [];
-            $vigenciaInicial = $request["vigencia_inicial"];
-            $vigenciaFinal = $request["vigencia_final"];
-
-            for($i = $vigenciaInicial;$i <= $vigenciaFinal;$i++){
-                array_push($vigencias,$i);
+            $request = $con->select($sql, [intval($id)]);
+            if (empty($request)) {
+                return [];
             }
-            
+
+            $vigencias = [];
+            $vigenciaInicial = intval($request["vigencia_inicial"]);
+            $vigenciaFinal = intval($request["vigencia_final"]);
+
+            for ($i = $vigenciaInicial; $i <= $vigenciaFinal; $i++) {
+                $vigencias[] = $i;
+            }
+
+            return $vigencias;
+        }
+
+        public static function getCuatrenioPorPdt(int $pdtId): array {
+            $con = getConexion();
+            $sql = "SELECT PG.vigencia_inicial, PG.vigencia_final
+                    FROM plan_pdt AS P
+                    INNER JOIN para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id
+                    WHERE P.id = ? AND P.estado = 'S'";
+            $request = $con->select($sql, [$pdtId]);
+            if (empty($request)) {
+                return [];
+            }
+
+            $vigencias = [];
+            $vigenciaInicial = intval($request["vigencia_inicial"]);
+            $vigenciaFinal = intval($request["vigencia_final"]);
+
+            for ($i = $vigenciaInicial; $i <= $vigenciaFinal; $i++) {
+                $vigencias[] = $i;
+            }
+
             return $vigencias;
         }
     }
