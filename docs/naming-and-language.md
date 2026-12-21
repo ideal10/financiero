@@ -74,7 +74,7 @@ December 2026 (see
 | `Audit` | stays `App\Audit` | Kernel, English |
 | `Navigation` | stays `App\Navigation` | Kernel, English: menu and permissions |
 
-Shared kernel names that stay English in `app/`: `Database`, `Query`, `Env`,
+Shared kernel names that stay English in `app/`: `Database`, `Query`,
 `Request`, `Storage`, `Pdf`, `Spreadsheet`, `Http`, `Logging`, `Tenancy`,
 `Pagination`, `Html`, `Chart`.
 

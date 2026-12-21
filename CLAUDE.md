@@ -12,12 +12,13 @@ controller calls it; the old page is deleted. Read
 [docs/README.md](docs/README.md) before your first change. Branch, commit and
 deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Status.** The standard below is the target. Parts of it are not done yet
-> (existing queries on `illuminate/database`; the
-> container, router, `illuminate/database`, the `Modules\` autoload and
-> `modules/` already exist): see "Adoption status" in [docs/architecture.md](docs/architecture.md).
-> Until they land, fix existing features where they are and ask before starting
-> a new module.
+> **Status.** The standard below is the target, and most of it is in place: the
+> container, router, `Modules\` autoload, `modules/` (the six business domains)
+> and `illuminate/database` already exist. What is still under way is moving the
+> queries that remain on mysqli/`App\Query` to the query builder: see "Adoption
+> status" in [docs/architecture.md](docs/architecture.md). Until that is
+> finished, fix existing features where they are and ask before starting a new
+> module.
 
 ## Where does it go?
 
@@ -90,8 +91,10 @@ old class to its new one.
 ## Commands
 
 Run everything through the `./sail` wrapper (it runs in the `app` container,
-PHP 8.5, as www-data). The `justfile` only has stack recipes (`up`, `down`,
-`logs`, `shell`, `db-shell`).
+PHP 8.5, as www-data). The `justfile` has the stack recipes (`up`, `down`,
+`logs`, `shell`, `db-shell`) and `just commitlint`, which lints the commits
+not on `origin/main` as CI does; run it on the host before pushing (git does
+not work in the container: the repo is a submodule of ams).
 
 ```
 ./sail vendor/bin/phpunit tests/Unit/Storage/DiskTest.php   # one file

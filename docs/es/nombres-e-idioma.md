@@ -75,7 +75,7 @@ salieron en diciembre de 2026 (vea
 | `Navigation` | sigue en `App\Navigation` | Núcleo, en inglés: menú y permisos |
 
 Nombres del núcleo compartido que siguen en inglés en `app/`: `Database`, `Query`,
-`Env`, `Request`, `Storage`, `Pdf`, `Spreadsheet`, `Http`, `Logging`, `Tenancy`,
+`Request`, `Storage`, `Pdf`, `Spreadsheet`, `Http`, `Logging`, `Tenancy`,
 `Pagination`, `Html`, `Chart`.
 
 ### Glosario de conceptos (inicio)

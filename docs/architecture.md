@@ -19,7 +19,7 @@ technical code, or legacy.
 | Layer | Folder | Namespace | Holds | New code? |
 |---|---|---|---|---|
 | Domain | `modules/<Modulo>/<Funcionalidad>/` | `Modules\<Modulo>\<Funcionalidad>\` | Queries, rules, calculations, value objects, PDF/Excel builders, one folder per business domain (`Tesoreria`, `Contabilidad`, `Almacen`…) | **Yes: all business logic** |
-| Shared kernel | `app/` | `App\` | Technical code with no business rules: `Database`, `Query`, `Env`, `Request`, `Storage`, `Pdf`, `Spreadsheet`… English names | Yes, rarely |
+| Shared kernel | `app/` | `App\` | Technical code with no business rules: `Database`, `Query`, `Request`, `Storage`, `Pdf`, `Spreadsheet`… English names | Yes, rarely |
 | HTTP shell | `app/Http/Controllers/<Modulo>/` | `App\Http\Controllers\<Modulo>\` | Laravel-style controllers: read the request, check the permission, call `Modules\` classes, answer | Yes, thin |
 | AMS bridge | `ams/` | `AMS\` | The AMS client, embed login, module hosting | Yes |
 | JSON API | `api/` | — | Endpoints AMS calls (`api/cash-receipt.php`…) | Yes, thin |
@@ -162,7 +162,7 @@ One script per endpoint: load `vendor/autoload.php` and `comun.inc`, silence
 `display_errors` so legacy notices cannot corrupt the body, call
 `ams_require_inbound_token()`, validate input (422 on bad input), call
 `modules/` classes, answer with `App\Http\JsonResponse::send()`. Endpoints that
-write vouchers require `user_document` (see [es/comprobantes.md](es/contabilidad/comprobantes.md)).
+write vouchers require `user_document` (see [es/contabilidad/comprobantes.md](es/contabilidad/comprobantes.md)).
 Property tax and AMS integration: [property-tax.md](property-tax.md),
 [ams-modules.md](ams-modules.md).
 
@@ -179,17 +179,17 @@ a repository) in their constructor; they never open their own and never read
 The hand-rolled framework code (router, models, pagination, migrations) is to be
 replaced by Illuminate packages, **one component at a time**. The router,
 the container and validation are replaced; the database component is
-installed and wired, and queries move to it with the persistence rules of
-ADR 0001.
+installed and wired, and queries move to it, module by module, with the
+persistence rules of ADR 0001.
 
 | Hand-rolled today | Illuminate component | Status |
 |---|---|---|
-| `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` in new modules | `illuminate/database` (query builder, Eloquent, migrations) with `support`, `collections` | **Installed and wired** (`DatabaseServiceProvider`: `tenant` default and `central` connections, opened on first use, legacy PDO options). Eloquent for simple CRUD and route model binding (`make:model`); existing queries not moved yet |
+| `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` in new modules | `illuminate/database` (query builder, Eloquent, migrations) with `support`, `collections` | **Installed and wired** (`DatabaseServiceProvider`: `tenant` default and `central` connections, opened on first use, legacy PDO options). Eloquent for simple CRUD and route model binding (`make:model`); query migration is under way (about 160 of the ~880 files in `modules/` already use `illuminate/database`; the rest is still on `App\Query`/mysqli) |
 | `Librerias/core/Paginacion.php`, `App\Pagination` | `illuminate/pagination` | Decided together with the database component |
 | `Librerias/core/Router.php`, `Controllers.php`, `Rutas/` (removed) | `illuminate/routing`, `http`, `container`, `events` | **Done** (see [Routing](#routing)) |
 | `Librerias/core/Views.php` | `illuminate/view` (Blade) | Later, not decided |
 | ad-hoc validation | `illuminate/validation`, `translation` | **Installed** for new code: `Controller::validate()`, 422 with Spanish messages |
-| native `$_SESSION` | `illuminate/session` | **No**: 2,447 legacy files read `$_SESSION`; it stays native |
+| native `$_SESSION` | `illuminate/session` | **No**: about 2,300 legacy files read `$_SESSION`; it stays native |
 
 Constraints that shape the rollout:
 
@@ -215,7 +215,6 @@ Constraints that shape the rollout:
   `cont-buscacomprobantes.php`), which legacy code already defines.
 - **Lockstep versions.** Every `illuminate/*` package stays on the same major
   (`^13.0`).
-
 
 ## Former `App\<Modulo>` code
 
@@ -259,12 +258,13 @@ is wired:
 | `App\<Modulo>` domain code (English) | **Gone**: moved to `modules/` in December 2026 |
 | Moved controllers + `Vistas/` + Vue | Exist and are how recent screens were built; now legacy (controllers, bodies unchanged) / transitional (views) |
 | `modules/` folder and `"Modules\\": "modules/"` PSR-4 entry | **Done.** In `composer.json`, `lint`, `lint:check` and `rector.php`; it holds the six business domains |
-| Router, container and controllers | **Done.** `App\Foundation\Application` with providers, `App\Http\Kernel` with middleware, illuminate/routing with named parameters, dependency injection, route model binding and `Route::resource`; the 216 `Controladores/` classes are in `app/Http/Controllers/`, each naming its menu option in a middleware; the automatic `/<Folder>/<Class>/<method>` URLs work through the fallback. `tests/Unit/Http/Routing/RoutingTest.php` holds every known URL to the old router or to a deliberate fix |
-| `illuminate/database`, `validation` | **Installed and wired**; existing queries still use mysqli/`App\Query` |
+| Router, container and controllers | **Done.** `App\Foundation\Application` with providers, `App\Http\Kernel` with middleware, illuminate/routing with named parameters, dependency injection, route model binding and `Route::resource`; the 216 `Controladores/` classes are in `app/Http/Controllers/` (next to the new controllers), each naming its menu option in a middleware; the automatic `/<Folder>/<Class>/<method>` URLs work through the fallback. `tests/Unit/Http/Routing/RoutingTest.php` holds every known URL to the old router or to a deliberate fix |
+| `illuminate/database`, `validation` | **Installed and wired**; queries move to `illuminate/database` module by module, and those not moved yet still use mysqli/`App\Query` |
 | `artisan` (`App\Console`) | **Done.** `./sail php artisan list`; generators for the `modules/` layout, replacing the removed `tools/scaffold` ([ADR 0001](adr/0001-module-structure.md)). `make:controller --route=` registers the route, `--resource [--model=]` a `Route::resource`; `make:model` writes an Eloquent model in a feature folder |
 | Move of `App\<Modulo>` → `Modules\<Modulo>` | **Done** (December 2026) with `modules:map`, `modules:move` and `modules:verify`; see [Former `App\<Modulo>` code](#former-appmodulo-code) |
 
-Order: the module moves next (the autoload entry, `modules/`, `artisan`, the
-router and `illuminate/database` are in), then moving queries to the query
-builder with the persistence rules of ADR 0001. Until a module has moved, fix existing features in place and ask
-before starting a new module.
+Order: the module moves are done (the autoload entry, `modules/`, `artisan`, the
+router and `illuminate/database` are in too); what is next is moving the queries
+still on mysqli/`App\Query` to the query builder with the persistence rules of
+ADR 0001. Until that is finished, fix existing features in place and ask before
+starting a new module.

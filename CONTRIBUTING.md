@@ -26,6 +26,13 @@ Common types: `feat`, `fix`, `refactor`, `chore`, `build`, `docs`, `ci`.
 
 Note the commit type is `feat`, while the branch prefix is `feature/`.
 
+CI checks every pushed commit with commitlint (`commitlint.config.cjs`:
+English only, header up to 100 characters, lower-case subject, no AI
+trailers). Check before pushing with `just commitlint`, which lints the
+commits not on `origin/main` (or `just commitlint <from> <to>`). It runs on
+the host, not through `./sail`: the repository is a submodule of ams and git
+does not work in the container.
+
 ## Deployment
 
 Pushes to `main` build and publish a staging image
