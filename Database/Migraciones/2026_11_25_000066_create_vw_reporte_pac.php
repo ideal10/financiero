@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE OR REPLACE VIEW vw_reporte_pac AS
+        $sql = "
 
         SELECT
         'RECAUDO' AS tipo_movimiento,
@@ -239,11 +239,11 @@ return new class($con) extends Migration {
         GROUP BY DATE_FORMAT(cab.fecha, '%Y-%m'), det.vigencia_gasto, det.fuente
         ";
 
-        $this->con->update($sql,[]);
+        $this->schema->createOrReplaceView('vw_reporte_pac', $sql);
     }
 
     public function down(){
-        $this->con->update("DROP VIEW IF EXISTS vw_reporte_pac",[]);
+        $this->schema->dropViewIfExists('vw_reporte_pac');
     }
 };
 ?>

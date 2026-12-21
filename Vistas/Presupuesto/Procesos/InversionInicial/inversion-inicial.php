@@ -1,4 +1,4 @@
-<?php headerAdmin($data); $flagMeta = configBasica()["meta"];?>
+<?php headerAdmin($data); $flagMeta = isset($data['flag_meta']) ? intval($data['flag_meta']) === 1 : intval(configBasica()["meta"] ?? 0) === 1;?>
 <div>
     <div class="d-flex">
         <div class="form-control">

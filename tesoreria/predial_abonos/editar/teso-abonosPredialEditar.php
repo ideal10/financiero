@@ -2,6 +2,11 @@
 require_once '../../../comun.inc';
 require '../../../funciones.inc';
 require '../../../funcionesSP.inc.php';
+require_once '../../../vendor/autoload.php';
+
+use AMS\ApiException;
+use AMS\PropertyTax;
+
 date_default_timezone_set("America/Bogota");
 /*ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -27,9 +32,18 @@ class Plantilla{
             if(!empty($request)){
                 $cabecera = $request;
                 $detalle = [];
-                if($cabecera['id_predio']!=""){
-                    $detalle = $this->selectDetalle($cabecera['idacuerdo'],$cabecera['id_predio'],$cabecera['idabono']);
+                if($cabecera['tiene_vigencias']){
+                    $detalle = $this->selectDetalle($cabecera['idacuerdo'],$cabecera['idabono']);
                 }
+                $predio = $this->selectPredioAms((string) $cabecera['codigo'],array_column($detalle,'vigencia'));
+                $cabecera['nombre'] = $predio['main_owner']['name'] ?? null;
+                $arrAvaluos = array_column($predio['years'] ?? [],'appraisal','fiscal_year');
+                foreach ($detalle as $i => $vigencia) {
+                    $detalle[$i]['valor_avaluo'] = intval($arrAvaluos[(int) $vigencia['vigencia']] ?? 0);
+                }
+                // The view shows the liquidation and its years only for an abono that settled years.
+                $cabecera['id_predio'] = $cabecera['tiene_vigencias'] ? (string) ($predio['id'] ?? $cabecera['codigo']) : "";
+                unset($cabecera['tiene_vigencias']);
                 $arrData = array(
                     "consecutivo"=>$cabecera['idabono'],
                     "consecutivos"=>$this->selectConsecutivos(),
@@ -57,26 +71,34 @@ class Plantilla{
             LEFT JOIN terceros t ON cta.tercero = t.cedulanit
             WHERE tb.estado = 'S' AND tb.id_abono = $id";
         $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
-        $documento = strClean($request['tercero']);
-        $idAcuerdo = strClean($request['idacuerdo']);
-        $codigoCatastro = strClean($request['codcatastral']);
-        $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
-                    FROM tesoacuerdopredial tp
-                    INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
-                    INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
-                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento' AND p.codigo_catastro = '$codigoCatastro'";
-        $request['nombre'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
-
-        $request['codigo'] = ((($__q = mysqli_query($this->linkbd, "SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")) && ($__r = $__q->fetch_assoc())) ? ($__r['codcatastral'] ?? null) : null);
-        $request['id_predio'] = "";
-        $arrDet = (($__q = mysqli_query($this->linkbd, "SELECT codcatastral FROM tesoabono_det WHERE id_abono = $id")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
-        if(!empty($arrDet)){
-            $codigo= $request['codigo'];
-            $request['id_predio'] = ((($__q = mysqli_query($this->linkbd, "SELECT id FROM predios WHERE codigo_catastro = '$codigo'")) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
+        if(empty($request)){
+            return null;
         }
+        $request['codigo'] = $request['codcatastral'];
+        $arrDet = (($__q = mysqli_query($this->linkbd, "SELECT codcatastral FROM tesoabono_det WHERE id_abono = $id")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+        $request['tiene_vigencias'] = !empty($arrDet);
         return $request;
     }
-    public function selectDetalle($id,$idPredio,$idabono){
+    /**
+     * The property as AMS has it (the properties are no longer in this
+     * database): its main owner and the given years' appraisals. Empty when AMS
+     * cannot be reached, so the abono still opens.
+     */
+    public function selectPredioAms(string $codigo, array $arrVigencias): array
+    {
+        if($codigo === ''){
+            return [];
+        }
+        try {
+            $arrVigencias = array_values(array_map('intval',$arrVigencias));
+            $request = (new PropertyTax())->lookupProperties([$codigo],$arrVigencias === [] ? [(int) date('Y')] : $arrVigencias);
+            return $request['data'][0] ?? [];
+        } catch (ApiException $e) {
+            error_log('AMS bridge call failed (abonos editar): '.$e->getMessage());
+            return [];
+        }
+    }
+    public function selectDetalle($id,$idabono){
         $sql = "SELECT
         adet.tasa as tasa_por_mil,
         adet.predial,
@@ -98,8 +120,6 @@ class Plantilla{
         $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
         $total = count(is_array($request ?? null) ? $request : []);
         for ($i=0; $i < $total ; $i++) {
-            $sql = "SELECT valor_avaluo FROM predio_avaluos WHERE predio_id = $idPredio AND vigencia = '{$request[$i]['vigencia']}'";
-            $request[$i]['valor_avaluo'] = intval(((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['valor_avaluo'] ?? null) : null));
             $request[$i]['predial'] = intval($request[$i]['predial']);
             $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
             $request[$i]['predial_intereses'] = intval($request[$i]['predial_intereses']);

@@ -92,16 +92,6 @@
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDatos[$i];
 
-                    $det['valor_pagar']= $det['valor_obligacion']-$det['valor_egreso'];
-                    $det['valor_saldo']= $det['valor_rp']-$det['valor_obligacion'];
-                    $det['descripcion'] = $det['nombre_cuenta'];
-
-                    $det['format_saldo'] = formatNum($det['valor_saldo']);
-                    $det['format_pagar'] = formatNum($det['valor_pagar']);
-                    $det['format_rp'] = formatNum($det['valor_rp']);
-                    $det['format_obligacion'] = formatNum($det['valor_obligacion']);
-                    $det['format_egreso'] = formatNum($det['valor_egreso']);
-
                     if($this->filtroDatos($strFiltroSaldo,$strFiltroPagar,$det)){
                         array_push($arrReporte,$det);
                         $totalSaldo += $det['valor_saldo'];

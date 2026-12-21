@@ -132,12 +132,24 @@
 		 *
 		 * @throws Exception      Lanza una excepción enriquecida desde getColumnsError() cuando ocurre un error en la consulta.
 		 */
-		public function update(string $query, array $values)
+		public function update(string $query, array $values = [])
 		{
 			$this->strquery = $query;
 			$this->arrValues = $values;
             $update = 0;
             try {
+                $hasPositional = strpos($this->strquery, '?') !== false;
+                $hasNamed = false;
+                foreach (array_keys($this->arrValues) as $k) {
+                    if (is_string($k)) {
+                        $hasNamed = true;
+                        break;
+                    }
+                }
+                if (!$hasPositional && !$hasNamed) {
+                    return $this->conexion->exec($this->strquery) !== false;
+                }
+
                 $update = $this->conexion->prepare($this->strquery);
 			    return $update->execute($this->arrValues);
             } catch (Exception  $e) {
@@ -290,6 +302,23 @@
 		 *                            transacción se revierte y se lanza una nueva
 		 *                            excepción con un mensaje descriptivo.
 		 */
+		public function getPdo()
+		{
+			return $this->conexion;
+		}
+
+		public function executeDdl(string $query)
+		{
+			$this->strquery = $query;
+			return $this->conexion->exec($query);
+		}
+
+		public function getSchemaHelper()
+		{
+			require_once __DIR__ . '/SchemaHelper.php';
+			return new SchemaHelper($this->conexion);
+		}
+
 		public function transaction(callable $callback)
 		{
 			try {
