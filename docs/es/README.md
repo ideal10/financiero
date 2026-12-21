@@ -78,6 +78,9 @@ antes de cambiar la pantalla.
 [recaudo-por-clasificar.md](recaudo-por-clasificar.md),
 [identificar-recaudo.md](identificar-recaudo.md),
 [reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md),
+[menu-ingresos.md](menu-ingresos.md),
+[ingresos-predial.md](ingresos-predial.md),
+[ingresos-otros-tributos.md](ingresos-otros-tributos.md),
 [cambio-banco-egresos.md](cambio-banco-egresos.md),
 [cambio-banco-ingresos-internos.md](cambio-banco-ingresos-internos.md),
 [cambio-banco-recaudos-transferencia.md](cambio-banco-recaudos-transferencia.md),
@@ -92,6 +95,7 @@ antes de cambiar la pantalla.
 [egresos.md](egresos.md),
 [notas-bancarias.md](notas-bancarias.md),
 [recaudo-transferencia-sgr.md](recaudo-transferencia-sgr.md),
+[reversion-liquidaciones.md](reversion-liquidaciones.md),
 [reservas.md](reservas.md),
 [parametros-tesoreria.md](parametros-tesoreria.md),
 [terceros.md](terceros.md).

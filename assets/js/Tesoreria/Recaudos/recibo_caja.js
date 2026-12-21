@@ -24,9 +24,9 @@ const urlLiquidaciones = {
     3: base_url + "/teso-editarecaudos.php?idrecaudo=",
 };
 const urlIngresos = {
-    1: base_url + "/teso-editaingresosPredial.php?idr=",
+    1: base_url + "/tesoreria/ingresos/predial/editar/",
     2: base_url + "/teso-editaIngresosIca.php?idr=",
-    3: base_url + "/teso-ingresosOtrosTributosEditar.php?id=",
+    3: base_url + "/tesoreria/ingresos/otros-tributos/editar/",
 };
 
 /** Y-m-d of a Date, in local time. */

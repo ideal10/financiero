@@ -291,8 +291,11 @@ discount editors (`teso-tasasinteres`, `teso-descincentivos`, `teso-tarifaspredi
 this area (`teso-predialver`, `teso-predialhistorico`, `teso-estadocuenta*`,
 `teso-historicoPredial`, the `catastral-ventana*` pickers, `ws/detalle_predial*`)
 still read gen-1 tables or AMS and are rewired before the drop. The income chart
-editors (`teso-ingresosPredial.php`, `teso-editaingresosPredial.php`,
-`teso-buscaingresosPredial.php`) stay: they configure accounting.
+editors stay in financiero, as they configure accounting: they moved to
+`tesoreria/ingresos/predial/` (buscar, crear, editar;
+[es/ingresos-predial.md](es/ingresos-predial.md)). Their lines
+(`tesoingresos_predial_det`, latest `vigencia`) are what AMS's property tax
+receipts are posted with.
 
 ### Write-offs
 
@@ -587,7 +590,6 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-TasaDeInteres.php` | no active menu | `tesotasainteres` | — |
 | `teso-buscadescincentivos.php` | live | `tesodescuentoincentivo` | — |
 | `teso-buscadescincentivosexcel.php` | live | `tesodescuentoincentivo` | — |
-| `teso-buscaingresosPredial.php` | live | `tesoingresos_predial`, `tesoingresos_predial_det` | `tesoingresos_predial` |
 | `teso-buscatasasinteres.php` | no active menu | `tesotasainteres` | — |
 | `teso-buscaunidad.php` | no active menu | `tesounidadpred` | — |
 | `teso-clasificapredios.php` | no active menu | `teso_clasificapredios` | — |
@@ -595,11 +597,9 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-clasificaprediosguarda.php` | guarded | `teso_clasificapredios` | `teso_clasificapredios` |
 | `teso-descincentivos.php` | guarded | `tesodescuentoincentivo` | `tesodescuentoincentivo` |
 | `teso-editadescincentivos.php` | guarded | `tesodescuentoincentivo` | `tesodescuentoincentivo` |
-| `teso-editaingresosPredial.php` | live | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` |
 | `teso-editatarifaspredial.php` | guarded | `estratos`, `teso_clasificapredios`, `tesotarifaspredial` | `teso_clasificapredios`, `tesotarifaspredial` |
 | `teso-editatasasinteres.php` | guarded | `tesotasainteres` | `tesotasainteres` |
 | `teso-editaunidad.php` | no active menu | `tesounidadpred` | `tesounidadpred` |
-| `teso-ingresosPredial.php` | live | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` |
 | `teso-procesotasa.php` | retired | `estratos`, `teso_clasificapredios`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesounidadpred` | `tesoprediosavaluos` |
 | `teso-tarifaspredial.php` | guarded | `estratos`, `teso_clasificapredios`, `tesotarifaspredial` | `teso_clasificapredios`, `tesotarifaspredial` |
 | `teso-tasasinteres.php` | guarded | `tesotasainteres` | `tesotasainteres` |

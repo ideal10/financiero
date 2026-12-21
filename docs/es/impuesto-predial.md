@@ -291,8 +291,11 @@ bloqueados. Las pantallas de solo lectura de esta área (`teso-predialver`,
 `teso-predialhistorico`, `teso-estadocuenta*`, `teso-historicoPredial`, los
 selectores `catastral-ventana*`, `ws/detalle_predial*`) aún leen tablas gen-1 o
 de AMS y se reconectan antes de eliminar las tablas. Los editores del plan de
-ingresos (`teso-ingresosPredial.php`, `teso-editaingresosPredial.php`,
-`teso-buscaingresosPredial.php`) se quedan: configuran la contabilidad.
+ingresos se quedan en financiero porque configuran la contabilidad: pasaron a
+`tesoreria/ingresos/predial/` (buscar, crear, editar;
+[ingresos-predial.md](ingresos-predial.md)). Sus líneas
+(`tesoingresos_predial_det`, última `vigencia`) son con las que se
+contabilizan los recibos de predial que llegan de AMS.
 
 ### Prescripciones, exoneraciones y exentos
 
@@ -577,7 +580,6 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-TasaDeInteres.php` | sin menú activo | `tesotasainteres` | — |
 | `teso-buscadescincentivos.php` | activo | `tesodescuentoincentivo` | — |
 | `teso-buscadescincentivosexcel.php` | activo | `tesodescuentoincentivo` | — |
-| `teso-buscaingresosPredial.php` | activo | `tesoingresos_predial`, `tesoingresos_predial_det` | `tesoingresos_predial` |
 | `teso-buscatasasinteres.php` | sin menú activo | `tesotasainteres` | — |
 | `teso-buscaunidad.php` | sin menú activo | `tesounidadpred` | — |
 | `teso-clasificapredios.php` | sin menú activo | `teso_clasificapredios` | — |
@@ -585,11 +587,9 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-clasificaprediosguarda.php` | bloqueado | `teso_clasificapredios` | `teso_clasificapredios` |
 | `teso-descincentivos.php` | bloqueado | `tesodescuentoincentivo` | `tesodescuentoincentivo` |
 | `teso-editadescincentivos.php` | bloqueado | `tesodescuentoincentivo` | `tesodescuentoincentivo` |
-| `teso-editaingresosPredial.php` | activo | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` |
 | `teso-editatarifaspredial.php` | bloqueado | `estratos`, `teso_clasificapredios`, `tesotarifaspredial` | `teso_clasificapredios`, `tesotarifaspredial` |
 | `teso-editatasasinteres.php` | bloqueado | `tesotasainteres` | `tesotasainteres` |
 | `teso-editaunidad.php` | sin menú activo | `tesounidadpred` | `tesounidadpred` |
-| `teso-ingresosPredial.php` | activo | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoingresos_predial_precios` |
 | `teso-procesotasa.php` | retirado | `estratos`, `teso_clasificapredios`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesounidadpred` | `tesoprediosavaluos` |
 | `teso-tarifaspredial.php` | bloqueado | `estratos`, `teso_clasificapredios`, `tesotarifaspredial` | `teso_clasificapredios`, `tesotarifaspredial` |
 | `teso-tasasinteres.php` | bloqueado | `tesotasainteres` | `tesotasainteres` |

@@ -57,6 +57,7 @@ final class RoutingTest extends TestCase
         'teso-anularecibocaja' => 'tesoreria/recaudos/anular-recibos-caja/buscar',
         'teso-ingresoBienesServicios' => 'tesoreria/recaudos/bienes-servicios/crear',
         'teso-liquidabienesservicios' => 'tesoreria/liquidaciones/bienes-servicios/crear',
+        'teso-menuIngresos' => 'tesoreria/ingresos/menu',
         'teso-modificabancos' => 'tesoreria/cambio-banco/menu',
         'teso-parametrosteso' => 'parametrizacion/tesoreria/parametros',
         'teso-recibocaja' => 'tesoreria/recaudos/recibos-caja/crear',

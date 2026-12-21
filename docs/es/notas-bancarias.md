@@ -20,9 +20,8 @@ Ver también [comprobantes](comprobantes.md) y
 | Pantalla | URL | Permiso |
 |---|---|---|
 | Crear | `tesoreria/pagos/notas-bancarias/crear` | `w` |
-| Buscar | `tesoreria/pagos/notas-bancarias/buscar` | `r` (editar y anular: `w`) |
+| Buscar | `tesoreria/pagos/notas-bancarias/buscar` | `r` |
 | Ver | `tesoreria/pagos/notas-bancarias/ver/{numero}` | `r` (editar y anular: `w`) |
-| Editar | `tesoreria/pagos/notas-bancarias/editar/{numero}` | `w` |
 
 El permiso es el de la opción de menú `tesoreria/pagos/notas-bancarias/crear`
 (antes `teso-notasbancarias_new`; mientras una base no haya sincronizado el
@@ -35,12 +34,12 @@ menú, el controlador usa la clave vieja).
   aparecen deshabilitados. Al guardar abre Ver.
 - **Buscar**: al abrir lista las notas del año (del 1 de enero a hoy), de la más
   nueva a la más vieja, de 25 en 25. Filtra por número, concepto, fechas y
-  estado. Edita y anula las activas. Excel con todas las notas del filtro.
+  estado. Doble clic en una fila abre Ver. Excel con todas las notas del filtro.
 - **Ver**: datos, estado, la anulación si la tiene, el detalle, el comprobante,
-  flechas a la anterior y a la siguiente, PDF, Editar y Anular (si está activa y
-  la fecha no está bloqueada).
-- **Editar**: fecha, concepto y notas de una nota activa; el tipo de movimiento
-  no cambia.
+  flechas a la anterior y a la siguiente y PDF. Si la nota está activa, la fecha
+  no está bloqueada y el usuario tiene permiso de escritura, Ver también la
+  edita (fecha, concepto y notas; el tipo de movimiento no cambia) con Guardar
+  y Anular en la barra de herramientas. Ya no hay pantalla Editar aparte.
 
 ## Reglas
 
@@ -84,7 +83,7 @@ Todos bajo `tesoreria/pagos/notas-bancarias/`, por POST:
 | `busqueda` | `numero`, `texto`, `fecha_inicial`, `fecha_final`, `estado`, `pagina`, `por_pagina` | filas, total, páginas |
 | `anular` | `nota`, `razon` | mensaje |
 | `excel` | filtros de la última búsqueda | `notas_bancarias.xlsx` |
-| `datos` | `nota`, `edicion` | la nota, sus vecinas y si se puede cambiar |
+| `datos` | `nota` | la nota, sus vecinas, si se puede cambiar y, si se puede, los centros de costo y las cuentas bancarias |
 | `pdf` | `nota` | el PDF |
 
 ## Enlaces viejos
@@ -135,7 +134,7 @@ Errores corregidos a propósito, cada uno con su prueba:
 - El mensaje de éxito sale cuando el servidor responde (antes, al editar, salía
   antes de la respuesta aunque fallara); el concepto con comillas se guarda
   completo.
-- Las pantallas de buscar, ver y editar y el backend piden permiso (antes solo
+- Las pantallas de buscar y ver y el backend piden permiso (antes solo
   Crear lo revisaba).
 - Al cambiar la fecha se recargan las cuentas de los gastos (antes quedaban las
   de la fecha con que se abrió la página).
@@ -145,7 +144,7 @@ Errores corregidos a propósito, cada uno con su prueba:
   "Anulado"), y el PDF con el total, el comprobante y la marca de agua de las
   anuladas.
 - Nuevo: aviso de cambios sin guardar. Una etiqueta sobre el título dice "En
-  creación" (Crear) o "En edición" (Editar) y se vuelve ámbar ("cambios sin
+  creación" (Crear) o "En edición" (Ver de una nota editable) y se vuelve ámbar ("cambios sin
   guardar") cuando se escribe el concepto, se llena o agrega una nota, o cuando
   la fecha, el concepto o las notas difieren de lo guardado. El navegador pide
   confirmar antes de salir de la página. El legacy no avisaba.

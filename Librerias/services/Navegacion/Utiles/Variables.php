@@ -891,7 +891,7 @@
 						"comando"=>"TRA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-menuIngresos",
+						"ruta"=>"tesoreria/ingresos/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.87",

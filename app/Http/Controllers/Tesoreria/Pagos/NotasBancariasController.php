@@ -25,8 +25,9 @@ use Modules\Tesoreria\NotaBancaria\NuevaNotaBancaria;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Pago > Notas DB y CR Bancos: crear, buscar (with Anular and
- * the Excel), ver (with the PDF) and editar. Replaces
+ * Tesorería > Pago > Notas DB y CR Bancos: crear, buscar (with the Excel)
+ * and ver, which also edits an active note and holds Anular and the PDF.
+ * Replaces
  * teso-notasbancarias_new.php, teso-buscanotasbancarias_new.php,
  * teso-editanotasbancarias_new.php, teso-notasbancariaspdf_new.php,
  * teso-buscanotasbancariasexcel.php and their backend under
@@ -50,8 +51,6 @@ class NotasBancariasController extends Controller
     private const string SEARCH_URL = '/tesoreria/pagos/notas-bancarias/buscar';
 
     private const string VIEW_URL = '/tesoreria/pagos/notas-bancarias/ver/';
-
-    private const string EDIT_URL = '/tesoreria/pagos/notas-bancarias/editar/';
 
     private const string TITLE = 'Notas DB y CR Bancos';
 
@@ -98,6 +97,9 @@ class NotasBancariasController extends Controller
     }
 
     /**
+     * The note, editable (date, concept and lines) while it is active, its
+     * date is open and the user may write; read-only otherwise.
+     *
      * @param  string  $numero  the note's number
      */
     public function ver(string $numero): void
@@ -105,36 +107,22 @@ class NotasBancariasController extends Controller
         $this->requirePermission('r');
 
         $number = (int) $numero;
+        $note = $this->repository()->find($number);
+        $canWrite = (bool) checkPermiso('w', $this->option());
+        $isEditable = $canWrite && $note !== null && $this->recorder()->canChange($note->status, $note->date, $this->userDocument());
         $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
+            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => $isEditable, 'funcion' => 'saveEdit()'],
+            'anular' => ['mostrar' => $isEditable, 'funcion' => 'anular()'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'pdf' => ['mostrar' => $note !== null, 'funcion' => 'pdf()'],
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
         ];
         $data['consecutivo'] = $number;
+        $data['editable'] = $isEditable;
         $this->render('ver', 'Ver', 2, $data);
-    }
-
-    /**
-     * @param  string  $numero  the note's number
-     */
-    public function editar(string $numero): void
-    {
-        $this->requirePermission('w');
-
-        $number = (int) $numero;
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
-            'guardar' => ['mostrar' => true, 'funcion' => 'saveEdit()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::EDIT_URL.$number],
-            'atras' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
-        ];
-        $data['consecutivo'] = $number;
-        $this->render('editar', 'Editar', 4, $data);
     }
 
     /**
@@ -230,7 +218,6 @@ class NotasBancariasController extends Controller
             'data' => $result['rows'],
             'total' => $result['total'],
             'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
-            'puede_escribir' => (bool) checkPermiso('w', $this->option()),
         ]);
     }
 
@@ -275,8 +262,9 @@ class NotasBancariasController extends Controller
     }
 
     /**
-     * POST nota: the note as Ver and Editar show it, its neighbors and
-     * whether it may be changed; for Editar, also what Crear loads.
+     * POST nota: the note as Ver shows it, its neighbors and whether it may
+     * be changed; when it may, also the cost centers and bank accounts the
+     * lines are edited with.
      */
     public function getDatos(): void
     {
@@ -290,14 +278,14 @@ class NotasBancariasController extends Controller
             $this->respond(['status' => false, 'msg' => "La nota bancaria {$number} no existe.", 'vecinos' => $repository->neighbors($number)]);
         }
 
-        $canWrite = (bool) checkPermiso('w', $this->option());
+        $canChange = checkPermiso('w', $this->option()) && $this->recorder()->canChange($note->status, $note->date, $this->userDocument());
         $response = [
             'status' => true,
             'nota' => $note->toArray(),
             'vecinos' => $repository->neighbors($number),
-            'puede_cambiar' => $canWrite && $this->recorder()->canChange($note->status, $note->date, $this->userDocument()),
+            'puede_cambiar' => $canChange,
         ];
-        if ($canWrite && ($_POST['edicion'] ?? '') === '1') {
+        if ($canChange) {
             $catalog = $this->catalog();
             $response['centros'] = $catalog->costCenters();
             $response['cuentas'] = array_map(fn (CuentaBancaria $account): array => $account->toArray(), $catalog->bankAccounts());

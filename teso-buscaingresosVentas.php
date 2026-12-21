@@ -81,7 +81,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		}
 
 		function iratras() {
-			location.href = "teso-menuIngresos.php";
+			location.href = "tesoreria/ingresos/menu";
 		}
 	</script>
 	<?php titlepag(); ?>

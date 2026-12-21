@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
                                             </tr>
                                         </thead>
                                         <tbody class="fw-normal ">
-                                            <tr v-for="(data,index) in objLiquidacion.det" :key="index" @dblclick="mypop=window.open('teso-ingresosOtrosTributosEditar.php?id='+data.codigo_ingreso,'',''); mypop.focus();">
+                                            <tr v-for="(data,index) in objLiquidacion.det" :key="index" @dblclick="mypop=window.open('tesoreria/ingresos/otros-tributos/editar/'+encodeURIComponent(data.codigo_ingreso),'',''); mypop.focus();">
                                                 <td>{{data.codigo_ingreso}}</td>
                                                 <td>{{data.nombre}}</td>
                                                 <td class="text-right">{{formatNum(data.valor)}}</td>
