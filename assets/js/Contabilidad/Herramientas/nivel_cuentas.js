@@ -5,13 +5,14 @@
  * cont-nivelcuentas.php, a level is added at the end, only the last one can
  * be removed, the positions add up the digits and saving replaces them all.
  */
+import { EstadoFormulario, huella, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Contabilidad/Herramientas/NivelCuentas";
 
 /** A key for each row, also for those not saved yet. */
 let siguienteClave = 1;
 
 /** What the server saves, to tell whether the screen has unsaved changes. */
-const huella = (niveles) => JSON.stringify(niveles.map((nivel) => String(nivel.digits).trim()));
+const huellaNiveles = (niveles) => huella(niveles.map((nivel) => String(nivel.digits).trim()));
 
 const app = {
     data() {
@@ -22,12 +23,12 @@ const app = {
             /** Whether a save was tried, so a new empty row is not marked before that. */
             isIntentoGuardar: false,
             arrNiveles: [],
-            strGuardado: huella([]),
+            strGuardado: huellaNiveles([]),
         };
     },
     computed: {
-        isModificado() {
-            return this.isCargado && this.isPuedeGuardar && huella(this.arrNiveles) !== this.strGuardado;
+        hayCambios() {
+            return this.isCargado && this.isPuedeGuardar && huellaNiveles(this.arrNiveles) !== this.strGuardado;
         },
         /** Each level's code length: its digits plus those of the levels above it. */
         arrPosiciones() {
@@ -40,11 +41,7 @@ const app = {
     },
     mounted() {
         this.getDatos();
-        window.addEventListener("beforeunload", (event) => {
-            if (this.isModificado) {
-                event.preventDefault();
-            }
-        });
+        protegerSalida(() => this.hayCambios);
     },
     methods: {
         async post(metodo, datos = {}) {
@@ -63,7 +60,7 @@ const app = {
         /** Shows the levels as the server answered them. */
         mostrar(niveles) {
             this.arrNiveles = niveles.map((nivel) => ({ key: siguienteClave++, digits: String(nivel.digits) }));
-            this.strGuardado = huella(this.arrNiveles);
+            this.strGuardado = huellaNiveles(this.arrNiveles);
             this.isIntentoGuardar = false;
         },
         async getDatos() {
@@ -119,7 +116,7 @@ const app = {
                 this.alerta("Revise los niveles marcados en rojo.");
                 return;
             }
-            if (!this.isModificado) {
+            if (!this.hayCambios) {
                 this.alerta("No hay cambios por guardar.", "info");
                 return;
             }
@@ -147,4 +144,6 @@ const app = {
         },
     },
 };
-Vue.createApp(app).mount("#myapp");
+const App = Vue.createApp(app);
+App.component("estado-formulario", EstadoFormulario);
+App.mount("#myapp");

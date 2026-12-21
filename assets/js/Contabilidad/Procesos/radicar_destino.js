@@ -1,5 +1,6 @@
 import { formatNumber, viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
 const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
 const { reactive } = window.Vue;
@@ -12,6 +13,9 @@ const app = ({
     data() {
         return {
             isLoading: false,
+            intPagina: 0,
+            /** The editable values as loaded or last saved (Ver only). */
+            strGuardado: huella({ detalle: [], retenciones: [], noAplica: false }),
             arrBotones: [],
             paginaActual: 1,
             intInicioPagina: 1,
@@ -72,6 +76,8 @@ const app = ({
     },
     mounted() {
         const intPageVal = this.$refs.pageType?.value;
+        this.intPagina = Number(intPageVal);
+        protegerSalida(() => this.hayCambios);
         if (intPageVal == 2) {
             //Funcion visualizar / editar
             this.consecutivo = this.$refs.consecutivo?.value || '';
@@ -88,11 +94,34 @@ const app = ({
         }
     },
     computed: {
+        /**
+         * Crear: a RP or any retention was chosen (the default fiscal year does not count).
+         * Ver: the purchase destinations, accounts or retentions differ from the saved ones; a voided one cannot be edited.
+         */
+        hayCambios() {
+            if (this.intPagina == 2) {
+                return this.informacionRp.estado !== 'N' && huella(this.editables()) !== this.strGuardado;
+            }
+            return String(this.informacionRp.rp ?? '').trim() !== '' || this.arrDetalleRp.length > 0 || this.arrRetencionesAgregadas.length > 0 || this.noAplicaRetenciones;
+        },
         totalRetenciones() {
             return this.arrRetencionesAgregadas.reduce((acc, item) => acc + (parseFloat(item.valor) || 0), 0);
         }
     },
     methods: {
+        /** The values the user can change on Ver. */
+        editables() {
+            return {
+                detalle: this.arrDetalleRp.map(item => ({
+                    destino: item.destino_compra,
+                    contabiliza: item.contabiliza,
+                    cuentas: item.cuentas_contables,
+                })),
+                retenciones: this.arrRetencionesAgregadas,
+                noAplica: this.noAplicaRetenciones,
+            };
+        },
+
         async getDataCreate() {
             try {
                 this.isLoading = true;
@@ -162,6 +191,7 @@ const app = ({
                     }
                     
                     this.arrConsecutivos = objData.consecutivos;
+                    this.strGuardado = huella(this.editables());
                 } else {
                     Swal.fire("Atención", objData.msg || "No se encontró la información del radicado", "warning");
                 }
@@ -694,7 +724,7 @@ const app = ({
                 cancelButtonText: "Cancelar"
             });
 
-            if (result.isConfirmed) {
+            if (result.isConfirmed && await confirmarDescartar(this.hayCambios)) {
                 try {
                     this.isLoading = true;
                     const response = await axios.post(base_url + "/Contabilidad/Procesos/RadicarDestino/anular", {
@@ -717,6 +747,7 @@ const app = ({
         },
 
         redireccionVer(id) {
+            permitirSalida();
             window.location.href = base_url + '/contabilidad/procesos/radicar-destino/ver/' + id;
         },
 
@@ -727,7 +758,10 @@ const app = ({
             }
         },
 
-        nextItem: function (type) {
+        nextItem: async function (type) {
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                return;
+            }
             let id = this.informacionRp.id;
             let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
             if (type == "next" && this.arrConsecutivos[++index]) {
@@ -762,4 +796,5 @@ const safeFormatFecha = (typeof formatFecha === "function") ? formatFecha : func
 const App = Vue.createApp(app);
 App.config.globalProperties.formatNumber = viewFormatNumber;
 App.config.globalProperties.formatFecha = safeFormatFecha;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

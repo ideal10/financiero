@@ -98,6 +98,15 @@ Ver de la cuenta nueva.
 Muestra la cuenta y deja cambiar su descripción y su naturaleza; el número y
 el tipo no cambian. Guardar exige el permiso de actualizar.
 
+## Aviso de cambios sin guardar
+
+Crear y Ver muestran arriba a la derecha una etiqueta ("En creación" o "En
+edición") que se vuelve ámbar ("cambios sin guardar") en cuanto se escribe
+algo que se perdería: en Crear, el número o la descripción; en Ver, una
+descripción o naturaleza distinta de la guardada. Mientras tanto, el
+navegador pide confirmar antes de salir de la página (cerrar, recargar o el
+menú). El legacy no avisaba.
+
 ## Qué se corrigió en Crear y Ver
 
 - **Cuentas vacías o repetidas:** guardar no revisaba nada en el servidor. Si

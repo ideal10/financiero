@@ -11,10 +11,13 @@
                     Solo se puede quitar el último nivel.
                 </p>
             </div>
-            <button v-if="isPuedeGuardar" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center" @click="agregarNivel()">
-                <span>Agregar nivel</span>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
-            </button>
+            <div class="d-flex align-items-center gap-2">
+                <estado-formulario v-if="isPuedeGuardar" modo="edicion" :cambios="hayCambios"></estado-formulario>
+                <button v-if="isPuedeGuardar" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center" @click="agregarNivel()">
+                    <span>Agregar nivel</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                </button>
+            </div>
         </div>
         <div class="table-responsive mt-2" style="height: auto">
             <table class="table fw-normal">

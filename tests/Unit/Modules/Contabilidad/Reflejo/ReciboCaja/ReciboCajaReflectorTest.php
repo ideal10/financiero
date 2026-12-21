@@ -56,6 +56,39 @@ final class ReciboCajaReflectorTest extends TestCase
         $this->assertSame([['0']], $this->rows($con, 'SELECT estado FROM comprobante_cab'));
     }
 
+    public function test_the_receipts_point_at_the_new_header_of_the_rewritten_voucher(): void
+    {
+        $con = $this->database();
+        $this->income($con, '07', 'C7', '100');
+        $this->conceptAccount($con, 'C7', '410505', 'C', debit: true);
+        $con->query("INSERT INTO comprobante_cab (id_comp, numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (50, 8, 5, '2026-03-10', 'X', 0, 0, 0, 0, '1')");
+        // The receipt and another of the same declaration point at the old header, a third elsewhere.
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 8, 'id_recaudo' => 40, 'tipo' => '3', 'id_comp' => 50]);
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 5, 'id_recaudo' => 40, 'tipo' => '3', 'id_comp' => 50]);
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 6, 'id_recaudo' => 41, 'tipo' => '3', 'id_comp' => 49]);
+
+        $response = $this->reflect($con, ReciboReflejadoTest::receipt(lines: [new ReciboReflejadoLine('07', 'Arriendos', 1000.0)]));
+
+        $this->assertTrue($response['status'], $response['msg']);
+        $header = $this->rows($con, 'SELECT id_comp FROM comprobante_cab')[0][0];
+        $this->assertNotSame('50', $header);
+        $this->assertSame([['5', $header], ['6', '49'], ['8', $header]], $this->rows($con, 'SELECT id_recibos, id_comp FROM tesoreciboscaja ORDER BY id_recibos'));
+    }
+
+    public function test_a_refused_voucher_leaves_the_receipts_as_they_were(): void
+    {
+        $con = $this->database();
+        $con->query("INSERT INTO comprobante_cab (id_comp, numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (50, 8, 5, '2026-03-10', 'X', 0, 0, 0, 0, '1')");
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 8, 'id_recaudo' => 40, 'tipo' => '3', 'id_comp' => 50]);
+
+        // No parametrization: the voucher has no lines and the store refuses it.
+        $response = $this->reflect($con, ReciboReflejadoTest::receipt(lines: [new ReciboReflejadoLine('07', 'Arriendos', 1000.0)]));
+
+        $this->assertFalse($response['status']);
+        $this->assertSame([['50', '8']], $this->rows($con, 'SELECT id_comp, numerotipo FROM comprobante_cab'));
+        $this->assertSame([['50']], $this->rows($con, 'SELECT id_comp FROM tesoreciboscaja WHERE id_recibos = 8'));
+    }
+
     public function test_missing_data_writes_nothing(): void
     {
         $con = $this->database();

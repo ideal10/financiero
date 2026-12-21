@@ -2,6 +2,7 @@ import { viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
+import { EstadoFormulario, confirmarDescartar, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
 const app = ({
     components: {
@@ -65,10 +66,28 @@ const app = ({
             txtReversion: [],
             arrReversion: [],
             conciliacionCerrada: null,
+            intPagina: 0,
+            /** The category, type and number on screen as last loaded, to put them back when replacing the voucher is cancelled. */
+            objCargado: null,
         }
+    },
+    computed: {
+        /**
+         * Crear: something was written in the header, the lines or the line being typed.
+         * Buscar: an editable, active voucher differs from what was loaded or last saved.
+         */
+        hayCambios() {
+            if (this.intPagina == 1) {
+                return this.txtFecha !== '' || this.txtConcepto.trim() !== '' || this.arrItems.length > 0
+                    || this.txtNumeroCuenta !== '' || this.txtDocumentoTercero !== '' || this.txtDetalle.trim() !== '';
+            }
+            return this.intPagina == 2 && this.bloqueoEditar == 'N' && this.txtEstado == '1' && this.estadoComprobante() !== this.txtGuardado;
+        },
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.intPagina = Number(intPageVal);
+        protegerSalida(() => this.hayCambios);
         this.puedeEditar = this.$refs.puedeEditar?.value === '1';
         this.puedeAnular = this.$refs.puedeAnular?.value === '1';
         if(intPageVal == 2){
@@ -379,6 +398,7 @@ const app = ({
                 Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
 
                 if (objData.status) {
+                    permitirSalida();
                     let categoria = objData.categoria;
                     let tipoComprobante = this.selectTipoComprobante[0];
                     let consecutivo = objData.consecutivo;
@@ -422,8 +442,25 @@ const app = ({
             }
         },
 
+        /** Asks before another voucher replaces the one on screen; on cancel the selects and number go back to the loaded voucher. */
+        async descartarComprobante() {
+            if (await confirmarDescartar(this.hayCambios)) {
+                return true;
+            }
+            if (this.objCargado) {
+                this.selectCategoria = [...this.objCargado.categoria];
+                this.arrTipoComprobantes = this.objCargado.tipos;
+                this.selectTipoComprobante = [...this.objCargado.tipo];
+                this.intConsecutivo = this.objCargado.consecutivo;
+            }
+            return false;
+        },
+
         async getTipoComprobantes(categoria = this.selectCategoria) {
             if (!Array.isArray(categoria) || categoria.length == 0) {
+                return false;
+            }
+            if (!(await this.descartarComprobante())) {
                 return false;
             }
             this.selectCategoria = categoria;
@@ -431,6 +468,8 @@ const app = ({
             this.selectTipoComprobante = [];
             this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
             this.arrItems = this.arrConsecutivos = [];
+            this.objCargado = null;
+            this.txtGuardado = this.estadoComprobante();
             const formData = new FormData();
             const catVal = Array.isArray(this.selectCategoria) ? (this.selectCategoria[0] ?? "") : this.selectCategoria;
             formData.append("categoria", catVal);
@@ -440,11 +479,16 @@ const app = ({
         },
 
         async getDataComprobante(consecutivo = '', tipoComprobante = this.selectTipoComprobante) {
+            if (!(await this.descartarComprobante())) {
+                return false;
+            }
             if (!Array.isArray(this.selectCategoria) || this.selectCategoria.length == 0 || !Array.isArray(tipoComprobante) || tipoComprobante.length == 0) {
                 this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
                 this.selectTipoComprobante = [];
                 this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
                 this.arrItems = this.arrConsecutivos = [];
+                this.objCargado = null;
+                this.txtGuardado = this.estadoComprobante();
                 return false;
             }
 
@@ -473,6 +517,12 @@ const app = ({
                 this.arrReversion = objData.rev_comprobante;
                 this.calcularTotales();
                 this.txtGuardado = this.estadoComprobante();
+                this.objCargado = {
+                    categoria: [...this.selectCategoria],
+                    tipos: this.arrTipoComprobantes,
+                    tipo: [...this.selectTipoComprobante],
+                    consecutivo: this.intConsecutivo,
+                };
             } else {
                 this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
                 this.txtEstado = "1";
@@ -481,6 +531,8 @@ const app = ({
                 this.conciliacionCerrada = null;
                 this.arrItems = this.arrConsecutivos = this.arrReversion = [];
                 this.floatDiferencia = this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
+                this.objCargado = null;
+                this.txtGuardado = this.estadoComprobante();
             }
 
             this.arrReversion.length
@@ -619,7 +671,7 @@ const app = ({
                 return false;
             }
 
-            if (this.estadoComprobante() !== this.txtGuardado) {
+            if (this.hayCambios) {
                 const result = await Swal.fire({
                     title: "Hay cambios sin guardar",
                     text: "Se exportará el comprobante tal como está guardado.",
@@ -656,4 +708,5 @@ const app = ({
 })
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = viewFormatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

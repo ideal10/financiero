@@ -88,6 +88,10 @@
     </div>
 </div>
 
+<div class="d-flex" v-if="informacionRp.estado !== 'N'" style="justify-content: flex-end; margin: 4px 0;">
+    <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+</div>
+
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Radicar destino de compra</div>
     <div class="nav-item" @click="showTab(2)">Radicar programación contable</div>

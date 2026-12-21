@@ -1,5 +1,8 @@
 <?php headerAdmin($data);?>
 <div>
+    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div class="d-flex">
         <div class="form-control w-25">
             <label class="form-label m-0" for="">Número cuenta<span class="text-danger fw-bolder">*</span></label>

@@ -33,7 +33,11 @@ agregar, quitar y guardar piden el de escritura.
   la tabla vacía.
 - El botón para quitar el último nivel funciona desde que se abre la
   pantalla (en la legacy no hacía nada hasta recargarla).
-- Avisa si hay cambios sin guardar.
+- **Aviso de cambios sin guardar.** Una etiqueta junto a "Agregar nivel"
+  dice "En edición" y se vuelve ámbar ("cambios sin guardar") en cuanto los
+  niveles de la pantalla difieren de los guardados. Mientras tanto, el
+  navegador pide confirmar antes de salir de la página (cerrar, recargar o el
+  menú). La legacy no avisaba con etiqueta.
 - Todo el SQL usa sentencias preparadas, se guarda en una transacción y
   queda en **Administración › Reportes › Auditoría** como "Nivel de
   cuentas", con la tabla de niveles guardada.
