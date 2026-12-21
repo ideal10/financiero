@@ -10,7 +10,8 @@ use App\Pdf\TitleCase;
 
 /**
  * Lays out the budget modification certificate: the act summary, the budget
- * items and the funding source control tables, and the signature cards.
+ * items and the funding source control tables, the reason it was saved
+ * with unbalanced sources (when it was), and the signature cards.
  *
  *     $pdf = new ModificacionPresupuestalPdf($issuer, $modification, Branding::logoPath(), 'jdoe', '10.0.0.1');
  *     $pdf->render()->Output('certificado.pdf', 'I');
@@ -46,6 +47,7 @@ final class ModificacionPresupuestalPdf extends DocumentPdf
         $this->Ln(1);
         $this->itemsTable();
         $this->sourcesTable();
+        $this->justificationRow();
         $this->signatures($this->modification->signatories);
 
         return $this;
@@ -106,8 +108,32 @@ final class ModificacionPresupuestalPdf extends DocumentPdf
                 $this->money(array_sum(array_column($sources, 'income'))),
                 $this->money(array_sum(array_column($sources, 'expense'))),
             ]],
-            keepAfter: $this->signaturesHeight(count($this->modification->signatories)),
+            keepAfter: $this->showsJustification() ? 10.0 : $this->signaturesHeight(count($this->modification->signatories)),
         );
+    }
+
+    /**
+     * Whether the modification was saved with unbalanced sources and a
+     * reason, which then goes under the source control table.
+     */
+    private function showsJustification(): bool
+    {
+        return $this->modification->sourcesJustification !== '' && $this->modification->hasUnbalancedSources();
+    }
+
+    private function justificationRow(): void
+    {
+        if (! $this->showsJustification()) {
+            return;
+        }
+        $this->Ln(1);
+        $labelWidth = 42.0;
+        $this->fieldRow([[
+            'label' => 'Motivo fuentes descuadradas',
+            'value' => $this->modification->sourcesJustification,
+            'labelWidth' => $labelWidth,
+            'valueWidth' => $this->contentWidth() - $labelWidth,
+        ]], keepAfter: $this->signaturesHeight(count($this->modification->signatories)));
     }
 
     /**

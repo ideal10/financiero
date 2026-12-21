@@ -5,6 +5,13 @@ namespace App\Http\Controllers\Presupuesto\Procesos;
 use App\Http\Controllers\Controller;
 use Exception;
 
+/**
+ * Planeación > Actos administrativos (`plan_acuerdos`). Las pantallas de
+ * Presupuesto se reescribieron en
+ * App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativo\ActoAdministrativoController;
+ * guardar(), getBuscar(), getDatos() y anular() siguen aceptando el tipo 1
+ * (Presupuesto) porque no tienen otra forma de distinguir quién los llama.
+ */
 class ActoAdministrativoController extends Controller
 {
     private $tipoActo = [
@@ -25,76 +32,7 @@ class ActoAdministrativoController extends Controller
         }
         parent::__construct();
         $this->middleware('menu:planeacion/procesos/acto-administrativo/crear')->only(['crearActo', 'verActo', 'buscarActo']);
-        $this->middleware('menu:presupuesto/procesos/acto-administrativo/crear')->only(['crear', 'ver', 'buscar']);
         if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function crear()
-    {
-        if (checkPermiso("w", "presupuesto/procesos/acto-administrativo/crear")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/buscar"],
-            ];
-            $data['titulo_pagina'] = "Acto administrativo";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['tipo_acto'] = 1;
-            $data['vue'] = true;
-            $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
-            $this->view->getView($this, "Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function ver(string $consecutivo = '')
-    {
-        if (checkPermiso("r", "presupuesto/procesos/acto-administrativo/crear")) {
-            $tipoActo = 1;
-            $request = $this->model->selectDato($consecutivo, $tipoActo);
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/presupuesto/procesos/acto-administrativo/crear"],
-                "guardar" => ["mostrar" => $request['estado'] != "N" ? checkPermiso("u") : false,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/ver/$consecutivo"],
-                "atras" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/buscar"],
-            ];
-            $data['titulo_pagina'] = "Acto administrativo";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = 1;
-            $data['tipo_acto'] = $tipoActo;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
-            $this->view->getView($this, "Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function buscar()
-    {
-        if (checkPermiso("r", "presupuesto/procesos/acto-administrativo/crear")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/presupuesto/procesos/acto-administrativo/crear"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/acto-administrativo/buscar"],
-            ];
-            $data['titulo_pagina'] = "Acto administrativo";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = 1;
-            $data['tipo_acto'] = 1;
-            $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
-            $this->view->getView($this, "Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-buscar", $data, true);
-        } else {
             header("location: ".URL);
             die();
         }

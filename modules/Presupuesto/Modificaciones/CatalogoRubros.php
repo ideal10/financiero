@@ -1,0 +1,406 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Presupuesto\Modificaciones;
+
+use Illuminate\Database\Connection;
+use Throwable;
+
+/**
+ * El código y el nombre de un rubro y los nombres de sus clasificadores, como
+ * los armaba la clase legacy `Rubros` (Librerias/services/Rubros.php) para el
+ * detalle de las modificaciones. Lee los catálogos de la base propia, una vez.
+ *
+ * El código del rubro sigue la "Visualización de rubro" de
+ * parametrizacion/presupuesto/parametros/rubro (`ccpet_parametros_rubro`, una
+ * fila por funcionamiento, ingreso e inversión, o sus valores por defecto):
+ * - funcionamiento e ingresos: cuenta (con su auxiliar, 2.1.1.01-01),
+ *   fuente, dependencia, vigencia del gasto y medio de pago, las partes que
+ *   estén prendidas: "2.1.1.01.01.001.01-1.2.1.0.00-16-1-CSF";
+ * - inversión: el indicador con puntos (sector.programa[.subprograma].
+ *   producto.indicador, "17.02.1100.010.00" con el subprograma prendido), el
+ *   BPIN, la meta (si está prendida y la entidad maneja metas en
+ *   `configbasica`), fuente, dependencia, vigencia del gasto y medio de pago.
+ * Además cada rubro tiene su código sin formato, con todas las partes:
+ * cuenta-fuente-dependencia-vigencia-medio o
+ * indicador-bpin[-meta]-fuente-dependencia-vigencia-medio
+ * ("170201000-202500000039031-1.2.4.3.03-16-1-CSF"); un rubro escrito se
+ * reconoce por cualquiera de los dos (ver coincideCon()).
+ *
+ * Diferencias deliberadas con la clase `Rubros` en el detalle de las
+ * modificaciones: la vigencia del gasto sí se pone (la legacy la buscaba en
+ * una llave que el detalle no traía y quedaba "…-16--CSF") y los ingresos
+ * usan su propia fila de parámetros (la legacy les aplicaba la de
+ * funcionamiento).
+ *
+ * Particularidades que se conservan, cada una con su prueba:
+ * - el nombre es "<cuenta o proyecto> <meta> -<fuente>-<nombre fuente>", con
+ *   " / Sin situación de fondos" si el medio de pago es SSF;
+ * - un rubro con BPIN usa el nombre del proyecto aunque no tenga indicador;
+ * - con la meta apagada en `configbasica`, la meta de la línea queda vacía;
+ *   prendida, si la línea no trae meta se toma la del proyecto.
+ */
+final class CatalogoRubros
+{
+    private const array PARAMETROS_POR_DEFECTO = [
+        'funcionamiento' => ['bpin' => 0, 'meta' => 0, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'cuenta' => 1, 'indicador' => 0, 'subprograma' => 0],
+        'inversion' => ['bpin' => 1, 'meta' => 1, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'cuenta' => 0, 'indicador' => 1, 'subprograma' => 1],
+        'ingreso' => ['bpin' => 0, 'meta' => 0, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'cuenta' => 1, 'indicador' => 0, 'subprograma' => 0],
+    ];
+
+    /** Las partes de cada clase de rubro, en orden, para describir su formato. */
+    private const array PARTES = [
+        'funcionamiento' => ['cuenta' => 'cuenta', 'fuente' => 'fuente', 'dependencia' => 'dependencia', 'vigencia' => 'vigencia', 'medio_pago' => 'medio'],
+        'ingreso' => ['cuenta' => 'cuenta', 'fuente' => 'fuente', 'dependencia' => 'dependencia', 'vigencia' => 'vigencia', 'medio_pago' => 'medio'],
+        'inversion' => ['indicador' => 'indicador', 'bpin' => 'bpin', 'meta' => 'meta', 'fuente' => 'fuente', 'dependencia' => 'dependencia', 'vigencia' => 'vigencia', 'medio_pago' => 'medio'],
+    ];
+
+    /** @var array<string, array<string, mixed>>|null */
+    private ?array $mapas = null;
+
+    public function __construct(private readonly Connection $db)
+    {
+    }
+
+    /** Si la entidad maneja metas en los rubros de inversión (`configbasica.meta`). */
+    public function usaMeta(): bool
+    {
+        return (bool) $this->cargar()['usaMeta'];
+    }
+
+    public function nombreFuente(string $codigo): string
+    {
+        return (string) ($this->cargar()['fuentes'][$codigo] ?? '');
+    }
+
+    public function nombreDependencia(string $codigo): string
+    {
+        return (string) ($this->cargar()['dependencias'][$codigo] ?? '');
+    }
+
+    public function nombreVigenciaGasto(string $codigo): string
+    {
+        return (string) ($this->cargar()['vigencias'][$codigo] ?? '');
+    }
+
+    public function nombreIndicador(string $codigo): string
+    {
+        return (string) ($this->cargar()['indicadores'][$codigo] ?? '');
+    }
+
+    public function nombreProyecto(string $bpin): string
+    {
+        return (string) ($this->cargar()['inversion'][$bpin] ?? '');
+    }
+
+    /**
+     * La línea con su meta como la muestra el detalle y con sus nombres.
+     */
+    public function describir(LineaModificacion $linea, string $nombreSeccion = ''): LineaModificacion
+    {
+        $mapas = $this->cargar();
+        $meta = $this->meta($linea);
+        $esInversion = $linea->esInversion();
+        $parametros = $this->parametrosDe($linea);
+
+        $nombreRubro = $this->nombreRubro($linea, $meta);
+        $metaMostrada = $mapas['usaMeta'] && $meta['codigo'] !== '' ? $meta['codigo'] : '';
+
+        return new LineaModificacion(
+            $linea->seccion,
+            $linea->tipo,
+            $linea->tipoGasto,
+            $linea->dependencia,
+            $linea->vigenciaGasto,
+            $linea->medioPago,
+            $linea->cuenta,
+            $linea->fuente,
+            $linea->bpin,
+            $linea->bpin !== '' ? $linea->indicador : '',
+            $metaMostrada,
+            $linea->valor,
+            [
+                'rubro' => $this->codigoRubro($linea, $parametros, $meta['codigo'], $esInversion),
+                'rubro_sin_formato' => $this->codigoSinFormato($linea, $meta['codigo']),
+                'nombre_rubro' => $nombreRubro,
+                'nombre_cuenta' => $linea->cuenta !== '' ? $nombreRubro : '',
+                'nombre_fuente' => $this->nombreFuente($linea->fuente),
+                'nombre_seccion' => $nombreSeccion,
+                'nombre_dependencia' => $this->nombreDependencia($linea->dependencia),
+                'nombre_vigencia' => $this->nombreVigenciaGasto($linea->vigenciaGasto),
+                'nombre_bpin' => $linea->bpin !== '' ? $nombreRubro : '',
+                'nombre_indicador' => $linea->bpin !== '' ? $this->nombreIndicador($linea->indicador) : '',
+                'nombre_meta' => $metaMostrada !== '' ? $meta['nombre'] : '',
+            ],
+        );
+    }
+
+    /**
+     * @return array{codigo: string, nombre: string}
+     */
+    private function meta(LineaModificacion $linea): array
+    {
+        $mapas = $this->cargar();
+        if ($linea->bpin === '' || ! $mapas['usaMeta']) {
+            return ['codigo' => '', 'nombre' => ''];
+        }
+        $metas = $mapas['metas'];
+        $idProyecto = (string) ($mapas['bancoProyectos'][$linea->bpin] ?? '');
+        $meta = $metas[$linea->indicador.$idProyecto.$linea->bpin.$linea->meta] ?? null;
+        if ($linea->meta === '') {
+            $meta = $metas[$linea->indicador.$linea->bpin.$linea->fuente.$linea->dependencia.$linea->medioPago]
+                ?? $metas[$linea->indicador.$linea->bpin.$linea->dependencia] ?? null;
+        }
+
+        return ['codigo' => (string) ($meta['codigo'] ?? ''), 'nombre' => (string) ($meta['nombre'] ?? '')];
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    private function nombreRubro(LineaModificacion $linea, array $meta): string
+    {
+        $mapas = $this->cargar();
+        $sufijoMeta = '';
+        if ($linea->bpin !== '') {
+            $nombre = $this->nombreProyecto($linea->bpin);
+            if ($meta['codigo'] !== '' && $mapas['usaMeta']) {
+                $sufijoMeta = '-  Meta: '.$meta['nombre'];
+            }
+        } else {
+            $cuenta = str_contains($linea->cuenta, '-') ? $linea->cuenta.$linea->dependencia : $linea->cuenta;
+            $nombre = (string) ($mapas['gastos'][$cuenta] ?? $mapas['ingresos'][$cuenta] ?? '');
+        }
+
+        $nombre = $nombre.' '.$sufijoMeta.' -'.$linea->fuente.'-'.$this->nombreFuente($linea->fuente);
+
+        return $linea->medioPago === 'SSF' ? $nombre.' / Sin situación de fondos' : $nombre;
+    }
+
+    /**
+     * @param  array<string, mixed>  $parametros
+     */
+    private function codigoRubro(LineaModificacion $linea, array $parametros, string $meta, bool $esInversion): string
+    {
+        $activo = fn (string $parte): bool => (bool) ($parametros[$parte] ?? false);
+        $partes = [];
+        if ($esInversion) {
+            $indicador = explode('.', self::formato($linea->indicador, [2, 2, 3, 3]));
+            $codigoSubprograma = (string) ($this->cargar()['subprogramas'][substr($linea->indicador, 0, 4)] ?? '');
+            $subprograma = explode('.', self::formato($codigoSubprograma, [2, 2, 4]));
+            if ($activo('indicador')) {
+                $partes[] = $activo('subprograma')
+                    ? "{$subprograma[0]}.{$subprograma[1]}.{$subprograma[2]}.{$indicador[2]}.{$indicador[3]}"
+                    : "{$subprograma[0]}.{$subprograma[1]}.{$indicador[2]}.{$indicador[3]}";
+            }
+            if ($activo('bpin')) {
+                $partes[] = $linea->bpin;
+            }
+            if ($activo('meta') && $this->usaMeta() && $meta !== '') {
+                $partes[] = $meta;
+            }
+        } elseif ($activo('cuenta')) {
+            $partes[] = $linea->cuenta;
+        }
+        if ($activo('fuente')) {
+            $partes[] = $linea->fuente;
+        }
+        if ($activo('dependencia')) {
+            $partes[] = $linea->dependencia;
+        }
+        if ($activo('vigencia')) {
+            $partes[] = $linea->vigenciaGasto;
+        }
+        if ($activo('medio_pago')) {
+            $partes[] = $linea->medioPago;
+        }
+
+        return implode('-', $partes);
+    }
+
+    /**
+     * Todas las partes del rubro sin puntos ni parámetros, como el
+     * "rubro_sin_formato" de `Rubros`: cuenta-fuente-dependencia-vigencia-
+     * medio o indicador-bpin[-meta]-fuente-dependencia-vigencia-medio (la
+     * meta solo si la entidad maneja metas).
+     */
+    private function codigoSinFormato(LineaModificacion $linea, string $meta): string
+    {
+        $inicio = $linea->esInversion()
+            ? [$linea->indicador, $linea->bpin, ...($this->usaMeta() ? [$meta] : [])]
+            : [$linea->cuenta];
+
+        return implode('-', [...$inicio, $linea->fuente, $linea->dependencia, $linea->vigenciaGasto, $linea->medioPago]);
+    }
+
+    /**
+     * Si un código escrito es el de este rubro, con el formato de la
+     * parametrización o sin formato, sin importar mayúsculas ni espacios.
+     */
+    public static function coincideCon(LineaModificacion $rubro, string $codigo): bool
+    {
+        $normal = static fn (string $texto): string => mb_strtoupper(preg_replace('/\s+/u', '', $texto) ?? '');
+        $codigo = $normal($codigo);
+
+        return $codigo !== '' && in_array($codigo, [$normal($rubro->nombre('rubro')), $normal($rubro->nombre('rubro_sin_formato'))], true);
+    }
+
+    /**
+     * Cómo se escribe el código de cada clase de rubro según la
+     * parametrización, para la ayuda del campo: "cuenta-fuente-dependencia-
+     * vigencia-medio".
+     *
+     * @return array{gasto: string, ingreso: string, inversion: string}
+     */
+    public function formatos(): array
+    {
+        $todos = $this->mapas['parametros'] ?? $this->parametros();
+        $usaMeta = $this->mapas['usaMeta'] ?? (string) ($this->db->table('configbasica')->value('meta') ?? '0') === '1';
+        $formato = function (string $clase) use ($todos, $usaMeta): string {
+            $parametros = $todos[$clase] ?? $todos['funcionamiento'] ?? self::PARAMETROS_POR_DEFECTO[$clase];
+            $partes = [];
+            foreach (self::PARTES[$clase] as $parte => $nombre) {
+                if ((bool) ($parametros[$parte] ?? false) && ($parte !== 'meta' || $usaMeta)) {
+                    $partes[] = $nombre;
+                }
+            }
+
+            return implode('-', $partes);
+        };
+
+        return ['gasto' => $formato('funcionamiento'), 'ingreso' => $formato('ingreso'), 'inversion' => $formato('inversion')];
+    }
+
+    /**
+     * Los parámetros de la clase del rubro; un ingreso sin fila propia usa
+     * los de funcionamiento.
+     *
+     * @return array<string, mixed>
+     */
+    private function parametrosDe(LineaModificacion $linea): array
+    {
+        $parametros = $this->cargar()['parametros'];
+        if ($linea->esInversion()) {
+            return $parametros['inversion'] ?? [];
+        }
+        if ($linea->tipo === LineaModificacion::INGRESO) {
+            return $parametros['ingreso'] ?? $parametros['funcionamiento'] ?? [];
+        }
+
+        return $parametros['funcionamiento'] ?? [];
+    }
+
+    /**
+     * Parte un código en tramos de las longitudes dadas, unidos por punto,
+     * como formatCodigo().
+     *
+     * @param  list<int>  $longitudes
+     */
+    public static function formato(string $codigo, array $longitudes): string
+    {
+        $tramos = [];
+        $posicion = 0;
+        foreach ($longitudes as $longitud) {
+            $tramos[] = substr($codigo, $posicion, $longitud);
+            $posicion += $longitud;
+        }
+
+        return implode('.', $tramos);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function cargar(): array
+    {
+        if ($this->mapas !== null) {
+            return $this->mapas;
+        }
+
+        $pares = function (string $sql, string $llave, string $valor): array {
+            $mapa = [];
+            foreach ($this->db->select($sql) as $fila) {
+                $fila = (array) $fila;
+                $mapa[(string) $fila[$llave]] = (string) $fila[$valor];
+            }
+
+            return $mapa;
+        };
+        $cuentas = function (string $tabla): array {
+            $mapa = [];
+            foreach ($this->db->select("SELECT codigo, codigo_auxiliar, nombre, nombre_auxiliar, dependencia FROM {$tabla} WHERE tipo = 'C'") as $fila) {
+                $codigo = (string) $fila->codigo;
+                $nombre = (string) $fila->nombre;
+                if ((string) $fila->codigo_auxiliar !== '') {
+                    $codigo .= '-'.$fila->codigo_auxiliar.$fila->dependencia;
+                    $nombre .= '-'.$fila->nombre_auxiliar;
+                }
+                $mapa[$codigo] = $nombre;
+            }
+
+            return $mapa;
+        };
+
+        $usaMeta = (string) ($this->db->table('configbasica')->value('meta') ?? '0') === '1';
+        $inversion = $pares('SELECT nombre, codigo FROM ccpproyectospresupuesto', 'codigo', 'nombre');
+        $bancoProyectos = [];
+        foreach ($this->db->select('SELECT id, bpin, objeto FROM plan_banco_proyectos') as $fila) {
+            $bancoProyectos[(string) $fila->bpin] = (string) $fila->id;
+            $inversion[(string) $fila->bpin] = (string) $fila->objeto;
+        }
+
+        $metas = [];
+        if ($usaMeta) {
+            foreach ($this->db->select('SELECT pro.dependencia AS seccion, pro.bpin, pro.id, prodet.fuente, prodet.medio_pago, det.nombre, det.indicador, det.codigo
+                FROM plan_inscripcion_proyectos cab
+                INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+                INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+                INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+                INNER JOIN plan_banco_proyectos_det prodet ON pro.id = prodet.banco_proyecto_id AND det.codigo = prodet.meta
+                GROUP BY pro.id, det.indicador, pro.dependencia, prodet.fuente, prodet.medio_pago, det.codigo') as $fila) {
+                $meta = ['nombre' => (string) $fila->nombre, 'codigo' => (string) $fila->codigo];
+                $metas[$fila->indicador.$fila->id.$fila->bpin.$fila->codigo] = $meta;
+                $metas[$fila->indicador.$fila->bpin.$fila->fuente.$fila->seccion.$fila->medio_pago] = $meta;
+                $metas[$fila->indicador.$fila->bpin.$fila->seccion] = $meta;
+            }
+        }
+
+        $subprogramas = [];
+        foreach ($this->db->select('SELECT codigo, CONCAT(codigo, codigo_subprograma) AS indicador FROM ccpetprogramas') as $fila) {
+            $subprogramas[(string) $fila->codigo] = (string) $fila->indicador;
+        }
+
+        return $this->mapas = [
+            'usaMeta' => $usaMeta,
+            'parametros' => $this->parametros(),
+            'gastos' => $cuentas('cuentasccpet'),
+            'ingresos' => $cuentas('cuentasingresosccpet'),
+            'inversion' => $inversion,
+            'bancoProyectos' => $bancoProyectos,
+            'metas' => $metas,
+            'subprogramas' => $subprogramas,
+            'fuentes' => $pares('SELECT nombre, codigo_fuente FROM ccpet_fuentes_cuipo', 'codigo_fuente', 'nombre'),
+            'vigencias' => $pares('SELECT codigo, nombre FROM ccpet_vigenciadelgasto', 'codigo', 'nombre'),
+            'dependencias' => $pares("SELECT id_seccion_presupuestal AS codigo, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'", 'codigo', 'nombre'),
+            'indicadores' => $pares('SELECT codigo_indicador, indicador_producto FROM ccpetproductos', 'codigo_indicador', 'indicador_producto'),
+        ];
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function parametros(): array
+    {
+        try {
+            $parametros = [];
+            foreach ($this->db->select('SELECT * FROM ccpet_parametros_rubro') as $fila) {
+                $parametros[(string) $fila->tipo] = (array) $fila;
+            }
+        } catch (Throwable) {
+            return [];
+        }
+
+        return $parametros === [] ? self::PARAMETROS_POR_DEFECTO : $parametros;
+    }
+}

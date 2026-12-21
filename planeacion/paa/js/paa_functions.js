@@ -1,6 +1,4 @@
 const URL = "planeacion/paa/controllers/paa_controller.php";
-const URLEXCEL = "cpp-diferenciaFuentesExcel.php";
-const URLPDF = "ccp-diferenciaFuentesPdf.php";
 
 var app = new Vue({
     el:"#myapp",

@@ -2501,6 +2501,188 @@ div:has(> .menu-sidebar){
     top:100% ;
 }
 
+/* Formularios de las pantallas nuevas.
+   .formulario-fila reparte una fila entre sus campos: cada campo toma su
+   tamaño (campo-xs … campo-xl) como porcentaje base y crece o se encoge en
+   proporción, así una fila completa cabe en una línea y solo se parte en
+   pantallas angostas. No depende de los anchos fijos de .form-control ni de
+   las clases w-*.
+       <div class="formulario-fila">
+           <div class="form-control campo-sm">…</div>
+           <div class="form-control campo-lg">…</div>
+       </div> */
+.formulario-fila{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+}
+.formulario-fila > .form-control{
+    width: auto;
+    min-width: 0;
+    padding: 0;
+}
+.formulario-fila > .campo-xs{ flex: 0.5 1 5%; }
+.formulario-fila > .campo-sm{ flex: 0.8 1 8%; }
+.formulario-fila > .campo-md{ flex: 1 1 11%; }
+.formulario-fila > .campo-lg{ flex: 1.5 1 15%; }
+.formulario-fila > .campo-xl{ flex: 2.5 1 25%; }
+.formulario-fila > .campo-completo{ flex: 1 1 100%; }
+/* En pantallas angostas los campos bajan a dos o tres por línea. */
+@media (max-width: 900px){
+    .formulario-fila > .campo-xs, .formulario-fila > .campo-sm, .formulario-fila > .campo-md{ flex-basis: 28%; }
+    .formulario-fila > .campo-lg, .formulario-fila > .campo-xl{ flex-basis: 45%; }
+}
+/* Un botón al final de una fila de filtros, alineado con los inputs. */
+.formulario-fila > .campo-accion{
+    flex: 0 0 auto;
+    align-self: flex-end;
+}
+.formulario-fila .form-label{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.formulario-fila .form-control input,
+.formulario-fila .form-control select{
+    min-width: 0;
+    width: 100%;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+.formulario-fila .form-control input[type="file"]{
+    padding-left: 0;
+}
+/* Un número con flechas a los lados (anterior / siguiente). */
+.campo-navegacion{
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+}
+.formulario-fila .campo-navegacion input{
+    flex: 1 1 auto;
+    width: auto;
+    text-align: center;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+}
+.campo-navegacion .btn{
+    flex: 0 0 auto;
+    padding: 0 0.6rem;
+}
+/* Un valor que se lee, no se escribe (vigencia, estado, enlace), con la
+   altura de un input para quedar alineado en la fila. */
+.campo-lectura{
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.campo-lectura.campo-lectura--centrado{
+    justify-content: center;
+}
+.campo-lectura .btn{
+    width: auto;
+    padding: 0.2rem 0.8rem;
+}
+/* Un input con un botón pegado a su derecha (buscar, agregar). */
+.campo-con-boton{
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+}
+.formulario-fila .campo-con-boton input{
+    flex: 1 1 auto;
+    width: auto;
+}
+.campo-con-boton .btn{
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 0 0.8rem;
+}
+.campo-lectura.campo-lectura--derecha{
+    justify-content: flex-end;
+}
+/* Un valor elegido en un buscador, con su botón al lado: ocupa el resto de la fila. */
+.campo-con-boton .campo-lectura{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+/* Un botón con un ícono SVG a la izquierda de su texto. */
+.boton-icono{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.boton-icono svg{
+    flex: 0 0 auto;
+}
+
+/* Texto secundario bajo el principal en una celda (nombre bajo el código). */
+.celda-secundaria{
+    font-size: 0.75rem;
+    opacity: .75;
+    white-space: normal;
+}
+/* Mensajes de error bajo un campo, una fila o una tabla. */
+.lista-errores{
+    list-style: none;
+    margin: 0.2rem 0;
+    padding: 0;
+    color: var(--color-danger, #dc3545);
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+tr.fila-error > td{
+    background-color: #fdecea;
+}
+.max-vh-30{
+    max-height: 30vh;
+}
+.tabla-resultados{
+    height: 55vh;
+}
+
+/* Textareas de los formularios nuevos. */
+.form-control textarea.formulario-textarea{
+    display: block;
+    width: 100%;
+    min-height: 5rem;
+    max-height: 16rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 6px;
+    background-color: var(--color-white);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color .15s, box-shadow .15s;
+}
+.form-control textarea.formulario-textarea:focus{
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 188, 125, .15);
+}
+.form-control textarea.formulario-textarea:disabled{
+    background-color: var(--color-gray-light);
+    color: inherit;
+    resize: none;
+}
+.formulario-contador{
+    margin-left: auto;
+    font-weight: normal;
+    font-size: 0.75rem;
+    opacity: .75;
+}
+.formulario-contador.formulario-contador--excedido{
+    color: var(--color-danger, #dc3545);
+    opacity: 1;
+}
+
 /* A hint that tells staff what they can do on a screen, in italics on a
    light warning background: <p class="nota-ayuda">. */
 .nota-ayuda{
@@ -2512,6 +2694,19 @@ div:has(> .menu-sidebar){
     border-radius: 6px;
     font-style: italic;
     font-size: .9em;
+}
+.nota-ayuda.nota-ayuda--alerta{
+    background-color: #fdecea;
+    border-color: #f5c2c0;
+    border-left-color: var(--color-danger, #dc3545);
+    font-style: normal;
+}
+/* La fila de la nota de ayuda y el estado del formulario. */
+.barra-estado{
+    margin: 4px 0;
+}
+.barra-estado > :last-child{
+    flex-shrink: 0;
 }
 .nota-ayuda--en-linea{
     flex: 1 1 auto;
@@ -4280,4 +4475,1257 @@ div:has(> .menu-sidebar){
     .table thead tr th{
         text-wrap: wrap;
     }
+}
+
+/* Buscador de rubros: el resumen de resultados sobre la tabla. */
+.resumen-busqueda{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.8rem;
+}
+.resumen-busqueda .btn{
+    width: auto;
+}
+/* La fila del rubro elegido en un buscador: resaltada y marcada a la izquierda. */
+.table tbody tr.fila-seleccionada > td,
+.table.table-hover tbody tr.fila-seleccionada:hover > td{
+    background-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-white));
+    color: var(--color-black);
+}
+.table tbody tr.fila-seleccionada > td:first-child{
+    box-shadow: inset 5px 0 0 var(--color-success);
+}
+/* Un rubro que ya está en el detalle: se puede ver pero se distingue. */
+.table tbody tr.fila-agregada:not(.fila-seleccionada) > td{
+    opacity: .6;
+}
+/* El rubro elegido para agregar, con su saldo y el valor. */
+.rubro-elegido{
+    margin: 0.4rem 0;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-primary);
+    border-left: 5px solid var(--color-success);
+    border-radius: 6px;
+    background-color: var(--color-green-cyan);
+    animation: rubro-elegido-entrada .4s ease-out;
+}
+@keyframes rubro-elegido-entrada{
+    from{
+        background-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-white));
+        transform: translateY(-4px);
+    }
+    to{
+        background-color: var(--color-green-cyan);
+        transform: none;
+    }
+}
+/* El motivo con el que se guardó una modificación con fuentes descuadradas. */
+.motivo-fuentes{
+    margin: 0.4rem 0;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-warning);
+    border-left: 5px solid var(--color-warning);
+    border-radius: 6px;
+    background-color: #fff8e1;
+    font-size: 0.85rem;
+}
+.motivo-fuentes p{
+    margin: 0.2rem 0 0;
+    white-space: pre-wrap;
+}
+/* Un interruptor que no se puede usar todavía (p. ej. Finalizar sin que cuadre el valor). */
+.form-switch.form-switch--bloqueado{
+    opacity: .45;
+    cursor: not-allowed;
+}
+.form-switch.form-switch--bloqueado input{
+    cursor: not-allowed;
+}
+
+/***********************PANTALLAS EN PANELES**********************/
+/* Formularios armados en paneles (Creación de rubros, Acto administrativo):
+   <div class="pantalla-paneles"> con opciones en tarjeta arriba, paneles
+   lado a lado (.paneles-formulario) y botones segmentados. */
+.pantalla-paneles{
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+/* Una elección entre pocas opciones (tipo de cuenta, tipo de acuerdo): tarjetas grandes, una activa. */
+.opciones-tarjeta{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem;
+}
+.opciones-tarjeta__opcion{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 8px;
+    background-color: var(--color-white);
+    color: var(--color-black-light);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+.opciones-tarjeta__opcion span{
+    font-size: 0.75rem;
+}
+.opciones-tarjeta__opcion:hover{
+    border-color: var(--color-primary);
+}
+.opciones-tarjeta__opcion--activa{
+    border-color: var(--color-primary);
+    background-color: var(--color-green-cyan);
+    box-shadow: inset 0 -3px 0 var(--color-success);
+}
+.opciones-tarjeta__opcion--activa strong{
+    color: var(--color-success);
+}
+.opciones-tarjeta__opcion:disabled{
+    cursor: default;
+}
+.opciones-tarjeta__opcion:disabled:not(.opciones-tarjeta__opcion--activa){
+    opacity: .55;
+}
+/* Dos paneles: el principal a la izquierda, más ancho, y el secundario a la derecha. */
+.paneles-formulario{
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.75rem;
+    align-items: start;
+}
+/* Un solo panel (p. ej. el resumen cuando no se puede editar): todo el ancho. */
+.paneles-formulario.paneles-formulario--uno{
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 1100px){
+    .paneles-formulario{ grid-template-columns: minmax(0, 1fr); }
+}
+.panel-formulario{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 8px;
+    background-color: var(--color-white);
+}
+.panel-formulario__encabezado{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.panel-formulario__encabezado h2{
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-black-light);
+}
+.panel-formulario__encabezado .btn{
+    width: auto;
+}
+.panel-formulario__contador{
+    display: inline-block;
+    min-width: 1.5rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background-color: var(--color-secondary);
+    font-size: 0.8rem;
+    text-align: center;
+}
+.panel-formulario__etiqueta{
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--color-gray-light);
+    font-family: monospace;
+    font-size: 0.75rem;
+    color: var(--color-black-light);
+}
+.panel-formulario__filtro{
+    flex: 0 1 26rem;
+    height: 1.8rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+.panel-formulario__paso{
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-black-light);
+}
+.panel-formulario__paso span{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background-color: var(--color-success);
+    color: var(--color-white);
+    font-size: 0.7rem;
+}
+/* Un subtítulo del panel sin número de paso. */
+.panel-formulario__paso--simple{
+    padding-top: 0.4rem;
+    border-top: 1px dashed var(--color-gray);
+}
+/* Tres columnas: lo ancho ocupa la fila (--ancho), los select una columna. */
+.panel-formulario__rejilla{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    align-items: start;
+}
+.panel-formulario__rejilla > .form-control{
+    padding: 0;
+}
+.panel-formulario__rejilla > .campo-ancho{
+    grid-column: 1 / -1;
+}
+.panel-formulario__rejilla > .campo-doble{
+    grid-column: span 2;
+}
+@media (max-width: 700px){
+    .panel-formulario__rejilla{ grid-template-columns: minmax(0, 1fr); }
+    .panel-formulario__rejilla > .campo-doble{ grid-column: auto; }
+}
+.panel-formulario__pie{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--color-gray);
+}
+.panel-formulario__pie .btn{
+    width: auto;
+}
+.panel-formulario__vacio{
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.5rem 1rem;
+    border: 1px dashed var(--color-gray);
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--color-black-light);
+}
+/* Un valor que se elige en un buscador: muestra el código y el nombre, o qué falta. */
+.selector-catalogo{
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.35rem 0.6rem;
+    border: 1px dashed var(--color-primary);
+    border-radius: 6px;
+    background-color: var(--color-white);
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+.selector-catalogo--ancho{
+    grid-column: 1 / -1;
+}
+.selector-catalogo--doble{
+    grid-column: span 2;
+}
+@media (max-width: 700px){
+    .selector-catalogo--doble{ grid-column: auto; }
+}
+.selector-catalogo:hover,
+.selector-catalogo:focus-visible{
+    background-color: var(--color-green-cyan);
+    outline: none;
+}
+.selector-catalogo--elegido{
+    border-style: solid;
+    border-left: 4px solid var(--color-success);
+}
+.selector-catalogo--bloqueado{
+    border-color: var(--color-gray);
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.selector-catalogo--bloqueado:hover{
+    background-color: var(--color-gray-light);
+}
+.selector-catalogo__etiqueta{
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--color-black-light);
+}
+.selector-catalogo__valor,
+.selector-catalogo__vacio{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
+}
+.selector-catalogo__valor strong{
+    margin-right: 0.4rem;
+}
+.selector-catalogo__vacio{
+    color: #8a94a6;
+}
+/* Pocas opciones como botones pegados (CSF / SSF, tipo de acto); la elegida, verde. */
+.segmentado{
+    display: flex;
+    height: 1.8rem;
+}
+.segmentado button{
+    flex: 1 1 0;
+    border: 1px solid var(--color-gray);
+    background-color: var(--color-white);
+    color: var(--color-black-light);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.segmentado button:first-child{
+    border-radius: 5px 0 0 5px;
+}
+.segmentado button + button{
+    border-left: 0;
+}
+.segmentado button:last-child{
+    border-radius: 0 5px 5px 0;
+}
+.segmentado button:only-child{
+    border-radius: 5px;
+}
+.segmentado button:disabled{
+    cursor: not-allowed;
+    opacity: .7;
+}
+.segmentado button.segmentado--activo{
+    border-color: var(--color-success);
+    background-color: var(--color-success);
+    color: var(--color-white);
+    font-weight: 600;
+}
+/* Creación de rubros: el código sin formato que va quedando; las partes que faltan, en gris. */
+.codigo-rubro{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-black-light);
+}
+.codigo-rubro span + span::before{
+    content: "-";
+    margin: 0 0.1rem;
+    color: var(--color-black-light);
+}
+.codigo-rubro .codigo-rubro__parte--pendiente{
+    font-weight: normal;
+    font-style: italic;
+    color: #8a94a6;
+}
+/* Los rubros por crear, uno por tarjeta. */
+.lista-rubros{
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 26rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.lista-rubros > li{
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-gray);
+    border-left: 4px solid var(--color-success);
+    border-radius: 6px;
+    animation: rubro-elegido-entrada .4s ease-out;
+}
+.lista-rubros > li.lista-rubros__item--error{
+    border-color: var(--color-danger);
+    border-left-color: var(--color-danger);
+}
+.lista-rubros__cuerpo{
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 0.8rem;
+}
+.lista-rubros__datos{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.2rem;
+}
+.lista-rubros__datos span{
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background-color: var(--color-gray-light);
+    font-size: 0.7rem;
+}
+.lista-rubros__quitar{
+    flex: 0 0 auto;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--color-danger);
+    cursor: pointer;
+}
+.lista-rubros__quitar:hover{
+    background-color: #fde8ea;
+}
+
+/* Acto administrativo: los valores en filas (etiqueta a la izquierda, importe a la derecha) con su total. */
+.valores-acto{
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.valores-acto__fila{
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-black-light);
+}
+.valores-acto__campo{
+    display: flex;
+    align-items: center;
+    height: 2rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+    background-color: var(--color-white);
+    transition: border-color .15s, box-shadow .15s;
+}
+.valores-acto__campo:focus-within{
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+.valores-acto__campo > span{
+    padding: 0 0.5rem;
+    color: #8a94a6;
+}
+.valores-acto__campo input{
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 0.6rem 0 0;
+    border: 0;
+    background: transparent;
+    text-align: right;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+}
+.valores-acto__campo:has(input:disabled){
+    background-color: var(--color-gray-light);
+}
+.valores-acto__total{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.2rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 5px;
+    background-color: var(--color-green-cyan);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+/* Un documento para adjuntar: un recuadro que se pulsa, con el nombre del archivo elegido. */
+.archivo-adjunto{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.9rem 0.75rem;
+    border: 2px dashed var(--color-primary);
+    border-radius: 8px;
+    background-color: var(--color-white);
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--color-black-light);
+    cursor: pointer;
+    transition: background-color .15s;
+}
+.archivo-adjunto input{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.archivo-adjunto:hover,
+.archivo-adjunto:focus-within{
+    background-color: var(--color-green-cyan);
+}
+.archivo-adjunto span{
+    font-size: 0.75rem;
+    color: #8a94a6;
+}
+.archivo-adjunto--elegido{
+    border-style: solid;
+    border-color: var(--color-success);
+    background-color: var(--color-green-cyan);
+}
+.archivo-adjunto--bloqueado{
+    border-color: var(--color-gray);
+    background-color: var(--color-gray-light);
+    cursor: not-allowed;
+}
+.archivo-adjunto--bloqueado:hover{
+    background-color: var(--color-gray-light);
+}
+.archivo-adjunto__nombre{
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.archivo-adjunto__quitar{
+    align-self: center;
+    width: auto;
+}
+/* Ver de un acto: id con anterior y siguiente, vigencia y estado en el encabezado del panel. */
+.encabezado-acto{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.encabezado-acto .campo-navegacion{
+    align-items: center;
+}
+.encabezado-acto .btn{
+    width: auto;
+}
+.encabezado-acto__id{
+    min-width: 4rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Catálogo de cuentas para uso de la entidad: el árbol de cuentas (sangría por nivel) y el editor de auxiliares. */
+.catalogo-cuentas__filtros{
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr);
+}
+@media (max-width: 900px){
+    .catalogo-cuentas__filtros{ grid-template-columns: minmax(0, 1fr); }
+}
+.catalogo-cuentas{
+    max-height: 65vh;
+    overflow-y: auto;
+    border: 1px solid var(--color-gray-light);
+    border-radius: 6px;
+}
+.catalogo-cuentas__fila{
+    display: grid;
+    grid-template-columns: minmax(9rem, auto) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.1rem;
+    padding: 0.2rem 0.6rem 0.2rem calc(0.6rem + var(--nivel, 0) * 0.9rem);
+    border-bottom: 1px solid var(--color-gray-light);
+    font-size: 0.8rem;
+}
+.catalogo-cuentas__fila:hover{
+    background-color: #f7faf9;
+}
+.catalogo-cuentas__fila--grupo{
+    background-color: var(--color-gray-light);
+    font-weight: 600;
+}
+.catalogo-cuentas__fila--grupo:hover{
+    background-color: var(--color-gray-light);
+}
+.catalogo-cuentas__fila--auxiliar{
+    background-color: #fffdf3;
+}
+.catalogo-cuentas__fila--activa{
+    background-color: var(--color-green-cyan);
+    box-shadow: inset 4px 0 0 var(--color-success);
+}
+.catalogo-cuentas__codigo{
+    font-family: monospace;
+    white-space: nowrap;
+}
+.catalogo-cuentas__nombre{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.catalogo-cuentas__acciones{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.catalogo-cuentas__acciones .btn{
+    width: auto;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.75rem;
+}
+/* El editor de auxiliares acompaña la lista mientras se desplaza. */
+.catalogo-cuentas__editor{
+    position: sticky;
+    top: 0.5rem;
+}
+.catalogo-cuentas__editor .lista-rubros .form-control{
+    padding: 0;
+    margin-top: 0.2rem;
+}
+
+/* Un paso que va antes de la pantalla (p. ej. marcar la cuenta en el catálogo antes de crear el rubro), con su acceso. */
+.paso-previo{
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px dashed var(--color-blue);
+    border-radius: 8px;
+    background-color: #f2f7ff;
+    font-size: 0.85rem;
+}
+.paso-previo__marca{
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background-color: var(--color-blue);
+    color: #fff;
+    font-weight: 700;
+}
+.paso-previo__texto{
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+.paso-previo__acceso.btn{
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+}
+@media (max-width: 700px){
+    .paso-previo{ flex-wrap: wrap; }
+}
+
+/* Modificación a la programación presupuestal: datos del rubro y del acto, el valor del rubro, el resumen con su avance, Finalizar y el control de fuentes. */
+.datos-rubro{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.4rem 0.8rem;
+    margin: 0;
+}
+.datos-rubro > div{
+    min-width: 0;
+}
+.datos-rubro dt{
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    color: var(--color-black-light);
+}
+.datos-rubro dd{
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.rubro-elegido{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.rubro-elegido p{
+    margin: 0;
+}
+.rubro-elegido__valor{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.rubro-elegido__valor .btn{
+    width: auto;
+}
+/* Un valor en pesos: el signo dentro del recuadro, el número a la derecha. */
+.campo-moneda{
+    display: flex;
+    flex: 1 1 12rem;
+    align-items: center;
+    height: 2.1rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+    background-color: var(--color-white);
+}
+.campo-moneda:focus-within{
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+.campo-moneda span{
+    color: var(--color-black-light);
+}
+.campo-moneda input{
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 1rem;
+    text-align: right;
+}
+.resumen-modificacion{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.5rem;
+}
+.resumen-modificacion__cifra{
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-gray-light);
+    border-radius: 6px;
+    background-color: #fafafa;
+    font-size: 0.75rem;
+    color: var(--color-black-light);
+}
+.resumen-modificacion__cifra strong{
+    overflow: hidden;
+    font-size: 1rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-black);
+}
+.resumen-modificacion__cifra--completa{
+    border-color: var(--color-primary);
+    background-color: var(--color-green-cyan);
+}
+.resumen-modificacion__cifra--error{
+    border-color: #f5c2c0;
+    background-color: #fdecea;
+}
+.resumen-modificacion__cifra--error strong{
+    color: var(--color-danger);
+}
+.barra-avance{
+    display: block;
+    height: 0.35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--color-gray-light);
+}
+.barra-avance > span{
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--color-success);
+    transition: width .25s;
+}
+.finalizar-acto{
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px dashed var(--color-gray);
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+.finalizar-acto > div{
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+.finalizar-acto--lista{
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-green-cyan);
+}
+.fuentes-control{
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-height: 16rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.fuentes-control li{
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.35rem 0.55rem;
+    border-left: 4px solid var(--color-success);
+    border-radius: 4px;
+    background-color: #fafafa;
+    font-size: 0.78rem;
+}
+.fuentes-control li.fuentes-control__item--descuadrada{
+    border-left-color: var(--color-danger);
+    background-color: #fdecea;
+}
+.fuentes-control__nombre{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.fuentes-control__valores{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 0.8rem;
+    color: var(--color-black-light);
+}
+.fuentes-control__item--descuadrada .fuentes-control__valores strong{
+    color: var(--color-danger);
+}
+
+/* Captura de presupuesto inicial: los pasos de un proceso, en orden, cada uno con su estado y su acceso. */
+.pasos-proceso{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.pasos-proceso__paso{
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 8px;
+    background-color: var(--color-white);
+    transition: border-color .15s, box-shadow .15s;
+}
+.pasos-proceso__paso:hover{
+    border-color: var(--color-primary);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+}
+.pasos-proceso__paso--hecho{
+    border-left: 4px solid var(--color-success);
+}
+.pasos-proceso__numero{
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background-color: var(--color-secondary);
+    font-weight: 700;
+    color: var(--color-success);
+}
+.pasos-proceso__paso--hecho .pasos-proceso__numero{
+    background-color: var(--color-success);
+    color: var(--color-white);
+}
+.pasos-proceso__texto{
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    font-size: 0.8rem;
+    color: var(--color-black-light);
+}
+.pasos-proceso__texto strong{
+    font-size: 0.9rem;
+    color: var(--color-black);
+}
+.pasos-proceso__estado{
+    align-self: flex-start;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-gray-light);
+    font-size: 0.75rem;
+}
+.pasos-proceso__paso--hecho .pasos-proceso__estado{
+    background-color: var(--color-green-cyan);
+    color: var(--color-success);
+}
+.pasos-proceso__acceso.btn{
+    flex: 0 0 auto;
+    width: auto;
+    align-self: center;
+    white-space: nowrap;
+}
+.resumen-modificacion--cargando{
+    opacity: .5;
+}
+.pasos-proceso__vigencia{
+    width: auto;
+    min-width: 6rem;
+    height: 1.9rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+}
+
+/* Inicial de ingresos y gastos (presupuesto/procesos/captura-presupuesto-inicial-{ingresos,gastos}): buscador y vista sobre las listas, valores alineados. */
+.captura-ingresos__herramientas{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem;
+    align-items: end;
+    margin-bottom: 0.5rem;
+}
+.captura-ingresos__herramientas .form-control{
+    padding: 0;
+}
+.captura-ingresos__valor{
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+.captura-ingresos__cuenta:focus-visible{
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+.captura-ingresos__fuentes{
+    max-height: 55vh;
+}
+.captura-ingresos__nota{
+    margin: 0 0 0.4rem;
+    font-size: 0.75rem;
+}
+.captura-ingresos__tercero{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.captura-ingresos__tercero .selector-catalogo{
+    flex: 1 1 auto;
+    cursor: default;
+}
+.captura-ingresos__tercero .btn{
+    width: auto;
+}
+@media (max-width: 700px){
+    .captura-ingresos__herramientas{
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Inicial de inversión (presupuesto/procesos/captura-presupuesto-inicial-inversion): rubros agrupados por sector y programa, los capturados marcados. */
+.inversion-inicial__herramientas{
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 16rem) auto;
+}
+.inversion-inicial__tabla td{
+    vertical-align: top;
+}
+.inversion-inicial__grupo td{
+    background: var(--color-gray-light);
+    font-size: 0.8rem;
+}
+.inversion-inicial__rubro td:first-child{
+    border-left: 3px solid transparent;
+}
+.inversion-inicial__rubro--con-valor td:first-child{
+    border-left-color: var(--color-success);
+}
+.inversion-inicial__rubro:focus-visible{
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+.datos-rubro > .campo-ancho{
+    grid-column: 1 / -1;
+}
+.datos-rubro > .campo-ancho dd{
+    white-space: normal;
+}
+@media (max-width: 700px){
+    .inversion-inicial__herramientas{
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Diferencia entre fuentes de financiamiento (cpp-diferenciaFuentes): una fila por fuente, las descuadradas marcadas en rojo. */
+.diferencia-fuentes__tabla td,
+.diferencia-fuentes__tabla th{
+    font-variant-numeric: tabular-nums;
+}
+.diferencia-fuentes__fuente td:first-child{
+    border-left: 3px solid var(--color-success);
+}
+.diferencia-fuentes__fuente--descuadrada td:first-child{
+    border-left-color: var(--color-danger);
+}
+.diferencia-fuentes__fuente--descuadrada .diferencia-fuentes__diferencia{
+    color: var(--color-danger);
+    font-weight: 600;
+}
+.diferencia-fuentes__tabla tfoot th{
+    border-top: 2px solid var(--color-gray-light);
+}
+
+/* Liquidación del presupuesto inicial (cpp-informeCapturaIngresos): los requisitos para finalizar y el detalle por dependencia. */
+.liquidacion__requisitos{
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0 0 0.8rem;
+    padding: 0;
+    list-style: none;
+}
+.liquidacion__requisitos li{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+.liquidacion__requisito--cumple{
+    background-color: var(--color-green-cyan);
+}
+.liquidacion__requisito--falta{
+    background-color: var(--color-gray-light);
+}
+.liquidacion__marca{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.liquidacion__requisito--cumple .liquidacion__marca{
+    background-color: var(--color-success);
+}
+.liquidacion__requisito--falta .liquidacion__marca{
+    background-color: var(--color-danger);
+}
+.liquidacion__acciones-acto .btn{
+    width: auto;
+}
+.liquidacion__herramientas{
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 18rem) auto;
+}
+.liquidacion__tabla td,
+.liquidacion__tabla th{
+    font-variant-numeric: tabular-nums;
+}
+.liquidacion__fila--base td{
+    background-color: var(--color-primary);
+    color: #fff;
+    font-weight: 700;
+}
+.liquidacion__fila--dependencia td{
+    background-color: var(--color-gray-light);
+    font-weight: 700;
+}
+.liquidacion__fila--grupo td{
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+.liquidacion__fila--agrupacion td{
+    font-weight: 600;
+}
+.liquidacion__fila--rubro td:nth-child(2){
+    padding-left: 1.2rem;
+}
+@media (max-width: 700px){
+    .liquidacion__herramientas{
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Ejecución presupuestal de gastos - General (presupuesto/reportes/ejecuciones/gastos-general): fuentes, tabla con mayores y filas en alerta. */
+/* Los filtros en dos filas de seis columnas: medio de pago ocupa dos; las fuentes, lo que queda de la segunda fila. */
+.panel-formulario__rejilla.ejecucion-gastos__filtros{
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.ejecucion-gastos__filtros > .ejecucion-gastos__filtro-doble{
+    grid-column: span 2;
+}
+.ejecucion-gastos__filtros > .ejecucion-gastos__filtro-fuentes{
+    grid-column: span 3;
+}
+@media (max-width: 1100px){
+    .panel-formulario__rejilla.ejecucion-gastos__filtros{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ejecucion-gastos__filtros > .ejecucion-gastos__filtro-doble{ grid-column: span 1; }
+    .ejecucion-gastos__filtros > .ejecucion-gastos__filtro-fuentes{ grid-column: 1 / -1; }
+}
+@media (max-width: 700px){
+    .panel-formulario__rejilla.ejecucion-gastos__filtros{ grid-template-columns: minmax(0, 1fr); }
+}
+.ejecucion-gastos__nombre-fuente{
+    min-width: 12rem;
+    max-width: 18rem;
+    font-size: 0.8rem;
+}
+.ejecucion-gastos__fuentes{
+    position: relative;
+}
+.ejecucion-gastos__fuentes > summary{
+    display: flex;
+    align-items: center;
+    min-height: 2.1rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 6px;
+    background-color: #fff;
+    cursor: pointer;
+    list-style: none;
+}
+.ejecucion-gastos__fuentes > summary::-webkit-details-marker{
+    display: none;
+}
+.ejecucion-gastos__elegidas{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+.ejecucion-gastos__ficha{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background-color: var(--color-gray-light);
+    font-size: 0.8rem;
+}
+.ejecucion-gastos__ficha button{
+    border: 0;
+    background: none;
+    padding: 0;
+    line-height: 1;
+    cursor: pointer;
+}
+.ejecucion-gastos__lista{
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-height: 18rem;
+    margin-top: 0.2rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-gray);
+    border-radius: 6px;
+    background-color: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.ejecucion-gastos__lista label{
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.ejecucion-gastos__herramientas{
+    grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.ejecucion-gastos__contenedor{
+    max-height: 70vh;
+    overflow: auto;
+}
+.ejecucion-gastos__tabla{
+    font-size: 0.78rem;
+}
+.ejecucion-gastos__tabla td,
+.ejecucion-gastos__tabla th{
+    font-variant-numeric: tabular-nums;
+    padding: 0.3rem 0.5rem;
+}
+.ejecucion-gastos__tabla thead th{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #fff;
+    box-shadow: inset 0 -1px 0 var(--color-gray);
+}
+.ejecucion-gastos__tabla tfoot th{
+    position: sticky;
+    bottom: 0;
+    background-color: var(--color-gray-light);
+}
+.ejecucion-gastos__tabla td:nth-child(2){
+    min-width: 16rem;
+}
+.ejecucion-gastos__mayor td{
+    font-weight: 700;
+}
+.ejecucion-gastos__mayor--sector td,
+.ejecucion-gastos__tabla tr:first-child.ejecucion-gastos__mayor--cuenta td{
+    background-color: var(--color-gray-light);
+}
+.ejecucion-gastos__alerta td{
+    background-color: #fff4c2;
+}
+.ejecucion-gastos__doble-clic{
+    cursor: pointer;
+}
+.ejecucion-gastos__doble-clic:hover{
+    text-decoration: underline dotted;
+}
+@media (max-width: 700px){
+    .ejecucion-gastos__herramientas{
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Ejecución presupuestal de inversión (presupuesto/reportes/ejecuciones/inversion): usa los estilos de la general; aquí, las fuentes en cuatro columnas y la barra de la tabla sin el selector de clase. */
+.ejecucion-gastos__filtros > .ejecucion-inversion__filtro-cuadruple{
+    grid-column: span 4;
+}
+.ejecucion-gastos__lista .ejecucion-inversion__mas{
+    font-size: 0.8rem;
+    color: #666;
+}
+.ejecucion-inversion__herramientas{
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (max-width: 1100px){
+    .ejecucion-gastos__filtros > .ejecucion-inversion__filtro-cuadruple{ grid-column: 1 / -1; }
+}
+@media (max-width: 700px){
+    .ejecucion-inversion__herramientas{ grid-template-columns: 1fr; }
 }

@@ -99,7 +99,15 @@ antes de cambiar la pantalla.
 [cdp-basico.md](cdp-basico.md), [cdp-solicitud.md](cdp-solicitud.md), [cdp-ver.md](cdp-ver.md), [cdp-buscar.md](cdp-buscar.md),
 [rp-basico.md](rp-basico.md), [rp-ver.md](rp-ver.md),
 [rp-buscar.md](rp-buscar.md), [solicitud-cdp.md](solicitud-cdp.md),
-[registro-contrato.md](registro-contrato.md).
+[registro-contrato.md](registro-contrato.md), [acto-administrativo.md](acto-administrativo.md),
+[modificacion-presupuestal.md](modificacion-presupuestal.md), [creacion-rubros.md](creacion-rubros.md),
+[seleccion-cuentas.md](seleccion-cuentas.md), [presupuesto-inicial.md](presupuesto-inicial.md),
+[presupuesto-inicial-captura.md](presupuesto-inicial-captura.md),
+[presupuesto-inicial-inversion.md](presupuesto-inicial-inversion.md),
+[diferencia-fuentes.md](diferencia-fuentes.md),
+[liquidacion-presupuesto-inicial.md](liquidacion-presupuesto-inicial.md),
+[ejecucion-gastos-general.md](ejecucion-gastos-general.md),
+[ejecucion-inversion.md](ejecucion-inversion.md).
 
 ## Cómo escribir documentación
 

@@ -33,6 +33,7 @@ final readonly class ModificacionPresupuestal
         public float $amount,
         public array $lines,
         public array $signatories = [],
+        public string $sourcesJustification = '',
     ) {
     }
 
@@ -82,6 +83,56 @@ final readonly class ModificacionPresupuestal
             $lines,
             $signatories,
         );
+    }
+
+    /**
+     * El certificado de la modificación de un acto con sus rubros como los
+     * lee ModificacionDetalleQuery y, si se guardó con fuentes descuadradas,
+     * el motivo (JustificacionFuentesRepository).
+     *
+     * @param  list<LineaModificacion>  $lineas
+     * @param  list<Signatory>  $signatories
+     */
+    public static function fromLineas(ActoModificable $acto, TipoModificacion $tipo, array $lineas, array $signatories = [], string $justificacionFuentes = ''): self
+    {
+        return new self(
+            $tipo->tituloCertificado(),
+            $acto->consecutivo,
+            $acto->fechaFormato(),
+            preg_match('/^\d{4}/', $acto->fecha, $year) === 1 ? $year[0] : '',
+            match ($tipo) {
+                TipoModificacion::Adicion => self::ADDITION,
+                TipoModificacion::Reduccion => self::REDUCTION,
+                TipoModificacion::Traslado => self::TRANSFER,
+            },
+            $acto->descripcion,
+            $acto->valor($tipo),
+            array_map(fn (LineaModificacion $linea): ModificacionPresupuestalLine => new ModificacionPresupuestalLine(
+                $linea->nombre('rubro'),
+                $linea->nombre('nombre_rubro'),
+                $linea->fuente,
+                $linea->nombre('nombre_fuente'),
+                $linea->credito(),
+                $linea->contracredito(),
+            ), $lineas),
+            $signatories,
+            $justificacionFuentes,
+        );
+    }
+
+    /**
+     * Whether any funding source's income and expense differ (by more than
+     * half a cent), which is when the saved justification is shown.
+     */
+    public function hasUnbalancedSources(): bool
+    {
+        foreach ($this->fundingSources() as $source) {
+            if (abs($source['income'] - $source['expense']) >= 0.005) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isTransfer(): bool

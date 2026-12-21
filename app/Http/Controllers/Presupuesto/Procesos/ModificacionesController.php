@@ -8,6 +8,11 @@ use HelperPaginacion;
 use HelperPresupuesto;
 use HelperVarios;
 
+/**
+ * Modificaciones al proyecto de Planeación (plan_acuerdos y plan_*). Las de
+ * Presupuesto pasaron a ModificacionPresupuestal\ModificacionPresupuestalController;
+ * pdf() y excel() siguen aquí porque las rutas de Planeación los usan.
+ */
 class ModificacionesController extends Controller
 {
     private $tipoModificacion = [
@@ -23,69 +28,7 @@ class ModificacionesController extends Controller
         }
         parent::__construct();
         $this->middleware('menu:planeacion/procesos/modificacion-proyecto/crear')->only(['crearModificacion', 'buscarModificacion']);
-        $this->middleware('menu:presupuesto/procesos/modificacion-programacion-presupuestal/crear')->only(['crear', 'buscar']);
         if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function crear(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = '')
-    {
-        if (checkPermiso("w", "presupuesto/procesos/modificacion-programacion-presupuestal/crear")) {
-            $modificacion = "";
-            $acto = "";
-            if (!empty($modificacionUrl)) {
-                [$modificacion, $acto] = [$modificacionUrl, $actoUrl];
-            }
-
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("r"),"url" => URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
-            ];
-            $data['titulo_pagina'] = "Modificación a la programación presupuestal";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['tipo_modificacion'] = 1;
-            $data['vue'] = true;
-            $data['modificacion'] = $modificacion;
-            $data['acto'] = $acto;
-            $data['js'] = "Presupuesto/Procesos/modificaciones.js";
-            $this->view->getView($this, "Presupuesto/Procesos/Modificaciones/modificaciones-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function buscar(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = '')
-    {
-        if (checkPermiso("r", "presupuesto/procesos/modificacion-programacion-presupuestal/crear")) {
-
-            $modificacion = "";
-            $acto = "";
-            if (!empty($modificacionUrl)) {
-                [$modificacion, $acto] = [$modificacionUrl, $actoUrl];
-            }
-
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
-                "pdf" => ["mostrar" => true,"evento" => "@click","funcion" => "exportData(1)"],
-                "excel" => ["mostrar" => true,"evento" => "@click","funcion" => "exportData(2)"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
-            ];
-            $data['titulo_pagina'] = "Modificación a la programación presupuestal";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['modificacion'] = $modificacion;
-            $data['acto'] = $acto;
-            $data['tipo_pagina'] = 3;
-            $data['tipo_modificacion'] = 1;
-            $data['vue'] = true;
-            $data['js'] = "Presupuesto/Procesos/modificaciones.js";
-            $this->view->getView($this, "Presupuesto/Procesos/Modificaciones/modificaciones-buscar", $data, true);
-        } else {
             header("location: ".URL);
             die();
         }

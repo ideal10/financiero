@@ -3,25 +3,30 @@
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresIngresosController;
 use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
-use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasGastosController;
-use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentasIngresosController;
-use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController;
+use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasGastosController;
+use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasIngresosController;
+use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativo\ActoAdministrativoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpMenuController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpSolicitudController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
-use App\Http\Controllers\Presupuesto\Procesos\CrearRubrosController;
-use App\Http\Controllers\Presupuesto\Procesos\GastosInicialController;
-use App\Http\Controllers\Presupuesto\Procesos\IngresosInicialController;
-use App\Http\Controllers\Presupuesto\Procesos\InversionInicialController;
-use App\Http\Controllers\Presupuesto\Procesos\ModificacionesController;
+use App\Http\Controllers\Presupuesto\Procesos\CreacionRubros\CreacionRubrosController;
+use App\Http\Controllers\Presupuesto\Procesos\ModificacionPresupuestal\ModificacionPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroContrato\RegistroContratoController;
+use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\DiferenciaFuentesController;
+use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\GastosInicialController;
+use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\IngresosInicialController;
+use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\InversionInicialController;
+use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\LiquidacionPresupuestoController;
+use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\PresupuestoInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\SolicitudCdp\SolicitudCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosGeneralController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionInversionController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
@@ -146,31 +151,107 @@ Route::post('presupuesto/procesos/registro-contrato/minuta', [RegistroContratoCo
 Route::post('presupuesto/procesos/registro-contrato/acta-inicio', [RegistroContratoController::class, 'actaInicio']);
 
 //Captura presupuesto inicial
-Route::any('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);
-Route::any('presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar', [GastosInicialController::class, 'buscar']);
-Route::any('presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar', [InversionInicialController::class, 'buscar']);
+// Las URL legacy redirigen; ccp-capturapresupuestoinicial sigue siendo la opción del menú (los permisos)
+Route::redirect('ccp-capturapresupuestoinicial', 'presupuesto/procesos/presupuesto-inicial/menu');
+Route::redirect('cpp-diferenciaFuentes', 'presupuesto/procesos/presupuesto-inicial/diferencia-fuentes/buscar');
+Route::redirect('cpp-informeCapturaIngresos', 'presupuesto/procesos/presupuesto-inicial/liquidacion/ver');
+Route::redirect('ccp-informeCapturaGastos', 'presupuesto/procesos/presupuesto-inicial/liquidacion/ver');
+Route::get('presupuesto/procesos/presupuesto-inicial/menu', [PresupuestoInicialController::class, 'menu']);
+Route::post('presupuesto/procesos/presupuesto-inicial/resumen', [PresupuestoInicialController::class, 'getResumen']);
+// Diferencia entre fuentes de financiamiento
+Route::get('presupuesto/procesos/presupuesto-inicial/diferencia-fuentes/buscar', [DiferenciaFuentesController::class, 'buscar']);
+Route::get('presupuesto/procesos/presupuesto-inicial/diferencia-fuentes/pdf', [DiferenciaFuentesController::class, 'pdf']);
+Route::get('presupuesto/procesos/presupuesto-inicial/diferencia-fuentes/excel', [DiferenciaFuentesController::class, 'excel']);
+// Liquidación del presupuesto inicial
+Route::get('presupuesto/procesos/presupuesto-inicial/liquidacion/ver', [LiquidacionPresupuestoController::class, 'ver']);
+Route::post('presupuesto/procesos/presupuesto-inicial/liquidacion/datos', [LiquidacionPresupuestoController::class, 'getDatos']);
+Route::post('presupuesto/procesos/presupuesto-inicial/liquidacion/finalizar', [LiquidacionPresupuestoController::class, 'finalizar']);
+Route::post('presupuesto/procesos/presupuesto-inicial/liquidacion/reabrir', [LiquidacionPresupuestoController::class, 'reabrir']);
+Route::get('presupuesto/procesos/presupuesto-inicial/liquidacion/pdf', [LiquidacionPresupuestoController::class, 'pdf']);
+Route::get('presupuesto/procesos/presupuesto-inicial/liquidacion/excel', [LiquidacionPresupuestoController::class, 'excel']);
+
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-ingresos/pdf', [IngresosInicialController::class, 'pdf']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-ingresos/excel', [IngresosInicialController::class, 'excel']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-ingresos/datos', [IngresosInicialController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-ingresos/cuentas', [IngresosInicialController::class, 'getCuentas']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-ingresos/fuentes', [IngresosInicialController::class, 'getFuentes']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-ingresos/atributos', [IngresosInicialController::class, 'getAtributos']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-ingresos/terceros', [IngresosInicialController::class, 'getTerceros']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-ingresos/guardar', [IngresosInicialController::class, 'guardar']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar', [GastosInicialController::class, 'buscar']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-gastos/pdf', [GastosInicialController::class, 'pdf']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-gastos/excel', [GastosInicialController::class, 'excel']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-gastos/datos', [GastosInicialController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-gastos/cuentas', [GastosInicialController::class, 'getCuentas']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-gastos/fuentes', [GastosInicialController::class, 'getFuentes']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-gastos/guardar', [GastosInicialController::class, 'guardar']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar', [InversionInicialController::class, 'buscar']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-inversion/pdf', [InversionInicialController::class, 'pdf']);
+Route::get('presupuesto/procesos/captura-presupuesto-inicial-inversion/excel', [InversionInicialController::class, 'excel']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-inversion/datos', [InversionInicialController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-inversion/rubros', [InversionInicialController::class, 'getRubros']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-inversion/presupuesto', [InversionInicialController::class, 'getPresupuesto']);
+Route::post('presupuesto/procesos/captura-presupuesto-inicial-inversion/guardar', [InversionInicialController::class, 'guardar']);
 
 //Acto administrativo
-Route::any('presupuesto/procesos/acto-administrativo/crear', [ActoAdministrativoController::class, 'crear']);
-Route::any('presupuesto/procesos/acto-administrativo/ver/{consecutivo?}', [ActoAdministrativoController::class, 'ver']);
-Route::any('presupuesto/procesos/acto-administrativo/buscar', [ActoAdministrativoController::class, 'buscar']);
+Route::get('presupuesto/procesos/acto-administrativo/crear', [ActoAdministrativoController::class, 'crear']);
+Route::get('presupuesto/procesos/acto-administrativo/buscar', [ActoAdministrativoController::class, 'buscar']);
+Route::get('presupuesto/procesos/acto-administrativo/ver/{consecutivo?}', [ActoAdministrativoController::class, 'ver']);
+Route::get('presupuesto/procesos/acto-administrativo/pdf/{id}', [ActoAdministrativoController::class, 'pdf']);
+Route::post('presupuesto/procesos/acto-administrativo/datos', [ActoAdministrativoController::class, 'getDatos']);
+Route::post('presupuesto/procesos/acto-administrativo/guardar', [ActoAdministrativoController::class, 'guardar']);
+Route::post('presupuesto/procesos/acto-administrativo/actualizar', [ActoAdministrativoController::class, 'actualizar']);
+Route::post('presupuesto/procesos/acto-administrativo/anular', [ActoAdministrativoController::class, 'anular']);
+Route::post('presupuesto/procesos/acto-administrativo/quitar-finalizado', [ActoAdministrativoController::class, 'quitarFinalizado']);
+Route::post('presupuesto/procesos/acto-administrativo/busqueda', [ActoAdministrativoController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/acto-administrativo/excel', [ActoAdministrativoController::class, 'excel']);
+Route::post('presupuesto/procesos/acto-administrativo/listado-pdf', [ActoAdministrativoController::class, 'listadoPdf']);
 
 //Modificaciones
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/crear/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'crear']);
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/buscar/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'buscar']);
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/pdf/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'pdf'])->middleware('menu:presupuesto/procesos/modificacion-programacion-presupuestal/crear');
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/excel/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'excel'])->middleware('menu:presupuesto/procesos/modificacion-programacion-presupuestal/crear');
+Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/crear/{tipo?}/{acto?}/{legacy?}', [ModificacionPresupuestalController::class, 'crear']);
+Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/buscar/{tipo?}/{acto?}/{legacy?}', [ModificacionPresupuestalController::class, 'buscar']);
+Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/ver/{tipo}/{acto}', [ModificacionPresupuestalController::class, 'ver']);
+Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/pdf/{tipo}/{acto}/{legacy?}', [ModificacionPresupuestalController::class, 'pdf']);
+Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/excel/{tipo}/{acto}/{legacy?}', [ModificacionPresupuestalController::class, 'excel']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/datos', [ModificacionPresupuestalController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/actos', [ModificacionPresupuestalController::class, 'getActos']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/detalle', [ModificacionPresupuestalController::class, 'getDetalle']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/rubros', [ModificacionPresupuestalController::class, 'getRubros']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/guardar', [ModificacionPresupuestalController::class, 'guardar']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/reabrir', [ModificacionPresupuestalController::class, 'reabrir']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/busqueda', [ModificacionPresupuestalController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/listado-excel', [ModificacionPresupuestalController::class, 'listadoExcel']);
+Route::post('presupuesto/procesos/modificacion-programacion-presupuestal/listado-pdf', [ModificacionPresupuestalController::class, 'listadoPdf']);
 
 //Creación de rubros
-Route::any('presupuesto/procesos/creacion-rubros/crear', [CrearRubrosController::class, 'crear']);
+Route::get('presupuesto/procesos/creacion-rubros/crear', [CreacionRubrosController::class, 'crear']);
+Route::post('presupuesto/procesos/creacion-rubros/datos', [CreacionRubrosController::class, 'getDatosIniciales']);
+Route::post('presupuesto/procesos/creacion-rubros/existentes', [CreacionRubrosController::class, 'getExistentes']);
+Route::post('presupuesto/procesos/creacion-rubros/catalogo', [CreacionRubrosController::class, 'getCatalogo']);
+Route::post('presupuesto/procesos/creacion-rubros/guardar', [CreacionRubrosController::class, 'guardar']);
 
 /* Herramientas */
 
-//Selecciona cuentas ingresos
-Route::any('presupuesto/herramientas/seleccion-cuentas-ingresos/buscar', [SeleccionCuentasIngresosController::class, 'buscar']);
+// Catálogo de cuentas de ingresos para uso de la entidad
+Route::get('presupuesto/herramientas/seleccion-cuentas-ingresos/buscar', [SeleccionCuentasIngresosController::class, 'buscar']);
+Route::get('presupuesto/herramientas/seleccion-cuentas-ingresos/excel', [SeleccionCuentasIngresosController::class, 'excel']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-ingresos/datos', [SeleccionCuentasIngresosController::class, 'getDatosIniciales']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-ingresos/cuentas', [SeleccionCuentasIngresosController::class, 'getCuentas']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-ingresos/auxiliares', [SeleccionCuentasIngresosController::class, 'getAuxiliares']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-ingresos/cpc', [SeleccionCuentasIngresosController::class, 'getCpc']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-ingresos/marcar', [SeleccionCuentasIngresosController::class, 'marcar']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-ingresos/guardar-auxiliares', [SeleccionCuentasIngresosController::class, 'guardarAuxiliares']);
 
-//Seleccion cuentas gastos
-Route::any('presupuesto/herramientas/seleccion-cuentas-gastos/buscar', [SeleccionCuentasGastosController::class, 'buscar']);
+// Catálogo de cuentas de gastos para uso de la entidad
+Route::get('presupuesto/herramientas/seleccion-cuentas-gastos/buscar', [SeleccionCuentasGastosController::class, 'buscar']);
+Route::get('presupuesto/herramientas/seleccion-cuentas-gastos/excel', [SeleccionCuentasGastosController::class, 'excel']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/datos', [SeleccionCuentasGastosController::class, 'getDatosIniciales']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/cuentas', [SeleccionCuentasGastosController::class, 'getCuentas']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/auxiliares', [SeleccionCuentasGastosController::class, 'getAuxiliares']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/cpc', [SeleccionCuentasGastosController::class, 'getCpc']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/marcar', [SeleccionCuentasGastosController::class, 'marcar']);
+Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/guardar-auxiliares', [SeleccionCuentasGastosController::class, 'guardarAuxiliares']);
 
 //Reversion rubros
 Route::any('presupuesto/herramientas/reversion-rubros/crear', [ReversionRubrosController::class, 'crear']);
@@ -190,6 +271,21 @@ Route::any('presupuesto/herramientas/clasificadores-gastos/ver/{identificador?}'
 /* Reportes */
 
 //Ejecuciones presupuestales
+// Ejecución presupuestal de gastos - General; la URL legacy (la opción del menú) redirige
+Route::redirect('ccp-ejecucionpresupuestal-vue', 'presupuesto/reportes/ejecuciones/gastos-general');
+Route::get('presupuesto/reportes/ejecuciones/gastos-general', [EjecucionGastosGeneralController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/gastos-general/opciones', [EjecucionGastosGeneralController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/gastos-general/fuentes', [EjecucionGastosGeneralController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/gastos-general/datos', [EjecucionGastosGeneralController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/gastos-general/pdf', [EjecucionGastosGeneralController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/gastos-general/excel', [EjecucionGastosGeneralController::class, 'excel']);
+Route::redirect('ccp-ejecucionpresupuestal-inv', 'presupuesto/reportes/ejecuciones/inversion');
+Route::get('presupuesto/reportes/ejecuciones/inversion', [EjecucionInversionController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/inversion/opciones', [EjecucionInversionController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/inversion/fuentes', [EjecucionInversionController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/inversion/datos', [EjecucionInversionController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/inversion/pdf', [EjecucionInversionController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/inversion/excel', [EjecucionInversionController::class, 'excel']);
 Route::any('presupuesto/reportes/ejecuciones/gastos', [EjecucionGastosPttoController::class, 'reporte']);
 Route::any('presupuesto/reportes/ejecuciones/excel', [EjecucionGastosPttoController::class, 'excel']);
 

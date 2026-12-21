@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Modules\Presupuesto\PresupuestoInicial;
+
+use Modules\Presupuesto\PresupuestoInicial\FiltroInversionInicial;
+use Modules\Presupuesto\PresupuestoInicial\ReporteInversionInicial;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Las lecturas de Inicial de inversión, como InversionInicialModel.
+ */
+final class InversionInicialQueryTest extends TestCase
+{
+    use InversionInicialDatabase;
+
+    protected function setUp(): void
+    {
+        $this->inversionDatabase();
+    }
+
+    public function test_los_datos_iniciales_traen_los_planes_activos_y_las_listas(): void
+    {
+        $datos = $this->query()->datosIniciales();
+
+        $this->assertSame([['codigo' => '1', 'nombre' => 'Plan 2024-2027']], $datos['pdts']);
+        $this->assertSame(['2026'], $datos['vigencias']);
+        $this->assertSame(['16', '18'], array_column($datos['secciones'], 'codigo'));
+        $this->assertSame(['16', '21'], array_column($datos['dependencias'], 'codigo'));
+        $this->assertSame(['1000', '8111'], array_column($datos['politicas_publicas'], 'codigo'));
+        $this->assertFalse($datos['usa_meta']);
+    }
+
+    public function test_los_rubros_salen_del_plan_y_de_los_proyectos_inscritos_del_programa(): void
+    {
+        $rubros = $this->query()->rubros(new FiltroInversionInicial(1, '2026'));
+
+        $this->assertSame(
+            ['B5|459903100||1.3.2', 'B2|459903100||1.2.1', 'B1|190500100||1.2.1', 'B1|190500200||1.3.2'],
+            array_column($rubros, 'clave'),
+            'En orden de línea, sector y programa; los proyectos en el orden de su inscripción; sin el inactivo ni el no inscrito.',
+        );
+        $this->assertSame([400.0, 360.0, 150.0, 70.0], array_column($rubros, 'valor_planeacion'), 'Sin metas, la planeación se suma por fuente.');
+        $this->assertSame('45.99.1000.031.00-B2-1.2.1', $rubros[1]['rubro']);
+        $this->assertSame(['Personas vacunadas', 'Servicio de vacunación'], [$rubros[3]['nombre_indicador'], $rubros[3]['nombre_producto']], 'El indicador de una meta también cuenta.');
+        $this->assertSame(['Archivos organizados', 'Servicio de archivo', 'ICLD'], [$rubros[1]['nombre_indicador'], $rubros[1]['nombre_producto'], $rubros[1]['nombre_fuente']], 'El primer nombre.');
+    }
+
+    public function test_un_plan_en_dos_lineas_da_cada_rubro_una_vez_con_sus_lineas(): void
+    {
+        $rubros = $this->query()->rubros(new FiltroInversionInicial(1, '2026'));
+
+        $this->assertSame(['Línea uno', 'Línea dos'], $rubros[1]['lineas']);
+        $this->assertSame(['Línea dos'], $rubros[2]['lineas']);
+    }
+
+    public function test_el_presupuesto_suma_las_dos_situaciones_sin_meta_y_de_proyectos_activos(): void
+    {
+        $rubros = $this->query()->rubros(new FiltroInversionInicial(1, '2026'));
+
+        $this->assertSame([null, 280.0, null, null], array_column($rubros, 'valor_presupuesto'));
+        $this->assertSame([250.0, 30.0, '1'], [$rubros[1]['valor_csf'], $rubros[1]['valor_ssf'], $rubros[1]['vigencia_gasto']]);
+    }
+
+    public function test_los_rubros_se_filtran_por_seccion_y_dependencia(): void
+    {
+        $this->assertSame(['B1', 'B1'], array_column($this->query()->rubros(new FiltroInversionInicial(1, '2026', '16', '21')), 'bpin'));
+        $this->assertSame([], $this->query()->rubros(new FiltroInversionInicial(1, '2026', '18')));
+        $this->assertSame([], $this->query()->rubros(new FiltroInversionInicial(2, '2027')));
+        $this->assertSame([9.0], array_column($this->query()->rubros(new FiltroInversionInicial(1, '2025')), 'valor_planeacion'));
+    }
+
+    public function test_con_metas_cada_rubro_es_de_una_meta(): void
+    {
+        $this->db->table('configbasica')->update(['meta' => 1]);
+
+        $rubros = $this->query()->rubros(new FiltroInversionInicial(1, '2026'));
+
+        $this->assertSame(['B2|459903100|M1|1.2.1'], array_column($rubros, 'clave'));
+        $this->assertSame([60.0, 77.0], [$rubros[0]['valor_planeacion'], $rubros[0]['valor_presupuesto']]);
+        $this->assertSame(['45.99.1000.031.00-B2-M1-1.2.1', 'Meta archivo'], [$rubros[0]['rubro'], $rubros[0]['nombre_meta']]);
+    }
+
+    public function test_el_presupuesto_de_una_situacion_trae_su_valor_y_atributos(): void
+    {
+        $query = $this->query();
+
+        $this->assertSame(
+            ['valor' => 250.0, 'vigencia_gasto' => '1', 'politica_publica' => '1000', 'detalle_sectorial' => '0', 'sectorial_gasto' => '0'],
+            $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'CSF'),
+        );
+        $this->assertSame(30.0, $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'SSF')['valor'] ?? null);
+        $this->assertNull($query->presupuesto('2026', 'B1', '190500100', '', '1.2.1', 'CSF'));
+    }
+
+    public function test_las_listas_sectoriales_dependen_del_sector(): void
+    {
+        $query = $this->query();
+
+        $salud = $query->listasSectoriales('19');
+        $this->assertSame(['0', '19.01.17'], array_column($salud['detalles_sectorial'], 'codigo'));
+        $this->assertSame(['0', '2', '10'], array_column($salud['sectoriales_gasto'], 'codigo'));
+        $this->assertSame(['0', '22.01.01'], array_column($query->listasSectoriales('22')['detalles_sectorial'], 'codigo'));
+        $otro = $query->listasSectoriales('45');
+        $this->assertSame([['0'], ['0']], [array_column($otro['detalles_sectorial'], 'codigo'), array_column($otro['sectoriales_gasto'], 'codigo')]);
+    }
+
+    public function test_el_reporte_lleva_el_arbol_y_cada_situacion_como_rubro(): void
+    {
+        $reporte = $this->query()->reporte(new FiltroInversionInicial(1, '2026'));
+
+        $this->assertSame([
+            ['unidad', 'Sección 16', 280.0],
+            ['dependencia', 'Dependencia 16', 280.0],
+            ['nivel', '45', 280.0],
+            ['nivel', '45.99', 280.0],
+            ['nivel', '1000', 280.0],
+            ['nivel', '45.99.031', 280.0],
+            ['nivel', '45.99.031.00', 280.0],
+            ['rubro', '45.99.1000.031.00-B2-1.2.1-16-1-CSF', 250.0],
+            ['rubro', '45.99.1000.031.00-B2-1.2.1-16-1-SSF', 30.0],
+        ], array_map(fn (array $f): array => [$f['tipo'], $f['rubro'], $f['valor']], $reporte->filas()));
+        $this->assertSame('Proyecto gobierno  -1.2.1-ICLD viejo / Sin situación de fondos', $reporte->filas()[8]['nombre']);
+        $this->assertSame('Sector: Gobierno', $reporte->filas()[2]['nombre']);
+        $this->assertSame(['Plan 2024-2027', 'Todas', ['1 - VIGENCIA ACTUAL'], 280.0], [$reporte->pdt, $reporte->seccion, $reporte->vigenciasGasto, $reporte->total()]);
+    }
+
+    public function test_el_reporte_de_una_seccion_sin_valores_sale_vacio(): void
+    {
+        $reporte = $this->query()->reporte(new FiltroInversionInicial(1, '2026', '18'));
+
+        $this->assertTrue($reporte->vacio());
+        $this->assertSame('18 - Concejo', $reporte->seccion);
+        $this->assertSame(ReporteInversionInicial::TIPOS, '2.3 - Inversión');
+    }
+}
