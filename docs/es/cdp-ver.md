@@ -89,6 +89,17 @@ saldo disponible del formulario ya descuenta lo que se va cambiando en
 pantalla. **Guardar rubros** pide confirmación con el nuevo valor del CDP;
 **Cancelar** descarta los cambios.
 
+Mientras se editan, la tabla muestra en la columna **Saldo disponible** lo
+que le queda al rubro presupuestal de cada rubro con los cambios en pantalla.
+Ese saldo se lee al pulsar **Editar rubros** (`POST saldos-rubros`) y ya
+cuenta el CDP tal como está guardado. Los rubros del mismo rubro presupuestal
+comparten el saldo, y quitar o bajar uno lo libera para los demás. Si el valor
+que se escribe en un rubro hace que el total del rubro presupuestal suba más
+que su saldo, la pantalla avisa "No tiene este saldo disponible…" y deja el
+valor en el máximo que puede tomar. El saldo se marca en rojo y
+**Guardar rubros** no envía mientras algún rubro presupuestal que sube quede
+en negativo. El servidor vuelve a revisarlo al guardar.
+
 | Regla | Mensaje |
 |---|---|
 | Se creó desde una solicitud de CDP | Este CDP se creó desde la solicitud de CDP Nº n, así que sus rubros se cambian en la solicitud: … |
@@ -139,6 +150,7 @@ rubros agregados o eliminados).
 |---|---|---|
 | `POST datos` (permiso `r`) | `fiscal_year`, `cdp`, `movement_type` | el movimiento, los movimientos del CDP, el último número, el total en letras, la página del PDF y, con permiso `d`, `anulacion` (`posible`, `motivo`); con permiso `w` en el 201, `rubros` (`posible`, `motivo`, `solicitud`); `solicitud` de origen (`number`, `fiscalYear`, `url`) o null; y cada línea con su `id` |
 | `POST anular` (permiso `d`) | `fiscal_year`, `cdp` | mensaje |
+| `POST saldos-rubros` (permiso `w`) | `fiscal_year`, `cdp` | `saldos`: el saldo disponible del rubro presupuestal de cada línea, por su `id` |
 | `POST rubros` (permiso `w`) | `fiscal_year`, `cdp`, `lines` (JSON: los rubros que se conservan, `{id, value}`), `new_lines` (JSON, como en el CDP básico) | mensaje |
 | `POST guardar` (permiso `w`) | `fiscal_year`, `cdp`, `movement_type`, `date` (d/m/Y), `requested_by`, `purpose`, `agreement_number`, `agreement_purpose`, `future_years` (JSON) | mensaje |
 

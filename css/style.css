@@ -2954,6 +2954,33 @@ tr.fila-error > td{
     border-left-color: var(--color-danger, #dc3545);
     font-style: normal;
 }
+/* Un aviso que se cierra con una × en su esquina (la pantalla decide si vuelve a salir). */
+.nota-ayuda.nota-ayuda--cerrable{
+    position: relative;
+    padding-right: 2rem;
+}
+.nota-ayuda__cerrar{
+    position: absolute;
+    top: 0.2rem;
+    right: 0.35rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font-size: 1.1rem;
+    font-style: normal;
+    line-height: 1;
+    opacity: 0.6;
+    cursor: pointer;
+}
+.nota-ayuda__cerrar:hover,
+.nota-ayuda__cerrar:focus-visible{
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.06);
+}
 /* La fila de la nota de ayuda y el estado del formulario. */
 .barra-estado{
     margin: 4px 0;
@@ -6005,6 +6032,156 @@ tr.fila-error > td{
 }
 .ejecucion-gastos-cpc__bienes.ejecucion-gastos__alerta td{
     background-color: #fff4c2;
+}
+
+/* Ejecución de gastos por dependencia (presupuesto/reportes/ejecuciones/gastos): usa los estilos de la general de gastos; aquí, los encabezados y totales por sección y dependencia, las gráficas y el riesgo de las predictivas. */
+/* Limpiar y Generar dentro de la rejilla de filtros: en la última columna de la última fila (la de sectores a metas), alineados con los campos. */
+.ejecucion-gastos__filtros > .ejecucion-dependencia__acciones{
+    grid-column-end: -1;
+    align-self: end;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    white-space: nowrap;
+}
+@media (max-width: 700px){
+    .ejecucion-gastos__filtros > .ejecucion-dependencia__acciones{ justify-content: stretch; }
+    .ejecucion-gastos__filtros > .ejecucion-dependencia__acciones > .btn{ flex: 1; }
+}
+.ejecucion-dependencia__grupo td{
+    background-color: var(--color-blue-light);
+    font-weight: 700;
+}
+.ejecucion-dependencia__total td{
+    background-color: #f1f5f9;
+    font-weight: 600;
+}
+.ejecucion-dependencia__graficas{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.ejecucion-dependencia__graficas > figure{
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background-color: #fff;
+}
+.ejecucion-dependencia__graficas figcaption{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+.ejecucion-dependencia__graficas figcaption select{
+    max-width: 100%;
+}
+.ejecucion-dependencia__ancha{
+    grid-column: 1 / -1;
+}
+.ejecucion-dependencia__lienzo{
+    position: relative;
+}
+.ejecucion-dependencia__subtitulo{
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+}
+.ejecucion-dependencia__riesgo--alto,
+.ejecucion-dependencia__riesgo--sobre-ejecucion{
+    color: #b91c1c;
+    font-weight: 700;
+}
+.ejecucion-dependencia__riesgo--medio{
+    color: #b45309;
+    font-weight: 600;
+}
+@media (max-width: 900px){
+    .ejecucion-dependencia__graficas{ grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Un botón al pie de un panel que oculta o muestra su contenido (filtros, resumen); la flecha gira al abrir. */
+.panel-formulario__plegar{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.35rem 0 0;
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    background: none;
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.panel-formulario__plegar:hover{
+    text-decoration: underline;
+}
+.panel-formulario__flecha{
+    transition: transform 0.2s ease;
+}
+.panel-formulario__flecha--abierta{
+    transform: rotate(180deg);
+}
+/* Plegado, el panel es solo la línea del botón: sin título, sin borde superior y con poco relleno. */
+.panel-formulario.panel-formulario--plegado{
+    padding: 0.2rem 0.9rem;
+}
+.panel-formulario--plegado > .panel-formulario__plegar{
+    margin-top: 0;
+    padding: 0.15rem 0;
+    border-top: 0;
+}
+
+/* Una lista de varias opciones con aspecto de select: flecha al final que gira al abrir, borde de color al pasar o abrir y la opción elegida resaltada. */
+.selector-multiple > summary{
+    gap: 0.4rem;
+    padding-right: 0.4rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.selector-multiple > summary > :first-child{
+    flex: 1;
+    min-width: 0;
+}
+.selector-multiple > summary:hover,
+.selector-multiple[open] > summary{
+    border-color: var(--color-primary);
+}
+.selector-multiple[open] > summary,
+.selector-multiple > summary:focus-visible{
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 188, 125, 0.18);
+}
+.selector-multiple__vacio{
+    color: #64748b;
+}
+.selector-multiple__flecha{
+    flex-shrink: 0;
+    color: #64748b;
+    transition: transform 0.2s ease;
+}
+.selector-multiple[open] .selector-multiple__flecha{
+    transform: rotate(180deg);
+    color: var(--color-primary);
+}
+.selector-multiple .ejecucion-gastos__lista input[type="search"]{
+    width: 100%;
+    margin-bottom: 0.25rem;
+}
+.selector-multiple .ejecucion-gastos__lista label{
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+}
+.selector-multiple .ejecucion-gastos__lista label:hover{
+    background-color: #f1f5f9;
+}
+.selector-multiple .ejecucion-gastos__lista label.selector-multiple__opcion--elegida{
+    background-color: var(--color-blue-light);
+    font-weight: 600;
 }
 
 /* Auxiliar presupuestal (presupuesto/reportes/auxiliar/{gastos,ingresos}): fechas, tipo de gasto y rubro en una fila; los totales resaltados. */

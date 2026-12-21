@@ -28,8 +28,16 @@ formulario:
   antes.
 - **401 · Reversar documento total** y **402 · Reversar documento parcial.** Se
   escoge la fecha de reversión y el CDP, con doble clic para ver los CDP del año
-  que tienen saldo. La pantalla muestra cada línea con su saldo y el valor a
-  reversar, que por defecto es todo el saldo de la línea.
+  que tienen saldo. La fila del CDP muestra también la fecha y quién solicitó el
+  CDP, y debajo aparecen el objeto del CDP y la descripción de la reversión. La
+  pantalla muestra cada línea con su saldo y el valor a reversar, que por
+  defecto es todo el saldo de la línea.
+- **Tablas del detalle.** Las dos tablas (líneas agregadas y detalle a
+  reversar) agrupan los clasificadores en cinco columnas. **Rubro** muestra el
+  tipo de gasto y la cuenta, o el proyecto con su programático y su cuenta.
+  Luego vienen **Fuente**, **Dependencia**, **Vigencia del gasto / medio de
+  pago** y **Complementarios** (CPC, DIVIPOLA y CHIP). Antes eran once
+  columnas.
 - Al guardar se abre el CDP en `/presupuesto/procesos/cdp/ver/<cdp>?vigencia=<año>`
   (ver [cdp-ver.md](cdp-ver.md)). Antes se abría `ccp-cdpVisualizar.php`, que
   ahora redirige ahí.

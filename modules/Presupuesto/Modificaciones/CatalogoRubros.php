@@ -39,7 +39,9 @@ use Throwable;
  *   " / Sin situación de fondos" si el medio de pago es SSF;
  * - un rubro con BPIN usa el nombre del proyecto aunque no tenga indicador;
  * - con la meta apagada en `configbasica`, la meta de la línea queda vacía;
- *   prendida, si la línea no trae meta se toma la del proyecto.
+ *   prendida, si la línea no trae meta se toma la del proyecto (salvo con
+ *   `$metaDelProyecto` en falso: la ejecución por dependencia agrupa por la
+ *   meta de cada movimiento, y un rubro sin meta no la lleva).
  */
 final class CatalogoRubros
 {
@@ -105,11 +107,13 @@ final class CatalogoRubros
 
     /**
      * La línea con su meta como la muestra el detalle y con sus nombres.
+     * Con `$metaDelProyecto` en falso, una línea sin meta no toma la de su
+     * proyecto: ni el código ni el nombre la llevan.
      */
-    public function describir(LineaModificacion $linea, string $nombreSeccion = ''): LineaModificacion
+    public function describir(LineaModificacion $linea, string $nombreSeccion = '', bool $metaDelProyecto = true): LineaModificacion
     {
         $mapas = $this->cargar();
-        $meta = $this->meta($linea);
+        $meta = $linea->meta === '' && ! $metaDelProyecto ? ['codigo' => '', 'nombre' => ''] : $this->meta($linea);
         $esInversion = $linea->esInversion();
         $parametros = $this->parametrosDe($linea);
 

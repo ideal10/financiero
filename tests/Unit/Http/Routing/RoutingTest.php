@@ -114,15 +114,18 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\InversionInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\InversionInicialController::buscar',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::gastos' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarGastosController::reporte',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarIngresosController::reporte',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Ejecuciones\\EjecucionGastosPttoController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Ejecuciones\\EjecucionGastosDependenciaController::reporte',
     ];
 
     /**
      * Pantallas reescritas que ahora corren con otra opción de menú, porque
      * la legacy usaba la de otra pantalla: Clase::método antes => opción
-     * ahora. El auxiliar de ingresos tomaba los permisos del de gastos.
+     * ahora. El auxiliar de ingresos tomaba los permisos del de gastos; la
+     * ejecución de gastos por dependencia, los de la ejecución de ingresos.
      */
     private const array REWRITTEN_OPTIONS = [
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'presupuesto/reportes/auxiliar/ingresos',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Ejecuciones\\EjecucionGastosPttoController::reporte' => 'presupuesto/reportes/ejecuciones/gastos',
     ];
 
     #[RunInSeparateProcess]

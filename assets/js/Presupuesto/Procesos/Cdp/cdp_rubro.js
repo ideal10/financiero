@@ -235,10 +235,16 @@ export const rubroMixin = {
             this.numSaldo = objData.status ? Number(objData.saldo) : 0;
         },
 
-        /** What the balance is counted by: every classifier but the account of an investment line. */
+        /**
+         * What the balance is counted by (SaldoRubroFilters::key()): the
+         * account, or the project and program of an investment line, with
+         * the source, section, payment method and expense validity. Only
+         * whether the line is an investment one counts of its expense type,
+         * since the account already tells the others apart.
+         */
         claveSaldo(linea) {
             const inversion = linea.expense_type === INVERSION;
-            return [linea.expense_type, linea.budget_section, linea.payment_method, linea.expense_validity, linea.source, inversion ? "" : linea.account, inversion ? linea.project : "", inversion ? linea.program : ""].join("|");
+            return [inversion ? "I" : "", linea.budget_section, linea.payment_method, linea.expense_validity, linea.source, inversion ? "" : linea.account, inversion ? linea.project : "", inversion ? linea.program : ""].join("|");
         },
 
         /** Lines that differ only in DIVIPOLA, CHIP or value are the same line. */

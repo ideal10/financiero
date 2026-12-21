@@ -277,6 +277,18 @@ class CdpController extends Controller
     }
 
     /**
+     * POST fiscal_year, cdp: the available balance of the budget line each
+     * line of the CDP draws on, read when its lines start being edited.
+     */
+    public function getSaldosRubros(): void
+    {
+        $this->requirePermission('w', json: true);
+        $input = $this->validate($_POST, ['fiscal_year' => 'required|digits:4', 'cdp' => 'required|integer|min:1']);
+
+        $this->respond(['status' => true, 'saldos' => (object) $this->lineRecorder()->balances($input['fiscal_year'], (int) $input['cdp'])]);
+    }
+
+    /**
      * For whoever may save, on the creation movement: whether the CDP's
      * lines may change and, if not, why.
      *

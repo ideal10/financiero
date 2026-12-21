@@ -136,6 +136,27 @@ final readonly class EdicionRubrosCdpRecorder
     }
 
     /**
+     * The available balance of the budget line each stored line draws on,
+     * as the screen shows it while the lines are edited. The balance
+     * already counts this CDP, so a line may go up by what is left; lines
+     * on the same budget line share it.
+     *
+     * @return array<int, float> by `ccpetcdp_detalle.id_cdpdetalle`
+     */
+    public function balances(string $fiscalYear, int $number): array
+    {
+        $byBudgetLine = [];
+        $balances = [];
+        foreach ($this->lines(new EdicionRubrosCdp($fiscalYear, $number, [], []))->orderBy('id_cdpdetalle')->get() as $row) {
+            $filters = self::filtersFor($row, $fiscalYear);
+            $byBudgetLine[$filters->key()] ??= round($this->budgetBalances->balance($filters), 2);
+            $balances[(int) $row->id_cdpdetalle] = $byBudgetLine[$filters->key()];
+        }
+
+        return $balances;
+    }
+
+    /**
      * The CDP's total on each budget line (what its balance is counted by),
      * with the line's balance filters.
      *
@@ -145,22 +166,32 @@ final readonly class EdicionRubrosCdpRecorder
     {
         $totals = [];
         foreach ($this->lines($edit)->get() as $row) {
-            $filters = new SaldoRubroFilters(
-                account: (string) $row->cuenta,
-                source: (string) $row->fuente,
-                fiscalYear: $edit->fiscalYear,
-                expenseType: (string) $row->indicador_producto !== '' || (string) $row->bpim !== '' ? SaldoRubroFilters::INVESTMENT : '1',
-                budgetSection: (string) $row->seccion_presupuestal,
-                paymentMethod: (string) $row->medio_pago,
-                expenseValidity: (string) $row->codigo_vigenciag,
-                project: (string) $row->bpim,
-                program: (string) $row->indicador_producto,
-            );
+            $filters = self::filtersFor($row, $edit->fiscalYear);
             $key = $filters->key();
             $totals[$key] = [($totals[$key][0] ?? 0.0) + (float) $row->valor, $filters];
         }
 
         return $totals;
+    }
+
+    /**
+     * The budget line a stored line draws on: an investment line is told
+     * by its project or programmatic indicator, since `tipo_gasto` keeps a
+     * name rather than an id.
+     */
+    private static function filtersFor(object $row, string $fiscalYear): SaldoRubroFilters
+    {
+        return new SaldoRubroFilters(
+            account: (string) $row->cuenta,
+            source: (string) $row->fuente,
+            fiscalYear: $fiscalYear,
+            expenseType: (string) $row->indicador_producto !== '' || (string) $row->bpim !== '' ? SaldoRubroFilters::INVESTMENT : '1',
+            budgetSection: (string) $row->seccion_presupuestal,
+            paymentMethod: (string) $row->medio_pago,
+            expenseValidity: (string) $row->codigo_vigenciag,
+            project: (string) $row->bpim,
+            program: (string) $row->indicador_producto,
+        );
     }
 
     /**

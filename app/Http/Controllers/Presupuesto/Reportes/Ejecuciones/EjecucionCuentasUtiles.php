@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\Presupuesto\Reportes\Ejecuciones;
 
 use DateTime;
-use HelperPlaneacion;
 use Rubros;
 
 class EjecucionCuentasUtiles
 {
     private $bases;
-    protected $arbolInversion;
-    protected $arbolGastos;
     protected $arbolIngresos;
     protected $rubro;
 
@@ -23,16 +20,6 @@ class EjecucionCuentasUtiles
     public function setArbolIngresos()
     {
         $this->arbolIngresos = getPttoCuentasIngresos();
-    }
-
-    public function setArbolGastos()
-    {
-        $this->arbolGastos = getPttoCuentasGastosCcpet();
-    }
-
-    public function setArbolInversion()
-    {
-        $this->arbolInversion = getCuentasGastosInversion();
     }
 
     public function basesPreparadas($arrFiltros)
@@ -152,32 +139,14 @@ class EjecucionCuentasUtiles
         return $flag;
     }
 
-    public function getDatosIniciales($tipo = "gastos")
+    public function getDatosIniciales($tipo = "ingresos")
     {
-        if ($tipo == "gastos") {
-            $arrData = [
-                "dependencias" => $this->getSeccionesPresupuestales(),
-                "tipos" => getTiposGastosCcpet(),
-                "fuentes" => getFuentesCcpet(),
-                "areas" => getAreasPlaneacion(),
-                "secciones" => $this->bases,
-                "sectores" => HelperPlaneacion::getSectoresBancoProyectos(),
-                "programas" => HelperPlaneacion::getProgramasBancoProyectos(),
-                "productos" => HelperPlaneacion::getProductosBancoProyectos(),
-                "indicadores" => HelperPlaneacion::getIndicadoresBancoProyectos(),
-                "metas" => HelperPlaneacion::getMetasBancoProyectos(),
-                "clasificadores" => $this->getClasificadores("cab", [], $tipo)
-            ];
-        } else {
-            $arrData = [
-                "dependencias" => $this->getSeccionesPresupuestales(),
-                "fuentes" => getFuentesCcpet(),
-                "secciones" => $this->bases,
-                "clasificadores" => $this->getClasificadores("cab", [], $tipo)
-            ];
-        }
-
-        return $arrData;
+        return [
+            "dependencias" => $this->getSeccionesPresupuestales(),
+            "fuentes" => getFuentesCcpet(),
+            "secciones" => $this->bases,
+            "clasificadores" => $this->getClasificadores("cab", [], $tipo)
+        ];
     }
 
     public function getMeses($strFechaInicial, $strFechaFinal)
