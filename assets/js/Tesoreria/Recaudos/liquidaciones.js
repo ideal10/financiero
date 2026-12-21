@@ -200,11 +200,7 @@ const app = {
                 });
                 this.strGuardado = huella(editables(this));
             }else{
-                if(this.tipoLiquidacion == "liquidacion_ingresos"){
-                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.consecutivo;
-                }else{
-                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+objData.consecutivo;
-                }
+                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.consecutivo;
             }
         },
 
@@ -245,12 +241,7 @@ const app = {
                         if(objData.id){
                             permitirSalida();
                             setTimeout(function(){
-                                if(vue.tipoLiquidacion=="liquidacion_ingresos"){
-                                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.id
-                                }else{
-                                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+objData.id
-                                }
-                                
+                                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.id
                             },1500);
                         }
                     }else{
@@ -306,18 +297,6 @@ const app = {
                     window.open(base_url+"/contabilidad/herramientas/comprobante-ingresos-internos/ver/"+id, '_blank');
                 }else{
                     window.open(base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id, '_blank');
-                }
-            }else if(tipo=="liquidacion_transferencia"){
-                if(this.contabilidad == 1){
-                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-transferencia/ver/"+id;
-                }else{
-                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id
-                }
-            }else if(tipo=="transferencia"){
-                if(this.contabilidad == 1){
-                    window.open(base_url+"/contabilidad/herramientas/comprobante-transferencia/ver/"+id, '_blank');
-                }else{
-                    window.open(base_url+"/tesoreria/recaudos/transferencia/ver/"+id, '_blank');
                 }
             }
         },
@@ -500,19 +479,10 @@ const app = {
                 window.location.href = base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id;
             }
 
-            if(this.tipoLiquidacion == "liquidacion_ingresos"){
-                if(this.contabilidad == 1){
-                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-ingresos-internos/ver/"+id;
-                }else{
-                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
-                }
-                
+            if(this.contabilidad == 1){
+                window.location.href = base_url+"/contabilidad/herramientas/liquidacion-ingresos-internos/ver/"+id;
             }else{
-                if(this.contabilidad == 1){
-                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-transferencia/ver/"+id;
-                }else{
-                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
-                }
+                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
             }
            
         },

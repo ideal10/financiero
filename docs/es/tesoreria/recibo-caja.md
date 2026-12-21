@@ -84,6 +84,7 @@ Comunes a los tres tipos:
 
 **Otros Recaudos:**
 
+0. Rechaza un ingreso mal parametrizado (ver el último punto de «Qué cambió»).
 1. Rechaza el recaudo si ya tiene un recibo activo.
 2. El número es `MAX(id_recibos) + 1`. Escribe el comprobante, la
    contabilidad y el presupuesto de cada línea por su porcentaje
@@ -319,3 +320,18 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   liquidación, modo, cuenta, concepto o nota; la fecha y la vigencia que
   vienen por defecto no cuentan). Mientras tanto, el navegador pide
   confirmar antes de salir de la página. El legacy no avisaba.
+- **Un ingreso mal parametrizado se rechaza** (otros recaudos): antes de
+  guardar se revisa cada ingreso de la liquidación contra `tesoingresos` /
+  `tesoingresos_det` ([reglas](ingresos-otros-tributos.md#alertas-de-mala-parametrización)):
+  sin líneas, porcentajes que no suman 100, concepto sin cuenta con
+  `debito = 'S'` en la fecha (`'N'` para el cobro por recibo) o línea
+  presupuestal sin cuenta, con cuenta no seleccionada, sin clasificadora donde
+  la cuenta tiene clasificador o sin fuente (ni en la línea ni en
+  `tesoingresos_fuentes`). La legacy guardaba el recibo sin ese asiento o sin
+  esa fila de presupuesto sin avisar. Al comparar el recibo con la fecha se
+  acepta la parametrización del concepto vigente **en** la fecha (`<=`), un
+  poco más laxo que el `<` estricto con que se contabiliza; en ese caso el
+  recibo se guarda como siempre
+  (`test_an_income_whose_percentages_do_not_add_up_to_100_is_refused_and_nothing_is_saved`,
+  `test_an_income_whose_concept_has_no_debit_account_is_refused_instead_of_leaving_the_entry_out`,
+  `test_an_income_with_a_budget_account_that_is_not_selected_or_has_no_source_is_refused`).

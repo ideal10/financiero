@@ -100,14 +100,18 @@ final class IdentificacionRecorderTest extends TestCase
     {
         $con = $this->database();
         $con->query("UPDATE tesoingresos_det SET porcentaje = '50'");
+        $this->income($con, '99', '57', '50', '2026');
         $this->savedCollection($con, 7, '2026-02-02', values: ['1000', '500.50']);
 
         $this->record($con, $this->identification(collection: 7, date: '2024-04-01'));
 
-        // The header takes the user's year (2025), not the date's, and the lines' sum, not the 50% the voucher books.
+        // The header takes the user's year (2025), not the date's, and the lines' sum, not the 50% + 50% the voucher books.
         $this->assertSame([['2025', '1500.5']], $this->rows($con, 'SELECT vigencia, valortotal FROM tesoidentificar'));
         $this->assertSame([['1000'], ['500.5']], $this->rows($con, 'SELECT valor FROM tesoidentificar_det ORDER BY id'));
-        $this->assertSame([['500', '0'], ['0', '500'], ['250.25', '0'], ['0', '250.25']], array_map(fn (array $line): array => [$line[6], $line[7]], $this->voucherLines($con)));
+        $this->assertSame(
+            [['500', '0'], ['0', '500'], ['500', '0'], ['0', '500'], ['250.25', '0'], ['0', '250.25'], ['250.25', '0'], ['0', '250.25']],
+            array_map(fn (array $line): array => [$line[6], $line[7]], $this->voucherLines($con)),
+        );
     }
 
     public function test_the_bank_of_the_header_is_the_holders_nit_and_the_credit_goes_to_the_accounting_account(): void
@@ -173,28 +177,31 @@ final class IdentificacionRecorderTest extends TestCase
         $this->assertNoLines($con, $this->identification());
     }
 
-    public function test_the_date_of_the_parametrization_is_kept_from_one_income_to_the_next(): void
+    public function test_an_income_with_a_concept_that_has_no_account_on_the_date_is_refused_instead_of_keeping_the_previous_date(): void
     {
         $con = $this->database();
         $con->query("UPDATE tesoingresos_det SET porcentaje = '60'");
         $this->income($con, '99', '58', '40', '2026');
-        // Concept 58 has no parametrization with an account, only a blank one dated like the one of 57 (2022-01-01), which is the date the previous income left.
+        // The legacy screen carried the date of concept 57 over to 58 and booked a blank account for it.
         $this->conceptAccount($con, '58', '', false, '2022-01-01');
 
-        $this->record($con, $this->identification());
-
-        $this->assertSame(
-            [['240', '600', '0'], ['111005', '0', '600'], ['', '400', '0'], ['111005', '0', '400']],
-            array_map(fn (array $line): array => [$line[1], $line[6], $line[7]], $this->voucherLines($con)),
-        );
+        $this->assertUnparametrized($con, $this->identification(), 'El concepto 58 no existe o no tiene cuenta contable activa con Débito = N');
     }
 
-    public function test_the_first_income_without_a_parametrization_books_nothing(): void
+    public function test_an_income_whose_concept_has_no_account_dated_before_the_identification_is_refused(): void
     {
         $con = $this->database();
         $con->query("UPDATE conceptoscontables_det SET fechainicial = '2026-05-01'");
 
-        $this->assertNoLines($con, $this->identification());
+        $this->assertUnparametrized($con, $this->identification(), 'El concepto 57 no existe o no tiene cuenta contable activa con Débito = N');
+    }
+
+    public function test_an_income_whose_percentages_do_not_add_up_to_100_is_refused(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '60'");
+
+        $this->assertUnparametrized($con, $this->identification(), 'Los porcentajes suman 60 y deben sumar 100.');
     }
 
     public function test_each_row_of_the_latest_income_version_books_its_own_percentage(): void
@@ -212,15 +219,13 @@ final class IdentificacionRecorderTest extends TestCase
         $this->assertSame([['1000']], $this->rows($con, 'SELECT valortotal FROM tesoidentificar'));
     }
 
-    public function test_the_concept_code_is_compared_as_a_number(): void
+    public function test_a_concept_code_written_with_a_leading_zero_is_refused_as_unknown(): void
     {
         $con = $this->database();
         $con->query("UPDATE tesoingresos_det SET concepto = '057'");
 
-        $this->record($con, $this->identification());
-
-        // "057" finds the parametrization of "57".
-        $this->assertSame(['240', '111005'], array_column($this->voucherLines($con), 1));
+        // The legacy screen compared it as a number and found the parametrization of "57"; the parametrization must name the concept as it is.
+        $this->assertUnparametrized($con, $this->identification(), 'El concepto 057 no existe');
     }
 
     public function test_a_concept_code_that_is_not_a_number_books_nothing(): void
@@ -277,7 +282,7 @@ final class IdentificacionRecorderTest extends TestCase
         $con = $this->database();
         $con->query("DELETE FROM conceptoscontables_det WHERE debito = 'N'");
 
-        $this->assertNoLines($con, $this->identification());
+        $this->assertUnparametrized($con, $this->identification(), 'no tiene cuenta contable activa con Débito = N');
     }
 
     public function test_a_collection_that_is_no_longer_waiting_is_identified_all_the_same(): void
@@ -420,6 +425,19 @@ final class IdentificacionRecorderTest extends TestCase
             $this->fail('It saved without voucher lines.');
         } catch (InvalidComprobanteWrite $e) {
             $this->assertSame(ComprobanteChangeRules::NO_LINES, $e->getMessage());
+        }
+
+        $this->assertNothingSaved($con);
+    }
+
+    private function assertUnparametrized(mysqli $con, Identificacion $identification, string $message): void
+    {
+        try {
+            $this->record($con, $identification);
+            $this->fail('It saved an income that is not parametrized.');
+        } catch (InvalidIdentificacion $e) {
+            $this->assertStringContainsString('está mal parametrizado', $e->getMessage());
+            $this->assertStringContainsString($message, $e->getMessage());
         }
 
         $this->assertNothingSaved($con);

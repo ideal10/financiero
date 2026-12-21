@@ -39,6 +39,61 @@ escribe las del formulario con vigencia vacía. Por eso lo que se guarda es lo
 que se contabiliza desde ese momento, y las copias por vigencia que hizo la
 apertura de año (`adm-iniciage.php`) desaparecen.
 
+## Alertas de mala parametrización
+
+`IngresoParametrizacion` (con `IngresoParametrizacionCheck`, que lee las
+tablas) decide si un código se puede contabilizar completo. Se usa en tres
+sitios:
+
+- **Buscar**: columna «Parametrización» con cada error (insignia roja) y aviso
+  (amarilla), casilla «Solo con problemas de parametrización», el total de mal
+  parametrizados en el título y la columna Observación del Excel.
+- **Guardar/actualizar un código**: se guarda igual, pero la respuesta trae
+  `advertencias` y la pantalla las muestra antes de abrir editar.
+- **Los procesos que contabilizan con el ingreso**: se **rechazan** si el
+  ingreso tiene errores (recibo de caja de otros recaudos, recaudo por
+  clasificar, identificar recaudo y recaudo por transferencia), con un mensaje
+  que nombra el ingreso y lo que falta.
+
+Errores (el proceso quedaría incompleto):
+
+| Error | Cuándo |
+|---|---|
+| Sin líneas | el código no tiene líneas en su última vigencia |
+| Línea sin concepto / concepto sin cuenta | el concepto está vacío, no existe, o no tiene cuenta contable activa (módulo 4, tipo C, tipo de cuenta N, con cuenta) de la marca que usa el proceso, en la fecha (`debito = 'S'`: recibos y transferencias; `'N'`: por clasificar e identificar; cualquiera en Buscar y al guardar el código) |
+| Porcentajes | no suman 100 |
+| Línea presupuestal sin cuenta | el código es propio y afecta presupuesto (`is_tercero` 2 e `is_cuenta` 2) y una línea no tiene cuenta presupuestal |
+| Cuenta no seleccionada | la cuenta presupuestal no está en `cuentasingresosccpetseleccionadas` |
+| Sin clasificadora | la cuenta tiene clasificador (`ccpetprogramarclasificadores`) y la línea no tiene cuenta clasificadora |
+| Sin fuente | la línea no tiene fuente ni el ingreso tiene fuentes activas (no aplica al recaudo por transferencia, que toma la fuente de la liquidación) |
+
+Los errores presupuestales se revisan para toda línea con cuenta
+presupuestal, esté o no el código marcado como propio y presupuestal, porque
+los procesos afectan el presupuesto cuando la línea tiene cuenta. El recaudo
+por clasificar y su identificación no afectan presupuesto: no los revisan.
+
+Avisos (no cambian lo que se contabiliza): falta definir «Terceros» o «Afecta
+presupuesto» (10 códigos en `cubarral_alcal`), y una línea con cuenta
+presupuestal en un código que no está marcado como propio y presupuestal.
+
+Estado de los tenants de prueba el 2026-12-21 (errores con la marca más
+estricta): `cubarral_alcal`, 4 códigos sin líneas (01, 02 y 03 son predial e
+ICA, que contabilizan con sus propias tablas; 20, recaudo para terceros, no
+tiene ninguna) y 2 con concepto sin cuenta de débito (10, que no se usa desde
+2019, y P64, que contabiliza con la marca N en recaudo por clasificar);
+`aguas_castillo`, 2 conceptos sin cuenta de débito (23 y P64);
+`cubarral_servicios`, el código 11 con concepto `-1` (no existe) y P64. Ninguno
+tiene porcentajes distintos de 100, cuenta no seleccionada, sin fuente ni sin
+clasificadora. El recibo de otros recaudos **no revisa P64** (ingreso por clasificar): su
+concepto solo tiene cuenta con `debito = 'N'`, el recibo no contabiliza nada
+para él, como antes, y se guarda igual (en `cubarral_alcal` hay 8 líneas de
+liquidación con P64 y recibos de 2025 con P64 hechos por la página vieja;
+`test_an_income_to_classify_p64_is_saved_even_though_its_concept_has_no_debit_account`).
+
+Pruebas: `IngresoParametrizacionTest`, `IngresoParametrizacionCheckTest`,
+`IngresoRepositoryTest`, `IngresoSpreadsheetTest` y las del recibo de caja, el
+recaudo por clasificar, su identificación y el recaudo por transferencia.
+
 ## Reglas
 
 | Regla | Detalle |
@@ -100,7 +155,7 @@ apertura de año (`adm-iniciage.php`) desaparecen.
   ahora `tesoreria/ingresos/otros-tributos/buscar`.
 - El doble clic sobre un ingreso en ver recibo de caja (otros recaudos),
   `teso-ingresosLiquidacionIngresosEditar.php`,
-  `teso-liquidacionRecaudoTransferenciaVer.php`, `teso-ingresoInternoEditar.php`
+  `teso-liquidacionRecaudoTransferenciaVer.php` (eliminado), `teso-ingresoInternoEditar.php`
   y `trans-ingreso-interno-editar.php` abre `tesoreria/ingresos/otros-tributos/editar/{codigo}`.
 - `teso-buscaingresos.php`, `teso-ingresos.php` y `teso-editaingresos.php`
   (pantalla vieja «Otros tributos», sobre las mismas tablas) no se tocaron.

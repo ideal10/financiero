@@ -1312,7 +1312,7 @@
 						"comando"=>"TRL",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"teso-liquidacionRecaudoTransferencia",
+						"ruta"=>"tesoreria/liquidaciones/transferencia/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.133",

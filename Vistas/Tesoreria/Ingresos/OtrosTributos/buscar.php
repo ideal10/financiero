@@ -13,8 +13,13 @@
                 <span class="badge badge-danger">Cuenta no habilitada</span>
             </div>
         </div>
+        <div class="form-control" style="width: auto;">
+            <label class="form-label">
+                <input type="checkbox" v-model="isSoloProblemas"> Solo con problemas de parametrización
+            </label>
+        </div>
     </div>
-    <h2 class="titulos m-0">Ingresos encontrados: {{ arrData.length }}</h2>
+    <h2 class="titulos m-0">Ingresos encontrados: {{ arrVisibles.length }}<span v-if="intConProblemas > 0" class="text-danger"> · {{ intConProblemas }} mal parametrizados (no se contabilizan completos)</span></h2>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
@@ -27,10 +32,11 @@
                     <th>Afecta presupuesto</th>
                     <th>Concepto</th>
                     <th class="text-nowrap">Tipo ingreso</th>
+                    <th>Parametrización</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="data in arrData" :key="data.code" :ref="'fila-' + data.code" class="cursor-pointer"
+                <tr v-for="data in arrVisibles" :key="data.code" :ref="'fila-' + data.code" class="cursor-pointer"
                     :class="{ 'fw-bold': data.code === strMarcado, 'bg-warning text-black': data.account_state === 'sin_cuenta', 'bg-danger text-white': data.account_state === 'no_habilitada' }"
                     @dblclick="isEscritura && editar(data.code)" :title="tituloFila(data)">
                     <td class="text-center">{{ data.code }}</td>
@@ -41,10 +47,14 @@
                     <td class="text-center">{{ data.affects_budget }}</td>
                     <td>{{ data.concept }}</td>
                     <td class="text-center">{{ data.income_type }}</td>
+                    <td class="fw-normal small">
+                        <div v-for="texto in data.problems" :key="texto"><span class="badge badge-danger">Error</span> {{ texto }}</div>
+                        <div v-for="texto in data.warnings" :key="texto"><span class="badge badge-warning">Aviso</span> {{ texto }}</div>
+                    </td>
                 </tr>
             </tbody>
         </table>
         <p v-if="isLoading && !isBuscado" class="text-center fw-normal">Cargando…</p>
-        <p v-else-if="isBuscado && !isLoading && arrData.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
+        <p v-else-if="isBuscado && !isLoading && arrVisibles.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
     </div>
 <?php footerAdmin($data); ?>

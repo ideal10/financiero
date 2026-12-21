@@ -13,6 +13,8 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\LegacyNumber;
 use App\Query;
+use Modules\Tesoreria\OtrosTributos\AccountMark;
+use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use mysqli;
 use Throwable;
 
@@ -75,6 +77,7 @@ final class RecaudoRecorder
         if ($this->catalog->exists($collection->number)) {
             throw new InvalidRecaudo(self::NUMBER_TAKEN);
         }
+        $this->refuseUnparametrized($collection);
 
         $this->connection->begin_transaction();
         try {
@@ -87,6 +90,28 @@ final class RecaudoRecorder
         }
 
         return $collection->number;
+    }
+
+    /**
+     * Refuses a collection whose income cannot be posted as parametrized: the
+     * voucher is built from the lines of the income (`tesoingresos_det`) and
+     * the accounts of their concepts marked N, and an income without lines,
+     * with a percentage that does not add up or with a concept without such
+     * an account would leave its part of the voucher out without a word.
+     *
+     * @throws InvalidRecaudo
+     */
+    private function refuseUnparametrized(Recaudo $collection): void
+    {
+        $refusal = IngresoParametrizacionCheck::forMysqli($this->connection)->refusal(
+            array_values(array_unique(array_map(static fn ($line): string => $line->incomeCode, $collection->lines))),
+            AccountMark::DebitNo,
+            false,
+            $collection->date,
+        );
+        if ($refusal !== null) {
+            throw new InvalidRecaudo($refusal);
+        }
     }
 
     private function save(Recaudo $collection, WriteGuard $guard, string $userName): void

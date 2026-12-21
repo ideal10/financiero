@@ -50,7 +50,7 @@ final class RecaudoCatalogTest extends TestCase
     public function test_the_income_name_is_the_active_ones(): void
     {
         $con = $this->collectionDatabase();
-        $con->query("INSERT INTO tesoingresos VALUES ('98', 'INACTIVO', 'N', 'N')");
+        $con->query("INSERT INTO tesoingresos (codigo, nombre, tipo, estado) VALUES ('98', 'INACTIVO', 'N', 'N')");
         $catalog = new RecaudoCatalog($con);
 
         $this->assertSame('INGRESOS POR CLASIFICAR', $catalog->incomeName('99'));

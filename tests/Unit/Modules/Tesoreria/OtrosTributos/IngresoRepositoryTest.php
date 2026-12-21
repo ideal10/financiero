@@ -157,6 +157,26 @@ final class IngresoRepositoryTest extends TestCase
         $this->assertSame(['previous' => null, 'next' => null], $repository->neighbors('77'));
     }
 
+    public function test_buscar_carries_what_is_wrong_with_the_parametrization_of_each_code(): void
+    {
+        $con = $this->incomeDatabase();
+        $this->storeConceptAccount($con, '13');
+        $this->storeIncome($con, '10', 'BIEN PARAMETRIZADO', thirdParty: 2, affectsBudget: 1);
+        $this->storeLine($con, '10', '13', '', '2026');
+        $this->storeIncome($con, '11', 'SIN LINEAS');
+        $this->storeIncome($con, '12', 'SIN CABECERA', thirdParty: null, affectsBudget: null);
+        $this->storeLine($con, '12', '13', '', '2026');
+
+        $rows = [];
+        foreach ($this->incomeRepository()->search(new IngresoSearch()) as $row) {
+            $rows[$row->code] = $row->toArray();
+        }
+
+        $this->assertSame([[], []], [$rows['10']['problems'], $rows['10']['warnings']]);
+        $this->assertSame(['No tiene líneas de contabilización (concepto y porcentaje).'], $rows['11']['problems']);
+        $this->assertSame([[], ['Falta definir si es para terceros y si afecta presupuesto.']], [$rows['12']['problems'], $rows['12']['warnings']]);
+    }
+
     /**
      * @param  list<Ingreso>  $rows
      * @return list<string>

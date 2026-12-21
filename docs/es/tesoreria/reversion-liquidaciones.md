@@ -6,7 +6,8 @@ iguales salvo la liquidación que reversan: dejan la liquidación pendiente en
 estado `R` y escriben su comprobante de reversión. Antes solo tenían Crear, con
 un controlador y un modelo legacy cada una; ahora tienen Crear, Buscar y Ver.
 
-Ver también [comprobantes](../contabilidad/comprobantes.md) y
+Ver también [comprobantes](../contabilidad/comprobantes.md),
+[liquidación recaudo transferencia](liquidacion-transferencia.md) y
 [migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace

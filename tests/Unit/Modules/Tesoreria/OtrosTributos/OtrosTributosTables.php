@@ -31,6 +31,7 @@ trait OtrosTributosTables
             'CREATE TABLE tesoingresos_det (id_det INT(11) NOT NULL AUTO_INCREMENT, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, modulo VARCHAR(2) NOT NULL, tipoconce VARCHAR(2) NOT NULL, porcentaje VARCHAR(5) NOT NULL, cuentapres VARCHAR(40) NOT NULL, cuenta_clasificadora VARCHAR(50) NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, fuente VARCHAR(30) NOT NULL, seccion VARCHAR(2) NOT NULL, PRIMARY KEY (id_det)) ENGINE=InnoDB DEFAULT CHARSET=latin1',
             'CREATE TABLE tesoingresos_precios (ingreso VARCHAR(4) NOT NULL, precio DOUBLE NOT NULL, fecha DATETIME NOT NULL, estado VARCHAR(1) NOT NULL, PRIMARY KEY (ingreso, precio, fecha, estado)) ENGINE=InnoDB DEFAULT CHARSET=latin1',
             'CREATE TABLE tesoingresos_fuentes (id INT(11) NOT NULL AUTO_INCREMENT, codigo VARCHAR(4) NOT NULL, fuente VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL, PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=latin1',
+            "CREATE TABLE conceptoscontables_det (id_det INT(11) NOT NULL AUTO_INCREMENT, codigo VARCHAR(5) NOT NULL, tipo VARCHAR(2) NOT NULL, tipocuenta VARCHAR(3) NOT NULL, cuenta VARCHAR(10) NOT NULL, cc VARCHAR(2) NOT NULL, debito VARCHAR(1) NOT NULL, credito VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL, modulo VARCHAR(2) NOT NULL, fechainicial DATE NOT NULL, asociado_a VARCHAR(10) NOT NULL DEFAULT '', destino_compra VARCHAR(5) NOT NULL DEFAULT '', PRIMARY KEY (id_det)) ENGINE=InnoDB DEFAULT CHARSET=latin1",
             "INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo) VALUES ('13', 'DONACIONES', '4', 'C'), ('14', 'CONVENIOS', '4', 'C'), ('15', 'OTRO MODULO', '3', 'C')",
         ] as $sql) {
             $con->query($sql);
@@ -54,6 +55,19 @@ trait OtrosTributosTables
             $con,
             "INSERT INTO tesoingresos_det (codigo, concepto, modulo, tipoconce, porcentaje, cuentapres, cuenta_clasificadora, estado, vigencia, fuente, seccion) VALUES (?, ?, ?, ?, ?, ?, '', 'S', ?, ?, ?)",
             [$code, $concept, $module, $type, $percentage, $account, $year, $source, $section],
+        );
+    }
+
+    /**
+     * An active account of a concept of treasury (module 4, type C), posted
+     * on the debit mark S (receipts, transfers) or N (unclassified collections).
+     */
+    private function storeConceptAccount(mysqli $con, string $concept, string $account = '410505', string $debit = 'S', string $startsOn = '2020-01-01'): void
+    {
+        Query::execute(
+            $con,
+            "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES (?, 'C', 'N', ?, '01', ?, ?, 'S', '4', ?)",
+            [$concept, $account, $debit, $debit === 'S' ? 'N' : 'S', $startsOn],
         );
     }
 

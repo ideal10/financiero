@@ -30,7 +30,7 @@ final class RecaudoTransferenciaRecorderTest extends TestCase
             $this->rows($con, 'SELECT id_recaudo, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago, tipo_mov FROM tesorecaudotransferencia WHERE id_recaudo = 2'),
         );
         $this->assertSame([['2', '13', '600.25', 'S'], ['2', '15', '400.25', 'S']], $this->rows($con, 'SELECT id_recaudo, ingreso, valor, estado FROM tesorecaudotransferencia_det ORDER BY id_det'));
-        // The budget rows carry the line's whole value; income 15 has no budget account.
+        // The budget rows carry the line's value (the income has one line of 100%); income 15 has no budget account.
         $this->assertSame([['1.1.02.01', '2', '600.25', '2026', '1.2.3', 'CPC-1', '16', 'CSF', '1']], $this->rows($con, 'SELECT cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto FROM pptoingtranppto'));
         $this->assertSame([['2', '14', '2026-03-10', 'Aportes de abril', '1000.5', '1000.5', '1']], $this->rows($con, 'SELECT numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado FROM comprobante_cab'));
         $this->assertSame(
@@ -51,6 +51,49 @@ final class RecaudoTransferenciaRecorderTest extends TestCase
         $this->assertContains('Liquidación|14', $detail['cabecera']);
         $this->assertSame(['Ingreso|Sección presupuestal|Fuente|Valor'], [implode('|', $detail['detalle']['columnas'])]);
         $this->assertSame(['13-Alumbrado publico|16-ADMINISTRACION CENTRAL|1.2.3-SOBRETASA|600.25', '15-Plaza|77-|1.2.3-SOBRETASA|400.25'], $detail['detalle']['contenido']);
+    }
+
+    public function test_the_percentages_of_the_income_split_the_budget_rows_and_the_voucher(): void
+    {
+        $con = $this->transferDatabase();
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '60' WHERE codigo = '13'");
+        $con->query("INSERT INTO tesoingresos_det (codigo, concepto, modulo, tipoconce, porcentaje, cuentapres, cuenta_clasificadora, estado, vigencia, fuente, seccion) VALUES ('13', '104', '4', 'C', '40', '1.1.02.02', 'CPC-2', 'S', '2026', '', '')");
+        $con->query("INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES ('104', 'C', 'N', '4109', '02', 'S', 'N', 'S', '4', '2025-01-01', '', '')");
+
+        $this->recorder($con)->create($this->newCollection(['liquidacion' => 11, 'cuenta' => '1']), $this->guard($con), $this->audit());
+
+        // Legacy: both rows took the whole 500 and the voucher posted it all to the first line's concept.
+        $this->assertSame([['1.1.02.01', '300'], ['1.1.02.02', '200']], $this->rows($con, 'SELECT cuenta, valor FROM pptoingtranppto ORDER BY id'));
+        $this->assertSame(
+            [['4110', '0', '300'], ['190404001', '300', '0'], ['4109', '0', '200'], ['190404001', '200', '0']],
+            $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det ORDER BY id_det'),
+        );
+    }
+
+    public function test_an_income_whose_percentages_do_not_add_up_to_100_is_refused(): void
+    {
+        $con = $this->transferDatabase();
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '80' WHERE codigo = '13'");
+
+        $this->assertRefused($con, ['liquidacion' => 11, 'cuenta' => '1'], 'El ingreso 13 - Alumbrado publico está mal parametrizado', 'Los porcentajes suman 80 y deben sumar 100.');
+    }
+
+    public function test_an_income_with_a_budget_account_that_is_not_a_selected_income_account_is_refused(): void
+    {
+        $con = $this->transferDatabase();
+        $con->query("UPDATE tesoingresos_det SET cuentapres = '9.9' WHERE codigo = '13'");
+
+        $this->assertRefused($con, ['liquidacion' => 11, 'cuenta' => '1'], 'El ingreso 13', 'La cuenta presupuestal 9.9 no está entre las cuentas de ingresos seleccionadas.');
+    }
+
+    public function test_the_source_of_the_budget_rows_is_the_settlements_so_an_income_without_one_is_not_refused(): void
+    {
+        $con = $this->transferDatabase();
+
+        // Income 13 has no source of its own (the seed): the settlement line carries 1.2.3.
+        $this->recorder($con)->create($this->newCollection(['liquidacion' => 11, 'cuenta' => '1']), $this->guard($con), $this->audit());
+
+        $this->assertSame([['1.2.3']], $this->rows($con, 'SELECT fuente FROM pptoingtranppto'));
     }
 
     public function test_a_collection_without_financing_is_collected_in_a_payment_medium(): void
@@ -105,7 +148,7 @@ final class RecaudoTransferenciaRecorderTest extends TestCase
             [['liquidacion' => 11, 'cuenta' => '111005'], sprintf(RecaudoTransferenciaRecorder::ACCOUNT_NOT_FOUND, '111005')],
             [['liquidacion' => 11, 'cuenta' => '2'], sprintf(RecaudoTransferenciaRecorder::ACCOUNT_NOT_FOUND, '2')],
             // Deliberate fix: income 14's concept has no account in force; the legacy page saved a voucher without its lines.
-            [['liquidacion' => 10], sprintf(RecaudoTransferenciaRecorder::NO_CONCEPT_ACCOUNT, '14 - Aseo')],
+            [['liquidacion' => 10], 'El ingreso 14 - Aseo está mal parametrizado y no se puede contabilizar completo: El concepto 103 no existe o no tiene cuenta contable activa con Débito = S, por lo que no genera asiento. Corríjalo en Tesorería › Ingresos › Recaudo Impuestos.'],
             // The concept 102's accounts start in 2020.
             [['liquidacion' => 14, 'fecha' => '2019-12-31'], 'No es posible guardar, la fecha está bloqueada.'],
         ] as [$input, $message]) {
@@ -419,6 +462,22 @@ final class RecaudoTransferenciaRecorderTest extends TestCase
     {
         $con->query("INSERT INTO tesorecaudotransferencialiquidar (id_recaudo, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, medio_pago, tipo_mov) VALUES (14, 0, '2026-04-01', '2026', '', '', 'Aportes de abril', '892', '', 1000.5, 'S', 1, '101')");
         $con->query("INSERT INTO tesorecaudotransferencialiquidar_det (id_recaudo, ingreso, valor, estado, fuente, cc) VALUES (14, '13', 600.25, 'S', '1.2.3', '16'), (14, '15', 400.25, 'S', '1.2.3', '77')");
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function assertRefused(mysqli $con, array $input, string $header, string $reason): void
+    {
+        try {
+            $this->recorder($con)->create($this->newCollection($input), $this->guard($con), $this->audit());
+            $this->fail('It saved an income that is not parametrized.');
+        } catch (InvalidRecaudoTransferencia $e) {
+            $this->assertStringContainsString($header, $e->getMessage());
+            $this->assertStringContainsString($reason, $e->getMessage());
+        }
+
+        $this->assertSame([['1', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesorecaudotransferencia), (SELECT COUNT(*) FROM pptoingtranppto)'));
     }
 
     /**

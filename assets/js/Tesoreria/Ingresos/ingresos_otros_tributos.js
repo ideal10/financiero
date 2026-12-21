@@ -23,6 +23,7 @@ const app = {
             strTexto: "",
             strMarcado: "",
             arrData: [],
+            isSoloProblemas: false,
             isBuscado: false,
             isEscritura: false,
             intEspera: null,
@@ -55,6 +56,14 @@ const app = {
         };
     },
     computed: {
+        /** Buscar: the codes found, or only those whose parametrization has problems. */
+        arrVisibles() {
+            return this.isSoloProblemas ? this.arrData.filter((data) => data.problems.length > 0 || data.warnings.length > 0) : this.arrData;
+        },
+        /** Buscar: how many of the codes found cannot be posted completely. */
+        intConProblemas() {
+            return this.arrData.filter((data) => data.problems.length > 0).length;
+        },
         /** Account, classifier account and sources only for a code of its own that affects the budget. */
         isPresupuestal() {
             return this.objCabecera.tercero === "2" && this.objCabecera.presupuesto === "2";
@@ -157,6 +166,12 @@ const app = {
                 const fila = this.$refs["fila-" + this.strMarcado];
                 (Array.isArray(fila) ? fila[0] : fila)?.scrollIntoView({ block: "center" });
             });
+        },
+
+        escapar(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto;
+            return div.innerHTML;
         },
 
         tituloFila(fila) {
@@ -515,7 +530,16 @@ const app = {
                 this.alerta(objData.msg);
                 return;
             }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            if (objData.advertencias?.length) {
+                await Swal.fire({
+                    icon: "warning",
+                    title: "Guardado, pero mal parametrizado",
+                    html: "<p>" + objData.msg + "</p><ul class='text-start'>" + objData.advertencias.map((texto) => "<li>" + this.escapar(texto) + "</li>").join("") + "</ul>",
+                    confirmButtonText: "Continuar",
+                });
+            } else {
+                await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            }
             permitirSalida();
             this.editar(objData.codigo);
         },

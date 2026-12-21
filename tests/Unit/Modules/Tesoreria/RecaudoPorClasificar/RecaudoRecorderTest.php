@@ -56,14 +56,30 @@ final class RecaudoRecorderTest extends TestCase
     {
         $con = $this->database();
         $con->query("UPDATE tesoingresos_det SET porcentaje = '50'");
+        $this->income($con, '99', 'C9', '50', '2026');
 
         $this->record($con, $this->collection(['1000'], date: '2026-03-10'));
 
-        // The header takes the user's year (2025), not the date's, and the typed value, not the 50% the voucher books.
+        // The header takes the user's year (2025), not the date's, and the typed value, not the 50% + 50% the voucher books.
         $this->assertSame([['2025', '1000']], $this->rows($con, 'SELECT vigencia, valortotal FROM tesosinidentificar WHERE id_recaudo = 7'));
         $lines = $this->voucherLines($con);
         $this->assertSame(['0', '500'], [$lines[0][6], $lines[0][7]]);
         $this->assertSame(['500', '0'], [$lines[1][6], $lines[1][7]]);
+        $this->assertSame(['0', '500'], [$lines[2][6], $lines[2][7]]);
+    }
+
+    public function test_an_income_that_is_not_parametrized_is_refused(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '70'");
+        $this->assertUnparametrized($con, 'Los porcentajes suman 70 y deben sumar 100.');
+
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '100'");
+        $con->query("DELETE FROM conceptoscontables_det WHERE debito = 'N'");
+        $this->assertUnparametrized($con, 'El concepto C9 no existe o no tiene cuenta contable activa con Débito = N, por lo que no genera asiento.');
+
+        $con->query('DELETE FROM tesoingresos_det');
+        $this->assertUnparametrized($con, 'No tiene líneas de contabilización (concepto y porcentaje).');
     }
 
     public function test_the_bank_of_the_header_is_the_holders_nit_and_the_debit_goes_to_the_accounting_account(): void
@@ -276,6 +292,19 @@ final class RecaudoRecorderTest extends TestCase
         } catch (InvalidRecaudo $e) {
             $this->assertSame($message, $e->getMessage());
         }
+    }
+
+    private function assertUnparametrized(mysqli $con, string $reason): void
+    {
+        try {
+            $this->record($con, $this->collection(['1000']));
+            $this->fail('It saved an income that is not parametrized.');
+        } catch (InvalidRecaudo $e) {
+            $this->assertStringContainsString('El ingreso 99 - INGRESOS POR CLASIFICAR está mal parametrizado', $e->getMessage());
+            $this->assertStringContainsString($reason, $e->getMessage());
+        }
+
+        $this->assertNothingSaved($con);
     }
 
     private function assertNothingSaved(mysqli $con): void

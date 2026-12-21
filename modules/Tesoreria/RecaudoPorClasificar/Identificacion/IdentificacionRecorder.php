@@ -12,6 +12,8 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\LegacyNumber;
 use App\Query;
+use Modules\Tesoreria\OtrosTributos\AccountMark;
+use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use mysqli;
 use Throwable;
 
@@ -77,7 +79,7 @@ final class IdentificacionRecorder
     /**
      * @return array{id: int, voucher: int} the identification's number and its voucher's
      *
-     * @throws InvalidIdentificacion when the collection does not exist or has no bank to show
+     * @throws InvalidIdentificacion when the collection does not exist, has no bank to show or has an income that cannot be posted as parametrized
      * @throws InvalidComprobanteWrite when the voucher store refuses the voucher
      */
     public function record(Identificacion $identification, WriteGuard $guard): array
@@ -86,6 +88,15 @@ final class IdentificacionRecorder
             ?? throw new InvalidIdentificacion(self::COLLECTION_MISSING);
         if (! $collection->hasBank()) {
             throw new InvalidIdentificacion(Identificacion::MISSING_DATA);
+        }
+        $refusal = IngresoParametrizacionCheck::forMysqli($this->connection)->refusal(
+            array_values(array_unique(array_map(static fn ($line): string => $line->incomeCode, $collection->lines))),
+            AccountMark::DebitNo,
+            false,
+            $identification->date,
+        );
+        if ($refusal !== null) {
+            throw new InvalidIdentificacion($refusal);
         }
         $voucherLines = $this->voucherLines(
             $identification->collectionNumber,

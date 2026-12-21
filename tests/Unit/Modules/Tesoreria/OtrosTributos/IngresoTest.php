@@ -24,6 +24,8 @@ final class IngresoTest extends TestCase
             'concept' => '13-DONACIONES',
             'income_type' => 'SGP',
             'account_state' => '',
+            'problems' => [],
+            'warnings' => [],
         ], $row->toArray());
     }
 

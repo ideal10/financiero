@@ -136,6 +136,66 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([['3000', '3000']], $this->rows($con, 'SELECT total_debito, total_credito FROM comprobante_cab'));
     }
 
+    public function test_an_income_whose_percentages_do_not_add_up_to_100_is_refused_and_nothing_is_saved(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '70' WHERE codigo = '07'");
+
+        $this->assertUnparametrized($con, 'El ingreso 07 - Arriendos está mal parametrizado', 'Los porcentajes suman 70 y deben sumar 100.');
+    }
+
+    public function test_an_income_whose_concept_has_no_debit_account_is_refused_instead_of_leaving_the_entry_out(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $con->query("UPDATE conceptoscontables_det SET debito = 'N', credito = 'S' WHERE codigo = 'C7'");
+
+        $this->assertUnparametrized($con, 'El ingreso 07', 'El concepto C7 no existe o no tiene cuenta contable activa con Débito = S');
+    }
+
+    public function test_an_income_with_a_budget_account_that_is_not_selected_or_has_no_source_is_refused(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $con->query("UPDATE tesoingresos_det SET cuentapres = '9.9' WHERE codigo = '07'");
+        $this->assertUnparametrized($con, 'El ingreso 07', 'La cuenta presupuestal 9.9 no está entre las cuentas de ingresos seleccionadas.');
+
+        $con->query("UPDATE tesoingresos_det SET cuentapres = '1.1.02', fuente = '' WHERE codigo = '07'");
+        $this->assertUnparametrized($con, 'El ingreso 07', 'Falta la fuente de financiación');
+    }
+
+    public function test_an_income_to_classify_p64_is_saved_even_though_its_concept_has_no_debit_account(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'tesoingresos', ['codigo' => 'P64', 'nombre' => 'Por clasificar', 'tipo' => 'C', 'terceros' => '', 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos_det', ['codigo' => 'P64', 'concepto' => 'C9', 'porcentaje' => '100', 'cuentapres' => '', 'vigencia' => '2026', 'estado' => 'S']);
+        $this->conceptAccount($con, 'C9', '240720001', debit: false);
+        $this->insert($con, 'tesorecaudos_det', ['id_recaudo' => 40, 'ingreso' => 'P64', 'valor' => 500, 'estado' => 'S']);
+
+        $this->record($con, $this->receipt('3', '40'));
+
+        $this->assertSame([['P64', '500'], ['07', '1000']], $this->rows($con, "SELECT ingreso, valor FROM tesoreciboscaja_det WHERE ingreso IN ('P64', '07') ORDER BY ingreso DESC"));
+    }
+
+    public function test_the_charge_per_receipt_is_checked_against_the_accounts_marked_as_credit(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'tesoingresos', ['codigo' => '99', 'nombre' => 'Estampilla', 'tipo' => 'S', 'terceros' => '', 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos_det', ['codigo' => '99', 'concepto' => 'C9', 'porcentaje' => '100', 'cuentapres' => '', 'vigencia' => '2026', 'estado' => 'S']);
+        // The charge posts the accounts marked N: C9 only has one marked S.
+        $this->conceptAccount($con, 'C9', '419999', debit: true);
+
+        try {
+            $this->record($con, $this->receipt('3', '40'), new CobroRecibo('99', '2000', true));
+            $this->fail('It saved an income that is not parametrized.');
+        } catch (InvalidReciboCaja $e) {
+            $this->assertStringContainsString('El concepto C9 no existe o no tiene cuenta contable activa con Débito = N', $e->getMessage());
+        }
+    }
+
     public function test_a_collection_with_an_active_receipt_is_refused(): void
     {
         $con = $this->database();
@@ -343,6 +403,21 @@ final class ReciboCajaRecorderTest extends TestCase
             'codigo' => $concept, 'tipo' => 'C', 'tipocuenta' => 'N', 'cuenta' => $account, 'cc' => '01',
             'debito' => $debit ? 'S' : 'N', 'credito' => $debit ? 'N' : 'S', 'estado' => 'S', 'modulo' => '4', 'fechainicial' => $startsOn,
         ]);
+    }
+
+    private function assertUnparametrized(mysqli $con, string $header, string $reason): void
+    {
+        $receipts = $this->rows($con, 'SELECT COUNT(*) FROM tesoreciboscaja');
+        try {
+            $this->record($con, $this->receipt('3', '40'));
+            $this->fail('It saved an income that is not parametrized.');
+        } catch (InvalidReciboCaja $e) {
+            $this->assertStringContainsString($header, $e->getMessage());
+            $this->assertStringContainsString($reason, $e->getMessage());
+        }
+
+        $this->assertSame($receipts, $this->rows($con, 'SELECT COUNT(*) FROM tesoreciboscaja'));
+        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM pptorecibocajappto)'));
     }
 
     private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8', string $cashBox = '1'): ReciboCaja

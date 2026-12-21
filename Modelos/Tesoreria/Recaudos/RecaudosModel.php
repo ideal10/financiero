@@ -22,21 +22,6 @@ class RecaudosModel extends Mysql {
             "columna_comp"=>"id_comp",
             "columna_cuenta_bancaria"=>"cuentabanco",
         ],
-        "transferencia"=>[
-            "comprobante"=>14,
-            "cabecera"=>"tesorecaudotransferencia",
-            "detalle"=>"tesorecaudotransferencia_det",
-            "liquidacion"=>"tesorecaudotransferencialiquidar",
-            "liquidacion_detalle"=>"tesorecaudotransferencialiquidar_det",
-            "presupuesto"=>"pptoingtranppto",
-            "columna_consecutivo"=>"id_recaudo",
-            "columna_liquidacion"=>"idcomp",
-            "columna_banco"=>"banco",
-            "columna_recaudado"=>"mediopago",
-            "columna_valor"=>"valortotal",
-            "columna_comp"=>"idcomp",
-            "columna_cuenta_bancaria"=>"ncuentaban",
-        ],
     ];
 
     public function __construct(){
@@ -44,7 +29,7 @@ class RecaudosModel extends Mysql {
     }
     
     /**
-     * Keeps the date and concept of the receipt's voucher (type 25 or 14);
+     * Keeps the date and concept of the receipt's voucher (type 25);
      * insertReciboDet() opens it under the receipt's own number, adds its
      * lines and writes it.
      */
@@ -60,73 +45,41 @@ class RecaudosModel extends Mysql {
         return 0;
     }
 
-    public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $strMedioPago, $tipoComprobante,$liquidacion){
+    public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $strMedioPago, $tipoComprobante){
         $strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
         $strCuentaCaja = $strTipo == "caja" ? HelperTesoreria::getCuentaCaja()["cuenta"] : "";
         $arrComprobante = $this->arrTipoComprobante[$tipoComprobante];
 
         $arrFecha = explode("-",$strFecha);
 
-        if($tipoComprobante == "ingresos"){
-            $sql="INSERT INTO {$arrComprobante['cabecera']} (
-                id_comp,
-                fecha,
-                vigencia,
-                id_recaudo,
-                recaudado,
-                cuentacaja,
-                cuentabanco,
-                valor,
-                estado,
-                tipo,
-                mediopago
-            )
-            VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-    
-            $arrValues = [
-                $intIdComp,
-                $strFecha,
-                $arrFecha[0],
-                $intConsecutivo,
-                $strTipo,
-                $strCuentaCaja,
-                $strCuentaBanco,
-                $floatTotal,
-                "S",
-                "3",
-                $strMedioPago
-            ];
-        }else{
-            $sql="INSERT INTO {$arrComprobante['cabecera']} (
-                idcomp, 
-                fecha, 
-                vigencia, 
-                banco, 
-                ncuentaban, 
-                concepto, 
-                tercero, 
-                valortotal, 
-                estado, 
-                presupuesto, 
-                mediopago
-            )
-            VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+        $sql="INSERT INTO {$arrComprobante['cabecera']} (
+            id_comp,
+            fecha,
+            vigencia,
+            id_recaudo,
+            recaudado,
+            cuentacaja,
+            cuentabanco,
+            valor,
+            estado,
+            tipo,
+            mediopago
+        )
+        VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 
-            $arrValues = [
-                $intConsecutivo,
-                $strFecha,
-                $arrFecha[0],
-                $arrBanco["tercero"] ?? $arrBanco["cuenta_banco"],
-                $arrBanco["cuenta_banco"],
-                $liquidacion["concepto"],
-                $liquidacion["tercero"],
-                $floatTotal,
-                "S",
-                "3",
-                $strMedioPago
-            ];
-        }
-
+        $arrValues = [
+            $intIdComp,
+            $strFecha,
+            $arrFecha[0],
+            $intConsecutivo,
+            $strTipo,
+            $strCuentaCaja,
+            $strCuentaBanco,
+            $floatTotal,
+            "S",
+            "3",
+            $strMedioPago
+        ];
 
         $request = $this->insert($sql,$arrValues);
         return $request;
@@ -159,10 +112,7 @@ class RecaudosModel extends Mysql {
         $this->delete("DELETE FROM {$arrComprobante['detalle']} WHERE {$arrComprobante['columna_consecutivo']} = ?",[$intConsecutivo]);
         foreach ($arrData as $data) {
             $centroCosto = getCentroCosto($data['codigo_cc'])["id_cc"];
-            // A transfer collection takes only the latest vigencia's lines of the concept (see IngresoPresupuestoQuery).
-            $arrIngreso = $tipoComprobante == "transferencia"
-                ? (new \Modules\Tesoreria\RecaudoTransferencia\IngresoPresupuestoQuery(\App\Database::connection()))->latestVigenciaLines($data['codigo_ingreso'])
-                : getIngresosDet($data['codigo_ingreso']);
+            $arrIngreso = getIngresosDet($data['codigo_ingreso']);
             $valorPtto = $data['valor'];
 
             foreach ($arrIngreso as $ingreso) {
@@ -184,10 +134,7 @@ class RecaudosModel extends Mysql {
                 }
             }
 
-            // The transfer voucher takes the accounts in force on the document date; getConceptoDet() always takes the newest ones.
-            $arrConcepto = $tipoComprobante == "transferencia"
-                ? (new \Modules\Tesoreria\RecaudoTransferencia\ConceptoCuentaQuery(\App\Database::connection()))->inForceOn((string) $arrIngreso[0]['concepto'],4,"C",(string) $centroCosto,$strFecha)
-                : getConceptoDet($arrIngreso[0]['concepto'],4,"C",$centroCosto);
+            $arrConcepto = getConceptoDet($arrIngreso[0]['concepto'],4,"C",$centroCosto);
             foreach($arrConcepto as $concepto){
                 if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
                     $debito = 0;
@@ -232,12 +179,10 @@ class RecaudosModel extends Mysql {
             $con,
             \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
         );
-        if($tipoComprobante == "ingresos"){
-            $this->update(
-                "UPDATE {$arrComprobante['cabecera']} SET {$arrComprobante['columna_comp']} = ? WHERE {$arrComprobante['columna_consecutivo']} = ?",
-                [$stored->headerId, $intConsecutivo]
-            );
-        }
+        $this->update(
+            "UPDATE {$arrComprobante['cabecera']} SET {$arrComprobante['columna_comp']} = ? WHERE {$arrComprobante['columna_consecutivo']} = ?",
+            [$stored->headerId, $intConsecutivo]
+        );
 
         return $return;
     }
@@ -261,45 +206,25 @@ class RecaudosModel extends Mysql {
         $strCuentaBanco = $data["forma"] == "banco" ? $data["banco"]['cuenta'] : "";
         $strCuentaCaja = $data["forma"] == "caja" ? HelperTesoreria::getCuentaCaja()["cuenta"] : "";
 
-        if($tipoRecaudo == "ingresos"){
-            $sql="UPDATE tesosinreciboscaja SET 
-                fecha=?,
-                vigencia=?,
-                recaudado=?,
-                cuentacaja=?,
-                cuentabanco=?,
-                valor=?,
-                mediopago =? WHERE id_recibos = ? AND tipo_mov = '101'";
-    
-            $arrValues = [
-                $data["fecha"],
-                $arrFecha[0],
-                $data["forma"],
-                $strCuentaCaja,
-                $strCuentaBanco,
-                $data["liquidacion"]["valortotal"],
-                $data["liquidacion"]["medio_pago"],
-                $data["consecutivo"]
-            ];
-        }else{
-            $sql="UPDATE tesorecaudotransferencia SET 
-                fecha=?, 
-                vigencia=?, 
-                banco=?, 
-                ncuentaban=?, 
-                valortotal=?
-                WHERE 
-                    id_recaudo = ? AND tipo_mov = '101'";
+        $sql="UPDATE tesosinreciboscaja SET 
+            fecha=?,
+            vigencia=?,
+            recaudado=?,
+            cuentacaja=?,
+            cuentabanco=?,
+            valor=?,
+            mediopago =? WHERE id_recibos = ? AND tipo_mov = '101'";
 
-            $arrValues = [
-                $data["fecha"],
-                $arrFecha[0],
-                $data["banco"]["tercero"],
-                $data["banco"]["cuenta_banco"],
-                $data["liquidacion"]["valortotal"],
-                $data["consecutivo"]
-            ];
-        }
+        $arrValues = [
+            $data["fecha"],
+            $arrFecha[0],
+            $data["forma"],
+            $strCuentaCaja,
+            $strCuentaBanco,
+            $data["liquidacion"]["valortotal"],
+            $data["liquidacion"]["medio_pago"],
+            $data["consecutivo"]
+        ];
 
         $this->update($sql,$arrValues);
 
@@ -523,7 +448,6 @@ class RecaudosModel extends Mysql {
 
         $request = $this->select($sql,[$id]);
         if(!empty($request)){
-            $request["recaudado"] = $tipoRecaudo == "ingresos" ? $request["recaudado"] : "banco";
             $id = $request['id_recaudo'];
             $idRecibo = $request['id_recibos'];
             $request['nombre'] = getNombreTercero($request['tercero']);
