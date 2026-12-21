@@ -4072,7 +4072,7 @@
 						"comando"=>"PHC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"ccp-distribucionconpes",
+						"ruta"=>"presupuesto/herramientas/distribucion-conpes/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.382",

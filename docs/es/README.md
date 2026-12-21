@@ -134,7 +134,8 @@ cambiar la pantalla.
 [reporte-fuentes.md](presupuesto/reporte-fuentes.md),
 [constitucion-cierre.md](presupuesto/constitucion-cierre.md),
 [tablero-presupuestal.md](presupuesto/tablero-presupuestal.md),
-[valor-rp-rubros.md](presupuesto/valor-rp-rubros.md).
+[valor-rp-rubros.md](presupuesto/valor-rp-rubros.md),
+[distribucion-conpes.md](presupuesto/distribucion-conpes.md).
 
 ## Cómo escribir documentación
 

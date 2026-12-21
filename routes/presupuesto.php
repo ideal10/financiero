@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresIngresosController;
+use App\Http\Controllers\Presupuesto\Herramientas\DistribucionConpesController;
 use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasIngresosController;
@@ -285,6 +286,20 @@ Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/auxiliares', [Sel
 Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/cpc', [SeleccionCuentasGastosController::class, 'getCpc']);
 Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/marcar', [SeleccionCuentasGastosController::class, 'marcar']);
 Route::post('presupuesto/herramientas/seleccion-cuentas-gastos/guardar-auxiliares', [SeleccionCuentasGastosController::class, 'guardarAuxiliares']);
+
+// Distribución CONPES
+Route::get('presupuesto/herramientas/distribucion-conpes/crear', [DistribucionConpesController::class, 'crear']);
+Route::get('presupuesto/herramientas/distribucion-conpes/buscar', [DistribucionConpesController::class, 'buscar']);
+Route::get('presupuesto/herramientas/distribucion-conpes/ver/{numero}', [DistribucionConpesController::class, 'ver']);
+Route::post('presupuesto/herramientas/distribucion-conpes/datos-iniciales', [DistribucionConpesController::class, 'getDatosIniciales']);
+Route::post('presupuesto/herramientas/distribucion-conpes/terceros', [DistribucionConpesController::class, 'getTerceros']);
+Route::post('presupuesto/herramientas/distribucion-conpes/guardar', [DistribucionConpesController::class, 'guardar']);
+Route::post('presupuesto/herramientas/distribucion-conpes/actualizar', [DistribucionConpesController::class, 'actualizar']);
+Route::post('presupuesto/herramientas/distribucion-conpes/anular', [DistribucionConpesController::class, 'anular']);
+Route::post('presupuesto/herramientas/distribucion-conpes/busqueda', [DistribucionConpesController::class, 'getBusqueda']);
+Route::post('presupuesto/herramientas/distribucion-conpes/excel', [DistribucionConpesController::class, 'excel']);
+Route::post('presupuesto/herramientas/distribucion-conpes/datos', [DistribucionConpesController::class, 'getDatos']);
+Route::post('presupuesto/herramientas/distribucion-conpes/pdf', [DistribucionConpesController::class, 'pdf']);
 
 //Reversion rubros
 Route::any('presupuesto/herramientas/reversion-rubros/crear', [ReversionRubrosController::class, 'crear']);
