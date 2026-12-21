@@ -123,6 +123,9 @@ arma el nombre por su cuenta.
 - Pruebas: `tests/Unit/Modules/Tesoreria/Tercero/` y
   `tests/Unit/Http/Controllers/Parametrizacion/Tesoreria/TercerosControllerTest.php`
   (qué opción da los permisos).
+- Para AMS: `TerceroBridge`, `TerceroRecord`, `TerceroConflict` y
+  `api/terceros-save.php`, `api/terceros-records.php`,
+  `api/terceros-fingerprints.php` (ver más abajo).
 
 ## Endpoints
 
@@ -205,6 +208,46 @@ crear `w` y editar `u` sobre la opción de búsqueda del módulo, lo mismo que
 `acti-` y `serv-` ya pedían para abrir Crear y Editar y que Parametrización >
 Terceros pide sobre la suya. Un rol que abría Crear en `cont-`, `ccp-`,
 `inve-` o `trans-` sin `w` ya no puede guardar ahí.
+
+## Para AMS (partes)
+
+AMS guarda una copia de los terceros en su tabla `parties` (rama
+`feature/parties` de AMS). `terceros` sigue siendo la copia principal de los
+campos compartidos: AMS escribe aquí primero y luego actualiza su copia con
+lo que le responden. Tres endpoints JSON en `api/`, con el mismo token que
+los demás (`ams_require_inbound_token()`, `AMS_INBOUND_TOKEN`); AMS solo los
+llama con sus flags `parties` y `financiero-main-line` activos para la
+entidad. Código: `TerceroBridge` y `TerceroRecord` en
+`modules/Tesoreria/Tercero/`.
+
+| Endpoint | Entrada | Salida |
+|---|---|---|
+| `POST api/terceros-save.php` | `identification_number`, `document_type`, `person_type` (`legal`/`natural`), `tax_regime`, nombres o `business_name`, `address`, `phone`, `mobile_phone`, `email`, `website`, `department_code`, `municipality_code`, `is_taxpayer`; opcionales `expected_fingerprint` y `user_document` | 201 (creado) o 200 (actualizado) `{created, tercero}`; 422 `{error}` con el mensaje de la pantalla; 409 `{error, tercero}` si cambió desde que AMS lo leyó o tiene otro tipo de documento |
+| `GET api/terceros-records.php?identification_numbers[]=` | hasta 1000 documentos | `{items: [tercero]}`; los que no existen se omiten |
+| `GET api/terceros-fingerprints.php?after=&limit=` | la página anterior (`next_after`), `limit` hasta 1000 (500 por defecto) | `{items: [{identification_number, fingerprint}], next_after}` en orden de documento |
+
+Un `tercero` lleva `financiero_id`, los campos compartidos (documento, tipo
+de documento, dígito de verificación, tipo de persona, nombres, razón
+social, contacto, departamento, municipio, régimen, contribuyente, activo),
+el `name` para mostrar y el `fingerprint`: sha256 de los campos compartidos,
+calculado solo aquí. AMS lo compara para saber qué terceros cambiaron.
+
+Guardar pasa por `TerceroRecorder`, así que aplica las mismas reglas y la
+misma limpieza que la pantalla, y audita en `gen_auditoria` con el
+documento del usuario de AMS (`AMS` si no viene). Diferencias, cada una con
+su prueba (`TerceroBridgeTest`, `TercerosEndpointsTest`):
+
+- un mismo llamado crea o actualiza, por documento;
+- al actualizar se parte del tercero guardado: lo que AMS no envía se
+  conserva, y siempre se conservan los tipos proveedor y empleado y las
+  cuentas bancarias (`TerceroRecorder::update(..., replaceAccounts: false)`);
+- no se escribe en `auditoria`, porque AMS no tiene opción de menú;
+- a diferencia de `api/terceros.php`, una base caída responde 500, no una
+  respuesta vacía.
+
+Como la pantalla exige e-mail, dirección y lugar, AMS no puede actualizar un
+tercero incompleto (5603 de 7602 en la base local no tienen e-mail) sin
+enviar esos datos: recibe el 422 y lo muestra.
 
 ## Enlaces viejos
 
