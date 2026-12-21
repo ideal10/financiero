@@ -108,6 +108,75 @@ final class RetiredOptionsTest extends TestCase
         }
     }
 
+    /**
+     * Las herramientas de Presupuesto retiradas: las páginas de la migración
+     * se borraron y sus opciones con llave quedan ocultas en Variables.php.
+     */
+    public function test_the_presupuesto_herramientas_options_are_retired(): void
+    {
+        require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
+        $source = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_20_000082_retire_presupuesto_herramientas_options.php');
+        preg_match_all("/'([\\w-]+)' => null/", $source, $matches);
+
+        $this->assertContains('ccp-adicion', $matches[1]);
+        foreach ($matches[1] as $page) {
+            $this->assertFileDoesNotExist(__DIR__ . "/../../../$page.php", 'the migration hides options of deleted pages only');
+        }
+
+        $opciones = [];
+        $buscar = static function (array $nodo) use (&$buscar, &$opciones): void {
+            if (isset($nodo['llave'], $nodo['ruta'])) {
+                $opciones[$nodo['llave']] = $nodo['estado'] ?? null;
+            }
+            foreach ($nodo as $hijo) {
+                if (is_array($hijo)) {
+                    $buscar($hijo);
+                }
+            }
+        };
+        foreach (get_defined_constants(true)['user'] as $value) {
+            if (is_array($value)) {
+                $buscar($value);
+            }
+        }
+        foreach (['opciones.legacy.379', 'opciones.legacy.380', 'opciones.legacy.384'] as $llave) {
+            $this->assertSame(0, $opciones[$llave] ?? null, "$llave queda oculta");
+        }
+    }
+
+    /**
+     * Los auxiliares de CDP y RP de Presupuesto > Reportes se borraron: sus
+     * opciones y la sección "Libros presupuestales" que las agrupaba quedan
+     * ocultas en Variables.php (tienen llave, así que no hace falta migración).
+     */
+    public function test_the_libros_presupuestales_section_is_retired(): void
+    {
+        require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
+        $estados = [];
+        $buscar = static function (array $nodo) use (&$buscar, &$estados): void {
+            if (isset($nodo['llave'])) {
+                $estados[$nodo['llave']] = [$nodo['nombre'] ?? '', $nodo['estado'] ?? null];
+            }
+            foreach ($nodo as $hijo) {
+                if (is_array($hijo)) {
+                    $buscar($hijo);
+                }
+            }
+        };
+        foreach (get_defined_constants(true)['user'] as $value) {
+            if (is_array($value)) {
+                $buscar($value);
+            }
+        }
+
+        $this->assertSame(['Libros presupuestales', 0], $estados['secciones.legacy.10'] ?? null);
+        $this->assertSame(['Auxiliar certificados de disponibilidades presupuestal', 0], $estados['opciones.legacy.359'] ?? null);
+        $this->assertSame(['Auxiliar registros presupuestales', 0], $estados['opciones.legacy.360'] ?? null);
+        foreach (['ccp-informeCDP', 'ccp-informeRP', 'ccp-excelInformeCDP', 'ccp-excelInformeRP', 'ccp-librosppto'] as $page) {
+            $this->assertFileDoesNotExist(__DIR__ . "/../../../$page.php");
+        }
+    }
+
     private function menu(): mysqli
     {
         $con = $this->throwawayDatabase();

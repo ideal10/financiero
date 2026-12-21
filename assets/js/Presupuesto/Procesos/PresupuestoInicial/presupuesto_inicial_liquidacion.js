@@ -122,7 +122,7 @@ const app = {
                         }
                         const total = grupo.filas.reduce((suma, fila) => suma + (fila.tipo == "rubro" ? Number(fila.valor) : 0), 0);
                         deDependencia.push({ tipo: "grupo", rubro: "", nombre: NOMBRES_GRUPOS[grupo.tipo], ingresos: esIngreso ? total : null, gastos: esIngreso ? null : total });
-                        lineas.forEach((fila) => deDependencia.push({ tipo: fila.tipo, rubro: fila.rubro, nombre: fila.nombre, ingresos: esIngreso ? fila.valor : null, gastos: esIngreso ? null : fila.valor }));
+                        lineas.forEach((fila) => deDependencia.push({ tipo: fila.tipo, rubro: fila.rubro, nombre: fila.nombre, ingresos: esIngreso ? fila.valor : null, gastos: esIngreso ? null : fila.valor, profundidad: fila.profundidad ?? 0 }));
                     }
                     if (deDependencia.length) {
                         const totales = this.arrDependencias.find((d) => this.llave(d) == llave) ?? { ingresos: 0, gastos: 0 };

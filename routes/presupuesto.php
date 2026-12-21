@@ -24,8 +24,12 @@ use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\LiquidacionPres
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\PresupuestoInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\SolicitudCdp\SolicitudCdpController;
-use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarController;
+use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarComprobantesController;
+use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarGastosController;
+use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarIngresosController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosGeneralController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosCpcController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosGeneralController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionInversionController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
@@ -209,6 +213,14 @@ Route::post('presupuesto/procesos/acto-administrativo/excel', [ActoAdministrativ
 Route::post('presupuesto/procesos/acto-administrativo/listado-pdf', [ActoAdministrativoController::class, 'listadoPdf']);
 
 //Modificaciones
+// Las páginas legacy de adición, reducción y traslado CCPET se borraron: sus
+// enlaces (los botones de ccp-visualiza*) abren la modificación presupuestal.
+Route::redirect('ccp-adicion', 'presupuesto/procesos/modificacion-programacion-presupuestal/crear');
+Route::redirect('ccp-reduccion-vue', 'presupuesto/procesos/modificacion-programacion-presupuestal/crear');
+Route::redirect('ccp-traslados-vue', 'presupuesto/procesos/modificacion-programacion-presupuestal/crear');
+Route::redirect('ccp-buscarAdicion', 'presupuesto/procesos/modificacion-programacion-presupuestal/buscar');
+Route::redirect('ccp-buscarReduccion-vue', 'presupuesto/procesos/modificacion-programacion-presupuestal/buscar');
+Route::redirect('ccp-buscarTraslados-vue', 'presupuesto/procesos/modificacion-programacion-presupuestal/buscar');
 Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/crear/{tipo?}/{acto?}/{legacy?}', [ModificacionPresupuestalController::class, 'crear']);
 Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/buscar/{tipo?}/{acto?}/{legacy?}', [ModificacionPresupuestalController::class, 'buscar']);
 Route::get('presupuesto/procesos/modificacion-programacion-presupuestal/ver/{tipo}/{acto}', [ModificacionPresupuestalController::class, 'ver']);
@@ -286,15 +298,46 @@ Route::post('presupuesto/reportes/ejecuciones/inversion/fuentes', [EjecucionInve
 Route::post('presupuesto/reportes/ejecuciones/inversion/datos', [EjecucionInversionController::class, 'getDatos']);
 Route::get('presupuesto/reportes/ejecuciones/inversion/pdf', [EjecucionInversionController::class, 'pdf']);
 Route::get('presupuesto/reportes/ejecuciones/inversion/excel', [EjecucionInversionController::class, 'excel']);
+// Ejecución presupuestal de ingresos; la URL legacy (la opción del menú "Ejecución de ingresos Ant") redirige
+Route::redirect('ccp-ejecuPresuIngresos', 'presupuesto/reportes/ejecuciones/ingresos-general');
+Route::get('presupuesto/reportes/ejecuciones/ingresos-general', [EjecucionIngresosGeneralController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos-general/opciones', [EjecucionIngresosGeneralController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos-general/fuentes', [EjecucionIngresosGeneralController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos-general/datos', [EjecucionIngresosGeneralController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/ingresos-general/pdf', [EjecucionIngresosGeneralController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/ingresos-general/excel', [EjecucionIngresosGeneralController::class, 'excel']);
+// Ejecución presupuestal de gastos por CPC; la URL legacy (la opción del menú "Ejecución de gastos - CPC - Funcionamiento") redirige
+Route::redirect('ccp-ejecuPresuGastos', 'presupuesto/reportes/ejecuciones/gastos-cpc');
+Route::get('presupuesto/reportes/ejecuciones/gastos-cpc', [EjecucionGastosCpcController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/gastos-cpc/opciones', [EjecucionGastosCpcController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/gastos-cpc/fuentes', [EjecucionGastosCpcController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/gastos-cpc/datos', [EjecucionGastosCpcController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/gastos-cpc/pdf', [EjecucionGastosCpcController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/gastos-cpc/excel', [EjecucionGastosCpcController::class, 'excel']);
 Route::any('presupuesto/reportes/ejecuciones/gastos', [EjecucionGastosPttoController::class, 'reporte']);
 Route::any('presupuesto/reportes/ejecuciones/excel', [EjecucionGastosPttoController::class, 'excel']);
 
 Route::any('presupuesto/reportes/ejecuciones/ingresos', [EjecucionIngresosPttoController::class, 'reporte']);
 Route::any('presupuesto/reportes/ejecuciones/ingresos-general-excel', [EjecucionIngresosPttoController::class, 'excel']);
 
-Route::any('presupuesto/reportes/auxiliar/gastos', [AuxiliarController::class, 'gastos']);
-Route::any('presupuesto/reportes/auxiliar/ingresos', [AuxiliarController::class, 'ingresos']);
-Route::any('presupuesto/reportes/auxiliar/excel', [AuxiliarController::class, 'excel']);
+Route::get('ccp-auxiliarGastosCuenta', [AuxiliarGastosController::class, 'legado']);
+Route::get('presupuesto/reportes/auxiliar/gastos', [AuxiliarGastosController::class, 'reporte']);
+Route::post('presupuesto/reportes/auxiliar/gastos/opciones', [AuxiliarGastosController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/auxiliar/gastos/rubros', [AuxiliarGastosController::class, 'getRubros']);
+Route::post('presupuesto/reportes/auxiliar/gastos/datos', [AuxiliarGastosController::class, 'getDatos']);
+Route::get('presupuesto/reportes/auxiliar/gastos/pdf', [AuxiliarGastosController::class, 'pdf']);
+Route::get('presupuesto/reportes/auxiliar/gastos/excel', [AuxiliarGastosController::class, 'excel']);
+Route::get('presupuesto/reportes/auxiliar/ingresos', [AuxiliarIngresosController::class, 'reporte']);
+Route::post('presupuesto/reportes/auxiliar/ingresos/opciones', [AuxiliarIngresosController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/auxiliar/ingresos/rubros', [AuxiliarIngresosController::class, 'getRubros']);
+Route::post('presupuesto/reportes/auxiliar/ingresos/datos', [AuxiliarIngresosController::class, 'getDatos']);
+Route::get('presupuesto/reportes/auxiliar/ingresos/pdf', [AuxiliarIngresosController::class, 'pdf']);
+Route::get('presupuesto/reportes/auxiliar/ingresos/excel', [AuxiliarIngresosController::class, 'excel']);
+Route::get('ccp-auxiliarporcomprobante', [AuxiliarComprobantesController::class, 'legado']);
+Route::get('presupuesto/reportes/auxiliar/comprobantes', [AuxiliarComprobantesController::class, 'reporte']);
+Route::post('presupuesto/reportes/auxiliar/comprobantes/datos', [AuxiliarComprobantesController::class, 'getDatos']);
+Route::get('presupuesto/reportes/auxiliar/comprobantes/pdf', [AuxiliarComprobantesController::class, 'pdf']);
+Route::get('presupuesto/reportes/auxiliar/comprobantes/excel', [AuxiliarComprobantesController::class, 'excel']);
 
 //Otros reportes
 Route::any('presupuesto/reportes/otros/consolidado-rp', [ConsolidadoRpController::class, 'reporte']);

@@ -5606,9 +5606,6 @@ tr.fila-error > td{
 .liquidacion__fila--agrupacion td{
     font-weight: 600;
 }
-.liquidacion__fila--rubro td:nth-child(2){
-    padding-left: 1.2rem;
-}
 @media (max-width: 700px){
     .liquidacion__herramientas{
         grid-template-columns: 1fr;
@@ -5769,4 +5766,101 @@ tr.fila-error > td{
 }
 @media (max-width: 700px){
     .ejecucion-inversion__herramientas{ grid-template-columns: 1fr; }
+}
+
+/* Ejecución presupuestal de ingresos (presupuesto/reportes/ejecuciones/ingresos-general): usa los estilos de la general de gastos; aquí, la barra de la tabla y el desglose por CPC. */
+.ejecucion-ingresos__herramientas{
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+.ejecucion-ingresos__cpc td{
+    color: #555;
+    font-style: italic;
+}
+@media (max-width: 700px){
+    .ejecucion-ingresos__herramientas{ grid-template-columns: 1fr; }
+}
+
+/* Ejecución presupuestal de gastos por CPC (presupuesto/reportes/ejecuciones/gastos-cpc): usa los estilos de la general de gastos y de ingresos; aquí, la casilla de bienes y servicios y sus filas en azul. */
+.ejecucion-gastos-cpc__casilla{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    cursor: pointer;
+}
+.ejecucion-gastos-cpc__bienes td{
+    background-color: #e3f4fb;
+}
+.ejecucion-gastos-cpc__bienes.ejecucion-gastos__alerta td{
+    background-color: #fff4c2;
+}
+
+/* Auxiliar presupuestal (presupuesto/reportes/auxiliar/{gastos,ingresos}): fechas, tipo de gasto y rubro en una fila; los totales resaltados. */
+.panel-formulario__rejilla.auxiliar-presupuestal__filtros{
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+}
+.auxiliar-presupuestal__filtros > .auxiliar-presupuestal__doble{
+    grid-column: span 2;
+}
+.auxiliar-presupuestal__filtros > .auxiliar-presupuestal__rubro{
+    grid-column: span 2;
+}
+.auxiliar-presupuestal__filtros > .auxiliar-presupuestal__rubro:nth-child(3){
+    grid-column: span 4;
+}
+@media (max-width: 1100px){
+    .panel-formulario__rejilla.auxiliar-presupuestal__filtros{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .auxiliar-presupuestal__filtros > .auxiliar-presupuestal__doble,
+    .auxiliar-presupuestal__filtros > .auxiliar-presupuestal__rubro,
+    .auxiliar-presupuestal__filtros > .auxiliar-presupuestal__rubro:nth-child(3){ grid-column: 1 / -1; }
+}
+.auxiliar-presupuestal__tabla td:nth-child(2){
+    min-width: 0;
+}
+.auxiliar-presupuestal__objeto{
+    min-width: 16rem;
+    font-size: 0.8rem;
+}
+.auxiliar-presupuestal__total td{
+    font-weight: 700;
+    background-color: var(--color-gray-light);
+}
+
+/* Auxiliar por comprobante (presupuesto/reportes/auxiliar/comprobantes): tipo, fechas y detalle en una fila; la cadena de documentos como enlaces. */
+.panel-formulario__rejilla.auxiliar-comprobantes__filtros{
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+}
+.auxiliar-comprobantes__filtros > .auxiliar-comprobantes__tipo{
+    grid-column: span 3;
+}
+@media (max-width: 1100px){
+    .panel-formulario__rejilla.auxiliar-comprobantes__filtros{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .auxiliar-comprobantes__filtros > .auxiliar-comprobantes__tipo{ grid-column: 1 / -1; }
+}
+.auxiliar-comprobantes__casilla{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    cursor: pointer;
+}
+.auxiliar-comprobantes__clasificadores{
+    margin: 0.5rem 0;
+    font-size: 0.85rem;
+    color: var(--color-black-light);
+}
+.auxiliar-comprobantes__texto{
+    min-width: 10rem;
+    font-size: 0.8rem;
+}
+.auxiliar-comprobantes__enlaces{
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+}
+.auxiliar-comprobantes__reversion td{
+    color: var(--color-danger);
 }

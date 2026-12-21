@@ -85,6 +85,12 @@ final class RoutingTest extends TestCase
         'ccp-capturapresupuestoinicial' => 'presupuesto/procesos/presupuesto-inicial/menu',
         'ccp-ejecucionpresupuestal-vue' => 'presupuesto/reportes/ejecuciones/gastos-general',
         'ccp-ejecucionpresupuestal-inv' => 'presupuesto/reportes/ejecuciones/inversion',
+        'ccp-ejecuPresuIngresos' => 'presupuesto/reportes/ejecuciones/ingresos-general',
+        'ccp-ejecuPresuGastos' => 'presupuesto/reportes/ejecuciones/gastos-cpc',
+        'ccp-adicion' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
+        'ccp-adicion.php' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
+        'ccp-reduccion-vue' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
+        'ccp-traslados-vue' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
     ];
 
     /**
@@ -106,6 +112,17 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\IngresosInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\IngresosInicialController::buscar',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\GastosInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\GastosInicialController::buscar',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\InversionInicialController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\PresupuestoInicial\\InversionInicialController::buscar',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::gastos' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarGastosController::reporte',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarIngresosController::reporte',
+    ];
+
+    /**
+     * Pantallas reescritas que ahora corren con otra opción de menú, porque
+     * la legacy usaba la de otra pantalla: Clase::método antes => opción
+     * ahora. El auxiliar de ingresos tomaba los permisos del de gastos.
+     */
+    private const array REWRITTEN_OPTIONS = [
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'presupuesto/reportes/auxiliar/ingresos',
     ];
 
     #[RunInSeparateProcess]
@@ -186,7 +203,8 @@ final class RoutingTest extends TestCase
 
         $rewritten = $before['outcome'] === 'controller' && $now['outcome'] === 'controller'
             && (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? null) === $now['class'].'::'.$now['method']
-            && $now['args'] === $before['args'] && ($now['permisos'] === $before['permisos'] || $before['permisos'] === null);
+            && $now['args'] === $before['args']
+            && ($now['permisos'] === (self::REWRITTEN_OPTIONS[$before['class'].'::'.$before['method']] ?? $before['permisos']) || $before['permisos'] === null);
 
         return match (true) {
             // Una página legacy borrada redirige a su pantalla reescrita (ver MOVED).

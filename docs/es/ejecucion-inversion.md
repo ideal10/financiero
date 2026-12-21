@@ -51,9 +51,11 @@ Atrás vuelve al lanzador `ccp-ejecucionpresupuestal.php`.
    - Se pueden ver todas las filas, solo las de detalle o solo las que están
      en amarillo.
    - Los niveles de arriba van en negrilla.
-   - Doble clic en el código de un proyecto abre `ccp-auxiliarGastosCuenta.php`.
+   - Doble clic en el código de un proyecto abre el [auxiliar por cuenta de
+     gastos](auxiliar-presupuestal.md) del proyecto.
    - Doble clic en disponibilidad, compromisos, obligaciones o pagos de un
-     proyecto abre `ccp-auxiliarporcomprobante.php`.
+     proyecto abre el [auxiliar por comprobante](auxiliar-comprobantes.md),
+     con la cuenta 2.3.
    - Al pie va el total de gastos de inversión (la legacy lo ponía en la
      primera fila).
 5. **PDF** (nuevo) y **Excel**, de lo último generado. Son los mismos de la

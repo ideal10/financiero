@@ -49,11 +49,17 @@ Pide permiso `r` de la opción `ccp-capturapresupuestoinicial` para verla y
    Un clic filtra el detalle por esa dependencia.
 5. **Detalle**: por base (si hay red), dependencia y grupo (ingresos;
    funcionamiento y servicio de la deuda; inversión), las cuentas mayores con
-   su suma y los rubros, o en inversión el proyecto (BPIN) y sus rubros. Se
-   filtra con **Buscar**, **Dependencia** y **Mostrar**.
+   su suma y los rubros. En inversión, el árbol de la
+   ejecución por dependencia (`presupuesto/reportes/ejecuciones/gastos`):
+   sector, programa, subprograma, producto e indicador con su suma, y debajo
+   los rubros. El nombre lleva una sangría por nivel: cada mayor o nivel del
+   árbol va un paso más adentro que el de encima, y el rubro, uno más que su
+   último nivel. Se filtra con **Buscar**, **Dependencia** y **Mostrar**.
 
 **PDF** y **Excel** (barra) traen el detalle completo con la vigencia, el
-estado, la diferencia y el total; si faltó una base de la red, lo dicen.
+estado, la diferencia y el total; si faltó una base de la red, lo dicen. La
+sangría también va en los dos: en el PDF con espacios duros al comienzo del
+nombre, y en el Excel con la sangría de la celda del nombre.
 
 ## Reglas
 
@@ -70,6 +76,24 @@ estado, la diferencia y el total; si faltó una base de la red, lo dicen.
   suman cero no salen.
 - Las cuentas mayores (`tipo = 'A'` de la última versión del catálogo) salen
   con la suma de sus rubros, solo si tienen valor.
+- El árbol de inversión se arma como en la ejecución por dependencia
+  (`getCuentasGastosInversion()`), con la última versión de `ccpetsectores`,
+  `ccpetprogramas` (y su subprograma) y `ccpetproductos`:
+  - los códigos van con puntos: "17", "17.02", "17.02.1100", "17.02.1100.010"
+    y "17.02.1100.010.00";
+  - los nombres son "Sector: …", "Programa: …", "Subprograma: …",
+    "Producto: …" e "Indicador: …";
+  - cada nivel suma los rubros que tiene debajo, y los rubros van en el orden
+    del indicador.
+- El árbol sigue los parámetros del rubro de inversión
+  (parametrizacion/presupuesto/parametros/rubro, `ccpet_parametros_rubro`).
+  Con el subprograma apagado no va ese nivel, y su tramo no entra en los
+  códigos del producto ni del indicador. Así cada código del árbol es el
+  comienzo del código de sus rubros.
+- Un indicador que no está en el catálogo vigente sale con sus códigos y sin
+  nombres, para que el total no cambie. Un rubro sin indicador va sin
+  niveles, antes que los demás. El reporte por dependencia dejaba fuera esos
+  rubros.
 - **Finalizar** exige, en una transacción y volviendo a calcular todo:
   la tabla del cierre; la vigencia no bloqueada y no finalizada; todas las
   bases leídas; ingresos mayores que cero; diferencia cero; ninguna fuente
@@ -114,6 +138,7 @@ Diferencias deliberadas con los informes legacy:
 - `modules/Presupuesto/LiquidacionPresupuesto/`:
   - `LiquidacionPresupuestoQuery` y `LiquidacionPresupuesto`: la liquidación
     y los actos;
+  - `ArbolInversion`: el árbol de inversión (sector a indicador);
   - `CierrePresupuestoInicial`: leer el cierre y `exigirAbierto()`, que
     usan `CapturaInicialRecorder`, `InversionInicialRecorder` y
     `ActoAdministrativoRecorder::update()`;
@@ -128,7 +153,7 @@ Diferencias deliberadas con los informes legacy:
 - Estilos: "Pantallas en paneles", el resumen de "Modificación a la
   programación presupuestal", `finalizar-acto` y "Liquidación del
   presupuesto inicial" en `css/style.css`.
-- Pruebas: `LiquidacionPresupuestoQueryTest` y
+- Pruebas: `ArbolInversionTest`, `LiquidacionPresupuestoQueryTest` y
   `CierrePresupuestoInicialRecorderTest` (con la base de
   `LiquidacionDatabase`) en `tests/Unit/Modules/Presupuesto/LiquidacionPresupuesto/`,
   y la del bloqueo en `CapturaInicialRecorderTest`,

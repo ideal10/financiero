@@ -79,6 +79,19 @@ trait LiquidacionDatabase
         ]);
         $this->db->table('ccpet_fuentes_cuipo')->insert([['codigo_fuente' => '1.2.1', 'nombre' => 'ICLD'], ['codigo_fuente' => '1.3.2', 'nombre' => 'SGP']]);
         $this->db->table('ccpet_vigenciadelgasto')->insert([['codigo' => '1', 'nombre' => 'Vigencia actual']]);
+        $this->db->table('ccpetsectores')->insert([
+            ['codigo' => '24', 'nombre' => 'TRANSPORTE', 'version' => 2],
+            ['codigo' => '19', 'nombre' => 'SALUD', 'version' => 2],
+            ['codigo' => '24', 'nombre' => 'TRANSPORTE VIEJO', 'version' => 1],
+        ]);
+        $this->db->table('ccpetprogramas')->insert([
+            ['codigo' => '2402', 'nombre' => 'INFRAESTRUCTURA VIAL', 'codigo_subprograma' => '1500', 'nombre_subprograma' => 'RED VIAL', 'version' => 1],
+            ['codigo' => '1902', 'nombre' => 'SALUD PÚBLICA', 'codigo_subprograma' => '1300', 'nombre_subprograma' => 'PRESTACIÓN', 'version' => 1],
+        ]);
+        $this->db->table('ccpetproductos')->insert([
+            ['cod_producto' => '2402013', 'producto' => 'VÍA MEJORADA', 'codigo_indicador' => '240201300', 'indicador_producto' => 'KILÓMETROS MEJORADOS', 'version' => 1],
+            ['cod_producto' => '1902011', 'producto' => 'SERVICIO DE SALUD', 'codigo_indicador' => '190201100', 'indicador_producto' => 'PERSONAS ATENDIDAS', 'version' => 1],
+        ]);
         $fila = fn (string $cuenta, string $fuente, string $dependencia, float $valor, string $vigencia = '2026'): array => [
             'cuenta' => $cuenta, 'fuente' => $fuente, 'seccion_presupuestal' => $dependencia, 'vigencia_gasto' => '1', 'medio_pago' => 'CSF', 'vigencia' => $vigencia, 'valor' => $valor,
         ];
@@ -175,8 +188,11 @@ trait LiquidacionDatabase
             'CREATE TABLE configbasica (meta INT)',
             'CREATE TABLE ccpet_parametros_rubro (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, tipo VARCHAR(20), cuenta INT, fuente INT, dependencia INT, vigencia INT, medio_pago INT, indicador INT, bpin INT, meta INT, subprograma INT)',
             'CREATE TABLE plan_banco_proyectos (id INT, bpin VARCHAR(50), objeto VARCHAR(200))',
-            'CREATE TABLE ccpetprogramas (codigo VARCHAR(10), codigo_subprograma VARCHAR(10))',
-            'CREATE TABLE ccpetproductos (codigo_indicador VARCHAR(20), indicador_producto VARCHAR(200))',
+            'CREATE TABLE ccpetsectores (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(3), nombre VARCHAR(200), version INT)',
+            "CREATE TABLE ccpetprogramas (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(10), nombre VARCHAR(200) NOT NULL DEFAULT '', codigo_subprograma VARCHAR(10),
+                nombre_subprograma VARCHAR(200) NOT NULL DEFAULT '', version INT NOT NULL DEFAULT 1)",
+            "CREATE TABLE ccpetproductos (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cod_producto VARCHAR(10) NOT NULL DEFAULT '', producto VARCHAR(200) NOT NULL DEFAULT '',
+                codigo_indicador VARCHAR(20), indicador_producto VARCHAR(200), version INT NOT NULL DEFAULT 1)",
             "CREATE TABLE ccpetacuerdos (id_acuerdo SMALLINT NOT NULL AUTO_INCREMENT PRIMARY KEY, consecutivo SMALLINT NOT NULL, numero_acuerdo VARCHAR(200) NOT NULL,
                 fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, valoradicion DOUBLE NOT NULL, valorreduccion DOUBLE NOT NULL, valortraslado DOUBLE NOT NULL,
                 valorinicial DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo VARCHAR(1) NOT NULL, tipo_acto_adm INT NOT NULL, archivo VARCHAR(255) NOT NULL, plan_acuerdo_id SMALLINT NOT NULL)",

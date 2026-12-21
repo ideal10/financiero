@@ -81,7 +81,7 @@ final readonly class ListingSpreadsheet
      * @param  string  $title  the listing's name, printed in capitals
      * @param  string  $subtitle  the filters (e.g. "Del 01/01/2026 al 31/03/2026"); the generation time follows it
      * @param  list<array{title: string, width: float|int, type?: string}>  $columns
-     * @param  list<array{cells: list<string|int|float|null>, kind: string}>  $rows  see row()
+     * @param  list<array{cells: list<string|int|float|null>, kind: string, indents?: array<int, int>}>  $rows  see row()
      * @param  array{label: string, values: array<int, string|int|float>}|null  $totals  column index => value; the label spans the columns before the first value
      * @param  list<string>  $notes  lines in italics under the totals
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
@@ -108,11 +108,14 @@ final readonly class ListingSpreadsheet
      *
      * @param  list<string|int|float|null>  $cells
      * @param  string  $kind  '' for a plain row, or GROUP, SUBTOTAL, MUTED or BOLD
-     * @return array{cells: list<string|int|float|null>, kind: string}
+     * @param  array<int, int>  $indents  column index => indentation level of that cell (e.g. the depth of an account in a tree)
+     * @return array{cells: list<string|int|float|null>, kind: string, indents?: array<int, int>}
      */
-    public static function row(array $cells, string $kind = ''): array
+    public static function row(array $cells, string $kind = '', array $indents = []): array
     {
-        return ['cells' => array_values($cells), 'kind' => $kind];
+        $indents = array_filter($indents, fn (int $level): bool => $level > 0);
+
+        return ['cells' => array_values($cells), 'kind' => $kind] + ($indents === [] ? [] : ['indents' => $indents]);
     }
 
     public function build(): Spreadsheet
@@ -200,6 +203,9 @@ final readonly class ListingSpreadsheet
             } else {
                 foreach ($this->columns as $index => $column) {
                     $this->write($sheet, self::column($index).$row, $column['type'] ?? self::TEXT, $cells[$index] ?? null);
+                }
+                foreach ($record['indents'] ?? [] as $index => $level) {
+                    $sheet->getStyle(self::column($index).$row)->getAlignment()->setIndent($level);
                 }
             }
 

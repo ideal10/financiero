@@ -57,7 +57,7 @@ final readonly class LiquidacionPresupuestoPdf
                 ['label' => 'Gastos', 'width' => 34.0, 'align' => 'R'],
             ],
             array_map(fn (array $fila): array => [
-                'cells' => [$fila['rubro'], $fila['nombre'], $money($fila['ingresos']), $money($fila['gastos'])],
+                'cells' => [$fila['rubro'], self::sangria($fila['profundidad']).$fila['nombre'], $money($fila['ingresos']), $money($fila['gastos'])],
                 'kind' => $kinds[$fila['tipo']],
             ], $this->liquidacion->filas()),
             ['label' => 'TOTAL', 'values' => [$money($totales['ingresos']), $money($totales['gastos'])]],
@@ -66,5 +66,14 @@ final readonly class LiquidacionPresupuestoPdf
             ipAddress: $this->ipAddress,
             printedAt: $this->printedAt,
         );
+    }
+
+    /**
+     * La sangría del nombre según su nivel: dos espacios duros por nivel
+     * (los espacios normales al comienzo de la celda se pierden).
+     */
+    public static function sangria(int $profundidad): string
+    {
+        return str_repeat("\u{00A0}\u{00A0}", max(0, $profundidad));
     }
 }

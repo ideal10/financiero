@@ -69,6 +69,15 @@ final class CatalogoRubros
         return (bool) $this->cargar()['usaMeta'];
     }
 
+    /**
+     * Si el código del rubro de inversión lleva el subprograma (parámetro
+     * `subprograma` de la fila de inversión de `ccpet_parametros_rubro`).
+     */
+    public function usaSubprograma(): bool
+    {
+        return (bool) ($this->cargar()['parametros']['inversion']['subprograma'] ?? false);
+    }
+
     public function nombreFuente(string $codigo): string
     {
         return (string) ($this->cargar()['fuentes'][$codigo] ?? '');

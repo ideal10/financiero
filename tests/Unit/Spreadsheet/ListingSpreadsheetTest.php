@@ -81,6 +81,21 @@ final class ListingSpreadsheetTest extends TestCase
         $this->assertSame(10.0, (float) $sheet->getCell('E7')->getValue());
     }
 
+    public function test_a_row_indents_the_cells_it_names(): void
+    {
+        $rows = [
+            ListingSpreadsheet::row(['2026-03-15', '1', '1', 'Mayor', 10, null], ListingSpreadsheet::BOLD, [3 => 0]),
+            ListingSpreadsheet::row(['2026-03-15', '2', '2', 'Auxiliar', 10, null], '', [3 => 2]),
+        ];
+
+        $sheet = (new ListingSpreadsheet(new Issuer('Municipio', '800'), 'Listado', '', self::COLUMNS, $rows, '12/12/2026 09:00'))->build()->getActiveSheet();
+
+        $this->assertArrayNotHasKey('indents', $rows[0], 'A level of zero is no indentation.');
+        $this->assertSame(0, $sheet->getStyle('D7')->getAlignment()->getIndent());
+        $this->assertSame(2, $sheet->getStyle('D8')->getAlignment()->getIndent());
+        $this->assertSame(0, $sheet->getStyle('C8')->getAlignment()->getIndent());
+    }
+
     public function test_an_empty_listing_keeps_its_heading_and_totals(): void
     {
         $sheet = (new ListingSpreadsheet(new Issuer('Municipio', '800'), 'Listado', '', self::COLUMNS, [], '12/12/2026 09:00', totals: ['label' => 'TOTAL', 'values' => [4 => 0]]))->build()->getActiveSheet();
