@@ -33,6 +33,7 @@ final class ImporterTest extends TestCase
         return [
             'contract document' => ['informacion/proyectos/temp/contrato.pdf', Zone::Uploads],
             'bank extract' => ['informacion/extractos/02/e.pdf', Zone::Uploads],
+            'bank extract without a domain code' => ['informacion/extractos/e.pdf', Zone::Uploads],
             'export' => ['archivos/reporte.csv', Zone::Uploads],
             'profile photo' => ['assets/img/perfil_ab12cd34ef56.png', Zone::Uploads],
             'uploaded module image' => ['assets/img/modulo_0123456789ab.png', Zone::Uploads],
@@ -54,6 +55,7 @@ final class ImporterTest extends TestCase
             'another entity report header' => ['assets/img/logos/eng07.jpg', 'other entity'],
             'another entity entity logo' => ['assets/img/logos/logoentidad08.png', 'other entity'],
             'another entity signature' => ['assets/img/firmas/07/firma.png', 'other entity'],
+            'another entity bank extract' => ['informacion/extractos/07/e.pdf', 'other entity'],
             'file shipped with the app' => ['informacion/listacamposnuevos.xlsx', 'shipped with the app'],
         ];
     }
@@ -139,6 +141,7 @@ final class ImporterTest extends TestCase
         $importer = new Importer($this->clone, self::TENANT);
 
         $this->assertSame(Zone::Assets, $importer->classify('assets/img/logos/escudo07.jpg'));
+        $this->assertSame(Zone::Uploads, $importer->classify('informacion/extractos/07/e.pdf'));
     }
 
     private function importer(bool $overwrite = false): Importer
