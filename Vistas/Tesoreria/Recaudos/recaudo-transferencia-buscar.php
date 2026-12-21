@@ -57,7 +57,9 @@
                 <th>Fecha</th>
                 <th>Total</th>
                 <th>Estado</th>
+                <?php if(!empty($data['contabilidad'])){ ?>
                 <th>Opciones</th>
+                <?php } ?>
             </tr>
         </thead>
         <tbody>
@@ -74,14 +76,13 @@
                         {{data.estado == 'S' ? 'Activo' : 'Anulado'}}
                     </span>
                 </td>
+                <?php if(!empty($data['contabilidad'])){ ?>
                 <td>
-                   <div class="d-flex justify-center gap-2">
-                        <?php if($data['contabilidad']){ ?>
-                           <app-button btn="reflejar" @click="reflejar(data.id_recibos)" v-if="data.estado != 'N'"></app-button>
-                       <?php } ?> 
-                        <app-button btn="pdf" @click="pdf(data.id_recibos)"></app-button>
-                        <app-button btn="editar" @click="view(data.id_recibos,'transferencia')"></app-button>
+                    <div class="d-flex justify-center gap-2">
+                        <app-button btn="reflejar" @click="reflejar(data.id_recibos)" v-if="data.estado != 'N'"></app-button>
+                    </div>
                 </td>
+                <?php } ?>
             </tr>
         </tbody>
     </table>

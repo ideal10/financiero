@@ -34,6 +34,9 @@ const app = {
             strLiquidacion:"",
             strDocumento:"",
 
+            /** The filters of the last search, which the Excel repeats on the server. */
+            objBuscado:null,
+
             //Variables
             intConsecutivo:"",
             tipoRecaudo:"",
@@ -130,6 +133,16 @@ const app = {
             const objData = await response.json();
             this.isLoading = false;
 
+            if(tipoBusqueda == "buscar"){
+                this.objBuscado = {
+                    fecha_inicial:this.strFechaInicial,
+                    fecha_final:this.strFechaFinal,
+                    buscar:strBuscar,
+                    codigo:this.strCodigo,
+                    liquidacion:this.strLiquidacion,
+                    documento:this.strDocumento,
+                };
+            }
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
@@ -368,6 +381,28 @@ const app = {
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
+        },
+
+        /** Every collection of the last search, not only this page, as an Excel file (transfer collections). */
+        excel:function(){
+            if(!this.objBuscado){
+                Swal.fire("Atención","Realice una búsqueda primero.","warning");
+                return;
+            }
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = base_url+"/tesoreria/recaudos/transferencia/excel";
+            Object.entries(this.objBuscado).forEach(([clave,valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = clave;
+                input.value = valor;
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
         pdf:function(id){

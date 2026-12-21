@@ -232,7 +232,7 @@ $linkbd_v7->set_charset("utf8");
 
 		function iratras() {
 			var idcomp = document.form2.idcomp.value;
-			location.href = "teso-buscarecaudotransferencia.php?id=" + idcomp;
+			location.href = "tesoreria/recaudos/transferencia/buscar";
 		}
 
 		function validar2() {

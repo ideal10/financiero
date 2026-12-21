@@ -89,7 +89,7 @@ final readonly class AuxiliarIngresosQuery
         [
             'comprobante' => 'Recaudos Transferencias', 'linea' => 'pptoingtranppto', 'cabecera' => 'tesorecaudotransferencia', 'union' => 'C.id_recaudo = D.idrecibo',
             'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo',
-            'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'teso-editarecaudotransferencia.php?idrecaudo={id}',
+            'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'tesoreria/recaudos/transferencia/ver/{id}',
         ],
         [
             'comprobante' => 'Recaudos servicios publicos Cumaribo', 'linea' => 'pptosinrecibocajaspppto', 'cabecera' => 'tesosinreciboscajasp', 'union' => 'C.id_recibos = D.idrecibo',

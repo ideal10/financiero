@@ -2,11 +2,20 @@
 
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
 use HelperPaginacion;
 use HelperTesoreria;
 use HelperVarios;
+use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaFilters;
+use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaListed;
+use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaSpreadsheet;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class RecaudosController extends Controller
 {
@@ -31,7 +40,7 @@ class RecaudosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:tesoreria/recaudos/transferencia/crear')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
+        $this->middleware('menu:tesoreria/recaudos/transferencia/crear')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia', 'excelTransferencia']);
         $this->middleware('menu:tesoreria/recaudos/ingresos-internos/crear')->only(['buscar', 'crear', 'ver']);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
@@ -119,6 +128,7 @@ class RecaudosController extends Controller
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/recaudos/transferencia/crear"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
+                "excel" => ["mostrar" => true,"funcion" => "excel()"],
             ];
 
             $data['titulo_pagina'] = "Recaudo de transferencia";
@@ -133,6 +143,46 @@ class RecaudosController extends Controller
             header("location: ".URL);
             die();
         }
+    }
+
+    /**
+     * POST the filters of the last search: every transfer collection found,
+     * not only the page on screen, as an Excel file.
+     */
+    public function excelTransferencia()
+    {
+        if (!checkPermiso("r", $this->rutas["transferencia"])) {
+            header("location: ".URL);
+            die();
+        }
+
+        $filters = [
+            "fecha_inicial" => strClean($_POST['fecha_inicial'] ?? ''),
+            "fecha_final" => strClean($_POST['fecha_final'] ?? ''),
+            "buscar" => strClean($_POST['buscar'] ?? ''),
+            "codigo" => strClean($_POST['codigo'] ?? ''),
+            "liquidacion" => strClean($_POST['liquidacion'] ?? ''),
+            "documento" => strClean($_POST['documento'] ?? ''),
+        ];
+        $found = $this->model->selectDatos($filters + [
+            "paginas" => 0,
+            "pagina" => 1,
+            "tipo_recaudo" => "transferencia",
+        ]);
+
+        $spreadsheet = (new RecaudoTransferenciaSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            RecaudoTransferenciaFilters::fromInput($filters),
+            array_map(fn (array $row): RecaudoTransferenciaListed => RecaudoTransferenciaListed::fromRow($row), $found["data"] ?: []),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.RecaudoTransferenciaSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     public function crearTransferencia()
@@ -171,6 +221,7 @@ class RecaudosController extends Controller
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/ver/$intId"],
                 "pdf" => ["mostrar" => true,"funcion" => "pdf($intId)"],
                 "anular" => ["mostrar" => $estado && checkPermiso("d"),"funcion" => "del($intId)"],
+                "atras" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -393,18 +444,17 @@ class RecaudosController extends Controller
                             if (!empty($request)) {
                                 $arrResponse = ["status" => false,"msg" => "Esta liquidación ya se guardó, intente con otro."];
                             } else {
-                                $intId = searchConsec($this->arrTipoComprobante[$strTipoRecaudo], $this->arrCodigos[$strTipoRecaudo]);
-                                $request = $this->model->insertComprobanteCab(
+                                $this->model->insertComprobanteCab(
                                     $data["fecha"],
                                     $data['liquidacion']["concepto"],
                                     $data["liquidacion"]['valortotal'],
-                                    $intId,
                                     $strTipoRecaudo
                                 );
                                 $isSSF = $data["liquidacion"]['medio_pago'];
                                 $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
-                                $requestRecibo = $this->model->insertReciboCab(
-                                    $request,
+                                // The receipt's number is the id the insert gives it (rows and voucher use it), not MAX + 1.
+                                $intId = $this->model->insertReciboCab(
+                                    0,
                                     $data["fecha"],
                                     $data["liquidacion"]['valortotal'],
                                     $data["forma"],
@@ -415,7 +465,7 @@ class RecaudosController extends Controller
                                     $data["liquidacion"],
                                 );
                                 $this->model->insertReciboDet(
-                                    $requestRecibo,
+                                    $intId,
                                     $data['liquidacion']["tercero"],
                                     $data["fecha"],
                                     $data['liquidacion']["detalle"],
