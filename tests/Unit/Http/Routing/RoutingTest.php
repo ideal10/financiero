@@ -121,6 +121,8 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::exceltransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::excel',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::pdf',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscartransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarRecaudoTransferenciaController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarRecaudoTransferenciaController::ver',
     ];
 
     /**

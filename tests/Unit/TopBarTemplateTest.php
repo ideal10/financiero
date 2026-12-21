@@ -130,6 +130,33 @@ final class TopBarTemplateTest extends TestCase
         );
     }
 
+    public function test_a_page_outside_the_menu_highlights_the_option_it_declares(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $script = (string) file_get_contents($root.'/Vistas/Templates/Components/sidebarState.php');
+        $header = (string) file_get_contents($root.'/Vistas/Templates/headerAdmin.php');
+        $controller = (string) file_get_contents($root.'/app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php');
+
+        $this->assertStringContainsString(
+            "data-option=\"<?= !empty(\$data['menu_option']) ? htmlspecialchars(URL.'/'.\$data['menu_option'], ENT_QUOTES, 'UTF-8') : '' ?>\"",
+            $header
+        );
+        $this->assertStringContainsString('const declared = normalize(sidebar.dataset.option);', $script);
+        $this->assertLessThan(
+            strpos($script, 'let memory = { pages: [], click: null };'),
+            strpos($script, 'const declared = normalize('),
+            'the declared option wins over what the tab remembers, which a new window ignores'
+        );
+        $this->assertGreaterThan(
+            strpos($script, "const screen = normalize("),
+            strpos($script, 'const declared = normalize('),
+            'a page that is in the menu keeps its own option'
+        );
+        /* Opened from the Informe conciliación in a new window; its own option is hidden. */
+        $this->assertStringContainsString("\$data['menu_option'] = self::OPTION;", $controller);
+        $this->assertStringContainsString("private const string OPTION = 'contabilidad/reportes/informe-conciliacion';", $controller);
+    }
+
     #[RunInSeparateProcess]
     public function test_the_help_button_asks_for_the_help_of_the_pages_module(): void
     {
