@@ -87,6 +87,7 @@ final class RetiredOptionsTest extends TestCase
         require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
         $source = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_20_000081_retire_redirected_menu_options.php');
         preg_match_all("/'([\\w-]+)' => '(opciones\\.[^']+)'/", $source, $matches);
+        preg_match_all("/'([\\w-]+)' => null\\b/", $source, $hiddenOnly);
 
         $llaves = [];
         foreach (get_defined_constants(true)['user'] as $value) {
@@ -99,11 +100,11 @@ final class RetiredOptionsTest extends TestCase
             }
         }
 
-        $this->assertNotEmpty($matches[2]);
+        $this->assertNotEmpty([...$matches[1], ...$hiddenOnly[1]], 'the migration retires at least one page');
         foreach (array_unique($matches[2]) as $llave) {
             $this->assertArrayHasKey($llave, $llaves);
         }
-        foreach ($matches[1] as $page) {
+        foreach ([...$matches[1], ...$hiddenOnly[1]] as $page) {
             $this->assertFileDoesNotExist(__DIR__ . "/../../../$page.php", 'the migration hides options of deleted pages only');
         }
     }
