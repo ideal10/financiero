@@ -59,23 +59,46 @@ final class LiquidacionPresupuestoQueryTest extends TestCase
         $filas = $this->query()->liquidacion('2026')->filas();
 
         $this->assertSame([
-            ['tipo' => 'dependencia', 'rubro' => '16', 'nombre' => 'ADMINISTRACION CENTRAL', 'ingresos' => 600.0, 'gastos' => 600.0],
-            ['tipo' => 'grupo', 'rubro' => '', 'nombre' => 'Ingresos', 'ingresos' => 600.0, 'gastos' => null],
-            ['tipo' => 'agrupacion', 'rubro' => '1', 'nombre' => 'Ingresos', 'ingresos' => 600.0, 'gastos' => null],
-            ['tipo' => 'agrupacion', 'rubro' => '1.1', 'nombre' => 'Ingresos corrientes', 'ingresos' => 600.0, 'gastos' => null],
-            ['tipo' => 'rubro', 'rubro' => '1.1.01-1.2.1', 'nombre' => 'Predial  -1.2.1-ICLD', 'ingresos' => 600.0, 'gastos' => null],
-            ['tipo' => 'grupo', 'rubro' => '', 'nombre' => 'Gastos de funcionamiento y servicio de la deuda', 'ingresos' => null, 'gastos' => 500.0],
-            ['tipo' => 'agrupacion', 'rubro' => '2', 'nombre' => 'Gastos', 'ingresos' => null, 'gastos' => 500.0],
-            ['tipo' => 'agrupacion', 'rubro' => '2.1', 'nombre' => 'Funcionamiento', 'ingresos' => null, 'gastos' => 500.0],
-            ['tipo' => 'rubro', 'rubro' => '2.1.1-1.2.1', 'nombre' => 'Gastos de personal  -1.2.1-ICLD', 'ingresos' => null, 'gastos' => 500.0],
-            ['tipo' => 'grupo', 'rubro' => '', 'nombre' => 'Gastos de inversión', 'ingresos' => null, 'gastos' => 100.0],
-            ['tipo' => 'agrupacion', 'rubro' => 'BPIN1', 'nombre' => 'Vías', 'ingresos' => null, 'gastos' => 100.0],
-        ], array_slice($filas, 0, 11), 'La mayor "1.2" (sin valor) y las de otra versión no salen.');
-        $this->assertSame('rubro', $filas[11]['tipo']);
-        $this->assertSame(100.0, $filas[11]['gastos']);
-        $this->assertStringContainsString('BPIN1', $filas[11]['rubro']);
-        $this->assertSame(['dependencia', '21', 400.0, 400.0], [$filas[12]['tipo'], $filas[12]['rubro'], $filas[12]['ingresos'], $filas[12]['gastos']]);
+            ['tipo' => 'dependencia', 'rubro' => '16', 'nombre' => 'ADMINISTRACION CENTRAL', 'ingresos' => 600.0, 'gastos' => 600.0, 'profundidad' => 0],
+            ['tipo' => 'grupo', 'rubro' => '', 'nombre' => 'Ingresos', 'ingresos' => 600.0, 'gastos' => null, 'profundidad' => 0],
+            ['tipo' => 'agrupacion', 'rubro' => '1', 'nombre' => 'Ingresos', 'ingresos' => 600.0, 'gastos' => null, 'profundidad' => 0],
+            ['tipo' => 'agrupacion', 'rubro' => '1.1', 'nombre' => 'Ingresos corrientes', 'ingresos' => 600.0, 'gastos' => null, 'profundidad' => 1],
+            ['tipo' => 'rubro', 'rubro' => '1.1.01-1.2.1', 'nombre' => 'Predial  -1.2.1-ICLD', 'ingresos' => 600.0, 'gastos' => null, 'profundidad' => 2],
+            ['tipo' => 'grupo', 'rubro' => '', 'nombre' => 'Gastos de funcionamiento y servicio de la deuda', 'ingresos' => null, 'gastos' => 500.0, 'profundidad' => 0],
+            ['tipo' => 'agrupacion', 'rubro' => '2', 'nombre' => 'Gastos', 'ingresos' => null, 'gastos' => 500.0, 'profundidad' => 0],
+            ['tipo' => 'agrupacion', 'rubro' => '2.1', 'nombre' => 'Funcionamiento', 'ingresos' => null, 'gastos' => 500.0, 'profundidad' => 1],
+            ['tipo' => 'rubro', 'rubro' => '2.1.1-1.2.1', 'nombre' => 'Gastos de personal  -1.2.1-ICLD', 'ingresos' => null, 'gastos' => 500.0, 'profundidad' => 2],
+            ['tipo' => 'grupo', 'rubro' => '', 'nombre' => 'Gastos de inversión', 'ingresos' => null, 'gastos' => 100.0, 'profundidad' => 0],
+            ['tipo' => 'agrupacion', 'rubro' => '24', 'nombre' => 'Sector: TRANSPORTE', 'ingresos' => null, 'gastos' => 100.0, 'profundidad' => 0],
+            ['tipo' => 'agrupacion', 'rubro' => '24.02', 'nombre' => 'Programa: INFRAESTRUCTURA VIAL', 'ingresos' => null, 'gastos' => 100.0, 'profundidad' => 1],
+            ['tipo' => 'agrupacion', 'rubro' => '24.02.1500', 'nombre' => 'Subprograma: RED VIAL', 'ingresos' => null, 'gastos' => 100.0, 'profundidad' => 2],
+            ['tipo' => 'agrupacion', 'rubro' => '24.02.1500.013', 'nombre' => 'Producto: VÍA MEJORADA', 'ingresos' => null, 'gastos' => 100.0, 'profundidad' => 3],
+            ['tipo' => 'agrupacion', 'rubro' => '24.02.1500.013.00', 'nombre' => 'Indicador: KILÓMETROS MEJORADOS', 'ingresos' => null, 'gastos' => 100.0, 'profundidad' => 4],
+        ], array_slice($filas, 0, 15), 'La mayor "1.2" (sin valor) y las de otra versión no salen; la inversión lleva el árbol de la ejecución por dependencia.');
+        $this->assertSame('rubro', $filas[15]['tipo']);
+        $this->assertSame(100.0, $filas[15]['gastos']);
+        $this->assertStringStartsWith('24.02.1500.013.00-BPIN1', $filas[15]['rubro'], 'El código del árbol es el comienzo del código del rubro.');
+        $this->assertSame(5, $filas[15]['profundidad'], 'El rubro de inversión va bajo sus cinco niveles.');
+        $this->assertSame(['dependencia', '21', 400.0, 400.0], [$filas[16]['tipo'], $filas[16]['rubro'], $filas[16]['ingresos'], $filas[16]['gastos']]);
         $this->assertStringEndsWith('/ Sin situación de fondos', $filas[count($filas) - 1]['nombre'], 'La inversión SSF lo dice en el nombre, como en la modificación presupuestal.');
+    }
+
+    /**
+     * Con el subprograma apagado en los parámetros del rubro de inversión,
+     * el árbol no lleva ese nivel ni su tramo en los códigos.
+     */
+    public function test_el_arbol_de_inversion_sigue_el_parametro_del_subprograma(): void
+    {
+        $this->db->table('ccpet_parametros_rubro')->insert([
+            ['tipo' => 'inversion', 'cuenta' => 0, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'indicador' => 1, 'bpin' => 1, 'meta' => 0, 'subprograma' => 0],
+        ]);
+
+        $filas = array_values(array_filter($this->query()->liquidacion('2026')->filas(), fn (array $fila): bool => $fila['tipo'] !== 'dependencia' && $fila['gastos'] === 400.0));
+
+        $this->assertSame(
+            [['agrupacion', '19'], ['agrupacion', '19.02'], ['agrupacion', '19.02.011'], ['agrupacion', '19.02.011.00'], ['rubro', '19.02.011.00-BPIN2-1.3.2']],
+            array_map(fn (array $fila): array => [$fila['tipo'], $fila['rubro']], array_slice($filas, 1)),
+        );
     }
 
     public function test_los_gastos_de_otra_base_de_la_red_van_bajo_su_base_y_los_ingresos_solo_son_de_la_propia(): void
@@ -88,7 +111,7 @@ final class LiquidacionPresupuestoQueryTest extends TestCase
             ['base' => 'Concejo', 'codigo' => '01', 'nombre' => 'CONCEJO', 'ingresos' => 0.0, 'funcionamiento' => 50.0, 'inversion' => 0.0, 'gastos' => 50.0],
             $liquidacion->dependencias()[2],
         );
-        $this->assertSame(['tipo' => 'base', 'rubro' => '16', 'nombre' => 'Alcaldía', 'ingresos' => null, 'gastos' => null], $liquidacion->filas()[0]);
+        $this->assertSame(['tipo' => 'base', 'rubro' => '16', 'nombre' => 'Alcaldía', 'ingresos' => null, 'gastos' => null, 'profundidad' => 0], $liquidacion->filas()[0]);
         $this->assertSame(-50.0, $liquidacion->totales()['diferencia']);
     }
 
@@ -138,6 +161,10 @@ final class LiquidacionPresupuestoQueryTest extends TestCase
         $this->assertContains('16 - Alcaldía', $columnaA, 'La base es una banda con su código y nombre.');
         $this->assertContains('1.1.01-1.2.1', $columnaA);
         $this->assertContains('TOTAL', $columnaA);
+        $fila = array_search('24.02.1500.013.00', $columnaA, true) + 1;
+        $this->assertSame(4, $hoja->getStyle('B'.$fila)->getAlignment()->getIndent(), 'El nombre lleva la sangría de su nivel.');
+        $this->assertSame("\u{00A0}\u{00A0}\u{00A0}\u{00A0}", LiquidacionPresupuestoPdf::sangria(2));
+        $this->assertSame('', LiquidacionPresupuestoPdf::sangria(0));
         $this->assertSame('liquidacion_presupuesto_inicial_2026.xlsx', $liquidacion->nombreArchivo('xlsx'));
         $this->assertSame(LiquidacionPresupuesto::TITULO, 'Liquidación del presupuesto inicial');
     }

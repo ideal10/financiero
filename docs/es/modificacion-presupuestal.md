@@ -235,6 +235,24 @@ por POST:
 - `pdf/…/2` y `excel/…/2` redirigen a las rutas de Planeación.
 - Del controlador legacy se quitaron `crear()` y `buscar()`; sus vistas y su
   JS quedan porque Planeación los usa.
+- Las pantallas legacy de adición, reducción y traslado CCPET se borraron el
+  20/12/2026:
+  - `ccp-adicion`, `ccp-reduccion-vue` y `ccp-traslados-vue` (crear)
+    redirigen a `crear`;
+  - `ccp-buscarAdicion`, `ccp-buscarReduccion-vue` y `ccp-buscarTraslados-vue`
+    redirigen a `buscar`;
+  - sus opciones sin llave del menú ("Adicion CCPET", "Reduccion CCPET",
+    "Traslado CCPET") las oculta la migración
+    `2026_12_20_000082_retire_presupuesto_herramientas_options`, sin pasar sus
+    permisos a esta opción.
+
+  Se quedan:
+  - las páginas de ver (`ccp-visualizaAdicion`, `ccp-visualizaReduccion`,
+    `ccp-visualizaTraslado`), que abren los auxiliares;
+  - los backends `presupuesto_ccpet/adicion/crear/ccp-adicion.php` (lo usan
+    los clasificadores presupuestales, `action=unidades`) y
+    `presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php` (lo usa la
+    radicación de proyectos de Planeación).
 
 ## Cómo se verificó contra la pantalla legacy
 

@@ -39,7 +39,7 @@ final readonly class LiquidacionPresupuesto
     ];
 
     /**
-     * @param  list<array{codigo: string, nombre: string, dependencias: list<array{codigo: string, nombre: string, grupos: list<array{tipo: string, filas: list<array{tipo: string, rubro: string, nombre: string, valor: float}>}>}>}>  $bases
+     * @param  list<array{codigo: string, nombre: string, dependencias: list<array{codigo: string, nombre: string, grupos: list<array{tipo: string, filas: list<array{tipo: string, rubro: string, nombre: string, valor: float, profundidad?: int}>}>}>}>  $bases
      * @param  list<string>  $sinLeer  las bases de la red que no se pudieron abrir
      * @param  bool  $red  si hay más de una base (las bases se muestran como bandas)
      */
@@ -109,9 +109,10 @@ final readonly class LiquidacionPresupuesto
      * Las filas del PDF y del Excel, en orden: la base (si hay red), la
      * dependencia con sus totales de ingresos y gastos, cada grupo con su
      * total, y sus agrupaciones y rubros. Los ingresos van en la columna de
-     * ingresos y los gastos en la de gastos.
+     * ingresos y los gastos en la de gastos. La profundidad es la sangría
+     * dentro del grupo (0 para la base, la dependencia y el grupo).
      *
-     * @return list<array{tipo: string, rubro: string, nombre: string, ingresos: float|null, gastos: float|null}>
+     * @return list<array{tipo: string, rubro: string, nombre: string, ingresos: float|null, gastos: float|null, profundidad: int}>
      */
     public function filas(): array
     {
@@ -120,20 +121,21 @@ final readonly class LiquidacionPresupuesto
         $i = 0;
         foreach ($this->bases as $base) {
             if ($this->red) {
-                $filas[] = ['tipo' => self::BASE, 'rubro' => $base['codigo'], 'nombre' => $base['nombre'], 'ingresos' => null, 'gastos' => null];
+                $filas[] = ['tipo' => self::BASE, 'rubro' => $base['codigo'], 'nombre' => $base['nombre'], 'ingresos' => null, 'gastos' => null, 'profundidad' => 0];
             }
             foreach ($base['dependencias'] as $dependencia) {
                 $totales = $resumen[$i++];
                 $filas[] = [
                     'tipo' => self::DEPENDENCIA, 'rubro' => $dependencia['codigo'], 'nombre' => $dependencia['nombre'] !== '' ? $dependencia['nombre'] : 'Dependencia '.$dependencia['codigo'],
-                    'ingresos' => $totales['ingresos'], 'gastos' => $totales['gastos'],
+                    'ingresos' => $totales['ingresos'], 'gastos' => $totales['gastos'], 'profundidad' => 0,
                 ];
                 foreach ($dependencia['grupos'] as $grupo) {
                     $esIngreso = $grupo['tipo'] === self::INGRESOS;
                     $total = self::totalGrupo($grupo['filas']);
-                    $filas[] = ['tipo' => self::GRUPO, 'rubro' => '', 'nombre' => self::NOMBRES_GRUPOS[$grupo['tipo']], 'ingresos' => $esIngreso ? $total : null, 'gastos' => $esIngreso ? null : $total];
+                    $filas[] = ['tipo' => self::GRUPO, 'rubro' => '', 'nombre' => self::NOMBRES_GRUPOS[$grupo['tipo']], 'ingresos' => $esIngreso ? $total : null, 'gastos' => $esIngreso ? null : $total, 'profundidad' => 0];
                     foreach ($grupo['filas'] as $fila) {
-                        $filas[] = ['tipo' => $fila['tipo'], 'rubro' => $fila['rubro'], 'nombre' => $fila['nombre'], 'ingresos' => $esIngreso ? $fila['valor'] : null, 'gastos' => $esIngreso ? null : $fila['valor']];
+                        $filas[] = ['tipo' => $fila['tipo'], 'rubro' => $fila['rubro'], 'nombre' => $fila['nombre'], 'ingresos' => $esIngreso ? $fila['valor'] : null, 'gastos' => $esIngreso ? null : $fila['valor'],
+                            'profundidad' => $fila['profundidad'] ?? 0];
                     }
                 }
             }

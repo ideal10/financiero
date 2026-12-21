@@ -26,9 +26,11 @@ use Modules\Presupuesto\PresupuestoInicial\ResumenPresupuestoInicialQuery;
  *   pago de la dependencia (`seccion_presupuestal`), con sus cuentas mayores
  *   (tipo A del catálogo vigente) sumadas encima, como los informes legacy;
  * - inversión: por proyecto (BPIN) de la dependencia (`idunidadej`), su
- *   indicador, meta, fuente, vigencia del gasto y medio de pago.
+ *   indicador, meta, fuente, vigencia del gasto y medio de pago, con el
+ *   árbol de la ejecución por dependencia encima (sector, programa,
+ *   subprograma, producto e indicador, ver ArbolInversion).
  * El código y el nombre del rubro son los de CatalogoRubros (los de la
- * modificación presupuestal). Las dependencias van por código y llevan el
+ * modificación presupuestal, según los parámetros del rubro). Las dependencias van por código y llevan el
  * nombre de `pptoseccion_presupuestal` de su base (el de la vigencia, si lo
  * hay); los rubros, por código. Un rubro que suma cero no se muestra.
  *
@@ -106,7 +108,7 @@ final readonly class LiquidacionPresupuestoQuery
     }
 
     /**
-     * @return list<array{codigo: string, nombre: string, grupos: list<array{tipo: string, filas: list<array{tipo: string, rubro: string, nombre: string, valor: float}>}>}>
+     * @return list<array{codigo: string, nombre: string, grupos: list<array{tipo: string, filas: list<array{tipo: string, rubro: string, nombre: string, valor: float, profundidad: int}>}>}>
      */
     private function dependencias(Connection $db, string $vigencia, bool $propia, bool $soloIngresos = false): array
     {
@@ -142,7 +144,7 @@ final readonly class LiquidacionPresupuestoQuery
     }
 
     /**
-     * @return array<string, list<array{tipo: string, rubro: string, nombre: string, valor: float}>> por dependencia
+     * @return array<string, list<array{tipo: string, rubro: string, nombre: string, valor: float, profundidad: int}>> por dependencia
      */
     private function porCuenta(Connection $db, CatalogoPresupuestal $catalogo, string $vigencia, CatalogoRubros $rubros): array
     {
@@ -193,11 +195,13 @@ final readonly class LiquidacionPresupuestoQuery
 
     /**
      * Las cuentas mayores con valor, cada una antes de sus cuentas, con la suma
-     * de lo que tiene debajo.
+     * de lo que tiene debajo. La profundidad de una mayor es el número de
+     * mayores que tiene encima, y la de un rubro, el de mayores que lo
+     * contienen.
      *
      * @param  list<array{cuenta: string, rubro: string, nombre: string, valor: float}>  $lineas  ordenadas por cuenta
      * @param  list<array{codigo: string, nombre: string}>  $mayores  ordenadas por código
-     * @return list<array{tipo: string, rubro: string, nombre: string, valor: float}>
+     * @return list<array{tipo: string, rubro: string, nombre: string, valor: float, profundidad: int}>
      */
     private static function conMayores(array $lineas, array $mayores): array
     {
@@ -205,25 +209,29 @@ final readonly class LiquidacionPresupuestoQuery
         $filas = [];
         $puestas = [];
         foreach ($lineas as $linea) {
+            $encima = 0;
             foreach ($mayores as $mayor) {
-                if (isset($puestas[$mayor['codigo']]) || ! $bajo($linea['cuenta'], $mayor['codigo'])) {
+                if (! $bajo($linea['cuenta'], $mayor['codigo'])) {
                     continue;
                 }
-                $puestas[$mayor['codigo']] = true;
-                $suma = 0.0;
-                foreach ($lineas as $otra) {
-                    $suma += $bajo($otra['cuenta'], $mayor['codigo']) ? $otra['valor'] : 0.0;
+                if (! isset($puestas[$mayor['codigo']])) {
+                    $puestas[$mayor['codigo']] = true;
+                    $suma = 0.0;
+                    foreach ($lineas as $otra) {
+                        $suma += $bajo($otra['cuenta'], $mayor['codigo']) ? $otra['valor'] : 0.0;
+                    }
+                    $filas[] = ['tipo' => LiquidacionPresupuesto::AGRUPACION, 'rubro' => $mayor['codigo'], 'nombre' => $mayor['nombre'], 'valor' => round($suma, 2), 'profundidad' => $encima];
                 }
-                $filas[] = ['tipo' => LiquidacionPresupuesto::AGRUPACION, 'rubro' => $mayor['codigo'], 'nombre' => $mayor['nombre'], 'valor' => round($suma, 2)];
+                $encima++;
             }
-            $filas[] = ['tipo' => LiquidacionPresupuesto::RUBRO, 'rubro' => $linea['rubro'], 'nombre' => $linea['nombre'], 'valor' => $linea['valor']];
+            $filas[] = ['tipo' => LiquidacionPresupuesto::RUBRO, 'rubro' => $linea['rubro'], 'nombre' => $linea['nombre'], 'valor' => $linea['valor'], 'profundidad' => $encima];
         }
 
         return $filas;
     }
 
     /**
-     * @return array<string, list<array{tipo: string, rubro: string, nombre: string, valor: float}>> por dependencia
+     * @return array<string, list<array{tipo: string, rubro: string, nombre: string, valor: float, profundidad: int}>> por dependencia
      */
     private function inversion(Connection $db, string $vigencia, CatalogoRubros $rubros): array
     {
@@ -233,19 +241,18 @@ final readonly class LiquidacionPresupuestoQuery
             ->groupBy('cab.idunidadej', 'cab.codigo', 'det.indicador_producto', 'det.metas', 'det.id_fuente', 'det.vigencia_gasto', 'det.medio_pago')
             ->havingRaw('ROUND(SUM(det.valorcsf + det.valorssf), 2) <> 0')
             ->orderBy('cab.codigo')->orderBy('det.indicador_producto')->orderBy('det.metas')->orderBy('det.id_fuente')->orderBy('det.vigencia_gasto')->orderBy('det.medio_pago')
-            ->selectRaw('cab.idunidadej AS dependencia, cab.codigo AS bpin, MAX(cab.nombre) AS proyecto, det.indicador_producto AS indicador, det.metas AS meta, det.id_fuente AS fuente,'
+            ->selectRaw('cab.idunidadej AS dependencia, cab.codigo AS bpin, det.indicador_producto AS indicador, det.metas AS meta, det.id_fuente AS fuente,'
                 .' det.vigencia_gasto, det.medio_pago, SUM(det.valorcsf + det.valorssf) AS valor')
             ->get();
 
-        $resultado = [];
-        $proyectos = [];
+        if ($capturado->isEmpty()) {
+            return [];
+        }
+
+        $porDependencia = [];
         foreach ($capturado as $fila) {
             $dependencia = (string) $fila->dependencia;
             $bpin = (string) $fila->bpin;
-            if (! isset($proyectos[$dependencia][$bpin])) {
-                $proyectos[$dependencia][$bpin] = count($resultado[$dependencia] ?? []);
-                $resultado[$dependencia][] = ['tipo' => LiquidacionPresupuesto::AGRUPACION, 'rubro' => $bpin, 'nombre' => (string) $fila->proyecto, 'valor' => 0.0];
-            }
             $linea = $rubros->describir(new LineaModificacion(
                 $dependencia,
                 LineaModificacion::GASTO,
@@ -260,12 +267,12 @@ final readonly class LiquidacionPresupuestoQuery
                 in_array((string) $fila->meta, ['0', ''], true) ? '' : (string) $fila->meta,
                 (float) $fila->valor,
             ));
-            $valor = round((float) $fila->valor, 2);
-            $resultado[$dependencia][$proyectos[$dependencia][$bpin]]['valor'] = round($resultado[$dependencia][$proyectos[$dependencia][$bpin]]['valor'] + $valor, 2);
-            $resultado[$dependencia][] = ['tipo' => LiquidacionPresupuesto::RUBRO, 'rubro' => $linea->nombres['rubro'], 'nombre' => $linea->nombres['nombre_rubro'], 'valor' => $valor];
+            $porDependencia[$dependencia][] = ['indicador' => (string) $fila->indicador, 'rubro' => $linea->nombres['rubro'], 'nombre' => $linea->nombres['nombre_rubro'], 'valor' => round((float) $fila->valor, 2)];
         }
 
-        return $resultado;
+        $arbol = ArbolInversion::desde($db, $rubros);
+
+        return array_map(fn (array $lineas): array => $arbol->filas($lineas), $porDependencia);
     }
 
     /**

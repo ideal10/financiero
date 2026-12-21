@@ -109,7 +109,10 @@ antes de cambiar la pantalla.
 [diferencia-fuentes.md](diferencia-fuentes.md),
 [liquidacion-presupuesto-inicial.md](liquidacion-presupuesto-inicial.md),
 [ejecucion-gastos-general.md](ejecucion-gastos-general.md),
-[ejecucion-inversion.md](ejecucion-inversion.md).
+[ejecucion-inversion.md](ejecucion-inversion.md), [ejecucion-ingresos.md](ejecucion-ingresos.md),
+[ejecucion-gastos-cpc.md](ejecucion-gastos-cpc.md),
+[auxiliar-presupuestal.md](auxiliar-presupuestal.md),
+[auxiliar-comprobantes.md](auxiliar-comprobantes.md).
 
 ## Cómo escribir documentación
 

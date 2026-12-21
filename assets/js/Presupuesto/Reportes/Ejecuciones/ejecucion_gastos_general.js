@@ -7,7 +7,7 @@
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/reportes/ejecuciones/gastos-general/");
 
-/** Las columnas de valores; `comprobante` es el tipo que abre ccp-auxiliarporcomprobante.php con doble clic. */
+/** Las columnas de valores; `comprobante` es el tipo que abre el auxiliar por comprobante con doble clic. */
 const COLUMNAS = [
     { clave: "inicial", nombre: "Inicial" },
     { clave: "adicion", nombre: "Adición" },
@@ -202,25 +202,25 @@ const app = {
             this.blnGenerado = true;
         },
 
-        /** Doble clic en el rubro: ccp-auxiliarGastosCuenta.php, con la llave de la legacy en inversión. */
+        /** Doble clic en el rubro: el auxiliar por cuenta de gastos de ese rubro (ver docs/es/auxiliar-presupuestal.md). */
         auxiliarRubro(fila) {
             if (fila.tipo != "C" || !this.objGenerado) {
                 return;
             }
-            const cuenta = fila.clase == "inversion" ? [fila.programatico, fila.bpim, fila.fuente, fila.seccion, fila.vigencia_gasto, fila.medio_pago].join("-") : fila.cuenta;
+            const inversion = fila.clase == "inversion";
+            const rubro = inversion
+                ? [fila.programatico, fila.bpim, fila.fuente, fila.seccion, fila.vigencia_gasto, fila.medio_pago]
+                : [String(fila.cuenta).replaceAll("-", "_"), fila.fuente, fila.seccion, fila.vigencia_gasto, fila.medio_pago];
             const parametros = new URLSearchParams({
-                vig: fila.vigencia_gasto,
-                sec: fila.seccion,
-                cuenta,
-                fuente: fila.fuente,
-                medio: fila.medio_pago,
-                fechaIni: fechaLegacy(this.objGenerado.fecha_inicial),
-                fechaFin: fechaLegacy(this.objGenerado.fecha_final),
+                fecha_inicial: this.objGenerado.fecha_inicial,
+                fecha_final: this.objGenerado.fecha_final,
+                rubro: rubro.join("-"),
+                tipo: inversion ? "proyecto_bpin" : "rubro_gasto",
             });
-            window.open(url("ccp-auxiliarGastosCuenta.php?" + parametros.toString()), "_blank");
+            window.open(url("presupuesto/reportes/auxiliar/gastos?" + parametros.toString()), "_blank");
         },
 
-        /** Doble clic en un valor de ejecución: ccp-auxiliarporcomprobante.php con la dependencia, el medio y la vigencia del rubro. */
+        /** Doble clic en un valor de ejecución: el auxiliar por comprobante con la dependencia, el medio y la vigencia del rubro. */
         auxiliarComprobantes(fila, tipo) {
             if (fila.tipo != "C" || !this.objGenerado) {
                 return;
@@ -236,9 +236,9 @@ const app = {
                 fuente: fila.fuente,
                 bpim_inv: fila.clase == "inversion" ? fila.bpim : "",
                 programatico_inv: fila.clase == "inversion" ? fila.programatico : "",
-                cuenta_f: fila.clase == "inversion" ? "" : fila.cuenta,
+                cuenta_f: fila.clase == "inversion" ? "2.3" : fila.cuenta,
             });
-            window.open(url("ccp-auxiliarporcomprobante.php?" + parametros.toString()), "_blank");
+            window.open(url("presupuesto/reportes/auxiliar/comprobantes?" + parametros.toString()), "_blank");
         },
 
         exportar(formatoArchivo) {

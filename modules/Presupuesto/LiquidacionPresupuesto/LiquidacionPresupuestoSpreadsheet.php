@@ -51,6 +51,7 @@ final readonly class LiquidacionPresupuestoSpreadsheet
                 fn (array $fila): array => ListingSpreadsheet::row(
                     $fila['tipo'] === LiquidacionPresupuesto::BASE ? [trim($fila['rubro'].' - '.$fila['nombre'], ' -')] : [$fila['rubro'], $fila['nombre'], $fila['ingresos'], $fila['gastos']],
                     $kinds[$fila['tipo']],
+                    [1 => $fila['profundidad']],
                 ),
                 $this->liquidacion->filas(),
             ),

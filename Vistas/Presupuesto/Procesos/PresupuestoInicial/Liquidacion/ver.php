@@ -192,7 +192,7 @@ headerAdmin($data);
                         </template>
                         <template v-else>
                             <td class="text-nowrap">{{ fila.rubro }}</td>
-                            <td>{{ fila.nombre }}</td>
+                            <td :style="{ paddingLeft: (0.5 + (fila.profundidad ?? 0) * 0.9) + 'rem' }">{{ fila.nombre }}</td>
                             <td class="text-right text-nowrap">{{ fila.ingresos === null ? '' : '$' + formato(fila.ingresos) }}</td>
                             <td class="text-right text-nowrap">{{ fila.gastos === null ? '' : '$' + formato(fila.gastos) }}</td>
                         </template>

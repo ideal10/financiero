@@ -48,9 +48,11 @@ permisos. Pide permiso `r` de esa opción (la legacy no pedía ninguno). El bot�
    - Cada rubro muestra el código y el nombre de la fuente, en columnas
      separadas, como el Excel.
    - Los mayores van en negrilla.
-   - Doble clic en el código de un rubro abre `ccp-auxiliarGastosCuenta.php`.
-   - Doble clic en disponibilidad, compromisos, obligaciones o pagos abre
-     `ccp-auxiliarporcomprobante.php`.
+   - Doble clic en el código de un rubro abre el [auxiliar por cuenta de
+     gastos](auxiliar-presupuestal.md) de ese rubro.
+   - Doble clic en disponibilidad, compromisos, obligaciones o pagos abre el
+     [auxiliar por comprobante](auxiliar-comprobantes.md); en una fila de
+     inversión, con la cuenta 2.3.
    - Al pie van los tres totales de la legacy: gastos, funcionamiento y
      servicio de la deuda, e inversión.
 5. **PDF** (nuevo; la legacy no tenía) y **Excel**, de lo último generado.

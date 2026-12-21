@@ -3841,14 +3841,14 @@
 						"llave"=>"secciones.legacy.10",
 						"nombre"=>"Libros presupuestales",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"opciones"=>[
 							[
 								"llave"=>"opciones.legacy.359",
 								"nombre"=>"Auxiliar certificados de disponibilidades presupuestal",
 								"comando"=>"PRAA",
 								"orden"=>1,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"ccp-informeCDP",
 							],
 							[
@@ -3856,7 +3856,7 @@
 								"nombre"=>"Auxiliar registros presupuestales",
 								"comando"=>"PRAB",
 								"orden"=>2,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"ccp-informeRP",
 							],
 						],
@@ -4056,7 +4056,7 @@
 						"nombre"=>"Desbloquear Actos Admin",
 						"comando"=>"PHA",
 						"orden"=>1,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-desbacuerdos",
 					],
 					[
@@ -4064,7 +4064,7 @@
 						"nombre"=>"Tipo de Norma Cuentas",
 						"comando"=>"PHB",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-normasbuscar",
 					],
 					[
@@ -4096,7 +4096,7 @@
 						"nombre"=>"Normas Ingresos",
 						"comando"=>"PHF",
 						"orden"=>6,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-cuentasingresostiponorma",
 					],
 					[

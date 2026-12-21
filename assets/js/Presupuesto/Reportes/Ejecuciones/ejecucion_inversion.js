@@ -7,7 +7,7 @@
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/reportes/ejecuciones/inversion/");
 
-/** Las columnas de valores; `comprobante` es el tipo que abre ccp-auxiliarporcomprobante.php con doble clic. */
+/** Las columnas de valores; `comprobante` es el tipo que abre el auxiliar por comprobante con doble clic. */
 const COLUMNAS = [
     { clave: "inicial", nombre: "Inicial" },
     { clave: "adicion", nombre: "Adición" },
@@ -289,24 +289,21 @@ const app = {
             this.blnGenerado = true;
         },
 
-        /** Doble clic en un proyecto: ccp-auxiliarGastosCuenta.php, con la llave de inversión de la legacy. */
+        /** Doble clic en un proyecto: el auxiliar por cuenta de gastos del proyecto (ver docs/es/auxiliar-presupuestal.md). */
         auxiliarRubro(fila) {
             if (!this.esProyecto(fila) || !this.objGenerado) {
                 return;
             }
             const parametros = new URLSearchParams({
-                vig: fila.vigencia_gasto,
-                sec: fila.seccion,
-                cuenta: [fila.programatico, fila.bpim, fila.fuente, fila.seccion, fila.vigencia_gasto, fila.medio_pago].join("-"),
-                fuente: fila.fuente,
-                medio: fila.medio_pago,
-                fechaIni: fechaLegacy(this.objGenerado.fecha_inicial),
-                fechaFin: fechaLegacy(this.objGenerado.fecha_final),
+                fecha_inicial: this.objGenerado.fecha_inicial,
+                fecha_final: this.objGenerado.fecha_final,
+                rubro: [fila.programatico, fila.bpim, fila.fuente, fila.seccion, fila.vigencia_gasto, fila.medio_pago].join("-"),
+                tipo: "proyecto_bpin",
             });
-            window.open(url("ccp-auxiliarGastosCuenta.php?" + parametros.toString()), "_blank");
+            window.open(url("presupuesto/reportes/auxiliar/gastos?" + parametros.toString()), "_blank");
         },
 
-        /** Doble clic en un valor de ejecución de un proyecto: ccp-auxiliarporcomprobante.php con la dependencia, el medio y la vigencia de la fila. */
+        /** Doble clic en un valor de ejecución de un proyecto: el auxiliar por comprobante con la dependencia, el medio y la vigencia de la fila. */
         auxiliarComprobantes(fila, tipo) {
             if (!this.esProyecto(fila) || !this.objGenerado) {
                 return;
@@ -322,9 +319,9 @@ const app = {
                 fuente: fila.fuente,
                 bpim_inv: fila.bpim,
                 programatico_inv: fila.programatico,
-                cuenta_f: "",
+                cuenta_f: "2.3",
             });
-            window.open(url("ccp-auxiliarporcomprobante.php?" + parametros.toString()), "_blank");
+            window.open(url("presupuesto/reportes/auxiliar/comprobantes?" + parametros.toString()), "_blank");
         },
 
         exportar(formatoArchivo) {
