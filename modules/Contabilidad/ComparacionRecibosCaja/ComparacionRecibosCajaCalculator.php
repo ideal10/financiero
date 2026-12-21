@@ -35,7 +35,7 @@ use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
  * as the server groups them. What the screen prints (value, debit and
  * difference) is rounded to whole pesos. The status (see
  * ComparacionRecibosCajaStatus) and the legacy quirks (see
- * docs/es/comparar-recibos-caja-contabilidad.md) are kept; each has its own
+ * docs/es/contabilidad/comparar-recibos-caja-contabilidad.md) are kept; each has its own
  * test.
  */
 final class ComparacionRecibosCajaCalculator

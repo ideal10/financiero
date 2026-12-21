@@ -33,7 +33,7 @@ use Throwable;
  *   row with the reason; the lines and budget rows stay, as the budget
  *   reports skip annulled notes through the header.
  *
- * Fixed on purpose (docs/es/notas-bancarias.md): the number was taken when
+ * Fixed on purpose (docs/es/tesoreria/notas-bancarias.md): the number was taken when
  * the page opened and a second user saving at the same time replaced the
  * first note; the server trusted every account, third party and value the
  * browser sent, joined with commas (a comma in a bank name shifted them);

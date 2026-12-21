@@ -2,7 +2,7 @@
  * Presupuesto > Actos administrativos > Crear: guarda un acto con su
  * documento por medio de
  * app/Http/Controllers/Presupuesto/Procesos/ActoAdministrativo/ActoAdministrativoController.php
- * (ver docs/es/acto-administrativo.md) y abre su vista.
+ * (ver docs/es/presupuesto/acto-administrativo.md) y abre su vista.
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import { actoParaServidor, alerta, formatNumber, formularioMixin, post, urlBase } from "./acto_administrativo_comun.js";

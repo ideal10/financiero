@@ -25,7 +25,7 @@ use Throwable;
  * de ingresos de un rango de fechas, por rubro y fuente con el desglose por
  * CPC, de las bases de la red que entran al reporte CUIPO, con PDF y Excel.
  * Reemplaza ccp-ejecuPresuIngresos.php, que ahora redirige aquí y sigue
- * siendo la opción del menú con sus permisos (ver docs/es/ejecucion-ingresos.md).
+ * siendo la opción del menú con sus permisos (ver docs/es/presupuesto/ejecucion-ingresos.md).
  */
 final class EjecucionIngresosGeneralController extends Controller
 {

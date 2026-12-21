@@ -47,7 +47,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * de Presupuesto de App\Http\Controllers\Presupuesto\Procesos\ModificacionesController,
  * que sigue atendiendo las modificaciones al proyecto de Planeación. La
  * lógica está en Modules\Presupuesto\Modificaciones (ver
- * docs/es/modificacion-presupuestal.md).
+ * docs/es/presupuesto/modificacion-presupuestal.md).
  */
 class ModificacionPresupuestalController extends Controller
 {

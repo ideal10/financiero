@@ -28,7 +28,7 @@ use Modules\Contabilidad\TipoComprobanteCatalog;
  *
  * The rows come in the order the database reads the disbursements, as the
  * legacy query had no ORDER BY. The legacy quirks are kept (see
- * docs/es/comparar-banco-egreso.md); each has its own test.
+ * docs/es/contabilidad/comparar-banco-egreso.md); each has its own test.
  */
 final class ComparacionBancoEgresoCalculator
 {

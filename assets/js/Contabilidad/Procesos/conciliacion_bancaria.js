@@ -5,7 +5,7 @@
  * cont-conciliacionNuevo.php. Opened with ?cod=&fec=&fec1= (as the Informe
  * Conciliación and choosing an account leave it) it reconciles right away.
  * The screen keeps the legacy rules on purpose (see
- * docs/es/conciliacion-bancaria.md).
+ * docs/es/tesoreria/conciliacion-bancaria.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Contabilidad/Procesos/ConciliacionBancaria";

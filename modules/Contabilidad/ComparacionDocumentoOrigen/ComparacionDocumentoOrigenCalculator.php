@@ -18,7 +18,7 @@ use Modules\Contabilidad\LegacyNames;
  * `…nomina_egreso_Old.php` and `…nomina_egreso.php`): the movements of one
  * account, each voucher next to the vouchers of the document it comes from
  * or gives rise to (see ComparacionDocumentoOrigenSource and
- * docs/es/comparar-documento-origen.md).
+ * docs/es/contabilidad/comparar-documento-origen.md).
  *
  * The movements are the active vouchers' lines of the account dated between
  * both days, in the order of the legacy query: one row per voucher (grouped)

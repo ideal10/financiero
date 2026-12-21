@@ -10,8 +10,8 @@ comprobante contable (tipo 6, con el número del egreso). Reemplaza
 (`GirarChequesController`, `GirarChequesExportController`, `GirarChequesModel`,
 `functions_girar_cheques.js`), que se eliminaron.
 
-Ver también [comprobantes](comprobantes.md) y
-[migrar una pantalla](migrar-una-pantalla.md).
+Ver también [comprobantes](../contabilidad/comprobantes.md) y
+[migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

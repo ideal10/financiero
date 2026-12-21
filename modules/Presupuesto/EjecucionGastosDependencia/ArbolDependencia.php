@@ -27,7 +27,7 @@ use Modules\Presupuesto\Modificaciones\LineaModificacion;
  * Un rubro sin meta no toma la de su proyecto (la liquidación sí).
  *
  * Diferencias deliberadas, las mismas de la ejecución general (ver
- * docs/es/ejecucion-gastos-general.md): un rubro cuya cuenta o programático
+ * docs/es/presupuesto/ejecucion-gastos-general.md): un rubro cuya cuenta o programático
  * no está en el catálogo vigente igual sale (la legacy lo sumaba en los
  * totales pero no lo mostraba); las filas van en el orden del código.
  */

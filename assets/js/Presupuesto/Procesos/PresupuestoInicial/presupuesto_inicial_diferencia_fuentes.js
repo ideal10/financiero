@@ -2,7 +2,7 @@
  * Presupuesto > Captura de presupuesto inicial > Diferencia entre fuentes de
  * financiamiento. Los datos vienen del resumen de
  * app/Http/Controllers/Presupuesto/Procesos/PresupuestoInicial/PresupuestoInicialController.php
- * (ver docs/es/diferencia-fuentes.md).
+ * (ver docs/es/presupuesto/diferencia-fuentes.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 

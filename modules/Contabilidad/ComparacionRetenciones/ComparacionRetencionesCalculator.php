@@ -28,7 +28,7 @@ use Illuminate\Database\Query\Builder;
  *   withholdings, the disbursement's total minus the voucher's credit on the
  *   accounts starting with 1110, rounded to cents.
  *
- * The legacy quirks are kept (see docs/es/comparar-retenciones-contabilidad.md);
+ * The legacy quirks are kept (see docs/es/contabilidad/comparar-retenciones-contabilidad.md);
  * each has its own test.
  */
 final class ComparacionRetencionesCalculator

@@ -4,7 +4,7 @@
  * app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php, which reads and
  * saves it through Modules\Tesoreria\RecaudoPorClasificar\Identificacion like
  * the legacy teso-identificar.php pages. The screen keeps the legacy rules on
- * purpose (see docs/es/identificar-recaudo.md): the lines, the taxpayer, the
+ * purpose (see docs/es/tesoreria/identificar-recaudo.md): the lines, the taxpayer, the
  * cost center and the bank are those of the collection picked, and only the
  * date and the concept are typed.
  */

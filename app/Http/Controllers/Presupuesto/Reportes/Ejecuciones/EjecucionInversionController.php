@@ -25,7 +25,7 @@ use Throwable;
  * de inversión por sector, programa, subprograma, producto y programático,
  * con PDF y Excel. Reemplaza ccp-ejecucionpresupuestal-inv.php, que ahora
  * redirige aquí y sigue siendo la opción del menú con sus permisos (ver
- * docs/es/ejecucion-inversion.md).
+ * docs/es/presupuesto/ejecucion-inversion.md).
  */
 final class EjecucionInversionController extends Controller
 {

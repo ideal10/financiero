@@ -28,7 +28,7 @@ use Illuminate\Database\Query\JoinClause;
  * first query, so the second and third compared the dates against a value
  * the database cannot read as a date and never found a voucher. They run the
  * same way here. Every legacy quirk is kept (see
- * docs/es/comprobantes-descuadrados-centro-costo.md); each has its own test.
+ * docs/es/contabilidad/comprobantes-descuadrados-centro-costo.md); each has its own test.
  */
 final class ComprobantesDescuadradosCentroCostoCalculator
 {

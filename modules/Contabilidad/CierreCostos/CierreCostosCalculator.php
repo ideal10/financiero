@@ -12,7 +12,7 @@ use Modules\Contabilidad\LegacyNames;
 /**
  * Builds the two steps of the Cierre de Costos screen with the queries of
  * the legacy page (`cont-cierrecostos.php`), quirks included (see
- * docs/es/cierre-costos.md); each quirk has its own test.
+ * docs/es/contabilidad/cierre-costos.md); each quirk has its own test.
  *
  * Closing of the accounts (Generar and Cerrar Cuentas): for each parameter
  * row, in the order the table returns them, the active vouchers of the

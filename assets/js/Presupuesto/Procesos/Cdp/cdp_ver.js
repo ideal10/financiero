@@ -3,7 +3,7 @@
  * purpose and future years, and prints it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php, which
  * reads and saves it through Modules\Presupuesto\Cdp like the legacy
- * ccp-cdpVisualizar.php did (see docs/es/cdp-ver.md). The PDF is still
+ * ccp-cdpVisualizar.php did (see docs/es/presupuesto/cdp-ver.md). The PDF is still
  * printed by cdpPdf.php or ccp-cdpPdf.php, which get the fields the legacy
  * form posted: the saved CDP, not what is on screen.
  */

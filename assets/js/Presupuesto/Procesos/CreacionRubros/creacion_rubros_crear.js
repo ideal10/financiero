@@ -4,7 +4,7 @@
  * del gasto y medio de pago), muestra los que ya existen en la vigencia y
  * crea los nuevos. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/CreacionRubros/CreacionRubrosController.php
- * (ver docs/es/creacion-rubros.md).
+ * (ver docs/es/presupuesto/creacion-rubros.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 

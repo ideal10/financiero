@@ -28,7 +28,7 @@ use Modules\Contabilidad\TipoComprobanteCatalog;
  * (vouchers without account) and a line's cadastral code as the date
  * (annulled vouchers); here those columns show the voucher's date and
  * concept. The other quirks are kept (see
- * docs/es/comprobantes-sin-cuenta-anulados.md); each has its own test.
+ * docs/es/contabilidad/comprobantes-sin-cuenta-anulados.md); each has its own test.
  */
 final class InconsistenciasDetalleCalculator
 {

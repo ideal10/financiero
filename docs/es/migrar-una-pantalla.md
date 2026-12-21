@@ -25,7 +25,7 @@ dueño del código y cómo se prueba.
 - Anote cada rareza: orden sin `ORDER BY`, un semáforo que miente, exportaciones
   con campos ocultos, ramas inalcanzables. Decida cada una: **conservar** (por
   defecto), **corregir** (deliberado y por escrito) o **descartar** (inalcanzable).
-- Busque en `docs/es/` una guía del área y lea [comprobantes.md](comprobantes.md)
+- Busque en `docs/es/` una guía del área y lea [comprobantes.md](contabilidad/comprobantes.md)
   si escribe comprobantes.
 
 ## 2. Escribir el código de dominio en `modules/`
@@ -114,8 +114,8 @@ también registra la ruta en `routes/<modulo>.php`.
 
 ## 7. Documentar
 
-Agregue `docs/es/<pantalla>.md` en español, en el mismo pull request. Use
-[reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md) como
+Agregue `docs/es/<modulo>/<pantalla>.md` en español, en el mismo pull request. Use
+[reporte-recaudos-por-clasificar.md](tesoreria/reporte-recaudos-por-clasificar.md) como
 plantilla. Contiene:
 
 1. Qué hace (filtros, columnas, salidas, permiso).
@@ -150,5 +150,5 @@ un enlace.
 - [ ] Pruebas por clase y por rareza conservada; suite en verde
 - [ ] Equivalencia comprobada en copias de inquilinos y escrita en el commit
 - [ ] El menú apunta a la ruta nueva; páginas viejas y sus backends eliminados
-- [ ] `docs/es/<pantalla>.md` agregada; guías relacionadas enlazadas
+- [ ] `docs/es/<modulo>/<pantalla>.md` agregada; guías relacionadas enlazadas
 - [ ] Pint solo sobre las carpetas autocargadas (`composer lint`); commit convencional, en inglés, sin trailer de IA

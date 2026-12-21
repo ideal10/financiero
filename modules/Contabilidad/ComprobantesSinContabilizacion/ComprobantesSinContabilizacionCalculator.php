@@ -21,7 +21,7 @@ use Illuminate\Database\Query\Builder;
  *   returns a single row and the report lists one voucher at most: whichever
  *   the database reads first.
  *
- * The legacy quirks are kept (see docs/es/comprobantes-sin-contabilizacion.md);
+ * The legacy quirks are kept (see docs/es/contabilidad/comprobantes-sin-contabilizacion.md);
  * each has its own test.
  */
 final class ComprobantesSinContabilizacionCalculator

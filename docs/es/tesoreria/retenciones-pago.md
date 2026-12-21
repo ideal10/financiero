@@ -8,7 +8,7 @@ Reemplaza `teso-retencionesPagoBuscar.php`, `teso-retencionesPagoCrear.php`,
 `teso-retencionesPagoEditar.php` y `tesoreria/retenciones_pagos/`, que se
 eliminaron.
 
-Ver también [migrar una pantalla](migrar-una-pantalla.md).
+Ver también [migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

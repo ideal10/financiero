@@ -4,7 +4,7 @@
  * reverses an RP in full (401) or in part (402). The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpBasicoController.php,
  * which reads the CDP lines again when it saves and checks every rule (see
- * docs/es/rp-basico.md).
+ * docs/es/presupuesto/rp-basico.md).
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/basico/";

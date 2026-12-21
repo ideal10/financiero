@@ -4,7 +4,7 @@
  * app/Http/Controllers/Tesoreria/Recaudos/RecaudoTransferenciaSgrController.php,
  * which reads and saves it through Modules\Tesoreria\RecaudoTransferenciaSgr
  * as the legacy teso-*recaudotransferenciasgr.php pages did (see
- * docs/es/recaudo-transferencia-sgr.md).
+ * docs/es/tesoreria/recaudo-transferencia-sgr.md).
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 

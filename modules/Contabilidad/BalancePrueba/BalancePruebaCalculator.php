@@ -13,7 +13,7 @@ use mysqli;
  * Computes the trial balance (balance de prueba) exactly as the legacy
  * cont-balancepruebanicsp.php did, including its known quirks, which are
  * kept on purpose until accounting decides on them (see
- * docs/es/balance-prueba.md):
+ * docs/es/contabilidad/balance-prueba.md):
  *
  * - the opening balance is every opening voucher (type 102, or 7 when the
  *   entity has no type 102), whatever its date, plus the movements from

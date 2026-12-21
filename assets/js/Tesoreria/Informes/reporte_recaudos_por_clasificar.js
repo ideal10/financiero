@@ -3,7 +3,7 @@
  * from app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php,
  * which builds it with Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReport
  * like the legacy teso-reporteidentificados.php (see
- * docs/es/reporte-recaudos-por-clasificar.md). Without dates the report lists
+ * docs/es/tesoreria/reporte-recaudos-por-clasificar.md). Without dates the report lists
  * every collection, so it opens blank and waits for Buscar, as the legacy one.
  */
 const urlControlador = base_url + "/Tesoreria/Informes/ReporteRecaudosPorClasificar";

@@ -293,7 +293,7 @@ this area (`teso-predialver`, `teso-predialhistorico`, `teso-estadocuenta*`,
 still read gen-1 tables or AMS and are rewired before the drop. The income chart
 editors stay in financiero, as they configure accounting: they moved to
 `tesoreria/ingresos/predial/` (buscar, crear, editar;
-[es/ingresos-predial.md](es/ingresos-predial.md)). Their lines
+[es/ingresos-predial.md](es/tesoreria/ingresos-predial.md)). Their lines
 (`tesoingresos_predial_det`, latest `vigencia`) are what AMS's property tax
 receipts are posted with.
 

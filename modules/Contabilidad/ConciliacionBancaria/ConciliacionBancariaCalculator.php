@@ -22,7 +22,7 @@ use Illuminate\Database\Query\JoinClause;
  *   period.
  *
  * An account is listed only when its book balance or its movement is not
- * zero. The legacy quirks are kept (see docs/es/informe-conciliacion.md);
+ * zero. The legacy quirks are kept (see docs/es/tesoreria/informe-conciliacion.md);
  * each has its own test.
  */
 final class ConciliacionBancariaCalculator

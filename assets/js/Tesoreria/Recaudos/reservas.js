@@ -3,7 +3,7 @@
  * buscar (3). Ver edits an active collection when the user may write. The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/ReservasController.php, which
  * reads and saves it through Modules\Tesoreria\Reservas as the legacy
- * teso-*Reservas-ccpet.php pages did (see docs/es/reservas.md).
+ * teso-*Reservas-ccpet.php pages did (see docs/es/tesoreria/reservas.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/recaudos/reservas/";

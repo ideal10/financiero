@@ -172,7 +172,7 @@ Un script por endpoint: carga `vendor/autoload.php` y `comun.inc`, apaga
 `display_errors` para que los avisos legacy no dañen el cuerpo, llama
 `ams_require_inbound_token()`, valida la entrada (422 si es mala), llama clases de
 `modules/` y responde con `App\Http\JsonResponse::send()`. Los endpoints que escriben
-comprobantes exigen `user_document` (ver [comprobantes.md](comprobantes.md)).
+comprobantes exigen `user_document` (ver [comprobantes.md](contabilidad/comprobantes.md)).
 Impuesto predial e integración con AMS: [impuesto-predial.md](impuesto-predial.md),
 [modulos-ams.md](modulos-ams.md).
 

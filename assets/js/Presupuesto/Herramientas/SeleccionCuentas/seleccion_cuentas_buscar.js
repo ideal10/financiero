@@ -3,7 +3,7 @@
  * uso de la entidad: por dependencia, marca las cuentas de captura con las
  * que trabaja la entidad y edita sus cuentas auxiliares. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Herramientas/SeleccionCuentas/SeleccionCuentasController.php
- * (ver docs/es/seleccion-cuentas.md).
+ * (ver docs/es/presupuesto/seleccion-cuentas.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 

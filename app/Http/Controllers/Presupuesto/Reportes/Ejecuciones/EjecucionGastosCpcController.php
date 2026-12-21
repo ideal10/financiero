@@ -26,7 +26,7 @@ use Throwable;
  * de un rango de fechas, por rubro con el desglose por CPC, de las bases de
  * la red que entran al reporte CUIPO, con PDF y Excel. Reemplaza
  * ccp-ejecuPresuGastos.php, que ahora redirige aquí y sigue siendo la opción
- * del menú con sus permisos (ver docs/es/ejecucion-gastos-cpc.md).
+ * del menú con sus permisos (ver docs/es/presupuesto/ejecucion-gastos-cpc.md).
  */
 final class EjecucionGastosCpcController extends Controller
 {

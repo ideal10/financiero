@@ -27,7 +27,7 @@ use Modules\Contabilidad\LegacyNames;
  * (see ComparacionNominaSource): which documents, how the voucher is found and
  * how the value is added up.
  *
- * The legacy quirks are kept (see docs/es/comparar-nomina-contabilidad.md);
+ * The legacy quirks are kept (see docs/es/contabilidad/comparar-nomina-contabilidad.md);
  * each has its own test.
  */
 final class ComparacionNominaCalculator

@@ -4,7 +4,7 @@
  * app/Http/Controllers/Tesoreria/Pagos/DevolucionComisionController.php,
  * which reads and saves it through Modules\Tesoreria\DevolucionComision as
  * the legacy teso-devolucion-comision-*.php pages did (see
- * docs/es/devolucion-comision.md).
+ * docs/es/tesoreria/devolucion-comision.md).
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/pagos/devolucion-comision/";

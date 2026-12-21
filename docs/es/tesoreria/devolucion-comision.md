@@ -7,8 +7,8 @@ contable (tipo 49). Reemplaza `teso-devolucion-comision-crear.php`,
 `teso-devolucion-comision-buscar.php` y `teso-devolucion-comision-visualizar.php`,
 que se eliminaron.
 
-Ver también [comprobantes](comprobantes.md) y
-[migrar una pantalla](migrar-una-pantalla.md).
+Ver también [comprobantes](../contabilidad/comprobantes.md) y
+[migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

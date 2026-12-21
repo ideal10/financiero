@@ -22,7 +22,7 @@ use Illuminate\Database\QueryException;
  * Una tabla que la base no tiene no suma; si falta la tabla de la que sale
  * el tercero, el recaudo se lee sin tercero.
  *
- * Diferencias deliberadas (docs/es/auxiliar-presupuestal.md):
+ * Diferencias deliberadas (docs/es/presupuesto/auxiliar-presupuestal.md):
  * - una fila por documento (la legacy, una por línea);
  * - las reservas suman sus líneas del rubro (la legacy mostraba el valor de
  *   toda la reserva, y una sola por fuente y vigencia del gasto);

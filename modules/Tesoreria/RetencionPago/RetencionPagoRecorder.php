@@ -24,7 +24,7 @@ use Throwable;
  *   one); an empty concept is stored as -1;
  * - switching the state compares the code as a number (1 matches "01").
  *
- * Fixed on purpose (docs/es/retenciones-pago.md), each with a test:
+ * Fixed on purpose (docs/es/tesoreria/retenciones-pago.md), each with a test:
  * - the lines of a new withholding are stored under its code; the legacy
  *   model stored them under the table's `id`, so where both differed the
  *   new withholding showed no lines until it was edited;

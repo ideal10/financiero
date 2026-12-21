@@ -25,7 +25,7 @@ use Throwable;
  * presupuestal de gastos de un rango de fechas, de las bases de la red que
  * entran al reporte CUIPO, con PDF y Excel. Reemplaza
  * ccp-ejecucionpresupuestal-vue.php, que ahora redirige aquí y sigue siendo
- * la opción del menú con sus permisos (ver docs/es/ejecucion-gastos-general.md).
+ * la opción del menú con sus permisos (ver docs/es/presupuesto/ejecucion-gastos-general.md).
  */
 final class EjecucionGastosGeneralController extends Controller
 {

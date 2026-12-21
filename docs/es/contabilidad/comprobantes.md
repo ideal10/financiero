@@ -50,7 +50,7 @@ se escribe nada.
     refleja, edita, anula, borra ni cambia de banco hasta reabrir la
     conciliación. Cerrar y reabrir ponen y quitan la marca con
     `markReconciliationClosed()` y `clearReconciliationClosure()`; ver
-    [conciliacion-bancaria.md](conciliacion-bancaria.md).
+    [conciliacion-bancaria.md](../tesoreria/conciliacion-bancaria.md).
 
 Una prueba (`ComprobanteStoreIsTheOnlyWriterTest`) falla si algún archivo de
 `app/`, `modules/` o `api/` distinto de `ComprobanteStore.php` escribe en `comprobante_*`.
@@ -115,19 +115,19 @@ En Tesorería también pasan por la interfaz:
 | Archivo | Comprobante |
 |---|---|
 | `teso-editaconsignaciones.php` | Consignaciones (8) |
-| `teso-editaidentificar.php` (eliminado) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificacionAnnulment` (ver [identificar recaudo](identificar-recaudo.md)) |
-| `teso-editasinidentificar.php` (eliminado) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `RecaudoAnnulment` (ver [recaudo por clasificar](recaudo-por-clasificar.md)) |
+| `teso-editaidentificar.php` (eliminado) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificacionAnnulment` (ver [identificar recaudo](../tesoreria/identificar-recaudo.md)) |
+| `teso-editasinidentificar.php` (eliminado) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `RecaudoAnnulment` (ver [recaudo por clasificar](../tesoreria/recaudo-por-clasificar.md)) |
 | `teso-editarecaudotransferencia.php` | Recaudo por transferencia (14); antes escribía solo líneas, sin cabecera |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |
 | `teso-editapagoterceros.php`, `teso-editapagotercerosvigant.php`, `teso-pagoterceros-editar.php` | Pago a terceros (12 y 15) |
 | `teso-recibocajabancover.php` (eliminado) | Recibo de caja (5) |
-| `Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder` | Notas bancarias (9) (ver [notas bancarias](notas-bancarias.md)) |
+| `Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder` | Notas bancarias (9) (ver [notas bancarias](../tesoreria/notas-bancarias.md)) |
 | `Modelos/Tesoreria/Ica/RetencionesModel.php` | Retenciones ICA (43) |
 | `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | Reconocimiento de liquidaciones de predial (1) |
 | `Modelos/Tesoreria/Recaudos/LiquidacionesModel.php` | Liquidaciones de ingresos internos y transferencias (26 y 28); sin causación no queda comprobante |
 | `Modelos/Tesoreria/Recaudos/RecaudosModel.php` | Recaudos de ingresos internos y transferencias (25 y 14) |
-| `Modules\Tesoreria\DevolucionComision\DevolucionComisionRecorder` y `DevolucionComisionAnnulment` | Devolución de comisiones (49) (ver [devolución de comisión](devolucion-comision.md)) |
+| `Modules\Tesoreria\DevolucionComision\DevolucionComisionRecorder` y `DevolucionComisionAnnulment` | Devolución de comisiones (49) (ver [devolución de comisión](../tesoreria/devolucion-comision.md)) |
 
 En Contabilidad pasan por la interfaz todas las páginas de reflejar vivas
 (`cont-*-reflejar*.php`, `cont-reflejaractivo.php`,

@@ -13,7 +13,7 @@ use Modules\Contabilidad\BalancePrueba\Valor;
 /**
  * Computes the Libro mayor y balances exactly as the legacy
  * cont-mayorybalance.php did, including its quirks, which are kept on
- * purpose (see docs/es/libros-oficiales.md):
+ * purpose (see docs/es/contabilidad/libros-oficiales.md):
  *
  * - the month's movements leave out the voucher types 7, 100 to 104 and,
  *   without Cierre, 13; type 19 counts;

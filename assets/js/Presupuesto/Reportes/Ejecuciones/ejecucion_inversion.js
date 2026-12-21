@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Ejecución de inversión. Los datos, el PDF y el
  * Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Ejecuciones/EjecucionInversionController.php
- * (ver docs/es/ejecucion-inversion.md).
+ * (ver docs/es/presupuesto/ejecucion-inversion.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/reportes/ejecuciones/inversion/");
@@ -289,7 +289,7 @@ const app = {
             this.blnGenerado = true;
         },
 
-        /** Doble clic en un proyecto: el auxiliar por cuenta de gastos del proyecto (ver docs/es/auxiliar-presupuestal.md). */
+        /** Doble clic en un proyecto: el auxiliar por cuenta de gastos del proyecto (ver docs/es/presupuesto/auxiliar-presupuestal.md). */
         auxiliarRubro(fila) {
             if (!this.esProyecto(fila) || !this.objGenerado) {
                 return;

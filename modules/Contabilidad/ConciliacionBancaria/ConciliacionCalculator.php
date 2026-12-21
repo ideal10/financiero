@@ -23,7 +23,7 @@ use mysqli;
  *   and 103 (and 104 when the period starts after 2018-01-01), one row each,
  *   marked with the reconciliations saved (`conciliacion`).
  *
- * The legacy quirks are kept (see docs/es/conciliacion-bancaria.md); each has
+ * The legacy quirks are kept (see docs/es/tesoreria/conciliacion-bancaria.md); each has
  * its own test.
  */
 final class ConciliacionCalculator

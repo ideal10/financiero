@@ -2,7 +2,7 @@
  * Presupuesto > Captura de presupuesto inicial: el resumen de la vigencia y
  * los pasos para armar el presupuesto inicial. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/PresupuestoInicial/PresupuestoInicialController.php
- * (ver docs/es/presupuesto-inicial.md).
+ * (ver docs/es/presupuesto/presupuesto-inicial.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 

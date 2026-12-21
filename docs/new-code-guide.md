@@ -71,7 +71,7 @@ object, a report and its test.
    `Throwable` to hide a failure; to roll back, rethrow.
 7. **Writes**: one transaction per operation; if the caller already opened one on
    the same connection, join it. `comprobante_cab`/`comprobante_det` only through
-   `Modules\Contabilidad\Comprobante\ComprobanteStore` (see [es/comprobantes.md](es/comprobantes.md)).
+   `Modules\Contabilidad\Comprobante\ComprobanteStore` (see [es/comprobantes.md](es/contabilidad/comprobantes.md)).
 8. **Documentation in the class docblock** says what legacy page it reproduces and
    lists the legacy quirks it keeps on purpose, each with a test. PHPDoc on public
    methods with array shapes (`list<ReporteRow>`, `array{total: int}`); `@throws`

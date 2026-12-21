@@ -3,7 +3,7 @@
  * registration form, its scope items or warehouse articles, its files by
  * stage and, when editing, its PDF, minuta, start record and additions.
  * The data comes from RegistroContratoController (see
- * docs/es/registro-contrato.md). Replaces ccp-registroContratoCrear.php,
+ * docs/es/presupuesto/registro-contrato.md). Replaces ccp-registroContratoCrear.php,
  * ccp-registroContratoEditar.php and
  * presupuesto_ccpet/registroContrato/js/registro_functions.js.
  */

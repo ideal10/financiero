@@ -39,7 +39,7 @@ use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
  * blank sum is zero; the difference is not rounded; and the row colour comes
  * from the treasury status and that S/N (see ComparacionTesoreriaStatus).
  *
- * The legacy quirks are kept (see docs/es/comparar-tesoreria-contabilidad.md);
+ * The legacy quirks are kept (see docs/es/contabilidad/comparar-tesoreria-contabilidad.md);
  * each has its own test.
  */
 final class ComparacionTesoreriaCalculator

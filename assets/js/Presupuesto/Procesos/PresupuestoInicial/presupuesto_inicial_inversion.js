@@ -3,7 +3,7 @@
  * valor inicial de cada rubro de inversión del plan de desarrollo por
  * situación de fondos, con sus atributos CUIPO. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/PresupuestoInicial/InversionInicialController.php
- * (ver docs/es/presupuesto-inicial-inversion.md).
+ * (ver docs/es/presupuesto/presupuesto-inicial-inversion.md).
  */
 import { confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 

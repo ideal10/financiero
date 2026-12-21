@@ -68,7 +68,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    banco esos comprobantes ("El comprobante tiene movimientos en una
    conciliación bancaria cerrada…"). Todas las páginas vivas escriben por
    `ComprobanteStore`, así que ninguna se salta la marca ni la borra (ver
-   [comprobantes.md](comprobantes.md)). En Contabilidad › Procesos ›
+   [comprobantes.md](../contabilidad/comprobantes.md)). En Contabilidad › Procesos ›
    Comprobantes › Buscar, el aviso de arriba a la derecha muestra
    "Comprobante cerrado" en rojo (con la cuenta, el periodo y quién cerró la
    conciliación al pasar el mouse) o "Comprobante abierto" en verde, y un

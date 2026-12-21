@@ -29,7 +29,7 @@ use Modules\Presupuesto\LiquidacionPresupuesto\CierrePresupuestoInicial;
  *   se agrega con su sector, programa, subprograma y producto;
  * - un valor cero también se guarda.
  *
- * Diferencias deliberadas (en docs/es/presupuesto-inicial-inversion.md):
+ * Diferencias deliberadas (en docs/es/presupuesto/presupuesto-inicial-inversion.md):
  * - el rubro se busca otra vez en el plan (la legacy guardaba lo que
  *   enviaba el navegador): solo se guarda un proyecto, indicador, meta y
  *   fuente del plan de desarrollo en la vigencia;

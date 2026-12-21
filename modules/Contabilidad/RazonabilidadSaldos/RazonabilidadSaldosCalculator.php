@@ -33,7 +33,7 @@ use Illuminate\Database\QueryException;
  * characters and the amounts to PHP's 14 significant digits. On PHP 8 the
  * legacy loop stopped with a TypeError when it added up the dates; here they
  * are only checked for what the insert needed. Every other legacy quirk is
- * kept (see docs/es/razonabilidad-saldos-finales.md); each has its own test.
+ * kept (see docs/es/contabilidad/razonabilidad-saldos-finales.md); each has its own test.
  */
 final class RazonabilidadSaldosCalculator
 {

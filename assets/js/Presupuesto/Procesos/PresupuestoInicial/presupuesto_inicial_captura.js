@@ -3,7 +3,7 @@
  * gastos: el valor inicial de cada cuenta por fuente (en ingresos, con sus
  * atributos CUIPO). Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/PresupuestoInicial/ (ver
- * docs/es/presupuesto-inicial-captura.md).
+ * docs/es/presupuesto/presupuesto-inicial-captura.md).
  */
 import { confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 

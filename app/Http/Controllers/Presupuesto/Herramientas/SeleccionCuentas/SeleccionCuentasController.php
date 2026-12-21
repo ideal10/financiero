@@ -29,7 +29,7 @@ use Throwable;
  * marcadas. Las dos pantallas solo cambian de catálogo (catalogo()).
  * Reemplaza SeleccionCuentasGastosController, SeleccionCuentasIngresosController
  * y sus modelos; la lógica está en Modules\Presupuesto\SeleccionCuentas
- * (ver docs/es/seleccion-cuentas.md).
+ * (ver docs/es/presupuesto/seleccion-cuentas.md).
  */
 abstract class SeleccionCuentasController extends Controller
 {

@@ -162,7 +162,7 @@ One script per endpoint: load `vendor/autoload.php` and `comun.inc`, silence
 `display_errors` so legacy notices cannot corrupt the body, call
 `ams_require_inbound_token()`, validate input (422 on bad input), call
 `modules/` classes, answer with `App\Http\JsonResponse::send()`. Endpoints that
-write vouchers require `user_document` (see [es/comprobantes.md](es/comprobantes.md)).
+write vouchers require `user_document` (see [es/comprobantes.md](es/contabilidad/comprobantes.md)).
 Property tax and AMS integration: [property-tax.md](property-tax.md),
 [ams-modules.md](ams-modules.md).
 

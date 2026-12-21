@@ -40,7 +40,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController,
  * que sigue atendiendo los actos de Planeación (plan_acuerdos). La lógica
  * está en Modules\Presupuesto\ActoAdministrativo (ver
- * docs/es/acto-administrativo.md).
+ * docs/es/presupuesto/acto-administrativo.md).
  */
 class ActoAdministrativoController extends Controller
 {

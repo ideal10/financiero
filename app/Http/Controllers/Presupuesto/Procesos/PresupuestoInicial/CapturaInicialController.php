@@ -33,7 +33,7 @@ use Throwable;
  * catálogo (catalogo()); ingresos además guarda los atributos CUIPO.
  * Reemplaza IngresosInicialController, GastosInicialController y sus
  * modelos; la lógica está en Modules\Presupuesto\PresupuestoInicial (ver
- * docs/es/presupuesto-inicial-captura.md).
+ * docs/es/presupuesto/presupuesto-inicial-captura.md).
  */
 abstract class CapturaInicialController extends Controller
 {

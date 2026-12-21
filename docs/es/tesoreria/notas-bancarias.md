@@ -12,8 +12,8 @@ contable (tipo 9, con el número de la nota). Reemplaza
 `vue/tesoreria/teso-notasbancarias_new.php` con sus tres archivos `.js`, que se
 eliminaron.
 
-Ver también [comprobantes](comprobantes.md) y
-[migrar una pantalla](migrar-una-pantalla.md).
+Ver también [comprobantes](../contabilidad/comprobantes.md) y
+[migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

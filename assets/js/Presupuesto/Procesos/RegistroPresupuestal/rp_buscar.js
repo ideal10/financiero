@@ -3,7 +3,7 @@
  * one and exports it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php,
  * which reads it through Modules\Presupuesto\Rp like the legacy
- * ccp-rrp-buscar.php did (see docs/es/rp-buscar.md).
+ * ccp-rrp-buscar.php did (see docs/es/presupuesto/rp-buscar.md).
  */
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/";
 

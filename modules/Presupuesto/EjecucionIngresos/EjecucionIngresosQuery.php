@@ -30,7 +30,7 @@ use Modules\Presupuesto\Modificaciones\SeccionRed;
  * revisaba el error de la consulta; las líneas sin cuenta tampoco (la legacy
  * las leía pero no tenían dónde mostrarse ni sumaban en ningún mayor).
  *
- * Diferencias deliberadas (docs/es/ejecucion-ingresos.md): cada recaudo suma
+ * Diferencias deliberadas (docs/es/presupuesto/ejecucion-ingresos.md): cada recaudo suma
  * una vez en su rubro (la legacy recalculaba los rubros sin recaudo directo
  * con otra suma que contaba dos veces los recaudos de servicios públicos,
  * omitía los de bienes y servicios por una tabla mal escrita y repetía las

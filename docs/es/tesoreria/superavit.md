@@ -8,7 +8,7 @@ el superávit (`tesosuperavit`) y una línea por cada ingreso adicionado
 `teso-verSuperavit-ccpet.php` y `teso-superavitccpetexcel.php`, que se
 eliminaron.
 
-Ver también [migrar una pantalla](migrar-una-pantalla.md).
+Ver también [migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

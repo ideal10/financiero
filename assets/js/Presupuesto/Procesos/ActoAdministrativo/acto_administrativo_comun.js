@@ -3,7 +3,7 @@
  * administrativos: las llamadas al controlador
  * (app/Http/Controllers/Presupuesto/Procesos/ActoAdministrativo/ActoAdministrativoController.php),
  * los formatos de números y el formulario del acto, que usan Crear y Ver
- * (ver docs/es/acto-administrativo.md).
+ * (ver docs/es/presupuesto/acto-administrativo.md).
  */
 
 export const urlBase = base_url + "/presupuesto/procesos/acto-administrativo/";

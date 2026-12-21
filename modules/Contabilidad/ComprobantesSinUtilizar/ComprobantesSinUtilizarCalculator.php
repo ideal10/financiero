@@ -18,7 +18,7 @@ use Illuminate\Database\Connection;
  * from them, with the same result. The type is compared with the vouchers'
  * type as a number and named after the first active type with its code, as
  * the legacy queries did. The quirks are kept (see
- * docs/es/comprobantes-sin-utilizar.md); each has its own test.
+ * docs/es/contabilidad/comprobantes-sin-utilizar.md); each has its own test.
  */
 final class ComprobantesSinUtilizarCalculator
 {

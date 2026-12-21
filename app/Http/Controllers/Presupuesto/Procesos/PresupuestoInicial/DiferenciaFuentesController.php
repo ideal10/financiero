@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Presupuesto > Captura de presupuesto inicial > Diferencia entre fuentes de
  * financiamiento (el paso Revisar), con su PDF y su Excel. Reemplaza
  * cpp-diferenciaFuentes.php, que ahora redirige aquí (ver
- * docs/es/diferencia-fuentes.md). Usa los permisos de la captura de
+ * docs/es/presupuesto/diferencia-fuentes.md). Usa los permisos de la captura de
  * presupuesto inicial.
  */
 final class DiferenciaFuentesController extends Controller
