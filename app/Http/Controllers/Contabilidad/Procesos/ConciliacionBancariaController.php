@@ -23,7 +23,7 @@ use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Database;
 use App\Pdf\Issuer;
-use App\Storage;
+use Modules\Contabilidad\ConciliacionBancaria\ExtractoStorage;
 use App\Storage\Branding;
 use App\Storage\StorageException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -316,9 +316,8 @@ class ConciliacionBancariaController extends Controller
         }
         $this->refuseWhenClosed(Database::mysqli(), $this->input('cuenta'), $this->input('fecha_inicial'), $this->input('fecha_final'));
 
-        $domainCode = $_SESSION['codigo_dominio'] ?? null;
         try {
-            $file = basename(Storage::uploads()->storeUpload($_FILES['pdf_extracto'], $domainCode ? "/informacion/extractos/{$domainCode}/" : '/informacion/extractos/', overwrite: true));
+            $file = ExtractoStorage::current()->store($_FILES['pdf_extracto']);
         } catch (StorageException) {
             $file = '';
         }
@@ -410,15 +409,12 @@ class ConciliacionBancariaController extends Controller
     }
 
     /**
-     * Where the legacy screen linked an uploaded bank statement: under the
-     * session's domain code when there is one.
+     * The link to an uploaded bank statement, empty when it is not stored
+     * (the screen then shows "Sin extracto").
      */
     private function statementUrl(string $file): string
     {
-        $domainCode = $_SESSION['codigo_dominio'] ?? null;
-        $folder = $domainCode ? "informacion/extractos/{$domainCode}/" : 'informacion/extractos/'; // @storage-path
-
-        return Storage::uploads()->url($folder.basename($file));
+        return ExtractoStorage::current()->url($file) ?? '';
     }
 
     /**

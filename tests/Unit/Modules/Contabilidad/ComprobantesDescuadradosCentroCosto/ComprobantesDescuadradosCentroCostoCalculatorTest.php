@@ -161,12 +161,12 @@ final class ComprobantesDescuadradosCentroCostoCalculatorTest extends TestCase
 
     public function test_the_report_serializes_each_row_with_its_cost_center(): void
     {
-        $entry = new ComprobantesDescuadradosCentroCostoEntry(DescuadreCentroCosto::CostCenter, 'Recibo', '5', '2', '7', '2026-06-01', 'Abono', '03', 10.0, 0.0, 'cont-recibocaja-reflejar.php');
+        $entry = new ComprobantesDescuadradosCentroCostoEntry(DescuadreCentroCosto::CostCenter, 'Recibo', '5', '2', '7', '2026-06-01', 'Abono', '03', 10.0, 0.0, 'contabilidad/herramientas/reflejar/recibo-caja/ver');
 
         $this->assertSame(
             ['entries' => [[
                 'issue' => 'cost_center', 'voucher_type_name' => 'Recibo', 'voucher_type_code' => '5', 'voucher_category' => '2', 'voucher_number' => '7',
-                'date' => '2026-06-01', 'description' => 'Abono', 'cost_center' => '03', 'debit' => 10.0, 'credit' => 0.0, 'reflect_page' => 'cont-recibocaja-reflejar.php',
+                'date' => '2026-06-01', 'description' => 'Abono', 'cost_center' => '03', 'debit' => 10.0, 'credit' => 0.0, 'reflect_page' => 'contabilidad/herramientas/reflejar/recibo-caja/ver',
             ]], 'total_debits' => 10.0, 'total_credits' => 0.0],
             (new ComprobantesDescuadradosCentroCostoResult([$entry], 10.0, 0.0))->toArray(),
         );

@@ -195,3 +195,7 @@ No cambia lo que se calcula ni lo que se muestra. Cambia:
 - **Fechas inválidas:** se rechazan con un mensaje. Antes, una fecha mal
   digitada se consultaba como `--`.
 - **Agenda** no aparece, como en las demás pantallas nuevas.
+- **Extracto que no está guardado:** sale el ícono "Sin Extracto". Antes se
+  enlazaba igual y la descarga fallaba. El archivo se busca como lo dejó el
+  legacy (ver *Archivos de los extractos* en
+  [conciliacion-bancaria.md](conciliacion-bancaria.md)).
