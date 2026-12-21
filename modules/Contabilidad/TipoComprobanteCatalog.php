@@ -41,7 +41,7 @@ final class TipoComprobanteCatalog
         '3' => 'cont-industriaver-reflejar.php',
         '12' => 'cont-pagoterceros-reflejar.php',
         '14' => 'cont-recaudotransferencia-reflejar.php',
-        '28' => 'cont-recaudotransferencialiquidar-reflejar.php',
+        '28' => 'contabilidad/herramientas/liquidacion-transferencia/ver',
         '15' => 'cont-pagotercerosvigant-reflejar.php',
     ];
 

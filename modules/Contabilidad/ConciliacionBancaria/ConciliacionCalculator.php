@@ -31,11 +31,32 @@ final class ConciliacionCalculator
     /** A difference from 0 up to this many pesos counts as none (a negative one does not). */
     private const float TOLERANCE = 1.0;
 
+    /** Whether a voucher type matches two `tipo_comprobante` rows, once asked. */
+    private ?bool $voucherTypesRepeat = null;
+
     public function __construct(private readonly mysqli $entity)
     {
     }
 
     public function calculate(ConciliacionCriteria $criteria): ConciliacionWorksheet
+    {
+        return $this->work($criteria, withEntries: true);
+    }
+
+    /**
+     * The same balances, totals and difference as calculate(), without the
+     * vouchers (entries is empty): for the Informe conciliación, which only
+     * shows the difference. It skips what only the rows need (the voucher
+     * type and third party names, the reconciliation elsewhere that locks a
+     * switch) and reads the vouchers in the same order, so the totals add
+     * up exactly as on the screen.
+     */
+    public function summarize(ConciliacionCriteria $criteria): ConciliacionWorksheet
+    {
+        return $this->work($criteria, withEntries: false);
+    }
+
+    private function work(ConciliacionCriteria $criteria, bool $withEntries): ConciliacionWorksheet
     {
         $openingBalance = $this->openingBalance($criteria);
         $closingBalance = $this->periodMovement($criteria) + $openingBalance;
@@ -50,16 +71,16 @@ final class ConciliacionCalculator
             'SELECT id_comp, periodo1, periodo2 FROM conciliacion WHERE cuenta = ? AND periodo2 <= ?',
             [$criteria->account, $criteria->dateFrom],
         ));
-        $elsewhere = $this->firstByVoucher(Query::select(
+        $elsewhere = $withEntries ? $this->firstByVoucher(Query::select(
             $this->entity,
             'SELECT id_comp, periodo1, periodo2 FROM conciliacion WHERE cuenta = ? AND periodo2 NOT BETWEEN ? AND ?',
             [$criteria->account, substr($criteria->dateFrom, 0, 4).'-01-01', $criteria->dateTo],
-        ));
+        )) : [];
         $lastDayOfEndMonth = (new DateTimeImmutable($criteria->dateTo))->format('Y-m-t');
 
         $entries = [];
         $reconciledDebit = $reconciledCredit = $pendingDebit = $pendingCredit = $totalDebit = $totalCredit = 0.0;
-        foreach ($this->vouchers($criteria) as $row) {
+        foreach ($withEntries ? $this->vouchers($criteria) : $this->voucherTotals($criteria) as $row) {
             $entry = ConciliacionEntry::fromRow($row);
             $key = $entry->voucherKey;
             $isChecked = isset($current[$key]);
@@ -79,6 +100,9 @@ final class ConciliacionCalculator
             } else {
                 $pendingDebit += $entry->debit;
                 $pendingCredit += $entry->credit;
+            }
+            if (! $withEntries) {
+                continue;
             }
 
             $canToggle = $reconciledThrough !== '' && $lastDayOfEndMonth >= $reconciledThrough;
@@ -207,6 +231,63 @@ final class ConciliacionCalculator
               ORDER BY cab.fecha ASC, cab.tipo_comp ASC, cab.numerotipo ASC",
             [$criteria->account, $criteria->dateTo],
         );
+    }
+
+    /**
+     * What summarize() needs of vouchers(): the same vouchers, grouped and
+     * ordered the same way, with only the key, the date and the amounts.
+     *
+     * The third party join goes: `terceros.cedulanit` is unique, so it
+     * never repeats a line. The voucher type join goes too when no voucher
+     * type matches two `tipo_comprobante` rows (its `codigo` is unique in
+     * some entities only): then it repeats nothing either, and MariaDB can
+     * only run it as a block nested loop, the text code against the numeric
+     * type, which made this query most of the report's time. Without it the
+     * query starts from the account's lines (STRAIGHT_JOIN) instead of
+     * every voucher header in history. Each sum is then over the few lines
+     * of one voucher, so the join order does not change it beyond the last
+     * digits, which the cents rounding drops.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function voucherTotals(ConciliacionCriteria $criteria): array
+    {
+        $excludedTypes = $criteria->dateFrom > '2018-01-01' ? "'7', '102', '103', '104'" : "'7', '102', '103'";
+        $from = $this->voucherTypesRepeat()
+            ? 'comprobante_cab cab
+              INNER JOIN comprobante_det det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
+               LEFT JOIN tipo_comprobante tipo ON tipo.codigo = cab.tipo_comp'
+            : 'comprobante_det det
+              STRAIGHT_JOIN comprobante_cab cab ON cab.tipo_comp = det.tipo_comp AND cab.numerotipo = det.numerotipo';
+
+        return Query::select(
+            $this->entity,
+            "SELECT CONCAT(det.tipo_comp, ' ', det.numerotipo) AS id_comp_det, cab.fecha,
+                    COALESCE(SUM(det.valdebito), 0) AS debito, COALESCE(SUM(det.valcredito), 0) AS credito
+               FROM {$from}
+              WHERE det.cuenta = ? AND cab.estado = '1' AND cab.tipo_comp NOT IN ({$excludedTypes})
+                AND cab.fecha BETWEEN '' AND ?
+              GROUP BY det.tipo_comp, det.numerotipo
+              ORDER BY cab.fecha ASC, cab.tipo_comp ASC, cab.numerotipo ASC",
+            [$criteria->account, $criteria->dateTo],
+        );
+    }
+
+    /**
+     * Whether a voucher type in use matches more than one `tipo_comprobante`
+     * row, compared as vouchers() joins them; asked once per calculator.
+     */
+    private function voucherTypesRepeat(): bool
+    {
+        return $this->voucherTypesRepeat ??= Query::select(
+            $this->entity,
+            'SELECT used.tipo_comp
+               FROM (SELECT DISTINCT tipo_comp FROM comprobante_cab) AS used
+               JOIN tipo_comprobante tipo ON tipo.codigo = used.tipo_comp
+              GROUP BY used.tipo_comp
+             HAVING COUNT(*) > 1
+              LIMIT 1',
+        ) !== [];
     }
 
     /**

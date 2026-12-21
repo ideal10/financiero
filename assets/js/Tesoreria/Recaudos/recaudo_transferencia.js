@@ -391,7 +391,7 @@ const app = {
         /** The liquidation, in the screen that shows it: Tesorería's, or Contabilidad's under Reflejar. */
         verLiquidacion() {
             const numero = this.objRecaudo.settlement.number;
-            window.open(base_url + (this.isReflejar ? "/contabilidad/herramientas/reconocimiento-transferencia/ver/" : "/tesoreria/liquidaciones/transferencia/ver/") + numero, "_blank");
+            window.open(base_url + (this.isReflejar ? "/contabilidad/herramientas/liquidacion-transferencia/ver/" : "/tesoreria/liquidaciones/transferencia/ver/") + numero, "_blank");
         },
 
         pdf() {

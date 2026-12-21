@@ -66,6 +66,11 @@ final class TipoComprobanteCatalogTest extends TestCase
         $this->assertSame('cont-pagotercerosvigant-reflejar.php', TipoComprobanteCatalog::REFLECT_PAGES['15']);
     }
 
+    public function test_the_transfer_liquidation_reflects_in_its_new_screen(): void
+    {
+        $this->assertSame('contabilidad/herramientas/liquidacion-transferencia/ver', TipoComprobanteCatalog::REFLECT_PAGES['28']);
+    }
+
     private function connection(): Connection
     {
         $this->database();

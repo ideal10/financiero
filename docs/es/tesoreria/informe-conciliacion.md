@@ -7,9 +7,13 @@ dónde vive su código, cómo se comparó con la página legacy que reemplaza
 PDF `pdfreporteconciliacion.php`) y qué errores de lógica de esa página se
 conservan a propósito.
 
-La migración **no cambia la funcionalidad**: la pantalla muestra lo mismo que
+La migración **no cambió la funcionalidad**: la pantalla mostraba lo mismo que
 la página legacy, incluidos sus errores. Cada error conservado tiene su propia
-prueba, para que corregirlo sea una decisión explícita de contabilidad.
+prueba, para que corregirlo sea una decisión explícita de contabilidad. La
+primera decisión así (diciembre de 2026): el saldo extracto calculado y la
+diferencia ya no son los guardados al conciliar, sino los que muestra la
+conciliación al abrirla con doble clic (ver *Diferencia como en la
+conciliación*).
 
 ## Qué hace
 
@@ -20,8 +24,8 @@ Para cada cuenta auxiliar del plan (`cuentasnicsp`) que empieza por **1110**
 |---|---|
 | Cuenta contable, Banco | `cuentasnicsp.cuenta` y `nombre` |
 | Saldo extracto | `conciliacion_cab.extractobanc` de la conciliación del periodo, redondeado a centavos |
-| Saldo extracto calc | `conciliacion_cab.extractocalc` de esa conciliación (0 si no hay) |
-| Diferencia | \|saldo extracto − saldo extracto calc\|, redondeada a centavos; hasta $1 se muestra $0,00 |
+| Saldo extracto calc | el que calcula la conciliación de la cuenta para el periodo, hoy: saldo final en libros − débitos no conciliados + créditos no conciliados (0 si no hay conciliación) |
+| Diferencia | saldo extracto − saldo extracto calc, con signo, como en la conciliación; de $0 a $1 se muestra $0,00 (una negativa se muestra siempre) |
 | Saldo libros | débitos − créditos de la cuenta en los comprobantes activos hasta la fecha final, desde el principio |
 | Estado | ver abajo; la página legacy lo mostraba solo con el color de la fila y el título |
 | Extractos | el extracto subido para el periodo (`cont_extractos_conciliacion`, activo), para descargar |
@@ -33,8 +37,9 @@ periodo (débitos + créditos de los comprobantes activos del periodo).
 
 - **Sin Conciliar** (blanco): no hay conciliación guardada para exactamente
   ese periodo.
-- **En Proceso** (amarillo): hay conciliación y la diferencia pasa de $1.
-- **Conciliado** (gris): hay conciliación, la diferencia es de $1 o menos y el
+- **En Proceso** (amarillo): hay conciliación y queda diferencia (más de $1,
+  o cualquier diferencia negativa).
+- **Conciliado** (gris): hay conciliación, la diferencia es $0,00 y el
   saldo extracto no es cero; o los dos saldos del extracto y el saldo en
   libros son cero.
 - En cualquier otro caso con conciliación: **Sin Conciliar**.
@@ -69,7 +74,7 @@ página legacy no revisaba permisos.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Contabilidad/ConciliacionBancaria/`: `ConciliacionBancariaCalculator` (las consultas), `ConciliacionBancariaLine` (diferencia y estado), `ConciliacionBancariaStatus`, `ConciliacionBancariaCriteria`, `ConciliacionBancariaRequest`, `ConciliacionBancariaPdf`, `ConciliacionBancariaSpreadsheet` |
+| Dominio | `modules/Contabilidad/ConciliacionBancaria/`: `ConciliacionBancariaCalculator` (las consultas; la conciliación de cada cuenta la calcula `ConciliacionCalculator`, el de la pantalla de conciliación), `ConciliacionBancariaLine` (diferencia y estado), `ConciliacionBancariaStatus`, `ConciliacionBancariaCriteria`, `ConciliacionBancariaRequest`, `ConciliacionBancariaPdf`, `ConciliacionBancariaSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
 | Vista | `Vistas/Contabilidad/Reportes/InformeConciliacion/reporte.php` |
@@ -120,59 +125,88 @@ que contabilidad decida cuáles corregir.
 
 ### Estado y diferencia
 
-1. **Una diferencia de hasta $1 cuenta como ninguna y se muestra $0,00**: la
-   columna Diferencia no muestra la diferencia real cuando es de un peso o
-   menos, y la cuenta sale Conciliado.
-2. **"En Proceso" no tiene tope**: cualquier diferencia de más de $1 es "En
-   Proceso", sea de $2 o de $25 millones. La página tenía una segunda
-   condición idéntica para diferencias menores de $10.000, que no cambiaba
-   nada (parece que se pensó un tercer estado que nunca existió).
-3. **No se usa la diferencia guardada** (`conciliacion_cab.diferencia`): se
-   vuelve a calcular con los dos saldos del extracto, y solo el saldo
-   extracto se redondea a centavos (el calculado no).
+1. **Una diferencia de $0 a $1 cuenta como ninguna y se muestra $0,00**, como
+   en la conciliación; una negativa, aunque sea de centavos, se muestra y la
+   cuenta queda "En Proceso".
+2. **"En Proceso" no tiene tope**: cualquier diferencia es "En Proceso", sea
+   de $2 o de $25 millones. La página legacy tenía una segunda condición
+   idéntica para diferencias menores de $10.000, que no cambiaba nada
+   (parece que se pensó un tercer estado que nunca existió).
+3. **No se usan la diferencia ni el saldo calculado guardados**
+   (`conciliacion_cab.diferencia`, `extractocalc`): ver *Diferencia como en
+   la conciliación*.
 4. **Una conciliación con saldo extracto en cero queda "Sin Conciliar"** si el
    saldo en libros no es cero, o si el saldo extracto calculado no es
    exactamente cero (aunque la diferencia sea menor de $1), aunque la
    conciliación exista.
-5. **El estado no mira el saldo en libros de hoy**: "Conciliado" solo compara
-   los dos saldos guardados en la conciliación. Si después de conciliar se
-   registran o anulan comprobantes del periodo, la cuenta sigue saliendo
-   Conciliado.
 
 ### Periodo
 
-6. **La conciliación y el extracto se buscan por exactamente las dos fechas
+5. **La conciliación y el extracto se buscan por exactamente las dos fechas
    del filtro.** Con una fecha inicial que no es el día 1, o un periodo que
    no coincide con el guardado, ninguna cuenta encuentra su conciliación y
    todas salen "Sin Conciliar".
-7. **Solo se puede consultar un mes**: la fecha final siempre pasa a ser el
+6. **Solo se puede consultar un mes**: la fecha final siempre pasa a ser el
    último día del mes de la inicial.
-8. **Si hay dos conciliaciones o dos extractos** de la misma cuenta y periodo,
+7. **Si hay dos conciliaciones o dos extractos** de la misma cuenta y periodo,
    se toma el que la base lea primero (no hay `ORDER BY`). En las bases
    revisadas no hay duplicados.
 
 ### Cuentas y saldos
 
-9. **Solo entran las cuentas auxiliares que empiezan por 1110**; las
+8. **Solo entran las cuentas auxiliares que empiezan por 1110**; las
    inactivas también.
-10. **Una cuenta con conciliación pero sin saldo y sin movimiento no sale.**
-11. **El saldo en libros cuenta las líneas en cualquier estado**: solo se
+9. **Una cuenta con conciliación pero sin saldo y sin movimiento no sale.**
+10. **El saldo en libros cuenta las líneas en cualquier estado**: solo se
     excluyen los comprobantes anulados (`comprobante_cab.estado`), no las
     líneas anuladas (`comprobante_det.estado`).
 
 ### Doble clic y exportar
 
-12. **El doble clic usa las fechas que estén en el filtro**, no las de la
+11. **El doble clic usa las fechas que estén en el filtro**, no las de la
     búsqueda que se ve: si se cambió la fecha después de buscar, abre la
     conciliación de otro periodo.
-13. La página legacy armaba el PDF y el Excel con las filas que enviaba el
+12. La página legacy armaba el PDF y el Excel con las filas que enviaba el
     navegador, bajo las fechas del filtro aunque se hubieran cambiado después
     de buscar, y antes de buscar salían vacíos. Ahora se recalculan en el
     servidor con las fechas de la última búsqueda (ver abajo).
 
+## Diferencia como en la conciliación
+
+La página legacy (y esta pantalla hasta diciembre de 2026) tomaba el saldo
+extracto calculado guardado al conciliar (`conciliacion_cab.extractocalc`) y
+mostraba |saldo extracto − ese saldo|. Esa foto quedaba vieja: si después se
+registraban, anulaban o marcaban comprobantes, el informe seguía diciendo
+"Conciliado" mientras la conciliación, al abrirla con doble clic, mostraba
+otra diferencia.
+
+Ahora, para cada cuenta con conciliación guardada del periodo, el informe
+calcula la conciliación igual que la pantalla **Conciliación bancaria**
+(`ConciliacionCalculator`, las mismas fechas que abre el doble clic):
+
+- saldo extracto calc = saldo final en libros (sin los tipos 7 y 102) −
+  débitos no conciliados + créditos no conciliados;
+- diferencia = saldo extracto − saldo extracto calc, **con signo**; de $0 a $1
+  cuenta como cero, una negativa no.
+
+El informe usa `ConciliacionCalculator::summarize()`: los mismos saldos,
+totales y diferencia que `calculate()`, sin armar las filas de comprobantes
+(sin los nombres de tercero y tipo, ni la consulta que bloquea los switches).
+Lee los saldos en libros, los movimientos, las conciliaciones y los
+extractos de todas las cuentas en una consulta cada uno, no una por cuenta.
+Medido sobre las bases locales, con los mismos resultados fila por fila, el
+informe tarda entre 2,5 y 4 veces menos (aguas_castillo: de 10–16 s a 4 s;
+cubarral_alcal, noviembre de 2026: de 17,5 s a 7 s).
+
+Así la fila y la conciliación muestran siempre la misma diferencia, y el
+estado ("En Proceso" / "Conciliado") sigue los cambios hechos después de
+conciliar. El PDF y el Excel usan el mismo cálculo. El saldo en libros de la
+columna sigue siendo el de la página legacy (todos los tipos de
+comprobante), así que puede no ser igual al saldo final de la conciliación.
+
 ## Qué cambió respecto a la página legacy
 
-No cambia lo que se calcula ni lo que se muestra. Cambia:
+Además de la diferencia (ver arriba), cambia:
 
 - **Seguridad:** el SQL usa sentencias preparadas. Antes las fechas del
   formulario iban pegadas a la consulta.

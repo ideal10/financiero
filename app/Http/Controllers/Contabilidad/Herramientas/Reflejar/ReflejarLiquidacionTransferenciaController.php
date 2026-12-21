@@ -82,7 +82,9 @@ class ReflejarLiquidacionTransferenciaController extends Controller
         $this->requirePermission('r');
 
         $repository = $this->repository();
-        $number = (int) ($id !== '' ? $id : ($repository->latest() ?? 0));
+        // The voucher report links (TipoComprobanteCatalog::REFLECT_PAGES) pass ?consecutivo=.
+        $requested = $id !== '' ? $id : (string) ($_GET['consecutivo'] ?? '');
+        $number = (int) ($requested !== '' ? $requested : ($repository->latest() ?? 0));
         $settlement = $number > 0 ? $repository->find($number) : null;
         $data['botones'] = [
             'reflejar' => ['mostrar' => $settlement !== null && $settlement->status !== LiquidacionTransferencia::ANNULLED && $this->canReflect(), 'funcion' => 'reflejar()'],

@@ -6,18 +6,13 @@ namespace Modules\Contabilidad\ConciliacionBancaria;
 
 /**
  * One bank account (a 1110 detail account) on the Informe Conciliación
- * report: the bank statement balance and the calculated statement balance of
- * the period's reconciliation (`conciliacion_cab`), their difference, the
+ * report: the bank statement balance, the calculated statement balance and
+ * their difference as the period's reconciliation shows them, the
  * book balance up to the end of the period and the uploaded bank statement
  * file, if any.
  */
 final readonly class ConciliacionBancariaLine
 {
-    /**
-     * A difference up to this many pesos counts as none.
-     */
-    private const float TOLERANCE = 1.0;
-
     public function __construct(
         public string $account,
         public string $bankName,
@@ -31,45 +26,43 @@ final readonly class ConciliacionBancariaLine
     }
 
     /**
-     * Works the line out as the legacy screen did:
+     * Works the line out from the account's reconciliation as the
+     * Conciliación bancaria screen shows it on opening (the double click):
      *
-     * - the statement balance is rounded to cents; the calculated one is not;
-     * - the difference is their absolute difference, rounded to cents, and
-     *   counts as zero up to one peso;
-     * - with no reconciliation, the calculated balance shows zero and the
-     *   account is "Sin Conciliar";
-     * - with one, a difference over one peso is "En Proceso"; no difference
-     *   is "Conciliado" when the statement balance is not zero, or when the
+     * - the statement balance, the calculated one and the difference are the
+     *   worksheet's, worked out now from the vouchers and the ones checked,
+     *   so the difference keeps its sign and counts as zero only from 0 up to
+     *   one peso, like on that screen;
+     * - with no reconciliation, both balances and the difference show zero
+     *   and the account is "Sin Conciliar";
+     * - with one, any difference is "En Proceso"; no difference is
+     *   "Conciliado" when the statement balance is not zero, or when the
      *   calculated balance and the book balance are zero too; otherwise it
-     *   stays "Sin Conciliar".
+     *   stays "Sin Conciliar", as the legacy report did.
      *
-     * @param  float|null  $statementBalance  `conciliacion_cab.extractobanc`, null with no reconciliation
-     * @param  float|null  $calculatedBalance  `conciliacion_cab.extractocalc`, null with no reconciliation
+     * @param  ConciliacionWorksheet|null  $worksheet  the reconciliation of the period, null with none saved (`conciliacion_cab`)
      * @param  float  $bookBalance  the book balance up to the end of the period, rounded to cents
      */
     public static function compute(
         string $account,
         string $bankName,
-        ?float $statementBalance,
-        ?float $calculatedBalance,
+        ?ConciliacionWorksheet $worksheet,
         float $bookBalance,
         string $statementFile = '',
     ): self {
-        $hasReconciliation = $calculatedBalance !== null;
-        $statement = round($statementBalance ?? 0.0, 2);
-        $calculated = $calculatedBalance ?? 0.0;
-        $difference = abs(round($statement - $calculated, 2));
-        if ($difference <= self::TOLERANCE) {
-            $difference = 0.0;
+        if ($worksheet === null) {
+            return new self($account, $bankName, 0.0, 0.0, 0.0, $bookBalance, ConciliacionBancariaStatus::NotReconciled, $statementFile);
         }
 
+        $statement = $worksheet->statementBalance;
+        $calculated = round($worksheet->calculatedStatementBalance, 2);
+        $difference = round($worksheet->difference, 2);
+
         $status = ConciliacionBancariaStatus::NotReconciled;
-        if ($hasReconciliation) {
-            if ($difference > self::TOLERANCE) {
-                $status = ConciliacionBancariaStatus::InProgress;
-            } elseif ($statement != 0.0 || ($calculated == 0.0 && $bookBalance == 0.0)) {
-                $status = ConciliacionBancariaStatus::Reconciled;
-            }
+        if ($difference != 0.0) {
+            $status = ConciliacionBancariaStatus::InProgress;
+        } elseif ($statement != 0.0 || ($calculated == 0.0 && $bookBalance == 0.0)) {
+            $status = ConciliacionBancariaStatus::Reconciled;
         }
 
         return new self($account, $bankName, $statement, $calculated, $difference, $bookBalance, $status, $statementFile);
