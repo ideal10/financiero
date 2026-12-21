@@ -4,6 +4,7 @@
     require '../../funciones.inc';
     require 'funcionesccp.inc.php';
     require '../../Librerias/core/Helpers.php';
+    require_once '../../app/Presupuesto/ReversionCdpRpService.php';
 
     session_start();
 
@@ -69,8 +70,10 @@
         $cdps = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado != 'C'";
-        $res = mysqli_query($linkbd, $sqlr);
+        $stmt = mysqli_prepare($linkbd, "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = ? AND tipo_mov = '201' AND estado != 'C' AND estado != 'N'");
+        mysqli_stmt_bind_param($stmt, 's', $vigencia);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
             $valorCDP = generaSaldoCDPccpetBasico($row[0],$row[1],$fecha);
@@ -80,6 +83,7 @@
             }
 
         }
+        mysqli_stmt_close($stmt);
 
         $out['cdps'] = $cdps;
     }
@@ -392,11 +396,35 @@
             create_auditoria("Crear", $_POST["consecutivo"]);
 
         }else{
-            $estado = 'R';
-            $sqlr = "UPDATE ccpetrp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
-            mysqli_query($linkbd, $sqlr);
-
-            create_auditoria("Reversar", $_POST["consecutivo"]);
+            try {
+                $resultadoRev = \App\Presupuesto\ReversionCdpRpService::reversarRp($linkbd, [
+                    'vigencia' => $_POST['vigencia'] ?? '',
+                    'consecutivo' => $_POST['consecutivo'] ?? 0,
+                    'cdp' => $_POST['cdp'] ?? 0,
+                    'fecha' => $_POST['fecha'] ?? '',
+                    'tercero' => $_POST['tercero'] ?? '',
+                    'contrato' => $_POST['contrato'] ?? '',
+                    'objeto' => $_POST['objeto'] ?? '',
+                    'banco' => $_POST['banco'] ?? '',
+                    'totalRp' => $_POST['totalRp'] ?? 0,
+                    'tipoDeMovimiento' => $_POST['tipoDeMovimiento'] ?? '',
+                    'cdpNomina' => $_POST['cdpNomina'] ?? '',
+                    'detallesRp' => $_POST['detallesRp'] ?? [],
+                    'valorRev' => $_POST['valorRev'] ?? [],
+                    'user' => $user,
+                ]);
+                create_auditoria("Reversar", (int) $_POST["consecutivo"]);
+                $out['insertaBien'] = true;
+                $out['cdpLiberado'] = $resultadoRev['cdp_liberado'];
+            } catch (\Throwable $e) {
+                error_log("Error al reversar RP: " . $e->getMessage());
+                $out['error'] = true;
+                $out['msg'] = $e->getMessage();
+                $out['insertaBien'] = false;
+            }
+            header("Content-type: application/json");
+            echo json_encode($out);
+            die();
         }
 
         
