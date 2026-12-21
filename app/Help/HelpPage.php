@@ -36,6 +36,9 @@ final readonly class HelpPage
     /** Articles a module's card lists on the start page; the rest are a link away. */
     public const int PREVIEW_SIZE = 5;
 
+    /** Articles the top bar's help panel lists; the rest are in Ayuda. */
+    public const int QUICK_HELP_SIZE = 6;
+
     /** Shortest term the help API searches for. */
     private const int MIN_TERM_LENGTH = 2;
 
@@ -102,6 +105,44 @@ final readonly class HelpPage
                 $helpModuleId !== null => $this->moduleUrl($helpModuleId),
                 default => $this->homeUrl(),
             },
+        ];
+    }
+
+    /**
+     * The help the top bar's "?" opens on a page of a financiero module: the
+     * articles of the help module that documents it, with a link to that
+     * module in Ayuda. A page outside a module, or of a module without help,
+     * gets the general help (the modules of no financiero module) and a link
+     * to Ayuda's start page.
+     *
+     * @param  list<int>  $moduleIds  financiero modules the user can open
+     * @param  int|null  $financieroModuleId  the module of the page, null outside one
+     * @return array{title: string, articles: list<array{title: string, url: string}>, url: string}
+     *
+     * @throws \App\Ideal10\Ideal10ApiUnavailable when ideal-10.com's API can't be read
+     */
+    public function quickHelp(array $moduleIds, ?int $financieroModuleId): array
+    {
+        $modules = $this->help->modules($moduleIds);
+        $module = $financieroModuleId === null ? null : array_find(
+            $modules,
+            static fn (array $candidate): bool => $candidate['financieroModuleId'] === $financieroModuleId && $candidate['articles'] !== []
+        );
+
+        $articles = $module !== null
+            ? $module['articles']
+            : array_merge(...array_map(
+                static fn (array $general): array => $general['articles'],
+                array_values(array_filter($modules, static fn (array $candidate): bool => $candidate['financieroModuleId'] === null))
+            ));
+
+        return [
+            'title' => $module !== null ? 'Ayuda de ' . $module['name'] : 'Ayuda general',
+            'articles' => array_map(
+                fn (array $article): array => ['title' => $article['title'], 'url' => $this->articleUrl($article['slug'])],
+                array_slice($articles, 0, self::QUICK_HELP_SIZE)
+            ),
+            'url' => $module !== null ? $this->moduleUrl($module['id']) : $this->homeUrl(),
         ];
     }
 

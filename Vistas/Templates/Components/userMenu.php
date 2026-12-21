@@ -1,9 +1,9 @@
 <?php
 /**
  * The list of the user menu that opens from the photo in the header, shared
- * by the Vue screens (infoPerfil() in Librerias/core/Helpers.php), the legacy
- * pages of the new interface (Vistas/Templates/legacyHeader.php) and the old
- * legacy header (cuadro_titulos() in funciones.inc).
+ * by the top bar of the new interface (Vistas/Templates/Components/topBar.php,
+ * for the Vue screens and the legacy pages) and the old legacy header
+ * (cuadro_titulos() in funciones.inc).
  *
  * It starts with when the session started, as a muted note, then the
  * actions: every row is clickable as a whole and has the same font size.

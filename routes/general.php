@@ -8,6 +8,7 @@ use App\Http\Controllers\General\PublicacionesController;
 use Illuminate\Support\Facades\Route;
 
 Route::any('principal/inicio', [InicioController::class, 'inicio']);
+Route::get('principal/ayuda-rapida', [AyudaController::class, 'rapida']);
 Route::any('principal/ayuda/{slugUrl?}', [AyudaController::class, 'index']);
 Route::any('principal/publicaciones/{fuente?}/{publicacion?}', [PublicacionesController::class, 'index']);
 Route::any('auth/login', [LoginController::class, 'login']);

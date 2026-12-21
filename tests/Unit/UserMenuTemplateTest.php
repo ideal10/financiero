@@ -94,8 +94,9 @@ final class UserMenuTemplateTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        $this->assertStringContainsString("require dirname(__DIR__, 2).'/Vistas/Templates/Components/userMenu.php';", (string) file_get_contents($root.'/Librerias/core/Helpers.php'));
-        $this->assertStringContainsString("require __DIR__.'/Components/userMenu.php';", (string) file_get_contents($root.'/Vistas/Templates/legacyHeader.php'));
+        $this->assertStringContainsString("require __DIR__.'/userMenu.php';", (string) file_get_contents($root.'/Vistas/Templates/Components/topBar.php'));
+        $this->assertStringContainsString("require __DIR__.'/Components/topBar.php';", (string) file_get_contents($root.'/Vistas/Templates/headerAdmin.php'));
+        $this->assertStringContainsString("require __DIR__.'/Components/topBar.php';", (string) file_get_contents($root.'/Vistas/Templates/legacyHeader.php'));
         $this->assertStringContainsString("require __DIR__.'/Vistas/Templates/Components/userMenu.php';", (string) file_get_contents($root.'/funciones.inc'));
     }
 }

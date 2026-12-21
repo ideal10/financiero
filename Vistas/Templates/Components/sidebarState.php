@@ -15,7 +15,9 @@
  *
  * Finally it opens the group and section of the option the page belongs to
  * and highlights it; a menu that is a direct link (Predial) is highlighted
- * itself. The page is that option when their URLs match, or when
+ * itself. The names of that group, section and option are left in
+ * window.menuSidebarTrail for the top bar (Components/topBar.php), which is
+ * printed after the sidebar and shows them after the module title. The page is that option when their URLs match, or when
  * the option's URL is the longest leading part of the page's path (a routed
  * ver/editar page under it). Otherwise it is looked up in what this tab
  * remembers (sessionStorage, since the PHP session is shared by every tab):
@@ -117,15 +119,23 @@
         }
         save();
 
+        const trail = [];
+        const label = function (element) {
+            const text = element ? (element.querySelector('span') || element).textContent : '';
+            return text.replace(/\s+/g, ' ').trim();
+        };
         if (current) {
             current.classList.add('is-current');
             current.setAttribute('aria-current', 'page');
             for (let node = current.parentElement; node && node !== sidebar; node = node.parentElement) {
                 if (node.classList.contains('dropdown-content-submenu')) {
                     node.classList.remove('d-none');
+                    trail.unshift(label(node.previousElementSibling));
                 }
             }
+            trail.push(label(current));
         }
+        window.menuSidebarTrail = trail.filter(function (name) { return name !== ''; });
 
         try {
             const saved = JSON.parse(sessionStorage.getItem(stateKey) || 'null');

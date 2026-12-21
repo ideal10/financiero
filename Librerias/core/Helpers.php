@@ -1078,44 +1078,6 @@
         ';
         echo $htmlNav;
 	}
-    function infoPerfil(){
-        $infoUser = '';
-        $userMenuUrl = URL;
-        ob_start();
-        require dirname(__DIR__, 2).'/Vistas/Templates/Components/userMenu.php';
-        $userMenu = ob_get_clean();
-
-        $htmlBtn = '
-            <div onclick="showDropdown(this)" class="me-3 cursor-pointer">
-                <img class="img-contain border-rounded" src="'.htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$_SESSION['info']['foto']) ?? media()."/img/".$_SESSION['info']['foto']).'" height="40">
-            </div>
-            <div class="d-none dropdown-content border border-radius bg-white">'.$userMenu.'</div>
-        ';
-
-        if(empty($_SESSION)){
-
-            $infoUser ='<p class="text-danger m-0 fw-normal">Se ha cerrado la sesion</p>';
-            $htmlBtn = '
-            <button type="button" onclick="window.location.href='.URL."'/auth/login'".'" class="btn btn-white d-flex justify-between align-items-center">
-                <span class="group-hover:text-white">Iniciar sesion</span>
-            </button>
-        ';
-        }
-
-        $html = '
-            <div class="me-3 ms-3">
-                <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
-                    <div class="d-flex flex-column justify-between text-right me-3">
-                        <h3 class="fs-3 fw-bold text-black-light m-0 ">'.ucwords((strtolower($_SESSION['usuario']))).'</h3>
-                        <p class="text-black-light m-0 ">Perfil '.ucwords((strtolower($_SESSION["perfil"]))).'</p>
-                        '.$infoUser.'
-                    </div>
-                    <div class="dropdown-container">'.$htmlBtn.'</div>
-                </div>
-            </div>
-        ';
-		echo $html;
-	}
     /**
      * Opens a voucher: its lines are added with setComprobanteDet() and the
      * whole voucher is written by guardarComprobante(), through
