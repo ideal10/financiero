@@ -1,4 +1,7 @@
 <?php headerAdmin($data); ?>
+<div class="d-flex align-items-center" style="margin: 4px 0;">
+    <estado-formulario modo="creacion" :cambios="hayCambios" style="margin-left: auto;"></estado-formulario>
+</div>
 <div class="d-flex">
     <div class="form-control w-25">
         <label class="form-label m-0" for="">Fecha<span class="text-danger fw-bolder">*</span></label>

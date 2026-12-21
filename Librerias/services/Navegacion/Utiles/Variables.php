@@ -1143,7 +1143,7 @@
 						"comando"=>"TBP",
 						"orden"=>13,
 						"estado"=>1,
-						"ruta"=>"teso-recaudotransferenciasgr",
+						"ruta"=>"tesoreria/recaudos/transferencia-sgr/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.104",
@@ -1159,7 +1159,7 @@
 						"comando"=>"TBK",
 						"orden"=>15,
 						"estado"=>1,
-						"ruta"=>"teso-reservas-ccpet",
+						"ruta"=>"tesoreria/recaudos/reservas/crear",
 					],
 					[
 						"llave"=>"opciones.ReversionIngresosInternos",

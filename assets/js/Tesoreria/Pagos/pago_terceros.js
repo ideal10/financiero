@@ -2,6 +2,7 @@ import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
 import { formatNumber, cleanFormatNumber, parseDecimal } from "../../utils/generales.js?v=1.0.1";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const app = {
     components: {
         "multiselect": Multiselect,
@@ -25,6 +26,8 @@ const app = {
 
         return {
             currentController: null,
+            intTipoPagina: 0,
+            strGuardado: "",
 
             isLoading: false,
             isModalTercero: false,
@@ -76,6 +79,8 @@ const app = {
 
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.intTipoPagina = Number(intPageVal);
+        protegerSalida(() => this.hayCambios);
         if (intPageVal == 2) {
             this.getDatos();
         } else if (intPageVal == 3) {
@@ -108,6 +113,7 @@ const app = {
                     if (objData.status) {
                         Swal.fire("Guardado", objData.msg, "success");
                         if(objData.id){
+                            permitirSalida();
                             setTimeout(function () {
                                 window.location.href = base_url + "/tesoreria/pagos/terceros/ver/" + objData.id;
                             }, 1500);
@@ -166,6 +172,7 @@ const app = {
                 this.objForm.ajustes = this.objForm.ajustes == 1 ? true : false;
                 this.arrMeses = objData.meses;
                 this.arrConsecutivos = objData.consecutivos;
+                this.strGuardado = this.huellaPago;
             } else {
                 window.location.href = base_url + "/tesoreria/pagos/terceros/ver/" + objData.consecutivo;
             }
@@ -306,7 +313,7 @@ const app = {
             tabsContent[tab - 1].classList.add("active")
         },
 
-        nextItem: function (type,tipo="") {
+        nextItem: async function (type,tipo="") {
             let id = this.objForm.consecutivo;
             let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
             if (type == "next" && this.arrConsecutivos[++index]) {
@@ -315,6 +322,11 @@ const app = {
                 id = this.arrConsecutivos[index--].id;
             }
 
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                this.objForm.consecutivo = this.$refs.intConsecutivo.value;
+                return;
+            }
+            permitirSalida();
             if(tipo == "contabilidad"){
                 window.location.href = base_url + '/contabilidad/herramientas/pago-recaudo-terceros/ver/' + id;
             }else{
@@ -369,6 +381,23 @@ const app = {
     },
 
     computed: {
+        /** Values the user can change when viewing a payment: date, bank account and third party. */
+        huellaPago: function () {
+            return huella({ fecha: this.objForm.fecha, banco: this.objForm.banco.cuenta_banco, tercero: this.objForm.tercero.cedulanit });
+        },
+
+        /**
+         * Create: a bank account, third party, concept or withholding was entered (the default dates do
+         * not count). View: differs from the last load. Search has nothing to lose.
+         */
+        hayCambios: function () {
+            const f = this.objForm;
+            if (this.intTipoPagina === 1) {
+                return String(f.banco.cuenta_banco || "").trim() !== "" || String(f.tercero.cedulanit || "").trim() !== "" || String(f.concepto || "").trim() !== "" || f.retenciones.length > 0 || f.ajustes;
+            }
+            return this.intTipoPagina === 2 && this.strGuardado !== "" && this.huellaPago !== this.strGuardado;
+        },
+
         filterRetenciones: function () {
             try {
                 const vueContext = this;
@@ -392,4 +421,5 @@ const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
 App.config.globalProperties.$parseDecimal = parseDecimal;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

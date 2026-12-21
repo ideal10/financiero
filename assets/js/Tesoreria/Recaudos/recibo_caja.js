@@ -9,6 +9,7 @@
  * the property tax incomes), Buscar needs the number or a date, and the PDF
  * is still the legacy teso-pdfrecaja01.php.
  */
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Tesoreria/Recaudos/ReciboCaja";
 const urlCrear = base_url + "/tesoreria/recaudos/recibos-caja/crear";
 const urlBuscar = base_url + "/tesoreria/recaudos/recibos-caja/buscar";
@@ -113,9 +114,16 @@ const app = {
             strTab: "recibo",
         };
     },
+    computed: {
+        /** Crear only: whether the user chose or typed something that leaving the page would lose (the date and the vigencia are defaults). */
+        hayCambios() {
+            return this.strTipo !== "" || this.strLiquidacion.trim() !== "" || this.strModo !== "" || this.objCuenta.numero.trim() !== "" || this.strConcepto.trim() !== "" || this.strNota.trim() !== "";
+        },
+    },
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
         if (pageType === 1) {
+            protegerSalida(() => this.hayCambios);
             this.getDatosIniciales();
         } else if (pageType === 2) {
             this.getDatos(this.$refs.intConsecutivo.value);
@@ -331,6 +339,7 @@ const app = {
             }
             // As on the legacy screen, a saved receipt opens in Ver.
             await Swal.fire({ icon: "success", title: objData.msg, text: "Recibo No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
+            permitirSalida();
             window.location.href = urlVer + objData.consecutivo;
         },
 
@@ -486,4 +495,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

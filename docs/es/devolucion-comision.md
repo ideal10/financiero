@@ -124,3 +124,7 @@ columnas de producción. Rarezas conservadas, cada una con su prueba:
 - Ver muestra la discriminación contable; Buscar tiene Excel.
 - Las listas de obligaciones y bancos salen ordenadas por número (antes, en el
   orden de la base).
+- Nuevo: aviso de cambios sin guardar en Crear. Una etiqueta sobre el título dice
+  "En creación" y se vuelve ámbar ("cambios sin guardar") en cuanto se escribe o
+  se elige algo que se perdería. El navegador pide confirmar antes de salir de
+  la página. El legacy no avisaba.

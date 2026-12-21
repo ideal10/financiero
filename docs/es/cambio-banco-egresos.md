@@ -191,6 +191,12 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   cuentas con su número.
 - **Navegación:** las flechas pasan al egreso anterior o siguiente que existe, no
   al número ±1. La búsqueda recuerda sus filtros al volver desde el ver.
+- **Aviso de cambios sin guardar:** en Ver, mientras el cambio de banco se puede
+  guardar, una etiqueta dice "En edición" y se vuelve ámbar ("cambios sin
+  guardar") cuando la forma de pago, la cuenta, la referencia o la causa difieren
+  de lo cargado. Las flechas y el número de egreso preguntan antes de descartar,
+  y el navegador pide confirmar antes de salir de la página (también en nómina).
+  El legacy no avisaba.
 - **Código muerto que no se trasladó:** el bloque comentado de anular, las
   funciones JS sin uso (`eliminar`, `agregardetalle`, `pdf` hacia
   `pdfegresocambio.php`, `despliegamodalm`…) y los campos ocultos que nadie leía.

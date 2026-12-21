@@ -15,9 +15,8 @@ Ver también [migrar una pantalla](migrar-una-pantalla.md).
 | Pantalla | URL | Permiso |
 |---|---|---|
 | Crear | `tesoreria/recaudos/superavit/crear` | `w` |
-| Buscar | `tesoreria/recaudos/superavit/buscar` | `r` (editar y anular: `w`) |
-| Ver | `tesoreria/recaudos/superavit/ver/{consecutivo}` | `r` |
-| Editar | `tesoreria/recaudos/superavit/editar/{consecutivo}` | `w` |
+| Buscar | `tesoreria/recaudos/superavit/buscar` | `r` |
+| Ver | `tesoreria/recaudos/superavit/ver/{consecutivo}` | `r` (editar y anular: `w`) |
 
 El permiso es el de la opción de menú `tesoreria/recaudos/superavit/crear`
 (antes `teso-superavit-ccpet`; mientras una base no haya sincronizado el menú,
@@ -29,12 +28,15 @@ el controlador usa la clave vieja).
   acuerdo se propone su vigencia. Al guardar abre Ver.
 - **Buscar**: como la legacy, no lista nada hasta buscar. Filtra por
   consecutivo, ID del acuerdo y fechas (por defecto, del 1 de enero del año a
-  hoy); de 10 en 10 o todos. Desde cada fila se
-  edita o se anula. Exporta a Excel todos los superávit que encuentra el filtro.
+  hoy); de 10 en 10 o todos. Doble clic en una fila abre Ver. Exporta a Excel
+  todos los superávit que encuentra el filtro.
 - **Ver**: los datos, el acuerdo, los ingresos con su total, flechas al anterior
-  y al siguiente, el botón Editar (si está activo y hay permiso) y el PDF.
-- **Editar** (nueva): fecha, concepto y valor de cada línea de un superávit
-  activo. El acuerdo y la vigencia no se editan.
+  y al siguiente y el PDF. Si el superávit está activo y hay permiso de
+  escritura, la misma pantalla edita la fecha, el concepto y el valor de cada
+  línea (Guardar) y anula (Anular, en la barra); el acuerdo y la vigencia no se
+  editan. Un superávit anulado o sin permiso se ve de solo lectura.
+  La pantalla no se desplaza: solo la tabla de ingresos, con el total fijo
+  abajo; la pestaña bajo la cabecera la recoge para ver la tabla completa.
 
 ## Reglas
 
@@ -110,7 +112,7 @@ conservadas, cada una con su prueba:
 
 ## Diferencias con la pantalla legacy
 
-- Editar, la auditoría y el PDF son nuevos.
+- Editar (en Ver), la auditoría y el PDF son nuevos.
 - Buscar y Ver piden permiso de lectura; editar y anular, escritura (las páginas
   legacy no revisaban permisos fuera de Crear).
 - El consecutivo se toma al guardar, con bloqueo (antes, al abrir la página: dos
@@ -120,10 +122,16 @@ conservadas, cada una con su prueba:
 - Un concepto con comas o comillas se guarda completo (antes se cortaba en la
   primera coma o fallaba el guardado).
 - El interruptor de Buscar podía "desanular", pero como Buscar solo lista
-  activos nunca se alcanzaba; no se portó. Anular pide confirmación y solo anula
-  activos.
+  activos nunca se alcanzaba; no se portó. Anular pasó de cada fila de Buscar a
+  la barra de Ver; pide confirmación y solo anula activos.
 - Buscar valida que estén las dos fechas antes de buscar (antes, igual), abre
   con las fechas del 1 de enero del año a hoy (antes, vacías) y la paginación
   cuenta páginas.
 - El Excel trae todos los superávit del filtro con el total, en el diseño
   compartido (antes, solo la página visible).
+- **Aviso de cambios sin guardar.** En Crear y en Ver (activo y con permiso), una etiqueta arriba
+  a la derecha dice "En creación" o "En edición" y se vuelve ámbar ("cambios
+  sin guardar") en cuanto se elige o escribe algo que se perdería (en Ver,
+  cuando la fecha, el concepto o un valor difieren de lo guardado). Mientras
+  tanto, el navegador pide confirmar antes de salir de la página. Un superávit
+  de solo lectura no la muestra. El legacy no avisaba.

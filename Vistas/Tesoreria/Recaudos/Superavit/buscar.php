@@ -37,7 +37,6 @@
                     <th>Concepto</th>
                     <th>Fecha</th>
                     <th>Valor</th>
-                    <th v-if="isEscritura">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,10 +46,6 @@
                     <td>{{ data.concept }}</td>
                     <td class="text-center text-nowrap">{{ fechaCorta(data.date) }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
-                    <td v-if="isEscritura" class="text-center text-nowrap">
-                        <button type="button" class="btn btn-sm btn-primary me-1" @click.stop="editar(data.number)">Editar</button>
-                        <button type="button" class="btn btn-sm btn-danger" @click.stop="anular(data)">Anular</button>
-                    </td>
                 </tr>
             </tbody>
         </table>

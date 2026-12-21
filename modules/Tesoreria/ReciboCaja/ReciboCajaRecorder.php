@@ -152,12 +152,12 @@ final class ReciboCajaRecorder
                 break;
 
             case TipoRecibo::IndustryAndCommerce:
+                $number = $this->nextNumber($ledger);
                 try {
-                    $this->insertReceipt($ledger, $receiptRow(0, ''));
+                    $this->insertReceipt($ledger, $receiptRow(0, ''), $number);
                 } catch (RuntimeException $e) {
                     throw new InvalidReciboCaja("No se pudo guardar el recibo de caja: {$e->getMessage()}");
                 }
-                $number = $receipt->screenNumber;
                 $context = $header($number);
                 $ledger->update(
                     $settlement->installment == $settlement->installments
@@ -172,13 +172,12 @@ final class ReciboCajaRecorder
 
             case TipoRecibo::Other:
                 $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidación');
-                $highest = $ledger->select('SELECT MAX(id_recibos) AS maximo FROM tesoreciboscaja')[0]['maximo'] ?? null;
-                $number = (string) ((int) $highest + 1);
+                $number = $this->nextNumber($ledger);
                 $context = $header($number);
                 (new ContabilizacionOtrosRecaudos($ledger))->post($context, $lines, $fee);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 try {
-                    $this->insertReceipt($ledger, $receiptRow($voucherId, '101'));
+                    $this->insertReceipt($ledger, $receiptRow($voucherId, '101'), $number);
                 } catch (RuntimeException $e) {
                     throw new InvalidReciboCaja("No se pudo ejecutar la peticion: {$e->getMessage()}");
                 }
@@ -225,11 +224,36 @@ final class ReciboCajaRecorder
     }
 
     /**
+     * The industry and other collections number: the highest plus one, as the
+     * screen showed it. The legacy pages booked the voucher and the detail
+     * under it but let the row take the table's AUTO_INCREMENT, which split
+     * the receipt in two numbers once the counter ran ahead of MAX + 1; the
+     * row now takes this number too.
+     */
+    private function nextNumber(ReciboCajaQueries $ledger): string
+    {
+        $highest = $ledger->select('SELECT MAX(CONVERT(id_recibos, SIGNED INTEGER)) AS maximo FROM tesoreciboscaja')[0]['maximo'] ?? null;
+
+        return (string) ((int) $highest + 1);
+    }
+
+    /**
      * @param  list<int|string>  $row  id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, tipo, descripcion, usuario, tipo_mov
+     * @param  string|null  $number  the receipt's number; the table's AUTO_INCREMENT when null (property tax)
      * @return int the receipt's id
      */
-    private function insertReceipt(ReciboCajaQueries $ledger, array $row): int
+    private function insertReceipt(ReciboCajaQueries $ledger, array $row, ?string $number = null): int
     {
+        if ($number !== null) {
+            $ledger->insert(
+                "INSERT INTO tesoreciboscaja (id_recibos, id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?)",
+                [$number, ...$row],
+            );
+
+            return (int) $number;
+        }
+
         return $ledger->insert(
             "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?)",

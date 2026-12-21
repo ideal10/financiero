@@ -3,6 +3,7 @@ import { viewFormatNumber, exportarPost } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
 const detalleOriginal = {
     codigo: '',
@@ -60,13 +61,21 @@ const app = ({
             searchFechaFin: new Date().toISOString().split("T")[0],
             listadoRecaudos: [],
 
+            esCreacion: false,
             consecutivo: '',
             arrConsecutivos: [],
             fechaReversion: '',
             conceptoReversion: '',
         }
     },
+    computed: {
+        /** Create page only: the user entered something that leaving would lose. */
+        hayCambios() {
+            return this.esCreacion && (this.cabecera.fecha !== '' || this.cabecera.documento_tercero !== '' || this.cabecera.concepto.trim() !== '' || this.listadoConceptosAgregados.length > 0 || this.detalle.codigo !== '');
+        },
+    },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         const intPageVal = this.$refs.pageType.value;
         if (intPageVal == 3) {
             this.getDatosBuscar();
@@ -74,6 +83,7 @@ const app = ({
         } else if (intPageVal == 2) {
             this.getDatosVisualizar();
         } else {
+            this.esCreacion = true;
             this.datosInicialesCrear();
         }
     },
@@ -282,6 +292,7 @@ const app = ({
                         Swal.fire("Guardado", objData.msg, "success");
 
                         setTimeout(() => {
+                            permitirSalida();
                             this.redireccionVer(objData.id);
                         }, 1500);
                     } else {
@@ -480,4 +491,5 @@ const app = ({
 const App = Vue.createApp(app);
 App.config.globalProperties.formatNumber = viewFormatNumber;
 App.config.globalProperties.formatFecha = formatFecha;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

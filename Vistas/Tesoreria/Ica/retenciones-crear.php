@@ -5,6 +5,9 @@
 	
 ?>
 
+<div class="d-flex align-items-center" style="margin: 4px 0;">
+    <estado-formulario modo="creacion" :cambios="hayCambios" style="margin-left: auto;"></estado-formulario>
+</div>
 <!--TABS-->
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Información Retenedor</div>

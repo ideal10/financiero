@@ -53,7 +53,9 @@
                 <th>Medio de pago</th>
                 <th>Total</th>
                 <th>Estado</th>
+                <?php if($data['contabilidad']){ ?>
                 <th>Opciones</th>
+                <?php } ?>
             </tr>
         </thead>
         <tbody>
@@ -70,15 +72,13 @@
                         {{data.estado == 'S' && data.recaudo_transferencia == 0 ? 'Activo' : data.recaudo_transferencia > 0 ? 'Pagado' :'Anulado'}}
                     </span>
                 </td>
+                <?php if($data['contabilidad']){ ?>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <?php if($data['contabilidad']){ ?>
-                           <app-button btn="reflejar" @click="reflejar(data.id_recaudo)" v-if="data.estado != 'N'"></app-button>
-                        <?php } ?> 
-                        <app-button btn="pdf" @click="pdf(data.id_recaudo)"></app-button>
-                        <app-button btn="editar" @click="view(data.id_recaudo,'liquidacion_ingresos')"></app-button>
-                   </div> 
+                        <app-button btn="reflejar" @click="reflejar(data.id_recaudo)" v-if="data.estado != 'N'"></app-button>
+                   </div>
                 </td>
+                <?php } ?>
             </tr>
         </tbody>
     </table>

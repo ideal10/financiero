@@ -1,10 +1,11 @@
 /**
- * Tesorería > Recaudo > Superávit: crear (tipo_pagina 1), ver (2), buscar
- * (3) and editar (4). The data comes from
+ * Tesorería > Recaudo > Superávit: crear (tipo_pagina 1), ver (2), which
+ * also edits an active surplus and annuls it, and buscar (3). The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/SuperavitController.php, which
  * reads and saves it through Modules\Tesoreria\Superavit as the legacy
  * teso-*Superavit-ccpet.php pages did (see docs/es/superavit.md).
  */
+import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/recaudos/superavit/";
 
 /** Two decimals and comma thousands, as number_format() showed the amounts. */
@@ -13,6 +14,13 @@ const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { min
 /** Y-m-d of a date in the browser's local time (toISOString() would shift it to UTC). */
 const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 const hoy = new Date();
+
+/** What Ver can change and save on an active surplus: the date, the concept and the value of each line. */
+const editables = (vue) => ({
+    fecha: vue.strFecha,
+    concepto: vue.strConcepto,
+    valores: vue.objSuperavit ? vue.objSuperavit.lines.map((linea) => [linea.id, String(linea.typed)]) : [],
+});
 /** Searches start on this year: from January 1 to today. */
 const fechaInicialBusqueda = `${hoy.getFullYear()}-01-01`;
 const fechaFinalBusqueda = fechaLocal(hoy);
@@ -37,27 +45,48 @@ const app = {
             strPorPagina: "10",
             objBuscado: null,
             isBuscado: false,
-            isEscritura: false,
             arrData: [],
             intTotal: 0,
             intPagina: 1,
             intPaginas: 1,
 
-            // Ver y editar
+            // Ver
+            /** The surplus is active and the user may write: Ver edits it. */
+            isEditable: false,
+            /** Ver: the header folded so the table takes the whole height. */
+            isCabeceraOculta: false,
             objSuperavit: null,
             objVecinos: { previous: null, next: null },
             objTopes: {},
             strNumero: "",
             strError: "",
+
+            /** 1 crear, 2 ver, 3 buscar. */
+            intTipoPagina: 0,
+            /** Ver: the editable values as last loaded. */
+            strGuardado: "",
         };
     },
     computed: {
+        /** Crear: something chosen or typed that leaving would lose. Ver: the date, the concept or a value differ from what was loaded. */
+        hayCambios() {
+            if (this.intTipoPagina === 1) {
+                return this.strFecha !== "" || this.strVigencia !== "" || this.strAcuerdo !== "" || this.strConcepto.trim() !== "" || this.arrIngresos.some((ingreso) => String(ingreso.typed) !== String(ingreso.value));
+            }
+            if (this.intTipoPagina === 2) {
+                return this.isEditable && this.strGuardado !== "" && huella(editables(this)) !== this.strGuardado;
+            }
+            return false;
+        },
         /** As the legacy screen, the total adds the whole part of each value (parseInt). */
         total() {
             return this.arrIngresos.reduce((suma, ingreso) => suma + Math.trunc(Number(ingreso.typed) || 0), 0);
         },
         totalEdicion() {
             return this.objSuperavit ? this.objSuperavit.lines.reduce((suma, linea) => suma + Math.trunc(Number(linea.typed ?? linea.value) || 0), 0) : 0;
+        },
+        totalTopes() {
+            return this.objSuperavit ? this.objSuperavit.lines.reduce((suma, linea) => suma + Number(this.objTopes[linea.id] ?? linea.value), 0) : 0;
         },
         botonesPagina() {
             const inicio = Math.max(1, Math.min(this.intPagina - 2, this.intPaginas - 4));
@@ -71,12 +100,15 @@ const app = {
     },
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
+        this.intTipoPagina = pageType;
+        if (pageType === 1 || pageType === 2) {
+            protegerSalida(() => this.hayCambios);
+        }
         if (pageType === 1) {
             this.getDatosIniciales();
         } else if (pageType === 2) {
+            this.isEditable = this.$refs.isEditable.value === "1";
             this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 4) {
-            this.getDatos(this.$refs.intEditar.value);
         }
     },
     methods: {
@@ -103,6 +135,42 @@ const app = {
         fechaCorta(fecha) {
             const partes = String(fecha ?? "").split("-");
             return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
+        },
+
+        /** A typed value as pesos while it is typed: "$" and comma thousands, the decimals as typed. */
+        pesos(valor) {
+            const crudo = String(valor ?? "");
+            if (crudo === "") {
+                return "";
+            }
+            const [entero, decimales] = crudo.split(".");
+            const miles = (entero === "" ? "0" : entero).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            return "$" + miles + (decimales === undefined ? "" : "." + decimales);
+        },
+
+        /**
+         * Keeps the digits (and one point with up to two decimals) of what is
+         * typed in a value field as the line's number, shows it as pesos and
+         * puts the cursor back after the same digit.
+         */
+        escribirPesos(evento, fila) {
+            const input = evento.target;
+            const digitosAntes = input.value.slice(0, input.selectionStart).replace(/[^0-9.]/g, "").length;
+            const [entero, ...resto] = input.value.replace(/[^0-9.]/g, "").split(".");
+            let crudo = entero.replace(/^0+(?=\d)/, "");
+            if (resto.length) {
+                crudo += "." + resto.join("").slice(0, 2);
+            }
+            fila.typed = crudo;
+            const mostrado = this.pesos(crudo);
+            input.value = mostrado;
+            let posicion = mostrado.startsWith("$") ? 1 : 0;
+            for (let cuenta = 0; posicion < mostrado.length && cuenta < digitosAntes; posicion++) {
+                if (/[0-9.]/.test(mostrado[posicion])) {
+                    cuenta++;
+                }
+            }
+            input.setSelectionRange(posicion, posicion);
         },
 
         /** The legacy check: whole parts, not negative and not above the ceiling. */
@@ -213,6 +281,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlBase + "ver/" + objData.consecutivo;
         },
 
@@ -233,7 +302,6 @@ const app = {
             }
             this.isBuscado = true;
             this.objBuscado = { ...this.objBuscar };
-            this.isEscritura = objData.puede_escribir;
             this.arrData = objData.data;
             this.intTotal = objData.total;
             this.intPagina = pagina;
@@ -242,25 +310,6 @@ const app = {
 
         ver(numero) {
             window.location.href = urlBase + "ver/" + numero;
-        },
-
-        editar(numero) {
-            window.location.href = urlBase + "editar/" + numero;
-        },
-
-        async anular(superavit) {
-            if (!(await this.confirmar("¿Desea anular este superávit?", "Superávit " + superavit.number + ": " + superavit.concept))) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("anular", { superavit: superavit.number });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            Swal.fire({ icon: "success", title: "Anulado", text: objData.msg, confirmButtonText: "Continuar", timer: 2000 });
-            await this.getBusqueda(this.intPagina);
         },
 
         /** The Excel recomputes the last search on the server with every surplus found, not only this page. */
@@ -272,7 +321,7 @@ const app = {
             this.enviarFormulario("excel", this.objBuscado);
         },
 
-        // ---------- Ver y editar ----------
+        // ---------- Ver ----------
 
         async getDatos(superavit) {
             this.isLoading = true;
@@ -290,6 +339,7 @@ const app = {
             this.strNumero = String(datos.number);
             this.strFecha = datos.date;
             this.strConcepto = datos.concept;
+            this.strGuardado = huella(editables(this));
         },
 
         irA(superavit) {
@@ -305,15 +355,36 @@ const app = {
             this.enviarFormulario("pdf", { superavit: this.objSuperavit.number });
         },
 
+        async anular() {
+            if (!this.objSuperavit) {
+                return;
+            }
+            const numero = this.objSuperavit.number;
+            if (!(await this.confirmar(`¿Desea anular el superávit ${numero}?`, this.hayCambios ? "Los cambios sin guardar se perderán." : this.objSuperavit.concept))) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("anular", { superavit: numero });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            await Swal.fire({ icon: "success", title: "Anulado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
+            window.location.reload();
+        },
+
         async saveEdit() {
             if (!this.objSuperavit) {
                 return;
             }
-            if (this.objSuperavit.status !== "S") {
+            if (!this.isEditable || this.objSuperavit.status !== "S") {
                 this.alerta("Solo se pueden editar los superávit activos.", "warning");
                 return;
             }
             if (this.strFecha === "" || this.strConcepto.trim() === "") {
+                this.isCabeceraOculta = false;
                 this.alerta("Falta informacion para guardar.", "warning");
                 return;
             }
@@ -338,6 +409,7 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlBase + "ver/" + objData.consecutivo;
         },
     },
@@ -345,4 +417,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

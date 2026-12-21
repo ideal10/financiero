@@ -1,5 +1,8 @@
 <?php headerAdmin($data); ?>
     <h2 class="titulos m-0">Superávit</h2>
+    <div class="d-flex justify-end align-items-center barra-estado" style="padding: 0 8px;">
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
@@ -52,7 +55,9 @@
                     <td>{{ ingreso.classifier }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(ingreso.value) }}</td>
                     <td>
-                        <input type="number" class="text-right" min="0" :max="ingreso.value" step="any" v-model.number="ingreso.typed" :class="{ 'text-danger fw-bold': fueraDeRango(ingreso.typed, ingreso.value) }">
+                        <div class="form-control p-0">
+                            <input type="text" class="text-right" inputmode="decimal" autocomplete="off" :value="pesos(ingreso.typed)" @input="escribirPesos($event, ingreso)" :class="{ 'text-danger fw-bold': fueraDeRango(ingreso.typed, ingreso.value) }" :title="'Entre $0.00 y $' + $formatNumber(ingreso.value)">
+                        </div>
                     </td>
                 </tr>
                 <tr v-if="!arrIngresos.length">

@@ -1,5 +1,8 @@
 <?php headerAdmin($data); ?>
 <?php require __DIR__.'/_modales.php'; ?>
+    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <h2 class="titulos m-0">Obligación</h2>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">

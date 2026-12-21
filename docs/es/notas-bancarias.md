@@ -144,5 +144,10 @@ Errores corregidos a propósito, cada uno con su prueba:
   del filtro (el legacy no tenía botón y marcaba las reversadas como
   "Anulado"), y el PDF con el total, el comprobante y la marca de agua de las
   anuladas.
+- Nuevo: aviso de cambios sin guardar. Una etiqueta sobre el título dice "En
+  creación" (Crear) o "En edición" (Editar) y se vuelve ámbar ("cambios sin
+  guardar") cuando se escribe el concepto, se llena o agrega una nota, o cuando
+  la fecha, el concepto o las notas difieren de lo guardado. El navegador pide
+  confirmar antes de salir de la página. El legacy no avisaba.
 
 Las pantallas no se probaron en el navegador.

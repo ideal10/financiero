@@ -19,12 +19,12 @@
     </div>
     <div v-if="objRecibo">
         <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
+            <div class="form-control w-25">
                 <label class="form-label text-nowrap">No recibo:</label>
                 <div class="d-flex">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Anterior">&lt;</button>
-                    <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Siguiente">&gt;</button>
+                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Anterior">&lt;</button>
+                    <input type="text" class="text-center" style="min-width: 0;" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
+                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Siguiente">&gt;</button>
                 </div>
             </div>
             <div class="form-control w-15">
@@ -35,13 +35,15 @@
                 <label class="form-label">Vigencia:</label>
                 <input type="text" class="text-center" :value="objRecibo.fiscal_year" disabled>
             </div>
-            <div class="form-control w-25">
+            <div class="form-control">
                 <label class="form-label">Recaudo:</label>
                 <input type="text" :value="tipos[objRecibo.type] ?? ''" disabled>
             </div>
             <div class="form-control" :class="objRecibo.type == '1' ? 'w-15' : 'w-30'">
                 <label class="form-label text-nowrap">{{ objRecibo.is_agreement ? 'No. acuerdo' : 'No liquidación' }}:</label>
-                <input type="text" class="text-center colordobleclik" :value="objRecibo.settlement" title="Doble clic para ver la liquidación" @dblclick="verLiquidacion()" readonly>
+                <div class="cursor-pointer" title="Doble clic para ver la liquidación" @dblclick="verLiquidacion()">
+                    <input type="text" class="text-center colordobleclik" style="pointer-events: none;" :value="objRecibo.settlement" disabled>
+                </div>
             </div>
             <div v-if="objRecibo.type == '1'" class="form-control w-15">
                 <label class="form-label">Tipo:</label>

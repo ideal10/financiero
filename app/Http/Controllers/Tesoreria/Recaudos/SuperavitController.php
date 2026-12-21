@@ -24,8 +24,8 @@ use Modules\Tesoreria\Superavit\SuperavitSpreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Recaudo > Superávit: crear, buscar, ver and editar, with the
- * PDF and the search's Excel. Replaces teso-superavit-ccpet.php,
+ * Tesorería > Recaudo > Superávit: crear, buscar and ver, which also edits
+ * an active surplus and holds Anular and the PDF, with the search's Excel. Replaces teso-superavit-ccpet.php,
  * teso-buscaSuperavit-ccpet.php, teso-verSuperavit-ccpet.php,
  * teso-superavitccpetexcel.php and their backends under vue/, which were
  * deleted. The logic lives in Modules\Tesoreria\Superavit; this controller
@@ -47,8 +47,6 @@ class SuperavitController extends Controller
     private const string SEARCH_URL = '/tesoreria/recaudos/superavit/buscar';
 
     private const string VIEW_URL = '/tesoreria/recaudos/superavit/ver/';
-
-    private const string EDIT_URL = '/tesoreria/recaudos/superavit/editar/';
 
     private const string TITLE = 'Superávit';
 
@@ -95,6 +93,9 @@ class SuperavitController extends Controller
     }
 
     /**
+     * The surplus, editable (date, concept and line values) while it is
+     * active and the user may write; read-only otherwise.
+     *
      * @param  string  $consecutivo  the surplus number
      */
     public function ver(string $consecutivo): void
@@ -102,37 +103,22 @@ class SuperavitController extends Controller
         $this->requirePermission('r');
 
         $number = (int) $consecutivo;
+        $surplus = $this->repository()->find($number);
+        $canWrite = (bool) checkPermiso('w', $this->option());
+        $isEditable = $canWrite && $surplus?->isActive() === true;
         $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
+            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => $isEditable, 'funcion' => 'saveEdit()'],
+            'anular' => ['mostrar' => $isEditable, 'funcion' => 'anular()'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'pdf' => ['mostrar' => $surplus !== null, 'funcion' => 'pdf()'],
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
         ];
         $data['consecutivo'] = $number;
-        $data['puede_editar'] = (bool) checkPermiso('w', $this->option());
+        $data['editable'] = $isEditable;
         $this->render('ver', 'Ver', 2, $data);
-    }
-
-    /**
-     * @param  string  $consecutivo  the surplus number
-     */
-    public function editar(string $consecutivo): void
-    {
-        $this->requirePermission('w');
-
-        $number = (int) $consecutivo;
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
-            'guardar' => ['mostrar' => true, 'funcion' => 'saveEdit()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::EDIT_URL.$number],
-            'atras' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
-        ];
-        $data['consecutivo'] = $number;
-        $this->render('editar', 'Editar', 4, $data);
     }
 
     /**
@@ -210,7 +196,6 @@ class SuperavitController extends Controller
             'data' => $result['rows'],
             'total' => $result['total'],
             'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
-            'puede_escribir' => (bool) checkPermiso('w', $this->option()),
         ]);
     }
 
@@ -255,8 +240,8 @@ class SuperavitController extends Controller
     }
 
     /**
-     * POST superavit: the surplus as Ver and Editar show it, its neighbors
-     * and, for Editar, the ceiling of each line.
+     * POST superavit: the surplus as Ver shows it, its neighbors and the
+     * ceiling each line can be edited up to.
      */
     public function getDatos(): void
     {

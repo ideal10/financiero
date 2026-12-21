@@ -75,8 +75,8 @@ Comunes a los tres tipos:
 
 **Industria y Comercio:**
 
-1. Escribe el recibo. El comprobante y el detalle toman el número de la
-   pantalla.
+1. Escribe el recibo con el número `MAX(id_recibos) + 1`, el que mostraba
+   la pantalla; el comprobante, el detalle y la nota toman ese mismo número.
 2. Suma la cuota pagada a `tesoindustria.pagos` y la cierra (`P`) en la
    última.
 3. Contabiliza anticipo, impuesto, sanciones, avisos y bomberil por cuota, el
@@ -87,7 +87,8 @@ Comunes a los tres tipos:
 1. Rechaza el recaudo si ya tiene un recibo activo.
 2. El número es `MAX(id_recibos) + 1`. Escribe el comprobante, la
    contabilidad y el presupuesto de cada línea por su porcentaje
-   (`ContabilizacionOtrosRecaudos`), y después el recibo (movimiento `101`).
+   (`ContabilizacionOtrosRecaudos`), y después el recibo (movimiento `101`)
+   con ese mismo número.
 3. Pone el recaudo en `P`.
 
 Al final escribe el detalle (`tesoreciboscaja_det`) y la nota.
@@ -220,10 +221,14 @@ que tesorería y contabilidad decidan cuáles corregir.
 ### Industria y Comercio
 
 9. **Se puede guardar otra vez para la misma declaración:** la validación de
-   duplicado siempre pasa. **Corregido en parte:** un número de pantalla que
+   duplicado siempre pasa. **Corregido en parte:** un número de recibo que
    ya tiene comprobante tipo 5 activo se rechaza.
-10. **El comprobante y el detalle usan el número de la pantalla**, no el que
-    la base le da al recibo, que puede ser otro.
+10. **Corregido:** el comprobante, el detalle y la nota usaban el número de
+    la pantalla (`MAX + 1`) y la fila del recibo el que le daba la base
+    (`AUTO_INCREMENT`). Cuando el contador iba adelante, el recibo quedaba
+    partido en dos números (en cubarral, la fila en 49265 y su comprobante y
+    detalle en 48325) y Ver no lo encontraba. Ahora la fila se guarda con
+    `MAX + 1`. Lo mismo en Otros Recaudos (n.º 18).
 11. **El `id_comp` del comprobante se escribe en todos los recibos de la
     declaración**, no solo en el nuevo.
 12. **Las descripciones del comprobante no llevan el año.**
@@ -239,8 +244,12 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Otros Recaudos
 
-18. **El número es `MAX + 1` leído antes de escribir el recibo:** dos
-    usuarios a la vez pueden tomar el mismo.
+18. **El número es `MAX + 1` leído antes de escribir el recibo.**
+    **Corregido:** la fila tomaba el `AUTO_INCREMENT` y podía quedar con
+    otro número que su comprobante y su detalle (en cubarral, la fila en
+    49267 y el resto en 49266); ahora se guarda con ese `MAX + 1`. Si dos
+    usuarios guardan a la vez, el segundo choca con la clave y no se guarda
+    nada.
 19. **La sección presupuestal se arrastra:** una línea sin sección toma la de
     la línea anterior.
 20. **El tipo de tercero del ingreso se busca comparando el código como
@@ -304,3 +313,9 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   `teso_cajas` y debita su cuenta. Antes usaba siempre
   `tesoparametros.cuentacaja`, que podía estar vacía. Ver muestra la caja y
   la auditoría la registra en "Recaudado en".
+- **Aviso de cambios sin guardar.** En Crear, una etiqueta a la derecha de
+  los datos del recibo dice "En creación" y se vuelve ámbar ("cambios sin
+  guardar") en cuanto se elige o escribe algo que se perdería (recaudo,
+  liquidación, modo, cuenta, concepto o nota; la fecha y la vigencia que
+  vienen por defecto no cuentan). Mientras tanto, el navegador pide
+  confirmar antes de salir de la página. El legacy no avisaba.

@@ -3,6 +3,9 @@ $isPayroll = ! empty($data['nomina']);
 headerAdmin($data);
 ?>
     <div v-if="objEgreso">
+        <div v-if="isEditable" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+        </div>
         <div class="d-flex">
             <div class="form-control w-25">
                 <label class="form-label">No. egreso:</label>

@@ -2,6 +2,7 @@ import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
 import { formatNumber, cleanFormatNumber, parseDecimal, exportarPost } from "../../utils/generales.js?v=1.0.1";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const app = {
     components: {
         "multiselect": Multiselect,
@@ -21,6 +22,8 @@ const app = {
 
         return {
             currentController: null,
+            intTipoPagina: 0,
+            strGuardado: "",
 
             isLoading: false,
             isModalTercero: false,
@@ -108,6 +111,8 @@ const app = {
 
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.intTipoPagina = Number(intPageVal);
+        protegerSalida(() => this.hayCambios);
         if (intPageVal == 2) {
             this.getDatos();
         } else if (intPageVal == 3) {
@@ -157,8 +162,8 @@ const app = {
                         if (esEdicion) {
                             vue.getDatos();
                         } else if (objData.id) {
-                            setTimeout(function () {
-                                window.location.href = base_url + "/tesoreria/pagos/obligaciones/ver/" + objData.id;
+                            permitirSalida();
+                            setTimeout(function () {                                window.location.href = base_url + "/tesoreria/pagos/obligaciones/ver/" + objData.id;
                             }, 1500);
                         }
                     } else {
@@ -190,6 +195,7 @@ const app = {
                 this.redondeoMiles = Boolean(objData.redondeoMiles);
                 this.alertas = objData.alertas || [];
                 this.arrConsecutivos = objData.consecutivos || [];
+                this.strGuardado = this.huellaFormulario;
             } else if (objData.consecutivo) {
                 window.location.href = base_url + "/tesoreria/pagos/obligaciones/ver/" + objData.consecutivo;
             } else {
@@ -217,6 +223,12 @@ const app = {
         cargarRp: async function (rpValor) {
             const rpStr = String(rpValor || "").trim();
             if (!rpStr) return;
+
+            // Loading another RP replaces what was already entered for the loaded one.
+            if (this.rpCargado !== "" && this.strGuardado !== "" && this.huellaFormulario !== this.strGuardado && !(await confirmarDescartar(true))) {
+                this.objForm.rp = this.rpCargado;
+                return;
+            }
 
             const formData = new FormData();
             formData.append("rp", rpStr);
@@ -271,6 +283,7 @@ const app = {
                     estado: "",
                 };
             }
+            this.strGuardado = this.huellaFormulario;
         },
 
         buscarRp: async function () {
@@ -689,7 +702,7 @@ const app = {
             tabsContent[tab - 1].classList.add("active")
         },
 
-        nextItem: function (type = "") {
+        nextItem: async function (type = "") {
             let id = this.objForm.consecutivo;
             let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
             if (type == "next") {
@@ -707,6 +720,11 @@ const app = {
             }
 
             if (!id) return;
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                this.objForm.consecutivo = this.$refs.intConsecutivo.value;
+                return;
+            }
+            permitirSalida();
             window.location.href = base_url + '/tesoreria/pagos/obligaciones/ver/' + id;
         },
 
@@ -775,6 +793,38 @@ const app = {
     },
 
     computed:{
+        /** Everything the user can change in the form (not the RP, which loads the rest). */
+        huellaFormulario: function () {
+            const f = this.objForm;
+            return huella({
+                fecha: f.fecha,
+                medio_pago: f.medio_pago,
+                anticipo: f.anticipo,
+                comision: f.comision,
+                tercero: f.tercero ? f.tercero.cedulanit : "",
+                objeto_orden: f.objeto_orden,
+                pagos_vigencia: f.pagos_vigencia,
+                iva: f.iva,
+                iva_descontable: f.iva_descontable,
+                iva_cuenta_descontable: f.iva_cuenta_descontable,
+                detalle: (f.detalle || []).map((d) => [d.saldo, d.cuenta_destino]),
+                pagos_anteriores: (f.pagos_anteriores || []).map((p) => [p.pagos, p.valor]),
+                descuentos: (f.descuentos || []).map((d) => [d.id, d.base, d.valor, d.auto]),
+            });
+        },
+
+        /**
+         * Create: an RP, third party or withholding was entered. View: an active order differs from
+         * the last load or save. Search and a non-active order have nothing to lose.
+         */
+        hayCambios: function () {
+            const f = this.objForm;
+            if (this.intTipoPagina === 1) {
+                return String(f.rp || "").trim() !== "" || String(f.tercero ? f.tercero.cedulanit : "").trim() !== "" || f.descuentos.length > 0 || f.anticipo || f.comision;
+            }
+            return this.intTipoPagina === 2 && f.estado === "S" && this.strGuardado !== "" && this.huellaFormulario !== this.strGuardado;
+        },
+
         totalPagosAnteriores:function(){
             let total = 0;
             const datos = this.objForm.pagos_anteriores;
@@ -845,4 +895,5 @@ const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
 App.config.globalProperties.$parseDecimal = parseDecimal;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

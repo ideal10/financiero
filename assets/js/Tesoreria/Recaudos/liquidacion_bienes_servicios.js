@@ -6,6 +6,7 @@
  * teso-liquidabienesservicios*.php pages. The screen keeps the legacy rules
  * on purpose (see docs/es/liquidacion-bienes-servicios.md).
  */
+import { EstadoFormulario, huella, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Tesoreria/Recaudos/LiquidacionBienesServicios";
 const urlBuscar = base_url + "/tesoreria/liquidaciones/bienes-servicios/buscar";
 const urlVer = base_url + "/tesoreria/liquidaciones/bienes-servicios/ver/";
@@ -16,6 +17,16 @@ const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padSta
 
 /** Two decimals and comma thousands, as number_format() showed the amounts. */
 const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** What the user fills in on Crear; the date, the vigencia and the causation are defaults and are left out. */
+const contenido = (vue) => ({
+    tercero: vue.objTercero.documento,
+    concepto: vue.strConcepto,
+    centroCosto: vue.strCentroCosto,
+    ingreso: vue.objIngreso.codigo,
+    lineas: vue.arrLineas,
+    retenciones: vue.arrRetenciones,
+});
 
 const app = {
     data() {
@@ -76,9 +87,16 @@ const app = {
             objVecinas: { previous: null, next: null },
             strNumero: "",
             strError: "",
+
+            /** Crear: the content as loaded or as last saved (the form stays on screen after saving). */
+            strGuardado: "",
         };
     },
     computed: {
+        /** Crear only: what was filled in differs from the empty form or from the last save. */
+        hayCambios() {
+            return this.strGuardado !== "" && huella(contenido(this)) !== this.strGuardado;
+        },
         totalNeto() {
             return this.arrLineas.reduce((total, linea) => total + Number(linea.net_value), 0);
         },
@@ -100,6 +118,7 @@ const app = {
     mounted() {
         const pageType = Number(this.$refs.pageType.value);
         if (pageType === 1) {
+            protegerSalida(() => this.hayCambios);
             this.getDatosIniciales();
         } else if (pageType === 2) {
             this.getDatos(this.$refs.intConsecutivo.value);
@@ -147,6 +166,7 @@ const app = {
             this.arrCentros = objData.centros;
             this.arrRetencionesDisponibles = objData.retenciones;
             this.arrRetenciones = objData.retenciones_iniciales;
+            this.strGuardado = huella(contenido(this));
             this.actualizarLetras();
         },
 
@@ -340,7 +360,8 @@ const app = {
                 this.alerta(objData.msg);
                 return;
             }
-            // As on the legacy screen, the form stays as it is after saving.
+            // As on the legacy screen, the form stays as it is after saving, so nothing is left to lose.
+            this.strGuardado = huella(contenido(this));
             Swal.fire({ icon: "success", title: objData.msg, text: "Liquidación No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
         },
 
@@ -469,4 +490,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

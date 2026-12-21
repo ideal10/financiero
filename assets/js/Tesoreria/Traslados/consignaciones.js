@@ -1,5 +1,6 @@
 import Button from "../../Components/button.js";
 import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const app = ({
     components:{
         "app-button":Button,
@@ -38,6 +39,8 @@ const app = ({
             errores:{},
             arrConsecutivos:[],
             intConsecutivo:0,
+            intTipoPagina:0,
+            strGuardado:"",
 
 
             //Filtros
@@ -60,7 +63,9 @@ const app = ({
         }
     },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         const intPageVal = this.$refs.pageType.value;
+        this.intTipoPagina = Number(intPageVal);
         if (intPageVal == 3) {
             this.getSearch();
         } else if (intPageVal == 2) {
@@ -71,6 +76,10 @@ const app = ({
         }
     },
     methods: {
+        /** The header values the user can change in Ver, to compare with the saved ones. */
+        valoresEditables:function(){
+            return { fecha: this.objConsignacion.fecha, concepto: this.objConsignacion.concepto };
+        },
         iterar: function () {
            
         },
@@ -150,6 +159,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
+                                permitirSalida();
                                 window.location.href=base_url+'/tesoreria/traslados/consignaciones/ver/'+objData.id;
                             },1500);
                         }
@@ -269,6 +279,7 @@ const app = ({
                 this.detalles = objData.data.detalle;
                 this.intConsecutivo=this.objConsignacion.id_consignacion;
                 this.arrConsecutivos= objData.consecutivos;
+                this.strGuardado = huella(this.valoresEditables());
 
             }else{
                 console.log(objData.msg);
@@ -276,7 +287,12 @@ const app = ({
             
         },
         
-        nextItem:function(type){
+        nextItem:async function(type){
+            if(!(await confirmarDescartar(this.hayCambios))){
+                this.objConsignacion.id_consignacion = this.intConsecutivo;
+                return;
+            }
+            permitirSalida();
             let id = this.intConsecutivo;
             let index = this.arrConsecutivos.findIndex(e => e.id == id);
 
@@ -318,6 +334,7 @@ const app = ({
                     this.isLoading = false;
                                      
                     if(objData.status){
+                        this.strGuardado = huella(this.valoresEditables());
                         Swal.fire("Actualizado", objData.msg, "success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -332,6 +349,19 @@ const app = ({
         }
     },
     computed: {
+        /**
+         * Ver: the date or the concept differ from the saved ones. Crear: the user
+         * entered something (today's date does not count).
+         */
+        hayCambios(){
+            if(this.intTipoPagina === 2){
+                return this.strGuardado !== "" && huella(this.valoresEditables()) !== this.strGuardado;
+            }
+            if(this.intTipoPagina === 3){
+                return false;
+            }
+            return this.txtConcepto.trim() !== "" || this.detalles.length > 0 || this.txtNoConsignacion !== "" || this.selectCentroCosto !== "" || !!this.objCuentasBancarias?.cuenta_banco || this.valor_formato !== "";
+        },
         mostrarFecha: function () {
             return this.strFecha;
         },
@@ -346,4 +376,5 @@ const app = ({
 })
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

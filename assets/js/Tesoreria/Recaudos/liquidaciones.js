@@ -1,5 +1,16 @@
 import Button from "../../Components/button.js";
 import { formatNumber,cleanFormatNumber,openWindow } from "../../utils/generales.js";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+
+/** What Ver can change and save. */
+const editables = (vue) => ({
+    fecha: vue.strFecha,
+    tercero: vue.objTercero.codigo,
+    causacion: vue.selectCausacion,
+    medioPago: vue.selectMedioPago,
+    concepto: vue.txtConcepto,
+    detalle: vue.arrDetalle,
+});
 
 const app = {
     components:{
@@ -53,11 +64,19 @@ const app = {
             objIngreso:{nombre:"",codigo:""},
             objFuente:{nombre:"",codigo:""},
             tipoLista:"",
+            /** 1 crear, 2 ver, 3 buscar. */
+            intTipoPagina:0,
+            /** Ver: the editable values as last loaded or saved. */
+            strGuardado:"",
         }
     },
 
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.intTipoPagina = intPageVal;
+        if(intPageVal == 1 || intPageVal == 2){
+            protegerSalida(() => this.hayCambios);
+        }
         this.tipoLiquidacion = this.$refs.tipoLiquidacion.value;
         this.contabilidad = this.$refs.contabilidad.value;
         if(intPageVal == 2){
@@ -179,6 +198,7 @@ const app = {
                         valor:e.valor
                     });
                 });
+                this.strGuardado = huella(editables(this));
             }else{
                 if(this.tipoLiquidacion == "liquidacion_ingresos"){
                     window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.consecutivo;
@@ -220,8 +240,10 @@ const app = {
                     vue.isLoading = false;
 
                     if(objData.status){
+                        vue.strGuardado = huella(editables(vue));
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
+                            permitirSalida();
                             setTimeout(function(){
                                 if(vue.tipoLiquidacion=="liquidacion_ingresos"){
                                     window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.id
@@ -300,8 +322,12 @@ const app = {
             }
         },
 
-        anular:function(id){
+        anular:async function(id){
             const vue = this;
+            // Annulling reloads the form in place, so the edits not saved would be lost.
+            if(!(await confirmarDescartar(this.hayCambios))){
+                return;
+            }
             Swal.fire({
                 title:"¿Estás seguro de anular?",
                 text:"",
@@ -453,8 +479,13 @@ const app = {
             this[sinFormato] = cleanFormatNumber(this[conFormato]);
         },
 
-        nextItem:function(type){
+        nextItem:async function(type){
             let vueContext = this;
+            if(!(await confirmarDescartar(this.hayCambios))){
+                this.intConsecutivo = this.arrExportData?.id_recaudo;
+                return;
+            }
+            permitirSalida();
             let id = this.intConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
             if(type=="next" && vueContext.arrConsecutivos[++index]){
@@ -530,6 +561,16 @@ const app = {
         }
     },
     computed:{
+        /** Crear: something chosen or typed that leaving would lose. Ver: the values differ from what is saved (only while active, the only state that saves). */
+        hayCambios:function(){
+            if(this.intTipoPagina == 1){
+                return this.objTercero.codigo !== "" || this.selectCausacion !== "" || this.selectMedioPago !== "" || this.txtConcepto.trim() !== "" || this.objIngreso.codigo !== "" || this.txtValor.trim() !== "" || this.arrDetalle.length > 0;
+            }
+            if(this.intTipoPagina == 2){
+                return this.txtStatus == "S" && this.strGuardado !== "" && huella(editables(this)) !== this.strGuardado;
+            }
+            return false;
+        },
         totalValor:function(){
             let total = 0;
             this.arrDetalle.forEach(e => {
@@ -543,4 +584,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

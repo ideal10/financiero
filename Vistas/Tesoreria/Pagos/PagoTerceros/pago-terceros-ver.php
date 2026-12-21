@@ -74,6 +74,9 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.concepto" :key="index">{{data}}</li></ul>
     </div>
 </div>
+<div v-if="objForm.estado == 'S'" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+    <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+</div>
 <div class="table-responsive" style="height:55vh">
     <table class="table table-hover fw-normal">
         <thead>

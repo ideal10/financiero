@@ -5,6 +5,8 @@
  * which reads and saves it through Modules\Tesoreria\RetencionPago (see
  * docs/es/retenciones-pago.md).
  */
+import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+
 const urlBase = base_url + "/tesoreria/recursos/retenciones-pagos/";
 
 const vacio = () => ({ code: "", name: "" });
@@ -29,6 +31,7 @@ const app = {
 
             // Crear y editar
             isCargado: false,
+            strGuardado: "",
             strCodigo: "",
             strNombre: "",
             strValor: 0,
@@ -49,6 +52,19 @@ const app = {
         };
     },
     computed: {
+        /**
+         * Crear: the user entered something. Editar: the form differs from what
+         * was loaded. The line being typed is not counted, only the lines added.
+         */
+        hayCambios() {
+            if (!this.isCargado) {
+                return false;
+            }
+            if (this.strCodigo) {
+                return huella(this.valoresEditables()) !== this.strGuardado;
+            }
+            return this.strNombre.trim() !== "" || Number(this.strValor) !== 0 || this.isTerceros || this.isIva || this.isNomina || this.arrLineas.length > 0;
+        },
         arrFiltrados() {
             const texto = this.objBuscar.texto.trim().toLowerCase();
             const estado = this.objBuscar.estado;
@@ -73,6 +89,7 @@ const app = {
         },
     },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         const pageType = Number(this.$refs.pageType.value);
         if (pageType === 1) {
             this.getDatosIniciales().then(() => (this.isCargado = true));
@@ -210,6 +227,18 @@ const app = {
 
         // ---------- Crear y editar ----------
 
+        /** The values the user can change in the form, to compare with the loaded ones. */
+        valoresEditables() {
+            return {
+                nombre: this.strNombre,
+                valor: Number(this.strValor),
+                terceros: this.isTerceros,
+                iva: this.isIva,
+                nomina: this.isNomina,
+                lineas: this.arrLineas,
+            };
+        },
+
         async getDatosIniciales() {
             this.isLoading = true;
             const objData = await this.post("datos-iniciales");
@@ -255,6 +284,7 @@ const app = {
                 fuente: { ...linea.source },
                 seccion: linea.section.code,
             }));
+            this.strGuardado = huella(this.valoresEditables());
             this.isCargado = true;
         },
 
@@ -432,10 +462,12 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            permitirSalida();
             window.location.href = urlBase + "ver/" + objData.codigo;
         },
     },
 };
 
 const App = Vue.createApp(app);
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

@@ -1,3 +1,7 @@
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+
+Vue.component("estado-formulario", EstadoFormulario);
+
 var app = new Vue({
 	el:"#myapp",
 	data() {
@@ -79,6 +83,8 @@ var app = new Vue({
 
 			txtConcepto:'',
 			arrayDetalles: [],
+			strGuardado:"",
+			intCargado:0,
 
 			searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
 			searchFechaFinal:new Date().toISOString().split("T")[0],
@@ -88,7 +94,9 @@ var app = new Vue({
 		}
 	},
 	mounted() {
+		protegerSalida(() => this.hayCambios);
 		const intPageVal = this.$refs.pageType.value;
+		this.intPageVal = intPageVal;
 		if(intPageVal == 2){
 			this.getEdit();
 		}else if(intPageVal == 3){
@@ -96,6 +104,17 @@ var app = new Vue({
 		}
 	},
 	computed:{
+		/**
+		 * Edit: the form differs from what was loaded or last saved. Create: the
+		 * user entered something (today's date and the current year do not count).
+		 */
+		hayCambios:function() {
+			if(this.intPageVal == 2){
+				return this.strGuardado !== "" && huella(this.valoresEditables()) !== this.strGuardado;
+			}
+			return this.intPageVal == 1 && (this.objRetenedor.cedulanit !== "" || this.txtValor !== "" || this.txtSanciones !== "" || this.txtInteresesMora !== "" || this.tipoPeriodo !== "" || this.periodoSeleccionado !== "" || this.objBanco.cuenta_banco !== "" || this.txtConcepto.trim() !== "" || this.arrayDetalles.length > 0 || this.objRetenido.cedulanit !== "" || this.txtValorDet !== "");
+		},
+
 		valorRetencion:function() {
 			return this.formatMoney(this.txtValor)
 		},
@@ -140,6 +159,23 @@ var app = new Vue({
 		}
 	},
 	methods: {
+		/** The values the user can change in the form, to compare with the saved ones. */
+		valoresEditables:function() {
+			return {
+				vigencia: this.vigencia,
+				sanciones: this.txtSanciones,
+				intereses: this.txtInteresesMora,
+				valor: this.txtValor,
+				fecha: this.txtFecha,
+				periodo: this.tipoPeriodo,
+				mes: this.periodoSeleccionado,
+				cuenta: this.objBanco.cuenta_banco,
+				tercero: this.objRetenedor.cedulanit,
+				concepto: this.txtConcepto,
+				detalles: this.arrayDetalles,
+			};
+		},
+
 		actualizarVigencia(event) {
 			const soloNumeros = event.target.value.replace(/[^0-9]/g, '');
 			this.vigencia = soloNumeros.slice(0, 4);
@@ -212,7 +248,8 @@ var app = new Vue({
 				this.arrConsecutivos = objData.consecutivos;
 				this.txtConsecutivo = objData.data.id;
 				this.arrConsecutivos = objData.consecutivos;
-				
+				this.intCargado = objData.data.id;
+				this.strGuardado = huella(this.valoresEditables());
 			}else{
 				window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+objData.consecutivo;
 			}
@@ -309,6 +346,7 @@ var app = new Vue({
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id && app.txtConsecutivo == 0){
 							setTimeout(function(){
+								permitirSalida();
 								window.location.href=base_url+'/tesoreria/ica/retenciones/ver/'+objData.id;
 							},1500);
 						}else{
@@ -321,7 +359,12 @@ var app = new Vue({
 			});
 		},
 
-		nextItem:function(type){
+		nextItem:async function(type){
+			if(!(await confirmarDescartar(this.hayCambios))){
+				this.txtConsecutivo = this.intCargado;
+				return;
+			}
+			permitirSalida();
 			let id = this.txtConsecutivo;
 			let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
 			if(type=="next" && app.arrConsecutivos[++index]){
@@ -380,6 +423,7 @@ var app = new Vue({
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id && app.txtConsecutivo == 0){
 							setTimeout(function(){
+								permitirSalida();
 								window.location.href=base_url+'/tesoreria/ica/retenciones/ver/'+objData.id;
 							},1500);
 						}else{

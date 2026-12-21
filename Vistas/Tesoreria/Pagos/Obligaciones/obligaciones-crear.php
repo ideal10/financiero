@@ -129,6 +129,9 @@
 </div>
 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li></ul>
 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.pagos_anteriores" :key="index">{{data}}</li></ul>
+<div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+    <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+</div>
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Orden de pago</div>
     <div class="nav-item" @click="showTab(2)">Pagos anteriores</div>

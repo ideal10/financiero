@@ -6,6 +6,7 @@
  * Modules\Tesoreria\CambioBanco.
  */
 import { exportarPost, formatNumber } from "../../utils/generales.js";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
 /** The screens this file serves, by the path segment of their routes. */
 const pantallas = {
@@ -50,9 +51,11 @@ const app = {
             isEditable: false,
             strError: "",
             objForm: { forma_pago: "cheque", cuenta: "", referencia: "", causa: "" },
+            strGuardado: "",
         };
     },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         const pageType = Number(this.$refs.pageType.value);
         if (pageType === 3) {
             this.getSearch(this.intPagina);
@@ -61,6 +64,10 @@ const app = {
         }
     },
     computed: {
+        /** The bank change differs from what was loaded; only an editable disbursement can have unsaved changes. */
+        hayCambios() {
+            return this.isEditable && this.strGuardado !== "" && huella(this.objForm) !== this.strGuardado;
+        },
         /** Cheques are drawn only on current accounts. */
         cuentasDisponibles() {
             return this.arrCuentas.filter((cuenta) => this.objForm.forma_pago !== "cheque" || cuenta.type === "Corriente");
@@ -162,6 +169,7 @@ const app = {
                     referencia: egresoData.reference,
                     causa: egresoData.change ? egresoData.change.reason : "",
                 };
+                this.strGuardado = huella(this.objForm);
             } catch (error) {
                 this.strError = "No se pudo cargar el egreso.";
             } finally {
@@ -169,8 +177,13 @@ const app = {
             }
         },
 
-        goTo(egreso) {
+        async goTo(egreso) {
             if (egreso && Number(egreso) !== Number(this.objEgreso?.number)) {
+                if (!(await confirmarDescartar(this.hayCambios))) {
+                    this.intEgreso = this.objEgreso.number;
+                    return;
+                }
+                permitirSalida();
                 window.location.href = urlVer + Number(egreso);
             }
         },
@@ -221,6 +234,7 @@ const app = {
 
             if (objData.status) {
                 await Swal.fire("Guardado", objData.msg, "success");
+                permitirSalida();
                 window.location.reload();
             } else {
                 Swal.fire("Atención!", objData.msg, "warning");
@@ -242,4 +256,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

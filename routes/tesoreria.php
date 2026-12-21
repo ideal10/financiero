@@ -28,7 +28,9 @@ use App\Http\Controllers\Tesoreria\Recaudos\LiquidacionBienesServiciosController
 use App\Http\Controllers\Tesoreria\Recaudos\LiquidacionesController;
 use App\Http\Controllers\Tesoreria\Recaudos\RecaudoPorClasificarController;
 use App\Http\Controllers\Tesoreria\Recaudos\RecaudosController;
+use App\Http\Controllers\Tesoreria\Recaudos\RecaudoTransferenciaSgrController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReciboCajaController;
+use App\Http\Controllers\Tesoreria\Recaudos\ReservasController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionIngresosInternosController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
@@ -106,7 +108,6 @@ Route::post('tesoreria/pagos/notas-bancarias/pdf', [NotasBancariasController::cl
 Route::get('tesoreria/recaudos/superavit/crear', [SuperavitController::class, 'crear']);
 Route::get('tesoreria/recaudos/superavit/buscar', [SuperavitController::class, 'buscar']);
 Route::get('tesoreria/recaudos/superavit/ver/{consecutivo}', [SuperavitController::class, 'ver']);
-Route::get('tesoreria/recaudos/superavit/editar/{consecutivo}', [SuperavitController::class, 'editar']);
 Route::post('tesoreria/recaudos/superavit/datos-iniciales', [SuperavitController::class, 'getDatosIniciales']);
 Route::post('tesoreria/recaudos/superavit/ingresos', [SuperavitController::class, 'getIngresos']);
 Route::post('tesoreria/recaudos/superavit/guardar', [SuperavitController::class, 'guardar']);
@@ -116,6 +117,20 @@ Route::post('tesoreria/recaudos/superavit/anular', [SuperavitController::class, 
 Route::post('tesoreria/recaudos/superavit/excel', [SuperavitController::class, 'excel']);
 Route::post('tesoreria/recaudos/superavit/datos', [SuperavitController::class, 'getDatos']);
 Route::post('tesoreria/recaudos/superavit/pdf', [SuperavitController::class, 'pdf']);
+
+Route::get('tesoreria/recaudos/reservas/crear', [ReservasController::class, 'crear']);
+Route::get('tesoreria/recaudos/reservas/buscar', [ReservasController::class, 'buscar']);
+Route::get('tesoreria/recaudos/reservas/ver/{consecutivo}', [ReservasController::class, 'ver']);
+Route::post('tesoreria/recaudos/reservas/datos-iniciales', [ReservasController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recaudos/reservas/acuerdos', [ReservasController::class, 'getAcuerdos']);
+Route::post('tesoreria/recaudos/reservas/ingresos', [ReservasController::class, 'getIngresos']);
+Route::post('tesoreria/recaudos/reservas/guardar', [ReservasController::class, 'guardar']);
+Route::post('tesoreria/recaudos/reservas/actualizar', [ReservasController::class, 'actualizar']);
+Route::post('tesoreria/recaudos/reservas/busqueda', [ReservasController::class, 'getBusqueda']);
+Route::post('tesoreria/recaudos/reservas/anular', [ReservasController::class, 'anular']);
+Route::post('tesoreria/recaudos/reservas/excel', [ReservasController::class, 'excel']);
+Route::post('tesoreria/recaudos/reservas/datos', [ReservasController::class, 'getDatos']);
+Route::post('tesoreria/recaudos/reservas/pdf', [ReservasController::class, 'pdf']);
 
 //Pagos de nómina
 Route::any('tesoreria/pagos/nomina/menu', [EgresoNominaController::class, 'menu']);
@@ -168,6 +183,22 @@ Route::any('tesoreria/recaudos/transferencia/buscar', [RecaudosController::class
 Route::any('tesoreria/recaudos/transferencia/crear', [RecaudosController::class, 'crearTransferencia']);
 Route::any('tesoreria/recaudos/transferencia/ver/{id?}', [RecaudosController::class, 'verTransferencia']);
 Route::any('tesoreria/recaudos/transferencia/pdf/{id?}/{tipo?}', [RecaudosController::class, 'pdf'])->middleware('menu:tesoreria/recaudos/transferencia/crear');
+
+Route::get('tesoreria/recaudos/transferencia-sgr/crear', [RecaudoTransferenciaSgrController::class, 'crear']);
+Route::get('tesoreria/recaudos/transferencia-sgr/buscar', [RecaudoTransferenciaSgrController::class, 'buscar']);
+Route::get('tesoreria/recaudos/transferencia-sgr/ver/{consecutivo}', [RecaudoTransferenciaSgrController::class, 'ver']);
+Route::post('tesoreria/recaudos/transferencia-sgr/datos-iniciales', [RecaudoTransferenciaSgrController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recaudos/transferencia-sgr/retenciones', [RecaudoTransferenciaSgrController::class, 'getRetenciones']);
+Route::post('tesoreria/recaudos/transferencia-sgr/cuentas-bancarias', [RecaudoTransferenciaSgrController::class, 'getCuentasBancarias']);
+Route::post('tesoreria/recaudos/transferencia-sgr/fuentes', [RecaudoTransferenciaSgrController::class, 'getFuentes']);
+Route::post('tesoreria/recaudos/transferencia-sgr/terceros', [RecaudoTransferenciaSgrController::class, 'getTerceros']);
+Route::post('tesoreria/recaudos/transferencia-sgr/tercero', [RecaudoTransferenciaSgrController::class, 'getTercero']);
+Route::post('tesoreria/recaudos/transferencia-sgr/letras', [RecaudoTransferenciaSgrController::class, 'getLetras']);
+Route::post('tesoreria/recaudos/transferencia-sgr/guardar', [RecaudoTransferenciaSgrController::class, 'guardar']);
+Route::post('tesoreria/recaudos/transferencia-sgr/busqueda', [RecaudoTransferenciaSgrController::class, 'getBusqueda']);
+Route::post('tesoreria/recaudos/transferencia-sgr/anular', [RecaudoTransferenciaSgrController::class, 'anular']);
+Route::post('tesoreria/recaudos/transferencia-sgr/datos', [RecaudoTransferenciaSgrController::class, 'getDatos']);
+Route::post('tesoreria/recaudos/transferencia-sgr/pdf', [RecaudoTransferenciaSgrController::class, 'pdf']);
 
 Route::any('tesoreria/recaudos/ingresos-internos/buscar', [RecaudosController::class, 'buscar']);
 Route::any('tesoreria/recaudos/ingresos-internos/crear', [RecaudosController::class, 'crear']);

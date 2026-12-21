@@ -4,6 +4,8 @@
  * saves it through Modules\Tesoreria\Parametros. Saving sends the whole list of
  * cash boxes; a saved box cannot be removed, only deactivated.
  */
+import { EstadoFormulario, huella, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+
 const urlControlador = base_url + "/Parametrizacion/Tesoreria/ParametrosTesoreria";
 
 /** The account fields, by their key in the settings, with what the system uses them for. */
@@ -35,7 +37,7 @@ const parametrosVacios = () => ({
 });
 
 /** What the server saves, to tell whether the screen has unsaved changes. */
-const huella = (parametros) => JSON.stringify({
+const huellaParametros = (parametros) => huella({
     treasurer: parametros.treasurer,
     withholdings_posted_in: parametros.withholdings_posted_in,
     transfer_account: parametros.transfer_account,
@@ -64,12 +66,12 @@ const app = {
             arrOpcionesRetenciones: opcionesRetenciones,
             objParametros: parametrosVacios(),
             objNombresCuentas: {},
-            strGuardado: huella(parametrosVacios()),
+            strGuardado: huellaParametros(parametrosVacios()),
         };
     },
     computed: {
-        isModificado() {
-            return this.isCargado && this.isPuedeGuardar && huella(this.objParametros) !== this.strGuardado;
+        hayCambios() {
+            return this.isCargado && this.isPuedeGuardar && huellaParametros(this.objParametros) !== this.strGuardado;
         },
         intCajasActivas() {
             return this.objParametros.cash_boxes.filter((caja) => caja.is_active).length;
@@ -103,15 +105,11 @@ const app = {
         },
     },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         this.getDatos();
         document.addEventListener("keyup", (event) => {
             if (event.key === "Escape" && this.strModal) {
                 this.cerrarModal();
-            }
-        });
-        window.addEventListener("beforeunload", (event) => {
-            if (this.isModificado) {
-                event.preventDefault();
             }
         });
     },
@@ -138,7 +136,7 @@ const app = {
                 cash_boxes: objData.parametros.cash_boxes.map((caja) => ({ ...caja, key: siguienteClave++ })),
             };
             this.objNombresCuentas = objData.nombres_cuentas;
-            this.strGuardado = huella(this.objParametros);
+            this.strGuardado = huellaParametros(this.objParametros);
             this.isIntentoGuardar = false;
             this.isCargado = true;
         },
@@ -328,7 +326,7 @@ const app = {
                 this.alerta("Revise las cajas marcadas en rojo.");
                 return;
             }
-            if (!this.isModificado) {
+            if (!this.hayCambios) {
                 this.alerta("No hay cambios por guardar.", "info");
                 return;
             }
@@ -363,4 +361,6 @@ const app = {
     },
 };
 
-Vue.createApp(app).mount("#myapp");
+const App = Vue.createApp(app);
+App.component("estado-formulario", EstadoFormulario);
+App.mount("#myapp");

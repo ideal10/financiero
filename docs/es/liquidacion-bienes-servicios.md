@@ -250,3 +250,12 @@ No cambia lo que se guarda ni lo que se muestra. Cambia:
   escondía la opción.
 - **Buscar** arranca desde el 1 de enero del año en curso. Antes arrancaba
   desde el primer día del mes.
+- **Aviso de cambios sin guardar.** En Crear, una etiqueta arriba a la
+  derecha dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+  cuanto se elige o escribe algo que se perdería (contribuyente, concepto,
+  centro de costo, líneas o retenciones distintas de las iniciales; la fecha,
+  la vigencia y la causación que vienen por defecto no cuentan). Al guardar
+  la etiqueta vuelve a "En creación", porque el formulario sigue en pantalla
+  y ya no hay nada que perder. Mientras tanto, el navegador pide confirmar
+  antes de salir de la página. Ver no la muestra: no guarda nada (las
+  retenciones que se agregan allí solo salen en el PDF). El legacy no avisaba.
