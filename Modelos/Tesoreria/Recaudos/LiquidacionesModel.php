@@ -15,15 +15,6 @@ class LiquidacionesModel extends Mysql {
             "recaudo_condicion"=>"id_recaudo",
             "columna_comp"=>"id_comp",
         ],
-        "liquidacion_transferencia"=>[
-            "comprobante"=>28,
-            "cabecera"=>"tesorecaudotransferencialiquidar",
-            "detalle"=>"tesorecaudotransferencialiquidar_det",
-            "recaudo"=>"tesorecaudotransferencia",
-            "recaudo_columna"=>"id_recaudo",
-            "recaudo_condicion"=>"idcomp",
-            "columna_comp"=>"idcomp",
-        ],
     ];
 
     private $arrComprobante;
@@ -351,17 +342,5 @@ class LiquidacionesModel extends Mysql {
                 \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
             );
         }
-    }
-
-    public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){
-        $condicion = "";
-        $this->intConsecutivo = $intRecaudo;
-        if($this->intConsecutivo !=0){
-            $condicion =" AND idcomp = $this->intConsecutivo";
-        }
-        $sql = "SELECT * FROM tesorecaudotransferencia
-        WHERE tipo_mov = '$strMov' AND estado = '$strEstado' $condicion";
-        $request = $this->select($sql);
-        return $request;
     }
 }

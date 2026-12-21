@@ -13,6 +13,8 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
+use Modules\Tesoreria\OtrosTributos\AccountMark;
+use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use Closure;
 use mysqli;
 use RuntimeException;
@@ -51,6 +53,13 @@ use Throwable;
  */
 final class ReciboCajaRecorder
 {
+    /**
+     * The income of the collections still to classify: its concept only has
+     * accounts marked N, so a receipt posts nothing for it, and it is saved
+     * all the same (it is not checked against the parametrization).
+     */
+    private const string UNCLASSIFIED_INCOME = 'P64';
+
     /**
      * @param  Closure(string, int): mixed  $recordPropertyTaxPayment  records the payment of a property tax settlement in AMS (amount, settlement); throws ApiException when AMS refuses it
      */
@@ -171,6 +180,7 @@ final class ReciboCajaRecorder
                 break;
 
             case TipoRecibo::Other:
+                $this->refuseUnparametrized($lines, $fee, $receipt->date);
                 $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidación');
                 $number = $this->nextNumber($ledger);
                 $context = $header($number);
@@ -209,6 +219,37 @@ final class ReciboCajaRecorder
         }
 
         return (int) $number;
+    }
+
+    /**
+     * Refuses an other collections receipt whose income cannot be posted as
+     * parametrized (`tesoingresos`): without lines, with a percentage that
+     * does not add up, a concept without the account the receipt posts
+     * (debit mark S, N for the charge per receipt) or a budget line without
+     * account, source or classifier. Posting it would leave out an accounting
+     * entry or a budget row without a word.
+     *
+     * @param  list<ReciboCajaLine>  $lines
+     *
+     * @throws InvalidReciboCaja
+     */
+    private function refuseUnparametrized(array $lines, CobroRecibo $fee, string $date): void
+    {
+        $check = IngresoParametrizacionCheck::forMysqli($this->connection);
+        $feeCode = $fee->applies ? $fee->incomeCode : null;
+        $codes = array_values(array_unique(array_filter(
+            array_map(static fn (ReciboCajaLine $line): string => $line->code, $lines),
+            static fn (string $code): bool => $code !== self::UNCLASSIFIED_INCOME,
+        )));
+        foreach ([
+            [AccountMark::DebitYes, array_values(array_filter($codes, static fn (string $code): bool => $code !== $feeCode))],
+            [AccountMark::DebitNo, array_values(array_filter($codes, static fn (string $code): bool => $code === $feeCode))],
+        ] as [$mark, $group]) {
+            $refusal = $group === [] ? null : $check->refusal($group, $mark, true, $date);
+            if ($refusal !== null) {
+                throw new InvalidReciboCaja($refusal);
+            }
+        }
     }
 
     /**

@@ -34,8 +34,8 @@ trait CollectionTables
             'CREATE TABLE tesoidentificar (id INT(11) NOT NULL AUTO_INCREMENT, idcomp INT(11) NOT NULL, fecha DATE NOT NULL, vigencia INT(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(2) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, PRIMARY KEY (id, estado, tipo_mov))',
             'CREATE TABLE tesoidentificar_det (id INT(11) NOT NULL AUTO_INCREMENT, id_identificar INT(11) NOT NULL, ingreso VARCHAR(3) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, PRIMARY KEY (id))',
             'CREATE TABLE tesoidentidicadoscont (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_identificado INT DEFAULT NULL, comprobante INT DEFAULT NULL)',
-            'CREATE TABLE tesoingresos (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL)',
-            'CREATE TABLE tesoingresos_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, modulo VARCHAR(2) NOT NULL, tipoconce VARCHAR(2) NOT NULL, porcentaje VARCHAR(5) NOT NULL, cuentapres VARCHAR(40) NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL)',
+            'CREATE TABLE tesoingresos (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL, is_tercero INT DEFAULT NULL, is_cuenta INT DEFAULT NULL)',
+            'CREATE TABLE tesoingresos_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, modulo VARCHAR(2) NOT NULL, tipoconce VARCHAR(2) NOT NULL, porcentaje VARCHAR(5) NOT NULL, cuentapres VARCHAR(40) NOT NULL, cuenta_clasificadora VARCHAR(50) NOT NULL DEFAULT \'\', estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, fuente VARCHAR(30) NOT NULL DEFAULT \'\', seccion VARCHAR(2) NOT NULL DEFAULT \'\')',
             'CREATE TABLE dominios (valor_inicial VARCHAR(20) DEFAULT NULL, valor_final VARCHAR(20) DEFAULT NULL, descripcion_valor VARCHAR(100) DEFAULT NULL, nombre_dominio VARCHAR(100) NOT NULL, tipo VARCHAR(10) DEFAULT NULL)',
             'CREATE TABLE usuarios (cc_usu VARCHAR(20) NOT NULL)',
             'CREATE TABLE centrocosto (id_cc VARCHAR(2) NOT NULL, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL)',
@@ -55,7 +55,7 @@ trait CollectionTables
             "INSERT INTO terceros (cedulanit, nombre1, apellido1) VALUES ('900', 'ANA', 'PEREZ')",
             "INSERT INTO cuentasnicsp VALUES ('111005', 'CUENTA CORRIENTE AGRARIO', 'Auxiliar')",
             "INSERT INTO tesobancosctas VALUES ('111005', '800', '123-45', 'Corriente', 'S', '')",
-            "INSERT INTO tesoingresos VALUES ('99', 'INGRESOS POR CLASIFICAR', 'N', 'S')",
+            "INSERT INTO tesoingresos (codigo, nombre, tipo, estado) VALUES ('99', 'INGRESOS POR CLASIFICAR', 'N', 'S')",
         ] as $sql) {
             $con->query($sql);
         }

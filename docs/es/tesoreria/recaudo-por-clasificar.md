@@ -300,3 +300,9 @@ No cambia lo que se escribe. Cambia:
   difiere del guardado; cambiar de número con las flechas o escribiéndolo
   pide confirmar antes de descartarlo. Mientras tanto, el navegador pide
   confirmar antes de salir de la página. El legacy no avisaba.
+- **Un ingreso mal parametrizado se rechaza** antes de guardar (ver
+  [ingresos-otros-tributos.md](ingresos-otros-tributos.md#alertas-de-mala-parametrización)):
+  sin líneas, con un concepto sin cuenta con `debito = 'N'` en la fecha o con
+  porcentajes que no suman 100. La legacy guardaba el comprobante sin la parte
+  de ese ingreso o, si ninguno daba líneas, no guardaba nada sin decir por qué
+  (`test_an_income_that_is_not_parametrized_is_refused`).

@@ -12,6 +12,7 @@ use DateTimeZone;
 use Modules\Tesoreria\OtrosTributos\Ingreso;
 use Modules\Tesoreria\OtrosTributos\IngresoCatalog;
 use Modules\Tesoreria\OtrosTributos\IngresoForm;
+use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use Modules\Tesoreria\OtrosTributos\IngresoRecorder;
 use Modules\Tesoreria\OtrosTributos\IngresoRepository;
 use Modules\Tesoreria\OtrosTributos\IngresoSearch;
@@ -238,7 +239,7 @@ class IngresosOtrosTributosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Guardado el ingreso {$code}.", 'codigo' => $code]);
+        $this->respond(['status' => true, 'msg' => "Guardado el ingreso {$code}.", 'codigo' => $code, 'advertencias' => $this->parametrizacion($code)]);
     }
 
     /**
@@ -257,7 +258,7 @@ class IngresosOtrosTributosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Actualizado el ingreso {$code}.", 'codigo' => $code]);
+        $this->respond(['status' => true, 'msg' => "Actualizado el ingreso {$code}.", 'codigo' => $code, 'advertencias' => $this->parametrizacion($code)]);
     }
 
     /**
@@ -311,6 +312,17 @@ class IngresosOtrosTributosController extends Controller
         $data['vue'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, 'Tesoreria/Ingresos/OtrosTributos/'.$view, $data, true);
+    }
+
+    /**
+     * What is still wrong with the code just saved (it is saved all the same):
+     * the processes refuse to post with it until it is fixed.
+     *
+     * @return list<string>
+     */
+    private function parametrizacion(string $code): array
+    {
+        return (IngresoParametrizacionCheck::forConnection(Database::connection())->diagnose([$code])[$code] ?? null)?->messages() ?? [];
     }
 
     private function catalog(): IngresoCatalog

@@ -28,6 +28,8 @@ trait CashReceiptTables
         'CREATE TABLE comprobante_det (id_det int(11) NOT NULL AUTO_INCREMENT, id_comp varchar(10) NOT NULL, cuenta varchar(10) NOT NULL, tercero varchar(100) NOT NULL, centrocosto varchar(2) NOT NULL, detalle varchar(400) NOT NULL, cheque varchar(50) NOT NULL, valdebito double NOT NULL, valcredito double NOT NULL, estado varchar(1) NOT NULL, vigencia varchar(4) NOT NULL, tipo_comp int(11) NOT NULL, numerotipo double NOT NULL, numacti double NOT NULL, cantarticulo double NOT NULL, bodega_ubicacion varchar(100) DEFAULT NULL, cedula_catastral varchar(30) NOT NULL, conciliacion_cierre int(11) DEFAULT NULL, PRIMARY KEY (id_det,id_comp)) DEFAULT CHARSET=utf8',
         'CREATE TABLE conceptoscontables_det (id_det int(11) NOT NULL AUTO_INCREMENT, codigo varchar(5) NOT NULL, tipo varchar(2) NOT NULL, tipocuenta varchar(3) NOT NULL, cuenta varchar(10) NOT NULL, cc varchar(2) NOT NULL, debito varchar(1) NOT NULL, credito varchar(1) NOT NULL, estado varchar(1) NOT NULL, modulo varchar(2) NOT NULL, fechainicial date NOT NULL, asociado_a varchar(10) NOT NULL, destino_compra varchar(5) NOT NULL, PRIMARY KEY (id_det)) DEFAULT CHARSET=utf8',
         'CREATE TABLE cuentasingresosccpet (id int(11) NOT NULL AUTO_INCREMENT, codigo varchar(100) NOT NULL, nombre varchar(600) NOT NULL, padre varchar(100) NOT NULL, nivel int(11) NOT NULL, version int(11) NOT NULL, tipo varchar(1) NOT NULL, municipio int(1) NOT NULL, departamento int(1) NOT NULL, codigo_auxiliar varchar(100) DEFAULT NULL, nombre_auxiliar varchar(1000) DEFAULT NULL, dependencia varchar(3) DEFAULT NULL, utilizadas varchar(1) DEFAULT \'S\', cpc tinyint(4) NOT NULL DEFAULT 0, PRIMARY KEY (id)) DEFAULT CHARSET=utf8',
+        "CREATE TABLE cuentasingresosccpetseleccionadas (id int(11) NOT NULL AUTO_INCREMENT, codigo varchar(100) NOT NULL, nombre varchar(600) NOT NULL, tipo varchar(1) NOT NULL, nivel int(2) NOT NULL, user varchar(50) NOT NULL, dependencia varchar(3) NOT NULL DEFAULT '01', PRIMARY KEY (id)) DEFAULT CHARSET=utf8",
+        'CREATE TABLE ccpetprogramarclasificadores (id int(11) NOT NULL AUTO_INCREMENT, cuenta varchar(30) NOT NULL, clasificadores varchar(100) NOT NULL, PRIMARY KEY (id)) DEFAULT CHARSET=utf8',
         'CREATE TABLE cuentasnicsp (cuenta varchar(20) NOT NULL, nombre varchar(400) NOT NULL, naturaleza varchar(10) NOT NULL, centrocosto varchar(1) NOT NULL, tercero varchar(1) NOT NULL, tipo varchar(10) NOT NULL, estado varchar(1) NOT NULL, PRIMARY KEY (cuenta)) DEFAULT CHARSET=utf8',
         'CREATE TABLE dominios (valor_inicial varchar(20) DEFAULT NULL, valor_final varchar(20) DEFAULT NULL, descripcion_valor varchar(100) DEFAULT NULL, nombre_dominio varchar(100) NOT NULL, tipo varchar(10) DEFAULT NULL, descripcion_dominio varchar(200) DEFAULT NULL) DEFAULT CHARSET=utf8',
         'CREATE TABLE pptocuentaspptoinicial (cuenta varchar(30) NOT NULL, fecha date NOT NULL, vigencia varchar(4) NOT NULL, valor double NOT NULL, estado varchar(1) NOT NULL, pptodef double NOT NULL, saldos double NOT NULL, saldoscdprp double NOT NULL, id_acuerdo int(11) NOT NULL, cxp double NOT NULL, ingresos double NOT NULL, pagos double NOT NULL, vigenciaf varchar(4) NOT NULL, PRIMARY KEY (cuenta,fecha)) DEFAULT CHARSET=utf8',
@@ -69,6 +71,9 @@ trait CashReceiptTables
         foreach (self::CASH_RECEIPT_SCHEMA as $sql) {
             $con->query($sql);
         }
+        // The income account the other collections tests post to (1.1.02, with the goods classifier).
+        $con->query("INSERT INTO cuentasingresosccpetseleccionadas (codigo, nombre, tipo, nivel, user) VALUES ('1.1.02', 'TASAS', 'C', 3, '')");
+        $con->query("INSERT INTO ccpetprogramarclasificadores (cuenta, clasificadores) VALUES ('1.1.02', '2')");
 
         return $con;
     }

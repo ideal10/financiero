@@ -207,16 +207,19 @@ prueba en `IdentificationRecorderTest` salvo que se indique otra.
    (`test_the_parametrization_is_the_latest_dated_strictly_before_the_identification`,
    `test_a_parametrization_without_an_account_is_not_the_latest`,
    `test_the_latest_parametrization_counts_even_when_it_has_no_account_of_the_cost_center`).
-10. **La fecha de la parametrización se arrastra**: si un concepto no tiene
-    ninguna fecha anterior, se usa la del concepto (o línea) anterior de la
-    misma petición, y la primera vez, ninguna (no sale nada). Una fila sin
-    cuenta de esa fecha genera una línea con la cuenta vacía
-    (`test_the_date_of_the_parametrization_is_kept_from_one_income_to_the_next`,
-    `test_the_first_income_without_a_parametrization_books_nothing`).
-11. **El código del concepto se compara como número** (las consultas legacy lo
-    escribían sin comillas): "057" encuentra "57"; uno que no es un número hacía
-    fallar la consulta y no genera líneas
-    (`test_the_concept_code_is_compared_as_a_number`,
+10. **Un ingreso mal parametrizado se rechaza** antes de guardar: sin líneas,
+    con un concepto sin cuenta con `debito = 'N'` en la fecha, o con
+    porcentajes que no suman 100. La legacy arrastraba la fecha de la
+    parametrización del concepto anterior y escribía una línea con la cuenta
+    vacía, o no escribía nada
+    (`test_an_income_with_a_concept_that_has_no_account_on_the_date_is_refused_instead_of_keeping_the_previous_date`,
+    `test_an_income_whose_concept_has_no_account_dated_before_the_identification_is_refused`,
+    `test_an_income_whose_percentages_do_not_add_up_to_100_is_refused`,
+    `test_an_identification_without_voucher_lines_saves_nothing`).
+11. **El código del concepto debe existir tal cual**: la legacy lo comparaba
+    como número ("057" encontraba "57"); ahora "057" se rechaza como
+    desconocido, y uno que no es un número no genera líneas
+    (`test_a_concept_code_written_with_a_leading_zero_is_refused_as_unknown`,
     `test_a_concept_code_that_is_not_a_number_books_nothing`).
 12. **El porcentaje del ingreso se aplica al comprobante pero no a
     `valortotal`**, que queda con la suma de las líneas; y cada fila de

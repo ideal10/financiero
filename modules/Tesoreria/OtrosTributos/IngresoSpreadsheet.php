@@ -49,11 +49,11 @@ final readonly class IngresoSpreadsheet
             ['title' => 'Afecta presupuesto', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
             ['title' => 'Concepto', 'width' => 40, 'type' => ListingSpreadsheet::TEXT],
             ['title' => 'Tipo ingreso', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Observación', 'width' => 22, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Observación', 'width' => 60, 'type' => ListingSpreadsheet::TEXT],
         ];
         $rows = array_map(static fn (Ingreso $row): array => ListingSpreadsheet::row(
-            [$row->code, $row->name, $row->typeLabel(), $row->budgetAccount, $row->destination, $row->affectsBudget, $row->concept, $row->incomeType, self::ACCOUNT_STATES[$row->accountState] ?? ''],
-            $row->accountState === '' ? '' : ListingSpreadsheet::BOLD,
+            [$row->code, $row->name, $row->typeLabel(), $row->budgetAccount, $row->destination, $row->affectsBudget, $row->concept, $row->incomeType, self::observation($row)],
+            self::observation($row) === '' ? '' : ListingSpreadsheet::BOLD,
         ), $this->rows);
         $count = count($this->rows);
 
@@ -69,5 +69,16 @@ final readonly class IngresoSpreadsheet
             sheetName: 'Otros tributos',
             subject: 'Tesorería',
         ))->build();
+    }
+
+    /**
+     * What is wrong with the code: its parametrization problems, or, when it
+     * has none to report, the state of its budget account.
+     */
+    private static function observation(Ingreso $row): string
+    {
+        $messages = $row->diagnosis?->messages() ?? [];
+
+        return $messages === [] ? (self::ACCOUNT_STATES[$row->accountState] ?? '') : implode(' ', $messages);
     }
 }

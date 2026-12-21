@@ -47,6 +47,7 @@ final readonly class Ingreso
         public string $concept,
         public string $incomeType,
         public string $accountState,
+        public ?IngresoDiagnostico $diagnosis = null,
     ) {
     }
 
@@ -55,8 +56,9 @@ final readonly class Ingreso
      * @param  list<object>  $lines  its module 4 lines of its latest year (concepto, cuentapres), in `id_det` order
      * @param  string|null  $conceptName  the name of the first line's concept, null when it has none
      * @param  bool  $accountEnabled  whether the first line's account is a selected income account
+     * @param  IngresoDiagnostico|null  $diagnosis  what is wrong with its parametrization, null when not checked
      */
-    public static function fromRow(object $row, array $lines, ?string $conceptName, bool $accountEnabled): self
+    public static function fromRow(object $row, array $lines, ?string $conceptName, bool $accountEnabled, ?IngresoDiagnostico $diagnosis = null): self
     {
         $simple = (string) $row->tipo === 'S';
         $first = $lines[0] ?? null;
@@ -83,6 +85,7 @@ final readonly class Ingreso
             $simple ? ($first === null ? '' : (string) $first->concepto).'-'.($conceptName ?? '') : '-',
             mb_strtoupper((string) $row->tipoIngreso),
             $accountState,
+            $diagnosis,
         );
     }
 
@@ -121,6 +124,8 @@ final readonly class Ingreso
             'concept' => $this->concept,
             'income_type' => $this->incomeType,
             'account_state' => $this->accountState,
+            'problems' => $this->diagnosis->errors ?? [],
+            'warnings' => $this->diagnosis->warnings ?? [],
         ];
     }
 }

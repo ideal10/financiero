@@ -2,36 +2,24 @@
 
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
-use App\Database;
 use App\Http\Controllers\Controller;
-use App\Pdf\Issuer;
-use App\Storage\Branding;
-use DateTimeImmutable;
-use DateTimeZone;
 use Exception;
 use HelperPaginacion;
 use HelperTesoreria;
 use HelperVarios;
-use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaFilters;
-use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaListed;
-use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaSpreadsheet;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class RecaudosController extends Controller
 {
     private $arrTipoComprobante = [
         "ingresos" => "tesosinreciboscaja",
-        "transferencia" => "tesorecaudotransferencia",
     ];
 
     private $arrCodigos = [
         "ingresos" => "id_recibos",
-        "transferencia" => "id_recaudo",
     ];
 
     private $rutas = [
         "ingresos" => "tesoreria/recaudos/ingresos-internos/crear",
-        "transferencia" => "tesoreria/recaudos/transferencia/crear",
     ];
 
     public function __construct()
@@ -40,7 +28,6 @@ class RecaudosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:tesoreria/recaudos/transferencia/crear')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia', 'excelTransferencia']);
         $this->middleware('menu:tesoreria/recaudos/ingresos-internos/crear')->only(['buscar', 'crear', 'ver']);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
@@ -122,122 +109,6 @@ class RecaudosController extends Controller
         }
     }
 
-    public function buscarTransferencia()
-    {
-        if (checkPermiso("r", "tesoreria/recaudos/transferencia/crear")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/recaudos/transferencia/crear"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
-                "excel" => ["mostrar" => true,"funcion" => "excel()"],
-            ];
-
-            $data['titulo_pagina'] = "Recaudo de transferencia";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['tipo_recaudo'] = "transferencia";
-
-            $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
-            $this->view->getView($this, "Tesoreria/Recaudos/recaudo-transferencia-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    /**
-     * POST the filters of the last search: every transfer collection found,
-     * not only the page on screen, as an Excel file.
-     */
-    public function excelTransferencia()
-    {
-        if (!checkPermiso("r", $this->rutas["transferencia"])) {
-            header("location: ".URL);
-            die();
-        }
-
-        $filters = [
-            "fecha_inicial" => strClean($_POST['fecha_inicial'] ?? ''),
-            "fecha_final" => strClean($_POST['fecha_final'] ?? ''),
-            "buscar" => strClean($_POST['buscar'] ?? ''),
-            "codigo" => strClean($_POST['codigo'] ?? ''),
-            "liquidacion" => strClean($_POST['liquidacion'] ?? ''),
-            "documento" => strClean($_POST['documento'] ?? ''),
-        ];
-        $found = $this->model->selectDatos($filters + [
-            "paginas" => 0,
-            "pagina" => 1,
-            "tipo_recaudo" => "transferencia",
-        ]);
-
-        $spreadsheet = (new RecaudoTransferenciaSpreadsheet(
-            Issuer::current(Database::mysqli()),
-            RecaudoTransferenciaFilters::fromInput($filters),
-            array_map(fn (array $row): RecaudoTransferenciaListed => RecaudoTransferenciaListed::fromRow($row), $found["data"] ?: []),
-            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
-            Branding::logoPath(),
-        ))->build();
-
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.RecaudoTransferenciaSpreadsheet::FILE_NAME.'"');
-        header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
-        die();
-    }
-
-    public function crearTransferencia()
-    {
-        if (checkPermiso("w", "tesoreria/recaudos/transferencia/crear")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/crear"],
-            ];
-            $data['titulo_pagina'] = "Recaudo de transferencia";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['tipo_recaudo'] = "transferencia";
-            $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
-
-            $this->view->getView($this, "Tesoreria/Recaudos/recaudo-transferencia-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function verTransferencia(string $id = '')
-    {
-        if (checkPermiso("r", "tesoreria/recaudos/transferencia/crear")) {
-            $intId = $id;
-            $request = $this->model->selectDato($intId, "transferencia");
-
-            $estado = $request["estado"] == "S" ? true : false;
-            $data['botones'] = [
-                "guardar" => ["mostrar" => $estado && checkPermiso("w"),"funcion" => "save()"],
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/tesoreria/recaudos/transferencia/crear"],
-                "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/ver/$intId"],
-                "pdf" => ["mostrar" => true,"funcion" => "pdf($intId)"],
-                "anular" => ["mostrar" => $estado && checkPermiso("d"),"funcion" => "del($intId)"],
-                "atras" => ["mostrar" => true,"url" => URL."/tesoreria/recaudos/transferencia/buscar"],
-            ];
-
-            $data['consecutivo'] = $intId;
-            $data['titulo_pagina'] = "Recaudo de transferencia";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_recaudo'] = "transferencia";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
-            $this->view->getView($this, "Tesoreria/Recaudos/recaudo-transferencia-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
     public function buscarReflejar()
     {
         if (checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
@@ -291,59 +162,6 @@ class RecaudosController extends Controller
         }
     }
 
-    public function buscarTransferenciaReflejar()
-    {
-        if (checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
-            $data['botones'] = [
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/comprobante-transferencia/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/reflejar/menu"],
-            ];
-
-            $data['titulo_pagina'] = "Reflejar comprobante de transferencia";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['tipo_recaudo'] = "transferencia";
-            $data['contabilidad'] = 1;
-
-            $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
-            $this->view->getView($this, "Tesoreria/Recaudos/recaudo-transferencia-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function verTransferenciaReflejar(string $id = '')
-    {
-        if (checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
-            $intId = $id;
-            $request = $this->model->selectDato($intId, "transferencia");
-
-            $estado = $request["estado"] != "N" ? true : false;
-            $data['botones'] = [
-                "reflejar" => ["mostrar" => $estado && (checkPermiso("w") || checkPermiso("u")),"funcion" => "reflejar($intId)"],
-                "buscar" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/comprobante-transferencia/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/comprobante-transferencia/ver/$intId"],
-                "pdf" => ["mostrar" => true,"funcion" => "pdf($intId)"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/reflejar/menu"],
-            ];
-
-            $data['consecutivo'] = $intId;
-            $data['titulo_pagina'] = "Reflejar comprobante de transferencia";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_recaudo'] = "transferencia";
-            $data['contabilidad'] = 1;
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
-            $this->view->getView($this, "Tesoreria/Recaudos/recaudo-transferencia-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
     public function pdf(string $id = '', string $tipo = '')
     {
         $intId = intval($id);
@@ -354,11 +172,7 @@ class RecaudosController extends Controller
                 $cuentaContable = "";
                 $cuentaBanco = "";
 
-                if ($tipoLiquidacion == "ingresos") {
-                    $cuentaContable = $request["cuenta_bancaria"];
-                } else {
-                    $cuentaBanco = $request["cuenta_bancaria"];
-                }
+                $cuentaContable = $request["cuenta_bancaria"];
 
                 if ($request["medio_pago"] == 2) {
                     $cuenta = HelperVarios::getMedioPago($cuentaContable, $cuentaBanco);
@@ -368,7 +182,7 @@ class RecaudosController extends Controller
 
                 $request['banco'] = $cuenta;
 
-                $data['titulo_pagina'] = $tipoLiquidacion == "ingresos" ? "COMPROBANTE INGRESOS INTERNOS" : "COMPROBANTE DE TRANSFERENCIA";
+                $data['titulo_pagina'] = "COMPROBANTE INGRESOS INTERNOS";
                 $data['modulo'] = "TESORERÍA";
                 $data['nombre_archivo'] = $tipoLiquidacion."_$intId";
                 $data['data'] = $request;
@@ -462,7 +276,6 @@ class RecaudosController extends Controller
                                     $banco,
                                     $data["liquidacion"]['medio_pago'],
                                     $strTipoRecaudo,
-                                    $data["liquidacion"],
                                 );
                                 $this->model->insertReciboDet(
                                     $intId,
@@ -555,9 +368,7 @@ class RecaudosController extends Controller
                         HelperVarios::auditoria(
                             $request["consecutivo"],
                             'reflejar',
-                            $strTipoRecaudo == "ingresos" ?
-                            "Comprobante de ingresos" :
-                            "Comprobante de transferencia",
+                            "Comprobante de ingresos",
                             $info
                         );
                         $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
@@ -733,11 +544,7 @@ class RecaudosController extends Controller
             $cuentaContable = "";
             $cuentaBanco = "";
 
-            if ($strTipoRecaudo == "ingresos") {
-                $cuentaContable = $request["cuenta_bancaria"];
-            } else {
-                $cuentaBanco = $request["cuenta_bancaria"];
-            }
+            $cuentaContable = $request["cuenta_bancaria"];
 
             if ($request["medio_pago"] == 2) {
                 $cuenta = HelperVarios::getMedioPago($cuentaContable, $cuentaBanco);

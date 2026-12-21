@@ -34,9 +34,6 @@ const app = {
             strLiquidacion:"",
             strDocumento:"",
 
-            /** The filters of the last search, which the Excel repeats on the server. */
-            objBuscado:null,
-
             //Variables
             intConsecutivo:"",
             tipoRecaudo:"",
@@ -133,16 +130,6 @@ const app = {
             const objData = await response.json();
             this.isLoading = false;
 
-            if(tipoBusqueda == "buscar"){
-                this.objBuscado = {
-                    fecha_inicial:this.strFechaInicial,
-                    fecha_final:this.strFechaFinal,
-                    buscar:strBuscar,
-                    codigo:this.strCodigo,
-                    liquidacion:this.strLiquidacion,
-                    documento:this.strDocumento,
-                };
-            }
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
@@ -188,11 +175,7 @@ const app = {
                 this.arrConsecutivos =  objData.consecutivos;
                 this.strGuardado = huella(editables(this.objForm));
             }else{
-                if(this.tipoRecaudo == "ingresos"){
-                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.consecutivo;
-                }else{
-                    window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.consecutivo;
-                }
+                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.consecutivo;
             }
         },
 
@@ -221,11 +204,7 @@ const app = {
                         if(objData.id){
                             permitirSalida();
                             setTimeout(function(){
-                                if(vue.tipoRecaudo=="ingresos"){
-                                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.id
-                                }else{
-                                    window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.id
-                                }
+                                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.id
                             },1500);
                         }
                     }else{
@@ -275,20 +254,6 @@ const app = {
                 }else{
                     window.location.href = base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id;
                 }
-            }else if(tipo=="transferencia"){
-                if(this.contabilidad == 1){
-                    window.location.href = base_url+"/contabilidad/herramientas/comprobante-transferencia/ver/"+id;
-                }else{
-                    window.location.href = base_url+"/tesoreria/recaudos/transferencia/ver/"+id;
-                }
-                
-            }else if(tipo=="liquidacion_transferencia"){
-                if(this.contabilidad == 1){
-                    window.open(base_url+"/contabilidad/herramientas/reconocimiento-transferencia/ver/"+id, '_blank');
-                }else{
-                    window.open(base_url+"/tesoreria/liquidaciones/transferencia/ver/"+id, '_blank');
-                }
-                
             }else if(tipo=="liquidacion_ingresos"){
                 if(this.contabilidad == 1){
                     window.open(base_url+"/contabilidad/herramientas/reconocimiento-ingresos-internos/ver/"+id, '_blank');
@@ -356,19 +321,10 @@ const app = {
                 id = this.arrConsecutivos[index--].id;
             }
 
-            if(this.tipoRecaudo=="ingresos"){
-                if(this.contabilidad == 1){
-                    window.location.href = base_url+"/contabilidad/herramientas/comprobante-ingresos-internos/ver/"+id;
-                }else{
-                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id
-                }
-                
+            if(this.contabilidad == 1){
+                window.location.href = base_url+"/contabilidad/herramientas/comprobante-ingresos-internos/ver/"+id;
             }else{
-                if(this.contabilidad == 1){
-                    window.location.href = base_url+"/contabilidad/herramientas/comprobante-transferencia/ver/"+id;
-                }else{
-                    window.location.href = base_url+"/tesoreria/recaudos/transferencia/ver/"+id;
-                }
+                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id
             }
         },
 
@@ -381,28 +337,6 @@ const app = {
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
-        },
-
-        /** Every collection of the last search, not only this page, as an Excel file (transfer collections). */
-        excel:function(){
-            if(!this.objBuscado){
-                Swal.fire("Atención","Realice una búsqueda primero.","warning");
-                return;
-            }
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = base_url+"/tesoreria/recaudos/transferencia/excel";
-            Object.entries(this.objBuscado).forEach(([clave,valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
         },
 
         pdf:function(id){

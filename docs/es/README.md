@@ -91,6 +91,7 @@ cambiar la pantalla.
 [informe-conciliacion.md](tesoreria/informe-conciliacion.md),
 [ingreso-bienes-servicios.md](tesoreria/ingreso-bienes-servicios.md),
 [liquidacion-bienes-servicios.md](tesoreria/liquidacion-bienes-servicios.md),
+[liquidacion-transferencia.md](tesoreria/liquidacion-transferencia.md),
 [devolucion-comision.md](tesoreria/devolucion-comision.md),
 [superavit.md](tesoreria/superavit.md),
 [retenciones-pago.md](tesoreria/retenciones-pago.md),

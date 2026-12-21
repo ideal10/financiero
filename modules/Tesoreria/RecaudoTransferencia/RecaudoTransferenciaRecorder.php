@@ -18,6 +18,8 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\OtrosTributos\AccountMark;
+use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use mysqli;
 use Throwable;
 
@@ -30,7 +32,8 @@ use Throwable;
  *   number as `ncuentaban`, `mediopago` the settlement's, the year of the
  *   date as `vigencia`), whose number is the one the table gives it;
  * - one `tesorecaudotransferencia_det` row per income line of the settlement;
- * - one `pptoingtranppto` row per budget line of each income (AfectacionPresupuestal);
+ * - one `pptoingtranppto` row per budget line of each income (AfectacionPresupuestal),
+ *   and the voucher lines of each line of the income, by its percentage;
  * - the type 14 voucher with the collection's number (RecaudoTransferenciaAsiento),
  *   through the voucher store;
  * - the settlement set to P; annulling sets it to S again.
@@ -45,12 +48,16 @@ use Throwable;
  *   wrote them; the SSF flag `mediopago` is the settlement's `medio_pago`;
  * - editing and reflecting write the settlement's total as the collection's
  *   (valortotal) and take the lines of the settlement that have an income;
- * - the budget rows carry the line's whole value, and annulling keeps the
- *   lines and the budget rows;
+ * - annulling keeps the lines and the budget rows;
  * - a reflected collection may be reversed (R), not annulled (N).
  *
  * Fixed on purpose (docs/es/tesoreria/recaudo-transferencia.md): the legacy
- * page trusted the lines and amounts the browser posted back, which are now
+ * page ignored the percentages of the income, posting each budget row with the
+ * line's whole value and the voucher with the first line's concept alone, and
+ * saved a collection whose income is not parametrized well (no lines,
+ * percentages that do not add up, a concept without account, a budget line
+ * without account or source), which is now refused with what to correct;
+ * it trusted the lines and amounts the browser posted back, which are now
  * read from the settlement; it saved a collection whose income has no
  * account in the concept on the date, leaving a voucher without lines for
  * that income (now refused); it annulled collections that were not active
@@ -291,18 +298,32 @@ final class RecaudoTransferenciaRecorder
             throw new InvalidRecaudoTransferencia(sprintf(self::NO_LINES, $settlement->number));
         }
 
+        $refusal = IngresoParametrizacionCheck::forMysqli($this->connection)->refusal(
+            array_values(array_unique(array_map(static fn (LiquidacionLine $line): string => $line->income, $settlement->lines))),
+            AccountMark::DebitYes,
+            true,
+            $date,
+            checksSource: false,
+        );
+        if ($refusal !== null) {
+            throw new InvalidRecaudoTransferencia($refusal);
+        }
+
         $booking = [];
         foreach ($settlement->lines as $line) {
             $incomeLines = $this->catalog->incomeLines($line->income);
             $costCenter = $this->catalog->costCenterOf($line->section);
-            $voucher = RecaudoTransferenciaAsiento::lines(
-                $account->account,
-                $settlement->thirdParty,
-                $costCenter,
-                $line->incomeName,
-                $line->value,
-                $this->catalog->conceptAccounts((string) ($incomeLines[0]['concepto'] ?? ''), $costCenter, $date),
-            );
+            $voucher = [];
+            foreach (AfectacionPresupuestal::shares($incomeLines, $line->value) as $index => $share) {
+                $voucher = [...$voucher, ...RecaudoTransferenciaAsiento::lines(
+                    $account->account,
+                    $settlement->thirdParty,
+                    $costCenter,
+                    $line->incomeName,
+                    $share,
+                    $this->catalog->conceptAccounts((string) $incomeLines[$index]['concepto'], $costCenter, $date),
+                )];
+            }
             if ($voucher === []) {
                 throw new InvalidRecaudoTransferencia(sprintf(self::NO_CONCEPT_ACCOUNT, trim($line->income.' - '.$line->incomeName)));
             }

@@ -29,9 +29,8 @@
         </div>
         <div class="form-control w-15">
             <label class="form-label text-nowrap">No. liquidación:</label>
-            <div class="d-flex">
-                <input type="text" class="text-center" :value="objRecaudo.settlement.number" disabled>
-                <button type="button" class="btn btn-primary" @click="verLiquidacion()">Ver</button>
+            <div class="cursor-pointer" title="Doble clic para ver la liquidación" @dblclick="verLiquidacion()">
+                <input type="text" class="text-center colordobleclik" style="pointer-events: none;" :value="objRecaudo.settlement.number" disabled>
             </div>
         </div>
         <div class="form-control w-10">

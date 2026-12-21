@@ -20,6 +20,10 @@ use Illuminate\Database\ConnectionInterface;
  *     match) whose `vigencia` is the latest of ANY line of the code, the
  *     lines the receipts post with.
  *
+ * Each row also carries the diagnosis of its parametrization
+ * (IngresoParametrizacion), with the lines of its latest vigencia whatever
+ * their module.
+ *
  * Deliberate differences: one row per code (the legacy LEFT JOIN repeated a
  * compound code once per line), no pagination (the legacy total counted the
  * lines of the first code only, so it said "1" on most searches), and codes
@@ -66,13 +70,16 @@ final readonly class IngresoRepository
             $lines[self::key((string) $line->codigo)][] = $line;
         }
 
+        $diagnoses = IngresoParametrizacionCheck::forConnection($this->db)->diagnose(
+            array_map(static fn (object $row): string => (string) $row->codigo, $rows),
+        );
         $conceptNames = $this->catalog?->conceptNames() ?? [];
         $enabled = $this->catalog?->enabledAccounts(array_values(array_map(
             static fn (array $codeLines): string => (string) $codeLines[0]->cuentapres,
             $lines,
         ))) ?? [];
 
-        return array_map(static function (object $row) use ($lines, $conceptNames, $enabled): Ingreso {
+        return array_map(static function (object $row) use ($lines, $conceptNames, $enabled, $diagnoses): Ingreso {
             $codeLines = $lines[self::key((string) $row->codigo)] ?? [];
             $first = $codeLines[0] ?? null;
 
@@ -81,6 +88,7 @@ final readonly class IngresoRepository
                 $codeLines,
                 $first === null ? null : ($conceptNames[self::key((string) $first->concepto)] ?? null),
                 $first !== null && isset($enabled[self::key((string) $first->cuentapres)]),
+                $diagnoses[(string) $row->codigo] ?? null,
             );
         }, $rows);
     }
