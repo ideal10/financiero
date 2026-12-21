@@ -161,8 +161,8 @@ final readonly class ContabilizacionIca
 
             $amount = round(abs($line['amount']), 2);
             $detail = trim("{$line['label']} {$year}");
-            $voucher[] = ComprobanteLine::of($debit['cuenta'], $tercero, $debit['cc'], $detail, $amount, 0.0);
-            $voucher[] = ComprobanteLine::of($credit['cuenta'], $tercero, $credit['cc'], $detail, 0.0, $amount);
+            $voucher[] = self::line($debit['cuenta'], $tercero, $debit['cc'], $detail, $amount, 0.0);
+            $voucher[] = self::line($credit['cuenta'], $tercero, $credit['cc'], $detail, 0.0, $amount);
         }
 
         if (abs($rounding) >= 0.005) {
@@ -170,8 +170,8 @@ final readonly class ContabilizacionIca
             $miles = $this->cuentaRedondeo();
             $amount = round(abs($rounding), 2);
             [$debit, $credit] = $rounding > 0 ? [$receivable['cuenta'], $miles] : [$miles, $receivable['cuenta']];
-            $voucher[] = ComprobanteLine::of($debit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', $amount, 0.0);
-            $voucher[] = ComprobanteLine::of($credit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', 0.0, $amount);
+            $voucher[] = self::line($debit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', $amount, 0.0);
+            $voucher[] = self::line($credit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', 0.0, $amount);
         }
 
         return $voucher;
@@ -279,8 +279,8 @@ final readonly class ContabilizacionIca
             $account = $accounts['S'] ?? $accounts['N'];
             $amount = round($line['amount'], 2);
             $detail = trim("{$line['label']} {$year}");
-            $voucher[] = ComprobanteLine::of($account['cuenta'], $tercero, $account['cc'], $detail, 0.0, $amount);
-            $voucher[] = ComprobanteLine::of($bank, $tercero, $account['cc'], "{$detail} banco", $amount, 0.0);
+            $voucher[] = self::line($account['cuenta'], $tercero, $account['cc'], $detail, 0.0, $amount);
+            $voucher[] = self::line($bank, $tercero, $account['cc'], "{$detail} banco", $amount, 0.0);
 
             if (isset(self::PRESUPUESTO[$line['code']])) {
                 $components[self::PRESUPUESTO[$line['code']]] += $amount;
@@ -316,6 +316,16 @@ final readonly class ContabilizacionIca
         Query::execute($this->connection, "INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$receiptId, $incomeCode, $total]);
 
         return ['tipo_comp' => self::TIPO_RECIBO_CAJA, 'numerotipo' => $receiptId];
+    }
+
+    /**
+     * A voucher line with its amounts as exact decimal text: going through
+     * ComprobanteLine::of() would format them with number_format(…, 10),
+     * which writes 665000 as 665000.0000000001.
+     */
+    private static function line(string $account, string $thirdParty, string $costCenter, string $detail, float $debit, float $credit): ComprobanteLine
+    {
+        return new ComprobanteLine($account, $thirdParty, $costCenter, $detail, sprintf('%.2F', $debit), sprintf('%.2F', $credit));
     }
 
     /**
