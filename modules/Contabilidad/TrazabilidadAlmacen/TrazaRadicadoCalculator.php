@@ -23,7 +23,7 @@ use Illuminate\Database\QueryException;
  *    document year is the first day's, by number.
  *
  * The legacy quirks are kept; each has its own test (see
- * docs/es/trazabilidad-almacen.md): the payment orders are taken whatever
+ * docs/es/contabilidad/trazabilidad-almacen.md): the payment orders are taken whatever
  * their status, the entries whatever their status or date, `codmov` is
  * compared as a number, and two filings of the same RP each print the orders
  * and entries of that RP once per filing of the RP in the report.

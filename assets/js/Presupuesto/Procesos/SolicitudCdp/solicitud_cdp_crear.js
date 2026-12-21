@@ -3,7 +3,7 @@
  * lines and future years, saved through
  * app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php
  * into Modules\Presupuesto\SolicitudCdp\SolicitudCdpRecorder (see
- * docs/es/solicitud-cdp.md). Replaces plan-creaSolicitudCdp.php.
+ * docs/es/presupuesto/solicitud-cdp.md). Replaces plan-creaSolicitudCdp.php.
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import {

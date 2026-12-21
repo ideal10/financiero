@@ -4,7 +4,7 @@
  * prints it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php,
  * the third party and its accounts from RpBasicoController (see
- * docs/es/rp-ver.md). The PDF is still printed by rpPdf.php or
+ * docs/es/presupuesto/rp-ver.md). The PDF is still printed by rpPdf.php or
  * ccp-rpPdf.php, which get the fields the legacy form posted: the saved RP,
  * not what is on screen.
  */

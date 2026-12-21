@@ -4,7 +4,7 @@
  * está activo y se tiene permiso, e imprime el certificado en PDF y Excel.
  * Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/ModificacionPresupuestal/ModificacionPresupuestalController.php
- * (ver docs/es/modificacion-presupuestal.md).
+ * (ver docs/es/presupuesto/modificacion-presupuestal.md).
  */
 import { EstadoFormulario, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import { alerta, formatNumber, JUSTIFICACION, modificacionMixin, post, urlBase } from "./modificacion_presupuestal_comun.js";

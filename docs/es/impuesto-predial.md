@@ -227,7 +227,7 @@ desde ese módulo.
   recibo, el espejo y las tablas de acuerdos gen-1.
 - **Anular** (`tesoreria/recaudos/anular-recibos-caja`,
   `Modules\Tesoreria\ReciboCaja\Anulacion`, que reemplazó a
-  `teso-anularecibocaja.php`; ver [anular-recibo-caja.md](anular-recibo-caja.md)),
+  `teso-anularecibocaja.php`; ver [anular-recibo-caja.md](tesoreria/anular-recibo-caja.md)),
   **Buscar** (`teso-buscarecibocaja.php`) y **búsqueda para reflejar**
   (`cont-buscarecibocaja-reflejar.php`): anulan con `ReciboPredialAnnulment`, primero
   en AMS y después comprobantes, presupuesto, espejo y recibo. Anular rechaza
@@ -293,7 +293,7 @@ selectores `catastral-ventana*`, `ws/detalle_predial*`) aún leen tablas gen-1 o
 de AMS y se reconectan antes de eliminar las tablas. Los editores del plan de
 ingresos se quedan en financiero porque configuran la contabilidad: pasaron a
 `tesoreria/ingresos/predial/` (buscar, crear, editar;
-[ingresos-predial.md](ingresos-predial.md)). Sus líneas
+[ingresos-predial.md](tesoreria/ingresos-predial.md)). Sus líneas
 (`tesoingresos_predial_det`, última `vigencia`) son con las que se
 contabilizan los recibos de predial que llegan de AMS.
 

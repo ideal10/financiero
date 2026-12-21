@@ -4,7 +4,7 @@
  * que suman sus rubros en la red, abre una y exporta la búsqueda a Excel y
  * PDF. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/ModificacionPresupuestal/ModificacionPresupuestalController.php
- * (ver docs/es/modificacion-presupuestal.md).
+ * (ver docs/es/presupuesto/modificacion-presupuestal.md).
  */
 import { ESTADOS, TIPOS_MODIFICACION, alerta, enviarFormulario, formatNumber, post, urlBase } from "./modificacion_presupuestal_comun.js";
 

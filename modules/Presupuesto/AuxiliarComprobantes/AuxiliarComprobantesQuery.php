@@ -27,7 +27,7 @@ use Illuminate\Database\QueryException;
  *
  * Con las reglas de la ejecución nueva, para que el neto (valor menos
  * reversado) sea el valor de la celda (diferencias deliberadas, ver
- * docs/es/auxiliar-comprobantes.md):
+ * docs/es/presupuesto/auxiliar-comprobantes.md):
  * - la dependencia, el medio de pago y la vigencia del gasto se comparan
  *   exactos (la legacy usaba `LIKE '%valor%'`);
  * - la vigencia es la de las dos fechas (la legacy tomaba la de la inicial);

@@ -34,7 +34,7 @@ use Throwable;
  * fechas, con sus totales, en PDF y Excel. Las dos pantallas solo cambian
  * de clase de rubro (clases()). Reemplaza AuxiliarController, sus modelos y
  * su vista; la lógica está en Modules\Presupuesto\AuxiliarPresupuestal (ver
- * docs/es/auxiliar-presupuestal.md). Las URL de la pantalla y sus parámetros
+ * docs/es/presupuesto/auxiliar-presupuestal.md). Las URL de la pantalla y sus parámetros
  * (`fecha_inicial`, `fecha_final`, `rubro`, `tipo`) siguen siendo las que
  * abren los reportes de ejecución.
  */

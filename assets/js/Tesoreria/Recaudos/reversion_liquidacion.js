@@ -5,7 +5,7 @@
  * the screen's URL (ref urlBase). The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/ReversionLiquidacionController.php,
  * which reads and saves it through Modules\Tesoreria\ReversionLiquidacion
- * (see docs/es/reversion-liquidaciones.md).
+ * (see docs/es/tesoreria/reversion-liquidaciones.md).
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 

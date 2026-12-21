@@ -25,7 +25,7 @@ use Modules\Contabilidad\TipoComprobanteCatalog;
  * the sums (and the comparisons made with them) are the same to the last
  * digit. The legacy screens failed when a voucher type was chosen; here the
  * type filter works. The other quirks are kept (see
- * docs/es/comprobantes-incompletos-completos.md); each has its own test.
+ * docs/es/contabilidad/comprobantes-incompletos-completos.md); each has its own test.
  */
 final class ComprobanteTotalsCalculator
 {

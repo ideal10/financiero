@@ -23,7 +23,7 @@ use Throwable;
  * withholdings.
  *
  * It writes the same rows as the legacy screen, including what the legacy
- * screen got wrong (see docs/es/liquidacion-bienes-servicios.md): the voucher
+ * screen got wrong (see docs/es/tesoreria/liquidacion-bienes-servicios.md): the voucher
  * takes every parametrization of the accounting concept dated before the
  * settlement, books the VAT of every line by the last income looked up,
  * books each withholding once per line and credits the VAT and the

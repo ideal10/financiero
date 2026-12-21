@@ -3,7 +3,7 @@
  * which also edits an active note and annuls it, and buscar (3). The data comes from
  * app/Http/Controllers/Tesoreria/Pagos/NotasBancariasController.php, which
  * reads and saves it through Modules\Tesoreria\NotaBancaria as the legacy
- * teso-*notasbancarias_new.php pages did (see docs/es/notas-bancarias.md).
+ * teso-*notasbancarias_new.php pages did (see docs/es/tesoreria/notas-bancarias.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/pagos/notas-bancarias/";

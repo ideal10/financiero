@@ -25,7 +25,7 @@ use Modules\Presupuesto\LiquidacionPresupuesto\CierrePresupuestoInicial;
  *   cuenta (con su auxiliar), la fuente y la dependencia; sin fecha de norma
  *   se guarda 0000-00-00.
  *
- * Diferencias deliberadas (en docs/es/presupuesto-inicial-captura.md):
+ * Diferencias deliberadas (en docs/es/presupuesto/presupuesto-inicial-captura.md):
  * - solo se guarda en una vigencia abierta, una dependencia activa, una
  *   cuenta de captura seleccionada por la dependencia y una fuente, vigencia
  *   del gasto, detalle sectorial, tipo de norma, política pública (o la 1

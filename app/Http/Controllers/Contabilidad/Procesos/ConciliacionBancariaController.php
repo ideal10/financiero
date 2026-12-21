@@ -33,7 +33,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * cont-conciliacionNuevo.php, which now forwards here, and the
  * contabilidad_vue/procesos controllers it called; the logic lives in
  * Modules\Contabilidad\ConciliacionBancaria, which reproduces the legacy screen
- * (see docs/es/conciliacion-bancaria.md). This controller only reads the
+ * (see docs/es/tesoreria/conciliacion-bancaria.md). This controller only reads the
  * request and answers.
  */
 class ConciliacionBancariaController extends Controller

@@ -25,7 +25,7 @@ use Illuminate\Database\Connection;
  * - si son por CPC se marca en todas las filas de la cuenta de la última
  *   versión, también los auxiliares de otras dependencias.
  *
- * Diferencias deliberadas (en docs/es/seleccion-cuentas.md):
+ * Diferencias deliberadas (en docs/es/presupuesto/seleccion-cuentas.md):
  * - no se quita un auxiliar que ya tiene presupuesto en la dependencia
  *   (inicial, adiciones, reducciones o traslados): la legacy lo borraba;
  * - marcar dos veces no duplica la fila, y solo se marcan cuentas de

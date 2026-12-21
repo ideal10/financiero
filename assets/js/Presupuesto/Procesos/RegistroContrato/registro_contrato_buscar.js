@@ -2,7 +2,7 @@
  * Presupuesto > Registro de contratos > Buscar: lists the contract
  * registrations, opens one and annuls a pending one. The data comes from
  * RegistroContratoController (BusquedaRegistroContratoQuery; see
- * docs/es/registro-contrato.md). Replaces ccp-registroContratoBuscar.php.
+ * docs/es/presupuesto/registro-contrato.md). Replaces ccp-registroContratoBuscar.php.
  */
 import { alerta, botones, estados, formatNumber, post, urlBase } from "./registro_contrato_comun.js";
 

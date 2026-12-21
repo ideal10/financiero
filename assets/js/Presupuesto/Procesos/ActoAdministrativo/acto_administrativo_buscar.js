@@ -3,7 +3,7 @@
  * fechas, texto y estado, abre uno y su documento, y exporta la búsqueda a
  * Excel y PDF. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/ActoAdministrativo/ActoAdministrativoController.php
- * (ver docs/es/acto-administrativo.md).
+ * (ver docs/es/presupuesto/acto-administrativo.md).
  */
 import { ESTADOS, formatNumber, post, urlBase, ymd } from "./acto_administrativo_comun.js";
 

@@ -37,7 +37,7 @@ use Illuminate\Database\QueryException;
  * an account whose name breaks the quoting, or that only had amounts in one
  * of the years, never showed, the names were cut to 100 characters and the
  * amounts to PHP's 14 significant digits. Every legacy quirk is kept (see
- * docs/es/variaciones-relativas.md); each has its own test.
+ * docs/es/contabilidad/variaciones-relativas.md); each has its own test.
  */
 final class VariacionesRelativasCalculator
 {

@@ -31,7 +31,7 @@ use Modules\Presupuesto\Modificaciones\LineaModificacion;
  * - el código del rubro en la pantalla es
  *   sector.programa.subprograma.producto.indicador-bpin[-meta]-fuente.
  *
- * Diferencia deliberada (en docs/es/presupuesto-inicial-inversion.md): un
+ * Diferencia deliberada (en docs/es/presupuesto/presupuesto-inicial-inversion.md): un
  * plan indicativo en dos líneas estratégicas, o un proyecto inscrito dos
  * veces, daba el mismo rubro dos veces (y el PDF lo sumaba dos veces); ahora
  * cada rubro va una vez, con sus líneas juntas.

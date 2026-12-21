@@ -3,7 +3,7 @@
  * buscar (3) and editar (4). The data comes from
  * app/Http/Controllers/Tesoreria/Ingresos/IngresosPredialController.php,
  * which reads and saves the codes through Modules\Tesoreria\ImpuestoPredial\Ingresos
- * (see docs/es/ingresos-predial.md).
+ * (see docs/es/tesoreria/ingresos-predial.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 

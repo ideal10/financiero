@@ -31,7 +31,7 @@ use Throwable;
  * CUIPO, y el reporte en PDF y Excel. Reemplaza InversionInicialController
  * e InversionInicialModel; la lógica está en
  * Modules\Presupuesto\PresupuestoInicial (ver
- * docs/es/presupuesto-inicial-inversion.md).
+ * docs/es/presupuesto/presupuesto-inicial-inversion.md).
  */
 final class InversionInicialController extends Controller
 {

@@ -3,7 +3,7 @@
  * buscar (3) and editar (4). The data comes from
  * app/Http/Controllers/Tesoreria/Recursos/RetencionesPagoController.php,
  * which reads and saves it through Modules\Tesoreria\RetencionPago (see
- * docs/es/retenciones-pago.md).
+ * docs/es/tesoreria/retenciones-pago.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 

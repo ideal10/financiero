@@ -2,7 +2,7 @@
  * Tesorería > Pago > Egresos CCPET: crear (tipo_pagina 1), ver (2), buscar
  * (3) and editar (4). The data comes from
  * app/Http/Controllers/Tesoreria/Pagos/EgresosController.php, which reads
- * and saves it through Modules\Tesoreria\Egreso (see docs/es/egresos.md).
+ * and saves it through Modules\Tesoreria\Egreso (see docs/es/tesoreria/egresos.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/pagos/egresos/";

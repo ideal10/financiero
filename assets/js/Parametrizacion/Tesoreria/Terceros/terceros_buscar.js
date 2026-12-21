@@ -2,7 +2,7 @@
  * Parametrización > Tesorería > Terceros > Buscar: lists the third parties,
  * opens one and exports the search to Excel. The data comes from
  * app/Http/Controllers/Parametrizacion/Tesoreria/TercerosController.php
- * (BusquedaTerceroQuery; see docs/es/terceros.md). Replaces
+ * (BusquedaTerceroQuery; see docs/es/tesoreria/terceros.md). Replaces
  * teso-buscaterceros.php.
  */
 const urlBase = base_url + "/parametrizacion/tesoreria/terceros/";

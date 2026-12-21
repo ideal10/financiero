@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Ejecución de gastos - general. Los datos, el PDF y
  * el Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Ejecuciones/EjecucionGastosGeneralController.php
- * (ver docs/es/ejecucion-gastos-general.md).
+ * (ver docs/es/presupuesto/ejecucion-gastos-general.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/reportes/ejecuciones/gastos-general/");
@@ -202,7 +202,7 @@ const app = {
             this.blnGenerado = true;
         },
 
-        /** Doble clic en el rubro: el auxiliar por cuenta de gastos de ese rubro (ver docs/es/auxiliar-presupuestal.md). */
+        /** Doble clic en el rubro: el auxiliar por cuenta de gastos de ese rubro (ver docs/es/presupuesto/auxiliar-presupuestal.md). */
         auxiliarRubro(fila) {
             if (fila.tipo != "C" || !this.objGenerado) {
                 return;

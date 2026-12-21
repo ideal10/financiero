@@ -4,7 +4,7 @@
  * contabilidad/procesos/conciliacion-bancaria
  * (app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php), whose logic
  * lives in Modules\Contabilidad\ConciliacionBancaria. Kept only as a record of the
- * legacy behavior; see docs/es/conciliacion-bancaria.md.
+ * legacy behavior; see docs/es/tesoreria/conciliacion-bancaria.md.
  */
 	require_once '../../../Librerias/core/Helpers.php';
 	require_once '../models/ConciliacionModel.php';

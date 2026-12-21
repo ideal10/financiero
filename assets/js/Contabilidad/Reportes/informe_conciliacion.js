@@ -4,7 +4,7 @@
  * it through Modules\Contabilidad\ConciliacionBancaria like the legacy
  * cont-buscaconciliacion.php. Opened with ?fechai=&fechaf= (as the screen
  * leaves its URL after Buscar) it searches right away. The screen keeps the
- * legacy rules on purpose (see docs/es/informe-conciliacion.md).
+ * legacy rules on purpose (see docs/es/tesoreria/informe-conciliacion.md).
  */
 const urlControlador = base_url + "/Contabilidad/Reportes/InformeConciliacion";
 const urlReporte = base_url + "/contabilidad/reportes/informe-conciliacion";

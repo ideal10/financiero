@@ -35,7 +35,7 @@ use Illuminate\Database\Query\Builder;
  *   catálogo de gastos (`cuentasgastosccpetseleccionadas`), con sus
  *   auxiliares de esa dependencia; la legacy listaba todas.
  *
- * @see docs/es/creacion-rubros.md
+ * @see docs/es/presupuesto/creacion-rubros.md
  */
 final readonly class CatalogoCreacionQuery
 {

@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Auxiliar por cuenta de gastos / de ingresos. Los
  * datos, el PDF y el Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Detalle/AuxiliarPresupuestalController.php
- * (ver docs/es/auxiliar-presupuestal.md). Los reportes de ejecución abren
+ * (ver docs/es/presupuesto/auxiliar-presupuestal.md). Los reportes de ejecución abren
  * esta pantalla con `fecha_inicial`, `fecha_final`, `rubro` y `tipo` en la
  * URL: entonces genera el auxiliar de ese rubro al cargar.
  */

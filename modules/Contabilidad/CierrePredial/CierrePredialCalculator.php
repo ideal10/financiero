@@ -12,7 +12,7 @@ use Modules\Contabilidad\LegacyNames;
 /**
  * Builds the transfer of the Cierre Predial y Bomberil screen with the
  * queries of the legacy page (`cont-cierrepredial.php`), quirks included
- * (see docs/es/cierre-predial.md); each quirk has its own test.
+ * (see docs/es/contabilidad/cierre-predial.md); each quirk has its own test.
  *
  * For each issuing account (urban property tax, rural property tax, fire
  * levy): the active vouchers of the year, except type 19, on that account

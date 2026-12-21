@@ -15,7 +15,7 @@ namespace Modules\Presupuesto\EjecucionGastos;
  *   vigencia del gasto y medio de pago, debajo de su sector, programa,
  *   subprograma (el del proyecto), producto y programático.
  *
- * Diferencias deliberadas con la legacy (ver docs/es/ejecucion-gastos-general.md):
+ * Diferencias deliberadas con la legacy (ver docs/es/presupuesto/ejecucion-gastos-general.md):
  * - cada mayor es la suma de los rubros que tiene debajo. La legacy sumaba
  *   cada arreglo por prefijo, así que un movimiento sin rubro (un CDP o un
  *   pago sin presupuesto, una adición a un BPIN con otro programático, un

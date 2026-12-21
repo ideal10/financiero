@@ -36,8 +36,10 @@ kept on purpose. Open the one for the screen before changing it.
 
 - Developer guides are in English in `docs/`; the Spanish twin goes in `docs/es/`
   with the same content. Link each from the other's first lines.
-- A migrated screen gets its Spanish guide (`docs/es/<screen>.md`) in the same
-  pull request as the code.
+- A migrated screen gets its Spanish guide (`docs/es/<module>/<screen>.md`) in
+  the same pull request as the code. `docs/es/` is organized by module
+  (`contabilidad/`, `presupuesto/`, `tesoreria/`, …); only the developer guides,
+  its `README.md` and `adr/` stay in the root.
 - Docs say what the code *cannot*: why, what legacy behavior is kept on purpose,
   how it was verified. They do not repeat signatures; link the class instead.
 - When code and docs disagree, the code wins at runtime; fix the doc in the same

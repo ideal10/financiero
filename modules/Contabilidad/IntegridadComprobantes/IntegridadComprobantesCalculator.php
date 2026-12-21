@@ -26,7 +26,7 @@ use Illuminate\Database\Query\JoinClause;
  * The queries keep the legacy columns, grouping and order, so the database
  * picks the same rows and returns them in the same order. The voucher type
  * is the first type whose code is the voucher's type as a number. The
- * quirks are kept (see docs/es/chequeos-comprobantes.md); each has its own
+ * quirks are kept (see docs/es/contabilidad/chequeos-comprobantes.md); each has its own
  * test.
  */
 final class IntegridadComprobantesCalculator

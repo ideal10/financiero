@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Ejecución de gastos - por dependencia. Los datos,
  * las gráficas, el PDF y el Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Ejecuciones/EjecucionGastosDependenciaController.php
- * (ver docs/es/ejecucion-gastos-dependencia.md).
+ * (ver docs/es/presupuesto/ejecucion-gastos-dependencia.md).
  */
 import { Grafica } from "./graficas/grafica.js";
 import * as config from "./graficas/configuraciones.js";
@@ -383,7 +383,7 @@ const app = {
             this.objGraficas = respuestaGraficas;
         },
 
-        /** Doble clic en el rubro: el auxiliar de gastos de ese rubro (ver docs/es/auxiliar-presupuestal.md). */
+        /** Doble clic en el rubro: el auxiliar de gastos de ese rubro (ver docs/es/presupuesto/auxiliar-presupuestal.md). */
         auxiliarRubro(fila) {
             if (fila.tipo != "C" || !this.objGenerado) {
                 return;

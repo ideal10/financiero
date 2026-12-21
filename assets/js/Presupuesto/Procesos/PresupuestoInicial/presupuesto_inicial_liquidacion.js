@@ -2,7 +2,7 @@
  * Presupuesto > Captura de presupuesto inicial > Liquidación del presupuesto
  * inicial. Los datos y la finalización vienen de
  * app/Http/Controllers/Presupuesto/Procesos/PresupuestoInicial/LiquidacionPresupuestoController.php
- * (ver docs/es/liquidacion-presupuesto-inicial.md).
+ * (ver docs/es/presupuesto/liquidacion-presupuesto-inicial.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/procesos/presupuesto-inicial/liquidacion/");

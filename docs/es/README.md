@@ -27,106 +27,117 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 
 ## Guías por pantalla
 
-Cada pantalla migrada tiene su guía: qué hace, sus reglas, dónde vive el código,
-cómo se verificó contra la página legacy y qué se conservó a propósito. Ábrala
-antes de cambiar la pantalla.
+Cada pantalla migrada tiene su guía, en la carpeta de su módulo
+([contabilidad/](contabilidad/), [presupuesto/](presupuesto/),
+[tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
+verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
+cambiar la pantalla.
 
 ### Contabilidad: comprobantes
 
-[comprobantes.md](comprobantes.md) (la única puerta de escritura),
-[reflejar-recibo-caja.md](reflejar-recibo-caja.md),
-[reflejar-traslados-bancarios.md](reflejar-traslados-bancarios.md),
-[radicar-destino-compra.md](radicar-destino-compra.md),
-[comprobantes-descuadrados.md](comprobantes-descuadrados.md),
-[comprobantes-descuadrados-centro-costo.md](comprobantes-descuadrados-centro-costo.md),
-[comprobantes-incompletos-completos.md](comprobantes-incompletos-completos.md),
-[comprobantes-sin-contabilizacion.md](comprobantes-sin-contabilizacion.md),
-[comprobantes-sin-cuenta-anulados.md](comprobantes-sin-cuenta-anulados.md),
-[comprobantes-sin-utilizar.md](comprobantes-sin-utilizar.md),
-[chequeos-comprobantes.md](chequeos-comprobantes.md).
+[comprobantes.md](contabilidad/comprobantes.md) (la única puerta de escritura),
+[reflejar-recibo-caja.md](contabilidad/reflejar-recibo-caja.md),
+[reflejar-traslados-bancarios.md](contabilidad/reflejar-traslados-bancarios.md),
+[radicar-destino-compra.md](contabilidad/radicar-destino-compra.md),
+[comprobantes-descuadrados.md](contabilidad/comprobantes-descuadrados.md),
+[comprobantes-descuadrados-centro-costo.md](contabilidad/comprobantes-descuadrados-centro-costo.md),
+[comprobantes-incompletos-completos.md](contabilidad/comprobantes-incompletos-completos.md),
+[comprobantes-sin-contabilizacion.md](contabilidad/comprobantes-sin-contabilizacion.md),
+[comprobantes-sin-cuenta-anulados.md](contabilidad/comprobantes-sin-cuenta-anulados.md),
+[comprobantes-sin-utilizar.md](contabilidad/comprobantes-sin-utilizar.md),
+[chequeos-comprobantes.md](contabilidad/chequeos-comprobantes.md).
 
 ### Contabilidad: libros, auxiliares y balances
 
-[libros-oficiales.md](libros-oficiales.md), [balance-prueba.md](balance-prueba.md),
-[balance-prueba-terceros.md](balance-prueba-terceros.md),
-[auxiliar-cuentas.md](auxiliar-cuentas.md),
-[auxiliar-cuenta-tercero.md](auxiliar-cuenta-tercero.md),
-[auxiliar-tercero-cuenta.md](auxiliar-tercero-cuenta.md),
-[auxiliar-tercero.md](auxiliar-tercero.md),
-[movimientos-periodo.md](movimientos-periodo.md),
-[variaciones-relativas.md](variaciones-relativas.md),
-[razonabilidad-saldos-finales.md](razonabilidad-saldos-finales.md),
-[catalogo-cuentas.md](catalogo-cuentas.md), [nivel-cuentas.md](nivel-cuentas.md),
-[cierre-costos.md](cierre-costos.md), [cierre-resultados.md](cierre-resultados.md),
-[cierre-predial.md](cierre-predial.md).
+[libros-oficiales.md](contabilidad/libros-oficiales.md), [balance-prueba.md](contabilidad/balance-prueba.md),
+[balance-prueba-terceros.md](contabilidad/balance-prueba-terceros.md),
+[auxiliar-cuentas.md](contabilidad/auxiliar-cuentas.md),
+[auxiliar-cuenta-tercero.md](contabilidad/auxiliar-cuenta-tercero.md),
+[auxiliar-tercero-cuenta.md](contabilidad/auxiliar-tercero-cuenta.md),
+[auxiliar-tercero.md](contabilidad/auxiliar-tercero.md),
+[movimientos-periodo.md](contabilidad/movimientos-periodo.md),
+[variaciones-relativas.md](contabilidad/variaciones-relativas.md),
+[razonabilidad-saldos-finales.md](contabilidad/razonabilidad-saldos-finales.md),
+[catalogo-cuentas.md](contabilidad/catalogo-cuentas.md), [nivel-cuentas.md](contabilidad/nivel-cuentas.md),
+[cierre-costos.md](contabilidad/cierre-costos.md), [cierre-resultados.md](contabilidad/cierre-resultados.md),
+[cierre-predial.md](contabilidad/cierre-predial.md).
 
 ### Contabilidad: comparaciones
 
-[comparar-banco-egreso.md](comparar-banco-egreso.md),
-[comparar-banco-egreso-nomina.md](comparar-banco-egreso-nomina.md),
-[comparar-documento-origen.md](comparar-documento-origen.md),
-[comparar-ingresos-contabilidad.md](comparar-ingresos-contabilidad.md),
-[comparar-nomina-contabilidad.md](comparar-nomina-contabilidad.md),
-[comparar-recibos-caja-contabilidad.md](comparar-recibos-caja-contabilidad.md),
-[comparar-retenciones-contabilidad.md](comparar-retenciones-contabilidad.md),
-[comparar-tesoreria-contabilidad.md](comparar-tesoreria-contabilidad.md),
-[trazabilidad-almacen.md](trazabilidad-almacen.md).
+[comparar-banco-egreso.md](contabilidad/comparar-banco-egreso.md),
+[comparar-banco-egreso-nomina.md](contabilidad/comparar-banco-egreso-nomina.md),
+[comparar-documento-origen.md](contabilidad/comparar-documento-origen.md),
+[comparar-ingresos-contabilidad.md](contabilidad/comparar-ingresos-contabilidad.md),
+[comparar-nomina-contabilidad.md](contabilidad/comparar-nomina-contabilidad.md),
+[comparar-recibos-caja-contabilidad.md](contabilidad/comparar-recibos-caja-contabilidad.md),
+[comparar-retenciones-contabilidad.md](contabilidad/comparar-retenciones-contabilidad.md),
+[comparar-tesoreria-contabilidad.md](contabilidad/comparar-tesoreria-contabilidad.md),
+[trazabilidad-almacen.md](contabilidad/trazabilidad-almacen.md).
 
 ### Tesorería
 
-[recibo-caja.md](recibo-caja.md), [anular-recibo-caja.md](anular-recibo-caja.md),
-[recaudo-por-clasificar.md](recaudo-por-clasificar.md),
-[identificar-recaudo.md](identificar-recaudo.md),
-[reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md),
-[menu-ingresos.md](menu-ingresos.md),
-[ingresos-predial.md](ingresos-predial.md),
-[ingresos-otros-tributos.md](ingresos-otros-tributos.md),
-[cambio-banco-egresos.md](cambio-banco-egresos.md),
-[cambio-banco-ingresos-internos.md](cambio-banco-ingresos-internos.md),
-[cambio-banco-recaudos-transferencia.md](cambio-banco-recaudos-transferencia.md),
-[cambio-banco-recibos-caja.md](cambio-banco-recibos-caja.md),
-[conciliacion-bancaria.md](conciliacion-bancaria.md),
-[informe-conciliacion.md](informe-conciliacion.md),
-[ingreso-bienes-servicios.md](ingreso-bienes-servicios.md),
-[liquidacion-bienes-servicios.md](liquidacion-bienes-servicios.md),
-[devolucion-comision.md](devolucion-comision.md),
-[superavit.md](superavit.md),
-[retenciones-pago.md](retenciones-pago.md),
-[egresos.md](egresos.md),
-[notas-bancarias.md](notas-bancarias.md),
-[recaudo-transferencia-sgr.md](recaudo-transferencia-sgr.md),
-[reversion-liquidaciones.md](reversion-liquidaciones.md),
-[reservas.md](reservas.md),
-[parametros-tesoreria.md](parametros-tesoreria.md),
-[terceros.md](terceros.md).
+[recibo-caja.md](tesoreria/recibo-caja.md), [anular-recibo-caja.md](tesoreria/anular-recibo-caja.md),
+[recaudo-por-clasificar.md](tesoreria/recaudo-por-clasificar.md),
+[identificar-recaudo.md](tesoreria/identificar-recaudo.md),
+[reporte-recaudos-por-clasificar.md](tesoreria/reporte-recaudos-por-clasificar.md),
+[menu-ingresos.md](tesoreria/menu-ingresos.md),
+[ingresos-predial.md](tesoreria/ingresos-predial.md),
+[ingresos-otros-tributos.md](tesoreria/ingresos-otros-tributos.md),
+[cambio-banco-egresos.md](tesoreria/cambio-banco-egresos.md),
+[cambio-banco-ingresos-internos.md](tesoreria/cambio-banco-ingresos-internos.md),
+[cambio-banco-recaudos-transferencia.md](tesoreria/cambio-banco-recaudos-transferencia.md),
+[cambio-banco-recibos-caja.md](tesoreria/cambio-banco-recibos-caja.md),
+[conciliacion-bancaria.md](tesoreria/conciliacion-bancaria.md),
+[informe-conciliacion.md](tesoreria/informe-conciliacion.md),
+[ingreso-bienes-servicios.md](tesoreria/ingreso-bienes-servicios.md),
+[liquidacion-bienes-servicios.md](tesoreria/liquidacion-bienes-servicios.md),
+[devolucion-comision.md](tesoreria/devolucion-comision.md),
+[superavit.md](tesoreria/superavit.md),
+[retenciones-pago.md](tesoreria/retenciones-pago.md),
+[egresos.md](tesoreria/egresos.md),
+[notas-bancarias.md](tesoreria/notas-bancarias.md),
+[recaudo-transferencia-sgr.md](tesoreria/recaudo-transferencia-sgr.md),
+[reversion-liquidaciones.md](tesoreria/reversion-liquidaciones.md),
+[reservas.md](tesoreria/reservas.md),
+[parametros-tesoreria.md](tesoreria/parametros-tesoreria.md),
+[terceros.md](tesoreria/terceros.md).
 
 ### Presupuesto
 
-[cdp-basico.md](cdp-basico.md), [cdp-solicitud.md](cdp-solicitud.md), [cdp-ver.md](cdp-ver.md), [cdp-buscar.md](cdp-buscar.md),
-[rp-basico.md](rp-basico.md), [rp-ver.md](rp-ver.md),
-[rp-buscar.md](rp-buscar.md), [solicitud-cdp.md](solicitud-cdp.md),
-[registro-contrato.md](registro-contrato.md), [acto-administrativo.md](acto-administrativo.md),
-[modificacion-presupuestal.md](modificacion-presupuestal.md), [creacion-rubros.md](creacion-rubros.md),
-[seleccion-cuentas.md](seleccion-cuentas.md), [presupuesto-inicial.md](presupuesto-inicial.md),
-[presupuesto-inicial-captura.md](presupuesto-inicial-captura.md),
-[presupuesto-inicial-inversion.md](presupuesto-inicial-inversion.md),
-[diferencia-fuentes.md](diferencia-fuentes.md),
-[liquidacion-presupuesto-inicial.md](liquidacion-presupuesto-inicial.md),
-[ejecucion-gastos-general.md](ejecucion-gastos-general.md),
-[ejecucion-gastos-dependencia.md](ejecucion-gastos-dependencia.md),
-[ejecucion-inversion.md](ejecucion-inversion.md), [ejecucion-ingresos.md](ejecucion-ingresos.md),
-[ejecucion-gastos-cpc.md](ejecucion-gastos-cpc.md),
-[auxiliar-presupuestal.md](auxiliar-presupuestal.md),
-[auxiliar-comprobantes.md](auxiliar-comprobantes.md).
+[cdp-basico.md](presupuesto/cdp-basico.md), [cdp-solicitud.md](presupuesto/cdp-solicitud.md), [cdp-ver.md](presupuesto/cdp-ver.md), [cdp-buscar.md](presupuesto/cdp-buscar.md),
+[rp-basico.md](presupuesto/rp-basico.md), [rp-ver.md](presupuesto/rp-ver.md),
+[rp-buscar.md](presupuesto/rp-buscar.md), [solicitud-cdp.md](presupuesto/solicitud-cdp.md),
+[registro-contrato.md](presupuesto/registro-contrato.md), [acto-administrativo.md](presupuesto/acto-administrativo.md),
+[modificacion-presupuestal.md](presupuesto/modificacion-presupuestal.md), [creacion-rubros.md](presupuesto/creacion-rubros.md),
+[seleccion-cuentas.md](presupuesto/seleccion-cuentas.md), [presupuesto-inicial.md](presupuesto/presupuesto-inicial.md),
+[presupuesto-inicial-captura.md](presupuesto/presupuesto-inicial-captura.md),
+[presupuesto-inicial-inversion.md](presupuesto/presupuesto-inicial-inversion.md),
+[diferencia-fuentes.md](presupuesto/diferencia-fuentes.md),
+[liquidacion-presupuesto-inicial.md](presupuesto/liquidacion-presupuesto-inicial.md),
+[ejecucion-gastos-general.md](presupuesto/ejecucion-gastos-general.md),
+[ejecucion-gastos-dependencia.md](presupuesto/ejecucion-gastos-dependencia.md),
+[ejecucion-inversion.md](presupuesto/ejecucion-inversion.md), [ejecucion-ingresos.md](presupuesto/ejecucion-ingresos.md),
+[ejecucion-gastos-cpc.md](presupuesto/ejecucion-gastos-cpc.md),
+[auxiliar-presupuestal.md](presupuesto/auxiliar-presupuestal.md),
+[auxiliar-comprobantes.md](presupuesto/auxiliar-comprobantes.md).
 
 ## Cómo escribir documentación
 
 - Las guías de desarrollo están en inglés en `docs/`; su gemela en español va en
   `docs/es/` con el mismo contenido, y cada una enlaza a la otra en sus primeras
   líneas.
-- Una pantalla migrada lleva su guía en español (`docs/es/<pantalla>.md`) en el
-  mismo pull request que el código. Use
-  [reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md) como
+- `docs/es/` se organiza por módulo: `contabilidad/`, `presupuesto/`,
+  `tesoreria/`, … (el módulo del menú y de la ruta donde vive la pantalla; una
+  pantalla de Parametrización va con el módulo que configura). En la raíz solo
+  quedan las guías de desarrollo, este `README.md` y `adr/`. Un módulo nuevo
+  recibe su carpeta con la primera guía de pantalla, y cada guía nueva se
+  agrega a la sección de su módulo en este índice.
+- Los enlaces entre guías son relativos (`../tesoreria/recibo-caja.md`); los
+  comentarios del código citan la ruta completa
+  (`docs/es/tesoreria/recibo-caja.md`).
+- Una pantalla migrada lleva su guía en español (`docs/es/<modulo>/<pantalla>.md`)
+  en el mismo pull request que el código. Use
+  [reporte-recaudos-por-clasificar.md](tesoreria/reporte-recaudos-por-clasificar.md) como
   plantilla.
 - La documentación dice lo que el código no puede: por qué, qué comportamiento
   legacy se conserva a propósito y cómo se verificó. No repite firmas: enlace la

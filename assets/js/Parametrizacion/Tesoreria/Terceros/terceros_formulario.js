@@ -2,7 +2,7 @@
  * Parametrización > Tesorería > Terceros > Crear and Editar: the third
  * party's information and bank accounts. The data comes from
  * app/Http/Controllers/Parametrizacion/Tesoreria/TercerosController.php
- * (see docs/es/terceros.md). Replaces teso-terceros.php and
+ * (see docs/es/tesoreria/terceros.md). Replaces teso-terceros.php and
  * teso-editaterceros.php.
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";

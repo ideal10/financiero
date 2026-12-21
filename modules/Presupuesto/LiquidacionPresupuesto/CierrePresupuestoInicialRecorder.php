@@ -17,7 +17,7 @@ use Modules\Presupuesto\PresupuestoInicial\ResumenPresupuestoInicialQuery;
 /**
  * Finaliza el presupuesto inicial de una vigencia amarrándolo al acto
  * administrativo que lo liquida, o quita el finalizado (ver
- * docs/es/liquidacion-presupuesto-inicial.md).
+ * docs/es/presupuesto/liquidacion-presupuesto-inicial.md).
  *
  * Finalizar exige:
  * - una vigencia sin bloquear y sin finalizar;

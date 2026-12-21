@@ -3,7 +3,7 @@
  * programación presupuestal: las llamadas al controlador
  * (app/Http/Controllers/Presupuesto/Procesos/ModificacionPresupuestal/ModificacionPresupuestalController.php),
  * los formatos de números y el formulario con los rubros, que usan Crear y
- * Ver (ver docs/es/modificacion-presupuestal.md).
+ * Ver (ver docs/es/presupuesto/modificacion-presupuestal.md).
  */
 
 export const urlBase = base_url + "/presupuesto/procesos/modificacion-programacion-presupuestal/";

@@ -30,7 +30,7 @@ use Throwable;
  * y no tiene opción de menú: pide permiso de lectura de alguna de las dos.
  * Reemplaza ccp-auxiliarporcomprobante.php, que redirige aquí con sus mismos
  * parámetros. La lógica está en Modules\Presupuesto\AuxiliarComprobantes
- * (ver docs/es/auxiliar-comprobantes.md).
+ * (ver docs/es/presupuesto/auxiliar-comprobantes.md).
  */
 final class AuxiliarComprobantesController extends Controller
 {

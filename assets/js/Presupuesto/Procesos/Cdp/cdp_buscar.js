@@ -3,7 +3,7 @@
  * one and exports it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpController.php, which
  * reads it through Modules\Presupuesto\Cdp like the legacy ccp-cdp-buscar.php
- * did (see docs/es/cdp-buscar.md).
+ * did (see docs/es/presupuesto/cdp-buscar.md).
  */
 const urlBase = base_url + "/presupuesto/procesos/cdp/";
 

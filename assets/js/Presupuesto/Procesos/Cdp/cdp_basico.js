@@ -4,7 +4,7 @@
  * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpBasicoController.php,
  * which reads and saves it through Modules\Presupuesto\Cdp like the legacy
  * ccp-cdpbasico.php did. The screen keeps the legacy rules (see
- * docs/es/cdp-basico.md); the server checks every one of them again when it
+ * docs/es/presupuesto/cdp-basico.md); the server checks every one of them again when it
  * saves.
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";

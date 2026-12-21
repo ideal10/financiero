@@ -10,8 +10,8 @@ Reemplaza `teso-recaudotransferenciasgr.php`,
 `teso-buscarecaudotransferenciasgr.php` y
 `teso-editarecaudotransferenciasgr.php`, que se eliminaron.
 
-Ver también [comprobantes](comprobantes.md) y
-[migrar una pantalla](migrar-una-pantalla.md).
+Ver también [comprobantes](../contabilidad/comprobantes.md) y
+[migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

@@ -33,7 +33,7 @@ use Modules\Contabilidad\TipoComprobanteCatalog;
  *   Estado distinto, so it never showed and is not a status;
  * - a reversed disbursement is written in red unless its voucher is active.
  *
- * The legacy quirks are kept (see docs/es/comparar-banco-egreso-nomina.md);
+ * The legacy quirks are kept (see docs/es/contabilidad/comparar-banco-egreso-nomina.md);
  * each has its own test.
  */
 final class ComparacionBancoEgresoNominaCalculator

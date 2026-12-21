@@ -32,7 +32,7 @@ use Throwable;
  * Todo lo que tiene fecha se lee dos veces: en el rango y en el periodo
  * anterior (FiltrosDependencia::anterior()).
  *
- * Diferencias deliberadas (ver docs/es/ejecucion-gastos-dependencia.md):
+ * Diferencias deliberadas (ver docs/es/presupuesto/ejecucion-gastos-dependencia.md):
  * - los tipos de gasto filtran también las reducciones (la legacy las
  *   dejaba entrar de cualquier tipo);
  * - una nómina aprobada dos veces cuenta una vez, y sus reversiones se

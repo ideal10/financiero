@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Ejecución de gastos - CPC - Funcionamiento. Los
  * datos, el PDF y el Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Ejecuciones/EjecucionGastosCpcController.php
- * (ver docs/es/ejecucion-gastos-cpc.md).
+ * (ver docs/es/presupuesto/ejecucion-gastos-cpc.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/reportes/ejecuciones/gastos-cpc/");

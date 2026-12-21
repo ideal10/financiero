@@ -3,7 +3,7 @@
  * user's fiscal year, opens one, links to its CDP and exports the search
  * to Excel. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php
- * (BusquedaSolicitudCdpQuery; see docs/es/solicitud-cdp.md). Replaces
+ * (BusquedaSolicitudCdpQuery; see docs/es/presupuesto/solicitud-cdp.md). Replaces
  * plan-buscaSolicitudCdp.php.
  */
 import { formatNumber, post, urlBase } from "./solicitud_cdp_comun.js";

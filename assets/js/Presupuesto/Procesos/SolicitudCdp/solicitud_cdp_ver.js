@@ -4,7 +4,7 @@
  * removes and changes the value of its budget lines; annuls it and prints
  * it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php
- * (see docs/es/solicitud-cdp.md). The PDF is still printed by
+ * (see docs/es/presupuesto/solicitud-cdp.md). The PDF is still printed by
  * solicitudCdpPdf.php with the fields the legacy form posted: the saved
  * request, not what is on screen. Replaces plan-visualizarSolicitudCdp.php.
  */

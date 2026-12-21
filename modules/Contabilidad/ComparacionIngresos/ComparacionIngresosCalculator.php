@@ -32,7 +32,7 @@ use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
  * source (see ComparacionIngresosStatus and
  * ComparacionIngresosSource::shownDecimals()).
  *
- * The legacy quirks are kept (see docs/es/comparar-ingresos-contabilidad.md);
+ * The legacy quirks are kept (see docs/es/contabilidad/comparar-ingresos-contabilidad.md);
  * each has its own test.
  */
 final class ComparacionIngresosCalculator

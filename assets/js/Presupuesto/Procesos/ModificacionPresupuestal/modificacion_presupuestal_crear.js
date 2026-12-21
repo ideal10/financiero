@@ -4,7 +4,7 @@
  * Si el acto ya tiene esa modificación, la abre en Ver para editarla. Los
  * datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/ModificacionPresupuestal/ModificacionPresupuestalController.php
- * (ver docs/es/modificacion-presupuestal.md).
+ * (ver docs/es/presupuesto/modificacion-presupuestal.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida, permitirSalida } from "../../../utils/cambios_sin_guardar.js";
 import { alerta, formatNumber, modificacionMixin, post, urlBase } from "./modificacion_presupuestal_comun.js";

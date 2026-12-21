@@ -3,7 +3,7 @@
  * cambios (con un documento nuevo si se elige), lo anula, lo imprime y pasa
  * al anterior o al siguiente. Los datos vienen de
  * app/Http/Controllers/Presupuesto/Procesos/ActoAdministrativo/ActoAdministrativoController.php
- * (ver docs/es/acto-administrativo.md).
+ * (ver docs/es/presupuesto/acto-administrativo.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import { ESTADOS, actoDesde, actoParaServidor, alerta, formatNumber, formularioMixin, post, urlBase } from "./acto_administrativo_comun.js";

@@ -8,7 +8,7 @@ la reserva (`tesoreservas`) y una línea por cada ingreso adicionado
 `teso-verReservas-ccpet.php` y `teso-buscareservasexcel.php`, que se
 eliminaron.
 
-Ver también [migrar una pantalla](migrar-una-pantalla.md).
+Ver también [migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
 

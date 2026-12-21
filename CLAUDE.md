@@ -152,7 +152,7 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 - Write `comprobante_cab` / `comprobante_det` **only** through
   `Modules\Contabilidad\Comprobante\ComprobanteStore` (legacy screens: `setComprobanteCab()` /
   `setComprobanteDet()` then `guardarComprobante()`). A test fails if anything
-  else writes them. See [docs/es/comprobantes.md](docs/es/comprobantes.md).
+  else writes them. See [docs/es/contabilidad/comprobantes.md](docs/es/contabilidad/comprobantes.md).
 - Every action that saves or changes something for a user (create, edit,
   annul, reverse, delete, restore) writes its audit entry with a **detail**
   (`auditoria.detalle`, built with `App\Audit\AuditDetail`): what was saved
@@ -182,11 +182,24 @@ silently.
 
 ## Docs
 
-A migrated screen ships its Spanish guide in `docs/es/<screen>.md` (what it
-does, rules, where the code lives, endpoints, old links, how parity was
-verified) in the same pull request. Developer guides in `docs/*.md` are English
-and each has a Spanish twin in `docs/es/`. When a new pattern becomes the
-standard, update the guide and this file.
+A migrated screen ships its Spanish guide in
+`docs/es/<module>/<screen>.md` (what it does, rules, where the code lives,
+endpoints, old links, how parity was verified) in the same pull request.
+Developer guides in `docs/*.md` are English and each has a Spanish twin in the
+root of `docs/es/`.
+
+`docs/es/` is organized by module. `<module>` is the lowercase, unaccented
+name of the menu/route module the screen lives under (`contabilidad`,
+`presupuesto`, `tesoreria`, …; a screen under Parametrización goes with the
+module it configures). Only the developer guides, `README.md` and `adr/` stay
+in the root. A new module gets its folder when its first screen guide
+arrives, and a new guide is listed in the module's section of
+`docs/es/README.md` in the same pull request. Links between guides are
+relative (`../tesoreria/recibo-caja.md`); code comments cite the full path
+(`docs/es/tesoreria/recibo-caja.md`). When a guide moves, update every
+reference in the same commit.
+
+When a new pattern becomes the standard, update the guide and this file.
 
 ## Commits
 

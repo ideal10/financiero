@@ -19,7 +19,7 @@ use DateTimeImmutable;
  * compared without their decimals as parseInt() did; a national or
  * departmental one may have discounts or not, and any total.
  *
- * Fixed on purpose (docs/es/recaudo-transferencia-sgr.md): the legacy page
+ * Fixed on purpose (docs/es/tesoreria/recaudo-transferencia-sgr.md): the legacy page
  * saved a collection without income lines (value 0) and without a
  * contributor, and accepted discounts of 0; the destination, which it
  * required to add a line, is required to save.

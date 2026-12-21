@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Ejecución de ingresos. Los datos, el PDF y el
  * Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Ejecuciones/EjecucionIngresosGeneralController.php
- * (ver docs/es/ejecucion-ingresos.md).
+ * (ver docs/es/presupuesto/ejecucion-ingresos.md).
  */
 const url = (ruta) => base_url + "/" + ruta;
 const urlBase = url("presupuesto/reportes/ejecuciones/ingresos-general/");

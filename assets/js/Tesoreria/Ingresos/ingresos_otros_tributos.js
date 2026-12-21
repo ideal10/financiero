@@ -4,7 +4,7 @@
  * tributos". The data comes from
  * app/Http/Controllers/Tesoreria/Ingresos/IngresosOtrosTributosController.php,
  * which reads and saves the codes through Modules\Tesoreria\OtrosTributos
- * (see docs/es/ingresos-otros-tributos.md).
+ * (see docs/es/tesoreria/ingresos-otros-tributos.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 

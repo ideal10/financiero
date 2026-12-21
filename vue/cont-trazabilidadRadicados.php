@@ -9,7 +9,7 @@
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php,
  * Modules\Contabilidad\TrazabilidadAlmacen). Nothing else calls it. The code
  * below is kept only as a record.
- * See docs/es/trazabilidad-almacen.md.
+ * See docs/es/contabilidad/trazabilidad-almacen.md.
  */
     require '../comun.inc';
     require '../funciones.inc';

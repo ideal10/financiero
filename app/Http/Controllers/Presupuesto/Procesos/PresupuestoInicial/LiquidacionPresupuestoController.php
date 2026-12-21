@@ -28,7 +28,7 @@ use Throwable;
  * dependencia, con PDF y Excel, y su finalización amarrada al acto
  * administrativo que lo liquida. Reemplaza los informes de captura
  * cpp-informeCapturaIngresos.php y ccp-informeCapturaGastos.php, que ahora
- * redirigen aquí (ver docs/es/liquidacion-presupuesto-inicial.md).
+ * redirigen aquí (ver docs/es/presupuesto/liquidacion-presupuesto-inicial.md).
  */
 final class LiquidacionPresupuestoController extends Controller
 {

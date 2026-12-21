@@ -24,7 +24,7 @@ use Illuminate\Database\Connection;
  *   producto (sector, programa, subprograma, producto e indicador);
  * - la meta solo se guarda si la entidad maneja metas.
  *
- * Diferencias deliberadas (en docs/es/creacion-rubros.md):
+ * Diferencias deliberadas (en docs/es/presupuesto/creacion-rubros.md):
  * - una cuenta de gastos debe estar marcada para la dependencia del rubro
  *   en el catálogo de gastos (la legacy dejaba usar cualquiera);
  * - el servidor revisa que la cuenta, la fuente, la dependencia, la

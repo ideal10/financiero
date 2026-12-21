@@ -5,7 +5,7 @@
  * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpSolicitudController.php;
  * the CDP to reverse is read through CdpBasicoController, as the CDP básico
  * screen reads it. The lines of the CDP are the request's: the server reads
- * them again when it saves and checks every rule (see docs/es/cdp-solicitud.md).
+ * them again when it saves and checks every rule (see docs/es/presupuesto/cdp-solicitud.md).
  */
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/cdp/solicitud/";

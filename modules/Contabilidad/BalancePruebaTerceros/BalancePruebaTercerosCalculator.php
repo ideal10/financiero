@@ -14,7 +14,7 @@ use mysqli;
  * Computes the trial balance by third party (balance de prueba por tercero)
  * exactly as the legacy cont-balanceportercero.php did, including its known
  * quirks, which are kept on purpose until accounting decides on them (see
- * docs/es/balance-prueba-terceros.md):
+ * docs/es/contabilidad/balance-prueba-terceros.md):
  *
  * - the accounts are the trial balance's (BalancePruebaCalculator, the same
  *   queries), always without the closing vouchers (type 13) and without

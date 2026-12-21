@@ -2,7 +2,7 @@
  * Presupuesto > Reportes > Auxiliar por comprobante. Los datos, el PDF y el
  * Excel vienen de
  * app/Http/Controllers/Presupuesto/Reportes/Detalle/AuxiliarComprobantesController.php
- * (ver docs/es/auxiliar-comprobantes.md). Las ejecuciones de gastos e
+ * (ver docs/es/presupuesto/auxiliar-comprobantes.md). Las ejecuciones de gastos e
  * inversión abren esta pantalla con los parámetros de la legacy
  * (`tipo_comprobante`, `fechaIni`, `fechaFin`, `seccion_presupuestal`,
  * `medio_pago`, `vigencia_gasto`, `fuente`, `cuenta_f`, `bpim_inv`,

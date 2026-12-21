@@ -30,7 +30,7 @@ use Throwable;
  * ejecución de cada base de la red y cada dependencia activa en un rango
  * de fechas, con sus gráficas descriptivas, de inversión por sector y
  * predictivas, el Excel general y detallado y el PDF. Reemplaza
- * EjecucionGastosPttoController (ver docs/es/ejecucion-gastos-dependencia.md).
+ * EjecucionGastosPttoController (ver docs/es/presupuesto/ejecucion-gastos-dependencia.md).
  *
  * La legacy corría con la opción del menú de la ejecución de ingresos
  * (`menu:presupuesto/reportes/ejecuciones/ingresos`) aunque pedía el permiso

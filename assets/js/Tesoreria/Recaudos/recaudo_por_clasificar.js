@@ -4,7 +4,7 @@
  * app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php, which reads and
  * saves it through Modules\Tesoreria\RecaudoPorClasificar like the legacy
  * teso-sinidentificar.php pages. The screen keeps the legacy rules on
- * purpose (see docs/es/recaudo-por-clasificar.md): the income of every line
+ * purpose (see docs/es/tesoreria/recaudo-por-clasificar.md): the income of every line
  * is the one set up for unclassified collections, the date may not be before
  * the user's lock date, and the manual identification is saved as typed.
  */

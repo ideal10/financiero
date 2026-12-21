@@ -4,7 +4,7 @@
  * app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php, which
  * reads and saves it through Modules\Tesoreria\BienesServicios like the legacy
  * teso-liquidabienesservicios*.php pages. The screen keeps the legacy rules
- * on purpose (see docs/es/liquidacion-bienes-servicios.md).
+ * on purpose (see docs/es/tesoreria/liquidacion-bienes-servicios.md).
  */
 import { EstadoFormulario, huella, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Tesoreria/Recaudos/LiquidacionBienesServicios";

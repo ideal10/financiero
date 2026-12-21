@@ -36,7 +36,7 @@ use Throwable;
  * the latest active one; the payment source credited is the one of the
  * last income line (the legacy page used the last one picked).
  *
- * Fixed on purpose (docs/es/recaudo-transferencia-sgr.md): the number was
+ * Fixed on purpose (docs/es/tesoreria/recaudo-transferencia-sgr.md): the number was
  * taken when the page opened, so a second user saving at the same time got
  * "Ya Existe un Recibo con este numero"; the server trusted the accounts the
  * browser sent and wrote voucher lines without an account when a concept

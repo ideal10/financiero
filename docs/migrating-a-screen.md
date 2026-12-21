@@ -26,7 +26,7 @@ after the move; what changes is who owns the code and how it is tested.
   hidden-field exports, branches that are unreachable. Decide for each: **keep**
   (default), **fix** (deliberate, written down) or **drop** (unreachable).
 - Check `docs/es/` for an existing guide of the area and read
-  [es/comprobantes.md](es/comprobantes.md) if it writes vouchers.
+  [es/comprobantes.md](es/contabilidad/comprobantes.md) if it writes vouchers.
 
 ## 2. Write the domain code in `modules/`
 
@@ -112,8 +112,8 @@ also registers the route in `routes/<modulo>.php`.
 
 ## 7. Document
 
-Add `docs/es/<screen>.md` in Spanish, in the same pull request. Use
-[es/reporte-recaudos-por-clasificar.md](es/reporte-recaudos-por-clasificar.md) as the
+Add `docs/es/<module>/<screen>.md` in Spanish, in the same pull request. Use
+[es/reporte-recaudos-por-clasificar.md](es/tesoreria/reporte-recaudos-por-clasificar.md) as the
 template. It contains:
 
 1. What it does (filters, columns, outputs, permission).
@@ -146,5 +146,5 @@ a link changed.
 - [ ] Tests per class and per kept quirk; suite green
 - [ ] Parity checked on tenant copies and written in the commit
 - [ ] Menu points to the new route; old pages and their backends deleted
-- [ ] `docs/es/<screen>.md` added; related guides linked
+- [ ] `docs/es/<module>/<screen>.md` added; related guides linked
 - [ ] Pint run on the autoloaded folders only (`composer lint`); conventional commit, English, no AI trailer

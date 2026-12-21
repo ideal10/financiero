@@ -12,7 +12,7 @@ use Modules\Contabilidad\LegacyNames;
 /**
  * Builds the two steps of the Cierre de Resultados screen with the queries
  * of the legacy page (`cont-cierreresultados.php`), quirks included (see
- * docs/es/cierre-resultados.md); each quirk has its own test.
+ * docs/es/contabilidad/cierre-resultados.md); each quirk has its own test.
  *
  * Closing of the accounts (Generar and Cerrar Cuentas): the active vouchers
  * of the year, except type 13, on accounts '4' to '699999999999999999'

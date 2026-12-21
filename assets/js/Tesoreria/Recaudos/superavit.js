@@ -3,7 +3,7 @@
  * also edits an active surplus and annuls it, and buscar (3). The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/SuperavitController.php, which
  * reads and saves it through Modules\Tesoreria\Superavit as the legacy
- * teso-*Superavit-ccpet.php pages did (see docs/es/superavit.md).
+ * teso-*Superavit-ccpet.php pages did (see docs/es/tesoreria/superavit.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/tesoreria/recaudos/superavit/";

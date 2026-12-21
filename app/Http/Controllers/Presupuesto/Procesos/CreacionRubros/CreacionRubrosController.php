@@ -25,7 +25,7 @@ use Throwable;
  * en las modificaciones presupuestales. Reemplaza
  * App\Http\Controllers\Presupuesto\Procesos\CrearRubrosController y su
  * CrearRubrosModel. La lógica está en Modules\Presupuesto\CreacionRubros
- * (ver docs/es/creacion-rubros.md).
+ * (ver docs/es/presupuesto/creacion-rubros.md).
  */
 class CreacionRubrosController extends Controller
 {

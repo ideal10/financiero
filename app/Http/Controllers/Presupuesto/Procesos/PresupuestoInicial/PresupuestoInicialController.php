@@ -16,7 +16,7 @@ use Throwable;
  * uno, y el resumen (ingresos, gastos, diferencia y fuentes descuadradas).
  * Reemplaza el menú de enlaces ccp-capturapresupuestoinicial.php, que ahora
  * redirige aquí y sigue siendo la opción del menú con los permisos de las
- * pantallas de captura (ver docs/es/presupuesto-inicial.md). El resumen
+ * pantallas de captura (ver docs/es/presupuesto/presupuesto-inicial.md). El resumen
  * también lo leen Diferencia entre fuentes y las capturas.
  */
 final class PresupuestoInicialController extends Controller

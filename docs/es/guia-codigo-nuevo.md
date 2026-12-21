@@ -72,7 +72,7 @@ un informe y su prueba.
    demás. No capture `Throwable` para esconder una falla; para deshacer, relance.
 7. **Escrituras**: una transacción por operación; si quien llama ya abrió una en la
    misma conexión, únase a ella. `comprobante_cab`/`comprobante_det` solo por
-   `Modules\Contabilidad\Comprobante\ComprobanteStore` (ver [comprobantes.md](comprobantes.md)).
+   `Modules\Contabilidad\Comprobante\ComprobanteStore` (ver [comprobantes.md](contabilidad/comprobantes.md)).
 8. **La documentación va en el docblock de la clase**: dice qué página legacy reproduce
    y lista las rarezas legacy que conserva a propósito, cada una con su prueba. PHPDoc
    en los métodos públicos con formas de arreglo (`list<ReporteRow>`,

@@ -27,7 +27,7 @@ use Illuminate\Database\Query\JoinClause;
  * a voucher. They run the same way here.
  *
  * The totals add the rows of the first two lists. Its quirks are kept as
- * they were (see docs/es/comprobantes-descuadrados.md); each has its own
+ * they were (see docs/es/contabilidad/comprobantes-descuadrados.md); each has its own
  * test.
  */
 final class ComprobantesDescuadradosCalculator

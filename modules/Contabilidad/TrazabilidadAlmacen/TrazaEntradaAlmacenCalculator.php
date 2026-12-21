@@ -24,7 +24,7 @@ use Illuminate\Database\QueryException;
  *    destination (`almdestinocompra`).
  *
  * The legacy quirks are kept; each has its own test (see
- * docs/es/trazabilidad-almacen.md): no status filter on the entries, the
+ * docs/es/contabilidad/trazabilidad-almacen.md): no status filter on the entries, the
  * filings or the lines; every purchase destination is listed, not only
  * stock; and the lines are matched to the entries by number only, so
  * entries of different register types with the same number each list the

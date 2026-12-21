@@ -8,7 +8,7 @@
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php,
  * Modules\Contabilidad\ComparacionTesoreria). Nothing else calls it. The code
  * below is kept only as a record.
- * See docs/es/comparar-tesoreria-contabilidad.md.
+ * See docs/es/contabilidad/comparar-tesoreria-contabilidad.md.
  */
 var app = new Vue({ 
 	el: '#myapp',

@@ -26,7 +26,7 @@ use Illuminate\Database\Query\Builder;
  *   valor de la línea de la orden;
  * - la nómina, por la fecha de la aprobación, de los RP activos.
  *
- * Diferencias deliberadas (docs/es/auxiliar-presupuestal.md):
+ * Diferencias deliberadas (docs/es/presupuesto/auxiliar-presupuestal.md):
  * - disponibilidades, compromisos, órdenes y egresos van en una fila por
  *   documento (la legacy, una por línea); cada documento resta sus
  *   reversiones del rango una vez, con los mismos filtros del rubro (la
