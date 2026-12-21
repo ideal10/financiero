@@ -46,7 +46,6 @@
                     <th>Concepto</th>
                     <th>Valor</th>
                     <th>Estado</th>
-                    <th v-if="isEscritura">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,12 +55,6 @@
                     <td>{{ data.concept }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
                     <td class="text-center"><span class="badge" :class="data.status == 'S' ? 'badge-success' : 'badge-danger'">{{ data.status_label }}</span></td>
-                    <td v-if="isEscritura" class="text-center text-nowrap">
-                        <template v-if="data.status == 'S'">
-                            <button type="button" class="btn btn-sm btn-primary me-1" @click.stop="editar(data.number)">Editar</button>
-                            <button type="button" class="btn btn-sm btn-danger" @click.stop="anular(data.number)">Anular</button>
-                        </template>
-                    </td>
                 </tr>
             </tbody>
         </table>

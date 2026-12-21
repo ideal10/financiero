@@ -1,6 +1,6 @@
 /**
  * Tesorería > Pago > Notas DB y CR Bancos: crear (tipo_pagina 1), ver (2),
- * buscar (3) and editar (4). The data comes from
+ * which also edits an active note and annuls it, and buscar (3). The data comes from
  * app/Http/Controllers/Tesoreria/Pagos/NotasBancariasController.php, which
  * reads and saves it through Modules\Tesoreria\NotaBancaria as the legacy
  * teso-*notasbancarias_new.php pages did (see docs/es/notas-bancarias.md).
@@ -24,7 +24,7 @@ const app = {
             intTipoPagina: 0,
             strGuardado: "",
 
-            // Crear y editar
+            // Crear y ver
             strFecha: fechaLocal(hoy),
             strTipoMov: "",
             strConcepto: "",
@@ -41,16 +41,16 @@ const app = {
             objBuscar: { numero: "", texto: "", fecha_inicial: `${hoy.getFullYear()}-01-01`, fecha_final: fechaLocal(hoy), estado: "" },
             strPorPagina: "25",
             isBuscado: false,
-            isEscritura: false,
             arrData: [],
             intTotal: 0,
             intPagina: 1,
             intPaginas: 1,
 
-            // Ver y editar
+            // Ver
+            /** The note is active, its date open and the user may write: Ver edits it. */
+            isEditable: false,
             objNota: null,
             objVecinos: { previous: null, next: null },
-            isCambiable: false,
             strNumero: "",
             strError: "",
         };
@@ -62,13 +62,13 @@ const app = {
         },
         /**
          * Create: the user wrote a concept, filled the line being added or added lines (the default
-         * date, type and cost center do not count). Edit: differs from the last load or save.
+         * date, type and cost center do not count). Ver: differs from what was loaded.
          */
         hayCambios() {
             if (this.intTipoPagina === 1) {
                 return this.strConcepto.trim() !== "" || this.arrLineas.length > 0 || this.objLinea.documento.trim() !== "" || this.objLinea.cuenta_bancaria.trim() !== "" || this.objLinea.gasto !== "" || String(this.objLinea.valor) !== "";
             }
-            return this.intTipoPagina === 4 && this.strGuardado !== "" && this.huellaNota !== this.strGuardado;
+            return this.intTipoPagina === 2 && this.isEditable && this.strGuardado !== "" && this.huellaNota !== this.strGuardado;
         },
         total() {
             return this.arrLineas.reduce((suma, linea) => suma + Number(linea.valor), 0);
@@ -97,11 +97,10 @@ const app = {
         if (pageType === 1) {
             this.getDatosIniciales();
         } else if (pageType === 2) {
+            this.isEditable = this.$refs.isEditable.value === "1";
             this.getDatos(this.$refs.intConsecutivo.value);
         } else if (pageType === 3) {
             this.getBusqueda(1);
-        } else if (pageType === 4) {
-            this.getDatos(this.$refs.intEditar.value, true);
         }
     },
     methods: {
@@ -159,7 +158,7 @@ const app = {
             return result.isConfirmed;
         },
 
-        // Crear y editar
+        // Crear y ver
 
         async getDatosIniciales() {
             this.isLoading = true;
@@ -298,7 +297,7 @@ const app = {
         },
 
         async saveEdit() {
-            if (this.isLoading || !this.objNota || !this.validarFormulario() || !(await this.confirmar("¿Está seguro de modificar la nota bancaria?"))) {
+            if (this.isLoading || !this.objNota || !this.isEditable || !this.validarFormulario() || !(await this.confirmar("¿Está seguro de modificar la nota bancaria?"))) {
                 return;
             }
             this.isLoading = true;
@@ -339,7 +338,6 @@ const app = {
             this.intTotal = objData.total;
             this.intPagina = pagina;
             this.intPaginas = objData.paginas;
-            this.isEscritura = objData.puede_escribir;
         },
 
         excel() {
@@ -350,16 +348,17 @@ const app = {
             window.location.href = urlBase + "ver/" + numero;
         },
 
-        editar(numero) {
-            window.location.href = urlBase + "editar/" + numero;
-        },
-
-        async anular(numero) {
+        async anular() {
+            if (!this.objNota || !this.isEditable) {
+                return;
+            }
+            const numero = this.objNota.number;
             const result = await Swal.fire({
                 icon: "warning",
                 title: `¿Anular la nota bancaria ${numero}?`,
                 input: "textarea",
                 inputLabel: "¿Por qué desea anular la nota bancaria?",
+                text: this.hayCambios ? "Los cambios sin guardar se perderán." : "",
                 inputAttributes: { maxlength: 200 },
                 showCancelButton: true,
                 confirmButtonText: "Anular",
@@ -383,18 +382,15 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Anulada", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            if (this.objNota) {
-                this.getDatos(numero);
-            } else {
-                this.getBusqueda(this.intPagina);
-            }
+            permitirSalida();
+            window.location.reload();
         },
 
-        // Ver y editar
+        // Ver
 
-        async getDatos(numero, edicion = false) {
+        async getDatos(numero) {
             this.isLoading = true;
-            const objData = await this.post("datos", { nota: numero, edicion: edicion ? "1" : "0" });
+            const objData = await this.post("datos", { nota: numero });
             this.isLoading = false;
             this.objVecinos = objData.vecinos ?? { previous: null, next: null };
             if (!objData.status) {
@@ -404,13 +400,9 @@ const app = {
             }
             this.objNota = objData.nota;
             this.strNumero = String(objData.nota.number);
-            this.isCambiable = objData.puede_cambiar;
-            if (!edicion) {
-                return;
-            }
-            if (!objData.puede_cambiar) {
-                this.objNota = null;
-                this.strError = "La nota bancaria no se puede editar: no está activa o su fecha está bloqueada.";
+            this.strConcepto = objData.nota.concept;
+            this.isEditable = this.isEditable && objData.puede_cambiar;
+            if (!this.isEditable) {
                 return;
             }
             this.strFecha = objData.nota.date;
@@ -432,11 +424,14 @@ const app = {
             this.getGastos();
         },
 
+        /** A full load, so the toolbar shows Guardar and Anular only for an editable note. */
         irA(numero) {
-            if (numero !== null && String(numero).trim() !== "") {
-                window.history.replaceState(null, "", urlBase + "ver/" + numero);
-                this.getDatos(numero);
+            const destino = String(numero ?? "").trim();
+            if (destino === "" || (this.objNota && destino === String(this.objNota.number))) {
+                this.strNumero = this.objNota ? String(this.objNota.number) : "";
+                return;
             }
+            window.location.href = urlBase + "ver/" + encodeURIComponent(destino);
         },
 
         pdf() {

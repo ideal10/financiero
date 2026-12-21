@@ -1,5 +1,9 @@
 <?php headerAdmin($data); ?>
+    <input type="hidden" value="<?= $data['editable'] ? '1' : '0' ?>" ref="isEditable">
     <div v-if="objNota">
+        <div v-if="isEditable" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+        </div>
         <h2 class="titulos m-0">Nota bancaria</h2>
         <div class="d-flex align-items-end">
             <div class="form-control w-15">
@@ -11,41 +15,39 @@
                 </div>
             </div>
             <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="fechaCorta(objNota.date)" readonly>
+                <label class="form-label">Fecha<span v-if="isEditable" class="text-danger fw-bolder">*</span>:</label>
+                <input v-if="isEditable" type="date" v-model="strFecha" @change="getGastos()">
+                <input v-else type="text" class="text-center" :value="fechaCorta(objNota.date)" disabled>
             </div>
             <div class="form-control w-15">
                 <label class="form-label">Tipo de movimiento:</label>
-                <input type="text" class="text-center" :value="objNota.movement_type" readonly>
+                <input type="text" class="text-center" :value="objNota.movement_type" disabled>
             </div>
             <div class="form-control w-15">
                 <label class="form-label">Estado:</label>
-                <input type="text" class="text-center fw-bold" :class="objNota.status == 'S' ? 'text-success' : 'text-danger'" :value="objNota.status_label" readonly>
+                <input type="text" class="text-center fw-bold" :class="objNota.status == 'S' ? 'text-success' : 'text-danger'" :value="objNota.status_label" disabled>
             </div>
             <div class="form-control w-15">
                 <label class="form-label">Valor total:</label>
-                <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(objNota.total)" readonly>
-            </div>
-            <div v-if="isCambiable" class="form-control justify-end" style="flex: 0 0 auto; width: auto;">
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-primary" @click="editar(objNota.number)">Editar</button>
-                    <button type="button" class="btn btn-danger" @click="anular(objNota.number)">Anular</button>
-                </div>
+                <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(isEditable ? total : objNota.total)" disabled>
             </div>
         </div>
         <div class="d-flex">
             <div class="form-control">
-                <label class="form-label">Concepto:</label>
-                <textarea class="form-textarea" rows="2" :value="objNota.concept" readonly></textarea>
+                <label class="form-label">Concepto<span v-if="isEditable" class="text-danger fw-bolder">*</span>:</label>
+                <textarea class="form-textarea" rows="2" v-model="strConcepto" maxlength="200" :disabled="!isEditable"></textarea>
             </div>
         </div>
         <div v-if="objNota.annulment && objNota.status != 'S'" class="d-flex">
             <div class="form-control">
                 <label class="form-label">Anulación:</label>
-                <input type="text" :value="fechaCorta(objNota.annulment.date) + ' - ' + objNota.annulment.user + ': ' + objNota.annulment.reason" readonly>
+                <input type="text" :value="fechaCorta(objNota.annulment.date) + ' - ' + objNota.annulment.user + ': ' + objNota.annulment.reason" disabled>
             </div>
         </div>
 
+<?php if ($data['editable']) { ?>
+<?php require __DIR__.'/_formulario.php'; ?>
+<?php } else { ?>
         <h2 class="titulos m-0 mt-2">Detalle</h2>
         <div class="table-responsive" style="height: auto">
             <table class="table fw-normal">
@@ -77,6 +79,8 @@
                 </tfoot>
             </table>
         </div>
+
+<?php } ?>
 
         <h2 class="titulos m-0 mt-2">Comprobante contable</h2>
         <div class="table-responsive" style="height: auto">

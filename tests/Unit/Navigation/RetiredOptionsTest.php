@@ -6,6 +6,7 @@ namespace Tests\Unit\Navigation;
 
 use App\Navigation\RetiredOptions;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
 
@@ -82,10 +83,24 @@ final class RetiredOptionsTest extends TestCase
         $this->assertSame('1', $this->value($con, 'SELECT estado FROM opciones WHERE id_opcion = 2'));
     }
 
-    public function test_the_migration_maps_every_deleted_page_to_an_option_variables_declares(): void
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function retiringMigrations(): array
+    {
+        $migrations = [];
+        foreach (glob(__DIR__ . '/../../../Database/Migraciones/*_retire_*.php') ?: [] as $file) {
+            $migrations[basename($file)] = [$file];
+        }
+
+        return $migrations;
+    }
+
+    #[DataProvider('retiringMigrations')]
+    public function test_the_migration_maps_every_deleted_page_to_an_option_variables_declares(string $migration): void
     {
         require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
-        $source = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_20_000081_retire_redirected_menu_options.php');
+        $source = (string) file_get_contents($migration);
         preg_match_all("/'([\\w-]+)' => '(opciones\\.[^']+)'/", $source, $matches);
         preg_match_all("/'([\\w-]+)' => null\\b/", $source, $hiddenOnly);
 

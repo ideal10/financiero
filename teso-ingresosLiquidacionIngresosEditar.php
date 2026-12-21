@@ -168,7 +168,7 @@ if (!checkPermisoLegacy("r", "teso-ingresosLiquidacionIngresosCrear")) {
                                     </tr>
                                 </thead>
                                 <tbody class="fw-normal ">
-                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('teso-ingresosOtrosTributosEditar.php?id='+data.ingreso.codigo,'',''); mypop.focus();">
+                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('tesoreria/ingresos/otros-tributos/editar/'+encodeURIComponent(data.ingreso.codigo),'',''); mypop.focus();">
                                         <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
                                         <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
                                         <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
