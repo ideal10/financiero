@@ -172,4 +172,52 @@ final class HelpPageTest extends TestCase
 
         $this->page([new ConnectException('timeout', new Request('GET', '/'))])->build([5], '', null);
     }
+
+    private static function quickModules(): Response
+    {
+        $many = array_map(static fn (int $n): array => ['title' => "Paso $n", 'slug' => "paso-$n"], range(1, 8));
+
+        return self::json(['data' => [
+            ['id' => 1, 'name' => 'Primeros pasos', 'financieroModuleId' => null, 'articles' => [['title' => 'Ingresar', 'slug' => 'ingresar']]],
+            ['id' => 9, 'name' => 'Atajos', 'financieroModuleId' => null, 'articles' => [['title' => 'Favoritos', 'slug' => 'favoritos']]],
+            ['id' => 4, 'name' => 'Tesorería', 'financieroModuleId' => 14, 'articles' => $many],
+            ['id' => 6, 'name' => 'Almacén', 'financieroModuleId' => 5, 'articles' => []],
+        ]]);
+    }
+
+    public function test_the_quick_help_lists_the_articles_of_the_pages_module(): void
+    {
+        $help = $this->page([self::quickModules()])->quickHelp([5, 14], 14);
+
+        $this->assertSame('Ayuda de Tesorería', $help['title']);
+        $this->assertCount(HelpPage::QUICK_HELP_SIZE, $help['articles']);
+        $this->assertSame(['title' => 'Paso 1', 'url' => self::APP_URL . '/principal/ayuda/paso-1'], $help['articles'][0]);
+        $this->assertSame(self::APP_URL . '/principal/ayuda?modulo=4', $help['url']);
+        parse_str($this->sent[0]['request']->getUri()->getQuery(), $query);
+        $this->assertSame('5,14', $query['financiero_modules']);
+    }
+
+    public function test_a_module_without_help_gets_the_general_help(): void
+    {
+        $help = $this->page([self::quickModules()])->quickHelp([5, 14], 5);
+
+        $this->assertSame('Ayuda general', $help['title']);
+        $this->assertSame(['Ingresar', 'Favoritos'], array_column($help['articles'], 'title'));
+        $this->assertSame(self::APP_URL . '/principal/ayuda', $help['url']);
+    }
+
+    public function test_a_page_outside_a_module_gets_the_general_help(): void
+    {
+        $help = $this->page([self::quickModules()])->quickHelp([14], null);
+
+        $this->assertSame('Ayuda general', $help['title']);
+        $this->assertCount(2, $help['articles']);
+    }
+
+    public function test_without_any_help_the_panel_is_empty_but_links_to_ayuda(): void
+    {
+        $help = $this->page([self::json(['data' => []])])->quickHelp([14], 14);
+
+        $this->assertSame(['title' => 'Ayuda general', 'articles' => [], 'url' => self::APP_URL . '/principal/ayuda'], $help);
+    }
 }

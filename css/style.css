@@ -2460,29 +2460,241 @@ div:has(> .menu-sidebar){
     /* css2, css2z, css3 and css4 still paint .header-content in the old blue. */
     background-color: var(--color-white);
 }
-.menu-sidebar ~ .content-display > header.header-content > div{
-    height: 100%;
-    align-items: center;
-    box-shadow: none;
-}
-/* The logo links home and sits a little apart from the menu toggle. */
-.menu-sidebar ~ .content-display > header.header-content .header-home{
-    display: flex;
-    margin-left: 0.75rem;
-}
 /*
- * The logos fill the bar; the IDEAL 10 logo drops its p-2, which in
- * border-box pages ate 16px of its height.
+ * The top bar (Vistas/Templates/Components/topBar.php). Left, where the user
+ * is: menu toggle, logo, module title. Right, who and for whom: entity and
+ * user, split by a thin divider. Its own classes, scoped to the header, so
+ * the h2/h3/p/span rules of css2/css3/css4 and of the media queries below do
+ * not change it.
  */
-.menu-sidebar ~ .content-display > header.header-content img{
-    height: 40px !important;
+header.top-bar .top-bar-inner{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: var(--header-height);
+    padding: 0 1rem;
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-gray-light);
+}
+header.top-bar .top-bar-start,
+header.top-bar .top-bar-end,
+header.top-bar .top-bar-entity,
+header.top-bar .top-bar-user{
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+header.top-bar .top-bar-start{
+    gap: 0.75rem;
+}
+header.top-bar .top-bar-end{
+    gap: 1rem;
+    flex-shrink: 0;
+}
+header.top-bar .top-bar-entity,
+header.top-bar .top-bar-user{
+    gap: 0.6rem;
+}
+header.top-bar .top-bar-home{
+    display: flex;
+    flex-shrink: 0;
+}
+header.top-bar img.top-bar-logo,
+header.top-bar img.top-bar-shield{
+    height: 42px;
     width: auto;
+    padding: 0;
+    flex-shrink: 0;
 }
-.menu-sidebar ~ .content-display > header.header-content img.header-logo{
-    padding: 0 !important;
+header.top-bar img.top-bar-shield{
+    height: 36px;
 }
-.menu-sidebar ~ .content-display > header.header-content .dropdown-container img{
-    height: 32px !important;
+header.top-bar .top-bar-title,
+header.top-bar .top-bar-text{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    line-height: 1.2;
+}
+header.top-bar .top-bar-text.text-right{
+    align-items: flex-end;
+}
+header.top-bar .top-bar-product{
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #62748e;
+}
+header.top-bar .top-bar-module{
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-black-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+header.top-bar .top-bar-heading{
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+    white-space: nowrap;
+}
+header.top-bar .top-bar-module{
+    flex-shrink: 0;
+}
+header.top-bar .top-bar-trail{
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.8rem;
+    color: #62748e;
+}
+header.top-bar .top-bar-trail[hidden]{
+    display: none;
+}
+header.top-bar .top-bar-trail-item{
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+header.top-bar .top-bar-trail-current{
+    font-weight: 600;
+    color: var(--color-black-light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+header.top-bar .top-bar-name{
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-black-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+header.top-bar .top-bar-detail{
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #62748e;
+    white-space: nowrap;
+}
+header.top-bar .top-bar-closed{
+    font-size: 0.875rem;
+    color: var(--color-danger);
+}
+header.top-bar .top-bar-divider{
+    width: 1px;
+    height: 32px;
+    background-color: var(--color-gray-light);
+}
+header.top-bar .top-bar-avatar{
+    display: flex;
+    border-radius: 50%;
+    cursor: pointer;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.15s;
+}
+header.top-bar .top-bar-avatar:hover{
+    outline-color: var(--color-primary);
+}
+header.top-bar .top-bar-avatar img{
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+header.top-bar .dropdown-container .dropdown-content{
+    right: 0;
+    margin-top: 0.5rem;
+}
+header.top-bar .top-bar-icon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--color-black-light);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+header.top-bar .top-bar-icon svg{
+    width: 22px;
+    height: 22px;
+}
+header.top-bar .top-bar-icon:hover,
+header.top-bar .top-bar-icon[aria-expanded="true"]{
+    background-color: var(--color-secondary);
+    color: var(--color-success);
+}
+header.top-bar .top-bar-panel{
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 1001;
+    width: 20rem;
+    overflow: hidden;
+    background-color: var(--color-white);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+header.top-bar .top-bar-panel.d-none{
+    display: none;
+}
+header.top-bar .top-bar-panel-title{
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-black-light);
+}
+header.top-bar .top-bar-panel-note{
+    margin: 0;
+    padding: 0 1rem 0.75rem;
+    font-size: 0.8rem;
+    color: #62748e;
+}
+header.top-bar .top-bar-panel-list{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+header.top-bar .top-bar-panel-item,
+header.top-bar .top-bar-panel-more{
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--color-gray-light);
+    font-size: 0.85rem;
+    color: var(--color-black-light);
+    text-decoration: none;
+}
+header.top-bar .top-bar-panel-more{
+    font-weight: 600;
+    color: var(--color-success);
+}
+header.top-bar .top-bar-panel-item:hover,
+header.top-bar .top-bar-panel-more:hover{
+    background-color: #f0fdf6;
+}
+/* Narrow windows keep the shield and the photo; their names move to the tooltip. */
+@media (max-width: 900px){
+    header.top-bar .top-bar-entity .top-bar-text,
+    header.top-bar .top-bar-user .top-bar-text{
+        display: none;
+    }
 }
 
 /***********************WORKSTATION**********************/
@@ -5863,4 +6075,158 @@ tr.fila-error > td{
 }
 .auxiliar-comprobantes__reversion td{
     color: var(--color-danger);
+}
+
+/* SweetAlert2 theme.
+   Every page loads the library's own stylesheet and calls Swal.fire() with
+   its default look (purple button, 5em animated icon), and about a thousand
+   calls pass confirmButtonColor / cancelButtonColor / denyButtonColor as
+   inline styles. This block gives all of them the system's look: the button
+   colours carry !important to win over those inline styles; the icons keep
+   the library's own drawing animation.
+   The library wraps its own selectors in :where(), so plain class selectors
+   here win whatever order the two stylesheets load in. */
+.swal2-container{
+    --swal2-width: 28em;
+    --swal2-backdrop: rgba(15, 23, 42, 0.45);
+    --swal2-show-animation: swal2-theme-show 0.18s ease-out;
+    --swal2-hide-animation: swal2-theme-hide 0.12s ease-in forwards;
+    --swal2-outline: 0 0 0 3px rgba(0, 188, 125, 0.35);
+    --swal2-input-focus-border: 1px solid var(--color-primary);
+    --swal2-input-focus-box-shadow: 0 0 0 3px rgba(0, 188, 125, 0.25);
+    --swal2-timer-progress-bar-background: var(--color-primary);
+}
+.swal2-popup:not(.swal2-toast){
+    --swal2-icon-zoom: 0.7;
+    padding: 0 0 1.25rem;
+    border-radius: 10px;
+    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.35);
+    color: var(--color-black-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+.swal2-popup:not(.swal2-toast) .swal2-title{
+    padding: 0.75rem 1.5rem 0;
+    color: #1d293d;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.swal2-popup:not(.swal2-toast) .swal2-html-container{
+    padding: 0.5rem 1.5rem 0;
+    color: var(--color-black-light);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+.swal2-popup:not(.swal2-toast) .swal2-icon{
+    margin: 1.75rem auto 0.5rem;
+}
+.swal2-popup .swal2-actions{
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+/* Buttons, like the Vue screens' .btn-primary / .btn-white / .btn-danger. */
+.swal2-popup .swal2-styled{
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent !important;
+    border-radius: 5px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.swal2-popup .swal2-styled:focus-visible{
+    box-shadow: var(--swal2-outline) !important;
+}
+.swal2-popup .swal2-styled.swal2-confirm{
+    background-color: var(--btn-color-primary) !important;
+    border-color: var(--btn-color-primary) !important;
+    color: var(--color-white) !important;
+}
+.swal2-popup .swal2-styled.swal2-confirm:not([disabled]):hover{
+    background-color: var(--color-secondary) !important;
+    color: var(--color-black-light) !important;
+}
+.swal2-popup .swal2-styled.swal2-cancel{
+    background-color: var(--color-white) !important;
+    border-color: var(--color-gray) !important;
+    color: var(--color-black) !important;
+}
+.swal2-popup .swal2-styled.swal2-cancel:not([disabled]):hover{
+    background-color: var(--color-gray-light) !important;
+}
+.swal2-popup .swal2-styled.swal2-deny{
+    background-color: var(--btn-color-danger) !important;
+    border-color: var(--btn-color-danger) !important;
+    color: var(--color-white) !important;
+}
+.swal2-popup .swal2-styled.swal2-deny:not([disabled]):hover{
+    background-color: var(--btn-hover-color-danger) !important;
+    border-color: var(--btn-hover-color-danger) !important;
+}
+
+/* The icon's check and cross lines are spans sized in em; the media-query
+   rule that sets every span to 0.8rem shrank them inside the 16px icon and
+   pulled them apart, so the check mark looked broken. */
+.swal2-popup .swal2-icon span{
+    font-size: inherit;
+}
+
+/* Icons in the system colours. */
+.swal2-popup .swal2-icon.swal2-success{
+    border-color: var(--color-success);
+    color: var(--color-success);
+}
+.swal2-popup .swal2-icon.swal2-success .swal2-success-ring{
+    border-color: rgba(0, 153, 102, 0.25);
+}
+.swal2-popup .swal2-icon.swal2-success [class^=swal2-success-line]{
+    background-color: var(--color-success);
+}
+.swal2-popup .swal2-icon.swal2-error{
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+.swal2-popup .swal2-icon.swal2-error [class^=swal2-x-mark-line]{
+    background-color: var(--color-danger);
+}
+.swal2-popup .swal2-icon.swal2-warning{
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+.swal2-popup .swal2-icon.swal2-info{
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+}
+.swal2-popup .swal2-icon.swal2-question{
+    border-color: var(--color-black-light);
+    color: var(--color-black-light);
+}
+
+/* The popup fades in; the icon keeps the library's drawing animation. */
+@keyframes swal2-theme-show{
+    from{ opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+    to{ opacity: 1; transform: none; }
+}
+@keyframes swal2-theme-hide{
+    from{ opacity: 1; }
+    to{ opacity: 0; transform: scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce){
+    .swal2-container{
+        --swal2-show-animation: none;
+        --swal2-hide-animation: none;
+    }
+    .swal2-popup .swal2-icon.swal2-icon-show,
+    .swal2-popup .swal2-icon.swal2-icon-show *{
+        animation: none !important;
+    }
+}
+
+/* Inputs inside a modal (Swal.fire({input: …})). */
+.swal2-popup .swal2-input,
+.swal2-popup .swal2-textarea,
+.swal2-popup .swal2-select{
+    border-radius: 5px;
+    font-size: 0.95rem;
 }

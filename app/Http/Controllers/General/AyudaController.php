@@ -56,6 +56,27 @@ class AyudaController extends Controller
         $this->view->getView($this, "ayuda", $data);
     }
 
+    /**
+     * The top bar's help panel (/principal/ayuda-rapida?modulo=, the
+     * financiero module of the page): JSON with the panel's title, the
+     * articles of that module (or the general help) and the link to Ayuda.
+     * The bar asks for it when the "?" is clicked.
+     */
+    public function rapida()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $moduleId = isset($_GET['modulo']) && ctype_digit((string) $_GET['modulo']) ? (int) $_GET['modulo'] : null;
+
+        try {
+            $help = (new HelpPage(HelpCenter::fromEnv(), URL))->quickHelp($this->moduleIds(), $moduleId);
+            echo json_encode(["status" => true] + $help, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (Ideal10ApiUnavailable $e) {
+            error_log($e->getMessage());
+            echo json_encode(["status" => false, "message" => HelpPage::UNAVAILABLE, "url" => URL."/principal/ayuda"], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        die();
+    }
+
     /** @return list<int> the financiero modules this user can open */
     private function moduleIds(): array
     {

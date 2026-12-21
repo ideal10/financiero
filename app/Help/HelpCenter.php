@@ -32,7 +32,10 @@ final class HelpCenter
      * The modules with their published articles, in the site's order.
      *
      * @param  list<int>  $moduleIds  financiero modules the user can open
-     * @return list<array{id: int, name: string, articles: list<array{title: string, slug: string}>}>
+     * `financieroModuleId` is the financiero module (`modulos.id_modulo`) the
+     * help module documents, null for the general help.
+     *
+     * @return list<array{id: int, name: string, financieroModuleId: int|null, articles: list<array{title: string, slug: string}>}>
      */
     public function modules(array $moduleIds): array
     {
@@ -40,6 +43,7 @@ final class HelpCenter
             fn (array $module): array => [
                 'id' => (int) $module['id'],
                 'name' => (string) $module['name'],
+                'financieroModuleId' => isset($module['financieroModuleId']) ? (int) $module['financieroModuleId'] : null,
                 'articles' => array_map(
                     fn (array $article): array => ['title' => (string) $article['title'], 'slug' => (string) $article['slug']],
                     $module['articles'] ?? []

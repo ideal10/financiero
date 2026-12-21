@@ -58,12 +58,25 @@ final class HelpCenterTest extends TestCase
 
         $modules = $help->modules([5, 13]);
 
-        $this->assertSame([['id' => 3, 'name' => 'Almacén', 'articles' => [['title' => 'Bodegas', 'slug' => 'bodegas']]]], $modules);
+        $this->assertSame([['id' => 3, 'name' => 'Almacén', 'financieroModuleId' => 5, 'articles' => [['title' => 'Bodegas', 'slug' => 'bodegas']]]], $modules);
         $request = $this->sent[0]['request'];
         $this->assertSame('https://ideal-10.com/api/financiero/help/modules', (string) $request->getUri()->withQuery(''));
         $this->assertSame('Bearer secreto', $request->getHeaderLine('Authorization'));
         $this->assertSame('application/json', $request->getHeaderLine('Accept'));
         $this->assertSame(['financiero_modules' => '5,13'], $this->query(0));
+    }
+
+    public function test_the_general_help_has_no_financiero_module(): void
+    {
+        $help = $this->helpCenter([self::json(['data' => [
+            ['id' => 1, 'name' => 'General', 'financieroModuleId' => null, 'articles' => []],
+            ['id' => 2, 'name' => 'Sin dato', 'articles' => []],
+        ]])]);
+
+        $modules = $help->modules([5]);
+
+        $this->assertNull($modules[0]['financieroModuleId']);
+        $this->assertNull($modules[1]['financieroModuleId']);
     }
 
     public function test_a_user_without_modules_sends_an_empty_list(): void

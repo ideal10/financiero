@@ -1301,6 +1301,76 @@ window.addEventListener("load", function(){
 });
 
 /*
+ * The top bar's "?" (Vistas/Templates/Components/topBar.php) opens the help
+ * of the page's module. Its articles are asked for the first time the panel
+ * opens (/principal/ayuda-rapida, JSON from AyudaController::rapida()); a
+ * failed answer is asked again on the next opening. A click outside closes
+ * the panel like any other dropdown. Every text goes in with textContent.
+ */
+function toggleTopBarHelp(button){
+    const panel = button.nextElementSibling;
+    const opening = panel.classList.contains("d-none");
+    panel.classList.toggle("d-none", !opening);
+    button.setAttribute("aria-expanded", opening ? "true" : "false");
+    if (!opening || panel.dataset.loaded === "true") {
+        return;
+    }
+    panel.dataset.loaded = "true";
+    const unavailable = {
+        status: false,
+        message: "La ayuda no está disponible en este momento. Intente de nuevo más tarde.",
+        url: button.dataset.homeUrl
+    };
+    fetch(button.dataset.url, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+        .then(function (response) { return response.ok ? response.json() : unavailable; })
+        .catch(function () { return unavailable; })
+        .then(function (help) {
+            if (!help || help.status !== true) {
+                panel.dataset.loaded = "";
+            }
+            renderTopBarHelp(panel, help && help.status === true ? help : unavailable);
+        });
+}
+
+function renderTopBarHelp(panel, help){
+    const element = function (tag, className, text) {
+        const node = document.createElement(tag);
+        node.className = className;
+        if (text !== undefined) {
+            node.textContent = text;
+        }
+        return node;
+    };
+    const link = function (url, className) {
+        const anchor = element("a", className);
+        anchor.href = url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener";
+        return anchor;
+    };
+    panel.replaceChildren(element("div", "top-bar-panel-title", help.status ? help.title : "Ayuda"));
+    if (!help.status) {
+        panel.append(element("p", "top-bar-panel-note", help.message));
+    } else if (help.articles.length === 0) {
+        panel.append(element("p", "top-bar-panel-note", "Todavía no hay artículos de ayuda para este módulo."));
+    } else {
+        const list = element("ul", "top-bar-panel-list");
+        help.articles.forEach(function (article) {
+            const item = document.createElement("li");
+            const anchor = link(article.url, "top-bar-panel-item");
+            anchor.textContent = article.title;
+            item.append(anchor);
+            list.append(item);
+        });
+        panel.append(list);
+    }
+    const more = link(help.url, "top-bar-panel-more");
+    more.append(element("span", "", "Abrir el centro de ayuda"), element("span", "", "→"));
+    more.lastChild.setAttribute("aria-hidden", "true");
+    panel.append(more);
+}
+
+/*
  * The toolbar search results close on a click outside the search (Escape
  * closes them too, see searchUserOption()) and open again when the search
  * box, still holding text, is clicked or focused.
