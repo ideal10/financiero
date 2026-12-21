@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Contabilidad\ConciliacionBancaria;
 
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCriteria;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaLine;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaStatus;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaSpreadsheet;
 use App\Pdf\Issuer;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -67,9 +68,9 @@ final class ConciliacionBancariaSpreadsheetTest extends TestCase
     private function lines(): array
     {
         return [
-            ConciliacionBancariaLine::compute('111005001', 'Banco A', 1234.5, 1234.5, 1234.5),
-            ConciliacionBancariaLine::compute('111005002', 'Banco B', null, null, -800.0),
-            ConciliacionBancariaLine::compute('111005003', 'Banco C', 500.0, 300.0, 300.0),
+            new ConciliacionBancariaLine('111005001', 'Banco A', 1234.5, 1234.5, 0.0, 1234.5, ConciliacionBancariaStatus::Reconciled),
+            new ConciliacionBancariaLine('111005002', 'Banco B', 0.0, 0.0, 0.0, -800.0, ConciliacionBancariaStatus::NotReconciled),
+            new ConciliacionBancariaLine('111005003', 'Banco C', 500.0, 300.0, 200.0, 300.0, ConciliacionBancariaStatus::InProgress),
         ];
     }
 

@@ -7,6 +7,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCalculator;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionCalculator;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCriteria;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaLine;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaPdf;
@@ -94,7 +95,7 @@ class InformeConciliacionController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $lines = (new ConciliacionBancariaCalculator(Database::connection()))->calculate($criteria);
+        $lines = $this->calculator()->calculate($criteria);
         $this->respond(['status' => true, 'data' => array_map(fn (ConciliacionBancariaLine $line): array => [
             ...$line->toArray(),
             /* As the legacy screen showed them: "$1.234,56". */
@@ -168,7 +169,16 @@ class InformeConciliacionController extends Controller
         }
         $connection = Database::mysqli();
 
-        return [$connection, $criteria, (new ConciliacionBancariaCalculator(Database::connection()))->calculate($criteria)];
+        return [$connection, $criteria, $this->calculator()->calculate($criteria)];
+    }
+
+    /**
+     * The report's calculator, which works each reconciliation out as the
+     * Conciliación bancaria screen does.
+     */
+    private function calculator(): ConciliacionBancariaCalculator
+    {
+        return new ConciliacionBancariaCalculator(Database::connection(), new ConciliacionCalculator(Database::mysqli()));
     }
 
     private function now(): string

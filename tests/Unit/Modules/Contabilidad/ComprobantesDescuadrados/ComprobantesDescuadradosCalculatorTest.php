@@ -234,4 +234,11 @@ final class ComprobantesDescuadradosCalculatorTest extends TestCase
 
         return $con;
     }
+
+    public function test_the_transfer_liquidation_reflects_in_its_new_screen(): void
+    {
+        $pages = (new \ReflectionClassConstant(\Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosCalculator::class, 'REFLECT_PAGES'))->getValue();
+
+        $this->assertSame('contabilidad/herramientas/liquidacion-transferencia/ver', $pages['28']);
+    }
 }

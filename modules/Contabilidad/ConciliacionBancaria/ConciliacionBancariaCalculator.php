@@ -15,7 +15,11 @@ use Illuminate\Database\Query\JoinClause;
  *
  * - the bank statement file uploaded for exactly the period
  *   (`cont_extractos_conciliacion`, active);
- * - the reconciliation saved for exactly the period (`conciliacion_cab`);
+ * - the reconciliation saved for exactly the period (`conciliacion_cab`),
+ *   worked out by the Conciliación bancaria screen's ConciliacionCalculator
+ *   for the same account and dates, so the report shows the difference that
+ *   screen shows on the double click, not the `extractocalc` stored when it
+ *   was saved;
  * - the book balance: debits minus credits of the active vouchers up to the
  *   end of the period, from the beginning of time;
  * - the period's movement: debits plus credits of the active vouchers in the
@@ -27,8 +31,10 @@ use Illuminate\Database\Query\JoinClause;
  */
 final class ConciliacionBancariaCalculator
 {
-    public function __construct(private readonly Connection $db)
-    {
+    public function __construct(
+        private readonly Connection $db,
+        private readonly ConciliacionCalculator $worksheets,
+    ) {
     }
 
     /**
@@ -44,22 +50,29 @@ final class ConciliacionBancariaCalculator
                 ->orderBy('cuenta'),
         );
 
+        $numbers = array_map(fn (array $row): string => (string) $row['cuenta'], $accounts);
+        $bookBalances = $this->bookBalances($numbers, $criteria->dateTo);
+        $movements = $this->movements($numbers, $criteria);
+        $reconciled = $this->reconciledAccounts($criteria);
+        $statementFiles = $this->statementFiles($criteria);
+
         $lines = [];
         foreach ($accounts as $row) {
             $account = (string) $row['cuenta'];
-            $bookBalance = round($this->bookBalance($account, $criteria->dateTo), 2);
-            if ($bookBalance == 0.0 && $this->movement($account, $criteria) == 0.0) {
+            $key = self::key($account);
+            $bookBalance = round($bookBalances[$key] ?? 0.0, 2);
+            if ($bookBalance == 0.0 && ($movements[$key] ?? 0.0) == 0.0) {
                 continue;
             }
 
-            $reconciliation = $this->reconciliation($account, $criteria);
             $lines[] = ConciliacionBancariaLine::compute(
                 $account,
                 (string) $row['nombre'],
-                $reconciliation !== null ? (float) $reconciliation['extractobanc'] : null,
-                $reconciliation !== null ? (float) $reconciliation['extractocalc'] : null,
+                isset($reconciled[$key])
+                    ? $this->worksheets->summarize(new ConciliacionCriteria($account, $criteria->dateFrom, $criteria->dateTo))
+                    : null,
                 $bookBalance,
-                $this->statementFile($account, $criteria),
+                $statementFiles[$key] ?? '',
             );
         }
 
@@ -67,79 +80,116 @@ final class ConciliacionBancariaCalculator
     }
 
     /**
-     * The first active statement file of the account for exactly the period,
-     * in the order the database reads them.
+     * The first active statement file of each account for exactly the
+     * period, in the order the database reads them.
+     *
+     * @return array<string, string> by account key
      */
-    private function statementFile(string $account, ConciliacionBancariaCriteria $criteria): string
+    private function statementFiles(ConciliacionBancariaCriteria $criteria): array
     {
-        $row = $this->rows(
+        $files = [];
+        foreach ($this->rows(
             $this->db->table('cont_extractos_conciliacion')
-                ->select('archivo')
-                ->where('cuenta', $account)
+                ->select('cuenta', 'archivo')
                 ->where('fechaini', $criteria->dateFrom)
                 ->where('fechafin', $criteria->dateTo)
-                ->where('estado', 'S')
-                ->limit(1),
-        )[0] ?? null;
+                ->where('estado', 'S'),
+        ) as $row) {
+            $files[self::key((string) $row['cuenta'])] ??= (string) $row['archivo'];
+        }
 
-        return (string) ($row['archivo'] ?? '');
+        return $files;
     }
 
     /**
-     * The first reconciliation of the account for exactly the period, in the
-     * order the database reads them.
+     * The accounts with a reconciliation saved for exactly the period.
      *
-     * @return array{extractobanc: mixed, extractocalc: mixed}|null
+     * @return array<string, true> by account key
      */
-    private function reconciliation(string $account, ConciliacionBancariaCriteria $criteria): ?array
+    private function reconciledAccounts(ConciliacionBancariaCriteria $criteria): array
     {
-        $row = $this->rows(
+        $accounts = [];
+        foreach ($this->rows(
             $this->db->table('conciliacion_cab')
-                ->select('extractobanc', 'extractocalc')
-                ->where('cuenta', $account)
+                ->select('cuenta')
                 ->where('periodo1', $criteria->dateFrom)
-                ->where('periodo2', $criteria->dateTo)
-                ->limit(1),
-        )[0] ?? null;
+                ->where('periodo2', $criteria->dateTo),
+        ) as $row) {
+            $accounts[self::key((string) $row['cuenta'])] = true;
+        }
 
-        return $row !== null ? ['extractobanc' => $row['extractobanc'], 'extractocalc' => $row['extractocalc']] : null;
+        return $accounts;
     }
 
     /**
-     * Debits minus credits of the account's lines in the active vouchers
+     * Debits minus credits of each account's lines in the active vouchers
      * dated up to $dateTo. The legacy query starts the range at '', which
      * MariaDB takes as no lower bound.
+     *
+     * @param  list<string>  $accounts
+     * @return array<string, float> by account key
      */
-    private function bookBalance(string $account, string $dateTo): float
+    private function bookBalances(array $accounts, string $dateTo): array
     {
-        $row = $this->rows(
-            $this->vouchers()
-                ->selectRaw('SUM(det.valdebito) - SUM(det.valcredito) AS balance')
-                ->where('det.cuenta', $account)
-                ->whereBetween('cab.fecha', ['', $dateTo])
-                ->where('cab.estado', '1')
-                ->groupBy('det.cuenta'),
-        )[0] ?? null;
-
-        return (float) ($row['balance'] ?? 0);
+        return $this->sumsByAccount(
+            $accounts,
+            'SUM(det.valdebito) - SUM(det.valcredito)',
+            fn (Builder $query): Builder => $query->whereBetween('cab.fecha', ['', $dateTo]),
+        );
     }
 
     /**
-     * Debits plus credits of the account's lines in the active vouchers of
+     * Debits plus credits of each account's lines in the active vouchers of
      * the period.
+     *
+     * @param  list<string>  $accounts
+     * @return array<string, float> by account key
      */
-    private function movement(string $account, ConciliacionBancariaCriteria $criteria): float
+    private function movements(array $accounts, ConciliacionBancariaCriteria $criteria): array
     {
-        $row = $this->rows(
-            $this->vouchers()
-                ->selectRaw('SUM(det.valdebito) + SUM(det.valcredito) AS movement')
-                ->where('det.cuenta', $account)
-                ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+        return $this->sumsByAccount(
+            $accounts,
+            'SUM(det.valdebito) + SUM(det.valcredito)',
+            fn (Builder $query): Builder => $query->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo]),
+        );
+    }
+
+    /**
+     * One aggregate of the active vouchers' lines for each of the accounts,
+     * in a single query instead of one per account.
+     *
+     * @param  list<string>  $accounts
+     * @param  callable(Builder): Builder  $period
+     * @return array<string, float> by account key
+     */
+    private function sumsByAccount(array $accounts, string $aggregate, callable $period): array
+    {
+        if ($accounts === []) {
+            return [];
+        }
+
+        $sums = [];
+        foreach ($this->rows(
+            $period($this->vouchers())
+                ->selectRaw('det.cuenta AS cuenta, '.$aggregate.' AS total')
+                ->whereIn('det.cuenta', $accounts)
                 ->where('cab.estado', '1')
                 ->groupBy('det.cuenta'),
-        )[0] ?? null;
+        ) as $row) {
+            $sums[self::key((string) $row['cuenta'])] = (float) ($row['total'] ?? 0);
+        }
 
-        return (float) ($row['movement'] ?? 0);
+        return $sums;
+    }
+
+    /**
+     * An account as MariaDB compares it in `cuenta = ?`: trailing spaces do
+     * not count, so a row grouped or read under '111005001 ' still belongs
+     * to 111005001.
+     */
+    private static function key(string $account): string
+    {
+        return rtrim($account, ' ');
     }
 
     /**

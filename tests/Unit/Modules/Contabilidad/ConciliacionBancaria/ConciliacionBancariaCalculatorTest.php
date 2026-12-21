@@ -7,14 +7,17 @@ namespace Tests\Unit\Modules\Contabilidad\ConciliacionBancaria;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCalculator;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCriteria;
 use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaLine;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionCalculator;
 use InvalidArgumentException;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * The calculator reproduces cont-buscaconciliacion.php, quirks included; each
- * quirk has its own test so a later fix is a deliberate change.
+ * The calculator reproduces cont-buscaconciliacion.php, quirks included,
+ * except for the reconciliation's balances and difference, which are the
+ * ones the Conciliación bancaria screen works out; each quirk has its own
+ * test so a later fix is a deliberate change.
  */
 final class ConciliacionBancariaCalculatorTest extends TestCase
 {
@@ -107,11 +110,40 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
     public function test_a_reconciliation_with_a_difference_is_in_progress(): void
     {
         $con = $this->database();
-        $this->reconciliation($con, self::BANK_B, 400, 250.5, '2026-10-01', '2026-10-31');
+        $this->reconciliation($con, self::BANK_B, 550.5, 0, '2026-10-01', '2026-10-31');
+        $this->reconcile($con, self::BANK_B, '5 2', '2026-10-01', '2026-10-31');
 
         $line = $this->find($this->calculate(new ConciliacionBancariaCriteria('2026-10-01', '2026-10-31'), $con), self::BANK_B);
 
-        $this->assertSame(['in_progress', 400.0, 250.5, 149.5], [$line->status->value, $line->statementBalance, $line->calculatedBalance, $line->difference]);
+        $this->assertSame(['in_progress', 550.5, 400.0, 150.5], [$line->status->value, $line->statementBalance, $line->calculatedBalance, $line->difference]);
+    }
+
+    public function test_the_difference_is_the_one_the_reconciliation_works_out_now_not_the_saved_one(): void
+    {
+        $con = $this->database();
+        /* Saved matching, with the October deposit checked. */
+        $this->reconciliation($con, self::BANK_B, 400, 400, '2026-10-01', '2026-10-31');
+        $this->reconcile($con, self::BANK_B, '5 2', '2026-10-01', '2026-10-31');
+        $this->assertSame([400.0, 0.0, 'reconciled'], $this->calculatedDifferenceAndStatus($con, self::BANK_B));
+
+        /* Then a 250 payment of the period, not checked: the bank does not have it yet, the statement should still say 400. */
+        $this->voucher($con, 6, 70, '2026-10-25', [[self::BANK_B, 0, 250], [self::SUPPLIERS, 250, 0]]);
+        $this->assertSame([400.0, 0.0, 'reconciled'], $this->calculatedDifferenceAndStatus($con, self::BANK_B));
+
+        /* Checked as reconciled, the calculated balance is the book's 150 and the stored extractocalc (400) is ignored. */
+        $this->reconcile($con, self::BANK_B, '6 70', '2026-10-01', '2026-10-31');
+        $this->assertSame([150.0, 250.0, 'in_progress'], $this->calculatedDifferenceAndStatus($con, self::BANK_B));
+    }
+
+    public function test_the_difference_keeps_the_sign_and_tolerance_of_the_reconciliation(): void
+    {
+        $con = $this->database();
+        $this->reconciliation($con, self::BANK_B, 400.75, 0, '2026-10-01', '2026-10-31');
+        $this->reconcile($con, self::BANK_B, '5 2', '2026-10-01', '2026-10-31');
+        $this->assertSame([400.0, 0.0, 'reconciled'], $this->calculatedDifferenceAndStatus($con, self::BANK_B));
+
+        $con->query("UPDATE conciliacion_cab SET extractobanc = 399.5 WHERE cuenta = '".self::BANK_B."'");
+        $this->assertSame([400.0, -0.5, 'in_progress'], $this->calculatedDifferenceAndStatus($con, self::BANK_B));
     }
 
     public function test_the_criteria_need_y_m_d_dates(): void
@@ -127,7 +159,17 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
     {
         $con ??= $this->database();
 
-        return (new ConciliacionBancariaCalculator($this->throwawayConnection()))->calculate($criteria);
+        return (new ConciliacionBancariaCalculator($this->throwawayConnection(), new ConciliacionCalculator($con)))->calculate($criteria);
+    }
+
+    /**
+     * @return array{0: float, 1: float, 2: string}
+     */
+    private function calculatedDifferenceAndStatus(mysqli $con, string $account): array
+    {
+        $line = $this->find($this->calculate(new ConciliacionBancariaCriteria('2026-10-01', '2026-10-31'), $con), $account);
+
+        return [$line->calculatedBalance, $line->difference, $line->status->value];
     }
 
     /**
@@ -170,6 +212,13 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
         $statement->execute();
     }
 
+    private function reconcile(mysqli $con, string $account, string $voucher, string $from, string $to): void
+    {
+        $statement = $con->prepare("INSERT INTO conciliacion (id_comp, cuenta, id_det, valordeb, valorcred, fecha, vigencia, periodo1, periodo2) VALUES (?, ?, 0, 0, 0, ?, '2026', ?, ?)");
+        $statement->bind_param('sssss', $voucher, $account, $to, $from, $to);
+        $statement->execute();
+    }
+
     /**
      * @param  list<array{0: string, 1: float|int, 2: float|int}>  $lines  account, debit, credit
      */
@@ -199,6 +248,9 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
         $this->createVoucherTables($con);
         $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL, nombre VARCHAR(200) NOT NULL, naturaleza VARCHAR(10) NOT NULL DEFAULT \'\', centrocosto VARCHAR(2) NOT NULL DEFAULT \'\', tercero VARCHAR(2) NOT NULL DEFAULT \'\', tipo VARCHAR(20) NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query('CREATE TABLE conciliacion_cab (cuenta VARCHAR(10) NOT NULL, extractobanc DOUBLE NOT NULL, extractocalc DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, id_conc DOUBLE NOT NULL AUTO_INCREMENT, PRIMARY KEY (id_conc))');
+        $con->query('CREATE TABLE conciliacion (id_comp VARCHAR(20) NOT NULL, cuenta VARCHAR(10) NOT NULL, id_det DOUBLE NOT NULL, valordeb DOUBLE NOT NULL, valorcred DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, PRIMARY KEY (id_comp, cuenta, id_det))');
+        $con->query('CREATE TABLE tipo_comprobante (id_tipo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(300) NOT NULL, codigo VARCHAR(4) NOT NULL, id_cat INT NULL)');
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
         $con->query("CREATE TABLE cont_extractos_conciliacion (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(12) NOT NULL, archivo VARCHAR(100) NOT NULL, saldo DOUBLE NOT NULL, fechaini DATE NOT NULL, fechafin DATE NOT NULL, usuario VARCHAR(20) NOT NULL, creado DATE NOT NULL, estado ENUM('S','N') NOT NULL)");
 
         $this->account($con, self::BANK_B, 'Banco B', 'AUXILIAR');
@@ -209,6 +261,8 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
         $this->voucher($con, 5, 2, '2026-10-10', [[self::BANK_A, 400, 0], [self::BANK_B, 400, 0], [self::SUPPLIERS, 0, 800]]);
 
         $this->reconciliation($con, self::BANK_A, 1000, 1000, '2026-10-01', '2026-10-31');
+        $this->reconcile($con, self::BANK_A, '5 1', '2026-10-01', '2026-10-31');
+        $this->reconcile($con, self::BANK_A, '5 2', '2026-10-01', '2026-10-31');
         $con->query("INSERT INTO cont_extractos_conciliacion (cuenta, archivo, saldo, fechaini, fechafin, usuario, creado, estado) VALUES ('".self::BANK_A."', 'extracto_a.pdf', 1000, '2026-10-01', '2026-10-31', 'u', '2026-11-01', 'S')");
 
         return $con;

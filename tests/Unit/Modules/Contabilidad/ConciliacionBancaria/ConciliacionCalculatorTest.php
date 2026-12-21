@@ -117,6 +117,34 @@ final class ConciliacionCalculatorTest extends TestCase
         $this->assertSame([0.0, 0.0, 0.0, []], [$worksheet->openingBalance, $worksheet->closingBalance, $worksheet->difference, $worksheet->entries]);
     }
 
+    public function test_the_summary_has_the_same_balances_and_totals_without_the_vouchers(): void
+    {
+        $con = $this->database();
+        $criteria = new ConciliacionCriteria(self::BANK, '2026-10-01', '2026-10-31');
+
+        $worksheet = (new ConciliacionCalculator($con))->calculate($criteria)->toArray();
+        $summary = (new ConciliacionCalculator($con))->summarize($criteria)->toArray();
+
+        $this->assertNotSame([], $worksheet['entries']);
+        $this->assertSame([], $summary['entries']);
+        unset($worksheet['entries'], $summary['entries']);
+        $this->assertSame($worksheet, $summary);
+    }
+
+    public function test_the_summary_repeats_the_lines_of_a_repeated_voucher_type_as_the_screen_does(): void
+    {
+        $con = $this->database();
+        $con->query("INSERT INTO tipo_comprobante (nombre, codigo, id_cat) VALUES ('EGRESOS BIS', '6', 4)");
+        $criteria = new ConciliacionCriteria(self::BANK, '2026-10-01', '2026-10-31');
+
+        $worksheet = (new ConciliacionCalculator($con))->calculate($criteria);
+        $summary = (new ConciliacionCalculator($con))->summarize($criteria);
+
+        /* The 150 payment counts twice on the screen, so it does in the summary. */
+        $this->assertSame(300.0, $worksheet->pendingCredit);
+        $this->assertSame([$worksheet->pendingCredit, $worksheet->calculatedStatementBalance, $worksheet->difference], [$summary->pendingCredit, $summary->calculatedStatementBalance, $summary->difference]);
+    }
+
     private function calculate(string $from, string $to, ?mysqli $con = null): ConciliacionWorksheet
     {
         return (new ConciliacionCalculator($con ?? $this->database()))->calculate(new ConciliacionCriteria(self::BANK, $from, $to));
