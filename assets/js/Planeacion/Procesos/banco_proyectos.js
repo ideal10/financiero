@@ -60,6 +60,7 @@ const app = {
 
             errores:[],
             arrConsecutivos:[],
+            arrPlanes:[],
             arrIndicadores:[],
             arrSecciones:[],
             arrDependencias:[],
@@ -107,7 +108,7 @@ const app = {
                 if(result.isConfirmed){
                     let obj = {
                         "consecutivo":vueObj.intConsecutivo,
-                        "plan":vueObj.objSector.pdt_id,
+                        "plan":vueObj.intPlan || vueObj.objSector.pdt_id,
                         "sector":vueObj.objSector.codigo,
                         "programa":vueObj.objPrograma.codigo,
                         "subprograma":vueObj.objPrograma.codigo_subprograma,
@@ -128,24 +129,29 @@ const app = {
                     formData.append("data",JSON.stringify(obj));
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/guardar",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    vueObj.isLoading = false;
+                    try {
+                        const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/guardar",{method:"POST",body:formData});
+                        const objData = await response.json();
+                        vueObj.isLoading = false;
 
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
-                            },1500);
-                        }
-                    }else{
-                        if(objData.errores){
-                            vueObj.errores = objData.errores;
+                        if(objData.status){
+                            Swal.fire("Guardado",objData.msg,"success");
+                            if(objData.id && vueObj.intConsecutivo == 0){
+                                setTimeout(function(){
+                                    window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
+                                },1500);
+                            }
                         }else{
-                            vueObj.errores =[];
+                            if(objData.errores){
+                                vueObj.errores = objData.errores;
+                            }else{
+                                vueObj.errores =[];
+                            }
+                            Swal.fire("Error",objData.msg,"error");
                         }
-                        Swal.fire("Error",objData.msg,"error");
+                    } catch (error) {
+                        vueObj.isLoading = false;
+                        Swal.fire("Error","Ocurrió un error al comunicarse con el servidor. Intente nuevamente.","error");
                     }
                 }
             });
@@ -154,24 +160,31 @@ const app = {
         getData:async function(){
             const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatosIniciales");
             const objData = await response.json();
+            this.arrPlanes = objData.planes || [];
             this.arrSecciones = objData.secciones;
             this.arrAreas = objData.areas;
+        },
+
+        changePlan:function(){
+            this.objSector = {codigo:"",nombre:"",plan:"",pdt_id:this.intPlan};
+            this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""};
+            this.arrIndicadores = [];
+            this.arrRubros = [];
+            this.arrCuatrenio = [];
         },
 
         changeSeccion:async function(){
             this.arrDependencias = [];
             if(this.intSeccion != ""){
                 const formData = new FormData();
-                let vigencia = this.strFechaRegistro.split("-")[0];
-
-                if(this.intConsecutivo != ""){
-                    vigencia = this.strFechaActualizacion.split("-")[0];
-                }
+                const fechaBase = (this.intConsecutivo != "" && this.strFechaActualizacion && this.strFechaActualizacion !== "0000-00-00")
+                    ? this.strFechaActualizacion
+                    : this.strFechaRegistro;
+                const vigencia = fechaBase ? fechaBase.split("-")[0] : new Date().getFullYear();
 
                 formData.append("seccion",this.intSeccion);
                 formData.append("vigencia",vigencia);
-                
-                
+
                 const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDependencias",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrDependencias = objData;
@@ -227,6 +240,13 @@ const app = {
             const { signal } = this.currentController;
 
 
+            if((tipoBusqueda == "sectores" || tipoBusqueda == "programas") && !this.intPlan){
+                this.isModalSectores = false;
+                this.isModalProgramas = false;
+                Swal.fire("Atención!","Debe seleccionar el plan de desarrollo territorial","warning");
+                return false;
+            }
+
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
                 Swal.fire("Atención!","Debe seleccionar un sector","warning");
@@ -237,7 +257,7 @@ const app = {
             this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("codigo",this.strCodigo);
-            formData.append("vigencia",this.intVigencia);
+            formData.append("plan",this.intPlan);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
@@ -248,14 +268,21 @@ const app = {
             formData.append("buscar_subprograma",this.strSubprograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData,signal});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
+            try {
+                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData,signal});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrData = objData.data;
+                this.intInicioPagina  = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.getBotones();
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    this.isLoading = false;
+                    Swal.fire("Error","No fue posible realizar la búsqueda. Intente nuevamente.","error");
+                }
+            }
         },
 
         getBotones:function(){
@@ -276,6 +303,8 @@ const app = {
             if(objData.status){
                 const data = objData.data;
                 this.intConsecutivo = codigo;
+                this.intPlan = data.plan;
+                this.arrPlanes = objData.planes || [];
                 this.isInscrito = data.inscrito == 1 ? true : false;
                 this.intSeccion = data.seccion; 
                 this.intDependencia = data.dependencia;
@@ -324,6 +353,7 @@ const app = {
                 this.isModalProgramas = false;
                 const formData = new FormData();
                 formData.append("programa",this.objPrograma.codigo);
+                formData.append("plan",this.intPlan);
                 const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getIndicadores",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrIndicadores = objData.indicadores;
@@ -336,6 +366,7 @@ const app = {
                     this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].medio_pago = "CSF";
                     this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].nombre = data.nombre;
                     this.intIndexFuente = -1;
+                    this.setRubros();
                 }else{
                     this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
                     this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
@@ -426,6 +457,7 @@ const app = {
                 const objActividad = {descripcion:actividad,indicador:indicador.codigo};
                 actividades.push(JSON.parse(JSON.stringify(objActividad)));
                 this.arrIndicadores[index].actividades = actividades;
+                this.arrIndicadores[index].actividad = "";
             }
         },
 
@@ -438,12 +470,15 @@ const app = {
                 let meta = indicador.metas[indexMeta];
                 let fuentes = meta.fuentes;
 
+                let indexFuente = fuentes.findIndex(function(e){
+                    return e.codigo == data.codigo && e.medio_pago == data.medio_pago && e.vigencia == data.vigencia;
+                });
 
-                let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
-    
-                fuentes.splice(indexFuente,1);
-                fuentes.forEach(e => { total+= parseFloat(e.valor); });
-    
+                if (indexFuente >= 0) {
+                    fuentes.splice(indexFuente, 1);
+                }
+                fuentes.forEach(e => { total+= parseFloat(e.valor) || 0; });
+
                 this.arrIndicadores[index].metas[indexMeta].fuentes = fuentes;
                 this.arrIndicadores[index].metas[indexMeta].valor_total = total;
                 this.setRubros();
@@ -452,22 +487,16 @@ const app = {
                 let indicador = this.arrIndicadores[index];
                 let actividades = indicador.actividades;
                 let indexActividad = actividades.findIndex(function(e){return e.descripcion == data.descripcion;});
-    
-                actividades.splice(indexActividad,1);
+
+                if (indexActividad >= 0) {
+                    actividades.splice(indexActividad, 1);
+                }
                 this.arrIndicadores[index].actividades = actividades;
             }
         },
 
         formatMoney:function(valor){
-            valor = new String(valor);
-            // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(".");
-
-            // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-            return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
+            return formatNumber(valor);
         },
 
         formatCodigo:function(codigo, patron, separador = ".") {
@@ -491,8 +520,8 @@ const app = {
     computed:{
         totalValor:function(){
             let total = 0;
-            this.arrIndicadores.forEach(e => {
-                total+=parseFloat(e.fuente.valor);
+            this.arrRubros.forEach(e => {
+                total += parseFloat(e.valor) || 0;
             });
             return total;
         },

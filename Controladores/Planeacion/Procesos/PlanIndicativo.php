@@ -21,6 +21,7 @@
                 $data['titulo_pagina'] = "Plan indicativo";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
+                $data['modulo'] = "para";
                 $data['vue'] = 1;
                 $data['js'] = "/Planeacion/Procesos/plan_indicativo.js";
                 $this->view->getView($this,"Planeacion/Procesos/PlanIndicativo/plan-indicativo-crear",$data,true);
@@ -77,50 +78,74 @@
         public function guardar(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 if($_POST){
-                    $arrData = json_decode($_POST['data'],true);
+                    $arrData = json_decode($_POST['data'] ?? '', true);
+                    if (!is_array($arrData)) {
+                        echo json_encode(["status"=>false,"msg"=>"Los datos enviados no tienen un formato válido."], JSON_UNESCAPED_UNICODE);
+                        die();
+                    }
+
                     $arrValid = [
-                        "plan"=>$arrData['plan'],
-                        "lineas"=>$arrData['lineas'],
-                        "indicadores"=>$arrData['indicadores']
+                        "plan" => $arrData['plan'] ?? '',
+                        "lineas" => $arrData['lineas'] ?? [],
+                        "indicadores" => $arrData['indicadores'] ?? [],
+                        "estado" => $arrData['estado'] ?? ''
                     ];
 
                     $errores = validator()->validate([
-                        "plan"=>"required|numeric;Plan de desarrollo territorial",
-                        "lineas"=>"required|array|min:1;Lineas estratégicas",
-                        "indicadores"=>"required|array|min:1;Indicadores",
-                    ],$arrValid)->getErrors();
+                        "plan" => "required|numeric;Plan de desarrollo territorial",
+                        "lineas" => "required|array|min:1;Líneas estratégicas",
+                        "indicadores" => "required|array|min:1;Indicadores",
+                        "estado" => "required;Estado",
+                    ], $arrValid)->getErrors();
 
-                    if(empty($errores)){
-                        $intConsecutivo = intval($arrData['consecutivo']);
-                        $opcion="";
-                        if($intConsecutivo == 0){
-                            if(checkPermiso("w")){
-                                $opcion = 1;
-                                $request = $this->model->insertDatos($arrData);
+                    if (empty($errores) && !in_array($arrValid['estado'], ['S', 'N'], true)) {
+                        $errores['estado'][] = "El estado seleccionado no es válido.";
+                    }
+
+                    if (empty($errores)) {
+                        $intConsecutivo = intval($arrData['consecutivo'] ?? 0);
+                        $opcion = 0;
+                        $request = 0;
+                        $autorizado = false;
+
+                        try {
+                            if ($intConsecutivo == 0) {
+                                if (checkPermiso("w")) {
+                                    $autorizado = true;
+                                    $opcion = 1;
+                                    $request = $this->model->insertDatos($arrData);
+                                }
+                            } else {
+                                if (checkPermiso("u")) {
+                                    $autorizado = true;
+                                    $opcion = 2;
+                                    $request = $this->model->updateDatos($intConsecutivo, $arrData);
+                                }
                             }
-                        }else{
-                            if(checkPermiso("u")){
-                                $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo,$arrData);
+
+                            if (!$autorizado) {
+                                $arrResponse = array("status"=>false,"msg"=>"No tiene permisos para realizar esta acción.");
+                            } else if ($request === "existe") {
+                                $arrResponse = array("status"=>false,"msg"=>"Este sector y programa ya está asignado al plan indicativo, pruebe con otro.");
+                            } else if ($request > 0 || $request === true) {
+                                if ($opcion == 1) {
+                                    HelperVarios::auditoria($request, 'crear');
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                } else {
+                                    HelperVarios::auditoria($intConsecutivo, 'editar');
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                }
+                            } else {
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
                             }
+                        } catch (Exception $e) {
+                            error_log("PlanIndicativo::guardar error: " . $e->getMessage());
+                            $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar el plan indicativo. Intente nuevamente.");
                         }
-                        if($request > 0){
-                            if($opcion == 1){
-                                HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                            }else{
-                                HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
-                            }
-                        }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este sector y programa ya está asignado al plan indicativo, pruebe con otro.");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
-                        }
-                    }else{
+                    } else {
                         $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
                     }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
@@ -129,7 +154,7 @@
         public function getDatos(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 if($_POST){
-                    $intId = intval($_POST['codigo']);
+                    $intId = intval($_POST['codigo'] ?? 0);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
                         $arrResponse = array(
@@ -140,7 +165,7 @@
                             "consecutivos"=>getConsecutivos("plan_indicativo_cab","id"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_indicativo_cab ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>max(0, searchConsec("plan_indicativo_cab","id")-1));
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
