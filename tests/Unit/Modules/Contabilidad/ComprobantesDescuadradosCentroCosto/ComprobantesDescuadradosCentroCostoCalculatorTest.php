@@ -30,7 +30,7 @@ final class ComprobantesDescuadradosCentroCostoCalculatorTest extends TestCase
         $result = $this->calculate(new ComprobantesDescuadradosCriteria('2026-03-01', '2026-03-31'));
 
         $this->assertSame([
-            ['cost_center', 'Recibo', '5', '2', '2', '2026-03-10', 'Abono', '01', 250.0, 200.0, 'cont-recibocaja-reflejar.php'],
+            ['cost_center', 'Recibo', '5', '2', '2', '2026-03-10', 'Abono', '01', 250.0, 200.0, 'contabilidad/herramientas/reflejar/recibo-caja/ver'],
             ['cost_center', 'Egreso', '6', '3', '1', '2026-03-11', 'Pago', '01', 0.0, 100.0, 'cont-girarcheques-reflejar.php'],
         ], $this->rows($result));
         $this->assertSame([250.0, 300.0], [$result->totalDebits, $result->totalCredits]);
