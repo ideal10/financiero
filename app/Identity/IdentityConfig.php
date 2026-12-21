@@ -7,7 +7,7 @@ namespace App\Identity;
 use RuntimeException;
 
 /**
- * Reads the identity settings from the environment (`.env`, see App\Env).
+ * Reads the identity settings from the environment (`.env`, loaded by app/Helpers.php).
  */
 final class IdentityConfig
 {
