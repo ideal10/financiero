@@ -55,6 +55,19 @@ se escribe nada.
 Una prueba (`ComprobanteStoreIsTheOnlyWriterTest`) falla si algún archivo de
 `app/`, `modules/` o `api/` distinto de `ComprobanteStore.php` escribe en `comprobante_*`.
 
+## Pantalla de comprobantes (Crear y Buscar)
+
+Aviso de cambios sin guardar. Una etiqueta arriba a la derecha dice "En
+creación" (Crear) o "En edición" (Buscar, solo con un comprobante activo y
+editable) y se vuelve ámbar ("cambios sin guardar") cuando se escribió algo
+que se perdería: en Crear, la fecha, el concepto, alguna línea o la línea que
+se está digitando; en Buscar, una fecha, concepto o línea distinta de la
+cargada o guardada la última vez. Mientras tanto, el navegador pide confirmar
+antes de salir de la página, y cambiar la categoría, el tipo o el consecutivo
+(también con las flechas) pide descartar los cambios; si se cancela, la
+pantalla vuelve al comprobante que tenía. Exportar sigue avisando que se
+exporta lo guardado.
+
 ## Cómo usarla
 
 ### Código nuevo (`app/`, `api/`)

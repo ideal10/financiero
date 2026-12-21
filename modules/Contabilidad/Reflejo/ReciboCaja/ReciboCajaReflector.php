@@ -8,6 +8,7 @@ use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Reflejo\ComprobanteReflector;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteDraft;
+use Modules\Contabilidad\Comprobante\ComprobanteGuardado;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use App\Audit\AuditAction;
 use App\Audit\AuditContext;
@@ -128,12 +129,32 @@ final class ReciboCajaReflector
         foreach ($result->lines as $line) {
             $draft->add($line);
         }
-        $alongside = $result->pointsReceiptsAtNumber
-            ? static fn (mysqli $connection) => Query::execute($connection, "UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '1'", [$receipt->number, $receipt->settlement])
-            : null;
+        $previousHeaders = [];
+        $alongside = static function (mysqli $connection) use ($receipt, $result, &$previousHeaders): void {
+            $previousHeaders = array_map(
+                static fn (array $row): string => (string) $row['id_comp'],
+                Query::select($connection, 'SELECT CAST(id_comp AS CHAR) AS id_comp FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?', [self::VOUCHER_TYPE, $receipt->number]),
+            );
+            if ($result->pointsReceiptsAtNumber) {
+                Query::execute($connection, "UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '1'", [$receipt->number, $receipt->settlement]);
+            }
+        };
+        // Rewriting the voucher gives it a new header. The legacy page left
+        // tesoreciboscaja.id_comp on the deleted one; the receipts that pointed
+        // at it, and the receipt itself, now point at the new header (a property
+        // tax receipt of other years keeps pointing at its number, as above).
+        $afterWrite = static function (mysqli $connection, ComprobanteGuardado $stored) use ($receipt, $result, &$previousHeaders): void {
+            if ($previousHeaders !== []) {
+                $placeholders = implode(', ', array_fill(0, count($previousHeaders), '?'));
+                Query::execute($connection, "UPDATE tesoreciboscaja SET id_comp = ? WHERE id_comp IN ({$placeholders})", [$stored->headerId, ...$previousHeaders]);
+            }
+            if (! $result->pointsReceiptsAtNumber) {
+                Query::execute($connection, 'UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$stored->headerId, $receipt->number]);
+            }
+        };
 
         try {
-            (new ComprobanteReflector($this->connection))->reflect($draft, $userDocument, $receipt->isVoucherActive, $alongside);
+            (new ComprobanteReflector($this->connection))->reflect($draft, $userDocument, $receipt->isVoucherActive, $alongside, $afterWrite);
         } catch (InvalidComprobanteWrite $e) {
             return ['status' => false, 'msg' => $e->getMessage()];
         }

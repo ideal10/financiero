@@ -1,20 +1,20 @@
 <?php headerAdmin($data); ?>
     <div class="d-flex">
-        <div class="form-control w-25">
+        <div class="form-control w-25" style="flex-shrink: 0;">
             <label class="form-label">No recibo:</label>
             <div class="d-flex">
-                <button type="button" class="btn btn-primary" @click="goTo(Number(intRecibo) - 1)" :style="{ visibility: hasPrevious ? 'visible' : 'hidden' }">&lt;</button>
-                <input type="text" class="text-center" v-model="intRecibo" @change="goTo(intRecibo)">
-                <button type="button" class="btn btn-primary" @click="goTo(Number(intRecibo) + 1)" :style="{ visibility: hasNext ? 'visible' : 'hidden' }">&gt;</button>
+                <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="goTo(intAnterior)" :style="{ visibility: hasPrevious ? 'visible' : 'hidden' }">&lt;</button>
+                <input type="text" class="text-center" style="min-width: 0;" v-model="intRecibo" @change="goTo(intRecibo)">
+                <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="goTo(intSiguiente)" :style="{ visibility: hasNext ? 'visible' : 'hidden' }">&gt;</button>
             </div>
         </div>
         <div class="form-control">
             <label class="form-label">Fecha:</label>
-            <input type="text" class="text-center" :value="objRecibo ? formatDate(objRecibo.date) : ''" readonly>
+            <input type="text" class="text-center" :value="objRecibo ? formatDate(objRecibo.date) : ''" disabled>
         </div>
         <div class="form-control">
             <label class="form-label">Vigencia:</label>
-            <input type="text" class="text-center" :value="objRecibo?.fiscal_year" readonly>
+            <input type="text" class="text-center" :value="objRecibo?.fiscal_year" disabled>
         </div>
         <div class="form-control">
             <label class="form-label">Estado:</label>
@@ -25,61 +25,61 @@
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Recaudo:</label>
-                <input type="text" :value="objRecibo.collection_type_label" readonly>
+                <input type="text" :value="objRecibo.collection_type_label" disabled>
             </div>
             <div v-if="objRecibo.collection_type == '1'" class="form-control">
                 <label class="form-label">Tipo predial:</label>
-                <input type="text" :value="objRecibo.property_tax_kind_label" readonly>
+                <input type="text" :value="objRecibo.property_tax_kind_label" disabled>
             </div>
             <div class="form-control">
                 <label class="form-label">{{ objRecibo.collection_type == '1' ? objRecibo.settlement_label : 'No Liquidación' }}:</label>
-                <input type="text" class="text-center" :value="objRecibo.settlement" readonly>
+                <input type="text" class="text-center" :value="objRecibo.settlement" disabled>
             </div>
             <div class="form-control">
                 <label class="form-label">Recaudado en:</label>
-                <input type="text" :value="objRecibo.uses_bridge ? 'Cuenta puente' : (objRecibo.mode == 'banco' ? 'Banco' : 'Caja')" readonly>
+                <input type="text" :value="objRecibo.uses_bridge ? 'Cuenta puente' : (objRecibo.mode == 'banco' ? 'Banco' : 'Caja')" disabled>
             </div>
         </div>
         <div v-if="objRecibo.uses_bridge || objRecibo.mode == 'banco'" class="d-flex">
             <div v-if="objRecibo.uses_bridge" class="form-control">
                 <label class="form-label">Cuenta puente:</label>
-                <input type="text" :value="objRecibo.bridge_account" readonly>
+                <input type="text" :value="objRecibo.bridge_account" disabled>
             </div>
             <template v-else>
                 <div class="form-control">
                     <label class="form-label">Cuenta bancaria:</label>
-                    <input type="text" :value="objRecibo.is_bank_listed ? objRecibo.bank_number + ' - Cuenta ' + objRecibo.bank_type : 'Seleccione....'" readonly>
+                    <input type="text" :value="objRecibo.is_bank_listed ? objRecibo.bank_number + ' - Cuenta ' + objRecibo.bank_type : 'Seleccione....'" disabled>
                 </div>
                 <div class="form-control">
                     <label class="form-label">Banco:</label>
-                    <input type="text" :value="objRecibo.bank_name" readonly>
+                    <input type="text" :value="objRecibo.bank_name" disabled>
                 </div>
             </template>
         </div>
         <div class="d-flex">
             <div class="form-control w-25">
                 <label class="form-label">Documento:</label>
-                <input type="text" :value="objRecibo.third_party" readonly>
+                <input type="text" :value="objRecibo.third_party" disabled>
             </div>
             <div class="form-control">
                 <label class="form-label">Contribuyente:</label>
-                <input type="text" :value="objRecibo.third_party_name" readonly>
+                <input type="text" :value="objRecibo.third_party_name" disabled>
             </div>
             <div class="form-control w-25">
                 <label class="form-label">Valor:</label>
-                <input type="text" class="text-right" :value="objRecibo.collected_value" readonly>
+                <input type="text" class="text-right" :value="objRecibo.collected_value" disabled>
             </div>
         </div>
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Concepto:</label>
-                <input type="text" :value="objRecibo.concept" readonly>
+                <input type="text" :value="objRecibo.concept" disabled>
             </div>
         </div>
         <div v-if="objRecibo.note" class="d-flex">
             <div class="form-control">
                 <label class="form-label">Nota para revelaciones:</label>
-                <textarea class="resize-vertical" rows="2" :value="objRecibo.note" readonly></textarea>
+                <textarea class="resize-vertical" rows="2" :value="objRecibo.note" disabled></textarea>
             </div>
         </div>
 

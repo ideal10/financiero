@@ -43,6 +43,28 @@ final class ReciboReflejadoRepository
     }
 
     /**
+     * The receipt before $number that exists. The legacy arrows stepped one
+     * number at a time and showed an empty form on the gaps in the numbering;
+     * the screen jumps over them instead.
+     */
+    public function previousNumber(int $number): ?int
+    {
+        $previous = $this->db->table('tesoreciboscaja')->where('id_recibos', '<', $number)->max('id_recibos');
+
+        return $previous === null ? null : (int) $previous;
+    }
+
+    /**
+     * The receipt after $number that exists (see previousNumber()).
+     */
+    public function nextNumber(int $number): ?int
+    {
+        $next = $this->db->table('tesoreciboscaja')->where('id_recibos', '>', $number)->min('id_recibos');
+
+        return $next === null ? null : (int) $next;
+    }
+
+    /**
      * @param  string  $userFiscalYear  the year the administrator gave the user (UserFiscalYear)
      */
     public function find(int $number, string $userFiscalYear): ?ReciboReflejado

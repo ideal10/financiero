@@ -119,6 +119,13 @@ encabezado fijo con filtros y hoja horizontal a una página de ancho.
 - Ver escapaba mal el consecutivo de la URL al ponerlo en la página; ahora es
   siempre un número.
 - Todas las consultas usan parámetros enlazados.
+- **Aviso de cambios sin guardar.** Una etiqueta sobre las pestañas dice "En
+  creación" o "En edición" y se vuelve ámbar ("cambios sin guardar") en
+  cuanto se elige un RP o una retención (Crear) o se cambia un destino, una
+  cuenta o una retención respecto a lo guardado (Ver; no aparece en un
+  radicado anulado). Mientras tanto, el navegador pide confirmar antes de
+  salir de la página, y las flechas de Ver y Anular piden descartar los
+  cambios antes de continuar. La legacy no avisaba.
 
 **Buscar:**
 

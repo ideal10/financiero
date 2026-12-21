@@ -15,17 +15,18 @@ const app = {
             intRecibo: "",
             objRecibo: null,
             strLetras: "",
-            intMaximo: null,
+            intAnterior: null,
+            intSiguiente: null,
             strError: "",
         };
     },
     computed: {
-        /** The arrows step one number, from 1 up to the last receipt, as the legacy page did. */
+        /** The arrows go to the receipt before or after that exists, over the gaps in the numbering. */
         hasPrevious() {
-            return Number(this.intRecibo) > 1;
+            return this.intAnterior !== null;
         },
         hasNext() {
-            return this.intMaximo !== null && Number(this.intRecibo) < this.intMaximo;
+            return this.intSiguiente !== null;
         },
     },
     mounted() {
@@ -39,7 +40,8 @@ const app = {
             try {
                 const response = await fetch(urlControlador + "/getDatos", { method: "POST", body: formData });
                 const objData = await response.json();
-                this.intMaximo = objData.maximo ?? null;
+                this.intAnterior = objData.anterior ?? null;
+                this.intSiguiente = objData.siguiente ?? null;
                 if (!objData.status) {
                     this.intRecibo = Number(recibo) || "";
                     this.strError = objData.msg;

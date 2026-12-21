@@ -108,7 +108,16 @@ conserva tal cual, incluidas sus rarezas:
   lee cada recibo de la base.
 - Los enlaces `?idrecibo=` y `?consecutivo=`, que la página legacy ignoraba,
   ahora abren ese recibo.
+- Las flechas van al recibo anterior o siguiente que existe. La página legacy
+  avanzaba de a un número y en los huecos de la numeración mostraba el
+  formulario vacío (en cubarral, del 48325 al 49264 no hay recibos).
 - Si la escritura falla se muestra el error de `ComprobanteStore`.
+- Reescribir el comprobante le da un encabezado nuevo (`comprobante_cab.id_comp`).
+  La página legacy dejaba `tesoreciboscaja.id_comp` apuntando al encabezado
+  borrado; ahora el recibo, y los demás recibos que apuntaban al encabezado
+  anterior (en industria y comercio, todos los de la declaración), quedan
+  apuntando al nuevo, en la misma transacción. Un recibo de predial de otras
+  vigencias sigue apuntando al número del recibo, como antes.
 
 ## Pruebas
 

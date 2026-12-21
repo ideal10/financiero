@@ -75,27 +75,27 @@ class ReflejarReciboCajaController extends Controller
 
     /**
      * POST recibo (blank or 0: the last one): the receipt as the screen
-     * reflects it, its total in words and the last number, which bounds
-     * the arrows.
+     * reflects it, its total in words and the receipts that exist before and
+     * after it, where the arrows go.
      */
     public function getDatos(): void
     {
         $this->requirePermission(json: true);
 
         $repository = new ReciboReflejadoRepository(Database::connection());
-        $latest = $repository->latestNumber();
         $number = (int) ($_POST['recibo'] ?? 0);
-        $number = $number > 0 ? $number : (int) $latest;
+        $number = $number > 0 ? $number : (int) $repository->latestNumber();
         $receipt = $repository->find($number, $this->userFiscalYear());
+        $neighbours = ['anterior' => $repository->previousNumber($number), 'siguiente' => $repository->nextNumber($number)];
         if ($receipt === null) {
-            $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe.", 'maximo' => $latest]);
+            $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe.", ...$neighbours]);
         }
 
         $this->respond([
             'status' => true,
             'recibo' => $receipt->toArray(),
             'letras' => convertir($receipt->total()).' PESOS M/CTE',
-            'maximo' => $latest,
+            ...$neighbours,
         ]);
     }
 

@@ -17,6 +17,9 @@
                     <input type="text" disabled v-model="objCuenta.name">
                 </div>
             </div>
+            <div class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
+                <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+            </div>
         </div>
         <?php /* The balance and the actions wrap onto another line when the side menu leaves too little room; no button breaks its label. */ ?>
         <div class="d-flex flex-wrap align-items-end gap-2" style="margin-top: 4px;">

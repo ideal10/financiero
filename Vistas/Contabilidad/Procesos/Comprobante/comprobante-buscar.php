@@ -2,6 +2,9 @@
 <input type="hidden" ref="puedeEditar" value="<?= ! empty($data['puede_editar']) ? '1' : '0' ?>">
 <input type="hidden" ref="puedeAnular" value="<?= ! empty($data['puede_anular']) ? '1' : '0' ?>">
 <div>
+    <div class="d-flex" style="justify-content: flex-end; align-items: center; margin: 4px 0; min-height: 26px;">
+        <estado-formulario v-if="bloqueoEditar == 'N' && txtEstado == '1'" modo="edicion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div class="d-flex">
         <div class="form-control w-50">
             <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @change="getTipoComprobantes()" 

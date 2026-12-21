@@ -7,6 +7,7 @@ namespace Modules\Contabilidad\Reflejo;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteDraft;
+use Modules\Contabilidad\Comprobante\ComprobanteGuardado;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Closure;
@@ -28,11 +29,12 @@ final class ComprobanteReflector
     }
 
     /**
-     * @param  (Closure(mysqli): void)|null  $alongside  what else the page writes, inside the same transaction
+     * @param  (Closure(mysqli): void)|null  $alongside  what else the page writes, inside the same transaction, before the voucher
+     * @param  (Closure(mysqli, ComprobanteGuardado): void)|null  $afterWrite  what the page writes once the voucher has its new header, in the same transaction
      *
      * @throws InvalidComprobanteWrite
      */
-    public function reflect(ComprobanteDraft $draft, string $userDocument, bool $isActive, ?Closure $alongside = null): void
+    public function reflect(ComprobanteDraft $draft, string $userDocument, bool $isActive, ?Closure $alongside = null, ?Closure $afterWrite = null): void
     {
         $guard = WriteGuard::forUser(new PeriodoCerrado($this->connection), $userDocument);
         $this->connection->begin_transaction();
@@ -40,7 +42,10 @@ final class ComprobanteReflector
             if ($alongside !== null) {
                 $alongside($this->connection);
             }
-            $draft->reflect(new ComprobanteStore($this->connection), $guard, $isActive);
+            $stored = $draft->reflect(new ComprobanteStore($this->connection), $guard, $isActive);
+            if ($afterWrite !== null) {
+                $afterWrite($this->connection, $stored);
+            }
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();

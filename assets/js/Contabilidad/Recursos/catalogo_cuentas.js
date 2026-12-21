@@ -5,6 +5,7 @@
  * The server checks the account again when saving; the check on the code
  * field only fills the nature and type and warns early.
  */
+import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const CONTROLLER_URL = base_url + "/Contabilidad/Recursos/CatalogoCuentas";
 const PAGE_CREATE = 1;
 const PAGE_VIEW = 2;
@@ -19,11 +20,26 @@ const app = {
             selectTipo: "",
             /** The code check in flight, so Guardar waits for it. */
             validacion: null,
+            intPagina: 0,
+            /** The editable values as loaded or last saved (Ver only). */
+            strGuardado: huella({ descripcion: "", naturaleza: "" }),
         };
     },
 
+    computed: {
+        /** Crear: something was typed; Ver: the description or nature differs from the saved one. */
+        hayCambios() {
+            if (this.intPagina == PAGE_CREATE) {
+                return this.txtCuenta.trim() !== "" || this.txtDescripcion.trim() !== "";
+            }
+            return this.intPagina == PAGE_VIEW && huella(this.editables()) !== this.strGuardado;
+        },
+    },
+
     mounted() {
-        if (this.$refs.pageType.value == PAGE_VIEW) {
+        this.intPagina = Number(this.$refs.pageType.value);
+        protegerSalida(() => this.hayCambios);
+        if (this.intPagina == PAGE_VIEW) {
             this.getView();
         }
     },
@@ -35,6 +51,11 @@ const app = {
                 formData.append(name, value);
             }
             return fetch(CONTROLLER_URL + "/" + action, { method: "POST", body: formData }).then((response) => response.json());
+        },
+
+        /** The values Ver lets the user change. */
+        editables() {
+            return { descripcion: this.txtDescripcion, naturaleza: this.selectNaturaleza };
         },
 
         view(code) {
@@ -90,6 +111,7 @@ const app = {
 
             Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
             if (objData.status) {
+                permitirSalida();
                 setTimeout(() => this.view(objData.cuenta), 1500);
             }
         },
@@ -105,6 +127,7 @@ const app = {
                 this.txtDescripcion = objData.data.nombre;
                 this.selectNaturaleza = objData.data.naturaleza;
                 this.selectTipo = objData.data.tipo;
+                this.strGuardado = huella(this.editables());
             } else {
                 Swal.fire(objData.msg, "", "warning");
             }
@@ -132,10 +155,12 @@ const app = {
             Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
             if (objData.status) {
                 this.txtDescripcion = this.txtDescripcion.trim().replace(/\s+/g, " ");
+                this.strGuardado = huella(this.editables());
             }
         },
     },
 };
 
 const App = Vue.createApp(app);
+App.component("estado-formulario", EstadoFormulario);
 App.mount("#myapp");

@@ -7,6 +7,7 @@
  * The screen keeps the legacy rules on purpose (see
  * docs/es/conciliacion-bancaria.md).
  */
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 const urlControlador = base_url + "/Contabilidad/Procesos/ConciliacionBancaria";
 const urlPantalla = base_url + "/contabilidad/procesos/conciliacion-bancaria";
 
@@ -78,9 +79,17 @@ const app = {
             isConciliado: false,
             /** Whether a switch moved since the reconciliation was read, so the screen differs from what is saved. */
             isModificado: false,
+            /** The editable values as the last Conciliar or Guardar left them. */
+            strGuardado: huella({ extracto: 0, marcas: [] }),
+            /** The account the screen reconciled, to put it back when leaving it is cancelled. */
+            objCuentaConciliada: { code: "", name: "" },
         };
     },
     computed: {
+        /** The bank balance or a switch differs from what is saved; a closed reconciliation cannot change. */
+        hayCambios() {
+            return !this.objCierre && huella(this.editables()) !== this.strGuardado;
+        },
         /** The Cerrar conciliación button: the period was reconciled, as saved, with no difference, and is still open. */
         puedeCerrar() {
             return this.isConciliado && !this.objCierre && this.txtDiferencia >= 0 && this.txtDiferencia <= 1;
@@ -96,10 +105,16 @@ const app = {
         },
     },
     mounted() {
+        protegerSalida(() => this.hayCambios);
         this.getData();
     },
     methods: {
         fechaFormato,
+
+        /** The values the user can change before saving. */
+        editables() {
+            return { extracto: Number(this.txtSaldoExtracto) || 0, marcas: this.arrData.map((e) => !!e.is_checked) };
+        },
 
         /**
          * The accounts of the picker; opened with ?cod=&fec=&fec1=, the
@@ -172,6 +187,7 @@ const app = {
             this.arrData.forEach((e) => {
                 e.reconciliation_date = e.is_checked ? fechaFinal : "";
             });
+            this.strGuardado = huella(this.editables());
             Swal.fire("Guardado", objData.msg, "success");
             await this.getData();
         },
@@ -225,6 +241,9 @@ const app = {
                 Swal.fire("Atención", "Debe seleccionar la cuenta que quiere conciliar.", "warning");
                 return;
             }
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                return;
+            }
             this.isLoading = true;
             const objData = await this.post("/getConciliacion", {
                 fecha_inicial: this.txtFechaInicial,
@@ -258,6 +277,8 @@ const app = {
                 voucher_type_name: e.voucher_type_name.toLowerCase(),
                 third_party_name: e.third_party_name.toLowerCase(),
             }));
+            this.objCuentaConciliada = { ...this.objCuenta };
+            this.strGuardado = huella(this.editables());
         },
 
         /** The account's ledger for the screen's dates (the legacy link, which forwards to Auxiliar por cuenta). */
@@ -566,7 +587,12 @@ const app = {
             }
         },
 
-        cargarPagina() {
+        async cargarPagina() {
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                this.objCuenta = { ...this.objCuentaConciliada };
+                return;
+            }
+            permitirSalida();
             const params = new URLSearchParams({ cod: this.objCuenta.code, fec: this.txtFechaInicial, fec1: this.txtFechaFinal });
             window.location.href = urlPantalla + "?" + params.toString();
         },
@@ -586,4 +612,6 @@ const app = {
     },
 };
 
-Vue.createApp(app).mount("#myapp");
+const App = Vue.createApp(app);
+App.component("estado-formulario", EstadoFormulario);
+App.mount("#myapp");

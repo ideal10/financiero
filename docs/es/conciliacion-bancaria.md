@@ -81,6 +81,13 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    - `auditoria`, acción `reabrir`, con la cuenta, el periodo, quién la había
      cerrado y cuándo, y el motivo;
    - `cont_auditoria`, función 7, acción "Reabrir", con el motivo en `nombre`.
+9. **Aviso de cambios sin guardar.** Una etiqueta "En edición" a la derecha
+   de los filtros se vuelve ámbar ("cambios sin guardar") cuando un
+   interruptor o el saldo del extracto difieren de lo leído o guardado la
+   última vez (no en una conciliación cerrada). Mientras tanto, el navegador
+   pide confirmar antes de salir de la página, y *Conciliar* o elegir otra
+   cuenta piden descartar los cambios antes de continuar. La legacy no
+   avisaba.
 
 ## Dónde vive el código
 
