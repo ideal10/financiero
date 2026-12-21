@@ -19,7 +19,10 @@
  * window.menuSidebarTrail for the top bar (Components/topBar.php), which is
  * printed after the sidebar and shows them after the module title. The page is that option when their URLs match, or when
  * the option's URL is the longest leading part of the page's path (a routed
- * ver/editar page under it). Otherwise it is looked up in what this tab
+ * ver/editar page under it), or when the option opens a crear or buscar page
+ * and the page is another page of that same screen (`…/transferencia/crear`
+ * owns `…/transferencia/ver/12`), so a ver opened in a new window from
+ * another screen still shows where it belongs. Otherwise it is looked up in what this tab
  * remembers (sessionStorage, since the PHP session is shared by every tab):
  * the option this same page had before (a form post, or going back), the
  * option clicked in the sidebar of the page this one was opened from (an
@@ -80,6 +83,16 @@
                 const url = normalize(option.dataset.url);
                 if (url !== '' && url.length > longest && page.startsWith(url + '/')) {
                     longest = url.length;
+                    current = option;
+                }
+            });
+        }
+        if (!current) {
+            let longest = 0;
+            options.forEach(function (option) {
+                const screen = normalize(option.dataset.url).replace(/\/(crear|buscar)$/, '');
+                if (screen !== normalize(option.dataset.url) && screen.length > longest && page.startsWith(screen + '/')) {
+                    longest = screen.length;
                     current = option;
                 }
             });

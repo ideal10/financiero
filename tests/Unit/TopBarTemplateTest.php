@@ -117,6 +117,19 @@ final class TopBarTemplateTest extends TestCase
         $this->assertStringContainsString('window.menuSidebarTrail = trail.filter(', $script);
     }
 
+    public function test_the_sidebar_matches_the_other_pages_of_an_option_that_opens_crear_or_buscar(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/Components/sidebarState.php');
+
+        $this->assertStringContainsString("const screen = normalize(option.dataset.url).replace(/\\/(crear|buscar)\$/, '');", $script);
+        $this->assertStringContainsString("page.startsWith(screen + '/')", $script);
+        $this->assertLessThan(
+            strpos($script, 'let memory = { pages: [], click: null };'),
+            strpos($script, 'const screen = normalize('),
+            'the same-screen match runs before what the tab remembers'
+        );
+    }
+
     #[RunInSeparateProcess]
     public function test_the_help_button_asks_for_the_help_of_the_pages_module(): void
     {
