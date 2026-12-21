@@ -32,7 +32,7 @@ final class ComprobantesDescuadradosCalculatorTest extends TestCase
         $result = $this->calculate(new ComprobantesDescuadradosCriteria('2026-03-01', '2026-03-31'));
 
         $this->assertSame([
-            ['unbalanced', 'Recibo', '5', '2', '2', '2026-03-10', 'Abono', 250.0, 200.0, 'cont-recibocaja-reflejar.php'],
+            ['unbalanced', 'Recibo', '5', '2', '2', '2026-03-10', 'Abono', 250.0, 200.0, 'contabilidad/herramientas/reflejar/recibo-caja/ver'],
             ['unbalanced', 'Egreso', '6', '3', '1', '2026-03-11', 'Pago', 0.0, 100.0, 'cont-girarcheques-reflejar.php'],
         ], $this->rows($result));
         $this->assertSame([250.0, 300.0], [$result->totalDebits, $result->totalCredits]);

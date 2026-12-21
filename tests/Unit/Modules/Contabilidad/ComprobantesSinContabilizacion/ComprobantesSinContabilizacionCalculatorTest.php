@@ -28,7 +28,7 @@ final class ComprobantesSinContabilizacionCalculatorTest extends TestCase
     public function test_the_active_vouchers_of_the_period_with_no_lines(): void
     {
         $this->assertSame([
-            ['Recibo', '5', '2', '2', '2026-03-10', 'Sin lineas', 'cont-recibocaja-reflejar.php'],
+            ['Recibo', '5', '2', '2', '2026-03-10', 'Sin lineas', 'contabilidad/herramientas/reflejar/recibo-caja/ver'],
             ['Egreso', '6', '3', '7', '2026-03-12', 'Pago', 'cont-girarcheques-reflejar.php'],
         ], $this->rows($this->calculate(new ComprobantesSinContabilizacionCriteria('2026-03-01', '2026-03-31'))));
     }
