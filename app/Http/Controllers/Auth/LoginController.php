@@ -31,6 +31,10 @@ class LoginController extends Controller
         $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
 
         $data['razon_social'] = $razonsocial;
+        // IDENTITY_MODE=idp offers sign-in through AMS; the password form stays during the rollout.
+        $data['identity_provider'] = \App\Identity\IdentityConfig::mode() === \App\Identity\IdentityMode::Idp;
+        $data['identity_error'] = $_SESSION[IdentityProviderController::ERROR_KEY] ?? null;
+        unset($_SESSION[IdentityProviderController::ERROR_KEY]);
         $data['js'] = "login.js";
         $data['menu'] = false;
         $data['nav'] = false;
