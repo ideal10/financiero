@@ -12,6 +12,6 @@ enum IdentityMode: string
     /** Password login against the legacy `usuarios` table, as before SSO. */
     case Legacy = 'legacy';
 
-    /** Sign-in through AMS's central OpenID Connect issuer; not available yet. */
+    /** Sign-in through AMS's central OpenID Connect issuer (App\Identity\Oidc), password login kept during the rollout. */
     case Idp = 'idp';
 }

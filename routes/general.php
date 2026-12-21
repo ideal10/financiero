@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\IdentityProviderController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\General\AyudaController;
@@ -20,6 +21,9 @@ Route::any('plan-agendabusca', [AgendaController::class, 'redirigir']);
 
 Route::any('auth/login', [LoginController::class, 'login']);
 Route::any('auth/logout', LogoutController::class);
+// Sign-in through the central AMS issuer; not found unless IDENTITY_MODE=idp.
+Route::get('identity/login', [IdentityProviderController::class, 'redirect']);
+Route::get('identity/callback', [IdentityProviderController::class, 'callback']);
 
 //Modulos
 Route::any('principal/modulo/{slug?}', [InicioController::class, 'modulo']);
