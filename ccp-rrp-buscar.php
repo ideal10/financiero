@@ -205,10 +205,8 @@ date_default_timezone_set("America/Bogota");
                     <div v-if="arrdata.length > 0" class="list-pagination-container">
                         <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
                         <ul class="list-pagination">
-                            <li v-show="paginaActual > 1" @click="getSearch(paginaActual = 1)">
-                                << </li>
-                            <li v-show="paginaActual > 1" @click="getSearch(--paginaActual)">
-                                << /li>
+                            <li v-show="paginaActual > 1" @click="getSearch(paginaActual = 1)"><<</li>
+                            <li v-show="paginaActual > 1" @click="getSearch(--paginaActual)"><</li>
                             <li v-for="(pagina,index) in arrBotones" :class="paginaActual == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
                             <li v-show="paginaActual < intTotalPaginas" @click="getSearch(++paginaActual)">></li>
                             <li v-show="paginaActual < intTotalPaginas" @click="getSearch(paginaActual = intTotalPaginas)">>></li>
