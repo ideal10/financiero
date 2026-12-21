@@ -23,7 +23,7 @@ the AMS branch of the same name. It is stacked on financiero's
 | 3 | Module-by-module move of the queries ([inventory](user-table-inventory.md)) | pending |
 | 4 | User administration screens | pending |
 | 5 | `user_access` table replaces `usuarios` as the store | pending |
-| 6 | Sign-in through AMS (`IDENTITY_MODE=idp`) | pending |
+| 6 | Sign-in through AMS (`IDENTITY_MODE=idp`) | done, off by default ([below](#sign-in-through-ams)) |
 | 7 | `usuarios` renamed to `usuarios_retired`, then dropped | pending |
 
 ## Modes
@@ -35,9 +35,11 @@ from:
 - `legacy` (the default when unset or empty): password login against
   `usuarios`, exactly as before.
 - `idp`: sign-in through AMS's central identity provider (one OpenID Connect
-  issuer for the whole IDEAL.10 ecosystem, not one per tenant). The ID token's
-  `entity` claim must name this deployment's entity. Not available yet:
-  `Identity::users()` throws a `LogicException` in this mode.
+  issuer for the whole IDEAL.10 ecosystem, not one per tenant). The login page
+  gains an "Ingresar con IDEAL.10" button; the password form stays during the
+  rollout. Users are still read from `usuarios` (until phase 5), and AMS
+  subjects resolve through `identity_subjects`. See
+  [Sign-in through AMS](#sign-in-through-ams).
 
 Any other value throws instead of falling back, so a typo cannot silently
 change how people log in.
@@ -160,6 +162,61 @@ What the code and the data do today, which the services keep or make explicit:
 - **Tenancy.** With `TENANCY_ENABLED`, the session is bound to the tenant
   (`App\Tenancy::guardSession()`), and users are read from that tenant's DB.
 
+## Sign-in through AMS
+
+`IDENTITY_MODE=idp` with this deployment's registration on the AMS issuer.
+AMS prints the values when an operator registers the entity's Financiero
+(`php artisan identity:client {entity}` on AMS):
+
+| Variable | Value |
+|---|---|
+| `IDENTITY_ISSUER` | The issuer URL, e.g. `https://accounts.ideal-10.com` |
+| `IDENTITY_CLIENT_ID`, `IDENTITY_CLIENT_SECRET` | The client AMS registered for this entity's Financiero |
+| `IDENTITY_REDIRECT_URI` | `{this deployment}/identity/callback` |
+| `IDENTITY_ENTITY_ID` | The AMS entity ULID; the ID token's `entity.id` must match it |
+
+Flow (`App\Identity\Oidc`, routes in `routes/general.php`, controller
+`App\Http\Controllers\Auth\IdentityProviderController`; both routes answer 404
+in legacy mode):
+
+1. `identity/login` (`OidcSignIn::begin()`): reads the issuer's discovery
+   document, keeps a random `state`, `nonce` and PKCE verifier in
+   `$_SESSION['identity_oidc']` (ten minutes, five at a time) and redirects to
+   the authorization endpoint with scopes `openid profile email entity`.
+2. `identity/callback` (`OidcSignIn::complete()`): checks `state` (one use),
+   `iss` (RFC 9207) and `error`, trades the code at the token endpoint
+   (`client_secret_basic` plus the verifier), and verifies the ID token
+   (`IdTokenVerifier`: RS256 against the issuer's JWKS, `iss`, `aud`/`azp`,
+   `exp`/`iat` with 60 s leeway, `nonce`, `sub`, and `entity.id` equal to
+   `IDENTITY_ENTITY_ID`).
+3. The subject becomes a local user: a linked subject (`identity_subjects`,
+   migration `2026_12_21_000090`) resolves to its `id_usu`; an unlinked one is
+   matched once to the one active user whose `correo` equals the token's
+   `email` and the link is stored. No match, several matches or an inactive
+   user refuse the sign-in. Links are never re-matched, so changing an email
+   later does not move the account.
+4. The session is the password login's: the suspended-entity rule
+   (`configbasica.estado`), `LoginModel::sessionLogin()`, `login` and the menu
+   timestamp. The ID token is kept in `$_SESSION['identity_id_token']`.
+5. `auth/logout` ends the local session and, with that token, sends the
+   browser to the issuer's `end_session_endpoint`, which returns to
+   `auth/login`.
+
+Failures return to the login page with a Spanish message
+(`$_SESSION['identity_error']`); the technical cause goes to the PHP error
+log. No JWT package is used: `RsaJwk` builds the PEM key from the JWK and
+ext-openssl verifies.
+
+AMS side: `docs/plans/ideal10-oauth-sso.md` in AMS (issuer endpoints, the
+`entity` and `roles` claims, how Office users get central accounts).
+
+### Where `App\Identity` lives
+
+`App\Identity` stays in `app/` and is not moved to `modules/`: identity is
+technical kernel shared by every module (like `App\Users` and `App\Audit`),
+not a business domain, and [architecture.md](architecture.md) keeps `modules/`
+for business logic. Decided on the 2026-12-21 restack.
+
 ## Guard and inventory
 
 `tests/Unit/Identity/UserTableGuardTest.php` fails when a file gains a query on
@@ -177,6 +234,7 @@ line.
 
 ## Tests
 
-`tests/Unit/Identity/`. `LegacyUserDirectoryDatabaseTest` creates a throwaway
+`tests/Unit/Identity/` (the sign-in through AMS in `Oidc/`, against a fake
+issuer with Guzzle's MockHandler). `LegacyUserDirectoryDatabaseTest` creates a throwaway
 database on the server of `TEST_DB_HOST` (`_PORT`, `_USER`, `_PASSWORD`) and is
 skipped when it is not set.

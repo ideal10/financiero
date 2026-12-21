@@ -24,7 +24,7 @@ juntos.
 | 3 | Traslado de las consultas módulo por módulo ([inventario](inventario-tabla-usuarios.md)) | pendiente |
 | 4 | Pantallas de administración de usuarios | pendiente |
 | 5 | La tabla `user_access` reemplaza a `usuarios` como almacén | pendiente |
-| 6 | Inicio de sesión a través de AMS (`IDENTITY_MODE=idp`) | pendiente |
+| 6 | Inicio de sesión a través de AMS (`IDENTITY_MODE=idp`) | hecha, apagada por defecto ([abajo](#inicio-de-sesión-a-través-de-ams)) |
 | 7 | `usuarios` se renombra a `usuarios_retired` y luego se elimina | pendiente |
 
 ## Modos
@@ -37,9 +37,11 @@ se leen los usuarios:
   `usuarios`, igual que antes.
 - `idp`: inicio de sesión a través del proveedor de identidad central de AMS
   (un solo emisor OpenID Connect para todo el ecosistema IDEAL.10, no uno por
-  tenant). La reclamación `entity` del ID token debe nombrar la entidad de este
-  despliegue. Aún no está disponible: `Identity::users()` lanza una
-  `LogicException` en este modo.
+  tenant). La página de ingreso muestra el botón "Ingresar con IDEAL.10"; el
+  formulario de contraseña se mantiene durante la transición. Los usuarios se
+  siguen leyendo de `usuarios` (hasta la fase 5) y las cuentas de AMS se
+  resuelven por `identity_subjects`. Ver
+  [Inicio de sesión a través de AMS](#inicio-de-sesión-a-través-de-ams).
 
 Cualquier otro valor lanza una excepción en vez de usar un valor por defecto,
 para que un error de escritura no cambie en silencio cómo inicia sesión la
@@ -170,6 +172,62 @@ explícito:
 - **Multi-tenancy.** Con `TENANCY_ENABLED`, la sesión queda ligada al tenant
   (`App\Tenancy::guardSession()`) y los usuarios se leen de la base de datos de
   ese tenant.
+
+## Inicio de sesión a través de AMS
+
+`IDENTITY_MODE=idp` con el registro de este despliegue en el emisor de AMS.
+AMS imprime los valores cuando un operador registra el Financiero de la
+entidad (`php artisan identity:client {entidad}` en AMS):
+
+| Variable | Valor |
+|---|---|
+| `IDENTITY_ISSUER` | URL del emisor, p. ej. `https://accounts.ideal-10.com` |
+| `IDENTITY_CLIENT_ID`, `IDENTITY_CLIENT_SECRET` | El cliente que AMS registró para el Financiero de esta entidad |
+| `IDENTITY_REDIRECT_URI` | `{este despliegue}/identity/callback` |
+| `IDENTITY_ENTITY_ID` | ULID de la entidad en AMS; `entity.id` del ID token debe coincidir |
+
+Flujo (`App\Identity\Oidc`, rutas en `routes/general.php`, controlador
+`App\Http\Controllers\Auth\IdentityProviderController`; ambas rutas responden
+404 en modo heredado):
+
+1. `identity/login` (`OidcSignIn::begin()`): lee el documento de descubrimiento
+   del emisor, guarda `state`, `nonce` y el verificador PKCE en
+   `$_SESSION['identity_oidc']` (diez minutos, cinco a la vez) y redirige al
+   endpoint de autorización con los alcances `openid profile email entity`.
+2. `identity/callback` (`OidcSignIn::complete()`): revisa `state` (un solo
+   uso), `iss` (RFC 9207) y `error`, cambia el código en el endpoint de tokens
+   (`client_secret_basic` y el verificador) y valida el ID token
+   (`IdTokenVerifier`: RS256 con el JWKS del emisor, `iss`, `aud`/`azp`,
+   `exp`/`iat` con 60 s de tolerancia, `nonce`, `sub` y `entity.id` igual a
+   `IDENTITY_ENTITY_ID`).
+3. La cuenta se vuelve un usuario local: un `sub` vinculado
+   (`identity_subjects`, migración `2026_12_21_000090`) da su `id_usu`; uno sin
+   vínculo se asocia una sola vez al único usuario activo cuyo `correo` es el
+   `email` del token, y se guarda el vínculo. Sin coincidencia, con varias o
+   con un usuario inactivo se rechaza el ingreso. Los vínculos no se vuelven a
+   buscar por correo, así que cambiar un correo después no mueve la cuenta.
+4. La sesión es la del ingreso con contraseña: la regla de entidad suspendida
+   (`configbasica.estado`), `LoginModel::sessionLogin()`, `login` y la marca
+   del menú. El ID token queda en `$_SESSION['identity_id_token']`.
+5. `auth/logout` cierra la sesión local y, con ese token, envía el navegador al
+   `end_session_endpoint` del emisor, que regresa a `auth/login`.
+
+Los fallos vuelven a la página de ingreso con un mensaje
+(`$_SESSION['identity_error']`); la causa técnica va al log de errores de PHP.
+No se usa ningún paquete JWT: `RsaJwk` arma la llave PEM a partir del JWK y
+ext-openssl verifica.
+
+Lado de AMS: `docs/plans/ideal10-oauth-sso.md` en AMS (endpoints del emisor,
+las reclamaciones `entity` y `roles`, cómo reciben cuenta central los usuarios
+de Office).
+
+### Dónde vive `App\Identity`
+
+`App\Identity` se queda en `app/` y no pasa a `modules/`: la identidad es
+núcleo técnico compartido por todos los módulos (como `App\Users` y
+`App\Audit`), no un dominio de negocio, y [arquitectura](arquitectura.md)
+reserva `modules/` para la lógica de negocio. Decidido en el rebase del
+2026-12-21.
 
 ## Prueba de control e inventario
 
