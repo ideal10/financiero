@@ -133,6 +133,8 @@ reescrituras de `.htaccess` y `docker/Caddyfile`) a
   sirve a varias. `MenuOption` deja esa opción en `$_SESSION['permisos']`, que
   leen `checkPermiso()` sin ruta, la auditoría y el token del PDF firmado. Aplica
   a las rutas con nombre del controlador y a sus URLs automáticas.
+  Sin un usuario con sesión iniciada detiene la petición: una página va al inicio de
+  sesión y un script recibe un 401 `{status: false, msg}` que dice que la sesión se cerró.
 - **Fallback.** Una URL que no coincide con ninguna ruta se resuelve segmento por
   segmento bajo `app/Http/Controllers/`: el primer `<Segmento>Controller.php` es
   el controlador, el siguiente segmento el método y cada segmento posterior un

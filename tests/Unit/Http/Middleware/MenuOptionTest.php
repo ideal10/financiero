@@ -6,6 +6,7 @@ namespace Tests\Unit\Http\Middleware;
 
 use App\Http\Middleware\MenuOption;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -38,17 +39,49 @@ final class MenuOptionTest extends TestCase
         $this->assertNull($_SESSION['permisos'], 'not the previous request\'s value');
     }
 
-    public function test_without_the_option_map_nothing_is_touched(): void
+    public function test_a_logged_in_user_without_the_option_map_goes_on_untouched(): void
     {
-        $_SESSION = ['permisos' => ['r' => '1']];
+        $_SESSION = ['login' => true, 'permisos' => ['r' => '1']];
 
-        $this->handle('tesoreria/recaudos/buscar');
-
-        $this->assertSame(['permisos' => ['r' => '1']], $_SESSION);
+        $this->assertSame('next', $this->handle('tesoreria/recaudos/buscar')->getContent());
+        $this->assertSame(['login' => true, 'permisos' => ['r' => '1']], $_SESSION);
     }
 
-    private function handle(string $option): Response
+    /**
+     * What is left of a session that was lost: only what the tenancy writes.
+     */
+    public function test_a_script_is_told_that_the_session_ended(): void
     {
-        return (new MenuOption())->handle(Request::create('/x'), fn () => new Response('next'), $option);
+        $_SESSION = ['tenant_id' => 'cubarral', 'codigo_dominio' => 'x'];
+
+        foreach ([['POST', null], ['POST', 'empty'], ['GET', 'empty']] as [$method, $destination]) {
+            $response = $this->handle('mipg/procesos/tareas/buscar', $method, $destination);
+
+            $this->assertSame(401, $response->getStatusCode());
+            $this->assertSame(['status' => false, 'msg' => MenuOption::SESSION_ENDED], json_decode((string) $response->getContent(), true));
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_page_goes_to_the_login_when_the_session_ended(): void
+    {
+        define('URL', 'http://app');
+        $_SESSION = ['tenant_id' => 'cubarral'];
+
+        foreach ([['GET', null], ['GET', 'document'], ['POST', 'document']] as [$method, $destination]) {
+            $response = $this->handle('mipg/procesos/tareas/buscar', $method, $destination);
+
+            $this->assertSame([302, URL], [$response->getStatusCode(), $response->headers->get('Location')]);
+        }
+    }
+
+    private function handle(string $option, string $method = 'GET', ?string $destination = null): Response
+    {
+        $request = Request::create('/x', $method);
+        if ($destination !== null) {
+            $request->headers->set('Sec-Fetch-Dest', $destination);
+        }
+
+        return (new MenuOption())->handle($request, fn () => new Response('next'), $option);
     }
 }

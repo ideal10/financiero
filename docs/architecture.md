@@ -127,6 +127,8 @@ in `.htaccess` and `docker/Caddyfile`) to `App\Http\Kernel::handleLegacyUrl()`:
   serves several. `MenuOption` leaves that option in `$_SESSION['permisos']`,
   which `checkPermiso()` without a route, the audit log and the signed-PDF token
   read. It applies to the controller's named routes and its automatic URLs.
+  Without a logged-in user it stops the request: a page goes to the login, and a
+  script gets a 401 `{status: false, msg}` saying the session ended.
 - **Fallback.** A URL no route matches is resolved segment by segment under
   `app/Http/Controllers/`: the first `<Segment>Controller.php` is the
   controller, the next segment the method, each further segment one argument
