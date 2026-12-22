@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Identity\IdentityConfig;
 use Mysql;
 use Navegacion;
 
 class LoginController extends Controller
 {
+    public const PASSWORD_LOGIN_REFUSED = 'Esta entidad ingresa con su cuenta IDEAL.10. Use «Ingresar con IDEAL.10».';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -31,10 +34,15 @@ class LoginController extends Controller
         $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
 
         $data['razon_social'] = $razonsocial;
-        // IDENTITY_MODE=idp offers sign-in through AMS; the password form stays during the rollout.
-        $data['identity_provider'] = \App\Identity\IdentityConfig::mode() === \App\Identity\IdentityMode::Idp;
+        // IDENTITY_MODE=idp: the page only offers sign-in through AMS (Vistas/Auth/login-idp.php).
+        $data['identity_provider'] = ! IdentityConfig::acceptsPasswordLogin();
         $data['identity_error'] = $_SESSION[IdentityProviderController::ERROR_KEY] ?? null;
         unset($_SESSION[IdentityProviderController::ERROR_KEY]);
+        if ($data['identity_provider']) {
+            $data['logo_url'] = getRutaLogo();
+            $data['sign_in_url'] = URL.'/identity/login';
+            $data['forgot_password_url'] = IdentityConfig::forgotPasswordUrl();
+        }
         $data['js'] = "login.js";
         $data['menu'] = false;
         $data['nav'] = false;
@@ -44,6 +52,13 @@ class LoginController extends Controller
 
     public function loginUser()
     {
+        // In idp mode only the central AMS issuer signs people in.
+        if (! IdentityConfig::acceptsPasswordLogin()) {
+            http_response_code(403);
+            echo json_encode(["status" => false, "msg" => self::PASSWORD_LOGIN_REFUSED], JSON_UNESCAPED_UNICODE);
+
+            return;
+        }
 
         if ($_POST) {
             $errors = validator()->validate([

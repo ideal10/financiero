@@ -24,6 +24,29 @@ final class IdentityConfig
     }
 
     /**
+     * Whether staff may sign in with a Financiero username and password: only
+     * in legacy mode. In idp mode the central AMS issuer is the only way in.
+     *
+     * @throws RuntimeException when IDENTITY_MODE is not a known mode
+     */
+    public static function acceptsPasswordLogin(): bool
+    {
+        return self::mode() === IdentityMode::Legacy;
+    }
+
+    /**
+     * The issuer's "¿Olvidó su contraseña?" page (`{IDENTITY_ISSUER}/password/forgot`),
+     * where people create or change their central password; null without
+     * IDENTITY_ISSUER.
+     */
+    public static function forgotPasswordUrl(): ?string
+    {
+        $issuer = rtrim(trim((string) env('IDENTITY_ISSUER')), '/');
+
+        return $issuer === '' ? null : $issuer.'/password/forgot';
+    }
+
+    /**
      * @throws RuntimeException when $value is not a known mode
      */
     public static function parseMode(?string $value): IdentityMode
