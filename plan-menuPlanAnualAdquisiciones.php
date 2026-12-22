@@ -59,8 +59,8 @@ if (!checkPermisoLegacy("r", "plan-menuPlanAnualAdquisiciones.php")) {
 			<tr>
 				<td>
 					<ol id="lista2">
-						<li onclick="location.href='plan-plancomprasbuscar'" style="cursor:pointer">Plan anual de adquisiciones</li>
-						<li onclick="location.href='plan-carguePaa'" style="cursor:pointer">Cargue masivo Plan anual de adquisiciones</li>
+						<li onclick="location.href='almacen/movimientos/plan-adquisiciones/buscar'" style="cursor:pointer">Plan anual de adquisiciones</li>
+						<li onclick="location.href='almacen/movimientos/plan-adquisiciones/cargue'" style="cursor:pointer">Cargue masivo Plan anual de adquisiciones</li>
 					</ol>
 				</td>
 			</tr>

@@ -2310,6 +2310,33 @@
 						"ruta"=>"almacen/movimientos/certificado-paa/buscar",
 					],
 				],
+
+				"secciones"=>[
+					[
+						"llave"=>"opciones.plan-anual-adquisiciones",
+						"nombre"=>"Plan anual de adquisiciones",
+						"orden"=>1,
+						"estado"=>1,
+						"opciones"=>[
+							[
+								"llave"=>"plan-anual-cargue-masivo",
+								"nombre"=>"Cargue masivo",
+								"comando"=>"",
+								"estado"=>1,
+								"orden"=>1,
+								"ruta"=>"almacen/movimientos/plan-adquisiciones/cargue",
+							],
+							[
+								"llave"=>"plan-anual-catalogo",
+								"nombre"=>"Catalogo de plan anual de adquisiciones",
+								"comando"=>"",
+								"estado"=>1,
+								"orden"=>2,
+								"ruta"=>"almacen/movimientos/plan-adquisiciones/buscar",
+							],
+						],
+					],
+				]
 			],
 
 			[

@@ -170,7 +170,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	?>
 		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 			<div class="d-flex">
-			<button type="button" onclick="location.href='plan-planAnualCompras'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="location.href='almacen/movimientos/plan-adquisiciones/crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>

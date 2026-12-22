@@ -7107,6 +7107,11 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .form-control > .campo-moneda{
     flex: 0 0 auto;
 }
+/* El foco lo marca el recuadro, no el campo de adentro. */
+.form-control .campo-moneda input:focus{
+    border: 0;
+    background: transparent;
+}
 .panel-formulario__vacio .btn{
     width: auto;
 }
@@ -7702,4 +7707,76 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .swal2-popup .swal2-select{
     border-radius: 5px;
     font-size: 0.95rem;
+}
+/***********************CARGUE MASIVO DEL PAA**********************/
+.cargue-paa__plantillas{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.cargue-paa__plantillas .btn{
+    width: auto;
+}
+.cargue-paa__resumen{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin: 0.25rem 0;
+}
+.cargue-paa__cifras{
+    flex: 1 1 30rem;
+}
+/* La tabla es más ancha que la pantalla: cada columna conserva un ancho que se pueda leer y editar. */
+.cargue-paa__tabla{
+    min-width: 110rem;
+}
+.cargue-paa__tabla td{
+    vertical-align: top;
+}
+.cargue-paa__tabla .cargue-paa__descripcion{
+    min-width: 20rem;
+}
+.cargue-paa__tabla td :is(input, select, textarea){
+    width: 100%;
+    min-width: 8rem;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+    background-color: var(--color-white);
+    font-size: 0.8rem;
+}
+.cargue-paa__tabla td input.text-right{
+    min-width: 10rem;
+}
+.cargue-paa__tabla .cargue-paa__duracion{
+    display: flex;
+    gap: 0.3rem;
+}
+.cargue-paa__tabla .cargue-paa__duracion input{
+    min-width: 4rem;
+}
+.cargue-paa__tabla td.cargue-paa__celda-error{
+    background-color: #fdecea;
+}
+.cargue-paa__error{
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-danger);
+}
+.cargue-paa__excluida > td{
+    opacity: .6;
+}
+.cargue-paa__excluida > td.cargue-paa__opciones{
+    opacity: 1;
+}
+.cargue-paa__opciones > div{
+    gap: 0.25rem;
+}
+/* La fila que se está editando. */
+.cargue-paa__opciones .btn[aria-pressed="true"]{
+    outline: 2px solid var(--color-success);
+    outline-offset: 1px;
 }

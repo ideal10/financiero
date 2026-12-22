@@ -89,7 +89,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 23 files. Review notes: the plan-indicativo exports compute columns (`$col-2`, `$col++`); checked that each shift is exactly +1.
 
 - [x] `plan-acradicacionexcel.php`
-- [x] `planeacion/paa/controllers/carguePaa_controller.php`
+- [x] `planeacion/paa/controllers/carguePaa_controller.php` (deleted: replaced by `modules/Almacen/Adquisiciones/`)
 - [x] `planeacion/planDesarrollo/controllers/cargueIndicadores_controller.php`
 - [x] `planeacion/planDesarrollo/controllers/cargueIsgr_controller.php`
 - [x] `planeacion/planDesarrollo/controllers/cargueProductos_controller.php`
@@ -98,7 +98,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `plan-formatoIndicadorProductos.php`
 - [x] `plan-formatoIndicativoCargue.php`
 - [x] `plan-formatoIsgrCargaExcel.php`
-- [x] `plan-formatoPaa.php`
+- [x] `plan-formatoPaa.php` (deleted: replaced by `modules/Almacen/Adquisiciones/PlantillaPaaSpreadsheet.php`)
 - [x] `plan-formatoPlurianualCarga.php`
 - [x] `plan-indicadorProductoExcel.php`
 - [x] `plan-indicativoExcel.php`
