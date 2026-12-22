@@ -12,6 +12,9 @@ const VISTAS = { mes: "Mes", semana: "Semana", dia: "Día", lista: "Lista" };
 /** The view the user left last, in this browser. */
 const CLAVE_VISTA = "agenda-vista";
 const HORA = 60;
+/** What a day of the month takes, in rem: its padding and number, and each entry (css/style.css, "Agenda"). */
+const ALTO_ENCABEZADO = 1.8;
+const ALTO_ENTRADA = 1.4;
 
 const filtrosVacios = () => ({ text: "", status: "", type: "", priority: "", from: "", to: "" });
 const enMinutos = (hora) => Number(hora.slice(0, 2)) * HORA + Number(hora.slice(3, 5));
@@ -26,6 +29,8 @@ const app = {
             strVista: "mes",
             strFecha: "",
             objPeriodo: { title: "", days: [], first_hour: 6, last_hour: 22, from: "", to: "", today: "", previous: "", next: "" },
+            /** Entries that fit in a day of the month. */
+            intCupo: 1,
             objPanel: { counts: { pending: 0, overdue: 0 }, invitations: [], reminders: [] },
             objOpciones: { types: [], priorities: [], notices: [], frequencies: [], repeats: [], hours: [] },
 
@@ -62,6 +67,14 @@ const app = {
             }
             return horas;
         },
+        /** The month's days with the deadlines and events that fit, and how many are left out. */
+        diasDelMes() {
+            return this.objPeriodo.days.map((dia) => {
+                const plazos = dia.deadlines.slice(0, this.intCupo);
+                const eventos = dia.events.slice(0, this.intCupo - plazos.length);
+                return { ...dia, plazos, eventos, ocultos: dia.deadlines.length + dia.events.length - plazos.length - eventos.length };
+            });
+        },
         tiposActivos() {
             return this.objOpciones.types.filter((tipo) => tipo.active || tipo.code === this.objOriginal?.type);
         },
@@ -82,6 +95,7 @@ const app = {
     },
     async mounted() {
         protegerSalida(() => this.hayCambios);
+        new ResizeObserver(() => this.medir()).observe(this.$refs.pageType.parentElement);
         document.addEventListener("keydown", (evento) => evento.key === "Escape" && !Swal.isVisible() && this.cerrarVentana());
         const parametros = new URLSearchParams(window.location.search);
         const guardada = localStorage.getItem(CLAVE_VISTA);
@@ -103,7 +117,19 @@ const app = {
         }
         window.history.replaceState(null, "", urlBase);
     },
+    updated() {
+        this.medir();
+    },
     methods: {
+        /** The height of a day does not depend on its entries, so this settles at once. */
+        medir() {
+            const dia = this.$refs.mes?.querySelector(".agenda-mes__dia");
+            if (dia) {
+                const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                this.intCupo = Math.max(1, Math.floor((dia.clientHeight / rem - ALTO_ENCABEZADO) / ALTO_ENTRADA));
+            }
+        },
+
         async post(metodo, datos = {}) {
             const formData = new FormData();
             Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
