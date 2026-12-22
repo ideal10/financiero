@@ -198,7 +198,15 @@ that are per tenant rather than per installation, read through
   screen write `.env` as they always did.
 - **SSO client.** `identity_client_id`, `identity_client_secret`,
   `identity_redirect_uri` and `identity_entity_id`, the tenant's sign-in
-  client against AMS. Only stored for now; nothing reads them yet.
+  client against the AMS issuer, read by `App\Identity\Oidc\OidcClientConfig`.
+  Each falls back to its `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` /
+  `_ENTITY_ID` in `.env` while the column is empty, and always with tenancy
+  off. `IDENTITY_MODE` and `IDENTITY_ISSUER` stay in `.env`, shared by every
+  tenant. Set them with `php identity-configure --tenant=<domain>
+  --client-id=<id> --client-secret=<secret> --redirect-uri=<url>
+  --entity-id=<ulid>` (all required with tenancy on; `.env` is not written),
+  or in the "Cliente SSO" part of the "Puente AMS" screen. See
+  [identity.md](identity.md#one-client-per-tenant).
 
 Like `db_password`, these columns are stored in plain text.
 

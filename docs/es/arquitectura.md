@@ -208,7 +208,16 @@ ajustes que son de cada inquilino y no de la instalación, leídos con
   `ams-configure` y esa pantalla escriben `.env` como siempre.
 - **Cliente SSO.** `identity_client_id`, `identity_client_secret`,
   `identity_redirect_uri` e `identity_entity_id`, el cliente de inicio de sesión
-  del inquilino contra AMS. Por ahora solo se guardan; nada los lee todavía.
+  del inquilino contra el emisor de AMS, leídos por
+  `App\Identity\Oidc\OidcClientConfig`. Cada uno recurre a su
+  `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` / `_ENTITY_ID` de `.env`
+  mientras la columna esté vacía, y siempre con la tenencia apagada.
+  `IDENTITY_MODE` e `IDENTITY_ISSUER` siguen en `.env`, comunes a todos los
+  inquilinos. Se fijan con `php identity-configure --tenant=<dominio>
+  --client-id=<id> --client-secret=<secreto> --redirect-uri=<url>
+  --entity-id=<ulid>` (todos obligatorios con la tenencia activa; `.env` no se
+  escribe), o en la parte "Cliente SSO" de la pantalla "Puente AMS". Ver
+  [identidad.md](identidad.md#un-cliente-por-inquilino).
 
 Como `db_password`, estas columnas se guardan en texto plano.
 

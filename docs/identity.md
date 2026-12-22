@@ -177,6 +177,51 @@ AMS prints the values when an operator registers the entity's Financiero
 | `IDENTITY_REDIRECT_URI` | `{this deployment}/identity/callback` |
 | `IDENTITY_ENTITY_ID` | The AMS entity ULID; the ID token's `entity.id` must match it |
 
+Write the last four with `php identity-configure --client-id=<id>
+--client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>`: with
+tenancy off it replaces (or appends) only those four lines of `.env`, keeping
+the rest. It prints what it saved, never the secret. With tenancy on, see
+[One client per tenant](#one-client-per-tenant).
+
+### One client per tenant
+
+With `TENANCY_ENABLED=true` one installation serves several entities, and AMS
+registers a client for each. `App\Identity\Oidc\OidcClientConfig` then takes
+each client setting from the current tenant's row of the central `tenants`
+registry (through `Tenancy::setting()`), and the `.env` variable only while
+that column is empty:
+
+| Column | Falls back to |
+|---|---|
+| `identity_client_id` | `IDENTITY_CLIENT_ID` |
+| `identity_client_secret` | `IDENTITY_CLIENT_SECRET` |
+| `identity_redirect_uri` | `IDENTITY_REDIRECT_URI` |
+| `identity_entity_id` | `IDENTITY_ENTITY_ID` |
+
+The fallback is per column, so a tenant can override only some of them.
+`IDENTITY_ISSUER` (one issuer for the whole ecosystem) and `IDENTITY_MODE`
+always come from `.env`, shared by every tenant. With tenancy off nothing
+changes: the four come from `.env`. A missing setting (empty column and empty
+variable) is named in the error as its `.env` variable.
+
+A tenant's client is set with
+
+```sh
+php identity-configure --tenant=<domain> --client-id=<id> \
+    --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>
+```
+
+With tenancy on `--tenant` and the four values are required, an unknown
+domain is refused, and `.env` is not written (`App\TenantIdentityClient`
+writes the row). Or, signed in as the superadmin on the tenant's host, in the
+"Cliente SSO" part of the "Puente AMS" screen
+(`administracion/sistema/ams-bridge/estado`, actions `guardar-identidad` and
+`revelar-identidad`): client id, redirect URI and entity id are shown and
+saved as typed (emptying one falls back to `.env`), the secret is masked
+until "Mostrar secreto" fetches it, and a blank secret keeps the saved one.
+That part is not shown with tenancy off. Like `db_password`, the columns are
+stored in plain text.
+
 Flow (`App\Identity\Oidc`, routes in `routes/general.php`, controller
 `App\Http\Controllers\Auth\IdentityProviderController`; both routes answer 404
 in legacy mode):
@@ -190,7 +235,7 @@ in legacy mode):
    (`client_secret_basic` plus the verifier), and verifies the ID token
    (`IdTokenVerifier`: RS256 against the issuer's JWKS, `iss`, `aud`/`azp`,
    `exp`/`iat` with 60 s leeway, `nonce`, `sub`, and `entity.id` equal to
-   `IDENTITY_ENTITY_ID`).
+   `IDENTITY_ENTITY_ID`, or the tenant's `identity_entity_id`).
 3. The subject becomes a local user: a linked subject (`identity_subjects`,
    migration `2026_12_21_000090`) resolves to its `id_usu`; an unlinked one is
    matched once to the one active user whose `correo` equals the token's
@@ -248,3 +293,11 @@ line.
 issuer with Guzzle's MockHandler). `LegacyUserDirectoryDatabaseTest` creates a throwaway
 database on the server of `TEST_DB_HOST` (`_PORT`, `_USER`, `_PASSWORD`) and is
 skipped when it is not set.
+
+The per-tenant client: `Oidc/OidcClientConfigTest` (tenancy off unchanged,
+tenant columns win, empty ones fall back to `.env`, the issuer stays in
+`.env`), `tests/Unit/TenantIdentityClientTest.php` (the registry columns) and
+`tests/Unit/IdentityConfigureTest.php` (the CLI, run as a process; the
+tenancy-off cases run a copy of the script in a temporary directory so the
+checkout's `.env` is never written). The last two use the
+`PROPERTY_TAX_TEST_DB_*` throwaway database.

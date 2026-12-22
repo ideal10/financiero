@@ -188,6 +188,51 @@ entidad (`php artisan identity:client {entidad}` en AMS):
 | `IDENTITY_REDIRECT_URI` | `{este despliegue}/identity/callback` |
 | `IDENTITY_ENTITY_ID` | ULID de la entidad en AMS; `entity.id` del ID token debe coincidir |
 
+Los cuatro últimos se escriben con `php identity-configure --client-id=<id>
+--client-secret=<secreto> --redirect-uri=<url> --entity-id=<ulid>`: con la
+tenencia apagada reemplaza (o agrega) solo esas cuatro líneas de `.env` y
+conserva el resto. Imprime lo que guardó, nunca el secreto. Con la tenencia
+activa, ver [Un cliente por inquilino](#un-cliente-por-inquilino).
+
+### Un cliente por inquilino
+
+Con `TENANCY_ENABLED=true` una instalación atiende a varias entidades, y AMS
+registra un cliente para cada una. `App\Identity\Oidc\OidcClientConfig` toma
+entonces cada ajuste del cliente de la fila del inquilino actual en el registro
+central `tenants` (con `Tenancy::setting()`), y la variable de `.env` solo
+mientras esa columna esté vacía:
+
+| Columna | Si está vacía, usa |
+|---|---|
+| `identity_client_id` | `IDENTITY_CLIENT_ID` |
+| `identity_client_secret` | `IDENTITY_CLIENT_SECRET` |
+| `identity_redirect_uri` | `IDENTITY_REDIRECT_URI` |
+| `identity_entity_id` | `IDENTITY_ENTITY_ID` |
+
+El respaldo es por columna, así que un inquilino puede fijar solo algunas.
+`IDENTITY_ISSUER` (un solo emisor para todo el ecosistema) e `IDENTITY_MODE`
+salen siempre de `.env`, comunes a todos los inquilinos. Con la tenencia
+apagada nada cambia: los cuatro salen de `.env`. Un ajuste que falta (columna
+y variable vacías) se nombra en el error con su variable de `.env`.
+
+El cliente de un inquilino se fija con
+
+```sh
+php identity-configure --tenant=<dominio> --client-id=<id> \
+    --client-secret=<secreto> --redirect-uri=<url> --entity-id=<ulid>
+```
+
+Con la tenencia activa `--tenant` y los cuatro valores son obligatorios, un
+dominio desconocido se rechaza y `.env` no se escribe (`App\TenantIdentityClient`
+escribe la fila). O bien, con el superadministrador en el host del inquilino,
+en la parte "Cliente SSO" de la pantalla "Puente AMS"
+(`administracion/sistema/ams-bridge/estado`, acciones `guardar-identidad` y
+`revelar-identidad`): el ID del cliente, la URI de retorno y el ID de la
+entidad se muestran y se guardan como se escriben (vaciar uno vuelve a `.env`),
+el secreto se ve oculto hasta que "Mostrar secreto" lo trae, y un secreto en
+blanco conserva el guardado. Esa parte no aparece con la tenencia apagada. Como
+`db_password`, las columnas se guardan en texto plano.
+
 Flujo (`App\Identity\Oidc`, rutas en `routes/general.php`, controlador
 `App\Http\Controllers\Auth\IdentityProviderController`; ambas rutas responden
 404 en modo heredado):
@@ -201,7 +246,7 @@ Flujo (`App\Identity\Oidc`, rutas en `routes/general.php`, controlador
    (`client_secret_basic` y el verificador) y valida el ID token
    (`IdTokenVerifier`: RS256 con el JWKS del emisor, `iss`, `aud`/`azp`,
    `exp`/`iat` con 60 s de tolerancia, `nonce`, `sub` y `entity.id` igual a
-   `IDENTITY_ENTITY_ID`).
+   `IDENTITY_ENTITY_ID`, o al `identity_entity_id` del inquilino).
 3. La cuenta se vuelve un usuario local: un `sub` vinculado
    (`identity_subjects`, migración `2026_12_21_000090`) da su `id_usu`; uno sin
    vínculo se asocia una sola vez al único usuario activo cuyo `correo` es el
@@ -259,3 +304,11 @@ consulta con su línea.
 `tests/Unit/Identity/`. `LegacyUserDirectoryDatabaseTest` crea una base de
 datos desechable en el servidor de `TEST_DB_HOST` (`_PORT`, `_USER`,
 `_PASSWORD`) y se omite si no está definido.
+
+El cliente por inquilino: `Oidc/OidcClientConfigTest` (tenencia apagada sin
+cambios, las columnas del inquilino ganan, las vacías recurren a `.env`, el
+emisor sigue en `.env`), `tests/Unit/TenantIdentityClientTest.php` (las
+columnas del registro) y `tests/Unit/IdentityConfigureTest.php` (el comando,
+ejecutado como proceso; los casos sin tenencia ejecutan una copia del script en
+un directorio temporal para no escribir nunca el `.env` del checkout). Los dos
+últimos usan la base desechable de `PROPERTY_TAX_TEST_DB_*`.
