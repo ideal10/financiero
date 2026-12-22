@@ -144,9 +144,10 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 ## Look of the views
 
 New and redesigned screens combine the panels of the Presupuesto screens with
-one scroll rule. Reuse the classes of `css/style.css` (sections "Formularios de
-las pantallas nuevas" and "PANTALLAS EN PANELES"); copy a reference screen
-instead of inventing a layout.
+one scroll rule. **A new screen brings no new styles**: build it from the classes
+of `css/style.css` (sections "Formularios de las pantallas nuevas" and "PANTALLAS
+EN PANELES") and copy a reference screen instead of inventing a layout. If
+something seems to be missing, look for how another screen solved it first.
 
 | Screen | Copy from |
 |---|---|
@@ -207,6 +208,13 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
 - A few options: `.segmentado`, or `.opciones-tarjeta` for the choice that changes
   the form. A value picked from a catalog: `.selector-catalogo`. Read-only data:
   `<dl class="datos-rubro">`, not disabled inputs.
+- A money input formats itself **while the user types** (thousands commas, up to
+  two decimals), never only on blur or save: `type="text"`, `inputmode="decimal"`,
+  `class="text-right"` and `@input` through `enMiles()`, which keeps the caret in
+  place; `parseNumber()` gives the plain number to calculate with and send. Both are in
+  `assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js`: import
+  them, do not write another formatter. A value loaded from the server shows
+  formatted from the start.
 - View header: `.encabezado-acto` with the number between `<` and `>`
   (`.campo-navegacion`) and the status as a `badge`.
 
@@ -218,9 +226,11 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
 - Always show the loading and the empty state: a full-width row, or
   `.panel-formulario__vacio` in a panel.
 - Leave out toolbar buttons that have no action; do not render them disabled.
-- Colors come from the `var(--color-…)` variables. Add CSS only for what the
-  shared classes lack, in a commented section of `css/style.css` with the
-  screen's prefix (`radicacion-…`), never in a `<style>` in the view.
+- New CSS is the last resort, only for what no shared class can do: in a
+  commented section of `css/style.css` with the screen's prefix
+  (`radicacion-…`) and the `var(--color-…)` variables, never in a `<style>` or
+  `style=""` with a look of its own in the view. Say in the commit body why the
+  existing classes were not enough.
 
 ## Database
 
