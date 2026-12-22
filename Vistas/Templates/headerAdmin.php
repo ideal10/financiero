@@ -41,6 +41,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
    'cloak' => false so they paint with the header instead of waiting for
    Vue; whatever they render with Vue carries its own v-cloak. */
 $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
+$cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
 
 ?>
 <!DOCTYPE html>
@@ -63,6 +64,8 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
         <script> const base_url = '<?=URL?>'; </script>
         <?= App\Storage::urlScript() ?>
 		<script src="<?=URL?>/css/programas.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/programas.js') ?>"></script>
+        <?php /* Antes que el script de la pantalla: envuelve fetch para mostrar el loading en cada consulta. */ ?>
+        <?php if($cargandoAutomatico){ ?><script src="<?=media()?>/js/utils/cargando.js?v=<?= App\Html::assetVersion(BASE_URL.'/assets/js/utils/cargando.js') ?>"></script><?php } ?>
         <?php /* !important: layout rules such as .page-content:has(> .home) set display and would show the raw template before Vue mounts. */ ?>
         <style> [v-cloak]{display : none !important;} </style>
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
@@ -72,6 +75,11 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
         <?php if(!$isMenu){ ?><script> window.addEventListener('pagereveal', function (event) { if (event.viewTransition) { event.viewTransition.skipTransition(); } }); </script><?php } ?>
 	</head>
     <body>
+        <?php if($cargandoAutomatico){ ?>
+        <div id="cargando-ideal" class="loading-container" role="status" aria-label="Cargando" style="display:none">
+            <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
+        </div>
+        <?php } ?>
         <div class="d-flex" style="height:100vh">
             <?php  if($isMenu){ ?>
             <?php /* data-option: the menu option (its ruta) a page that is not itself in the menu belongs to, see Components/sidebarState.php. */ ?>
@@ -101,9 +109,11 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
                 <?php if($isNav){ ?>
                 <div<?= $cloak ?>><?php getTemplate('navButtons',$data); ?></div>
                 <?php } ?>
+                <?php if(!$cargandoAutomatico){ ?>
                 <div class="loading-container" v-show="isLoading" v-cloak>
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
+                <?php } ?>
                 
                 <div class="page-content m-2 p-2 shadow border-radius bg-white"<?= $cloak ?>>
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">

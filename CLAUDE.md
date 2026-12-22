@@ -41,7 +41,9 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 `Vistas/` and `assets/js/` still host the views and Vue files of new screens
 "for the time being", until `resources/views` replaces them. They hold
-presentation only: no SQL, no business rules. Routes are in `routes/<modulo>.php`,
+presentation only: no SQL, no business rules. Every new screen shows the
+"IDEAL 10" loading on each request: automatic under `Presupuesto/`, elsewhere with
+`$data['cargando'] = true` (see migrating-a-screen). Routes are in `routes/<modulo>.php`,
 read by illuminate/routing (`App\Http\Kernel`).
 
 ### Legacy: do not grow

@@ -98,4 +98,14 @@ final class HeaderAdminTemplateTest extends TestCase
 
         $this->assertStringContainsString('<h2 class="titulos m-0 text-center"><?=$strTitulo?></h2>', $source);
     }
+
+    public function test_the_automatic_loading_wraps_fetch_before_the_screen_script_and_replaces_the_vue_one(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertLessThan(strpos($source, '</head>'), strpos($source, '/js/utils/cargando.js'));
+        /* Fuera de #myapp: Vue no lo compila y se ve aunque la pantalla no haya montado. */
+        $this->assertLessThan(strpos($source, 'id="myapp"'), strpos($source, 'id="cargando-ideal"'));
+        $this->assertMatchesRegularExpression('~if\(!\$cargandoAutomatico\)\{ \?>\s*<div class="loading-container" v-show="isLoading"~', $source);
+    }
 }

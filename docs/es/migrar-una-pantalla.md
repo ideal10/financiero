@@ -77,6 +77,11 @@ Solo registro y presentación; la lógica ya está en `modules/`.
 - **Vista**: `Vistas/<Modulo>/…` (transitoria): `headerAdmin($data)` …
   `footerAdmin($data)`, directivas Vue, rótulos en español. El estado vacío y el de
   carga son obligatorios. Se muestra con `getView(..., manual: true)`.
+- **Loading**: toda consulta al servidor muestra el loading "IDEAL 10". Las pantallas
+  cuyo script está en una carpeta `Presupuesto/` lo tienen automático
+  (`App\Html::showsLoading()`; `assets/js/utils/cargando.js` envuelve `fetch`): no se
+  escribe código para eso y se usa `fetch`, no axios ni jQuery. Una pantalla nueva de
+  otro módulo lo activa con `$data['cargando'] = true` en su controlador.
 - **Vue**: `assets/js/<Modulo>/…` (transitorio): envía a la ruta, muestra los errores
   con `Swal`, guarda los filtros de la última búsqueda para el Excel. Un formulario
   de creación o edición usa `assets/js/utils/cambios_sin_guardar.js`: un computed

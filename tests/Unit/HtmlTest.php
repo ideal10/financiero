@@ -36,4 +36,21 @@ final class HtmlTest extends TestCase
     {
         $this->assertSame('0', Html::assetVersion(sys_get_temp_dir().'/missing-asset.js'));
     }
+
+    public function test_the_automatic_loading_is_for_the_presupuesto_screens(): void
+    {
+        $this->assertTrue(Html::showsLoading(['js' => 'Presupuesto/Procesos/Cdp/cdp_ver.js']));
+        $this->assertTrue(Html::showsLoading(['js' => '/Presupuesto/Procesos/acto_administrativo.js']));
+        $this->assertTrue(Html::showsLoading(['js' => '/Parametrizacion/Presupuesto/parametros.js']));
+        $this->assertTrue(Html::showsLoading(['js' => '/Informes/Presupuesto/formato_fut_05.js']));
+        $this->assertFalse(Html::showsLoading(['js' => 'Tesoreria/Ingresos/recibo_caja.js']));
+        $this->assertFalse(Html::showsLoading(['js' => 'menu.js']));
+        $this->assertFalse(Html::showsLoading([]));
+    }
+
+    public function test_a_screen_can_ask_for_the_automatic_loading_or_refuse_it(): void
+    {
+        $this->assertTrue(Html::showsLoading(['js' => 'Tesoreria/Ingresos/recibo_caja.js', 'cargando' => true]));
+        $this->assertFalse(Html::showsLoading(['js' => 'Presupuesto/Procesos/Cdp/cdp_ver.js', 'cargando' => false]));
+    }
 }
