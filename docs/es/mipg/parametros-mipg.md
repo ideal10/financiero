@@ -1,6 +1,6 @@
-# Parámetros de MIPG: anexos, áreas, dependencias, cargos, asignación de cargos y tipos de tareas
+# Parámetros de MIPG: anexos, áreas, dependencias, cargos, asignación de cargos, tipos de tareas y eventos de la agenda
 
-Seis pantallas de Parametrización › MIPG con la misma forma: Buscar, Crear y
+Siete pantallas de Parametrización › MIPG con la misma forma: Buscar, Crear y
 Ver, que también edita.
 
 | Pantalla | Ruta, bajo `parametrizacion/mipg/` | Tabla | Reemplaza a (eliminadas) |
@@ -11,6 +11,7 @@ Ver, que también edita.
 | Cargos Administrativos | `cargos-administrativos/` | `planaccargos`, `planaccargos_requisitos` | `mipg-cargosAdm{Buscar,Crear,Editar}.php` |
 | Asignación de Cargos | `asignacion-cargos/` | `planestructura_terceros` | `mipg-asignarCargos{Buscar,Crear,Editar}.php` |
 | Tipos de Tareas | `tipos-tarea/` | `plantiporadicacion` | `plan-tipotarea{buscar,sas,seditar}.php` |
+| Eventos Agenda | `eventos-agenda/` | `dominios` (`TIPO_EVENTO_AG`) | `plan-eventosbuscar.php` |
 
 Ninguna tenía PDF ni Excel, y las nuevas tampoco.
 
@@ -39,6 +40,9 @@ Ninguna tenía PDF ni Excel, y las nuevas tampoco.
   en 0 días. La tabla también guarda los tipos de radicación (`radotar` `RA`):
   comparten la numeración, pero esta pantalla solo lee y cambia los de tarea
   (`TA`).
+- **Eventos Agenda**: los tipos de evento que ofrece la [agenda](../planeacion/agenda.md).
+  Uno inactivo no se ofrece, pero los eventos que ya lo tienen lo conservan. Máximo 99,
+  porque `agenda.evento` tiene dos caracteres.
 - Permisos: `r` para buscar y ver, `w` para crear, `u` para editar y cambiar el
   estado.
 - Crear, editar y cambiar el estado dejan auditoría con detalle.
@@ -47,7 +51,7 @@ Ninguna tenía PDF ni Excel, y las nuevas tampoco.
 
 | Parte | Archivo |
 |---|---|
-| Lógica | `modules/Mipg/{ArchivoAnexo,Areas,Dependencias,CargosAdministrativos,AsignacionCargos,TiposTarea}/` |
+| Lógica | `modules/Mipg/{ArchivoAnexo,Areas,Dependencias,CargosAdministrativos,AsignacionCargos,TiposTarea,EventosAgenda}/` |
 | Transacción, auditoría y estado | `modules/Mipg/EscrituraParametro.php` |
 | Controladores | `app/Http/Controllers/Parametrizacion/Mipg/`; lo común en `ParametroMipgController` y, con Entidad, en `PantallaMipgController` |
 | Rutas | `routes/parametrizacion.php` |
@@ -60,7 +64,7 @@ Rutas de cada pantalla: `buscar`, `crear`, `ver/{codigo}`; JSON por POST
 
 La opción del menú apunta a `…/buscar`. Mientras el menú de una base no se
 sincronice, los permisos se leen de la opción anterior (p. ej.
-`mipg-areas_buscar`). Las migraciones `2026_12_22_000094`, `000095` y `000099` ocultan las opciones sin
+`mipg-areas_buscar`). Las migraciones `2026_12_22_000094`, `000095`, `000099` y `000101` ocultan las opciones sin
 llave que aún abrían las páginas eliminadas.
 
 ## Se conservó
@@ -86,6 +90,9 @@ llave que aún abrían las páginas eliminadas.
   sigue mostrando; antes el campo salía en blanco.
 - **Tipos de tareas**: si pide respuesta, los días van de 1 a 3650; antes aceptaba
   0. El nombre y la descripción admiten cualquier signo; antes se borraban.
+- **Eventos Agenda**: vuelve a crear y editar; las páginas que abría
+  (`plan-eventos.php`, `plan-eventoseditar.php`) ya no existían. El interruptor ahora sí
+  cambia lo que ofrece la agenda.
 - El código se toma al guardar; antes, al abrir la página en cargos y
   dependencias.
 - El servidor comprueba los permisos y los datos.

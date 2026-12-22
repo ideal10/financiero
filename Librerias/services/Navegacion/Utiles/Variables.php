@@ -4764,7 +4764,7 @@
 						"comando"=>"EAA",
 						"orden"=>8,
 						"estado"=>1,
-						"ruta"=>"plan-eventosbuscar",
+						"ruta"=>"parametrizacion/mipg/eventos-agenda/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.448",
@@ -4943,7 +4943,7 @@
 						"comando"=>"EAA",
 						"orden"=>10,
 						"estado"=>0,
-						"ruta"=>"plan-eventosbuscar",
+						"ruta"=>"parametrizacion/mipg/eventos-agenda/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.468",
