@@ -57,6 +57,39 @@
     <button type="button" class="btn btn-primary" :disabled="isLoading" @click="alternarMostrar()">{{ isMostrar ? 'Ocultar tokens' : 'Mostrar tokens' }}</button>
     <span v-if="mensaje" :class="mensajeOk ? 'text-success' : 'text-danger'">{{ mensaje }}</span>
 </div>
+<p class="mb-2">
+    Cliente SSO del inquilino para ingresar con IDEAL.10 (lo imprime <code>php artisan identity:client</code> en AMS), guardado en el registro central.
+    Un campo vacío usa la variable IDENTITY_* de .env. El emisor (IDENTITY_ISSUER) y el modo (IDENTITY_MODE) son comunes a todos los inquilinos y solo se cambian en .env.
+</p>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label" for="identity-client-id-inquilino">ID del cliente (identity_client_id):</label>
+        <input id="identity-client-id-inquilino" type="text" autocomplete="off" v-model="identidad.identity_client_id" placeholder="Sin configurar: se usa IDENTITY_CLIENT_ID de .env">
+        <small class="text-danger" v-if="erroresIdentidad.client_id">{{erroresIdentidad.client_id}}</small>
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="identity-client-secret-inquilino">Secreto del cliente (identity_client_secret) &mdash; déjelo vacío para conservar el actual:</label>
+        <input id="identity-client-secret-inquilino" :type="isMostrarSecreto ? 'text' : 'password'" autocomplete="off" v-model="strSecretoCliente" :placeholder="identidad.identity_client_secret ? 'Configurado en el inquilino' : 'Sin configurar: se usa IDENTITY_CLIENT_SECRET de .env'">
+        <small class="text-danger" v-if="erroresIdentidad.client_secret">{{erroresIdentidad.client_secret}}</small>
+    </div>
+</div>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label" for="identity-redirect-uri-inquilino">URI de retorno (identity_redirect_uri):</label>
+        <input id="identity-redirect-uri-inquilino" type="text" autocomplete="off" v-model="identidad.identity_redirect_uri" placeholder="Sin configurar: se usa IDENTITY_REDIRECT_URI de .env">
+        <small class="text-danger" v-if="erroresIdentidad.redirect_uri">{{erroresIdentidad.redirect_uri}}</small>
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="identity-entity-id-inquilino">ID de la entidad en AMS (identity_entity_id):</label>
+        <input id="identity-entity-id-inquilino" type="text" autocomplete="off" v-model="identidad.identity_entity_id" placeholder="Sin configurar: se usa IDENTITY_ENTITY_ID de .env">
+        <small class="text-danger" v-if="erroresIdentidad.entity_id">{{erroresIdentidad.entity_id}}</small>
+    </div>
+</div>
+<div class="d-flex gap-2 align-items-center mb-2">
+    <button type="button" class="btn btn-primary" :disabled="isLoading" @click="guardarIdentidad()">Guardar cliente SSO del inquilino</button>
+    <button type="button" class="btn btn-primary" :disabled="isLoading" @click="alternarMostrarSecreto()">{{ isMostrarSecreto ? 'Ocultar secreto' : 'Mostrar secreto' }}</button>
+    <span v-if="mensajeIdentidad" :class="mensajeIdentidadOk ? 'text-success' : 'text-danger'">{{ mensajeIdentidad }}</span>
+</div>
 <?php } else { ?>
 <div class="d-flex">
     <div class="form-control">
