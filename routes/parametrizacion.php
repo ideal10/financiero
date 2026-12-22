@@ -14,6 +14,7 @@ use App\Http\Controllers\Parametrizacion\Mipg\CaracterizacionTiposController;
 use App\Http\Controllers\Parametrizacion\Mipg\CargosAdministrativosController;
 use App\Http\Controllers\Parametrizacion\Mipg\DependenciasController as MipgDependenciasController;
 use App\Http\Controllers\Parametrizacion\Mipg\EntidadController;
+use App\Http\Controllers\Parametrizacion\Mipg\EventosAgendaController;
 use App\Http\Controllers\Parametrizacion\Mipg\TiposTareaController;
 use App\Http\Controllers\Parametrizacion\Nomina\GeneralesController;
 use App\Http\Controllers\Parametrizacion\Nomina\HorasMensualesController;
@@ -69,6 +70,16 @@ Route::post('parametrizacion/mipg/tipos-tarea/opciones', [TiposTareaController::
 Route::post('parametrizacion/mipg/tipos-tarea/datos', [TiposTareaController::class, 'getDatos']);
 Route::post('parametrizacion/mipg/tipos-tarea/guardar', [TiposTareaController::class, 'guardar']);
 Route::post('parametrizacion/mipg/tipos-tarea/estado', [TiposTareaController::class, 'estado']);
+
+//Eventos de la agenda
+Route::get('parametrizacion/mipg/eventos-agenda/buscar', [EventosAgendaController::class, 'buscar']);
+Route::get('parametrizacion/mipg/eventos-agenda/crear', [EventosAgendaController::class, 'crear']);
+Route::get('parametrizacion/mipg/eventos-agenda/ver/{codigo}', [EventosAgendaController::class, 'ver']);
+Route::post('parametrizacion/mipg/eventos-agenda/listado', [EventosAgendaController::class, 'getListado']);
+Route::post('parametrizacion/mipg/eventos-agenda/opciones', [EventosAgendaController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/eventos-agenda/datos', [EventosAgendaController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/eventos-agenda/guardar', [EventosAgendaController::class, 'guardar']);
+Route::post('parametrizacion/mipg/eventos-agenda/estado', [EventosAgendaController::class, 'estado']);
 
 //Áreas
 Route::get('parametrizacion/mipg/areas/buscar', [AreasController::class, 'buscar']);
