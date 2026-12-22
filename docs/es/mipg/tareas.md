@@ -47,6 +47,14 @@ una sola opción, «Tareas».
 - Los textos de respuesta y consulta admiten 1000 caracteres.
 - Toda acción deja auditoría con detalle, con la función «Tareas».
 
+## Fuera de la bandeja
+
+El menú lateral de Herramientas MIPG muestra cuántas tareas pendientes tiene el
+usuario, por leer incluidas, junto a «Tareas» y a «Procesos», que la pliega
+(`App\Navigation\OptionBadges`). Los demás módulos no hacen esa consulta. El panel
+Tareas del inicio lista esas mismas tareas (`App\Home\HomeFeedRepository`); antes solo
+mostraba las que el usuario se había asignado a sí mismo en el año.
+
 ## Datos
 
 `planacradicacion` guarda las tareas (`tipot` `TR`) y las radicaciones (`RA`), cada

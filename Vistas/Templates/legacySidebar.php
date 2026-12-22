@@ -18,6 +18,7 @@ $arrModulo = \AMS\MenuModule::resolve(
     request_scheme() . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'],
     (string) ($data['modulo'] ?? '')
 )['module'] ?? [];
+$badges = \App\Navigation\OptionBadges::forModule($arrModulo, (string) ($_SESSION['cedulausu'] ?? ''));
 ?>
 <div class="bg-white shadow menu-sidebar p-2 text-left" data-module="<?= htmlspecialchars((string) ($arrModulo['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
     <div class="d-flex flex-column gap-3 h-100">
@@ -32,22 +33,22 @@ $arrModulo = \AMS\MenuModule::resolve(
         <?php /* Wrapped like the dropdowns, so the separator above it stays outside the button's hover background. */ ?>
         <div>
             <button type="button" data-url="<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
-                <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
+                <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span><?= $badges->level($nivel) ?>
             </button>
         </div>
         <?php continue; } ?>
         <div class="dropdown-container">
             <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
+                <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span><?= $badges->level($nivel) ?>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
             </button>
             <div class="dropdown-content-submenu d-none top-0">
                 <ul class="p-0 ps-1 text-black-light no-column">
-                    <?php foreach ($nivel['opciones']['data'] ?? [] as $opcion) { if (!$opcion['r']) { continue; } ?>
+                    <?php foreach (\App\Navigation\SidebarLevel::entries($nivel) as $entry) { ?>
+                    <?php if (!$entry['isSection']) { $opcion = $entry['item']; ?>
                     <?php $optionUrl = $url.'/'.($opcion['ruta'] != "" ? $opcion['ruta'] : "inicio"); ?>
-                    <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span></li>
-                    <?php } ?>
-                    <?php foreach ($nivel['secciones']['data'] ?? [] as $seccion) { if (!$seccion['r']) { continue; } ?>
+                    <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span><?= $badges->option($opcion) ?></li>
+                    <?php continue; } $seccion = $entry['item']; ?>
                     <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown hover-primary d-flex align-items-center justify-between w-100">
                             <span><?= htmlspecialchars($seccion['nombre']) ?></span>
@@ -57,7 +58,7 @@ $arrModulo = \AMS\MenuModule::resolve(
                             <ul class="border-none p-0 ps-2 text-black-light no-column">
                                 <?php foreach ($seccion['opciones']['data'] ?? [] as $opcion) { if (!$opcion['r']) { continue; } ?>
                                 <?php $optionUrl = $url.'/'.($opcion['ruta'] != "" ? $opcion['ruta'] : "inicio"); ?>
-                                <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span></li>
+                                <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span><?= $badges->option($opcion) ?></li>
                                 <?php } ?>
                             </ul>
                         </div>

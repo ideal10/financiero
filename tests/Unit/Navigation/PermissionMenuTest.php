@@ -94,6 +94,27 @@ final class PermissionMenuTest extends TestCase
         $this->assertSame([false, false, false, true], [$level['r'], $level['w'], $level['u'], $level['d']]);
     }
 
+    public function test_a_legacy_section_nobody_has_set_takes_the_permissions_of_its_options(): void
+    {
+        $rows = $this->rows();
+        $rows['sectionPermissions'] = [];
+
+        $section = PermissionMenu::forLegacyPages()->build($rows, '9', false, 'http://localhost')['navigation'][0]['niveles']['data'][0]['secciones']['data'][0];
+
+        $this->assertTrue($section['r']);
+    }
+
+    public function test_a_level_shows_for_a_direct_option_when_its_sections_are_closed(): void
+    {
+        $rows = $this->rows();
+        $rows['optionPermissions'] = [['id_opcion' => '103', 'usuario_id' => null, 'r' => '1', 'w' => '0', 'u' => '0', 'd' => '0']];
+
+        foreach ([PermissionMenu::forMvcScreens(), PermissionMenu::forLegacyPages()] as $menu) {
+            $level = $menu->build($rows, '9', false, 'http://localhost')['navigation'][0]['niveles']['data'][0];
+            $this->assertSame([true, false], [$level['r'], $level['secciones']['data'][0]['r']]);
+        }
+    }
+
     public function test_a_level_without_sections_takes_its_options_permissions(): void
     {
         $rows = $this->rows();

@@ -90,6 +90,12 @@ final class HomeTemplateTest extends TestCase
         $this->assertSame(2, substr_count($html, 'home-panel-more'));
     }
 
+    public function test_only_who_can_assign_tasks_gets_the_link_to_create_one(): void
+    {
+        $this->assertStringContainsString('http://app/mipg/procesos/tareas/crear', $this->render(['canCreateTask' => true]));
+        $this->assertStringNotContainsString('mipg/procesos/tareas/crear', $this->render([]));
+    }
+
     public function test_empty_panels_say_so(): void
     {
         $html = $this->render([]);

@@ -50,6 +50,24 @@ final class SidebarLevelTest extends TestCase
         $this->assertSame($predial, SidebarLevel::directOption(self::level('Predial', [$predial], [['r' => false, 'nombre' => 'Seccion', 'opciones' => ['data' => []]]])));
     }
 
+    public function test_options_and_sections_are_listed_together_in_alphabetical_order(): void
+    {
+        $entries = SidebarLevel::entries(self::level('MIPG', [
+            ['r' => true, 'nombre' => 'Áreas'],
+            ['r' => true, 'nombre' => 'Entidad'],
+            ['r' => false, 'nombre' => 'Eventos Agenda'],
+            ['r' => true, 'nombre' => 'Procesos'],
+        ], [
+            ['r' => true, 'nombre' => 'gestión Documental', 'opciones' => ['data' => []]],
+            ['r' => false, 'nombre' => 'Cerrada', 'opciones' => ['data' => []]],
+        ]));
+
+        $this->assertSame(
+            [['Áreas', false], ['Entidad', false], ['gestión Documental', true], ['Procesos', false]],
+            array_map(static fn (array $entry): array => [$entry['item']['nombre'], $entry['isSection']], $entries),
+        );
+    }
+
     public function test_a_menu_without_readable_options_stays_a_dropdown(): void
     {
         $this->assertNull(SidebarLevel::directOption(self::level('Predial', [['r' => false, 'nombre' => 'Predial', 'ruta' => 'ams-treasury']])));
