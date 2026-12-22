@@ -2,9 +2,12 @@
  * Takes the items that are over off the home page's panels while the page
  * stays open: a [data-ends-at] item (Unix time, in seconds) goes when that
  * time comes, from the list and from the copy panelTicker.js makes of it,
- * and the panel's count goes down with it. The server already leaves out the
+ * and the panel's count goes down with it; a list that now fits stops
+ * moving. The server already leaves out the
  * ones that were over when the page loaded.
  */
+import { refreshTicker } from './panelTicker.js';
+
 const CHECK_EVERY_MS = 30000;
 
 export function removeEndedItems() {
@@ -38,11 +41,14 @@ function removeEnded() {
             more.textContent = `Ver todo (${left})`;
         }
 
+        const viewport = panel.querySelector('.home-panel-viewport');
         if (left === 0) {
             const empty = document.createElement('p');
             empty.className = 'home-panel-empty';
             empty.textContent = panel.dataset.empty;
-            panel.querySelector('.home-panel-viewport').replaceWith(empty);
+            viewport.replaceWith(empty);
+        } else {
+            refreshTicker(viewport);
         }
     });
 }
