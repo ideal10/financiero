@@ -64,7 +64,7 @@ class TercerosController extends Controller
 
         $data['botones'] = [
             'nuevo' => ['mostrar' => (bool) checkPermiso('w', $this->option()), 'url' => URL.self::ROUTE.'crear'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/para-principal.php'],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/parametrizacion'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::ROUTE.'buscar'],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
@@ -80,6 +80,7 @@ class TercerosController extends Controller
 
         $data['botones'] = $this->formButtons(0);
         $data['id'] = 0;
+        $data['editable'] = true;
         $this->page('Crear', 1, 'crear', 'terceros_formulario.js', $data);
     }
 
@@ -90,6 +91,7 @@ class TercerosController extends Controller
 
         $data['botones'] = $this->formButtons($id);
         $data['id'] = $id;
+        $data['editable'] = (bool) checkPermiso('u', $this->option());
         $this->page('Editar', 2, 'editar', 'terceros_formulario.js', $data);
     }
 
@@ -130,14 +132,14 @@ class TercerosController extends Controller
     }
 
     /**
-     * POST text, per_page ('' for all), page: one page of third parties.
+     * POST text, type, status, per_page ('' for all), page: one page of third parties.
      */
     public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
         $perPage = (int) self::text('per_page');
         $perPage = $perPage > 0 ? $perPage : null;
-        $result = (new BusquedaTerceroQuery($this->db()))->search(self::text('text'), $perPage, max(1, (int) self::text('page')));
+        $result = (new BusquedaTerceroQuery($this->db()))->search(self::text('text'), $perPage, max(1, (int) self::text('page')), self::text('type'), self::text('status'));
 
         $this->respond([
             'status' => true,
@@ -148,14 +150,14 @@ class TercerosController extends Controller
     }
 
     /**
-     * POST text: the Excel of every third party it finds.
+     * POST text, type, status: the Excel of every third party it finds.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
         $text = self::text('text');
-        $rows = (new BusquedaTerceroQuery($this->db()))->search($text, null)['rows'];
-        $spreadsheet = (new BusquedaTerceroSpreadsheet(Issuer::current(Database::mysqli()), $text, $rows, $this->now()->format('d/m/Y H:i'), Branding::logoPath()))->build();
+        $rows = (new BusquedaTerceroQuery($this->db()))->search($text, null, 1, self::text('type'), self::text('status'))['rows'];
+        $spreadsheet = (new BusquedaTerceroSpreadsheet(Issuer::current(Database::mysqli()), $text, $rows, $this->now()->format('d/m/Y H:i'), Branding::logoPath(), self::text('type'), self::text('status')))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.BusquedaTerceroSpreadsheet::FILE_NAME.'"');
@@ -165,17 +167,19 @@ class TercerosController extends Controller
     }
 
     /**
-     * POST id: the third party as the edit screen shows it.
+     * POST id: the third party as the edit screen shows it, with its neighbours.
      */
     public function getDatos(): void
     {
         $this->requirePermission('r', json: true);
-        $tercero = (new TerceroQuery($this->db()))->find((int) self::text('id'));
+        $id = (int) self::text('id');
+        $query = new TerceroQuery($this->db());
+        $tercero = $query->find($id);
         if ($tercero === null) {
             $this->respond(['status' => false, 'msg' => 'El tercero no existe.']);
         }
 
-        $this->respond(['status' => true, 'tercero' => $tercero, 'puede_guardar' => (bool) checkPermiso('u', $this->option())]);
+        $this->respond(['status' => true, 'tercero' => $tercero, 'vecinos' => $query->neighbours($id), 'puede_guardar' => (bool) checkPermiso('u', $this->option())]);
     }
 
     /**
@@ -224,7 +228,7 @@ class TercerosController extends Controller
             'nuevo' => ['mostrar' => (bool) checkPermiso('w', $this->option()), 'url' => URL.self::ROUTE.'crear'],
             'guardar' => ['mostrar' => (bool) checkPermiso($id === 0 ? 'w' : 'u', $this->option()), 'funcion' => 'save()'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::ROUTE.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/para-principal.php'],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/parametrizacion'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::ROUTE.($id === 0 ? 'crear' : 'editar/'.$id)],
             'atras' => ['mostrar' => true, 'url' => URL.self::ROUTE.'buscar'],
         ];
@@ -238,6 +242,7 @@ class TercerosController extends Controller
         $data['titulo_pagina'] = 'Terceros';
         $data['nombre_tipo_pagina'] = $type;
         $data['tipo_pagina'] = $typeNumber;
+        $data['cargando'] = true;
         $data['vue'] = true;
         $data['js'] = 'Parametrizacion/Tesoreria/Terceros/'.$script;
         $this->view->getView($this, 'Parametrizacion/Tesoreria/Terceros/'.$view, $data, true);

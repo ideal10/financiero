@@ -23,24 +23,34 @@ Las copias de esta pantalla en otros módulos (`cont-`, `ccp-`, `acti-`,
 ## Qué hace
 
 **Buscar.** Un texto que busca en el documento, la razón social o los
-nombres; por página (25 a 500 o todos). Columnas: ítem, documento, razón
-social, nombre, estado (Activo / Desactivado). Doble clic abre Editar.
-**Excel**: todos los terceros que encuentra el texto (ítem, documento,
-razón social, nombre y estado; los desactivados en gris).
+nombres, el tipo de tercero (contribuyente, proveedor, empleado) y el estado;
+por página (25 a 500 o todos). Columnas: ítem, documento, razón social,
+nombre, estado (Activo / Desactivado). Doble clic abre Editar. **Excel**:
+todos los terceros que encuentran los filtros (ítem, documento, razón social,
+nombre y estado; los desactivados en gris).
 
-**Crear.** Pestaña *Información tercero*: tipo de persona, régimen, tipo de
-documento (los que admite el tipo de persona, según `documentopersona`),
-documento (solo números; al salir del campo avisa si ya existe y, si es
-NIT, calcula el dígito de verificación), nombres y apellidos (persona
-natural) o razón social (persona jurídica), dirección, teléfono, celular,
-e-mail, página web, departamento, municipio (del departamento) y tipo de
-tercero (contribuyente, proveedor, empleado). Pestaña *Información
-bancaria*: tipo de cuenta, banco (doble clic: listado de bancos activos) y
-número de cuenta; se agregan y eliminan de la lista.
+**Crear.** Una sola página, con el estilo de los formularios de Presupuesto:
+
+1. *Identificación*: tipo de persona, tipo de documento (los que admite el
+   tipo de persona, según `documentopersona`), régimen y documento (solo
+   números; al salir del campo dice debajo si ya existe y, si es NIT, calcula
+   el dígito de verificación).
+2. *Nombres y apellidos* (persona natural) o *Razón social* (jurídica).
+3. *Contacto y ubicación*: dirección, departamento, municipio, teléfono,
+   celular, página web y e-mail.
+4. *Tipo de tercero*: contribuyente, proveedor, empleado; uno o varios.
+
+A la derecha, el resumen con la lista de lo que falta para guardar. Debajo, las
+cuentas bancarias: tipo, banco (de los activos) y número; se agregan y se
+eliminan. La misma cuenta no se agrega dos veces, y no se guarda con una cuenta
+escrita y sin agregar, porque se perdería.
 
 **Editar.** Lo mismo, con tipo de persona, tipo de documento, documento y
-dígito de verificación de solo lectura, y el estado. Sin permiso `u` se ve
-pero no se guarda. El formulario avisa si hay cambios sin guardar.
+dígito de verificación de solo lectura, el estado y las flechas al tercero
+anterior y al siguiente. Señala las cuentas viejas que no dejan guardar (banco
+inactivo o número que no es solo dígitos). Sin permiso `u` es la pantalla de
+ver: todos los datos, sin formulario. El formulario avisa si hay cambios sin
+guardar.
 
 ## Reglas al guardar
 
@@ -90,9 +100,9 @@ Todos `POST` bajo `/parametrizacion/tesoreria/terceros/`; responden JSON
 |---|---|---|
 | `datos-iniciales` | — | tipos de persona, regímenes, tipos de documento, departamentos, municipios, bancos |
 | `documento` | `document`, `document_type` | si el documento está libre y el dígito de verificación de un NIT |
-| `busqueda` | `text`, `per_page`, `page` | filas, total, páginas |
-| `excel` | `text` | el Excel |
-| `datos` | `id` | el tercero con sus cuentas y si puede guardar |
+| `busqueda` | `text`, `type`, `status`, `per_page`, `page` | filas, total, páginas |
+| `excel` | `text`, `type`, `status` | el Excel |
+| `datos` | `id` | el tercero con sus cuentas, los ids vecinos y si puede guardar |
 | `guardar` / `actualizar` | el formulario (ver `TerceroForm::fromInput()`), `id` al actualizar | `id` al crear |
 
 ## Enlaces viejos
@@ -121,7 +131,7 @@ En la base local (7602 terceros, 538 cuentas):
   completar, no un cambio de la pantalla.
 - **Dígito de verificación**: igual a la fórmula legacy (800197268 → 4).
 
-Pruebas: 29 en `tests/Unit/Modules/Tesoreria/Tercero/`. El controlador, las
+Pruebas: 40 en `tests/Unit/Modules/Tesoreria/Tercero/`. El controlador, las
 vistas y el Vue se verifican en el navegador.
 
 ## Comportamientos conservados

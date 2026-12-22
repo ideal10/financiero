@@ -36,7 +36,9 @@ const formVacio = () => ({
     accounts: [],
 });
 
-const cuentaVacia = () => ({ type: "", bank_code: "", bank_name: "", number: "" });
+const cuentaVacia = () => ({ type: "", bank_code: "", number: "" });
+
+const nombreEn = (lista, valor, campo = "id") => lista.find((item) => item[campo] === valor)?.name ?? "";
 
 async function post(ruta, datos = {}) {
     const formData = new FormData();
@@ -58,10 +60,14 @@ const app = {
             isCargado: false,
             strError: "",
             intId: 0,
-            strTab: "tercero",
             strTipoPersona: "",
             strTipoDocumento: "",
             strEstado: "",
+            strTercero: "",
+            objVecinos: { previous: 0, next: 0 },
+            objTipos: { isTaxpayer: "Contribuyente", isSupplier: "Proveedor", isEmployee: "Empleado" },
+            strErrorDocumento: "",
+            strErrorCuenta: "",
             blnPuedeGuardar: true,
             arrTiposPersona: [],
             arrRegimenes: [],
@@ -72,8 +78,6 @@ const app = {
             objForm: formVacio(),
             strGuardado: "",
             objCuenta: cuentaVacia(),
-            blnModalBanco: false,
-            strBuscarBanco: "",
         };
     },
     computed: {
@@ -93,9 +97,55 @@ const app = {
         municipios() {
             return this.arrMunicipios.filter((municipio) => municipio.department === this.objForm.department);
         },
-        bancosFiltrados() {
-            const texto = this.strBuscarBanco.trim().toLowerCase();
-            return this.arrBancos.filter((banco) => texto === "" || banco.code.toLowerCase().includes(texto) || banco.name.toLowerCase().includes(texto));
+        nombrePersona() {
+            return this.strTipoPersona || nombreEn(this.arrTiposPersona, this.objForm.personType);
+        },
+        nombreDocumento() {
+            return this.strTipoDocumento || nombreEn(this.arrTiposDocumento, this.objForm.documentType);
+        },
+        nombreRegimen() {
+            return nombreEn(this.arrRegimenes, this.objForm.regime);
+        },
+        nombreTercero() {
+            const form = this.objForm;
+            const partes = this.esJuridica ? [form.companyName] : [form.firstName, form.middleName, form.surname, form.secondSurname];
+            return partes.map((parte) => parte.trim()).filter(Boolean).join(" ").toUpperCase();
+        },
+        nombreLugar() {
+            const departamento = nombreEn(this.arrDepartamentos, this.objForm.department, "code");
+            return [nombreEn(this.municipios, this.objForm.municipality, "code"), departamento].filter(Boolean).join(", ");
+        },
+        nombreTipos() {
+            return Object.keys(this.objTipos).filter((campo) => this.objForm[campo]).map((campo) => this.objTipos[campo]).join(", ");
+        },
+        /** What saving needs; TerceroForm and TerceroRecorder check it again. */
+        requisitos() {
+            const form = this.objForm;
+            const lleno = (texto) => String(texto).trim() !== "";
+            const lista = [
+                { nombre: "Tipo de persona y de documento", listo: form.personType > 0 && form.documentType > 0 },
+                { nombre: "Régimen", listo: this.nombreRegimen !== "" },
+                { nombre: "Documento, solo números y sin repetir", listo: this.intId > 0 || (/^\d{1,15}$/.test(form.document) && this.strErrorDocumento === "") },
+                this.esJuridica
+                    ? { nombre: "Razón social", listo: lleno(form.companyName) }
+                    : { nombre: "Primer nombre y primer apellido", listo: lleno(form.firstName) && lleno(form.surname) },
+                { nombre: "Dirección", listo: lleno(form.address) },
+                { nombre: "Departamento y municipio", listo: this.municipios.some((municipio) => municipio.code === form.municipality) },
+                { nombre: "E-mail", listo: lleno(form.email) },
+                { nombre: "Tipo de tercero", listo: this.nombreTipos !== "" },
+            ];
+            if (form.accounts.length > 0) {
+                lista.push({ nombre: "Cuentas bancarias con banco activo y número de solo dígitos", listo: form.accounts.every(this.esCuentaValida) });
+            }
+            return lista;
+        },
+    },
+    watch: {
+        objCuenta: {
+            deep: true,
+            handler() {
+                this.strErrorCuenta = "";
+            },
         },
     },
     async mounted() {
@@ -133,6 +183,7 @@ const app = {
                 return;
             }
             const t = objData.tercero;
+            this.objVecinos = objData.vecinos;
             this.strTipoPersona = t.personTypeName;
             this.strTipoDocumento = t.documentTypeName;
             this.strEstado = t.status;
@@ -160,7 +211,10 @@ const app = {
                 isEmployee: t.isEmployee,
                 accounts: t.accounts,
             };
+            this.strTercero = `${t.document} ${this.nombreTercero}`;
             this.strGuardado = huella(this.objForm);
+            this.objCuenta = cuentaVacia();
+            this.strErrorCuenta = "";
             this.isCargado = true;
         },
 
@@ -170,66 +224,73 @@ const app = {
             this.objForm.checkDigit = "";
         },
 
+        escribirDocumento() {
+            this.strErrorDocumento = "";
+            this.objForm.checkDigit = "";
+        },
+
         /** Checks that the document is free and works out a NIT's check digit. */
         async validarDocumento() {
             const form = this.objForm;
-            form.checkDigit = "";
-            form.document = String(form.document).trim();
-            if (this.intId || form.document === "") {
+            const { document, documentType } = form;
+            this.escribirDocumento();
+            if (this.intId || document === "") {
                 return;
             }
-            if (!form.documentType) {
-                await alerta("Primero debes seleccionar el tipo de documento", "warning");
-                form.document = "";
+            if (!/^\d{1,15}$/.test(document)) {
+                this.strErrorDocumento = "Solo números, sin puntos ni dígito de verificación.";
                 return;
             }
-            if (!/^\d{1,15}$/.test(form.document)) {
-                await alerta("El documento solo puede tener números, sin puntos ni dígito de verificación.", "warning");
+            const objData = await post("documento", { document, document_type: documentType });
+            // The user went on typing: that answer is no longer about this document.
+            if (form.document !== document || form.documentType !== documentType) {
                 return;
             }
-            const objData = await post("documento", { document: form.document, document_type: form.documentType });
             if (!objData.status) {
-                await alerta(objData.msg, "warning");
-                form.document = "";
+                this.strErrorDocumento = objData.msg;
                 return;
             }
             form.checkDigit = objData.digito;
         },
 
-        abrirBancos() {
-            if (this.blnBloqueado) {
-                return;
-            }
-            this.strBuscarBanco = "";
-            this.blnModalBanco = true;
-        },
-
-        elegirBanco(banco) {
-            this.objCuenta.bank_code = banco.code;
-            this.objCuenta.bank_name = banco.name;
-            this.blnModalBanco = false;
+        esCuentaValida(cuenta) {
+            return /^\d{1,20}$/.test(cuenta.number) && this.arrBancos.some((banco) => banco.code === cuenta.bank_code);
         },
 
         agregarCuenta() {
             const cuenta = this.objCuenta;
-            cuenta.number = String(cuenta.number).trim();
+            this.strErrorCuenta = "";
             if (cuenta.type === "" || cuenta.bank_code === "" || cuenta.number === "") {
-                alerta("Todos los campos con (*) son obligatorios", "warning");
+                this.strErrorCuenta = "Elija el tipo de cuenta y el banco, y escriba el número.";
                 return;
             }
             if (!/^\d{1,20}$/.test(cuenta.number)) {
-                alerta("El número de cuenta solo puede tener números, sin puntos ni guiones.", "warning");
+                this.strErrorCuenta = "El número de cuenta solo puede tener números, sin puntos ni guiones.";
                 return;
             }
-            this.objForm.accounts.push({ ...cuenta });
+            if (this.objForm.accounts.some((otra) => ["type", "bank_code", "number"].every((campo) => otra[campo] === cuenta[campo]))) {
+                this.strErrorCuenta = "Esa cuenta ya está en la lista.";
+                return;
+            }
+            this.objForm.accounts.push({ ...cuenta, bank_name: nombreEn(this.arrBancos, cuenta.bank_code, "code") });
             this.objCuenta = cuentaVacia();
         },
 
         async save() {
-            if (this.blnBloqueado) {
+            if (this.blnBloqueado || this.isLoading) {
                 return;
             }
             const form = this.objForm;
+            const faltantes = this.requisitos.filter((requisito) => !requisito.listo);
+            if (faltantes.length > 0) {
+                alerta("Falta: " + faltantes.map((requisito) => requisito.nombre).join(", ") + ".", "warning");
+                return;
+            }
+            // Una cuenta escrita y sin agregar se perdería al guardar.
+            if (Object.values(this.objCuenta).some((valor) => valor !== "")) {
+                alerta("Hay una cuenta bancaria sin agregar. Agréguela o borre sus datos antes de guardar.", "warning");
+                return;
+            }
             const confirmacion = await Swal.fire({
                 icon: "question",
                 title: "¿Está seguro de guardar?",
@@ -276,6 +337,10 @@ const app = {
                 return;
             }
             this.getDatos();
+        },
+
+        irA(id) {
+            window.location.href = urlBase + "editar/" + id;
         },
     },
 };

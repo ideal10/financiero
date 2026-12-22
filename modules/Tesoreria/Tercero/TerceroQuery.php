@@ -77,6 +77,19 @@ final readonly class TerceroQuery
     }
 
     /**
+     * The ids before and after it, 0 where there is none.
+     *
+     * @return array{previous: int, next: int}
+     */
+    public function neighbours(int $id): array
+    {
+        return [
+            'previous' => (int) $this->db->table('terceros')->where('id_tercero', '<', $id)->max('id_tercero'),
+            'next' => (int) $this->db->table('terceros')->where('id_tercero', '>', $id)->min('id_tercero'),
+        ];
+    }
+
+    /**
      * The identity an edit keeps.
      *
      * @return array{personType: int, documentType: int, document: string}|null
