@@ -5,9 +5,16 @@ declare(strict_types=1);
 namespace Tests\Unit\Identity\Oidc;
 
 use App\Identity\Oidc\OidcClientConfig;
+use App\Tenancy;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use RuntimeException;
 
+/**
+ * The cases with tenancy on run in their own process: they set the
+ * process environment and the resolved tenant.
+ */
 final class OidcClientConfigTest extends TestCase
 {
     private const array NAMES = ['IDENTITY_ISSUER', 'IDENTITY_CLIENT_ID', 'IDENTITY_CLIENT_SECRET', 'IDENTITY_REDIRECT_URI', 'IDENTITY_ENTITY_ID'];
@@ -42,5 +49,127 @@ final class OidcClientConfigTest extends TestCase
         $this->expectExceptionMessage('IDENTITY_CLIENT_ID, IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI, IDENTITY_ENTITY_ID');
 
         OidcClientConfig::fromEnv();
+    }
+
+    #[RunInSeparateProcess]
+    public function test_tenancy_off_ignores_the_tenant_columns(): void
+    {
+        self::useEnvRegistration();
+        putenv('TENANCY_ENABLED=false');
+        $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        // Would be used if the registry were consulted.
+        self::setCurrentTenant(['identity_client_id' => 'tenant-client', 'identity_entity_id' => '01JTENANT0000000000000000']);
+
+        $config = OidcClientConfig::fromEnv();
+
+        $this->assertSame('env-client', $config->clientId);
+        $this->assertSame('01JENVENTITY00000000000000', $config->entityId);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_tenants_own_client_wins_with_tenancy_on(): void
+    {
+        self::useEnvRegistration();
+        self::startTenantRequest([
+            'identity_client_id' => 'tenant-client',
+            'identity_client_secret' => 'tenant-secret',
+            'identity_redirect_uri' => 'https://demo.example.com/identity/callback',
+            'identity_entity_id' => '01JTENANT0000000000000000',
+        ]);
+
+        $config = OidcClientConfig::fromEnv();
+
+        $this->assertSame('https://accounts.test', $config->issuer);
+        $this->assertSame('tenant-client', $config->clientId);
+        $this->assertSame('tenant-secret', $config->clientSecret);
+        $this->assertSame('https://demo.example.com/identity/callback', $config->redirectUri);
+        $this->assertSame('01JTENANT0000000000000000', $config->entityId);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_each_empty_tenant_column_falls_back_to_the_env(): void
+    {
+        self::useEnvRegistration();
+        self::startTenantRequest(['identity_client_id' => 'tenant-client', 'identity_client_secret' => '', 'identity_redirect_uri' => null]);
+
+        $config = OidcClientConfig::fromEnv();
+
+        $this->assertSame('tenant-client', $config->clientId);
+        $this->assertSame('env-secret', $config->clientSecret);
+        $this->assertSame('https://env.test/identity/callback', $config->redirectUri);
+        $this->assertSame('01JENVENTITY00000000000000', $config->entityId);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_issuer_stays_in_the_env_and_a_tenant_cannot_fill_it(): void
+    {
+        self::startTenantRequest([
+            'identity_client_id' => 'tenant-client',
+            'identity_client_secret' => 'tenant-secret',
+            'identity_redirect_uri' => 'https://demo.example.com/identity/callback',
+            'identity_entity_id' => '01JTENANT0000000000000000',
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('IDENTITY_MODE=idp needs IDENTITY_ISSUER.');
+
+        OidcClientConfig::fromEnv();
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_setting_missing_from_both_the_tenant_and_the_env_is_named(): void
+    {
+        putenv('IDENTITY_ISSUER=https://accounts.test');
+        self::startTenantRequest(['identity_client_id' => 'tenant-client', 'identity_redirect_uri' => 'https://demo.example.com/identity/callback']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('IDENTITY_MODE=idp needs IDENTITY_CLIENT_SECRET, IDENTITY_ENTITY_ID.');
+
+        OidcClientConfig::fromEnv();
+    }
+
+    private static function useEnvRegistration(): void
+    {
+        putenv('IDENTITY_ISSUER=https://accounts.test/');
+        putenv('IDENTITY_CLIENT_ID=env-client');
+        putenv('IDENTITY_CLIENT_SECRET=env-secret');
+        putenv('IDENTITY_REDIRECT_URI=https://env.test/identity/callback');
+        putenv('IDENTITY_ENTITY_ID=01JENVENTITY00000000000000');
+    }
+
+    /**
+     * Tenancy on, a request host and an already-resolved current tenant with
+     * $settings (no central DB needed).
+     *
+     * @param  array<string, string|null>  $settings
+     */
+    private static function startTenantRequest(array $settings): void
+    {
+        putenv('TENANCY_ENABLED=true');
+        $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        self::setCurrentTenant($settings);
+    }
+
+    /**
+     * @param  array<string, string|null>  $settings
+     */
+    private static function setCurrentTenant(array $settings): void
+    {
+        (new ReflectionProperty(Tenancy::class, 'current'))->setValue(null, [
+            'id' => '01JBCD2V8Q4R7S9T1W3X5Y7Z9A',
+            'legacy_domain_code' => null,
+            'base' => 'demo',
+            'host' => 'localhost',
+            'port' => '3306',
+            'user' => 'demo',
+            'password' => '',
+            'ams_token' => null,
+            'ams_inbound_token' => null,
+            'identity_client_id' => null,
+            'identity_client_secret' => null,
+            'identity_redirect_uri' => null,
+            'identity_entity_id' => null,
+            ...$settings,
+        ]);
     }
 }
