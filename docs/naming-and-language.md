@@ -68,6 +68,7 @@ December 2026 (see
 | `Contracting` | `Contratacion` | |
 | `Inventory` | `Almacen` | The legacy menu and `app/Http/Controllers/Almacen` say *Almacén*; the stock and purchasing flows live there. `Inventario` is not used. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Purchase plan and its certificates |
+| — | `Mipg` | New in December 2026: citizen service (`Mipg\AtencionCiudadano`) and its settings (`Mipg\ArchivoAnexo`, `Mipg\Areas`, `Mipg\Dependencias`, `Mipg\Entidad`, `Mipg\CargosAdministrativos`, `Mipg\AsignacionCargos`) |
 | `Home` | stays `App\Home` | Kernel, English: home page and publications |
 | `Users` | stays `App\Users` | Kernel, English |
 | `Help` | stays `App\Help` | Kernel, English: reads Ayuda from ideal-10.com |

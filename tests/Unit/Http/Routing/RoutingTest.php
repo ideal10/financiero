@@ -52,6 +52,7 @@ final class RoutingTest extends TestCase
         'cont-estadocomprobantes' => 'contabilidad/herramientas/estado-comprobantes/menu',
         'cont-librosoficiales' => 'contabilidad/reportes/libros-oficiales/menu',
         'cont-nivelcuentas' => 'contabilidad/herramientas/nivel-cuentas',
+        'plan-acradicacionbuscar' => 'mipg/procesos/atencion-ciudadano/buscar',
         'plan-creaSolicitudCdp' => 'presupuesto/procesos/solicitud-cdp/crear',
         'plan-informacionbuscar' => 'mipg/procesos/publicaciones/buscar',
         'teso-anularecibocaja' => 'tesoreria/recaudos/anular-recibos-caja/buscar',

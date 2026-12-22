@@ -257,7 +257,7 @@
 								?>
 							</div>
 							<div class="w-100">
-								<div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('plan-actareasbusca.php','','');mypop.focus()">
+								<div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('mipg/procesos/tareas/buscar','','');mypop.focus()">
 									<span class="me-1 fs-3">Tareas</span>
 									<svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M655-200 513-342l56-56 85 85 170-170 56 57-225 226Zm0-320L513-662l56-56 85 85 170-170 56 57-225 226ZM80-280v-80h360v80H80Zm0-320v-80h360v80H80Z"/></svg>
 									<span class="ms-1 fs-3">(<span class="<?=$activeTareas?>"><?=$totalTareas?></span>)</span>
@@ -265,8 +265,7 @@
 								<div class="border border-radius overflow-hidden relative" style="height:7rem;">
 									<ul class="marquee" >
 										<?php for ($i=0; $i < $totalTareas ; $i++) {
-											$url="plan-actareasresponder.php?idradicado=".$arrTareas[$i]['codradicacion']."&idresponsable=".
-											$arrTareas[$i]['codigo']."&tipoe=".$arrTareas[$i]['estado']."&tiporad=".$arrTareas[$i]['tipot']
+											$url="mipg/procesos/tareas/buscar?tarea=".(int) $arrTareas[$i]['codigo'];
 										?>
 										<li><a href="<?=$url?>" class="fs-3 fw-normal" target="_blank"><?=$arrTareas[$i]['fecha']." - ". $arrTareas[$i]['tarea']?></a></li>
 										<?php } ?>

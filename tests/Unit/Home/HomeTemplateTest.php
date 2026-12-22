@@ -59,7 +59,7 @@ final class HomeTemplateTest extends TestCase
     public function test_each_panel_lists_its_first_ten_in_a_scrolling_window_and_links_to_all_when_there_are_more_and_always_for_publications(): void
     {
         $tasks = array_map(
-            static fn (int $n): array => ['date' => sprintf('2026-12-%02d', $n), 'description' => "Tarea {$n}", 'url' => "plan-actareasresponder.php?idradicado={$n}&idresponsable=1"],
+            static fn (int $n): array => ['date' => sprintf('2026-12-%02d', $n), 'description' => "Tarea {$n}", 'url' => "mipg/procesos/tareas/buscar?tarea={$n}"],
             range(1, 11)
         );
 
@@ -71,11 +71,11 @@ final class HomeTemplateTest extends TestCase
             'publications' => [new Publication(PublicationSource::Entity, 9, 'Cierre <fiscal>', '2026-12-01', null, Importance::Normal, '/uploads/cierre.webp', '<p>x</p>', null)],
         ]);
 
-        $this->assertSame(10, substr_count($html, 'href="plan-actareasresponder.php?'));
+        $this->assertSame(10, substr_count($html, 'href="mipg/procesos/tareas/buscar?tarea='));
         $this->assertSame(3, substr_count($html, '<div class="home-panel-viewport" data-ticker>'."\n".'            <ul class="home-panel-list">'));
-        $this->assertStringContainsString('<a href="plan-actareasresponder.php?idradicado=1&amp;idresponsable=1" target="_blank"><span class="home-panel-date">01/12/2026</span><span class="home-panel-text">Tarea 1</span></a>', $html);
+        $this->assertStringContainsString('<a href="mipg/procesos/tareas/buscar?tarea=1" target="_blank"><span class="home-panel-date">01/12/2026</span><span class="home-panel-text">Tarea 1</span></a>', $html);
         $this->assertStringNotContainsString('Tarea 11', $html);
-        $this->assertStringContainsString('<a class="home-panel-more" href="http://app/plan-actareasbusca.php" target="_blank">Ver todo (11)</a>', $html);
+        $this->assertStringContainsString('<a class="home-panel-more" href="http://app/mipg/procesos/tareas/buscar" target="_blank">Ver todo (11)</a>', $html);
         $this->assertStringContainsString('Reunión - Comité &lt;fiscal&gt;', $html);
         $this->assertStringContainsString('href="http://app/plan-agenda.php?fecha=2026-12-15"', $html);
         $this->assertStringContainsString('<a href="http://app/principal/publicaciones/entidad/9" data-publication-dialog="publication-entidad-9">', $html);

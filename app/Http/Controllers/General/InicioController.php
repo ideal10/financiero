@@ -57,6 +57,7 @@ class InicioController extends Controller
             $data['publications'] = \App\Home\Publications\HomePublications::forCurrentTenant()->active($_SESSION, date('Y-m-d'), time());
             $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION, $this->acknowledgedPublications($connection));
             $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
+            $data['canCreateTask'] = (bool) ($_SESSION['opciones_permisos']['mipg/procesos/tareas/buscar']['w'] ?? false);
             $agendaCatalog = new \Modules\Planeacion\Agenda\AgendaCatalog($connection);
             $data['eventos'] = (new \Modules\Planeacion\Agenda\EventoRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
             $data['tiposEvento'] = $agendaCatalog->eventTypes();

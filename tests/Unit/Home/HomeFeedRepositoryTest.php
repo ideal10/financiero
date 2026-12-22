@@ -30,8 +30,8 @@ final class HomeFeedRepositoryTest extends TestCase
         $tasks = (new HomeFeedRepository($this->throwawayConnection()))->pendingTasks('123', 2026);
 
         $this->assertSame([
-            ['date' => '2026-02-01', 'description' => 'Responder derecho de petición', 'url' => 'plan-actareasresponder.php?idradicado=100&idresponsable=3&tipoe=AN&tiporad=RA'],
-            ['date' => '2026-03-02', 'description' => 'Revisar contrato', 'url' => 'plan-actareasresponder.php?idradicado=101&idresponsable=5&tipoe=AN&tiporad=TR'],
+            ['date' => '2026-02-01', 'description' => 'Responder derecho de petición', 'url' => 'mipg/procesos/tareas/buscar?tarea=3'],
+            ['date' => '2026-03-02', 'description' => 'Revisar contrato', 'url' => 'mipg/procesos/tareas/buscar?tarea=5'],
         ], $tasks);
     }
 

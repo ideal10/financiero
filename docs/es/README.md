@@ -28,7 +28,8 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
-([contabilidad/](contabilidad/), [informes/](informes/), [presupuesto/](presupuesto/),
+([contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
+[presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
 cambiar la pantalla.
@@ -77,6 +78,12 @@ cambiar la pantalla.
 ### Informes
 
 [reporte-contratos.md](informes/reporte-contratos.md).
+
+### MIPG
+
+[atencion-ciudadano.md](mipg/atencion-ciudadano.md), [tareas.md](mipg/tareas.md),
+[parametros-mipg.md](mipg/parametros-mipg.md) (anexos, áreas, dependencias,
+cargos y su asignación, tipos de tareas), [entidad.md](mipg/entidad.md).
 
 ### Tesorería
 
@@ -142,7 +149,7 @@ cambiar la pantalla.
 - Las guías de desarrollo están en inglés en `docs/`; su gemela en español va en
   `docs/es/` con el mismo contenido, y cada una enlaza a la otra en sus primeras
   líneas.
-- `docs/es/` se organiza por módulo: `contabilidad/`, `presupuesto/`,
+- `docs/es/` se organiza por módulo: `contabilidad/`, `mipg/`, `presupuesto/`,
   `tesoreria/`, … (el módulo del menú y de la ruta donde vive la pantalla; una
   pantalla de Parametrización va con el módulo que configura). En la raíz solo
   quedan las guías de desarrollo, este `README.md` y `adr/`. Un módulo nuevo

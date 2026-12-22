@@ -172,6 +172,10 @@ wrapper `<div>`. Pick one:
 - **A main table** (search, report, voucher detail): `<div class="table-responsive">`
   is the **last block**, followed at most by `.list-pagination-container`. It
   stretches to the height left. Nothing goes below it, and modals go above.
+- **A list and what is open from it** (only the task inbox,
+  `Vistas/Mipg/Procesos/Tareas/buscar.php`): `.tareas-bandeja`, the last block,
+  whose two zones scroll on their own. The one exception to a single scroll;
+  ask before using it in another screen.
 - **Several main tables**: `nav-tabs` / `nav-tabs-content`, each tab ending in
   its table; never stacked.
 

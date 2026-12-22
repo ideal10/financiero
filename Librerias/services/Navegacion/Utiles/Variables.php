@@ -2734,15 +2734,15 @@
 						"comando"=>"EPA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"plan-acradicacionbuscar",
+						"ruta"=>"mipg/procesos/atencion-ciudadano/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.254",
-						"nombre"=>"Gestión de Tareas Ideal 10",
+						"nombre"=>"Tareas",
 						"comando"=>"EPG",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"plan-actareasbusca",
+						"ruta"=>"mipg/procesos/tareas/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.255",
@@ -2757,8 +2757,8 @@
 						"nombre"=>"Asignar Tarea",
 						"comando"=>"EPC",
 						"orden"=>4,
-						"estado"=>1,
-						"ruta"=>"plan-tareaasignar",
+						"estado"=>0,
+						"ruta"=>"mipg/procesos/tareas/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.257",
@@ -2790,7 +2790,7 @@
 						"comando"=>"EPG",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"plan-actareasbusca",
+						"ruta"=>"mipg/procesos/tareas/buscar",
 					],
 				]
 			],
@@ -2974,7 +2974,7 @@
 						"comando"=>"EPA",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"plan-acradicacionbuscar",
+						"ruta"=>"mipg/procesos/atencion-ciudadano/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.278",
@@ -2990,7 +2990,7 @@
 						"comando"=>"EPC",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"plan-tareaasignar",
+						"ruta"=>"mipg/procesos/tareas/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.280",
@@ -3022,7 +3022,7 @@
 						"comando"=>"EPG",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"plan-actareasbusca",
+						"ruta"=>"mipg/procesos/tareas/buscar",
 					],
 
 					//Nuevas opciones
@@ -4707,7 +4707,7 @@
 						"comando"=>"MAB",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"mipg-infoEntidad",
+						"ruta"=>"parametrizacion/mipg/entidad",
 					],
 					[
 						"llave"=>"opciones.legacy.441",
@@ -4715,7 +4715,7 @@
 						"comando"=>"MAF",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"mipg-dependencias_buscar",
+						"ruta"=>"parametrizacion/mipg/dependencias/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.442",
@@ -4723,7 +4723,7 @@
 						"comando"=>"MAG",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"mipg-cargosAdmBuscar",
+						"ruta"=>"parametrizacion/mipg/cargos-administrativos/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.443",
@@ -4731,7 +4731,7 @@
 						"comando"=>"MAH",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"mipg-asignarCargosBuscar",
+						"ruta"=>"parametrizacion/mipg/asignacion-cargos/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.444",
@@ -4739,7 +4739,7 @@
 						"comando"=>"MAD",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"meci-buscaanexos",
+						"ruta"=>"parametrizacion/mipg/archivo-anexo/buscar",
 					],
 					
 					[
@@ -4812,7 +4812,7 @@
 						"comando"=>"MAA",
 						"orden"=>14,
 						"estado"=>1,
-						"ruta"=>"mipg-areas_buscar",
+						"ruta"=>"parametrizacion/mipg/areas/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.454",
@@ -4836,7 +4836,7 @@
 						"comando"=>"EAC",
 						"orden"=>17,
 						"estado"=>1,
-						"ruta"=>"plan-tipotareabuscar",
+						"ruta"=>"parametrizacion/mipg/tipos-tarea/buscar",
 					],	
 					[
 						"llave"=>"opciones.legacy.457",
@@ -4983,7 +4983,7 @@
 						"comando"=>"EAH",
 						"orden"=>17,
 						"estado"=>0,
-						"ruta"=>"plan-tipotareabuscar",
+						"ruta"=>"parametrizacion/mipg/tipos-tarea/buscar",
 					],
 
 				]
