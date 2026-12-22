@@ -15,6 +15,8 @@ final class IdentityConfigTest extends TestCase
     protected function tearDown(): void
     {
         self::unsetIdentityMode();
+        putenv('IDENTITY_ISSUER');
+        unset($_SERVER['IDENTITY_ISSUER'], $_ENV['IDENTITY_ISSUER']);
     }
 
     /**
@@ -50,6 +52,29 @@ final class IdentityConfigTest extends TestCase
 
         putenv('IDENTITY_MODE=idp');
         $this->assertSame(IdentityMode::Idp, IdentityConfig::mode());
+    }
+
+    public function test_only_legacy_mode_accepts_password_logins(): void
+    {
+        self::unsetIdentityMode();
+        $this->assertTrue(IdentityConfig::acceptsPasswordLogin());
+
+        putenv('IDENTITY_MODE=legacy');
+        $this->assertTrue(IdentityConfig::acceptsPasswordLogin());
+
+        putenv('IDENTITY_MODE=idp');
+        $this->assertFalse(IdentityConfig::acceptsPasswordLogin());
+    }
+
+    public function test_the_forgot_password_page_is_on_the_issuer(): void
+    {
+        $this->assertNull(IdentityConfig::forgotPasswordUrl());
+
+        putenv('IDENTITY_ISSUER=https://accounts.ideal-10.com/');
+        $this->assertSame('https://accounts.ideal-10.com/password/forgot', IdentityConfig::forgotPasswordUrl());
+
+        putenv('IDENTITY_ISSUER=https://ideal-10.com/cuentas');
+        $this->assertSame('https://ideal-10.com/cuentas/password/forgot', IdentityConfig::forgotPasswordUrl());
     }
 
     /**

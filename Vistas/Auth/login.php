@@ -1,4 +1,12 @@
-<?php headerAdmin($data); ?>
+<?php
+// IDENTITY_MODE=idp: no username and password form, only sign-in through AMS.
+if (!empty($data['identity_provider'])) {
+    require __DIR__.'/login-idp.php';
+
+    return;
+}
+headerAdmin($data);
+?>
 
 <div class="login-body d-flex flex-wrap">
     <div class="bg-primary h-100 w-40 position-relative overflow-hidden">
@@ -26,12 +34,6 @@
                 <div class=" w-60">
                     <?php if (!empty($data['identity_error'])): ?>
                         <p class="text-danger fw-bold text-center"><?= htmlspecialchars((string) $data['identity_error'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-                    <?php if (!empty($data['identity_provider'])): ?>
-                        <div class="form-control fw-bold mb-3">
-                            <a class="mt-2 btn btn-primary w-100 d-block text-center" href="<?= URL ?>/identity/login">Ingresar con IDEAL.10</a>
-                        </div>
-                        <p class="text-center mb-2" style="font-size:12px">o con su usuario y contraseña de Financiero</p>
                     <?php endif; ?>
                     <div class="form-control">
                         <label class="form-label m-0" for="">Nombre de usuario</label>
