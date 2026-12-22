@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\RetencionPago;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 
 /**
  * The lookups of the withholding screens, read as
@@ -57,13 +58,10 @@ final class RetencionPagoCatalog
      */
     public function sections(): array
     {
-        return array_map(fn (object $row): array => [
-            'code' => (string) $row->id_seccion_presupuestal,
-            'name' => (string) $row->nombre,
-        ], $this->db->table('pptoseccion_presupuestal')
-            ->select('id_seccion_presupuestal', 'nombre')
-            ->where('estado', 'S')
-            ->get()->all());
+        return array_map(
+            fn (array $dependencia): array => ['code' => $dependencia['codigo'], 'name' => $dependencia['nombre']],
+            (new CatalogoDependencias($this->db))->activasPorCreacion(),
+        );
     }
 
     /**

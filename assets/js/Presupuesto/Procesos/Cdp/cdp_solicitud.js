@@ -28,9 +28,17 @@ const conMiles = (valor) => {
     return decimales.length ? miles + "." + decimales.join("") : miles;
 };
 
+/** El nombre corto de cada movimiento, qué hace y la ayuda de arriba. */
+const MOVIMIENTOS = {
+    201: { nombre: "Crear", detalle: "Certificar una solicitud de CDP", ayuda: "Escoja la solicitud y revise la fecha, quién solicita y el objeto. Sus rubros se certifican tal como se solicitaron. El número del CDP se asigna al guardar." },
+    401: { nombre: "Reversar todo", detalle: "Quitar el saldo de un CDP", ayuda: "Escoja la fecha y el CDP. Cada rubro trae todo su saldo para reversar; revíselo antes de guardar." },
+    402: { nombre: "Reversar una parte", detalle: "Quitar un valor a cada rubro", ayuda: "Escoja la fecha y el CDP, y escriba cuánto se reversa de cada rubro, sin pasar de su saldo." },
+};
+
 const app = {
     data() {
         return {
+            descripciones: MOVIMIENTOS,
             isLoading: false,
             arrTiposMovimiento: [],
             strTipoMovimiento: "",
@@ -62,6 +70,36 @@ const app = {
         /** Whether the user has written something that leaving the page would lose. */
         hayCambios() {
             return this.objSolicitud !== null || this.strSolicita.trim() !== "" || this.strObjeto.trim() !== "" || this.objCdp !== null || this.strDescripcion.trim() !== "";
+        },
+        esCreacion() {
+            return this.strTipoMovimiento === "201";
+        },
+        esReversion() {
+            return this.strTipoMovimiento === "401" || this.strTipoMovimiento === "402";
+        },
+        ayudaMovimiento() {
+            return MOVIMIENTOS[this.strTipoMovimiento]?.ayuda ?? "";
+        },
+        /** Lo mismo que save() exige, para que el resumen muestre qué falta. */
+        requisitos() {
+            if (this.esReversion) {
+                return [
+                    { nombre: "Fecha y CDP que se reversa", listo: this.strFechaReversion !== "" && this.objCdp !== null },
+                    { nombre: "Descripción", listo: this.strDescripcion.trim() !== "" },
+                ];
+            }
+            return [
+                { nombre: "Solicitud de CDP con sus rubros", listo: this.objSolicitud !== null && this.arrLineas.length > 0 },
+                { nombre: "Fecha igual o posterior a la de la solicitud", listo: this.strFecha !== "" && this.objSolicitud !== null && this.strFecha >= this.objSolicitud.requestDate },
+                { nombre: "Objeto", listo: this.strObjeto.trim() !== "" },
+            ];
+        },
+        /** Si alguna línea es de inversión: solo entonces se muestra la columna del programático. */
+        hayProgramatico() {
+            return this.arrLineas.some((linea) => linea.program !== "");
+        },
+        saldoCdp() {
+            return this.arrLineasReversion.reduce((total, linea) => total + Number(linea.balance), 0);
         },
         vigencia() {
             return this.strFecha.slice(0, 4);
@@ -162,6 +200,7 @@ const app = {
             this.strModal = "solicitud";
             this.strBuscarSolicitud = "";
             this.arrSolicitudes = [];
+            this.$nextTick(() => this.$refs.buscarSolicitud?.focus());
             this.isLoading = true;
             const objData = await this.post(urlBase + "solicitudes");
             this.isLoading = false;
@@ -206,6 +245,7 @@ const app = {
             }
             this.strModal = "cdp";
             this.strBuscarModal = "";
+            this.$nextTick(() => this.$refs.buscarCdp?.focus());
             this.buscarCdps();
         },
 
@@ -259,7 +299,7 @@ const app = {
         // ---------- Guardar ----------
 
         async save() {
-            const esCreacion = this.strTipoMovimiento === "201";
+            const esCreacion = this.esCreacion;
             if (this.strTipoMovimiento === "") {
                 this.alerta("No tiene permiso para ningún movimiento de CDP.", "warning");
                 return;

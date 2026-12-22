@@ -113,7 +113,9 @@ final class DistribucionConpesRecorderTest extends TestCase
         $this->assertSame([['N']], $this->rows($con, 'SELECT estado FROM presuconpes'));
         $this->assertSame([['2']], $this->rows($con, 'SELECT COUNT(*) FROM presuconpes_det'));
         $this->assertSame([['0']], $this->rows($con, 'SELECT estado FROM comprobante_cab'));
-        $this->assertStringContainsString('REGISTRADO DOS VECES', $this->rows($con, "SELECT detalle FROM auditoria WHERE accion = 'anular'")[0][0]);
+        $annulment = $this->rows($con, "SELECT detalle FROM auditoria WHERE accion = 'anular'")[0][0];
+        $this->assertStringContainsString('REGISTRADO DOS VECES', $annulment);
+        $this->assertStringContainsString('Activo → Anulado', $annulment);
 
         $this->assertRefusedAction(fn () => $this->recorder($con)->annul($number, 'OTRA VEZ ANULADO', $this->guard($con), $this->audit()), DistribucionConpesRecorder::NOT_ACTIVE);
         $this->assertRefusedAction(fn () => $this->recorder($con)->update($number, $this->newDocument(), $this->guard($con), $this->audit()), DistribucionConpesRecorder::NOT_ACTIVE);

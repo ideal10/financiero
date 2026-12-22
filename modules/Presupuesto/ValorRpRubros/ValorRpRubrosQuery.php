@@ -6,6 +6,8 @@ namespace Modules\Presupuesto\ValorRpRubros;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
+use Modules\Presupuesto\Modificaciones\LineaModificacion;
 
 /**
  * Lee el valor de cada RP por rubro. Reemplaza la consulta de
@@ -18,13 +20,16 @@ use Illuminate\Database\Query\Builder;
  *   valor que tiene hoy el RP. El reporte de compromisos solo resta las del
  *   rango;
  * - un RP reversado del todo sale en cero;
- * - el rubro de una cuenta 2.3 es "indicador - BPIN - fuente - dependencia -
- *   vigencia - medio de pago"; el de las demás, solo la cuenta;
+ * - el nombre de una cuenta 2.3 es "indicador - proyecto - fuente - vigencia
+ *   del gasto"; el de las demás, el de la cuenta;
  * - el nombre del proyecto es el de la vigencia del RP;
  * - una cuenta grabada con un espacio al final es la misma cuenta.
  *
  * Diferencias deliberadas (cada una con su prueba; ver
  * docs/es/presupuesto/valor-rp-rubros.md):
+ * - el rubro se escribe según la configuración de rubros, como en los demás
+ *   reportes, sin la meta porque una fila puede juntar varias; la legacy ponía
+ *   todas las partes en las cuentas 2.3 y solo la cuenta en lo demás;
  * - la vigencia identifica al RP: en un rango de varios años la legacy juntaba
  *   los RP del mismo número;
  * - una cuenta que ya no está en la última versión del catálogo lleva el
@@ -57,15 +62,14 @@ final readonly class ValorRpRubrosQuery
             $proyectos[$proyecto->vigencia.'|'.$proyecto->codigo] ??= (string) $proyecto->nombre;
         }
 
+        $catalogo = new CatalogoRubros($this->db);
         $filas = [];
         foreach ($lineas as $linea) {
             $rp = $rps[$linea->vigencia.'|'.$linea->consvigencia];
             $fuente = (string) ($fuentes[$linea->fuente] ?? '');
             $esInversion = str_starts_with((string) $linea->cuenta, '2.3');
             $filas[] = new FilaValorRp(
-                $esInversion
-                    ? implode(' - ', [$linea->indicador_producto, $linea->bpim, $linea->fuente, $linea->seccion_presupuestal, $linea->codigo_vigenciag, $linea->medio_pago])
-                    : (string) $linea->cuenta,
+                $catalogo->describir(self::rubro($linea), metaDelProyecto: false)->nombre('rubro'),
                 $esInversion
                     ? implode(' - ', [$indicadores[$linea->indicador_producto] ?? '', $proyectos[$linea->vigencia.'|'.$linea->bpim] ?? '', $fuente, $vigencias[$linea->codigo_vigenciag] ?? ''])
                     : ($cuentas[$linea->cuenta] ?? ''),
@@ -83,6 +87,11 @@ final readonly class ValorRpRubrosQuery
         }
 
         return new ValorRpRubros($filtros, $filas);
+    }
+
+    private static function rubro(object $linea): LineaModificacion
+    {
+        return new LineaModificacion('', LineaModificacion::GASTO, '', $linea->seccion_presupuestal, $linea->codigo_vigenciag, $linea->medio_pago, $linea->cuenta, $linea->fuente, $linea->bpim, $linea->indicador_producto, '', 0.0);
     }
 
     /**

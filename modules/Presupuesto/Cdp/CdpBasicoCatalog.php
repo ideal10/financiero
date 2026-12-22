@@ -6,6 +6,7 @@ namespace Modules\Presupuesto\Cdp;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 
 /**
  * The lookups of the CDP básico screen, ported from the actions of
@@ -50,13 +51,10 @@ final readonly class CdpBasicoCatalog
      */
     public function budgetSections(): array
     {
-        return $this->db->table('pptoseccion_presupuestal')
-            ->select('id_seccion_presupuestal', 'nombre')
-            ->where('estado', 'S')
-            ->groupBy('id_seccion_presupuestal')
-            ->get()
-            ->map(fn ($row): array => ['code' => str_pad((string) $row->id_seccion_presupuestal, 2, '0', STR_PAD_LEFT), 'name' => (string) $row->nombre])
-            ->values()->all();
+        return array_map(
+            fn (array $dependencia): array => ['code' => str_pad($dependencia['codigo'], 2, '0', STR_PAD_LEFT), 'name' => $dependencia['nombre']],
+            (new CatalogoDependencias($this->db))->activas(),
+        );
     }
 
     /**

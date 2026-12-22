@@ -312,7 +312,7 @@ class RecaudosModel extends Mysql {
                     COALESCE(f.nombre,'') as nombre_fuente,
                     COALESCE(i.nombre,'') as nombre_ingreso
                     FROM {$arrComprobante['liquidacion_detalle']} det
-                    LEFT JOIN pptoseccion_presupuestal cc ON det.cc = cc.id_seccion_presupuestal
+                    LEFT JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." cc ON det.cc = cc.id_seccion_presupuestal
                     LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                     LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
                     WHERE det.id_recaudo = $id";
@@ -463,7 +463,7 @@ class RecaudosModel extends Mysql {
             COALESCE(f.nombre,'') as nombre_fuente,
             COALESCE(i.nombre,'') as nombre_ingreso
             FROM {$arrComprobante['liquidacion_detalle']} det
-            LEFT JOIN pptoseccion_presupuestal cc ON det.cc = cc.id_seccion_presupuestal
+            LEFT JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." cc ON det.cc = cc.id_seccion_presupuestal
             LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
             INNER JOIN tesoingresos i ON det.ingreso = i.codigo
             WHERE id_recaudo = ?";

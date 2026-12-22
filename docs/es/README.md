@@ -121,8 +121,8 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 
 ### Presupuesto
 
-[cdp-basico.md](presupuesto/cdp-basico.md), [cdp-solicitud.md](presupuesto/cdp-solicitud.md), [cdp-ver.md](presupuesto/cdp-ver.md), [cdp-buscar.md](presupuesto/cdp-buscar.md),
-[rp-basico.md](presupuesto/rp-basico.md), [rp-ver.md](presupuesto/rp-ver.md),
+[cdp-basico.md](presupuesto/cdp-basico.md), [cdp-solicitud.md](presupuesto/cdp-solicitud.md), [cdp-nomina.md](presupuesto/cdp-nomina.md), [cdp-ver.md](presupuesto/cdp-ver.md), [cdp-buscar.md](presupuesto/cdp-buscar.md),
+[rp-basico.md](presupuesto/rp-basico.md), [rp-nomina.md](presupuesto/rp-nomina.md), [rp-ver.md](presupuesto/rp-ver.md),
 [rp-buscar.md](presupuesto/rp-buscar.md), [solicitud-cdp.md](presupuesto/solicitud-cdp.md),
 [registro-contrato.md](presupuesto/registro-contrato.md), [acto-administrativo.md](presupuesto/acto-administrativo.md),
 [modificacion-presupuestal.md](presupuesto/modificacion-presupuestal.md), [creacion-rubros.md](presupuesto/creacion-rubros.md),
@@ -141,6 +141,10 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [auxiliar-comprobantes.md](presupuesto/auxiliar-comprobantes.md),
 [consolidado-rp.md](presupuesto/consolidado-rp.md),
 [consolidado-cdp.md](presupuesto/consolidado-cdp.md),
+[saldos-rp.md](presupuesto/saldos-rp.md), [parametros-rubro.md](presupuesto/parametros-rubro.md),
+[dependencias.md](presupuesto/dependencias.md),
+[secciones-presupuestales.md](presupuesto/secciones-presupuestales.md),
+[vigencia-regalias.md](presupuesto/vigencia-regalias.md),
 [reporte-pac.md](presupuesto/reporte-pac.md),
 [reporte-fuentes.md](presupuesto/reporte-fuentes.md),
 [constitucion-cierre.md](presupuesto/constitucion-cierre.md),

@@ -1,32 +1,32 @@
 <?php headerAdmin($data); ?>
     <div class="formulario-fila">
         <div class="form-control campo-sm">
-            <label class="form-label">Documento:</label>
-            <input type="search" v-model="objBuscar.numero" inputmode="numeric" @keyup.enter="getBusqueda(1)">
+            <label class="form-label" for="buscar-numero">Documento:</label>
+            <input id="buscar-numero" type="search" v-model="objBuscar.numero" inputmode="numeric" @keyup.enter="getBusqueda(1)">
         </div>
         <div class="form-control campo-xl">
-            <label class="form-label">Detalle:</label>
-            <input type="search" v-model="objBuscar.texto" placeholder="Parte del detalle" @keyup.enter="getBusqueda(1)">
+            <label class="form-label" for="buscar-texto">Detalle:</label>
+            <input id="buscar-texto" type="search" v-model="objBuscar.texto" placeholder="Parte del detalle" @keyup.enter="getBusqueda(1)">
         </div>
         <div class="form-control campo-md">
-            <label class="form-label">Fecha inicial:</label>
-            <input type="date" v-model="objBuscar.fecha_inicial" @change="getBusqueda(1)">
+            <label class="form-label" for="buscar-desde">Fecha inicial:</label>
+            <input id="buscar-desde" type="date" v-model="objBuscar.fecha_inicial" @change="getBusqueda(1)">
         </div>
         <div class="form-control campo-md">
-            <label class="form-label">Fecha final:</label>
-            <input type="date" v-model="objBuscar.fecha_final" @change="getBusqueda(1)">
+            <label class="form-label" for="buscar-hasta">Fecha final:</label>
+            <input id="buscar-hasta" type="date" v-model="objBuscar.fecha_final" @change="getBusqueda(1)">
         </div>
         <div class="form-control campo-sm">
-            <label class="form-label">Estado:</label>
-            <select v-model="objBuscar.estado" @change="getBusqueda(1)">
+            <label class="form-label" for="buscar-estado">Estado:</label>
+            <select id="buscar-estado" v-model="objBuscar.estado" @change="getBusqueda(1)">
                 <option value="">Todos</option>
                 <option value="S">Activo</option>
                 <option value="N">Anulado</option>
             </select>
         </div>
         <div class="form-control campo-sm">
-            <label class="form-label">Por página:</label>
-            <select v-model="strPorPagina" @change="getBusqueda(1)">
+            <label class="form-label" for="buscar-pagina">Por página:</label>
+            <select id="buscar-pagina" v-model="strPorPagina" @change="getBusqueda(1)">
                 <option v-for="tamano in [25, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
                 <option value="0">Todos</option>
             </select>
@@ -38,7 +38,7 @@
 
     <h2 class="titulos m-0 mt-2">Resultados: {{ intTotal }}</h2>
     <p class="nota-ayuda">Para editar, anular o imprimir un documento CONPES, ábralo con doble clic y hágalo desde su vista.</p>
-    <div class="table-responsive" style="height: 55vh;">
+    <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">

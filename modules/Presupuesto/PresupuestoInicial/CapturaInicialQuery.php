@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\PresupuestoInicial;
 
 use Illuminate\Database\Connection;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\LineaModificacion;
 use Modules\Presupuesto\SeleccionCuentas\CatalogoPresupuestal;
@@ -54,8 +55,7 @@ final class CapturaInicialQuery
     public function datosIniciales(): array
     {
         return [
-            'dependencias' => self::pares($this->db->table('pptoseccion_presupuestal')->where('estado', 'S')->orderBy('id')
-                ->get(['id_seccion_presupuestal AS codigo', 'nombre'])->all()),
+            'dependencias' => (new CatalogoDependencias($this->db))->activasPorCreacion(),
             'vigencias' => $this->vigencias(),
             'vigencias_gasto' => self::pares($this->db->table('ccpet_vigenciadelgasto')->orderBy('id')->get(['codigo', 'nombre'])->all()),
         ];

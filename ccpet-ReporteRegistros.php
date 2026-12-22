@@ -160,11 +160,11 @@ titlepag();
             <table>
                 <!-- <tr>
 						<td colspan="3" class="cinta">
-							<img src="imagenes/add.png" onClick="location.href='ccp-buscarContratos.php'" class="mgbt" title="Nuevo">
+							<img src="imagenes/add.png" onClick="location.href='ccpet-ReporteRegistros.php'" class="mgbt" title="Nuevo">
 							<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 							<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
 							<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                            <img src="imagenes/excel.png" title="Excel" @click="downloadExl" class="mgbt">
+                            <img src="imagenes/excel.png" title="Excel" class="mgbt">
                             <img src="imagenes/iratras.png" onClick="mypop=window.open('ccp-ejecucionpresupuestal.php','',''); mypop.focus();" title="Atr&aacute;s" class="mgbt">
 						</td>
 					</tr> -->
@@ -173,7 +173,7 @@ titlepag();
 
         <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
         	<div class="d-flex">
-            <button type="button" onclick="window.location.href='ccp-buscarContratos.php'"
+            <button type="button" onclick="window.location.href='ccpet-ReporteRegistros.php'"
                 class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                 <span>Nuevo</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">

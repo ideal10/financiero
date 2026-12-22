@@ -29,7 +29,7 @@
             return $request;
         }
         public function selectDependencias(){
-            $sql = "SELECT nombre,id_seccion_presupuestal as codigo FROM pptoseccion_presupuestal WHERE estado = 'S'";
+            $sql = "SELECT nombre,id_seccion_presupuestal as codigo FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }

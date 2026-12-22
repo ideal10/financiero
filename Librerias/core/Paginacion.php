@@ -437,7 +437,7 @@
             INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
             INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
             INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+            INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." secp ON secp.id_seccion_presupuestal = cp.idunidadej
             WHERE cp.estado = 'S' AND cp.vigencia =$intVigencia AND pro.sector LIKE '$strSector%'
             AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
             AND pro.indicador LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
@@ -1258,7 +1258,7 @@
         cpp.metas as meta
         FROM ccpproyectospresupuesto cp
         INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-        INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+        INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." secp ON secp.id_seccion_presupuestal = cp.idunidadej
         WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%') 
         AND cp.vigencia = $intVigencia $strSector $strPrograma $strProducto
         ORDER BY cpp.id DESC $limit";
@@ -1266,7 +1266,7 @@
         $sqlTotal = "SELECT DISTINCT count(*) as total
         FROM ccpproyectospresupuesto cp
         INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-        INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+        INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." secp ON secp.id_seccion_presupuestal = cp.idunidadej
         WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%') 
         AND cp.vigencia =$intVigencia $strSector $strPrograma $strProducto";
 

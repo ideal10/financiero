@@ -3933,14 +3933,14 @@
 						"llave"=>"secciones.legacy.12",
 						"nombre"=>"Gastos de inversion",
 						"orden"=>4,
-						"estado"=>1,
+						"estado"=>0,
 						"opciones"=>[
 							[
 								"llave"=>"opciones.legacy.368",
 								"nombre"=>"Por Sector",
 								"comando"=>"PRGA",
 								"orden"=>1,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"ccp-reportegastosinversionsector",
 							],
 							[
@@ -3948,7 +3948,7 @@
 								"nombre"=>"Reporte inversion por codigo indicador y meta PDM",
 								"comando"=>"PRGB",
 								"orden"=>2,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"ccp-reportegastosinversionprogramatico",
 							],
 						],
@@ -3996,7 +3996,7 @@
 								"nombre"=>"Reportes Registros Presupuestales - Contratos",
 								"comando"=>"PROE",
 								"orden"=>5,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"ccp-buscarContratos",
 							],
 							[
@@ -4005,7 +4005,7 @@
 								"comando"=>"PROF",
 								"orden"=>6,
 								"estado"=>1,
-								"ruta"=>"ccp-saldosrp",
+								"ruta"=>"presupuesto/reportes/otros/saldos-rp",
 							],
 							[
 								"llave"=>"opciones.legacy.376",
@@ -5015,7 +5015,7 @@
 						"nombre"=>"Orden presupuestal",
 						"comando"=>"PAG",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-ordenpresupuestal",
 					],
 					[
@@ -5024,14 +5024,14 @@
 						"comando"=>"PAH",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"parametrizacion/presupuesto/parametros/menu",
+						"ruta"=>"parametrizacion/presupuesto/parametros/rubro",
 					],
 					[
 						"llave"=>"opciones.legacy.477",
 						"nombre"=>"Datos Básicos",
 						"comando"=>"PAA",
 						"orden"=>5,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"presu-datosbasicos",
 					],
 					[
@@ -5040,14 +5040,14 @@
 						"comando"=>"PAE",
 						"orden"=>6,
 						"estado"=>1,
-						"ruta"=>"ccp-vigencia",
+						"ruta"=>"parametrizacion/presupuesto/vigencia-regalias",
 					],
 					[
 						"llave"=>"opciones.legacy.479",
 						"nombre"=>"Unidad Ejecutora",
 						"comando"=>"PAC",
 						"orden"=>7,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-buscauniejecutora",
 					],
 					[
@@ -5055,7 +5055,7 @@
 						"nombre"=>"Tipo Movimiento",
 						"comando"=>"PAB",
 						"orden"=>8,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-tipomovdocumentosbuscar",
 					],
 					[

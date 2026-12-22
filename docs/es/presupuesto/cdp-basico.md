@@ -206,7 +206,7 @@ cuáles corregir.
    CDP guardados a la vez podían quedar con el mismo número. Si dos usuarios
    guardan a la vez, el segundo espera al primero y después valida la fecha y
    los saldos con ese CDP ya guardado. Las páginas legacy que aún crean CDP
-   (`ccp-cdp.php`, CDP de nómina) leen el máximo sin bloqueo: mientras un
+   (`ccp-cdp.php`, `ccp-cdpnomina2022.php`) leen el máximo sin bloqueo: mientras un
    guardado de aquí está abierto, sus inserciones esperan, pero entre ellas
    todavía pueden chocar.
 3. **Guardar exige el permiso `w`.** La página legacy guardaba con `r`.

@@ -285,7 +285,7 @@
 
     if($action == 'secpresu'){
         $Secpre = [];
-        $sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id_seccion_presupuestal ASC";
+        $sqlr = "SELECT id_seccion_presupuestal, nombre FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE estado = 'S' ORDER BY id_seccion_presupuestal ASC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($Secpre, $row);

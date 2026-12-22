@@ -556,7 +556,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();">
 									<option value=''>....</option>
 									<?php
-									$sql = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '" . $_POST['uniejecutora'] . "' ORDER BY id_seccion_presupuestal ASC";
+									$sql = "SELECT id_seccion_presupuestal, nombre FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE id_unidad_ejecutora = '" . $_POST['uniejecutora'] . "' ORDER BY id_seccion_presupuestal ASC";
 									$res = mysqli_query($linkbd, $sql);
 									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										if ($row[0] == $_POST['secpresupuestal']) {
@@ -600,7 +600,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									$sqlr = "
 											SELECT T1.id_cc, T1.nombre FROM centrocosto AS T1 
 											INNER JOIN centrocostos_seccionpresupuestal AS T2 ON T1.id_cc = T2.id_cc
-											INNER JOIN pptoseccion_presupuestal AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
+											INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
 											WHERE T1.estado = 'S' AND T3.id_seccion_presupuestal = '" . $_POST['secpresupuestal'] . "' ORDER BY CONVERT(T1.id_cc, SIGNED INTEGER)";
 									$resp = mysqli_query($linkbd, $sqlr);
 									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {

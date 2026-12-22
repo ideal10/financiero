@@ -53,14 +53,28 @@ final class ValorRpRubrosQueryTest extends TestCase
     {
         $reporte = $this->reporte();
 
-        $this->assertSame(['2025/1 2.1.1.01 950', '2025/1 2.1.1.02 300', '2025/2 2.1.1.01 600', '2025/3 1702001000 - B1 - 1.2.1 - 16 - 1 - CSF 800'], self::filas($reporte));
+        $this->assertSame(['2025/1 2.1.1.01-1.2.1 950', '2025/1 2.1.1.02-1.2.1 300', '2025/2 2.1.1.01-1.2.1 600', '2025/3 17.02.1100.001.000-B1-1.2.1 800'], self::filas($reporte));
         $this->assertSame([2650.0, 3], [$reporte->total(), $reporte->cantidadRp()]);
+    }
+
+    /**
+     * El rubro sigue la configuración de rubros, sin la meta aunque la
+     * entidad la maneje: una fila puede juntar varias.
+     */
+    public function test_el_rubro_se_escribe_segun_la_configuracion(): void
+    {
+        $this->configurarRubros();
+
+        $this->assertSame(
+            ['2025/1 2.1.1.01-16 950', '2025/1 2.1.1.02-160 300', '2025/2 2.1.1.01-16 600', '2025/3 B1-1.2.1-16-1-CSF 800'],
+            self::filas($this->reporte()),
+        );
     }
 
     /** La reversión es de junio: resta aunque el rango termine en febrero. */
     public function test_resta_las_reversiones_posteriores_al_rango(): void
     {
-        $this->assertSame(['2025/1 2.1.1.01 950', '2025/1 2.1.1.02 300'], self::filas($this->reporte(final: '2025-02-28')));
+        $this->assertSame(['2025/1 2.1.1.01-1.2.1 950', '2025/1 2.1.1.02-1.2.1 300'], self::filas($this->reporte(final: '2025-02-28')));
     }
 
     public function test_el_cpc_no_separa_filas_y_un_rp_reversado_del_todo_sale_en_cero(): void
@@ -69,7 +83,7 @@ final class ValorRpRubrosQueryTest extends TestCase
             'fuente' => '1.2.1', 'seccion_presupuestal' => '16', 'codigo_vigenciag' => '1', 'medio_pago' => 'CSF'];
         $this->db->table('ccpetrp_detalle')->insert([$linea(2, '2.1.1.02', 10, '01', '201'), $linea(2, '2.1.1.02', 20, '02', '201'), $linea(2, '2.1.1.02', 30, '01', '401')]);
 
-        $this->assertContains('2025/2 2.1.1.02 0', self::filas($this->reporte()));
+        $this->assertContains('2025/2 2.1.1.02-1.2.1 0', self::filas($this->reporte()));
     }
 
     public function test_los_rp_del_mismo_numero_de_dos_anios_no_se_juntan(): void
@@ -77,9 +91,9 @@ final class ValorRpRubrosQueryTest extends TestCase
         $filas = self::filas($this->reporte('', ''));
 
         $this->assertCount(5, $filas);
-        $this->assertContains('2025/1 2.1.1.01 950', $filas);
-        $this->assertContains('2026/1 2.1.1.01 90', $filas);
-        $this->assertSame(['2026/1 2.1.1.01 90'], self::filas($this->reporte('2026-01-01', '')));
+        $this->assertContains('2025/1 2.1.1.01-1.2.1 950', $filas);
+        $this->assertContains('2026/1 2.1.1.01-1.2.1 90', $filas);
+        $this->assertSame(['2026/1 2.1.1.01-1.2.1 90'], self::filas($this->reporte('2026-01-01', '')));
     }
 
     public function test_los_datos_del_rp_y_los_nombres(): void
@@ -87,7 +101,7 @@ final class ValorRpRubrosQueryTest extends TestCase
         $filas = $this->reporte()->filas;
 
         $this->assertSame([
-            'fecha' => '01/02/2025', 'rubro' => '2.1.1.01', 'nombreRubro' => 'Sueldo', 'fuente' => '1.2.1', 'nombreFuente' => 'ICLD', 'rp' => '1', 'vigencia' => '2025', 'cdp' => '11',
+            'fecha' => '01/02/2025', 'rubro' => '2.1.1.01-1.2.1', 'nombreRubro' => 'Sueldo', 'fuente' => '1.2.1', 'nombreFuente' => 'ICLD', 'rp' => '1', 'vigencia' => '2025', 'cdp' => '11',
             'tercero' => '123 - JUAN PEREZ', 'contrato' => 'C-1', 'objeto' => 'Objeto 1', 'valor' => 950.0,
         ], $filas[0]->toArray());
         $this->assertSame('999 - ', $filas[2]->tercero);
@@ -99,7 +113,7 @@ final class ValorRpRubrosQueryTest extends TestCase
         $this->db->table('ccpetrp_detalle')->where(['cuenta' => '2.1.1.01', 'tipo_mov' => '201'])->update(['cuenta' => '2.1.1.01 ']);
         $fila = $this->reporte()->filas[0];
 
-        $this->assertSame(['2.1.1.01', 'Sueldo', 950.0], [$fila->rubro, $fila->nombreRubro, $fila->valor]);
+        $this->assertSame(['2.1.1.01-1.2.1', 'Sueldo', 950.0], [$fila->rubro, $fila->nombreRubro, $fila->valor]);
     }
 
     public function test_el_nombre_de_la_cuenta_es_el_de_su_ultima_version(): void

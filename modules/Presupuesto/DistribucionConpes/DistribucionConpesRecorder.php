@@ -146,6 +146,7 @@ final class DistribucionConpesRecorder
                 'Documento' => (string) $number,
                 'Fecha' => (string) $stored['fecha'],
                 'Detalle' => (string) $stored['nombre_conpes'],
+                'Estado' => 'Activo → Anulado',
                 'Razón' => $reason,
             ]));
         });

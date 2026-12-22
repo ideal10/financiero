@@ -165,7 +165,7 @@ trait EjecucionDependenciaDatabase
         ];
         foreach ([
             'CREATE TABLE admbloqueoanio (anio VARCHAR(4), bloqueado VARCHAR(1))',
-            'CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1))',
+            'CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1), vigencia INT NOT NULL DEFAULT 2026)',
             "CREATE TABLE cuentasccpet (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(100) NOT NULL, nombre VARCHAR(600) NOT NULL, tipo VARCHAR(1) NOT NULL,
                 version INT NOT NULL, codigo_auxiliar VARCHAR(100) NULL, nombre_auxiliar VARCHAR(1000) NULL, dependencia VARCHAR(5) NULL)",
             'CREATE TABLE cuentasingresosccpet (codigo VARCHAR(50), codigo_auxiliar VARCHAR(20), nombre VARCHAR(200), nombre_auxiliar VARCHAR(200), dependencia VARCHAR(5), tipo VARCHAR(1))',

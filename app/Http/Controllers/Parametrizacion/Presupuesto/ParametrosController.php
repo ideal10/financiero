@@ -1,133 +1,125 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Presupuesto;
 
+use App\Audit\AuditContext;
+use App\Database;
 use App\Http\Controllers\Controller;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Presupuesto\ParametrosRubro\InvalidParametrosRubro;
+use Modules\Presupuesto\ParametrosRubro\ParametrosRubro;
+use Modules\Presupuesto\ParametrosRubro\ParametrosRubroRepository;
+use Throwable;
 
+/**
+ * Parametrización > Presupuesto > Parámetros: la configuración de rubros. La
+ * opción abre esta pantalla; antes pasaba por un menú de una sola entrada. La
+ * lógica está en Modules\Presupuesto\ParametrosRubro (ver
+ * docs/es/presupuesto/parametros-rubro.md). Permisos: r para abrir, w o u
+ * para guardar, como la legacy.
+ */
 class ParametrosController extends Controller
 {
+    /** La opción del menú, que lleva los permisos. */
+    private const string OPTION = 'parametrizacion/presupuesto/parametros/rubro';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:parametrizacion/presupuesto/parametros/menu');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
+        $this->middleware('menu:parametrizacion/presupuesto/parametros/rubro');
+        if (! isset($_SESSION['login'])) {
+            header('location: '.URL);
             die();
         }
     }
 
-    public function menu()
+    public function rubro(): void
     {
-        if (checkPermiso("r", 'parametrizacion/presupuesto/parametros/menu')) {
-            $data['botones'] = [
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/parametros/menu"],
-            ];
-            $data['titulo_pagina'] = "Parámetros";
-            $data['nombre_tipo_pagina'] = "menú";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Presupuesto/parametros.js";
-            $this->view->getView($this, "Parametrizacion/Presupuesto/Parametros/parametros-menu", $data, true);
-        } else {
-            header("location: ".URL);
+        if (! checkPermiso('r', self::OPTION)) {
+            header('location: '.URL);
             die();
         }
+
+        $data['editable'] = $this->canSave();
+        $data['botones'] = [
+            'guardar' => ['mostrar' => $data['editable'], 'funcion' => 'save()'],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/parametrizacion'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/'.self::OPTION],
+        ];
+        $data['titulo_pagina'] = 'Parámetros';
+        $data['nombre_tipo_pagina'] = 'Configuración de rubros';
+        $data['tipo_pagina'] = 1;
+        $data['cargando'] = true;
+        $data['vue'] = true;
+        $data['js'] = 'Parametrizacion/Presupuesto/parametros_rubro.js';
+        $this->view->getView($this, 'Parametrizacion/Presupuesto/Parametros/parametros-rubro', $data, true);
     }
 
-    public function rubro()
+    /** POST: la configuración que rige. */
+    public function getDatos(): void
     {
-        if (checkPermiso("r", 'parametrizacion/presupuesto/parametros/menu')) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w") || checkPermiso("u"),"funcion" => "save()"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/parametros/rubro"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/parametros/menu"],
-            ];
-            $data['titulo_pagina'] = "Parámetros";
-            $data['nombre_tipo_pagina'] = "Configuración de rubros";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Presupuesto/parametros.js";
-            $this->view->getView($this, "Parametrizacion/Presupuesto/Parametros/parametros-rubro", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        if (! checkPermiso('r', self::OPTION)) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
         }
+
+        $this->respond(['status' => true, 'data' => $this->repository()->leer()->toArray()]);
     }
 
-    public function guardar()
+    /** POST usa_meta y clases[clase][parte], cada uno 0 o 1. */
+    public function guardar(): void
     {
-        if (checkPermiso("w", 'parametrizacion/presupuesto/parametros/menu') || checkPermiso("u", 'parametrizacion/presupuesto/parametros/menu')) {
-            if ($_POST) {
-                $arrData = json_decode($_POST['data'], true);
-                $request = $this->model->updateDatos($arrData);
-                if (!($request > 0)) {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                } else {
-                    $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                }
-
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
+        if (! $this->canSave()) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
         }
-        die();
+
+        try {
+            $guardado = $this->repository()->guardar(ParametrosRubro::fromInput($_POST), $this->audit(), 'Parámetros: configuración de rubros');
+        } catch (InvalidParametrosRubro $error) {
+            $this->respond(['status' => false, 'msg' => $error->getMessage()]);
+        } catch (Throwable $error) {
+            error_log('Parámetros de rubros: '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
+            $this->respond(['status' => false, 'msg' => 'Ha ocurrido un error, inténtelo de nuevo.']);
+        }
+
+        $this->respond(['status' => true, 'msg' => $guardado ? 'Configuración guardada.' : 'No había cambios que guardar.']);
     }
 
-    public function getDatos()
+    private function canSave(): bool
     {
-        if (checkPermiso("r")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("pptoseccion_presupuestal ", "id") - 1];
-                } else {
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "consecutivos" => getConsecutivos("pptoseccion_presupuestal", "id"),
-                        "secciones" => $this->model->selectSecciones(),
-                        "entidades" => $this->model->selectAesgpriet()
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        return checkPermiso('w', self::OPTION) || checkPermiso('u', self::OPTION);
     }
 
-    public function getDatosIniciales()
+    private function repository(): ParametrosRubroRepository
     {
-        if (checkPermiso("r")) {
-            $meta = configBasica()["meta"];
-            $arrResponse = [
-                "otros" => [
-                    "meta" => boolval($meta)
-                ],
-                "funcionamiento" => $this->model->selectDatos('funcionamiento'),
-                "inversion" => $this->model->selectDatos('inversion')
-            ];
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return new ParametrosRubroRepository(Database::connection());
     }
 
-    public function getBuscar()
+    private function audit(): AuditContext
     {
-        if (checkPermiso("r")) {
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $intCodigo = strClean($_POST['codigo']);
-            $intVigencia = strClean($_POST['vigencia']);
-            $strSeccion = strClean($_POST['seccion']);
-            $strNombre = strClean($_POST['buscar']);
-            $request = $this->model->selectBuscar($intPaginas, $intPaginaNow, $intCodigo, $strSeccion, $intVigencia, $strNombre);
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
 
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
+        return new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }

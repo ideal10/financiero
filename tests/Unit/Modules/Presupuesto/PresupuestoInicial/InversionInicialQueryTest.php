@@ -126,6 +126,21 @@ final class InversionInicialQueryTest extends TestCase
         $this->assertSame(['Plan 2024-2027', 'Todas', ['1 - VIGENCIA ACTUAL'], 280.0], [$reporte->pdt, $reporte->seccion, $reporte->vigenciasGasto, $reporte->total()]);
     }
 
+    /** Un id igual al código de otra dependencia le ponía el nombre equivocado. */
+    public function test_el_reporte_nombra_la_dependencia_por_codigo_antes_que_por_id(): void
+    {
+        $query = $this->query();
+        $this->db->table('pptoseccion_presupuestal')->delete();
+        $this->db->table('pptoseccion_presupuestal')->insert([
+            ['id' => 16, 'id_seccion_presupuestal' => '21', 'nombre' => 'Fondo de salud', 'estado' => 'S', 'vigencia' => 2026],
+            ['id' => 17, 'id_seccion_presupuestal' => '16', 'nombre' => 'Administración central', 'estado' => 'S', 'vigencia' => 2026],
+        ]);
+
+        $fila = $query->reporte(new FiltroInversionInicial(1, '2026'))->filas()[1];
+
+        $this->assertStringContainsString('Administración central', $fila['nombre']);
+    }
+
     public function test_el_reporte_de_una_seccion_sin_valores_sale_vacio(): void
     {
         $reporte = $this->query()->reporte(new FiltroInversionInicial(1, '2026', '18'));

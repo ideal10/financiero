@@ -31,6 +31,7 @@ use App\Http\Controllers\Parametrizacion\Presupuesto\FormatosFutController;
 use App\Http\Controllers\Parametrizacion\Presupuesto\ParametrosController as PresupuestoParametrosController;
 use App\Http\Controllers\Parametrizacion\Presupuesto\PlantillasContratoController;
 use App\Http\Controllers\Parametrizacion\Presupuesto\SeccionesPresupuestalesController;
+use App\Http\Controllers\Parametrizacion\Presupuesto\VigenciaRegaliasController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\ParametrosTesoreriaController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\TercerosController;
 use Illuminate\Support\Facades\Route;
@@ -192,14 +193,28 @@ Route::any('parametrizacion/contabilidad/estados-financieros/resultados', [Estad
 /* PRESUPUESTO */
 
 //Dependencias
-Route::any('parametrizacion/presupuesto/dependencias/buscar', [DependenciasController::class, 'buscar']);
-Route::any('parametrizacion/presupuesto/dependencias/ver/{consecutivo?}', [DependenciasController::class, 'ver']);
-Route::any('parametrizacion/presupuesto/dependencias/crear', [DependenciasController::class, 'crear']);
+Route::get('parametrizacion/presupuesto/dependencias/buscar', [DependenciasController::class, 'buscar']);
+Route::get('parametrizacion/presupuesto/dependencias/ver/{consecutivo?}', [DependenciasController::class, 'ver']);
+Route::get('parametrizacion/presupuesto/dependencias/crear', [DependenciasController::class, 'crear']);
+Route::post('parametrizacion/presupuesto/dependencias/getDatosIniciales', [DependenciasController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/presupuesto/dependencias/getBuscar', [DependenciasController::class, 'getBuscar']);
+Route::post('parametrizacion/presupuesto/dependencias/getDatos', [DependenciasController::class, 'getDatos']);
+Route::post('parametrizacion/presupuesto/dependencias/guardar', [DependenciasController::class, 'guardar']);
 
 //Secciones presupuestales
-Route::any('parametrizacion/presupuesto/secciones-presupuestales/buscar', [SeccionesPresupuestalesController::class, 'buscar']);
-Route::any('parametrizacion/presupuesto/secciones-presupuestales/ver/{consecutivo?}', [SeccionesPresupuestalesController::class, 'ver']);
-Route::any('parametrizacion/presupuesto/secciones-presupuestales/crear', [SeccionesPresupuestalesController::class, 'crear']);
+Route::get('parametrizacion/presupuesto/secciones-presupuestales/buscar', [SeccionesPresupuestalesController::class, 'buscar']);
+Route::get('parametrizacion/presupuesto/secciones-presupuestales/ver/{consecutivo?}', [SeccionesPresupuestalesController::class, 'ver']);
+Route::get('parametrizacion/presupuesto/secciones-presupuestales/crear', [SeccionesPresupuestalesController::class, 'crear']);
+Route::post('parametrizacion/presupuesto/secciones-presupuestales/getDataSearch', [SeccionesPresupuestalesController::class, 'getDataSearch']);
+Route::post('parametrizacion/presupuesto/secciones-presupuestales/getDataVer', [SeccionesPresupuestalesController::class, 'getDataVer']);
+Route::post('parametrizacion/presupuesto/secciones-presupuestales/save', [SeccionesPresupuestalesController::class, 'save']);
+Route::post('parametrizacion/presupuesto/secciones-presupuestales/update', [SeccionesPresupuestalesController::class, 'update']);
+
+//Vigencia de regalías
+Route::get('parametrizacion/presupuesto/vigencia-regalias', [VigenciaRegaliasController::class, 'index']);
+Route::post('parametrizacion/presupuesto/vigencia-regalias/getDatos', [VigenciaRegaliasController::class, 'getDatos']);
+Route::post('parametrizacion/presupuesto/vigencia-regalias/guardar', [VigenciaRegaliasController::class, 'guardar']);
+Route::post('parametrizacion/presupuesto/vigencia-regalias/activar', [VigenciaRegaliasController::class, 'activar']);
 
 //Parámetros
 Route::any('parametrizacion/presupuesto/formatos-fut/menu', [FormatosFutController::class, 'menu']);
@@ -215,8 +230,10 @@ Route::any('parametrizacion/presupuesto/formatos-fut/formatos/crear', [FormatosF
 Route::any('parametrizacion/presupuesto/formatos-fut/formatos/ver/{consecutivo?}', [FormatosFutController::class, 'verFormato']); // @storage-path not-storage: route URL, not a file path
 Route::any('parametrizacion/presupuesto/formatos-fut/formatos/buscar', [FormatosFutController::class, 'buscarFormato']); // @storage-path not-storage: route URL, not a file path
 
-Route::any('parametrizacion/presupuesto/parametros/menu', [PresupuestoParametrosController::class, 'menu']);
-Route::any('parametrizacion/presupuesto/parametros/rubro', [PresupuestoParametrosController::class, 'rubro']);
+Route::redirect('parametrizacion/presupuesto/parametros/menu', 'parametrizacion/presupuesto/parametros/rubro');
+Route::get('parametrizacion/presupuesto/parametros/rubro', [PresupuestoParametrosController::class, 'rubro']);
+Route::post('parametrizacion/presupuesto/parametros/rubro/datos', [PresupuestoParametrosController::class, 'getDatos']);
+Route::post('parametrizacion/presupuesto/parametros/rubro/guardar', [PresupuestoParametrosController::class, 'guardar']);
 Route::any('parametrizacion/presupuesto/plantillas-contrato', [PlantillasContratoController::class, 'plantillas']);
 
 /* PLANEACION */

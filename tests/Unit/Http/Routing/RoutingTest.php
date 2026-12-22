@@ -52,6 +52,7 @@ final class RoutingTest extends TestCase
         'cont-estadocomprobantes' => 'contabilidad/herramientas/estado-comprobantes/menu',
         'cont-librosoficiales' => 'contabilidad/reportes/libros-oficiales/menu',
         'cont-nivelcuentas' => 'contabilidad/herramientas/nivel-cuentas',
+        'parametrizacion/presupuesto/parametros/menu' => 'parametrizacion/presupuesto/parametros/rubro',
         'plan-acradicacionbuscar' => 'mipg/procesos/atencion-ciudadano/buscar',
         'plan-creaSolicitudCdp' => 'presupuesto/procesos/solicitud-cdp/crear',
         'plan-informacionbuscar' => 'mipg/procesos/publicaciones/buscar',
@@ -84,6 +85,10 @@ final class RoutingTest extends TestCase
      * vieja y llega por la redirección, como plan-creaSolicitudCdp.
      */
     private const array MOVED = [
+        'parametrizacion/presupuesto/parametros/menu' => 'parametrizacion/presupuesto/parametros/rubro',
+        'parametrizacion/presupuesto/parametros/menu/' => 'parametrizacion/presupuesto/parametros/rubro',
+        'Parametrizacion/Presupuesto/Parametros/menu' => 'parametrizacion/presupuesto/parametros/rubro',
+        'PARAMETRIZACION/PRESUPUESTO/PARAMETROS/MENU' => 'parametrizacion/presupuesto/parametros/rubro',
         'ccpet-reporteContratos' => 'informes/contratacion/contratos',
         'ccp-capturapresupuestoinicial' => 'presupuesto/procesos/presupuesto-inicial/menu',
         'ccp-ejecucionpresupuestal-vue' => 'presupuesto/reportes/ejecuciones/gastos-general',
@@ -94,6 +99,7 @@ final class RoutingTest extends TestCase
         'ccp-reporteFuentesRecursos' => 'presupuesto/reportes/ejecuciones/fuentes',
         'ccp-saldoscuentasejecucion' => 'presupuesto/reportes/ejecuciones/valor-rp-rubros',
         'ccp-reportepac' => 'presupuesto/reportes/ejecuciones/pac',
+        'ccp-saldosrp' => 'presupuesto/reportes/otros/saldos-rp',
         'ccp-ejecuPresuIngresosGraf' => 'presupuesto/reportes/graficos/tablero?pestana=ingresos',
         'ccp-ejecucionpresupuestal-inv-graf' => 'presupuesto/reportes/graficos/tablero?pestana=gastos',
         'ccp-adicion' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
@@ -108,6 +114,8 @@ final class RoutingTest extends TestCase
      * argumentos. Clase::método antes => Clase::método ahora.
      */
     private const array REWRITTEN = [
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\RegistroPresupuestalController::crearnomina' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\RegistroPresupuestal\\RpNominaController::crear',
+        'App\\Http\\Controllers\\Presupuesto\\Procesos\\Cdp\\CdpNomina\\CdpNominaController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\Cdp\\CdpNominaController::crear',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::crear',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::ver' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::ver',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::buscar' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::buscar',
@@ -238,7 +246,7 @@ final class RoutingTest extends TestCase
 
         $viaFallback = $before['outcome'] === 'controller' && $before['named']
             && $now['outcome'] === 'controller' && ! $now['named'] && $now['class'] === $before['class']
-            && ($before['permisos'] === null || $before['permisos'] === $now['permisos']);
+            && ($before['permisos'] === null || in_array($now['permisos'], [$before['permisos'], self::RENAMED_OPTIONS[$before['permisos']] ?? null], true));
 
         $rewritten = $before['outcome'] === 'controller' && $now['outcome'] === 'controller'
             && (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? null) === $now['class'].'::'.$now['method']

@@ -872,7 +872,7 @@
         }
         /******************Funciones para datos iniciales********************* */
         public function selectSecciones(){
-            $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S'";
+            $sql = "SELECT * FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE estado = 'S'";
             $request = (($__r = mysqli_query($this->linkbd,$sql)) ? mysqli_fetch_all($__r,MYSQLI_ASSOC) : []);
             return $request;
         }

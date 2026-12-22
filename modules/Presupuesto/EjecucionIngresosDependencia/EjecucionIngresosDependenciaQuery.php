@@ -14,7 +14,9 @@ use Modules\Presupuesto\EjecucionIngresos\CatalogoIngresos;
 use Modules\Presupuesto\EjecucionIngresos\EjecucionIngresosQuery;
 use Modules\Presupuesto\EjecucionIngresos\FiltrosIngresos;
 use Modules\Presupuesto\EjecucionIngresos\MovimientoIngreso;
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
+use Modules\Presupuesto\Modificaciones\LineaModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
 
 /**
@@ -49,12 +51,15 @@ final readonly class EjecucionIngresosDependenciaQuery
 
     private EjecucionIngresosQuery $ingresos;
 
+    private CatalogoRubros $rubros;
+
     /**
      * @param  list<SeccionRed>  $bases  las bases de la red (la propia incluida)
      */
     public function __construct(private Connection $propia, private array $bases)
     {
         $this->ingresos = new EjecucionIngresosQuery($propia, $bases);
+        $this->rubros = new CatalogoRubros($propia);
     }
 
     public function ejecucion(FiltrosDependencia $filtros): EjecucionIngresosDependencia
@@ -228,8 +233,9 @@ final readonly class EjecucionIngresosDependenciaQuery
 
     /**
      * Los rubros de una dependencia bajo sus cuentas mayores, por código. El
-     * rubro va siempre completo: con la parametrización de ingresos (cuenta y
-     * fuente), los de dos vigencias del gasto se verían iguales.
+     * rubro se escribe según la configuración de rubros de la entidad propia;
+     * si no lleva la vigencia del gasto o el medio de pago, dos filas pueden
+     * mostrar el mismo código: siguen siendo dos rubros.
      *
      * @param  array<string, array{movimiento: MovimientoIngreso, valores: ValoresPeriodo}>  $rubros
      * @return list<FilaDependencia>
@@ -248,7 +254,7 @@ final readonly class EjecucionIngresosDependenciaQuery
             $nombreFuente = trim($catalogo->fuentes[$movimiento->fuente] ?? '');
             $filas[] = new FilaDependencia(
                 FilaDependencia::RUBRO,
-                implode('-', [$movimiento->cuenta, $movimiento->fuente, $movimiento->seccion, $movimiento->vigenciaGasto, $movimiento->medioPago]),
+                $this->rubros->codigoCuenta(new LineaModificacion('', LineaModificacion::INGRESO, '', $movimiento->seccion, $movimiento->vigenciaGasto, $movimiento->medioPago, $movimiento->cuenta, $movimiento->fuente, '', '', '', 0.0)),
                 trim($catalogo->nombreCuenta($movimiento->cuenta)).' -'.$movimiento->fuente.'-'.$nombreFuente.($movimiento->medioPago === 'SSF' ? ' / Sin situación de fondos' : ''),
                 $valores,
                 $movimiento->cuenta,

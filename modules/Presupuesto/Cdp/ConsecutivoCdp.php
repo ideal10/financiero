@@ -18,9 +18,9 @@ use LogicException;
  * plain reads see the snapshot taken by its first one, so a balance read
  * before the lock would miss the CDP the other user had just saved.
  *
- * Legacy pages that still create CDPs (ccp-cdp.php, ccp-cdpnomina2022.php,
- * CdpNominaModel) read the maximum without locking, so they can still
- * collide with each other; while a save here is open their inserts wait.
+ * Legacy pages that still create CDPs (ccp-cdp.php, ccp-cdpnomina2022.php)
+ * read the maximum without locking, so they can still collide with each
+ * other; while a save here is open their inserts wait.
  */
 final readonly class ConsecutivoCdp
 {

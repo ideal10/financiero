@@ -180,18 +180,48 @@ final class RetiredOptionsTest extends TestCase
      */
     public function test_the_presupuesto_herramientas_options_are_retired(): void
     {
+        $this->assertRetired('2026_12_20_000082_retire_presupuesto_herramientas_options', 'ccp-adicion', ['opciones.legacy.379', 'opciones.legacy.380', 'opciones.legacy.384']);
+    }
+
+    /**
+     * Los reportes de Presupuesto retirados: los RP por contrato y los gastos
+     * de inversión, con su sección del menú.
+     */
+    public function test_the_presupuesto_report_options_are_retired(): void
+    {
+        $this->assertRetired('2026_12_22_000097_retire_presupuesto_report_options', 'ccp-buscarContratos', ['opciones.legacy.374', 'secciones.legacy.12', 'opciones.legacy.368', 'opciones.legacy.369']);
+    }
+
+    /**
+     * Las opciones retiradas de Parametrización › Presupuesto: Orden
+     * presupuestal, Datos Básicos, Unidad Ejecutora y Tipo Movimiento.
+     */
+    public function test_the_presupuesto_settings_options_are_retired(): void
+    {
+        $this->assertRetired('2026_12_22_000103_retire_presupuesto_settings_options', 'presu-datosbasicos', ['opciones.legacy.475', 'opciones.legacy.477', 'opciones.legacy.479', 'opciones.legacy.480', 'opciones.legacy.483']);
+        $this->assertFileDoesNotExist(__DIR__ . '/../../../presu-datosbasicoscgr.php', 'el menú CGR solo se abría desde Datos Básicos');
+    }
+
+    /**
+     * Las páginas de la migración se borraron y las llaves quedan ocultas en
+     * Variables.php.
+     *
+     * @param  list<string>  $llaves
+     */
+    private function assertRetired(string $migracion, string $pagina, array $llaves): void
+    {
         require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
-        $source = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_20_000082_retire_presupuesto_herramientas_options.php');
+        $source = (string) file_get_contents(__DIR__ . "/../../../Database/Migraciones/$migracion.php");
         preg_match_all("/'([\\w-]+)' => null/", $source, $matches);
 
-        $this->assertContains('ccp-adicion', $matches[1]);
+        $this->assertContains($pagina, $matches[1]);
         foreach ($matches[1] as $page) {
             $this->assertFileDoesNotExist(__DIR__ . "/../../../$page.php", 'the migration hides options of deleted pages only');
         }
 
         $opciones = [];
         $buscar = static function (array $nodo) use (&$buscar, &$opciones): void {
-            if (isset($nodo['llave'], $nodo['ruta'])) {
+            if (isset($nodo['llave'])) {
                 $opciones[$nodo['llave']] = $nodo['estado'] ?? null;
             }
             foreach ($nodo as $hijo) {
@@ -205,7 +235,7 @@ final class RetiredOptionsTest extends TestCase
                 $buscar($value);
             }
         }
-        foreach (['opciones.legacy.379', 'opciones.legacy.380', 'opciones.legacy.384'] as $llave) {
+        foreach ($llaves as $llave) {
             $this->assertSame(0, $opciones[$llave] ?? null, "$llave queda oculta");
         }
     }

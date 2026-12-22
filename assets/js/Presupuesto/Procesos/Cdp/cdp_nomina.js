@@ -1,525 +1,324 @@
-const URL = "presupuesto_ccpet/cdpNomina/controllers/registro_controller.php";
-const URLPDF = "solicitudCdpPdf.php";
+/**
+ * Presupuesto > Gestión CDP > CDP nómina: hace el CDP (201) de una
+ * solicitud de nómina pendiente. Los datos vienen de
+ * app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpNominaController.php.
+ * Aquí solo se escogen la fuente, la fecha, quién solicita y el objeto: el
+ * servidor vuelve a leer la nómina al guardar y revisa todas las reglas
+ * (ver docs/es/presupuesto/cdp-nomina.md).
+ */
+import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
+const urlBase = base_url + "/presupuesto/procesos/cdp/nomina/";
+const urlVer = base_url + "/presupuesto/procesos/cdp/ver/";
 
-var app = new Vue({
-	el:"#myapp",
-	data() {
-		return {
-			/* general */
-			isLoading: false,
-			tipoMovimiento: '',
-			tiposDeMovimiento: [],
-			fecha: this.obtenerFechaActual(),
-			vigencia: this.obtenerAnoActual(),
-			objSolicitud: {codigo:"", nomina:"", descripcion:""},
-			solicitante: '',
-			objeto: '',
+/** Y-m-d de una fecha, en hora local. */
+const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
-			arrData:[],
-			arrDataCopy:[],
-			valorFuentes:[],
-			sumaTotal: 0,
-			sumaSaldo:0,
-			objTemporal: {proyecto:"", programatico:"", cuentaPresu:"", fuente:"", seccionPresu:"", id:""},
+/** d/m/Y de una fecha Y-m-d, el formato que lee el servidor. */
+const dmy = (fecha) => (fecha ? fecha.split("-").reverse().join("/") : "");
 
-			/* modal Solicitud */
-            modalSolicitud: false,
-            solicitudes: [],
+/** Dos decimales y miles con coma. */
+const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-			/* modal fuentes */
-			modalFuentes:false,
-			dataFuente:[],
+/** Suma en centavos, para no arrastrar decimales. */
+const sumar = (lineas) => Math.round(lineas.reduce((total, linea) => total + Number(linea.value) * 100, 0)) / 100;
 
-			/* modal informacion por funcionarios */
-			seccionP_titulo:'',
-			proyecto_titulo:'',
-			modalFuncionarios:false,
-			arrDataFuncionarios:[],
-			arrAuxDataFuncionarios:[],
-			valorFuentesG:[],
-			txtBuscar:'',
-			txtResultados:0,
+const contiene = (texto, ...valores) => valores.some((valor) => String(valor ?? "").toLowerCase().includes(texto.trim().toLowerCase()));
 
-			/* modal dividir funcionario */
-			modalDivFuncionario:false,
-			arrDataDivFuncionario:[],
-			valorFuentesD:[],
-			valorPagoD:[],
-			valorTotal:0
-		}
-	},
-	mounted() {
-		this.intPageVal = this.$refs.pageType.value; 
-		switch (this.intPageVal){
-			case '1':
-				this.get();
-				break;
-			case '2':
-				this.getSearch();
-				break;
-			case '3':
-				this.getVisualizar();
-		}
-	},
-	methods: {
-		obtenerFechaActual() {
-			const fechaActual = new Date();
-			const dia = String(fechaActual.getDate()).padStart(2, '0');
-			const mes = String(fechaActual.getMonth() + 1).padStart(2, '0');
-			const ano = fechaActual.getFullYear();
-			this.vigencia = ano;
-			return `${ano}-${mes}-${dia}`;
-		},
+const app = {
+    data() {
+        return {
+            isLoading: false,
+            arrSolicitudes: [],
+            objSolicitud: null,
+            strFechaMinima: "",
+            arrLineas: [],
+            objRubros: {},
+            strFecha: ymd(new Date()),
+            strSolicita: "",
+            strObjeto: "",
 
-		obtenerAnoActual() {
-			const fechaActual = new Date();
-			return fechaActual.getFullYear();
-		},
+            // Ventana: "solicitud", "funcionarios" o "fuente"
+            strModal: "",
+            strBuscar: "",
+            strRubroModal: "",
+            arrLineasFuente: [],
+            volverAFuncionarios: false,
+        };
+    },
+    computed: {
+        hayCambios() {
+            return this.objSolicitud !== null || this.strSolicita.trim() !== "" || this.strObjeto.trim() !== "";
+        },
+        strFechaMaxima() {
+            return this.objSolicitud ? this.objSolicitud.fiscalYear + "-12-31" : "";
+        },
+        fechaPermitida() {
+            return this.objSolicitud !== null && this.strFecha !== "" && this.strFecha >= this.strFechaMinima && this.strFecha <= this.strFechaMaxima;
+        },
+        totalLineas() {
+            return sumar(this.arrLineas);
+        },
+        /** La solicitud guarda pesos enteros: se acepta un peso de diferencia, como el servidor. */
+        coincideTotal() {
+            return this.objSolicitud !== null && Math.abs(this.totalLineas - this.objSolicitud.total) <= 1;
+        },
+        hayInversion() {
+            return this.arrLineas.some((linea) => linea.project !== "");
+        },
+        /** Lo que gastan todas las líneas de cada saldo (el rubro con su fuente). */
+        usadoPorSaldo() {
+            const usado = {};
+            this.arrLineas.filter((linea) => linea.source !== "").forEach((linea) => {
+                const clave = linea.balanceKey + "|" + linea.source;
+                (usado[clave] ??= []).push(linea);
+            });
+            return Object.fromEntries(Object.entries(usado).map(([clave, lineas]) => [clave, sumar(lineas)]));
+        },
+        /** Las líneas juntas por rubro y fuente, como quedan en el CDP. */
+        arrGrupos() {
+            const grupos = new Map();
+            this.arrLineas.forEach((linea) => {
+                const clave = linea.rubro + "|" + linea.source;
+                if (!grupos.has(clave)) {
+                    grupos.set(clave, []);
+                }
+                grupos.get(clave).push(linea);
+            });
+            return [...grupos].map(([clave, lineas]) => {
+                const [linea] = lineas;
+                const rubro = this.objRubros[linea.rubro];
+                const fuente = rubro.sources.find((opcion) => opcion.code === linea.source);
+                const saldo = fuente?.balance ?? 0;
+                const usado = this.usadoPorSaldo[linea.balanceKey + "|" + linea.source] ?? 0;
+                return {
+                    clave,
+                    rubro: linea.rubro,
+                    account: linea.account,
+                    project: linea.project,
+                    program: linea.program,
+                    budgetSection: linea.budgetSection,
+                    source: linea.source,
+                    nombres: rubro,
+                    nombreFuente: fuente?.name ?? "",
+                    lineas,
+                    funcionarios: new Set(lineas.map((una) => una.contractId)).size,
+                    valor: sumar(lineas),
+                    saldo,
+                    faltante: linea.source === "" ? 0 : Math.max(0, Math.round((usado - saldo) * 100) / 100),
+                };
+            });
+        },
+        /** Lo que la nómina trae mal, una vez por concepto y motivo. */
+        arrProblemas() {
+            const problemas = new Map();
+            this.arrLineas.filter((linea) => linea.problem !== "").forEach((linea) => {
+                const clave = linea.paymentName + "|" + linea.problem;
+                if (!problemas.has(clave)) {
+                    problemas.set(clave, { clave, concepto: linea.paymentName, motivo: linea.problem, nombres: new Set() });
+                }
+                problemas.get(clave).nombres.add(linea.employeeName || linea.document);
+            });
+            return [...problemas.values()].map((problema) => ({ ...problema, funcionarios: [...problema.nombres] }));
+        },
+        /** Lo mismo que save() exige, para que el resumen muestre qué falta. */
+        requisitos() {
+            const hayLineas = this.arrLineas.length > 0;
+            return [
+                { nombre: "Solicitud con los valores de su nómina", listo: hayLineas && this.coincideTotal && !this.arrProblemas.length },
+                { nombre: this.objSolicitud ? "Fecha entre el " + dmy(this.strFechaMinima) + " y el " + dmy(this.strFechaMaxima) : "Fecha del CDP", listo: this.fechaPermitida },
+                { nombre: "Quién solicita", listo: this.strSolicita.trim() !== "" },
+                { nombre: "Objeto", listo: this.strObjeto.trim() !== "" },
+                { nombre: "Fuente de todos los rubros", listo: hayLineas && this.arrLineas.every((linea) => linea.source !== "") },
+                { nombre: "Saldo suficiente en cada rubro", listo: hayLineas && this.arrGrupos.every((grupo) => grupo.source !== "" && grupo.faltante === 0) },
+            ];
+        },
 
-		actualizarVigencia() {
-			const fechaActual = new Date(this.fecha);
-			this.vigencia = fechaActual.getFullYear();
-		},
+        // ---------- Ventana ----------
 
-		async get() {
-			const formData = new FormData();
-			this.isLoading = true;
-			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/get");
-			const objData = await response.json();
-			this.solicitudes = objData.solicitudes;
-			this.tiposDeMovimiento = objData.tiposDeMovimiento;
-			this.tipoMovimiento = this.tiposDeMovimiento[0].id;
-			this.isLoading = false;
-		},
+        tituloModal() {
+            if (this.strModal === "funcionarios") {
+                return "Funcionarios de la cuenta " + (this.arrLineas.find((linea) => linea.rubro === this.strRubroModal)?.account ?? "");
+            }
+            if (this.strModal === "fuente") {
+                return "Fuentes para certificar $" + formatNumber(sumar(this.arrLineasFuente)) + " de la cuenta " + (this.arrLineasFuente[0]?.account ?? "");
+            }
+            return "Solicitudes de nómina pendientes";
+        },
+        ayudaBuscar() {
+            return { funcionarios: "Nombre, documento o concepto", fuente: "Código o nombre de la fuente" }[this.strModal] ?? "Número, nómina o descripción de la solicitud";
+        },
+        solicitudesFiltradas() {
+            return this.arrSolicitudes.filter((solicitud) => contiene(this.strBuscar, solicitud.number, solicitud.payrollId, solicitud.purpose));
+        },
+        funcionariosFiltrados() {
+            return this.arrLineas.filter((linea) => linea.rubro === this.strRubroModal && contiene(this.strBuscar, linea.employeeName, linea.document, linea.paymentName));
+        },
+        /** Las fuentes del rubro con lo que les queda sin contar las líneas que se están cambiando. */
+        fuentesFiltradas() {
+            const [linea] = this.arrLineasFuente;
+            if (!linea) {
+                return [];
+            }
+            const valor = sumar(this.arrLineasFuente);
+            return this.objRubros[linea.rubro].sources
+                .filter((fuente) => contiene(this.strBuscar, fuente.code, fuente.name))
+                .map((fuente) => {
+                    const propio = sumar(this.arrLineasFuente.filter((una) => una.source === fuente.code));
+                    const deOtras = (this.usadoPorSaldo[linea.balanceKey + "|" + fuente.code] ?? 0) - propio;
+                    const disponible = Math.round((fuente.balance - deOtras) * 100) / 100;
+                    return { ...fuente, disponible, alcanza: disponible >= valor };
+                });
+        },
+    },
+    mounted() {
+        protegerSalida(() => this.hayCambios);
+    },
+    methods: {
+        async post(url, datos = {}) {
+            const formData = new FormData();
+            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor ?? ""));
+            try {
+                const response = await fetch(url, { method: "POST", body: formData });
+                return await response.json();
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
+            }
+        },
 
-		async getSearch() {
-			const formData = new FormData();
-			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSearch");
-			const objData = await response.json();
-		},
+        alerta(texto, icono = "error") {
+            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "", text: texto, confirmButtonText: "Continuar" });
+        },
 
-		async getVisualizar() {
-			/* this.id = new URLSearchParams(window.location.search).get('id');
-			const formData = new FormData();
-			formData.append("action","visualizar");
-			formData.append("id",this.id);
-			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSearch",{method:"POST",body:formData});
-			const objData = await response.json(); */
-		},
+        fechaDmy(fecha) {
+            return dmy(fecha);
+        },
 
-		async getDataSolicitud(nomina) {
-			const formData = new FormData();
-			formData.append("action","dataSolicitud");
-			formData.append("nomina",nomina);
-			formData.append("vigencia",this.vigencia);
-			this.isLoading = true;
-			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/dataSolicitud",{method:"POST",body:formData});
-			const objData = await response.json();
-			this.arrData = objData.dataSolicitud;
-			this.agruparInformacion();
-			this.isLoading = false
-		},
+        abrirModal(nombre) {
+            this.strModal = nombre;
+            this.strBuscar = "";
+            this.$nextTick(() => this.$refs.buscar?.focus());
+        },
 
-		async agruparInformacion() {
-			let vid = 0;
-			let groupedData = {};
-			for (let curr of this.arrData) {
-				let key = `${curr.seccionPresu}-${curr.centroCosto}-${curr.cuentaPresu}-${curr.proyecto}-${curr.programatico}-${curr.fuente}-${curr.meta}`;
-				if (!groupedData[key]) {
-					groupedData[key] = {
-						id: vid,
-						tipoPago: curr.tipoPago,
-						centroCosto: curr.centroCosto,
-						seccionPresu: curr.seccionPresu,
-						nombreSeccionP: curr.nombreSeccionP,
-						cuentaPresu: curr.cuentaPresu,
-						NombreCuentaP: curr.NombreCuentaP,
-						proyecto: curr.proyecto,
-						nombreProyecto: curr.nombreProyecto,
-						programatico: curr.programatico,
-						nombreProgramatico: curr.nombreProgramatico,
-						fuente: curr.fuente,
-						tipoGasto: curr.tipoGasto,
-						valor: 0,
-						saldo: curr.saldo,
-						meta:curr.meta,
-					};
-					this.valorFuentes[vid] = curr.fuente;
-					vid++;
-				}
-				groupedData[key].valor += Number(curr.valor);
-			}
-			/* for (let key in groupedData) {
-				let grupo = groupedData[key];
-				grupo.saldo = await this.calcularSaldo(
-					grupo.cuentaPresu, 
-					grupo.fuente, 
-					grupo.seccionPresu, 
-					grupo.programatico,
-					grupo.proyecto,
-				);
-			} */
-			this.arrDataCopy = Object.values(groupedData);
-			this.sumaTotal = this.arrDataCopy.reduce((acc, obj) => acc + Number(obj.valor), 0);
-			this.sumaSaldo = this.arrDataCopy.reduce((acc, obj) => acc+Number(obj.saldo), 0);
-		},
-		
-		
+        /** Al cerrar las fuentes que se abrieron desde los funcionarios, vuelve a ellos. */
+        cerrarModal() {
+            const volver = this.strModal === "fuente" && this.volverAFuncionarios;
+            this.arrLineasFuente = [];
+            this.volverAFuncionarios = false;
+            if (volver) {
+                this.abrirModal("funcionarios");
+                return;
+            }
+            this.strModal = "";
+        },
 
-		async optenerFuentes(tipoGasto, proyecto, programatico, cuentaPresu, fuente, seccionPresu,meta, id = ''){
-			this.objTemporal.proyecto = proyecto;
-			this.objTemporal.programatico = programatico;
-			this.objTemporal.cuentaPresu = cuentaPresu
-			this.objTemporal.fuente = fuente;
-			this.objTemporal.seccionPresu = seccionPresu;
-			this.objTemporal.id = id;
-			const formData = new FormData();
-			formData.append("action","optenerFuentes");
-			formData.append("tipoGasto",tipoGasto);
-			formData.append("proyecto",proyecto);
-			formData.append("programatico",programatico);
-			formData.append("meta",meta);
-			formData.append("cuentaPresu",cuentaPresu);
-			this.isLoading = true;
-			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/obtenerFuentes",{method:"POST",body:formData});
-			const objData = await response.json();
-			this.dataFuente = objData.dataFuentes;
-			this.isLoading = false;
-			this.modalFuentes = true;
-		},
-		
-		desplegarFuncionarios(vproyecto, vprogramatico, vcuentaPresu, vfuente, vseccionPresu, vcentroCosto, vnombreSeccionP, vnombreProyecto) {
-			this.arrAuxDataFuncionarios = this.arrDataFuncionarios = this.arrData.reduce((acc, item) => {
-				if (item.seccionPresu === vseccionPresu && item.centroCosto === vcentroCosto && item.proyecto === vproyecto 
-					&& item.programatico === vprogramatico && item.cuentaPresu === vcuentaPresu && item.fuente === vfuente){
-					this.valorFuentesG[item.id] = item.fuente;
-					acc.push(item);
-				}
-				return acc;
-			}, []);
-			this.txtResultados = this.arrAuxDataFuncionarios.length;
-			this.seccionP_titulo = vnombreSeccionP;
-			if(vnombreProyecto == ''){
-				this.proyecto_titulo = "Presupuesto por Funcionamiento";
-			}else{
-				this.proyecto_titulo = vnombreProyecto;
-			}
-			this.modalFuncionarios = true;
-		},
+        // ---------- Solicitud ----------
 
-		desplegarDivFuncionario(idfuncionario){
-			let total = 0;
-			this.arrDataDivFuncionario = this.arrData.reduce((acc, item) => {
-				if (item.idAux === idfuncionario ){
-					this.valorFuentesG[item.id] = item.fuente;
-					total = total + item.valor;
-					acc.push(item);
-				}
-				return acc;
-			}, []);
-			this.valorTotal = total;
-			this.modalDivFuncionario = true;
-		},
+        async abrirSolicitudes() {
+            this.arrSolicitudes = [];
+            this.abrirModal("solicitud");
+            this.isLoading = true;
+            const objData = await this.post(urlBase + "solicitudes");
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrSolicitudes = objData.data;
+        },
 
-		search: function() {
-			let search = this.txtBuscar.toLowerCase(); 
-			this.arrAuxDataFuncionarios = this.arrDataFuncionarios.filter(e => e.nomFuncionario.toLowerCase().includes(search) || e.documento.toLowerCase().includes(search) ); 
-			this.txtResultados = this.arrAuxDataFuncionarios.length;
-		},
+        /** Trae los rubros de la nómina; el objeto empieza con la descripción de la solicitud. */
+        async elegirSolicitud(solicitud) {
+            this.cerrarModal();
+            this.objSolicitud = null;
+            this.arrLineas = [];
+            this.objRubros = {};
+            this.isLoading = true;
+            const objData = await this.post(urlBase + "solicitud", { request_id: solicitud.id });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg, "warning");
+                return;
+            }
+            this.objRubros = objData.rubros;
+            this.arrLineas = objData.lineas;
+            this.objSolicitud = objData.solicitud;
+            this.strFechaMinima = objData.fecha_minima;
+            this.strObjeto = objData.solicitud.purpose.slice(0, 800);
+            const hoy = ymd(new Date());
+            this.strFecha = hoy < this.strFechaMinima ? this.strFechaMinima : hoy > this.strFechaMaxima ? this.strFechaMaxima : hoy;
+        },
 
-		filter(type="") {
-			if(type=="area"){
-				if (this.selectArea != 0) {
-					this.cdps = [...this.cdpsCopy.filter((e)=>{return e.area==app.selectArea})];
-				} else {
-					this.cdps = this.cdpsCopy;    
-				}
-			} else if (type=="modalTerceroTxt") {
-				let search = this.txtSearch.toLowerCase();
-				this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-			} else if (type=="modalBancoTxt") {
-				let search = this.txtSearch.toLowerCase();
-				this.bancos = [...this.bancosCopy.filter(e=>e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
-			}
-		},
+        // ---------- Fuentes ----------
 
-		selectItem: async function(type = "", item) {
-			const vueObject = this;;
-			
-			if (type == "vSolic") {
-				this.objSolicitud.codigo = item.solicitud;
-				this.objSolicitud.nomina = item.nomina;
-				this.objeto = item.descripcion;
-				this.getDataSolicitud(item.nomina);
-				this.modalSolicitud = false;
-			} else if (type == "vFuente") { 
-				const promises = [];
-				let itemsActualizados = [];
-				this.modalFuentes = false;
-				this.isLoading = true;
+        abrirFuncionarios(grupo) {
+            this.strRubroModal = grupo.rubro;
+            this.abrirModal("funcionarios");
+        },
 
-				const itemsAfectados = [];
+        abrirFuentes(lineas) {
+            this.volverAFuncionarios = this.strModal === "funcionarios";
+            this.arrLineasFuente = lineas;
+            this.abrirModal("fuente");
+        },
 
-				this.arrData = this.arrData.map(function (arrItem) {
-					if (
-						arrItem.proyecto === vueObject.objTemporal.proyecto &&
-						arrItem.programatico === vueObject.objTemporal.programatico &&
-						arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu &&
-						arrItem.fuente === vueObject.objTemporal.fuente &&
-						arrItem.seccionPresu === vueObject.objTemporal.seccionPresu
-					) {
-						itemsActualizados.push(arrItem.id || arrItem.codFuncionario);
+        elegirFuente(fuente) {
+            if (!fuente.alcanza) {
+                const consejo = this.arrLineasFuente.length > 1 ? " Para repartir el rubro entre varias fuentes, escoja la de cada funcionario en «Ver»." : "";
+                this.alerta("La fuente " + fuente.code + " tiene disponibles $" + formatNumber(fuente.disponible) + " y no alcanza." + consejo, "warning");
+                return;
+            }
+            this.arrLineasFuente.forEach((linea) => {
+                linea.source = fuente.code;
+            });
+            this.cerrarModal();
+        },
 
-						if (vueObject.objTemporal.id == '') {
-							arrItem.fuente = item.codigo_fuente;
-						} else {
-							if (vueObject.objTemporal.id == arrItem.id) {
-								arrItem.fuente = item.codigo_fuente;
-								vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
-							}
-						}
+        // ---------- Guardar ----------
 
-						itemsAfectados.push(arrItem);
-					}
-					return arrItem;
-				});
+        async save() {
+            if (this.isLoading) {
+                return;
+            }
+            const faltantes = this.requisitos.filter((requisito) => !requisito.listo);
+            if (faltantes.length) {
+                this.alerta("Para guardar falta: " + faltantes.map((requisito) => requisito.nombre.toLowerCase()).join("; ") + ".", "warning");
+                return;
+            }
+            const confirmacion = await Swal.fire({
+                title: "¿Está seguro de guardar?",
+                text: "Se hará el CDP de la solicitud " + this.objSolicitud.number + " por $" + formatNumber(this.totalLineas) + ".",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Sí, guardar",
+                cancelButtonText: "Cancelar",
+            });
+            if (!confirmacion.isConfirmed) {
+                return;
+            }
 
-				const mapaParametros = {};
+            this.isLoading = true;
+            const objData = await this.post(urlBase + "guardar", {
+                request_id: this.objSolicitud.id,
+                date: dmy(this.strFecha),
+                requested_by: this.strSolicita,
+                purpose: this.strObjeto,
+                sources: JSON.stringify(Object.fromEntries(this.arrLineas.map((linea) => [linea.key, linea.source]))),
+            });
+            if (!objData.status) {
+                this.isLoading = false;
+                this.alerta(objData.msg);
+                return;
+            }
+            await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            permitirSalida();
+            window.location.href = urlVer + objData.consecutivo + "?vigencia=" + this.strFecha.slice(0, 4);
+        },
+    },
+};
 
-				itemsAfectados.forEach(function (arrItem) {
-					const tipoPresupuesto = arrItem.programatico != "" ? 3 : 1;
-					const clave = [
-						arrItem.cuentaPresu,
-						arrItem.fuente,
-						tipoPresupuesto,
-						arrItem.seccionPresu,
-						arrItem.proyecto,
-						arrItem.programatico,
-						app.vigencia,
-					].join('|');
-
-					if (!mapaParametros[clave]) {
-						mapaParametros[clave] = {
-							clave: clave,
-							parametros: {
-								rubro:                arrItem.cuentaPresu,
-								fuente:               arrItem.fuente,
-								tipo_presupuesto:     tipoPresupuesto,
-								seccion_presupuestal: arrItem.seccionPresu,
-								indicador:            arrItem.programatico,
-								bpin:                 arrItem.proyecto,
-								vigenCDP:             app.vigencia,
-							},
-							ids: [],
-						};
-					}
-					mapaParametros[clave].ids.push(arrItem.id || arrItem.codFuncionario);
-				});
-
-				const listaParametros = Object.values(mapaParametros).map(function (p) {
-					return { clave: p.clave, parametros: p.parametros };
-				});
-
-				if (listaParametros.length > 0) {
-					const formData = new FormData();
-					formData.append("items", JSON.stringify(listaParametros));
-
-					const promise = fetch(
-						base_url + "/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldosLote",
-						{ method: "POST", body: formData }
-					)
-					.then(function (response) { return response.json(); })
-					.then(function (data) {
-						const saldoPorClave = {};
-						(data.data || []).forEach(function (r) {
-							saldoPorClave[r.clave] = r.saldo;
-						});
-
-						itemsAfectados.forEach(function (arrItem) {
-							const tipoPresupuesto = arrItem.programatico != "" ? 3 : 1;
-							const clave = [
-								arrItem.cuentaPresu,
-								arrItem.fuente,
-								tipoPresupuesto,
-								arrItem.seccionPresu,
-								arrItem.proyecto,
-								arrItem.programatico,
-								app.vigencia,
-							].join('|');
-
-							vueObject.$set(arrItem, 'saldo', saldoPorClave[clave] ?? 0);
-						});
-
-						return true;
-					});
-
-					promises.push(promise);
-				}
-
-				await Promise.all(promises);
-
-				this.$nextTick(() => {
-					this.agruparInformacion();
-					this.ordenarArrDataCopy();
-					this.objTemporal = { proyecto: "", programatico: "", cuentaPresu: "", fuente: "", seccionPresu: "", id: "" };
-					this.isLoading = false;
-				});
-			}
-		},
-
-		calcularSubTotal() {
-			if (this.cantidad == "" || this.valorUnitario == "") {
-				return false;
-			}
-
-			let total = parseFloat(this.cantidad) * parseFloat(this.valorUnitario);
-			total = total.toFixed(2);
-			this.subTotal = total;
-
-		},
-
-		ordenarArrDataCopy() {
-			this.arrDataCopy.sort((a, b) => {
-				if (a.seccionPresu < b.seccionPresu) return -1;
-				if (a.seccionPresu > b.seccionPresu) return 1;
-		
-				if (a.proyecto < b.proyecto) return -1;
-				if (a.proyecto > b.proyecto) return 1;
-		
-				if (a.programatico < b.programatico) return -1;
-				if (a.programatico > b.programatico) return 1;
-		
-				if (a.cuentaPresu < b.cuentaPresu) return -1;
-				if (a.cuentaPresu > b.cuentaPresu) return 1;
-		
-				return 0;
-			});
-		},
-
-		async save() {
-			
-			if (this.fecha == "" || this.objeto == "") {
-				Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
-				return false;
-			}
-
-			if (this.arrDataCopy.length == 0) {
-				Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
-				return false;
-			}
-
-			const camposAExcluir = new Set([
-				'nombreSeccionP', 'NombreCuentaP', 
-				'nombreProyecto', 'nombreProgramatico'
-			]);
-
-			const arrData_aux = this.arrData.map(item => {
-				return Object.fromEntries(
-					Object.entries(item).filter(([key]) => !camposAExcluir.has(key))
-				);
-			});
-			arrData_aux.forEach(e => {
-				if(e.valor > e.saldo){
-					e.estado = false;
-				}else{
-					e.estado = true;
-				}
-			});
-			if(arrData_aux.filter(function(e){return e.estado ===false}).length > 0){
-				Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
-				return false;
-			}
-			const haySaldosInsuficientes = this.arrDataCopy.some(item => item.saldo < item.valor);
-			if (haySaldosInsuficientes) {
-				Swal.fire("Atención!","No hay saldo en algunas cuentas","warning");
-				return false;
-			}
-			const payload = {
-				fecha: this.fecha,
-				vigencia: this.vigencia,
-				solicitud: this.objSolicitud?.codigo,
-				solicitante: this.solicitante,
-				objeto: this.objeto,
-				valor: this.sumaTotal, 
-				itemsR: this.arrDataCopy,
-				itemsG: arrData_aux
-			};
-			Swal.fire({
-				title:"¿Estás segur@ de guardar?",
-				text:"",
-				icon: 'warning',
-				showCancelButton:true,
-				confirmButtonColor: '#3085d6',
-				cancelButtonColor: '#d33',
-				confirmButtonText:"Sí, guardar",
-				cancelButtonText:"No, cancelar"
-			}).then(async function(result) {
-				if(result.isConfirmed) { 
-					app.isLoading = true;
-					const formData = new FormData();
-					formData.append("action", "save");
-					formData.append("data", JSON.stringify(payload));
-					const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/save",{method:"POST",body:formData});
-					const objData = await response.json();
-					app.isLoading = false;
-					if (objData.status) {
-						Swal.fire("Guardado",objData.msg,"success");
-						if(objData.id){
-							setTimeout(function(){
-								window.location.href =base_url+"/presupuesto/procesos/cdp/ver/"+objData.id+"?vigencia="+app.vigencia;
-							},1500);
-						}
-					}
-					else {
-						Swal.fire("Error!",objData.msg,"warning");
-					}
-				}
-			});
-		},
-
-		formatInputNumber(conFormato, sinFormato) {
-			this[conFormato] = this.formatNumber(this[conFormato]);
-			this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
-		},
-
-		formatNumber(number) {
-			if (!number) return ""; // Si no hay entrada, retorna vacío
-	
-			// Elimina caracteres no válidos (excepto números y el punto decimal)
-			number = number.replace(/[^0-9.]/g, "");
-	
-			// Divide la parte entera y decimal
-			const [integerPart, decimalPart] = number.split(".");
-	
-			// Formatear la parte entera con separador de miles
-			const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-	
-			// Si hay parte decimal, la une; si no, devuelve solo la parte entera
-			return decimalPart !== undefined
-				? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
-				: formattedInteger;
-		},
-
-		viewFormatNumber: function(valor){
-			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
-		},
-
-		seleccionarFormulario: function(){
-
-		},
-
-		formatonumero: function(valor){
-			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-		},
-	},
-
-	watch: {
-		fecha(newFecha) {
-			this.actualizarVigencia();
-		},
-	},
-	
-	computed:{
-
-	}
-})
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.component("estado-formulario", EstadoFormulario);
+App.mount("#myapp");

@@ -99,6 +99,20 @@ trait ConsolidadoRpDatabase
         $insertar('tesoegresosnomina_det', [$nomina(450, 'SR'), $nomina(99, 'SE')]);
     }
 
+    /**
+     * Una configuración distinta de la de por defecto: funcionamiento con
+     * cuenta y dependencia; inversión sin indicador y con todo lo demás.
+     */
+    private function configurarRubros(): void
+    {
+        $this->db->statement('DROP TABLE ccpet_parametros_rubro');
+        $this->db->statement('CREATE TABLE ccpet_parametros_rubro (tipo VARCHAR(20), cuenta INT, fuente INT, dependencia INT, vigencia INT, medio_pago INT, indicador INT, bpin INT, meta INT, subprograma INT)');
+        $this->db->table('ccpet_parametros_rubro')->insert([
+            ['tipo' => 'funcionamiento', 'cuenta' => 1, 'fuente' => 0, 'dependencia' => 1, 'vigencia' => 0, 'medio_pago' => 0, 'indicador' => 0, 'bpin' => 0, 'meta' => 0, 'subprograma' => 0],
+            ['tipo' => 'inversion', 'cuenta' => 0, 'fuente' => 1, 'dependencia' => 1, 'vigencia' => 1, 'medio_pago' => 1, 'indicador' => 0, 'bpin' => 1, 'meta' => 1, 'subprograma' => 0],
+        ]);
+    }
+
     private function crearTablas(): void
     {
         $rubro = "bpim VARCHAR(50) NOT NULL DEFAULT '', indicador_producto VARCHAR(50) NOT NULL DEFAULT '', fuente VARCHAR(30) NOT NULL, seccion_presupuestal VARCHAR(10) NOT NULL,
@@ -110,7 +124,7 @@ trait ConsolidadoRpDatabase
             'CREATE TABLE ccpettipo_gasto (inicio_cuenta VARCHAR(10), nombre VARCHAR(100), estado VARCHAR(1))',
             'CREATE TABLE ccpet_vigenciadelgasto (codigo VARCHAR(5), nombre VARCHAR(100))',
             'CREATE TABLE ccpet_fuentes_cuipo (codigo_fuente VARCHAR(30), nombre VARCHAR(200))',
-            'CREATE TABLE pptoseccion_presupuestal (id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1))',
+            'CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1), vigencia INT NOT NULL DEFAULT 2026)',
             "CREATE TABLE cuentasccpet {$cuentas}",
             "CREATE TABLE cuentasingresosccpet {$cuentas}",
             'CREATE TABLE ccpproyectospresupuesto (codigo VARCHAR(50), nombre VARCHAR(200))',

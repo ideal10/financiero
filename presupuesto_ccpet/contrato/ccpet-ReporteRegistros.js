@@ -55,24 +55,6 @@ const app = Vue.createApp({
 
     methods: {
 
-        downloadExl() {
-            let fechaInicial = document.getElementById('fc_1198971545').value;
-            let fechaFinal = document.getElementById('fc_1198971546').value;
-
-            if(this.numContrato != '' || (fechaInicial && fechaFinal)){
-                if(fechaInicial && fechaFinal){
-                    let arrFechaInicial = fechaInicial.split("/");
-                    fechaInicial = `${arrFechaInicial[2]}-${arrFechaInicial[1]}-${arrFechaInicial[0]}`;
-                    let arrFechaFinal = fechaFinal.split("/");
-                    fechaFinal = `${arrFechaFinal[2]}-${arrFechaFinal[1]}-${arrFechaFinal[0]}`;
-                }else{
-                    fechaInicial = '';
-                    fechaFinal = '';
-                }
-            }
-            window.open("ccp-buscarContratosExcel.php?fechaInicial="+fechaInicial+"&fechaFinal="+fechaFinal+"&numContrato="+this.numContrato);
-        },
-
         s2ab(s) {
             if (typeof ArrayBuffer !== 'undefind') {
                 var buf = new ArrayBuffer(s.length);

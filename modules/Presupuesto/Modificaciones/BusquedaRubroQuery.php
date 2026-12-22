@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Modificaciones;
 
 use Closure;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 use Modules\Presupuesto\SolicitudCdp\RubroInversionQuery;
 use Modules\Presupuesto\SolicitudCdp\SaldoSolicitudQuery;
 
@@ -134,7 +135,7 @@ final readonly class BusquedaRubroQuery
         $db = $this->seccion->conexion();
         $opcion = static fn (object $fila): array => ['codigo' => (string) $fila->codigo, 'nombre' => (string) $fila->nombre];
         $opciones = [
-            'dependencias' => array_map($opcion, $db->select("SELECT id_seccion_presupuestal AS codigo, nombre FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id_seccion_presupuestal")),
+            'dependencias' => (new CatalogoDependencias($db))->activas(),
             'vigencias' => array_map($opcion, $db->select('SELECT codigo, nombre FROM ccpet_vigenciadelgasto ORDER BY codigo')),
             'sectores' => [],
             'programas' => [],

@@ -152,7 +152,7 @@ headerAdmin($data);
                             </tr>
                             <tr v-else :class="{ 'ejecucion-gastos__mayor': fila.tipo == 'A', 'ejecucion-gastos__alerta': fila.alerta }">
                                 <td class="text-nowrap" :style="{ paddingLeft: (0.5 + fila.profundidad * 0.6) + 'rem' }"
-                                    :class="{ 'ejecucion-gastos__doble-clic': fila.tipo == 'C' }" :title="fila.tipo == 'C' ? 'Doble clic: auxiliar del rubro' : ''"
+                                    :class="{ 'ejecucion-gastos__doble-clic': fila.tipo == 'C' }" :title="fila.tipo == 'C' ? rubroCompleto(fila) + ' · Doble clic: auxiliar del rubro' : ''"
                                     @dblclick="auxiliarRubro(fila)">{{ fila.codigo }}
                                     <button v-if="fila.tipo == 'C'" type="button" class="ejecucion-ingresos-dependencia__copiar" :aria-label="'Copiar el rubro ' + fila.codigo"
                                         title="Copiar el rubro" @click="copiarRubro(fila)" @dblclick.stop>{{ strCopiado == fila.clave ? 'Copiado' : 'Copiar' }}</button>

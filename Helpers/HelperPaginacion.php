@@ -324,95 +324,6 @@
             return $arrResponse;
         }
 
-        public static function cdpsNomina(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strFecha){
-            $vigencia = date_format(date_create("now"),"Y");
-            $limit ="";
-            $intInicio = ($intPaginaNow-1)*$intPaginas;
-            if($intPaginas != 0){
-                $limit = " LIMIT $intInicio,$intPaginas";
-            }
-            $con = getConexion();
-            $sql = "SELECT cdp.consvigencia as codigo, cdp.vigencia, cdp.objeto as nombre,cdp.solicita,cdp.fecha 
-            FROM ccpetcdp cdp
-            INNER JOIN hum_nom_cdp_rp nom ON nom.vigencia = cdp.vigencia AND cdp.consvigencia = nom.cdp
-            WHERE cdp.vigencia = '$vigencia' AND cdp.tipo_mov = '201' AND cdp.estado NOT IN ('C','N') AND (cdp.objeto LIKE '$strBuscar%' OR cdp.solicita LIKE '$strBuscar%') 
-            ORDER BY cdp.consvigencia DESC $limit ";
-
-            $sqlTotal = "SELECT count(*) total
-            FROM ccpetcdp cdp
-            INNER JOIN hum_nom_cdp_rp nom ON nom.vigencia = cdp.vigencia AND cdp.consvigencia = nom.cdp
-            WHERE cdp.vigencia = '$vigencia' AND cdp.tipo_mov = '201' AND cdp.estado NOT IN ('C','N') AND (cdp.objeto LIKE '$strBuscar%' OR cdp.solicita LIKE '$strBuscar%')";
-
-            $request = $con->select_all($sql);
-            $totalRecords = $con->select($sqlTotal)['total'];
-
-            
-            foreach ($request as &$det) {
-                $sqlTerceros = "SELECT aux.seccionPresu as dependencia,
-                det.medio_pago,
-                det.codigo_vigenciag as vigencia_gasto,
-                aux.cuentaPresu as cuenta,
-                det.bpim,
-                det.indicador_producto as indicador,
-                aux.fuente,
-                det.productoservicio as cpc,
-                aux.valor,
-                aux.documento,
-                aux.nomFuncionario,
-                det.meta,
-                det.divipola,
-                det.chip,
-                det.area,
-                det.detalle_sectorial,
-                det.tipo_gasto
-                FROM ccpetcdp_proyecto_aux aux
-                INNER JOIN ccpetcdp_detalle det ON aux.consvigencia =det.consvigencia 
-                AND aux.vigencia = det.vigencia
-                AND aux.cuentaPresu = det.cuenta
-                AND aux.fuente = det.fuente
-                AND aux.seccionPresu = det.seccion_presupuestal
-                AND aux.programatico = det.indicador_producto
-                AND aux.proyecto = det.bpim
-                WHERE aux.consvigencia = '$det[codigo]' AND aux.vigencia = '$det[vigencia]'";
-                
-                $requestTerceros = $con->select_all($sqlTerceros);
-                $arrTerceros = [];
-                if(!empty($requestTerceros)){
-                    $terceros = array_unique(array_column($requestTerceros,'documento'));
-                    foreach ($terceros as $tercero) {
-                        $detalleTercero = array_values(is_array($requestTerceros) ? array_filter($requestTerceros,fn($e) => $tercero == $e['documento']) : []);
-                        $total = 0;
-                        foreach ($detalleTercero as $val) {
-                            $total+=$val['valor'];
-                        }
-                        array_push($arrTerceros,[
-                            "nombre"=>$detalleTercero[0]['nomFuncionario'],
-                            "codigo"=>$detalleTercero[0]['documento'],
-                            "detalle"=>$detalleTercero,
-                            "total"=>$total,
-                            "bancos"=>HelperVarios::getCuentasBancoTercero($detalleTercero[0]['documento']),
-                            "banco"=>["nombre"=>"","cuenta"=>""]
-                        ]);
-                    }
-                }
-                $det['terceros'] = $arrTerceros;
-                $det['saldo'] = HelperPresupuesto::getSaldoCdp(["id"=>$det['codigo'],"vigencia"=>$det['vigencia'],"fecha"=>$strFecha]);
-            }
-            unset($det);
-
-            $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
-            $totalPages = $totalPages == 0 ? 1 : $totalPages;
-
-            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
-            if ($startPage + CANT_BTNS - 1 > $totalPages) {
-                $startPage = max(1, $totalPages - CANT_BTNS + 1);
-            }
-
-            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
-            return $arrResponse;
-        }
-
         public static function terceros(string $intPaginas,string $intPaginaNow,string $strBuscar){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -1326,7 +1237,7 @@
             FROM plan_banco_proyectos_det det
             INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
             INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
-            INNER JOIN pptoseccion_presupuestal sec ON sec.id_seccion_presupuestal = cab.dependencia
+            INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." sec ON sec.id_seccion_presupuestal = cab.dependencia
             WHERE det.vigencia = $vigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]
             ORDER BY cab.sector $limit";

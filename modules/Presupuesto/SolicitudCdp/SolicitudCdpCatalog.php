@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\SolicitudCdp;
 
 use Illuminate\Database\Connection;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 
 /**
  * The lists the CDP request screen picks from, as
@@ -64,8 +65,10 @@ final readonly class SolicitudCdpCatalog
      */
     public function budgetSections(): array
     {
-        return $this->pairs($this->db->table('pptoseccion_presupuestal')->select('id_seccion_presupuestal as code', 'nombre as name')
-            ->where('estado', 'S')->orderBy('id_seccion_presupuestal'));
+        return array_map(
+            fn (array $dependencia): array => ['code' => $dependencia['codigo'], 'name' => $dependencia['nombre']],
+            (new CatalogoDependencias($this->db))->activas(),
+        );
     }
 
     /**
