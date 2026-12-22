@@ -28,7 +28,7 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
-([contabilidad/](contabilidad/), [presupuesto/](presupuesto/),
+([contabilidad/](contabilidad/), [informes/](informes/), [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
 cambiar la pantalla.
@@ -73,6 +73,10 @@ cambiar la pantalla.
 [comparar-retenciones-contabilidad.md](contabilidad/comparar-retenciones-contabilidad.md),
 [comparar-tesoreria-contabilidad.md](contabilidad/comparar-tesoreria-contabilidad.md),
 [trazabilidad-almacen.md](contabilidad/trazabilidad-almacen.md).
+
+### Informes
+
+[reporte-contratos.md](informes/reporte-contratos.md).
 
 ### Tesorería
 

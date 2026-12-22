@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Informes\Contratacion\ReporteContratosController;
 use App\Http\Controllers\Informes\Presupuesto\AsignacionParametrosIngresoController;
 use App\Http\Controllers\Informes\Presupuesto\FormatoFutController;
 use App\Http\Controllers\Informes\Presupuesto\InformesFutController;
@@ -24,3 +25,14 @@ Route::any('informes/tesoreria/pagos-por-rubro', [InformePagoRubrosController::c
 Route::any('informes/tesoreria/informe-cargue-contratos/reporte', [InformeCargueContratosController::class, 'InformeCargueContratos']);
 Route::any('informes/tesoreria/informe-cargue-adic/reporte', [InformeCargueAdicController::class, 'InformeCargueAdic']);
 Route::any('informes/tesoreria/informe-liquidacion-contratos/reporte', [InformeLiquidacionContratosController::class, 'InformeLiquidacionContratos']);
+
+/* Contratacion */
+
+// El reporte de contratos. Reemplaza ccpet-reporteContratos.
+Route::redirect('ccpet-reporteContratos', 'informes/contratacion/contratos');
+Route::get('informes/contratacion/contratos', [ReporteContratosController::class, 'reporte']);
+Route::post('informes/contratacion/contratos/opciones', [ReporteContratosController::class, 'getOpciones']);
+Route::post('informes/contratacion/contratos/datos', [ReporteContratosController::class, 'getDatos']);
+Route::post('informes/contratacion/contratos/movimientos', [ReporteContratosController::class, 'getMovimientos']);
+Route::get('informes/contratacion/contratos/pdf', [ReporteContratosController::class, 'pdf']);
+Route::get('informes/contratacion/contratos/excel', [ReporteContratosController::class, 'excel']);

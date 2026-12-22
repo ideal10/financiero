@@ -6298,6 +6298,130 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
     margin-top: 1rem;
 }
 
+/* Reporte de contratos (informes/contratacion/contratos): usa los estilos de las ejecuciones; aquí, los filtros en dos filas, los conteos que filtran, las alertas y el detalle que se abre bajo cada contrato. */
+.reporte-contratos__conteos{
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+.reporte-contratos__conteos > div{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+.reporte-contratos__conteos > div > .form-label{
+    min-width: 5.5rem;
+    margin: 0;
+}
+.reporte-contratos__conteos > .nota-ayuda{
+    margin: 0;
+}
+.reporte-contratos__conteo{
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 1rem;
+    background-color: #fff;
+    color: var(--color-black-light);
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.reporte-contratos__conteo--alerta{
+    border-color: #f0c36d;
+    background-color: #fff8e6;
+}
+.reporte-contratos__conteo--activo{
+    border-color: #00965e;
+    background-color: #00965e;
+    color: #fff;
+}
+.reporte-contratos__tabla tbody:nth-of-type(odd) .reporte-contratos__fila{
+    background-color: var(--color-gray-light);
+}
+.reporte-contratos__tabla tbody:nth-of-type(even) .reporte-contratos__fila{
+    background-color: #fff;
+}
+.reporte-contratos__fila{
+    cursor: pointer;
+}
+.reporte-contratos__fila .celda-secundaria{
+    display: block;
+}
+.reporte-contratos__abrir{
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.reporte-contratos__objeto{
+    min-width: 20rem;
+}
+.reporte-contratos__fila > td:first-child{
+    min-width: 9rem;
+}
+.reporte-contratos__recorte{
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.75rem;
+}
+.reporte-contratos__alerta{
+    display: inline-block;
+    margin: 0.2rem 0.25rem 0 0;
+    padding: 0 0.4rem;
+    border: 1px solid #f0c36d;
+    border-radius: 0.6rem;
+    background-color: #fff8e6;
+    color: #6b4a00;
+    font-size: 0.68rem;
+}
+.reporte-contratos__estado{
+    min-width: 8rem;
+}
+.table.reporte-contratos__tabla .reporte-contratos__detalle > td{
+    padding: 0;
+    background-color: #f8fafc;
+}
+.reporte-contratos__panel{
+    position: sticky;
+    left: 0;
+    max-width: min(75rem, calc(100vw - 24rem));
+    padding: 0.75rem 1rem;
+}
+.reporte-contratos__panel h3{
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.85rem;
+}
+.reporte-contratos__panel dl{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin: 0.5rem 0 0;
+}
+.reporte-contratos__panel dt{
+    color: #64748b;
+    font-size: 0.72rem;
+}
+.reporte-contratos__panel dd{
+    margin: 0;
+}
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.reporte-contratos__filtros{ grid-template-columns: repeat(6, minmax(0, 1fr)) auto; }
+    .reporte-contratos__filtros > .reporte-contratos__doble{ grid-column: span 2; }
+    .reporte-contratos__filtros > .form-control:nth-child(4){ grid-column: span 3; }
+}
+@media (max-width: 1400px){
+    .reporte-contratos__resumen strong{ font-size: 0.85rem; }
+}
+@media (max-width: 900px){
+    .reporte-contratos__panel{ max-width: calc(100vw - 4rem); overflow-x: auto; }
+}
+
 /* Reporte PAC (presupuesto/reportes/ejecuciones/pac): usa los estilos de las ejecuciones; aquí, el ancho del nombre de la fuente. */
 .reporte-pac__tabla td:nth-child(2):not([class]){
     min-width: 14rem;

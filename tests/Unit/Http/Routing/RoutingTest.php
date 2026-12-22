@@ -83,6 +83,7 @@ final class RoutingTest extends TestCase
      * vieja y llega por la redirección, como plan-creaSolicitudCdp.
      */
     private const array MOVED = [
+        'ccpet-reporteContratos' => 'informes/contratacion/contratos',
         'ccp-capturapresupuestoinicial' => 'presupuesto/procesos/presupuesto-inicial/menu',
         'ccp-ejecucionpresupuestal-vue' => 'presupuesto/reportes/ejecuciones/gastos-general',
         'ccp-ejecucionpresupuestal-inv' => 'presupuesto/reportes/ejecuciones/inversion',
