@@ -29,4 +29,22 @@ final class Html
 
         return $modifiedAt === false ? '0' : (string) $modifiedAt;
     }
+
+    /**
+     * Si headerAdmin.php muestra solo el loading "IDEAL 10" mientras la
+     * pantalla consulta al servidor (assets/js/utils/cargando.js): sí en las
+     * de presupuesto, que se reconocen por la carpeta de su script, incluidas
+     * las de Parametrización e Informes. Otra pantalla lo pide, o una de
+     * presupuesto lo rechaza, con $data['cargando'].
+     *
+     * @param  array<string, mixed>  $data  los datos de la vista: js, cargando
+     */
+    public static function showsLoading(array $data): bool
+    {
+        if (isset($data['cargando'])) {
+            return (bool) $data['cargando'];
+        }
+
+        return preg_match('~(^|/)Presupuesto/~', (string) ($data['js'] ?? '')) === 1;
+    }
 }

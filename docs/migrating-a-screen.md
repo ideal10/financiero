@@ -76,6 +76,11 @@ Only registration and presentation; the logic is already in `modules/`.
 - **View**: `Vistas/<Modulo>/…` (transitional): `headerAdmin($data)` …
   `footerAdmin($data)`, Vue directives, Spanish labels. Empty and loading states are
   mandatory. Render with `getView(..., manual: true)`.
+- **Loading**: every request to the server shows the "IDEAL 10" loading. Screens whose
+  script is under a `Presupuesto/` folder get it automatically
+  (`App\Html::showsLoading()`, `assets/js/utils/cargando.js` wraps `fetch`): write no
+  code for it and use `fetch`, not axios or jQuery. A new screen of another module
+  turns it on with `$data['cargando'] = true` in its controller.
 - **Vue**: `assets/js/<Modulo>/…` (transitional): post to the route, show errors with
   `Swal`, keep the filters of the last search for the Excel. A create or edit form
   uses `assets/js/utils/cambios_sin_guardar.js`: a `hayCambios` computed,
