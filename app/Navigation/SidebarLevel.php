@@ -34,10 +34,39 @@ final class SidebarLevel
         return self::sameName($options[0]['nombre'] ?? '', $level['nombre'] ?? '') ? $options[0] : null;
     }
 
+    /**
+     * What a menu lists when it is opened: its readable options and sections
+     * together, in alphabetical order, so a section is found by its name and
+     * not after every option.
+     *
+     * @param  array{opciones?: array{data?: list<array<string, mixed>>}, secciones?: array{data?: list<array<string, mixed>>}}  $level
+     * @return list<array{isSection: bool, item: array<string, mixed>}>
+     */
+    public static function entries(array $level): array
+    {
+        $entries = [];
+        foreach (['opciones' => false, 'secciones' => true] as $key => $isSection) {
+            foreach ($level[$key]['data'] ?? [] as $item) {
+                if ($item['r'] ?? false) {
+                    $entries[] = ['isSection' => $isSection, 'item' => $item];
+                }
+            }
+        }
+        usort($entries, static fn (array $a, array $b): int => strcmp(
+            self::normalized($a['item']['nombre'] ?? ''),
+            self::normalized($b['item']['nombre'] ?? ''),
+        ));
+
+        return $entries;
+    }
+
     private static function sameName(mixed $option, mixed $level): bool
     {
-        $normalize = static fn (mixed $name): string => mb_strtolower(trim(PermissionMenu::withoutAccents((string) $name)));
+        return self::normalized($option) !== '' && self::normalized($option) === self::normalized($level);
+    }
 
-        return $normalize($option) !== '' && $normalize($option) === $normalize($level);
+    private static function normalized(mixed $name): string
+    {
+        return mb_strtolower(trim(PermissionMenu::withoutAccents((string) $name)));
     }
 }

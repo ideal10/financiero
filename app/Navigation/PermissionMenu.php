@@ -13,10 +13,15 @@ namespace App\Navigation;
  * getPermisosLegacy() (legacy pages) built with one query per item. The two
  * differ in two places, kept as they were:
  * - getPermisos() gives a section the permissions of its options, and
- *   getPermisosLegacy() keeps the section's own;
+ *   getPermisosLegacy() keeps the section's own, unless nobody has set
+ *   them yet, as in a section added after the roles were saved;
  * - the summary flags of a level's sections ('secciones' r/w/u/d) come from
  *   its sections in getPermisos() and from its direct options in
  *   getPermisosLegacy().
+ *
+ * One difference is deliberate: a level with sections also shows when the
+ * user may open one of its direct options. They looked only at the sections,
+ * so adding one to a menu hid the whole menu from whoever had no access to it.
  */
 final readonly class PermissionMenu
 {
@@ -110,7 +115,7 @@ final readonly class PermissionMenu
                     }
 
                     $section['opciones']['data'] = $options;
-                    if ($this->forMvcScreens) {
+                    if ($this->forMvcScreens || ! isset($sectionPermissions[(string) $section['id']])) {
                         $section = self::withAnyOf($section, $options);
                     }
                     $sections[] = $section;
@@ -129,7 +134,7 @@ final readonly class PermissionMenu
                 $level['secciones'] = self::withAnyOf($level['secciones'], $this->forMvcScreens ? $sections : $options);
                 $level['opciones']['data'] = $options;
                 $level['opciones'] = self::withAnyOf($level['opciones'], $options);
-                $level = self::withAnyOf($level, $sections !== [] ? $sections : $options);
+                $level = self::withAnyOf($level, [...$sections, ...$options]);
                 $levels[] = $level;
             }
 

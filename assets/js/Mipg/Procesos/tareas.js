@@ -139,6 +139,16 @@ const app = {
             return this.objRespuesta.texto.trim() !== "" || this.arrElegidos.length > 0 || this.arrArchivos.length > 0;
         },
     },
+    watch: {
+        /** The sidebar's number (App\Navigation\OptionBadges) is outside this app and was counted when the page loaded. */
+        "objPendientes.mias"(pendientes) {
+            document.querySelectorAll(".menu-sidebar .menu-contador").forEach((contador) => {
+                contador.textContent = pendientes > 99 ? "99+" : pendientes;
+                contador.title = `${pendientes} ${pendientes === 1 ? "pendiente" : "pendientes"}`;
+                contador.hidden = pendientes === 0;
+            });
+        },
+    },
     mounted() {
         this.intTipoPagina = Number(this.$refs.pageType.value);
         protegerSalida(() => this.hayCambios);

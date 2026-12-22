@@ -1013,6 +1013,7 @@
         return $request;
     }
     function menuOpciones($arrModulo=""){
+        $badges = \App\Navigation\OptionBadges::forModule(is_array($arrModulo) ? $arrModulo : [], (string) ($_SESSION['cedulausu'] ?? ''));
         $htmlNav =  '
         <div class="d-flex flex-column gap-3 h-100">
             <button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
@@ -1025,28 +1026,26 @@
                 $htmlNav .= '
                     <div>
                         <button type="button" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onClick="location.href=\''.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'\'" class="btn btn-dropdown d-flex align-items-center">
-                            <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
+                            <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>' . $badges->level($nivel) . '
                         </button>
                     </div>
                 ';
             }elseif($nivel['r']){
-                foreach ($nivel['opciones']['data'] as $opcion) {
-                    if($opcion['r']){
+                foreach (\App\Navigation\SidebarLevel::entries($nivel) as $entry) {
+                    if(!$entry['isSection']){
+                        $opcion = $entry['item'];
                         $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                         $htmlOpciones.='
-                            <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span></li>
+                            <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span>'.$badges->option($opcion).'</li>
                         ';
-                    }
-                }
-
-                foreach ($nivel['secciones']['data'] as $seccion) {
-                    if($seccion['r']){
+                    }else{
+                        $seccion = $entry['item'];
                         $htmlSeccionOpciones ="";
                         foreach ($seccion['opciones']['data'] as $opcion) {
                             if($opcion['r']){
                                 $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                                 $htmlSeccionOpciones.='
-                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span></li>
+                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span>'.$badges->option($opcion).'</li>
                                 ';
                             }
                         }
@@ -1070,7 +1069,7 @@
                 $htmlNav .= '
                     <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                            <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
+                            <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>' . $badges->level($nivel) . '
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>

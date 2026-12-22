@@ -50,7 +50,7 @@ class InicioController extends Controller
             $data['modules'] = $this->homeModules()->cards($_SESSION['navegacion'] ?? []);
             $connection = \App\Database::connection();
             $feed = new \App\Home\HomeFeedRepository($connection);
-            $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
+            $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), date('Y-m-d'));
             /* The general publications (ideal-10.com) and the entity's own;
                the urgent ones are announced right after logging in, once
                per session, until the user acknowledges them. */
