@@ -16,9 +16,55 @@
  * Usage:
  *   php ams-configure --scheme=http --host=localhost --port=80 \
  *       --token=1|abc... [--inbound-token=<value>]
+ *
+ * With TENANCY_ENABLED=true the tokens belong to one tenant: --tenant=<domain>
+ * is required, and the tokens are written to that tenant's row in the central
+ * `tenants` registry (ams_token, ams_inbound_token) instead of .env, keeping
+ * its inbound token across re-runs the same way. .env is not touched then:
+ * AMS_SCHEME/AMS_HOST/AMS_PORT stay shared by every tenant (the tenant's
+ * subdomain is prefixed at runtime), so --scheme/--host/--port are optional
+ * and ignored.
+ *
+ *   php ams-configure --tenant=<domain> --token=1|abc... [--inbound-token=<value>]
  */
 
-$options = getopt('', ['scheme:', 'host:', 'port:', 'token:', 'inbound-token:']);
+use App\CentralDatabase;
+use App\Tenancy;
+use App\TenantAmsTokens;
+
+require __DIR__ . '/vendor/autoload.php';
+
+$options = getopt('', ['scheme:', 'host:', 'port:', 'token:', 'inbound-token:', 'tenant:']);
+
+if (Tenancy::isEnabled()) {
+    $missing = array_filter(['tenant', 'token'], fn ($key) => empty($options[$key]));
+    if ($missing) {
+        fwrite(STDERR, "Usage: php ams-configure --tenant=<domain> --token=<token> [--inbound-token=<value>]\n");
+        fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
+        fwrite(STDERR, "TENANCY_ENABLED=true: the tokens are saved to the tenant's row in the central registry.\n");
+        exit(1);
+    }
+
+    try {
+        $tokens = new TenantAmsTokens(CentralDatabase::connection());
+        $tenantId = $tokens->idForDomain($options['tenant'])
+            ?? throw new RuntimeException("No tenant with domain {$options['tenant']}.");
+        $inboundToken = $options['inbound-token']
+            ?? $tokens->find($tenantId)['ams_inbound_token']
+            ?? TenantAmsTokens::newInboundToken();
+        $tokens->save($tenantId, ['ams_token' => $options['token'], 'ams_inbound_token' => $inboundToken]);
+    } catch (Throwable $e) {
+        fwrite(STDERR, $e->getMessage() . "\n");
+        exit(1);
+    }
+
+    echo "Saved ams_token and ams_inbound_token of tenant {$options['tenant']} ({$tenantId}) in the central registry; .env was not changed.\n";
+    if (isset($options['scheme']) || isset($options['host']) || isset($options['port'])) {
+        echo "Ignored --scheme/--host/--port: AMS_SCHEME, AMS_HOST and AMS_PORT are shared by every tenant; set them in .env.\n";
+    }
+    echo "ams_inbound_token={$inboundToken} (configure this as the tenant's financiero_api_token in AMS)\n";
+    exit(0);
+}
 
 $required = ['scheme', 'host', 'port', 'token'];
 $missing = array_filter($required, fn ($key) => empty($options[$key]));

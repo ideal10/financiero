@@ -176,6 +176,32 @@ files. `conectar_v7()` delegates to it. Domain classes receive the connection (o
 a repository) in their constructor; they never open their own and never read
 `$_SESSION`, `$_POST` or `$_GET`.
 
+With tenancy on, `DB_*` point at the central registry (`App\CentralDatabase`):
+`php central-migrate` runs the migrations of `Database/Central/` and
+`php register-tenant` adds a tenant. The registry row also holds the settings
+that are per tenant rather than per installation, read through
+`Tenancy::setting()`:
+
+- **AMS bridge tokens.** `ams_token` (financiero -> AMS, `ams_service_token()`)
+  and `ams_inbound_token` (AMS -> financiero, `ams_require_inbound_token()`).
+  While a tenant's column is empty, and always with tenancy off, the
+  installation's `AMS_TOKEN` / `AMS_INBOUND_TOKEN` from `.env` are used, as
+  before. `AMS_SCHEME`, `AMS_HOST` and `AMS_PORT` stay in `.env`, shared by
+  every tenant: the tenant's subdomain is prefixed to `AMS_HOST` at runtime.
+  Set a tenant's tokens with `php ams-configure --tenant=<domain>
+  --token=<token> [--inbound-token=<value>]` (`--tenant` is required with
+  tenancy on; an inbound token is generated when the tenant has none and kept
+  on re-runs; `.env` is not written), or on the "Puente AMS" screen
+  (`administracion/sistema/ams-bridge/estado`), which edits the current
+  tenant's tokens, shows them masked until "Mostrar tokens" is pressed, and can
+  regenerate the inbound one. With tenancy off, `ams-configure` and that
+  screen write `.env` as they always did.
+- **SSO client.** `identity_client_id`, `identity_client_secret`,
+  `identity_redirect_uri` and `identity_entity_id`, the tenant's sign-in
+  client against AMS. Only stored for now; nothing reads them yet.
+
+Like `db_password`, these columns are stored in plain text.
+
 ## Framework components
 
 The hand-rolled framework code (router, models, pagination, migrations) is to be

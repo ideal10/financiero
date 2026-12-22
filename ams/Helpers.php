@@ -66,20 +66,23 @@ if (! function_exists('ams_embed_base_url')) {
 if (! function_exists('ams_service_token')) {
     /**
      * The per-tenant bearer token financiero uses to authenticate against
-     * AMS's `/office/api/financiero/*` surface, configured via AMS_TOKEN.
+     * AMS's `/office/api/financiero/*` surface: with TENANCY_ENABLED=true
+     * the current tenant's `ams_token` (central `tenants` registry), else,
+     * or while that column is empty, AMS_TOKEN.
      */
     function ams_service_token(): string
     {
-        return ams_env('AMS_TOKEN');
+        return \App\Tenancy::setting('ams_token') ?? ams_env('AMS_TOKEN');
     }
 }
 
 if (! function_exists('ams_require_inbound_token')) {
     /**
      * Shared bearer-token check for endpoints financiero exposes to AMS
-     * (the `api/*.php` surface). AMS presents AMS_INBOUND_TOKEN, the
-     * counterpart of ams_service_token() used in the other direction
-     * (financiero -> AMS).
+     * (the `api/*.php` surface). AMS presents the current tenant's
+     * `ams_inbound_token` with TENANCY_ENABLED=true, else, or while that
+     * column is empty, AMS_INBOUND_TOKEN: the counterpart of
+     * ams_service_token() used in the other direction (financiero -> AMS).
      */
     function ams_require_inbound_token(): void
     {
@@ -92,7 +95,7 @@ if (! function_exists('ams_require_inbound_token')) {
         }
 
         try {
-            $expected = ams_env('AMS_INBOUND_TOKEN');
+            $expected = \App\Tenancy::setting('ams_inbound_token') ?? ams_env('AMS_INBOUND_TOKEN');
         } catch (\RuntimeException) {
             http_response_code(500);
             echo json_encode(['error' => 'Server misconfigured: AMS_INBOUND_TOKEN not set']);

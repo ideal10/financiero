@@ -5,6 +5,9 @@
             <tr class="text-center">
                 <th>Variable</th>
                 <th>Estado</th>
+                <?php if($data['inquilino'] !== null){ ?>
+                <th>Origen</th>
+                <?php } ?>
             </tr>
         </thead>
         <tbody>
@@ -16,6 +19,9 @@
                         <?= $isConfigurado ? 'Configurado' : 'No configurado' ?>
                     </span>
                 </td>
+                <?php if($data['inquilino'] !== null){ ?>
+                <td class="text-center"><?= htmlspecialchars($data['origen'][$strClave] ?? '') ?></td>
+                <?php } ?>
             </tr>
             <?php } ?>
         </tbody>
@@ -23,7 +29,35 @@
 </div>
 <script>
     window.amsBridgeValores = <?= json_encode((object)($data['valores'] ?? []), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+    window.amsBridgeInquilino = <?= json_encode($data['inquilino'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 </script>
+<?php if($data['inquilino'] !== null){ ?>
+<p class="mb-2">
+    Tokens del inquilino <strong><?= htmlspecialchars($data['inquilino']['dominio']) ?></strong>, guardados en el registro central.
+    Un token vacío usa el de .env. Esquema, host y puerto son comunes a todos los inquilinos y solo se cambian en .env.
+</p>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label" for="ams-token-inquilino">Token de AMS (ams_token) &mdash; déjelo vacío para conservar el actual:</label>
+        <input id="ams-token-inquilino" :type="isMostrar ? 'text' : 'password'" autocomplete="off" v-model="strToken" :placeholder="placeholderToken('ams_token')">
+        <small class="text-danger" v-if="errores.token">{{errores.token}}</small>
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="ams-inbound-token-inquilino">Token entrante (ams_inbound_token) &mdash; déjelo vacío para conservar el actual:</label>
+        <input id="ams-inbound-token-inquilino" :type="isMostrar ? 'text' : 'password'" autocomplete="off" v-model="strInboundToken" :placeholder="placeholderToken('ams_inbound_token')" :disabled="isRegenerar">
+        <small class="text-danger" v-if="errores.inbound_token">{{errores.inbound_token}}</small>
+        <label class="form-label">
+            <input type="checkbox" v-model="isRegenerar"> Generar un nuevo token entrante
+        </label>
+        <small>Debe registrarse en el Admin de AMS.</small>
+    </div>
+</div>
+<div class="d-flex gap-2 align-items-center mb-2">
+    <button type="button" class="btn btn-primary" :disabled="isLoading" @click="guardar()">Guardar tokens del inquilino</button>
+    <button type="button" class="btn btn-primary" :disabled="isLoading" @click="alternarMostrar()">{{ isMostrar ? 'Ocultar tokens' : 'Mostrar tokens' }}</button>
+    <span v-if="mensaje" :class="mensajeOk ? 'text-success' : 'text-danger'">{{ mensaje }}</span>
+</div>
+<?php } else { ?>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label">Esquema:</label>
@@ -61,8 +95,9 @@
     <button type="button" class="btn btn-primary" :disabled="isLoading" @click="guardar()">Guardar configuración</button>
     <span v-if="mensaje" :class="mensajeOk ? 'text-success' : 'text-danger'">{{ mensaje }}</span>
 </div>
+<?php } ?>
 <div v-if="strNuevoInbound" class="form-control">
-    <label class="form-label">Nuevo AMS_INBOUND_TOKEN (cópielo ahora, no se volverá a mostrar):</label>
+    <label class="form-label">{{ inquilino ? 'Nuevo ams_inbound_token del inquilino (regístrelo en el Admin de AMS):' : 'Nuevo AMS_INBOUND_TOKEN (cópielo ahora, no se volverá a mostrar):' }}</label>
     <input type="text" readonly :value="strNuevoInbound" onfocus="this.select()">
 </div>
 <div class="d-flex gap-2 align-items-center">

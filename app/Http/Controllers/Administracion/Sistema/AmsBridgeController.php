@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Administracion\Sistema;
 
+use App\CentralDatabase;
 use App\Http\Controllers\Controller;
+use App\Tenancy;
+use App\TenantAmsTokens;
 
 class AmsBridgeController extends Controller
 {
@@ -32,10 +35,26 @@ class AmsBridgeController extends Controller
         $data['js'] = "Administracion/Sistema/ams-bridge.js";
         $data['config'] = [];
         $data['valores'] = [];
+        // With tenancy the tokens are the current tenant's (central registry), each one
+        // falling back to .env while its column is empty, as ams/Helpers.php reads them.
+        $isInquilino = Tenancy::isEnabled();
+        $data['inquilino'] = null;
+        $data['origen'] = [];
+        if ($isInquilino) {
+            $arrTokens = $this->tokensInquilino();
+            $data['inquilino'] = ['dominio' => current_subdomain(),'ams_token' => $arrTokens['ams_token'] !== null,'ams_inbound_token' => $arrTokens['ams_inbound_token'] !== null];
+        }
         foreach (['AMS_SCHEME','AMS_HOST','AMS_PORT','AMS_TOKEN','AMS_INBOUND_TOKEN'] as $strClave) {
+            $strColumna = ['AMS_TOKEN' => 'ams_token','AMS_INBOUND_TOKEN' => 'ams_inbound_token'][$strClave] ?? null;
+            if ($isInquilino && $strColumna !== null && $data['inquilino'][$strColumna]) {
+                $data['config'][$strClave] = true;
+                $data['origen'][$strClave] = 'Inquilino';
+                continue;
+            }
             try {
                 $strValor = ams_env($strClave);
                 $data['config'][$strClave] = true;
+                $data['origen'][$strClave] = '.env';
                 // Only non-secret connection settings are ever sent back to the browser.
                 if (in_array($strClave, ['AMS_SCHEME','AMS_HOST','AMS_PORT'])) {
                     $data['valores'][$strClave] = $strValor;
@@ -53,6 +72,9 @@ class AmsBridgeController extends Controller
         $arrErrores = [];
         if (!is_array($arrData)) {
             $arrData = [];
+        }
+        if (Tenancy::isEnabled()) {
+            $this->guardarInquilino($arrData);
         }
         $strScheme = strClean($arrData['scheme'] ?? '');
         $strHost = strClean($arrData['host'] ?? '');
@@ -92,6 +114,70 @@ class AmsBridgeController extends Controller
         // The token is returned only when it was just generated; it can't be read back later.
         echo json_encode(["status" => true,"msg" => "Configuración guardada.","inbound_token" => $strNuevoInbound], JSON_UNESCAPED_UNICODE);
         die();
+    }
+
+    /**
+     * With tenancy: saves the current tenant's tokens to its central registry row. A
+     * blank token keeps the saved one; .env is never written here, since AMS_SCHEME/
+     * HOST/PORT and the .env tokens are shared by every tenant of the installation.
+     */
+    private function guardarInquilino(array $arrData): void
+    {
+        $arrErrores = [];
+        $arrCambios = [];
+        foreach (['token' => 'ams_token','inbound_token' => 'ams_inbound_token'] as $strCampo => $strColumna) {
+            $strValor = trim((string)($arrData[$strCampo] ?? ''));
+            if ($strValor != '' && !preg_match('/^[\x21-\x7E]+$/', $strValor)) {
+                $arrErrores[$strCampo] = "El token no puede contener espacios ni caracteres especiales.";
+            } elseif ($strValor != '') {
+                $arrCambios[$strColumna] = $strValor;
+            }
+        }
+        if (!empty($arrErrores)) {
+            echo json_encode(["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrErrores], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        $strNuevoInbound = "";
+        if (!empty($arrData['regenerar_inbound'])) {
+            $strNuevoInbound = TenantAmsTokens::newInboundToken();
+            $arrCambios['ams_inbound_token'] = $strNuevoInbound;
+        }
+        try {
+            (new TenantAmsTokens(CentralDatabase::connection()))->save(Tenancy::current()['id'], $arrCambios);
+        } catch (\RuntimeException|\PDOException) {
+            echo json_encode(["status" => false,"msg" => "No se pudo guardar en el registro de inquilinos."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        echo json_encode(["status" => true,"msg" => "Tokens del inquilino guardados.","inbound_token" => $strNuevoInbound], JSON_UNESCAPED_UNICODE);
+        die();
+    }
+
+    /**
+     * With tenancy: the current tenant's own tokens, sent only when the admin asks to
+     * see them ("Mostrar"); the page itself never carries them.
+     */
+    public function revelar()
+    {
+        if (!Tenancy::isEnabled()) {
+            echo json_encode(["status" => false,"msg" => "Los tokens solo se consultan con inquilinos."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        try {
+            $arrTokens = $this->tokensInquilino();
+        } catch (\RuntimeException|\PDOException) {
+            echo json_encode(["status" => false,"msg" => "No se pudo leer el registro de inquilinos."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        echo json_encode(["status" => true,"token" => $arrTokens['ams_token'] ?? "","inbound_token" => $arrTokens['ams_inbound_token'] ?? ""], JSON_UNESCAPED_UNICODE);
+        die();
+    }
+
+    /**
+     * @return array{ams_token: string|null, ams_inbound_token: string|null}
+     */
+    private function tokensInquilino(): array
+    {
+        return (new TenantAmsTokens(CentralDatabase::connection()))->find(Tenancy::current()['id']);
     }
 
     /**

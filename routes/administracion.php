@@ -37,6 +37,7 @@ Route::any('administracion/sistema/opcion/ver/{id?}', [OpcionController::class, 
 Route::any('administracion/sistema/ams-bridge/estado', [AmsBridgeController::class, 'estado']);
 Route::any('administracion/sistema/ams-bridge/comprobar', [AmsBridgeController::class, 'comprobar']);
 Route::any('administracion/sistema/ams-bridge/guardar', [AmsBridgeController::class, 'guardar']);
+Route::any('administracion/sistema/ams-bridge/revelar', [AmsBridgeController::class, 'revelar']);
 
 //Perfiles
 Route::any('administracion/sistema/perfiles/buscar', [PerfilesController::class, 'buscar']);

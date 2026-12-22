@@ -186,6 +186,32 @@ petición cuando `TENANCY_ENABLED=true`; si no, de `DB_*`; si no, de los archivo
 conexión (o un repositorio) por el constructor; nunca abren la suya ni leen
 `$_SESSION`, `$_POST` o `$_GET`.
 
+Con la tenencia activa, `DB_*` apuntan al registro central (`App\CentralDatabase`):
+`php central-migrate` ejecuta las migraciones de `Database/Central/` y
+`php register-tenant` agrega un inquilino. La fila del registro guarda además los
+ajustes que son de cada inquilino y no de la instalación, leídos con
+`Tenancy::setting()`:
+
+- **Tokens del puente AMS.** `ams_token` (financiero -> AMS, `ams_service_token()`)
+  y `ams_inbound_token` (AMS -> financiero, `ams_require_inbound_token()`).
+  Mientras la columna del inquilino esté vacía, y siempre con la tenencia
+  apagada, se usan `AMS_TOKEN` / `AMS_INBOUND_TOKEN` del `.env` de la
+  instalación, como antes. `AMS_SCHEME`, `AMS_HOST` y `AMS_PORT` siguen en `.env`,
+  comunes a todos los inquilinos: el subdominio del inquilino se antepone a
+  `AMS_HOST` al ejecutar. Los tokens de un inquilino se fijan con
+  `php ams-configure --tenant=<dominio> --token=<token> [--inbound-token=<valor>]`
+  (`--tenant` es obligatorio con la tenencia activa; si el inquilino no tiene
+  token entrante se genera uno y se conserva al repetir el comando; `.env` no se
+  escribe), o en la pantalla "Puente AMS" (`administracion/sistema/ams-bridge/estado`),
+  que edita los tokens del inquilino actual, los muestra ocultos hasta pulsar
+  "Mostrar tokens" y puede regenerar el entrante. Con la tenencia apagada,
+  `ams-configure` y esa pantalla escriben `.env` como siempre.
+- **Cliente SSO.** `identity_client_id`, `identity_client_secret`,
+  `identity_redirect_uri` e `identity_entity_id`, el cliente de inicio de sesión
+  del inquilino contra AMS. Por ahora solo se guardan; nada los lee todavía.
+
+Como `db_password`, estas columnas se guardan en texto plano.
+
 ## Componentes del framework
 
 El código de framework hecho a mano (router, modelos, paginación, migraciones) se
