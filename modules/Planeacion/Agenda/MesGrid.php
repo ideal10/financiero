@@ -7,7 +7,7 @@ namespace Modules\Planeacion\Agenda;
 use DateTimeImmutable;
 
 /**
- * The month calendar of the agenda sidebar: whole weeks, Monday first, that
+ * The month of the calendar: whole weeks, Monday first, that
  * cover the month of the selected date.
  */
 final readonly class MesGrid
@@ -24,29 +24,6 @@ final readonly class MesGrid
         $this->start = $this->firstOfMonth->modify('-'.((int) $this->firstOfMonth->format('N') - 1).' days');
         $lastOfMonth = $this->firstOfMonth->modify('last day of this month');
         $this->end = $lastOfMonth->modify('+'.(7 - (int) $lastOfMonth->format('N')).' days');
-    }
-
-    public static function for(string $date): self
-    {
-        return new self(new DateTimeImmutable($date));
-    }
-
-    /**
-     * @return list<DateTimeImmutable> every day from $start to $end
-     */
-    public function days(): array
-    {
-        $days = [];
-        for ($day = $this->start; $day <= $this->end; $day = $day->modify('+1 day')) {
-            $days[] = $day;
-        }
-
-        return $days;
-    }
-
-    public function isInMonth(DateTimeImmutable $day): bool
-    {
-        return $day->format('Y-m') === $this->firstOfMonth->format('Y-m');
     }
 
     /**

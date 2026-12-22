@@ -59,7 +59,7 @@ class InicioController extends Controller
             $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
             $data['canCreateTask'] = (bool) ($_SESSION['opciones_permisos']['mipg/procesos/tareas/buscar']['w'] ?? false);
             $agendaCatalog = new \Modules\Planeacion\Agenda\AgendaCatalog($connection);
-            $data['eventos'] = (new \Modules\Planeacion\Agenda\EventoRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
+            $data['eventos'] = $this->upcomingEvents($connection);
             $data['tiposEvento'] = $agendaCatalog->eventTypes();
             $data['prioridadesEvento'] = $agendaCatalog->priorities();
             $data['js'] = "inicio.js";
@@ -231,5 +231,25 @@ class InicioController extends Controller
             echo json_encode($request, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    /**
+     * The next events of the user's agenda. The migrations run at login, so
+     * a session opened before an update can meet the agenda without its new
+     * columns: the home page then shows no events instead of failing.
+     *
+     * @return list<\Modules\Planeacion\Agenda\Evento>
+     */
+    private function upcomingEvents(\Illuminate\Database\Connection $connection): array
+    {
+        try {
+            $now = new \DateTimeImmutable('now', new \DateTimeZone(\Modules\Planeacion\Agenda\AgendaTime::TIME_ZONE));
+
+            return (new \Modules\Planeacion\Agenda\EventoRepository($connection))->upcoming((string) ($_SESSION['cedulausu'] ?? ''), $now);
+        } catch (\Illuminate\Database\QueryException $e) {
+            error_log('Home agenda: '.$e->getMessage());
+
+            return [];
+        }
     }
 }

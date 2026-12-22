@@ -64,6 +64,24 @@ final readonly class TareaRepository
     }
 
     /**
+     * The deadlines of the person's pending tasks between two dates, for
+     * their agenda.
+     *
+     * @return list<array{date: string, title: string, external: bool, code: int}>
+     */
+    public function deadlines(string $document, string $from, string $to): array
+    {
+        return $this->mine($document, new TareaSearch())->whereBetween('r.fechalimite', [$from, $to])
+            ->select('p.codigo', 'p.tipot', 'r.fechalimite', 'r.descripcionr')->orderBy('r.fechalimite')->orderBy('p.codigo')->get()
+            ->map(fn (object $row): array => [
+                'date' => (string) $row->fechalimite,
+                'title' => trim((string) $row->descripcionr),
+                'external' => self::kind((string) $row->tipot) === RadicacionRepository::FILING,
+                'code' => (int) $row->codigo,
+            ])->values()->all();
+    }
+
+    /**
      * A task of the person: their row, how it is going and the filing it
      * belongs to with its history. Null when it is not theirs.
      *

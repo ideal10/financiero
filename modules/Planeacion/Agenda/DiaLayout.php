@@ -30,7 +30,7 @@ final readonly class DiaLayout
     }
 
     /**
-     * @param  list<Event>  $events  ordered by start time
+     * @param  list<Evento>  $events  ordered by start time
      */
     public static function for(array $events): self
     {
@@ -45,28 +45,7 @@ final readonly class DiaLayout
     }
 
     /**
-     * Slots (of SLOT_MINUTES) from the first visible hour to $minutes.
-     */
-    public function slotOffset(int $minutes): float
-    {
-        return ($minutes - $this->firstHour * 60) / self::SLOT_MINUTES;
-    }
-
-    public function shows(int $minutes): bool
-    {
-        return $minutes >= $this->firstHour * 60 && $minutes < $this->lastHour * 60;
-    }
-
-    /**
-     * Minutes since midnight of the first event, or 8:00 when there is none.
-     */
-    public function firstEventStart(): int
-    {
-        return $this->blocks === [] ? 8 * 60 : min(array_map(fn (EventoBlock $block): int => $block->start, $this->blocks));
-    }
-
-    /**
-     * @param  list<Event>  $events
+     * @param  list<Evento>  $events
      * @return list<EventoBlock>
      */
     private static function blocks(array $events): array
@@ -104,7 +83,7 @@ final readonly class DiaLayout
     }
 
     /**
-     * @param  list<array{event: Event, start: int, end: int, lane: int}>  $group
+     * @param  list<array{event: Evento, start: int, end: int, lane: int}>  $group
      * @return list<EventoBlock>
      */
     private static function closeGroup(array $group): array
