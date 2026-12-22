@@ -10,18 +10,19 @@ se conservan a propósito.
 Ruta: `/presupuesto/procesos/registro-presupuestal/buscar`.
 
 - **Lista** los RP de creación (201) de todas las vigencias, del número más
-  alto al más bajo, con su CDP, objeto, tercero, valor, fecha y estado. Por
+  alto al más bajo, con su CDP, objeto, tercero, valor, fecha y estado (los
+  anulados, en gris). Por
   defecto muestra los del 1 de enero del año a hoy, 25 por página.
 - **Filtros:**
   - texto: parte del número del CDP o del objeto;
   - parte del número del RP;
   - tercero: parte de su documento o de su nombre;
   - rango de fechas, que aplica solo con las dos;
-  - estado: activo, reversado, anulado o todos;
+  - estado, en botones: activo, reversado, anulado o todos;
   - filas por página, o todas.
 
   El texto, el número y el tercero buscan mientras se escribe.
-- **Doble clic** en una fila abre el RP en
+- **Un clic** en el número, o doble clic en la fila, abre el RP en
   `/presupuesto/procesos/registro-presupuestal/ver/<número>?vigencia=<año>`.
 - **Anular** se hace desde el ver del RP (ver [rp-ver.md](rp-ver.md#anular)).
 - **Exportar Excel:** el servidor arma el Excel con **todos** los RP que

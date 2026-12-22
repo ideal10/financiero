@@ -11,14 +11,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Connection;
 use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
+use Modules\Presupuesto\Modificaciones\FiltrosRubro;
+use Modules\Presupuesto\SolicitudCdp\BusquedaRubroSolicitud;
 use Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpFilters;
 use Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpQuery;
 use Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpSpreadsheet;
 use Modules\Presupuesto\SolicitudCdp\EdicionSolicitudCdp;
 use Modules\Presupuesto\SolicitudCdp\InvalidSolicitudCdp;
-use Modules\Presupuesto\SolicitudCdp\LineaSolicitud;
 use Modules\Presupuesto\SolicitudCdp\NuevaSolicitudCdp;
-use Modules\Presupuesto\SolicitudCdp\RubroInversionQuery;
 use Modules\Presupuesto\SolicitudCdp\SaldoSolicitudQuery;
 use Modules\Presupuesto\SolicitudCdp\SolicitudCdpCatalog;
 use Modules\Presupuesto\SolicitudCdp\SolicitudCdpEncontrada;
@@ -166,59 +167,38 @@ class SolicitudCdpController extends Controller
     }
 
     /**
-     * POST a line (see LineaSolicitud::fromInput()) and request_id when
-     * editing: the balance it may still take.
+     * POST budget_type (1 funcionamiento, 2 inversión, 4 deuda, 5 gastos de
+     * operación), expense_type (comienzo de la cuenta, 2.1.2), texto, rubro
+     * (escrito completo), page, per_page, los filtros
+     * (FiltrosRubro::fromInput()), con_filtros y request_id al editar: una
+     * página de rubros con el saldo que valida la solicitud
+     * (BusquedaRubroSolicitud); con con_filtros, también las opciones de los
+     * filtros.
      */
-    public function getSaldo(): void
+    public function getRubros(): void
     {
         $this->requirePermission('r', json: true);
+        $input = $this->validate($_POST, ['budget_type' => 'required|in:1,2,4,5', 'expense_type' => 'nullable|string']);
         $requestId = (int) ($_POST['request_id'] ?? 0);
 
-        $this->respond([
-            'status' => true,
-            'saldo' => (new SaldoSolicitudQuery($this->db()))->balance(LineaSolicitud::fromInput($_POST), $this->fiscalYear(), $requestId > 0 ? $requestId : null),
-        ]);
-    }
-
-    /**
-     * POST an operating line without its source (budget_section,
-     * payment_method, expense_validity, account) and request_id when
-     * editing: the sources with a balance on that account.
-     */
-    public function getFuentes(): void
-    {
-        $this->requirePermission('r', json: true);
         $db = $this->db();
-        $catalog = new SolicitudCdpCatalog($db);
-        $requestId = (int) ($_POST['request_id'] ?? 0);
-        $sources = (new SaldoSolicitudQuery($db))->sourcesWithBalance(LineaSolicitud::fromInput($_POST), $this->fiscalYear(), $requestId > 0 ? $requestId : null);
+        $busqueda = new BusquedaRubroSolicitud($db, new CatalogoRubros($db), $this->fiscalYear(), $requestId > 0 ? $requestId : null);
+        $resultado = $busqueda->buscar(
+            $input['budget_type'],
+            trim((string) ($input['expense_type'] ?? '')),
+            mb_substr(trim((string) ($_POST['texto'] ?? '')), 0, 100),
+            mb_substr(trim((string) ($_POST['rubro'] ?? '')), 0, 120),
+            max(1, (int) ($_POST['page'] ?? 1)),
+            min(100, max(1, (int) ($_POST['per_page'] ?? 25))),
+            FiltrosRubro::fromInput($_POST),
+        );
 
         $this->respond([
             'status' => true,
-            'data' => array_map(static fn (array $source): array => [...$source, 'name' => $catalog->sourceName($source['code'])], $sources),
-        ]);
-    }
-
-    /**
-     * POST keyword, sector, program, product, per_page ('' for all), page:
-     * the investment budget lines of the project picker.
-     */
-    public function getRubrosInversion(): void
-    {
-        $this->requirePermission('r', json: true);
-        $db = $this->db();
-        $query = new RubroInversionQuery($db, new SaldoSolicitudQuery($db));
-        $text = static fn (string $key): string => trim((string) ($_POST[$key] ?? ''));
-        $perPage = (int) $text('per_page');
-        $perPage = $perPage > 0 ? $perPage : null;
-        $result = $query->search($this->fiscalYear(), $text('keyword'), $text('sector'), $text('program'), $text('product'), $perPage, max(1, (int) $text('page')));
-
-        $this->respond([
-            'status' => true,
-            'data' => $result['rows'],
-            'total' => $result['total'],
-            'paginas' => $perPage === null ? 1 : max(1, (int) ceil($result['total'] / $perPage)),
-            'filtros' => $text('with_filters') === '1' ? $query->filters() : null,
+            'data' => $resultado['filas'],
+            'total' => $resultado['total'],
+            'paginas' => $resultado['paginas'],
+            'filtros' => ($_POST['con_filtros'] ?? '') === '1' ? $busqueda->opcionesFiltro($input['budget_type']) : null,
         ]);
     }
 

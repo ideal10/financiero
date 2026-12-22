@@ -227,6 +227,9 @@ final readonly class SolicitudCdpCatalog
     /**
      * The CPC codes an account takes, empty when it takes none.
      *
+     * Solo los del último nivel, como en el CDP básico: un código de 5
+     * dígitos con códigos más largos que empiezan por él no se ofrece.
+     *
      * @return list<array{code: string, name: string}>
      */
     public function cpc(string $account): array
@@ -243,14 +246,47 @@ final readonly class SolicitudCdpCatalog
         }
 
         $query = $this->db->table($table)->select('grupo as code', 'titulo as name')
-            ->whereRaw('LENGTH(grupo) IN (5, 7)')
+            ->whereRaw('(LENGTH(grupo) = 5 OR LENGTH(grupo) >= 7)')
             ->orderBy('grupo');
         $lastDigit = substr($account, -1);
         if ($lastDigit !== '0') {
             $query->where('grupo', 'like', $lastDigit.'%');
         }
 
-        return $this->pairs($query);
+        return self::lastLevel($this->pairs($query));
+    }
+
+    /**
+     * Los códigos que no son el comienzo de otro más largo de la lista.
+     *
+     * @param  list<array{code: string, name: string}>  $rows
+     * @return list<array{code: string, name: string}>
+     */
+    private static function lastLevel(array $rows): array
+    {
+        $groups = [];
+        foreach ($rows as $row) {
+            for ($length = 5; $length < strlen($row['code']); $length++) {
+                $groups[substr($row['code'], 0, $length)] = true;
+            }
+        }
+
+        return array_values(array_filter($rows, static fn (array $row): bool => ! isset($groups[$row['code']])));
+    }
+
+    /**
+     * Si la cuenta lleva CPC y el código no es del último nivel: tiene
+     * códigos más largos que empiezan por él.
+     */
+    public function cpcHasDeeperLevel(string $account, string $cpc): bool
+    {
+        foreach ($cpc === '' ? [] : $this->cpc($account) as $row) {
+            if ($row['code'] !== $cpc && str_starts_with($row['code'], $cpc)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function cpcName(string $code): string

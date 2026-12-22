@@ -288,7 +288,43 @@ final readonly class CdpBasicoCatalog
             $query->whereRaw('(LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)');
         }
 
-        return $query->get()->map(fn ($row): array => ['code' => (string) $row->grupo, 'name' => (string) $row->titulo])->values()->all();
+        $rows = $query->get()->map(fn ($row): array => ['code' => (string) $row->grupo, 'name' => (string) $row->titulo])->values()->all();
+        $deeper = $this->cpcWithDeeperLevel($classifier, array_column($rows, 'code'));
+
+        return array_values(array_filter($rows, fn (array $row): bool => ! in_array($row['code'], $deeper, true)));
+    }
+
+    /**
+     * Los códigos de 5 dígitos que tienen códigos de 7 que empiezan por
+     * ellos: el CPC va siempre en el último nivel, así que no se escogen.
+     * En servicios los de 7 cuelgan del código de 4 (padre), no del de 5,
+     * por eso se busca por el comienzo y no por el padre. Como el árbol, no
+     * mira la versión.
+     *
+     * @param  list<string>  $codes
+     * @return list<string>
+     */
+    public function cpcWithDeeperLevel(string $classifier, array $codes): array
+    {
+        $fiveDigits = array_values(array_filter($codes, static fn (string $code): bool => strlen($code) === 5));
+        if ($fiveDigits === []) {
+            return [];
+        }
+
+        return $this->db->table($this->cpcTable($classifier))
+            ->selectRaw('DISTINCT LEFT(grupo, 5) AS code')
+            ->whereRaw('LENGTH(grupo) = 7')
+            ->whereIn($this->db->raw('LEFT(grupo, 5)'), $fiveDigits)
+            ->pluck('code')->map(fn ($code): string => (string) $code)->all();
+    }
+
+    /**
+     * Si un CPC se puede poner en una línea: el largo que permite
+     * isSelectableCpc() y que no tenga un nivel más abajo.
+     */
+    public function isSelectableCpcCode(string $classifier, string $code): bool
+    {
+        return self::isSelectableCpc($classifier, $code) && $this->cpcWithDeeperLevel($classifier, [$code]) === [];
     }
 
     /**

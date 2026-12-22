@@ -1,4 +1,13 @@
-<?php headerAdmin($data); ?>
+<?php
+/**
+ * Presupuesto > Registro presupuestal > Básico: el tipo de movimiento en
+ * tarjetas; para crear, el CDP o el contrato, los datos del RP y sus rubros;
+ * para reversar, el RP y lo que se le quita. A la derecha, el resumen con lo que falta para
+ * guardar. Estilos: "Pantallas en paneles" y "RP básico" de css/style.css;
+ * datos y métodos: assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_basico.js.
+ */
+headerAdmin($data);
+?>
     <div v-show="strModal != ''" class="modal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -8,7 +17,7 @@
                 </div>
                 <div class="modal-body">
                     <div v-if="strModal != 'banco' && strModal != 'cpc'" class="form-control">
-                        <input type="search" :placeholder="strModal == 'tercero' ? 'Documento o nombre del tercero' : 'Buscar'" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
+                        <input ref="buscarModal" type="search" :placeholder="strModal == 'tercero' ? 'Documento o nombre del tercero' : 'Buscar'" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table v-if="strModal == 'cdp'" class="table table-hover fw-normal">
@@ -20,7 +29,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cdp in arrCdps" :key="cdp.number" class="cursor-pointer" title="Doble clic para escoger el CDP" @dblclick="elegirCdp(cdp.number)">
+                                <tr v-for="cdp in arrCdps" :key="cdp.number" class="cursor-pointer" title="Clic para escoger el CDP" @click="elegirCdp(cdp.number)">
                                     <td class="text-center">{{ cdp.number }}</td>
                                     <td>{{ cdp.purpose }}</td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(cdp.balance) }}</td>
@@ -39,7 +48,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="registro in contratosFiltrados" :key="registro.code" class="cursor-pointer" title="Doble clic para escoger el contrato" @dblclick="elegirContrato(registro)">
+                                <tr v-for="registro in contratosFiltrados" :key="registro.code" class="cursor-pointer" title="Clic para escoger el contrato" @click="elegirContrato(registro)">
                                     <td class="text-center text-nowrap">{{ registro.contract }}</td>
                                     <td class="text-center">{{ registro.cdp }}</td>
                                     <td>{{ registro.thirdParty }} - {{ registro.thirdPartyName }}</td>
@@ -57,7 +66,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="tercero in arrTerceros" :key="tercero.document" class="cursor-pointer" title="Doble clic para escoger el tercero" @dblclick="elegirTercero(tercero.document)">
+                                <tr v-for="tercero in arrTerceros" :key="tercero.document" class="cursor-pointer" title="Clic para escoger el tercero" @click="elegirTercero(tercero.document)">
                                     <td class="text-center">{{ tercero.document }}</td>
                                     <td>{{ tercero.name }}</td>
                                 </tr>
@@ -72,7 +81,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cuenta in arrCuentasBanco" :key="cuenta.number" class="cursor-pointer" title="Doble clic para escoger la cuenta" @dblclick="elegirCuentaBanco(cuenta)">
+                                <tr v-for="cuenta in arrCuentasBanco" :key="cuenta.number" class="cursor-pointer" title="Clic para escoger la cuenta" @click="elegirCuentaBanco(cuenta)">
                                     <td class="text-center">{{ cuenta.type }}</td>
                                     <td>{{ cuenta.bankName }}</td>
                                     <td class="text-center">{{ cuenta.number }}</td>
@@ -89,7 +98,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="rp in rpsFiltrados" :key="rp.number" class="cursor-pointer" title="Doble clic para escoger el RP" @dblclick="elegirRp(rp.number)">
+                                <tr v-for="rp in rpsFiltrados" :key="rp.number" class="cursor-pointer" title="Clic para escoger el RP" @click="elegirRp(rp.number)">
                                     <td class="text-center">{{ rp.number }}</td>
                                     <td>{{ rp.purpose }}</td>
                                     <td class="text-center">{{ fechaDmy(rp.date) }}</td>
@@ -110,13 +119,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="cpc in arrCpc" :key="cpc.code" class="cursor-pointer" title="Doble clic para agregar el CPC" @dblclick="agregarCpc(cpc)">
+                                    <tr v-for="cpc in arrCpc" :key="cpc.code" class="cursor-pointer" title="Clic para agregar el CPC" @click="agregarCpc(cpc)">
                                         <td class="text-center">{{ cpc.code }}</td>
                                         <td>{{ cpc.name }}</td>
                                     </tr>
                                 </tbody>
                             </table>
-                            <h2 class="titulos m-0 mt-2">CPC de la cuenta</h2>
+                            <p class="panel-formulario__paso panel-formulario__paso--simple">CPC de la cuenta</p>
                             <table class="table fw-normal">
                                 <thead>
                                     <tr class="text-center">
@@ -134,7 +143,7 @@
                                         <td><button type="button" class="btn btn-danger btn-sm" @click="quitarCpc(codigo)">Quitar</button></td>
                                     </tr>
                                     <tr v-if="!Object.keys(objLineaCpc.cpcs).length">
-                                        <td colspan="4" class="text-center">Escoja con doble clic los CPC entre los que se reparte el valor del rubro.</td>
+                                        <td colspan="4" class="text-center">Escoja con un clic los CPC entre los que se reparte el valor del rubro.</td>
                                     </tr>
                                     <tr v-else class="fw-bold bg-gray">
                                         <td colspan="2" class="text-right">Total:</td>
@@ -152,223 +161,305 @@
         </div>
     </div>
 
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-35">
-            <label class="form-label">Tipo de movimiento:</label>
-            <select v-model="strTipoMovimiento">
-                <option v-for="tipo in arrTiposMovimiento" :key="tipo.code" :value="tipo.code">{{ tipo.code }} - {{ tipo.name }}</option>
-            </select>
-        </div>
-        <div class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
-            <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
-        </div>
+<div class="pantalla-paneles">
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">{{ ayudaMovimiento }}</p>
+        <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
+    </div>
+
+    <div class="opciones-tarjeta" role="radiogroup" aria-label="Tipo de movimiento">
+        <button v-for="tipo in arrTiposMovimiento" :key="tipo.code" type="button" role="radio" class="opciones-tarjeta__opcion"
+            :class="{ 'opciones-tarjeta__opcion--activa': strTipoMovimiento == tipo.code }" :aria-checked="strTipoMovimiento == tipo.code" @click="strTipoMovimiento = tipo.code">
+            <strong>{{ descripciones[tipo.code]?.nombre ?? tipo.name }}</strong>
+            <span>{{ tipo.code }} · {{ descripciones[tipo.code]?.detalle ?? tipo.name }}</span>
+        </button>
     </div>
 
     <!-- Crear (201) -->
-    <div v-show="strTipoMovimiento == '201'">
-        <h2 class="titulos m-0 mt-2">Registro presupuestal</h2>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFecha" @change="cambiarFecha()">
-            </div>
-            <div class="form-control" style="width: 10%;">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="vigencia" disabled>
-            </div>
-            <div class="form-control" style="width: 10%;">
-                <label class="form-label">Consecutivo:</label>
-                <input type="text" class="text-center" :value="intConsecutivo" title="El número definitivo se asigna al guardar" disabled>
-            </div>
-            <div v-if="strOrigen == 'contract'" class="form-control w-15">
-                <label class="form-label">Reg. contrato<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center colordobleclik cursor-pointer" title="Doble clic para escoger el contrato registrado" :value="objRegistro ? objRegistro.code : ''" @dblclick="abrirModal('contrato')" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Número CDP<span class="text-danger fw-bolder">*</span>:</label>
-                <input v-if="strOrigen == 'contract'" type="text" class="text-center" :value="strCdp" disabled>
-                <input v-else type="text" class="text-center colordobleclik" title="Doble clic para buscar el CDP" v-model="strCdp" @change="getCdp()" @dblclick="abrirModal('cdp')" autocomplete="off">
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Contrato<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center" v-model="strContrato" maxlength="10">
-            </div>
-            <div class="form-control" style="width: 10%;">
-                <label class="form-label">Nómina:</label>
-                <input type="checkbox" :checked="objCdp && objCdp.payroll" title="El CDP tiene nómina aprobada: el RP queda ligado a ella" disabled>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha CDP:</label>
-                <input type="text" class="text-center" :value="objCdp ? fechaDmy(objCdp.date) : ''" disabled>
-            </div>
-            <div class="form-control w-85">
-                <label class="form-label">Solicita:</label>
-                <input type="text" :value="objCdp ? objCdp.requestedBy : ''" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Objeto<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="form-textarea" rows="2" v-model="strObjeto"></textarea>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Tercero<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="colordobleclik" title="Doble clic para buscar el tercero" v-model="strTercero" @change="getTercero()" @dblclick="abrirModal('tercero')" autocomplete="off">
-            </div>
-            <div class="form-control w-40">
-                <label class="form-label">Nombre:</label>
-                <input type="text" :value="strNombreTercero" disabled>
-            </div>
-            <div class="form-control w-45">
-                <label class="form-label">Cuenta bancaria<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="colordobleclik cursor-pointer" title="Doble clic para escoger la cuenta del tercero" :value="objCuentaBanco ? objCuentaBanco.number + ' ' + objCuentaBanco.type + ' ' + objCuentaBanco.bankName : ''" @dblclick="abrirCuentasBanco()" readonly>
-            </div>
-        </div>
+    <div v-if="esCreacion" class="paneles-formulario">
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>Registro presupuestal</h2>
+                <span class="panel-formulario__etiqueta" title="El número definitivo se asigna al guardar">RP {{ intConsecutivo || '…' }} de {{ vigencia }}</span>
+            </header>
 
-        <h2 class="titulos m-0 mt-2">Detalle del CDP<span v-if="arrLineas.length">: {{ arrLineas.length }} {{ arrLineas.length == 1 ? 'línea' : 'líneas' }}</span></h2>
-        <div class="table-responsive" style="height: auto;">
-            <table class="table fw-normal">
+            <p class="panel-formulario__paso"><span>1</span>{{ strOrigen == 'contract' ? 'Fecha y contrato registrado' : 'Fecha y CDP' }}</p>
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="rp-fecha">Fecha del RP<span class="text-danger">*</span></label>
+                    <input id="rp-fecha" type="date" v-model="strFecha" @change="cambiarFecha()">
+                </div>
+                <template v-if="strOrigen == 'contract'">
+                <div class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': objRegistro }"
+                    role="button" tabindex="0" @click="abrirModal('contrato')" @keydown.enter.prevent="abrirModal('contrato')" @keydown.space.prevent="abrirModal('contrato')">
+                    <span class="selector-catalogo__etiqueta">Contrato registrado<span class="text-danger">*</span></span>
+                    <span v-if="objRegistro" class="selector-catalogo__valor"><strong>Registro {{ objRegistro.code }}</strong>{{ objRegistro.contract }} · CDP {{ objRegistro.cdp }}</span>
+                    <span v-else class="selector-catalogo__vacio">Clic para buscar el contrato</span>
+                </div>
+                </template>
+                <template v-else>
+                <div class="form-control">
+                    <label class="form-label" for="rp-cdp">Número de CDP<span class="text-danger">*</span></label>
+                    <div class="campo-con-boton">
+                        <input id="rp-cdp" type="text" v-model="strCdp" inputmode="numeric" placeholder="Escriba el número" @change="getCdp()" autocomplete="off">
+                        <button type="button" class="btn btn-primary" @click="abrirModal('cdp')">Buscar</button>
+                    </div>
+                </div>
+                </template>
+            </div>
+            <dl v-if="objCdp" class="datos-rubro rp-basico__origen">
+                <div><dt>CDP</dt><dd>{{ objCdp.number }} del {{ fechaDmy(objCdp.date) }}</dd></div>
+                <div><dt>Solicita</dt><dd :title="objCdp.requestedBy">{{ objCdp.requestedBy || 'Sin registrar' }}</dd></div>
+                <div v-if="objRegistro"><dt>Valor del contrato</dt><dd>${{ $formatNumber(objRegistro.value) }}</dd></div>
+                <div><dt>Saldo del CDP</dt><dd>${{ $formatNumber(saldoCdp) }}</dd></div>
+                <div v-if="objCdp.payroll"><dt>Nómina</dt><dd title="El CDP tiene nómina aprobada: el RP queda ligado a ella">Queda ligado a la nómina</dd></div>
+            </dl>
+
+            <p class="panel-formulario__paso"><span>2</span>Beneficiario</p>
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="rp-tercero">Documento del tercero<span class="text-danger">*</span></label>
+                    <div class="campo-con-boton">
+                        <input id="rp-tercero" type="text" v-model="strTercero" placeholder="Escriba el documento" @change="getTercero()" autocomplete="off">
+                        <button type="button" class="btn btn-primary" @click="abrirModal('tercero')">Buscar</button>
+                    </div>
+                    <span v-if="strNombreTercero" class="rp-basico__tercero">{{ strNombreTercero }}</span>
+                </div>
+                <div class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': objCuentaBanco }"
+                    role="button" tabindex="0" @click="abrirCuentasBanco()" @keydown.enter.prevent="abrirCuentasBanco()" @keydown.space.prevent="abrirCuentasBanco()">
+                    <span class="selector-catalogo__etiqueta">Cuenta bancaria<span class="text-danger">*</span></span>
+                    <span v-if="objCuentaBanco" class="selector-catalogo__valor"><strong>{{ objCuentaBanco.number }}</strong>{{ objCuentaBanco.type }} {{ objCuentaBanco.bankName }}</span>
+                    <span v-else class="selector-catalogo__vacio">{{ !strNombreTercero ? 'Escoja primero el tercero' : arrCuentasBanco.length ? 'Clic para escoger una de sus ' + arrCuentasBanco.length + ' cuentas' : 'El tercero no tiene cuentas registradas' }}</span>
+                </div>
+            </div>
+
+            <p class="panel-formulario__paso"><span>3</span>Compromiso</p>
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="rp-contrato">Número de contrato<span class="text-danger">*</span></label>
+                    <input id="rp-contrato" type="text" v-model="strContrato" maxlength="10" title="Hasta 10 caracteres">
+                </div>
+                <div class="form-control campo-doble">
+                    <label class="form-label" for="rp-objeto">Objeto<span class="text-danger">*</span></label>
+                    <textarea id="rp-objeto" class="form-textarea" rows="3" v-model="strObjeto" placeholder="Se copia del CDP y se puede cambiar"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-formulario rp-basico__resumen">
+            <header class="panel-formulario__encabezado">
+                <h2>Resumen</h2>
+                <span v-if="arrLineas.length" class="panel-formulario__contador">{{ arrLineas.length }} {{ arrLineas.length == 1 ? 'rubro' : 'rubros' }}</span>
+            </header>
+            <div class="resumen-modificacion">
+                <div class="resumen-modificacion__cifra" :class="{ 'resumen-modificacion__cifra--completa': totalRp > 0 }">
+                    <span>Valor del RP</span>
+                    <strong>${{ $formatNumber(totalRp) }}</strong>
+                    <span class="barra-avance" :title="porcentaje(totalRp, saldoCdp) + ' % del saldo del CDP'"><span :style="{ width: porcentaje(totalRp, saldoCdp) + '%' }"></span></span>
+                </div>
+                <div class="resumen-modificacion__cifra">
+                    <span>Queda en el CDP</span>
+                    <strong>${{ $formatNumber(saldoCdp - totalRp) }}</strong>
+                </div>
+                <div v-if="objRegistro" class="resumen-modificacion__cifra rp-basico__contrato" :class="diferenciaContrato ? 'resumen-modificacion__cifra--error' : 'resumen-modificacion__cifra--completa'">
+                    <span>Valor del contrato registrado</span>
+                    <strong>${{ $formatNumber(objRegistro.value) }}</strong>
+                    <span>{{ diferenciaContrato ? 'El RP tiene $' + $formatNumber(Math.abs(diferenciaContrato)) + (diferenciaContrato > 0 ? ' de más' : ' de menos') : 'Igual al valor del RP' }}</span>
+                </div>
+            </div>
+            <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                    <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                </li>
+            </ul>
+            <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading" @click="save()">Guardar RP</button>
+        </section>
+    </div>
+
+    <section v-if="esCreacion" class="panel-formulario">
+        <header class="panel-formulario__encabezado">
+            <h2>Rubros del CDP</h2>
+            <div v-if="arrLineas.length" class="d-flex gap-1">
+                <button type="button" class="btn btn-white" title="Poner en cada rubro todo su saldo" @click="registrarTodo()">Registrar todo el saldo</button>
+                <button type="button" class="btn btn-white" title="Dejar todos los rubros en cero" @click="ponerEnCero()">Poner en cero</button>
+            </div>
+        </header>
+        <div v-if="!arrLineas.length" class="panel-formulario__vacio">
+            <strong>{{ isLoading ? 'Cargando…' : (strOrigen == 'contract' ? 'Escoja el contrato registrado' : 'Escoja el CDP que se registra') }}</strong>
+            <span v-if="!isLoading">Aquí aparecen sus rubros con el saldo en la fecha del RP.</span>
+        </div>
+        <div v-else class="overflow-auto">
+            <table class="table fw-normal rp-basico__tabla">
                 <thead>
-                    <tr class="text-center">
-                        <th>Dependencia</th>
-                        <th style="width: 1%;">Medio pago</th>
-                        <th>Vig. del gasto</th>
-                        <th>Cuenta CCPET</th>
-                        <th>Proyecto</th>
-                        <th>Indicador producto</th>
+                    <tr>
+                        <th>Rubro</th>
                         <th>Fuente</th>
+                        <th>Dependencia</th>
+                        <th class="text-center">Vig. gasto</th>
+                        <th class="text-center">Medio</th>
                         <th>CPC</th>
-                        <th class="text-nowrap" style="width: 1%;">Saldo</th>
-                        <th class="text-nowrap" style="width: 12%;">Valor</th>
+                        <th class="text-right">Saldo</th>
+                        <th class="text-right rp-basico__valor">Valor</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="linea in arrLineas" :key="linea.id">
-                        <td>{{ linea.budgetSection }} - {{ linea.names.budgetSection }}</td>
-                        <td class="text-center">{{ linea.paymentMethod }}</td>
-                        <td>{{ linea.expenseValidity }} - {{ linea.names.expenseValidity }}</td>
-                        <td>{{ linea.account }}<span v-if="linea.names.account"> - {{ linea.names.account }}</span></td>
-                        <td>{{ linea.project }}<span v-if="linea.names.project"> - {{ linea.names.project }}</span></td>
-                        <td>{{ linea.program }}</td>
-                        <td>{{ linea.source }}<span v-if="linea.names.source"> - {{ linea.names.source }}</span></td>
+                    <tr v-for="linea in arrLineas" :key="linea.id" :class="{ 'rp-basico__fila--cero': valorLinea(linea) == 0 }">
                         <td>
-                            <template v-if="linea.productOrService">{{ linea.productOrService }}<span v-if="linea.names.cpc"> - {{ linea.names.cpc }}</span></template>
+                            <div class="fw-bold text-nowrap">{{ linea.account }}</div>
+                            <div class="celda-secundaria">{{ linea.names.account }}</div>
+                            <div v-if="linea.project" class="celda-secundaria">Proyecto {{ linea.project }}<template v-if="linea.names.project"> - {{ linea.names.project }}</template></div>
+                            <div v-if="linea.program" class="celda-secundaria">Indicador {{ linea.program }}</div>
+                        </td>
+                        <td>{{ linea.source }}<div class="celda-secundaria">{{ linea.names.source }}</div></td>
+                        <td>{{ linea.budgetSection }}<div class="celda-secundaria">{{ linea.names.budgetSection }}</div></td>
+                        <td class="text-center" :title="linea.names.expenseValidity">{{ linea.expenseValidity }}</td>
+                        <td class="text-center">{{ linea.paymentMethod }}</td>
+                        <td>
+                            <template v-if="linea.productOrService">{{ linea.productOrService }}<div class="celda-secundaria">{{ linea.names.cpc }}</div></template>
                             <template v-else-if="linea.cpcClassifier">
-                                <span v-for="(cpc, codigo) in linea.cpcs" :key="codigo" class="d-block">{{ codigo }} - {{ cpc.name }}: ${{ $formatNumber(cpc.value) }}</span>
-                                <button type="button" class="btn btn-primary btn-sm" @click="abrirCpc(linea)">{{ Object.keys(linea.cpcs).length ? 'Cambiar CPC' : 'Agregar CPC' }}</button>
+                                <div v-for="(cpc, codigo) in linea.cpcs" :key="codigo" class="celda-secundaria">{{ codigo }} - {{ cpc.name }}: ${{ $formatNumber(cpc.value) }}</div>
+                                <button type="button" class="btn btn-sm" :class="Object.keys(linea.cpcs).length ? 'btn-white' : 'btn-primary'" @click="abrirCpc(linea)">{{ Object.keys(linea.cpcs).length ? 'Cambiar CPC' : 'Agregar CPC' }}</button>
                             </template>
+                            <span v-else class="celda-secundaria">No lleva</span>
                         </td>
                         <td class="text-right text-nowrap">${{ $formatNumber(linea.balance) }}</td>
                         <td>
-                            <input type="text" class="text-right" :value="conMiles(objValores[linea.id])" inputmode="decimal" @input="escribirMonto($event, objValores, linea.id)" @change="validarValor(linea)">
+                            <label class="campo-moneda">
+                                <span>$</span>
+                                <input type="text" :value="conMiles(objValores[linea.id])" inputmode="decimal" placeholder="0" :aria-label="'Valor de ' + linea.account" @input="escribirMonto($event, objValores, linea.id)" @change="validarValor(linea)">
+                            </label>
                         </td>
                     </tr>
-                    <tr v-if="!arrLineas.length">
-                        <td colspan="10" class="text-center">{{ isLoading ? 'Cargando…' : (strOrigen == 'contract' ? 'Escoja el contrato registrado.' : 'Escoja el CDP que se registra.') }}</td>
-                    </tr>
-                    <tr v-else class="fw-bold bg-gray">
-                        <td colspan="9" class="text-right">Total:</td>
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="6" class="text-right">Total</td>
+                        <td class="text-right text-nowrap">${{ $formatNumber(saldoCdp) }}</td>
                         <td class="text-right text-nowrap">${{ $formatNumber(totalRp) }}</td>
                     </tr>
-                </tbody>
+                </tfoot>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- Reversar (401 total, 402 parcial) -->
-    <div v-show="strTipoMovimiento == '401' || strTipoMovimiento == '402'">
-        <h2 class="titulos m-0 mt-2">Reversión</h2>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFechaReversion" @change="cambiarFechaReversion()">
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="vigenciaReversion" disabled>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">N° RP<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center colordobleclik" title="Doble clic para buscar el RP" v-model="strRpReversion" @change="getRp()" @dblclick="abrirModal('rp')" autocomplete="off">
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Descripción<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="form-textarea" rows="2" v-model="strDescripcion"></textarea>
-            </div>
-        </div>
+    <div v-if="esReversion" class="paneles-formulario">
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>{{ strTipoMovimiento == '401' ? 'Reversión total' : 'Reversión parcial' }}</h2>
+                <span class="panel-formulario__etiqueta">Vigencia {{ vigenciaReversion }}</span>
+            </header>
 
-        <h2 class="titulos m-0 mt-2">RP que se reversa</h2>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha RP:</label>
-                <input type="text" class="text-center" :value="objRp ? fechaDmy(objRp.date) : ''" disabled>
+            <p class="panel-formulario__paso"><span>1</span>Fecha y RP que se reversa</p>
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="reversion-fecha">Fecha de la reversión<span class="text-danger">*</span></label>
+                    <input id="reversion-fecha" type="date" v-model="strFechaReversion" @change="cambiarFechaReversion()">
+                </div>
+                <div class="form-control">
+                    <label class="form-label" for="reversion-rp">Número de RP<span class="text-danger">*</span></label>
+                    <div class="campo-con-boton">
+                        <input id="reversion-rp" type="text" v-model="strRpReversion" inputmode="numeric" placeholder="Escriba el número" @change="getRp()" autocomplete="off">
+                        <button type="button" class="btn btn-primary" @click="abrirModal('rp')">Buscar</button>
+                    </div>
+                </div>
             </div>
-            <div class="form-control" style="width: 10%;">
-                <label class="form-label">CDP:</label>
-                <input type="text" class="text-center" :value="objRp ? objRp.cdp : ''" disabled>
-            </div>
-            <div class="form-control w-75">
-                <label class="form-label">Tercero:</label>
-                <input type="text" :value="objRp ? objRp.thirdParty + ' - ' + objRp.thirdPartyName : ''" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Objeto:</label>
-                <textarea class="form-textarea" rows="2" :value="objRp ? objRp.purpose : ''" disabled></textarea>
-            </div>
-        </div>
+            <template v-if="objRp">
+                <dl class="datos-rubro rp-basico__origen">
+                    <div><dt>RP</dt><dd>{{ objRp.number }} del {{ fechaDmy(objRp.date) }}</dd></div>
+                    <div><dt>CDP</dt><dd>{{ objRp.cdp }}</dd></div>
+                    <div><dt>Tercero</dt><dd :title="objRp.thirdParty + ' - ' + objRp.thirdPartyName">{{ objRp.thirdParty }} - {{ objRp.thirdPartyName }}</dd></div>
+                    <div class="rp-basico__objeto"><dt>Objeto</dt><dd>{{ objRp.purpose }}</dd></div>
+                </dl>
+            </template>
 
-        <h2 class="titulos m-0 mt-2">Detalle a reversar<span v-if="arrLineasReversion.length">: {{ arrLineasReversion.length }} {{ arrLineasReversion.length == 1 ? 'línea' : 'líneas' }}</span></h2>
-        <div class="table-responsive" style="height: auto;">
-            <table class="table fw-normal">
+            <p class="panel-formulario__paso"><span>2</span>Motivo</p>
+            <div class="form-control p-0">
+                <label class="form-label" for="reversion-descripcion">Descripción<span class="text-danger">*</span></label>
+                <textarea id="reversion-descripcion" class="form-textarea" rows="3" v-model="strDescripcion" placeholder="Por qué se reversa el RP"></textarea>
+            </div>
+        </section>
+
+        <section class="panel-formulario rp-basico__resumen">
+            <header class="panel-formulario__encabezado">
+                <h2>Resumen</h2>
+                <span v-if="arrLineasReversion.length" class="panel-formulario__contador">{{ arrLineasReversion.length }} {{ arrLineasReversion.length == 1 ? 'rubro' : 'rubros' }}</span>
+            </header>
+            <div class="resumen-modificacion">
+                <div class="resumen-modificacion__cifra" :class="{ 'resumen-modificacion__cifra--error': totalReversion > 0 }">
+                    <span>Se reversa</span>
+                    <strong>${{ $formatNumber(totalReversion) }}</strong>
+                </div>
+                <div class="resumen-modificacion__cifra">
+                    <span>Queda en el RP</span>
+                    <strong>${{ $formatNumber(saldoRp - totalReversion) }}</strong>
+                </div>
+            </div>
+            <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                    <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                </li>
+            </ul>
+            <button type="button" class="btn btn-danger rp-basico__guardar" :disabled="isLoading" @click="save()">Reversar RP</button>
+        </section>
+    </div>
+
+    <section v-if="esReversion" class="panel-formulario">
+        <header class="panel-formulario__encabezado">
+            <h2>Rubros del RP</h2>
+            <span v-if="arrLineasReversion.length" class="panel-formulario__etiqueta">{{ strTipoMovimiento == '401' ? 'Se reversa todo el saldo' : 'Escriba cuánto se reversa de cada uno' }}</span>
+        </header>
+        <div v-if="!arrLineasReversion.length" class="panel-formulario__vacio">
+            <strong>{{ isLoading ? 'Cargando…' : 'Escoja el RP que se reversa' }}</strong>
+            <span v-if="!isLoading">Aquí aparecen sus rubros con el saldo que se puede reversar.</span>
+        </div>
+        <div v-else class="overflow-auto">
+            <table class="table fw-normal rp-basico__tabla">
                 <thead>
-                    <tr class="text-center">
+                    <tr>
+                        <th>Rubro</th>
                         <th>Tipo de gasto</th>
-                        <th>Sec. presupuestal</th>
-                        <th>Medio pago</th>
-                        <th>Vig. del gasto</th>
-                        <th>Proyecto</th>
-                        <th>Programático</th>
-                        <th>Cuenta</th>
                         <th>Fuente</th>
+                        <th class="text-center">Dependencia</th>
+                        <th class="text-center">Vig. gasto</th>
+                        <th class="text-center">Medio</th>
                         <th>CPC</th>
-                        <th class="text-nowrap" style="width: 1%;">Saldo</th>
-                        <th class="text-nowrap" style="width: 12%;">Valor a reversar</th>
+                        <th class="text-right">Saldo</th>
+                        <th class="text-right rp-basico__valor">Se reversa</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="linea in arrLineasReversion" :key="linea.id">
+                        <td>
+                            <div class="fw-bold text-nowrap">{{ linea.account }}</div>
+                            <div v-if="linea.project" class="celda-secundaria">Proyecto {{ linea.project }}</div>
+                            <div v-if="linea.program" class="celda-secundaria">Indicador {{ linea.program }}</div>
+                        </td>
                         <td>{{ linea.expenseType }}</td>
-                        <td class="text-center">{{ linea.budgetSection }}</td>
-                        <td class="text-center">{{ linea.paymentMethod }}</td>
-                        <td class="text-center">{{ linea.expenseValidity }}</td>
-                        <td>{{ linea.project }}</td>
-                        <td>{{ linea.program }}</td>
-                        <td>{{ linea.account }}</td>
                         <td>{{ linea.source }}</td>
+                        <td class="text-center">{{ linea.budgetSection }}</td>
+                        <td class="text-center">{{ linea.expenseValidity }}</td>
+                        <td class="text-center">{{ linea.paymentMethod }}</td>
                         <td>{{ linea.productOrService }}</td>
                         <td class="text-right text-nowrap">${{ $formatNumber(linea.balance) }}</td>
-                        <td>
-                            <input v-if="strTipoMovimiento == '402'" type="text" class="text-right" :value="conMiles(objValoresReversion[linea.id])" inputmode="decimal" @input="escribirMonto($event, objValoresReversion, linea.id)" @change="validarValorReversion(linea)">
-                            <input v-else type="text" class="text-right" :value="$formatNumber(Math.max(linea.balance, 0))" title="La reversión total reversa todo el saldo de la cuenta" disabled>
+                        <td class="text-right text-nowrap">
+                            <label v-if="strTipoMovimiento == '402'" class="campo-moneda">
+                                <span>$</span>
+                                <input type="text" :value="conMiles(objValoresReversion[linea.id])" inputmode="decimal" placeholder="0" :aria-label="'Valor a reversar de ' + linea.account" @input="escribirMonto($event, objValoresReversion, linea.id)" @change="validarValorReversion(linea)">
+                            </label>
+                            <strong v-else>${{ $formatNumber(Math.max(linea.balance, 0)) }}</strong>
                         </td>
                     </tr>
-                    <tr v-if="!arrLineasReversion.length">
-                        <td colspan="11" class="text-center">Escoja el RP que se reversa.</td>
-                    </tr>
-                    <tr v-else class="fw-bold bg-gray">
-                        <td colspan="10" class="text-right">Total a reversar:</td>
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="7" class="text-right">Total</td>
+                        <td class="text-right text-nowrap">${{ $formatNumber(saldoRp) }}</td>
                         <td class="text-right text-nowrap">${{ $formatNumber(totalReversion) }}</td>
                     </tr>
-                </tbody>
+                </tfoot>
             </table>
         </div>
-    </div>
+    </section>
+</div>
 <?php footerAdmin($data); ?>

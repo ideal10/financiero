@@ -383,6 +383,9 @@ final readonly class EjecucionIngresosQuery
                 $query->whereNotNull($columna);
             }
         }
+        if ($filtros->vigenciasGasto !== []) {
+            $query->whereIn($vigenciaGasto, $filtros->vigenciasGasto);
+        }
         if ($filtros->fuentes !== []) {
             $query->whereIn($fuente, $filtros->fuentes);
         } else {

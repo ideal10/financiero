@@ -29,9 +29,17 @@ const conMiles = (valor) => {
 /** Rounds to cents, to compare amounts. */
 const centavos = (valor) => Math.round(Number(valor || 0) * 100);
 
+/** El nombre corto de cada movimiento, qué hace y la ayuda de arriba. */
+const MOVIMIENTOS = {
+    201: { nombre: "Crear", detalle: "Registrar el compromiso de un CDP", ayuda: "Escoja de dónde sale el RP, revise el beneficiario y ajuste el valor de cada rubro. El número definitivo se asigna al guardar." },
+    401: { nombre: "Reversar todo", detalle: "Quitar todo el saldo de un RP", ayuda: "Escoja la fecha y el RP: se reversa todo el saldo de cada uno de sus rubros." },
+    402: { nombre: "Reversar una parte", detalle: "Quitar un valor a cada rubro", ayuda: "Escoja la fecha y el RP, y escriba cuánto se reversa de cada rubro, sin pasar de su saldo." },
+};
+
 const app = {
     data() {
         return {
+            descripciones: MOVIMIENTOS,
             isLoading: false,
             arrTiposMovimiento: [],
             strTipoMovimiento: "201",
@@ -76,6 +84,48 @@ const app = {
         hayCambios() {
             return this.objRegistro !== null || this.objCdp !== null || this.strContrato.trim() !== "" || this.strObjeto.trim() !== "" || this.strTercero.trim() !== "" || this.objRp !== null || this.strDescripcion.trim() !== "";
         },
+        esCreacion() {
+            return this.strTipoMovimiento === "201";
+        },
+        esReversion() {
+            return this.strTipoMovimiento === "401" || this.strTipoMovimiento === "402";
+        },
+        ayudaMovimiento() {
+            return MOVIMIENTOS[this.strTipoMovimiento]?.ayuda ?? "";
+        },
+        saldoCdp() {
+            return this.arrLineas.reduce((total, linea) => total + Math.max(linea.balance, 0), 0);
+        },
+        saldoRp() {
+            return this.arrLineasReversion.reduce((total, linea) => total + Math.max(linea.balance, 0), 0);
+        },
+        /** La primera cuenta con valor que exige CPC y no lo tiene. */
+        lineaSinCpc() {
+            return this.arrLineas.find((linea) => !linea.productOrService && linea.cpcClassifier && this.valorLinea(linea) > 0 && !Object.keys(linea.cpcs).length);
+        },
+        /** Lo que save() exige, para mostrar qué falta antes de guardar. */
+        requisitos() {
+            if (!this.esCreacion) {
+                return [
+                    { nombre: "Fecha y RP que se reversa", listo: this.strFechaReversion !== "" && this.objRp !== null },
+                    { nombre: "Descripción", listo: this.strDescripcion.trim() !== "" },
+                    { nombre: "Valor a reversar", listo: this.totalReversion > 0 },
+                ];
+            }
+            const porContrato = this.strOrigen === "contract";
+            const requisitos = [
+                { nombre: porContrato ? "Fecha y contrato registrado" : "Fecha y CDP", listo: this.strFecha !== "" && this.objCdp !== null && (!porContrato || this.objRegistro !== null) },
+                { nombre: "Tercero", listo: this.strNombreTercero !== "" },
+                { nombre: "Cuenta bancaria", listo: this.objCuentaBanco !== null },
+                { nombre: "Número de contrato", listo: this.strContrato.trim() !== "" },
+                { nombre: "Objeto", listo: this.strObjeto.trim() !== "" },
+                { nombre: "Valor de al menos un rubro", listo: this.totalRp > 0 },
+            ];
+            if (this.arrLineas.some((linea) => !linea.productOrService && linea.cpcClassifier)) {
+                requisitos.push({ nombre: this.lineaSinCpc ? "CPC de la cuenta " + this.lineaSinCpc.account : "CPC de las cuentas", listo: !this.lineaSinCpc });
+            }
+            return requisitos;
+        },
         vigencia() {
             return this.strFecha.slice(0, 4);
         },
@@ -84,6 +134,10 @@ const app = {
         },
         totalRp() {
             return this.arrLineas.reduce((total, linea) => total + this.valorLinea(linea), 0);
+        },
+        /** Lo que el RP se aparta del valor del contrato registrado; 0 si son iguales o no hay contrato. */
+        diferenciaContrato() {
+            return this.objRegistro ? (centavos(this.totalRp) - centavos(this.objRegistro.value)) / 100 : 0;
         },
         totalReversion() {
             if (this.strTipoMovimiento === "401") {
@@ -204,6 +258,7 @@ const app = {
             this.strModal = tipo;
             this.strBuscarModal = "";
             this.buscarModal();
+            this.$nextTick(() => this.$refs.buscarModal?.focus());
         },
 
         cerrarModal() {
@@ -325,6 +380,23 @@ const app = {
 
         valorLinea(linea) {
             return Number(this.objValores[linea.id] || 0);
+        },
+
+        porcentaje(valor, total) {
+            return total > 0 ? Math.min(Math.round((valor / total) * 100), 100) : 0;
+        },
+
+        /** Cada rubro con todo su saldo, como al escoger el CDP. */
+        registrarTodo() {
+            this.arrLineas.forEach((linea) => {
+                this.objValores[linea.id] = String(Math.max(linea.balance, 0));
+            });
+        },
+
+        ponerEnCero() {
+            this.arrLineas.forEach((linea) => {
+                this.objValores[linea.id] = "";
+            });
         },
 
         validarValor(linea) {
@@ -468,8 +540,33 @@ const app = {
 
         // ---------- Guardar ----------
 
+        /**
+         * La alerta de que el RP no vale lo mismo que el contrato registrado.
+         * Reemplaza la confirmación de guardar y pide marcar que se leyó; el
+         * servidor exige la aceptación y la deja en la auditoría.
+         */
+        async confirmarDiferencia() {
+            const diferencia = this.diferenciaContrato;
+            return Swal.fire({
+                title: "El valor del RP es diferente al del contrato",
+                html: `<dl class="datos-rubro datos-rubro--fondo text-left">
+                    <div><dt>Registro de contrato ${Number(this.objRegistro.code)}</dt><dd>$${formatNumber(this.objRegistro.value)}</dd></div>
+                    <div><dt>Valor del RP</dt><dd>$${formatNumber(this.totalRp)}</dd></div>
+                    <div><dt>Diferencia</dt><dd class="text-danger fw-bold">$${formatNumber(Math.abs(diferencia))} ${diferencia > 0 ? "de más" : "de menos"}</dd></div>
+                </dl>
+                <p>Si continúa, su aceptación queda en la auditoría.</p>`,
+                icon: "warning",
+                input: "checkbox",
+                inputPlaceholder: "Leí la alerta y deseo continuar con este valor",
+                inputValidator: (aceptado) => (aceptado ? undefined : "Marque que leyó la alerta para poder continuar."),
+                showCancelButton: true,
+                confirmButtonText: "Aceptar y guardar",
+                cancelButtonText: "Cancelar",
+            });
+        },
+
         async save() {
-            const esCreacion = this.strTipoMovimiento === "201";
+            const esCreacion = this.esCreacion;
             const faltaCrear = this.strFecha === "" || !this.objCdp || this.strContrato.trim() === "" || this.strTercero.trim() === ""
                 || !this.objCuentaBanco || this.strObjeto.trim() === "" || (this.strOrigen === "contract" && !this.objRegistro);
             const faltaReversar = this.strFechaReversion === "" || !this.objRp || this.strDescripcion.trim() === "";
@@ -478,9 +575,8 @@ const app = {
                 return;
             }
             if (esCreacion) {
-                const sinCpc = this.arrLineas.find((linea) => !linea.productOrService && linea.cpcClassifier && this.valorLinea(linea) > 0 && !Object.keys(linea.cpcs).length);
-                if (sinCpc) {
-                    this.alerta("Falta agregar CPC a la cuenta " + sinCpc.account + ".", "warning");
+                if (this.lineaSinCpc) {
+                    this.alerta("Falta agregar CPC a la cuenta " + this.lineaSinCpc.account + ".", "warning");
                     return;
                 }
                 if (this.totalRp <= 0) {
@@ -488,7 +584,8 @@ const app = {
                     return;
                 }
             }
-            const confirmacion = await Swal.fire({
+            const hayDiferencia = esCreacion && this.diferenciaContrato !== 0;
+            const confirmacion = hayDiferencia ? await this.confirmarDiferencia() : await Swal.fire({
                 title: esCreacion ? "¿Está seguro de guardar?" : "¿Está seguro de reversar?",
                 text: esCreacion ? "Guardar el rp del cdp " + this.objCdp.number + " por $" + formatNumber(this.totalRp) + ", confirme los campos." : "Reversar el rp " + this.objRp.number + " por $" + formatNumber(this.totalReversion) + ", confirme los campos.",
                 icon: "question",
@@ -512,6 +609,8 @@ const app = {
                       bank_account: this.objCuentaBanco.number,
                       purpose: this.strObjeto,
                       contract_registration: this.objRegistro ? this.objRegistro.code : "",
+                      contract_value: this.objRegistro ? this.objRegistro.value : "",
+                      difference_accepted: hayDiferencia ? "1" : "",
                       lines: JSON.stringify(
                           Object.fromEntries(
                               this.arrLineas.map((linea) => [

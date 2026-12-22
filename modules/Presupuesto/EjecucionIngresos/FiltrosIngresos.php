@@ -19,6 +19,7 @@ final readonly class FiltrosIngresos
 
     /**
      * @param  list<string>  $fuentes
+     * @param  list<string>  $vigenciasGasto  varias vigencias del gasto, para el reporte PAC; esta pantalla filtra por una
      */
     public function __construct(
         public string $fechaInicial,
@@ -30,6 +31,7 @@ final readonly class FiltrosIngresos
         public array $fuentes = [],
         public string $clasificador = '',
         public string $nivel = '',
+        public array $vigenciasGasto = [],
     ) {
     }
 

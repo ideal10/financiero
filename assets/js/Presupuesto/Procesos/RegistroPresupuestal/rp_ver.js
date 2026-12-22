@@ -1,6 +1,6 @@
 /**
  * Presupuesto > Registro presupuestal: shows an RP movement, saves its
- * date, contract, supervisor, purpose, third party and bank account, and
+ * date, contract, purpose, third party and bank account, and
  * prints it. The data comes from
  * app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php,
  * the third party and its accounts from RpBasicoController (see
@@ -20,11 +20,11 @@ const dmy = (fecha) => (fecha ? fecha.split("-").reverse().join("/") : "");
 
 const rpVacio = () => ({
     number: 0, date: "", status: "", statusName: "", cdp: 0, cdpDate: "", requestedBy: "", contract: "", thirdParty: "", thirdPartyName: "",
-    supervisor: "", supervisorName: "", bankAccount: "", bankAccountName: "", purpose: "", user: "", total: 0, lines: [],
+    supervisor: "", supervisorName: "", contractRegistration: null, bankAccount: "", bankAccountName: "", purpose: "", user: "", total: 0, lines: [],
 });
 
 /** The fields the screen saves. */
-const editables = (rp) => [rp.date, rp.contract, rp.supervisor, rp.purpose, rp.thirdParty, rp.bankAccount];
+const editables = (rp) => [rp.date, rp.contract, rp.purpose, rp.thirdParty, rp.bankAccount];
 
 const app = {
     data() {
@@ -35,7 +35,7 @@ const app = {
             strVigencia: "",
             strMovimiento: "201",
             arrMovimientos: [],
-            nombresMovimiento: { 201: "201 - Documento de creación", 401: "401 - Reversión total", 402: "402 - Reversión parcial" },
+            nombresMovimiento: { 201: "Creación", 401: "Reversión total", 402: "Reversión parcial" },
             estados: { S: "badge-success", C: "badge-primary", N: "badge-danger", R: "badge-danger" },
             intUltimo: 0,
             objRp: rpVacio(),
@@ -47,7 +47,6 @@ const app = {
             strModal: "",
             strBuscarModal: "",
             arrTerceros: [],
-            arrSupervisores: [],
             arrCuentasBanco: [],
         };
     },
@@ -56,13 +55,23 @@ const app = {
         hayCambios() {
             return this.blnPuedeGuardar && this.objRp.number > 0 && huella(editables(this.objRp)) !== huella(editables(this.objGuardado));
         },
-        tituloModal() {
-            return { tercero: "Terceros", supervisor: "Funcionarios", banco: "Cuentas bancarias del tercero" }[this.strModal] ?? "";
+        /** Si los datos se pueden cambiar: hay RP y permiso para guardar. */
+        blnEditable() {
+            return this.blnPuedeGuardar && this.objRp.number > 0;
         },
-        /** The staff members whose document, name or post contain the search. */
-        supervisoresFiltrados() {
-            const texto = this.strBuscarModal.trim().toLowerCase();
-            return this.arrSupervisores.filter((f) => texto === "" || [f.document, f.name, f.post].some((campo) => campo.toLowerCase().includes(texto)));
+        enlaceCdp() {
+            return base_url + "/presupuesto/procesos/cdp/ver/" + this.objRp.cdp + "?vigencia=" + this.strVigencia;
+        },
+        tituloModal() {
+            return { tercero: "Terceros", banco: "Cuentas bancarias del tercero" }[this.strModal] ?? "";
+        },
+        /** El supervisor con su nombre; se cambia en el registro de contrato. */
+        textoSupervisor() {
+            const { supervisor, supervisorName } = this.objRp;
+            if (!this.objRp.number) {
+                return "";
+            }
+            return supervisor ? [supervisor, supervisorName].filter(Boolean).join(" - ") : "Sin registrar";
         },
     },
     mounted() {
@@ -104,6 +113,14 @@ const app = {
             this.getDatos();
         },
 
+        /** Muestra otro movimiento del RP, escogido en las tarjetas. */
+        elegirMovimiento(tipo) {
+            if (tipo !== this.strMovimiento) {
+                this.strMovimiento = tipo;
+                this.cambiarMovimiento();
+            }
+        },
+
         async cambiarMovimiento() {
             if (!(await confirmarDescartar(this.hayCambios))) {
                 this.strMovimiento = this.objRp.movementType;
@@ -137,18 +154,13 @@ const app = {
             this.strPdf = objData.pdf;
         },
 
-        async abrirModal(tipo) {
-            if (!this.objRp.number) {
+        abrirModal(tipo) {
+            if (!this.blnEditable) {
                 return;
             }
             this.strBuscarModal = "";
             this.strModal = tipo;
-            if (tipo === "tercero") {
-                this.buscarTerceros();
-            } else if (!this.arrSupervisores.length) {
-                const objData = await this.post("supervisores");
-                this.arrSupervisores = objData.status ? objData.data : [];
-            }
+            this.buscarTerceros();
         },
 
         async buscarTerceros() {
@@ -192,7 +204,7 @@ const app = {
 
         async abrirCuentasBanco() {
             const rp = this.objRp;
-            if (!rp.number) {
+            if (!this.blnEditable) {
                 return;
             }
             if (rp.thirdParty.trim() === "" || rp.thirdPartyName === "") {
@@ -212,28 +224,6 @@ const app = {
             this.objRp.bankAccount = cuenta.number;
             this.objRp.bankAccountName = cuenta.number + " - " + cuenta.type + " - " + cuenta.bankName;
             this.strModal = "";
-        },
-
-        elegirSupervisor(funcionario) {
-            this.objRp.supervisor = funcionario.document;
-            this.objRp.supervisorName = funcionario.name;
-            this.strModal = "";
-        },
-
-        /** The name of a supervisor typed by hand, as any third party. */
-        async getSupervisor() {
-            const rp = this.objRp;
-            rp.supervisorName = "";
-            if (rp.supervisor.trim() === "") {
-                return;
-            }
-            const objData = await this.post("basico/tercero", { document: rp.supervisor });
-            if (!objData.status) {
-                await this.alerta("El supervisor no existe como tercero.", "warning");
-                rp.supervisor = "";
-                return;
-            }
-            rp.supervisorName = objData.nombre;
         },
 
         async save() {
@@ -262,7 +252,6 @@ const app = {
                 movement_type: rp.movementType,
                 date: dmy(rp.date),
                 contract: rp.contract,
-                supervisor: rp.supervisor,
                 purpose: rp.purpose,
                 third_party: rp.thirdParty,
                 bank_account: rp.bankAccount,

@@ -115,6 +115,21 @@ final class CdpBasicoCatalogTest extends TestCase
         $this->assertNull($catalog->chipName('1'));
     }
 
+    public function test_a_five_digit_service_with_seven_digit_codes_under_it_is_not_selectable(): void
+    {
+        $this->cdpDatabase();
+        $this->seedCpc('ccpetservicios', '54111', '5411', 'Edificios', 1);
+        $this->seedCpc('ccpetservicios', '54112', '5411', 'Vías', 1);
+        $this->seedCpc('ccpetservicios', '5411201', '5411', 'Vías urbanas', 1);
+        $catalog = new CdpBasicoCatalog($this->db);
+
+        $this->assertSame(['54112'], $catalog->cpcWithDeeperLevel(CdpBasicoCatalog::SERVICES, ['54111', '54112', '5411201']));
+        $this->assertTrue($catalog->isSelectableCpcCode(CdpBasicoCatalog::SERVICES, '54111'));
+        $this->assertFalse($catalog->isSelectableCpcCode(CdpBasicoCatalog::SERVICES, '54112'));
+        $this->assertTrue($catalog->isSelectableCpcCode(CdpBasicoCatalog::SERVICES, '5411201'));
+        $this->assertEqualsCanonicalizing(['54111', '5411201'], array_column($catalog->searchCpc(CdpBasicoCatalog::SERVICES, '5', ''), 'code'));
+    }
+
     public function test_cpc_codes_up_to_four_are_goods_and_the_tree_ignores_versions(): void
     {
         $this->cdpDatabase();
@@ -136,6 +151,7 @@ final class CdpBasicoCatalogTest extends TestCase
         $this->assertTrue(CdpBasicoCatalog::isSelectableCpc(CdpBasicoCatalog::GOODS, '4111101'));
         $this->assertFalse(CdpBasicoCatalog::isSelectableCpc(CdpBasicoCatalog::GOODS, '41111'));
         $this->assertTrue(CdpBasicoCatalog::isSelectableCpc(CdpBasicoCatalog::SERVICES, '54111'));
+        $this->assertTrue($catalog->isSelectableCpcCode(CdpBasicoCatalog::SERVICES, '54111'));
     }
 
     public function test_the_next_number_follows_the_years_latest_cdp(): void

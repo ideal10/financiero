@@ -143,8 +143,9 @@ headerAdmin($data);
     </section>
 
     <section v-if="blnGenerado" class="panel-formulario">
-        <div class="nav-tabs">
-            <div v-for="(nombre, clave) in pestanas" :key="clave" class="nav-item" :class="{ active: strPestana == clave }" @click="strPestana = clave">{{ nombre }}</div>
+        <div class="opciones-tarjeta opciones-tarjeta--compacta" role="radiogroup" aria-label="Cómo ver la ejecución">
+            <button v-for="(nombre, clave) in pestanas" :key="clave" type="button" role="radio" class="opciones-tarjeta__opcion"
+                :class="{ 'opciones-tarjeta__opcion--activa': strPestana == clave }" :aria-checked="strPestana == clave" @click="strPestana = clave"><strong>{{ nombre }}</strong></button>
         </div>
 
         <!-- Tabla -->

@@ -1,9 +1,14 @@
 <?php
 /**
- * The form of Crear and Editar: the general information with its scope
- * items, the files of each stage and, when editing, the minuta and the
- * additions; with the search windows of CDPs, third parties, bank
- * accounts, principal registrations and warehouse articles.
+ * El formulario de Crear y Editar, armado en paneles. Arriba, las partes del
+ * registro y, al editar, el consecutivo con sus flechas. En "Información
+ * general": los datos en cinco pasos, a la derecha el resumen con lo que
+ * falta para guardar y, debajo, los items o artículos. En las demás partes,
+ * los anexos de cada etapa, la minuta y las adiciones. Antes van las
+ * ventanas de búsqueda (CDP, terceros, cuentas, registro principal,
+ * artículos) y el historial de anexos. Estilos: "Pantallas en paneles", "RP
+ * básico" y "Registro de contratos" de css/style.css; datos y métodos:
+ * assets/js/Presupuesto/Procesos/RegistroContrato/registro_contrato_formulario.js.
  */
 ?>
     <div v-if="objHistorial" class="modal">
@@ -116,7 +121,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cdp in arrModal" :key="cdp.fiscalYear + '-' + cdp.number" class="cursor-pointer" title="Doble clic para escoger el CDP" @dblclick="elegirCdp(cdp)">
+                                <tr v-for="cdp in arrModal" :key="cdp.fiscalYear + '-' + cdp.number" class="cursor-pointer" title="Clic para escoger el CDP" @click="elegirCdp(cdp)">
                                     <td class="text-center">{{ cdp.fiscalYear }}</td>
                                     <td class="text-center">{{ cdp.number }}</td>
                                     <td class="text-center">{{ fechaDmy(cdp.date) }}</td>
@@ -140,7 +145,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="registro in arrModal" :key="registro.id" class="cursor-pointer" title="Doble clic para escoger el registro principal" @dblclick="elegirPrincipal(registro)">
+                                <tr v-for="registro in arrModal" :key="registro.id" class="cursor-pointer" title="Clic para escoger el registro principal" @click="elegirPrincipal(registro)">
                                     <td class="text-center">{{ registro.number }}</td>
                                     <td class="text-center">{{ fechaDmy(registro.date) }}</td>
                                     <td class="text-center">{{ registro.contractNumber }}</td>
@@ -161,7 +166,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="articulo in arrModal" :key="articulo.code" class="cursor-pointer" title="Doble clic para escoger el artículo" @dblclick="elegirArticulo(articulo)">
+                                <tr v-for="articulo in arrModal" :key="articulo.code" class="cursor-pointer" title="Clic para escoger el artículo" @click="elegirArticulo(articulo)">
                                     <td class="text-center">{{ articulo.code }}</td>
                                     <td class="text-center">{{ articulo.unspsc }}</td>
                                     <td>{{ articulo.name }}</td>
@@ -178,7 +183,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cuenta in arrModal" :key="cuenta.number" class="cursor-pointer" title="Doble clic para escoger la cuenta" @dblclick="elegirCuenta(cuenta)">
+                                <tr v-for="cuenta in arrModal" :key="cuenta.number" class="cursor-pointer" title="Clic para escoger la cuenta" @click="elegirCuenta(cuenta)">
                                     <td class="text-center">{{ cuenta.type }}</td>
                                     <td>{{ cuenta.bankName }}</td>
                                     <td class="text-center">{{ cuenta.number }}</td>
@@ -193,7 +198,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="tercero in arrModal" :key="tercero.document" class="cursor-pointer" title="Doble clic para escoger el tercero" @dblclick="elegirTercero(tercero.document)">
+                                <tr v-for="tercero in arrModal" :key="tercero.document" class="cursor-pointer" title="Clic para escoger el tercero" @click="elegirTercero(tercero.document)">
                                     <td class="text-center">{{ tercero.document }}</td>
                                     <td>{{ tercero.name }}</td>
                                 </tr>
@@ -216,467 +221,444 @@
         </div>
     </div>
 
-    <div class="d-flex justify-between align-items-center" style="margin: 4px 0;">
-        <p class="ms-2 m-0">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">
+            <template v-if="intId && strEstado == 'N'">El registro está anulado: solo se puede consultar e imprimir.</template>
+            <template v-else-if="blnBloqueado">Solo puede consultar e imprimir el registro.</template>
+            <template v-else-if="intId">Cambie los datos o los anexos y guarde. El PDF, la minuta y el acta usan lo guardado.</template>
+            <template v-else>Escoja el CDP: trae el objeto, el valor y los datos de su solicitud. El consecutivo se asigna al guardar.</template>
+        </p>
         <estado-formulario v-if="!blnBloqueado" :modo="intId ? 'edicion' : 'creacion'" :cambios="hayCambios"></estado-formulario>
     </div>
-    <div class="nav-tabs bg-white p-1">
-        <div class="nav-item" :class="strTab == 'general' ? 'active' : ''" @click="strTab = 'general'">Información general</div>
-        <div class="nav-item" :class="strTab == 'precontractual' ? 'active' : ''" @click="strTab = 'precontractual'">Precontractual</div>
-        <div class="nav-item" :class="strTab == 'contractual' ? 'active' : ''" @click="strTab = 'contractual'">Contractual</div>
-        <div class="nav-item" :class="strTab == 'postcontractual' ? 'active' : ''" @click="strTab = 'postcontractual'">Postcontractual</div>
-        <div v-if="intId" class="nav-item" :class="strTab == 'minuta' ? 'active' : ''" @click="strTab = 'minuta'">Minuta</div>
-        <div v-if="intId && !objForm.isAddition && arrAdiciones.length" class="nav-item" :class="strTab == 'adiciones' ? 'active' : ''" @click="strTab = 'adiciones'">Adiciones</div>
+    <div class="contrato-barra">
+        <div class="opciones-tarjeta opciones-tarjeta--compacta" role="radiogroup" aria-label="Partes del registro">
+            <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'general' }" :aria-checked="strTab == 'general'" @click="strTab = 'general'"><strong>Información general</strong></button>
+            <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'precontractual' }" :aria-checked="strTab == 'precontractual'" @click="strTab = 'precontractual'"><strong>Precontractual{{ contarAnexos('precontractual') }}</strong></button>
+            <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'contractual' }" :aria-checked="strTab == 'contractual'" @click="strTab = 'contractual'"><strong>Contractual{{ contarAnexos('contractual') }}</strong></button>
+            <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'postcontractual' }" :aria-checked="strTab == 'postcontractual'" @click="strTab = 'postcontractual'"><strong>Postcontractual{{ contarAnexos('postcontractual') }}</strong></button>
+            <button v-if="intId" type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'minuta' }" :aria-checked="strTab == 'minuta'" @click="strTab = 'minuta'"><strong>Minuta</strong></button>
+            <button v-if="intId && !objForm.isAddition && arrAdiciones.length" type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'adiciones' }" :aria-checked="strTab == 'adiciones'" @click="strTab = 'adiciones'"><strong>Adiciones ({{ arrAdiciones.length }})</strong></button>
+        </div>
+        <div v-if="intId" class="encabezado-acto">
+            <span class="campo-navegacion">
+                <button type="button" class="btn btn-primary btn-sm" title="Registro anterior" :disabled="!objVecinos.previous" @click="irA(objVecinos.previous)">&lt;</button>
+                <strong class="contrato-barra__numero" title="Consecutivo">Nº {{ intNumero }}</strong>
+                <button type="button" class="btn btn-primary btn-sm" title="Registro siguiente" :disabled="!objVecinos.next" @click="irA(objVecinos.next)">&gt;</button>
+            </span>
+            <span class="panel-formulario__etiqueta">Vigencia {{ strVigencia }}</span>
+            <span :class="['badge', estados[strEstado]?.clase ?? 'badge-success']">{{ estados[strEstado]?.nombre ?? 'Aprobado' }}</span>
+        </div>
     </div>
 
-    <?php /* Only this part scrolls: the title, the tabs and each tab's heading stay in place. */ ?>
+    <?php /* Solo esta parte se desplaza: el título y las partes del registro quedan a la vista. */ ?>
     <div class="page-scroll-body">
-    <fieldset :disabled="blnBloqueado" style="border: 0; padding: 0; margin: 0; min-width: 0;">
-    <?php /* v-show on a wrapper: .d-flex is display:flex !important and would beat v-show's display:none. */ ?>
-    <div v-show="strTab == 'general'">
-    <div class="d-flex flex-column gap-2">
-        <h2 class="titulos m-0">Registro de contratos y/o resoluciones</h2>
-        <div class="d-flex align-items-end">
-            <div v-if="intId" class="form-control w-10">
-                <label class="form-label">Consecutivo:</label>
-                <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-sm btn-white me-1" title="Anterior" :disabled="!objVecinos.previous" @click="irA(objVecinos.previous)">&lt;</button>
-                    <input type="text" class="text-center" :value="intNumero" disabled>
-                    <button type="button" class="btn btn-sm btn-white ms-1" title="Siguiente" :disabled="!objVecinos.next" @click="irA(objVecinos.next)">&gt;</button>
+    <fieldset :disabled="blnBloqueado" class="contrato-campos">
+    <div v-show="strTab == 'general'" class="pantalla-paneles">
+        <div class="paneles-formulario">
+            <section class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Registro de contrato o resolución</h2>
+                    <span v-if="strFechaTerminacion" class="panel-formulario__etiqueta" title="Fecha de inicio más la duración">Termina el {{ fechaDmy(strFechaTerminacion) }}</span>
+                </header>
+
+                <p class="panel-formulario__paso"><span>1</span>CDP y fechas</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objForm.cdp, 'selector-catalogo--bloqueado': blnBloqueado || intId }" role="button" tabindex="0"
+                        :aria-disabled="Boolean(blnBloqueado || intId)" @click="abrirCdps()" @keydown.enter.prevent="abrirCdps()" @keydown.space.prevent="abrirCdps()">
+                        <span class="selector-catalogo__etiqueta">CDP<span class="text-danger">*</span></span>
+                        <span v-if="objForm.cdp" class="selector-catalogo__valor"><strong>Nº {{ objForm.cdp }}{{ objForm.cdpFiscalYear ? ' de ' + objForm.cdpFiscalYear : '' }}</strong>{{ objForm.purpose }}</span>
+                        <span v-else class="selector-catalogo__vacio">Clic para buscar el CDP</span>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="contrato-fecha">Fecha de registro<span class="text-danger">*</span></label>
+                        <input id="contrato-fecha" type="date" v-model="objForm.date">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="contrato-inicio">Fecha de inicio</label>
+                        <input id="contrato-inicio" type="date" v-model="objForm.startDate">
+                    </div>
+                    <div class="contrato-marcas">
+                        <label class="contrato-marca" for="esAdicion"><span class="form-switch"><input type="checkbox" id="esAdicion" v-model="objForm.isAddition" @change="cambiarAdicion()"><span></span></span>Es adición</label>
+                        <label class="contrato-marca" for="esReserva"><span class="form-switch"><input type="checkbox" id="esReserva" v-model="objForm.isReserve"><span></span></span>Es reserva</label>
+                    </div>
+                    <template v-if="objForm.isAddition">
+                    <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objForm.principalNumber, 'selector-catalogo--bloqueado': blnBloqueado }" role="button" tabindex="0"
+                        :aria-disabled="Boolean(blnBloqueado)" @click="abrirPrincipales()" @keydown.enter.prevent="abrirPrincipales()" @keydown.space.prevent="abrirPrincipales()">
+                        <span class="selector-catalogo__etiqueta">Registro principal<span class="text-danger">*</span></span>
+                        <span v-if="objForm.principalNumber" class="selector-catalogo__valor"><strong>Nº {{ objForm.principalNumber }}</strong>El registro que esta adición extiende</span>
+                        <span v-else class="selector-catalogo__vacio">{{ objForm.cdp ? 'Clic para buscar el registro que extiende' : 'Escoja primero el CDP' }}</span>
+                    </div>
+                    </template>
                 </div>
-            </div>
-            <div v-if="intId" class="form-control" style="width: 6rem; flex-shrink: 0;">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="strVigencia" disabled>
-            </div>
-            <div v-if="intId" class="form-control" style="width: auto;">
-                <label class="form-label">Estado:</label>
-                <span :class="['badge', estados[strEstado]?.clase ?? 'badge-success']">{{ estados[strEstado]?.nombre ?? 'Aprobado' }}</span>
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label text-nowrap">Fecha de registro<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" class="text-center" v-model="objForm.date">
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label text-nowrap">Fecha de inicio:</label>
-                <input type="date" class="text-center" v-model="objForm.startDate">
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label text-nowrap">Fecha de terminación:</label>
-                <input type="date" class="text-center" :value="strFechaTerminacion" disabled>
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">CDP<span class="text-danger fw-bolder">*</span>:</label>
-                <input v-if="!intId" type="text" class="colordobleclik text-center" title="Doble clic para buscar el CDP" :value="objForm.cdp || ''" @dblclick="abrirCdps()" readonly>
-                <input v-else type="text" class="text-center" :value="objForm.cdp" disabled>
-            </div>
-            <div class="form-control" style="width: auto;">
-                <label for="esAdicion" class="form-label text-nowrap">¿Es adición?</label>
-                <div class="d-flex justify-center">
-                    <label for="esAdicion" class="form-switch"><input type="checkbox" id="esAdicion" v-model="objForm.isAddition" @change="cambiarAdicion()"><span></span></label>
+
+                <p class="panel-formulario__paso"><span>2</span>Contrato o acto</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control">
+                        <span class="form-label">Se soporta con</span>
+                        <div class="segmentado" role="radiogroup" aria-label="Se soporta con">
+                            <button v-for="(nombre, codigo) in { 1: 'Contrato', 2: 'Acto adm.' }" :key="codigo" type="button" role="radio" :aria-checked="objForm.documentType == codigo"
+                                :class="{ 'segmentado--activo': objForm.documentType == codigo }" :title="codigo == 2 ? 'Acto administrativo' : ''" @click="objForm.documentType = Number(codigo)">{{ nombre }}</button>
+                        </div>
+                    </div>
+                    <template v-if="objForm.documentType == 1">
+                        <div class="form-control">
+                            <label class="form-label" for="contrato-tipo">Tipo de contrato</label>
+                            <select id="contrato-tipo" v-model="objForm.contractType">
+                                <option :value="0">Seleccione</option>
+                                <option v-for="tipo in arrTiposContrato" :key="tipo.value" :value="tipo.value">{{ tipo.label }}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="contrato-numero">Número de contrato<span v-show="!objForm.isReserve" class="text-danger">*</span></label>
+                            <input id="contrato-numero" type="text" v-model="objForm.contractNumber" maxlength="100">
+                        </div>
+                    </template>
+                    <template v-if="objForm.documentType == 2">
+                        <div class="form-control">
+                            <label class="form-label" for="contrato-acto">Número del acto<span class="text-danger">*</span></label>
+                            <input id="contrato-acto" type="text" v-model="objForm.actNumber" inputmode="numeric">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="contrato-fecha-acto">Fecha del acto<span class="text-danger">*</span></label>
+                            <input id="contrato-fecha-acto" type="date" v-model="objForm.actDate">
+                        </div>
+                    </template>
+                    <div class="form-control campo-ancho">
+                        <label class="form-label" for="contrato-gobernacion">Contrato de gobernación</label>
+                        <select id="contrato-gobernacion" v-model="objForm.governmentType">
+                            <option v-for="tipo in arrTiposGobernacion" :key="tipo.id" :value="tipo.id">{{ tipo.code }}-{{ tipo.name }}</option>
+                        </select>
+                    </div>
+                    <div class="form-control campo-ancho">
+                        <label class="form-label" for="contrato-objeto">Objeto<span class="text-danger">*</span></label>
+                        <textarea id="contrato-objeto" class="form-textarea resize-vertical" rows="3" v-model="objForm.purpose" maxlength="800" placeholder="Se copia del CDP y se puede cambiar"></textarea>
+                    </div>
                 </div>
-            </div>
-            <div v-show="objForm.isAddition" class="form-control w-10">
-                <label class="form-label text-nowrap">Consecutivo principal<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="colordobleclik text-center" title="Doble clic para buscar el registro principal" :value="objForm.principalNumber" @dblclick="abrirPrincipales()" readonly>
-            </div>
-            <div class="form-control" style="width: auto;">
-                <label for="esReserva" class="form-label text-nowrap">¿Es reserva?</label>
-                <div class="d-flex justify-center">
-                    <label for="esReserva" class="form-switch"><input type="checkbox" id="esReserva" v-model="objForm.isReserve"><span></span></label>
+
+                <p class="panel-formulario__paso"><span>3</span>Contratista y supervisor</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control campo-doble">
+                        <label class="form-label" for="contrato-tercero">Tercero<span class="text-danger">*</span></label>
+                        <div class="contrato-persona">
+                            <input id="contrato-tercero" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objForm.thirdParty" @change="getTercero('tercero')" @dblclick="abrirTerceros('tercero')" autocomplete="off">
+                            <button type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirTerceros('tercero')">Buscar</button>
+                            <input type="text" :value="objForm.thirdPartyName" :title="objForm.thirdPartyName" aria-label="Nombre" disabled>
+                            <button type="button" class="btn btn-white" title="Editar el tercero en otra pestaña" :disabled="!objForm.thirdPartyName" @click="editarTercero()">Editar</button>
+                        </div>
+                    </div>
+                    <div class="selector-catalogo " :class="{ 'selector-catalogo--elegido': objForm.bankAccount, 'selector-catalogo--bloqueado': blnBloqueado }" role="button" tabindex="0"
+                        :aria-disabled="Boolean(blnBloqueado)" @click="abrirCuentas()" @keydown.enter.prevent="abrirCuentas()" @keydown.space.prevent="abrirCuentas()">
+                        <span class="selector-catalogo__etiqueta">Cuenta bancaria<span class="text-danger">*</span></span>
+                        <span v-if="objForm.bankAccount" class="selector-catalogo__valor"><strong>{{ objForm.bankAccount }}</strong></span>
+                        <span v-else class="selector-catalogo__vacio">{{ objForm.thirdPartyName ? 'Clic para escogerla' : 'Escoja primero el tercero' }}</span>
+                    </div>
+                    <div class="form-control campo-doble">
+                        <label class="form-label" for="contrato-supervisor">Supervisor</label>
+                        <div class="contrato-persona">
+                            <input id="contrato-supervisor" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objForm.supervisor" @change="getTercero('supervisor')" @dblclick="abrirTerceros('supervisor')" autocomplete="off">
+                            <button type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirTerceros('supervisor')">Buscar</button>
+                            <input type="text" :value="objForm.supervisorName" :title="objForm.supervisorName" aria-label="Nombre" disabled>
+                        </div>
+                    </div>
+                    <div class="form-control">
+                        <span class="form-label">Área (cargo del supervisor)</span>
+                        <input type="text" :value="objForm.supervisorPost" :title="objForm.supervisorPost" aria-label="Área" disabled>
+                    </div>
+                    <div class="form-control campo-doble">
+                        <label class="form-label" for="contrato-cesion">Cesión de contrato</label>
+                        <div class="contrato-persona">
+                            <input id="contrato-cesion" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objForm.assignee" @change="getTercero('cesion')" @dblclick="abrirTerceros('cesion')" autocomplete="off">
+                            <button type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirTerceros('cesion')">Buscar</button>
+                            <input type="text" :value="objForm.assigneeName" :title="objForm.assigneeName" aria-label="Nombre" disabled>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="d-flex align-items-end">
-            <div class="form-control w-fill">
-                <label class="form-label">Contrato de gobernación:</label>
-                <select v-model="objForm.governmentType">
-                    <option v-for="tipo in arrTiposGobernacion" :key="tipo.id" :value="tipo.id">{{ tipo.code }}-{{ tipo.name }}</option>
-                </select>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Tipo documento:</label>
-                <select v-model="objForm.documentType">
-                    <option :value="0"></option>
-                    <option :value="1">Tipo de contrato</option>
-                    <option :value="2">Acto administrativo</option>
-                </select>
-            </div>
-            <div v-if="objForm.documentType == 1" class="form-control w-15">
-                <label class="form-label">Tipo de contrato:</label>
-                <select v-model="objForm.contractType">
-                    <option :value="0">Seleccione</option>
-                    <option v-for="tipo in arrTiposContrato" :key="tipo.value" :value="tipo.value">{{ tipo.label }}</option>
-                </select>
-            </div>
-            <div v-if="objForm.documentType == 1" class="form-control w-10">
-                <label class="form-label text-nowrap">Número contrato<span v-show="!objForm.isReserve" class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center" v-model="objForm.contractNumber" maxlength="100">
-            </div>
-            <div v-if="objForm.documentType == 2" class="form-control w-10">
-                <label class="form-label text-nowrap">Acto administrativo<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center" v-model="objForm.actNumber" inputmode="numeric">
-            </div>
-            <div v-if="objForm.documentType == 2" class="form-control w-10">
-                <label class="form-label text-nowrap">Fecha acto adm.<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" class="text-center" v-model="objForm.actDate">
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Objeto<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="form-textarea resize-vertical" rows="2" v-model="objForm.purpose" maxlength="800"></textarea>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-10">
-                <label class="form-label">Tercero<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="colordobleclik" title="Doble clic para buscar el tercero" v-model="objForm.thirdParty" @change="getTercero('tercero')" @dblclick="abrirTerceros('tercero')" autocomplete="off">
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">Nombre:</label>
-                <div class="d-flex align-items-center">
-                    <input type="text" :value="objForm.thirdPartyName" disabled>
-                    <a href="#" class="btn btn-primary btn-sm ms-1 d-flex align-items-center" :style="{ flexShrink: 0, opacity: objForm.thirdPartyName ? 1 : 0.5, pointerEvents: objForm.thirdPartyName ? 'auto' : 'none' }"
-                        title="Editar el tercero en otra pestaña" @click.prevent="editarTercero()">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
-                    </a>
+
+                <p class="panel-formulario__paso"><span>4</span>Valor, plazo y pago</p>
+                <div class="panel-formulario__rejilla contrato-plazo">
+                    <div class="form-control">
+                        <label class="form-label" for="contrato-valor">Valor del contrato<span class="text-danger">*</span></label>
+                        <input id="contrato-valor" type="text" class="text-right" v-model="strValor" @input="formatearValor()" inputmode="decimal" placeholder="0.00">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="contrato-meses">Meses<span class="text-danger">*</span></label>
+                        <input id="contrato-meses" type="text" class="text-center" v-model="objForm.months" inputmode="decimal">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="contrato-dias">Días<span class="text-danger">*</span></label>
+                        <input id="contrato-dias" type="text" class="text-center" v-model="objForm.days" inputmode="numeric">
+                    </div>
+                    <div class="form-control">
+                        <span class="form-label">Garantías</span>
+                        <div class="segmentado" role="radiogroup" aria-label="Garantías">
+                            <button v-for="(nombre, codigo) in { S: 'Sí', N: 'No' }" :key="codigo" type="button" role="radio" :aria-checked="objForm.guarantees == codigo"
+                                :class="{ 'segmentado--activo': objForm.guarantees == codigo }" @click="objForm.guarantees = codigo">{{ nombre }}</button>
+                        </div>
+                    </div>
+                    <div class="form-control campo-ancho">
+                        <label class="form-label" for="contrato-pago">Forma de pago<span class="text-danger">*</span></label>
+                        <textarea id="contrato-pago" class="form-textarea resize-vertical" rows="2" v-model="objForm.paymentTerms"></textarea>
+                    </div>
                 </div>
-            </div>
-            <div class="form-control w-35">
-                <label class="form-label">Cuenta bancaria<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="colordobleclik" title="Doble clic para escoger la cuenta del tercero" :value="objForm.bankAccount" @dblclick="abrirCuentas()" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-10">
-                <label class="form-label">Supervisor:</label>
-                <input type="text" class="colordobleclik" title="Doble clic para buscar el supervisor" v-model="objForm.supervisor" @change="getTercero('supervisor')" @dblclick="abrirTerceros('supervisor')" autocomplete="off">
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">Nombre del supervisor:</label>
-                <input type="text" :value="objForm.supervisorName" disabled>
-            </div>
-            <div class="form-control w-35">
-                <label class="form-label">Área (cargo del supervisor):</label>
-                <input type="text" :value="objForm.supervisorPost" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-10">
-                <label class="form-label text-nowrap">Cesión de contrato:</label>
-                <input type="text" class="colordobleclik" title="Doble clic para buscar el tercero" v-model="objForm.assignee" @change="getTercero('cesion')" @dblclick="abrirTerceros('cesion')" autocomplete="off">
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">Nombre del cesionario:</label>
-                <input type="text" :value="objForm.assigneeName" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-10">
-                <label class="form-label">PAA:</label>
-                <input type="text" class="text-center" :value="objForm.procurementPlan" disabled>
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">Modalidad:</label>
-                <input type="text" :value="objForm.procurementMethod" disabled>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Valor contrato<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-right" v-model="strValor" @input="formatearValor()" inputmode="decimal">
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label text-nowrap">Duración (meses)<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center" v-model="objForm.months" inputmode="decimal">
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label text-nowrap">Duración (días)<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="text-center" v-model="objForm.days" inputmode="numeric">
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label">Garantías:</label>
-                <select v-model="objForm.guarantees">
-                    <option value="">Seleccione</option>
-                    <option value="S">Sí</option>
-                    <option value="N">No</option>
-                </select>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Forma de pago<span class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="form-textarea resize-vertical" rows="2" v-model="objForm.paymentTerms"></textarea>
-            </div>
-        </div>
-        <div class="d-flex align-items-end">
-            <div class="form-control w-15">
-                <label class="form-label text-nowrap">Tipo contratación SECOP:</label>
-                <select v-model="objForm.secopType">
-                    <option v-for="tipo in arrTiposSecop" :key="tipo.id" :value="tipo.id">{{ tipo.code }}-{{ tipo.name }}</option>
-                </select>
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">URL SECOP:</label>
-                <div class="d-flex">
-                    <input type="text" v-model="objForm.secopUrl" maxlength="255">
-                    <a v-if="intId && strUrlGuardada" :href="strUrlGuardada" target="_blank" rel="noopener" class="btn btn-primary text-white ms-1 text-nowrap">Ver contrato</a>
+
+                <p class="panel-formulario__paso"><span>5</span>SECOP</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control campo-doble">
+                        <label class="form-label" for="contrato-secop-tipo">Tipo de contratación</label>
+                        <select id="contrato-secop-tipo" v-model="objForm.secopType">
+                            <option v-for="tipo in arrTiposSecop" :key="tipo.id" :value="tipo.id">{{ tipo.code }}-{{ tipo.name }}</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="contrato-secop-codigo">Código<span v-show="objForm.documentType != 2 && !objForm.isReserve" class="text-danger">*</span></label>
+                        <input id="contrato-secop-codigo" type="text" v-model="objForm.secopCode" maxlength="100">
+                    </div>
+                    <div class="form-control campo-ancho">
+                        <label class="form-label" for="contrato-secop-url">URL</label>
+                        <div class="contrato-persona">
+                            <input id="contrato-secop-url" type="text" v-model="objForm.secopUrl" maxlength="255" placeholder="Enlace del proceso en SECOP">
+                            <a v-if="intId && strUrlGuardada" :href="strUrlGuardada" target="_blank" rel="noopener" class="btn btn-white">Ver contrato</a>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label text-nowrap">Código SECOP<span v-show="objForm.documentType != 2 && !objForm.isReserve" class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" v-model="objForm.secopCode" maxlength="100">
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label">Ingresa almacén:</label>
-                <select v-model="objForm.goesToWarehouse">
-                    <option value="N">No ingresa</option>
-                    <option value="S">Sí ingresa</option>
-                </select>
-            </div>
+            </section>
+
+            <section class="panel-formulario rp-basico__resumen">
+                <header class="panel-formulario__encabezado">
+                    <h2>Resumen</h2>
+                    <span v-if="listaItems.length" class="panel-formulario__contador">{{ listaItems.length }} {{ objForm.goesToWarehouse == 'S' ? (listaItems.length == 1 ? 'artículo' : 'artículos') : (listaItems.length == 1 ? 'item' : 'items') }}</span>
+                </header>
+                <div class="resumen-modificacion">
+                    <div class="resumen-modificacion__cifra" :class="{ 'resumen-modificacion__cifra--completa': Number(objForm.value) > 0 }">
+                        <span>Valor del contrato</span>
+                        <strong>${{ $formatNumber(objForm.value) }}</strong>
+                    </div>
+                    <div class="resumen-modificacion__cifra">
+                        <span>Total de {{ objForm.goesToWarehouse == 'S' ? 'los artículos' : 'los items' }}</span>
+                        <strong>${{ $formatNumber(total(listaItems)) }}</strong>
+                    </div>
+                </div>
+                <dl class="datos-rubro datos-rubro--fondo">
+                    <div class="datos-rubro__completo"><dt>Plan de adquisiciones</dt><dd>{{ objForm.procurementPlan || '—' }}</dd></div>
+                    <div class="datos-rubro__completo"><dt>Modalidad</dt><dd>{{ objForm.procurementMethod || '—' }}</dd></div>
+                </dl>
+                <template v-if="!blnBloqueado">
+                    <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                        <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                            <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                        </li>
+                    </ul>
+                    <p v-if="strSinLlenar" class="celda-secundaria m-0">Sin llenar: {{ strSinLlenar }}. El sistema deja guardar sin eso.</p>
+<?php if (!empty($data['botones']['guardar']['mostrar'])) { ?>
+                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading" @click="save()">{{ intId ? 'Guardar cambios' : 'Guardar registro' }}</button>
+<?php } ?>
+                </template>
+            </section>
         </div>
 
-        <template v-if="objForm.goesToWarehouse == 'N'">
-            <h2 class="titulos m-0">Items</h2>
-            <div class="d-flex align-items-end">
-                <div class="form-control w-fill">
-                    <label class="form-label">Descripción<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" v-model="objItem.description" maxlength="300">
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>{{ objForm.goesToWarehouse == 'S' ? 'Artículos de almacén' : 'Items del contrato' }}</h2>
+                <div class="segmentado contrato-items__tipo" role="radiogroup" aria-label="¿Ingresa al almacén?">
+                    <button v-for="(nombre, codigo) in { N: 'No ingresa al almacén', S: 'Ingresa al almacén' }" :key="codigo" type="button" role="radio" :aria-checked="objForm.goesToWarehouse == codigo"
+                        :class="{ 'segmentado--activo': objForm.goesToWarehouse == codigo }" @click="objForm.goesToWarehouse = codigo">{{ nombre }}</button>
                 </div>
-                <div class="form-control w-10">
-                    <label class="form-label text-nowrap">Unidad de medida<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-center" v-model="objItem.unit" maxlength="50">
+            </header>
+            <template v-if="objForm.goesToWarehouse == 'N'">
+                <div v-if="!blnBloqueado" class="contrato-items__nuevo">
+                    <div class="form-control contrato-items__descripcion">
+                        <label class="form-label" for="item-descripcion">Descripción<span class="text-danger">*</span></label>
+                        <input id="item-descripcion" type="text" v-model="objItem.description" maxlength="300">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="item-unidad">Unidad de medida<span class="text-danger">*</span></label>
+                        <input id="item-unidad" type="text" v-model="objItem.unit" maxlength="50">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="item-cantidad">Cantidad<span class="text-danger">*</span></label>
+                        <input id="item-cantidad" type="text" class="text-right" v-model="objItem.quantity" inputmode="decimal">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="item-valor">Valor unitario<span class="text-danger">*</span></label>
+                        <input id="item-valor" type="text" class="text-right" v-model="objItem.unitValue" inputmode="decimal" @keyup.enter="agregarItem(false)">
+                    </div>
+                    <div class="contrato-items__subtotal"><span class="celda-secundaria">Subtotal</span><strong>${{ $formatNumber(subtotal(objItem)) }}</strong></div>
+                    <button type="button" class="btn btn-primary" @click="agregarItem(false)">Agregar item</button>
                 </div>
-                <div class="form-control w-10">
-                    <label class="form-label">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-center" v-model="objItem.quantity" inputmode="decimal">
+                <div v-if="!objForm.items.length" class="panel-formulario__vacio">
+                    <strong>Sin items</strong>
+                    <span>Llene los datos y pulse «Agregar item».</span>
                 </div>
-                <div class="form-control w-10">
-                    <label class="form-label text-nowrap">Valor unitario<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-right" v-model="objItem.unitValue" inputmode="decimal">
+                <div v-else class="cdp-buscar__contenedor">
+                    <table class="table table-hover fw-normal cdp-tabla">
+                        <thead>
+                            <tr>
+                                <th class="text-center">No.</th><th>Descripción</th><th class="text-center">Unidad</th><th class="text-right">Cantidad</th>
+                                <th class="text-right">Valor unitario</th><th class="text-right">Subtotal</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(item, index) in objForm.items" :key="index">
+                                <td class="text-center">{{ index + 1 }}</td>
+                                <td>{{ item.description }}</td>
+                                <td class="text-center">{{ item.unit }}</td>
+                                <td class="text-right">{{ item.quantity }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(item.unit_value) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(subtotal(item)) }}</td>
+                                <td class="text-center"><button type="button" class="btn btn-danger btn-sm" title="Quitar de la lista" @click="objForm.items.splice(index, 1)">Quitar</button></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="5" class="text-right">Total</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(total(objForm.items)) }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-                <div class="form-control w-10">
-                    <label class="form-label">Subtotal:</label>
-                    <input type="text" class="text-right" :value="'$' + $formatNumber(subtotal(objItem))" disabled>
+            </template>
+            <template v-else>
+                <div v-if="!blnBloqueado" class="contrato-items__nuevo">
+                    <div class="selector-catalogo contrato-items__articulo" :class="{ 'selector-catalogo--elegido': objArticulo.article_code, 'selector-catalogo--bloqueado': blnBloqueado }" role="button" tabindex="0"
+                        :aria-disabled="Boolean(blnBloqueado)" @click="abrirArticulos()" @keydown.enter.prevent="abrirArticulos()" @keydown.space.prevent="abrirArticulos()">
+                        <span class="selector-catalogo__etiqueta">Artículo<span class="text-danger">*</span></span>
+                        <span v-if="objArticulo.article_code" class="selector-catalogo__valor"><strong>{{ objArticulo.article_code }}</strong>{{ objArticulo.description }} · {{ objArticulo.unit }}</span>
+                        <span v-else class="selector-catalogo__vacio">Clic para buscar el artículo</span>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="item-cantidad">Cantidad<span class="text-danger">*</span></label>
+                        <input id="item-cantidad" type="text" class="text-right" v-model="objArticulo.quantity" inputmode="decimal">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="item-valor">Valor unitario<span class="text-danger">*</span></label>
+                        <input id="item-valor" type="text" class="text-right" v-model="objArticulo.unitValue" inputmode="decimal" @keyup.enter="agregarItem(true)">
+                    </div>
+                    <div class="contrato-items__subtotal"><span class="celda-secundaria">Subtotal</span><strong>${{ $formatNumber(subtotal(objArticulo)) }}</strong></div>
+                    <button type="button" class="btn btn-primary" @click="agregarItem(true)">Agregar artículo</button>
                 </div>
-                <div class="form-control justify-end" style="width: auto; flex-shrink: 0;">
-                    <button type="button" class="btn btn-primary text-nowrap" @click="agregarItem(false)">Agregar item</button>
+                <div v-if="!objForm.articles.length" class="panel-formulario__vacio">
+                    <strong>Sin artículos</strong>
+                    <span>Búsquelos uno por uno o cárguelos con la plantilla de Excel.</span>
                 </div>
-            </div>
-            <div class="table-responsive" style="height: auto; max-height: 250px;">
-                <table class="table table-hover fw-normal">
-                    <thead>
-                        <tr class="text-center">
-                            <th style="width: 1%;">No</th>
-                            <th>Descripción</th>
-                            <th>Unidad de medida</th>
-                            <th>Valor unitario</th>
-                            <th>Cantidad</th>
-                            <th>Subtotal</th>
-                            <th style="width: 1%;">Eliminar</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(item, index) in objForm.items" :key="index">
-                            <td class="text-center">{{ index + 1 }}</td>
-                            <td>{{ item.description }}</td>
-                            <td class="text-center">{{ item.unit }}</td>
-                            <td class="text-right">${{ $formatNumber(item.unit_value) }}</td>
-                            <td class="text-center">{{ item.quantity }}</td>
-                            <td class="text-right">${{ $formatNumber(subtotal(item)) }}</td>
-                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm" @click="objForm.items.splice(index, 1)">x</button></td>
-                        </tr>
-                        <tr v-if="!objForm.items.length">
-                            <td colspan="7" class="text-center">No hay items agregados.</td>
-                        </tr>
-                        <tr class="fw-bold bg-gray">
-                            <td colspan="5" class="text-right">Total:</td>
-                            <td class="text-right">${{ $formatNumber(total(objForm.items)) }}</td>
-                            <td></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </template>
-
-        <template v-else>
-            <h2 class="titulos m-0">Artículos de almacén</h2>
-            <div class="d-flex flex-wrap align-items-end">
-                <div class="form-control" style="width: auto;">
-                    <button type="button" class="btn btn-primary btn-sm" @click="descargarPlantilla()">Descargar plantilla</button>
+                <div v-else class="cdp-buscar__contenedor">
+                    <table class="table table-hover fw-normal cdp-tabla">
+                        <thead>
+                            <tr>
+                                <th class="text-center">No.</th><th class="text-center">Código</th><th>Descripción</th><th class="text-center">Unidad</th><th class="text-right">Cantidad</th>
+                                <th class="text-right">Valor unitario</th><th class="text-right">Subtotal</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(item, index) in objForm.articles" :key="index">
+                                <td class="text-center">{{ index + 1 }}</td>
+                                <td class="text-center">{{ item.article_code }}</td>
+                                <td>{{ item.description }}</td>
+                                <td class="text-center">{{ item.unit }}</td>
+                                <td class="text-right">{{ item.quantity }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(item.unit_value) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(subtotal(item)) }}</td>
+                                <td class="text-center"><button type="button" class="btn btn-danger btn-sm" title="Quitar de la lista" @click="objForm.articles.splice(index, 1)">Quitar</button></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="6" class="text-right">Total</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(total(objForm.articles)) }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-                <div class="form-control w-35">
-                    <input type="file" ref="plantilla" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                <div v-if="!blnBloqueado" class="panel-formulario__pie">
+                    <span class="celda-secundaria">Para cargar muchos artículos: descargue la plantilla, llénela y cárguela. Reemplaza la lista.</span>
+                    <div class="contrato-items__plantilla">
+                        <button type="button" class="btn btn-white" @click="descargarPlantilla()">Descargar plantilla</button>
+                        <input type="file" ref="plantilla" aria-label="Plantilla llena" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                        <button type="button" class="btn btn-primary" @click="cargarPlantilla()">Cargar plantilla</button>
+                    </div>
                 </div>
-                <div class="form-control" style="width: auto;">
-                    <button type="button" class="btn btn-primary btn-sm" @click="cargarPlantilla()">Cargar plantilla</button>
-                </div>
-            </div>
-            <div class="d-flex align-items-end">
-                <div class="form-control w-10">
-                    <label class="form-label text-nowrap">Código artículo<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="colordobleclik text-center" title="Doble clic para buscar el artículo" :value="objArticulo.article_code" @dblclick="abrirArticulos()" readonly>
-                </div>
-                <div class="form-control w-fill">
-                    <label class="form-label">Descripción:</label>
-                    <input type="text" :value="objArticulo.description" disabled>
-                </div>
-                <div class="form-control w-10">
-                    <label class="form-label">Unidad:</label>
-                    <input type="text" class="text-center" :value="objArticulo.unit" disabled>
-                </div>
-                <div class="form-control w-10">
-                    <label class="form-label">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-center" v-model="objArticulo.quantity" inputmode="decimal">
-                </div>
-                <div class="form-control w-10">
-                    <label class="form-label text-nowrap">Valor unitario<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-right" v-model="objArticulo.unitValue" inputmode="decimal">
-                </div>
-                <div class="form-control w-10">
-                    <label class="form-label">Subtotal:</label>
-                    <input type="text" class="text-right" :value="'$' + $formatNumber(subtotal(objArticulo))" disabled>
-                </div>
-                <div class="form-control justify-end" style="width: auto; flex-shrink: 0;">
-                    <button type="button" class="btn btn-primary text-nowrap" @click="agregarItem(true)">Agregar artículo</button>
-                </div>
-            </div>
-            <div class="table-responsive" style="height: auto; max-height: 250px;">
-                <table class="table table-hover fw-normal">
-                    <thead>
-                        <tr class="text-center">
-                            <th style="width: 1%;">No</th>
-                            <th>Código artículo</th>
-                            <th>Descripción</th>
-                            <th>Unidad de medida</th>
-                            <th>Cantidad</th>
-                            <th>Valor unitario</th>
-                            <th>Subtotal</th>
-                            <th style="width: 1%;">Eliminar</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(articulo, index) in objForm.articles" :key="index">
-                            <td class="text-center">{{ index + 1 }}</td>
-                            <td class="text-center">{{ articulo.article_code }}</td>
-                            <td>{{ articulo.description }}</td>
-                            <td class="text-center">{{ articulo.unit }}</td>
-                            <td class="text-center">{{ articulo.quantity }}</td>
-                            <td class="text-right">${{ $formatNumber(articulo.unit_value) }}</td>
-                            <td class="text-right">${{ $formatNumber(subtotal(articulo)) }}</td>
-                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm" @click="objForm.articles.splice(index, 1)">x</button></td>
-                        </tr>
-                        <tr v-if="!objForm.articles.length">
-                            <td colspan="8" class="text-center">No hay artículos agregados.</td>
-                        </tr>
-                        <tr class="fw-bold bg-gray">
-                            <td colspan="6" class="text-right">Total:</td>
-                            <td class="text-right">${{ $formatNumber(total(objForm.articles)) }}</td>
-                            <td></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </template>
-    </div>
+            </template>
+        </section>
     </div>
 
-    <div v-for="etapa in ['precontractual', 'contractual', 'postcontractual']" :key="etapa" v-show="strTab == etapa">
-        <h2 class="titulos m-0">Anexos {{ etapa }}es</h2>
-        <div class="table-responsive" style="height: auto;">
-            <table class="table fw-normal">
+    <section v-for="etapa in ['precontractual', 'contractual', 'postcontractual']" :key="etapa" v-show="strTab == etapa" class="panel-formulario">
+        <header class="panel-formulario__encabezado">
+            <h2>Anexos {{ etapa }}es</h2>
+            <span v-if="intNuevosArchivos" class="badge badge-warning">{{ intNuevosArchivos }} sin guardar</span>
+        </header>
+        <p class="celda-secundaria m-0">Solo PDF. Los archivos nuevos se suben al guardar el registro; eliminar o restaurar tiene efecto de una vez.</p>
+        <div class="overflow-auto">
+            <table class="table fw-normal cdp-tabla contrato-anexos">
                 <thead>
-                    <tr class="text-center">
-                        <th style="width: 40%;">Documento</th>
-                        <th>Archivo nuevo (PDF)</th>
-                        <th style="width: 1%;" class="text-nowrap">Actual</th>
-                    </tr>
+                    <tr><th>Documento</th><th>Guardado</th><th>Archivo nuevo</th></tr>
                 </thead>
                 <tbody>
-                    <template v-for="documento in arrDocumentos.filter((d) => d.stage == etapa)" :key="documento.key">
-                        <tr v-if="!documento.many">
-                            <td>{{ documento.label }}</td>
-                            <td><input type="file" accept="application/pdf,.pdf" :key="documento.key + intArchivos" @change="elegirArchivo(documento.key, $event)"></td>
-                            <td class="text-center">
-                                <div v-if="objArchivos[documento.key]?.[0]" class="d-flex align-items-center justify-center" style="gap: 4px;">
-                                    <a v-if="objArchivos[documento.key][0].url" :href="objArchivos[documento.key][0].url" target="_blank" rel="noopener" class="btn btn-primary btn-sm text-white text-nowrap">Archivo actual</a>
-                                    <button type="button" class="btn btn-danger btn-sm text-nowrap" title="Eliminar el archivo guardado" @click="cambiarArchivo('eliminar', documento, objArchivos[documento.key][0])">Eliminar</button>
-                                </div>
-                                <a v-if="arrHistorial[documento.key]?.length" href="#" class="btn btn-white btn-sm text-nowrap mt-1 d-inline-block" @click.prevent="objHistorial = documento">Historial ({{ arrHistorial[documento.key].length }})</a>
-                            </td>
-                        </tr>
-                        <tr v-else>
-                            <td>{{ documento.label }} <small class="fw-normal">(varios archivos)</small></td>
-                            <td colspan="2">
-                                <div v-for="(archivo, index) in objArchivos[documento.key] ?? []" :key="'g' + index" class="d-flex align-items-center" style="gap: 6px; margin-bottom: 4px;">
-                                    <a v-if="archivo.url" :href="archivo.url" target="_blank" rel="noopener" class="btn btn-primary btn-sm text-white text-nowrap">Ver</a>
-                                    <span>{{ archivo.name }}</span>
-                                    <button type="button" class="btn btn-danger btn-sm" title="Eliminar el archivo guardado" @click="cambiarArchivo('eliminar', documento, archivo)">Eliminar</button>
-                                </div>
-                                <div v-for="(pendiente, index) in objPendientes[documento.key] ?? []" :key="'p' + index" class="d-flex align-items-center" style="gap: 6px; margin-bottom: 4px;">
+                    <tr v-for="documento in arrDocumentos.filter((d) => d.stage == etapa)" :key="documento.key">
+                        <td>{{ documento.label }}<div v-if="documento.many" class="celda-secundaria">Admite varios archivos</div></td>
+                        <td>
+                            <div v-for="archivo in documento.many ? objArchivos[documento.key] ?? [] : (objArchivos[documento.key] ?? []).slice(0, 1)" :key="archivo.file" class="contrato-anexos__archivo">
+                                <span v-if="documento.many">{{ archivo.name }}</span>
+                                <a v-if="archivo.url" :href="archivo.url" target="_blank" rel="noopener">{{ documento.many ? 'Ver' : 'Ver archivo' }}</a>
+                                <button type="button" class="btn btn-danger btn-sm" title="Eliminar el archivo guardado; se puede restaurar" @click="cambiarArchivo('eliminar', documento, archivo)">Eliminar</button>
+                            </div>
+                            <span v-if="!objArchivos[documento.key]?.length" class="celda-secundaria">Sin archivo</span>
+                            <button v-if="arrHistorial[documento.key]?.length" type="button" class="btn btn-white btn-sm" @click="objHistorial = documento">Historial ({{ arrHistorial[documento.key].length }})</button>
+                        </td>
+                        <td>
+                            <input v-if="!documento.many" type="file" accept="application/pdf,.pdf" :aria-label="documento.label" :key="documento.key + intArchivos" @change="elegirArchivo(documento.key, $event)">
+                            <template v-else>
+                                <div v-for="(pendiente, index) in objPendientes[documento.key] ?? []" :key="'p' + index" class="contrato-anexos__archivo">
                                     <span class="badge badge-warning">Sin guardar</span>
                                     <span>{{ pendiente.name }} ({{ pendiente.file.name }})</span>
-                                    <button type="button" class="btn btn-danger btn-sm" title="Quitar" @click="quitarPendiente(documento.key, index)">x</button>
+                                    <button type="button" class="btn btn-danger btn-sm" title="Quitar de la lista" @click="quitarPendiente(documento.key, index)">Quitar</button>
                                 </div>
-                                <div class="d-flex align-items-center" style="gap: 6px;">
-                                    <div class="form-control m-0" style="flex: 1 1 0;">
-                                        <input type="text" v-model="objNombresNuevos[documento.key]" maxlength="200" placeholder="Nombre del documento">
-                                    </div>
-                                    <div class="form-control m-0" style="flex: 1 1 0;">
-                                        <input type="file" accept="application/pdf,.pdf" :key="documento.key + intArchivos" :ref="'archivo_' + documento.key">
-                                    </div>
-                                    <button type="button" class="btn btn-primary btn-sm text-nowrap" style="flex-shrink: 0;" @click="agregarPendiente(documento.key)">Agregar archivo</button>
+                                <div v-if="!blnBloqueado" class="contrato-anexos__nuevo">
+                                    <div class="form-control"><input type="text" v-model="objNombresNuevos[documento.key]" maxlength="200" placeholder="Nombre del documento" aria-label="Nombre del documento"></div>
+                                    <input type="file" accept="application/pdf,.pdf" :aria-label="documento.label" :key="documento.key + intArchivos" :ref="'archivo_' + documento.key">
+                                    <button type="button" class="btn btn-primary btn-sm" @click="agregarPendiente(documento.key)">Agregar archivo</button>
                                 </div>
-                                <a v-if="arrHistorial[documento.key]?.length" href="#" class="btn btn-white btn-sm text-nowrap mt-1 d-inline-block" @click.prevent="objHistorial = documento">Historial ({{ arrHistorial[documento.key].length }})</a>
-                            </td>
-                        </tr>
-                    </template>
+                            </template>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
     </fieldset>
 
-    <div v-if="intId" v-show="strTab == 'minuta'">
-        <h2 class="titulos m-0">Generación de minuta de contrato</h2>
-        <p class="ms-2">Se generan con los datos guardados del registro y las plantillas cargadas por la entidad.</p>
-        <div class="d-flex flex-wrap">
-            <div class="form-control" style="width: auto;">
-                <button type="button" class="btn btn-primary" @click="descargarDocumento('minuta')">Generar minuta</button>
-            </div>
-            <div class="form-control" style="width: auto;">
-                <button type="button" class="btn btn-success" @click="descargarDocumento('acta-inicio')">Descargar acta de inicio</button>
-            </div>
+    <section v-if="intId" v-show="strTab == 'minuta'" class="panel-formulario">
+        <header class="panel-formulario__encabezado"><h2>Minuta y acta de inicio</h2></header>
+        <p class="celda-secundaria m-0">Se generan en Word con los datos guardados del registro y las plantillas cargadas por la entidad.</p>
+        <div class="contrato-documentos">
+            <button type="button" class="btn btn-primary" :disabled="isLoading" @click="descargarDocumento('minuta')">Generar minuta</button>
+            <button type="button" class="btn btn-primary" :disabled="isLoading" @click="descargarDocumento('acta-inicio')">Descargar acta de inicio</button>
         </div>
-    </div>
+    </section>
 
-    <div v-if="intId" v-show="strTab == 'adiciones'">
-        <h2 class="titulos m-0">Adiciones del contrato</h2>
-        <div class="table-responsive" style="height: auto;">
-            <table class="table table-hover fw-normal">
+    <section v-if="intId" v-show="strTab == 'adiciones'" class="panel-formulario">
+        <header class="panel-formulario__encabezado"><h2>Adiciones del contrato <span class="panel-formulario__contador">{{ arrAdiciones.length }}</span></h2></header>
+        <div class="overflow-auto">
+            <table class="table table-hover fw-normal cdp-tabla">
                 <thead>
-                    <tr class="text-center">
-                        <th style="width: 1%;">Consecutivo</th>
-                        <th style="width: 1%;">CDP</th>
-                        <th style="width: 45%;">Objeto</th>
-                        <th class="text-nowrap">Valor</th>
-                        <th style="width: 1%;">Fecha de creación</th>
-                    </tr>
+                    <tr><th class="text-center">Consecutivo</th><th class="text-center">Fecha</th><th class="text-center">CDP</th><th>Objeto</th><th class="text-right">Valor</th></tr>
                 </thead>
                 <tbody>
-                    <tr v-for="adicion in arrAdiciones" :key="adicion.id" class="cursor-pointer" title="Doble clic para abrir la adición" @dblclick="irA(adicion.id)">
-                        <td class="text-center">{{ adicion.number }}</td>
+                    <tr v-for="adicion in arrAdiciones" :key="adicion.id" title="Doble clic para abrir la adición" @dblclick="irA(adicion.id)">
+                        <td class="text-center"><a href="#" class="fw-bold" title="Abrir la adición" @click.prevent="irA(adicion.id)" @dblclick.stop>{{ adicion.number }}</a></td>
+                        <td class="text-center text-nowrap">{{ adicion.linkedOn }}</td>
                         <td class="text-center">{{ adicion.cdp }}</td>
                         <td>{{ adicion.purpose }}</td>
                         <td class="text-right text-nowrap">${{ $formatNumber(adicion.value) }}</td>
-                        <td class="text-center">{{ adicion.linkedOn }}</td>
-                    </tr>
-                    <tr class="fw-bold bg-gray">
-                        <td colspan="3" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(arrAdiciones.reduce((suma, adicion) => suma + adicion.value, 0)) }}</td>
-                        <td></td>
                     </tr>
                 </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="4" class="text-right">Total</td>
+                        <td class="text-right text-nowrap">${{ $formatNumber(arrAdiciones.reduce((suma, adicion) => suma + adicion.value, 0)) }}</td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
-    </div>
+    </section>
     </div>

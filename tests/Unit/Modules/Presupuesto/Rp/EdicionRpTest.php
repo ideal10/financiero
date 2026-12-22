@@ -15,7 +15,7 @@ final class EdicionRpTest extends TestCase
     {
         $edit = EdicionRp::fromInput(self::form(['contract' => ' OC-12 ', 'purpose' => ' Papelería ']));
 
-        $this->assertEquals(new EdicionRp('2026', 4, '402', '2026-03-06', 'OC-12', '1006', ' Papelería ', '900123', '123456'), $edit);
+        $this->assertEquals(new EdicionRp('2026', 4, '402', '2026-03-06', 'OC-12', ' Papelería ', '900123', '123456'), $edit);
     }
 
     /**
@@ -52,7 +52,7 @@ final class EdicionRpTest extends TestCase
     {
         return [
             'fiscal_year' => '2026', 'rp' => '4', 'movement_type' => '402', 'date' => '06/03/2026', 'contract' => 'OC-12',
-            'supervisor' => '1006', 'purpose' => 'Papelería', 'third_party' => '900123', 'bank_account' => '123456', ...$input,
+            'purpose' => 'Papelería', 'third_party' => '900123', 'bank_account' => '123456', ...$input,
         ];
     }
 }

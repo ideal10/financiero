@@ -178,10 +178,77 @@ final class RpBasicoRecorderTest extends TestCase
         $this->seedRegistration(47, 10);
         $this->db->table('ccp_registro_contrato')->where('codigo', 47)->update(['vigencia' => '2025']);
 
-        $first = $this->recorder()->create($this->rp(['contract_registration' => '44', 'lines' => ['1' => ['value' => '10']]]), 'cvega', $this->audit());
-        $second = $this->recorder()->create($this->rp(['contract_registration' => '47', 'lines' => ['1' => ['value' => '10']]]), 'cvega', $this->audit());
+        $first = $this->recorder()->create($this->rp(['contract_registration' => '44', 'difference_accepted' => '1', 'lines' => ['1' => ['value' => '10']]]), 'cvega', $this->audit());
+        $second = $this->recorder()->create($this->rp(['contract_registration' => '47', 'difference_accepted' => '1', 'lines' => ['1' => ['value' => '10']]]), 'cvega', $this->audit());
 
         $this->assertSame([$first + 1, 'A', 'A'], [$second, ...$this->db->table('ccp_registro_contrato')->whereIn('codigo', [44, 47])->orderBy('codigo')->pluck('estado')->all()]);
+    }
+
+    public function test_an_rp_with_another_value_than_its_contract_registration_needs_the_user_to_accept_it(): void
+    {
+        $this->scenario();
+        $this->seedRegistration(44, 10);
+        $input = ['contract_registration' => '44', 'contract_value' => '900', 'lines' => ['1' => ['value' => '600']]];
+
+        $this->assertRefused($this->rp($input), 'El valor del rp ($600,00) es diferente al del registro de contrato 44 ($900,00). Debe aceptar la diferencia para continuar.');
+        $this->assertSame([0, 0, 'S'], [$this->db->table('ccpetrp')->count(), $this->db->table('auditoria')->count(), $this->db->table('ccp_registro_contrato')->value('estado')]);
+
+        $this->assertSame(1, $this->recorder()->create($this->rp([...$input, 'difference_accepted' => '1']), 'cvega', $this->audit()));
+    }
+
+    public function test_the_accepted_difference_has_its_own_audit_entry_with_both_values(): void
+    {
+        $this->scenario();
+        $this->seedRegistration(44, 10);
+
+        $this->recorder()->create($this->rp([
+            'contract_registration' => '44', 'contract_value' => '900', 'difference_accepted' => '1', 'lines' => ['1' => ['value' => '600']],
+        ]), 'cvega', $this->audit());
+
+        $this->assertSame(['Crear', 'Aceptar diferencia con el contrato'], $this->db->table('ccpet_auditoria')->orderBy('id')->pluck('accion')->all());
+        $this->assertSame(2, $this->db->table('auditoria')->count());
+        $entry = (array) $this->db->table('auditoria')->where('nombre_funcion', 'Registro presupuestal - diferencia con el contrato aceptada')->first();
+        $this->assertSame(['crear', '1', 77, '10.0.0.1'], [$entry['accion'], $entry['consecutivo'], (int) $entry['usuario_id'], $entry['ip']]);
+        $this->assertSame([
+            'RP|1 de 2026',
+            'Registro de contrato|44 de 2026',
+            'Contrato|OC-12',
+            'Valor del registro de contrato|900.00',
+            'Valor del RP|600.00',
+            'Diferencia (RP - contrato)|-300.00',
+            'Decisión|Leyó la alerta de que los valores son diferentes y aceptó continuar',
+        ], json_decode($entry['detalle'], true)['cabecera']);
+    }
+
+    public function test_an_rp_with_the_value_of_its_contract_registration_records_no_acceptance(): void
+    {
+        $this->scenario();
+        $this->seedRegistration(44, 10);
+
+        $this->recorder()->create($this->rp(['contract_registration' => '44', 'contract_value' => '900', 'difference_accepted' => '1']), 'cvega', $this->audit());
+
+        $this->assertSame(1, $this->db->table('auditoria')->count());
+    }
+
+    public function test_an_acceptance_over_a_contract_value_that_changed_is_refused(): void
+    {
+        $this->scenario();
+        $this->seedRegistration(44, 10);
+
+        $this->assertRefused(
+            $this->rp(['contract_registration' => '44', 'contract_value' => '850', 'difference_accepted' => '1']),
+            'El valor del registro de contrato 44 cambió a $900,00. Vuelva a escoger el contrato.',
+        );
+    }
+
+    public function test_the_value_compared_is_the_registration_of_the_rps_year(): void
+    {
+        $this->scenario();
+        $this->seedRegistration(44, 10);
+        $this->db->table('ccp_registro_contrato')->update(['vigencia' => '2025', 'valor' => 5000]);
+        $this->seedRegistration(44, 10);
+
+        $this->assertSame(1, $this->recorder()->create($this->rp(['contract_registration' => '44']), 'cvega', $this->audit()));
     }
 
     public function test_a_cdp_in_state_c_or_a_line_of_another_cdp_is_refused(): void

@@ -1,11 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Presupuesto\Reportes\Otros;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Presupuesto\ConsolidadoCdp\ConsolidadoCdp;
+use Modules\Presupuesto\ConsolidadoCdp\ConsolidadoCdpPdf;
+use Modules\Presupuesto\ConsolidadoCdp\ConsolidadoCdpQuery;
+use Modules\Presupuesto\ConsolidadoCdp\ConsolidadoCdpSpreadsheet;
+use Modules\Presupuesto\ConsolidadoCdp\FilaConsolidadoCdp;
+use Modules\Presupuesto\ConsolidadoRp\FiltrosConsolidadoRp;
+use Modules\Presupuesto\ConsolidadoRp\InvalidConsolidadoRp;
+use Modules\Presupuesto\ConsolidadoRp\PagoSinRp;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Throwable;
 
-class ConsolidadoCdpController extends Controller
+/**
+ * Presupuesto > Reportes > Reporte disponibilidades: los CDP de un rango de
+ * fechas por rubro, con lo comprometido, obligado y pagado, en pantalla, PDF y
+ * Excel, y los expedidos por mes en gráficas. La lógica está en Modules\Presupuesto\ConsolidadoCdp (ver
+ * docs/es/presupuesto/consolidado-cdp.md).
+ */
+final class ConsolidadoCdpController extends Controller
 {
+    private const string OPTION = 'presupuesto/reportes/otros/consolidado-cdp';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -13,189 +38,158 @@ class ConsolidadoCdpController extends Controller
         }
         parent::__construct();
         $this->middleware('menu:presupuesto/reportes/otros/consolidado-cdp');
-        if (empty($_SESSION)) {
-            header("location: ".URL);
+        if (! isset($_SESSION['login'])) {
+            header('location: '.URL);
             die();
         }
     }
 
-    public function reporte()
+    /**
+     * GET: la pantalla.
+     */
+    public function reporte(): void
     {
-        if (checkPermiso("r", "presupuesto/reportes/otros/consolidado-cdp")) {
-            $data['botones'] = [
-                "excel" => ["mostrar" => true,"evento" => "@click","funcion" => "exportData()"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/presupuesto/reportes/otros/consolidado-cdp"],
-            ];
-            $data['titulo_pagina'] = "Reporte de disponibilidades";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['js'] = "/Presupuesto/Reportes/Otros/consolidado_cdp.js";
-            $this->view->getView($this, "Presupuesto/Reportes/Otros/consolidado-cdp", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requirePermission();
+        $data['botones'] = [
+            'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/'.self::OPTION],
+            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
+            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
+        ];
+        $data['titulo_pagina'] = ConsolidadoCdp::TITULO;
+        $data['nombre_tipo_pagina'] = 'Reportes';
+        $data['tipo_pagina'] = 3;
+        $data['modulo'] = 'presu';
+        $data['vue'] = true;
+        $data['js'] = 'Presupuesto/Reportes/Otros/consolidado_cdp.js';
+        $this->view->getView($this, 'Presupuesto/Reportes/Otros/consolidado-cdp', $data, true);
     }
 
-    public function excel()
+    /**
+     * POST: las listas de los filtros y las fechas por defecto, del 1 de
+     * enero a hoy.
+     */
+    public function getOpciones(): void
     {
-        if (checkPermiso("r", "presupuesto/reportes/otros/consolidado-cdp")) {
-            $filtros = json_decode($_POST['filtros'], JSON_UNESCAPED_UNICODE);
-            $request = $this->model->selectDatos([
-                "fecha_inicial" => $filtros["fecha_inicial"],
-                "fecha_final" => $filtros["fecha_final"],
-                "area" => $filtros["area"],
-                "dependencia" => $filtros["dependencia"],
-                "tipo" => $filtros["tipo"],
-                "vigencia" => $filtros["vigencia"]
+        $this->requirePermission(json: true);
+        try {
+            $hoy = $this->now('Y-m-d');
+            $this->respond([
+                'status' => true,
+                ...$this->query()->opciones(),
+                'fecha_inicial' => substr($hoy, 0, 4).'-01-01',
+                'fecha_final' => $hoy,
             ]);
-
-            $data['titulo_pagina'] = "REPORTE DE DISPONIBILIDADES";
-            $data['nombre_archivo'] = "reporte_disponibilidades_".random_int(0, mt_getrandmax()) * 1000;
-
-            $data['modulo'] = "PRESUPUESTO";
-            $data['filtros'] = $filtros;
-            $data['data'] = $request;
-            $this->view->getView($this, "Presupuesto/Reportes/Otros/consolidado-cdp-excel", $data, true);
+        } catch (Throwable $error) {
+            $this->fallo($error, 'No se pudieron leer las listas de los filtros, inténtelo de nuevo.');
         }
     }
 
-    public function getDatosIniciales()
+    /**
+     * POST los filtros (FiltrosConsolidadoRp::desde()): las filas, los
+     * totales y los CDP expedidos por mes.
+     */
+    public function getDatos(): void
     {
-        if (checkPermiso("r", "presupuesto/reportes/otros/consolidado-cdp")) {
-            $arrData = [
-                "dependencias" => getSeccionesPresupuestales(),
-                "tipos" => getTiposGastosCcpet(),
-                "areas" => getAreasPlaneacion()
-            ];
-            echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
+        $this->requirePermission(json: true);
+        try {
+            $consolidado = $this->query()->consolidado(FiltrosConsolidadoRp::desde($_POST));
+            $this->respond([
+                'status' => true,
+                'filas' => array_map(fn (FilaConsolidadoCdp $fila): array => $fila->toArray(), $consolidado->filas),
+                'totales' => $consolidado->totales(),
+                'meses' => $consolidado->meses(),
+                'nota_sin_rp' => $consolidado->notaSinRp(',', '.'),
+                'pagos_sin_rp' => array_map(fn (PagoSinRp $pago): array => $pago->toArray(), $consolidado->pagosSinRp),
+                'rango' => $consolidado->filtros->rango(),
+                'filtros' => $consolidado->filtros->toQuery(),
+            ]);
+        } catch (InvalidConsolidadoRp $error) {
+            $this->respond(['status' => false, 'msg' => $error->getMessage(), 'errores' => $error->errors]);
+        } catch (Throwable $error) {
+            $this->fallo($error, 'No se pudo leer el reporte, inténtelo de nuevo.');
         }
+    }
+
+    /**
+     * GET pdf con los filtros en la URL.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission();
+        $consolidado = $this->consolidadoPedido();
+        date_default_timezone_set('America/Bogota');
+        (new ConsolidadoCdpPdf(
+            Issuer::current(Database::mysqli()),
+            $consolidado,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $this->now('d/m/Y H:i'),
+        ))->build()->render()->Output($consolidado->nombreArchivo('pdf'), 'I');
         die();
     }
 
-    public function generar()
+    /**
+     * GET excel con los filtros en la URL.
+     */
+    public function excel(): void
     {
-        if (checkPermiso("r", "presupuesto/reportes/otros/consolidado-cdp")) {
-            $strFechaInicial = strClean($_POST['fecha_inicial']);
-            $strFechaFinal = strClean($_POST['fecha_final']);
-            $strArea = strClean($_POST['area']);
-            $strDependencia = strClean($_POST['dependencia']);
-            $strTipo = strClean($_POST['tipo']);
-            $strVigencia = strClean($_POST['vigencia']);
+        $this->requirePermission();
+        $consolidado = $this->consolidadoPedido();
+        $spreadsheet = (new ConsolidadoCdpSpreadsheet(Issuer::current(Database::mysqli()), $consolidado, $this->now('d/m/Y H:i'), Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.$consolidado->nombreArchivo('xlsx').'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
 
-            $request = $this->model->selectDatos([
-                "fecha_inicial" => $strFechaInicial,
-                "fecha_final" => $strFechaFinal,
-                "area" => $strArea,
-                "dependencia" => $strDependencia,
-                "tipo" => $strTipo,
-                "vigencia" => $strVigencia
-            ]);
-
-            $requestGraficas = $this->model->selectDatosGraficas([
-                "fecha_inicial" => $strFechaInicial,
-                "fecha_final" => $strFechaFinal,
-                "dependencia" => $strDependencia,
-                "tipo" => $strTipo,
-                "vigencia" => $strVigencia
-            ]);
-
-            $arrDatos = $request;
-            $total = count(is_countable($arrDatos) ? $arrDatos : (array) $arrDatos);
-            $totalSaldo = 0;
-            $totalRp = 0;
-            $totalCdp = 0;
-            $totalObligacion = 0;
-            $totalPago = 0;
-
-            $arrReporte = [];
-            for ($i = 0; $i < $total ; $i++) {
-                $det = $arrDatos[$i];
-
-                $det['descripcion'] = $det['nombre_cuenta'];
-                $det['format_saldo'] = formatNum($det['valor_saldo']);
-                $det['format_cdp'] = formatNum($det['valor_cdp']);
-                $det['format_rp'] = formatNum($det['valor_rp']);
-                $det['format_obligacion'] = formatNum($det['valor_obligacion']);
-                $det['format_egreso'] = formatNum($det['valor_egreso']);
-
-
-                array_push($arrReporte, $det);
-                $totalSaldo += $det['valor_saldo'];
-                $totalRp += $det['valor_rp'];
-                $totalCdp += $det['valor_cdp'];
-                $totalObligacion += $det['valor_obligacion'];
-                $totalPago += $det['valor_egreso'];
-
-
-            }
-
-            $arrMeses = [];
-
-            for ($mes = 1; $mes <= 12; $mes++) {
-                $arrMeses[$mes] = [
-                    "mes" => $mes,
-                    "cantidad" => [],
-                    "monto" => 0
-                ];
-            }
-
-            $totalCDPGrafica = [];
-            $montoTotalCDPGrafica = 0;
-
-            foreach ($requestGraficas as $det) {
-
-                $fecha = $det['fecha'];
-
-                if (!empty($fecha)) {
-
-                    $mes = (int) date('m', strtotime($fecha));
-
-                    if ($mes >= 1 && $mes <= 12) {
-
-                        $arrMeses[$mes]["cantidad"][$det['cdp']] = true;
-
-                        $arrMeses[$mes]["monto"] += (float) $det['valor'];
-                    }
-                }
-
-                $totalCDPGrafica[$det['cdp']] = true;
-
-                $montoTotalCDPGrafica += (float) $det['valor'];
-            }
-            $arrNombresMeses = getMeses();
-            $arrTendenciaCDP = [];
-
-            foreach ($arrMeses as $mes) {
-                $numeroMes = str_pad($mes["mes"], 2, "0", STR_PAD_LEFT);
-                $arrTendenciaCDP[] = [
-                    "mes" => $arrNombresMeses[$numeroMes],
-                    "cantidad" => count($mes["cantidad"]),
-                    "monto" => $mes["monto"]
-                ];
-            }
-
-
-            $arrData = [
-                "datos" => $arrReporte,
-                "totales" => [
-                    "total_cdp" => $totalCdp,
-                    "total_rp" => $totalRp,
-                    "total_saldo" => $totalSaldo,
-                    "total_obligacion" => $totalObligacion,
-                    "total_egreso" => $totalPago,
-                    "format_saldo" => formatNum($totalSaldo),
-                    "format_cdp" => formatNum($totalCdp),
-                    "format_rp" => formatNum($totalRp),
-                    "format_obligacion" => formatNum($totalObligacion),
-                    "format_egreso" => formatNum($totalPago),
-                ],
-                "tendencia_cdp" => $arrTendenciaCDP,
-                "total_cdp_grafica" => count($totalCDPGrafica),
-                "monto_cdp_grafica" => round($montoTotalCDPGrafica, 2)
-            ];
-            echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
+    private function consolidadoPedido(): ConsolidadoCdp
+    {
+        try {
+            return $this->query()->consolidado(FiltrosConsolidadoRp::desde($_GET));
+        } catch (InvalidConsolidadoRp $error) {
+            http_response_code(422);
+            die(htmlspecialchars($error->getMessage().' '.implode(' ', array_merge(...array_values($error->errors))), ENT_QUOTES, 'UTF-8'));
         }
+    }
+
+    private function query(): ConsolidadoCdpQuery
+    {
+        return new ConsolidadoCdpQuery(Database::connection());
+    }
+
+    private function now(string $format): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format($format);
+    }
+
+    private function fallo(Throwable $error, string $mensaje): never
+    {
+        error_log(ConsolidadoCdp::TITULO.': '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
+        $this->respond(['status' => false, 'msg' => $mensaje]);
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('r', self::OPTION)) {
+            return;
+        }
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }

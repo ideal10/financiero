@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Presupuesto\Rp;
 
 use Modules\Presupuesto\Rp\RpRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RpRepositoryTest extends TestCase
@@ -100,23 +101,43 @@ final class RpRepositoryTest extends TestCase
         $this->assertSame(['', ''], [$rp['bankAccount'], $rp['bankAccountName']]);
     }
 
-    public function test_the_supervisors_are_the_staff_with_an_active_post_named_only_when_the_first_name_is_there(): void
+    /**
+     * @param  list<array<string, mixed>>  $registrations
+     */
+    #[DataProvider('registrations')]
+    public function test_the_supervisor_is_the_one_of_the_contract_registration_of_the_cdp(array $registrations, string $supervisor, ?int $code): void
     {
         $this->rpDatabase();
-        $this->db->statement('CREATE TABLE `planestructura_terceros` ( `codestter` int(11) NOT NULL AUTO_INCREMENT, `codcargo` varchar(20) NOT NULL, `cedulanit` varchar(20) NOT NULL, `estado` varchar(3) NOT NULL, PRIMARY KEY (`codestter`) )');
-        $this->db->statement("CREATE TABLE `planaccargos` ( `codcargo` int(11) NOT NULL AUTO_INCREMENT, `codpadre` int(11) NOT NULL, `nombrecargo` varchar(100) NOT NULL, `dependencia` int(11) NOT NULL, `clasificacion` int(11) NOT NULL, `estado` varchar(2) NOT NULL, `tipo` varchar(6) NOT NULL DEFAULT '0', `grado` smallint(6) NOT NULL, PRIMARY KEY (`codcargo`) )");
-        $this->seedThirdParty('1006', '', '', 1);
-        $this->seedThirdParty('2002', 'EMPRESA SAS', '', 2);
-        $this->seedThirdParty('3003', '', '', 3);
-        $this->db->table('terceros')->where('cedulanit', '1006')->update(['nombre1' => 'ANA', 'apellido1' => 'RUIZ']);
-        $this->seed('planaccargos', ['codcargo' => 1, 'codpadre' => 0, 'nombrecargo' => 'SECRETARIO', 'dependencia' => 0, 'clasificacion' => 0, 'estado' => 'S', 'grado' => 0]);
-        $this->seed('planestructura_terceros', ['codcargo' => '1', 'cedulanit' => '1006', 'estado' => 'S']);
-        $this->seed('planestructura_terceros', ['codcargo' => '1', 'cedulanit' => '2002', 'estado' => 'S']);
-        $this->seed('planestructura_terceros', ['codcargo' => '1', 'cedulanit' => '3003', 'estado' => 'N']);
+        $this->seedThirdParty('2002', 'INTERVENTORES SAS', '', 1);
+        $this->seedRp(4, 10, '201', '2026-03-05', 300);
+        $this->db->table('ccpetrp')->update(['tercero' => '900123', 'supervisor' => '1006']);
+        foreach ($registrations as $registration) {
+            $this->seed('ccp_registro_contrato', [
+                'codigo' => 44, 'contrato' => 'OC-12', 'fecha' => '2026-03-02', 'vigencia' => '2026', 'cdp' => 10, 'tercero' => '900123',
+                'valor' => 300, 'objeto' => '', 'estado' => 'A', 'cuenta_banco' => '', 'cesion_contrato' => '', 'supervisor' => 2002, ...$registration,
+            ]);
+        }
 
-        $this->assertSame([
-            ['document' => '1006', 'name' => 'ANA RUIZ', 'post' => 'SECRETARIO'],
-            ['document' => '2002', 'name' => '', 'post' => 'SECRETARIO'],
-        ], (new RpRepository($this->db))->supervisors());
+        $rp = (new RpRepository($this->db))->find('2026', 4, '201');
+
+        $this->assertSame([$supervisor, $supervisor === '2002' ? 'INTERVENTORES SAS' : '', $code], [$rp['supervisor'], $rp['supervisorName'], $rp['contractRegistration']]);
+    }
+
+    /**
+     * @return array<string, array{list<array<string, mixed>>, string, int|null}>
+     */
+    public static function registrations(): array
+    {
+        return [
+            'the one of its CDP' => [[[]], '2002', 44],
+            'made out to another third party' => [[['tercero' => '800']], '2002', 44],
+            'its own third party goes first' => [[[], ['codigo' => 45, 'tercero' => '800', 'supervisor' => 3003]], '2002', 44],
+            'then the latest' => [[['supervisor' => 3003], ['codigo' => 45]], '2002', 45],
+            'without a supervisor keeps the stored one' => [[['supervisor' => 0]], '1006', 44],
+            'an annulled one does not count' => [[['estado' => 'N']], '1006', null],
+            'another year does not count' => [[['vigencia' => '2025']], '1006', null],
+            'another CDP does not count' => [[['cdp' => 11]], '1006', null],
+            'none keeps the stored one' => [[], '1006', null],
+        ];
     }
 }

@@ -2993,54 +2993,6 @@ tr.fila-error > td{
     margin: 0 8px 0 0;
 }
 
-/* A title that opens a section (as showDropdown() of css/programas.js does in
-   Solicitud de proyecto), set apart from the plain titles: <button class="titulo-desplegable"
-   :aria-expanded="…"> followed by <div class="contenido-desplegable">, toggled by Vue.
-   Their wrapper must not be a .dropdown-container: css/programas.js hides the
-   second child of those on any click outside them. */
-
-.titulo-desplegable{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    margin-top: 12px;
-    padding: 8px 12px;
-    background: var(--color-blue-light);
-    border: 1px dashed var(--color-primary);
-    border-radius: 10px;
-    color: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: left;
-}
-.titulo-desplegable:hover{
-    border-style: solid;
-}
-.titulo-desplegable[aria-expanded="true"]{
-    border-style: solid;
-    border-radius: 10px 10px 0 0;
-}
-.titulo-desplegable__ayuda{
-    font-weight: normal;
-    font-style: italic;
-    font-size: .85em;
-}
-.titulo-desplegable svg{
-    flex-shrink: 0;
-    transition: transform .2s;
-    fill: currentColor;
-}
-.titulo-desplegable[aria-expanded="true"] svg{
-    transform: rotate(180deg);
-}
-.contenido-desplegable{
-    border: 1px solid var(--color-primary);
-    border-top: 0;
-    border-radius: 0 0 10px 10px;
-    padding: 6px;
-}
 /* The legacy css2/css2z/css3/css4 define .top-0 as right:50% !important. */
 .menu-sidebar .dropdown-content-submenu.top-0{
     right: auto !important;
@@ -4874,6 +4826,22 @@ tr.fila-error > td{
 .opciones-tarjeta__opcion:disabled:not(.opciones-tarjeta__opcion--activa){
     opacity: .55;
 }
+/* Las mismas tarjetas en pequeño, para cambiar de vista dentro de un panel (Tabla / Gráficas). */
+.opciones-tarjeta--compacta{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+.opciones-tarjeta--compacta .opciones-tarjeta__opcion{
+    align-items: center;
+    min-width: 5.5rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+.opciones-tarjeta--compacta .opciones-tarjeta__opcion--activa{
+    box-shadow: inset 0 -2px 0 var(--color-success);
+}
 /* Dos paneles: el principal a la izquierda, más ancho, y el secundario a la derecha. */
 .paneles-formulario{
     display: grid;
@@ -6252,6 +6220,372 @@ tr.fila-error > td{
 }
 .auxiliar-comprobantes__reversion td{
     color: var(--color-danger);
+}
+
+/* Reportes de compromisos y de disponibilidades (presupuesto/reportes/otros/consolidado-rp y consolidado-cdp): usan los estilos de la ejecución general; aquí, los textos largos y los valores negativos. */
+.consolidado-rp__texto{
+    min-width: 14rem;
+    font-size: 0.75rem;
+}
+.consolidado-rp__negativo{
+    color: var(--color-danger);
+}
+.consolidado-rp__graficas{
+    margin-top: 1rem;
+}
+
+/* Reporte PAC (presupuesto/reportes/ejecuciones/pac): usa los estilos de las ejecuciones; aquí, el ancho del nombre de la fuente. */
+.reporte-pac__tabla td:nth-child(2):not([class]){
+    min-width: 14rem;
+    font-size: 0.75rem;
+}
+.reporte-pac__tabla .ejecucion-dependencia__total td:nth-child(2){
+    min-width: 0;
+}
+
+/* Reporte por fuente de recursos (presupuesto/reportes/ejecuciones/fuentes): dos filas de encabezado, fijas las dos, y en rojo lo que no cuadra. En pantallas anchas, los filtros y Generar van en una sola fila. */
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.reporte-fuentes__filtros{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr) auto; }
+    .reporte-fuentes__filtros > .ejecucion-gastos__filtro-doble{ grid-column: auto; }
+}
+.reporte-fuentes__tabla thead{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.reporte-fuentes__tabla thead th{
+    position: static;
+}
+.reporte-fuentes__tabla td.reporte-fuentes__descuadre{
+    color: var(--color-danger);
+    background-color: #fdecec;
+    font-weight: 600;
+}
+
+/* RP básico (registro-presupuestal/basico/crear): lo que trae el CDP o el RP escogido, el resumen que acompaña el formulario, lo que falta para guardar y la tabla de rubros. */
+.rp-basico__origen{
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    background-color: #f7faf9;
+}
+.rp-basico__objeto{
+    grid-column: 1 / -1;
+}
+.rp-basico__objeto dd{
+    white-space: normal;
+}
+.rp-basico__tercero{
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-black-light);
+}
+.rp-basico__resumen{
+    position: sticky;
+    top: 0.5rem;
+}
+.rp-basico__contrato{
+    grid-column: 1 / -1;
+}
+.btn.rp-basico__guardar{
+    width: 100%;
+    justify-content: center;
+    padding: 0.5rem;
+    text-align: center;
+}
+.rp-basico__valor{
+    width: 13rem;
+}
+.rp-basico__tabla .campo-moneda{
+    min-width: 11rem;
+}
+.rp-basico__tabla .campo-moneda input{
+    font-size: 0.9rem;
+}
+.rp-basico__fila--cero td{
+    color: var(--color-black-light);
+}
+.lista-verificacion{
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0.25rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--color-black-light);
+}
+.lista-verificacion li{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.lista-verificacion li > span{
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 50%;
+    color: var(--color-white);
+    font-size: 0.7rem;
+}
+.lista-verificacion .lista-verificacion__item--listo{
+    color: var(--color-black);
+}
+.lista-verificacion .lista-verificacion__item--listo > span{
+    border-color: var(--color-success);
+    background-color: var(--color-success);
+}
+
+/* Buscar y ver CDP (presupuesto/procesos/cdp/buscar y ver): los filtros en una fila, los estados en botones, la tabla compacta con el encabezado fijo y el encabezado del CDP con su número editable. */
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.cdp-buscar__filtros{ grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 1fr)) auto; }
+}
+.cdp-buscar__filtros > .cdp-buscar__accion{
+    align-self: end;
+}
+.cdp-buscar__accion .btn{
+    width: auto;
+}
+.cdp-buscar__estados{
+    max-width: 36rem;
+}
+.cdp-buscar__por-pagina{
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.cdp-buscar__por-pagina select{
+    width: auto;
+}
+.cdp-buscar__contenedor{
+    max-height: 65vh;
+    overflow: auto;
+}
+.cdp-tabla{
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+.cdp-buscar__contenedor .cdp-tabla thead th{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.cdp-tabla a,
+.datos-rubro--fondo a,
+.cdp-ver__motivo a{
+    color: var(--color-success);
+    text-decoration: underline;
+}
+.cdp-tabla .barra-avance{
+    margin-top: 0.2rem;
+}
+.cdp-buscar__solicita{
+    min-width: 9rem;
+}
+.cdp-buscar__objeto{
+    min-width: 18rem;
+}
+.cdp-buscar__fila--anulada td{
+    color: var(--color-black-light);
+}
+.encabezado-acto .cdp-ver__numero{
+    width: 5rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+    font-weight: 600;
+    text-align: center;
+}
+.datos-rubro--fondo{
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    background-color: #f7faf9;
+}
+.datos-rubro__completo{
+    grid-column: 1 / -1;
+}
+.datos-rubro__completo dd{
+    white-space: normal;
+}
+.cdp-ver__fila--quitada td:not(:last-child){
+    text-decoration: line-through;
+    opacity: .6;
+}
+.cdp-ver__fila--nueva td{
+    background-color: var(--color-green-cyan);
+}
+.cdp-ver__agregar > .panel-formulario{
+    margin-top: 0 !important;
+}
+/* Solicitud de CDP (presupuesto/procesos/solicitud-cdp): usa los estilos de buscar y ver CDP y del RP básico; aquí, el editor de rubros que comparten crear y ver. */
+.solicitud-cdp__editor{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+.solicitud-cdp__rubro{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--color-primary);
+    border-left: 5px solid var(--color-success);
+    border-radius: 6px;
+}
+.form-control > .campo-moneda{
+    flex: 0 0 auto;
+}
+.panel-formulario__vacio .btn{
+    width: auto;
+}
+.cdp-ver__vigencias{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.cdp-ver__plegar{
+    margin-top: 0;
+}
+
+/* Registro de contratos (presupuesto/procesos/registro-contrato): usa los estilos de "Buscar y ver CDP" y "RP básico"; aquí, la barra de partes con el consecutivo, los terceros, los items y los anexos. */
+.contrato-barra{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+}
+.contrato-barra__numero{
+    padding: 0 0.5rem;
+    white-space: nowrap;
+}
+.contrato-campos{
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+/* La caja que se desplaza ya empieza bajo las partes: el resumen queda a la altura del formulario. */
+.page-scroll-body .rp-basico__resumen{
+    top: 0;
+}
+.contrato-marcas{
+    display: flex;
+    flex-wrap: wrap;
+    align-self: end;
+    align-items: center;
+    gap: 0.3rem 1rem;
+    min-height: 1.8rem;
+}
+.contrato-marca{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+/* El documento, el botón de buscar y el nombre en una línea. */
+.contrato-persona{
+    display: flex;
+    gap: 0.3rem;
+}
+.contrato-persona > input{
+    flex: 1 1 0;
+    min-width: 0;
+}
+.contrato-persona > input.colordobleclik{
+    flex: 0 0 7.5rem;
+}
+.contrato-persona > input.colordobleclik:disabled{
+    border-color: var(--color-gray) !important;
+    background-color: var(--color-gray-light) !important;
+    cursor: not-allowed;
+}
+.contrato-persona > .btn{
+    flex: 0 0 auto;
+    width: auto;
+}
+@media (min-width: 701px){
+    .panel-formulario__rejilla.contrato-plazo{ grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr); }
+}
+.contrato-items__tipo{
+    flex: 0 1 24rem;
+}
+.contrato-items__nuevo{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+}
+.contrato-items__nuevo > .form-control{
+    flex: 1 1 7rem;
+    width: auto;
+    padding: 0;
+}
+.contrato-items__nuevo > .contrato-items__descripcion,
+.contrato-items__nuevo > .contrato-items__articulo{
+    flex: 4 1 18rem;
+}
+.contrato-items__nuevo > .btn,
+.contrato-items__plantilla > .btn,
+.contrato-documentos > .btn,
+.contrato-buscar__pie > .btn{
+    flex: 0 0 auto;
+    width: auto;
+}
+.contrato-items__subtotal{
+    display: flex;
+    flex: 0 1 8rem;
+    flex-direction: column;
+    text-align: right;
+    font-size: 0.85rem;
+}
+.contrato-items__plantilla,
+.contrato-documentos,
+.contrato-anexos__archivo,
+.contrato-anexos__nuevo{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.contrato-anexos__archivo{
+    margin-bottom: 0.25rem;
+}
+.contrato-anexos__nuevo > .form-control{
+    flex: 1 1 10rem;
+    width: auto;
+    padding: 0;
+}
+.contrato-anexos td{
+    vertical-align: middle;
+}
+.contrato-anexos .btn{
+    width: auto;
+}
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.contrato-buscar__filtros{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.rp-buscar__filtros{ grid-template-columns: repeat(2, minmax(0, 2fr)) repeat(3, minmax(0, 1fr)); }
+}
+.contrato-buscar__pie{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.contrato-buscar__pie > .segmentado{
+    flex: 1 1 20rem;
 }
 
 /* SweetAlert2 theme.

@@ -50,7 +50,7 @@ const app = {
     computed: {
         /** Whether the user has written something that leaving the page would lose. */
         hayCambios() {
-            return this.strSolicita.trim() !== "" || this.strObjeto.trim() !== "" || this.strRubro !== "" || this.arrLineas.length > 0 || this.objCdp !== null || this.strDescripcion.trim() !== "";
+            return this.strSolicita.trim() !== "" || this.strObjeto.trim() !== "" || this.strRubro !== "" || this.objRubro !== null || this.arrLineas.length > 0 || this.objCdp !== null || this.strDescripcion.trim() !== "";
         },
         vigencia() {
             return this.strFecha.slice(0, 4);

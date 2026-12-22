@@ -1,320 +1,134 @@
-import Button from "../../../Components/button.js";
-import { formatNumber,cleanFormatNumber,openWindow } from "../../../utils/generales.js";
+/**
+ * Presupuesto > Reportes > Reporte de disponibilidades. Los datos, el PDF y
+ * el Excel vienen de
+ * app/Http/Controllers/Presupuesto/Reportes/Otros/ConsolidadoCdpController.php
+ * (ver docs/es/presupuesto/consolidado-cdp.md).
+ */
+import { Grafica } from "../Ejecuciones/graficas/grafica.js";
+import { parametros } from "../Ejecuciones/parametros.js";
+import { SelectorMultiple } from "../Ejecuciones/selector_multiple.js";
+import { cargarChart, graficasPorMes, totalExpedido } from "./expedidos_por_mes.js";
+
+const URL_REPORTE = "presupuesto/reportes/otros/consolidado-cdp/";
+
+/** Las columnas de valores, en el orden de la tabla y del resumen. */
+const COLUMNAS = [
+    { campo: "disponibilidad", nombre: "Disponibilidad" },
+    { campo: "compromiso", nombre: "Comprometido" },
+    { campo: "saldo", nombre: "Saldo disponible" },
+    { campo: "obligacion", nombre: "Obligaciones" },
+    { campo: "pago", nombre: "Pagos" },
+];
+
+const PESTANAS = { tabla: "Tabla", graficas: "Gráficas" };
+
+const alerta = (texto) => Swal.fire({ icon: "warning", title: "Atención!", text: texto, confirmButtonText: "Continuar" });
+
 const app = {
-    components:{
-        "app-button":Button
-    },
-
+    components: { Grafica, SelectorMultiple },
     data() {
         return {
-            isLoading:false,
-            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            txtFechaFinal:new Date().toISOString().split("T")[0],
-            selectDependencia:"",
-            selectTipo:"",
-            selectArea:"",
-            selectVigencia:"",
-            selectFiltroSaldo:"",
-            selectFiltroPagar:"",
-            arrDependencias:[],
-            arrAreas:[],
-            arrTipos:[],
-            arrInfo:[],
-            arrTotal:[],
-            arrDatosCDP:[],
-            totalCDP:0,
-            valorTotalCDP:0,
-            arrDatosGraficas:[],
-            tiempoRespuesta:0,
-            arrVigencias:[
-                {id:"",nombre:"Todas"},
-                {id:1,nombre:"1 - Vigencia actual"},
-                {id:2,nombre:"2 - Reservas"},
-                {id:3,nombre:"3 - Cuentas por pagar"},
-                {id:4,nombre:"4 - Vigencias futuras - vigencia actual"},
-                {id:5,nombre:"5 - Vigencias futuras - reservas"},
-                {id:6,nombre:"6 - Vigencias futuras - cuentas por pagar"},
-            ]
-        }
+            columnas: COLUMNAS,
+            pestanas: PESTANAS,
+            strPestana: "tabla",
+            objFiltros: { fecha_inicial: "", fecha_final: "", dependencia: [], vigencia: [], tipo: "" },
+            objErrores: {},
+            arrDependencias: [],
+            arrTipos: [],
+            arrVigencias: [],
+            arrFilas: [],
+            objTotales: {},
+            /** Los CDP expedidos por mes: { mes, cantidad, valor }. */
+            arrMeses: [],
+            /** Los egresos que no llevan a un RP con rubros: no están en la tabla. */
+            arrPagosSinRp: [],
+            strNotaSinRp: "",
+            /** Los filtros de la última consulta: con ellos salen el PDF y el Excel. */
+            objGenerado: null,
+            strRango: "",
+            strBuscar: "",
+            blnCargando: false,
+        };
     },
-
+    computed: {
+        filasVisibles() {
+            const texto = this.strBuscar.trim().toLowerCase();
+            if (!texto) {
+                return this.arrFilas;
+            }
+            return this.arrFilas.filter((fila) =>
+                [fila.cdp, fila.rubro, fila.descripcion, fila.solicitante, fila.objeto].join(" ").toLowerCase().includes(texto));
+        },
+        graficas() {
+            return graficasPorMes(this.arrMeses, "CDP");
+        },
+        /** Lo expedido en el rango, antes de reversiones: los totales de las gráficas. */
+        expedido() {
+            return totalExpedido(this.arrMeses);
+        },
+    },
     async mounted() {
-        this.getData();
+        const respuesta = await this.enviar("opciones");
+        if (!respuesta.status) {
+            alerta(respuesta.msg);
+            return;
+        }
+        this.arrDependencias = respuesta.dependencias;
+        this.arrTipos = respuesta.tipos;
+        this.arrVigencias = respuesta.vigencias;
+        this.objFiltros.fecha_inicial = respuesta.fecha_inicial;
+        this.objFiltros.fecha_final = respuesta.fecha_final;
     },
     methods: {
-        
-        getData:async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(base_url+"/Presupuesto/Reportes/Otros/ConsolidadoCdp/getDatosIniciales",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrDependencias = objData.dependencias;
-            this.arrAreas = objData.areas;
-            this.arrTipos = objData.tipos;
-        },
-
-        genData:async function(){
-            const formData = new FormData();
-            formData.append("action","gen");
-            formData.append("fecha_inicial",this.txtFechaInicial);
-            formData.append("fecha_final",this.txtFechaFinal);
-            formData.append("area",this.selectArea);
-            formData.append("dependencia",this.selectDependencia);
-            formData.append("tipo",this.selectTipo);
-            formData.append("vigencia",this.selectVigencia);
-            formData.append("filtro_saldo",this.selectFiltroSaldo);
-            formData.append("filtro_pagar",this.selectFiltroPagar);
-            this.isLoading = true;
-            const tiempoInicio=performance.now();
-            const response = await fetch(base_url+"/Presupuesto/Reportes/Otros/ConsolidadoCdp/generar",{method:"POST",body:formData});
-            const objData = await response.json();
-            const tiempoFin=performance.now();
-            this.tiempoRespuesta = Number(
-                ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
-            );
-            this.isLoading = false;
-            this.arrInfo = objData.datos;
-            this.arrTotal = objData.totales;
-            this.arrDatosGraficas= objData.tendencia_cdp;
-            this.totalCDP = objData.total_cdp_grafica;
-            this.valorTotalCDP = Number(objData.monto_cdp_grafica);
-        },
-
-        exportData:function(type=""){
-            const vue = this;
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action=base_url+"/presupuesto/reportes/otros/consolidado-cdp-excel";
-
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
+        async enviar(accion, datos = {}) {
+            try {
+                return await (await fetch(base_url + "/" + URL_REPORTE + accion, { method: "POST", body: parametros(new FormData(), datos) })).json();
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
             }
-
-            const filtros = {
-                "fecha_inicial":this.txtFechaInicial,
-                "fecha_final":this.txtFechaFinal,
-                "area":this.selectArea,
-                "dependencia":this.selectDependencia,
-                "tipo":this.selectTipo,
-                "vigencia":this.selectVigencia,
-                "filtro_saldo":this.selectFiltroSaldo,
-                "filtro_pagar":this.selectFiltroPagar,
-                "nombres":{
-                    "area":JSON.stringify(vue.arrAreas.filter(function(e){return e.codigo == vue.selectArea})[0]),
-                    "dependencia":JSON.stringify(vue.arrDependencias.filter(function(e){return e.codigo == vue.selectDependencia})[0]),
-                    "vigencia":this.selectVigencia == "" ? "" : this.arrVigencias[this.selectVigencia].nombre,
-                    "tipo":JSON.stringify(vue.arrTipos.filter(function(e){return e.codigo == vue.selectTipo})[0])
-                }
-            }
-
-            addField("filtros",JSON.stringify(filtros));
-
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
         },
-
-        formatInputNumber:function(data,conFormato, sinFormato) {
-            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
-            data[sinFormato] = cleanFormatNumber(data[conFormato]);
-        },
-
-        showTab:function(tab){
-            let tabs = this.$refs.tabla.children;
-            let tabsContent = this.$refs.rTabsContent.children;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
+        async generar() {
+            this.objErrores = {};
+            this.blnCargando = true;
+            const respuesta = await this.enviar("datos", this.objFiltros);
+            this.blnCargando = false;
+            if (!respuesta.status) {
+                this.objErrores = respuesta.errores || {};
+                alerta(Object.values(this.objErrores)[0]?.[0] || respuesta.msg);
+                return;
             }
-            tabs[tab-1].classList.add("active");
-            tabsContent[tab-1].classList.add("active")
+            this.arrFilas = respuesta.filas;
+            this.objTotales = respuesta.totales;
+            this.arrMeses = respuesta.meses;
+            this.arrPagosSinRp = respuesta.pagos_sin_rp;
+            this.strNotaSinRp = respuesta.nota_sin_rp;
+            this.strRango = respuesta.rango;
+            this.objGenerado = respuesta.filtros;
+            this.strBuscar = "";
+        },
+        exportar(formato) {
+            if (!this.objGenerado) {
+                alerta("Genere el reporte antes de exportarlo.");
+                return;
+            }
+            window.open(base_url + "/" + URL_REPORTE + formato + "?" + parametros(new URLSearchParams(), this.objGenerado).toString(), "_blank");
+        },
+        enlaceEgreso(pago) {
+            return `${base_url}/${pago.nomina ? "teso-pagonominaver.php?idegre=" : "tesoreria/pagos/egresos/ver/"}${encodeURIComponent(pago.egreso)}`;
+        },
+        enlace(cdp, vigencia) {
+            return `${base_url}/presupuesto/procesos/cdp/ver/${encodeURIComponent(cdp)}?vigencia=${encodeURIComponent(vigencia)}`;
+        },
+        formato(valor) {
+            return Number(valor || 0).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
+        totalVisible(campo) {
+            return this.filasVisibles.reduce((total, fila) => total + Number(fila[campo] || 0), 0);
         },
     },
-}
+};
 
-const VueApp = Vue.createApp(app);
-VueApp.config.globalProperties.$formatNumber = formatNumber;
-VueApp.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+await cargarChart();
 
-VueApp.component('line-chart2', {
-    props: ['datosMensuales'],
-
-    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
-
-    data() {
-        return {
-            chart: null
-        }
-    },
-
-    watch: {
-        datosMensuales: {
-            handler() {
-                if (this.datosMensuales.length > 0) {
-                    this.crearGrafica();
-                }
-            },
-            deep: true
-        }
-    },
-
-    methods: {
-        crearGrafica() {
-
-            if (this.chart) {
-                this.chart.destroy();
-            }
-
-            const ctx = this.$refs.canvas.getContext('2d');
-
-            this.chart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: this.datosMensuales.map(mes => mes.mes),
-                    datasets: [{
-                        label: "CDP emitidos",
-                        data: this.datosMensuales.map(mes => mes.cantidad),
-                        borderColor: "rgb(74, 144, 194)",
-                        backgroundColor: "rgba(74, 144, 194,0.6)",
-                        fill: false
-                    }]
-                },
-                options: {
-                    plugins: {
-                        datalabels: {
-                            anchor: 'end',
-                            align: 'top',
-                            formatter: function(value) {
-                                return value.toLocaleString('es-CO');
-                            },
-                            color: '#000',
-                            font: {
-                                weight: 'bold',
-                                size: 8
-                            }
-                        }
-                    },
-                    scales: {
-                        yAxes: [{
-                            ticks: {
-                                callback: function(value) {
-                                    return value.toLocaleString('es-CO');
-                                },
-                                beginAtZero: true,
-                                fontSize: 10
-                            },
-                            scaleLabel: {
-                                display: true,
-                                labelString: 'Cantidad de CDP',
-                                fontSize: 14
-                            }
-                        }]
-                    }
-                },
-                plugins: [ChartDataLabels]
-            });
-        }
-    }
-});
-
-VueApp.component('line-chart3', {
-    props: ['datosMensuales'],
-
-    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
-
-    data() {
-        return {
-            chart: null
-        }
-    },
-
-    watch: {
-        datosMensuales: {
-            handler() {
-                if (this.datosMensuales.length > 0) {
-                    this.crearGrafica();
-                }
-            },
-            deep: true
-        }
-    },
-
-    methods: {
-        crearGrafica() {
-
-            if (this.chart) {
-                this.chart.destroy();
-            }
-
-            const ctx = this.$refs.canvas.getContext('2d');
-
-            this.chart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: this.datosMensuales.map(mes => mes.mes),
-                    datasets: [{
-                        label: "Valor de CDP",
-                        data: this.datosMensuales.map(mes => mes.monto),
-                        borderColor: "rgb(74, 144, 194)",
-                        backgroundColor: "rgba(74, 144, 194,0.6)",
-                        fill: false
-                    }]
-                },
-                options: {
-                    plugins: {
-                        datalabels: {
-                            anchor: 'end',
-                            align: 'top',
-                            formatter: function(value) {
-                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
-                                    maximumFractionDigits: 0
-                                }) + ' M';
-                            },
-                            color: '#000',
-                            font: {
-                                weight: 'bold',
-                                size: 8
-                            }
-                        }
-                    },
-                    tooltips: {
-                        callbacks: {
-                            label: function(tooltipItem, data) {
-                                const value = data.datasets[tooltipItem.datasetIndex]
-                                    .data[tooltipItem.index];
-
-                                return '$ ' + Number(value).toLocaleString('es-CO');
-                            }
-                        }
-                    },
-                    scales: {
-                        yAxes: [{
-                            ticks: {
-                                callback: function(value) {
-                                    return '$ ' + (value / 1000000).toLocaleString('es-CO') + ' M';
-                                },
-                                beginAtZero: true,
-                                fontSize: 10
-                            },
-                            scaleLabel: {
-                                display: true,
-                                labelString: 'Valor en millones ($)',
-                                fontSize: 14
-                            }
-                        }]
-                    }
-                },
-                plugins: [ChartDataLabels]
-            });
-        }
-    }
-});
-
-
-
-VueApp.mount("#myapp");
+const App = Vue.createApp(app);
+App.mount("#myapp");

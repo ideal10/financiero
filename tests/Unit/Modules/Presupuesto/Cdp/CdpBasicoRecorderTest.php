@@ -116,6 +116,13 @@ final class CdpBasicoRecorderTest extends TestCase
         $this->assertInvalid('Código CPC equivocado. Este código no pertenece a esta cuenta ccpet.', fn () => $this->recorder()->create($this->cdp([$this->line(['cpc' => '3999999'])]), 'cvega', $this->audit()));
     }
 
+    public function test_a_cpc_must_be_of_the_last_level(): void
+    {
+        $this->budget();
+
+        $this->assertInvalid('Código CPC equivocado. Escoja el código CPC del último nivel (32154 tiene códigos más largos).', fn () => $this->recorder()->create($this->cdp([$this->line(['cpc' => '32154'])]), 'cvega', $this->audit()));
+    }
+
     public function test_an_unknown_expense_type_is_refused(): void
     {
         $this->budget();
@@ -251,7 +258,7 @@ final class CdpBasicoRecorderTest extends TestCase
         $this->seed('ccpettipo_gasto', ['id' => 1, 'nombre' => 'Funcionamiento', 'inicio_cuenta' => '2.1', 'estado' => 'S']);
         $this->seed('ccpettipo_gasto', ['id' => 2, 'nombre' => 'Servicio de la deuda', 'inicio_cuenta' => '2.2', 'estado' => 'S']);
         $this->seed('ccpetprogramarclasificadoresgastos', ['cuenta' => self::ACCOUNT, 'clasificadores' => '2']);
-        foreach (['3215401', '3215402', '5411101'] as $code) {
+        foreach (['32154', '3215401', '3215402', '5411101'] as $code) {
             $table = $code[0] <= '4' ? 'ccpetbienestransportables' : 'ccpetservicios';
             $row = ['grupo' => $code, 'padre' => substr($code, 0, 5), 'titulo' => 'Papel '.$code, 'ciiu' => '', 'cpc' => '', 'version' => 1, 'concuipocpc' => ''];
             $this->seed($table, $table === 'ccpetbienestransportables' ? [...$row, 'ud' => '', 'sistema_armonizado' => ''] : $row);

@@ -19,8 +19,8 @@ export const urlRubro = base_url + "/presupuesto/procesos/cdp/basico/";
 /** The investment expense type, whose lines hang from a project. */
 export const INVERSION = "3";
 
-/** Expense type ids the "Rubro" box names, as divideRubro() (funciones.js) read them. */
-const tiposGastoRubro = { "2.1": "1", "2.2": "2", "2.4": "4" };
+/** Los filtros del buscador de rubros (FiltrosRubro), vacíos. */
+const filtrosRubroVacios = () => ({ dependencia: "", vigencia_gasto: "", medio_pago: "", sector: "", programa: "", producto: "" });
 
 /** Two decimals and comma thousands. */
 export const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -75,9 +75,31 @@ export const rubroMixin = {
             strBuscarCpc: "",
             arrCpc: [],
             arrRutaCpc: [],
+            objRubro: null,
+            blnModalRubros: false,
+            strBuscarRubro: "",
+            objFiltrosRubro: filtrosRubroVacios(),
+            objOpcionesRubro: { dependencias: [], vigencias: [], sectores: [], programas: [], productos: [] },
+            arrRubros: [],
+            intPaginaRubros: 1,
+            intPaginasRubros: 1,
+            intTotalRubros: 0,
+            isBuscandoRubro: false,
+            pausaRubros: null,
         };
     },
     computed: {
+        programasRubro() {
+            const sector = this.objFiltrosRubro.sector;
+            return this.objOpcionesRubro.programas.filter((p) => !sector || p.sector === sector);
+        },
+        productosRubro() {
+            const programa = this.objFiltrosRubro.programa;
+            return this.objOpcionesRubro.productos.filter((p) => !programa || p.programa === programa);
+        },
+        hayFiltrosRubro() {
+            return this.strBuscarRubro !== "" || Object.values(this.objFiltrosRubro).some((valor) => valor !== "");
+        },
         esInversion() {
             return this.objLinea.expense_type === INVERSION;
         },
@@ -149,33 +171,145 @@ export const rubroMixin = {
             Object.assign(this.objNombres, { cuenta: "", fuente: "", proyecto: "", programatico: "", cpc: "" });
             this.strClasificadorCpc = "";
             this.numSaldo = 0;
+            this.objRubro = null;
         },
 
-        /** Fills the line from a code typed in "Rubro" (divideRubro() of funciones.js). */
-        async leerRubro() {
-            const partes = this.strRubro.replace(/\s+/g, "").split("-");
-            this.strRubro = "";
-            if (!partes[0]) {
+        elegirTipoGasto(id) {
+            if (this.objLinea.expense_type === id) {
                 return;
             }
-            const esFuncionamiento = partes[0].includes(".");
-            const campos = esFuncionamiento
-                ? ["account", "source", "budget_section", "expense_validity", "payment_method"]
-                : ["program", "project", "source", "budget_section", "expense_validity", "payment_method"];
-            this.objLinea.expense_type = esFuncionamiento ? tiposGastoRubro[partes[0].substring(0, 3)] ?? "" : INVERSION;
+            this.objLinea.expense_type = id;
             this.cambiarTipoGasto();
-            campos.forEach((campo, index) => {
-                if (partes[index] !== undefined) {
-                    this.objLinea[campo] = partes[index];
-                }
-            });
-            if (esFuncionamiento) {
-                await this.buscarCuenta();
-            } else {
-                await this.buscarCodigo("proyecto");
-                await this.buscarCodigo("programatico");
+        },
+
+        /** Descarta el rubro elegido; se conservan el tipo de gasto, DIVIPOLA y CHIP. */
+        quitarRubro() {
+            this.cambiarTipoGasto();
+        },
+
+        // ---------- Buscador de rubros (el de las modificaciones presupuestales) ----------
+
+        abrirRubros() {
+            if (this.objLinea.expense_type === "") {
+                this.alerta("Falta escoger el tipo de gasto.", "warning");
+                return;
             }
-            await this.buscarCodigo("fuente");
+            this.blnModalRubros = true;
+            this.strBuscarRubro = "";
+            this.objFiltrosRubro = filtrosRubroVacios();
+            this.buscarRubros(1, "", true);
+            this.$nextTick(() => this.$refs.buscarRubro?.focus());
+        },
+
+        buscarRubrosConPausa() {
+            clearTimeout(this.pausaRubros);
+            this.pausaRubros = setTimeout(() => this.buscarRubros(1), 300);
+        },
+
+        limpiarFiltrosRubro() {
+            this.strBuscarRubro = "";
+            this.objFiltrosRubro = filtrosRubroVacios();
+            this.buscarRubros(1);
+        },
+
+        /**
+         * Una página de rubros del tipo de gasto con su saldo para CDP. Con un
+         * rubro escrito completo no se usan el texto ni los filtros; con
+         * conFiltros llegan también las opciones de los filtros.
+         */
+        async buscarRubros(pagina = 1, rubro = "", conFiltros = false) {
+            clearTimeout(this.pausaRubros);
+            this.intPaginaRubros = pagina;
+            this.isBuscandoRubro = true;
+            const objData = await this.postRubro("rubros", {
+                fiscal_year: this.vigenciaRubro(),
+                tipo_gasto: this.objLinea.expense_type,
+                texto: rubro ? "" : this.strBuscarRubro,
+                rubro,
+                page: pagina,
+                per_page: 25,
+                ...(rubro ? {} : this.objFiltrosRubro),
+                con_filtros: conFiltros ? "1" : "",
+            });
+            this.isBuscandoRubro = false;
+            if (!objData.status) {
+                this.arrRubros = [];
+                this.intTotalRubros = 0;
+                this.alerta(objData.msg, "error");
+                return [];
+            }
+            this.arrRubros = objData.data;
+            this.intPaginasRubros = objData.paginas;
+            this.intTotalRubros = objData.total;
+            if (objData.filtros) {
+                this.objOpcionesRubro = objData.filtros;
+            }
+            return objData.data;
+        },
+
+        /** Llena la línea con el rubro: sus clasificadores, nombres y saldo. */
+        async elegirRubro(rubro) {
+            this.blnModalRubros = false;
+            this.cambiarTipoGasto();
+            const vigenciaGasto = this.arrVigenciasGasto.find((item) => item.code === rubro.expense_validity);
+            Object.assign(this.objLinea, {
+                budget_section: rubro.budget_section,
+                expense_validity: vigenciaGasto ? vigenciaGasto.id : rubro.expense_validity,
+                payment_method: rubro.payment_method,
+                account: rubro.account,
+                source: rubro.source,
+                project: rubro.project,
+                program: rubro.program,
+            });
+            Object.assign(this.objNombres, { cuenta: rubro.nombre_cuenta, fuente: rubro.nombre_fuente, proyecto: rubro.nombre_proyecto, programatico: rubro.nombre_indicador });
+            this.objRubro = rubro;
+            this.numSaldo = Number(rubro.saldo);
+            if (rubro.account !== "") {
+                await this.buscarCuenta();
+            }
+            this.$nextTick(() => this.$refs.valorRubro?.focus());
+        },
+
+        esRubroElegido(rubro) {
+            return this.objRubro !== null && this.claveSaldo(this.lineaDeRubro(rubro)) === this.claveSaldo(this.objLinea);
+        },
+
+        /** Si el rubro ya está en el detalle (lo que se agregue sale del mismo saldo). */
+        yaAgregado(rubro) {
+            const clave = this.claveSaldo(this.lineaDeRubro(rubro));
+            return this.lineasDelSaldo().some((linea) => this.claveSaldo(linea) === clave);
+        },
+
+        lineaDeRubro(rubro) {
+            const vigenciaGasto = this.arrVigenciasGasto.find((item) => item.code === rubro.expense_validity);
+            return { ...rubro, expense_validity: vigenciaGasto ? vigenciaGasto.id : rubro.expense_validity };
+        },
+
+        /**
+         * Busca el rubro escrito completo, como se muestra o sin formato
+         * (CatalogoRubros::coincideCon()). Por su comienzo se sabe el tipo de
+         * gasto: el de la cuenta (2.1, 2.2, 2.4) o, si no empieza por cuenta,
+         * inversión (empieza por el programático).
+         */
+        async leerRubro() {
+            const codigo = this.strRubro.trim();
+            if (!codigo) {
+                return;
+            }
+            const tipo = /^2\./.test(codigo) ? this.arrTiposGasto.find((item) => item.accountPrefix !== "" && codigo.startsWith(item.accountPrefix)) : this.arrTiposGasto.find((item) => item.id === INVERSION);
+            if (!tipo) {
+                this.alerta("El código no corresponde a ningún tipo de gasto.", "warning");
+                return;
+            }
+            this.objLinea.expense_type = tipo.id;
+            const filas = await this.buscarRubros(1, codigo);
+            if (!filas.length) {
+                this.cambiarTipoGasto();
+                this.alerta("No se encontró el rubro " + codigo + " con presupuesto en la vigencia.", "warning");
+                return;
+            }
+            this.strRubro = "";
+            await this.elegirRubro(filas[0]);
         },
 
         async buscarCuenta() {
@@ -262,6 +396,7 @@ export const rubroMixin = {
             const valor = Number(linea.value);
             const faltantes = [
                 [linea.expense_type, "Falta escoger el tipo de gasto."],
+                [this.objRubro, "Falta escoger el rubro presupuestal."],
                 [linea.budget_section, "Falta escoger la sección presupuestal."],
                 [linea.payment_method, "Falta escoger el medio de pago."],
                 [linea.expense_validity, "Falta escoger la vigencia del gasto."],
@@ -409,6 +544,10 @@ export const rubroMixin = {
         },
 
         elegirCpc(nodo) {
+            if (nodo.deeper) {
+                this.alerta("El código " + nodo.code + " tiene códigos de 7 dígitos: escoja uno de ellos, el CPC va siempre en el último nivel.", "warning");
+                return;
+            }
             if (nodo.selectable) {
                 this.objLinea.cpc = nodo.code;
                 this.objNombres.cpc = nodo.name;

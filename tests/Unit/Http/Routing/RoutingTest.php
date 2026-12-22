@@ -88,6 +88,9 @@ final class RoutingTest extends TestCase
         'ccp-ejecucionpresupuestal-inv' => 'presupuesto/reportes/ejecuciones/inversion',
         'ccp-ejecuPresuIngresos' => 'presupuesto/reportes/ejecuciones/ingresos-general',
         'ccp-ejecuPresuGastos' => 'presupuesto/reportes/ejecuciones/gastos-cpc',
+        'ccp-reporteFuentesRecursos' => 'presupuesto/reportes/ejecuciones/fuentes',
+        'ccp-saldoscuentasejecucion' => 'presupuesto/reportes/ejecuciones/valor-rp-rubros',
+        'ccp-reportepac' => 'presupuesto/reportes/ejecuciones/pac',
         'ccp-adicion' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
         'ccp-adicion.php' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
         'ccp-reduccion-vue' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
@@ -129,13 +132,16 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionTransferenciaController::pdf',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscartransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::ver',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte',
     ];
 
     /**
      * Pantallas reescritas que ahora corren con otra opción de menú, porque
      * la legacy usaba la de otra pantalla: Clase::método antes => opción
      * ahora. El auxiliar de ingresos tomaba los permisos del de gastos; la
-     * ejecución de gastos por dependencia, los de la ejecución de ingresos.
+     * ejecución de gastos por dependencia, los de la ejecución de ingresos; el
+     * reporte de compromisos, los del de disponibilidades.
      */
     private const array REWRITTEN_OPTIONS = [
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'presupuesto/reportes/auxiliar/ingresos',
@@ -149,6 +155,7 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::creartransferencia' => 'tesoreria/liquidaciones/transferencia/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferencia' => 'tesoreria/liquidaciones/transferencia/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::pdf' => 'tesoreria/liquidaciones/transferencia/crear',
+        'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'presupuesto/reportes/otros/consolidado-rp',
     ];
 
     #[RunInSeparateProcess]

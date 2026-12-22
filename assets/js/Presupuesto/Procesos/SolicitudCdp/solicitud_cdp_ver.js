@@ -64,6 +64,9 @@ const app = {
         totalLineas() {
             return round2(this.objEdicion.lines.reduce((suma, l) => suma + Number(l.value), 0));
         },
+        totalVigenciasFuturas() {
+            return round2(this.objEdicion.future_years.lines.reduce((suma, l) => suma + Number(l.value), 0));
+        },
         /** The saved expiry while the date is the saved one; the one saving would give otherwise. */
         strVencimiento() {
             if (this.objEdicion.request_date === this.objSolicitud.requestDate) {

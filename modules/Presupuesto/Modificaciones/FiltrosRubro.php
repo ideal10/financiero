@@ -8,8 +8,9 @@ namespace Modules\Presupuesto\Modificaciones;
  * Los filtros del buscador de rubros de la modificación, los mismos que
  * ofrece la solicitud de CDP: dependencia, vigencia del gasto y medio de
  * pago para todos los rubros, y sector, programa y producto (el comienzo
- * del indicador, de 2, 4 y 7 caracteres) para los de inversión. Un filtro
- * vacío no filtra.
+ * del indicador, de 2, 4 y 7 caracteres) para los de inversión. La
+ * solicitud de CDP limita además los de gastos por el comienzo de la cuenta
+ * (conCuenta()). Un filtro vacío no filtra.
  */
 final readonly class FiltrosRubro
 {
@@ -22,7 +23,25 @@ final readonly class FiltrosRubro
         public string $sector = '',
         public string $programa = '',
         public string $producto = '',
+        public string $cuenta = '',
     ) {
+    }
+
+    /**
+     * Los mismos filtros, solo con los rubros de gastos cuya cuenta empieza
+     * por ese código (2.1.2). Lo que no es un código de cuenta se ignora.
+     */
+    public function conCuenta(string $cuenta): self
+    {
+        return new self(
+            $this->dependencia,
+            $this->vigenciaGasto,
+            $this->medioPago,
+            $this->sector,
+            $this->programa,
+            $this->producto,
+            preg_match('/^\d+(\.\d+)*$/', $cuenta) === 1 ? $cuenta : '',
+        );
     }
 
     /**

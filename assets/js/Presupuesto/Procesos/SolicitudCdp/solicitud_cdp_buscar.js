@@ -72,8 +72,19 @@ const app = {
             this.intPaginas = objData.paginas;
         },
 
+        /** Filtra por un estado; vacío, todos. */
+        elegirEstado(estado) {
+            this.strEstado = estado;
+            this.buscar();
+        },
+
+        /** La dirección del ver de una solicitud. */
+        enlace(solicitud) {
+            return urlBase + "ver/" + solicitud.number + "?vigencia=" + solicitud.fiscalYear;
+        },
+
         ver(solicitud) {
-            window.location.href = urlBase + "ver/" + solicitud.number + "?vigencia=" + solicitud.fiscalYear;
+            window.location.href = this.enlace(solicitud);
         },
 
         /** The CDP made from the request (the legacy link looked it up by the request number instead of its id). */

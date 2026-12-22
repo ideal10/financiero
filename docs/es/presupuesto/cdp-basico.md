@@ -22,10 +22,21 @@ formulario:
   fuente y valor. Para inversión (tipo de gasto 3) lleva además proyecto y
   programático. Los clasificadores CPC, DIVIPOLA y CHIP no afectan el saldo. El
   CPC solo se pide si la cuenta está programada con un clasificador de bienes
-  (2) o de servicios (3). El cuadro **Rubro** acepta un código compuesto
-  (`cuenta-fuente-dependencia-vigencia-medio` o
-  `programático-BPIM-fuente-dependencia-vigencia-medio`) y llena la línea, como
-  antes.
+  (2) o de servicios (3), y siempre en el último nivel: un código de 5 dígitos
+  que tiene códigos de 7 debajo no se puede escoger (ni en el árbol, ni en la
+  búsqueda, ni al guardar); hay que bajar al de 7.
+- **Agregar rubro** (también en la edición de rubros de Ver) es el panel de las
+  modificaciones presupuestales, en tres pasos: 1) el tipo de gasto, en botones;
+  2) el rubro, con clic para abrir el buscador o escribiendo el código completo
+  (como se muestra según la parametrización o sin formato, p. ej.
+  `2.1.1.01.01.001.01-1.2.1.0.00-16-1-CSF`); 3) los datos del rubro (fuente,
+  dependencia, vigencia del gasto, medio de pago y saldo disponible), la cuenta
+  CCPET si es de inversión, CPC, DIVIPOLA, CHIP y el valor, con **Agregar a la
+  lista** y **Quitar**. El buscador lista los rubros con presupuesto inicial o
+  alguna modificación en la vigencia, 25 por página, con su saldo para CDP;
+  filtra mientras se escribe y por dependencia, vigencia del gasto, medio de
+  pago y, en inversión, sector, programa y producto. Marca el rubro elegido y
+  los que ya están en el detalle.
 - **401 · Reversar documento total** y **402 · Reversar documento parcial.** Se
   escoge la fecha de reversión y el CDP, con doble clic para ver los CDP del año
   que tienen saldo. La fila del CDP muestra también la fecha y quién solicitó el
@@ -83,12 +94,12 @@ y el saldo de su línea.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Presupuesto/Cdp/`: `SaldoRubroQuery` y `SaldoRubroFilters` (saldo del rubro), `SaldoCdpQuery` y `LineaCdp` (saldo del CDP y de sus líneas), `CdpBasico`, `CdpBasicoLine` y `ReversionCdp` (lo que llega del formulario), `CdpBasicoRecorder` (crear y reversar), `CdpBasicoCatalog` (listas y búsquedas), `CdpReversibleQuery` (CDP con saldo), `AuditoriaCdp`, `InvalidCdpBasico` |
+| Dominio | `modules/Presupuesto/Cdp/`: `BusquedaRubroCdp` (buscador de rubros, sobre `Modificaciones\BusquedaRubroQuery`), `SaldoRubroQuery` y `SaldoRubroFilters` (saldo del rubro), `SaldoCdpQuery` y `LineaCdp` (saldo del CDP y de sus líneas), `CdpBasico`, `CdpBasicoLine` y `ReversionCdp` (lo que llega del formulario), `CdpBasicoRecorder` (crear y reversar), `CdpBasicoCatalog` (listas y búsquedas), `CdpReversibleQuery` (CDP con saldo), `AuditoriaCdp`, `InvalidCdpBasico` |
 | Controlador | `app/Http/Controllers/Presupuesto/Procesos/Cdp/CdpBasicoController.php` |
 | Rutas | `routes/presupuesto.php`, bajo `presupuesto/procesos/cdp/basico/` |
 | Vista | `Vistas/Presupuesto/Procesos/Cdp/Basico/crear.php` y `_modales.php` |
 | Vue | `assets/js/Presupuesto/Procesos/Cdp/cdp_basico.js` |
-| Pruebas | `tests/Unit/Modules/Presupuesto/Cdp/` (`SaldoRubroQueryTest`, `SaldoCdpQueryTest`, `CdpBasicoRecorderTest`, `CdpBasicoCatalogTest`, `CdpReversibleQueryTest`, `CdpBasicoTest`, `ReversionCdpTest`) |
+| Pruebas | `tests/Unit/Modules/Presupuesto/Cdp/` (`BusquedaRubroCdpTest`, `SaldoRubroQueryTest`, `SaldoCdpQueryTest`, `CdpBasicoRecorderTest`, `CdpBasicoCatalogTest`, `CdpReversibleQueryTest`, `CdpBasicoTest`, `ReversionCdpTest`) |
 
 ## Endpoints
 
@@ -107,6 +118,7 @@ permiso `w`; el resto pide `r`. Una entrada inválida responde 422
 | `listado` | `catalog` (`proyecto`, `programatico`, `divipola`, `chip`), `keyword`, `fiscal_year`, `project` | filas del selector |
 | `cpc` | `classifier` y `parent` (árbol) o `section` y `keyword` (búsqueda) | nodos del CPC |
 | `saldo-rubro` | clasificadores de la línea | saldo del rubro |
+| `rubros` | `fiscal_year`, `tipo_gasto`, `texto`, `rubro` (código completo), `page`, `per_page`, filtros (`dependencia`, `vigencia_gasto`, `medio_pago`, `sector`, `programa`, `producto`), `con_filtros` | una página de rubros con su saldo para CDP y, con `con_filtros`, las opciones de los filtros |
 | `cdps-reversibles` | `fiscal_year`, `keyword` | CDP del año con saldo |
 | `cdp` | `fiscal_year`, `cdp` | cabecera y líneas del CDP con su saldo |
 | `guardar` | `date` (d/m/Y), `requested_by`, `purpose`, `lines` (JSON) | número del CDP |
@@ -223,3 +235,11 @@ cuáles corregir.
    cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
    confirmar antes de salir de la página (cerrar, recargar, el menú o los
    botones Nuevo, Buscar y Atrás). El legacy no avisaba.
+10. **Los rubros se buscan como en las modificaciones presupuestales**
+    (`BusquedaRubroCdp`). Antes se escogían por separado dependencia, vigencia
+    del gasto, medio de pago, cuenta, fuente, proyecto y programático, y el
+    código escrito se partía por guiones en posiciones fijas. Ahora solo salen
+    rubros con presupuesto en la vigencia, el código se reconoce con o sin
+    formato y en inversión se escoge el proyecto con su indicador en una fila;
+    la cuenta CCPET de inversión se sigue escogiendo aparte. Las filas que solo
+    difieren en la meta salen una vez, porque el CDP no guarda meta.

@@ -1,119 +1,134 @@
-import Button from "../../../Components/button.js";
-import { formatNumber,cleanFormatNumber,openWindow } from "../../../utils/generales.js";
-const app = {
-    components:{
-        "app-button":Button
-    },
+/**
+ * Presupuesto > Reportes > Reporte de compromisos. Los datos, el PDF y el
+ * Excel vienen de
+ * app/Http/Controllers/Presupuesto/Reportes/Otros/ConsolidadoRpController.php
+ * (ver docs/es/presupuesto/consolidado-rp.md).
+ */
+import { Grafica } from "../Ejecuciones/graficas/grafica.js";
+import { parametros } from "../Ejecuciones/parametros.js";
+import { SelectorMultiple } from "../Ejecuciones/selector_multiple.js";
+import { cargarChart, graficasPorMes, totalExpedido } from "./expedidos_por_mes.js";
 
+const URL_REPORTE = "presupuesto/reportes/otros/consolidado-rp/";
+
+/** Las columnas de valores, en el orden de la tabla y del resumen. */
+const COLUMNAS = [
+    { campo: "compromiso", nombre: "Compromiso" },
+    { campo: "obligacion", nombre: "Obligaciones" },
+    { campo: "saldo", nombre: "Saldo compromiso" },
+    { campo: "pago", nombre: "Pagos" },
+    { campo: "por_pagar", nombre: "Por pagar" },
+];
+
+const PESTANAS = { tabla: "Tabla", graficas: "Gráficas" };
+
+const alerta = (texto) => Swal.fire({ icon: "warning", title: "Atención!", text: texto, confirmButtonText: "Continuar" });
+
+const app = {
+    components: { Grafica, SelectorMultiple },
     data() {
         return {
-            isLoading:false,
-            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            txtFechaFinal:new Date().toISOString().split("T")[0],
-            selectDependencia:"",
-            selectTipo:"",
-            selectArea:"",
-            selectVigencia:"",
-            selectFiltroSaldo:"",
-            selectFiltroPagar:"",
-            arrDependencias:[],
-            arrAreas:[],
-            arrTipos:[],
-            arrInfo:[],
-            arrTotal:[],
-            arrVigencias:[
-                {id:"",nombre:"Todas"},
-                {id:1,nombre:"1 - Vigencia actual"},
-                {id:2,nombre:"2 - Reservas"},
-                {id:3,nombre:"3 - Cuentas por pagar"},
-                {id:4,nombre:"4 - Vigencias futuras - vigencia actual"},
-                {id:5,nombre:"5 - Vigencias futuras - reservas"},
-                {id:6,nombre:"6 - Vigencias futuras - cuentas por pagar"},
-            ]
-        }
+            columnas: COLUMNAS,
+            pestanas: PESTANAS,
+            strPestana: "tabla",
+            objFiltros: { fecha_inicial: "", fecha_final: "", dependencia: [], vigencia: [], tipo: "", filtro_saldo: "", filtro_pagar: "" },
+            objErrores: {},
+            arrDependencias: [],
+            arrTipos: [],
+            arrVigencias: [],
+            arrFilas: [],
+            objTotales: {},
+            /** Los RP expedidos por mes: { mes, cantidad, valor }. */
+            arrMeses: [],
+            /** Los egresos que no llevan a un RP con rubros: no están en la tabla. */
+            arrPagosSinRp: [],
+            strNotaSinRp: "",
+            /** Los filtros de la última consulta: con ellos salen el PDF y el Excel. */
+            objGenerado: null,
+            strRango: "",
+            strBuscar: "",
+            blnCargando: false,
+        };
     },
-
+    computed: {
+        filasVisibles() {
+            const texto = this.strBuscar.trim().toLowerCase();
+            if (!texto) {
+                return this.arrFilas;
+            }
+            return this.arrFilas.filter((fila) =>
+                [fila.rp, fila.cdp, fila.rubro, fila.descripcion, fila.documento, fila.tercero, fila.objeto, fila.contrato].join(" ").toLowerCase().includes(texto));
+        },
+        graficas() {
+            return graficasPorMes(this.arrMeses, "RP");
+        },
+        /** Lo expedido en el rango, antes de reversiones: los totales de las gráficas. */
+        expedido() {
+            return totalExpedido(this.arrMeses);
+        },
+    },
     async mounted() {
-        this.getData();
+        const respuesta = await this.enviar("opciones");
+        if (!respuesta.status) {
+            alerta(respuesta.msg);
+            return;
+        }
+        this.arrDependencias = respuesta.dependencias;
+        this.arrTipos = respuesta.tipos;
+        this.arrVigencias = respuesta.vigencias;
+        this.objFiltros.fecha_inicial = respuesta.fecha_inicial;
+        this.objFiltros.fecha_final = respuesta.fecha_final;
     },
     methods: {
-        
-        getData:async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(base_url+"/Presupuesto/Reportes/Otros/ConsolidadoRp/getDatosIniciales",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrDependencias = objData.dependencias;
-            this.arrAreas = objData.areas;
-            this.arrTipos = objData.tipos;
-        },
-
-        genData:async function(){
-            const formData = new FormData();
-            formData.append("action","gen");
-            formData.append("fecha_inicial",this.txtFechaInicial);
-            formData.append("fecha_final",this.txtFechaFinal);
-            formData.append("area",this.selectArea);
-            formData.append("dependencia",this.selectDependencia);
-            formData.append("tipo",this.selectTipo);
-            formData.append("vigencia",this.selectVigencia);
-            formData.append("filtro_saldo",this.selectFiltroSaldo);
-            formData.append("filtro_pagar",this.selectFiltroPagar);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Presupuesto/Reportes/Otros/ConsolidadoRp/generar",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrInfo = objData.datos;
-            this.arrTotal = objData.totales;
-        },
-
-        exportData:function(type=""){
-            const vue = this;
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action=base_url+"/presupuesto/reportes/otros/consolidado-rp-excel";
-
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
+        async enviar(accion, datos = {}) {
+            try {
+                return await (await fetch(base_url + "/" + URL_REPORTE + accion, { method: "POST", body: parametros(new FormData(), datos) })).json();
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
             }
-
-            const filtros = {
-                "fecha_inicial":this.txtFechaInicial,
-                "fecha_final":this.txtFechaFinal,
-                "area":this.selectArea,
-                "dependencia":this.selectDependencia,
-                "tipo":this.selectTipo,
-                "vigencia":this.selectVigencia,
-                "filtro_saldo":this.selectFiltroSaldo,
-                "filtro_pagar":this.selectFiltroPagar,
-                "nombres":{
-                    "area":JSON.stringify(vue.arrAreas.filter(function(e){return e.codigo == vue.selectArea})[0]),
-                    "dependencia":JSON.stringify(vue.arrDependencias.filter(function(e){return e.codigo == vue.selectDependencia})[0]),
-                    "vigencia":this.selectVigencia == "" ? "" : this.arrVigencias[this.selectVigencia].nombre,
-                    "tipo":JSON.stringify(vue.arrTipos.filter(function(e){return e.codigo == vue.selectTipo})[0])
-                }
-            }
-
-            addField("filtros",JSON.stringify(filtros));
-
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
         },
-
-        formatInputNumber:function(data,conFormato, sinFormato) {
-            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
-            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+        async generar() {
+            this.objErrores = {};
+            this.blnCargando = true;
+            const respuesta = await this.enviar("datos", this.objFiltros);
+            this.blnCargando = false;
+            if (!respuesta.status) {
+                this.objErrores = respuesta.errores || {};
+                alerta(Object.values(this.objErrores)[0]?.[0] || respuesta.msg);
+                return;
+            }
+            this.arrFilas = respuesta.filas;
+            this.objTotales = respuesta.totales;
+            this.arrMeses = respuesta.meses;
+            this.arrPagosSinRp = respuesta.pagos_sin_rp;
+            this.strNotaSinRp = respuesta.nota_sin_rp;
+            this.strRango = respuesta.rango;
+            this.objGenerado = respuesta.filtros;
+            this.strBuscar = "";
+        },
+        exportar(formato) {
+            if (!this.objGenerado) {
+                alerta("Genere el reporte antes de exportarlo.");
+                return;
+            }
+            window.open(base_url + "/" + URL_REPORTE + formato + "?" + parametros(new URLSearchParams(), this.objGenerado).toString(), "_blank");
+        },
+        enlaceEgreso(pago) {
+            return `${base_url}/${pago.nomina ? "teso-pagonominaver.php?idegre=" : "tesoreria/pagos/egresos/ver/"}${encodeURIComponent(pago.egreso)}`;
+        },
+        enlace(documento, numero, vigencia) {
+            return `${base_url}/presupuesto/procesos/${documento}/ver/${encodeURIComponent(numero)}?vigencia=${encodeURIComponent(vigencia)}`;
+        },
+        formato(valor) {
+            return Number(valor || 0).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
+        totalVisible(campo) {
+            return this.filasVisibles.reduce((total, fila) => total + Number(fila[campo] || 0), 0);
         },
     },
-}
+};
+
+await cargarChart();
 
 const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
 App.mount("#myapp");

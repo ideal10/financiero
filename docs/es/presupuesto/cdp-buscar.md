@@ -16,7 +16,10 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
   del número, rango de fechas (aplica solo con las dos), estado (activo,
   completo, reversado, anulado o todos) y filas por página (o todas). El texto
   y el número buscan mientras se escribe.
-- **Doble clic** en una fila abre el CDP en `/presupuesto/procesos/cdp/ver/<número>?vigencia=<año>`.
+- **Diseño en paneles:** arriba los filtros, con el estado en botones; abajo los
+  CDP. Bajo el saldo, una barra muestra qué parte del valor queda sin usar; los
+  anulados van en gris y sin barra.
+- **Clic en el número** o **doble clic** en una fila abre el CDP en `/presupuesto/procesos/cdp/ver/<número>?vigencia=<año>`.
 - **Anular** se hace desde el ver del CDP (ver [cdp-ver.md](cdp-ver.md)).
 - **Exportar Excel:** el servidor arma el Excel con **todos** los CDP que
   encuentran los filtros, no solo los de la página: vigencia, número, fecha,

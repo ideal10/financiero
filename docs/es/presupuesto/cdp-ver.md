@@ -15,12 +15,16 @@ corregirlas sea una decisión explícita de presupuesto.
 Ruta: `/presupuesto/procesos/cdp/ver/<número>?vigencia=<año>`. Sin `vigencia`
 toma la del usuario, como antes.
 
-- **Encabezado:** número (con flechas para ir al anterior o al siguiente),
-  vigencia, movimiento, fecha, estado, solicita y objeto. El movimiento lista
-  los que tiene el CDP (201 creación, 401 reversión total, 402 reversión
-  parcial) y muestra el que se elija.
-- **Detalle:** dependencia, medio de pago, vigencia del gasto, proyecto,
-  programático, cuenta, fuente, CPC y valor, con el total y el valor en letras.
+- **Movimiento:** si el CDP tiene reversiones, unas tarjetas pequeñas arriba
+  cambian entre los que tiene (201 creación, 401 reversión total, 402 reversión
+  parcial). Con uno solo no aparecen, y el resumen dice cuál es.
+- **Certificado de disponibilidad:** número (con flechas para ir al anterior o
+  al siguiente, o escribiendo otro), vigencia, estado, fecha, solicita y objeto.
+  Sin permiso `w` los campos se ven pero no se pueden cambiar.
+- **Resumen:** el valor del movimiento, el total de las vigencias futuras si
+  tiene, el valor en letras, de dónde salió el CDP y el usuario.
+- **Rubros:** cuenta (con proyecto y programático debajo), fuente, dependencia,
+  vigencia del gasto, medio de pago, CPC y valor, con el total.
 - **Vigencias futuras:** número y objeto del acuerdo, y sus líneas (vigencia,
   sector, fuente, proyecto y valor), que se agregan y se quitan en pantalla.
 - **Guardar** cambia la fecha, el solicitante y el objeto del movimiento que se
@@ -60,24 +64,21 @@ toma la del usuario, como antes.
 ## Vigencias futuras desplegables
 
 Las vigencias futuras (número y objeto del acuerdo, formulario para agregar
-y tabla) quedan bajo un título desplegable, cerrado al abrir el CDP: el
-título muestra cuántas tiene y "clic para ver o agregar", con fondo verde
-claro, borde punteado y una flecha, para diferenciarlo de los demás títulos
-(clases `titulo-desplegable` y `contenido-desplegable` de `css/style.css`,
-el mismo comportamiento de `showDropdown()` en Solicitud de proyecto, hecho
-con Vue).
+y tabla) quedan en un panel cerrado al abrir el CDP: el título muestra
+cuántas tiene y el número del acuerdo, y el botón **Ver o agregar vigencias
+futuras** lo abre (clase `panel-formulario__plegar` de `css/style.css`).
 
 ## Solicitud de origen
 
-El encabezado muestra **Solicitud de CDP**: el número y la vigencia de la
+El resumen muestra el **Origen**: el número y la vigencia de la
 solicitud con la que se creó el CDP (`ccpet_solicitud_cdp`), con enlace a la
-solicitud, o *Creado en CDP básico* cuando no tiene solicitud.
+solicitud, o *CDP básico* cuando no tiene solicitud.
 
 ## Editar rubros
 
 Nuevo (la pantalla legacy no lo permitía). Solo un CDP creado en CDP básico
 cambia sus rubros aquí. En uno creado desde una solicitud de CDP la pantalla
-muestra, en cursiva y con enlace a la solicitud, que sus rubros se cambian en
+muestra, en una nota y con enlace a la solicitud, que sus rubros se cambian en
 la solicitud: anular el CDP (la solicitud vuelve a quedar pendiente), editar
 los rubros de la solicitud y generar el CDP de nuevo desde ella. En el
 movimiento 201 de un CDP básico, quien tiene permiso `w` ve **Editar rubros**: en la tabla del detalle cambia el valor de

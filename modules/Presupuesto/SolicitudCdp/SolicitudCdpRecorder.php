@@ -36,6 +36,8 @@ use Modules\Presupuesto\Cdp\VigenciaFutura;
  *   required fields, duplicated lines, the CPC, the sectoral codes of
  *   sectors 19 and 22, and each budget line's balance (the lines on the
  *   same budget line add up);
+ * - a line's CPC is of the last level, as in the CDP básico: a 5-digit
+ *   code with longer ones under it is refused;
  * - the number is read with FOR UPDATE, so two users saving at once never
  *   get the same one;
  * - an edit may also change the lines of a pending request without a CDP;
@@ -294,6 +296,9 @@ final readonly class SolicitudCdpRecorder
             }
             if ($line->cpc === '' && $this->catalog->cpc($line->account) !== []) {
                 throw new InvalidSolicitudCdp('Falta incluir el cpc');
+            }
+            if ($this->catalog->cpcHasDeeperLevel($line->account, $line->cpc)) {
+                throw new InvalidSolicitudCdp('Código CPC equivocado. Escoja el código CPC del último nivel ('.$line->cpc.' tiene códigos más largos).');
             }
             if ($line->isInvestment()) {
                 $this->checkSectoralCodes($line, $entity);

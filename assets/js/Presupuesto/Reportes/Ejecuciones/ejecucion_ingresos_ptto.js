@@ -192,10 +192,10 @@ const app = {
             let tabs = this.$refs.tabla.children;
             let tabsContent = this.$refs.rTabsContent.children;
             for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
+                tabs[i].classList.remove("opciones-tarjeta__opcion--activa");
                 tabsContent[i].classList.remove("active")
             }
-            tabs[tab-1].classList.add("active");
+            tabs[tab-1].classList.add("opciones-tarjeta__opcion--activa");
             tabsContent[tab-1].classList.add("active")
         },
         

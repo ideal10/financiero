@@ -25,6 +25,9 @@ use Illuminate\Database\Query\Builder;
  *   CDP has a reversal of that type too;
  * - the bank account is the first of the RP's `ccpetrp_banco` rows found in
  *   `teso_cuentas_terceros` by number alone, whoever owns it.
+ *
+ * Diferencia deliberada: el supervisor es el del registro de contrato del CDP;
+ * el guardado en el RP solo se muestra cuando ese registro no tiene uno.
  */
 final readonly class RpRepository
 {
@@ -71,6 +74,7 @@ final readonly class RpRepository
      *     number: int, fiscalYear: string, movementType: string, date: string, status: string,
      *     statusName: string, cdp: int, cdpDate: string, requestedBy: string, contract: string,
      *     thirdParty: string, thirdPartyName: string, supervisor: string, supervisorName: string,
+     *     contractRegistration: int|null,
      *     bankAccount: string, bankAccountName: string, purpose: string, user: string, total: float,
      *     lines: list<array{
      *         expenseType: string, budgetSection: string, budgetSectionName: string, paymentMethod: string,
@@ -114,6 +118,8 @@ final readonly class RpRepository
             ->where('tipo_mov', $movementType)
             ->first();
         $bank = $this->bankAccount((string) $header->vigencia, $number);
+        $registration = $this->contractRegistration($header);
+        $supervisor = (int) ($registration->supervisor ?? 0) > 0 ? (string) $registration->supervisor : (string) $header->supervisor;
 
         return [
             'number' => (int) $header->consvigencia,
@@ -128,8 +134,9 @@ final readonly class RpRepository
             'contract' => (string) $header->contrato,
             'thirdParty' => (string) $header->tercero,
             'thirdPartyName' => $this->personName((string) $header->tercero),
-            'supervisor' => (string) $header->supervisor,
-            'supervisorName' => $this->personName((string) $header->supervisor),
+            'supervisor' => $supervisor,
+            'supervisorName' => $this->personName($supervisor),
+            'contractRegistration' => $registration === null ? null : (int) $registration->codigo,
             'bankAccount' => $bank['number'],
             'bankAccountName' => $bank['name'],
             'purpose' => (string) $header->detalle,
@@ -137,29 +144,6 @@ final readonly class RpRepository
             'total' => $total,
             'lines' => $lines,
         ];
-    }
-
-    /**
-     * The staff members a supervisor is picked from (ventana-funcionarios.php):
-     * every third party with an active post, as often as it has one.
-     *
-     * @return list<array{document: string, name: string, post: string}>
-     */
-    public function supervisors(): array
-    {
-        return $this->db->table('terceros as t')
-            ->join('planestructura_terceros as pt', 'pt.cedulanit', '=', 't.cedulanit')
-            ->join('planaccargos as pl', 'pl.codcargo', '=', 'pt.codcargo')
-            ->select('pt.cedulanit', 'pl.nombrecargo', 't.nombre1', 't.nombre2', 't.apellido1', 't.apellido2')
-            ->where('pt.estado', 'S')
-            ->get()
-            ->map(fn (object $row): array => [
-                'document' => (string) $row->cedulanit,
-                'name' => self::staffName($row),
-                'post' => (string) $row->nombrecargo,
-            ])
-            ->values()
-            ->all();
     }
 
     /**
@@ -184,6 +168,24 @@ final readonly class RpRepository
             ->first();
 
         return $row === null ? '' : implode(' ', array_filter([$row->nombre1, $row->nombre2, $row->apellido1, $row->apellido2, $row->razonsocial]));
+    }
+
+    /**
+     * El registro de contrato del que sale el RP: `ccpetrp` no guarda cuál
+     * fue, así que es el no anulado de su CDP. Si hay varios, primero el del
+     * tercero del RP y después el más reciente; el tercero puede ser otro
+     * (viáticos y servicios se registran a nombre de la entidad).
+     */
+    private function contractRegistration(object $header): ?object
+    {
+        return $this->db->table('ccp_registro_contrato')
+            ->select('codigo', 'supervisor')
+            ->where('vigencia', (string) $header->vigencia)
+            ->where('cdp', (int) $header->idcdp)
+            ->where('estado', '!=', 'N')
+            ->orderByRaw('tercero = ? desc', [(string) $header->tercero])
+            ->orderByDesc('codigo')
+            ->first();
     }
 
     /**
@@ -245,18 +247,6 @@ final readonly class RpRepository
             'chip' => (string) $row->chip,
             'value' => (float) $row->valor,
         ];
-    }
-
-    /**
-     * ventana-funcionarios.php: the names only when the first one is there.
-     */
-    private static function staffName(object $row): string
-    {
-        if ((string) $row->nombre1 === '') {
-            return '';
-        }
-
-        return implode(' ', array_filter([(string) $row->nombre1, (string) $row->nombre2, (string) $row->apellido1, (string) $row->apellido2], static fn (string $part): bool => $part !== ''));
     }
 
     /**

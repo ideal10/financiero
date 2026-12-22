@@ -16,20 +16,23 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/ver/<número>?vigencia=<año>
 Sin `vigencia` toma la del usuario, como antes. Es la pantalla que abre el RP
 básico después de guardar.
 
-- **Encabezado:** número (con flechas para ir al anterior o al siguiente),
-  vigencia, movimiento, fecha, contrato, estado, número y fecha del CDP,
-  solicita, tercero con su nombre, cuenta bancaria, supervisor y objeto. El
-  movimiento lista los que tiene el RP (201 creación, 401 reversión total, 402
-  reversión parcial) y muestra el que se elija.
-- **Detalle:** dependencia, medio de pago, vigencia del gasto, proyecto,
-  programático, cuenta, fuente, CPC y valor, con el total y el valor en letras.
-- **Guardar** cambia la fecha, el contrato, el supervisor, el objeto y el
+- **Datos** (panel izquierdo): número (se escribe otro para abrirlo, o con las
+  flechas al anterior o al siguiente), vigencia, estado, fecha, tercero con su
+  nombre, contrato, cuenta bancaria, supervisor y objeto. Quien no tiene permiso
+  para guardar los ve bloqueados.
+- **Movimiento:** si el RP tiene reversiones, unas tarjetas arriba cambian entre
+  creación (201), reversión total (401) y reversión parcial (402).
+- **Resumen** (panel derecho): valor del movimiento, también en letras, el CDP
+  con su fecha y un enlace para abrirlo, quién solicita y el usuario que hizo el RP.
+- **Rubros:** cuenta con su proyecto y programático, fuente, dependencia,
+  vigencia del gasto, medio de pago, CPC y valor, con el total.
+- **Supervisor:** es el del registro de contrato y no se cambia aquí, sino en
+  [ese registro](registro-contrato.md) (ver la diferencia 12).
+- **Guardar** cambia la fecha, el contrato, el objeto y el
   tercero del movimiento que se ve, y la cuenta bancaria del RP.
-  - El tercero se busca con doble clic o se escribe; al cambiarlo hay que
+  - El tercero se busca con **Buscar** o se escribe; al cambiarlo hay que
     escoger de nuevo su cuenta (si tiene una sola, se escoge sola).
-  - La cuenta se escoge con doble clic entre las del tercero.
-  - El supervisor se escoge con doble clic entre los funcionarios con cargo
-    activo, o se escribe su documento.
+  - La cuenta se escoge con un clic entre las del tercero.
 - **PDF:** imprime con `rpPdf.php` si `configbasica.version` es 2, y si no con
   `ccp-rpPdf.php`, igual que antes. La pantalla les envía los mismos campos que
   enviaba el formulario legacy, con el RP guardado: lo que se cambió en
@@ -82,9 +85,9 @@ CDP si estaba completo (C). También escribe las dos auditorías ("Anular").
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Presupuesto/Rp/`: `RpRepository` (el movimiento con sus nombres, los movimientos del RP, el último número, los supervisores y el PDF que usa la entidad), `EdicionRp` (lo que llega del formulario), `EdicionRpRecorder` (guardar), `AnulacionRpRecorder` (anular). Usa `RpBasicoQuery` para el tercero y sus cuentas, y `SaldoRpQuery` para el saldo |
+| Dominio | `modules/Presupuesto/Rp/`: `RpRepository` (el movimiento con sus nombres, los movimientos del RP, el último número, el supervisor del registro de contrato y el PDF que usa la entidad), `EdicionRp` (lo que llega del formulario), `EdicionRpRecorder` (guardar), `AnulacionRpRecorder` (anular). Usa `RpBasicoQuery` para el tercero y sus cuentas, y `SaldoRpQuery` para el saldo |
 | Controlador | `app/Http/Controllers/Presupuesto/Procesos/RegistroPresupuestal/RpController.php` |
-| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/registro-presupuestal/ver/{consecutivo}`, `…/datos`, `…/supervisores`, `…/guardar`, `…/anular` |
+| Rutas | `routes/presupuesto.php`: `presupuesto/procesos/registro-presupuestal/ver/{consecutivo}`, `…/datos`, `…/guardar`, `…/anular` |
 | Vista | `Vistas/Presupuesto/Procesos/RegistroPresupuestal/ver.php` |
 | Vue | `assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_ver.js` |
 | Pruebas | `tests/Unit/Modules/Presupuesto/Rp/RpRepositoryTest.php`, `EdicionRpRecorderTest.php`, `EdicionRpTest.php`, `AnulacionRpRecorderTest.php` |
@@ -97,8 +100,7 @@ CDP si estaba completo (C). También escribe las dos auditorías ("Anular").
 |---|---|---|
 | `datos` (permiso `r`) | `fiscal_year`, `rp`, `movement_type` | el movimiento, los movimientos del RP, el último número, el total en letras, la página del PDF y, con permiso `d`, `anulacion` (`posible`, `motivo`) |
 | `anular` (permiso `d`) | `fiscal_year`, `rp` | mensaje |
-| `supervisores` (permiso `r`) | — | funcionarios con cargo activo: documento, nombre y cargo |
-| `guardar` (permiso `w`) | `fiscal_year`, `rp`, `movement_type`, `date` (d/m/Y), `contract`, `supervisor`, `purpose`, `third_party`, `bank_account` | mensaje |
+| `guardar` (permiso `w`) | `fiscal_year`, `rp`, `movement_type`, `date` (d/m/Y), `contract`, `purpose`, `third_party`, `bank_account` | mensaje |
 | `basico/terceros`, `basico/tercero` | ver [rp-basico.md](rp-basico.md#endpoints) | búsqueda de terceros, y nombre y cuentas bancarias de uno |
 
 ## Enlaces viejos
@@ -133,7 +135,6 @@ Por HTTP se probaron:
 - la redirección de los enlaces viejos;
 - la pantalla y los datos de los RP 28 y 30 (este último en su 401);
 - un RP que no existe;
-- la lista de supervisores (24 funcionarios);
 - los PDF de `rpPdf.php` y `ccp-rpPdf.php`;
 - los rechazos al guardar: faltan datos, fecha de otra vigencia, fecha
   posterior a la del RP siguiente, tercero inexistente y cuenta ajena.
@@ -141,8 +142,8 @@ Por HTTP se probaron:
 Los rechazos no cambiaron nada en la base. También se guardó un cambio real en
 el RP 28 dentro de una transacción que se deshizo al final.
 
-Falta probar en el navegador: guardar un cambio de tercero con su cuenta, el
-supervisor y el PDF.
+Falta probar en el navegador: guardar un cambio de tercero con su cuenta, y el
+PDF.
 
 **Anulación.** Se intentó anular cada uno de los 3.774 RP activos de Cubarral,
 cada intento dentro de una transacción que se deshizo: se aceptan 92 y se
@@ -177,10 +178,7 @@ el navegador.
 6. **La cuenta bancaria es obligatoria y reemplaza la de todas las filas del
    RP,** también las vacías que dejaban las reversiones legacy.
 7. **El contrato se corta a 10 caracteres.**
-8. **Los supervisores son los funcionarios con cargo activo** (repetidos si
-   tienen varios cargos), con el nombre vacío si no tienen primer nombre
-   (`test_the_supervisors_are_the_staff_with_an_active_post_named_only_when_the_first_name_is_there`).
-9. **La flecha "siguiente" se detiene en el último número** del tipo de
+8. **La flecha "siguiente" se detiene en el último número** del tipo de
    movimiento que se ve.
 
 ## Diferencias deliberadas
@@ -216,9 +214,13 @@ el navegador.
 11. **El PDF municipal recibe `detallegreso` vacío.** `ccp-rpPdf.php` lo lee
     sin usarlo; como el formulario legacy no lo enviaba, el PDF fallaba cuando
     PHP mostraba los avisos.
-12. **La pantalla avisa si el supervisor escrito a mano no existe como
-    tercero** y lo borra. El legacy aceptaba cualquier texto y mostraba el
-    nombre vacío. El servidor, como antes, guarda lo que llegue.
+12. **El supervisor es el del registro de contrato** del CDP, y aquí solo se
+    muestra. El RP no guarda de qué registro salió: se toma el no anulado de su
+    mismo CDP y vigencia; si hay varios, el del tercero del RP y luego el más
+    reciente. Si no hay registro, o no tiene supervisor, se muestra el guardado
+    en el RP (`test_the_supervisor_is_the_one_of_the_contract_registration_of_the_cdp`).
+    Guardar no toca el supervisor del RP. El legacy dejaba escribirlo; en
+    Cubarral solo dos RP (448 de 2022 y 387 de 2025) tienen uno propio.
 13. **El PDF imprime lo guardado,** no lo que hay en pantalla. Si hay cambios
     sin guardar, la pantalla lo avisa antes de imprimir. El legacy imprimía lo que
     se veía en pantalla, y así salía, por ejemplo, una fecha que no se había
