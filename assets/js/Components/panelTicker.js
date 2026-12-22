@@ -25,7 +25,30 @@ export function startTickers() {
         list.replaceWith(track);
         track.append(list, copy);
 
-        track.style.setProperty('--ticker-duration', Math.max(8, list.offsetHeight / PIXELS_PER_SECOND) + 's');
+        setDuration(track, list);
         viewport.classList.add('is-ticking');
     });
+}
+
+/**
+ * After items left a moving list: once the rest fits, the copy goes and the
+ * list stays still; otherwise it keeps its speed.
+ */
+export function refreshTicker(viewport) {
+    if (!viewport.classList.contains('is-ticking')) {
+        return;
+    }
+
+    const track = viewport.firstElementChild;
+    const list = track.firstElementChild;
+    if (list.scrollHeight <= viewport.clientHeight + 1) {
+        track.replaceWith(list);
+        viewport.classList.remove('is-ticking');
+    } else {
+        setDuration(track, list);
+    }
+}
+
+function setDuration(track, list) {
+    track.style.setProperty('--ticker-duration', Math.max(8, list.offsetHeight / PIXELS_PER_SECOND) + 's');
 }
