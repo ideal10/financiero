@@ -30,20 +30,29 @@
             if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
                 $filtros = json_decode($_POST['filtros'],JSON_UNESCAPED_UNICODE);
                 $request = $this->model->selectDatos([
-                    "fecha_inicial"=>$filtros["fecha_inicial"],
-                    "fecha_final"=>$filtros["fecha_final"],
-                    "area"=>$filtros["area"],
-                    "dependencia"=>$filtros["dependencia"],
-                    "tipo"=>$filtros["tipo"],
-                    "vigencia"=>$filtros["vigencia"]
+                    "fecha_inicial"=>$filtros["fecha_inicial"] ?? "",
+                    "fecha_final"=>$filtros["fecha_final"] ?? "",
+                    "area"=>$filtros["area"] ?? "",
+                    "dependencia"=>$filtros["dependencia"] ?? "",
+                    "tipo"=>$filtros["tipo"] ?? "",
+                    "vigencia"=>$filtros["vigencia"] ?? ""
                 ]);
+
+                $strFiltroSaldo = strClean($filtros["filtro_saldo"] ?? "");
+                $strFiltroPagar = strClean($filtros["filtro_pagar"] ?? "");
+                $arrFiltrado = [];
+                foreach ($request as $det) {
+                    if ($this->filtroDatos($strFiltroSaldo, $strFiltroPagar, $det)) {
+                        $arrFiltrado[] = $det;
+                    }
+                }
     
                 $data['titulo_pagina'] = "REPORTE DE COMPROMISOS";
                 $data['nombre_archivo'] ="reporte_compromisos_".rand()*1000;
     
                 $data['modulo'] = "PRESUPUESTO";
                 $data['filtros'] = $filtros;
-                $data['data'] = $request;
+                $data['data'] = $arrFiltrado;
                 $this->view->getView($this,"Presupuesto/Reportes/Otros/consolidado-rp-excel",$data,true);
             }
         }
