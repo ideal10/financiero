@@ -32,8 +32,10 @@
  * option clicked in the sidebar of the page this one was opened from (an
  * option that redirects elsewhere), or the option of that page. So the
  * search, create and edit screens reached from an option keep it
- * highlighted, while the module's landing page, reached from elsewhere,
- * highlights nothing.
+ * highlighted. The module's cover page (principal/modulo/{slug}) belongs to
+ * no option: it never takes one from this memory, not even when it is
+ * reached with the "Atrás" button of an option, so it opens every group
+ * folded and highlights nothing.
  *
  * A window opened with window.open() (the "Nueva ventana" and "Duplicar
  * ventana" buttons) starts with a copy of its opener's sessionStorage and
@@ -79,6 +81,7 @@
         };
         const options = Array.from(sidebar.querySelectorAll('li[data-url], .btn-dropdown[data-url]'));
         const page = normalize(window.location.href);
+        const isModuleCover = /\/principal\/modulo(\/|$)/.test(page);
 
         let current = options.find(function (option) { return normalize(option.dataset.url) === page; });
         if (!current) {
@@ -116,7 +119,7 @@
             const entry = memory.pages.find(function (item) { return item.page === pageUrl; });
             return entry ? entry.option : null;
         };
-        if (!current) {
+        if (!current && !isModuleCover) {
             const referrer = firstPageOfTab ? '' : normalize(document.referrer);
             let remembered = optionOf(page);
             if (!remembered && memory.click && memory.click.from === referrer) {

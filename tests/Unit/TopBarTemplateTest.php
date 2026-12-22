@@ -224,4 +224,12 @@ final class TopBarTemplateTest extends TestCase
 
         return (string) ob_get_clean();
     }
+
+    public function test_the_module_cover_page_takes_no_option_from_the_page_before_it(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/Components/sidebarState.php');
+
+        $this->assertStringContainsString('const isModuleCover = /\/principal\/modulo(\/|$)/.test(page);', $script);
+        $this->assertStringContainsString('if (!current && !isModuleCover) {', $script);
+    }
 }
