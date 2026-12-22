@@ -422,6 +422,8 @@ function fc_show()
 /**
  * Builds the calendar markup: header with close button, the year/month navigation row
  * (<< < [month][year] > >>), the weekday names and the days of the month shown.
+ * The lists pass themselves (this) and not their id as a variable: with a hyphen in the
+ * field's id that is a subtraction, which fails and leaves the days of the previous month.
  */
 function fc_generateHTML()
 {
@@ -431,11 +433,11 @@ function fc_generateHTML()
 	var shownYear = fc_getYear(this.showDate);
 	var html = '<TABLE class="fc_table"><TR><TD CLASS="fc_head" COLSPAN="4"><i class="fa fa-calendar"></i> Calendario</TD><td colspan="2" class="fc_logo"><img src="' + fc_baseUrl + '../imagenes/ideal10_nombre.svg" alt="IDEAL10"></td><TD CLASS="fc_close" title="Cerrar" onClick="' + call + '.hide();">&times;</TD></TR>';
 	html += '<TR class="fc_navrow"><TD CLASS="fc_nav" title="Año anterior" onClick="' + call + '.moveMonth(-12);">&laquo;</TD><TD CLASS="fc_nav" title="Mes anterior" onClick="' + call + '.moveMonth(-1);">&lsaquo;</TD>';
-	html += '<TD COLSPAN="3" CLASS="fc_selects"><select id="cal_months' + this.id + '" class="sl_date" onchange="' + call + '.selMonth(cal_months' + this.id + ')">';
+	html += '<TD COLSPAN="3" CLASS="fc_selects"><select id="cal_months' + this.id + '" class="sl_date" onchange="' + call + '.selMonth(this)">';
 	for (my = 0; my < fc_months.length; my++) {
 		html += '<option value="' + my + '"' + (my == this.showDate.getMonth() ? ' selected="selected"' : '') + '>' + fc_months[my] + '</option>';
 	}
-	html += '</select><select id="cal_years' + this.id + '" class="sl_date" onchange="' + call + '.selYear(cal_years' + this.id + ')">';
+	html += '</select><select id="cal_years' + this.id + '" class="sl_date" onchange="' + call + '.selYear(this)">';
 	var lastYear = actual.getFullYear() + 10;
 	if (shownYear > lastYear || shownYear <= 1940) {
 		html += '<option value="' + shownYear + '" selected="selected">' + shownYear + '</option>';
