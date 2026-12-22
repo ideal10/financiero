@@ -29,7 +29,7 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
 ([almacen/](almacen/), [contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
-[planeacion/](planeacion/), [presupuesto/](presupuesto/),
+[presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
 cambiar la pantalla.
@@ -87,13 +87,10 @@ masivo).
 
 ### MIPG
 
-[atencion-ciudadano.md](mipg/atencion-ciudadano.md), [tareas.md](mipg/tareas.md),
+[agenda.md](mipg/agenda.md), [atencion-ciudadano.md](mipg/atencion-ciudadano.md),
+[tareas.md](mipg/tareas.md),
 [parametros-mipg.md](mipg/parametros-mipg.md) (anexos, áreas, dependencias,
 cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entidad.md).
-
-### Planeación
-
-[agenda.md](planeacion/agenda.md).
 
 ### Tesorería
 
@@ -164,8 +161,7 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
   `docs/es/` con el mismo contenido, y cada una enlaza a la otra en sus primeras
   líneas.
 - `docs/es/` se organiza por módulo: `contabilidad/`, `mipg/`,
-  `planeacion/`, `presupuesto/`,
-  `tesoreria/`, … (el módulo del menú y de la ruta donde vive la pantalla; una
+  `presupuesto/`, `tesoreria/`, … (el módulo del menú y de la ruta donde vive la pantalla; una
   pantalla de Parametrización va con el módulo que configura). En la raíz solo
   quedan las guías de desarrollo, este `README.md` y `adr/`. Un módulo nuevo
   recibe su carpeta con la primera guía de pantalla, y cada guía nueva se

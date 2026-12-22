@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 		?>
 		<table class="inicio ancho">
 			<tr>
-				<td class="titulos" colspan="4">:: Buscar Gesti&oacute;n Documental </td>
+				<td class="titulos" colspan="4">:: Buscar Documentos de Calidad </td>
 				<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">Cerrar</td>
 			</tr>
 			<tr>

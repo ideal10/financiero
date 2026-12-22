@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
 		?>
 		<table class="inicio ancho">
 			<tr>
-				<td class="titulos" colspan="7" width="100%">Crear Gesti&oacute;n Documental</td>
+				<td class="titulos" colspan="7" width="100%">Crear Documento de Calidad</td>
 				<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
 			</tr>
 			<tr>
@@ -496,7 +496,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr2);
 				//combertir en .txt	el textarea	
 				App\Storage::attempt(fn () => App\Storage::uploads()->put("informacion/calidad_documental/cambios/" . basename($_POST['codigospid']) . ".txt", $_REQUEST['tcambios'] . "\n")) or die("Problemas en la creacion");
-				echo "<script>despliegamodalm('visible','1','Se ha almacenado la Gestión de Documentos con Exito');</script>";
+				echo "<script>despliegamodalm('visible','1','Se ha almacenado el Documento de Calidad con Exito');</script>";
 			}
 		}
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) //archivos

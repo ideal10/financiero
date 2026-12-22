@@ -18,7 +18,8 @@ namespace App\Console\Rename;
 final class Glossary
 {
     /**
-     * Old domain folder under app/ => module folder under modules/.
+     * Old domain folder under app/ => module folder under modules/. Planning
+     * held only the agenda, which belongs to MIPG (moved from Planeacion).
      *
      * @var array<string, string>
      */
@@ -26,7 +27,7 @@ final class Glossary
         'Accounting' => 'Contabilidad',
         'Treasury' => 'Tesoreria',
         'Budget' => 'Presupuesto',
-        'Planning' => 'Planeacion',
+        'Planning' => 'Mipg',
         'Inventory' => 'Almacen',
         'Contracting' => 'Contratacion',
     ];
@@ -85,7 +86,7 @@ final class Glossary
         'Contracting' => 'Contratacion',
         'Contracting/Registration' => 'Contratacion/RegistroContrato',
         'Inventory/Procurement' => 'Almacen/Adquisiciones',
-        'Planning/Agenda' => 'Planeacion/Agenda',
+        'Planning/Agenda' => 'Mipg/Agenda',
         'Treasury' => 'Tesoreria',
         'Treasury/BankChange' => 'Tesoreria/CambioBanco',
         'Treasury/CashReceipt' => 'Tesoreria/ReciboCaja',
@@ -436,20 +437,20 @@ final class Glossary
         'App\\Inventory\\Procurement\\ProcurementPlanList' => 'Modules\\Almacen\\Adquisiciones\\ListadoPaa',
         'App\\Inventory\\Procurement\\ProcurementPlanListPdf' => 'Modules\\Almacen\\Adquisiciones\\ListadoPaaPdf',
         'App\\Inventory\\Procurement\\ProcurementPlanListSpreadsheet' => 'Modules\\Almacen\\Adquisiciones\\ListadoPaaSpreadsheet',
-        'App\\Planning\\Agenda\\AgendaCatalog' => 'Modules\\Planeacion\\Agenda\\AgendaCatalog',
-        'App\\Planning\\Agenda\\AgendaFormat' => 'Modules\\Planeacion\\Agenda\\AgendaFormat',
-        'App\\Planning\\Agenda\\AgendaTime' => 'Modules\\Planeacion\\Agenda\\AgendaTime',
-        'App\\Planning\\Agenda\\DayLayout' => 'Modules\\Planeacion\\Agenda\\DiaLayout',
-        'App\\Planning\\Agenda\\DomainValue' => 'Modules\\Planeacion\\Agenda\\ValorDominio',
-        'App\\Planning\\Agenda\\Event' => 'Modules\\Planeacion\\Agenda\\Evento',
-        'App\\Planning\\Agenda\\EventBlock' => 'Modules\\Planeacion\\Agenda\\EventoBlock',
-        'App\\Planning\\Agenda\\EventInput' => 'Modules\\Planeacion\\Agenda\\EventoInput',
-        'App\\Planning\\Agenda\\EventRepository' => 'Modules\\Planeacion\\Agenda\\EventoRepository',
-        'App\\Planning\\Agenda\\InvalidAgendaInput' => 'Modules\\Planeacion\\Agenda\\InvalidAgendaInput',
-        'App\\Planning\\Agenda\\MonthGrid' => 'Modules\\Planeacion\\Agenda\\MesGrid',
-        'App\\Planning\\Agenda\\Reminder' => 'Modules\\Planeacion\\Agenda\\Recordatorio',
-        'App\\Planning\\Agenda\\ReminderInput' => 'Modules\\Planeacion\\Agenda\\RecordatorioInput',
-        'App\\Planning\\Agenda\\ReminderRepository' => 'Modules\\Planeacion\\Agenda\\RecordatorioRepository',
+        'App\\Planning\\Agenda\\AgendaCatalog' => 'Modules\\Mipg\\Agenda\\AgendaCatalog',
+        'App\\Planning\\Agenda\\AgendaFormat' => 'Modules\\Mipg\\Agenda\\AgendaFormat',
+        'App\\Planning\\Agenda\\AgendaTime' => 'Modules\\Mipg\\Agenda\\AgendaTime',
+        'App\\Planning\\Agenda\\DayLayout' => 'Modules\\Mipg\\Agenda\\DiaLayout',
+        'App\\Planning\\Agenda\\DomainValue' => 'Modules\\Mipg\\Agenda\\ValorDominio',
+        'App\\Planning\\Agenda\\Event' => 'Modules\\Mipg\\Agenda\\Evento',
+        'App\\Planning\\Agenda\\EventBlock' => 'Modules\\Mipg\\Agenda\\EventoBlock',
+        'App\\Planning\\Agenda\\EventInput' => 'Modules\\Mipg\\Agenda\\EventoInput',
+        'App\\Planning\\Agenda\\EventRepository' => 'Modules\\Mipg\\Agenda\\EventoRepository',
+        'App\\Planning\\Agenda\\InvalidAgendaInput' => 'Modules\\Mipg\\Agenda\\InvalidAgendaInput',
+        'App\\Planning\\Agenda\\MonthGrid' => 'Modules\\Mipg\\Agenda\\MesGrid',
+        'App\\Planning\\Agenda\\Reminder' => 'Modules\\Mipg\\Agenda\\Recordatorio',
+        'App\\Planning\\Agenda\\ReminderInput' => 'Modules\\Mipg\\Agenda\\RecordatorioInput',
+        'App\\Planning\\Agenda\\ReminderRepository' => 'Modules\\Mipg\\Agenda\\RecordatorioRepository',
         'App\\Treasury\\BankChange\\BankAccount' => 'Modules\\Tesoreria\\CambioBanco\\CuentaBancaria',
         'App\\Treasury\\BankChange\\BankAccountDirectory' => 'Modules\\Tesoreria\\CambioBanco\\CuentaBancariaDirectory',
         'App\\Treasury\\BankChange\\BankChangeAudit' => 'Modules\\Tesoreria\\CambioBanco\\CambioBancoAudit',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Mipg\Procesos\AgendaController;
 use App\Http\Controllers\Mipg\Procesos\AtencionCiudadanoController;
 use App\Http\Controllers\Mipg\Procesos\PublicacionesController;
 use App\Http\Controllers\Mipg\Procesos\TareasController;
@@ -30,6 +31,25 @@ Route::any('mipg/procesos/atencion-ciudadano/pdf-listado', [AtencionCiudadanoCon
 Route::any('mipg/procesos/atencion-ciudadano/pdf', [AtencionCiudadanoController::class, 'pdf']);
 Route::any('mipg/procesos/atencion-ciudadano/constancia', [AtencionCiudadanoController::class, 'constancia']);
 Route::any('mipg/procesos/atencion-ciudadano/sello', [AtencionCiudadanoController::class, 'sello']);
+
+//Procesos › Agenda: the calendar of each employee, open to everybody
+Route::get('mipg/procesos/agenda', [AgendaController::class, 'index']);
+Route::get('mipg/procesos/agenda/calendario', [AgendaController::class, 'calendario']);
+Route::post('mipg/procesos/agenda/opciones', [AgendaController::class, 'getOpciones']);
+Route::post('mipg/procesos/agenda/periodo', [AgendaController::class, 'getPeriodo']);
+Route::post('mipg/procesos/agenda/listado', [AgendaController::class, 'getListado']);
+Route::post('mipg/procesos/agenda/evento', [AgendaController::class, 'getEvento']);
+Route::post('mipg/procesos/agenda/funcionarios', [AgendaController::class, 'getFuncionarios']);
+Route::post('mipg/procesos/agenda/guardar', [AgendaController::class, 'guardar']);
+Route::post('mipg/procesos/agenda/cumplir', [AgendaController::class, 'cumplir']);
+Route::post('mipg/procesos/agenda/aplazar', [AgendaController::class, 'aplazar']);
+Route::post('mipg/procesos/agenda/eliminar', [AgendaController::class, 'eliminar']);
+Route::post('mipg/procesos/agenda/invitacion', [AgendaController::class, 'invitacion']);
+Route::post('mipg/procesos/agenda/recordatorios', [AgendaController::class, 'getRecordatorios']);
+Route::post('mipg/procesos/agenda/recordatorio/guardar', [AgendaController::class, 'guardarRecordatorio']);
+Route::post('mipg/procesos/agenda/recordatorio/cumplir', [AgendaController::class, 'cumplirRecordatorio']);
+Route::post('mipg/procesos/agenda/recordatorio/eliminar', [AgendaController::class, 'eliminarRecordatorio']);
+Route::post('mipg/procesos/agenda/avisos', [AgendaController::class, 'avisos']);
 
 //Procesos › Tareas: the inbox of each employee and the tasks they assign
 Route::any('mipg/procesos/tareas/buscar', [TareasController::class, 'buscar']);

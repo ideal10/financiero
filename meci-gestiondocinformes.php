@@ -109,7 +109,7 @@ date_default_timezone_set("America/Bogota");
 	<form name="form1" method="post" action="#">
 		<table class="inicio">
 			<tr>
-				<td class="titulos" colspan="2" style="width:90%">:: Informes Gesti&oacute;n Documental </td>
+				<td class="titulos" colspan="2" style="width:90%">:: Informes de Documentos de Calidad </td>
 				<td width="10%" class="cerrar"><a href="meci-principal.php">Cerrar</a></td>
 			</tr>
 			<tr>

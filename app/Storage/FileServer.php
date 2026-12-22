@@ -85,13 +85,21 @@ final class FileServer
     }
 
     /**
+     * Whether a browser may show the type inline; otherwise it is downloaded.
+     */
+    public static function isInline(string $mimeType): bool
+    {
+        return in_array($mimeType, self::INLINE_TYPES, true);
+    }
+
+    /**
      * The response headers for a stored file.
      *
      * @return array<string, string>
      */
     public static function headers(string $path, string $mimeType, int $size, bool $download): array
     {
-        $inline = ! $download && in_array($mimeType, self::INLINE_TYPES, true);
+        $inline = ! $download && self::isInline($mimeType);
         $name = basename($path);
         $asciiName = (string) preg_replace('/[^\x20-\x7E]|["\\\\]/u', '_', $name);
 

@@ -45,4 +45,18 @@ final class CdpPrintRequestTest extends TestCase
         $this->assertSame(date('d/m/Y'), $print->printedDate());
         $this->assertSame([], $print->lineValues);
     }
+
+    public function test_a_saved_cdp_prints_as_its_screen_posts_it(): void
+    {
+        $print = CdpPrintRequest::fromSaved([
+            'number' => 371, 'fiscalYear' => '2026', 'date' => '2026-11-12', 'movementType' => '201', 'requestedBy' => 'GOBIERNO', 'purpose' => 'Apoyo', 'user' => 'cvega', 'status' => 'N',
+            'lines' => [['value' => 100.5, 'budgetSection' => '16', 'budgetSectionName' => 'Alcaldía', 'expenseValidity' => '1', 'expenseValidityName' => 'Vigencia actual', 'paymentMethod' => 'CSF']],
+        ]);
+
+        $this->assertEquals(CdpPrintRequest::fromForm([
+            'idcomp' => '371', 'vigencia' => '2026', 'fecha' => '2026-11-12', 'tipomov' => '201', 'solicita' => 'GOBIERNO', 'objeto' => 'Apoyo', 'user' => 'cvega', 'estado' => 'N',
+            'dvalor' => ['100.5'], 'dsecPresupuestal' => ['16 - Alcaldía'], 'dvigGasto' => ['1 - Vigencia actual'], 'dmedioPago' => ['CSF'],
+        ]), $print);
+        $this->assertTrue($print->isVoided());
+    }
 }

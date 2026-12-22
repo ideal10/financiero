@@ -33,6 +33,17 @@ final class MipgMenuTest extends TestCase
         $this->assertNotContains('plan-informacionbuscar', array_column(self::enabledProcessOptions(), 'ruta'));
     }
 
+    public function test_procesos_offers_the_agenda_on_a_route_of_the_module(): void
+    {
+        $options = array_column(self::enabledProcessOptions(), null, 'llave');
+        $routes = (string) file_get_contents(__DIR__ . '/../../../routes/mipg.php');
+
+        $this->assertSame('Agenda', $options['opciones.legacy.257']['nombre'] ?? null);
+        // AMS\MenuModule takes the module, and its menu, from the start of the path.
+        $this->assertSame('mipg/procesos/agenda', $options['opciones.legacy.257']['ruta']);
+        $this->assertStringContainsString("Route::get('mipg/procesos/agenda'", $routes);
+    }
+
     public function test_procesos_offers_a_single_option_for_the_tasks(): void
     {
         $tasks = array_filter(self::enabledProcessOptions(), fn (array $option): bool => $option['ruta'] === 'mipg/procesos/tareas/buscar');

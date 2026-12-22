@@ -31,6 +31,7 @@ balances
 barras
 files
 logs
+/expedientes
 informacion/*
 !informacion/listacamposnuevos.xlsx
 

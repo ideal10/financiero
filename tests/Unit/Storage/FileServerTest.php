@@ -141,4 +141,12 @@ final class FileServerTest extends TestCase
     {
         $this->assertSame($expected, FileServer::range($header, 1000));
     }
+
+    public function test_only_safe_types_are_shown_inline_and_a_download_never_is(): void
+    {
+        $this->assertTrue(FileServer::isInline('application/pdf'));
+        $this->assertFalse(FileServer::isInline('text/html'));
+        $this->assertStringStartsWith('attachment', FileServer::headers('/acta.pdf', 'application/pdf', 10, true)['Content-Disposition']);
+        $this->assertStringStartsWith('inline', FileServer::headers('/acta.pdf', 'application/pdf', 10, false)['Content-Disposition']);
+    }
 }

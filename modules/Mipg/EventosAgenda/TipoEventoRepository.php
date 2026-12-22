@@ -6,7 +6,7 @@ namespace Modules\Mipg\EventosAgenda;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
-use Modules\Planeacion\Agenda\AgendaCatalog;
+use Modules\Mipg\Agenda\AgendaCatalog;
 
 /**
  * The types of agenda event (`dominios`, TIPO_EVENTO_AG), by code. A type

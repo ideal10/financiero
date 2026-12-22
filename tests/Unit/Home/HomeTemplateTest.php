@@ -7,7 +7,7 @@ namespace Tests\Unit\Home;
 use App\Home\Publications\Importance;
 use App\Home\Publications\Publication;
 use App\Home\Publications\PublicationSource;
-use Modules\Planeacion\Agenda\Evento;
+use Modules\Mipg\Agenda\Evento;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
@@ -78,7 +78,7 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringNotContainsString('Tarea 11', $html);
         $this->assertStringContainsString('<a class="home-panel-more" href="http://app/mipg/procesos/tareas/buscar" target="_blank">Ver todo (11)</a>', $html);
         $this->assertStringContainsString('Reunión - Comité &lt;fiscal&gt;', $html);
-        $this->assertStringContainsString('href="http://app/principal/agenda?evento=7"', $html);
+        $this->assertStringContainsString('href="http://app/mipg/procesos/agenda?evento=7"', $html);
         // 15:30 in Bogotá: inicio.js takes the event off the panel then.
         $this->assertStringContainsString('<li data-ends-at="'.gmmktime(20, 30, 0, 12, 15, 2026).'">', $html);
         $this->assertStringContainsString('<a href="http://app/principal/publicaciones/entidad/9" data-publication-dialog="publication-entidad-9">', $html);

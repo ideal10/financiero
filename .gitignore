@@ -38,4 +38,5 @@ AGENTS.md
 
 # Tenant file storage (App\Storage)
 /storage/
+/expedientes/
 /resources/editor/node_modules

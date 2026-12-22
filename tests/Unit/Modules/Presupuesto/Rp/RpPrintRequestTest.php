@@ -51,4 +51,20 @@ final class RpPrintRequestTest extends TestCase
     {
         $this->assertSame('no es fecha', RpPrintRequest::fromForm(['fecha' => 'no es fecha'])->printedDate());
     }
+
+    public function test_a_saved_rp_prints_as_its_screen_posts_it(): void
+    {
+        $print = RpPrintRequest::fromSaved([
+            'number' => 412, 'cdp' => 371, 'fiscalYear' => '2026', 'date' => '2026-11-12', 'movementType' => '201', 'thirdParty' => '1001', 'thirdPartyName' => 'NURY ROMERO',
+            'purpose' => 'Apoyo', 'contract' => '165', 'requestedBy' => 'GOBIERNO', 'user' => 'cvega', 'statusName' => 'ANULADO',
+            'lines' => [['budgetSection' => '16', 'budgetSectionName' => 'Alcaldía', 'expenseValidity' => '1', 'expenseValidityName' => 'Vigencia actual', 'paymentMethod' => 'CSF']],
+        ]);
+
+        $this->assertEquals(RpPrintRequest::fromForm([
+            'idcomp' => '412', 'numerocdp' => '371', 'vigencia' => '2026', 'fecha' => '2026-11-12', 'tipomov' => '201', 'tercero' => '1001', 'ntercero' => 'NURY ROMERO',
+            'objeto' => 'Apoyo', 'ncontrato' => '165', 'solicita' => 'GOBIERNO', 'user' => 'cvega', 'estadoc' => 'ANULADO',
+            'dsecPresupuestal' => ['16 - Alcaldía'], 'dvigGasto' => ['1 - Vigencia actual'], 'dmedioPago' => ['CSF'],
+        ]), $print);
+        $this->assertTrue($print->isVoided());
+    }
 }

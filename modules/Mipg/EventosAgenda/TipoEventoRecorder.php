@@ -10,7 +10,7 @@ use App\Audit\AuditDetail;
 use App\Query;
 use Modules\Mipg\EscrituraParametro;
 use Modules\Mipg\InvalidParametroMipg;
-use Modules\Planeacion\Agenda\AgendaCatalog;
+use Modules\Mipg\Agenda\AgendaCatalog;
 use mysqli;
 
 /**

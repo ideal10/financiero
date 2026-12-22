@@ -11,7 +11,7 @@ use Modules\Mipg\EventosAgenda\TipoEventoRepository;
 use Modules\Mipg\InvalidParametroMipg;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
-use Tests\Unit\Modules\Planeacion\Agenda\AgendaTables;
+use Tests\Unit\Modules\Mipg\Agenda\AgendaTables;
 
 #[RunTestsInSeparateProcesses]
 final class TipoEventoRecorderTest extends TestCase

@@ -13,15 +13,13 @@ use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\Egreso\AuditoriaEgreso;
-use Modules\Tesoreria\Egreso\Egreso;
 use Modules\Tesoreria\Egreso\EgresoCatalog;
-use Modules\Tesoreria\Egreso\EgresoDetail;
 use Modules\Tesoreria\Egreso\EgresoDetailRepository;
+use Modules\Tesoreria\Egreso\EgresoImpreso;
 use Modules\Tesoreria\Egreso\EgresoPdf;
 use Modules\Tesoreria\Egreso\EgresoRecorder;
 use Modules\Tesoreria\Egreso\EgresoRepository;
 use Modules\Tesoreria\Egreso\EgresoSearch;
-use Modules\Tesoreria\Egreso\FormaPago;
 use Modules\Tesoreria\Egreso\InvalidEgreso;
 use Modules\Tesoreria\Egreso\ListadoEgresos;
 use Modules\Tesoreria\Egreso\ListadoEgresosSpreadsheet;
@@ -376,7 +374,7 @@ class EgresosController extends Controller
         date_default_timezone_set('America/Bogota');
         (new EgresoPdf(
             Issuer::current(Database::mysqli()),
-            $this->printable($egreso),
+            (new EgresoImpreso(Database::connection()))->of($egreso, Branding::signaturePath('firma_alcalde.png')),
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
@@ -415,54 +413,6 @@ class EgresosController extends Controller
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
-    }
-
-    private function printable(EgresoDetail $egreso): Egreso
-    {
-        $data = new EgresoRepository(Database::connection());
-        $madeBy = $data->userName($egreso->login);
-        $procurement = $data->procurement($egreso->order, $egreso->orderFiscalYear);
-        $contract = (string) Database::connection()->table('ccpetrp')->where('vigencia', $egreso->orderFiscalYear)->where('consvigencia', $egreso->rp)->value('contrato');
-        $beneficiaryAccount = (string) Database::connection()->table('terceros_cuentasban')->where('cedulanit', $egreso->thirdParty)->value('cuentaban');
-
-        return new Egreso(
-            number: (string) $egreso->number,
-            date: DateTimeImmutable::createFromFormat('!Y-m-d', $egreso->date)?->format('d/m/Y') ?: $egreso->date,
-            fiscalYear: $egreso->orderFiscalYear !== '' ? $egreso->orderFiscalYear : $egreso->fiscalYear,
-            paymentOrder: $egreso->order,
-            orderAmount: $egreso->orderValue,
-            withholdingsAmount: $egreso->withholdingsValue,
-            amountToPay: $egreso->paidValue,
-            procurementPlan: $procurement['procurementPlan'],
-            procurementMethod: $procurement['procurementMethod'],
-            budgetType: $procurement['budgetType'],
-            expenseType: $procurement['expenseType'],
-            sectorCode: $procurement['sectorCode'],
-            sectorName: $procurement['sectorName'],
-            isContract: $procurement['isContract'],
-            contractNumber: $contract,
-            contractType: $procurement['contractType'],
-            actNumber: $procurement['actNumber'],
-            actDate: $procurement['actDate'],
-            entityBankAccount: $egreso->bank['name'].' - '.$egreso->bank['type'].' - '.$egreso->bank['number'],
-            paymentMethod: $egreso->paymentType === FormaPago::CHEQUE ? 'CHEQUE: '.$egreso->document : strtoupper($egreso->paymentLabel()),
-            beneficiaryName: $egreso->thirdPartyName,
-            beneficiaryDocument: $egreso->thirdParty,
-            beneficiaryBankAccount: $beneficiaryAccount,
-            detail: $egreso->concept,
-            withholdings: array_map(fn (array $withholding): array => [
-                'name' => $withholding['code'].' - '.$withholding['name'],
-                'code' => $withholding['code'],
-                'percentage' => (string) $withholding['percentage'],
-                'value' => round($withholding['value'], 0),
-            ], $egreso->withholdings),
-            items: $data->items($egreso->order, $egreso->orderFiscalYear),
-            accountingEntries: $egreso->entries,
-            thirdPartyAccounts: $data->thirdPartyAccounts((string) $egreso->number),
-            signatories: $data->signatories($egreso->orderFiscalYear, $egreso->thirdParty, $madeBy, Branding::signaturePath('firma_alcalde.png')),
-            madeBy: $madeBy,
-            isActive: $egreso->status === 'S',
-        );
     }
 
     /**

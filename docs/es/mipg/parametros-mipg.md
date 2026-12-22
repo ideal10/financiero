@@ -40,7 +40,7 @@ Ninguna tenía PDF ni Excel, y las nuevas tampoco.
   en 0 días. La tabla también guarda los tipos de radicación (`radotar` `RA`):
   comparten la numeración, pero esta pantalla solo lee y cambia los de tarea
   (`TA`).
-- **Eventos Agenda**: los tipos de evento que ofrece la [agenda](../planeacion/agenda.md).
+- **Eventos Agenda**: los tipos de evento que ofrece la [agenda](agenda.md).
   Uno inactivo no se ofrece, pero los eventos que ya lo tienen lo conservan. Máximo 99,
   porque `agenda.evento` tiene dos caracteres.
 - Permisos: `r` para buscar y ver, `w` para crear, `u` para editar y cambiar el
