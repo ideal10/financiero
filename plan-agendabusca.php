@@ -99,7 +99,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		</div>
 			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
-	<form name="form1" method="post" action="plan-actareasbusca.php">
+	<form name="form1" method="post" action="plan-agendabusca.php">
 		<table class="inicio" align="center">
 			<tr>
 				<td class="titulos" colspan="2">:: Buscar Eventos Programados para: <?php $nresul = buscaresponsable($_SESSION['cedulausu']);

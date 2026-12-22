@@ -33,6 +33,14 @@ final class MipgMenuTest extends TestCase
         $this->assertNotContains('plan-informacionbuscar', array_column(self::enabledProcessOptions(), 'ruta'));
     }
 
+    public function test_procesos_offers_a_single_option_for_the_tasks(): void
+    {
+        $tasks = array_filter(self::enabledProcessOptions(), fn (array $option): bool => $option['ruta'] === 'mipg/procesos/tareas/buscar');
+
+        $this->assertSame(['opciones.legacy.254' => 'Tareas'], array_column($tasks, 'nombre', 'llave'));
+        $this->assertNotContains('Asignar Tarea', array_column(self::enabledProcessOptions(), 'nombre'));
+    }
+
     public function test_the_key_less_publicaciones_ideal_option_is_hidden_by_a_tenant_migration(): void
     {
         $migration = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_14_000076_hide_publicaciones_ideal_option.php');

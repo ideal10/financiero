@@ -47,12 +47,7 @@ final class HomeFeedRepository
         return array_map(static fn (array $row): array => [
             'date' => (string) $row['fechasig'],
             'description' => trim((string) $row['descripcionr']),
-            'url' => 'plan-actareasresponder.php?'.http_build_query([
-                'idradicado' => $row['codradicacion'],
-                'idresponsable' => $row['codigo'],
-                'tipoe' => $row['estado'],
-                'tiporad' => $row['tipot'],
-            ]),
+            'url' => 'mipg/procesos/tareas/buscar?tarea='.(int) $row['codigo'],
         ], $rows);
     }
 }

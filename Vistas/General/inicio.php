@@ -16,7 +16,7 @@
     $general = \App\Home\Publications\PublicationSource::General;
     $shortDate = static fn (string $date): string => ($parsed = date_create($date)) instanceof \DateTimeInterface ? $parsed->format('d/m/Y') : '';
     $panels = [
-        ['title' => 'Tareas', 'total' => count($tasks), 'more' => URL.'/plan-actareasbusca.php', 'create' => URL.'/plan-actareasbusca.php', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene tareas pendientes.'],
+        ['title' => 'Tareas', 'total' => count($tasks), 'more' => URL.'/mipg/procesos/tareas/buscar', 'create' => !empty($data['canCreateTask']) ? URL.'/mipg/procesos/tareas/crear' : null, 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene tareas pendientes.'],
         ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/plan-agenda.php', 'create' => URL.'/plan-agenda.php', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene eventos próximos.'],
         ['title' => 'Publicaciones', 'total' => count($publications), 'more' => URL.'/principal/publicaciones', 'create' => !empty($data['canCreatePublication']) ? URL.'/mipg/procesos/publicaciones/crear' : null, 'popup' => false, 'alwaysMore' => true, 'empty' => 'No hay publicaciones.'],
     ];

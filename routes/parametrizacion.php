@@ -4,10 +4,17 @@ use App\Http\Controllers\Parametrizacion\Almacen\BodegaController;
 use App\Http\Controllers\Parametrizacion\Almacen\GrupoInventarioController;
 use App\Http\Controllers\Parametrizacion\Almacen\TipoMovimientoController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\EstadosFinancierosController;
+use App\Http\Controllers\Parametrizacion\Mipg\ArchivoAnexoController;
+use App\Http\Controllers\Parametrizacion\Mipg\AreasController;
+use App\Http\Controllers\Parametrizacion\Mipg\AsignacionCargosController;
 use App\Http\Controllers\Parametrizacion\Mipg\CaracterizacionFuncionesController;
 use App\Http\Controllers\Parametrizacion\Mipg\CaracterizacionMenuController;
 use App\Http\Controllers\Parametrizacion\Mipg\CaracterizacionRequisitosController;
 use App\Http\Controllers\Parametrizacion\Mipg\CaracterizacionTiposController;
+use App\Http\Controllers\Parametrizacion\Mipg\CargosAdministrativosController;
+use App\Http\Controllers\Parametrizacion\Mipg\DependenciasController as MipgDependenciasController;
+use App\Http\Controllers\Parametrizacion\Mipg\EntidadController;
+use App\Http\Controllers\Parametrizacion\Mipg\TiposTareaController;
 use App\Http\Controllers\Parametrizacion\Nomina\GeneralesController;
 use App\Http\Controllers\Parametrizacion\Nomina\HorasMensualesController;
 use App\Http\Controllers\Parametrizacion\Nomina\NivelSalarialController;
@@ -42,6 +49,73 @@ Route::any('parametrizacion/mipg/caracterizacion/requisitos/crear', [Caracteriza
 Route::any('parametrizacion/mipg/caracterizacion/tipos/buscar', [CaracterizacionTiposController::class, 'buscar']);
 Route::any('parametrizacion/mipg/caracterizacion/tipos/ver/{consecutivo?}', [CaracterizacionTiposController::class, 'ver']);
 Route::any('parametrizacion/mipg/caracterizacion/tipos/crear', [CaracterizacionTiposController::class, 'crear']);
+
+//Archivo anexo
+Route::get('parametrizacion/mipg/archivo-anexo/buscar', [ArchivoAnexoController::class, 'buscar']);
+Route::get('parametrizacion/mipg/archivo-anexo/crear', [ArchivoAnexoController::class, 'crear']);
+Route::get('parametrizacion/mipg/archivo-anexo/ver/{codigo}', [ArchivoAnexoController::class, 'ver']);
+Route::post('parametrizacion/mipg/archivo-anexo/listado', [ArchivoAnexoController::class, 'getListado']);
+Route::post('parametrizacion/mipg/archivo-anexo/opciones', [ArchivoAnexoController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/archivo-anexo/datos', [ArchivoAnexoController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/archivo-anexo/guardar', [ArchivoAnexoController::class, 'guardar']);
+Route::post('parametrizacion/mipg/archivo-anexo/estado', [ArchivoAnexoController::class, 'estado']);
+
+//Tipos de tareas
+Route::get('parametrizacion/mipg/tipos-tarea/buscar', [TiposTareaController::class, 'buscar']);
+Route::get('parametrizacion/mipg/tipos-tarea/crear', [TiposTareaController::class, 'crear']);
+Route::get('parametrizacion/mipg/tipos-tarea/ver/{codigo}', [TiposTareaController::class, 'ver']);
+Route::post('parametrizacion/mipg/tipos-tarea/listado', [TiposTareaController::class, 'getListado']);
+Route::post('parametrizacion/mipg/tipos-tarea/opciones', [TiposTareaController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/tipos-tarea/datos', [TiposTareaController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/tipos-tarea/guardar', [TiposTareaController::class, 'guardar']);
+Route::post('parametrizacion/mipg/tipos-tarea/estado', [TiposTareaController::class, 'estado']);
+
+//Áreas
+Route::get('parametrizacion/mipg/areas/buscar', [AreasController::class, 'buscar']);
+Route::get('parametrizacion/mipg/areas/crear', [AreasController::class, 'crear']);
+Route::get('parametrizacion/mipg/areas/ver/{codigo}', [AreasController::class, 'ver']);
+Route::post('parametrizacion/mipg/areas/listado', [AreasController::class, 'getListado']);
+Route::post('parametrizacion/mipg/areas/opciones', [AreasController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/areas/datos', [AreasController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/areas/guardar', [AreasController::class, 'guardar']);
+Route::post('parametrizacion/mipg/areas/estado', [AreasController::class, 'estado']);
+
+//Cargos administrativos
+Route::get('parametrizacion/mipg/cargos-administrativos/buscar', [CargosAdministrativosController::class, 'buscar']);
+Route::get('parametrizacion/mipg/cargos-administrativos/crear', [CargosAdministrativosController::class, 'crear']);
+Route::get('parametrizacion/mipg/cargos-administrativos/ver/{codigo}', [CargosAdministrativosController::class, 'ver']);
+Route::post('parametrizacion/mipg/cargos-administrativos/listado', [CargosAdministrativosController::class, 'getListado']);
+Route::post('parametrizacion/mipg/cargos-administrativos/opciones', [CargosAdministrativosController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/cargos-administrativos/datos', [CargosAdministrativosController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/cargos-administrativos/guardar', [CargosAdministrativosController::class, 'guardar']);
+Route::post('parametrizacion/mipg/cargos-administrativos/estado', [CargosAdministrativosController::class, 'estado']);
+
+//Asignación de cargos
+Route::get('parametrizacion/mipg/asignacion-cargos/buscar', [AsignacionCargosController::class, 'buscar']);
+Route::get('parametrizacion/mipg/asignacion-cargos/crear', [AsignacionCargosController::class, 'crear']);
+Route::get('parametrizacion/mipg/asignacion-cargos/ver/{codigo}', [AsignacionCargosController::class, 'ver']);
+Route::post('parametrizacion/mipg/asignacion-cargos/listado', [AsignacionCargosController::class, 'getListado']);
+Route::post('parametrizacion/mipg/asignacion-cargos/opciones', [AsignacionCargosController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/asignacion-cargos/datos', [AsignacionCargosController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/asignacion-cargos/guardar', [AsignacionCargosController::class, 'guardar']);
+Route::post('parametrizacion/mipg/asignacion-cargos/estado', [AsignacionCargosController::class, 'estado']);
+
+//Dependencias de la entidad
+Route::get('parametrizacion/mipg/dependencias/buscar', [MipgDependenciasController::class, 'buscar']);
+Route::get('parametrizacion/mipg/dependencias/crear', [MipgDependenciasController::class, 'crear']);
+Route::get('parametrizacion/mipg/dependencias/ver/{codigo}', [MipgDependenciasController::class, 'ver']);
+Route::post('parametrizacion/mipg/dependencias/listado', [MipgDependenciasController::class, 'getListado']);
+Route::post('parametrizacion/mipg/dependencias/opciones', [MipgDependenciasController::class, 'getOpciones']);
+Route::post('parametrizacion/mipg/dependencias/datos', [MipgDependenciasController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/dependencias/guardar', [MipgDependenciasController::class, 'guardar']);
+Route::post('parametrizacion/mipg/dependencias/estado', [MipgDependenciasController::class, 'estado']);
+
+//Entidad
+Route::get('parametrizacion/mipg/entidad', [EntidadController::class, 'index']);
+Route::post('parametrizacion/mipg/entidad/datos', [EntidadController::class, 'getDatos']);
+Route::post('parametrizacion/mipg/entidad/municipios', [EntidadController::class, 'getMunicipios']);
+Route::post('parametrizacion/mipg/entidad/terceros', [EntidadController::class, 'getTerceros']);
+Route::post('parametrizacion/mipg/entidad/guardar', [EntidadController::class, 'guardar']);
 
 /* NOMINA */
 
