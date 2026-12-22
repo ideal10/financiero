@@ -85,65 +85,11 @@
             $arrIndexados = [];
             foreach ($request as $req) {
                 $key = $this->getKey($req);
-                $arrIndexados[$key] = $req;
-            }
-
-            // Incluir RPs de periodos anteriores que registraron reversiones, obligaciones o pagos
-            // dentro del rango consultado, para que los totales coincidan con EjecucionGastosPtto.
-            $arrFuentesMovimientos = [
-                $arrSaldosRp,
-                $arrSaldosOrden,
-                $arrSaldosNomina,
-                $arrSaldosPago,
-                $arrSaldosPagoNomina,
-            ];
-
-            $clavesFaltantes = [];
-            foreach ($arrFuentesMovimientos as $mapa) {
-                foreach ($mapa as $key => $item) {
-                    if (!isset($arrIndexados[$key]) && !isset($clavesFaltantes[$key])) {
-                        $clavesFaltantes[$key] = $item;
-                    }
-                }
-            }
-
-            if (!empty($clavesFaltantes)) {
-                $cabecerasCache = [];
-                foreach ($clavesFaltantes as $key => $item) {
-                    $rpId = (int) ($item['rp'] ?? 0);
-                    $vigencia = (string) ($item['vigencia'] ?? '');
-                    $cacheKey = $vigencia . '-' . $rpId;
-
-                    if (!array_key_exists($cacheKey, $cabecerasCache)) {
-                        $cabecerasCache[$cacheKey] = $rpId > 0
-                            ? $this->selectCabeceraRp($rpId, $vigencia)
-                            : null;
-                    }
-
-                    $cab = $cabecerasCache[$cacheKey];
-                    $arrIndexados[$key] = [
-                        'rp' => $rpId,
-                        'cdp' => $cab['cdp'] ?? '',
-                        'objeto' => $cab['objeto'] ?? '',
-                        'documento' => $cab['documento'] ?? '',
-                        'vigencia' => $vigencia,
-                        'fecha_formato' => $cab['fecha_formato'] ?? '',
-                        'fecha' => $cab['fecha'] ?? '',
-                        'nombre_tercero' => $cab['nombre_tercero'] ?? '',
-                        'contrato' => $cab['contrato'] ?? '',
-                        'cuenta' => $item['cuenta'] ?? '',
-                        'bpim' => $item['bpim'] ?? '',
-                        'indicador' => $item['indicador'] ?? '',
-                        'fuente' => $item['fuente'] ?? '',
-                        'dependencia' => $item['dependencia'] ?? '',
-                        'tipo' => $item['tipo'] ?? '',
-                        'vigencia_gasto' => $item['vigencia_gasto'] ?? '',
-                        'medio_pago' => $item['medio_pago'] ?? '',
-                        'productoservicio' => $item['productoservicio'] ?? '',
-                        'area' => $item['area'] ?? '',
-                        'meta' => $item['meta'] ?? '',
-                        'valor' => 0,
-                    ];
+                if (!isset($arrIndexados[$key])) {
+                    $arrIndexados[$key] = $req;
+                    $arrIndexados[$key]['valor'] = (float) ($req['valor'] ?? 0);
+                } else {
+                    $arrIndexados[$key]['valor'] += (float) ($req['valor'] ?? 0);
                 }
             }
 
@@ -176,14 +122,6 @@
                 $arrResultados[] = $req;
             }
 
-            usort($arrResultados, function ($a, $b) {
-                $cmpVig = strcmp((string) ($a['vigencia'] ?? ''), (string) ($b['vigencia'] ?? ''));
-                if ($cmpVig !== 0) {
-                    return $cmpVig;
-                }
-                return ((int) ($a['rp'] ?? 0)) <=> ((int) ($b['rp'] ?? 0));
-            });
-
             return $arrResultados;
         }
 
@@ -212,28 +150,6 @@
             }
 
             return $sql;
-        }
-
-        private function selectCabeceraRp(int $rp, string $vigencia)
-        {
-            $sql = "SELECT
-                cab.idcdp AS cdp,
-                cab.detalle AS objeto,
-                cab.tercero AS documento,
-                DATE_FORMAT(cab.fecha,'%d/%m/%Y') AS fecha_formato,
-                DATE_FORMAT(cab.fecha,'%Y/%m/%d') AS fecha,
-                CASE
-                    WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-                        THEN TRIM(CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2))
-                    ELSE t.razonsocial
-                END AS nombre_tercero,
-                cab.contrato
-                FROM ccpetrp cab
-                LEFT JOIN terceros t ON t.cedulanit = cab.tercero
-                WHERE cab.consvigencia = ? AND cab.vigencia = ? AND cab.tipo_mov = '201'
-                LIMIT 1";
-
-            return $this->select($sql, [$rp, $vigencia]);
         }
 
         private function getSaldosRp(){
