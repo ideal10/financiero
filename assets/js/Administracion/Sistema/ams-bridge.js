@@ -7,6 +7,9 @@ const app = {
             strHost:window.amsBridgeValores.AMS_HOST || "",
             strPort:window.amsBridgeValores.AMS_PORT || "443",
             strToken:"",
+            inquilino:window.amsBridgeInquilino || null,
+            strInboundToken:"",
+            isMostrar:false,
             isRegenerar:false,
             strNuevoInbound:"",
             errores:{},
@@ -21,17 +24,55 @@ const app = {
             this.mensaje = "";
             this.strNuevoInbound = "";
             try{
-                const data = {scheme:this.strScheme,host:this.strHost,port:this.strPort,token:this.strToken,regenerar_inbound:this.isRegenerar};
+                const data = this.inquilino
+                    ? {token:this.strToken,inbound_token:this.isRegenerar ? "" : this.strInboundToken,regenerar_inbound:this.isRegenerar}
+                    : {scheme:this.strScheme,host:this.strHost,port:this.strPort,token:this.strToken,regenerar_inbound:this.isRegenerar};
                 const response = await fetch(base_url+"/Administracion/Sistema/AmsBridge/guardar",{method:"POST",body:JSON.stringify(data)});
                 const objData = await response.json();
                 this.mensaje = objData.msg;
                 this.mensajeOk = objData.status;
                 if(objData.status){
+                    if(this.inquilino){
+                        if(this.strToken){ this.inquilino.ams_token = true; }
+                        if(this.strInboundToken || objData.inbound_token){ this.inquilino.ams_inbound_token = true; }
+                        this.strInboundToken = "";
+                        this.isMostrar = false;
+                    }
                     this.strToken = "";
                     this.isRegenerar = false;
                     this.strNuevoInbound = objData.inbound_token || "";
                 }else{
                     this.errores = objData.errores || {};
+                }
+            }catch(e){
+                this.mensaje = "No se pudo completar la solicitud.";
+                this.mensajeOk = false;
+            }
+            this.isLoading = false;
+        },
+        placeholderToken:function(clave){
+            return this.inquilino && this.inquilino[clave] ? "Configurado en el inquilino" : "Sin configurar: se usa el de .env";
+        },
+        // The tenant's tokens are fetched only on an explicit "Mostrar"; hiding them again clears the fields.
+        alternarMostrar:async function(){
+            if(this.isMostrar){
+                this.isMostrar = false;
+                this.strToken = "";
+                this.strInboundToken = "";
+                return;
+            }
+            this.isLoading = true;
+            this.mensaje = "";
+            try{
+                const response = await fetch(base_url+"/Administracion/Sistema/AmsBridge/revelar",{method:"POST"});
+                const objData = await response.json();
+                if(objData.status){
+                    this.strToken = objData.token;
+                    this.strInboundToken = objData.inbound_token;
+                    this.isMostrar = true;
+                }else{
+                    this.mensaje = objData.msg;
+                    this.mensajeOk = false;
                 }
             }catch(e){
                 this.mensaje = "No se pudo completar la solicitud.";

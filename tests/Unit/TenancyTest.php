@@ -112,14 +112,64 @@ final class TenancyTest extends TestCase
         $this->assertSame(['tenant_id' => 'other', 'idusuario' => '7'], $_SESSION);
     }
 
+    #[RunInSeparateProcess]
+    public function test_a_setting_comes_from_the_current_tenant(): void
+    {
+        self::startTenantRequest('01JBCD2V8Q4R7S9T1W3X5Y7Z9A', ['ams_token' => '1|tenant', 'identity_client_id' => 'client-7']);
+
+        $this->assertSame('1|tenant', Tenancy::setting('ams_token'));
+        $this->assertSame('client-7', Tenancy::setting('identity_client_id'));
+    }
+
+    #[RunInSeparateProcess]
+    public function test_an_empty_or_null_setting_is_left_to_the_env(): void
+    {
+        self::startTenantRequest('01JBCD2V8Q4R7S9T1W3X5Y7Z9A', ['ams_token' => '', 'ams_inbound_token' => null]);
+
+        $this->assertNull(Tenancy::setting('ams_token'));
+        $this->assertNull(Tenancy::setting('ams_inbound_token'));
+    }
+
+    #[RunInSeparateProcess]
+    public function test_settings_are_not_read_with_tenancy_off(): void
+    {
+        self::unsetTenancyEnabled();
+        $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        // Would be returned if the registry were consulted.
+        self::setCurrent('01JBCD2V8Q4R7S9T1W3X5Y7Z9A', ['ams_token' => '1|tenant']);
+
+        $this->assertNull(Tenancy::setting('ams_token'));
+    }
+
+    #[RunInSeparateProcess]
+    public function test_settings_are_not_read_without_a_request_host(): void
+    {
+        putenv('TENANCY_ENABLED=true');
+        unset($_SERVER['HTTP_HOST']);
+        self::setCurrent('01JBCD2V8Q4R7S9T1W3X5Y7Z9A', ['ams_token' => '1|tenant']);
+
+        $this->assertNull(Tenancy::setting('ams_token'));
+    }
+
     /**
      * Tenancy on, a request host, an active session, and $tenantId as the
      * already-resolved current tenant (no central DB needed).
+     *
+     * @param  array<string, string|null>  $settings
      */
-    private static function startTenantRequest(string $tenantId): void
+    private static function startTenantRequest(string $tenantId, array $settings = []): void
     {
         putenv('TENANCY_ENABLED=true');
         $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        self::setCurrent($tenantId, $settings);
+        self::startSession();
+    }
+
+    /**
+     * @param  array<string, string|null>  $settings
+     */
+    private static function setCurrent(string $tenantId, array $settings = []): void
+    {
         (new ReflectionProperty(Tenancy::class, 'current'))->setValue(null, [
             'id' => $tenantId,
             'legacy_domain_code' => null,
@@ -128,8 +178,14 @@ final class TenancyTest extends TestCase
             'port' => '3306',
             'user' => 'demo',
             'password' => '',
+            'ams_token' => null,
+            'ams_inbound_token' => null,
+            'identity_client_id' => null,
+            'identity_client_secret' => null,
+            'identity_redirect_uri' => null,
+            'identity_entity_id' => null,
+            ...$settings,
         ]);
-        self::startSession();
     }
 
     private static function startSession(): void
