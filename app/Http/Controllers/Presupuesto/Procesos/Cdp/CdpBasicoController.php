@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Presupuesto\Procesos\Cdp;
 use App\Database;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Connection;
+use Modules\Presupuesto\Cdp\BusquedaRubroCdp;
 use Modules\Presupuesto\Cdp\CdpBasico;
 use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\CdpBasicoRecorder;
@@ -14,6 +15,9 @@ use Modules\Presupuesto\Cdp\ReversionCdp;
 use Modules\Presupuesto\Cdp\SaldoCdpQuery;
 use Modules\Presupuesto\Cdp\SaldoRubroFilters;
 use Modules\Presupuesto\Cdp\SaldoRubroQuery;
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
+use Modules\Presupuesto\Modificaciones\FiltrosRubro;
+use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 
 /**
  * Presupuesto > CDP básico: creates a budget availability certificate (201)
@@ -221,12 +225,48 @@ class CdpBasicoController extends Controller
         $rows = isset($input['keyword'])
             ? $catalog->searchCpc($input['classifier'], trim($input['section'] ?? ''), trim($input['keyword']))
             : $catalog->cpcChildren($input['classifier'], trim($input['parent'] ?? ''));
+        $deeper = $catalog->cpcWithDeeperLevel($input['classifier'], array_column($rows, 'code'));
         $rows = array_map(
-            fn (array $row): array => [...$row, 'selectable' => CdpBasicoCatalog::isSelectableCpc($input['classifier'], $row['code'])],
+            fn (array $row): array => [
+                ...$row,
+                'selectable' => CdpBasicoCatalog::isSelectableCpc($input['classifier'], $row['code']) && ! in_array($row['code'], $deeper, true),
+                'deeper' => in_array($row['code'], $deeper, true),
+            ],
             $rows,
         );
 
         $this->respond(['status' => true, 'data' => $rows]);
+    }
+
+    /**
+     * POST fiscal_year, tipo_gasto, texto, rubro (escrito completo), page,
+     * per_page, los filtros (FiltrosRubro::fromInput()) y con_filtros: una
+     * página de rubros con su saldo para CDP, como el buscador de las
+     * modificaciones (BusquedaRubroCdp); con con_filtros, también las
+     * opciones de los filtros.
+     */
+    public function getRubros(): void
+    {
+        $this->requirePermission('r', json: true);
+        $input = $this->validate($_POST, ['fiscal_year' => self::FISCAL_YEAR, 'tipo_gasto' => 'required|string']);
+
+        $db = $this->connection();
+        $busqueda = new BusquedaRubroCdp($db, new CatalogoRubros($db), $input['fiscal_year']);
+        try {
+            $resultado = $busqueda->buscar(
+                $input['tipo_gasto'],
+                mb_substr(trim((string) ($_POST['texto'] ?? '')), 0, 100),
+                mb_substr(trim((string) ($_POST['rubro'] ?? '')), 0, 120),
+                (int) ($_POST['page'] ?? 1),
+                min(100, max(1, (int) ($_POST['per_page'] ?? 25))),
+                FiltrosRubro::fromInput($_POST),
+            );
+            $filtros = ($_POST['con_filtros'] ?? '') === '1' ? $busqueda->opcionesFiltro($input['tipo_gasto']) : null;
+        } catch (InvalidModificacion $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'data' => $resultado['filas'], 'total' => $resultado['total'], 'paginas' => $resultado['paginas'], 'filtros' => $filtros]);
     }
 
     /**

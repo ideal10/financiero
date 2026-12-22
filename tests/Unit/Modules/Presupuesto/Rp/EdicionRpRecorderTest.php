@@ -24,9 +24,10 @@ final class EdicionRpRecorderTest extends TestCase
         $this->scenario();
         $this->seedRp(4, 10, '401', '2026-04-01', 300);
         $this->db->table('ccpetrp')->update(['tercero' => '900123']);
+        $this->db->table('ccpetrp')->where('tipo_mov', '201')->update(['supervisor' => '1006']);
         $this->seed('ccpetrp_banco', ['vigencia' => '2026', 'consvigencia' => '4', 'banco' => '', 'estado' => 'S']);
 
-        $this->recorder()->update($this->edit(['third_party' => '800', 'bank_account' => '999', 'contract' => 'CONTRATO-2026-15', 'supervisor' => '1006', 'purpose' => "Papelería 'A'"]), $this->audit());
+        $this->recorder()->update($this->edit(['third_party' => '800', 'bank_account' => '999', 'contract' => 'CONTRATO-2026-15', 'supervisor' => '9999', 'purpose' => "Papelería 'A'"]), $this->audit());
 
         $rows = $this->db->table('ccpetrp')->orderBy('tipo_mov')->get(['tipo_mov', 'fecha', 'tercero', 'contrato', 'supervisor', 'detalle'])->map(fn ($row): array => (array) $row)->all();
         $this->assertSame([
@@ -145,7 +146,7 @@ final class EdicionRpRecorderTest extends TestCase
     {
         return EdicionRp::fromInput([
             'fiscal_year' => '2026', 'rp' => '4', 'movement_type' => '201', 'date' => '06/03/2026', 'contract' => 'OC-12',
-            'supervisor' => '', 'purpose' => 'Papelería', 'third_party' => '900123', 'bank_account' => '123456', ...$input,
+            'purpose' => 'Papelería', 'third_party' => '900123', 'bank_account' => '123456', ...$input,
         ]);
     }
 

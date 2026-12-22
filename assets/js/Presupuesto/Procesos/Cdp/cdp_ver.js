@@ -18,7 +18,7 @@ const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { min
 /** d/m/Y of a Y-m-d date, the format the server reads. */
 const dmy = (fecha) => (fecha ? fecha.split("-").reverse().join("/") : "");
 
-const cdpVacio = () => ({ number: 0, date: "", status: "", statusName: "", requestedBy: "", purpose: "", user: "", total: 0, lines: [] });
+const cdpVacio = () => ({ number: 0, date: "", status: "", statusName: "", movementType: "201", requestedBy: "", purpose: "", user: "", total: 0, lines: [] });
 
 /** What the screen saves, as last loaded or as on screen. */
 const guardadoVacio = () => ({ cdp: cdpVacio(), agreementNumber: "", agreementPurpose: "", futureYears: [] });
@@ -35,7 +35,7 @@ const app = {
             strVigencia: "",
             strMovimiento: "201",
             arrMovimientos: [],
-            nombresMovimiento: { 201: "201 - Documento de creación", 401: "401 - Reversión total", 402: "402 - Reversión parcial" },
+            nombresMovimiento: { 201: "Creación", 401: "Reversión total", 402: "Reversión parcial" },
             estados: { S: "badge-success", C: "badge-primary", N: "badge-danger", R: "badge-danger" },
             intUltimo: 0,
             objCdp: cdpVacio(),
@@ -60,6 +60,13 @@ const app = {
         /** The CDP on screen as it would be saved. */
         enPantalla() {
             return { cdp: this.objCdp, agreementNumber: this.strNumeroAcuerdo, agreementPurpose: this.strObjetoAcuerdo, futureYears: this.arrVigenciasFuturas };
+        },
+        /** Si los datos del CDP se pueden cambiar: hay uno en pantalla y el usuario tiene permiso de guardar. */
+        blnEditable() {
+            return this.blnPuedeGuardar && this.objCdp.number > 0;
+        },
+        totalVigenciasFuturas() {
+            return this.arrVigenciasFuturas.reduce((total, linea) => total + Number(linea.value || 0), 0);
         },
         /** Whether the date, requester, purpose or future years on screen differ from the ones saved. */
         hayCambiosCabecera() {
@@ -119,6 +126,15 @@ const app = {
             this.strNumero = String(numero);
             window.history.replaceState(null, "", urlBase + "ver/" + numero + "?vigencia=" + this.strVigencia);
             this.getDatos();
+        },
+
+        /** Muestra otro movimiento del CDP. */
+        elegirMovimiento(tipo) {
+            if (tipo == this.strMovimiento) {
+                return;
+            }
+            this.strMovimiento = tipo;
+            this.cambiarMovimiento();
         },
 
         async cambiarMovimiento() {

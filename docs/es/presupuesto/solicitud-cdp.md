@@ -16,34 +16,42 @@ anular.
 
 ## Qué hace
 
+Las tres pantallas están armadas en paneles, como el RP básico y el CDP. En
+crear, el **Resumen** de la derecha muestra el valor de la solicitud y lista lo
+que falta para guardar; el servidor lo vuelve a revisar.
+
 **Crear.** Encabezado: fecha de solicitud (el vencimiento se calcula a 120
 días, sin pasar del 31 de diciembre del año de la solicitud), área solicitante, código del plan anual de adquisiciones (o "NO
 APLICA"), tipo de presupuesto (funcionamiento, inversión, mixto, servicio
 a la deuda, gastos de operación), tipo de gasto (en funcionamiento, deuda y
 gastos de operación), sector (lo toma del rubro de inversión escogido),
-contrato o acto administrativo, objeto y valor de la solicitud. Al
+contrato o acto administrativo y objeto. El valor de la solicitud no se
+digita: es la suma de los rubros y cambia al agregarlos, quitarlos o
+cambiarles el valor. Al
 escoger un código del PAA, si el objeto está vacío, toma la descripción del
 plan, como la pantalla vieja.
 
-Rubros (pestaña "Vigencia actual"), con el botón **+ Agregar rubro**:
+Rubros (pestaña "Vigencia actual"). El botón **Agregar rubro** abre un panel
+con los mismos pasos del [CDP básico](cdp-basico.md) y de las modificaciones
+presupuestales:
 
-- **Funcionamiento** (y deuda y gastos de operación): dependencia, medio de
-  pago, vigencia del gasto, **primero la cuenta CCPET** (las del tipo de
-  gasto con presupuesto) y **luego la fuente**, y el CPC. La fuente solo
-  ofrece las que tienen saldo en esa cuenta, dependencia, medio de pago y
-  vigencia del gasto, con su saldo; cambiar alguno de esos datos borra la
-  fuente escogida.
-- **Inversión**: doble clic en "Proyecto / indicador / fuente" abre el
-  selector de rubros de inversión (BPIN, programa, producto, indicador,
-  meta, fuente, dependencia, vigencia del gasto, medio de pago y saldo), con
-  búsqueda y filtros por sector, programa y producto. Luego la cuenta
-  CCPET, el CPC, el detalle sectorial, el sectorial de gasto y la política
-  pública.
-- **Mixto**: cada rubro escoge si es de funcionamiento o de inversión; uno
-  de funcionamiento escoge además su **tipo de gasto**, que acota las
-  cuentas CCPET.
+1. **Tipo de gasto.** Es el de la solicitud. En una **mixta** se escoge aquí
+   entre funcionamiento e inversión.
+2. **Rubro.** Un clic abre el buscador: texto, dependencia, vigencia del
+   gasto, medio de pago y, en inversión, sector, programa y producto. Cada
+   fila muestra el rubro completo y su saldo, y marca los que ya están en la
+   solicitud. En funcionamiento, deuda y gastos de operación solo salen las
+   cuentas del tipo de gasto del encabezado (p. ej. 2.1.2); en una mixta, el
+   tipo de gasto es un filtro más. También se puede **escribir el código
+   completo**, como se muestra o sin formato, y pulsar Enter; en una mixta,
+   el código define si el rubro es de funcionamiento o de inversión.
+3. **Clasificadores y valor.** Los datos del rubro con su saldo y, según el
+   caso, la cuenta CCPET (inversión), el CPC (si la cuenta lleva), el detalle
+   sectorial, el sectorial de gasto y la política pública (inversión). Cada
+   código se escribe o se busca con doble clic. "Agregar a la lista" lo pasa
+   a la tabla y "Quitar" lo descarta.
 
-Los valores (valor de la solicitud, valor del rubro, valores de la tabla y
+Los valores (valor del rubro, valores de la tabla y
 de las vigencias futuras) se escriben con **separador de miles** mientras se
 digitan, con hasta dos decimales.
 
@@ -55,8 +63,8 @@ objeto del acuerdo y las vigencias (año, sector, fuente, proyecto, valor).
 **Buscar.** Lista las solicitudes de la vigencia del usuario, de la más
 nueva a la más vieja, con filtros por objeto, número, rango de fechas y
 estado (pendiente, aprobado, anulado), y paginación. Cada fila trae su
-valor (la suma de sus rubros) y, si tiene, el número de su CDP con enlace a
-`/presupuesto/procesos/cdp/ver/{cdp}`. Doble clic abre la solicitud. El
+valor (la suma de sus rubros), su vencimiento y, si tiene, el número de su CDP con enlace a
+`/presupuesto/procesos/cdp/ver/{cdp}`. Un clic en el número o doble clic en la fila abre la solicitud. El
 botón Excel exporta **todas** las solicitudes que encuentran los filtros,
 no solo la página.
 
@@ -91,6 +99,9 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
 - Un rubro igual a otro en todos sus códigos se rechaza ("Este detalle ya
   ha sido agregado"); sin cuenta, "Falta incluir valor CCPET."; sin CPC
   cuando la cuenta lleva CPC, "Falta incluir el cpc".
+- **CPC del último nivel**: un código de 5 dígitos con códigos de 7 o más
+  que empiezan por él no sale en la ventana, no se acepta escrito y el
+  servidor no lo guarda. El de 5 sin códigos debajo sí se puede escoger.
 - Sectores 19 y 22, en entidad departamental (`orden` Dptal, tipo EG):
   detalle sectorial distinto de 0, y en el 19 también el sectorial de
   gasto.
@@ -120,14 +131,16 @@ que su valor deja de restar del saldo, y escribe la auditoría.
 - `modules/Presupuesto/SolicitudCdp/`: `LineaSolicitud`, `NuevaSolicitudCdp`,
   `EdicionSolicitudCdp`, `VigenciasFuturasSolicitud`, `SolicitudCdpRecorder`
   (crear, editar, anular), `SaldoSolicitudQuery` (saldo),
-  `RubroInversionQuery` (selector de inversión), `SolicitudCdpCatalog`
+  `BusquedaRubroSolicitud` (buscador de rubros, sobre el
+  `BusquedaRubroQuery` de las modificaciones), `RubroInversionQuery` (los
+  filtros de sector, programa y producto), `SolicitudCdpCatalog`
   (listas), `SolicitudCdpQuery` (ver), `BusquedaSolicitudCdpQuery`,
   `BusquedaSolicitudCdpFilters`, `SolicitudCdpEncontrada` y
   `BusquedaSolicitudCdpSpreadsheet` (buscar y Excel).
 - `app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php`.
 - Vistas: `Vistas/Presupuesto/Procesos/SolicitudCdp/{crear,buscar,ver}.php`.
 - Vue: `assets/js/Presupuesto/Procesos/SolicitudCdp/`:
-  `solicitud_cdp_comun.js` (editor de rubros, selector de inversión,
+  `solicitud_cdp_comun.js` (editor y buscador de rubros,
   vigencias futuras y listas, compartidos por crear y ver),
   `solicitud_cdp_crear.js`, `solicitud_cdp_buscar.js`, `solicitud_cdp_ver.js`.
 - Auditoría: `ccpet_auditoria` con la función "Solicitud Cdp" (id 2,
@@ -144,10 +157,8 @@ Todos bajo `/presupuesto/procesos/solicitud-cdp/`, por POST salvo las páginas.
 | `datos-iniciales` | — | vigencia del usuario, fecha mínima, áreas, dependencias, vigencias del gasto, fuentes, detalles sectoriales, sectoriales de gasto, políticas públicas, entidad, PAA |
 | `tipos-gasto` | `budget_type` | tipos de gasto (cuentas de nivel 3) |
 | `cuentas` | `line_type` (1 funcionamiento, 2 inversión), `expense_type` | cuentas CCPET |
-| `cpc` | `account` | códigos CPC de la cuenta (vacío si no lleva) |
-| `fuentes` | rubro de funcionamiento sin fuente (`budget_section`, `payment_method`, `expense_validity`, `account`) y `request_id` al editar | fuentes con saldo en la cuenta: código, nombre y saldo |
-| `saldo` | un rubro y `request_id` al editar | saldo del rubro presupuestal |
-| `rubros-inversion` | `keyword`, `sector`, `program`, `product`, `per_page`, `page`, `with_filters` | rubros de inversión con saldo y, si se piden, los filtros |
+| `cpc` | `account` | códigos CPC del último nivel de la cuenta (vacío si no lleva) |
+| `rubros` | `budget_type` (1, 2, 4 o 5), `expense_type` (2.1.2), `texto`, `rubro` (código completo), `dependencia`, `vigencia_gasto`, `medio_pago`, `sector`, `programa`, `producto`, `per_page`, `page`, `con_filtros` y `request_id` al editar | una página de rubros con el saldo que valida la solicitud y, si se piden, las opciones de los filtros |
 | `guardar` | encabezado, `lines` (JSON), `future_years` (JSON) | número y vigencia |
 | `busqueda` | `text`, `number`, `date_from`, `date_to`, `status`, `per_page`, `page` | una página de solicitudes |
 | `excel` | los mismos filtros | `solicitudes_cdp.xlsx` |
@@ -179,6 +190,9 @@ Todos bajo `/presupuesto/procesos/solicitud-cdp/`, por POST salvo las páginas.
   `RubroController` legacy (sin paginar): las mismas 152 filas en el mismo
   orden, 0 diferencias en nombres y en saldos; los filtros (14 sectores, 21
   programas, 56 productos) iguales.
+- **Buscador de rubros** (2026-12-21): contra las consultas que reemplazó, en
+  la base local: los mismos 152 rubros de inversión, con igual proyecto,
+  sector y saldo, y los mismos 41 de funcionamiento con saldo.
 - **Buscar**: 376 solicitudes de 2026, con valor y CDP; Excel por HTTP.
 - **Guardar, editar rubros y anular**: contra la base local dentro de una
   transacción revertida: se creó una solicitud (número 377) en un rubro
@@ -256,13 +270,13 @@ Cada uno tiene su prueba.
     encabezado).
 13. **El PDF imprime lo guardado**, no lo que hay en pantalla, y avisa si
     hay cambios sin guardar.
-14. **Cuenta antes que fuente, y solo fuentes con saldo.** La pantalla vieja
-    pedía la fuente antes que la cuenta y ofrecía todas las fuentes. Ahora
-    la fuente se escoge después de la cuenta, entre las que aparecen en la
-    apropiación inicial, las adiciones o los créditos de la cuenta en la
-    vigencia y aún tienen saldo.
-15. **Tipo de gasto en los rubros de funcionamiento de una solicitud
-    mixta**: la pantalla vieja buscaba las cuentas de todo el 2.1.
+14. **El rubro se escoge completo**, como en el CDP básico y las
+    modificaciones. La pantalla vieja pedía por separado dependencia, medio
+    de pago, vigencia del gasto, fuente y cuenta, y ofrecía todas las
+    fuentes. El buscador muestra los rubros con presupuesto en la vigencia,
+    también los que no tienen saldo (en rojo).
+15. **Tipo de gasto en una solicitud mixta**: es un filtro del buscador; la
+    pantalla vieja buscaba las cuentas de todo el 2.1.
 16. **Separador de miles al digitar** los valores.
 17. **El vencimiento no pasa del 31 de diciembre** del año de la solicitud
     (principio de anualidad del presupuesto): es la fecha más 120 días, o el
@@ -272,3 +286,8 @@ Cada uno tiene su prueba.
     hasta que se les cambie la fecha (en la base local, 131 tienen
     vencimiento en el año siguiente). Ver muestra el vencimiento guardado
     mientras la fecha no cambie.
+18. **El valor de la solicitud es la suma de los rubros.** La pantalla vieja lo
+    pedía aparte y no dejaba guardar si no coincidían. El servidor sigue
+    revisando que sean iguales.
+19. **CPC del último nivel**: la pantalla vieja dejaba escoger el código de 5
+    dígitos aunque tuviera códigos de 7.

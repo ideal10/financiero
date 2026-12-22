@@ -30,6 +30,15 @@ final class RpBasicoTest extends TestCase
         $this->assertSame(44, RpBasico::fromInput([...self::INPUT, 'contract_registration' => '44'])->contractRegistration);
     }
 
+    public function test_it_reads_the_contract_value_seen_and_whether_its_difference_was_accepted(): void
+    {
+        $plain = RpBasico::fromInput(self::INPUT);
+        $accepted = RpBasico::fromInput([...self::INPUT, 'contract_value' => '900.5', 'difference_accepted' => '1']);
+
+        $this->assertSame([null, false], [$plain->contractValue, $plain->differenceAccepted]);
+        $this->assertSame([900.5, true], [$accepted->contractValue, $accepted->differenceAccepted]);
+    }
+
     /**
      * @param  array<string, string>  $override
      */

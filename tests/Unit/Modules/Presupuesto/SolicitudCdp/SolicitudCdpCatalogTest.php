@@ -49,13 +49,25 @@ final class SolicitudCdpCatalogTest extends TestCase
     {
         $this->seed('ccpetprogramarclasificadoresgastos', ['cuenta' => self::INVESTMENT_ACCOUNT, 'clasificadores' => '3']);
         $this->seed('ccpetprogramarclasificadoresgastos', ['cuenta' => '2.3.2.02.02.010', 'clasificadores' => '3']);
-        foreach (['85210', '9622001', '962'] as $code) {
+        foreach (['85210', '9633001', '962'] as $code) {
             $this->seed('ccpetservicios', ['grupo' => $code, 'padre' => '', 'titulo' => 'T'.$code, 'ciiu' => '', 'cpc' => '', 'version' => 1, 'concuipocpc' => '']);
         }
 
-        $this->assertSame(['96220', '9622001'], array_column($this->catalog()->cpc(self::INVESTMENT_ACCOUNT), 'code'));
-        $this->assertSame(['85210', '96220', '9622001'], array_column($this->catalog()->cpc('2.3.2.02.02.010'), 'code'));
+        $this->assertSame(['96220', '9633001'], array_column($this->catalog()->cpc(self::INVESTMENT_ACCOUNT), 'code'));
+        $this->assertSame(['85210', '96220', '9633001'], array_column($this->catalog()->cpc('2.3.2.02.02.010'), 'code'));
         $this->assertSame([], $this->catalog()->cpc(self::OPERATING_ACCOUNT));
+    }
+
+    public function test_un_cpc_con_codigos_mas_largos_no_se_ofrece_y_el_que_no_los_tiene_si(): void
+    {
+        $this->seed('ccpetprogramarclasificadoresgastos', ['cuenta' => self::INVESTMENT_ACCOUNT, 'clasificadores' => '3']);
+        foreach (['96110', '9622001', '9622002', '962200201'] as $code) {
+            $this->seed('ccpetservicios', ['grupo' => $code, 'padre' => '', 'titulo' => 'T'.$code, 'ciiu' => '', 'cpc' => '', 'version' => 1, 'concuipocpc' => '']);
+        }
+
+        $this->assertSame(['96110', '9622001', '962200201'], array_column($this->catalog()->cpc(self::INVESTMENT_ACCOUNT), 'code'));
+        $deeper = fn (string $cpc): bool => $this->catalog()->cpcHasDeeperLevel(self::INVESTMENT_ACCOUNT, $cpc);
+        $this->assertSame([true, true, false, false, false], array_map($deeper, ['96220', '9622002', '9622001', '96110', '']));
     }
 
     public function test_a_source_name_is_that_of_the_latest_version(): void

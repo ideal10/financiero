@@ -1,231 +1,261 @@
-<?php headerAdmin($data); ?>
-<?php require __DIR__.'/Basico/_modales.php'; ?>
+<?php
+/**
+ * Presupuesto > CDP > Ver: el movimiento (tarjetas, si el CDP tiene
+ * reversiones), sus datos a la izquierda y el resumen a la derecha; debajo,
+ * los rubros, el panel para agregar uno mientras se editan (_rubro.php) y las
+ * vigencias futuras, plegadas. Estilos: "Pantallas en paneles" y "Buscar y
+ * ver CDP" de css/style.css; datos y métodos:
+ * assets/js/Presupuesto/Procesos/Cdp/cdp_ver.js.
+ */
+headerAdmin($data);
+require __DIR__.'/Basico/_modales.php';
+?>
+<div class="pantalla-paneles">
     <input type="hidden" ref="vigencia" value="<?= htmlspecialchars((string) $data['vigencia'], ENT_QUOTES, 'UTF-8') ?>">
 
-    <div v-if="blnPuedeGuardar && objCdp.number" class="d-flex align-items-center" style="margin: 4px 0;">
+    <div v-if="objCdp.number" class="d-flex align-items-center barra-estado">
         <p class="nota-ayuda nota-ayuda--en-linea">
-            En este CDP puede modificar la fecha, quién solicita, el objeto y las vigencias futuras (botón Guardar).
-            <template v-if="objRubros">Con Editar rubros puede agregar o quitar rubros y cambiar sus valores, si el CDP se creó en CDP básico, está activo, no tiene reversiones ni RP y el saldo lo permite.</template>
-            <template v-if="objAnulacion">También puede anularlo con el botón Anular.</template>
+            <template v-if="blnPuedeGuardar">Puede modificar la fecha, quién solicita, el objeto y las vigencias futuras (botón Guardar).</template>
+            <template v-else>Solo puede consultar e imprimir el CDP.</template>
+            <template v-if="objAnulacion && objAnulacion.posible"> También puede anularlo con el botón Anular.</template>
         </p>
-        <estado-formulario modo="edicion" :cambios="hayCambios" style="flex-shrink: 0;"></estado-formulario>
-    </div>
-    <h2 class="titulos m-0">Certificado de disponibilidad presupuestal</h2>
-    <?php /* Only this part scrolls: the note and the title above stay in place. */ ?>
-    <div class="page-scroll-body">
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Número:</label>
-            <div class="d-flex align-items-center">
-                <button type="button" class="btn btn-sm btn-white me-1" title="Anterior" :disabled="intNumero <= 1" @click="ir(intNumero - 1)">&lt;</button>
-                <input type="text" class="text-center" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
-                <button type="button" class="btn btn-sm btn-white ms-1" title="Siguiente" :disabled="intNumero >= intUltimo" @click="ir(intNumero + 1)">&gt;</button>
-            </div>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Vigencia:</label>
-            <input type="text" class="text-center" :value="strVigencia" disabled>
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Movimiento:</label>
-            <select v-model="strMovimiento" @change="cambiarMovimiento()">
-                <option v-for="tipo in arrMovimientos" :key="tipo" :value="tipo">{{ nombresMovimiento[tipo] ?? tipo }}</option>
-            </select>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="objCdp.date" :disabled="!objCdp.number">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Estado:</label>
-            <span v-if="objCdp.statusName" :class="['badge', estados[objCdp.status] ?? 'badge-warning']">{{ objCdp.statusName }}</span>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Solicitud de CDP:</label>
-            <a v-if="objSolicitud" :href="objSolicitud.url" target="_blank" rel="noopener" title="Abrir la solicitud con la que se creó este CDP">Nº {{ objSolicitud.number }} de {{ objSolicitud.fiscalYear }}</a>
-            <span v-else-if="objCdp.number" style="font-style: italic;">Creado en CDP básico</span>
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Solicita<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="objCdp.requestedBy" :disabled="!objCdp.number">
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Objeto:</label>
-            <textarea class="form-textarea" rows="2" v-model="objCdp.purpose" :disabled="!objCdp.number"></textarea>
-        </div>
+        <estado-formulario v-if="blnPuedeGuardar" modo="edicion" :cambios="hayCambios"></estado-formulario>
     </div>
 
-    <div class="d-flex justify-between align-items-center mt-2">
-        <h2 class="titulos m-0">Detalle del CDP<span v-if="objCdp.lines.length">: {{ objCdp.lines.length }} {{ objCdp.lines.length == 1 ? 'línea' : 'líneas' }}</span></h2>
-        <div v-if="objRubros && objRubros.posible && !blnEditandoRubros" style="flex-shrink: 0;">
-            <button type="button" class="btn btn-sm btn-primary text-nowrap" title="Agregar o quitar rubros, o cambiar sus valores" @click="editarRubros()">Editar rubros</button>
-        </div>
-    </div>
-    <p v-if="objRubros && !objRubros.posible" class="ms-2 me-2 mt-1 mb-1" style="font-style: italic;">
-        {{ objRubros.motivo }}
-        <a v-if="objRubros.solicitud" :href="objRubros.solicitud" target="_blank" rel="noopener" style="font-style: normal;">Ver la solicitud</a>
-    </p>
-    <div class="table-responsive" style="height: auto;">
-        <table class="table fw-normal">
-            <thead>
-                <tr class="text-center">
-                    <th>Dependencia</th>
-                    <th>Medio de pago</th>
-                    <th>Vig. del gasto</th>
-                    <th>Proyecto</th>
-                    <th>Programático</th>
-                    <th>Cuenta CCPET</th>
-                    <th>Fuente</th>
-                    <th>CPC</th>
-                    <th v-if="blnEditandoRubros" class="text-nowrap" style="width: 1%;" title="Lo que le queda al rubro presupuestal con los cambios en pantalla">Saldo disponible</th>
-                    <th class="text-nowrap" style="width: 1%;">Valor</th>
-                    <th v-if="blnEditandoRubros" style="width: 1%;"></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="(linea, index) in objCdp.lines" :key="'l' + index" :style="blnEditandoRubros && linea.quitada ? 'text-decoration: line-through; opacity: 0.6;' : ''">
-                    <td>{{ linea.budgetSection }} - {{ linea.budgetSectionName }}</td>
-                    <td class="text-center">{{ linea.paymentMethod }}</td>
-                    <td>{{ linea.expenseValidity }} - {{ linea.expenseValidityName }}</td>
-                    <td>{{ linea.project }} - {{ linea.projectName }}</td>
-                    <td>{{ linea.program }} - {{ linea.programName }}</td>
-                    <td>{{ linea.account }} - {{ linea.accountName }}</td>
-                    <td>{{ linea.source }} - {{ linea.sourceName }}</td>
-                    <td>{{ linea.cpc }} - {{ linea.cpcName }}</td>
-                    <td v-if="blnEditandoRubros" class="text-right text-nowrap" :class="{ 'text-danger fw-bold': !linea.quitada && excedeSaldo(index) }">
-                        <span v-if="!linea.quitada">${{ $formatNumber(saldoRestante(index)) }}</span>
-                    </td>
-                    <td class="text-right text-nowrap">
-                        <input v-if="blnEditandoRubros && !linea.quitada" type="text" class="text-right" style="min-width: 8rem;" :value="conMiles(linea.nuevoValor)" inputmode="decimal" @input="escribirMonto($event, linea, 'nuevoValor')" @change="validarValorRubro(index)">
-                        <span v-else>${{ $formatNumber(linea.value) }}</span>
-                    </td>
-                    <td v-if="blnEditandoRubros" class="text-center">
-                        <button v-if="!linea.quitada" type="button" class="btn btn-sm btn-danger" title="Quitar el rubro" @click="linea.quitada = true">Quitar</button>
-                        <button v-else type="button" class="btn btn-sm btn-white text-nowrap" title="Conservar el rubro" @click="linea.quitada = false">Deshacer</button>
-                    </td>
-                </tr>
-                <tr v-for="(linea, index) in arrRubrosNuevos" :key="'n' + index">
-                    <td>{{ linea.budget_section }} - {{ linea.names.budget_section }}</td>
-                    <td class="text-center">{{ linea.payment_method }}</td>
-                    <td>{{ linea.names.expense_validity }}</td>
-                    <td>{{ linea.project }}<span v-if="linea.project"> - {{ linea.names.proyecto }}</span></td>
-                    <td>{{ linea.program }}<span v-if="linea.program"> - {{ linea.names.programatico }}</span></td>
-                    <td>{{ linea.account }} - {{ linea.names.cuenta }}</td>
-                    <td>{{ linea.source }} - {{ linea.names.fuente }}</td>
-                    <td>{{ linea.cpc }}</td>
-                    <td></td>
-                    <td class="text-right text-nowrap"><span class="badge badge-warning me-1">Nuevo</span>${{ $formatNumber(linea.value) }}</td>
-                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" title="Quitar el rubro nuevo" @click="arrRubrosNuevos.splice(index, 1)">Quitar</button></td>
-                </tr>
-                <tr v-if="!objCdp.lines.length && !arrRubrosNuevos.length">
-                    <td :colspan="blnEditandoRubros ? 11 : 9" class="text-center">{{ isLoading ? 'Cargando…' : 'El movimiento no tiene detalle.' }}</td>
-                </tr>
-                <tr class="fw-bold bg-gray">
-                    <td :colspan="blnEditandoRubros ? 9 : 8" class="text-right">{{ blnEditandoRubros ? 'Total con los cambios:' : 'Total:' }}</td>
-                    <td class="text-right text-nowrap">${{ $formatNumber(blnEditandoRubros ? totalRubros : objCdp.total) }}</td>
-                    <td v-if="blnEditandoRubros"></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <div v-if="blnEditandoRubros">
-<?php require __DIR__.'/_rubro.php'; ?>
-        <div class="d-flex justify-end mt-1" style="gap: 6px;">
-            <button type="button" class="btn btn-white text-nowrap" @click="cancelarRubros()">Cancelar</button>
-            <button type="button" class="btn btn-primary text-nowrap" @click="guardarRubros()">Guardar rubros</button>
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Son:</label>
-            <input type="text" :value="strLetras" disabled>
-        </div>
+    <div v-if="arrMovimientos.length > 1" class="opciones-tarjeta opciones-tarjeta--compacta" role="radiogroup" aria-label="Movimiento del CDP">
+        <button v-for="tipo in arrMovimientos" :key="tipo" type="button" role="radio" class="opciones-tarjeta__opcion" :title="'Movimiento ' + tipo"
+            :class="{ 'opciones-tarjeta__opcion--activa': strMovimiento == tipo }" :aria-checked="strMovimiento == tipo" @click="elegirMovimiento(tipo)"><strong>{{ nombresMovimiento[tipo] ?? tipo }}</strong></button>
     </div>
 
-    <?php /* Not a .dropdown-container: css/programas.js adds d-none to those on any click outside them, which v-show cannot undo. */ ?>
-    <div>
-        <button type="button" class="titulo-desplegable" :aria-expanded="blnMostrarFormularioVigencia ? 'true' : 'false'" :title="blnMostrarFormularioVigencia ? 'Ocultar las vigencias futuras' : 'Ver o agregar vigencias futuras'" @click="blnMostrarFormularioVigencia = !blnMostrarFormularioVigencia">
-            <span>
-                Vigencias futuras
-                <span class="badge" :class="arrVigenciasFuturas.length ? 'badge-success' : 'badge-warning'">{{ arrVigenciasFuturas.length }}</span>
-                <span v-if="!blnMostrarFormularioVigencia" class="titulo-desplegable__ayuda">clic para ver o agregar</span>
-            </span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="22" height="22"><path d="M480-360 280-560h400L480-360Z"/></svg>
-        </button>
-        <div v-show="blnMostrarFormularioVigencia" class="contenido-desplegable">
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-25">
-                <label class="form-label">Número del acuerdo:</label>
-                <input type="text" v-model="strNumeroAcuerdo" maxlength="30" :disabled="!objCdp.number">
+    <div class="paneles-formulario">
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>Certificado de disponibilidad</h2>
+                <div class="encabezado-acto">
+                    <span class="campo-navegacion">
+                        <button type="button" class="btn btn-primary btn-sm" title="CDP anterior" :disabled="intNumero <= 1" @click="ir(intNumero - 1)">&lt;</button>
+                        <input type="text" class="cdp-ver__numero" aria-label="Número del CDP" title="Escriba otro número para abrirlo" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
+                        <button type="button" class="btn btn-primary btn-sm" title="CDP siguiente" :disabled="intNumero >= intUltimo" @click="ir(intNumero + 1)">&gt;</button>
+                    </span>
+                    <span class="panel-formulario__etiqueta">Vigencia {{ strVigencia }}</span>
+                    <span v-if="objCdp.statusName" :class="['badge', estados[objCdp.status] ?? 'badge-warning']">{{ objCdp.statusName }}</span>
+                </div>
+            </header>
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="cdp-fecha">Fecha<span class="text-danger">*</span></label>
+                    <input id="cdp-fecha" type="date" v-model="objCdp.date" :disabled="!blnEditable">
+                </div>
+                <div class="form-control campo-doble">
+                    <label class="form-label" for="cdp-solicita">Solicita<span class="text-danger">*</span></label>
+                    <input id="cdp-solicita" type="text" v-model="objCdp.requestedBy" :disabled="!blnEditable">
+                </div>
+                <div class="form-control campo-ancho">
+                    <label class="form-label" for="cdp-objeto">Objeto</label>
+                    <textarea id="cdp-objeto" class="form-textarea" rows="4" v-model="objCdp.purpose" :disabled="!blnEditable"></textarea>
+                </div>
             </div>
-            <div class="form-control w-75">
-                <label class="form-label">Objeto del acuerdo:</label>
-                <input type="text" v-model="strObjetoAcuerdo" maxlength="500" :disabled="!objCdp.number">
+        </section>
+
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>Resumen</h2>
+                <span v-if="objCdp.number" class="panel-formulario__etiqueta">{{ nombresMovimiento[objCdp.movementType] ?? objCdp.movementType }}</span>
+            </header>
+            <div class="resumen-modificacion">
+                <div class="resumen-modificacion__cifra" :class="objCdp.movementType == '201' ? 'resumen-modificacion__cifra--completa' : 'resumen-modificacion__cifra--error'">
+                    <span>{{ objCdp.movementType == '201' ? 'Valor del CDP' : 'Valor reversado' }}</span>
+                    <strong :title="'$' + $formatNumber(objCdp.total)">${{ $formatNumber(objCdp.total) }}</strong>
+                </div>
+                <div v-if="blnEditandoRubros" class="resumen-modificacion__cifra">
+                    <span>Con los cambios</span>
+                    <strong :title="'$' + $formatNumber(totalRubros)">${{ $formatNumber(totalRubros) }}</strong>
+                </div>
+                <div v-if="arrVigenciasFuturas.length" class="resumen-modificacion__cifra">
+                    <span>Vigencias futuras</span>
+                    <strong :title="'$' + $formatNumber(totalVigenciasFuturas)">${{ $formatNumber(totalVigenciasFuturas) }}</strong>
+                </div>
             </div>
+            <dl v-if="objCdp.number" class="datos-rubro datos-rubro--fondo">
+                <div class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                <div><dt>Origen</dt>
+                    <dd v-if="objSolicitud"><a :href="objSolicitud.url" target="_blank" rel="noopener" title="Abrir la solicitud con la que se creó este CDP">Solicitud Nº {{ objSolicitud.number }} de {{ objSolicitud.fiscalYear }}</a></dd>
+                    <dd v-else>CDP básico</dd>
+                </div>
+                <div v-if="objCdp.user"><dt>Usuario</dt><dd :title="objCdp.user">{{ objCdp.user }}</dd></div>
+            </dl>
+        </section>
+    </div>
+
+    <section class="panel-formulario">
+        <header class="panel-formulario__encabezado">
+            <h2>Rubros <span class="panel-formulario__contador">{{ objCdp.lines.length + arrRubrosNuevos.length }}</span></h2>
+            <button v-if="objRubros && objRubros.posible && !blnEditandoRubros" type="button" class="btn btn-primary" title="Agregar o quitar rubros, o cambiar sus valores" @click="editarRubros()">Editar rubros</button>
+            <span v-else-if="blnEditandoRubros" class="panel-formulario__etiqueta">Editando rubros</span>
+        </header>
+        <p v-if="objRubros && !objRubros.posible" class="nota-ayuda cdp-ver__motivo">
+            {{ objRubros.motivo }}
+            <a v-if="objRubros.solicitud" :href="objRubros.solicitud" target="_blank" rel="noopener">Ver la solicitud</a>
+        </p>
+        <div v-if="!objCdp.lines.length && !arrRubrosNuevos.length" class="panel-formulario__vacio">
+            <strong>{{ isLoading ? 'Cargando…' : 'El movimiento no tiene rubros' }}</strong>
         </div>
-        <div>
-            <div class="d-flex flex-wrap">
-                <div class="form-control w-15">
-                    <label class="form-label">Vigencia<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-center" v-model="objVigenciaFutura.year" maxlength="4" inputmode="numeric" :disabled="!objCdp.number">
-                </div>
-                <div class="form-control w-30">
-                    <label class="form-label">Sector<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" v-model="objVigenciaFutura.sector" maxlength="100" :disabled="!objCdp.number">
-                </div>
-                <div class="form-control w-30">
-                    <label class="form-label">Fuente<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" v-model="objVigenciaFutura.source" maxlength="100" :disabled="!objCdp.number">
-                </div>
-            </div>
-            <div class="d-flex flex-wrap">
-                <div class="form-control w-65">
-                    <label class="form-label">Proyecto<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" v-model="objVigenciaFutura.project" maxlength="500" :disabled="!objCdp.number">
-                </div>
-                <div class="form-control w-25">
-                    <label class="form-label">Valor<span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="text-right" v-model="objVigenciaFutura.value" inputmode="decimal" :disabled="!objCdp.number" @input="objVigenciaFutura.value = soloDecimal(objVigenciaFutura.value)" @keyup.enter="agregarVigenciaFutura()">
-                </div>
-                <div class="form-control justify-end" style="width: auto;">
-                    <button type="button" class="btn btn-primary" :disabled="!objCdp.number" @click="agregarVigenciaFutura()">Agregar</button>
-                </div>
-            </div>
-        </div>
-        <div class="table-responsive" style="height: auto;">
-            <table class="table fw-normal">
+        <div v-else class="overflow-auto">
+            <table class="table fw-normal cdp-tabla rp-basico__tabla">
                 <thead>
-                    <tr class="text-center">
-                        <th style="width: 1%;">Vigencia</th>
-                        <th>Sector</th>
+                    <tr>
+                        <th>Rubro</th>
                         <th>Fuente</th>
-                        <th>Proyecto</th>
-                        <th class="text-nowrap" style="width: 1%;">Valor</th>
-                        <th style="width: 1%;"></th>
+                        <th>Dependencia</th>
+                        <th>Vig. del gasto</th>
+                        <th class="text-center">Medio</th>
+                        <th>CPC</th>
+                        <th v-if="blnEditandoRubros" class="text-right" title="Lo que le queda al rubro presupuestal con los cambios en pantalla">Saldo disponible</th>
+                        <th class="text-right">Valor</th>
+                        <th v-if="blnEditandoRubros"></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(linea, index) in arrVigenciasFuturas" :key="index">
-                        <td class="text-center">{{ linea.year }}</td>
-                        <td>{{ linea.sector }}</td>
-                        <td>{{ linea.source }}</td>
-                        <td>{{ linea.project }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                        <td class="text-center">
-                            <button type="button" class="btn btn-sm btn-danger" title="Quitar la vigencia futura" @click="eliminarVigenciaFutura(index)">Eliminar</button>
+                    <tr v-for="(linea, index) in objCdp.lines" :key="'l' + index" :class="{ 'cdp-ver__fila--quitada': blnEditandoRubros && linea.quitada }">
+                        <td>
+                            <div class="fw-bold text-nowrap">{{ linea.account }}</div>
+                            <div class="celda-secundaria">{{ linea.accountName }}</div>
+                            <div v-if="linea.project" class="celda-secundaria">Proyecto {{ linea.project }}<template v-if="linea.projectName"> - {{ linea.projectName }}</template></div>
+                            <div v-if="linea.program" class="celda-secundaria">Programático {{ linea.program }}<template v-if="linea.programName"> - {{ linea.programName }}</template></div>
+                        </td>
+                        <td>{{ linea.source }}<div class="celda-secundaria">{{ linea.sourceName }}</div></td>
+                        <td>{{ linea.budgetSection }}<div class="celda-secundaria">{{ linea.budgetSectionName }}</div></td>
+                        <td>{{ linea.expenseValidity }}<div class="celda-secundaria">{{ linea.expenseValidityName }}</div></td>
+                        <td class="text-center">{{ linea.paymentMethod }}</td>
+                        <td><template v-if="linea.cpc">{{ linea.cpc }}<div class="celda-secundaria">{{ linea.cpcName }}</div></template><span v-else class="celda-secundaria">No lleva</span></td>
+                        <td v-if="blnEditandoRubros" class="text-right text-nowrap" :class="{ 'text-danger fw-bold': !linea.quitada && excedeSaldo(index) }">
+                            <span v-if="!linea.quitada">${{ $formatNumber(saldoRestante(index)) }}</span>
+                        </td>
+                        <td class="text-right text-nowrap">
+                            <label v-if="blnEditandoRubros && !linea.quitada" class="campo-moneda">
+                                <span>$</span>
+                                <input type="text" :value="conMiles(linea.nuevoValor)" inputmode="decimal" :aria-label="'Valor de ' + linea.account" @input="escribirMonto($event, linea, 'nuevoValor')" @change="validarValorRubro(index)">
+                            </label>
+                            <span v-else>${{ $formatNumber(linea.value) }}</span>
+                        </td>
+                        <td v-if="blnEditandoRubros" class="text-center">
+                            <button v-if="!linea.quitada" type="button" class="btn btn-sm btn-danger" title="Quitar el rubro" @click="linea.quitada = true">Quitar</button>
+                            <button v-else type="button" class="btn btn-sm btn-white text-nowrap" title="Conservar el rubro" @click="linea.quitada = false">Deshacer</button>
                         </td>
                     </tr>
-                    <tr v-if="!arrVigenciasFuturas.length">
-                        <td colspan="6" class="text-center">El CDP no tiene vigencias futuras.</td>
+                    <tr v-for="(linea, index) in arrRubrosNuevos" :key="'n' + index" class="cdp-ver__fila--nueva">
+                        <td>
+                            <div class="fw-bold text-nowrap">{{ linea.account }} <span class="badge badge-success">Nuevo</span></div>
+                            <div class="celda-secundaria">{{ linea.names.cuenta }}</div>
+                            <div v-if="linea.project" class="celda-secundaria">Proyecto {{ linea.project }} - {{ linea.names.proyecto }}</div>
+                            <div v-if="linea.program" class="celda-secundaria">Programático {{ linea.program }} - {{ linea.names.programatico }}</div>
+                        </td>
+                        <td>{{ linea.source }}<div class="celda-secundaria">{{ linea.names.fuente }}</div></td>
+                        <td>{{ linea.budget_section }}<div class="celda-secundaria">{{ linea.names.budget_section }}</div></td>
+                        <td>{{ linea.names.expense_validity }}</td>
+                        <td class="text-center">{{ linea.payment_method }}</td>
+                        <td><template v-if="linea.cpc">{{ linea.cpc }}</template><span v-else class="celda-secundaria">No lleva</span></td>
+                        <td></td>
+                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                        <td class="text-center"><button type="button" class="btn btn-sm btn-danger" title="Quitar el rubro nuevo" @click="arrRubrosNuevos.splice(index, 1)">Quitar</button></td>
                     </tr>
                 </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td :colspan="blnEditandoRubros ? 7 : 6" class="text-right">{{ blnEditandoRubros ? 'Total con los cambios' : 'Total' }}</td>
+                        <td class="text-right text-nowrap">${{ $formatNumber(blnEditandoRubros ? totalRubros : objCdp.total) }}</td>
+                        <td v-if="blnEditandoRubros"></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
+        <div v-if="blnEditandoRubros" class="panel-formulario__pie">
+            <span class="celda-secundaria">Los cambios se aplican al guardar los rubros.</span>
+            <div class="d-flex gap-1">
+                <button type="button" class="btn btn-white" @click="cancelarRubros()">Cancelar</button>
+                <button type="button" class="btn btn-primary" @click="guardarRubros()">Guardar rubros</button>
+            </div>
         </div>
+    </section>
+
+    <div v-if="blnEditandoRubros" class="cdp-ver__agregar">
+<?php require __DIR__.'/_rubro.php'; ?>
     </div>
-    </div>
+
+    <section v-if="objCdp.number" class="panel-formulario">
+        <header class="panel-formulario__encabezado">
+            <h2>Vigencias futuras <span class="panel-formulario__contador">{{ arrVigenciasFuturas.length }}</span></h2>
+            <span v-if="strNumeroAcuerdo" class="panel-formulario__etiqueta">Acuerdo {{ strNumeroAcuerdo }}</span>
+        </header>
+        <div v-show="blnMostrarFormularioVigencia" class="cdp-ver__vigencias">
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="cdp-acuerdo">Número del acuerdo</label>
+                    <input id="cdp-acuerdo" type="text" v-model="strNumeroAcuerdo" maxlength="30" :disabled="!blnEditable">
+                </div>
+                <div class="form-control campo-doble">
+                    <label class="form-label" for="cdp-acuerdo-objeto">Objeto del acuerdo</label>
+                    <input id="cdp-acuerdo-objeto" type="text" v-model="strObjetoAcuerdo" maxlength="500" :disabled="!blnEditable">
+                </div>
+            </div>
+            <template v-if="blnEditable">
+                <p class="panel-formulario__paso panel-formulario__paso--simple">Agregar una vigencia</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control">
+                        <label class="form-label" for="futura-vigencia">Vigencia<span class="text-danger">*</span></label>
+                        <input id="futura-vigencia" type="text" v-model="objVigenciaFutura.year" maxlength="4" inputmode="numeric" placeholder="Año">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="futura-sector">Sector<span class="text-danger">*</span></label>
+                        <input id="futura-sector" type="text" v-model="objVigenciaFutura.sector" maxlength="100">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="futura-fuente">Fuente<span class="text-danger">*</span></label>
+                        <input id="futura-fuente" type="text" v-model="objVigenciaFutura.source" maxlength="100">
+                    </div>
+                    <div class="form-control campo-doble">
+                        <label class="form-label" for="futura-proyecto">Proyecto<span class="text-danger">*</span></label>
+                        <input id="futura-proyecto" type="text" v-model="objVigenciaFutura.project" maxlength="500">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="futura-valor">Valor<span class="text-danger">*</span></label>
+                        <div class="campo-con-boton">
+                            <input id="futura-valor" type="text" class="text-right" v-model="objVigenciaFutura.value" inputmode="decimal" placeholder="0.00" @input="objVigenciaFutura.value = soloDecimal(objVigenciaFutura.value)" @keyup.enter="agregarVigenciaFutura()">
+                            <button type="button" class="btn btn-primary" @click="agregarVigenciaFutura()">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            <div v-if="!arrVigenciasFuturas.length" class="panel-formulario__vacio"><strong>El CDP no tiene vigencias futuras</strong></div>
+            <div v-else class="overflow-auto">
+                <table class="table fw-normal cdp-tabla">
+                    <thead>
+                        <tr>
+                            <th class="text-center">Vigencia</th>
+                            <th>Sector</th>
+                            <th>Fuente</th>
+                            <th>Proyecto</th>
+                            <th class="text-right">Valor</th>
+                            <th v-if="blnEditable"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(linea, index) in arrVigenciasFuturas" :key="index">
+                            <td class="text-center">{{ linea.year }}</td>
+                            <td>{{ linea.sector }}</td>
+                            <td>{{ linea.source }}</td>
+                            <td>{{ linea.project }}</td>
+                            <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                            <td v-if="blnEditable" class="text-center"><button type="button" class="btn btn-sm btn-danger" title="Quitar la vigencia futura" @click="eliminarVigenciaFutura(index)">Eliminar</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <button type="button" class="panel-formulario__plegar cdp-ver__plegar" :aria-expanded="blnMostrarFormularioVigencia ? 'true' : 'false'" @click="blnMostrarFormularioVigencia = !blnMostrarFormularioVigencia">
+            {{ blnMostrarFormularioVigencia ? 'Ocultar vigencias futuras' : (blnEditable ? 'Ver o agregar vigencias futuras' : 'Ver vigencias futuras') }}
+            <svg class="panel-formulario__flecha" :class="{ 'panel-formulario__flecha--abierta': blnMostrarFormularioVigencia }" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+    </section>
+</div>
 <?php footerAdmin($data); ?>

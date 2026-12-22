@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Modificaciones;
 
+use Closure;
 use Modules\Presupuesto\SolicitudCdp\RubroInversionQuery;
 use Modules\Presupuesto\SolicitudCdp\SaldoSolicitudQuery;
 
@@ -31,6 +32,10 @@ use Modules\Presupuesto\SolicitudCdp\SaldoSolicitudQuery;
  *   en inversión, por sector, programa y producto (FiltrosRubro), como el
  *   buscador de rubros de la solicitud de CDP; la legacy solo buscaba por
  *   texto.
+ *
+ * El CDP básico usa el mismo buscador con su propio saldo (el disponible
+ * para CDP, BusquedaRubroCdp), y la solicitud de CDP con el suyo
+ * (BusquedaRubroSolicitud): por eso el saldo se puede dar como función.
  */
 final readonly class BusquedaRubroQuery
 {
@@ -43,10 +48,14 @@ final readonly class BusquedaRubroQuery
     /** El comienzo de la cuenta de cada tipo de gasto. */
     public const array PREFIJOS_GASTO = ['1' => '2.1', '2' => '2.2', '4' => '2.4'];
 
+    /**
+     * @param  (Closure(LineaModificacion, string): float)|null  $saldo  el saldo de cada fila; sin él, el de la modificación (SaldoRubroModificacion)
+     */
     public function __construct(
         private SeccionRed $seccion,
         private CatalogoRubros $catalogo,
         private string $vigencia,
+        private ?Closure $saldo = null,
     ) {
     }
 
@@ -76,7 +85,7 @@ final readonly class BusquedaRubroQuery
             $filas = array_slice($filas, ($pagina - 1) * $porPagina, $porPagina);
         }
 
-        $saldo = new SaldoRubroModificacion($db);
+        $saldo = $this->saldo ?? (new SaldoRubroModificacion($db))->saldo(...);
         $resultado = [];
         foreach ($filas as $fila) {
             $linea = $this->linea($clase, $fila);
@@ -87,7 +96,7 @@ final readonly class BusquedaRubroQuery
                 'nombre' => (string) $fila->nombre,
                 'nombre_dependencia' => (string) ($fila->nombre_dependencia ?? '') !== '' ? (string) $fila->nombre_dependencia : $descrita->nombre('nombre_dependencia'),
                 'nombre_vigencia' => (string) ($fila->nombre_vigencia ?? '') !== '' ? (string) $fila->nombre_vigencia : $descrita->nombre('nombre_vigencia'),
-                'saldo' => $saldo->saldo($linea, $this->vigencia),
+                'saldo' => $saldo($linea, $this->vigencia),
             ];
         }
 
@@ -244,7 +253,8 @@ final readonly class BusquedaRubroQuery
     }
 
     /**
-     * Los filtros de dependencia, vigencia del gasto y medio de pago y, si se
+     * Los filtros de dependencia, vigencia del gasto, medio de pago y
+     * comienzo de la cuenta y, si se
      * escribió un rubro, solo las cuentas con que empieza (la comparación
      * exacta se hace después con CatalogoRubros::coincideCon()).
      *
@@ -259,6 +269,10 @@ final readonly class BusquedaRubroQuery
                 $sql .= " AND {$columna} = ?";
                 $parametros[] = $valor;
             }
+        }
+        if ($filtros->cuenta !== '') {
+            $sql .= ' AND det.cuenta LIKE ?';
+            $parametros[] = $filtros->cuenta.'%';
         }
         if ($rubro !== '') {
             $sql .= ' AND INSTR(?, det.cuenta) = 1';

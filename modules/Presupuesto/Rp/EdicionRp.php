@@ -7,8 +7,9 @@ namespace Modules\Presupuesto\Rp;
 use Modules\Presupuesto\Cdp\CdpBasico;
 
 /**
- * What the RP screen saves of a movement: its date, contract, supervisor,
- * purpose and third party, and the RP's bank account.
+ * What the RP screen saves of a movement: its date, contract, purpose
+ * and third party, and the RP's bank account. The supervisor is the contract
+ * registration's (see RpRepository) and is not edited here.
  */
 final readonly class EdicionRp
 {
@@ -23,7 +24,6 @@ final readonly class EdicionRp
         public string $movementType,
         public string $date,
         public string $contract,
-        public string $supervisor,
         public string $purpose,
         public string $thirdParty,
         public string $bankAccount,
@@ -32,7 +32,7 @@ final readonly class EdicionRp
 
     /**
      * @param  array<string, mixed>  $input  fiscal_year, rp, movement_type, date (d/m/Y), contract,
-     *                                       supervisor, purpose, third_party and bank_account
+     *                                       purpose, third_party and bank_account
      *
      * @throws InvalidRpBasico
      */
@@ -56,7 +56,6 @@ final readonly class EdicionRp
             $movementType,
             $date,
             $text('contract'),
-            $text('supervisor'),
             is_scalar($input['purpose'] ?? null) ? (string) $input['purpose'] : '',
             $text('third_party'),
             $text('bank_account'),

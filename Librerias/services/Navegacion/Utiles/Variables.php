@@ -3965,7 +3965,6 @@
 								"orden"=>1,
 								"estado"=>1,
 								"ruta"=>"presupuesto/reportes/otros/consolidado-cdp",
-								/* "ruta"=>"ccpet-informe-consolidado-cdp", */
 							],
 							[
 								"llave"=>"opciones.legacy.371",
@@ -3974,7 +3973,6 @@
 								"orden"=>2,
 								"estado"=>1,
 								"ruta"=>"presupuesto/reportes/otros/consolidado-rp",
-								//"ruta"=>"ccpet-informe-consolidado-rp",
 							],
 							[
 								"llave"=>"opciones.legacy.372",

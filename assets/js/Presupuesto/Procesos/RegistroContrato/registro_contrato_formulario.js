@@ -143,6 +143,40 @@ const app = {
         hayCambios() {
             return !this.blnBloqueado && (huella(this.objForm) !== this.strGuardado || this.intNuevosArchivos > 0);
         },
+        /** La lista que se guarda: los artículos si ingresa al almacén, si no los items. */
+        listaItems() {
+            return this.objForm.goesToWarehouse === "S" ? this.objForm.articles : this.objForm.items;
+        },
+        /** Lo que hace falta para guardar (RegistroContratoForm::check()); el servidor lo vuelve a revisar. */
+        requisitos() {
+            const f = this.objForm;
+            const conTexto = (valor) => String(valor ?? "").trim() !== "";
+            const lista = [
+                { nombre: "CDP", listo: Number(f.cdp) > 0 },
+                { nombre: "Fecha de registro", listo: conTexto(f.date) },
+            ];
+            if (f.isAddition) {
+                lista.push({ nombre: "Registro principal de la adición", listo: Number(f.principalId) > 0 });
+            }
+            if (Number(f.documentType) !== 2 && !f.isReserve) {
+                lista.push({ nombre: "Número de contrato", listo: conTexto(f.contractNumber) }, { nombre: "Código SECOP", listo: conTexto(f.secopCode) });
+            }
+            lista.push({ nombre: "Objeto", listo: conTexto(f.purpose) }, { nombre: "Tercero", listo: conTexto(f.thirdParty) });
+            return lista;
+        },
+        /** Los campos con (*) que están vacíos y que el servidor no exige. */
+        strSinLlenar() {
+            const f = this.objForm;
+            const vacios = [
+                [f.documentType == 2 && !String(f.actNumber ?? "").trim(), "número del acto"],
+                [f.documentType == 2 && !f.actDate, "fecha del acto"],
+                [!f.bankAccount, "cuenta bancaria"],
+                [!(Number(f.value) > 0), "valor"],
+                [!(Number(f.months) > 0 || Number(f.days) > 0), "duración"],
+                [!String(f.paymentTerms ?? "").trim(), "forma de pago"],
+            ];
+            return vacios.filter(([vacio]) => vacio).map(([, nombre]) => nombre).join(", ");
+        },
         tituloModal() {
             return {
                 cdp: "Buscar certificados de disponibilidad presupuestal (CDP)",
@@ -176,6 +210,12 @@ const app = {
     methods: {
         botones,
         fechaDmy,
+
+        /** " (n)" con los documentos de la etapa que ya tienen archivo guardado; nada si no hay. */
+        contarAnexos(etapa) {
+            const cuantos = this.arrDocumentos.filter((d) => d.stage === etapa && this.objArchivos[d.key]?.length).length;
+            return cuantos ? " (" + cuantos + ")" : "";
+        },
 
         marcarGuardado() {
             this.strGuardado = huella(this.objForm);

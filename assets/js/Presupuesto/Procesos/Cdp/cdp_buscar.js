@@ -97,10 +97,25 @@ const app = {
             this.intPaginas = objData.paginas;
         },
 
-        ver(cdp) {
-            window.location.href = urlBase + "ver/" + cdp.number + "?vigencia=" + cdp.fiscalYear;
+        /** Filtra por un estado; vacío, todos. */
+        elegirEstado(estado) {
+            this.strEstado = estado;
+            this.buscar();
         },
 
+        /** La dirección del ver de un CDP. */
+        enlace(cdp) {
+            return urlBase + "ver/" + cdp.number + "?vigencia=" + cdp.fiscalYear;
+        },
+
+        ver(cdp) {
+            window.location.href = this.enlace(cdp);
+        },
+
+        /** Qué parte del valor del CDP queda sin usar, de 0 a 100. */
+        porcentajeSaldo(cdp) {
+            return Math.round(Math.min(100, Math.max(0, (Number(cdp.balance) / Number(cdp.value)) * 100)));
+        },
 
         /** Posts the fields to a page that answers with a file, in a new tab. */
         enviar(url, campos) {

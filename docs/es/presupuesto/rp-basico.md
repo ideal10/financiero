@@ -16,30 +16,36 @@ saldo del RP se calcula exactamente igual que antes (ver
 ## Qué hace
 
 Ruta: `/presupuesto/procesos/registro-presupuestal/basico/crear`, desde el
-menú **Registro presupuestal › Básico**. El tipo de movimiento elige el
-formulario; los tres se ofrecen a todos los usuarios, como antes:
+menú **Registro presupuestal › Básico**. El tipo de movimiento se escoge en tres
+tarjetas y cambia el formulario; se ofrecen a todos los usuarios, como antes. A la
+derecha, el **Resumen** muestra el valor, lo que queda en el CDP o en el RP y una
+lista de lo que falta para guardar:
 
 - **201 · Crear documento movimiento.** De dónde sale el CDP depende de
   `configbasica.version`:
-  - **versión 2 (registro de contrato, el caso de Cubarral):** con doble clic
-    en **Reg. contrato** se escoge un contrato registrado; trae el CDP, el
-    número de contrato, el tercero y su cuenta bancaria (si es del tercero);
-  - **otra versión (CDP directo):** con doble clic en **Número CDP** se escoge
-    un CDP con saldo, o se escribe su número.
+  - **versión 2 (registro de contrato, el caso de Cubarral):** con un clic
+    en **Contrato registrado** se escoge un contrato registrado; trae el CDP, el
+    número de contrato, el tercero y su cuenta bancaria (si es del tercero).
+    La pantalla muestra el **valor del contrato registrado** y cuánto se aparta
+    el RP de él. Si son diferentes, al guardar sale una alerta con los dos
+    valores: el usuario tiene que marcar que la leyó y desea continuar;
+  - **otra versión (CDP directo):** con **Buscar** se escoge un CDP con
+    saldo, o se escribe su número.
 
   La pantalla muestra la fecha y quién solicita el CDP, su objeto (editable) y
   sus cuentas con el **saldo en la fecha del RP**. El valor de cada cuenta
-  empieza en todo su saldo y se puede bajar. Si después se cambia la fecha, los
+  empieza en todo su saldo y se puede bajar; **Registrar todo el saldo** y **Poner en
+  cero** cambian todas a la vez. Si después se cambia la fecha, los
   saldos se recalculan y el valor escrito en cada cuenta (con su reparto de CPC)
   y el objeto se conservan mientras el nuevo saldo alcance; si no alcanza, la
-  cuenta vuelve a su saldo y la pantalla avisa cuáles se ajustaron. Se escoge el tercero (doble clic
-  para buscarlo) y su cuenta bancaria. Si el tercero tiene comisiones (viáticos)
+  cuenta vuelve a su saldo y la pantalla avisa cuáles se ajustaron. Se escoge el tercero (se escribe
+  su documento o se busca) y su cuenta bancaria. Si el tercero tiene comisiones (viáticos)
   sin legalizar, la pantalla avisa pero deja guardar, como antes. Si una cuenta
   del CDP no tiene CPC y su cuenta CCPET lo exige, **Agregar CPC** reparte su
-  valor entre códigos CPC; cada código queda como una línea del RP. La casilla
-  **Nómina** se marca sola cuando el CDP tiene nómina aprobada.
-- **401 · Reversar documento total.** Se escoge la fecha y el RP (doble clic
-  para ver los RP del año con saldo). Se reversa todo el saldo de cada cuenta.
+  valor entre códigos CPC; cada código queda como una línea del RP. Cuando el CDP
+  tiene nómina aprobada, sus datos lo dicen: el RP queda ligado a ella.
+- **401 · Reversar documento total.** Se escoge la fecha y el RP (se escribe
+  o se busca entre los del año con saldo). Se reversa todo el saldo de cada cuenta.
 - **402 · Reversar documento parcial.** Igual, pero el valor a reversar de cada
   cuenta se escribe. Cambiar la fecha dentro del mismo año conserva el RP y los
   valores escritos que quepan en el saldo; cambiarla a otro año limpia la
@@ -65,6 +71,10 @@ como antes; las consultas piden `r`.
   Puede ser de otro CDP o de otro año, y el número de contrato se puede
   repetir: una adición a un contrato trae su propio CDP, y un contrato con
   vigencias futuras se registró en un año anterior;
+- si el RP viene de un registro de contrato y su valor no es el del registro, solo
+  se guarda con la diferencia aceptada; si el valor del registro cambió después de
+  escogerlo, hay que volver a escogerlo. El consecutivo del registro empieza de
+  nuevo cada año: se compara con el del año del RP y, si no hay, con el más reciente;
 - las cuentas se leen del CDP en el servidor. El valor de cada una no puede
   pasar de su saldo en el CDP a la fecha del RP (`SaldoCdpQuery`, el mismo del
   CDP básico);
@@ -84,7 +94,7 @@ como antes; las consultas piden `r`.
 | `ccpetrp_banco` | la cuenta bancaria del tercero |
 | `ccp_registro_contrato` | el registro de contrato pasa a estado `A` |
 | `hum_nom_cdp_rp` | si el CDP tiene nómina, sus filas apuntan al RP nuevo |
-| `ccpet_auditoria` (función `Rp`), `auditoria` | "Crear" del RP |
+| `ccpet_auditoria` (función `Rp`), `auditoria` | "Crear" del RP y, si se aceptó una diferencia con el contrato, otra entrada: "Aceptar diferencia con el contrato" en la primera y la función "Registro presupuestal - diferencia con el contrato aceptada" en la segunda, con el registro, los dos valores, la diferencia y la decisión |
 
 **Reversar** (`RpBasicoRecorder::reverse()`):
 
@@ -133,7 +143,7 @@ reversar piden el permiso `w`; el resto, `r`. Las fechas van en d/m/Y.
 | `cpc` | `account`, `keyword` | códigos CPC de la familia de la cuenta |
 | `rps` | `date` | RP del año con saldo |
 | `rp` | `date`, `rp` | el RP con sus líneas y el saldo de cada una |
-| `guardar` | `date`, `cdp`, `contract`, `third_party`, `bank_account`, `purpose`, `contract_registration`, `lines` (JSON `{id línea CDP: {value, cpcs: {código: valor}}}`) | número del RP |
+| `guardar` | `date`, `cdp`, `contract`, `third_party`, `bank_account`, `purpose`, `contract_registration`, `contract_value` (el valor del registro que vio el usuario), `difference_accepted` (`1` si aceptó la diferencia), `lines` (JSON `{id línea CDP: {value, cpcs: {código: valor}}}`) | número del RP |
 | `reversar` | `movement_type` (401/402), `date`, `rp`, `description`, `values` (JSON `{id línea RP: valor}`, solo 402) | número del RP |
 
 ## Enlaces viejos
@@ -271,11 +281,17 @@ cuáles corregir.
 14. **Una orden de pago de comisión con valor 0 no cuenta como pendiente.** En
     el legacy la división por cero hacía fallar el aviso, y el RP no se
     guardaba.
-15. **Aviso de cambios sin guardar.** Una etiqueta junto al tipo de
-    movimiento dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+15. **Aviso de cambios sin guardar.** Una etiqueta arriba a la
+    derecha dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
     cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
     confirmar antes de salir de la página (cerrar, recargar, el menú o los
     botones Nuevo, Buscar y Atrás). El legacy no avisaba.
+16. **Alerta si el RP no vale lo mismo que el contrato registrado.** El legacy no
+    los comparaba. No impide guardar (un contrato puede tener varios RP), pero
+    pide aceptarlo y lo deja en la auditoría
+    (`test_an_rp_with_another_value_than_its_contract_registration_needs_the_user_to_accept_it`,
+    `test_the_accepted_difference_has_its_own_audit_entry_with_both_values`,
+    `test_an_acceptance_over_a_contract_value_that_changed_is_refused`).
 
 ## Pendiente: saldo del CDP con reparto de CPC
 

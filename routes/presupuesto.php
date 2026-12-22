@@ -32,6 +32,9 @@ use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosGeneral
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosCpcController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosGeneralController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionInversionController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ReporteFuentesController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ReportePacController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ValorRpRubrosController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
@@ -67,6 +70,7 @@ Route::post('presupuesto/procesos/cdp/basico/nombre', [CdpBasicoController::clas
 Route::post('presupuesto/procesos/cdp/basico/listado', [CdpBasicoController::class, 'getListado']);
 Route::post('presupuesto/procesos/cdp/basico/cpc', [CdpBasicoController::class, 'getCpc']);
 Route::post('presupuesto/procesos/cdp/basico/saldo-rubro', [CdpBasicoController::class, 'getSaldoRubro']);
+Route::post('presupuesto/procesos/cdp/basico/rubros', [CdpBasicoController::class, 'getRubros']);
 Route::post('presupuesto/procesos/cdp/basico/cdps-reversibles', [CdpBasicoController::class, 'getCdpsReversibles']);
 Route::post('presupuesto/procesos/cdp/basico/cdp', [CdpBasicoController::class, 'getCdp']);
 Route::post('presupuesto/procesos/cdp/basico/guardar', [CdpBasicoController::class, 'guardar']);
@@ -110,7 +114,6 @@ Route::post('presupuesto/procesos/registro-presupuestal/anular', [RpController::
 // Ver RP
 Route::get('presupuesto/procesos/registro-presupuestal/ver/{consecutivo}', [RpController::class, 'ver']);
 Route::post('presupuesto/procesos/registro-presupuestal/datos', [RpController::class, 'getDatos']);
-Route::post('presupuesto/procesos/registro-presupuestal/supervisores', [RpController::class, 'getSupervisores']);
 Route::post('presupuesto/procesos/registro-presupuestal/guardar', [RpController::class, 'guardar']);
 
 // Solicitud de CDP
@@ -121,9 +124,7 @@ Route::post('presupuesto/procesos/solicitud-cdp/datos-iniciales', [SolicitudCdpC
 Route::post('presupuesto/procesos/solicitud-cdp/tipos-gasto', [SolicitudCdpController::class, 'getTiposGasto']);
 Route::post('presupuesto/procesos/solicitud-cdp/cuentas', [SolicitudCdpController::class, 'getCuentas']);
 Route::post('presupuesto/procesos/solicitud-cdp/cpc', [SolicitudCdpController::class, 'getCpc']);
-Route::post('presupuesto/procesos/solicitud-cdp/fuentes', [SolicitudCdpController::class, 'getFuentes']);
-Route::post('presupuesto/procesos/solicitud-cdp/saldo', [SolicitudCdpController::class, 'getSaldo']);
-Route::post('presupuesto/procesos/solicitud-cdp/rubros-inversion', [SolicitudCdpController::class, 'getRubrosInversion']);
+Route::post('presupuesto/procesos/solicitud-cdp/rubros', [SolicitudCdpController::class, 'getRubros']);
 Route::post('presupuesto/procesos/solicitud-cdp/guardar', [SolicitudCdpController::class, 'guardar']);
 Route::post('presupuesto/procesos/solicitud-cdp/busqueda', [SolicitudCdpController::class, 'getBusqueda']);
 Route::post('presupuesto/procesos/solicitud-cdp/excel', [SolicitudCdpController::class, 'excel']);
@@ -345,10 +346,38 @@ Route::post('presupuesto/reportes/auxiliar/comprobantes/datos', [AuxiliarComprob
 Route::get('presupuesto/reportes/auxiliar/comprobantes/pdf', [AuxiliarComprobantesController::class, 'pdf']);
 Route::get('presupuesto/reportes/auxiliar/comprobantes/excel', [AuxiliarComprobantesController::class, 'excel']);
 
+// Reporte PAC; la URL legacy (la opción del menú) redirige
+Route::redirect('ccp-reportepac', 'presupuesto/reportes/ejecuciones/pac');
+Route::get('presupuesto/reportes/ejecuciones/pac', [ReportePacController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/pac/opciones', [ReportePacController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/pac/datos', [ReportePacController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/pac/pdf', [ReportePacController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/pac/excel', [ReportePacController::class, 'excel']);
+
+// Reporte por fuente de recursos; la URL legacy (la opción del menú) redirige
+Route::redirect('ccp-reporteFuentesRecursos', 'presupuesto/reportes/ejecuciones/fuentes');
+Route::get('presupuesto/reportes/ejecuciones/fuentes', [ReporteFuentesController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/fuentes/opciones', [ReporteFuentesController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/fuentes/datos', [ReporteFuentesController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/fuentes/pdf', [ReporteFuentesController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/fuentes/excel', [ReporteFuentesController::class, 'excel']);
+
+// Valor de RP por rubros; la URL legacy (la opción del menú) redirige
+Route::redirect('ccp-saldoscuentasejecucion', 'presupuesto/reportes/ejecuciones/valor-rp-rubros');
+Route::get('presupuesto/reportes/ejecuciones/valor-rp-rubros', [ValorRpRubrosController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/valor-rp-rubros/datos', [ValorRpRubrosController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/valor-rp-rubros/excel', [ValorRpRubrosController::class, 'excel']);
+
 //Otros reportes
-Route::any('presupuesto/reportes/otros/consolidado-rp', [ConsolidadoRpController::class, 'reporte']);
-Route::any('presupuesto/reportes/otros/consolidado-cdp', [ConsolidadoCdpController::class, 'reporte']);
-Route::any('presupuesto/reportes/otros/consolidado-rp-excel', [ConsolidadoRpController::class, 'excel']);
-Route::any('presupuesto/reportes/otros/consolidado-cdp-excel', [ConsolidadoCdpController::class, 'excel']);
+Route::get('presupuesto/reportes/otros/consolidado-rp', [ConsolidadoRpController::class, 'reporte']);
+Route::post('presupuesto/reportes/otros/consolidado-rp/opciones', [ConsolidadoRpController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/otros/consolidado-rp/datos', [ConsolidadoRpController::class, 'getDatos']);
+Route::get('presupuesto/reportes/otros/consolidado-rp/pdf', [ConsolidadoRpController::class, 'pdf']);
+Route::get('presupuesto/reportes/otros/consolidado-rp/excel', [ConsolidadoRpController::class, 'excel']);
+Route::get('presupuesto/reportes/otros/consolidado-cdp', [ConsolidadoCdpController::class, 'reporte']);
+Route::post('presupuesto/reportes/otros/consolidado-cdp/opciones', [ConsolidadoCdpController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/otros/consolidado-cdp/datos', [ConsolidadoCdpController::class, 'getDatos']);
+Route::get('presupuesto/reportes/otros/consolidado-cdp/pdf', [ConsolidadoCdpController::class, 'pdf']);
+Route::get('presupuesto/reportes/otros/consolidado-cdp/excel', [ConsolidadoCdpController::class, 'excel']);
 
 //comparar Nomina - CDP - RP - Egresos

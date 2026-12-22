@@ -98,10 +98,20 @@ const app = {
             this.intPaginas = objData.paginas;
         },
 
-        ver(rp) {
-            window.location.href = urlBase + "ver/" + rp.number + "?vigencia=" + rp.fiscalYear;
+        /** Filtra por un estado; vacío, todos. */
+        elegirEstado(estado) {
+            this.strEstado = estado;
+            this.buscar();
         },
 
+        /** La dirección del ver de un RP. */
+        enlace(rp) {
+            return urlBase + "ver/" + rp.number + "?vigencia=" + rp.fiscalYear;
+        },
+
+        ver(rp) {
+            window.location.href = this.enlace(rp);
+        },
 
         /** Posts the fields to a page that answers with a file, in a new tab. */
         enviar(url, campos) {

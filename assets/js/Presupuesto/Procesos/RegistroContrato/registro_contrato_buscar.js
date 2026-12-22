@@ -33,11 +33,6 @@ const app = {
             pausa: null,
         };
     },
-    computed: {
-        hayAdiciones() {
-            return this.strEsAdicion === "1" || this.arrResultados.some((registro) => registro.principalNumber !== "");
-        },
-    },
     mounted() {
         this.buscar();
     },
@@ -79,8 +74,17 @@ const app = {
             this.blnPuedeAnular = Boolean(objData.puede_anular);
         },
 
+        elegirAdicion(valor) {
+            this.strEsAdicion = valor;
+            this.buscar();
+        },
+
+        enlace(registro) {
+            return urlBase + "editar/" + registro.id;
+        },
+
         abrir(registro) {
-            window.location.href = urlBase + "editar/" + registro.id;
+            window.location.href = this.enlace(registro);
         },
 
         async anular(registro) {

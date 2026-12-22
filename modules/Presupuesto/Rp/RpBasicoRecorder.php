@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Rp;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
 use Illuminate\Database\Connection;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
@@ -47,6 +48,9 @@ use Modules\Presupuesto\Cdp\SaldoCdpQuery;
  *   and a contract with future-year funds was registered in an earlier year;
  * - a CPC is required for every origin (the legacy page asked for it only
  *   with a contract registration), and the split must add up to the line;
+ * - an RP whose value is not its contract registration's is only saved
+ *   when the user accepted the difference, and the decision gets its own
+ *   audit entry (the legacy page did not compare them);
  * - lines registering or reversing 0 are not written;
  * - a total reversal (401) takes every line's whole balance and a partial
  *   one (402) the values the user writes (the legacy page reversed the
@@ -59,6 +63,9 @@ final readonly class RpBasicoRecorder
 {
     /** An account that never takes a CPC, whatever its programming says (verificarCpc). */
     private const string ACCOUNT_WITHOUT_CPC = '2.1.1.01.01.001.10';
+
+    /** Lo que se agrega al nombre de la opción en la entrada de la diferencia aceptada. */
+    private const string ACCEPTED_DIFFERENCE = ' - diferencia con el contrato aceptada';
 
     public function __construct(
         private Connection $db,
@@ -96,13 +103,15 @@ final readonly class RpBasicoRecorder
                 throw new InvalidRpBasico('El cdp no tiene saldo. Este cdp no existe o no tiene saldo.');
             }
             $this->assertThirdParty($rp);
-            $this->assertContractRegistration($rp);
+            $registration = $this->contractRegistration($rp);
 
             $rows = $this->rows($rp, $fiscalYear);
             $total = round(array_sum(array_column($rows, 'valor')), 2);
             if ($total <= 0) {
                 throw new InvalidRpBasico('El rp no tiene valor. Escriba el valor de al menos una cuenta.');
             }
+
+            $isDifferent = $registration !== null && $this->differsFromContract($rp, $total, (float) $registration->valor);
 
             $this->db->table('ccpetrp')->insert([
                 'vigencia' => $fiscalYear, 'consvigencia' => $number, 'idcdp' => $rp->cdpNumber, 'estado' => 'S', 'fecha' => $rp->date,
@@ -120,6 +129,9 @@ final readonly class RpBasicoRecorder
             }
             $this->db->table('hum_nom_cdp_rp')->where('cdp', $rp->cdpNumber)->where('vigencia', $fiscalYear)->update(['rp' => $number]);
             (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Create, 'Crear', $number, (new AuditoriaRpDetalle($this->db))->created($fiscalYear, $number));
+            if ($isDifferent) {
+                $this->recordAcceptedDifference($registration, $fiscalYear, $number, $total, $audit);
+            }
 
             return $number;
         });
@@ -355,21 +367,75 @@ final readonly class RpBasicoRecorder
     }
 
     /**
+     * The contract registration the RP comes from, null when it comes
+     * straight from a CDP. Its number starts again each year: the one of
+     * the RP's year goes first, then the most recent.
+     *
      * @throws InvalidRpBasico
      */
-    private function assertContractRegistration(RpBasico $rp): void
+    private function contractRegistration(RpBasico $rp): ?object
     {
         if ($rp->contractRegistration === null) {
-            return;
+            return null;
         }
 
-        $valid = $this->db->table('ccp_registro_contrato')
+        $registration = $this->db->table('ccp_registro_contrato')
             ->where('codigo', $rp->contractRegistration)
             ->where('estado', '!=', 'N')
-            ->exists();
-        if (! $valid) {
+            ->orderByRaw('vigencia = ? desc', [$rp->fiscalYear()])
+            ->orderByDesc('vigencia')
+            ->first();
+        if ($registration === null) {
             throw new InvalidRpBasico('El registro de contrato no existe o está anulado.');
         }
+
+        return $registration;
+    }
+
+    /**
+     * Si el valor del RP no es el del registro de contrato. Solo deja
+     * seguir cuando el usuario aceptó la diferencia, y sobre el valor del
+     * contrato que hay ahora, no uno que cambió después de leer la alerta.
+     *
+     * @throws InvalidRpBasico
+     */
+    private function differsFromContract(RpBasico $rp, float $total, float $contractValue): bool
+    {
+        if ($rp->contractValue !== null && round($rp->contractValue, 2) !== round($contractValue, 2)) {
+            throw new InvalidRpBasico('El valor del registro de contrato '.$rp->contractRegistration.' cambió a '.self::money($contractValue).'. Vuelva a escoger el contrato.');
+        }
+        if (round($contractValue, 2) === $total) {
+            return false;
+        }
+        if (! $rp->differenceAccepted) {
+            throw new InvalidRpBasico('El valor del rp ('.self::money($total).') es diferente al del registro de contrato '.$rp->contractRegistration.' ('.self::money($contractValue).'). Debe aceptar la diferencia para continuar.');
+        }
+
+        return true;
+    }
+
+    /**
+     * La decisión de guardar un RP con un valor distinto al del contrato, en
+     * una entrada aparte de la de crear, con un nombre que se puede buscar.
+     */
+    private function recordAcceptedDifference(object $registration, string $fiscalYear, int $number, float $total, AuditoriaCdp $audit): void
+    {
+        $contractValue = (float) $registration->valor;
+        (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record(
+            new AuditoriaCdp($audit->context, $audit->userDocument, $audit->userName, $audit->optionName.self::ACCEPTED_DIFFERENCE),
+            AuditAction::Create,
+            'Aceptar diferencia con el contrato',
+            $number,
+            new AuditDetail([
+                'RP' => "{$number} de {$fiscalYear}",
+                'Registro de contrato' => "{$registration->codigo} de {$registration->vigencia}",
+                'Contrato' => (string) $registration->contrato,
+                'Valor del registro de contrato' => AuditDetail::amount($contractValue),
+                'Valor del RP' => AuditDetail::amount($total),
+                'Diferencia (RP - contrato)' => AuditDetail::amount($total - $contractValue),
+                'Decisión' => 'Leyó la alerta de que los valores son diferentes y aceptó continuar',
+            ]),
+        );
     }
 
     /**

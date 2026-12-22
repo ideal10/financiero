@@ -1,8 +1,8 @@
 /**
  * Presupuesto > Solicitud de CDP: what the create and view screens share.
- * The line editor adds budget lines to a request with the balance the
- * server validates (SaldoSolicitudQuery), the investment line picker
- * (RubroInversionQuery) and the lists of the legacy modals; the future
+ * The line editor picks each budget line as the CDP básico and the budget
+ * modifications do (BusquedaRubroSolicitud), with the balance the server
+ * validates (SaldoSolicitudQuery) and the lists of the legacy modals; the future
  * years editor keeps the agreement and its years. Both screens post the
  * lines with the field names LineaSolicitud::fromInput() reads.
  */
@@ -181,43 +181,95 @@ export const ModalLista = {
         </div>`,
 };
 
+/** Los filtros del buscador de rubros (FiltrosRubro), vacíos. */
+const filtrosRubroVacios = () => ({ dependencia: "", vigencia_gasto: "", medio_pago: "", sector: "", programa: "", producto: "" });
+
+/** Un rubro del buscador con los campos de la línea que forman su clave. */
+const lineaDeRubro = (r) => ({
+    budget_section: r.budget_section, payment_method: r.payment_method, expense_validity: r.expense_validity, account: r.account,
+    source: r.source, program: r.program, project: r.project, project_id: r.project_id, goal: r.goal,
+});
+
 /**
- * <selector-rubro-inversion @elegir @cerrar>: the investment budget lines of
- * the projects (RubroInversionQuery), searched and filtered by sector,
- * program and product, as the legacy modalProyectosBpin.
+ * <buscador-rubros :tipo :tipo-gasto :tipos-gasto :solicitud :elegido
+ * :agregados :texto-inicial @elegir @cerrar>: el buscador de rubros con
+ * filtros del CDP básico y de las modificaciones presupuestales, con el
+ * saldo de la solicitud. `tipo` es el tipo de presupuesto del rubro y
+ * `tipoGasto`, el de la solicitud, que limita las cuentas; en una solicitud
+ * mixta se escoge aquí, entre `tiposGasto`. `elegido` y `agregados` son
+ * claves de rubro (claveRubro()).
  */
-export const SelectorRubroInversion = {
+export const BuscadorRubros = {
+    props: {
+        tipo: { type: String, required: true },
+        tipoGasto: { type: String, default: "" },
+        tiposGasto: { type: Array, default: () => [] },
+        solicitud: { type: Number, default: 0 },
+        elegido: { type: String, default: "" },
+        agregados: { type: Array, default: () => [] },
+        textoInicial: { type: String, default: "" },
+    },
     emits: ["elegir", "cerrar"],
     data() {
         return {
-            texto: "", sector: "", programa: "", producto: "", filas: [], total: 0, pagina: 1, paginas: 1, cargando: false, pausa: null,
-            filtros: { sectors: [], programs: [], products: [] },
+            texto: this.textoInicial, gasto: "", filtros: filtrosRubroVacios(), filas: [], total: 0, pagina: 1, paginas: 1, cargando: true, pausa: null, consulta: 0,
+            opciones: { dependencias: [], vigencias: [], sectores: [], programas: [], productos: [] },
         };
     },
     computed: {
+        esInversion() {
+            return this.tipo === "2";
+        },
         programas() {
-            return this.filtros.programs.filter((p) => this.sector === "" || p.sector === this.sector);
+            return this.opciones.programas.filter((p) => !this.filtros.sector || p.sector === this.filtros.sector);
         },
         productos() {
-            return this.filtros.products.filter((p) => this.programa === "" || p.program === this.programa);
+            return this.opciones.productos.filter((p) => !this.filtros.programa || p.programa === this.filtros.programa);
+        },
+        hayFiltros() {
+            return this.texto !== "" || this.gasto !== "" || Object.values(this.filtros).some((valor) => valor !== "");
         },
     },
     mounted() {
         this.buscar(1, true);
+        this.$nextTick(() => this.$refs.buscar?.focus());
+    },
+    beforeUnmount() {
+        clearTimeout(this.pausa);
     },
     methods: {
         formatNumber,
+        clave(rubro) {
+            return claveRubro(lineaDeRubro(rubro));
+        },
         buscarConPausa() {
             clearTimeout(this.pausa);
             this.pausa = setTimeout(() => this.buscar(1), 300);
         },
+        limpiar() {
+            this.texto = this.gasto = "";
+            this.filtros = filtrosRubroVacios();
+            this.buscar(1);
+        },
+        /** Una página de rubros; si mientras tanto se pidió otra, no se muestra. */
         async buscar(pagina = 1, conFiltros = false) {
+            clearTimeout(this.pausa);
+            const consulta = ++this.consulta;
             this.cargando = true;
-            const respuesta = await post("rubros-inversion", {
-                keyword: this.texto, sector: this.sector, program: this.programa, product: this.producto, per_page: 50, page: pagina, with_filters: conFiltros ? "1" : "",
+            const respuesta = await post("rubros", {
+                budget_type: this.tipo, expense_type: this.tipoGasto || this.gasto, texto: this.texto, page: pagina, per_page: 25, ...this.filtros,
+                con_filtros: conFiltros ? "1" : "", request_id: this.solicitud || "",
             });
+            if (respuesta.filtros) {
+                this.opciones = respuesta.filtros;
+            }
+            if (consulta !== this.consulta) {
+                return;
+            }
             this.cargando = false;
             if (!respuesta.status) {
+                this.filas = [];
+                this.total = 0;
                 alerta(respuesta.msg, "error");
                 return;
             }
@@ -225,17 +277,6 @@ export const SelectorRubroInversion = {
             this.total = respuesta.total;
             this.pagina = pagina;
             this.paginas = respuesta.paginas;
-            if (respuesta.filtros) {
-                this.filtros = respuesta.filtros;
-            }
-        },
-        cambiarSector() {
-            this.programa = this.producto = "";
-            this.buscar(1);
-        },
-        cambiarPrograma() {
-            this.producto = "";
-            this.buscar(1);
         },
     },
     template: `
@@ -243,69 +284,114 @@ export const SelectorRubroInversion = {
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Rubros de inversión</h5>
+                        <h5 class="modal-title">Rubros de {{ esInversion ? 'inversión' : 'gastos' }}<template v-if="tipoGasto"> · tipo de gasto {{ tipoGasto }}</template></h5>
                         <button type="button" @click="$emit('cerrar')" class="btn btn-close"><div></div><div></div></button>
                     </div>
                     <div class="modal-body">
-                        <div class="d-flex flex-wrap">
-                            <div class="form-control" style="flex: 2 1 0;">
+                        <div class="formulario-fila">
+                            <div class="form-control campo-xl">
                                 <label class="form-label">Buscar:</label>
-                                <input type="search" v-model="texto" placeholder="Inicio del BPIN o de la fuente" @input="buscarConPausa()">
+                                <input ref="buscar" type="search" v-model="texto" :placeholder="esInversion ? 'Inicio del BPIN, del proyecto o de la fuente' : 'Inicio del código, del nombre o de la fuente'"
+                                    @input="buscarConPausa()" @keyup.enter="buscar(1)">
                             </div>
-                            <div class="form-control" style="flex: 1 1 0;">
-                                <label class="form-label">Sector:</label>
-                                <select v-model="sector" @change="cambiarSector()">
-                                    <option value="">Todos</option>
-                                    <option v-for="s in filtros.sectors" :key="s.code" :value="s.code">{{ s.code }} - {{ s.name }}</option>
+                            <div class="form-control campo-lg">
+                                <label class="form-label">Dependencia:</label>
+                                <select v-model="filtros.dependencia" @change="buscar(1)">
+                                    <option value="">Todas</option>
+                                    <option v-for="d in opciones.dependencias" :key="d.codigo" :value="d.codigo">{{ d.codigo }} - {{ d.nombre }}</option>
                                 </select>
                             </div>
-                            <div class="form-control" style="flex: 1 1 0;">
-                                <label class="form-label">Programa:</label>
-                                <select v-model="programa" @change="cambiarPrograma()">
-                                    <option value="">Todos</option>
-                                    <option v-for="p in programas" :key="p.code" :value="p.code">{{ p.code }} - {{ p.name }}</option>
+                            <div class="form-control campo-md">
+                                <label class="form-label">Vigencia del gasto:</label>
+                                <select v-model="filtros.vigencia_gasto" @change="buscar(1)">
+                                    <option value="">Todas</option>
+                                    <option v-for="v in opciones.vigencias" :key="v.codigo" :value="v.codigo">{{ v.codigo }} - {{ v.nombre }}</option>
                                 </select>
                             </div>
-                            <div class="form-control" style="flex: 1 1 0;">
-                                <label class="form-label">Producto:</label>
-                                <select v-model="producto" @change="buscar(1)">
+                            <div class="form-control campo-sm">
+                                <label class="form-label">Medio de pago:</label>
+                                <select v-model="filtros.medio_pago" @change="buscar(1)">
                                     <option value="">Todos</option>
-                                    <option v-for="p in productos" :key="p.code" :value="p.code">{{ p.code }} - {{ p.name }}</option>
+                                    <option value="CSF">CSF</option>
+                                    <option value="SSF">SSF</option>
                                 </select>
                             </div>
                         </div>
-                        <p class="m-0">Resultados: {{ total }}</p>
-                        <div class="overflow-auto max-vh-50">
+                        <div v-if="!esInversion && !tipoGasto && tiposGasto.length" class="formulario-fila">
+                            <div class="form-control campo-lg">
+                                <label class="form-label">Tipo de gasto:</label>
+                                <select v-model="gasto" @change="buscar(1)">
+                                    <option value="">Todos</option>
+                                    <option v-for="t in tiposGasto" :key="t.code" :value="t.code">{{ t.code }} - {{ t.name }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div v-if="esInversion" class="formulario-fila">
+                            <div class="form-control campo-lg">
+                                <label class="form-label">Sector:</label>
+                                <select v-model="filtros.sector" @change="filtros.programa = filtros.producto = ''; buscar(1)">
+                                    <option value="">Todos</option>
+                                    <option v-for="s in opciones.sectores" :key="s.codigo" :value="s.codigo">{{ s.codigo }} - {{ s.nombre }}</option>
+                                </select>
+                            </div>
+                            <div class="form-control campo-lg">
+                                <label class="form-label">Programa:</label>
+                                <select v-model="filtros.programa" @change="filtros.producto = ''; buscar(1)">
+                                    <option value="">Todos</option>
+                                    <option v-for="p in programas" :key="p.codigo" :value="p.codigo">{{ p.codigo }} - {{ p.nombre }}</option>
+                                </select>
+                            </div>
+                            <div class="form-control campo-lg">
+                                <label class="form-label">Producto:</label>
+                                <select v-model="filtros.producto" @change="buscar(1)">
+                                    <option value="">Todos</option>
+                                    <option v-for="p in productos" :key="p.codigo" :value="p.codigo">{{ p.codigo }} - {{ p.nombre }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="resumen-busqueda">
+                            <span>Resultados: <strong>{{ total }}</strong> · clic en una fila para escoger el rubro</span>
+                            <button v-if="hayFiltros" type="button" class="btn btn-primary btn-sm" @click="limpiar()">Limpiar filtros</button>
+                        </div>
+                        <div class="overflow-auto max-vh-50 overflow-x-hidden">
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr class="text-center">
-                                        <th>BPIN</th><th>Proyecto</th><th>Sector</th><th>Programa</th><th>Producto</th><th>Indicador</th><th>Meta</th>
-                                        <th>Dependencia</th><th>Fuente</th><th>Vig. gasto</th><th>Medio</th><th>Saldo</th>
+                                        <th>Rubro</th>
+                                        <th>Fuente</th>
+                                        <th style="width: 1%;">Dep.</th>
+                                        <th style="width: 1%;">Vig.</th>
+                                        <th style="width: 1%;">Medio</th>
+                                        <th style="width: 1%;">Saldo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(fila, indice) in filas" :key="indice" class="cursor-pointer" title="Clic para escoger el rubro" @click="$emit('elegir', fila)">
-                                        <td class="text-center">{{ fila.project }}</td>
-                                        <td>{{ fila.projectName }}</td>
-                                        <td>{{ fila.sector }} - {{ fila.sectorName }}</td>
-                                        <td>{{ fila.program }} - {{ fila.programName }}</td>
-                                        <td>{{ fila.product }} - {{ fila.productName }}</td>
-                                        <td>{{ fila.indicator }} - {{ fila.indicatorName }}</td>
-                                        <td>{{ fila.goal }}<span v-if="fila.goalName"> - {{ fila.goalName }}</span></td>
-                                        <td>{{ fila.budgetSectionName }}</td>
-                                        <td>{{ fila.source }} - {{ fila.sourceName }}</td>
-                                        <td>{{ fila.expenseValidityName }}</td>
-                                        <td class="text-center">{{ fila.paymentMethod }}</td>
-                                        <td class="text-right text-nowrap">\${{ formatNumber(fila.balance) }}</td>
+                                    <tr v-for="(rubro, i) in filas" :key="i" class="cursor-pointer" :class="{ 'fila-seleccionada': clave(rubro) === elegido, 'fila-agregada': agregados.includes(clave(rubro)) }"
+                                        :title="agregados.includes(clave(rubro)) ? 'Ya está en la solicitud: lo que agregue sale del mismo saldo' : 'Clic para escoger el rubro'" @click="$emit('elegir', rubro)">
+                                        <td>
+                                            <div class="fw-bold">{{ rubro.rubro }}
+                                                <span v-if="clave(rubro) === elegido" class="badge badge-success">Elegido</span>
+                                                <span v-else-if="agregados.includes(clave(rubro))" class="badge badge-warning">Ya agregado</span>
+                                            </div>
+                                            <div class="celda-secundaria">{{ rubro.nombre }}</div>
+                                            <div v-if="rubro.program" class="celda-secundaria">Indicador {{ rubro.program }} - {{ rubro.nombre_indicador }}<template v-if="rubro.goal"> · Meta {{ rubro.goal }}</template></div>
+                                        </td>
+                                        <td>{{ rubro.source }}<div class="celda-secundaria">{{ rubro.nombre_fuente }}</div></td>
+                                        <td class="text-center" :title="rubro.nombre_dependencia">{{ rubro.budget_section }}</td>
+                                        <td class="text-center" :title="rubro.nombre_vigencia">{{ rubro.expense_validity }}</td>
+                                        <td class="text-center">{{ rubro.payment_method }}</td>
+                                        <td class="text-right text-nowrap" :class="{ 'text-danger': rubro.saldo <= 0 }">\${{ formatNumber(rubro.saldo) }}</td>
                                     </tr>
-                                    <tr v-if="!filas.length"><td colspan="12" class="text-center">{{ cargando ? 'Buscando…' : 'Sin resultados.' }}</td></tr>
                                 </tbody>
                             </table>
+                            <p v-if="cargando" class="text-center fw-normal">Cargando…</p>
+                            <p v-else-if="!filas.length" class="text-center fw-normal">No hay rubros con presupuesto en la vigencia que coincidan con la búsqueda.</p>
                         </div>
                         <div v-if="paginas > 1" class="list-pagination-container">
                             <p>Página {{ pagina }} de {{ paginas }}</p>
                             <ul class="list-pagination">
                                 <li v-show="pagina > 1" @click="buscar(pagina - 1)">&lt;</li>
+                                <li class="active">{{ pagina }}</li>
                                 <li v-show="pagina < paginas" @click="buscar(pagina + 1)">&gt;</li>
                             </ul>
                         </div>
@@ -316,14 +402,38 @@ export const SelectorRubroInversion = {
 };
 
 /**
+ * <campo-codigo etiqueta :codigo :nombre @codigo @abrir>: un clasificador
+ * del rubro, como en el CDP básico: el código se escribe o se busca con
+ * doble clic, y al lado va su nombre.
+ */
+const CampoCodigo = {
+    props: {
+        etiqueta: { type: String, required: true },
+        codigo: { type: String, default: "" },
+        nombre: { type: String, default: "" },
+    },
+    emits: ["codigo", "abrir"],
+    template: `
+        <div class="form-control">
+            <label class="form-label">{{ etiqueta }}<span class="text-danger fw-bolder">*</span>:</label>
+            <div class="d-flex">
+                <input type="text" class="w-35 me-1 colordobleclik" title="Doble clic para buscar" :value="codigo" :aria-label="etiqueta" autocomplete="off"
+                    @change="$emit('codigo', $event.target.value.trim(), $event.target)" @dblclick="$emit('abrir')" @keydown.enter.prevent="$event.target.blur()">
+                <input type="text" :value="nombre" :title="nombre" disabled>
+            </div>
+        </div>`,
+};
+
+/**
  * <editor-lineas v-model="lineas" :catalogos :tipo-presupuesto :tipo-gasto
  * :solicitud @sector>: the table of budget lines and the form that adds
- * one. The balance shown is the server's (excluding the request itself
+ * one, with the steps of the CDP básico (Vistas/…/Cdp/_rubro.php): the
+ * expense type, the whole budget line, and its classifiers and value. The balance shown is the server's (excluding the request itself
  * when it is being edited) less what the other lines on screen already
  * take from the same budget line; the server checks it again on save.
  */
 export const EditorLineas = {
-    components: { ModalLista, SelectorRubroInversion },
+    components: { ModalLista, BuscadorRubros, CampoCodigo },
     props: {
         modelValue: { type: Array, required: true },
         catalogos: { type: Object, required: true },
@@ -336,62 +446,62 @@ export const EditorLineas = {
     emits: ["update:modelValue", "sector"],
     data() {
         return {
-            linea: lineaVacia(), tipoLinea: "", tipoGastoLinea: "", tiposGastoLinea: [], valorTexto: "", saldo: null, consultandoSaldo: false,
-            cuentas: [], cpcs: [], fuentes: [], modal: "", formulario: false,
+            linea: lineaVacia(), tipoLinea: "1", tiposGastoLinea: [], rubro: null, codigoRubro: "", leyendo: false, textoBuscador: "", valorTexto: "",
+            cuentas: [], cpcs: [], modal: "", formulario: false,
         };
     },
     computed: {
         lineas() {
             return this.modelValue;
         },
-        /** "1" operating (also debt and operation expenses) or "2" investment. */
+        /** El tipo de presupuesto del rubro: el de la solicitud o, en una mixta, "1" o "2" según el botón. */
         tipo() {
             if (this.tipoPresupuesto === "3") {
                 return this.tipoLinea;
             }
-            if (this.tipoPresupuesto === "2") {
-                return "2";
-            }
-            return this.tipoPresupuesto === "" ? "" : "1";
+            return this.tipoPresupuesto;
         },
         esInversion() {
             return this.tipo === "2";
         },
-        /** The expense type the accounts are searched under: the header's, or the line's in a mixed request. */
+        /** Los botones del tipo de gasto: en una solicitud mixta se escoge; en las demás lo fija el encabezado. */
+        tiposRubro() {
+            const nombres = { 1: "Funcionamiento", 2: "Inversión", 4: "Servicio de la deuda", 5: "Gastos de operación" };
+            const tipos = this.tipoPresupuesto === "3" ? ["1", "2"] : [this.tipoPresupuesto];
+            return tipos.map((id) => ({ id, nombre: nombres[id] ?? "" }));
+        },
+        /** El tipo de gasto del encabezado (cuenta de nivel 3), que limita las cuentas de los rubros. */
         gastoCuentas() {
-            if (this.tipoPresupuesto === "3") {
-                return this.tipoGastoLinea;
-            }
             return conTipoGasto(this.tipoPresupuesto) ? this.tipoGasto : "";
+        },
+        clavesAgregadas() {
+            return this.lineas.map(claveRubro);
         },
         total() {
             return round2(this.lineas.reduce((suma, l) => suma + Number(l.value), 0));
         },
         /** The balance less the other lines on screen on the same budget line. */
         disponible() {
-            if (this.saldo === null) {
-                return null;
+            if (this.rubro === null) {
+                return 0;
             }
             const clave = claveRubro(this.linea);
-            return round2(this.saldo - this.lineas.filter((l) => claveRubro(l) === clave).reduce((suma, l) => suma + Number(l.value), 0));
+            return round2(Number(this.rubro.saldo) - this.lineas.filter((l) => claveRubro(l) === clave).reduce((suma, l) => suma + Number(l.value), 0));
         },
         sectorDetallado() {
             const entidad = this.catalogos.entidad ?? {};
             return ["19", "22"].includes(this.sector) && entidad.order === "Dptal" && entidad.entityType === "EG";
         },
         tituloModal() {
-            return { cuenta: "Cuentas CCPET", cpc: "CPC", fuente: "Fuentes", detalle: "Detalle sectorial", gasto: "Sectorial de gasto", politica: "Políticas públicas" }[this.modal] ?? "";
+            return { cuenta: "Cuentas CCPET", cpc: "CPC", detalle: "Detalle sectorial", gasto: "Sectorial de gasto", politica: "Políticas públicas" }[this.modal] ?? "";
         },
         filasModal() {
             return {
-                cuenta: this.cuentas, cpc: this.cpcs, fuente: this.fuentes, detalle: this.catalogos.detalles_sectoriales ?? [],
+                cuenta: this.cuentas, cpc: this.cpcs, detalle: this.catalogos.detalles_sectoriales ?? [],
                 gasto: this.catalogos.sectoriales_gasto ?? [], politica: this.catalogos.politicas_publicas ?? [],
             }[this.modal] ?? [];
         },
         columnasModal() {
-            if (this.modal === "fuente") {
-                return [{ campo: "code", titulo: "Código" }, { campo: "name", titulo: "Nombre" }, { campo: "saldo", titulo: "Saldo" }];
-            }
             if (this.modal === "detalle") {
                 return [{ campo: "code", titulo: "Código" }, { campo: "name", titulo: "Nombre" }, { campo: "group", titulo: "Grupo" }, { campo: "sector", titulo: "Sector" }];
             }
@@ -400,27 +510,26 @@ export const EditorLineas = {
     },
     watch: {
         tipoPresupuesto() {
+            this.tipoLinea = "1";
             this.limpiar();
         },
         tipoGasto() {
-            this.linea.account = this.linea.cpc = "";
-            this.cuentas = [];
-            this.consultarSaldo();
+            this.limpiar();
         },
     },
     methods: {
         formatNumber,
         enMiles,
+        claveDe: claveRubro,
         nombre(lista, codigo) {
-            return (this.catalogos[lista] ?? []).find((item) => item.code === codigo)?.name ?? "";
+            return (this.catalogos[lista] ?? []).find((item) => String(item.code) === String(codigo))?.name ?? "";
         },
+        /** Descarta el rubro elegido y sus clasificadores. */
         limpiar() {
             this.linea = lineaVacia();
-            this.tipoLinea = "";
-            this.tipoGastoLinea = "";
+            this.rubro = null;
             this.valorTexto = "";
-            this.saldo = null;
-            this.cuentas = this.cpcs = this.fuentes = [];
+            this.cpcs = [];
         },
         abrirFormulario() {
             if (this.tipoPresupuesto === "") {
@@ -429,146 +538,165 @@ export const EditorLineas = {
             }
             this.formulario = true;
         },
-        async cambiarTipoLinea() {
-            const tipo = this.tipoLinea;
-            this.limpiar();
-            this.tipoLinea = tipo;
-            if (tipo === "1" && !this.tiposGastoLinea.length) {
+        elegirTipoLinea(tipo) {
+            if (tipo !== this.tipo) {
+                this.tipoLinea = tipo;
+                this.limpiar();
+            }
+        },
+        /** Si falta el tipo de gasto del encabezado, lo dice: sin él no se sabe qué cuentas se pueden usar. */
+        faltaTipoGasto() {
+            if (conTipoGasto(this.tipoPresupuesto) && this.tipoGasto === "") {
+                alerta("Debe seleccionar primero el tipo de gasto");
+                return true;
+            }
+            return false;
+        },
+        async abrirRubros(texto = "") {
+            if (this.faltaTipoGasto()) {
+                return;
+            }
+            if (this.tipoPresupuesto === "3" && !this.esInversion && !this.tiposGastoLinea.length) {
                 const respuesta = await post("tipos-gasto", { budget_type: "1" });
                 this.tiposGastoLinea = respuesta.status ? respuesta.data : [];
             }
+            this.textoBuscador = texto;
+            this.modal = "rubro";
         },
-        /** Another expense type: the account, its CPC and the source go. */
-        cambiarTipoGastoLinea() {
-            this.quitarCuenta();
-        },
-        quitarCuenta() {
-            this.linea.account = this.linea.cpc = this.linea.names.account = this.linea.names.cpc = "";
-            this.cuentas = this.cpcs = [];
-            this.quitarFuente();
-        },
-        quitarFuente() {
-            this.linea.source = this.linea.names.source = "";
-            this.fuentes = [];
-            this.saldo = null;
-        },
-        async abrirCuentas() {
-            if (this.tipo === "") {
-                alerta("Debe seleccionar primero el tipo de presupuesto");
+        /**
+         * Busca el rubro escrito completo, como se muestra o sin formato
+         * (CatalogoRubros::coincideCon()). El que empieza por cuenta (2.) es
+         * de gastos; los demás empiezan por el programático y son de
+         * inversión. Enter y salir del campo llegan los dos: solo se lee una vez.
+         */
+        async leerRubro() {
+            const codigo = this.codigoRubro.trim();
+            if (codigo === "" || this.leyendo || this.faltaTipoGasto()) {
                 return;
             }
-            if (this.tipo === "1" && (conTipoGasto(this.tipoPresupuesto) || this.tipoPresupuesto === "3") && this.gastoCuentas === "") {
-                alerta("Debe seleccionar primero el tipo de gasto");
+            const inversion = !/^2\./.test(codigo);
+            if (this.tipoPresupuesto === "3") {
+                this.elegirTipoLinea(inversion ? "2" : "1");
+            } else if (inversion !== this.esInversion) {
+                alerta("El código es de un rubro de " + (inversion ? "inversión" : "gastos") + " y la solicitud es de " + TIPOS_PRESUPUESTO[this.tipoPresupuesto].toLowerCase() + ".");
                 return;
             }
-            const respuesta = await post("cuentas", { line_type: this.tipo, expense_type: this.tipo === "1" ? this.gastoCuentas : "" });
-            if (!respuesta.status) {
-                alerta(respuesta.msg, "error");
-                return;
-            }
-            this.cuentas = respuesta.data;
-            this.modal = "cuenta";
-        },
-        async elegirCuenta(cuenta) {
-            this.linea.account = cuenta.code;
-            this.linea.names.account = cuenta.name;
-            this.linea.cpc = this.linea.names.cpc = "";
-            if (!this.esInversion) {
-                this.quitarFuente();
-            }
-            const respuesta = await post("cpc", { account: cuenta.code });
-            this.cpcs = respuesta.status ? respuesta.data : [];
-            this.consultarSaldo();
-        },
-        /** The sources with a balance on the chosen account, section, payment method and expense validity. */
-        async abrirFuentes() {
-            const l = this.linea;
-            if (!l.budget_section || !l.payment_method || !l.expense_validity || !l.account) {
-                alerta("Seleccione primero la dependencia, el medio de pago, la vigencia del gasto y la cuenta CCPET");
-                return;
-            }
-            const respuesta = await post("fuentes", { ...lineaParaServidor(l), source: "", value: 0, request_id: this.solicitud || "" });
+            this.leyendo = true;
+            const respuesta = await post("rubros", { budget_type: this.tipo, expense_type: this.gastoCuentas, rubro: codigo, page: 1, per_page: 25, request_id: this.solicitud || "" });
+            this.leyendo = false;
             if (!respuesta.status) {
                 alerta(respuesta.msg, "error");
                 return;
             }
             if (!respuesta.data.length) {
-                alerta("La cuenta " + l.account + " no tiene fuentes con saldo para esa dependencia, medio de pago y vigencia del gasto.", "info");
+                this.limpiar();
+                alerta("No se encontró el rubro " + codigo + " con presupuesto en la vigencia" + (this.gastoCuentas ? " para el tipo de gasto " + this.gastoCuentas : "") + ".");
                 return;
             }
-            this.fuentes = respuesta.data.map((fuente) => ({ ...fuente, saldo: "$" + formatNumber(fuente.balance) }));
-            this.modal = "fuente";
+            this.codigoRubro = "";
+            if (respuesta.data.length > 1) {
+                this.abrirRubros(respuesta.data[0].project || respuesta.data[0].account);
+                return;
+            }
+            this.elegirRubro(respuesta.data[0]);
         },
-        abrirCpc() {
-            if (this.linea.account === "") {
-                alerta("Debe seleccionar primero una cuenta ccpet");
-                return;
-            }
-            if (!this.cpcs.length) {
-                alerta("La cuenta no lleva CPC", "info");
-                return;
-            }
-            this.modal = "cpc";
-        },
-        elegir(fila) {
-            const campo = { cuenta: null, cpc: "cpc", fuente: "source", detalle: "sectoral_detail", gasto: "sectoral_expense", politica: "public_policy" }[this.modal];
-            if (this.modal === "cuenta") {
-                this.elegirCuenta(fila);
-            } else {
-                if (this.modal === "detalle" && this.sectorDetallado && String(fila.code) === "0") {
-                    alerta("El detalle sectorial debe ser distinto a 0");
-                    return;
-                }
-                if (this.modal === "gasto" && this.sector === "19" && String(fila.code) === "0") {
-                    alerta("El sectorial gasto debe ser distinto a 0");
-                    return;
-                }
-                this.linea[campo] = String(fila.code);
-                if (this.modal === "cpc" || this.modal === "fuente") {
-                    this.linea.names[this.modal === "cpc" ? "cpc" : "source"] = fila.name;
-                }
-                if (this.modal === "fuente") {
-                    this.consultarSaldo();
-                }
-            }
+        /** Llena la línea con el rubro: sus códigos, sus nombres y su saldo; la cuenta de inversión se escoge aparte. */
+        async elegirRubro(rubro) {
             this.modal = "";
-        },
-        /** An investment line of the picker: its project, indicator, goal, section, source, validity and payment method. */
-        elegirRubro(fila) {
-            Object.assign(this.linea, {
-                budget_section: fila.budgetSection, payment_method: fila.paymentMethod, expense_validity: fila.expenseValidity, source: fila.source,
-                program: fila.indicator, project: fila.project, project_id: fila.projectId, goal: fila.goal,
-            });
+            this.limpiar();
+            this.rubro = rubro;
+            Object.assign(this.linea, lineaDeRubro(rubro));
             Object.assign(this.linea.names, {
-                budgetSection: fila.budgetSectionName, expenseValidity: fila.expenseValidityName, source: fila.sourceName,
-                project: fila.projectName, program: fila.indicatorName,
+                budgetSection: rubro.nombre_dependencia, expenseValidity: rubro.nombre_vigencia, source: rubro.nombre_fuente,
+                account: this.esInversion ? "" : rubro.nombre, project: this.esInversion ? rubro.nombre : "", program: rubro.nombre_indicador,
             });
-            this.$emit("sector", fila.sector, fila.sectorName);
-            this.modal = "";
-            this.consultarSaldo();
+            if (this.esInversion) {
+                this.$emit("sector", rubro.sector, rubro.nombre_sector);
+            } else {
+                await this.leerCpcs();
+            }
+            this.$nextTick(() => this.$refs.valorRubro?.focus());
         },
-        cambiarSeccion() {
-            this.linea.names.budgetSection = this.nombre("dependencias", this.linea.budget_section);
-            this.quitarFuente();
+        /** Los CPC de la cuenta elegida, vacío si no lleva. */
+        async leerCpcs() {
+            const cuenta = this.linea.account;
+            const respuesta = await post("cpc", { account: cuenta });
+            if (cuenta === this.linea.account) {
+                this.cpcs = respuesta.status ? respuesta.data : [];
+            }
         },
-        cambiarVigenciaGasto() {
-            this.linea.names.expenseValidity = this.nombre("vigencias_gasto", this.linea.expense_validity);
-            this.quitarFuente();
+        /** Las cuentas CCPET de inversión, que se leen la primera vez que hacen falta. */
+        async leerCuentas() {
+            if (this.cuentas.length) {
+                return true;
+            }
+            const respuesta = await post("cuentas", { line_type: "2", expense_type: "" });
+            if (!respuesta.status) {
+                alerta(respuesta.msg, "error");
+                return false;
+            }
+            this.cuentas = respuesta.data;
+            return true;
         },
-        /** The balance of the budget line once the codes that pick it are set. */
-        async consultarSaldo() {
-            const l = this.linea;
-            const completa = l.budget_section && l.payment_method && l.expense_validity && l.source && (this.esInversion ? l.project && l.program : l.account);
-            if (!completa) {
-                this.saldo = null;
+        async abrirLista(modal) {
+            if (modal === "cuenta" && !(await this.leerCuentas())) {
                 return;
             }
-            this.consultandoSaldo = true;
-            const respuesta = await post("saldo", { ...lineaParaServidor(l), value: 0, request_id: this.solicitud || "" });
-            this.consultandoSaldo = false;
-            this.saldo = respuesta.status ? Number(respuesta.saldo) : null;
+            this.modal = modal;
+        },
+        /** Un código escrito a mano: debe estar en la lista que abre el doble clic; si no, vuelve el anterior. */
+        async escribirCodigo(modal, codigo, input) {
+            const campo = { cuenta: "account", cpc: "cpc", detalle: "sectoral_detail", gasto: "sectoral_expense", politica: "public_policy" }[modal];
+            const anterior = this.linea[campo];
+            if (modal === "cuenta" && !(await this.leerCuentas())) {
+                input.value = anterior;
+                return;
+            }
+            const lista = {
+                cuenta: this.cuentas, cpc: this.cpcs, detalle: this.catalogos.detalles_sectoriales ?? [],
+                gasto: this.catalogos.sectoriales_gasto ?? [], politica: this.catalogos.politicas_publicas ?? [],
+            }[modal];
+            const fila = lista.find((item) => String(item.code) === codigo);
+            if (!fila) {
+                input.value = anterior;
+                if (modal === "cpc" && codigo !== "" && lista.some((item) => String(item.code).startsWith(codigo))) {
+                    alerta("El código " + codigo + " tiene códigos más largos: escoja uno de ellos, el CPC va siempre en el último nivel.");
+                } else if (codigo !== "") {
+                    alerta("Código incorrecto. El código " + codigo + " no existe o no se puede usar en este rubro.");
+                }
+                return;
+            }
+            this.elegir(fila, modal);
+            input.value = this.linea[campo];
+        },
+        elegir(fila, modal = this.modal) {
+            const codigo = String(fila.code);
+            this.modal = "";
+            if (modal === "cuenta") {
+                this.linea.account = codigo;
+                this.linea.names.account = fila.name;
+                this.linea.cpc = this.linea.names.cpc = "";
+                this.leerCpcs();
+                return;
+            }
+            if (modal === "detalle" && this.sectorDetallado && codigo === "0") {
+                alerta("El detalle sectorial debe ser distinto a 0");
+                return;
+            }
+            if (modal === "gasto" && this.sector === "19" && codigo === "0") {
+                alerta("El sectorial gasto debe ser distinto a 0");
+                return;
+            }
+            if (modal === "cpc") {
+                this.linea.names.cpc = fila.name;
+            }
+            this.linea[{ cpc: "cpc", detalle: "sectoral_detail", gasto: "sectoral_expense", politica: "public_policy" }[modal]] = codigo;
         },
         agregar() {
+            if (this.rubro === null) {
+                alerta("Falta escoger el rubro presupuestal.");
+                return;
+            }
             const l = { ...this.linea, names: { ...this.linea.names }, value: round2(parseNumber(this.valorTexto)) };
             if (this.lineas.some((otra) => mismaLinea(otra, l))) {
                 alerta("Este detalle ya ha sido agregado");
@@ -596,15 +724,12 @@ export const EditorLineas = {
                 alerta("El sectorial gasto debe ser distinto a 0");
                 return;
             }
-            if (this.disponible !== null && l.value > this.disponible) {
+            if (l.value > this.disponible) {
                 alerta("El valor no puede ser mayor al saldo: quedan $" + formatNumber(this.disponible) + " en el rubro.");
                 return;
             }
             this.$emit("update:modelValue", [...this.lineas, l]);
-            const [tipo, gasto] = [this.tipoLinea, this.tipoGastoLinea];
             this.limpiar();
-            this.tipoLinea = tipo;
-            this.tipoGastoLinea = gasto;
         },
         quitar(indice) {
             this.$emit("update:modelValue", this.lineas.filter((_, i) => i !== indice));
@@ -615,146 +740,134 @@ export const EditorLineas = {
         },
     },
     template: `
-        <div>
+        <div class="solicitud-cdp__editor">
             <modal-lista v-if="modal && modal !== 'rubro'" :titulo="tituloModal" :filas="filasModal" :columnas="columnasModal" @elegir="elegir" @cerrar="modal = ''"></modal-lista>
-            <selector-rubro-inversion v-if="modal === 'rubro'" @elegir="elegirRubro" @cerrar="modal = ''"></selector-rubro-inversion>
+            <buscador-rubros v-if="modal === 'rubro'" :tipo="tipo" :tipo-gasto="gastoCuentas" :tipos-gasto="tiposGastoLinea" :solicitud="solicitud" :texto-inicial="textoBuscador"
+                :elegido="rubro ? claveDe(linea) : ''" :agregados="clavesAgregadas" @elegir="elegirRubro" @cerrar="modal = ''"></buscador-rubros>
 
-            <div v-if="editable && !formulario" class="d-flex" style="justify-content: flex-end;">
-                <button type="button" class="btn btn-primary btn-sm" @click="abrirFormulario()">+ Agregar rubro</button>
-            </div>
-            <div v-if="editable && formulario" class="border rounded p-2 mb-2">
-                <div class="d-flex flex-wrap">
-                    <div v-if="tipoPresupuesto === '3'" class="form-control" style="flex: 1 1 0; min-width: 10rem;">
-                        <label class="form-label">Tipo de rubro<span class="text-danger fw-bolder">*</span></label>
-                        <select v-model="tipoLinea" @change="cambiarTipoLinea()">
-                            <option value="">Seleccione</option>
-                            <option value="1">Funcionamiento</option>
-                            <option value="2">Inversión</option>
-                        </select>
-                    </div>
-                    <div v-if="tipoPresupuesto === '3' && tipoLinea === '1'" class="form-control" style="flex: 2 1 0; min-width: 12rem;">
-                        <label class="form-label">Tipo de gasto<span class="text-danger fw-bolder">*</span></label>
-                        <select v-model="tipoGastoLinea" @change="cambiarTipoGastoLinea()">
-                            <option value="">Seleccione</option>
-                            <option v-for="t in tiposGastoLinea" :key="t.code" :value="t.code">{{ t.code }} - {{ t.name }}</option>
-                        </select>
-                    </div>
-                    <div v-if="esInversion" class="form-control" style="flex: 3 1 0; min-width: 16rem;">
-                        <label class="form-label">Proyecto / indicador / fuente<span class="text-danger fw-bolder">*</span></label>
-                        <input type="text" class="colordobleclik" readonly title="Doble clic para escoger el rubro de inversión" @dblclick="modal = 'rubro'"
-                            :value="linea.project ? linea.project + ' · ' + linea.program + (linea.goal ? ' · meta ' + linea.goal : '') + ' · ' + linea.source : ''"
-                            placeholder="Doble clic para escoger">
-                    </div>
-                    <template v-if="tipo === '1'">
-                        <div class="form-control" style="flex: 1.5 1 0; min-width: 10rem;">
-                            <label class="form-label">Dependencia<span class="text-danger fw-bolder">*</span></label>
-                            <select v-model="linea.budget_section" @change="cambiarSeccion()">
-                                <option value="">Seleccione</option>
-                                <option v-for="d in catalogos.dependencias" :key="d.code" :value="d.code">{{ d.code }} - {{ d.name }}</option>
-                            </select>
+            <div v-if="editable && formulario" class="solicitud-cdp__rubro">
+                <header class="panel-formulario__encabezado">
+                    <h2>Agregar rubro</h2>
+                    <span class="panel-formulario__etiqueta" title="Formato del código del rubro">{{ esInversion ? 'Programático-BPIN-fuente-dependencia-vigencia del gasto-medio de pago' : 'Cuenta-fuente-dependencia-vigencia del gasto-medio de pago' }}</span>
+                    <button type="button" class="btn btn-white" @click="formulario = false; limpiar()">Cerrar</button>
+                </header>
+
+                <p class="panel-formulario__paso"><span>1</span>Tipo de gasto</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control campo-ancho">
+                        <div class="segmentado" role="radiogroup" aria-label="Tipo de gasto">
+                            <button v-for="t in tiposRubro" :key="t.id" type="button" role="radio" :aria-checked="tipo === t.id"
+                                :class="{ 'segmentado--activo': tipo === t.id }" @click="elegirTipoLinea(t.id)">{{ t.nombre }}</button>
                         </div>
-                        <div class="form-control" style="flex: 0.6 1 0; min-width: 6rem;">
-                            <label class="form-label">Medio de pago<span class="text-danger fw-bolder">*</span></label>
-                            <select v-model="linea.payment_method" @change="quitarFuente()">
-                                <option value="CSF">CSF</option>
-                                <option value="SSF">SSF</option>
-                            </select>
-                        </div>
-                        <div class="form-control" style="flex: 1 1 0; min-width: 8rem;">
-                            <label class="form-label">Vigencia del gasto<span class="text-danger fw-bolder">*</span></label>
-                            <select v-model="linea.expense_validity" @change="cambiarVigenciaGasto()">
-                                <option value="">Seleccione</option>
-                                <option v-for="v in catalogos.vigencias_gasto" :key="v.code" :value="v.code">{{ v.name }}</option>
-                            </select>
-                        </div>
-                    </template>
-                </div>
-                <div v-if="tipo !== ''" class="d-flex flex-wrap">
-                    <div class="form-control" style="flex: 1.2 1 0; min-width: 10rem;">
-                        <label class="form-label">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
-                        <input type="text" class="text-center colordobleclik" readonly :value="linea.account" :title="linea.names.account" placeholder="Doble clic" @dblclick="abrirCuentas()">
-                    </div>
-                    <div v-if="tipo === '1'" class="form-control" style="flex: 1 1 0; min-width: 8rem;">
-                        <label class="form-label">Fuente<span class="text-danger fw-bolder">*</span></label>
-                        <input type="text" class="text-center colordobleclik" readonly :value="linea.source" :title="linea.names.source || 'Doble clic: fuentes con saldo en la cuenta'"
-                            placeholder="Doble clic" @dblclick="abrirFuentes()">
-                    </div>
-                    <div class="form-control" style="flex: 0.8 1 0; min-width: 7rem;">
-                        <label class="form-label">CPC<span v-if="cpcs.length" class="text-danger fw-bolder">*</span></label>
-                        <input type="text" class="text-center colordobleclik" readonly :value="linea.cpc" :title="linea.names.cpc" placeholder="Doble clic" @dblclick="abrirCpc()">
-                    </div>
-                    <template v-if="esInversion">
-                        <div class="form-control" style="flex: 0.7 1 0; min-width: 6rem;">
-                            <label class="form-label">Det. sectorial<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" class="text-center colordobleclik" readonly :value="linea.sectoral_detail" @dblclick="modal = 'detalle'">
-                        </div>
-                        <div class="form-control" style="flex: 0.7 1 0; min-width: 6rem;">
-                            <label class="form-label">Sectorial gasto<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" class="text-center colordobleclik" readonly :value="linea.sectoral_expense" @dblclick="modal = 'gasto'">
-                        </div>
-                        <div class="form-control" style="flex: 0.7 1 0; min-width: 6rem;">
-                            <label class="form-label">Política pública<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" class="text-center colordobleclik" readonly :value="linea.public_policy" @dblclick="modal = 'politica'">
-                        </div>
-                    </template>
-                    <div class="form-control" style="flex: 1 1 0; min-width: 8rem;">
-                        <label class="form-label">Saldo disponible</label>
-                        <input type="text" class="text-right" readonly :value="consultandoSaldo ? 'Consultando…' : (disponible === null ? '' : '$' + formatNumber(disponible))">
-                    </div>
-                    <div class="form-control" style="flex: 1 1 0; min-width: 8rem;">
-                        <label class="form-label">Valor<span class="text-danger fw-bolder">*</span></label>
-                        <input type="text" class="text-right" :value="valorTexto" @input="valorTexto = enMiles($event)" inputmode="decimal" placeholder="0.00" @keyup.enter="agregar()">
-                    </div>
-                    <div class="form-control justify-end" style="width: auto;">
-                        <div class="d-flex">
-                            <button type="button" class="btn btn-primary" @click="agregar()">Agregar</button>
-                            <button type="button" class="btn btn-white ms-1" @click="formulario = false; limpiar()">Cerrar</button>
-                        </div>
+                        <p v-if="tipoPresupuesto !== '3'" class="celda-secundaria">Es el de la solicitud<template v-if="gastoCuentas">, con las cuentas {{ gastoCuentas }}</template>.</p>
                     </div>
                 </div>
+
+                <p class="panel-formulario__paso"><span>2</span>Rubro</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': rubro }" role="button" tabindex="0"
+                        @click="abrirRubros()" @keydown.enter.prevent="abrirRubros()" @keydown.space.prevent="abrirRubros()">
+                        <span class="selector-catalogo__etiqueta">Rubro de {{ esInversion ? 'inversión' : 'gastos' }}<span class="text-danger">*</span></span>
+                        <span v-if="rubro" class="selector-catalogo__valor"><strong>{{ rubro.rubro }}</strong>{{ rubro.nombre }}</span>
+                        <span v-else class="selector-catalogo__vacio">Clic para buscar el rubro con filtros</span>
+                    </div>
+                    <div class="form-control campo-ancho">
+                        <label class="form-label" for="rubro-codigo">O escriba el código completo</label>
+                        <input id="rubro-codigo" type="text" v-model="codigoRubro" :placeholder="esInversion ? 'p. ej. 170201000-202500000039031-1.2.4.3.03-16-1-CSF' : 'p. ej. 2.1.1.01.01.001.01-1.2.1.0.00-16-1-CSF'"
+                            title="Como se muestra o sin formato; Enter para buscarlo" autocomplete="off" @keyup.enter="leerRubro()" @change="leerRubro()">
+                    </div>
+                </div>
+
+                <template v-if="rubro">
+                    <p class="panel-formulario__paso"><span>3</span>Clasificadores y valor</p>
+                    <div class="rubro-elegido" :key="rubro.rubro">
+                        <dl class="datos-rubro">
+                            <div><dt>Fuente</dt><dd :title="linea.names.source">{{ linea.source }} - {{ linea.names.source }}</dd></div>
+                            <div><dt>Dependencia</dt><dd :title="linea.names.budgetSection">{{ linea.budget_section }} - {{ linea.names.budgetSection }}</dd></div>
+                            <div><dt>Vig. del gasto</dt><dd :title="linea.names.expenseValidity">{{ linea.expense_validity }} - {{ linea.names.expenseValidity }}</dd></div>
+                            <div><dt>Medio</dt><dd>{{ linea.payment_method }}</dd></div>
+                            <div><dt>Saldo disponible</dt><dd class="text-right">\${{ formatNumber(disponible) }}</dd></div>
+                        </dl>
+                        <div v-if="esInversion" class="celda-secundaria mb-1">Indicador {{ linea.program }} - {{ linea.names.program }}<template v-if="linea.goal"> · Meta {{ linea.goal }}</template></div>
+
+                        <div v-if="esInversion || cpcs.length" class="panel-formulario__rejilla">
+                            <campo-codigo v-if="esInversion" class="campo-ancho" etiqueta="Cuenta CCPET" :codigo="linea.account" :nombre="linea.names.account"
+                                @codigo="(codigo, input) => escribirCodigo('cuenta', codigo, input)" @abrir="abrirLista('cuenta')"></campo-codigo>
+                            <campo-codigo v-if="cpcs.length" class="campo-ancho" etiqueta="CPC" :codigo="linea.cpc" :nombre="linea.names.cpc"
+                                @codigo="(codigo, input) => escribirCodigo('cpc', codigo, input)" @abrir="abrirLista('cpc')"></campo-codigo>
+                            <template v-if="esInversion">
+                                <campo-codigo etiqueta="Detalle sectorial" :codigo="linea.sectoral_detail" :nombre="nombre('detalles_sectoriales', linea.sectoral_detail)"
+                                    @codigo="(codigo, input) => escribirCodigo('detalle', codigo, input)" @abrir="abrirLista('detalle')"></campo-codigo>
+                                <campo-codigo etiqueta="Sectorial de gasto" :codigo="linea.sectoral_expense" :nombre="nombre('sectoriales_gasto', linea.sectoral_expense)"
+                                    @codigo="(codigo, input) => escribirCodigo('gasto', codigo, input)" @abrir="abrirLista('gasto')"></campo-codigo>
+                                <campo-codigo etiqueta="Política pública" :codigo="linea.public_policy" :nombre="nombre('politicas_publicas', linea.public_policy)"
+                                    @codigo="(codigo, input) => escribirCodigo('politica', codigo, input)" @abrir="abrirLista('politica')"></campo-codigo>
+                            </template>
+                        </div>
+
+                        <div class="rubro-elegido__valor">
+                            <label class="campo-moneda">
+                                <span>$</span>
+                                <input ref="valorRubro" type="text" :value="valorTexto" @input="valorTexto = enMiles($event)" inputmode="decimal" placeholder="0.00" aria-label="Valor del rubro" @keyup.enter="agregar()">
+                            </label>
+                            <button type="button" class="btn btn-primary" @click="agregar()">Agregar a la lista</button>
+                            <button type="button" class="btn btn-white" title="Descartar el rubro elegido" @click="limpiar()">Quitar</button>
+                        </div>
+                        <p class="celda-secundaria">No puede pasar del saldo disponible del rubro.</p>
+                    </div>
+                </template>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-hover fw-normal">
+            <div v-if="!lineas.length && !formulario" class="panel-formulario__vacio">
+                <strong>Sin rubros</strong>
+                <span v-if="editable && tipoPresupuesto === ''">Escoja primero el tipo de presupuesto para poder agregarlos.</span>
+                <span v-else-if="editable">Agregue los rubros de los que sale el valor de la solicitud.</span>
+                <div v-if="editable && tipoPresupuesto !== ''"><button type="button" class="btn btn-primary" @click="abrirFormulario()">Agregar rubro</button></div>
+            </div>
+            <div v-if="lineas.length" class="overflow-auto">
+                <table class="table fw-normal cdp-tabla rp-basico__tabla">
                     <thead>
-                        <tr class="text-center">
-                            <th>Dependencia</th><th>Medio</th><th>Vig. gasto</th><th>Cuenta</th><th>Fuente</th><th>CPC</th>
-                            <th>Indicador</th><th>Meta</th><th>BPIN</th><th>Det. sectorial</th><th>Sect. gasto</th><th>Política</th>
-                            <th style="min-width: 9rem;">Valor</th><th v-if="editable"></th>
+                        <tr>
+                            <th>Rubro</th><th>Fuente</th><th>Dependencia</th><th>Vig. del gasto</th><th class="text-center">Medio</th><th>CPC</th>
+                            <th class="text-right">Valor</th><th v-if="editable"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="(l, indice) in lineas" :key="indice" class="text-center">
-                            <td :title="l.names.budgetSection">{{ l.budget_section }}</td>
-                            <td>{{ l.payment_method }}</td>
+                        <tr v-for="(l, indice) in lineas" :key="indice">
+                            <td>
+                                <div class="fw-bold text-nowrap">{{ l.account }}</div>
+                                <div class="celda-secundaria">{{ l.names.account }}</div>
+                                <div v-if="l.project" class="celda-secundaria">Proyecto {{ l.project }}<template v-if="l.names.project"> - {{ l.names.project }}</template></div>
+                                <div v-if="l.program" class="celda-secundaria">Indicador {{ l.program }}<template v-if="l.names.program"> - {{ l.names.program }}</template><template v-if="l.goal"> · Meta {{ l.goal }}</template></div>
+                                <div v-if="l.program" class="celda-secundaria">Detalle sectorial {{ l.sectoral_detail }} · Sectorial de gasto {{ l.sectoral_expense }} · Política pública {{ l.public_policy }}</div>
+                            </td>
+                            <td>{{ l.source }}<div class="celda-secundaria">{{ l.names.source }}</div></td>
+                            <td>{{ l.budget_section }}<div class="celda-secundaria">{{ l.names.budgetSection }}</div></td>
                             <td>{{ l.names.expenseValidity || l.expense_validity }}</td>
-                            <td :title="l.names.account">{{ l.account }}</td>
-                            <td :title="l.names.source">{{ l.source }}</td>
-                            <td :title="l.names.cpc">{{ l.cpc }}</td>
-                            <td :title="l.names.program">{{ l.program }}</td>
-                            <td>{{ l.goal }}</td>
-                            <td :title="l.names.project">{{ l.project }}</td>
-                            <td>{{ l.program ? l.sectoral_detail : '' }}</td>
-                            <td>{{ l.program ? l.sectoral_expense : '' }}</td>
-                            <td>{{ l.program ? l.public_policy : '' }}</td>
+                            <td class="text-center">{{ l.payment_method }}</td>
+                            <td><template v-if="l.cpc">{{ l.cpc }}<div class="celda-secundaria">{{ l.names.cpc }}</div></template><span v-else class="celda-secundaria">No lleva</span></td>
                             <td class="text-right text-nowrap">
-                                <input v-if="editable" type="text" class="text-right" :value="formatNumber(l.value)" inputmode="decimal" @input="enMiles($event)" @change="cambiarValor(indice, $event.target.value)">
+                                <label v-if="editable" class="campo-moneda">
+                                    <span>$</span>
+                                    <input type="text" :value="formatNumber(l.value)" inputmode="decimal" :aria-label="'Valor de ' + l.account" @input="enMiles($event)" @change="cambiarValor(indice, $event.target.value)">
+                                </label>
                                 <span v-else>\${{ formatNumber(l.value) }}</span>
                             </td>
-                            <td v-if="editable">
-                                <button type="button" class="btn btn-danger btn-sm m-0" @click="quitar(indice)">Eliminar</button>
-                            </td>
+                            <td v-if="editable" class="text-center"><button type="button" class="btn btn-danger btn-sm" title="Quitar el rubro" @click="quitar(indice)">Quitar</button></td>
                         </tr>
-                        <tr v-if="!lineas.length"><td :colspan="editable ? 14 : 13" class="text-center">Sin rubros.</td></tr>
                     </tbody>
                     <tfoot>
                         <tr class="fw-bold">
-                            <td class="text-right" colspan="12">Total:</td>
+                            <td class="text-right" colspan="6">Total</td>
                             <td class="text-right text-nowrap">\${{ formatNumber(total) }}</td>
                             <td v-if="editable"></td>
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+            <div v-if="editable && lineas.length && !formulario" class="panel-formulario__pie">
+                <span class="celda-secundaria">El valor de cada rubro se puede cambiar en la tabla.</span>
+                <button type="button" class="btn btn-primary" @click="abrirFormulario()">Agregar rubro</button>
             </div>
         </div>`,
 };
@@ -797,36 +910,46 @@ export const VigenciasFuturas = {
         },
     },
     template: `
-        <div>
-            <div class="d-flex flex-wrap">
-                <div class="form-control" style="flex: 1 1 0;">
-                    <label class="form-label">Número del acuerdo</label>
-                    <input type="text" :value="modelValue.agreement_number" :readonly="!editable" @input="cambiar('agreement_number', $event.target.value)">
+        <div class="solicitud-cdp__editor">
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="acuerdo-numero">Número del acuerdo</label>
+                    <input id="acuerdo-numero" type="text" :value="modelValue.agreement_number" :disabled="!editable" @input="cambiar('agreement_number', $event.target.value)">
                 </div>
-                <div class="form-control" style="flex: 3 1 0;">
-                    <label class="form-label">Objeto del acuerdo</label>
-                    <input type="text" :value="modelValue.agreement_purpose" :readonly="!editable" @input="cambiar('agreement_purpose', $event.target.value)">
+                <div class="form-control campo-doble">
+                    <label class="form-label" for="acuerdo-objeto">Objeto del acuerdo</label>
+                    <input id="acuerdo-objeto" type="text" :value="modelValue.agreement_purpose" :disabled="!editable" @input="cambiar('agreement_purpose', $event.target.value)">
                 </div>
             </div>
-            <div v-if="editable" class="d-flex flex-wrap">
-                <div class="form-control" style="flex: 0.6 1 0;"><label class="form-label">Vigencia</label><input type="number" v-model="nueva.year"></div>
-                <div class="form-control" style="flex: 0.6 1 0;"><label class="form-label">Sector</label><input type="text" v-model="nueva.sector"></div>
-                <div class="form-control" style="flex: 1 1 0;"><label class="form-label">Fuente</label><input type="text" v-model="nueva.source"></div>
-                <div class="form-control" style="flex: 1.5 1 0;"><label class="form-label">Proyecto</label><input type="text" v-model="nueva.project"></div>
-                <div class="form-control" style="flex: 1 1 0;"><label class="form-label">Valor</label><input type="text" class="text-right" :value="nueva.value" @input="nueva.value = enMiles($event)" inputmode="decimal" placeholder="0.00"></div>
-                <div class="form-control justify-end" style="width: auto;"><button type="button" class="btn btn-primary" @click="agregar()">Agregar</button></div>
+            <template v-if="editable">
+                <p class="panel-formulario__paso panel-formulario__paso--simple">Agregar una vigencia</p>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control"><label class="form-label" for="futura-vigencia">Vigencia<span class="text-danger">*</span></label><input id="futura-vigencia" type="number" v-model="nueva.year" placeholder="Año"></div>
+                    <div class="form-control"><label class="form-label" for="futura-sector">Sector<span class="text-danger">*</span></label><input id="futura-sector" type="text" v-model="nueva.sector"></div>
+                    <div class="form-control"><label class="form-label" for="futura-fuente">Fuente<span class="text-danger">*</span></label><input id="futura-fuente" type="text" v-model="nueva.source"></div>
+                    <div class="form-control campo-doble"><label class="form-label" for="futura-proyecto">Proyecto<span class="text-danger">*</span></label><input id="futura-proyecto" type="text" v-model="nueva.project"></div>
+                    <div class="form-control">
+                        <label class="form-label" for="futura-valor">Valor<span class="text-danger">*</span></label>
+                        <div class="campo-con-boton">
+                            <input id="futura-valor" type="text" class="text-right" :value="nueva.value" @input="nueva.value = enMiles($event)" inputmode="decimal" placeholder="0.00" @keyup.enter="agregar()">
+                            <button type="button" class="btn btn-primary" @click="agregar()">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            <div v-if="!(modelValue.lines ?? []).length" class="panel-formulario__vacio"><strong>Sin vigencias futuras</strong></div>
+            <div v-else class="overflow-auto">
+                <table class="table fw-normal cdp-tabla">
+                    <thead><tr><th class="text-center">Vigencia</th><th>Sector</th><th>Fuente</th><th>Proyecto</th><th class="text-right">Valor</th><th v-if="editable"></th></tr></thead>
+                    <tbody>
+                        <tr v-for="(l, indice) in modelValue.lines" :key="indice">
+                            <td class="text-center">{{ l.year }}</td><td>{{ l.sector }}</td><td>{{ l.source }}</td><td>{{ l.project }}</td>
+                            <td class="text-right text-nowrap">\${{ formatNumber(l.value) }}</td>
+                            <td v-if="editable" class="text-center"><button type="button" class="btn btn-danger btn-sm" title="Quitar la vigencia futura" @click="quitar(indice)">Quitar</button></td>
+                        </tr>
+                    </tbody>
+                    <tfoot><tr class="fw-bold"><td colspan="4" class="text-right">Total</td><td class="text-right text-nowrap">\${{ formatNumber(total) }}</td><td v-if="editable"></td></tr></tfoot>
+                </table>
             </div>
-            <table class="table table-hover fw-normal">
-                <thead><tr class="text-center"><th>Vigencia</th><th>Sector</th><th>Fuente</th><th>Proyecto</th><th>Valor</th><th v-if="editable"></th></tr></thead>
-                <tbody>
-                    <tr v-for="(l, indice) in modelValue.lines" :key="indice" class="text-center">
-                        <td>{{ l.year }}</td><td>{{ l.sector }}</td><td>{{ l.source }}</td><td>{{ l.project }}</td>
-                        <td class="text-right">\${{ formatNumber(l.value) }}</td>
-                        <td v-if="editable"><button type="button" class="btn btn-danger btn-sm m-0" @click="quitar(indice)">Eliminar</button></td>
-                    </tr>
-                    <tr v-if="!(modelValue.lines ?? []).length"><td :colspan="editable ? 6 : 5" class="text-center">Sin vigencias futuras.</td></tr>
-                </tbody>
-                <tfoot><tr class="fw-bold"><td colspan="4" class="text-right">Total:</td><td class="text-right">\${{ formatNumber(total) }}</td><td v-if="editable"></td></tr></tfoot>
-            </table>
         </div>`,
 };

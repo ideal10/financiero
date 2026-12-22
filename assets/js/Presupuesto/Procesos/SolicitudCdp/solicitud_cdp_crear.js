@@ -7,7 +7,7 @@
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import {
-    EditorLineas, ModalLista, TIPOS_CONTRATO, TIPOS_PRESUPUESTO, VigenciasFuturas, alerta, conTipoGasto, enMiles, formatNumber, vencimiento, lineaParaServidor, parseNumber,
+    EditorLineas, ModalLista, TIPOS_CONTRATO, TIPOS_PRESUPUESTO, VigenciasFuturas, alerta, conTipoGasto, dmy, formatNumber, vencimiento, lineaParaServidor,
     post, round2, urlBase,
 } from "./solicitud_cdp_comun.js";
 
@@ -16,7 +16,7 @@ const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padSta
 
 const solicitudVacia = () => ({
     request_date: ymd(new Date()), area: "", procurement_id: "", budget_type: "", expense_type: "", sector: "", document_type: "1",
-    contract_type: "", act_number: "", act_date: "", purpose: "", requested_value: "",
+    contract_type: "", act_number: "", act_date: "", purpose: "",
 });
 
 const vigenciasVacias = () => ({ agreement_number: "", agreement_purpose: "", lines: [] });
@@ -55,11 +55,29 @@ const app = {
         strVencimiento() {
             return vencimiento(this.objSolicitud.request_date);
         },
+        /** El valor de la solicitud: siempre la suma de sus rubros. */
         totalLineas() {
             return round2(this.arrLineas.reduce((suma, l) => suma + Number(l.value), 0));
         },
-        diferencia() {
-            return round2(parseNumber(this.objSolicitud.requested_value) - this.totalLineas);
+        /** Sin plan de adquisiciones, un rubro de la vigencia actual exige acto administrativo (NuevaSolicitudCdp). */
+        exigeActo() {
+            return String(this.objSolicitud.procurement_id) === "0" && this.arrLineas.some((l) => String(l.expense_validity) === "1");
+        },
+        /** Lo que hace falta para guardar; el servidor lo vuelve a revisar. */
+        requisitos() {
+            const s = this.objSolicitud;
+            const conActo = s.document_type === "2";
+            return [
+                { nombre: "Fecha y área solicitante", listo: s.request_date !== "" && s.area !== "" },
+                { nombre: "Plan de adquisiciones", listo: s.procurement_id !== "" },
+                { nombre: "Tipo de presupuesto" + (this.requiereTipoGasto ? " y de gasto" : ""), listo: s.budget_type !== "" && (!this.requiereTipoGasto || s.expense_type !== "") },
+                {
+                    nombre: this.exigeActo ? "Acto administrativo (sin plan de adquisiciones es obligatorio)" : conActo ? "Número y fecha del acto" : "Tipo de contrato",
+                    listo: conActo ? String(s.act_number).trim() !== "" && s.act_date !== "" : !this.exigeActo && s.contract_type !== "",
+                },
+                { nombre: "Objeto", listo: s.purpose.trim() !== "" },
+                { nombre: "Al menos un rubro", listo: this.arrLineas.length > 0 },
+            ];
         },
         hayCambios() {
             return huella([this.objSolicitud, this.arrLineas, this.objVigencias]) !== this.huellaInicial;
@@ -78,7 +96,7 @@ const app = {
         this.strFechaMinima = respuesta.fecha_minima ?? "";
     },
     methods: {
-        enMiles,
+        dmy,
         async cambiarTipoPresupuesto() {
             this.objSolicitud.expense_type = "";
             this.objSolicitud.sector = "";
@@ -110,10 +128,6 @@ const app = {
                 alerta("Debes agregar minimo un detalle para guardar");
                 return;
             }
-            if (this.diferencia !== 0) {
-                alerta("El valor total de la solicitud debe ser igual al valor de los detalles");
-                return;
-            }
             const confirmacion = await Swal.fire({
                 title: "¿Guardar la solicitud?", text: "Se guardará la solicitud de CDP por $" + formatNumber(this.totalLineas) + ".", icon: "question",
                 showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar",
@@ -124,6 +138,7 @@ const app = {
             this.blnGuardando = true;
             const respuesta = await post("guardar", {
                 ...this.objSolicitud,
+                requested_value: this.totalLineas,
                 lines: JSON.stringify(this.arrLineas.map(lineaParaServidor)),
                 future_years: JSON.stringify(this.objVigencias),
             });

@@ -92,6 +92,7 @@ final class SolicitudCdpRecorderTest extends TestCase
             'no source' => [fn (self $test): array => [$test->operatingLine(5, ['source' => ''])], 'Todos los campos con (*) son obligatorios'],
             'no value' => [fn (self $test): array => [$test->operatingLine(0)], 'Todos los campos con (*) son obligatorios'],
             'no cpc' => [fn (self $test): array => [$test->investmentLineWith(5, ['cpc' => ''])], 'Falta incluir el cpc'],
+            'cpc with longer codes under it' => [fn (self $test): array => [$test->investmentLineWith(5, ['cpc' => '96330'])], 'Código CPC equivocado. Escoja el código CPC del último nivel (96330 tiene códigos más largos).'],
             'unknown project' => [fn (self $test): array => [$test->investmentLineWith(5, ['project' => '999'])], 'El proyecto 999 no existe en la vigencia 2026.'],
         ];
     }
@@ -103,7 +104,7 @@ final class SolicitudCdpRecorderTest extends TestCase
     public function test_it_refuses_the_lines_the_legacy_screen_refused_and_saves_nothing(\Closure $lines, string $message): void
     {
         $this->seed('ccpetprogramarclasificadoresgastos', ['cuenta' => self::INVESTMENT_ACCOUNT, 'clasificadores' => '3']);
-        $this->seed('ccpetservicios', ['grupo' => '9622099', 'padre' => '9622', 'titulo' => 'Otros', 'ciiu' => '', 'cpc' => '', 'version' => 1, 'concuipocpc' => '']);
+        $this->seed('ccpetservicios', ['grupo' => '9633099', 'padre' => '9633', 'titulo' => 'Otros', 'ciiu' => '', 'cpc' => '', 'version' => 1, 'concuipocpc' => '']);
 
         try {
             $this->recorder()->create($this->request($lines($this)), '2026', $this->audit());

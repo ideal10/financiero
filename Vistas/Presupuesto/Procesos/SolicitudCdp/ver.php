@@ -1,94 +1,110 @@
-<?php headerAdmin($data); ?>
+<?php
+/**
+ * Presupuesto > Solicitud de CDP > Ver: los datos de la solicitud a la
+ * izquierda, el resumen con su CDP a la derecha y, debajo, los rubros y las
+ * vigencias futuras. Estilos: "Pantallas en paneles", "Buscar y ver CDP" y
+ * "Solicitud de CDP" de css/style.css; datos y métodos:
+ * assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_ver.js.
+ */
+headerAdmin($data);
+?>
+<div class="pantalla-paneles">
     <input type="hidden" ref="vigencia" value="<?= htmlspecialchars((string) $data['vigencia'], ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" ref="consecutivo" value="<?= (int) $data['consecutivo'] ?>">
 
-    <div v-if="blnPuedeGuardar && objSolicitud.number" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
-        <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
-    </div>
-    <h2 class="titulos m-0">Solicitud de certificado de disponibilidad presupuestal</h2>
-    <div v-if="objSolicitud.number" class="d-flex flex-wrap">
-        <div class="form-control" style="flex: 1 1 0; min-width: 9rem;">
-            <label class="form-label">Número:</label>
-            <div class="d-flex align-items-center">
-                <button type="button" class="btn btn-sm btn-white me-1" title="Anterior" :disabled="!objSolicitud.previous" @click="ir(objSolicitud.previous)">&lt;</button>
-                <input type="text" class="text-center" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
-                <button type="button" class="btn btn-sm btn-white ms-1" title="Siguiente" :disabled="!objSolicitud.next" @click="ir(objSolicitud.next)">&gt;</button>
-            </div>
-        </div>
-        <div class="form-control" style="flex: 1 1 0; min-width: 9rem;">
-            <label class="form-label">Fecha solicitud<span class="text-danger fw-bolder">*</span></label>
-            <input type="date" class="text-center" v-model="objEdicion.request_date" :readonly="!blnPuedeGuardar">
-        </div>
-        <div class="form-control" style="flex: 1 1 0; min-width: 9rem;">
-            <label class="form-label">Fecha de vencimiento</label>
-            <input type="date" class="text-center" :value="strVencimiento" readonly>
-        </div>
-        <div class="form-control" style="flex: 2 1 0; min-width: 12rem;">
-            <label class="form-label">Área solicitante</label>
-            <input type="text" readonly :value="objSolicitud.areaName">
-        </div>
-        <div class="form-control" style="flex: 0.8 1 0; min-width: 7rem;">
-            <label class="form-label">Estado</label>
-            <div><span :class="['badge', estados[objSolicitud.status]?.clase ?? 'badge-warning']">{{ estados[objSolicitud.status]?.nombre ?? objSolicitud.status }}</span></div>
-        </div>
-        <div class="form-control" style="flex: 0.8 1 0; min-width: 6rem;">
-            <label class="form-label">CDP</label>
-            <div><a v-if="objSolicitud.cdp" :href="urlCdp">{{ objSolicitud.cdp }}</a><span v-else>—</span></div>
-        </div>
-    </div>
-    <div v-if="objSolicitud.number" class="d-flex flex-wrap">
-        <div class="form-control" style="flex: 1 1 0; min-width: 8rem;">
-            <label class="form-label">Código PAA</label>
-            <input type="text" class="text-center" readonly :value="objSolicitud.procurement.code || 'NO APLICA'">
-        </div>
-        <div class="form-control" style="flex: 3 1 0; min-width: 14rem;">
-            <label class="form-label">Plan de adquisiciones</label>
-            <input type="text" readonly :value="objSolicitud.procurement.description + (objSolicitud.procurement.method ? ' · ' + objSolicitud.procurement.method : '')">
-        </div>
-        <div class="form-control" style="flex: 1.3 1 0; min-width: 10rem;">
-            <label class="form-label">Tipo de presupuesto</label>
-            <input type="text" readonly :value="tiposPresupuesto[objSolicitud.budgetType] ?? objSolicitud.budgetType">
-        </div>
-        <div v-if="objSolicitud.expenseType" class="form-control" style="flex: 2 1 0; min-width: 12rem;">
-            <label class="form-label">Tipo de gasto</label>
-            <input type="text" readonly :value="objSolicitud.expenseType + ' - ' + objSolicitud.expenseTypeName">
-        </div>
-        <div v-if="objSolicitud.sector" class="form-control" style="flex: 1.5 1 0; min-width: 10rem;">
-            <label class="form-label">Sector</label>
-            <input type="text" readonly :value="objSolicitud.sector + ' - ' + objSolicitud.sectorName">
-        </div>
-        <div class="form-control" style="flex: 1.5 1 0; min-width: 10rem;">
-            <label class="form-label">{{ objSolicitud.documentType == 2 ? 'Acto administrativo' : 'Tipo de contrato' }}</label>
-            <input type="text" readonly :value="objSolicitud.documentType == 2 ? objSolicitud.actNumber + ' del ' + dmy(objSolicitud.actDate) : (tiposContrato[objSolicitud.contractType] ?? '')">
-        </div>
-    </div>
-    <div v-if="objSolicitud.number" class="d-flex flex-wrap">
-        <div class="form-control" style="flex: 4 1 0; min-width: 16rem;">
-            <label class="form-label">Objeto<span class="text-danger fw-bolder">*</span></label>
-            <textarea rows="2" v-model="objEdicion.purpose" :readonly="!blnPuedeGuardar"></textarea>
-        </div>
-        <div class="form-control" style="flex: 1 1 0; min-width: 10rem;">
-            <label class="form-label">Valor solicitud</label>
-            <input type="text" class="text-right" readonly :value="'$' + $formatNumber(totalLineas)">
-        </div>
+    <template v-if="objSolicitud.number">
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">
+            <template v-if="blnPuedeEditarRubros">Puede modificar la fecha, el objeto, los rubros y las vigencias futuras (botón Guardar).</template>
+            <template v-else-if="blnPuedeGuardar">Puede modificar la fecha, el objeto y las vigencias futuras (botón Guardar).</template>
+            <template v-else-if="objSolicitud.status == 'N'">La solicitud está anulada: solo se puede consultar e imprimir.</template>
+            <template v-else>Solo puede consultar e imprimir la solicitud.</template>
+            <template v-if="objAnulacion && objAnulacion.posible"> También puede anularla con el botón Anular.</template>
+        </p>
+        <estado-formulario v-if="blnPuedeGuardar" modo="edicion" :cambios="hayCambios"></estado-formulario>
     </div>
 
-    <template v-if="objSolicitud.number">
-        <h2 class="titulos m-0 mt-2">Cuenta CCPET y clasificadores complementarios</h2>
-        <div class="nav-tabs p-1">
-            <div :class="['nav-item', strTab === 'actual' ? 'active' : '']" @click="strTab = 'actual'">Vigencia actual</div>
-            <div :class="['nav-item', strTab === 'futuras' ? 'active' : '']" @click="strTab = 'futuras'">Vigencias futuras</div>
-        </div>
+    <div class="paneles-formulario">
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>Solicitud de CDP</h2>
+                <div class="encabezado-acto">
+                    <span class="campo-navegacion">
+                        <button type="button" class="btn btn-primary btn-sm" title="Solicitud anterior" :disabled="!objSolicitud.previous" @click="ir(objSolicitud.previous)">&lt;</button>
+                        <input type="text" class="cdp-ver__numero" aria-label="Número de la solicitud" title="Escriba otro número para abrirla" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
+                        <button type="button" class="btn btn-primary btn-sm" title="Solicitud siguiente" :disabled="!objSolicitud.next" @click="ir(objSolicitud.next)">&gt;</button>
+                    </span>
+                    <span class="panel-formulario__etiqueta">Vigencia {{ objSolicitud.fiscalYear }}</span>
+                    <span :class="['badge', estados[objSolicitud.status]?.clase ?? 'badge-warning']">{{ estados[objSolicitud.status]?.nombre ?? objSolicitud.status }}</span>
+                </div>
+            </header>
+            <div class="panel-formulario__rejilla">
+                <div class="form-control">
+                    <label class="form-label" for="solicitud-fecha">Fecha de la solicitud<span class="text-danger">*</span></label>
+                    <input id="solicitud-fecha" type="date" v-model="objEdicion.request_date" :disabled="!blnPuedeGuardar">
+                    <span class="celda-secundaria">Vence el {{ dmy(strVencimiento) }}</span>
+                </div>
+                <div class="form-control campo-doble">
+                    <label class="form-label" for="solicitud-objeto">Objeto<span class="text-danger">*</span></label>
+                    <textarea id="solicitud-objeto" class="form-textarea" rows="4" v-model="objEdicion.purpose" :disabled="!blnPuedeGuardar"></textarea>
+                </div>
+            </div>
+            <dl class="datos-rubro datos-rubro--fondo">
+                <div class="datos-rubro__completo"><dt>Plan de adquisiciones</dt>
+                    <dd v-if="!Number(objSolicitud.procurement.id)">No aplica</dd>
+                    <dd v-else>{{ objSolicitud.procurement.code }} - {{ objSolicitud.procurement.description }}{{ objSolicitud.procurement.method ? ' · ' + objSolicitud.procurement.method : '' }}</dd>
+                </div>
+                <div><dt>Tipo de presupuesto</dt><dd>{{ tiposPresupuesto[objSolicitud.budgetType] ?? objSolicitud.budgetType }}</dd></div>
+                <div v-if="objSolicitud.expenseType"><dt>Tipo de gasto</dt><dd :title="objSolicitud.expenseTypeName">{{ objSolicitud.expenseType }} - {{ objSolicitud.expenseTypeName }}</dd></div>
+                <div v-if="objSolicitud.sector"><dt>Sector</dt><dd :title="objSolicitud.sectorName">{{ objSolicitud.sector }} - {{ objSolicitud.sectorName }}</dd></div>
+                <div v-if="objSolicitud.documentType == 2"><dt>Acto administrativo</dt><dd>{{ objSolicitud.actNumber }} del {{ dmy(objSolicitud.actDate) }}</dd></div>
+                <div v-else><dt>Tipo de contrato</dt><dd>{{ tiposContrato[objSolicitud.contractType] ?? 'Sin registrar' }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="panel-formulario">
+            <header class="panel-formulario__encabezado">
+                <h2>Resumen</h2>
+                <span class="panel-formulario__contador">{{ objEdicion.lines.length }} {{ objEdicion.lines.length == 1 ? 'rubro' : 'rubros' }}</span>
+            </header>
+            <div class="resumen-modificacion">
+                <div class="resumen-modificacion__cifra resumen-modificacion__cifra--completa">
+                    <span>Valor de la solicitud</span>
+                    <strong>${{ $formatNumber(totalLineas) }}</strong>
+                </div>
+                <div v-if="totalVigenciasFuturas" class="resumen-modificacion__cifra">
+                    <span>Vigencias futuras</span>
+                    <strong>${{ $formatNumber(totalVigenciasFuturas) }}</strong>
+                </div>
+            </div>
+            <dl class="datos-rubro datos-rubro--fondo">
+                <div class="datos-rubro__completo"><dt>Área solicitante</dt><dd>{{ objSolicitud.areaName }}</dd></div>
+                <div><dt>CDP</dt>
+                    <dd v-if="objSolicitud.cdp"><a :href="urlCdp" title="Abrir el CDP hecho con esta solicitud">Nº {{ objSolicitud.cdp }} de {{ objSolicitud.fiscalYear }}</a></dd>
+                    <dd v-else>Sin CDP</dd>
+                </div>
+            </dl>
+        </section>
+    </div>
+
+    <section class="panel-formulario">
+        <header class="panel-formulario__encabezado">
+            <h2>{{ strTab == 'actual' ? 'Rubros' : 'Vigencias futuras' }}</h2>
+            <div class="opciones-tarjeta opciones-tarjeta--compacta" role="radiogroup" aria-label="Vigencia de los rubros">
+                <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'actual' }" :aria-checked="strTab == 'actual'" @click="strTab = 'actual'"><strong>Vigencia actual ({{ objEdicion.lines.length }})</strong></button>
+                <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'futuras' }" :aria-checked="strTab == 'futuras'" @click="strTab = 'futuras'"><strong>Vigencias futuras ({{ objEdicion.future_years.lines.length }})</strong></button>
+            </div>
+        </header>
         <div v-show="strTab === 'actual'">
-            <p v-if="blnPuedeGuardar && !blnPuedeEditarRubros && strMotivoRubros" class="m-0 mb-1 text-secondary">
-                Los rubros no se pueden cambiar: {{ strMotivoRubros }}
-            </p>
+            <p v-if="blnPuedeGuardar && !blnPuedeEditarRubros && strMotivoRubros" class="nota-ayuda">Los rubros no se pueden cambiar: {{ strMotivoRubros }}</p>
             <editor-lineas v-model="objEdicion.lines" :catalogos="objCatalogos" :tipo-presupuesto="objSolicitud.budgetType" :tipo-gasto="objSolicitud.expenseType"
                 :sector="objSolicitud.sector" :solicitud="objSolicitud.id" :editable="blnPuedeEditarRubros"></editor-lineas>
         </div>
         <div v-show="strTab === 'futuras'">
             <vigencias-futuras v-model="objEdicion.future_years" :editable="blnPuedeGuardar"></vigencias-futuras>
         </div>
+    </section>
     </template>
-    <p v-else-if="!isLoading" class="text-center mt-4">{{ strError }}</p>
+    <div v-else class="panel-formulario__vacio"><strong>{{ isLoading ? 'Cargando…' : strError }}</strong></div>
+</div>
 <?php footerAdmin($data); ?>

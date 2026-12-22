@@ -15,7 +15,7 @@ use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
  * one transaction. Kept from the legacy page:
  *
  * - only the header row of the movement shown is updated (contract, date,
- *   supervisor, purpose and third party), so a reversal keeps the third
+ *   purpose and third party), so a reversal keeps the third
  *   party it had when the 201 changes;
  * - the bank account replaces the one in every `ccpetrp_banco` row of the RP;
  * - a bank account is required;
@@ -34,6 +34,8 @@ use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
  *   account changes, the account must be one of the third party's;
  * - an RP without a `ccpetrp_banco` row gets one (the legacy update left
  *   it without a bank account and said it was saved);
+ * - the supervisor is not edited here: the screen shows the contract
+ *   registration's, and the one an old RP has stored stays;
  * - every value is bound, and both audit logs record the edit.
  */
 final readonly class EdicionRpRecorder
@@ -75,7 +77,6 @@ final readonly class EdicionRpRecorder
                 ->update([
                     'contrato' => mb_substr($edit->contract, 0, 10),
                     'fecha' => $edit->date,
-                    'supervisor' => $edit->supervisor,
                     'detalle' => $edit->purpose,
                     'tercero' => $edit->thirdParty,
                 ]);

@@ -21,6 +21,8 @@ final readonly class RpBasico
     /**
      * @param  string  $date  Y-m-d
      * @param  list<RpBasicoLine>  $lines
+     * @param  float|null  $contractValue  el valor del registro de contrato que vio el usuario
+     * @param  bool  $differenceAccepted  si leyó la alerta de que ese valor no es el del RP y decidió continuar
      */
     public function __construct(
         public string $date,
@@ -31,12 +33,15 @@ final readonly class RpBasico
         public string $purpose,
         public ?int $contractRegistration,
         public array $lines,
+        public ?float $contractValue = null,
+        public bool $differenceAccepted = false,
     ) {
     }
 
     /**
      * @param  array<string, mixed>  $input  date (d/m/Y), cdp, contract, third_party, bank_account,
-     *                                       purpose, contract_registration (optional) and lines (an
+     *                                       purpose, contract_registration (optional), contract_value
+     *                                       and difference_accepted (1; see $contractValue) and lines (an
      *                                       object, or its JSON: CDP line id => {value, cpcs: {code: value}})
      *
      * @throws InvalidRpBasico
@@ -74,7 +79,9 @@ final readonly class RpBasico
             $text('bank_account'),
             (string) $input['purpose'],
             $registration === '' ? null : (int) $registration,
-            $parsed
+            $parsed,
+            $text('contract_value') === '' ? null : self::amount($text('contract_value')),
+            $text('difference_accepted') === '1',
         );
     }
 

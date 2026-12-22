@@ -121,7 +121,12 @@ cambiar la pantalla.
 [ejecucion-inversion.md](presupuesto/ejecucion-inversion.md), [ejecucion-ingresos.md](presupuesto/ejecucion-ingresos.md),
 [ejecucion-gastos-cpc.md](presupuesto/ejecucion-gastos-cpc.md),
 [auxiliar-presupuestal.md](presupuesto/auxiliar-presupuestal.md),
-[auxiliar-comprobantes.md](presupuesto/auxiliar-comprobantes.md).
+[auxiliar-comprobantes.md](presupuesto/auxiliar-comprobantes.md),
+[consolidado-rp.md](presupuesto/consolidado-rp.md),
+[consolidado-cdp.md](presupuesto/consolidado-cdp.md),
+[reporte-pac.md](presupuesto/reporte-pac.md),
+[reporte-fuentes.md](presupuesto/reporte-fuentes.md),
+[valor-rp-rubros.md](presupuesto/valor-rp-rubros.md).
 
 ## Cómo escribir documentación
 

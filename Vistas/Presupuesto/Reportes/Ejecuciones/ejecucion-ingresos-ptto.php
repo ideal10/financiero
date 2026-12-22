@@ -96,10 +96,10 @@
 
 
 
-    <div ref="tabla" class="nav-tabs p-1">
-        <div class="nav-item active" @click="showTab(1)">Tabla</div>
-        <div class="nav-item"  @click="showTab(2)">Graficas</div>
-        <div class="nav-item"  @click="showTab(3)">Graficas Predictivas</div>
+    <div ref="tabla" class="opciones-tarjeta opciones-tarjeta--compacta p-1">
+        <button type="button" class="opciones-tarjeta__opcion opciones-tarjeta__opcion--activa" @click="showTab(1)"><strong>Tabla</strong></button>
+        <button type="button" class="opciones-tarjeta__opcion" @click="showTab(2)"><strong>Gráficas</strong></button>
+        <button type="button" class="opciones-tarjeta__opcion" @click="showTab(3)"><strong>Gráficas predictivas</strong></button>
     </div>
     
     <div ref="rTabsContent" class="nav-tabs-content">

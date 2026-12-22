@@ -20,20 +20,42 @@ antes), `d` para anular.
 
 ## Qué hace
 
-**Información general.** Fecha de registro (define la vigencia), fecha de
-inicio y la de terminación (calculada), CDP (doble clic: buscador de CDP;
-en Editar no cambia), ¿es adición? con su consecutivo principal, ¿es
-reserva?, tipo de contrato de gobernación, tipo de documento (contrato o
-acto administrativo) con tipo y número de contrato, o número y fecha del
-acto, objeto, tercero con su cuenta bancaria, supervisor con su cargo
-(se muestra como "Área"), cesión de contrato, PAA y modalidad (de la
-solicitud del CDP, solo lectura), valor, duración en meses y días,
-garantías, forma de pago, tipo de contratación SECOP, URL (con "Ver
-contrato" en Editar) y código SECOP, y si ingresa al almacén.
+**Diseño.** Crear y Editar comparten el formulario, en paneles como el RP
+básico y la solicitud de CDP. Arriba, las partes del registro (Información
+general, Precontractual, Contractual, Postcontractual y, en Editar, Minuta y
+Adiciones); las de anexos dicen cuántos documentos tienen archivo. En
+Editar, a la derecha, el consecutivo con sus flechas, la vigencia y el
+estado.
+
+**Información general**, en cinco pasos:
+
+1. **CDP y fechas**: CDP (clic: buscador de CDP; en Editar no cambia), fecha
+   de registro (define la vigencia), fecha de inicio, ¿es adición? con su
+   registro principal, ¿es reserva? La fecha de terminación, calculada, sale
+   en el encabezado del panel.
+2. **Contrato o acto**: tipo de documento en botones; tipo y número de
+   contrato, o número y fecha del acto; contrato de gobernación y objeto.
+3. **Contratista y supervisor**: tercero (se escribe el documento, o se
+   busca con "Buscar" o doble clic) con su cuenta bancaria, supervisor con
+   su cargo (se muestra como "Área") y cesión de contrato.
+4. **Valor, plazo y pago**: valor, duración en meses y días, garantías y
+   forma de pago.
+5. **SECOP**: tipo de contratación, código y URL (con "Ver contrato" en
+   Editar).
+
+A la derecha, el **Resumen**: valor del contrato, total de los items o
+artículos (son independientes: el sistema no exige que coincidan), PAA y
+modalidad (de la solicitud del CDP, solo lectura), lo que hace falta para
+guardar y el botón de guardar. Los campos con (*) que el servidor no exige
+(cuenta, valor, duración, forma de pago, datos del acto) se listan aparte
+como "Sin llenar". Un registro que no se puede guardar no muestra la lista
+ni el botón.
+
+Debajo, los **items o artículos**, según se escoja si ingresa al almacén:
 
 - **No ingresa al almacén**: items libres (descripción, unidad, cantidad,
   valor unitario; subtotal y total).
-- **Ingresa al almacén**: artículos del almacén (doble clic: buscador de
+- **Ingresa al almacén**: artículos del almacén (clic: buscador de
   artículos, con "Crear artículo"), o carga por plantilla de Excel
   ("Descargar plantilla" / "Cargar plantilla"), que reemplaza la lista.
 
@@ -48,9 +70,9 @@ contrato de gobernación, tipo de documento y de contrato, número de
 contrato, tercero, cuenta, supervisor, código SECOP, forma de pago y tipo
 SECOP.
 
-**Anexos** (pestañas Precontractual, Contractual y Postcontractual): un PDF
+**Anexos** (partes Precontractual, Contractual y Postcontractual): un PDF
 por documento; se guardan al guardar el registro. En Editar se ve el último
-archivo de cada documento ("Archivo actual"). "Otro" (precontractual y
+archivo de cada documento ("Ver archivo"). "Otro" (precontractual y
 contractual) e "Informes" (postcontractual) admiten varios archivos, cada
 uno con un nombre: se escribe el nombre, se escoge el PDF y se pulsa
 "Agregar archivo" (quedan "Sin guardar" hasta guardar el registro); en
@@ -90,11 +112,13 @@ hay cambios sin guardar; el PDF, la minuta y el acta usan lo guardado.
 
 **Buscar.** Filtros: consecutivo (inicio), CDP, contrato (inicio del
 número), código SECOP, beneficiario (documento o nombre), objeto, fechas
-(por defecto del 1 de enero a hoy), ¿es adición? y por página. Columnas:
-vigencia, consecutivo, registro principal (si hay adiciones), fecha, CDP,
-contrato, acto administrativo, código SECOP, documento, beneficiario,
-objeto, valor, estado (Pendiente respuesta, Anulado, Aprobado) y el botón
-**Anular** en los pendientes. Doble clic abre Editar.
+(por defecto del 1 de enero a hoy), las adiciones en botones (Todos, Sin las
+adiciones, Solo adiciones) y por página. Columnas: consecutivo con su
+vigencia y, en una adición, su registro principal; fecha; CDP; contrato o
+acto con el código SECOP; beneficiario con su documento; objeto; valor;
+estado (Pendiente respuesta, Anulado, Aprobado) y el botón **Anular** en los
+pendientes. El clic en el consecutivo o el doble clic en la fila abre
+Editar.
 
 ## Reglas al guardar
 

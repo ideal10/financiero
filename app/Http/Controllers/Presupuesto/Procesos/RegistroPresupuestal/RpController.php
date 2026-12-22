@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Presupuesto > Registro presupuestal: searches the RPs and exports them to
  * Excel and PDF (replaces ccp-rrp-buscar.php), and shows an RP movement (201, 401,
- * 402), lets users change its date, contract, supervisor, purpose, third
+ * 402), lets users change its date, contract, purpose, third
  * party and bank account, annul an unused RP, and prints it. Replaces ccp-rpVisualizar.php; the
  * logic lives in Modules\Presupuesto\Rp. The third party and its bank
  * accounts are read through RpBasicoController (terceros, tercero). The PDF
@@ -226,16 +226,6 @@ class RpController extends Controller
             'puede_guardar' => (bool) checkPermiso('w', self::OPTION),
             'anulacion' => $this->annulment($input['fiscal_year'], $number),
         ]);
-    }
-
-    /**
-     * The staff members a supervisor is picked from.
-     */
-    public function getSupervisores(): void
-    {
-        $this->requirePermission('r', json: true);
-
-        $this->respond(['status' => true, 'data' => (new RpRepository(Database::connection()))->supervisors()]);
     }
 
     /**
