@@ -4817,7 +4817,7 @@
 			[
 				"llave"=>"menus.legacy.72",
 				"nombre"=>"Planeación",
-				"orden"=>8,
+				"orden"=>9,
 				"estado"=>1,
 				"opciones"=>[
 					//Activar
@@ -4827,7 +4827,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"para-buscaPeriodoGobiernos",
+						"ruta"=>"parametrizacion/planeacion/periodos-gobierno/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.459",
@@ -4851,15 +4851,15 @@
 						"comando"=>"PPAD",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"plan-buscaPdt",
+						"ruta"=>"parametrizacion/planeacion/plan-desarrollo/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.462",
-						"nombre"=>"Lineas estratégicas",
+						"nombre"=>"Líneas estratégicas",
 						"comando"=>"PPBE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"plan-buscaEjeEstrategico",
+						"ruta"=>"parametrizacion/planeacion/lineas-estrategicas/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.463",
@@ -4879,7 +4879,7 @@
 					],
 					[
 						"llave"=>"opciones.legacy.465",
-						"nombre"=>"Inscripcion de proyectos",
+						"nombre"=>"Inscripción de proyectos",
 						"comando"=>"PPFP",
 						"orden"=>8,
 						"estado"=>1,
