@@ -10,6 +10,12 @@ const app = {
             inquilino:window.amsBridgeInquilino || null,
             strInboundToken:"",
             isMostrar:false,
+            identidad:(window.amsBridgeInquilino && window.amsBridgeInquilino.identidad) || {},
+            strSecretoCliente:"",
+            isMostrarSecreto:false,
+            erroresIdentidad:{},
+            mensajeIdentidad:"",
+            mensajeIdentidadOk:false,
             isRegenerar:false,
             strNuevoInbound:"",
             errores:{},
@@ -77,6 +83,60 @@ const app = {
             }catch(e){
                 this.mensaje = "No se pudo completar la solicitud.";
                 this.mensajeOk = false;
+            }
+            this.isLoading = false;
+        },
+        // The tenant's SSO client: a blank secret keeps the saved one.
+        guardarIdentidad:async function(){
+            this.isLoading = true;
+            this.erroresIdentidad = {};
+            this.mensajeIdentidad = "";
+            try{
+                const data = {
+                    client_id:this.identidad.identity_client_id,
+                    client_secret:this.strSecretoCliente,
+                    redirect_uri:this.identidad.identity_redirect_uri,
+                    entity_id:this.identidad.identity_entity_id,
+                };
+                const response = await fetch(base_url+"/administracion/sistema/ams-bridge/guardar-identidad",{method:"POST",body:JSON.stringify(data)});
+                const objData = await response.json();
+                this.mensajeIdentidad = objData.msg;
+                this.mensajeIdentidadOk = objData.status;
+                if(objData.status){
+                    if(this.strSecretoCliente){ this.identidad.identity_client_secret = true; }
+                    this.strSecretoCliente = "";
+                    this.isMostrarSecreto = false;
+                }else{
+                    this.erroresIdentidad = objData.errores || {};
+                }
+            }catch(e){
+                this.mensajeIdentidad = "No se pudo completar la solicitud.";
+                this.mensajeIdentidadOk = false;
+            }
+            this.isLoading = false;
+        },
+        // The secret is fetched only on an explicit "Mostrar secreto"; hiding it again clears the field.
+        alternarMostrarSecreto:async function(){
+            if(this.isMostrarSecreto){
+                this.isMostrarSecreto = false;
+                this.strSecretoCliente = "";
+                return;
+            }
+            this.isLoading = true;
+            this.mensajeIdentidad = "";
+            try{
+                const response = await fetch(base_url+"/administracion/sistema/ams-bridge/revelar-identidad",{method:"POST"});
+                const objData = await response.json();
+                if(objData.status){
+                    this.strSecretoCliente = objData.client_secret;
+                    this.isMostrarSecreto = true;
+                }else{
+                    this.mensajeIdentidad = objData.msg;
+                    this.mensajeIdentidadOk = false;
+                }
+            }catch(e){
+                this.mensajeIdentidad = "No se pudo completar la solicitud.";
+                this.mensajeIdentidadOk = false;
             }
             this.isLoading = false;
         },

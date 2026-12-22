@@ -6,6 +6,7 @@ use App\CentralDatabase;
 use App\Http\Controllers\Controller;
 use App\Tenancy;
 use App\TenantAmsTokens;
+use App\TenantIdentityClient;
 
 class AmsBridgeController extends Controller
 {
@@ -43,6 +44,15 @@ class AmsBridgeController extends Controller
         if ($isInquilino) {
             $arrTokens = $this->tokensInquilino();
             $data['inquilino'] = ['dominio' => current_subdomain(),'ams_token' => $arrTokens['ams_token'] !== null,'ams_inbound_token' => $arrTokens['ams_inbound_token'] !== null];
+            // The tenant's SSO client: the non-secret values travel with the page, the secret
+            // only as "configured or not" until revelarIdentidad is asked for it.
+            $arrCliente = $this->clienteIdentidadInquilino();
+            $data['inquilino']['identidad'] = [
+                'identity_client_id' => $arrCliente['identity_client_id'] ?? '',
+                'identity_redirect_uri' => $arrCliente['identity_redirect_uri'] ?? '',
+                'identity_entity_id' => $arrCliente['identity_entity_id'] ?? '',
+                'identity_client_secret' => $arrCliente['identity_client_secret'] !== null,
+            ];
         }
         foreach (['AMS_SCHEME','AMS_HOST','AMS_PORT','AMS_TOKEN','AMS_INBOUND_TOKEN'] as $strClave) {
             $strColumna = ['AMS_TOKEN' => 'ams_token','AMS_INBOUND_TOKEN' => 'ams_inbound_token'][$strClave] ?? null;
@@ -170,6 +180,77 @@ class AmsBridgeController extends Controller
         }
         echo json_encode(["status" => true,"token" => $arrTokens['ams_token'] ?? "","inbound_token" => $arrTokens['ams_inbound_token'] ?? ""], JSON_UNESCAPED_UNICODE);
         die();
+    }
+
+    /**
+     * With tenancy: saves the current tenant's SSO client (identity_* columns of its
+     * central registry row). Client id, redirect URI and entity id are saved as sent,
+     * an empty one emptying its column so App\Identity\Oidc\OidcClientConfig falls back
+     * to its IDENTITY_* variable in .env; a blank secret keeps the saved one. .env is
+     * never written here, and IDENTITY_ISSUER / IDENTITY_MODE stay shared in .env.
+     */
+    public function guardarIdentidad()
+    {
+        if (!Tenancy::isEnabled()) {
+            echo json_encode(["status" => false,"msg" => "El cliente SSO solo se guarda por inquilino."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        $arrData = json_decode(file_get_contents("php://input"), true);
+        if (!is_array($arrData)) {
+            $arrData = [];
+        }
+        $arrErrores = [];
+        $arrCambios = [];
+        foreach (['client_id' => 'identity_client_id','redirect_uri' => 'identity_redirect_uri','entity_id' => 'identity_entity_id','client_secret' => 'identity_client_secret'] as $strCampo => $strColumna) {
+            $strValor = trim((string)($arrData[$strCampo] ?? ''));
+            if ($strValor != '' && !preg_match('/^[\x21-\x7E]+$/', $strValor)) {
+                $arrErrores[$strCampo] = "No puede contener espacios ni caracteres especiales.";
+            } elseif ($strCampo == 'redirect_uri' && $strValor != '' && (!filter_var($strValor, FILTER_VALIDATE_URL) || !in_array(parse_url($strValor, PHP_URL_SCHEME), ['http','https']))) {
+                $arrErrores[$strCampo] = "Debe ser una URL http o https.";
+            } elseif ($strCampo != 'client_secret' || $strValor != '') {
+                $arrCambios[$strColumna] = $strValor;
+            }
+        }
+        if (!empty($arrErrores)) {
+            echo json_encode(["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrErrores], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        try {
+            (new TenantIdentityClient(CentralDatabase::connection()))->save(Tenancy::current()['id'], $arrCambios);
+        } catch (\RuntimeException|\PDOException) {
+            echo json_encode(["status" => false,"msg" => "No se pudo guardar en el registro de inquilinos."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        echo json_encode(["status" => true,"msg" => "Cliente SSO del inquilino guardado."], JSON_UNESCAPED_UNICODE);
+        die();
+    }
+
+    /**
+     * With tenancy: the current tenant's SSO client secret, sent only when the admin asks
+     * to see it ("Mostrar secreto"); the page itself never carries it.
+     */
+    public function revelarIdentidad()
+    {
+        if (!Tenancy::isEnabled()) {
+            echo json_encode(["status" => false,"msg" => "El secreto solo se consulta con inquilinos."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        try {
+            $arrCliente = $this->clienteIdentidadInquilino();
+        } catch (\RuntimeException|\PDOException) {
+            echo json_encode(["status" => false,"msg" => "No se pudo leer el registro de inquilinos."], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+        echo json_encode(["status" => true,"client_secret" => $arrCliente['identity_client_secret'] ?? ""], JSON_UNESCAPED_UNICODE);
+        die();
+    }
+
+    /**
+     * @return array{identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}
+     */
+    private function clienteIdentidadInquilino(): array
+    {
+        return (new TenantIdentityClient(CentralDatabase::connection()))->find(Tenancy::current()['id']);
     }
 
     /**
