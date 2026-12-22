@@ -10,7 +10,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 /**
  * The Excel of the third-party search, in the interface palette (see
- * ListingSpreadsheet): every third party the text finds, with the columns
+ * ListingSpreadsheet): every third party the filters find, with the columns
  * of tercerosExcel.php (item, document, company name, name) and the state;
  * inactive ones in grey.
  *
@@ -31,6 +31,7 @@ final readonly class BusquedaTerceroSpreadsheet
 
     /**
      * @param  list<TerceroEncontrado>  $rows
+     * @param  string  $type  the type and status filters of the search (BusquedaTerceroQuery::search())
      */
     public function __construct(
         private Issuer $issuer,
@@ -38,6 +39,8 @@ final readonly class BusquedaTerceroSpreadsheet
         private array $rows,
         private string $generatedAt,
         private string $logoPath = '',
+        private string $type = '',
+        private string $status = '',
     ) {
     }
 
@@ -57,6 +60,8 @@ final readonly class BusquedaTerceroSpreadsheet
             'Listado de terceros',
             implode(' · ', array_filter([
                 $this->text !== '' ? 'Búsqueda: '.$this->text : '',
+                BusquedaTerceroQuery::TYPES[$this->type] ?? '',
+                ['S' => 'Activos', 'N' => 'Desactivados'][$this->status] ?? '',
                 $count === 1 ? '1 tercero' : number_format($count, 0, ',', '.').' terceros',
             ])),
             self::COLUMNS,

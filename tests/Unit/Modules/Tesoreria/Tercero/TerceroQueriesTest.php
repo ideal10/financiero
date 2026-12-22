@@ -48,6 +48,38 @@ final class TerceroQueriesTest extends TestCase
         $this->assertSame([2, [2]], [$query->search('juan', 1, 2)['total'], $ids($query->search('juan', 1, 2))]);
     }
 
+    public function test_the_search_filters_by_type_and_status(): void
+    {
+        $this->terceroDatabase();
+        $this->storedThirdParty(1, '900123', ['proveedor' => '1', 'contribuyente' => '0']);
+        $this->storedThirdParty(2, '1006', ['empleado' => '1', 'estado' => 'N']);
+        $this->storedThirdParty(3, '1007', ['proveedor' => '1', 'estado' => 'N']);
+        $ids = fn (string $text, string $type, string $status): array => array_map(
+            fn (TerceroEncontrado $row): int => $row->id,
+            (new BusquedaTerceroQuery($this->db))->search($text, null, 1, $type, $status)['rows'],
+        );
+
+        $this->assertSame([3, 1], $ids('', 'proveedor', ''));
+        $this->assertSame([3, 2], $ids('', 'contribuyente', ''));
+        $this->assertSame([1], $ids('', '', 'S'));
+        $this->assertSame([3], $ids('100', 'proveedor', 'N'));
+        $this->assertSame([3, 2, 1], $ids('', 'id_tercero', 'X'), 'an unknown filter does not filter');
+        $this->assertSame([], $ids('%', '', ''), 'the wildcards are plain text');
+    }
+
+    public function test_the_neighbours_of_a_third_party(): void
+    {
+        $this->terceroDatabase();
+        foreach ([2, 5, 9] as $id) {
+            $this->storedThirdParty($id, (string) $id);
+        }
+        $query = new TerceroQuery($this->db);
+
+        $this->assertSame(['previous' => 2, 'next' => 9], $query->neighbours(5));
+        $this->assertSame(['previous' => 0, 'next' => 5], $query->neighbours(2));
+        $this->assertSame(['previous' => 5, 'next' => 0], $query->neighbours(9));
+    }
+
     public function test_the_edit_reads_the_third_party_with_its_accounts(): void
     {
         $this->terceroDatabase();
@@ -91,6 +123,8 @@ final class TerceroQueriesTest extends TestCase
             'papel',
             [new TerceroEncontrado(1, '900123', 'PAPELERIA SAS', '', 'S'), new TerceroEncontrado(2, '1006', '', 'JUAN PEREZ', 'N')],
             '19/12/2026 08:00',
+            type: 'proveedor',
+            status: 'S',
         ))->build();
 
         $sheet = $spreadsheet->getActiveSheet();
@@ -100,7 +134,7 @@ final class TerceroQueriesTest extends TestCase
                 $texts[] = (string) $cell->getValue();
             }
         }
-        $this->assertContains('Búsqueda: papel · 2 terceros   ·   Generado el 19/12/2026 08:00', $texts);
+        $this->assertContains('Búsqueda: papel · Proveedores · Activos · 2 terceros   ·   Generado el 19/12/2026 08:00', $texts);
         $this->assertContains('JUAN PEREZ', $texts);
         $this->assertContains('Desactivado', $texts);
     }

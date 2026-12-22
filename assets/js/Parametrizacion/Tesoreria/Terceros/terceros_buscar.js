@@ -14,13 +14,14 @@ const app = {
     data() {
         return {
             isLoading: false,
-            strTexto: "",
+            objFiltros: { text: "", type: "", status: "" },
             strPorPagina: "25",
             arrResultados: [],
             intTotal: 0,
             intPagina: 1,
             intPaginas: 1,
             pausa: null,
+            intConsulta: 0,
         };
     },
     computed: {
@@ -41,10 +42,12 @@ const app = {
         },
 
         async buscar(pagina = 1) {
+            clearTimeout(this.pausa);
+            const consulta = ++this.intConsulta;
             this.intPagina = pagina;
             this.isLoading = true;
             const formData = new FormData();
-            formData.append("text", this.strTexto);
+            Object.entries(this.objFiltros).forEach(([filtro, valor]) => formData.append(filtro, valor));
             formData.append("per_page", this.strPorPagina);
             formData.append("page", pagina);
             let objData;
@@ -52,6 +55,10 @@ const app = {
                 objData = await (await fetch(urlBase + "busqueda", { method: "POST", body: formData })).json();
             } catch (error) {
                 objData = { status: false, msg: "No se pudo comunicar con el servidor." };
+            }
+            // Una respuesta que llega tarde no reemplaza la de la última búsqueda.
+            if (consulta !== this.intConsulta) {
+                return;
             }
             this.isLoading = false;
             if (!objData.status) {
@@ -70,7 +77,7 @@ const app = {
             window.location.href = urlBase + "editar/" + tercero.id;
         },
 
-        /** The Excel of every third party the text finds, made by the server. */
+        /** The Excel of every third party the filters find, made by the server. */
         excel() {
             if (!this.arrResultados.length) {
                 Swal.fire("Atención!", "No puede exportar sin datos", "warning");
@@ -80,11 +87,13 @@ const app = {
             form.method = "post";
             form.target = "_blank";
             form.action = urlBase + "excel";
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = "text";
-            input.value = this.strTexto;
-            form.appendChild(input);
+            Object.entries(this.objFiltros).forEach(([filtro, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = filtro;
+                input.value = valor;
+                form.appendChild(input);
+            });
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
