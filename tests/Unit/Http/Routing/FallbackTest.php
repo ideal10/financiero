@@ -44,6 +44,7 @@ final class FallbackTest extends TestCase
     {
         (new Filesystem())->deleteDirectory($this->root);
         Container::setInstance(null);
+        $_SESSION = [];
     }
 
     public function test_it_resolves_the_real_controllers_segment_by_segment(): void
@@ -74,6 +75,7 @@ final class FallbackTest extends TestCase
 
     public function test_segments_become_arguments_and_class_types_are_injected(): void
     {
+        $_SESSION = ['login' => true];
         $this->assertSame(['id' => '7', 'tipo' => 'ingresos', 'greeting' => 'hola'], $this->json('FallbackDemo/Sample/show/7/ingresos'));
         $this->assertSame(['id' => '7', 'tipo' => 'todos', 'greeting' => 'hola'], $this->json('FallbackDemo/Sample/show/7'));
         $this->assertSame(['id' => '', 'tipo' => 'todos', 'greeting' => 'hola'], $this->json('FallbackDemo/Sample/show'), 'a missing string argument is empty, as the old $params');
