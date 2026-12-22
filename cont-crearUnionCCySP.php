@@ -214,7 +214,7 @@ date_default_timezone_set("America/Bogota");
     <form name="form2" method="post" action="">
         <?php
         if (@$_POST['oculto'] == "") {
-            $sql = "SELECT CS.id, CS.id_sp, SP.nombre, CS.id_cc, CC.nombre FROM centrocostos_seccionpresupuestal AS CS INNER JOIN pptoseccion_presupuestal AS SP ON CS.id_sp = SP.id_seccion_presupuestal INNER JOIN centrocosto AS CC ON CS.id_cc = CC.id_cc";
+            $sql = "SELECT CS.id, CS.id_sp, SP.nombre, CS.id_cc, CC.nombre FROM centrocostos_seccionpresupuestal AS CS INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." AS SP ON CS.id_sp = SP.id_seccion_presupuestal INNER JOIN centrocosto AS CC ON CS.id_cc = CC.id_cc";
             $res = mysqli_query($linkbd, $sql);
             while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $_POST['id'][] = $row[0];
@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
                             style="width:100%;" onchange="upgrade();">
                             <option class='aumentarTamaño' value="-1">SELECCIONE SECCION PRESUPUESTAL</option>
                             <?php
-                            $query = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
+                            $query = "SELECT id_seccion_presupuestal, nombre FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE estado = 'S' ORDER BY id_seccion_presupuestal";
                             $resp = mysqli_query($linkbd, $query);
                             while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 

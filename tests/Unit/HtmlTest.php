@@ -41,7 +41,7 @@ final class HtmlTest extends TestCase
     {
         $this->assertTrue(Html::showsLoading(['js' => 'Presupuesto/Procesos/Cdp/cdp_ver.js']));
         $this->assertTrue(Html::showsLoading(['js' => '/Presupuesto/Procesos/acto_administrativo.js']));
-        $this->assertTrue(Html::showsLoading(['js' => '/Parametrizacion/Presupuesto/parametros.js']));
+        $this->assertTrue(Html::showsLoading(['js' => '/Parametrizacion/Presupuesto/codigos_fut.js']));
         $this->assertTrue(Html::showsLoading(['js' => '/Informes/Presupuesto/formato_fut_05.js']));
         $this->assertFalse(Html::showsLoading(['js' => 'Tesoreria/Ingresos/recibo_caja.js']));
         $this->assertFalse(Html::showsLoading(['js' => 'menu.js']));

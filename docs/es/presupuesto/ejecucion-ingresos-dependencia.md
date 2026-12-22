@@ -28,7 +28,7 @@ clasificadores.
    cuentas mayores en negrilla y los rubros. Se puede buscar y ver solo los
    rubros o los que van en amarillo. Doble clic en un rubro abre el
    [auxiliar de ingresos](auxiliar-presupuestal.md); el botón Copiar, que sale al
-   pasar por la fila, copia el rubro completo.
+   pasar por la fila, copia el rubro como se ve.
 4. **Gráficas**: ejecución del periodo, recaudado y por recaudar, recaudo
    acumulado contra el definitivo, recaudo por mes, definitivo y recaudo de
    cada mes, adiciones y reducciones.
@@ -40,7 +40,10 @@ clasificadores.
 ## Reglas
 
 - Un rubro es cuenta, fuente, dependencia, vigencia del gasto y medio de pago.
-  Siempre se muestra completo.
+  Se escribe según la fila de ingresos de la [configuración de
+  rubros](parametros-rubro.md); si no lleva la vigencia o el medio de pago, dos
+  filas pueden mostrar el mismo código. Pasar el cursor sobre él muestra el
+  completo.
 - Definitivo = inicial + adiciones − reducciones. Saldo = definitivo −
   recaudo. El porcentaje va en puntos enteros y sin definitivo es 0.
 - El periodo anterior va del 1 de enero del año de la fecha inicial al día
@@ -80,7 +83,7 @@ clasificadores.
 - Un clasificador que guarda `cuenta-fuente` ya funciona; antes la tabla salía
   vacía.
 - Un rubro cuya cuenta no está en el catálogo sale, sin nombre; antes se omitía.
-- El rubro no depende de los parámetros de rubro de funcionamiento.
+- El rubro usa la configuración de ingresos; la legacy, la de funcionamiento.
 - En el Excel detallado, el total general llevaba cruzadas las columnas
   "anterior" y "actual", y un saldo que no era el de su definitivo.
 - No están las gráficas repetidas (dos de definitivo contra recaudo y dos de

@@ -103,7 +103,7 @@
                     FROM ccpproyectospresupuesto cp
                     LEFT JOIN ccpproyectospresupuesto_presupuesto cpp
                         ON cpp.codproyecto = cp.id
-                    INNER JOIN pptoseccion_presupuestal secp
+                    INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." secp
                         ON secp.id_seccion_presupuestal = cp.idunidadej
                     WHERE cp.estado = 'S'
                     AND cp.vigencia = $this->intVigencia

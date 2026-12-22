@@ -1,170 +1,161 @@
-import { viewFormatNumber } from "../../utils/generales.js";
-import Button from "../../Components/button.js";
-const app = ({
-    components: {"boton": Button},
+/**
+ * Parametrización > Presupuesto > Sección Presupuestal: crear, ver y buscar.
+ * Datos y reglas: SeccionesPresupuestalesController y
+ * docs/es/presupuesto/secciones-presupuestales.md.
+ */
+import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+
+const urlBase = `${base_url}/parametrizacion/presupuesto/secciones-presupuestales/`;
+const PAGINA_VER = 2;
+const PAGINA_BUSCAR = 3;
+
+const app = {
     data() {
         return {
-            /* General */
-            isLoading:false,
-            paginaActual: 1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            selectPorPagina:25,
-            errores:[],
-            /* Crear */
-            codigoSeccion: '',
-            nombreSeccion: '',
-            tipoEntidad: '',
-            estadoSeccion: '',
-            /* Vista */
-            id: '',
-            arrConsecutivos: [],
-            /* Buscar */
-            arrData: [],
-            filtroBusqueda: '',
-        }
-    },
-    mounted() {
-        const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 3){
-            this.getDataSearch();
-        }else if(intPageVal == 2){
-            this.getDataVer();
-        }else{
-            
-        }
-    },
+            isLoading: false,
+            isCargado: false,
+            objEstados: { S: "Activa", N: "Inactiva" },
+            objTipos: { S: "Interna", N: "Externa" },
 
+            // Crear y ver
+            intId: 0,
+            objForm: { codigo: "", nombre: "", tipo: "", estado: "S" },
+            objGuardado: {},
+            strGuardado: "",
+            objErrores: {},
+            objVecinos: { anterior: 0, siguiente: 0 },
+            arrUsos: [],
+
+            // Buscar
+            objFiltros: { texto: "", tipo: "", estado: "", por_pagina: "25" },
+            arrFilas: [],
+            intTotal: 0,
+            intPagina: 1,
+            intPaginas: 1,
+        };
+    },
+    computed: {
+        hayCambios() {
+            return this.strGuardado !== "" && huella(this.objForm) !== this.strGuardado;
+        },
+
+        /** Lo que hace falta para guardar; lo revisa de nuevo el servidor. */
+        requisitos() {
+            return [
+                { nombre: "Código CUIPO de una o dos letras o números", listo: /^[0-9a-z]{1,2}$/i.test(this.objForm.codigo) },
+                { nombre: "Nombre", listo: this.objForm.nombre.trim() !== "" },
+                { nombre: "Tipo de entidad", listo: this.objForm.tipo !== "" },
+            ];
+        },
+    },
+    async mounted() {
+        const tipoPagina = Number(this.$refs.pageType.value);
+        if (tipoPagina === PAGINA_VER) {
+            protegerSalida(() => this.hayCambios);
+            this.intId = Number(this.$refs.intConsecutivo.value);
+            await this.getDatos();
+            return;
+        }
+        if (tipoPagina === PAGINA_BUSCAR) {
+            await this.getBusqueda(1);
+            return;
+        }
+        protegerSalida(() => this.hayCambios);
+        this.strGuardado = huella(this.objForm);
+    },
     methods: {
-        /* --------------------------
-            MÉTODOS PARA CREAR
-        --------------------------- */
-        save: async function(){
-            const vue = this;
-            const result = await mostrarConfirmacion("guardar", "guardar");
-
-            if (result.isConfirmed) {
-                const formData = new FormData();
-                const data = {
-                    codigo: this.codigoSeccion,
-                    nombre: this.nombreSeccion,
-                    tipo_entidad: this.tipoEntidad,
-                    estado: this.estadoSeccion
-                };
-
-                formData.append("data", JSON.stringify(data));
-
-                const response = await fetch(base_url+"/Parametrizacion/Presupuesto/SeccionesPresupuestales/save",{method:"POST",body:formData});
-                const objData = await response.json();
-
-                if(objData.status) {
-                    vue.errores = [];
-                    Swal.fire("Guardado",objData.msg,"success");
-                    setTimeout(function(){
-                        // vue.redireccionVer(objData.id);
-                    },1500);
-                } else {
-                    Swal.fire("Error",objData.msg,"error");
-                    vue.errores = objData.errores;
-                }
-            }
-        },
-        /* --------------------------
-            MÉTODOS BUSCAR
-        --------------------------- */
-        getDataSearch: async function(intPagina=1) {
-            // this.isLoading = true;
-            this.paginaActual = intPagina;
-            let formData = new FormData();
-            formData.append("filtro_busqueda", this.filtroBusqueda);
-            formData.append("limite_pagina", this.selectPorPagina);
-            formData.append("pagina_actual", this.paginaActual);
-            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/SeccionesPresupuestales/getDataSearch",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-            this.isLoading = false;
-        },
-
-        redireccionVer: function(id) {
-            window.location.href=base_url+'/parametrizacion/presupuesto/secciones-presupuestales/ver/'+id;
-        },
-
-        /* --------------------------
-            MÉTODOS PARA VER
-        --------------------------- */
-        getDataVer: async function() {
-            if (this.$refs.intConsecutivo.value <= 0) {
-                return false;
-            }
-            this.isLoading = true;
-            this.id = this.$refs.intConsecutivo.value;
+        async post(metodo, datos = {}) {
             const formData = new FormData();
-            formData.append("id", this.id);
-            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/SeccionesPresupuestales/getDataVer",{method:"POST", body:formData});
-            const objData = await response.json();
-            this.codigoSeccion = objData.seccion.codigo_cuipo;
-            this.nombreSeccion = objData.seccion.nombre;
-            this.tipoEntidad = objData.seccion.entidad;
-            this.estadoSeccion = objData.seccion.estado;
-            this.arrConsecutivos = objData.consecutivos;
-            this.isLoading = false;
-        },
-
-        update: async function() {
-            const vue = this;
-            const result = await mostrarConfirmacion("actualizar", "actualizar");
-
-            if (result.isConfirmed) {
-                const formData = new FormData();
-                const data = {
-                    id: this.id,
-                    codigo: this.codigoSeccion,
-                    nombre: this.nombreSeccion,
-                    tipo_entidad: this.tipoEntidad,
-                    estado: this.estadoSeccion
-                };
-
-                formData.append("data", JSON.stringify(data));
-
-                const response = await fetch(base_url+"/Parametrizacion/Presupuesto/SeccionesPresupuestales/update",{method:"POST",body:formData});
-                const objData = await response.json();
-
-                if(objData.status) {
-                    vue.errores = [];
-                    Swal.fire("Guardado",objData.msg,"success");
-                } else {
-                    Swal.fire("Error",objData.msg,"error");
-                    vue.errores = objData.errores;
-                }
+            Object.entries(datos).forEach(([campo, valor]) => formData.append(campo, valor));
+            this.isLoading = true;
+            try {
+                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
+                return await response.json();
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
+            } finally {
+                this.isLoading = false;
             }
         },
-        /* --------------------------
-            MÉTODOS GENERALES
-        --------------------------- */
-        nextItem:function(type){
-            let id = this.$refs.intConsecutivo.value;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && this.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && this.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
+
+        async getDatos() {
+            const objData = await this.post("getDataVer", { id: this.intId });
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
             }
-            window.location.href=base_url+"/Parametrizacion/Presupuesto/SeccionesPresupuestales/ver/"+id;
+            this.objVecinos = objData.data.vecinos;
+            this.arrUsos = objData.data.usos;
+            this.objGuardado = objData.data.seccion;
+            this.objForm = { ...objData.data.seccion };
+            this.strGuardado = huella(this.objForm);
+            this.objErrores = {};
+            this.isCargado = true;
         },
 
-        getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
+        async getBusqueda(pagina) {
+            const objData = await this.post("getDataSearch", { ...this.objFiltros, pagina });
+            this.isCargado = true;
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
             }
+            this.arrFilas = objData.data.filas;
+            this.intTotal = objData.data.total;
+            this.intPagina = objData.data.pagina;
+            this.intPaginas = objData.data.paginas;
+        },
+
+        async save() {
+            if (this.isLoading) {
+                return;
+            }
+            const faltantes = this.requisitos.filter((requisito) => !requisito.listo);
+            if (faltantes.length > 0) {
+                Swal.fire("Falta información", faltantes.map((requisito) => requisito.nombre).join(", ") + ".", "warning");
+                return;
+            }
+            const seInactiva = this.intId > 0 && this.objGuardado.estado === "S" && this.objForm.estado === "N";
+            const result = await Swal.fire({
+                icon: "warning",
+                title: this.intId > 0 ? "¿Está seguro de guardar los cambios?" : "¿Está seguro de crear la sección presupuestal?",
+                text: seInactiva && this.arrUsos.length > 0
+                    ? `La usan: ${this.arrUsos.join(", ")}. Inactiva, deja de salir en las listas y en el reporte de la inversión inicial.`
+                    : "",
+                showCancelButton: true,
+                confirmButtonText: "Sí, guardar",
+                cancelButtonText: "No, cancelar",
+            });
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            const objData = await this.post(this.intId > 0 ? "update" : "save", { id: this.intId, ...this.objForm });
+            if (!objData.status) {
+                this.objErrores = objData.campo ? { [objData.campo]: objData.msg } : {};
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            if (this.intId === 0) {
+                permitirSalida();
+                await Swal.fire("Guardado", objData.msg, "success");
+                this.irA(objData.id);
+                return;
+            }
+            await this.getDatos();
+            Swal.fire("Guardado", objData.msg, "success");
+        },
+
+        limpiarError(campo) {
+            delete this.objErrores[campo];
+        },
+
+        irA(id) {
+            window.location.href = `${urlBase}ver/${id}`;
         },
     },
-})
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = viewFormatNumber;
-App.mount("#myapp");
+};
+
+const vueApp = Vue.createApp(app);
+vueApp.component("estado-formulario", EstadoFormulario);
+vueApp.mount("#myapp");

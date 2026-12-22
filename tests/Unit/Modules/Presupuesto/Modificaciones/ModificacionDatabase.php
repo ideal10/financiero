@@ -84,7 +84,7 @@ trait ModificacionDatabase
             'CREATE TABLE ccpetprogramas (codigo VARCHAR(4), codigo_subprograma VARCHAR(4))',
             'CREATE TABLE ccpet_fuentes_cuipo (codigo_fuente VARCHAR(30), nombre VARCHAR(200))',
             'CREATE TABLE ccpet_vigenciadelgasto (codigo VARCHAR(10), nombre VARCHAR(100))',
-            "CREATE TABLE pptoseccion_presupuestal (id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1) DEFAULT 'S')",
+            "CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1) DEFAULT 'S', vigencia INT NOT NULL DEFAULT 2026)",
             'CREATE TABLE ccpetproductos (codigo_indicador VARCHAR(11), indicador_producto VARCHAR(300))',
             'CREATE TABLE ccpetinicialgastosfun (cuenta VARCHAR(50), fuente VARCHAR(30), vigencia VARCHAR(4), seccion_presupuestal VARCHAR(5), medio_pago VARCHAR(3), vigencia_gasto VARCHAR(5), producto_servicio VARCHAR(20) NULL, valor DOUBLE)',
             'CREATE TABLE ccpetinicialing (cuenta VARCHAR(50), fuente VARCHAR(30), vigencia VARCHAR(4), seccion_presupuestal VARCHAR(5), medio_pago VARCHAR(3), vigencia_gasto VARCHAR(5), valor DOUBLE)',

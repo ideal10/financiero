@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\RecaudoTransferencia;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 
 /**
  * Reads the transfer collections (`tesorecaudotransferencia`, movement 101)
@@ -204,7 +205,7 @@ final class RecaudoTransferenciaRepository
     private function lines(int $settlement, bool $matchedIncomesOnly): array
     {
         $query = $this->db->table('tesorecaudotransferencialiquidar_det as det')
-            ->leftJoin('pptoseccion_presupuestal as cc', 'det.cc', '=', 'cc.id_seccion_presupuestal')
+            ->leftJoin($this->db->raw(CatalogoDependencias::UNA_POR_CODIGO.' as cc'), 'det.cc', '=', 'cc.id_seccion_presupuestal')
             ->leftJoin('ccpet_fuentes_cuipo as f', 'f.codigo_fuente', '=', 'det.fuente');
         $matchedIncomesOnly
             ? $query->join('tesoingresos as i', 'det.ingreso', '=', 'i.codigo')

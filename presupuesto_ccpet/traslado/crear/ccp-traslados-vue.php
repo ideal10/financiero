@@ -401,7 +401,7 @@
         INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
         INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
         INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
-        INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+        INNER JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." secp ON secp.id_seccion_presupuestal = cp.idunidadej
         WHERE cp.estado = 'S' AND cp.vigencia = '$vigencia' ORDER BY cpp.id DESC";
         $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         $arrProCreados = array_values(array_filter($request,fn($e) => $e['fuente']!=""));

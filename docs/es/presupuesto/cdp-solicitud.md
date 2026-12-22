@@ -14,11 +14,11 @@ de presupuesto.
 
 ## Qué hace
 
-Ruta: `/presupuesto/procesos/cdp/solicitud/crear`. El tipo de movimiento elige
-el formulario; los tres movimientos se ofrecen a todo usuario con el permiso de
+Ruta: `/presupuesto/procesos/cdp/solicitud/crear`. El tipo de movimiento se
+escoge en tarjetas y elige el formulario; los tres movimientos se ofrecen a todo usuario con el permiso de
 la opción del menú (ver [Reglas](#reglas)):
 
-- **201 · Crear documento movimiento.** Con doble clic en **Solicitud** se
+- **201 · Crear documento movimiento.** Con un clic en **Solicitud de CDP** se
   escoge una solicitud de CDP pendiente (de cualquier vigencia, la más reciente
   primero; el cuadro filtra por número u objeto). La pantalla muestra la fecha
   de la solicitud, el vencimiento, el área solicitante y sus cuentas, con
@@ -28,10 +28,14 @@ la opción del menú (ver [Reglas](#reglas)):
   CDP, quién solicita (por defecto, el área) y el objeto (por defecto, el de la
   solicitud).
 - **401 · Reversar documento total** y **402 · Reversar documento parcial.** Se
-  escoge la fecha de reversión y el CDP, con doble clic para ver los CDP del
-  año que tienen saldo. La pantalla muestra cada línea con su saldo y el valor
+  escoge la fecha de reversión y el CDP: se escribe su número, o el botón
+  **Buscar** muestra los CDP del año que tienen saldo. La pantalla muestra cada línea con su saldo y el valor
   a reversar, que por defecto es todo el saldo de la línea y se puede editar en
   los dos casos. Es la misma reversión del [CDP básico](cdp-basico.md).
+- **Resumen.** A la derecha, y siempre a la vista en pantallas anchas, muestra
+  el valor del CDP (o lo que se reversa y lo que queda) y marca lo que ya está
+  y lo que falta de lo que exige guardar. Solo se desplaza el cuerpo: el título
+  y la nota de ayuda no se mueven.
 - Al guardar se abre el CDP en `/presupuesto/procesos/cdp/ver/<cdp>?vigencia=<año>`
   (ver [cdp-ver.md](cdp-ver.md)).
 - **Permisos:** la opción del menú es `ccp-gestioncdp`, la misma que revisaba
@@ -223,11 +227,17 @@ cuáles corregir.
    valida saldos y fecha con el CDP del primero ya guardado.
 10. **Subprograma:** se muestra como "código - nombre" del subprograma (1603 -
    Arte y cultura). El legacy lo pegaba al código del programa ("33011603").
-11. **Aviso de cambios sin guardar.** Una etiqueta junto al tipo de
-    movimiento dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
+11. **Aviso de cambios sin guardar.** Una etiqueta junto a la nota de
+    ayuda dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
     cuanto se escribe algo que se perdería. Mientras tanto, el navegador pide
     confirmar antes de salir de la página (cerrar, recargar, el menú o los
     botones Nuevo, Buscar y Atrás). El legacy no avisaba.
+12. **Pantalla en paneles.** Desde diciembre de 2026 usa el diseño del RP básico:
+    pasos numerados, resumen y rubros en su panel. Sector, programa,
+    subprograma, producto e indicador van juntos en la columna
+    **Programático**, que solo aparece si algún rubro la usa, y se agregó la
+    dependencia de cada rubro. La solicitud y el CDP se escogen con un clic en
+    vez de doble clic. Los endpoints, las reglas y lo que se guarda no cambiaron.
 
 ## Pendiente: datos ya guardados
 

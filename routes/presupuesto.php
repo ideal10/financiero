@@ -10,14 +10,15 @@ use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativo\ActoAdministrat
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpMenuController;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpSolicitudController;
-use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\ConstitucionCierre\CuentasPorPagarController;
 use App\Http\Controllers\Presupuesto\Procesos\ConstitucionCierre\ReservasApropiacionController;
 use App\Http\Controllers\Presupuesto\Procesos\CreacionRubros\CreacionRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionPresupuestal\ModificacionPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroContrato\RegistroContratoController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\DiferenciaFuentesController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\GastosInicialController;
@@ -43,6 +44,7 @@ use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosDepen
 use App\Http\Controllers\Presupuesto\Reportes\Graficos\TableroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
+use App\Http\Controllers\Presupuesto\Reportes\Otros\SaldosRpController;
 use Illuminate\Support\Facades\Route;
 
 /* Procesos */
@@ -89,11 +91,19 @@ Route::post('presupuesto/procesos/cdp/solicitud/solicitud', [CdpSolicitudControl
 Route::post('presupuesto/procesos/cdp/solicitud/guardar', [CdpSolicitudController::class, 'guardar']);
 Route::post('presupuesto/procesos/cdp/solicitud/reversar', [CdpSolicitudController::class, 'reversar']);
 //Cdp nomina
-Route::any('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
+Route::get('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
+Route::post('presupuesto/procesos/cdp/nomina/solicitudes', [CdpNominaController::class, 'getSolicitudes']);
+Route::post('presupuesto/procesos/cdp/nomina/solicitud', [CdpNominaController::class, 'getSolicitud']);
+Route::post('presupuesto/procesos/cdp/nomina/guardar', [CdpNominaController::class, 'guardar']);
 
 //Rp
 Route::any('presupuesto/procesos/registro-presupuestal/menu', [RegistroPresupuestalController::class, 'menu']);
-Route::any('presupuesto/procesos/registro-presupuestal/nomina-crear', [RegistroPresupuestalController::class, 'crearNomina']);
+
+// RP de nómina
+Route::get('presupuesto/procesos/registro-presupuestal/nomina-crear', [RpNominaController::class, 'crear']);
+Route::post('presupuesto/procesos/registro-presupuestal/nomina/cdps', [RpNominaController::class, 'getCdps']);
+Route::post('presupuesto/procesos/registro-presupuestal/nomina/cdp', [RpNominaController::class, 'getCdp']);
+Route::post('presupuesto/procesos/registro-presupuestal/nomina/guardar', [RpNominaController::class, 'guardar']);
 
 // RP básico
 Route::get('presupuesto/procesos/registro-presupuestal/basico/crear', [RpBasicoController::class, 'crear']);
@@ -434,5 +444,10 @@ Route::post('presupuesto/reportes/otros/consolidado-cdp/opciones', [ConsolidadoC
 Route::post('presupuesto/reportes/otros/consolidado-cdp/datos', [ConsolidadoCdpController::class, 'getDatos']);
 Route::get('presupuesto/reportes/otros/consolidado-cdp/pdf', [ConsolidadoCdpController::class, 'pdf']);
 Route::get('presupuesto/reportes/otros/consolidado-cdp/excel', [ConsolidadoCdpController::class, 'excel']);
+// Los saldos de los RP. Reemplaza ccp-saldosrp
+Route::redirect('ccp-saldosrp', 'presupuesto/reportes/otros/saldos-rp');
+Route::get('presupuesto/reportes/otros/saldos-rp', [SaldosRpController::class, 'reporte']);
+Route::post('presupuesto/reportes/otros/saldos-rp/datos', [SaldosRpController::class, 'getDatos']);
+Route::get('presupuesto/reportes/otros/saldos-rp/excel', [SaldosRpController::class, 'excel']);
 
 //comparar Nomina - CDP - RP - Egresos

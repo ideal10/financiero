@@ -623,15 +623,27 @@
         }
         return $request;
     }
+    /**
+     * Las dependencias activas. Sin vigencia, cada código sale una vez, con los
+     * datos de su vigencia más reciente (CatalogoDependencias).
+     */
     function getSeccionesPresupuestales($intUnidad="",$intVigencia="",$con=""){
-        $vigencia = $intVigencia !="" ?  " AND vigencia = $intVigencia" : "";
-        $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
+        $tabla = $intVigencia != "" ? "pptoseccion_presupuestal" : \Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO;
+        $filtro = "";
+        $valores = [];
+        if($intVigencia != ""){
+            $filtro .= " AND dep.vigencia = ?";
+            $valores[] = $intVigencia;
+        }
+        if($intUnidad != ""){
+            $filtro .= " AND dep.id_unidad_ejecutora = ?";
+            $valores[] = $intUnidad;
+        }
 
         $con = $con != "" ? $con : getConexion();
-        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia
-        FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
-        $request = $con->select_all($sql);
-        return $request;
+        $sql = "SELECT dep.id_seccion_presupuestal as codigo, dep.nombre,dep.id_unidad_ejecutora as unidad,dep.vigencia
+        FROM $tabla dep WHERE dep.estado='S' $filtro ORDER BY dep.id";
+        return $con->select_all($sql,$valores);
     }
     function getTiposGastosCcpet(){
         $con = getConexion();

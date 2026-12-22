@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\LiquidacionTransferencia;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 
 /**
  * Reads the transfer settlements (`tesorecaudotransferencialiquidar`, movement
@@ -133,7 +134,7 @@ final class LiquidacionTransferenciaRepository
         return array_map(
             fn (object $row): LiquidacionTransferenciaLine => LiquidacionTransferenciaLine::fromRow($row),
             $this->db->table('tesorecaudotransferencialiquidar_det as det')
-                ->leftJoin('pptoseccion_presupuestal as cc', 'det.cc', '=', 'cc.id_seccion_presupuestal')
+                ->leftJoin($this->db->raw(CatalogoDependencias::UNA_POR_CODIGO.' as cc'), 'det.cc', '=', 'cc.id_seccion_presupuestal')
                 ->leftJoin('ccpet_fuentes_cuipo as f', 'f.codigo_fuente', '=', 'det.fuente')
                 ->join('tesoingresos as i', 'det.ingreso', '=', 'i.codigo')
                 ->where('det.id_recaudo', $settlement)->orderBy('det.id_det')

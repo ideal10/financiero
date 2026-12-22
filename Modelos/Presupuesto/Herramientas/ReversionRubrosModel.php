@@ -140,7 +140,7 @@
                 GROUP BY codigo
             ) cab ON cab.codigo = det.codigo
 
-            LEFT JOIN pptoseccion_presupuestal secp
+            LEFT JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." secp
                 ON secp.id_seccion_presupuestal = det.dependencia
 
             LEFT JOIN ccpet_vigenciadelgasto vig

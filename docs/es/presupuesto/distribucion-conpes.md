@@ -42,6 +42,8 @@ controlador usa la clave vieja).
   el usuario tiene permiso de escritura, Ver también lo edita (fecha, detalle y
   líneas) con Guardar y Anular en la barra de herramientas. Ya no hay pantalla
   Editar aparte.
+- En las tres, el título y los avisos quedan fijos: en Crear y Ver se desplaza el
+  formulario (`page-scroll-body`) y en Buscar, la tabla de resultados.
 
 ## Reglas
 

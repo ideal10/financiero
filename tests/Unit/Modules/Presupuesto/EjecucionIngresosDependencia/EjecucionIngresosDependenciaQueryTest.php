@@ -40,6 +40,8 @@ final class EjecucionIngresosDependenciaQueryTest extends TestCase
             'CREATE TABLE ccpet_reversion_rubros (id_rubro INT PRIMARY KEY, fecha DATE, estado VARCHAR(1))',
             'CREATE TABLE ccpet_reversion_rubros_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_rubro INT, codigo VARCHAR(45), fuente VARCHAR(45), dependencia VARCHAR(45),
                 vigencia_codigo VARCHAR(5), medio_pago VARCHAR(3), valor DOUBLE)',
+            'CREATE TABLE ccpet_parametros_rubro (tipo VARCHAR(20), cuenta INT, fuente INT, dependencia INT, vigencia INT, medio_pago INT)',
+            "INSERT INTO ccpet_parametros_rubro VALUES ('ingreso', 1, 1, 1, 1, 1), ('funcionamiento', 1, 0, 0, 0, 0)",
         ] as $sql) {
             $db->statement($sql);
         }
@@ -101,6 +103,19 @@ final class EjecucionIngresosDependenciaQueryTest extends TestCase
 
         $this->assertSame(210.0, $filas['1.1.02.05.001-1.2.1-16-1-CSF']->valores->periodo->recaudo);
         $this->assertSame(650.0, $filas['1.2.10.02-1.3.2-16-1-CSF']->valores->periodo->recaudo);
+    }
+
+    /**
+     * El rubro usa la fila de ingresos de la configuración. Dos rubros que
+     * con ella se escriben igual siguen siendo dos filas.
+     */
+    public function test_el_rubro_se_escribe_segun_la_configuracion_de_ingresos(): void
+    {
+        $this->db->table('ccpet_parametros_rubro')->where('tipo', 'ingreso')->update(['vigencia' => 0, 'medio_pago' => 0]);
+        $dependencia = array_column($this->query()->ejecucion(self::filtros())->bases[0]->dependencias, null, 'codigo')['16'];
+        $codigos = array_values(array_map(static fn (FilaDependencia $fila): string => $fila->codigo, array_filter($dependencia->filas, static fn (FilaDependencia $fila): bool => $fila->cuenta === '1.1.01.01')));
+
+        $this->assertSame(['1.1.01.01-1.2.1-16', '1.1.01.01-1.2.1-16', '1.1.01.01-1.3.2-16'], $codigos);
     }
 
     public function test_las_reservas_suman_como_recaudo(): void

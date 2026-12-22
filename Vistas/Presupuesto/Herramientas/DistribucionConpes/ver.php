@@ -1,5 +1,5 @@
 <?php headerAdmin($data); ?>
-<div class="pantalla-paneles">
+<?php require __DIR__.'/_terceros.php'; ?>
     <input type="hidden" value="<?= $data['editable'] ? '1' : '0' ?>" ref="isEditable">
     <template v-if="objDocumento">
         <div class="d-flex align-items-center barra-estado">
@@ -21,6 +21,9 @@
                     <span :class="['badge', objDocumento.status == 'S' ? 'badge-success' : 'badge-danger']">{{ objDocumento.status_label }}</span>
                 </div>
 <?php $encabezadoVer = ob_get_clean(); ?>
+        <?php /* Solo esta parte se desplaza: el título y la nota quedan a la vista. */ ?>
+        <div class="page-scroll-body">
+        <div class="pantalla-paneles">
 <?php require __DIR__.'/_formulario.php'; ?>
 
         <section class="panel-formulario">
@@ -32,7 +35,7 @@
                 <strong>Sin comprobante</strong>
                 <span>El documento no tiene comprobante contable.</span>
             </div>
-            <div v-else class="table-responsive" style="height: auto">
+            <div v-else class="overflow-auto">
                 <table class="table fw-normal">
                     <thead>
                         <tr class="text-center">
@@ -64,6 +67,8 @@
                 </table>
             </div>
         </section>
+        </div>
+        </div>
     </template>
     <div v-else-if="strError" class="panel-formulario__vacio">
         <strong>{{ strError }}</strong>
@@ -72,5 +77,4 @@
             <button v-if="objVecinos.next" type="button" class="btn btn-primary btn-sm" @click="irA(objVecinos.next)">Ir al documento {{ objVecinos.next }}</button>
         </span>
     </div>
-</div>
 <?php footerAdmin($data); ?>

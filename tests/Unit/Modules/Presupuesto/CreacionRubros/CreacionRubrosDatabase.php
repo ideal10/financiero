@@ -65,7 +65,7 @@ trait CreacionRubrosDatabase
             $modificacion('ccpet_traslados'),
             'CREATE TABLE ccpet_fuentes_cuipo (codigo_fuente VARCHAR(30), nombre VARCHAR(200), version VARCHAR(5))',
             'CREATE TABLE ccpet_vigenciadelgasto (codigo VARCHAR(10), nombre VARCHAR(100), version INT)',
-            'CREATE TABLE pptoseccion_presupuestal (id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1), vigencia VARCHAR(4))',
+            'CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1), vigencia VARCHAR(4))',
             "CREATE TABLE ccpproyectospresupuesto (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, idunidadej VARCHAR(2) NOT NULL, codigo VARCHAR(50) NOT NULL, vigencia INT NOT NULL,
                 nombre VARCHAR(200) NOT NULL, descripcion VARCHAR(500) NOT NULL, valortotal DOUBLE NOT NULL, aprobado ENUM('N','S') NOT NULL, estado ENUM('S','N') NOT NULL

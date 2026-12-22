@@ -23,7 +23,7 @@
             parent::__construct();
         }
         public function selectSeccionesPresupuestales(){
-            $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+            $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE estado='S'";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -391,7 +391,7 @@
                     COALESCE(f.nombre,'') as nombre_fuente,
                     COALESCE(i.nombre,'') as nombre_ingreso
                     FROM tesosinrecaudos_det det
-                    LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
+                    LEFT JOIN ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." cc ON det.seccion = cc.id_seccion_presupuestal
                     LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                     LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
                     WHERE id_recaudo = $this->intConsecutivo";

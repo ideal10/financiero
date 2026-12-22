@@ -17,8 +17,8 @@
             </header>
             <div class="panel-formulario__rejilla">
                 <div class="form-control">
-                    <label class="form-label">Fecha<span v-if="!soloLectura" class="text-danger">*</span></label>
-                    <input type="date" class="text-center" v-model="strFecha" :disabled="soloLectura">
+                    <label class="form-label" for="conpes-fecha">Fecha<span v-if="!soloLectura" class="text-danger">*</span></label>
+                    <input id="conpes-fecha" type="date" class="text-center" v-model="strFecha" :disabled="soloLectura">
                 </div>
                 <div class="form-control campo-doble">
                     <span class="form-label">Valor total</span>
@@ -28,10 +28,10 @@
                     </div>
                 </div>
                 <div class="form-control campo-ancho">
-                    <label class="form-label d-flex">Detalle<span v-if="!soloLectura" class="text-danger">*</span>
+                    <label class="form-label d-flex" for="conpes-detalle">Detalle<span v-if="!soloLectura" class="text-danger">*</span>
                         <span class="formulario-contador" :class="{ 'formulario-contador--excedido': strConcepto.length > largoConcepto }">{{ strConcepto.length }} / {{ largoConcepto }}</span>
                     </label>
-                    <textarea class="formulario-textarea" v-model="strConcepto" rows="3" placeholder="Qué distribución CONPES se registra" :disabled="soloLectura"></textarea>
+                    <textarea id="conpes-detalle" class="formulario-textarea" v-model="strConcepto" rows="3" placeholder="Qué distribución CONPES se registra" :disabled="soloLectura"></textarea>
                 </div>
             </div>
         </section>
@@ -51,27 +51,27 @@
                     </div>
                 </div>
                 <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objLinea.tercero }"
-                    role="button" tabindex="0" @click="abrirTerceros()" @keyup.enter="abrirTerceros()">
+                    role="button" tabindex="0" @click="abrirTerceros()" @keydown.enter.prevent="abrirTerceros()" @keydown.space.prevent="abrirTerceros()">
                     <span class="selector-catalogo__etiqueta">Tercero<span class="text-danger">*</span></span>
                     <span v-if="objLinea.tercero" class="selector-catalogo__valor"><strong>{{ objLinea.tercero }}</strong>{{ objLinea.tercero_nombre }}</span>
                     <span v-else class="selector-catalogo__vacio">Clic para buscar el tercero por documento o nombre</span>
                 </div>
                 <div class="form-control campo-ancho">
-                    <label class="form-label">Ingreso<span class="text-danger">*</span></label>
-                    <select v-model="objLinea.ingreso">
+                    <label class="form-label" for="conpes-ingreso">Ingreso<span class="text-danger">*</span></label>
+                    <select id="conpes-ingreso" v-model="objLinea.ingreso">
                         <option value="" disabled>Seleccione</option>
                         <option v-for="ingreso in arrIngresos" :key="ingreso.code" :value="ingreso.code">{{ ingreso.code }} - {{ ingreso.name }}</option>
                     </select>
                 </div>
                 <div class="form-control">
-                    <label class="form-label">Centro de costo<span class="text-danger">*</span></label>
-                    <select v-model="objLinea.centro_costo">
+                    <label class="form-label" for="conpes-centro">Centro de costo<span class="text-danger">*</span></label>
+                    <select id="conpes-centro" v-model="objLinea.centro_costo">
                         <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ centro.name }}</option>
                     </select>
                 </div>
                 <div class="form-control campo-doble">
-                    <label class="form-label">Valor<span class="text-danger">*</span></label>
-                    <span class="valores-acto__campo"><span>$</span><input type="text" v-model="objLinea.valor" inputmode="decimal" placeholder="0.00" @input="escribirValor()" @blur="formatearValor()" @focus="$event.target.select()" @keyup.enter="formatearValor(); agregarLinea()"></span>
+                    <label class="form-label" for="conpes-valor">Valor<span class="text-danger">*</span></label>
+                    <span class="valores-acto__campo"><span>$</span><input id="conpes-valor" type="text" v-model="objLinea.valor" inputmode="decimal" placeholder="0.00" @input="escribirValor()" @blur="formatearValor()" @focus="$event.target.select()" @keyup.enter="formatearValor(); agregarLinea()"></span>
                 </div>
             </div>
             <div class="panel-formulario__pie">
@@ -89,7 +89,7 @@
             <strong>Sin ingresos</strong>
             <span>Agregue cada ingreso SGP que aumenta o disminuye con el panel "Agregar ingreso".</span>
         </div>
-        <div v-else class="table-responsive" style="height: auto">
+        <div v-else class="overflow-auto">
             <table class="table fw-normal">
                 <thead>
                     <tr class="text-center">
@@ -123,36 +123,3 @@
             </table>
         </div>
     </section>
-
-    <div v-show="isModalTerceros" class="modal">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Terceros</h5>
-                    <button type="button" @click="isModalTerceros = false" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-control">
-                        <input type="search" ref="buscarTercero" v-model="strBuscarTercero" placeholder="Documento o nombre del tercero" @input="buscarConPausa()">
-                    </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th style="width: 20%;">Documento</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="tercero in arrTerceros" :key="tercero.document" class="cursor-pointer" title="Doble clic para escoger el tercero" @dblclick="elegirTercero(tercero)">
-                                    <td class="text-center">{{ tercero.document }}</td>
-                                    <td>{{ tercero.name }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p v-if="!arrTerceros.length" class="text-center fw-normal">{{ isBuscandoTercero ? 'Buscando…' : 'No se encontraron terceros.' }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>

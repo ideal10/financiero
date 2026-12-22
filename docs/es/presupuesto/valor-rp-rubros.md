@@ -28,14 +28,14 @@ Se conservan de la legacy (con prueba en
   fecha final. El [reporte de compromisos](consolidado-rp.md) solo descuenta las del
   rango: por eso los dos pueden no coincidir.
 - Un RP reversado del todo sale en cero.
-- El rubro de una cuenta 2.3 es indicador, BPIN, fuente, dependencia, vigencia del
-  gasto y medio de pago; el de las demás, solo la cuenta. No sigue la "Visualización
-  de rubro" de los parámetros.
 - El nombre del proyecto es el de la vigencia del RP.
 - Una cuenta grabada con un espacio al final es la misma cuenta.
 
 ### Diferencias deliberadas con la legacy
 
+- **El rubro sigue la [configuración de rubros](parametros-rubro.md)** (desde diciembre
+  de 2026), sin la meta porque una fila puede juntar varias. La legacy ponía todas las
+  partes en las cuentas 2.3 y solo la cuenta en lo demás.
 - **La vigencia identifica al RP.** En un rango de varios años, la legacy juntaba en una
   fila los RP del mismo número y rubro de años distintos.
 - **Nombre de las cuentas viejas**: el de la última versión del catálogo que las tuvo. La

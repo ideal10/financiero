@@ -6,6 +6,7 @@ namespace Modules\Presupuesto\PresupuestoInicial;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\LineaModificacion;
 
@@ -83,7 +84,7 @@ final class InversionInicialQuery
             'vigencias' => $this->db->table('admbloqueoanio')->where('bloqueado', 'N')->orderBy('anio')->pluck('anio')
                 ->map(fn ($anio): string => (string) $anio)->all(),
             'secciones' => $pares($this->db->table('pptouniejecu')->where('estado', 'S')->orderBy('id'), 'id_cc', 'nombre'),
-            'dependencias' => $pares($this->db->table('pptoseccion_presupuestal')->where('estado', 'S')->orderBy('id'), 'id_seccion_presupuestal', 'nombre'),
+            'dependencias' => (new CatalogoDependencias($this->db))->activasPorCreacion(),
             'vigencias_gasto' => $pares($this->db->table('ccpet_vigenciadelgasto')->orderBy('id'), 'codigo', 'nombre'),
             'politicas_publicas' => $pares($this->db->table('ccpet_politicapublica')->orderBy('codigo'), 'codigo', 'nombre'),
             'usa_meta' => $this->usaMeta(),
@@ -288,10 +289,10 @@ final class InversionInicialQuery
     public function reporte(FiltroInversionInicial $filtro): ReporteInversionInicial
     {
         $catalogo = new CatalogoRubros($this->db);
-        $dependencias = [];
+        // El proyecto guarda el código; algunos viejos, el id. Manda el código.
+        $dependencias = array_column((new CatalogoDependencias($this->db))->activas(), null, 'codigo');
         foreach ($this->db->table('pptoseccion_presupuestal')->where('estado', 'S')->orderBy('id')->get(['id', 'id_seccion_presupuestal AS codigo', 'nombre']) as $fila) {
             $dependencias[(string) $fila->id] ??= ['codigo' => (string) $fila->codigo, 'nombre' => (string) $fila->nombre];
-            $dependencias[(string) $fila->codigo] ??= ['codigo' => (string) $fila->codigo, 'nombre' => (string) $fila->nombre];
         }
         $unidades = $this->db->table('pptouniejecu')->where('estado', 'S')
             ->when($filtro->seccion !== '', fn (Builder $q) => $q->where('id_cc', $filtro->seccion))

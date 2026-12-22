@@ -84,12 +84,7 @@ final readonly class RpBasicoRecorder
     {
         return $this->db->transaction(function () use ($rp, $userLogin, $audit): int {
             $fiscalYear = $rp->fiscalYear();
-            // First statement: see ConsecutivoCdp for why the lock must come before any read.
-            $number = 1 + (int) $this->db->table('ccpetrp')
-                ->where('vigencia', $fiscalYear)
-                ->where('tipo_mov', '201')
-                ->lockForUpdate()
-                ->max('consvigencia');
+            $number = (new ConsecutivoRp($this->db))->reserve($fiscalYear);
             $this->assertDateAllowed($rp);
 
             $cdp = $this->db->table('ccpetcdp')

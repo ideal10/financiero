@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Modificaciones;
 
 use Illuminate\Database\Connection;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 use Throwable;
 
 /**
@@ -45,7 +46,8 @@ use Throwable;
  */
 final class CatalogoRubros
 {
-    private const array PARAMETROS_POR_DEFECTO = [
+    /** Las partes de cada clase de rubro mientras la entidad no las configure. */
+    public const array PARAMETROS_POR_DEFECTO = [
         'funcionamiento' => ['bpin' => 0, 'meta' => 0, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'cuenta' => 1, 'indicador' => 0, 'subprograma' => 0],
         'inversion' => ['bpin' => 1, 'meta' => 1, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'cuenta' => 0, 'indicador' => 1, 'subprograma' => 1],
         'ingreso' => ['bpin' => 0, 'meta' => 0, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 0, 'cuenta' => 1, 'indicador' => 0, 'subprograma' => 0],
@@ -60,6 +62,9 @@ final class CatalogoRubros
 
     /** @var array<string, array<string, mixed>>|null */
     private ?array $mapas = null;
+
+    /** @var array<string, array<string, mixed>>|null */
+    private ?array $parametros = null;
 
     public function __construct(private readonly Connection $db)
     {
@@ -77,7 +82,7 @@ final class CatalogoRubros
      */
     public function usaSubprograma(): bool
     {
-        return (bool) ($this->cargar()['parametros']['inversion']['subprograma'] ?? false);
+        return (bool) ($this->parametros()['inversion']['subprograma'] ?? false);
     }
 
     public function nombreFuente(string $codigo): string
@@ -147,6 +152,15 @@ final class CatalogoRubros
                 'nombre_meta' => $metaMostrada !== '' ? $meta['nombre'] : '',
             ],
         );
+    }
+
+    /**
+     * Solo el código de un rubro de cuenta (ingresos o funcionamiento), sin
+     * leer los catálogos de nombres.
+     */
+    public function codigoCuenta(LineaModificacion $linea): string
+    {
+        return $this->codigoRubro($linea, $this->parametrosDe($linea), '', false);
     }
 
     /**
@@ -268,7 +282,7 @@ final class CatalogoRubros
      */
     public function formatos(): array
     {
-        $todos = $this->mapas['parametros'] ?? $this->parametros();
+        $todos = $this->parametros();
         $usaMeta = $this->mapas['usaMeta'] ?? (string) ($this->db->table('configbasica')->value('meta') ?? '0') === '1';
         $formato = function (string $clase) use ($todos, $usaMeta): string {
             $parametros = $todos[$clase] ?? $todos['funcionamiento'] ?? self::PARAMETROS_POR_DEFECTO[$clase];
@@ -293,15 +307,15 @@ final class CatalogoRubros
      */
     private function parametrosDe(LineaModificacion $linea): array
     {
-        $parametros = $this->cargar()['parametros'];
+        $parametros = $this->parametros();
         if ($linea->esInversion()) {
-            return $parametros['inversion'] ?? [];
+            return $parametros['inversion'] ?? self::PARAMETROS_POR_DEFECTO['inversion'];
         }
         if ($linea->tipo === LineaModificacion::INGRESO) {
-            return $parametros['ingreso'] ?? $parametros['funcionamiento'] ?? [];
+            return $parametros['ingreso'] ?? $parametros['funcionamiento'] ?? self::PARAMETROS_POR_DEFECTO['ingreso'];
         }
 
-        return $parametros['funcionamiento'] ?? [];
+        return $parametros['funcionamiento'] ?? self::PARAMETROS_POR_DEFECTO['funcionamiento'];
     }
 
     /**
@@ -386,7 +400,6 @@ final class CatalogoRubros
 
         return $this->mapas = [
             'usaMeta' => $usaMeta,
-            'parametros' => $this->parametros(),
             'gastos' => $cuentas('cuentasccpet'),
             'ingresos' => $cuentas('cuentasingresosccpet'),
             'inversion' => $inversion,
@@ -395,7 +408,7 @@ final class CatalogoRubros
             'subprogramas' => $subprogramas,
             'fuentes' => $pares('SELECT nombre, codigo_fuente FROM ccpet_fuentes_cuipo', 'codigo_fuente', 'nombre'),
             'vigencias' => $pares('SELECT codigo, nombre FROM ccpet_vigenciadelgasto', 'codigo', 'nombre'),
-            'dependencias' => $pares("SELECT id_seccion_presupuestal AS codigo, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'", 'codigo', 'nombre'),
+            'dependencias' => array_column((new CatalogoDependencias($this->db))->activas(), 'nombre', 'codigo'),
             'indicadores' => $pares('SELECT codigo_indicador, indicador_producto FROM ccpetproductos', 'codigo_indicador', 'indicador_producto'),
         ];
     }
@@ -405,15 +418,18 @@ final class CatalogoRubros
      */
     private function parametros(): array
     {
+        if ($this->parametros !== null) {
+            return $this->parametros;
+        }
         try {
             $parametros = [];
             foreach ($this->db->select('SELECT * FROM ccpet_parametros_rubro') as $fila) {
                 $parametros[(string) $fila->tipo] = (array) $fila;
             }
         } catch (Throwable) {
-            return [];
+            $parametros = [];
         }
 
-        return $parametros === [] ? self::PARAMETROS_POR_DEFECTO : $parametros;
+        return $this->parametros = $parametros === [] ? self::PARAMETROS_POR_DEFECTO : $parametros;
     }
 }

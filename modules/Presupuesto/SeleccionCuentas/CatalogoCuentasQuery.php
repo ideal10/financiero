@@ -6,6 +6,7 @@ namespace Modules\Presupuesto\SeleccionCuentas;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 
 /**
  * Lo que lee Herramientas > Catálogo de cuentas para uso de la entidad, como
@@ -34,10 +35,7 @@ final readonly class CatalogoCuentasQuery
      */
     public function dependencias(): array
     {
-        return array_map(
-            fn (object $fila): array => ['codigo' => (string) $fila->codigo, 'nombre' => (string) $fila->nombre],
-            $this->db->select("SELECT id_seccion_presupuestal AS codigo, nombre FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id"),
-        );
+        return (new CatalogoDependencias($this->db))->activasPorCreacion();
     }
 
     /**

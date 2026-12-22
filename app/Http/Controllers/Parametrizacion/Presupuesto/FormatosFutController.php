@@ -12,7 +12,7 @@ class FormatosFutController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:parametrizacion/presupuesto/parametros/menu');
+        $this->middleware('menu:parametrizacion/presupuesto/parametros/rubro');
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -21,7 +21,7 @@ class FormatosFutController extends Controller
 
     public function menu()
     {
-        if (checkPermiso("r", 'parametrizacion/presupuesto/parametros/menu')) {
+        if (checkPermiso("r", 'parametrizacion/presupuesto/parametros/rubro')) {
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/formatos-fut/menu"],
             ];

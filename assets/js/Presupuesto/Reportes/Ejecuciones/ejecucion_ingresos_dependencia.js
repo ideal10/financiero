@@ -277,7 +277,12 @@ const app = {
             window.open(url("presupuesto/reportes/auxiliar/ingresos?" + parametros.toString()), "_blank");
         },
 
-        /** Copia el rubro completo; sin HTTPS el navegador no da navigator.clipboard y se copia desde un campo temporal. */
+        /** Todas las partes del rubro: el código puede no mostrarlas, según la configuración de rubros. */
+        rubroCompleto(fila) {
+            return [fila.cuenta, fila.fuente, fila.dependencia, fila.vigencia_gasto, fila.medio_pago].join("-");
+        },
+
+        /** Copia el rubro como se ve; sin HTTPS el navegador no da navigator.clipboard y se copia desde un campo temporal. */
         async copiarRubro(fila) {
             try {
                 await navigator.clipboard.writeText(fila.codigo);

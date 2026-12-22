@@ -124,6 +124,18 @@ final class LiquidacionTransferenciaRepositoryTest extends TestCase
         $this->assertNull($this->repository()->find(99));
     }
 
+    /** The same section exists once per fiscal year; a line must still show once. */
+    public function test_a_section_of_two_fiscal_years_does_not_repeat_the_lines(): void
+    {
+        $con = $this->liquidationDatabase();
+        $con->query("INSERT INTO pptoseccion_presupuestal VALUES ('16', '01', 'CENTRAL 2027', 'S', '', 9, 2027)");
+
+        $lines = $this->repository()->find(10)->lines ?? [];
+
+        $this->assertSame(['13', '14'], array_map(static fn ($line): string => $line->income, $lines));
+        $this->assertSame('CENTRAL 2027', $lines[0]->sectionName);
+    }
+
     public function test_a_reversed_settlement_is_found_by_its_101_row(): void
     {
         $this->liquidationDatabase();

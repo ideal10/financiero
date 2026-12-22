@@ -84,7 +84,7 @@ trait InversionInicialDatabase
             'CREATE TABLE ppto_codigos_sectoriales (codigo VARCHAR(25), concepto VARCHAR(300), sector VARCHAR(20))',
             'CREATE TABLE cuipo_sec_prog_gastos (codigo VARCHAR(25), concepto VARCHAR(300))',
             'CREATE TABLE admbloqueoanio (anio VARCHAR(4), bloqueado VARCHAR(1))',
-            'CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1))',
+            'CREATE TABLE pptoseccion_presupuestal (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1), vigencia INT NOT NULL DEFAULT 2026)',
             'CREATE TABLE pptouniejecu (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_cc VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1))',
             'CREATE TABLE ccpet_vigenciadelgasto (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(50), nombre VARCHAR(300))',
             'CREATE TABLE ccpet_politicapublica (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(50), nombre VARCHAR(300))',

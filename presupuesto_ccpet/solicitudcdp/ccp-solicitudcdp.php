@@ -108,7 +108,7 @@ if ($action == 'seleccionarSolicitud') {
     $idSolicitud = $_GET['solicitudId'];
 
 
-    $sqlrDep = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
+    $sqlrDep = "SELECT id_seccion_presupuestal, nombre FROM ".\Modules\Presupuesto\Dependencias\CatalogoDependencias::UNA_POR_CODIGO." dep WHERE estado = 'S'";
     $resDep = mysqli_query($linkbd, $sqlrDep);
     while ($rowDep = $resDep instanceof \mysqli_result ? mysqli_fetch_row($resDep) : null) {
         $dependencias[$rowDep[0]] = $rowDep[1];

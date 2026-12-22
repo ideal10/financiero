@@ -1,11 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Presupuesto;
 
+use App\Audit\AuditContext;
+use App\Database;
 use App\Http\Controllers\Controller;
+use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Presupuesto\SeccionesPresupuestales\FiltrosSecciones;
+use Modules\Presupuesto\SeccionesPresupuestales\InvalidSeccionPresupuestal;
+use Modules\Presupuesto\SeccionesPresupuestales\SeccionesPresupuestalesRepository;
+use Modules\Presupuesto\SeccionesPresupuestales\SeccionPresupuestal;
+use Throwable;
 
+/**
+ * Parametrización > Presupuesto > Sección Presupuestal: buscar, crear y ver. La lógica
+ * está en Modules\Presupuesto\SeccionesPresupuestales (ver
+ * docs/es/presupuesto/secciones-presupuestales.md). Permisos: r para buscar y ver, w para
+ * crear, u para editar.
+ */
 class SeccionesPresupuestalesController extends Controller
 {
+    /** La opción del menú, que lleva los permisos. */
+    private const string OPTION = 'parametrizacion/presupuesto/secciones-presupuestales/buscar';
+
+    private const string BASE = URL.'/parametrizacion/presupuesto/secciones-presupuestales';
+
+    private const string SCRIPT = 'Parametrizacion/Presupuesto/secciones_presupuestales.js';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -13,184 +38,186 @@ class SeccionesPresupuestalesController extends Controller
         }
         parent::__construct();
         $this->middleware('menu:parametrizacion/presupuesto/secciones-presupuestales/buscar');
-        if (!isset($_SESSION['login'])) {
-            header('Location: '.URL);
+        if (! isset($_SESSION['login'])) {
+            header('location: '.URL);
             die();
         }
     }
 
-    /* --------------------------
-                VISTAS
-    --------------------------- */
-    public function crear()
+    public function crear(): void
     {
-        if (checkPermiso("w")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/secciones-presupuestales/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
-            ];
-            $data['titulo_pagina'] = "Secciones presupuestales";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['vue'] = true;
-            $data['js'] = "/Parametrizacion/Presupuesto/secciones_presupuestales.js";
-            $this->view->getView($this, "Parametrizacion/Presupuesto/SeccionesPresupuestales/secciones-presupuestales-crear", $data, true);
-        } else {
-            header("location: ".URL);
+        $this->requirePage('w');
+
+        $this->page('Crear', 1, 'secciones-presupuestales-crear', [
+            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
+            'buscar' => ['mostrar' => true, 'url' => self::BASE.'/buscar'],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/parametrizacion'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => self::BASE.'/crear'],
+            'atras' => ['mostrar' => true, 'url' => self::BASE.'/buscar'],
+        ]);
+    }
+
+    public function buscar(): void
+    {
+        $this->requirePage('r');
+
+        $this->page('Buscar', 3, 'secciones-presupuestales-buscar', [
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => self::BASE.'/crear'],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/parametrizacion'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => self::BASE.'/buscar'],
+        ]);
+    }
+
+    /** Un consecutivo que no existe abre la última, como la legacy. */
+    public function ver(string $consecutivo = ''): void
+    {
+        $this->requirePage('r');
+
+        $id = (int) $consecutivo;
+        $repository = $this->repository();
+        if ($repository->encontrar($id) === null) {
+            $ultima = $repository->vecinos(PHP_INT_MAX)['anterior'];
+            header('location: '.self::BASE.($ultima > 0 ? '/ver/'.$ultima : '/buscar'));
+            die();
+        }
+
+        $editable = checkPermiso('u', self::OPTION);
+        $this->page('Ver', 2, 'secciones-presupuestales-ver', [
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => self::BASE.'/crear'],
+            'guardar' => ['mostrar' => $editable, 'funcion' => 'save()'],
+            'buscar' => ['mostrar' => true, 'url' => self::BASE.'/buscar'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => self::BASE.'/ver/'.$id],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/parametrizacion'],
+            'atras' => ['mostrar' => true, 'url' => self::BASE.'/buscar'],
+        ], ['consecutivo' => (string) $id, 'editable' => $editable]);
+    }
+
+    /** POST texto, tipo, estado, por_pagina y pagina. */
+    public function getDataSearch(): void
+    {
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'data' => $this->repository()->buscar(FiltrosSecciones::fromInput($_POST))]);
+    }
+
+    /** POST id: una sección con sus vecinas y dónde se usa. */
+    public function getDataVer(): void
+    {
+        $this->requireAction('r');
+
+        $id = (int) ($_POST['id'] ?? 0);
+        $repository = $this->repository();
+        $seccion = $repository->encontrar($id);
+        if ($seccion === null) {
+            $this->respond(['status' => false, 'msg' => 'La sección presupuestal no existe.']);
+        }
+
+        $this->respond(['status' => true, 'data' => [
+            'seccion' => $seccion->toArray(),
+            'vecinos' => $repository->vecinos($id),
+            'usos' => $repository->usos($seccion),
+        ]]);
+    }
+
+    /** POST los campos de SeccionPresupuestal::fromInput(). */
+    public function save(): void
+    {
+        $this->requireAction('w');
+
+        $this->store(fn (): array => [
+            'msg' => 'Sección presupuestal creada.',
+            'id' => $this->repository()->crear(SeccionPresupuestal::fromInput($_POST), $this->audit(), 'Secciones presupuestales: crear'),
+        ]);
+    }
+
+    /** POST id y los campos de SeccionPresupuestal::fromInput(). */
+    public function update(): void
+    {
+        $this->requireAction('u');
+
+        $this->store(function (): array {
+            $id = (int) ($_POST['id'] ?? 0);
+            $guardado = $this->repository()->editar($id, SeccionPresupuestal::fromInput($_POST), $this->audit(), 'Secciones presupuestales: editar');
+
+            return ['msg' => $guardado ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
+    }
+
+    /**
+     * @param  Closure(): array<string, mixed>  $action
+     */
+    private function store(Closure $action): never
+    {
+        try {
+            $response = ['status' => true, ...$action()];
+        } catch (InvalidSeccionPresupuestal $error) {
+            $response = ['status' => false, 'msg' => $error->getMessage(), 'campo' => $error->campo];
+        } catch (Throwable $error) {
+            error_log('Secciones presupuestales: '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
+            $response = ['status' => false, 'msg' => 'Ha ocurrido un error, inténtelo de nuevo.'];
+        }
+
+        $this->respond($response);
+    }
+
+    private function requirePage(string $permission): void
+    {
+        if (! checkPermiso($permission, self::OPTION)) {
+            header('location: '.URL);
             die();
         }
     }
 
-    public function buscar()
+    private function requireAction(string $permission): void
     {
-        if (checkPermiso("r")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/secciones-presupuestales/buscar"],
-            ];
-            $data['titulo_pagina'] = "Secciones presupuestales";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = true;
-            $data['js'] = "/Parametrizacion/Presupuesto/secciones_presupuestales.js";
-            $this->view->getView($this, "Parametrizacion/Presupuesto/SeccionesPresupuestales/secciones-presupuestales-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        if (! checkPermiso($permission, self::OPTION)) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
         }
     }
 
-    public function ver(string $consecutivo = '')
+    /**
+     * @param  array<string, array<string, mixed>>  $buttons
+     * @param  array<string, mixed>  $extra
+     */
+    private function page(string $name, int $type, string $view, array $buttons, array $extra = []): void
     {
-        if (checkPermiso("r")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "update()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/presupuesto/secciones-presupuestales/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-            ];
-            $data['titulo_pagina'] = "Secciones presupuestales";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['vue'] = true;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Parametrizacion/Presupuesto/secciones_presupuestales.js";
-            $this->view->getView($this, "Parametrizacion/Presupuesto/SeccionesPresupuestales/secciones-presupuestales-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $data = $extra + [
+            'botones' => $buttons,
+            'titulo_pagina' => 'Secciones presupuestales',
+            'nombre_tipo_pagina' => $name,
+            'tipo_pagina' => $type,
+            'cargando' => true,
+            'vue' => true,
+            'js' => self::SCRIPT,
+        ];
+        $this->view->getView($this, 'Parametrizacion/Presupuesto/SeccionesPresupuestales/'.$view, $data, true);
     }
 
-    /* --------------------------
-                METODOS
-    --------------------------- */
-    public function save()
+    private function repository(): SeccionesPresupuestalesRepository
     {
-        if (checkPermiso("w")) {
-            $data = json_decode($_POST['data'], true);
-
-            $errores = validator()->validate([
-                "codigo" => "required|string;codigo cuipo",
-                "nombre" => "required|string;nombre",
-                "tipo_entidad" => "required|string;tipo de entidad",
-                "estado" => "required|string;estado",
-            ], $data)->getErrors();
-
-            if (!empty($errores)) {
-                error("Por favor, revise los campos", $errores);
-            }
-
-            if ($this->model->existeCodigoCuipo($data['codigo']) <> 0) {
-                error("El código CUIPO ya esta en uso en una sección presupuestal");
-            }
-
-            $data['nombre'] = replaceChar(strClean($data['nombre']));
-            $requestId = $this->model->insertSeccionPresupuestal($data);
-
-            if ($requestId < 0) {
-                error("Ocurrió un error al guardar la información.");
-            }
-
-            $arrResponse = ["status" => true,"msg" => "La sección presupuestal se ha guardado correctamente.", "id" => $requestId];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return new SeccionesPresupuestalesRepository(Database::connection());
     }
 
-    public function getDataSearch()
+    private function audit(): AuditContext
     {
-        if (checkPermiso("r")) {
-            $filtro = strClean($_POST['filtro_busqueda']);
-            $limitePagina = $_POST['limite_pagina'];
-            $paginaActual = $_POST['pagina_actual'];
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
 
-            $request = $this->model->getAllSeccionesPresupuestales($filtro, $limitePagina, $paginaActual);
-            $totalPaginas = $request['total'];
-            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
-            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
-                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
-            }
-            $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-            $arrResponse = [
-                "data" => $request["data"],
-                "start_page" => $paginaInicial,"limit_page" => $limitePaginas,"total_pages" => $totalPaginas
-            ];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
     }
 
-    public function getDataVer()
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
     {
-        if (checkPermiso("r")) {
-            $id = $_POST['id'];
-
-            $requestSeccion = $this->model->getSeccionPresupuestalById($id);
-
-            $arrResponse = ["seccion" => $requestSeccion, "consecutivos" => getConsecutivos('pptouniejecu', 'id')];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function update()
-    {
-        if (checkPermiso("u  ")) {
-            $data = json_decode($_POST['data'], true);
-
-            $errores = validator()->validate([
-                "id" => "required;id",
-                "codigo" => "required|string;codigo cuipo",
-                "nombre" => "required|string;nombre",
-                "tipo_entidad" => "required|string;tipo de entidad",
-                "estado" => "required|string;estado",
-            ], $data)->getErrors();
-
-            if (!empty($errores)) {
-                error("Por favor, revise los campos", $errores);
-            }
-
-            if ($this->model->existeCodigoCuipo($data['codigo'], $data['id']) <> 0) {
-                error("El código CUIPO ya esta en uso en una sección presupuestal");
-            }
-
-            $data['nombre'] = replaceChar(strClean($data['nombre']));
-            $requestId = $this->model->updateSeccionPresupuestal($data['id'], $data);
-
-            if ($requestId < 0) {
-                error("Ocurrió un error al guardar la información.");
-            }
-
-            $arrResponse = ["status" => true,"msg" => "La sección presupuestal se ha actualizado correctamente."];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }

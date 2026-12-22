@@ -313,40 +313,6 @@
             return $data;
         }
 
-        public static function getSaldoCdp($data){
-            $id = $data['id'];
-            $vigencia = $data['vigencia'];
-            $fecha = $data['fecha'];
-            $cuenta = $data['cuenta'] ?? "%";
-            $fuente = $data['fuente'] ?? "%";
-            $cpc = $data['cpc'] ?? "%";
-            $indicador = $data['indicador'] ?? "%";
-            $bpin = $data['bpin'] ?? "%";
-            $dependencia = $data['dependencia'] ?? "%";
-            $medioPago = $data['medio_pago'] ?? "%";
-            $vigenciaGasto = $data['vigencia_gasto'] ?? "%";
-            $detalleSectorial = $data['detalle_sectorial'] ?? "%";
-            
-            $con = getConexion();
-            $sql = "SELECT fx_ccpet_saldodisponibilidad(
-                '$id',
-                '$vigencia',
-                '$cuenta',
-                '$fecha',
-                '$fuente', 
-                '$cpc', 
-                '$indicador', 
-                '$bpin', 
-                '$dependencia', 
-                '$medioPago', 
-                '$vigenciaGasto', 
-                '$detalleSectorial'
-            ) as saldo";		
-            $request = $con->select($sql)['saldo'];
-            return $request;
-            
-        }
-
         public static function getParametroRubro($tipo){
             try {
                 $con = getConexion();
