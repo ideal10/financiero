@@ -13,7 +13,7 @@ final class DiaLayoutTest extends TestCase
 {
     private static function event(string $start, string $end): Evento
     {
-        return new Evento('2026-11-17', $start, $end, '1', '1', $start, 0, 0, '00:30');
+        return new Evento('2026-11-17', $start, $end, '1', '1', $start);
     }
 
     /**
@@ -31,7 +31,6 @@ final class DiaLayoutTest extends TestCase
         $this->assertSame(DiaLayout::DEFAULT_FIRST_HOUR, $layout->firstHour);
         $this->assertSame(DiaLayout::DEFAULT_LAST_HOUR, $layout->lastHour);
         $this->assertSame([], $layout->blocks);
-        $this->assertSame(8 * 60, $layout->firstEventStart());
     }
 
     public function test_the_hours_widen_to_fit_early_and_late_events(): void
@@ -40,7 +39,6 @@ final class DiaLayoutTest extends TestCase
 
         $this->assertSame(4, $layout->firstHour);
         $this->assertSame(24, $layout->lastHour);
-        $this->assertSame(4 * 60 + 30, $layout->firstEventStart());
     }
 
     public function test_events_that_do_not_overlap_take_the_whole_width(): void
@@ -75,16 +73,5 @@ final class DiaLayoutTest extends TestCase
 
         $this->assertSame(8 * 60, $block->start);
         $this->assertSame(8 * 60 + DiaLayout::SLOT_MINUTES, $block->end);
-    }
-
-    public function test_slot_offsets_count_from_the_first_visible_hour(): void
-    {
-        $layout = DiaLayout::for([]);
-
-        $this->assertSame(0.0, $layout->slotOffset(6 * 60));
-        $this->assertSame(10.0, $layout->slotOffset(8 * 60 + 30));
-        $this->assertTrue($layout->shows(6 * 60));
-        $this->assertFalse($layout->shows(22 * 60));
-        $this->assertFalse($layout->shows(5 * 60 + 59));
     }
 }

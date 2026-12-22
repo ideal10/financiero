@@ -81,6 +81,8 @@ $topBarEntityName = TopBar::entityName($topBarEntity);
                 </div>
             </div>
             <span class="top-bar-divider" aria-hidden="true"></span>
+            <?php /* The agenda's notices over any page. data-user tells apart who shares the browser, without naming them. */ ?>
+            <script defer src="<?= Html::escape($topBarUrl) ?>/assets/js/utils/avisos_agenda.js?v=<?= Html::assetVersion(dirname(__DIR__, 3).'/assets/js/utils/avisos_agenda.js') ?>" data-url="<?= Html::escape($topBarUrl) ?>/principal/agenda/avisos" data-user="<?= substr(hash('sha256', (string) ($_SESSION['cedulausu'] ?? '')), 0, 12) ?>"></script>
             <?php } ?>
             <div class="top-bar-entity" title="<?= Html::escape($topBarEntityName.' · NIT '.$topBarNit) ?>">
                 <img class="top-bar-shield" src="<?= Html::escape($topBarLogo) ?>" alt="">

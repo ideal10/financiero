@@ -11,6 +11,11 @@ use DateTimeImmutable;
  */
 final class AgendaTime
 {
+    public const string TIME_ZONE = 'America/Bogota';
+
+    /** 99 months, the longest the legacy form took. */
+    public const int MAX_NOTICE_MINUTES = 99 * 30 * 1440;
+
     /**
      * Returns the date when it is a real "Y-m-d" date, else null.
      */
@@ -53,14 +58,6 @@ final class AgendaTime
     }
 
     /**
-     * The time one hour after the given one, wrapping past midnight.
-     */
-    public static function oneHourAfter(string $time): string
-    {
-        return (new DateTimeImmutable('2000-01-01 '.$time))->modify('+1 hour')->format('H:i:s');
-    }
-
-    /**
      * Reminder frequencies the agenda forms offer, as "HH:MM".
      *
      * @return list<string>
@@ -73,5 +70,30 @@ final class AgendaTime
         }
 
         return $frequencies;
+    }
+
+    /**
+     * The notice times the event form offers, in minutes before the start.
+     *
+     * @return array<int, string>
+     */
+    public static function noticeTimes(): array
+    {
+        return array_map(self::noticeLabel(...), array_combine($times = [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080, 43200], $times));
+    }
+
+    /**
+     * "15 minutos antes", "1 día antes" or "Al empezar".
+     */
+    public static function noticeLabel(int $minutes): string
+    {
+        [$amount, $one, $many] = match (true) {
+            $minutes === 0 => [0, '', ''],
+            $minutes % 1440 === 0 => [intdiv($minutes, 1440), 'día', 'días'],
+            $minutes % 60 === 0 => [intdiv($minutes, 60), 'hora', 'horas'],
+            default => [$minutes, 'minuto', 'minutos'],
+        };
+
+        return $amount === 0 ? 'Al empezar' : $amount.' '.($amount === 1 ? $one : $many).' antes';
     }
 }

@@ -105,7 +105,6 @@
 		<?php getTemplateLegacy('legacySidebar', ['modulo' => 'hum']); ?>
 		<div class="w-100 content-display">
 		<?php getTemplateLegacy('legacyHeader', ['modulo' => 'hum']); ?>
-		<IFRAME src = "alertas.php" name = "alertas" id = "alertas" style = "display:none"></IFRAME>
 		<span id = "todastablas2"></span>
 			<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 				<div class="d-flex">

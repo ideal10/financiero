@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Planeacion\Agenda;
 
 /**
- * Validates the reminder form of plan-agendarecordatorio.php.
+ * Validates the reminder form.
  */
 final class RecordatorioInput
 {

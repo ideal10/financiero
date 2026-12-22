@@ -63,12 +63,6 @@ final class AgendaTimeTest extends TestCase
         $this->assertSame(7 * 60, AgendaTime::minutes('07'));
     }
 
-    public function test_one_hour_after_wraps_past_midnight(): void
-    {
-        $this->assertSame('09:00:00', AgendaTime::oneHourAfter('08:00:00'));
-        $this->assertSame('00:30:00', AgendaTime::oneHourAfter('23:30:00'));
-    }
-
     public function test_reminder_frequencies_go_from_a_quarter_hour_to_twelve_hours(): void
     {
         $frequencies = AgendaTime::reminderFrequencies();
@@ -76,5 +70,15 @@ final class AgendaTimeTest extends TestCase
         $this->assertSame(['00:15', '00:30', '00:45', '01:00'], array_slice($frequencies, 0, 4));
         $this->assertSame('12:00', $frequencies[array_key_last($frequencies)]);
         $this->assertCount(15, $frequencies);
+    }
+
+    public function test_notice_times_read_in_the_largest_whole_unit(): void
+    {
+        $this->assertSame('Al empezar', AgendaTime::noticeLabel(0));
+        $this->assertSame('15 minutos antes', AgendaTime::noticeLabel(15));
+        $this->assertSame('1 hora antes', AgendaTime::noticeLabel(60));
+        $this->assertSame('90 minutos antes', AgendaTime::noticeLabel(90));
+        $this->assertSame('30 días antes', AgendaTime::noticeLabel(43200));
+        $this->assertSame('1 día antes', AgendaTime::noticeTimes()[1440]);
     }
 }

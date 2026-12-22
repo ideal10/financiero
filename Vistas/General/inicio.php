@@ -17,7 +17,7 @@
     $shortDate = static fn (string $date): string => ($parsed = date_create($date)) instanceof \DateTimeInterface ? $parsed->format('d/m/Y') : '';
     $panels = [
         ['title' => 'Tareas', 'total' => count($tasks), 'more' => URL.'/mipg/procesos/tareas/buscar', 'create' => !empty($data['canCreateTask']) ? URL.'/mipg/procesos/tareas/crear' : null, 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene tareas pendientes.'],
-        ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/plan-agenda.php', 'create' => URL.'/plan-agenda.php', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene eventos próximos.'],
+        ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/principal/agenda', 'create' => URL.'/principal/agenda?nuevo=1', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene eventos próximos.'],
         ['title' => 'Publicaciones', 'total' => count($publications), 'more' => URL.'/principal/publicaciones', 'create' => !empty($data['canCreatePublication']) ? URL.'/mipg/procesos/publicaciones/crear' : null, 'popup' => false, 'alwaysMore' => true, 'empty' => 'No hay publicaciones.'],
     ];
 ?>
@@ -41,7 +41,7 @@
 
     <div class="home-panels">
         <?php foreach ($panels as $index => $panel) { ?>
-        <section class="home-panel">
+        <section class="home-panel" data-empty="<?=$e($panel['empty'])?>">
             <header class="home-panel-header">
                 <h2><?=$e($panel['title'])?> <span class="home-panel-count"><?=$panel['total']?></span></h2>
                 <?php if ($panel['total'] > $panelLimit || ($panel['alwaysMore'] && $panel['total'] > 0)) { ?>
@@ -61,7 +61,7 @@
                 <?php if ($index === 0) { foreach (array_slice($tasks, 0, $panelLimit) as $task) { ?>
                 <li><a href="<?=$e($task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
                 <?php } } elseif ($index === 1) { foreach (array_slice($events, 0, $panelLimit) as $event) { ?>
-                <li><a href="<?=URL?>/plan-agenda.php?fecha=<?=urlencode($event->date)?>" target="_blank">
+                <li data-ends-at="<?=$event->endsAt()->getTimestamp()?>"><a href="<?=URL?>/principal/agenda?evento=<?=$event->id?>" target="_blank">
                     <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\Modules\Planeacion\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
                     <span class="home-panel-dot" style="background:<?=$e($eventPriorities[$event->priorityCode]->color ?? 'transparent')?>"></span>
                     <span class="home-panel-text"><?=$e(($eventTypes[$event->typeCode]->label ?? 'Evento').' - '.$event->description)?></span>

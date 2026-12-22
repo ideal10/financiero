@@ -7,6 +7,7 @@ namespace Tests\Unit\Home;
 use App\Home\Publications\Importance;
 use App\Home\Publications\Publication;
 use App\Home\Publications\PublicationSource;
+use Modules\Planeacion\Agenda\Evento;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
@@ -65,7 +66,7 @@ final class HomeTemplateTest extends TestCase
 
         $html = $this->render([
             'tasks' => $tasks,
-            'eventos' => [(object) ['date' => '2026-12-15', 'startTime' => '14:30:00', 'typeCode' => 'R', 'priorityCode' => 'A', 'description' => 'Comité <fiscal>']],
+            'eventos' => [new Evento('2026-12-15', '14:30:00', '15:30:00', 'R', 'A', 'Comité <fiscal>', id: 7)],
             'tiposEvento' => ['R' => (object) ['label' => 'Reunión']],
             'prioridadesEvento' => ['A' => (object) ['color' => 'red']],
             'publications' => [new Publication(PublicationSource::Entity, 9, 'Cierre <fiscal>', '2026-12-01', null, Importance::Normal, '/uploads/cierre.webp', '<p>x</p>', null)],
@@ -77,7 +78,9 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringNotContainsString('Tarea 11', $html);
         $this->assertStringContainsString('<a class="home-panel-more" href="http://app/mipg/procesos/tareas/buscar" target="_blank">Ver todo (11)</a>', $html);
         $this->assertStringContainsString('Reunión - Comité &lt;fiscal&gt;', $html);
-        $this->assertStringContainsString('href="http://app/plan-agenda.php?fecha=2026-12-15"', $html);
+        $this->assertStringContainsString('href="http://app/principal/agenda?evento=7"', $html);
+        // 15:30 in Bogotá: inicio.js takes the event off the panel then.
+        $this->assertStringContainsString('<li data-ends-at="'.gmmktime(20, 30, 0, 12, 15, 2026).'">', $html);
         $this->assertStringContainsString('<a href="http://app/principal/publicaciones/entidad/9" data-publication-dialog="publication-entidad-9">', $html);
         $this->assertStringContainsString('<img src="/uploads/cierre.webp" alt="" loading="lazy">', $html);
         $this->assertStringContainsString('Cierre &lt;fiscal&gt;', $html);

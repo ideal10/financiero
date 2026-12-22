@@ -42,6 +42,21 @@ final class TareaRepositoryTest extends TestCase
         $this->assertSame([8, 7], array_column($this->tasks()->search('100', new TareaSearch(finished: true))['rows'], 'number'));
     }
 
+    public function test_the_deadlines_of_the_agenda_are_the_pending_ones_between_two_dates(): void
+    {
+        $con = $this->taskDatabase();
+        $this->assign($con, 1, '2026-03-20');
+        $this->assign($con, 2, '2026-03-05', kind: 'TR');
+        $this->assign($con, 3, '2026-03-12', 'AC');
+        $this->assign($con, 4, '2026-04-01');
+        $this->assign($con, 5, '2026-03-12', user: '200');
+
+        $deadlines = $this->tasks()->deadlines('100', '2026-03-01', '2026-03-31');
+
+        $this->assertSame(['2026-03-05', '2026-03-20'], array_column($deadlines, 'date'));
+        $this->assertSame([false, true], array_column($deadlines, 'external'));
+    }
+
     public function test_the_filters(): void
     {
         $con = $this->taskDatabase();

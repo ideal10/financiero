@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Planeacion\Agenda;
 
 use Modules\Planeacion\Agenda\AgendaFormat;
+use Modules\Planeacion\Agenda\VistaAgenda;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -27,5 +28,16 @@ final class AgendaFormatTest extends TestCase
     public function test_month_title_capitalizes_the_month(): void
     {
         $this->assertSame('Enero 2027', AgendaFormat::monthTitle(new DateTimeImmutable('2027-01-15')));
+    }
+
+    public function test_the_title_and_the_arrows_of_each_view(): void
+    {
+        $date = new DateTimeImmutable('2026-12-31');
+
+        $this->assertSame('Diciembre 2026', AgendaFormat::periodTitle(VistaAgenda::Month, $date));
+        $this->assertSame('28 de diciembre de 2026 al 3 de enero de 2027', AgendaFormat::periodTitle(VistaAgenda::Week, $date));
+        $this->assertSame('16 al 22 de noviembre de 2026', AgendaFormat::periodTitle(VistaAgenda::Week, new DateTimeImmutable('2026-11-22')));
+        $this->assertSame('Jueves 31 de diciembre de 2026', AgendaFormat::periodTitle(VistaAgenda::Day, $date));
+        $this->assertSame(['2027-01-31', '2026-12-24', '2027-01-01'], [VistaAgenda::Month->move($date, 1), VistaAgenda::Week->move($date, -1), VistaAgenda::Day->move($date, 1)]);
     }
 }
