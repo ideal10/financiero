@@ -22,6 +22,7 @@ final readonly class ListadoPaaPdf
 
     /**
      * @param  string  $date  the export date shown in the header
+     * @param  string  $scope  which entries they are ("vigencia 2026"), added to the title
      */
     public function __construct(
         private Issuer $issuer,
@@ -31,6 +32,7 @@ final readonly class ListadoPaaPdf
         private string $printedBy = '',
         private string $ipAddress = '',
         private string $printedAt = '',
+        private string $scope = '',
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class ListadoPaaPdf
 
         return new ListingPdf(
             $this->issuer,
-            'Listado de plan anual de adquisiciones',
+            'Listado de plan anual de adquisiciones'.($this->scope === '' ? '' : ' - '.$this->scope),
             [
                 'Fecha' => $this->date,
                 'Adquisiciones' => (string) count($this->list->rows),

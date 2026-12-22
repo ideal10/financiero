@@ -36,12 +36,14 @@ final readonly class ListadoPaaSpreadsheet
     /**
      * @param  string  $generatedAt  when the file was made, as shown under the title
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
+     * @param  string  $scope  which entries they are ("vigencia 2026"), added to the title
      */
     public function __construct(
         private Issuer $issuer,
         private ListadoPaa $list,
         private string $generatedAt,
         private string $logoPath = '',
+        private string $scope = '',
     ) {
     }
 
@@ -63,7 +65,7 @@ final readonly class ListadoPaaSpreadsheet
 
         return (new ListingSpreadsheet(
             $this->issuer,
-            'Plan anual de adquisiciones',
+            'Plan anual de adquisiciones'.($this->scope === '' ? '' : ' - '.$this->scope),
             $count === 1 ? '1 adquisición' : "{$count} adquisiciones",
             self::COLUMNS,
             $rows,

@@ -53,25 +53,6 @@
             $data = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
             return $data;
         }
-
-        public function elimina() {
-            $vigActual = vigencia_usuarios($_SESSION['cedulausu']);
-            $id = $_POST["id"];
-            $codigo = $_POST["codigo"];
-
-            $sqlSolicitudCdp = "SELECT COUNT(*) AS total FROM plan_solicitud_cdp WHERE vigencia = '$vigActual' AND id_paa = $codigo AND estado != 'N'";
-            $rowSolicitudCdp = ($legacyQueryResult = mysqli_query($this->linkbd, $sqlSolicitudCdp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-    
-            if ($rowSolicitudCdp['total'] == 0) {
-                $sql = "UPDATE contraplancompras SET estado = 'N' WHERE id = $id";
-                mysqli_query($this->linkbd, $sql);
-                $arrResponse = ["status" => true, "msg" => "Plan anual de adquisiciones eliminado con exito"];
-            } else {
-                $arrResponse = ["status" => false, "msg" => "El PAA con codigo $codigo se encuentra en uso en alguna solicitud de CDP"];
-            }
-            
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
     }
 
     if($_POST){
@@ -80,8 +61,6 @@
 
         if ($accion == "get") {
             $obj->get();
-        } else if ($accion == "elimina") {
-            $obj->elimina();
         }
     }
 ?>

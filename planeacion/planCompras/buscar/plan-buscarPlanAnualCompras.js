@@ -49,37 +49,6 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        async elimina(id, codigo, index) {
-            const formData = new FormData();
-            formData.append("action","elimina");
-            formData.append("id", parseInt(id));
-            formData.append("codigo", parseInt(codigo));
-
-            Swal.fire({
-                title:"¿Estás segur@ de eliminar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, eliminar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result) {
-                if(result.isConfirmed) {
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if (objData.status) {
-                        Swal.fire("Eliminado",objData.msg,"success");
-                            app.arrDataCopy.splice(index, 1); 
-                            app.arrData = app.arrDataCopy;
-                    }
-                    else {
-                        Swal.fire("Error!",objData.msg,"warning");
-                    }
-                }
-            });
-        },
-
         printPDF: function(){
             const form = document.createElement("form");
             form.method = "post";

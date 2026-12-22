@@ -28,11 +28,17 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
-([contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
+([almacen/](almacen/), [contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
 [planeacion/](planeacion/), [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
 cambiar la pantalla.
+
+### Almacén
+
+[plan-adquisiciones.md](almacen/plan-adquisiciones.md) (buscar, crear y visualizar
+el plan anual de adquisiciones) y [cargue-paa.md](almacen/cargue-paa.md) (su cargue
+masivo).
 
 ### Contabilidad: comprobantes
 
