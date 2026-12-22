@@ -4243,7 +4243,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"ccpet-reporteContratos",
+						"ruta"=>"informes/contratacion/contratos",
 					],
 					[
 						"llave"=>"opciones.legacy.396",
