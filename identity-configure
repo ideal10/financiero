@@ -1,0 +1,120 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Saves this deployment's SSO client against the AMS issuer, from the values
+ * AMS prints when the entity's Financiero is registered:
+ *
+ *   php artisan identity:client {entity}
+ *
+ * Usage:
+ *   php identity-configure --client-id=<id> --client-secret=<secret> \
+ *       --redirect-uri=<url> --entity-id=<ulid>
+ *
+ * With tenancy off the four values are written to .env (IDENTITY_CLIENT_ID,
+ * IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI, IDENTITY_ENTITY_ID). Unlike
+ * ams-configure, which rewrites the whole file, only those four lines are
+ * replaced (or appended), so the AMS_*, DB_* and other settings stay.
+ *
+ * With TENANCY_ENABLED=true the client belongs to one tenant: --tenant=<domain>
+ * is required, and the values are written to that tenant's row in the central
+ * `tenants` registry (identity_client_id, identity_client_secret,
+ * identity_redirect_uri, identity_entity_id) instead of .env, which is not
+ * touched. IDENTITY_ISSUER and IDENTITY_MODE stay in .env, shared by every
+ * tenant.
+ *
+ *   php identity-configure --tenant=<domain> --client-id=<id> \
+ *       --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>
+ *
+ * The secret is never printed.
+ */
+
+use App\CentralDatabase;
+use App\Tenancy;
+use App\TenantIdentityClient;
+
+require __DIR__ . '/vendor/autoload.php';
+
+$options = getopt('', ['tenant:', 'client-id:', 'client-secret:', 'redirect-uri:', 'entity-id:']);
+$client = ['client-id', 'client-secret', 'redirect-uri', 'entity-id'];
+
+if (Tenancy::isEnabled()) {
+    $missing = array_filter(['tenant', ...$client], fn ($key) => empty($options[$key]));
+    if ($missing) {
+        fwrite(STDERR, "Usage: php identity-configure --tenant=<domain> --client-id=<id> --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>\n");
+        fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
+        fwrite(STDERR, "TENANCY_ENABLED=true: the SSO client is saved to the tenant's row in the central registry.\n");
+        exit(1);
+    }
+
+    try {
+        $settings = new TenantIdentityClient(CentralDatabase::connection());
+        $tenantId = $settings->idForDomain($options['tenant'])
+            ?? throw new RuntimeException("No tenant with domain {$options['tenant']}.");
+        $settings->save($tenantId, [
+            'identity_client_id' => $options['client-id'],
+            'identity_client_secret' => $options['client-secret'],
+            'identity_redirect_uri' => $options['redirect-uri'],
+            'identity_entity_id' => $options['entity-id'],
+        ]);
+    } catch (Throwable $e) {
+        fwrite(STDERR, $e->getMessage() . "\n");
+        exit(1);
+    }
+
+    echo "Saved identity_client_id, identity_client_secret, identity_redirect_uri and identity_entity_id of tenant {$options['tenant']} ({$tenantId}) in the central registry; .env was not changed.\n";
+    echo "identity_client_id={$options['client-id']}\n";
+    echo "identity_redirect_uri={$options['redirect-uri']}\n";
+    echo "identity_entity_id={$options['entity-id']}\n";
+    exit(0);
+}
+
+$missing = array_filter($client, fn ($key) => empty($options[$key]));
+
+if ($missing) {
+    fwrite(STDERR, "Usage: php identity-configure --client-id=<id> --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>\n");
+    fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
+    fwrite(STDERR, "Get these values by running `php artisan identity:client <entity>` in AMS.\n");
+    exit(1);
+}
+
+$path = __DIR__ . '/.env';
+$values = [
+    'IDENTITY_CLIENT_ID' => $options['client-id'],
+    'IDENTITY_CLIENT_SECRET' => $options['client-secret'],
+    'IDENTITY_REDIRECT_URI' => $options['redirect-uri'],
+    'IDENTITY_ENTITY_ID' => $options['entity-id'],
+];
+
+$existing = is_file($path) ? file_get_contents($path) : '';
+if ($existing === false) {
+    fwrite(STDERR, "Could not read {$path}\n");
+    exit(1);
+}
+$lines = $existing === '' ? [] : explode("\n", rtrim($existing, "\n"));
+foreach ($values as $key => $value) {
+    $found = false;
+    foreach ($lines as $i => $line) {
+        if (str_starts_with($line, $key . '=')) {
+            $lines[$i] = "{$key}={$value}";
+            $found = true;
+        }
+    }
+    if (! $found) {
+        $lines[] = "{$key}={$value}";
+    }
+}
+
+file_put_contents($path, implode("\n", $lines) . "\n");
+// Keeps the file host-editable when this runs as root (e.g. `docker exec`
+// against a `php:apache` container, which defaults to root) writing onto a
+// bind-mounted checkout owned by the host user, as ams-configure does.
+chmod($path, 0666);
+
+echo "Wrote IDENTITY_CLIENT_ID, IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI and IDENTITY_ENTITY_ID to {$path}\n";
+echo "IDENTITY_CLIENT_ID={$options['client-id']}\n";
+echo "IDENTITY_REDIRECT_URI={$options['redirect-uri']}\n";
+echo "IDENTITY_ENTITY_ID={$options['entity-id']}\n";
+if (isset($options['tenant'])) {
+    echo "Ignored --tenant: TENANCY_ENABLED is off, so the SSO client is the installation's, in .env.\n";
+}
