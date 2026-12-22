@@ -446,7 +446,6 @@ final class Glossary
         'App\\Planning\\Agenda\\EventInput' => 'Modules\\Planeacion\\Agenda\\EventoInput',
         'App\\Planning\\Agenda\\EventRepository' => 'Modules\\Planeacion\\Agenda\\EventoRepository',
         'App\\Planning\\Agenda\\InvalidAgendaInput' => 'Modules\\Planeacion\\Agenda\\InvalidAgendaInput',
-        'App\\Planning\\Agenda\\ModalResponse' => 'Modules\\Planeacion\\Agenda\\ModalResponse',
         'App\\Planning\\Agenda\\MonthGrid' => 'Modules\\Planeacion\\Agenda\\MesGrid',
         'App\\Planning\\Agenda\\Reminder' => 'Modules\\Planeacion\\Agenda\\Recordatorio',
         'App\\Planning\\Agenda\\ReminderInput' => 'Modules\\Planeacion\\Agenda\\RecordatorioInput',
