@@ -58,7 +58,7 @@ class InicioController extends Controller
             $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION, $this->acknowledgedPublications($connection));
             $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
             $data['canCreateTask'] = (bool) ($_SESSION['opciones_permisos']['mipg/procesos/tareas/buscar']['w'] ?? false);
-            $agendaCatalog = new \Modules\Planeacion\Agenda\AgendaCatalog($connection);
+            $agendaCatalog = new \Modules\Mipg\Agenda\AgendaCatalog($connection);
             $data['eventos'] = $this->upcomingEvents($connection);
             $data['tiposEvento'] = $agendaCatalog->eventTypes();
             $data['prioridadesEvento'] = $agendaCatalog->priorities();
@@ -238,14 +238,14 @@ class InicioController extends Controller
      * a session opened before an update can meet the agenda without its new
      * columns: the home page then shows no events instead of failing.
      *
-     * @return list<\Modules\Planeacion\Agenda\Evento>
+     * @return list<\Modules\Mipg\Agenda\Evento>
      */
     private function upcomingEvents(\Illuminate\Database\Connection $connection): array
     {
         try {
-            $now = new \DateTimeImmutable('now', new \DateTimeZone(\Modules\Planeacion\Agenda\AgendaTime::TIME_ZONE));
+            $now = new \DateTimeImmutable('now', new \DateTimeZone(\Modules\Mipg\Agenda\AgendaTime::TIME_ZONE));
 
-            return (new \Modules\Planeacion\Agenda\EventoRepository($connection))->upcoming((string) ($_SESSION['cedulausu'] ?? ''), $now);
+            return (new \Modules\Mipg\Agenda\EventoRepository($connection))->upcoming((string) ($_SESSION['cedulausu'] ?? ''), $now);
         } catch (\Illuminate\Database\QueryException $e) {
             error_log('Home agenda: '.$e->getMessage());
 

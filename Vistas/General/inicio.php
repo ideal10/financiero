@@ -17,7 +17,7 @@
     $shortDate = static fn (string $date): string => ($parsed = date_create($date)) instanceof \DateTimeInterface ? $parsed->format('d/m/Y') : '';
     $panels = [
         ['title' => 'Tareas', 'total' => count($tasks), 'more' => URL.'/mipg/procesos/tareas/buscar', 'create' => !empty($data['canCreateTask']) ? URL.'/mipg/procesos/tareas/crear' : null, 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene tareas pendientes.'],
-        ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/principal/agenda', 'create' => URL.'/principal/agenda?nuevo=1', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene eventos próximos.'],
+        ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/mipg/procesos/agenda', 'create' => URL.'/mipg/procesos/agenda?nuevo=1', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene eventos próximos.'],
         ['title' => 'Publicaciones', 'total' => count($publications), 'more' => URL.'/principal/publicaciones', 'create' => !empty($data['canCreatePublication']) ? URL.'/mipg/procesos/publicaciones/crear' : null, 'popup' => false, 'alwaysMore' => true, 'empty' => 'No hay publicaciones.'],
     ];
 ?>
@@ -61,8 +61,8 @@
                 <?php if ($index === 0) { foreach (array_slice($tasks, 0, $panelLimit) as $task) { ?>
                 <li><a href="<?=$e($task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
                 <?php } } elseif ($index === 1) { foreach (array_slice($events, 0, $panelLimit) as $event) { ?>
-                <li data-ends-at="<?=$event->endsAt()->getTimestamp()?>"><a href="<?=URL?>/principal/agenda?evento=<?=$event->id?>" target="_blank">
-                    <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\Modules\Planeacion\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
+                <li data-ends-at="<?=$event->endsAt()->getTimestamp()?>"><a href="<?=URL?>/mipg/procesos/agenda?evento=<?=$event->id?>" target="_blank">
+                    <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\Modules\Mipg\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
                     <span class="home-panel-dot" style="background:<?=$e($eventPriorities[$event->priorityCode]->color ?? 'transparent')?>"></span>
                     <span class="home-panel-text"><?=$e(($eventTypes[$event->typeCode]->label ?? 'Evento').' - '.$event->description)?></span>
                 </a></li>

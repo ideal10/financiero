@@ -67,6 +67,22 @@ final readonly class CdpPrintRequest
     }
 
     /**
+     * What cdp_ver.js posts of a saved CDP.
+     *
+     * @param  array<string, mixed>  $cdp  CdpRepository::find()
+     */
+    public static function fromSaved(array $cdp): self
+    {
+        return self::fromForm([
+            'idcomp' => $cdp['number'], 'vigencia' => $cdp['fiscalYear'], 'fecha' => $cdp['date'], 'tipomov' => $cdp['movementType'], 'solicita' => $cdp['requestedBy'],
+            'objeto' => $cdp['purpose'], 'user' => $cdp['user'], 'estado' => $cdp['status'], 'dvalor' => array_column($cdp['lines'], 'value'),
+            'dsecPresupuestal' => array_map(fn (array $line): string => $line['budgetSection'].' - '.$line['budgetSectionName'], $cdp['lines']),
+            'dvigGasto' => array_map(fn (array $line): string => $line['expenseValidity'].' - '.$line['expenseValidityName'], $cdp['lines']),
+            'dmedioPago' => array_column($cdp['lines'], 'paymentMethod'),
+        ]);
+    }
+
+    /**
      * The CDP's date as d/m/Y.
      */
     public function printedDate(): string

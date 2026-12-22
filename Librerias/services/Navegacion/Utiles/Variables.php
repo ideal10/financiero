@@ -2788,11 +2788,11 @@
 					],
 					[
 						"llave"=>"opciones.legacy.257",
-						"nombre"=>"Agenda Spid",
+						"nombre"=>"Agenda",
 						"comando"=>"EPD",
 						"orden"=>5,
-						"estado"=>0,
-						"ruta"=>"plan-agenda",
+						"estado"=>1,
+						"ruta"=>"mipg/procesos/agenda",
 					],
 					[
 						"llave"=>"opciones.legacy.258",

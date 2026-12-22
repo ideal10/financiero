@@ -64,7 +64,7 @@ December 2026 (see
 | `Treasury\PropertyTax` | `Tesoreria\ImpuestoPredial` | Property tax; AMS owns the tax, financiero the accounting (see [property-tax.md](property-tax.md)) |
 | `Treasury\UnclassifiedCollection` | `Tesoreria\RecaudoPorClasificar` | |
 | `Budget` | `Presupuesto` | |
-| `Planning` | `Planeacion` | |
+| `Planning\Agenda` | `Mipg\Agenda` | The agenda, the only code `Planning` had; it was in `Planeacion` until 2026-12-22. `Planeacion` stays the name for the planning screens still to migrate |
 | `Contracting` | `Contratacion` | |
 | `Inventory` | `Almacen` | The legacy menu and `app/Http/Controllers/Almacen` say *Almacén*; the stock and purchasing flows live there. `Inventario` is not used. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Purchase plan and its certificates |

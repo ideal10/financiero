@@ -64,7 +64,7 @@ salieron en diciembre de 2026 (vea
 | `Treasury\PropertyTax` | `Tesoreria\ImpuestoPredial` | AMS es dueño del impuesto, financiero de la contabilidad (ver [impuesto-predial.md](impuesto-predial.md)) |
 | `Treasury\UnclassifiedCollection` | `Tesoreria\RecaudoPorClasificar` | |
 | `Budget` | `Presupuesto` | |
-| `Planning` | `Planeacion` | |
+| `Planning\Agenda` | `Mipg\Agenda` | La agenda, lo único que tenía `Planning`; estuvo en `Planeacion` hasta el 2026-12-22. `Planeacion` sigue siendo el nombre para las pantallas de planeación por migrar |
 | `Contracting` | `Contratacion` | |
 | `Inventory` | `Almacen` | El menú legacy y `app/Http/Controllers/Almacen` dicen *Almacén*; allí viven los flujos de existencias y compras. `Inventario` no se usa. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Plan de compras y sus certificados |

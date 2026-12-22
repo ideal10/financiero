@@ -69,6 +69,23 @@ final readonly class RpPrintRequest
     }
 
     /**
+     * What rp_ver.js posts of a saved RP.
+     *
+     * @param  array<string, mixed>  $rp  RpRepository::find()
+     */
+    public static function fromSaved(array $rp): self
+    {
+        return self::fromForm([
+            'idcomp' => $rp['number'], 'numerocdp' => $rp['cdp'], 'vigencia' => $rp['fiscalYear'], 'fecha' => $rp['date'], 'tipomov' => $rp['movementType'],
+            'tercero' => $rp['thirdParty'], 'ntercero' => $rp['thirdPartyName'], 'objeto' => $rp['purpose'], 'ncontrato' => $rp['contract'],
+            'solicita' => $rp['requestedBy'], 'user' => $rp['user'], 'estadoc' => $rp['statusName'],
+            'dsecPresupuestal' => array_map(fn (array $line): string => $line['budgetSection'].' - '.$line['budgetSectionName'], $rp['lines']),
+            'dvigGasto' => array_map(fn (array $line): string => $line['expenseValidity'].' - '.$line['expenseValidityName'], $rp['lines']),
+            'dmedioPago' => array_column($rp['lines'], 'paymentMethod'),
+        ]);
+    }
+
+    /**
      * The RP's date as d/m/Y.
      */
     public function printedDate(): string

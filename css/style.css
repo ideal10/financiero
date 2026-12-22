@@ -7317,7 +7317,7 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 }
 
 /*
- * Agenda (principal/agenda): el calendario, que ninguna clase compartida
+ * Agenda (mipg/procesos/agenda): el calendario, que ninguna clase compartida
  * sabe dibujar: la cuadrícula del mes y las columnas de horas de la semana y
  * el día. A la derecha, las invitaciones y los recordatorios.
  */
@@ -7707,6 +7707,87 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .swal2-popup .swal2-select{
     border-radius: 5px;
     font-size: 0.95rem;
+}
+
+/* Un campo de texto con su lista de opciones (assets/js/utils/campo_opciones.js). */
+.campo-opciones{
+    position: relative;
+}
+.campo-opciones input[type="text"]{
+    width: 100%;
+    padding-right: 2rem;
+}
+.campo-opciones__flecha{
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: var(--color-black-light);
+    transform: translateY(-50%);
+    transition: transform .15s;
+    pointer-events: none;
+}
+.campo-opciones input[aria-expanded="true"] + .campo-opciones__flecha{
+    transform: translateY(-50%) rotate(180deg);
+}
+.campo-opciones__caja{
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    padding: 0.3rem;
+    border: 1px solid #dbe1e8;
+    border-radius: 10px;
+    background-color: var(--color-white);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+.campo-opciones__caja ul{
+    max-height: 14rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.campo-opciones__caja li{
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    color: var(--color-black-light);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.campo-opciones__caja li.is-activa{
+    background-color: var(--color-green-cyan);
+}
+.campo-opciones__caja li[aria-selected="true"]{
+    background-color: var(--color-secondary);
+    color: var(--color-success);
+    font-weight: 600;
+}
+.campo-opciones__caja p{
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    color: #64748b;
+    font-size: 0.78rem;
+}
+.campo-opciones__detalle{
+    display: block;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.campo-opciones__aviso{
+    margin-left: 0.5rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background-color: #fff4d6;
+    color: #7a5b00;
+    font-size: 0.75rem;
+    font-weight: 400;
 }
 /***********************CARGUE MASIVO DEL PAA**********************/
 .cargue-paa__plantillas{

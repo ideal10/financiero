@@ -42,4 +42,19 @@ final class SolicitudCdpPrintRequestTest extends TestCase
         $this->assertSame('', SolicitudCdpPrintRequest::printedDate(''));
         $this->assertSame('12/11/2026', SolicitudCdpPrintRequest::printedDate('12/11/2026'));
     }
+
+    public function test_a_saved_request_prints_as_its_screen_posts_it(): void
+    {
+        $print = SolicitudCdpPrintRequest::fromSaved([
+            'id' => 12, 'number' => 371, 'requestDate' => '2026-11-12', 'expiryDate' => '2027-03-12', 'budgetType' => '2', 'expenseType' => '', 'areaName' => 'Secretaría de Salud', 'areaCode' => '4',
+            'procurement' => ['code' => '58', 'method' => 'CONTRATACION DIRECTA'], 'purpose' => 'Vacunación', 'sector' => '19', 'sectorName' => 'Salud', 'documentType' => 2, 'contractType' => 0,
+            'actNumber' => '45', 'actDate' => '2026-11-10', 'status' => 'N',
+        ]);
+
+        $this->assertEquals(SolicitudCdpPrintRequest::fromForm([
+            'id' => '12', 'consecutivo' => '371', 'fechaSolicitud' => '2026-11-12', 'fechaVencimiento' => '2027-03-12', 'tipoPresupuesto' => '2', 'tipoGasto' => '',
+            'areaSolicitante' => 'Secretaría de Salud', 'codArea' => '4', 'codPaa' => '58', 'modalidad' => 'CONTRATACION DIRECTA', 'objeto' => 'Vacunación', 'codSector' => '19',
+            'nombreSector' => 'Salud', 'tipoDocumento' => '2', 'tipoContrato' => '0', 'numeroActo' => '45', 'fechaActo' => '2026-11-10', 'estado' => 'N',
+        ]), $print);
+    }
 }

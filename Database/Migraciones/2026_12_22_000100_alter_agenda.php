@@ -1,6 +1,6 @@
 <?php
 /**
- * La agenda (Modules\Planeacion\Agenda): cada evento recibe un id, y se
+ * La agenda (Modules\Mipg\Agenda): cada evento recibe un id, y se
  * agregan el lugar, el enlace, el aviso en minutos antes de empezar y la
  * serie de los eventos que se repiten. `agenda_invitados` guarda a quién se
  * invitó y qué contestó. `fechaverificacion` (el último aviso mostrado)

@@ -87,6 +87,28 @@ final class RetiredOptionsTest extends TestCase
 
     private const array RETIRED = ['llave' => 'opciones.legacy.378', 'path' => 'ccp-ejecucionpresupuestal-inv-graf'];
 
+    public function test_the_two_agenda_options_join_though_they_share_the_old_path(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Agenda Spid', 'plan-agenda', 0, 1, ''),
+            (2, 'Agenda Spid', 'plan-agenda.php', 1, 1, NULL),
+            (3, 'Agenda', 'plan-agendabusca.php', 1, 1, ''),
+            (4, 'Agenda Ideal', 'plan-agenda.php?pagini=plan-principal.php', 1, 1, '')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES (7, 2, '', 0, 1, 0, 0, 0), (8, 3, '', 0, 1, 1, 0, 0), (9, 4, '', 0, 1, 0, 0, 0)");
+        $kept = ['llave' => 'opciones.legacy.257', 'path' => 'plan-agenda'];
+        $retired = new RetiredOptions($this->legacyConnection($con));
+
+        for ($run = 0; $run < 2; $run++) {
+            $retired->join($kept, ['llave' => 'opciones.legacy.280', 'path' => 'plan-agenda']);
+            $retired->retire(['plan-agenda' => $kept['llave'], 'plan-agendabusca' => $kept['llave'], 'plan-agenda.php?pagini=plan-principal' => $kept['llave']]);
+        }
+
+        $this->assertSame('opciones.legacy.257|opciones.legacy.280', $this->value($con, 'SELECT GROUP_CONCAT(llave ORDER BY id_opcion SEPARATOR "|") FROM opciones WHERE id_opcion < 3'));
+        $this->assertSame('0', $this->value($con, 'SELECT SUM(estado) FROM opciones WHERE id_opcion > 1'));
+        $this->assertSame('7,8,9', $this->value($con, 'SELECT GROUP_CONCAT(id_rol ORDER BY id_rol) FROM rol_priv WHERE id_opcion = 1'));
+    }
+
     public function test_joining_two_options_keeps_the_grants_and_favorites_of_both(): void
     {
         $con = $this->menu();
@@ -151,7 +173,8 @@ final class RetiredOptionsTest extends TestCase
     {
         require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
         $source = (string) file_get_contents($migration);
-        preg_match_all("/'([\\w-]+)' => '(opciones\\.[^']+)'/", $source, $matches);
+        // The path may be saved with .php and a query string.
+        preg_match_all("/'([\\w-]+)(?:\\.php)?(?:\\?[^']*)?' => '(opciones\\.[^']+)'/", $source, $matches);
         preg_match_all("/'([\\w-]+)' => null\\b/", $source, $hiddenOnly);
 
         $llaves = [];

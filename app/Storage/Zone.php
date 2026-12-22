@@ -18,7 +18,10 @@ enum Zone: string
     /** Files users upload and the exports the app generates for them. */
     case Uploads = 'uploads';
 
-    /** DB dumps and logs: written by the app, never served. */
+    /**
+     * DB dumps, logs and the files of the document archive: never served by
+     * file.php. A controller that checks who may read them sends the last ones.
+     */
     case Private = 'private';
 
     /**
@@ -55,6 +58,7 @@ enum Zone: string
             self::Private => [
                 'backups/',
                 'logs/',
+                'expedientes/',
             ],
         };
     }

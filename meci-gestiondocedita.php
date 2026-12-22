@@ -255,7 +255,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		?>
 		<table class="inicio ancho">
 			<tr>
-				<td class="titulos" colspan="6" width='100%'>Editar Gesti&oacute;n Documental</td>
+				<td class="titulos" colspan="6" width='100%'>Editar Documento de Calidad</td>
 				<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
 			</tr>
 			<tr>

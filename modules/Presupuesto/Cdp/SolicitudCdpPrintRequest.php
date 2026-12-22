@@ -76,6 +76,22 @@ final readonly class SolicitudCdpPrintRequest
     }
 
     /**
+     * What solicitud_cdp_ver.js posts of a saved request.
+     *
+     * @param  array<string, mixed>  $request  SolicitudCdpQuery::find()
+     */
+    public static function fromSaved(array $request): self
+    {
+        return self::fromForm([
+            'id' => $request['id'], 'consecutivo' => $request['number'], 'fechaSolicitud' => $request['requestDate'], 'fechaVencimiento' => $request['expiryDate'],
+            'tipoPresupuesto' => $request['budgetType'], 'tipoGasto' => $request['expenseType'], 'areaSolicitante' => $request['areaName'], 'codArea' => $request['areaCode'],
+            'codPaa' => $request['procurement']['code'] ?? '', 'modalidad' => $request['procurement']['method'] ?? '', 'objeto' => $request['purpose'],
+            'codSector' => $request['sector'], 'nombreSector' => $request['sectorName'], 'tipoDocumento' => $request['documentType'], 'tipoContrato' => $request['contractType'],
+            'numeroActo' => $request['actNumber'], 'fechaActo' => $request['actDate'], 'estado' => $request['status'],
+        ]);
+    }
+
+    /**
      * The fiscal year of the request: its date's year.
      */
     public function fiscalYear(): string

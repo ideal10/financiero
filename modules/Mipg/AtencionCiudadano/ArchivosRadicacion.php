@@ -142,6 +142,27 @@ final readonly class ArchivosRadicacion
         return $this->url($this->answerDirectory($responsible).basename($name));
     }
 
+    /** What an attachment has inside, null when the file is not in the disk. */
+    public function attachment(int $number, string $name): ?string
+    {
+        return $this->contents($this->directory($number).basename($name));
+    }
+
+    /** What a file a responsible answered with has inside. */
+    public function answer(int $responsible, string $name): ?string
+    {
+        return $this->contents($this->answerDirectory($responsible).basename($name));
+    }
+
+    private function contents(string $path): ?string
+    {
+        try {
+            return $this->disk->get($path);
+        } catch (StorageException) {
+            return null;
+        }
+    }
+
     private function directory(int $number): string
     {
         return self::ROOT.$this->kind.'/'.$number.'/';
