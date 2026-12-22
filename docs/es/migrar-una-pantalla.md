@@ -93,6 +93,11 @@ Solo registro y presentación; la lógica ya está en `modules/`.
 PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; el
 generador en `modules/` solo devuelve el objeto.
 
+Firmas: revise si el documento está en el catálogo "Firmas pdf" (`adm_firma`). Si está,
+imprima los firmantes que devuelve `getFirmaPdf()`; si no está, o nadie firma en esa
+fecha, deje en blanco el recuadro de la firma (`signatures([])`). Vea "PDF signatures"
+en [CLAUDE.md](../../CLAUDE.md).
+
 `./sail php artisan make:feature` y `make:controller` generan las clases de los pasos 2
 y 5 ([ADR 0001](adr/0001-estructura-de-modulos.md)); `make:controller --route=<url>`
 también registra la ruta en `routes/<modulo>.php`.

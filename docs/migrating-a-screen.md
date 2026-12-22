@@ -91,6 +91,11 @@ Only registration and presentation; the logic is already in `modules/`.
 PDF and Excel: the controller sets headers and writes `php://output`; the builder in
 `modules/` only returns the object.
 
+Signatures: check whether the document is in the "Firmas pdf" catalog (`adm_firma`). If
+it is, print the signers `getFirmaPdf()` returns; if it is not, or nobody signs on that
+date, leave the signature card blank (`signatures([])`). See "PDF signatures" in
+[CLAUDE.md](../CLAUDE.md).
+
 `./sail php artisan make:feature` and `make:controller` generate the classes of steps 2
 and 5 ([ADR 0001](adr/0001-module-structure.md)); `make:controller --route=<url>`
 also registers the route in `routes/<modulo>.php`.

@@ -232,6 +232,27 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
   `style=""` with a look of its own in the view. Say in the commit body why the
   existing classes were not enough.
 
+## PDF signatures
+
+Whenever you create or redesign a PDF, check whether the document is in the
+"Firmas pdf" catalog (Administración > Recursos, `adm_firma`; its signers, by
+date range, are in `adm_firma_det`):
+
+- **It is there**: the controller calls `setFirmaPdf()` and then `getFirmaPdf()`
+  with the same `['firma' => <adm_firma.id>, 'consecutivo' => …, 'fecha' => 'Y-m-d']`
+  (the document's date, not today's), maps the rows with
+  `App\Pdf\Signatory::fromSignedDocumentRow()` and passes them to the builder,
+  which prints them with `DocumentPdf::signatures()`. Keep the id in a named
+  constant. Copy from `Vistas/Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf.php`
+  and `CertificadoPaaPdf`.
+- **It is not there, or nobody signs on that date**: leave the signature blank.
+  `signatures([])` prints the empty card to sign by hand; never invent a signer
+  or fall back to the logged-in user.
+
+A migrated PDF that already takes its signers from another table (`pptofirmas`,
+`firmaspdf_det`) keeps it: changing the source changes who signs, so ask first.
+Say in the screen's guide where the signers come from.
+
 ## Database
 
 - Existing code: `App\Database::mysqli()` (legacy `conectar_v7()` delegates to it)
