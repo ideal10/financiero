@@ -12,7 +12,8 @@ Reemplaza a `plan-agenda.php`, `plan-agendabusca*.php`, `plan-agendaevento.php`,
 ## Qué hace
 
 - **Mes, Semana y Día**: el calendario. Un doble clic en un día, o en una hora, crea
-  un evento ahí. Al lado: los vencidos, las invitaciones por responder y los
+  un evento ahí. El mes ocupa el alto de la ventana y cada día muestra los eventos que
+  caben; «N más» abre el día. Al lado: los vencidos, las invitaciones por responder y los
   recordatorios del día.
 - **Lista**: todos los eventos, con filtros por texto, estado, tipo, prioridad y fechas.
 - **Evento**: se marca cumplido, se reabre, se aplaza, se edita o se elimina.

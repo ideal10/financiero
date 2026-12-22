@@ -19,6 +19,7 @@ require __DIR__.'/Agenda/_recordatorio.php';
             <button type="button" class="btn btn-sm btn-white" @click="irA('')">Hoy</button>
             <button type="button" class="btn btn-sm btn-primary" title="Siguiente" aria-label="Siguiente" @click="irA(objPeriodo.next)">&gt;</button>
             <strong class="agenda-titulo">{{ objPeriodo.title }}</strong>
+            <a class="btn btn-sm btn-white agenda-descarga" :href="urlBase + '/calendario?desde=' + objPeriodo.from + '&hasta=' + objPeriodo.to" title="Descargar lo que se ve, para abrirlo en Google Calendar, Outlook o el celular">Descargar .ics</a>
         </template>
         <template v-else>
             <input type="search" class="tareas-barra__texto" v-model="objBuscar.text" aria-label="Buscar por descripción o lugar" placeholder="Buscar por descripción o lugar" @input="buscarConPausa()" @keyup.enter="getListado(1)">
@@ -77,13 +78,16 @@ require __DIR__.'/Agenda/_recordatorio.php';
 
     <div v-if="strVista !== 'lista'" class="page-scroll-body" ref="cuerpo">
         <div class="agenda">
-            <div v-if="strVista === 'mes'" class="agenda-mes">
+            <?php /* Every week takes the same share of the height left; each day shows the entries that fit (medir()). */ ?>
+            <div v-if="strVista === 'mes'" ref="mes" class="agenda-mes">
                 <div v-for="dia in objPeriodo.days.slice(0, 7)" :key="dia.weekday" class="agenda-mes__cabecera">{{ dia.weekday }}</div>
-                <div v-for="dia in objPeriodo.days" :key="dia.date" class="agenda-mes__dia" :class="{ 'agenda-mes__dia--fuera': !dia.in_period, 'agenda-dia--hoy': dia.today }" title="Doble clic para crear un evento" @dblclick.self="nuevoEvento(dia.date)">
-                    <button type="button" class="agenda-numero" :title="'Ver el día ' + dia.number" @click="verDia(dia.date)">{{ dia.number }}</button>
-                    <a v-for="plazo in dia.deadlines" :key="'p' + plazo.code" class="agenda-plazo" :href="urlTarea(plazo)" target="_blank" :title="titulo(plazo)">{{ titulo(plazo) }}</a>
-                    <button v-for="evento in dia.events.slice(0, 3)" :key="evento.id" type="button" class="agenda-evento" :class="claseEvento(evento)" :style="{ borderLeftColor: evento.color }" :title="evento.time_label + ' · ' + evento.description" @click="abrir(evento.id)"><span>{{ evento.start_label }}</span> {{ evento.description }}</button>
-                    <button v-if="dia.events.length > 3" type="button" class="agenda-mas" @click="verDia(dia.date)">{{ dia.events.length - 3 }} más</button>
+                <div v-for="dia in diasDelMes" :key="dia.date" class="agenda-mes__dia" :class="{ 'agenda-mes__dia--fuera': !dia.in_period, 'agenda-dia--hoy': dia.today }" title="Doble clic para crear un evento" @dblclick.self="nuevoEvento(dia.date)">
+                    <div class="agenda-mes__encabezado" @dblclick.self="nuevoEvento(dia.date)">
+                        <button v-if="dia.ocultos" type="button" class="agenda-mas" title="Ver todo el día" @click="verDia(dia.date)">{{ dia.ocultos }} más</button>
+                        <button type="button" class="agenda-numero" :title="'Ver el día ' + dia.number" @click="verDia(dia.date)">{{ dia.number }}</button>
+                    </div>
+                    <a v-for="plazo in dia.plazos" :key="'p' + plazo.code" class="agenda-plazo" :href="urlTarea(plazo)" target="_blank" :title="titulo(plazo)">{{ titulo(plazo) }}</a>
+                    <button v-for="evento in dia.eventos" :key="evento.id" type="button" class="agenda-evento" :class="claseEvento(evento)" :style="{ borderLeftColor: evento.color }" :title="evento.time_label + ' · ' + evento.description" @click="abrir(evento.id)"><span>{{ evento.start_label }}</span> {{ evento.description }}</button>
                 </div>
             </div>
             <div v-else class="agenda-horas" :style="{ '--agenda-horas': objPeriodo.last_hour - objPeriodo.first_hour, '--agenda-dias': objPeriodo.days.length }">
@@ -96,7 +100,7 @@ require __DIR__.'/Agenda/_recordatorio.php';
                 <div v-for="dia in objPeriodo.days" :key="'d' + dia.date" class="agenda-horas__dia" title="Doble clic para crear un evento a esa hora" @dblclick.self="nuevoEnHora($event, dia.date)">
                     <button v-for="evento in dia.events" :key="evento.id" type="button" class="agenda-evento agenda-evento--bloque" :class="claseEvento(evento)"
                         :style="{ top: evento.top + '%', height: evento.height + '%', left: evento.left + '%', width: evento.width + '%', borderLeftColor: evento.color }" :title="evento.time_label + ' · ' + evento.description" @click="abrir(evento.id)">
-                        <span>{{ evento.time_label }}</span> {{ evento.description }}<template v-if="evento.place"> · {{ evento.place }}</template>
+                        {{ evento.description }} <span>{{ evento.time_label }}<template v-if="evento.place"> · {{ evento.place }}</template></span>
                     </button>
                 </div>
             </div>
@@ -128,11 +132,6 @@ require __DIR__.'/Agenda/_recordatorio.php';
                         </li>
                     </ul>
                     <div v-else class="panel-formulario__vacio">Ninguno para este día.</div>
-                </section>
-                <section class="panel-formulario">
-                    <header class="panel-formulario__encabezado"><h2>Otro calendario</h2></header>
-                    <p class="nota-ayuda">Descargue lo que se ve aquí para abrirlo en Google Calendar, Outlook o el celular.</p>
-                    <a class="btn btn-white" :href="urlBase + '/calendario?desde=' + objPeriodo.from + '&hasta=' + objPeriodo.to">Descargar .ics</a>
                 </section>
             </aside>
         </div>
