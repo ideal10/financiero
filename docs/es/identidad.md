@@ -37,10 +37,12 @@ se leen los usuarios:
   `usuarios`, igual que antes.
 - `idp`: inicio de sesión a través del proveedor de identidad central de AMS
   (un solo emisor OpenID Connect para todo el ecosistema IDEAL.10, no uno por
-  tenant). La página de ingreso muestra el botón "Ingresar con IDEAL.10"; el
-  formulario de contraseña se mantiene durante la transición. Los usuarios se
-  siguen leyendo de `usuarios` (hasta la fase 5) y las cuentas de AMS se
-  resuelven por `identity_subjects`. Ver
+  tenant), y solo a través de él. La página de ingreso muestra la pantalla de
+  IDEAL.10 (`Vistas/Auth/login-idp.php`) en lugar del formulario de usuario y
+  contraseña, y `Auth/Login/loginUser` rechaza toda contraseña (403). No hay
+  formulario de respaldo, así que revise el emisor antes de cambiar. Los
+  usuarios se siguen leyendo de `usuarios` (hasta la fase 5) y las cuentas de
+  AMS se resuelven por `identity_subjects`. Ver
   [Inicio de sesión a través de AMS](#inicio-de-sesión-a-través-de-ams).
 
 Cualquier otro valor lanza una excepción en vez de usar un valor por defecto,
@@ -214,6 +216,14 @@ Flujo (`App\Identity\Oidc`, rutas en `routes/general.php`, controlador
 
 Los fallos vuelven a la página de ingreso con un mensaje
 (`$_SESSION['identity_error']`); la causa técnica va al log de errores de PHP.
+
+La página de ingreso en modo idp (`Vistas/Auth/login-idp.php`, con su propio
+CSS en el estilo IDEAL.10: Inter, esmeralda, pizarra) conserva el nombre y el
+logo de la entidad, enlaza "Ingresar con IDEAL.10" a `identity/login` y
+"¿Olvidó su contraseña?" a `{IDENTITY_ISSUER}/password/forgot` del emisor
+(`IdentityConfig::forgotPasswordUrl()`), donde las personas crean o cambian su
+contraseña central por correo. `IdentityConfig::acceptsPasswordLogin()` es la
+única verificación: la usan la página y `LoginController::loginUser()`.
 No se usa ningún paquete JWT: `RsaJwk` arma la llave PEM a partir del JWK y
 ext-openssl verifica.
 

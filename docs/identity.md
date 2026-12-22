@@ -35,11 +35,13 @@ from:
 - `legacy` (the default when unset or empty): password login against
   `usuarios`, exactly as before.
 - `idp`: sign-in through AMS's central identity provider (one OpenID Connect
-  issuer for the whole IDEAL.10 ecosystem, not one per tenant). The login page
-  gains an "Ingresar con IDEAL.10" button; the password form stays during the
-  rollout. Users are still read from `usuarios` (until phase 5), and AMS
-  subjects resolve through `identity_subjects`. See
-  [Sign-in through AMS](#sign-in-through-ams).
+  issuer for the whole IDEAL.10 ecosystem, not one per tenant), and only
+  through it. The login page shows the IDEAL.10 screen
+  (`Vistas/Auth/login-idp.php`) instead of the username and password form,
+  and `Auth/Login/loginUser` refuses every password (403). There is no
+  fallback form, so check the issuer before switching. Users are still read
+  from `usuarios` (until phase 5), and AMS subjects resolve through
+  `identity_subjects`. See [Sign-in through AMS](#sign-in-through-ams).
 
 Any other value throws instead of falling back, so a typo cannot silently
 change how people log in.
@@ -204,7 +206,15 @@ in legacy mode):
 
 Failures return to the login page with a Spanish message
 (`$_SESSION['identity_error']`); the technical cause goes to the PHP error
-log. No JWT package is used: `RsaJwk` builds the PEM key from the JWK and
+log.
+
+The idp login page (`Vistas/Auth/login-idp.php`, its own CSS in the IDEAL.10
+look: Inter, emerald, slate) keeps the entity's name and logo, links
+"Ingresar con IDEAL.10" to `identity/login` and "¿Olvidó su contraseña?" to the
+issuer's `{IDENTITY_ISSUER}/password/forgot`
+(`IdentityConfig::forgotPasswordUrl()`), where people create or change their
+central password by mail. `IdentityConfig::acceptsPasswordLogin()` is the one
+check: the page and `LoginController::loginUser()` both use it. No JWT package is used: `RsaJwk` builds the PEM key from the JWK and
 ext-openssl verifies.
 
 AMS side: `docs/plans/ideal10-oauth-sso.md` in AMS (issuer endpoints, the
