@@ -43,7 +43,8 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 "for the time being", until `resources/views` replaces them. They hold
 presentation only: no SQL, no business rules. Every new screen shows the
 "IDEAL 10" loading on each request: automatic under `Presupuesto/`, elsewhere with
-`$data['cargando'] = true` (see migrating-a-screen). Routes are in `routes/<modulo>.php`,
+`$data['cargando'] = true` (see migrating-a-screen). How they must look and scroll:
+["Look of the views"](#look-of-the-views). Routes are in `routes/<modulo>.php`,
 read by illuminate/routing (`App\Http\Kernel`).
 
 ### Legacy: do not grow
@@ -139,6 +140,83 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
   developer guides in `docs/` are English.
 - A URL or form contract legacy pages depend on (e.g. `?modo=ver&fecha=`) stays
   as it is. Fields only the new code reads use English names.
+
+## Look of the views
+
+New and redesigned screens combine the panels of the Presupuesto screens with
+one scroll rule. Reuse the classes of `css/style.css` (sections "Formularios de
+las pantallas nuevas" and "PANTALLAS EN PANELES"); copy a reference screen
+instead of inventing a layout.
+
+| Screen | Copy from |
+|---|---|
+| Create / view in panels | `Vistas/Mipg/Procesos/AtencionCiudadano/{crear,ver}.php` |
+| Form with tabs over panels | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
+| Header + one long detail table | `Vistas/Contabilidad/Procesos/Comprobante/comprobante-crear.php` |
+| Several tables, in tabs | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-ver.php` |
+| Search | `Vistas/Mipg/Procesos/AtencionCiudadano/buscar.php` |
+| Search or report with foldable filters | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-buscar.php`, `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` |
+| Panel contents (summary, editable lines, badges) | `Vistas/Presupuesto/Procesos/Cdp/ver.php` (its look, not its scroll) |
+
+### Scroll: the page stays still, its content scrolls
+
+The toolbar, the title, the help note and the document's number and status stay
+in view. The CSS does it from the structure, so **the block that scrolls must be
+a direct child of the page box** (what is printed between `headerAdmin()` and
+`footerAdmin()`). For a condition around it use `<template v-if>`, never a
+wrapper `<div>`. Pick one:
+
+- **Panels** (create, view): everything below the note goes in
+  `<div class="page-scroll-body"><div class="pantalla-paneles">…`. What must
+  stay in view goes before `page-scroll-body`.
+- **A main table** (search, report, voucher detail): `<div class="table-responsive">`
+  is the **last block**, followed at most by `.list-pagination-container`. It
+  stretches to the height left. Nothing goes below it, and modals go above.
+- **Several main tables**: `nav-tabs` / `nav-tabs-content`, each tab ending in
+  its table; never stacked.
+
+The `thead` is already sticky; totals go in
+`<tfoot class="position-sticky" style="bottom: 0; z-index: 2;">`. When the header
+or filters above a table take much height, fold them with `.filters-edge`
+(`isCabeceraOculta` / `isFiltrosOcultos`), and unfold them if a field inside has
+an error.
+
+Do not add `max-height: …vh` boxes or scroll containers for one screen. Several
+Presupuesto searches and reports still scroll the whole page around a 65–70vh
+table (`cdp-buscar__contenedor`, `ejecucion-gastos__contenedor`): do not copy that
+part. A small table inside a panel only gets `overflow-auto`, for its width.
+
+### Panels and fields
+
+- First line: `.barra-estado` with a `.nota-ayuda` saying what can be done here,
+  and `<estado-formulario>` at the right when the form is editable.
+- `.panel-formulario` is a white card: `__encabezado` (an `h2`, plus a
+  `__contador`, `__etiqueta`, badge or button at the right), then its content,
+  then an optional `__pie`. `.paneles-formulario` puts two side by side: the form
+  at the left, the summary or guide at the right. Numbered steps use
+  `.panel-formulario__paso`.
+- Fields go in `.panel-formulario__rejilla` (three columns; `campo-doble`,
+  `campo-ancho`); a row of filters outside a panel, in `.formulario-fila`
+  (`campo-xs` … `campo-xl`, `campo-accion` for the button). Each is a
+  `.form-control` with a `label.form-label` tied by `for`/`id`; required ones
+  carry `<span class="text-danger">*</span>`.
+- A few options: `.segmentado`, or `.opciones-tarjeta` for the choice that changes
+  the form. A value picked from a catalog: `.selector-catalogo`. Read-only data:
+  `<dl class="datos-rubro">`, not disabled inputs.
+- View header: `.encabezado-acto` with the number between `<` and `>`
+  (`.campo-navegacion`) and the status as a `badge`.
+
+### Tables, states and buttons
+
+- `table fw-normal` (`table-hover` when rows open, with a double click). Money is
+  right-aligned, `text-nowrap`, through `$formatNumber`; short columns get
+  `width: 1%`; a name goes under its code in `.celda-secundaria`.
+- Always show the loading and the empty state: a full-width row, or
+  `.panel-formulario__vacio` in a panel.
+- Leave out toolbar buttons that have no action; do not render them disabled.
+- Colors come from the `var(--color-…)` variables. Add CSS only for what the
+  shared classes lack, in a commented section of `css/style.css` with the
+  screen's prefix (`radicacion-…`), never in a `<style>` in the view.
 
 ## Database
 
