@@ -11,6 +11,8 @@ use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpMenuController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpSolicitudController;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\CdpNomina\CdpNominaController;
+use App\Http\Controllers\Presupuesto\Procesos\ConstitucionCierre\CuentasPorPagarController;
+use App\Http\Controllers\Presupuesto\Procesos\ConstitucionCierre\ReservasApropiacionController;
 use App\Http\Controllers\Presupuesto\Procesos\CreacionRubros\CreacionRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionPresupuestal\ModificacionPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
@@ -32,10 +34,12 @@ use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosGeneral
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosCpcController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosGeneralController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionInversionController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionCuipoController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ReporteFuentesController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ReportePacController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ValorRpRubrosController;
-use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosPttoController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosDependenciaController;
+use App\Http\Controllers\Presupuesto\Reportes\Graficos\TableroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
 use Illuminate\Support\Facades\Route;
@@ -176,6 +180,21 @@ Route::post('presupuesto/procesos/presupuesto-inicial/liquidacion/reabrir', [Liq
 Route::get('presupuesto/procesos/presupuesto-inicial/liquidacion/pdf', [LiquidacionPresupuestoController::class, 'pdf']);
 Route::get('presupuesto/procesos/presupuesto-inicial/liquidacion/excel', [LiquidacionPresupuestoController::class, 'excel']);
 
+// Constitución del cierre presupuestal: cuentas por pagar y reservas de apropiación, con las mismas acciones
+foreach (['cuentas-por-pagar' => CuentasPorPagarController::class, 'reservas-apropiacion' => ReservasApropiacionController::class] as $constitucion => $controlador) {
+    $ruta = 'presupuesto/procesos/constitucion-cierre/'.$constitucion.'/';
+    Route::get($ruta.'crear', [$controlador, 'crear']);
+    Route::get($ruta.'buscar', [$controlador, 'buscar']);
+    Route::get($ruta.'ver/{id}', [$controlador, 'ver']);
+    Route::get($ruta.'pdf', [$controlador, 'pdf']);
+    Route::get($ruta.'excel', [$controlador, 'excel']);
+    Route::post($ruta.'saldos', [$controlador, 'getSaldos']);
+    Route::post($ruta.'busqueda', [$controlador, 'getBusqueda']);
+    Route::post($ruta.'datos', [$controlador, 'getDatos']);
+    Route::post($ruta.'guardar', [$controlador, 'guardar']);
+    Route::post($ruta.'anular', [$controlador, 'anular']);
+}
+
 Route::get('presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar', [IngresosInicialController::class, 'buscar']);
 Route::get('presupuesto/procesos/captura-presupuesto-inicial-ingresos/pdf', [IngresosInicialController::class, 'pdf']);
 Route::get('presupuesto/procesos/captura-presupuesto-inicial-ingresos/excel', [IngresosInicialController::class, 'excel']);
@@ -300,6 +319,15 @@ Route::post('presupuesto/reportes/ejecuciones/inversion/fuentes', [EjecucionInve
 Route::post('presupuesto/reportes/ejecuciones/inversion/datos', [EjecucionInversionController::class, 'getDatos']);
 Route::get('presupuesto/reportes/ejecuciones/inversion/pdf', [EjecucionInversionController::class, 'pdf']);
 Route::get('presupuesto/reportes/ejecuciones/inversion/excel', [EjecucionInversionController::class, 'excel']);
+
+// La ejecución CUIPO de inversión, por cuenta CCPET y CPC. Reemplaza ccp-ejecucionpresupuestalcuipo, que sigue siendo la opción del menú.
+Route::redirect('ccp-ejecucionpresupuestalcuipo', 'presupuesto/reportes/ejecuciones/cuipo');
+Route::get('presupuesto/reportes/ejecuciones/cuipo', [EjecucionCuipoController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/cuipo/opciones', [EjecucionCuipoController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/cuipo/fuentes', [EjecucionCuipoController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/cuipo/datos', [EjecucionCuipoController::class, 'getDatos']);
+Route::get('presupuesto/reportes/ejecuciones/cuipo/pdf', [EjecucionCuipoController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/cuipo/excel', [EjecucionCuipoController::class, 'excel']);
 // Ejecución presupuestal de ingresos; la URL legacy (la opción del menú "Ejecución de ingresos Ant") redirige
 Route::redirect('ccp-ejecuPresuIngresos', 'presupuesto/reportes/ejecuciones/ingresos-general');
 Route::get('presupuesto/reportes/ejecuciones/ingresos-general', [EjecucionIngresosGeneralController::class, 'reporte']);
@@ -323,9 +351,13 @@ Route::post('presupuesto/reportes/ejecuciones/gastos/datos', [EjecucionGastosDep
 Route::post('presupuesto/reportes/ejecuciones/gastos/graficas', [EjecucionGastosDependenciaController::class, 'getGraficas']);
 Route::get('presupuesto/reportes/ejecuciones/gastos/pdf', [EjecucionGastosDependenciaController::class, 'pdf']);
 Route::get('presupuesto/reportes/ejecuciones/gastos/excel', [EjecucionGastosDependenciaController::class, 'excel']);
-
-Route::any('presupuesto/reportes/ejecuciones/ingresos', [EjecucionIngresosPttoController::class, 'reporte']);
-Route::any('presupuesto/reportes/ejecuciones/ingresos-general-excel', [EjecucionIngresosPttoController::class, 'excel']);
+Route::get('presupuesto/reportes/ejecuciones/ingresos', [EjecucionIngresosDependenciaController::class, 'reporte']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos/opciones', [EjecucionIngresosDependenciaController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos/fuentes', [EjecucionIngresosDependenciaController::class, 'getFuentes']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos/datos', [EjecucionIngresosDependenciaController::class, 'getDatos']);
+Route::post('presupuesto/reportes/ejecuciones/ingresos/graficas', [EjecucionIngresosDependenciaController::class, 'getGraficas']);
+Route::get('presupuesto/reportes/ejecuciones/ingresos/pdf', [EjecucionIngresosDependenciaController::class, 'pdf']);
+Route::get('presupuesto/reportes/ejecuciones/ingresos/excel', [EjecucionIngresosDependenciaController::class, 'excel']);
 
 Route::get('ccp-auxiliarGastosCuenta', [AuxiliarGastosController::class, 'legado']);
 Route::get('presupuesto/reportes/auxiliar/gastos', [AuxiliarGastosController::class, 'reporte']);
@@ -361,6 +393,14 @@ Route::post('presupuesto/reportes/ejecuciones/fuentes/opciones', [ReporteFuentes
 Route::post('presupuesto/reportes/ejecuciones/fuentes/datos', [ReporteFuentesController::class, 'getDatos']);
 Route::get('presupuesto/reportes/ejecuciones/fuentes/pdf', [ReporteFuentesController::class, 'pdf']);
 Route::get('presupuesto/reportes/ejecuciones/fuentes/excel', [ReporteFuentesController::class, 'excel']);
+
+// Tablero presupuestal; las dos opciones de Graficos redirigen, cada una a su pestaña
+Route::redirect('ccp-ejecuPresuIngresosGraf', 'presupuesto/reportes/graficos/tablero?pestana=ingresos');
+Route::redirect('ccp-ejecucionpresupuestal-inv-graf', 'presupuesto/reportes/graficos/tablero?pestana=gastos');
+Route::get('presupuesto/reportes/graficos/tablero', [TableroPresupuestalController::class, 'tablero']);
+Route::post('presupuesto/reportes/graficos/tablero/opciones', [TableroPresupuestalController::class, 'getOpciones']);
+Route::post('presupuesto/reportes/graficos/tablero/datos', [TableroPresupuestalController::class, 'getDatos']);
+Route::post('presupuesto/reportes/graficos/tablero/historico', [TableroPresupuestalController::class, 'getHistorico']);
 
 // Valor de RP por rubros; la URL legacy (la opción del menú) redirige
 Route::redirect('ccp-saldoscuentasejecucion', 'presupuesto/reportes/ejecuciones/valor-rp-rubros');

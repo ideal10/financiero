@@ -73,6 +73,54 @@ final class RetiredOptions
         return $hidden;
     }
 
+    /**
+     * Joins two options that a single one now replaces: the kept option takes
+     * the grants and the favorites of the retired one, which is hidden. Rows
+     * without llave are recognised by their path and given it, because the
+     * sync links them by name and the kept option has a new one. Running it
+     * again changes nothing.
+     *
+     * @param  array{llave: string, path: string}  $kept
+     * @param  array{llave: string, path: string}  $retired  paths without .php
+     */
+    public function join(array $kept, array $retired): void
+    {
+        $keptId = $this->keyedOption($kept);
+        $retiredId = $this->keyedOption($retired);
+        if ($retiredId === null) {
+            return;
+        }
+        if ($keptId !== null) {
+            $this->mergeGrants($retiredId, $keptId);
+            $this->con->update('UPDATE IGNORE opciones_favoritas SET id_opcion = ? WHERE id_opcion = ?', [$keptId, $retiredId]);
+        }
+        $this->con->update('UPDATE opciones SET estado = 0 WHERE id_opcion = ?', [$retiredId]);
+    }
+
+    /**
+     * The option with that llave; if there is none, the key-less one that
+     * opens that path, which gets the llave.
+     *
+     * @param  array{llave: string, path: string}  $option
+     */
+    private function keyedOption(array $option): ?int
+    {
+        $row = $this->con->select('SELECT id_opcion FROM opciones WHERE tipo = 1 AND llave = ?', [$option['llave']]);
+        if (is_array($row) && isset($row['id_opcion'])) {
+            return (int) $row['id_opcion'];
+        }
+        $row = $this->con->select(
+            "SELECT id_opcion FROM opciones WHERE tipo = 1 AND (llave = '' OR llave IS NULL) AND ruta_opcion IN (?, ?) ORDER BY id_opcion LIMIT 1",
+            [$option['path'], $option['path'].'.php'],
+        );
+        if (! is_array($row) || ! isset($row['id_opcion'])) {
+            return null;
+        }
+        $this->con->update('UPDATE opciones SET llave = ? WHERE id_opcion = ?', [$option['llave'], $row['id_opcion']]);
+
+        return (int) $row['id_opcion'];
+    }
+
     private function mergeGrants(int $from, int $to): void
     {
         $grants = $this->con->select_all(

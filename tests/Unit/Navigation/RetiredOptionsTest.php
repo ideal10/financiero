@@ -83,6 +83,56 @@ final class RetiredOptionsTest extends TestCase
         $this->assertSame('1', $this->value($con, 'SELECT estado FROM opciones WHERE id_opcion = 2'));
     }
 
+    private const array KEPT = ['llave' => 'opciones.legacy.377', 'path' => 'ccp-ejecuPresuIngresosGraf'];
+
+    private const array RETIRED = ['llave' => 'opciones.legacy.378', 'path' => 'ccp-ejecucionpresupuestal-inv-graf'];
+
+    public function test_joining_two_options_keeps_the_grants_and_favorites_of_both(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Ingresos', 'ccp-ejecuPresuIngresosGraf', 1, 1, 'opciones.legacy.377'),
+            (2, 'Gastos', 'ccp-ejecucionpresupuestal-inv-graf', 1, 1, 'opciones.legacy.378')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES (7, 1, '', 0, 0, 0, 0, 0), (7, 2, '', 0, 1, 0, 0, 0), (8, 2, '', 5, 1, 1, 0, 0)");
+        $con->query('INSERT INTO opciones_favoritas (id_usuario, id_opcion) VALUES (5, 1), (5, 2), (6, 2)');
+        $retired = new RetiredOptions($this->legacyConnection($con));
+
+        $retired->join(self::KEPT, self::RETIRED);
+        $retired->join(self::KEPT, self::RETIRED);
+
+        $this->assertSame('1,0', $this->value($con, 'SELECT GROUP_CONCAT(estado ORDER BY id_opcion) FROM opciones'));
+        $this->assertSame('7|0|1|0, 8|5|1|1', $this->value($con, "SELECT GROUP_CONCAT(CONCAT_WS('|', id_rol, usuario_id, r, w) ORDER BY id_rol SEPARATOR ', ') FROM rol_priv WHERE id_opcion = 1"));
+        $this->assertSame('5,6', $this->value($con, 'SELECT GROUP_CONCAT(id_usuario ORDER BY id_usuario) FROM opciones_favoritas WHERE id_opcion = 1'));
+    }
+
+    /** The sync links key-less rows by name, and the kept option has a new one. */
+    public function test_joining_gives_the_llave_to_the_rows_that_have_none(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Ingresos', 'ccp-ejecuPresuIngresosGraf.php', 1, 1, ''),
+            (2, 'Gastos', 'ccp-ejecucionpresupuestal-inv-graf', 1, 1, NULL)");
+
+        (new RetiredOptions($this->legacyConnection($con)))->join(self::KEPT, self::RETIRED);
+
+        $this->assertSame('opciones.legacy.377|1, opciones.legacy.378|0', $this->value($con, "SELECT GROUP_CONCAT(CONCAT_WS('|', llave, estado) ORDER BY id_opcion SEPARATOR ', ') FROM opciones"));
+    }
+
+    /** Presupuesto > Reportes > Graficos tiene una sola opción visible: el tablero presupuestal. */
+    public function test_graficos_has_only_the_budget_dashboard(): void
+    {
+        require_once __DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php';
+        $secciones = [];
+        foreach (get_defined_constants(true)['user'] as $value) {
+            foreach (is_array($value) ? ($value['menu'] ?? []) : [] as $menu) {
+                $secciones += array_column($menu['secciones'] ?? [], null, 'llave');
+            }
+        }
+        $visibles = array_values(array_filter($secciones['secciones.legacy.14']['opciones'], static fn (array $opcion): bool => $opcion['estado'] === 1));
+
+        $this->assertSame([['opciones.legacy.377', 'Tablero presupuestal', 'presupuesto/reportes/graficos/tablero']], array_map(static fn (array $opcion): array => [$opcion['llave'], $opcion['nombre'], $opcion['ruta']], $visibles));
+    }
+
     /**
      * @return array<string, array{string}>
      */
@@ -215,6 +265,7 @@ final class RetiredOptionsTest extends TestCase
             u tinyint(1) NOT NULL DEFAULT 1,
             d tinyint(1) NOT NULL DEFAULT 1
         )");
+        $con->query('CREATE TABLE opciones_favoritas (id_usuario int NOT NULL, id_opcion int NOT NULL, PRIMARY KEY (id_usuario, id_opcion))');
 
         return $con;
     }

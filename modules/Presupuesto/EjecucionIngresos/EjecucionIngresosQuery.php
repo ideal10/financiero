@@ -22,15 +22,17 @@ use Modules\Presupuesto\Modificaciones\SeccionRed;
  *   recibo, bienes y servicios, tránsito (sin recibo e impuesto vehicular),
  *   notas bancarias, recaudos de transferencias, retenciones de egresos, de
  *   órdenes de pago (las 201 sin reversión 401) y de pagos a terceros de
- *   vigencias anteriores, recaudos y acuerdos de servicios públicos, recibos
- *   de servicios públicos antiguos, superávit (con su clasificador), ingresos
- *   sin recibo de servicios públicos y reservas; cada uno con el CPC de la
- *   línea cuando lo tiene.
+ *   vigencias anteriores, retenciones de industria y comercio, recaudos y
+ *   acuerdos de servicios públicos, recibos de servicios públicos antiguos,
+ *   superávit (con su clasificador), ingresos sin recibo de servicios
+ *   públicos y reservas; cada uno con el CPC de la línea cuando lo tiene.
  * Una tabla que la base no tiene no suma, como en la legacy, que no
  * revisaba el error de la consulta; las líneas sin cuenta tampoco (la legacy
  * las leía pero no tenían dónde mostrarse ni sumaban en ningún mayor).
  *
- * Diferencias deliberadas (docs/es/presupuesto/ejecucion-ingresos.md): cada recaudo suma
+ * Diferencias deliberadas (docs/es/presupuesto/ejecucion-ingresos.md): las
+ * retenciones de industria y comercio suman (la legacy de la general no las
+ * leía; la de la ejecución por dependencia, sí); cada recaudo suma
  * una vez en su rubro (la legacy recalculaba los rubros sin recaudo directo
  * con otra suma que contaba dos veces los recaudos de servicios públicos,
  * omitía los de bienes y servicios por una tabla mal escrita y repetía las
@@ -99,6 +101,10 @@ final readonly class EjecucionIngresosQuery
             'linea' => 'srv_acuerdo_ppto', 'cabecera' => 'srv_acuerdo_cab', 'union' => 'C.codigo_acuerdo = D.codigo_acuerdo',
             'condiciones' => ["NOT(C.estado_acuerdo = 'Reversado')"], 'fecha' => 'C.fecha_acuerdo', 'vigencia' => true, 'cpc' => 'D.producto_servicio',
         ],
+        'retenciones de industria y comercio' => [
+            'linea' => 'tesoindustriaretencione_ppto', 'cabecera' => 'tesoindustriaretenciones_cab', 'union' => 'C.id = D.idrecibo',
+            'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')", "NOT(D.tipo = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'cpc' => 'D.productoservicio',
+        ],
         'recibos de servicios públicos antiguos' => [
             'linea' => 'servreciboscaja_det', 'cabecera' => 'servreciboscaja', 'union' => 'C.id_recibos = D.id_recibos',
             'condiciones' => ["C.estado = 'S'"], 'fecha' => 'C.fecha', 'vigencia' => false, 'cuenta' => 'D.cuentapres',
@@ -157,13 +163,14 @@ final readonly class EjecucionIngresosQuery
     /**
      * Los movimientos de una base, ya sumados.
      *
+     * @param  array<string, array<string, mixed>>  $masRecaudos  otras tablas de recaudo, con la forma de RECAUDOS; `valor` es la expresión que se suma (por defecto `D.valor`)
      * @return list<MovimientoIngreso>
      */
-    public function movimientos(Connection $db, FiltrosIngresos $filtros, string $unidad = ''): array
+    public function movimientos(Connection $db, FiltrosIngresos $filtros, string $unidad = '', array $masRecaudos = []): array
     {
         $tablas = $this->tablas($db);
         $movimientos = [];
-        $agregar = function (string $columna, iterable $filas) use (&$movimientos, $unidad): void {
+        $agregar = function (string $columna, iterable $filas, string $origen = '') use (&$movimientos, $unidad): void {
             foreach ($filas as $fila) {
                 if ((string) $fila->cuenta === '') {
                     continue;
@@ -179,6 +186,7 @@ final readonly class EjecucionIngresosQuery
                     trim((string) ($fila->cpc ?? '')),
                     (string) ($fila->clasificador ?? ''),
                     $unidad,
+                    $origen,
                 );
             }
         };
@@ -197,12 +205,12 @@ final readonly class EjecucionIngresosQuery
                 ->selectRaw("D.cuenta, D.fuente, D.seccion_presupuestal AS seccion, D.codigo_vigenciag AS vigencia_gasto, D.medio_pago, {$clasificador} AS clasificador, SUM(D.valor) AS valor")->get());
         }
 
-        foreach (self::RECAUDOS as $nombre => $fuente) {
+        foreach ([...self::RECAUDOS, ...$masRecaudos] as $nombre => $fuente) {
             if (! isset($tablas[$fuente['linea']], $tablas[$fuente['cabecera']])) {
                 continue;
             }
             try {
-                $agregar('recaudo', $this->recaudos($db, $filtros, $fuente));
+                $agregar('recaudo', $this->recaudos($db, $filtros, $fuente), $nombre);
             } catch (QueryException $error) {
                 error_log(EjecucionIngresos::TITULO.": no se pudieron leer los {$nombre}: ".$error->getMessage());
             }
@@ -267,7 +275,7 @@ final readonly class EjecucionIngresosQuery
                     ->where('C.estado', 'S')->where('C.vigencia', $vigencia)->distinct()->pluck('D.fuente'));
             }
         }
-        foreach (['pptorecibocajappto', 'pptosinrecibocajappto', 'pptonotasbanppto', 'pptoingtranppto', 'pptoretencionpago', 'srv_recaudo_factura_ppto'] as $tabla) {
+        foreach (['pptorecibocajappto', 'pptosinrecibocajappto', 'pptonotasbanppto', 'pptoingtranppto', 'pptoretencionpago', 'tesoindustriaretencione_ppto', 'srv_recaudo_factura_ppto'] as $tabla) {
             if (isset($tablas[$tabla])) {
                 $usadas = $usadas->merge($db->table($tabla)->where('vigencia', $vigencia)->distinct()->pluck('fuente'));
             }
@@ -335,7 +343,7 @@ final readonly class EjecucionIngresosQuery
     /**
      * Un recaudo de una de las tablas de RECAUDOS, sumado por rubro y CPC.
      *
-     * @param  array{linea: string, cabecera: string, union: string, condiciones: list<string>, fecha: string, vigencia: bool, cpc?: string, cuenta?: string, seccion?: string, medio?: string, vigencia_gasto?: string, clasificador?: string}  $fuente
+     * @param  array{linea: string, cabecera: string, union: string, condiciones: list<string>, fecha: string, vigencia: bool, cpc?: string, cuenta?: string, seccion?: string, medio?: string, vigencia_gasto?: string, clasificador?: string, valor?: string}  $fuente
      */
     private function recaudos(Connection $db, FiltrosIngresos $filtros, array $fuente): iterable
     {
@@ -348,6 +356,7 @@ final readonly class EjecucionIngresosQuery
             'cpc' => $fuente['cpc'] ?? "''",
             'clasificador' => $fuente['clasificador'] ?? "''",
         ];
+        $valor = $fuente['valor'] ?? 'D.valor';
         $vigencias = $filtros->vigencias();
         $query = $db->table($fuente['linea'].' as D')->join($fuente['cabecera'].' as C', fn ($join) => $join->whereRaw($fuente['union']))
             ->whereBetween($fuente['fecha'], [$filtros->fechaInicial, $filtros->fechaFinal]);
@@ -365,7 +374,7 @@ final readonly class EjecucionIngresosQuery
         $agrupar = array_values(array_filter([$columnas['cuenta'], $columnas['fuente'], $columnas['seccion'], $columnas['vigencia_gasto'], $columnas['medio'], $columnas['cpc'], $columnas['clasificador']], fn (string $columna): bool => $columna !== "''"));
 
         return $query->groupByRaw(implode(', ', $agrupar))
-            ->selectRaw("{$columnas['cuenta']} AS cuenta, {$columnas['fuente']} AS fuente, {$columnas['seccion']} AS seccion, {$columnas['vigencia_gasto']} AS vigencia_gasto, {$columnas['medio']} AS medio_pago, {$columnas['cpc']} AS cpc, {$columnas['clasificador']} AS clasificador, SUM(D.valor) AS valor")
+            ->selectRaw("{$columnas['cuenta']} AS cuenta, {$columnas['fuente']} AS fuente, {$columnas['seccion']} AS seccion, {$columnas['vigencia_gasto']} AS vigencia_gasto, {$columnas['medio']} AS medio_pago, {$columnas['cpc']} AS cpc, {$columnas['clasificador']} AS clasificador, SUM({$valor}) AS valor")
             ->get();
     }
 

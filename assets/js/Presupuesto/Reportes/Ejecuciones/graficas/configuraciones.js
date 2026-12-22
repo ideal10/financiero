@@ -21,7 +21,7 @@ const dinero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
 const compacto = new Intl.NumberFormat("es-CO", { notation: "compact", maximumFractionDigits: 1 });
 
 /** Los ejes de valores en pesos abreviados y las etiquetas emergentes en pesos. */
-const ejeDinero = (horizontal = false) => {
+export const ejeDinero = (horizontal = false) => {
     const eje = [{ ticks: { beginAtZero: true, callback: (valor) => "$" + compacto.format(valor) } }];
     return {
         scales: horizontal ? { xAxes: eje } : { yAxes: eje },
@@ -34,7 +34,7 @@ const ejeDinero = (horizontal = false) => {
 };
 
 /** Las dona con el porcentaje de cada parte en la etiqueta. */
-const dona = (etiquetas, valores, colores) => ({
+export const dona = (etiquetas, valores, colores) => ({
     tipo: "doughnut",
     datos: { labels: etiquetas, datasets: [{ data: valores.map((valor) => Math.max(0, valor)), backgroundColor: colores }] },
     opciones: {
@@ -53,7 +53,7 @@ const dona = (etiquetas, valores, colores) => ({
     },
 });
 
-const acumular = (valores) => {
+export const acumular = (valores) => {
     let suma = 0;
     return valores.map((valor) => (suma += valor));
 };

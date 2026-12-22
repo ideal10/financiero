@@ -3735,7 +3735,7 @@
 								"comando"=>"PPCA",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"",
+								"ruta"=>"presupuesto/procesos/constitucion-cierre/cuentas-por-pagar/crear",
 							],
 							[
 								"llave"=>"opciones.legacy.349",
@@ -3743,7 +3743,7 @@
 								"comando"=>"PPCB",
 								"orden"=>2,
 								"estado"=>1,
-								"ruta"=>"",
+								"ruta"=>"presupuesto/procesos/constitucion-cierre/reservas-apropiacion/crear",
 							]
 						],
 					],
@@ -4024,18 +4024,18 @@
 						"opciones"=>[
 							[
 								"llave"=>"opciones.legacy.377",
-								"nombre"=>"Gráfico ejecucion de ingresos",
+								"nombre"=>"Tablero presupuestal",
 								"comando"=>"PGAA",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"ccp-ejecuPresuIngresosGraf",
+								"ruta"=>"presupuesto/reportes/graficos/tablero",
 							],
 							[
 								"llave"=>"opciones.legacy.378",
 								"nombre"=>"Gráfico ejecucion de gastos",
 								"comando"=>"PGAB",
 								"orden"=>2,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"ccp-ejecucionpresupuestal-inv-graf",
 							],
 						],

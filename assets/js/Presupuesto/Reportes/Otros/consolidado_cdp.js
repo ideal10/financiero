@@ -5,7 +5,7 @@
  * (ver docs/es/presupuesto/consolidado-cdp.md).
  */
 import { Grafica } from "../Ejecuciones/graficas/grafica.js";
-import { parametros } from "../Ejecuciones/parametros.js";
+import { parametros, tomarDeUrl } from "../Ejecuciones/parametros.js";
 import { SelectorMultiple } from "../Ejecuciones/selector_multiple.js";
 import { cargarChart, graficasPorMes, totalExpedido } from "./expedidos_por_mes.js";
 
@@ -78,6 +78,9 @@ const app = {
         this.arrVigencias = respuesta.vigencias;
         this.objFiltros.fecha_inicial = respuesta.fecha_inicial;
         this.objFiltros.fecha_final = respuesta.fecha_final;
+        if (tomarDeUrl(this.objFiltros)) {
+            await this.generar();
+        }
     },
     methods: {
         async enviar(accion, datos = {}) {

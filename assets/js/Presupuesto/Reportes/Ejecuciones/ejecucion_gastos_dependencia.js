@@ -5,6 +5,7 @@
  * (ver docs/es/presupuesto/ejecucion-gastos-dependencia.md).
  */
 import { Grafica } from "./graficas/grafica.js";
+import { tomarDeUrl } from "./parametros.js";
 import { SelectorMultiple } from "./selector_multiple.js";
 import * as config from "./graficas/configuraciones.js";
 
@@ -234,6 +235,10 @@ const app = {
         // Como la legacy, todos los tipos de gasto empiezan elegidos.
         this.objPorDefecto = { ...filtrosVacios(), fecha_inicial: respuesta.fecha_inicial, fecha_final: respuesta.fecha_final, tipos: respuesta.tipos.map((tipo) => tipo.codigo) };
         this.objFiltros = copiar(this.objPorDefecto);
+        if (tomarDeUrl(this.objFiltros)) {
+            await this.cambiarVigencia();
+            await this.generar();
+        }
     },
     watch: {
         "objFiltros.secciones"() {
