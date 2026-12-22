@@ -45,7 +45,8 @@ final readonly class ConsolidadoRpQuery
 {
     private const array DESCUENTOS_NOMINA = ['SE', 'PE', 'DS', 'RE', 'FS'];
 
-    private const string TERCERO = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+    /** El nombre del tercero `t` de un RP. */
+    public const string TERCERO = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2) ELSE t.razonsocial END";
 
     public function __construct(private Connection $db)
@@ -100,6 +101,7 @@ final readonly class ConsolidadoRpQuery
                 $compromiso,
                 $obligacion,
                 $pago,
+                trim((string) $linea->fuente),
             );
             if ($filtros->admite($fila)) {
                 $filas[] = $fila;

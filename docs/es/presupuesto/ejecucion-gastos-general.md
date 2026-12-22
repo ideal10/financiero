@@ -192,8 +192,6 @@ como `vigencia_ini` y `vigencia_fin`.
 - Siguen, porque otras pantallas los usan:
   - el backend `vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php`, cuyo
     `action=fuentes` usa `ccp-ejecuPresuGastos.js`;
-  - `ccp-ejecucionpresupuestal-vue-excel.php`, que usa la gráfica
-    `ccp-ejecucionpresupuestal-inv-graf`;
   - las copias `-vue-copy`.
 
 ## Endpoints

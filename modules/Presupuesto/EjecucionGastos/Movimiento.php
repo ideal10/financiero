@@ -8,7 +8,9 @@ namespace Modules\Presupuesto\EjecucionGastos;
  * Un valor de la ejecución de gastos, ya sumado por rubro: de una columna
  * (ValoresEjecucion::COLUMNAS) de un rubro de funcionamiento (cuenta, fuente,
  * dependencia, vigencia del gasto y medio de pago) o de inversión
- * (programático y BPIN en vez de la cuenta), de una base de la red.
+ * (programático y BPIN en vez de la cuenta), de una base de la red. La
+ * ejecución de inversión puede traer además la cuenta y el CPC de sus líneas
+ * (ver EjecucionGastosQuery::leer() con `porCuenta`).
  */
 final readonly class Movimiento
 {
@@ -28,6 +30,7 @@ final readonly class Movimiento
         public string $vigenciaGasto,
         public string $medioPago,
         public string $unidad = '',
+        public string $cpc = '',
     ) {
     }
 
@@ -36,9 +39,9 @@ final readonly class Movimiento
         return new self(self::FUNCIONAMIENTO, $columna, $valor, $cuenta, '', '', $fuente, $seccion, $vigenciaGasto, $medioPago, $unidad);
     }
 
-    public static function inversion(string $columna, float $valor, string $programatico, string $bpim, string $fuente, string $seccion, string $vigenciaGasto, string $medioPago, string $unidad = ''): self
+    public static function inversion(string $columna, float $valor, string $programatico, string $bpim, string $fuente, string $seccion, string $vigenciaGasto, string $medioPago, string $unidad = '', string $cuenta = '', string $cpc = ''): self
     {
-        return new self(self::INVERSION, $columna, $valor, '', $programatico, $bpim, $fuente, $seccion, $vigenciaGasto, $medioPago, $unidad);
+        return new self(self::INVERSION, $columna, $valor, $cuenta, $programatico, $bpim, $fuente, $seccion, $vigenciaGasto, $medioPago, $unidad, $cpc);
     }
 
     /**
@@ -46,6 +49,6 @@ final readonly class Movimiento
      */
     public function llave(): string
     {
-        return implode('|', [$this->clase, $this->unidad, $this->cuenta, $this->programatico, $this->bpim, $this->fuente, $this->seccion, $this->vigenciaGasto, $this->medioPago]);
+        return implode('|', [$this->clase, $this->unidad, $this->cuenta, $this->programatico, $this->bpim, $this->fuente, $this->seccion, $this->vigenciaGasto, $this->medioPago, $this->cpc]);
     }
 }

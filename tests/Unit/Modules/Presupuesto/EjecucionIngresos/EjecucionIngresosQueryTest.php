@@ -203,4 +203,19 @@ final class EjecucionIngresosQueryTest extends TestCase
         $this->assertSame(['20 - Hospital'], $ejecucion->sinLeer);
         $this->assertSame(1370.0, $ejecucion->total->recaudo);
     }
+
+    public function test_suma_las_retenciones_de_industria_y_comercio(): void
+    {
+        $antes = $this->ejecucion()->total->recaudo;
+        $this->db->statement('CREATE TABLE tesoindustriaretenciones_cab (id INT PRIMARY KEY, fecha DATE, estado VARCHAR(1))');
+        $this->db->statement('CREATE TABLE tesoindustriaretencione_ppto (idrecibo INT, cuenta VARCHAR(45), fuente VARCHAR(45), seccion_presupuestal VARCHAR(45), medio_pago VARCHAR(3),
+            vigencia_gasto VARCHAR(5), valor DOUBLE, vigencia VARCHAR(4), tipo VARCHAR(10), productoservicio VARCHAR(30))');
+        $this->db->table('tesoindustriaretenciones_cab')->insert([['id' => 1, 'fecha' => '2025-06-10', 'estado' => 'S'], ['id' => 2, 'fecha' => '2025-06-10', 'estado' => 'N'], ['id' => 3, 'fecha' => '2024-06-10', 'estado' => 'S']]);
+        $linea = fn (int $id, float $valor, string $tipo = ''): array => ['idrecibo' => $id, 'cuenta' => '1.1.01.01', 'fuente' => '1.2.9', 'seccion_presupuestal' => '16', 'medio_pago' => 'CSF',
+            'vigencia_gasto' => '1', 'valor' => $valor, 'vigencia' => '2025', 'tipo' => $tipo, 'productoservicio' => ''];
+        $this->db->table('tesoindustriaretencione_ppto')->insert([$linea(1, 60), $linea(2, 8), $linea(1, 9, 'R'), $linea(3, 5)]);
+
+        $this->assertSame($antes + 60.0, $this->ejecucion()->total->recaudo);
+        $this->assertContains('1.2.9', array_column($this->query()->fuentes('2025'), 'codigo'));
+    }
 }

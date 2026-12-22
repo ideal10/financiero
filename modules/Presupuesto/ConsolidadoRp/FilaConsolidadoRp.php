@@ -26,6 +26,7 @@ final readonly class FilaConsolidadoRp
         public float $compromiso,
         public float $obligacion,
         public float $pago,
+        public string $fuente = '',
     ) {
     }
 

@@ -250,8 +250,8 @@ Se conserva lo que leían `EjecucionGastosPttoModel::selectCuentas()` y
   - `ejecucion_gastos_ptto.js`;
   - de `EjecucionCuentasFiltro`, `EjecucionCuentasOrdenar`,
     `EjecucionCuentasReporte` y `EjecucionCuentasUtiles`, las ramas de
-    gastos. Esas clases quedan solo para la ejecución de ingresos por
-    dependencia.
+    gastos. Las clases se borraron después, con la
+    [ejecución de ingresos por dependencia](ejecucion-ingresos-dependencia.md).
 
 ## Endpoints
 

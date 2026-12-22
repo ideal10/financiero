@@ -92,6 +92,7 @@ final readonly class ConsolidadoCdpQuery
                 $compromisos[$llave],
                 $obligaciones[$llave],
                 $pagos[$llave],
+                trim((string) $linea->fuente),
             );
         }
 

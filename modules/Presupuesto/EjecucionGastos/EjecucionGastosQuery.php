@@ -61,8 +61,10 @@ final readonly class EjecucionGastosQuery
      * Los movimientos de las bases de la red (solo la elegida, si hay una)
      * con el catálogo de nombres y los proyectos de esas bases. Una base que
      * no se puede abrir queda en `sinLeer`.
+     *
+     * @param  bool  $porCuenta  ver movimientos()
      */
-    public function leer(FiltrosEjecucion $filtros): LecturaEjecucion
+    public function leer(FiltrosEjecucion $filtros, bool $porCuenta = false): LecturaEjecucion
     {
         $movimientos = [];
         $sinLeer = [];
@@ -80,7 +82,7 @@ final readonly class EjecucionGastosQuery
                 continue;
             }
             $unidades[$base->codigo] = $base->nombre;
-            array_push($movimientos, ...$this->movimientos($db, $filtros, $base->codigo));
+            array_push($movimientos, ...$this->movimientos($db, $filtros, $base->codigo, $porCuenta));
             $proyectos += $this->proyectos($db, $filtros->vigencias());
         }
 
@@ -90,9 +92,10 @@ final readonly class EjecucionGastosQuery
     /**
      * Los movimientos de una base, ya sumados por rubro.
      *
+     * @param  bool  $porCuenta  la ejecución de inversión (no su presupuesto, que se guarda por proyecto) separada además por cuenta CCPET y CPC
      * @return list<Movimiento>
      */
-    public function movimientos(Connection $db, FiltrosEjecucion $filtros, string $unidad = ''): array
+    public function movimientos(Connection $db, FiltrosEjecucion $filtros, string $unidad = '', bool $porCuenta = false): array
     {
         $movimientos = [];
         $funcionamiento = function (string $columna, iterable $filas) use (&$movimientos, $unidad): void {
@@ -102,7 +105,7 @@ final readonly class EjecucionGastosQuery
         };
         $inversion = function (string $columna, iterable $filas) use (&$movimientos, $unidad): void {
             foreach ($filas as $fila) {
-                $movimientos[] = Movimiento::inversion($columna, round((float) $fila->valor, 2), (string) $fila->programatico, (string) $fila->bpim, (string) $fila->fuente, (string) $fila->seccion, (string) $fila->vigencia_gasto, (string) $fila->medio_pago, $unidad);
+                $movimientos[] = Movimiento::inversion($columna, round((float) $fila->valor, 2), (string) $fila->programatico, (string) $fila->bpim, (string) $fila->fuente, (string) $fila->seccion, (string) $fila->vigencia_gasto, (string) $fila->medio_pago, $unidad, trim((string) ($fila->cuenta ?? '')), trim((string) ($fila->cpc ?? '')));
             }
         };
 
@@ -123,12 +126,12 @@ final readonly class EjecucionGastosQuery
                 $inversion($columna, $this->modificacionInversion($db, $filtros, $tabla, $tipo));
             }
         }
-        $inversion('cdp', $this->documentoInversion($db, $filtros, 'ccpetcdp'));
-        $inversion('rp', $this->documentoInversion($db, $filtros, 'ccpetrp'));
-        $inversion('cxp', $this->documentoInversion($db, $filtros, 'ccpetrp', soloNomina: true));
-        $inversion('cxp', $this->ordenesInversion($db, $filtros));
-        $inversion('egreso', $this->egresosInversion($db, $filtros));
-        $inversion('egreso', $this->egresosNomina($db, $filtros, inversion: true));
+        $inversion('cdp', $this->documentoInversion($db, $filtros, 'ccpetcdp', porCuenta: $porCuenta));
+        $inversion('rp', $this->documentoInversion($db, $filtros, 'ccpetrp', porCuenta: $porCuenta));
+        $inversion('cxp', $this->documentoInversion($db, $filtros, 'ccpetrp', soloNomina: true, porCuenta: $porCuenta));
+        $inversion('cxp', $this->ordenesInversion($db, $filtros, $porCuenta));
+        $inversion('egreso', $this->egresosInversion($db, $filtros, $porCuenta));
+        $inversion('egreso', $this->egresosNomina($db, $filtros, inversion: true, porCuenta: $porCuenta));
 
         return $movimientos;
     }
@@ -327,15 +330,25 @@ final readonly class EjecucionGastosQuery
 
     /**
      * Lo mismo en inversión, pero por documento: cada CDP o RP con algún 201
-     * en el rango, menos sus propias reversiones del rango.
+     * en el rango, menos sus propias reversiones del rango. Con `porCuenta`,
+     * el 201 se busca en el documento y no en la cuenta, para no perder la
+     * reversión de una línea cuya cuenta o CPC no coincide con la del 201.
      */
-    private function documentoInversion(Connection $db, FiltrosEjecucion $filtros, string $tabla, bool $soloNomina = false): iterable
+    private function documentoInversion(Connection $db, FiltrosEjecucion $filtros, string $tabla, bool $soloNomina = false, bool $porCuenta = false): iterable
     {
         $query = $this->documentos($db, $filtros, $tabla, $soloNomina)->where(new Expression('SUBSTRING(DET.cuenta, 1, 3)'), '2.3');
         $this->filtrar($query, $filtros, 'DET.seccion_presupuestal', 'DET.medio_pago', 'DET.codigo_vigenciag', 'DET.fuente', 'DET.cuenta');
 
+        if ($porCuenta) {
+            $query->whereExists(fn (Builder $q) => $q->from($tabla.' as ORIGEN')
+                ->whereColumn('ORIGEN.consvigencia', 'CAB.consvigencia')->whereColumn('ORIGEN.vigencia', 'CAB.vigencia')->where('ORIGEN.tipo_mov', '201')
+                ->whereBetween('ORIGEN.fecha', [$filtros->fechaInicial, $filtros->fechaFinal]));
+            self::separarPorCuenta($query, 'DET.cuenta', 'DET.productoservicio');
+        } else {
+            $query->havingRaw("SUM(CAB.tipo_mov = '201' AND DET.tipo_mov = '201') > 0");
+        }
+
         return $query->groupBy('DET.seccion_presupuestal', 'DET.bpim', 'DET.fuente', 'DET.medio_pago', 'DET.indicador_producto', 'DET.codigo_vigenciag', 'CAB.consvigencia', 'CAB.vigencia')
-            ->havingRaw("SUM(CAB.tipo_mov = '201' AND DET.tipo_mov = '201') > 0")
             ->selectRaw("DET.indicador_producto AS programatico, DET.bpim, DET.fuente, DET.seccion_presupuestal AS seccion, DET.codigo_vigenciag AS vigencia_gasto, DET.medio_pago, SUM(CASE WHEN CAB.tipo_mov = '201' AND DET.tipo_mov = '201' THEN DET.valor ELSE 0 END) - SUM(CASE WHEN CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' THEN DET.valor ELSE 0 END) AS valor")
             ->get();
     }
@@ -368,9 +381,12 @@ final readonly class EjecucionGastosQuery
             ->selectRaw('DET.cuentap AS cuenta, DET.fuente, DET.seccion_presupuestal AS seccion, DET.codigo_vigenciag AS vigencia_gasto, DET.medio_pago, SUM(DET.valor) AS valor')->get();
     }
 
-    private function ordenesInversion(Connection $db, FiltrosEjecucion $filtros): iterable
+    private function ordenesInversion(Connection $db, FiltrosEjecucion $filtros, bool $porCuenta = false): iterable
     {
         $query = $this->ordenes($db, $filtros)->where(new Expression('SUBSTRING(DET.cuentap, 1, 3)'), '2.3');
+        if ($porCuenta) {
+            self::separarPorCuenta($query, 'DET.cuentap', 'DET.productoservicio');
+        }
 
         return $query->groupBy('DET.seccion_presupuestal', 'DET.bpim', 'DET.fuente', 'DET.medio_pago', 'DET.indicador_producto', 'DET.codigo_vigenciag')
             ->selectRaw('DET.indicador_producto AS programatico, DET.bpim, DET.fuente, DET.seccion_presupuestal AS seccion, DET.codigo_vigenciag AS vigencia_gasto, DET.medio_pago, SUM(DET.valor) AS valor')->get();
@@ -394,10 +410,14 @@ final readonly class EjecucionGastosQuery
             ->selectRaw('TD.cuentap AS cuenta, TD.fuente, TD.seccion_presupuestal AS seccion, TD.codigo_vigenciag AS vigencia_gasto, TD.medio_pago, SUM(TD.valor) AS valor')->get();
     }
 
-    private function egresosInversion(Connection $db, FiltrosEjecucion $filtros): iterable
+    private function egresosInversion(Connection $db, FiltrosEjecucion $filtros, bool $porCuenta = false): iterable
     {
-        return $this->egresos($db, $filtros)->where(new Expression('SUBSTRING(TD.cuentap, 1, 3)'), '2.3')
-            ->groupBy('TD.seccion_presupuestal', 'TD.bpim', 'TD.fuente', 'TD.medio_pago', 'TD.indicador_producto', 'TD.codigo_vigenciag')
+        $query = $this->egresos($db, $filtros)->where(new Expression('SUBSTRING(TD.cuentap, 1, 3)'), '2.3');
+        if ($porCuenta) {
+            self::separarPorCuenta($query, 'TD.cuentap', 'TD.productoservicio');
+        }
+
+        return $query->groupBy('TD.seccion_presupuestal', 'TD.bpim', 'TD.fuente', 'TD.medio_pago', 'TD.indicador_producto', 'TD.codigo_vigenciag')
             ->selectRaw('TD.indicador_producto AS programatico, TD.bpim, TD.fuente, TD.seccion_presupuestal AS seccion, TD.codigo_vigenciag AS vigencia_gasto, TD.medio_pago, SUM(TD.valor) AS valor')->get();
     }
 
@@ -416,7 +436,7 @@ final readonly class EjecucionGastosQuery
         return $query;
     }
 
-    private function egresosNomina(Connection $db, FiltrosEjecucion $filtros, bool $inversion): iterable
+    private function egresosNomina(Connection $db, FiltrosEjecucion $filtros, bool $inversion, bool $porCuenta = false): iterable
     {
         $query = $db->table('tesoegresosnomina_det as TD')->join('tesoegresosnomina as TE', 'TE.id_egreso', '=', 'TD.id_egreso')
             ->whereIn('TE.vigencia', $filtros->vigencias())
@@ -425,6 +445,10 @@ final readonly class EjecucionGastosQuery
             ->whereNotIn('TD.tipo', ['SE', 'PE', 'DS', 'RE', 'FS']);
         $this->filtrar($query, $filtros, 'TD.seccion_presupuestal', 'TD.medio_pago', 'TD.vigencia_gasto', 'TD.fuente', 'TD.cuentap');
         if ($inversion) {
+            if ($porCuenta) {
+                self::separarPorCuenta($query, 'TD.cuentap', 'TD.productoservicio');
+            }
+
             return $query->where(new Expression('SUBSTRING(TD.cuentap, 1, 3)'), '2.3')
                 ->groupBy('TD.seccion_presupuestal', 'TD.bpin', 'TD.fuente', 'TD.medio_pago', 'TD.indicador_producto', 'TD.vigencia_gasto')
                 ->selectRaw('TD.indicador_producto AS programatico, TD.bpin AS bpim, TD.fuente, TD.seccion_presupuestal AS seccion, TD.vigencia_gasto, TD.medio_pago, SUM(TD.valordevengado) AS valor')->get();
@@ -461,6 +485,14 @@ final readonly class EjecucionGastosQuery
 
         return $query->groupBy('seccion_presupuestal', 'bpim', 'fuente', 'medio_pago', 'programatico', 'codigo_vigenciag')
             ->selectRaw('programatico, bpim, fuente, seccion_presupuestal AS seccion, codigo_vigenciag AS vigencia_gasto, medio_pago, SUM(valor) AS valor')->get();
+    }
+
+    /**
+     * Agrupa además por la cuenta CCPET y el CPC de la línea.
+     */
+    private static function separarPorCuenta(Builder $query, string $cuenta, string $cpc): void
+    {
+        $query->groupBy($cuenta, $cpc)->selectRaw("{$cuenta} AS cuenta, {$cpc} AS cpc");
     }
 
     /**

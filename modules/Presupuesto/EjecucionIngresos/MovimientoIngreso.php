@@ -7,7 +7,8 @@ namespace Modules\Presupuesto\EjecucionIngresos;
 /**
  * Un valor leído de una tabla (inicial, adición, reducción o recaudo) ya
  * sumado por cuenta, dependencia, vigencia del gasto, fuente, medio de pago,
- * CPC y clasificador, de una base de la red (`unidad`).
+ * CPC y clasificador, de una base de la red (`unidad`). En un recaudo,
+ * `origen` es la lectura de la que viene (EjecucionIngresosQuery::RECAUDOS).
  */
 final readonly class MovimientoIngreso
 {
@@ -24,6 +25,7 @@ final readonly class MovimientoIngreso
         public string $cpc = '',
         public string $clasificador = '',
         public string $unidad = '',
+        public string $origen = '',
     ) {
     }
 

@@ -15,8 +15,8 @@ permisos. Pide permiso `r` de esa opción (la legacy no pedía ninguno). El bot�
 Atrás vuelve al lanzador `ccp-ejecucionpresupuestal.php`.
 
 La ruta `presupuesto/reportes/ejecuciones/ingresos` ya es de otra pantalla
-(`EjecucionIngresosPttoController`, opción "Ejecución de ingresos"). Por eso
-esta se llama `ingresos-general`.
+([por dependencia](ejecucion-ingresos-dependencia.md), opción "Ejecución de
+ingresos"). Por eso esta se llama `ingresos-general`.
 
 **La legacy no funcionaba desde el 21 de octubre de 2026.** Ese día, el
 commit `f27646e41` reescribió `ordenarArbol()` de `funciones.js` para objetos.
@@ -86,6 +86,8 @@ Las lecturas son las de `presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngre
   - retenciones de egresos y de órdenes de pago (tipo 201, sin su
     reversión 401);
   - retenciones de otros egresos;
+  - retenciones de industria y comercio (`tesoindustriaretencione_ppto`), sin
+    las líneas de tipo R;
   - servicios públicos (recaudo de facturas, acuerdos, recibos antiguos y
     recibos sin factura);
   - superávit, con su clasificador;
@@ -115,6 +117,13 @@ Reglas que se mantienen (cada una con su test):
   como `encontrarFuente()`.
 
 ### Diferencias deliberadas con la legacy
+
+- Las retenciones de industria y comercio suman como recaudo desde el
+  22-12-2026, como en la [ejecución por
+  dependencia](ejecucion-ingresos-dependencia.md): esta legacy no las leía. En
+  2026 son 200.235.373. Con ellas suman también el [tablero](tablero-presupuestal.md),
+  el [PAC](reporte-pac.md) y el [reporte por fuentes](reporte-fuentes.md), que leen
+  los mismos recaudos. La paridad de abajo se comprobó antes de este cambio.
 
 1. **Reservas.** La consulta de reservas de la legacy fallaba
    (`tesoreservas_det` no tiene `codigo_vigenciag`), así que solo entraban por
@@ -170,9 +179,10 @@ Reglas que se mantienen (cada una con su test):
 - Tests: `tests/Unit/Modules/Presupuesto/EjecucionIngresos/`.
 - Se borraron `ccp-ejecuPresuIngresos.php`,
   `presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.js` y su backend
-  `presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php`. Siguen
-  `ccp-excelPresuIngresos.php` (lo usa la gráfica `ccp-ejecuPresuIngresosGraf`)
-  y el auxiliar `ccp-ejecuIngresosAuxiliar`.
+  `presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php`. Con
+  la gráfica `ccp-ejecuPresuIngresosGraf` se borró `ccp-excelPresuIngresos.php`
+  (ver [tablero-presupuestal.md](tablero-presupuestal.md)). Sigue el auxiliar
+  `ccp-ejecuIngresosAuxiliar`.
 
 ## Endpoints
 

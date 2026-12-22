@@ -39,7 +39,7 @@ final class AuxiliarComprobantesController extends Controller
     private const string URL = 'presupuesto/reportes/auxiliar/comprobantes';
 
     /** Las ejecuciones que abren el auxiliar: con permiso en una, se puede ver. */
-    private const array OPCIONES = ['ccp-ejecucionpresupuestal-vue', 'ccp-ejecucionpresupuestal-inv'];
+    private const array OPCIONES = ['ccp-ejecucionpresupuestal-vue', 'ccp-ejecucionpresupuestal-inv', 'ccp-ejecucionpresupuestalcuipo'];
 
     public function __construct()
     {

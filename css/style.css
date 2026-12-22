@@ -5979,12 +5979,55 @@ tr.fila-error > td{
 .ejecucion-ingresos__herramientas{
     grid-template-columns: minmax(0, 1fr) auto;
 }
+.ejecucion-ingresos__herramientas .segmentado button{
+    white-space: nowrap;
+}
 .ejecucion-ingresos__cpc td{
     color: #555;
     font-style: italic;
 }
 @media (max-width: 700px){
     .ejecucion-ingresos__herramientas{ grid-template-columns: 1fr; }
+}
+
+/* Ejecución de ingresos por dependencia (presupuesto/reportes/ejecuciones/ingresos): usa los estilos de la de gastos por dependencia; aquí, el botón de copiar el rubro, que sale al pasar por la fila. */
+/* Limpiar y Generar a la altura de los campos de su fila, no al pie de la ayuda de los clasificadores. */
+@media (min-width: 1101px){
+    .ejecucion-gastos__filtros > .ejecucion-dependencia__acciones.ejecucion-ingresos-dependencia__acciones{
+        align-self: start;
+        padding-top: 1.45rem;
+    }
+}
+@media (min-width: 1101px) and (max-width: 1400px){
+    .ejecucion-gastos__filtros > .ejecucion-gastos__filtro-fuentes:has(+ .ejecucion-ingresos-dependencia__acciones){ grid-column: span 2; }
+    .ejecucion-gastos__filtros > .ejecucion-dependencia__acciones.ejecucion-ingresos-dependencia__acciones{ grid-column: span 2 / -1; }
+}
+.ejecucion-ingresos-dependencia__tabla td:first-child{
+    position: relative;
+}
+.ejecucion-ingresos-dependencia__tabla td:nth-child(2){
+    min-width: 12rem;
+}
+.ejecucion-ingresos-dependencia__copiar{
+    position: absolute;
+    right: 0.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 0.35rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+    background-color: #fff;
+    color: #333;
+    font-size: 0.7rem;
+    opacity: 0;
+    cursor: pointer;
+}
+tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
+.ejecucion-ingresos-dependencia__copiar:focus-visible{
+    opacity: 1;
+}
+@media (hover: none){
+    .ejecucion-ingresos-dependencia__copiar{ opacity: 1; }
 }
 
 /* Ejecución presupuestal de gastos por CPC (presupuesto/reportes/ejecuciones/gastos-cpc): usa los estilos de la general de gastos y de ingresos; aquí, la casilla de bienes y servicios y sus filas en azul. */
@@ -6000,6 +6043,24 @@ tr.fila-error > td{
 }
 .ejecucion-gastos-cpc__bienes.ejecucion-gastos__alerta td{
     background-color: #fff4c2;
+}
+
+/* Ejecución CUIPO de inversión (presupuesto/reportes/ejecuciones/cuipo): usa los estilos de la general de gastos; aquí, la agrupación junto a la búsqueda y la primera columna fija, para ver de qué fila es la ejecución al desplazarse. */
+@media (min-width: 1101px){
+    .ejecucion-cuipo__herramientas{ grid-template-columns: auto minmax(0, 1fr) auto; }
+    .ejecucion-cuipo__tabla td:first-child,
+    .ejecucion-cuipo__tabla thead th:first-child{
+        position: sticky;
+        left: -3px;
+        z-index: 1;
+        background-color: inherit;
+    }
+    .ejecucion-cuipo__tabla tfoot th{ z-index: 2; }
+    .ejecucion-cuipo__tabla thead th:first-child{
+        z-index: 3;
+        background-color: var(--color-secondary);
+    }
+    .ejecucion-cuipo__tabla .ejecucion-gastos__alerta td:first-child{ background-color: #fff4c2; }
 }
 
 /* Ejecución de gastos por dependencia (presupuesto/reportes/ejecuciones/gastos): usa los estilos de la general de gastos; aquí, los encabezados y totales por sección y dependencia, las gráficas y el riesgo de las predictivas. */
@@ -6028,6 +6089,9 @@ tr.fila-error > td{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+}
+.resumen-modificacion + .ejecucion-dependencia__graficas{
+    margin: 0.75rem 0;
 }
 .ejecucion-dependencia__graficas > figure{
     margin: 0;
@@ -6260,6 +6324,113 @@ tr.fila-error > td{
     color: var(--color-danger);
     background-color: #fdecec;
     font-weight: 600;
+}
+
+/* Tablero presupuestal (presupuesto/reportes/graficos/tablero): usa las figuras de la ejecución por dependencia; aquí, los filtros en una fila, las tablas y las alertas. */
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.tablero-ppto__filtros{ grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(3, minmax(0, 1.4fr)) auto; }
+}
+.ejecucion-dependencia__graficas > figure > figcaption > span:first-child{
+    flex: 1;
+}
+.tablero-ppto__ficha > .celda-secundaria{
+    margin: 0 0 0.5rem;
+}
+.tablero-ppto__ficha > .opciones-tarjeta{
+    margin-bottom: 0.5rem;
+}
+.tablero-ppto__tabla{
+    max-height: 26rem;
+    overflow: auto;
+}
+.tablero-ppto__tabla td,
+.tablero-ppto__tabla th{
+    font-size: 0.78rem;
+}
+.tablero-ppto__tabla thead th{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+.tablero-ppto__tabla .tablero-ppto__objeto{
+    max-width: 26rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.tablero-ppto__buscar{
+    width: 100%;
+    max-width: 28rem;
+    margin-bottom: 0.5rem;
+}
+.tablero-ppto__orden{
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+.tablero-ppto__detalle{
+    display: block;
+}
+.tablero-ppto__tabla td.tablero-ppto__negativo{
+    color: var(--color-danger);
+}
+.tablero-ppto__tabla tfoot td{
+    position: sticky;
+    bottom: 0;
+    padding: 0.35rem 0.25rem;
+    font-weight: 700;
+    background-color: #fff;
+    box-shadow: 0 -2px 0 var(--color-gray-light);
+}
+.tablero-ppto__alertas{
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.tablero-ppto__alerta{
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto 15rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--color-gray-light);
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
+}
+.tablero-ppto__alerta > div{
+    display: flex;
+    flex-direction: column;
+}
+.tablero-ppto__alerta--grave{
+    border-left-color: var(--color-danger);
+}
+.tablero-ppto__nivel{
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #92400e;
+}
+.tablero-ppto__alerta--grave .tablero-ppto__nivel{
+    color: #b91c1c;
+}
+.tablero-ppto__alerta > .tablero-ppto__valor{
+    align-items: flex-end;
+    white-space: nowrap;
+}
+.tablero-ppto__alerta > .tablero-ppto__botones{
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 0.35rem;
+}
+@media (max-width: 900px){
+    .tablero-ppto__alerta{ grid-template-columns: minmax(0, 1fr) auto; }
+    .tablero-ppto__nivel,
+    .tablero-ppto__alerta > .tablero-ppto__botones{ grid-column: 1 / -1; justify-content: flex-start; }
 }
 
 /* RP básico (registro-presupuestal/basico/crear): lo que trae el CDP o el RP escogido, el resumen que acompaña el formulario, lo que falta para guardar y la tabla de rubros. */
@@ -6586,6 +6757,63 @@ tr.fila-error > td{
 }
 .contrato-buscar__pie > .segmentado{
     flex: 1 1 20rem;
+}
+
+/* Constitución del cierre (cuentas por pagar y reservas de apropiación):
+   la comparación con los topes, la justificación común y la de cada reserva. */
+.cierre-limites{
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+}
+.cierre-limites__fila{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-primary);
+    border-radius: 6px;
+    background-color: var(--color-green-cyan);
+}
+.cierre-limites__fila--supera{
+    border-color: #f5c2c0;
+    background-color: #fdecea;
+}
+.cierre-justificar{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+.cierre-justificar > .form-control{
+    flex: 1 1 20rem;
+    width: auto;
+}
+.cierre-justificar > .btn{
+    flex: 0 0 auto;
+    width: auto;
+}
+.cierre-tabla__rubro{
+    min-width: 13rem;
+    overflow-wrap: anywhere;
+}
+@media (min-width: 1101px){
+    .panel-formulario__rejilla.cierre-filtros{ grid-template-columns: 2fr 1fr 1fr; }
+}
+.cierre-tabla__justificacion{
+    min-width: 13rem;
+}
+.cierre-tabla__justificacion textarea{
+    width: 100%;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--color-gray-light);
+    border-radius: 6px;
+    font: inherit;
+}
+.cierre-tabla__justificacion .cierre-tabla__falta{
+    border-color: var(--color-danger);
 }
 
 /* SweetAlert2 theme.

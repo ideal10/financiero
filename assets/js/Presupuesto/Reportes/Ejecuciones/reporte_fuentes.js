@@ -5,7 +5,7 @@
  * (ver docs/es/presupuesto/reporte-fuentes.md).
  */
 import { Grafica } from "./graficas/grafica.js";
-import { parametros } from "./parametros.js";
+import { parametros, tomarDeUrl } from "./parametros.js";
 import { SelectorMultiple } from "./selector_multiple.js";
 import { cargarChart } from "../Otros/expedidos_por_mes.js";
 
@@ -126,6 +126,13 @@ const app = {
         this.arrFuentes = respuesta.fuentes;
         this.objFiltros.fecha_inicial = respuesta.fecha_inicial;
         this.objFiltros.fecha_final = respuesta.fecha_final;
+        if (new URLSearchParams(location.search).has("fecha_inicial")) {
+            // Sin vigencia en la URL son todas, no la que trae el formulario.
+            this.objFiltros.vigencia_gasto = [];
+        }
+        if (tomarDeUrl(this.objFiltros)) {
+            await this.generar();
+        }
     },
     methods: {
         async enviar(accion, datos = {}) {

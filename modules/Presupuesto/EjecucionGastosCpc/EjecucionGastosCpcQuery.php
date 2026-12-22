@@ -310,7 +310,7 @@ final readonly class EjecucionGastosCpcQuery
      * @param  list<string>  $codigos
      * @return array<string, string>
      */
-    private function nombresCpc(array $codigos): array
+    public function nombresCpc(array $codigos): array
     {
         $nombres = [];
         foreach (['ccpetbienestransportables' => '/^[0-4]/', 'ccpetservicios' => '/^[5-9]/'] as $tabla => $patron) {

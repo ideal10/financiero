@@ -149,7 +149,8 @@ de cada columna están en [ejecucion-gastos-general.md](ejecucion-gastos-general
 - Se borraron `ccp-ejecucionpresupuestal-inv.php`,
   `vue/presupuesto_ccp/ccp-ejecucionpresupuestal-inv.js` y su backend
   `vue/presupuesto_ccp/ccp-ejecucionpresupuestal-inv.php`. La gráfica
-  `ccp-ejecucionpresupuestal-inv-graf` sigue, con su propio backend.
+  `ccp-ejecucionpresupuestal-inv-graf` es ahora el [tablero
+  presupuestal](tablero-presupuestal.md).
 
 ## Endpoints
 

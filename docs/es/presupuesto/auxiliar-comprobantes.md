@@ -12,11 +12,10 @@ la que pertenece. Tiene PDF y Excel.
 No tiene opción de menú: se abre con doble clic en la disponibilidad, los
 compromisos, las obligaciones o los pagos de una fila de la [ejecución
 general](ejecucion-gastos-general.md) o de la [de
-inversión](ejecucion-inversion.md). Pide permiso `r` de alguna de esas dos
-opciones; la legacy no pedía ninguno. La URL vieja redirige a la nueva con la
-misma consulta, porque la abren también las ejecuciones legacy que siguen
-abiertas (`ccp-ejecucionpresupuestal-vue-copy` y
-`ccp-ejecucionpresupuestal-inv-graf`).
+inversión](ejecucion-inversion.md) o de la [CUIPO](ejecucion-cuipo.md). Pide
+permiso `r` de alguna de esas opciones; la legacy no pedía ninguno. La URL vieja redirige a la nueva con la
+misma consulta, porque la abre también la ejecución legacy que sigue
+abierta (`ccp-ejecucionpresupuestal-vue-copy`).
 
 ## Qué hace
 
