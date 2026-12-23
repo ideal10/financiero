@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers\Planeacion\Procesos;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use Exception;
 use HelperVarios;
+use Modules\Planeacion\Auditoria\RegistrosAuditados;
+use Modules\Planeacion\PlanIndicativo\InvalidPlanIndicativo;
+use Modules\Planeacion\PlanIndicativo\PlanIndicativoRecorder;
+use Throwable;
 
 class PlanIndicativoController extends Controller
 {
+    use ConAuditoriaPlaneacion;
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -33,8 +41,10 @@ class PlanIndicativoController extends Controller
             $data['titulo_pagina'] = "Plan indicativo";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['editable'] = true;
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['js'] = "/Planeacion/Procesos/plan_indicativo.js";
             $this->view->getView($this, "Planeacion/Procesos/PlanIndicativo/plan-indicativo-crear", $data, true);
         } else {
@@ -49,6 +59,7 @@ class PlanIndicativoController extends Controller
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/plan-indicativo/crear"],
                 "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
+                "anular" => ["mostrar" => checkPermiso("d"),"nombre" => "Inactivar","evento" => "v-if=\"strEstadoGuardado === 'S'\" @click","funcion" => "changeStatus(intConsecutivo)"],
                 "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/plan-indicativo/buscar"],
                 "ventana" => ["mostrar" => true],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/plan-indicativo/ver/$consecutivo"],
@@ -57,8 +68,10 @@ class PlanIndicativoController extends Controller
             $data['titulo_pagina'] = "Plan indicativo";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
+            $data['editable'] = (bool) checkPermiso("u");
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Planeacion/Procesos/plan_indicativo.js";
             $this->view->getView($this, "Planeacion/Procesos/PlanIndicativo/plan-indicativo-ver", $data, true);
@@ -81,6 +94,7 @@ class PlanIndicativoController extends Controller
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['js'] = "/Planeacion/Procesos/plan_indicativo.js";
             $this->view->getView($this, "Planeacion/Procesos/PlanIndicativo/plan-indicativo-buscar", $data, true);
         } else {
@@ -124,6 +138,7 @@ class PlanIndicativoController extends Controller
                     $opcion = 0;
                     $request = 0;
                     $autorizado = false;
+                    $registros = new RegistrosAuditados(Database::connection());
                     try {
                         if ($intConsecutivo == 0) {
                             if (checkPermiso("w")) {
@@ -135,6 +150,12 @@ class PlanIndicativoController extends Controller
                             if (checkPermiso("u")) {
                                 $autorizado = true;
                                 $opcion = 2;
+                                $motivo = $arrValid['estado'] === 'N' ? (new PlanIndicativoRecorder(Database::connection()))->motivoEnUso($intConsecutivo) : '';
+                                if ($motivo !== '') {
+                                    echo json_encode(["status" => false,"msg" => $motivo], JSON_UNESCAPED_UNICODE);
+                                    die();
+                                }
+                                $antes = $registros->planIndicativo($intConsecutivo);
                                 $request = $this->model->updateDatos($intConsecutivo, $arrData);
                             }
                         }
@@ -145,10 +166,10 @@ class PlanIndicativoController extends Controller
                             $arrResponse = ["status" => false,"msg" => "Este sector y programa ya está asignado al plan indicativo, pruebe con otro."];
                         } elseif ($request > 0 || $request === true) {
                             if ($opcion == 1) {
-                                HelperVarios::auditoria($request, 'crear');
+                                HelperVarios::auditoria($request, 'crear', '', $this->detalle($registros->planIndicativo((int) $request)->creado()));
                                 $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                             } else {
-                                HelperVarios::auditoria($intConsecutivo, 'editar');
+                                HelperVarios::auditoria($intConsecutivo, 'editar', '', $this->detalle($registros->planIndicativo($intConsecutivo)->cambiosDesde($antes)));
                                 $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                             }
                         } else {
@@ -162,6 +183,26 @@ class PlanIndicativoController extends Controller
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
         }
+        die();
+    }
+
+    /** POST id. */
+    public function changeEstado()
+    {
+        if (!checkPermiso("d", "planeacion/procesos/plan-indicativo/buscar")) {
+            $arrResponse = ["status" => false,"msg" => "No tiene permiso para esta acción."];
+        } else {
+            try {
+                (new PlanIndicativoRecorder(Database::connection()))->inactivar(intval($_POST['id'] ?? 0), $this->auditoria("planeacion/procesos/plan-indicativo/buscar"), "Plan indicativo: inactivar");
+                $arrResponse = ["status" => true,"msg" => "Plan indicativo inactivado."];
+            } catch (InvalidPlanIndicativo $e) {
+                $arrResponse = ["status" => false,"msg" => $e->getMessage()];
+            } catch (Throwable $e) {
+                error_log("PlanIndicativo::changeEstado error: ".$e->getMessage());
+                $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, inténtelo de nuevo."];
+            }
+        }
+        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         die();
     }
 

@@ -1,571 +1,325 @@
-import Button from "../../Components/button.js";
-import { formatNumber,cleanFormatNumber,formatCode } from "../../utils/generales.js";
-const app = {
-    components:{
-        "app-button":Button,
-    },
+/**
+ * Planeación > Solicitud de proyecto: Crear y Ver
+ * (docs/es/planeacion/solicitud-proyecto.md). Cada proyecto muestra los
+ * recursos que tiene en el banco en el año de la solicitud; se piden los que
+ * tengan un valor escrito.
+ */
+import { ymd } from "../../utils/buscador.js";
+import { enMiles, formatNumber, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { cicloComun } from "./ciclo_comun.js";
+
+const urlBase = base_url + "/planeacion/procesos/solicitud-proyecto/";
+
+const llave = (recurso) => [recurso.indicador, recurso.meta, recurso.fuente, recurso.medio_pago].join("|");
+
+/**
+ * Los recursos del banco agrupados por indicador, con lo pedido de cada uno.
+ * Uno pedido que no está en el banco queda marcado, para quitarlo.
+ */
+function porIndicador(recursos, pedidos, actividades) {
+    const valores = new Map(pedidos.map((pedido) => [llave(pedido), pedido]));
+    const filas = recursos.map((recurso) => ({ ...recurso, valor: valores.get(llave(recurso))?.valor ?? "", enBanco: true }));
+    const conocidas = new Set(filas.map(llave));
+    filas.push(...pedidos.filter((pedido) => !conocidas.has(llave(pedido))).map((pedido) => ({ ...pedido, disponible: null, enBanco: false })));
+
+    const indicadores = new Map();
+    filas.forEach((fila) => {
+        if (!indicadores.has(fila.indicador)) {
+            indicadores.set(fila.indicador, {
+                codigo: fila.indicador,
+                nombre: fila.nombre_indicador,
+                unidad: fila.unidad,
+                renglones: [],
+                actividades: actividades.filter((actividad) => actividad.indicador === fila.indicador).map((actividad) => ({ descripcion: actividad.descripcion })),
+                nueva: "",
+            });
+        }
+        indicadores.get(fila.indicador).renglones.push(fila);
+    });
+    return [...indicadores.values()];
+}
+
+Vue.createApp({
+    mixins: [cicloComun(urlBase)],
     data() {
         return {
-            vue:"",
-            //Otros
-            isLoading:false,
-
-            //Modales
-            isModalBancoProyectos:false,
-            isModalIndicadores:false,
-            isModalMetas:false,
-            isModalFuentes:false,
-
-            //Paginación
-            intPagina:1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            intTotalResultados:0,
-            selectPorPagina:25,
-            arrBotones:[],
-            arrData:[],
-            arrProgramasFiltro:[],
-            arrSectoresFiltro:[],
-
-            //Filtros
-            strBuscar:"",
-            strCodigo:"",
-            strDescripcion:"",
-            strSector:"",
-            strPrograma:"",
-            strTipoBusqueda:"",
-            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            strFechaFinal:new Date().toISOString().split("T")[0],
-
-            //Variables
-            intConsecutivo:"",
-            intValor:0,
-            intTotal:0,
-            intBpin:0,
-            strIndicador:"",
-            strMeta:"",
-            intSolicita:"",
-            strEstado:"S",
-            strObjeto:"",
-            objError:{},
-            arrConsecutivos:[],
-            arrDetalle:[],
-            arrAreas:[],
-            arrProgramas:[],
-            arrSectores:[],
-            arrIndicadores:[],
-            arrMetas:[],
-            arrFuentes:[],
-            objProyecto:{},
-            strFecha:new Date().toISOString().split("T")[0],
-            strFechaVencimiento:"",
-            strSector:"",
-            strPrograma:"",
-            currentController:null,
-
-            objVigenciaFutura:{
-                "numero":"",
-                "objeto":"",
-                "vigencia":"",
-                "sector":"",
-                "fuente":"",
-                "proyecto":"",
-                "valor":0,
-                "valor_formato":"$0",
-                "detalle":[]
-            }
+            strFecha: ymd(new Date()),
+            /** El año con que se leyeron los recursos. */
+            strVigencia: "",
+            strVencimiento: "",
+            strNombreEstado: "",
+            intSolicita: "",
+            strObjeto: "",
+            objCertificado: null,
+            arrAreas: [],
+            arrProyectos: [],
+            strAcuerdo: "",
+            strObjetoFuturas: "",
+            arrFuturas: [],
         };
     },
-    async mounted(){
-        const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getEdit();
-        }else if(intPageVal == 3){
-            await this.getDatosIniciales();
-            await this.getSearch();
-        }else{
-            this.getData();
+    computed: {
+        renglones() {
+            return this.arrProyectos.flatMap((proyecto) => proyecto.indicadores.flatMap((indicador) => indicador.renglones.filter((renglon) => parseNumber(renglon.valor) > 0).map((renglon) => ({
+                proyecto: proyecto.id,
+                indicador: renglon.indicador,
+                meta: renglon.meta,
+                fuente: renglon.fuente,
+                medio_pago: renglon.medio_pago,
+                valor: parseNumber(renglon.valor),
+            }))));
+        },
+        actividades() {
+            return this.arrProyectos.flatMap((proyecto) => proyecto.indicadores.filter((indicador) => this.totalIndicador(indicador) > 0)
+                .flatMap((indicador) => indicador.actividades.map((actividad) => ({ proyecto: proyecto.id, indicador: indicador.codigo, descripcion: actividad.descripcion.trim() }))));
+        },
+        formulario() {
+            return {
+                fecha: this.strFecha,
+                solicita: String(this.intSolicita),
+                objeto: this.strObjeto.trim(),
+                renglones: this.renglones,
+                actividades: this.actividades,
+                acuerdo: this.strAcuerdo.trim(),
+                objeto_futuras: this.strObjetoFuturas.trim(),
+                futuras: this.arrFuturas.map((futura) => ({ ...futura, valor: parseNumber(futura.valor) })),
+            };
+        },
+        total() {
+            return round2(this.renglones.reduce((total, renglon) => total + renglon.valor, 0));
+        },
+        totalFuturas() {
+            return round2(this.arrFuturas.reduce((total, futura) => total + parseNumber(futura.valor), 0));
+        },
+        vencimiento() {
+            if (!this.strFecha) {
+                return "";
+            }
+            const [anio, mes, dia] = this.strFecha.split("-").map(Number);
+            return ymd(new Date(anio, mes - 1, dia + 120));
+        },
+        /** Lo pedido que supera lo que queda por certificar: aquí solo se avisa. */
+        excedidos() {
+            return this.arrProyectos.flatMap((proyecto) => proyecto.indicadores.flatMap((indicador) => indicador.renglones)).filter((renglon) => this.excede(renglon)).length;
+        },
+        fueraDelBanco() {
+            return this.isEditable && this.arrProyectos.some((proyecto) => proyecto.indicadores.some((indicador) => indicador.renglones.some((renglon) => !renglon.enBanco && parseNumber(renglon.valor) > 0)));
+        },
+        requisitos() {
+            const conValor = this.arrProyectos.flatMap((proyecto) => proyecto.indicadores).filter((indicador) => this.totalIndicador(indicador) > 0);
+            const requisitos = [
+                { nombre: "Fecha", listo: this.strFecha !== "" },
+                { nombre: "Área que solicita", listo: this.intSolicita !== "" },
+                { nombre: "Objeto", listo: this.strObjeto.trim() !== "" },
+                { nombre: "Proyecto", listo: this.arrProyectos.length > 0 },
+                { nombre: "Valor en cada proyecto", listo: this.arrProyectos.length > 0 && this.arrProyectos.every((proyecto) => this.totalProyecto(proyecto) > 0) },
+                { nombre: "Actividades de cada indicador con valor", listo: conValor.length > 0 && conValor.every((indicador) => indicador.actividades.length > 0 && indicador.actividades.every((actividad) => actividad.descripcion.trim() !== "")) },
+            ];
+            if (this.fueraDelBanco) {
+                requisitos.push({ nombre: "Quitar los recursos que no están en el banco", listo: false });
+            }
+            if (this.arrFuturas.length > 0) {
+                requisitos.push({
+                    nombre: "Acuerdo, año y valor de las vigencias futuras",
+                    listo: this.strAcuerdo.trim() !== "" && this.arrFuturas.every((futura) => /^\d{4}$/.test(futura.vigencia) && futura.vigencia > this.strFecha.slice(0, 4) && parseNumber(futura.valor) > 0),
+                });
+            }
+            return requisitos;
+        },
+        pendiente() {
+            const escrita = this.arrProyectos.some((proyecto) => proyecto.indicadores.some((indicador) => indicador.nueva.trim() !== ""));
+            return [
+                escrita ? "Hay una actividad escrita que no se ha agregado." : "",
+                this.excedidos > 0 ? "Hay valores mayores que lo disponible: así no se podrá certificar." : "",
+            ].filter(Boolean).join(" ");
+        },
+        urlCertificado() {
+            const certificado = base_url + "/planeacion/procesos/certificado-proyecto/";
+            return this.objCertificado ? `${certificado}ver/${this.objCertificado.consecutivo}/${this.objCertificado.vigencia}` : `${certificado}crear?solicitud=${this.intConsecutivo}`;
+        },
+    },
+    mounted() {
+        if (this.$refs.pageType.value === "2") {
+            this.abrir(this.$refs.intConsecutivo.value);
+        } else {
+            this.nueva();
         }
     },
     methods: {
-
-        getDatosIniciales:async function(){
-            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatosIniciales");
-            const objData = await response.json();
-
-            this.arrSectoresFiltro = objData.sectores;
-            this.arrProgramasFiltro = objData.programas;
-        },
-
-        save:async function(){
-            const vueObj = this;
-            Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, guardar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const obj = {
-                        consecutivo:vueObj.intConsecutivo,
-                        fecha_solicitud:vueObj.strFecha,
-                        fecha_vencimiento: vueObj.strFechaVencimiento,
-                        solicita:vueObj.intSolicita,
-                        objeto:vueObj.strObjeto,
-                        detalle:vueObj.arrDetalle,
-                        total:vueObj.updateTotalFuentes(),
-                        vigencias_futuras:vueObj.objVigenciaFutura
-                    }
-                    const formData = new FormData();
-                    formData.append("data",JSON.stringify(obj));
-
-                    vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/guardar",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    vueObj.isLoading = false;
-
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.id;
-                            },1500);
-                        }
-                    }else{
-                        vueObj.objError = objData.errores;
-                        vueObj.arrDetalle = objData.errores.detalle;
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }
-            });
-        },
-
-        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-            if (this.currentController) {
-                this.currentController.abort();
+        async nueva() {
+            const objData = await this.post("datos-iniciales");
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
             }
-            this.currentController = new AbortController();
-            const { signal } = this.currentController;
-
-            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
-            this.intPagina = intPagina;
-            const formData = new FormData();
-            formData.append("fecha_inicial",this.strFechaInicial);
-            formData.append("fecha_final",this.strFechaFinal);
-            formData.append("codigo",this.strCodigo);
-            formData.append("buscar",strBuscar);
-            formData.append("paginas",this.selectPorPagina);
-            formData.append("pagina",this.intPagina);
-            formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("bpin",this.intBpin);
-            formData.append("indicador",this.strIndicador);
-            formData.append("meta",this.strMeta);
-            formData.append("sector",this.strSector);
-            formData.append("programa",this.strPrograma);
-
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData,signal});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.arrProgramas = objData.programas;
-            this.arrSectores = objData.sectores;
-            this.getBotones();
-        },
-
-        getData:async function(){
-            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatosIniciales");
-            const objData = await response.json();
             this.arrAreas = objData.areas;
+            this.strVigencia = this.strFecha.slice(0, 4);
+            this.marcarGuardado();
         },
 
-        getEdit:async function(){
-            const codigo = this.$refs.intConsecutivo.value;
-            let formData = new FormData();
-            formData.append("codigo",codigo);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatos",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            if(objData.status){
-                const data = objData.data;
-                this.arrConsecutivos =  objData.consecutivos;
-                this.arrDetalle = data.detalle[0].bpin == null ? []: data.detalle;
-                this.arrAreas = objData.areas;
-                this.intConsecutivo = data.id;
-                this.intSolicita = data.solicita;
-                this.strFecha = data.fecha_solicitud;
-                this.strFechaVencimiento = data.fecha_vencimiento;
-                this.strObjeto = data.objeto;
-                this.strEstado = data.estado;
-                this.objSector = {codigo:data.codigo_sector,nombre:data.nombre_sector,pdt_id:data.pdt_id};
-                this.objPrograma = {codigo:data.codigo_programa,nombre:data.nombre_programa};
+        async abrir(id) {
+            const objData = await this.post("datos", { consecutivo: id });
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            const solicitud = objData.data;
+            this.intConsecutivo = Number(id);
+            this.arrConsecutivos = objData.consecutivos;
+            this.arrAreas = objData.areas;
+            this.strFecha = solicitud.fecha_solicitud;
+            this.strVigencia = this.strFecha.slice(0, 4);
+            this.strVencimiento = solicitud.fecha_vencimiento;
+            this.intSolicita = String(solicitud.solicita);
+            this.strObjeto = solicitud.objeto;
+            this.strEstado = solicitud.estado_visible;
+            this.strNombreEstado = solicitud.nombre_estado;
+            this.objCertificado = solicitud.certificado;
+            this.strAcuerdo = solicitud.numero_vigencia_futura;
+            this.strObjetoFuturas = solicitud.objeto_vigencia_futura;
+            this.arrFuturas = solicitud.vigencias_futuras.map((futura) => ({ ...futura, valor: formatNumber(futura.valor) }));
+            this.arrProyectos = solicitud.detalle.map((proyecto) => ({
+                id: proyecto.id,
+                bpin: proyecto.bpin,
+                objeto: proyecto.objeto,
+                programa: `${proyecto.programa.codigo} - ${proyecto.programa.nombre}`,
+                indicadores: porIndicador(
+                    this.isEditable ? objData.recursos[proyecto.id] ?? [] : [],
+                    solicitud.renglones.filter((renglon) => renglon.proyecto === proyecto.id).map((renglon) => ({ ...renglon, valor: formatNumber(renglon.valor) })),
+                    solicitud.actividades.filter((actividad) => actividad.proyecto === proyecto.id),
+                ),
+            }));
+            this.arrProyectos.forEach((proyecto) => this.abrirIndicadores(proyecto));
+            this.marcarGuardado();
+        },
 
-                this.objVigenciaFutura = {
-                    "numero":data.numero_vigencia_futura,
-                    "objeto":data.objeto_vigencia_futura,
-                    "vigencia":"",
-                    "sector":"",
-                    "fuente":"",
-                    "proyecto":"",
-                    "valor":0,
-                    "valor_formato":"$0",
-                    "detalle":data.vigencias_futuras
-                }
-            }else{
-                window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.consecutivo;
+        releer() {
+            return this.abrir(this.intConsecutivo);
+        },
+
+        /** Quedan abiertos los indicadores con valor, o todos si son pocos. */
+        abrirIndicadores(proyecto) {
+            const abiertos = proyecto.indicadores.filter((indicador) => proyecto.indicadores.length <= 2 || this.totalIndicador(indicador) > 0).map((indicador) => this.panel(proyecto, indicador));
+            this.arrAbiertos = [...new Set([...this.arrAbiertos, ...abiertos])];
+        },
+
+        panel(proyecto, indicador) {
+            return proyecto.id + "|" + indicador.codigo;
+        },
+
+        abrirProyectos() {
+            if (this.strFecha === "") {
+                Swal.fire("Falta la fecha", "Los recursos dependen del año de la solicitud.", "warning");
+                return;
+            }
+            this.abrirModal("proyectos");
+            this.buscarProyectos(1);
+        },
+
+        buscarProyectos(pagina) {
+            this.buscarModal("proyectos", pagina, { fecha: this.strFecha });
+        },
+
+        async leerRecursos(id) {
+            const objData = await this.post("recursos", { proyecto: id, fecha: this.strFecha });
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return null;
+            }
+            return objData.data;
+        },
+
+        async elegirProyecto(fila) {
+            if (this.arrProyectos.some((proyecto) => proyecto.id === fila.id)) {
+                Swal.fire("El proyecto ya está en la solicitud", "Escriba el valor en sus recursos.", "warning");
+                return;
+            }
+            const recursos = await this.leerRecursos(fila.id);
+            if (recursos === null) {
+                return;
+            }
+            const proyecto = { ...fila, indicadores: porIndicador(recursos, [], []) };
+            this.arrProyectos.push(proyecto);
+            this.abrirIndicadores(proyecto);
+            this.strModal = "";
+        },
+
+        async quitarProyecto(proyecto) {
+            if (this.totalProyecto(proyecto) === 0 || (await this.confirmarQuitar("¿Quitar el proyecto?", "También se quitan sus valores y actividades."))) {
+                this.arrProyectos = this.arrProyectos.filter((otro) => otro !== proyecto);
             }
         },
 
-        getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
+        /** Otro año tiene otros recursos: se leen de nuevo y se conservan los valores escritos. */
+        async cambiarFecha() {
+            const vigencia = this.strFecha.slice(0, 4);
+            if (vigencia === "" || vigencia === this.strVigencia) {
+                return;
+            }
+            for (const proyecto of this.arrProyectos) {
+                const recursos = await this.leerRecursos(proyecto.id);
+                if (recursos === null) {
+                    return;
+                }
+                const pedidos = proyecto.indicadores.flatMap((indicador) => indicador.renglones).filter((renglon) => parseNumber(renglon.valor) > 0);
+                const actividades = proyecto.indicadores.flatMap((indicador) => indicador.actividades.map((actividad) => ({ indicador: indicador.codigo, descripcion: actividad.descripcion })));
+                proyecto.indicadores = porIndicador(recursos, pedidos, actividades);
+                this.abrirIndicadores(proyecto);
+            }
+            this.strVigencia = vigencia;
+        },
+
+        escribirValor(renglon, evento) {
+            renglon.valor = enMiles(evento);
+        },
+
+        excede(renglon) {
+            const valor = parseNumber(renglon.valor);
+            return this.isEditable && renglon.disponible !== null && valor > 0 && valor > round2(renglon.disponible);
+        },
+
+        /** En consulta solo se ven los recursos pedidos. */
+        renglonesVisibles(indicador) {
+            return this.isEditable ? indicador.renglones : indicador.renglones.filter((renglon) => parseNumber(renglon.valor) > 0);
+        },
+
+        totalIndicador(indicador) {
+            return round2(indicador.renglones.reduce((total, renglon) => total + parseNumber(renglon.valor), 0));
+        },
+
+        totalProyecto(proyecto) {
+            return round2(proyecto.indicadores.reduce((total, indicador) => total + this.totalIndicador(indicador), 0));
+        },
+
+        agregarActividad(indicador) {
+            const descripcion = indicador.nueva.trim();
+            if (descripcion !== "") {
+                indicador.actividades.push({ descripcion });
+                indicador.nueva = "";
             }
         },
 
-        getDetalle:function(data,type="indicadores"){
-            if(type=="indicadores"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data})[0];
-                this.arrIndicadores = proyecto.indicadores;
-            }else if(type=="metas"){
-                this.arrMetas = data.metas;
-            }else if(type=="fuentes"){
-                this.arrFuentes = data.fuentes;
+        async quitarActividad(indicador, actividad) {
+            if (await this.confirmarQuitar("¿Quitar la actividad?", actividad.descripcion)) {
+                indicador.actividades = indicador.actividades.filter((otra) => otra !== actividad);
             }
         },
 
-        selectItem:function ({...data},type=""){
-            const vue = this;
-            if(type =="banco_proyectos"){
-                this.objProyecto = {
-                    id:data.id,
-                    bpin:data.bpin,
-                    objeto:data.objeto,
-                    indicadores_seleccionados:[],
-                    sector:{codigo:data.sector,nombre:data.nombre_sector},
-                    programa:{codigo:data.programa,nombre:data.nombre_programa},
-                    indicador:{proyecto_id:data.id,codigo:"",nombre:""},
-                };
-                this.isModalBancoProyectos = false;
-            }else if(type=="indicadores"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                proyecto.indicador = {
-                    proyecto_id:data.proyecto_id,
-                    codigo:data.codigo,
-                    nombre:data.nombre,
-                    unidad:data.unidad_medida,
-                    metas_seleccionadas:[],
-                    meta:{proyecto_id:data.proyecto_id,codigo:"",nombre:""},
-                    actividades:data.actividades,
-                    actividad:"",
-                };
-                this.isModalIndicadores = false;
-            }else if(type=="metas"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
-                indicador.meta = {
-                    indicador:data.indicador,
-                    proyecto_id:data.proyecto_id,
-                    codigo:data.codigo,
-                    nombre:data.nombre,
-                    fuentes_seleccionadas:[],
-                    fuente:{proyecto_id:data.proyecto_id,codigo:"",nombre:"",valor:0,valor_formato:0},
-                };
-                this.isModalMetas = false;
-            }else if(type=="fuentes"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
-                const meta = indicador.metas_seleccionadas.filter(function(e){return e.codigo == vue.strMeta})[0];
-                data.valor_formato = formatNumber(data.valor);
-                meta.fuente = data;
-                this.isModalFuentes = false;
-            }
+        agregarFutura() {
+            const ultima = this.arrFuturas.at(-1)?.vigencia || this.strFecha.slice(0, 4);
+            this.arrFuturas.push({ vigencia: String(Number(ultima) + 1), sector: "", fuente: "", proyecto: this.arrProyectos[0]?.bpin ?? "", valor: "" });
         },
 
-        addItem:function(type="banco_proyectos",data={}){
-            const vue = this;
-            if(type=="banco_proyectos"){
-                if(this.objProyecto.bpin == ""){
-                    Swal.fire("Atención!","Debe seleccionar un proyecto bpin","warning");
-                    return false;
-                }
-    
-                const validarDetalle = this.arrDetalle.filter(function(e){ return e.id == vue.objProyecto.id;});
-                if(validarDetalle.length > 0){
-                    Swal.fire("Atención!","Este proyecto ya fue agregado, intente con otro.","warning");
-                    return false;
-                }
-    
-                let obj = this.objProyecto;
-                this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
-            }else if(type=="indicador"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const validarDetalle = arrIndicadores.filter(function(e){ return e.codigo == data.codigo;});
-
-                if(validarDetalle.length > 0){
-                    Swal.fire("Atención!","Este indicador ya fue agregado, intente con otro.","warning");
-                    return false;
-                }
-
-                arrIndicadores.push(JSON.parse(JSON.stringify(data)));
-                proyecto.indicadores_seleccionados = arrIndicadores;
-            }else if(type=="actividades"){
-                const indicador = data;
-                const arrActividades = indicador.actividades;
-                const actividad = {
-                    descripcion:indicador.actividad,
-                    indicador:indicador.codigo,
-                    proyecto_id:indicador.proyecto_id
-                }
-                arrActividades.push(JSON.parse(JSON.stringify(actividad)));
-                indicador.actividades = arrActividades;
-            }else if(type=="metas"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){ return e.codigo == vue.strIndicador;})[0];
-                const arrMetas = indicador.metas_seleccionadas;
-                const validarDetalle = arrMetas.filter(function(e){ return e.codigo == data.codigo;});
-
-                if(validarDetalle.length > 0){
-                    Swal.fire("Atención!","Esta meta ya fue agregada, intente con otra.","warning");
-                    return false;
-                }
-
-                arrMetas.push(JSON.parse(JSON.stringify(data)));
-                indicador.metas_seleccionadas = arrMetas;
-            }else if(type=="fuentes"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
-                const arrMetas = indicador.metas_seleccionadas;
-                const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
-                const arrFuentes = meta.fuentes_seleccionadas;
-
-                if(data.medio_pago == ""){
-                    Swal.fire("Atención!","Debe seleccionar el medio de pago.","warning");
-                    return false;
-                }
-
-                const validarDetalle = arrFuentes.filter(function(e){ return e.codigo == data.codigo && e.medio_pago == data.medio_pago;});
-                if(validarDetalle.length > 0){
-                    Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
-                    return false;
-                }
-
-                arrFuentes.push(JSON.parse(JSON.stringify(data)));
-                meta.fuentes_seleccionadas = arrFuentes;
-            }else if(type=="vigencias"){
-                if(this.objVigenciaFutura.vigencia == ""){
-                    Swal.fire("Atencion!","La vigencia es obligatoria","warning");
-                    return false;
-                }
-
-                if(this.objVigenciaFutura.sector == ""){
-                    Swal.fire("Atencion!","El sector es obligatorio","warning");
-                    return false;
-                }
-
-                if(this.objVigenciaFutura.proyecto == ""){
-                    Swal.fire("Atencion!","El proyecto es obligatorio","warning");
-                    return false;
-                }
-
-                if(this.objVigenciaFutura.fuente == ""){
-                    Swal.fire("Atencion!","La fuente es obligatoria","warning");
-                    return false;
-                }
-
-                if(this.objVigenciaFutura.valor == ""){
-                    Swal.fire("Atencion!","El valor es obligatorio","warning");
-                    return false;
-                }
-                
-                const obj = {
-                    "valor":this.objVigenciaFutura.valor,
-                    "valor_formato":this.objVigenciaFutura.valor_formato,
-                    "fuente":this.objVigenciaFutura.fuente,
-                    "proyecto":this.objVigenciaFutura.proyecto,
-                    "sector":this.objVigenciaFutura.sector,
-                    "vigencia":this.objVigenciaFutura.vigencia,
-                }
-
-                this.objVigenciaFutura.detalle.push(JSON.parse(JSON.stringify(obj)));
-
-                this.objVigenciaFutura.valor = 0,
-                this.objVigenciaFutura.valor_formato = "$0",
-                this.objVigenciaFutura.fuente = "";
-                this.objVigenciaFutura.proyecto = "";
-                this.objVigenciaFutura.sector = "";
-                this.objVigenciaFutura.vigencia = "";
-            }
-
-            this.updateTotalFuentes();
+        save() {
+            this.guardarDocumento(this.intConsecutivo > 0 ? "¿Guardar los cambios?" : "¿Guardar la solicitud?", { consecutivo: this.intConsecutivo, ...this.formulario });
         },
 
-        delItem:function(type="banco_proyectos",data){
-            const vue = this;
-            if(type=="banco_proyectos"){
-                let index = this.arrDetalle.findIndex(function(e){ return e.id == data.id;});
-                this.arrDetalle.splice(index,1);
-            }else if(type=="indicadores"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin;})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const index = arrIndicadores.findIndex(function(e){return e.codigo == vue.strIndicador;});
-                arrIndicadores.splice(index,1);
-            }else if(type=="actividades"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin;})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador;})[0];
-                const arrActividades = indicador.actividades;
-                const index = arrActividades.findIndex(function(e){return e.descripcion == data.descripcion;});
-                arrActividades.splice(index,1);
-            }else if(type=="metas"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin;})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador;})[0];
-                const arrMetas = indicador.metas_seleccionadas;
-                const index = arrMetas.findIndex(function(e){return e.codigo == vue.strMeta;});
-                arrMetas.splice(index,1);
-            }else if(type=="fuentes"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
-                const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
-                const arrMetas = indicador.metas_seleccionadas;
-                const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
-                const arrFuentes = meta.fuentes_seleccionadas;
-                const index = arrFuentes.findIndex(function(e){return e.codigo == data.codigo && e.medio_pago == data.medio_pago;});
-                arrFuentes.splice(index,1);
-            }else if(type == "vigencias"){
-                this.objVigenciaFutura.detalle.splice(data,1);
-            }
-
-            this.updateTotalFuentes();
+        anular() {
+            this.anularDocumento("¿Anular la solicitud?", "No se podrá certificar ni volver a activar.", { consecutivo: this.intConsecutivo }, this.intConsecutivo);
         },
 
-        updateTotalFuentes:function(){
-            let total = 0;
-            this.arrDetalle.forEach(function(det){
-                const indicadores = det.indicadores_seleccionados;
-                indicadores.forEach(indicador => {
-                    const metas = indicador.metas_seleccionadas;
-                    metas.forEach(meta => {
-                        let totalFuente = 0; 
-                        const fuentes = meta.fuentes_seleccionadas;
-                        fuentes.forEach(fuente => {
-                            totalFuente+=parseFloat(fuente.valor);
-                            
-                        });
-                        meta.total_fuentes = totalFuente;  
-                        total+=totalFuente;  
-                    });
-                });
-            });
-            return total;
-        },
-
-        view:function(id){
-            window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+id
-        },
-
-        changeStatus:function(id){
-            const vueObject = this;
-            Swal.fire({
-                title:"¿Estás seguro de anular?",
-                text:"Tendrás que volverlo a hacer...",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("id",id);
-                    const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/changeEstado",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        vueObject.getSearch();
-                        Swal.fire(objData.msg,"","success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }else{
-                    vueObject.getSearch();
-                }
-            });
-
-        },
-
-        nextItem:function(type){
-            let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && this.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && this.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
-            }
-            window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+id;
-        },
-
-        formatInputNumber(data,conFormato, sinFormato) {
-            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
-            data[sinFormato] = cleanFormatNumber(data[conFormato]);
-            this.updateTotalFuentes();
-        },
-
-        showTab:function(tab){
-            let tabs = this.$refs.rTabs.children;
-            let tabsContent = this.$refs.rTabsContent.children;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
-            }
-            tabs[tab-1].classList.add("active");
-            tabsContent[tab-1].classList.add("active")
+        pdf() {
+            window.open(urlBase + "pdf/" + this.intConsecutivo, "_blank");
         },
     },
-    computed:{
-        filterProgramas: function(){
-            const sector = this.strSector;
-            if(this.arrProgramasFiltro.length > 0){
-                
-                const arrProgramas = this.arrProgramasFiltro.filter(function(e){
-                    return e.sector == sector;
-                });
-
-                return arrProgramas;
-            }else{
-                return [];
-            }
-        },
-        fechaVencimiento:function() {
-            const fecha = new Date(this.strFecha);
-            const diasVencimiento = 120;
-            fecha.setDate(fecha.getDate() + diasVencimiento);
-            const format = fecha.toISOString().split("T")[0];
-            this.strFechaVencimiento = format;
-            return format;
-        },
-        totalValor:function(){
-            return formatNumber(this.updateTotalFuentes());
-        },
-    }
-};
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
-App.config.globalProperties.$formatCode = formatCode;
-App.mount("#myapp");
+}).mount("#myapp");

@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers\Planeacion\Procesos;
 
+use App\Audit\AuditDetail;
+use App\Database;
 use App\Http\Controllers\Controller;
+use Exception;
 use HelperVarios;
+use Modules\Planeacion\Auditoria\RegistrosAuditados;
 
 class InscripcionProyectoController extends Controller
 {
+    use ConAuditoriaPlaneacion;
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -33,8 +39,10 @@ class InscripcionProyectoController extends Controller
             $data['titulo_pagina'] = "Inscripción de proyecto";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['editable'] = true;
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
             $this->view->getView($this, "Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-crear", $data, true);
         } else {
@@ -49,6 +57,7 @@ class InscripcionProyectoController extends Controller
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/inscripcion-proyecto/crear"],
                 "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
+                "anular" => ["mostrar" => checkPermiso("d"),"nombre" => "Anular","evento" => "v-if=\"strEstadoGuardado === 'S'\" @click","funcion" => "changeStatus(intConsecutivo)"],
                 "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                 "ventana" => ["mostrar" => true],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/inscripcion-proyecto/ver/$consecutivo"],
@@ -58,8 +67,10 @@ class InscripcionProyectoController extends Controller
             $data['titulo_pagina'] = "Inscripción de proyecto";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
+            $data['editable'] = (bool) checkPermiso("u");
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
             $this->view->getView($this, "Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-ver", $data, true);
@@ -103,6 +114,7 @@ class InscripcionProyectoController extends Controller
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
             $this->view->getView($this, "Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-buscar", $data, true);
         } else {
@@ -140,6 +152,7 @@ class InscripcionProyectoController extends Controller
                     $opcion = 0;
                     $request = 0;
                     $autorizado = false;
+                    $registros = new RegistrosAuditados(Database::connection());
                     try {
                         if ($intConsecutivo == 0) {
                             if (checkPermiso("w")) {
@@ -151,6 +164,7 @@ class InscripcionProyectoController extends Controller
                             if (checkPermiso("u")) {
                                 $autorizado = true;
                                 $opcion = 2;
+                                $antes = $registros->inscripcion($intConsecutivo);
                                 $request = $this->model->updateDatos($intConsecutivo, $arrData);
                             }
                         }
@@ -163,10 +177,10 @@ class InscripcionProyectoController extends Controller
                             $arrResponse = ["status" => false,"msg" => "No es posible modificar una inscripción anulada o que ya tiene certificados expedidos."];
                         } elseif ($request > 0 || $request === true) {
                             if ($opcion == 1) {
-                                HelperVarios::auditoria($request, 'crear');
+                                HelperVarios::auditoria($request, 'crear', '', $this->detalle($registros->inscripcion((int) $request)->creado()));
                                 $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                             } else {
-                                HelperVarios::auditoria($intConsecutivo, 'editar');
+                                HelperVarios::auditoria($intConsecutivo, 'editar', '', $this->detalle($registros->inscripcion($intConsecutivo)->cambiosDesde($antes)));
                                 $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                             }
                         } else {
@@ -244,7 +258,7 @@ class InscripcionProyectoController extends Controller
             try {
                 $request = $this->model->deleteDatos($intId);
                 if ($request === true || $request === 1) {
-                    HelperVarios::auditoria($intId, 'anular');
+                    HelperVarios::auditoria($intId, 'anular', '', $this->detalle(AuditDetail::changes(['Inscripción' => (string) $intId], ['Estado' => 'Activa'], ['Estado' => 'Anulada'])));
                     $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
                 } elseif ($request === "con_certificado") {
                     $arrResponse = ["status" => false,"msg" => "No es posible anular esta inscripción porque tiene certificados de proyecto expedidos."];

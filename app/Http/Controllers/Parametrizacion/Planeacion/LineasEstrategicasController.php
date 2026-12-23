@@ -1,272 +1,118 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Planeacion;
 
-use App\Http\Controllers\Controller;
-use Exception;
-use HelperVarios;
+use App\Database;
+use Modules\Planeacion\LineasEstrategicas\FiltrosLineas;
+use Modules\Planeacion\LineasEstrategicas\LineaEstrategica;
+use Modules\Planeacion\LineasEstrategicas\LineasEstrategicasRecorder;
+use Modules\Planeacion\LineasEstrategicas\LineasEstrategicasRepository;
 
-class LineasEstrategicasController extends Controller
+/**
+ * Parametrización > Planeación > Líneas estratégicas: buscar, crear y ver. La lógica está
+ * en Modules\Planeacion (ver docs/es/planeacion/lineas-estrategicas.md).
+ * Permisos: r para buscar y ver, w para crear, u para editar y d para inactivar y reactivar.
+ */
+class LineasEstrategicasController extends PantallaPlaneacionController
 {
-    private const RUTA_NUEVA = "parametrizacion/planeacion/lineas-estrategicas/buscar";
-    private const RUTA_LEGACY = "plan-buscaEjeEstrategico";
+    protected const string RUTA = 'parametrizacion/planeacion/lineas-estrategicas';
 
-    public function __construct()
+    protected const string TITULO = 'Líneas estratégicas';
+
+    protected const string VISTAS = 'LineasEstrategicas/lineas-estrategicas';
+
+    protected const string SCRIPT = 'lineas_estrategicas.js';
+
+    /** Lo que se puede elegir al crear y en los filtros. */
+    public function getDatosIniciales(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/planeacion/lineas-estrategicas/buscar');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'opciones' => ['planes' => $this->repository()->planes(), 'prioridades' => LineaEstrategica::PRIORIDADES]]);
     }
 
-    private function resolverRutaPermiso(): string
+    /** POST los filtros de FiltrosLineas. */
+    public function getBuscar(): void
     {
-        getPermisos();
-        if (isset($_SESSION['opciones_permisos'][self::RUTA_NUEVA])) {
-            return self::RUTA_NUEVA;
-        }
-        return self::RUTA_LEGACY;
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'data' => $this->repository()->buscar(FiltrosLineas::fromInput($_POST))]);
     }
 
-    public function crear()
+    /** POST id: el registro, sus vecinos, lo que se puede elegir y dónde se usa. */
+    public function getDatos(): void
     {
-        if (checkPermiso("w", $this->resolverRutaPermiso())) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
-            ];
-            $data['titulo_pagina'] = "Líneas estratégicas";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Planeacion/lineas_estrategicas.js";
-            $this->view->getView($this, "Parametrizacion/Planeacion/LineasEstrategicas/lineas-estrategicas-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->requireAction('r');
+
+        $id = $this->id();
+        $repository = $this->repository();
+        $registro = $repository->encontrar($id);
+        if ($registro === null) {
+            $this->respond(['status' => false, 'msg' => 'La línea estratégica no existe.']);
         }
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => $registro->toArray(),
+            'vecinos' => $repository->vecinos($id),
+            'opciones' => ['planes' => $repository->planes($registro->planId), 'prioridades' => LineaEstrategica::PRIORIDADES],
+            'fijo' => $repository->motivoPlanFijo($id),
+            'usos' => $repository->planesIndicativos($id),
+        ]]);
     }
 
-    public function ver(string $consecutivo = '')
+    /** POST id (0 para crear) y los campos de LineaEstrategica::fromInput(). */
+    public function guardar(): void
     {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/ver/$consecutivo"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
-            ];
-            $data['titulo_pagina'] = "Líneas estratégicas";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Parametrizacion/Planeacion/lineas_estrategicas.js";
-            $this->view->getView($this, "Parametrizacion/Planeacion/LineasEstrategicas/lineas-estrategicas-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
+        $id = $this->id();
+        $this->requireAction($id > 0 ? 'u' : 'w');
 
-    public function buscar()
-    {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/crear"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
-            ];
-            $data['titulo_pagina'] = "Líneas estratégicas";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Planeacion/lineas_estrategicas.js";
-            $this->view->getView($this, "Parametrizacion/Planeacion/LineasEstrategicas/lineas-estrategicas-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function getDatosIniciales()
-    {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            echo json_encode([
-                "status" => true,
-                "planes" => $this->model->selectPlanesActivos(),
-            ], JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function guardar()
-    {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            if ($_POST) {
-                $arrData = json_decode($_POST['data'] ?? '', true);
-                if (!is_array($arrData)) {
-                    echo json_encode(["status" => false,"msg" => "Los datos enviados no tienen un formato válido."], JSON_UNESCAPED_UNICODE);
-                    die();
-                }
-
-                $arrValid = [
-                    "pdt_id" => $arrData['pdt_id'] ?? '',
-                    "nombre" => trim((string)($arrData['nombre'] ?? '')),
-                    "descripcion" => trim((string)($arrData['descripcion'] ?? '')),
-                    "prioridad" => $arrData['prioridad'] ?? '',
-                    "color" => trim((string)($arrData['color'] ?? '')),
-                ];
-
-                $errores = validator()->validate([
-                    "pdt_id" => "required|numeric;Plan de desarrollo territorial",
-                    "nombre" => "required;Nombre de la línea estratégica",
-                    "descripcion" => "required;Descripción",
-                    "prioridad" => "required|numeric;Nivel de prioridad",
-                    "color" => "required;Color indicativo",
-                ], $arrValid)->getErrors();
-
-                $prioridad = intval($arrValid['prioridad']);
-                if (empty($errores)) {
-                    if ($prioridad < 1 || $prioridad > 5) {
-                        $errores['prioridad'][] = "El nivel de prioridad debe estar entre 1 y 5.";
-                    }
-                    if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $arrValid['color'])) {
-                        $errores['color'][] = "El color indicativo debe tener formato hexadecimal válido (ej. #255290).";
-                    }
-                }
-
-                if (!empty($errores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
-                } else {
-                    $intConsecutivo = intval($arrData['consecutivo'] ?? 0);
-                    $opcion = 0;
-                    $request = 0;
-                    $autorizado = false;
-                    try {
-                        if ($intConsecutivo == 0) {
-                            if (checkPermiso("w")) {
-                                $autorizado = true;
-                                $opcion = 1;
-                                $request = $this->model->insertDatos($arrData);
-                            }
-                        } else {
-                            if (checkPermiso("u")) {
-                                $autorizado = true;
-                                $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo, $arrData);
-                            }
-                        }
-
-                        if (!$autorizado) {
-                            $arrResponse = ["status" => false,"msg" => "No tiene permisos para realizar esta acción."];
-                        } elseif ($request === "pdt_invalido") {
-                            $arrResponse = ["status" => false,"msg" => "El Plan de Desarrollo seleccionado no existe o está inactivo."];
-                        } elseif ($request === "existe") {
-                            $arrResponse = ["status" => false,"msg" => "Ya existe una línea estratégica con ese nombre en el Plan de Desarrollo seleccionado."];
-                        } elseif ($request === "no_existe") {
-                            $arrResponse = ["status" => false,"msg" => "La línea estratégica que intenta editar no existe."];
-                        } elseif ($request > 0 || $request === true) {
-                            if ($opcion == 1) {
-                                HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = ["status" => true,"msg" => "Línea estratégica guardada correctamente.","id" => $request];
-                            } else {
-                                HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = ["status" => true,"msg" => "Línea estratégica actualizada correctamente."];
-                            }
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente nuevamente."];
-                        }
-                    } catch (Exception $e) {
-                        error_log("LineasEstrategicas::guardar error: ".$e->getMessage());
-                        $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la línea estratégica. Intente nuevamente."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $this->store(function () use ($id): array {
+            $datos = LineaEstrategica::fromInput($_POST);
+            if ($id === 0) {
+                return ['msg' => 'Línea estratégica creada.', 'id' => $this->recorder()->crear($datos, $this->audit(), self::TITULO.': crear')];
             }
-        }
-        die();
+            $guardado = $this->recorder()->editar($id, $datos, $this->audit(), self::TITULO.': editar');
+
+            return ['msg' => $guardado ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
     }
 
-    public function getDatos()
+    /** POST id y activo (1 reactiva, 0 inactiva). */
+    public function cambiarEstado(): void
     {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo'] ?? 0);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => max(0, searchConsec("plan_eje_estrategico", "id") - 1)];
-                } else {
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "planes" => $this->model->selectPlanesActivos(intval($request['pdt_id'])),
-                        "consecutivos" => $this->model->selectConsecutivos(),
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $this->requireAction(self::PERMISO_ESTADO);
+
+        $this->store(function (): array {
+            $activar = ($_POST['activo'] ?? '') === '1';
+            if ($activar) {
+                $this->recorder()->reactivar($this->id(), $this->audit(), self::TITULO.': reactivar');
+            } else {
+                $this->recorder()->inactivar($this->id(), $this->audit(), self::TITULO.': inactivar');
             }
-        }
-        die();
+
+            return ['msg' => $activar ? 'Línea estratégica reactivada.' : 'Línea estratégica inactivada.'];
+        });
     }
 
-    public function getBuscar()
+    protected function existe(int $id): bool
     {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            $intPaginas = intval($_POST['paginas'] ?? 25);
-            $intPaginaNow = intval($_POST['pagina'] ?? 1);
-            $strCodigo = strClean($_POST['codigo'] ?? '');
-            $intPdt = intval($_POST['pdt_id'] ?? 0);
-            $strBuscar = strClean($_POST['buscar'] ?? '');
-            $strEstado = strClean($_POST['estado'] ?? 'S');
-
-            $request = $this->model->selectBuscar($intPaginas, $intPaginaNow, $strCodigo, $intPdt, $strBuscar, $strEstado);
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->repository()->encontrar($id) !== null;
     }
 
-    public function eliminar()
+    protected function vecinos(int $id): array
     {
-        if (checkPermiso("d", $this->resolverRutaPermiso())) {
-            if ($_POST) {
-                $intId = intval($_POST['id'] ?? 0);
-                try {
-                    $request = $this->model->deleteDatos($intId);
-                    if ($request === true) {
-                        HelperVarios::auditoria($intId, 'eliminar');
-                        $arrResponse = ["status" => true,"msg" => "Línea estratégica inactivada correctamente."];
-                    } elseif ($request === "en_uso") {
-                        $arrResponse = ["status" => false,"msg" => "No es posible inactivar esta línea estratégica porque está asociada a planes indicativos activos."];
-                    } elseif ($request === "no_existe") {
-                        $arrResponse = ["status" => false,"msg" => "La línea estratégica no existe."];
-                    } elseif ($request === "ya_inactivo") {
-                        $arrResponse = ["status" => false,"msg" => "Esta línea estratégica ya se encuentra inactiva."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido inactivar, intente nuevamente."];
-                    }
-                } catch (Exception $e) {
-                    error_log("LineasEstrategicas::eliminar error: ".$e->getMessage());
-                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al inactivar la línea estratégica. Intente nuevamente."];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        } else {
-            echo json_encode(["status" => false,"msg" => "No tiene permisos para eliminar líneas estratégicas."], JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->repository()->vecinos($id);
+    }
+
+    private function repository(): LineasEstrategicasRepository
+    {
+        return new LineasEstrategicasRepository(Database::connection());
+    }
+
+    private function recorder(): LineasEstrategicasRecorder
+    {
+        return new LineasEstrategicasRecorder(Database::connection(), $this->repository());
     }
 }

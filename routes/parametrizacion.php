@@ -239,19 +239,34 @@ Route::any('parametrizacion/presupuesto/plantillas-contrato', [PlantillasContrat
 /* PLANEACION */
 
 //Periodos de gobierno
-Route::any('parametrizacion/planeacion/periodos-gobierno/buscar', [PeriodosGobiernoController::class, 'buscar']);
-Route::any('parametrizacion/planeacion/periodos-gobierno/crear', [PeriodosGobiernoController::class, 'crear']);
-Route::any('parametrizacion/planeacion/periodos-gobierno/ver/{consecutivo?}', [PeriodosGobiernoController::class, 'ver']);
+Route::get('parametrizacion/planeacion/periodos-gobierno/buscar', [PeriodosGobiernoController::class, 'buscar']);
+Route::get('parametrizacion/planeacion/periodos-gobierno/crear', [PeriodosGobiernoController::class, 'crear']);
+Route::get('parametrizacion/planeacion/periodos-gobierno/ver/{consecutivo?}', [PeriodosGobiernoController::class, 'ver']);
+Route::post('parametrizacion/planeacion/periodos-gobierno/getDatosIniciales', [PeriodosGobiernoController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/planeacion/periodos-gobierno/getBuscar', [PeriodosGobiernoController::class, 'getBuscar']);
+Route::post('parametrizacion/planeacion/periodos-gobierno/getDatos', [PeriodosGobiernoController::class, 'getDatos']);
+Route::post('parametrizacion/planeacion/periodos-gobierno/guardar', [PeriodosGobiernoController::class, 'guardar']);
+Route::post('parametrizacion/planeacion/periodos-gobierno/cambiarEstado', [PeriodosGobiernoController::class, 'cambiarEstado']);
 
 //Plan de desarrollo
-Route::any('parametrizacion/planeacion/plan-desarrollo/buscar', [PlanDesarrolloController::class, 'buscar']);
-Route::any('parametrizacion/planeacion/plan-desarrollo/crear', [PlanDesarrolloController::class, 'crear']);
-Route::any('parametrizacion/planeacion/plan-desarrollo/ver/{consecutivo?}', [PlanDesarrolloController::class, 'ver']);
+Route::get('parametrizacion/planeacion/plan-desarrollo/buscar', [PlanDesarrolloController::class, 'buscar']);
+Route::get('parametrizacion/planeacion/plan-desarrollo/crear', [PlanDesarrolloController::class, 'crear']);
+Route::get('parametrizacion/planeacion/plan-desarrollo/ver/{consecutivo?}', [PlanDesarrolloController::class, 'ver']);
+Route::post('parametrizacion/planeacion/plan-desarrollo/getDatosIniciales', [PlanDesarrolloController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/planeacion/plan-desarrollo/getBuscar', [PlanDesarrolloController::class, 'getBuscar']);
+Route::post('parametrizacion/planeacion/plan-desarrollo/getDatos', [PlanDesarrolloController::class, 'getDatos']);
+Route::post('parametrizacion/planeacion/plan-desarrollo/guardar', [PlanDesarrolloController::class, 'guardar']);
+Route::post('parametrizacion/planeacion/plan-desarrollo/cambiarEstado', [PlanDesarrolloController::class, 'cambiarEstado']);
 
 //Líneas estratégicas
-Route::any('parametrizacion/planeacion/lineas-estrategicas/buscar', [LineasEstrategicasController::class, 'buscar']);
-Route::any('parametrizacion/planeacion/lineas-estrategicas/crear', [LineasEstrategicasController::class, 'crear']);
-Route::any('parametrizacion/planeacion/lineas-estrategicas/ver/{consecutivo?}', [LineasEstrategicasController::class, 'ver']);
+Route::get('parametrizacion/planeacion/lineas-estrategicas/buscar', [LineasEstrategicasController::class, 'buscar']);
+Route::get('parametrizacion/planeacion/lineas-estrategicas/crear', [LineasEstrategicasController::class, 'crear']);
+Route::get('parametrizacion/planeacion/lineas-estrategicas/ver/{consecutivo?}', [LineasEstrategicasController::class, 'ver']);
+Route::post('parametrizacion/planeacion/lineas-estrategicas/getDatosIniciales', [LineasEstrategicasController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/planeacion/lineas-estrategicas/getBuscar', [LineasEstrategicasController::class, 'getBuscar']);
+Route::post('parametrizacion/planeacion/lineas-estrategicas/getDatos', [LineasEstrategicasController::class, 'getDatos']);
+Route::post('parametrizacion/planeacion/lineas-estrategicas/guardar', [LineasEstrategicasController::class, 'guardar']);
+Route::post('parametrizacion/planeacion/lineas-estrategicas/cambiarEstado', [LineasEstrategicasController::class, 'cambiarEstado']);
 
 /* Tesorería */
 Route::any('parametrizacion/tesoreria/parametros', [ParametrosTesoreriaController::class, 'editar']);

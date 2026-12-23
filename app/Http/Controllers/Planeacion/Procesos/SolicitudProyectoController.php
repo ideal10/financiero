@@ -1,322 +1,196 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Planeacion\Procesos;
 
-use App\Http\Controllers\Controller;
-use HelperPaginacion;
-use HelperVarios;
+use App\Database;
+use App\Search\SearchInput;
+use App\Storage\Branding;
+use Modules\Planeacion\BancoProyectos\ProyectosInscritosQuery;
+use Modules\Planeacion\CertificadoProyecto\CupoQuery;
+use Modules\Planeacion\Documentos\Renglon;
+use Modules\Planeacion\Documentos\RenglonesQuery;
+use Modules\Planeacion\SolicitudProyecto\EstadoSolicitud;
+use Modules\Planeacion\SolicitudProyecto\FirmanteSolicitud;
+use Modules\Planeacion\SolicitudProyecto\NuevaSolicitud;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyecto;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoPdf;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoRecorder;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoRepository;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoSearch;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoSpreadsheet;
 
-class SolicitudProyectoController extends Controller
+/**
+ * Planeación > Procesos > Ciclo de proyecto > Solicitud de proyecto: crear,
+ * buscar y ver (docs/es/planeacion/solicitud-proyecto.md).
+ */
+class SolicitudProyectoController extends DocumentoPlaneacionController
 {
+    protected const string RUTA = 'planeacion/procesos/solicitud-proyecto';
+
+    protected const string TITULO = 'Solicitud de proyecto';
+
+    protected const string VISTAS = 'SolicitudProyecto';
+
+    protected const string SCRIPT = 'solicitud_proyecto';
+
     public function __construct()
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         parent::__construct();
         $this->middleware('menu:planeacion/procesos/solicitud-proyecto/buscar');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
-            die();
-        }
     }
 
-    public function crear()
+    public function buscar(): void
     {
-        if (checkPermiso("w", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/buscar"],
-            ];
-            $data['titulo_pagina'] = "Solicitud de proyecto";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
-            $this->view->getView($this, "Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->paginaBuscar(['areas' => $this->repository()->areas(), 'programas' => $this->repository()->programas()]);
     }
 
-    public function ver(string $consecutivo = '')
+    /** Un número que no existe abre la última, como antes. */
+    public function ver(string $consecutivo = ''): void
     {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/solicitud-proyecto/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/ver/$consecutivo"],
-                "atras" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/buscar"],
-                "pdf" => ["mostrar" => true,"evento" => "onclick","funcion" => "mypop=window.open('".URL.'/planeacion/procesos/solicitud-proyecto/pdf/'.$consecutivo."','',''); mypop.focus();"],
-            ];
-            $data['titulo_pagina'] = "Solicitud de proyecto";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = 1;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
-            $this->view->getView($this, "Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->exigirPagina('r');
+        $id = (int) $consecutivo;
+        $solicitud = $this->repository()->documento($id);
+        if ($solicitud === null) {
+            $ultima = $this->repository()->ultima();
+            $this->redirigir($this->base().($ultima > 0 ? '/ver/'.$ultima : '/buscar'));
         }
+        // Una vencida se puede editar: con otra fecha vuelve a tener plazo.
+        $pendiente = $solicitud['estado'] === EstadoSolicitud::Pendiente->value && $solicitud['certificado'] === null;
+        $this->paginaVer((string) $id, $pendiente, $pendiente, ['consecutivo' => $id, 'pendiente' => $pendiente, 'certifica' => (bool) checkPermiso('w', 'planeacion/procesos/certificado-proyecto/buscar')]);
     }
 
-    public function buscar()
+    public function pdf(string $id = ''): void
     {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/solicitud-proyecto/crear"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/solicitud-proyecto/buscar"],
-            ];
-            $data['titulo_pagina'] = "Solicitudes de proyecto";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
-            $this->view->getView($this, "Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->exigirPagina('r');
+        $documento = $this->repository()->documento((int) $id);
+        if ($documento === null) {
+            $this->redirigir($this->base().'/buscar');
         }
-    }
+        $solicitud = SolicitudProyecto::fromRow($documento);
+        // El de Firmas pdf sale en "Hecho por"; la firma es la del área que solicita.
+        $hechoPor = $this->firmantes(SolicitudProyecto::FIRMA, $solicitud->numero, $solicitud->fecha->format('Y-m-d'))[0] ?? null;
 
-    public function pdf(string $id = '')
-    {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $intId = intval($id);
-            $request = $this->model->selectDatos($intId);
-            if (!empty($request)) {
-                $data['titulo_pagina'] = "SOLICITUD DE PROYECTO BPIN";
-                $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
-                $data['nombre_archivo'] = "solicitud_proyecto_bpin_".random_int(0, mt_getrandmax()) * 1000;
-                $data['data'] = $request;
-                $this->view->getView($this, "Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-pdf", $data, true);
-            } else {
-                header("location: ".URL);
-                die();
-            }
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-
-
-    public function guardar()
-    {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            if ($_POST) {
-                $arrData = json_decode($_POST['data'], true);
-                $arrDetalle = $arrData['detalle'];
-                $arrErrores = [];
-                $arrValid = [
-                    "detalle" => $arrData['detalle'],
-                    "fecha_solicitud" => $arrData['fecha_solicitud'],
-                    "solicitante" => $arrData['solicita'],
-                    "objeto" => $arrData['objeto'],
-                ];
-
-                $errores = validator()->validate([
-                    "detalle" => "required|min:1;detalle bpin",
-                    "fecha_solicitud" => "required;fecha solicitud",
-                    "solicitante" => "required",
-                    "objeto" => "required"
-                ], $arrValid)->getErrors();
-
-                $arrData['errores'] = $errores;
-                if (!empty($errores)) {
-                    array_push($arrErrores, $errores);
-                }
-
-                foreach ($arrDetalle as &$det) {
-                    $indicadores = $det['indicadores_seleccionados'];
-                    $errores = validator()->validate(["indicador" => "required|min:1",], ["indicador" => $indicadores])->getErrors();
-                    $det['errores'] = $errores;
-                    if (!empty($errores)) {
-                        array_push($arrErrores, $errores);
-                    }
-
-                    foreach ($indicadores as &$indicador) {
-                        $metas = $indicador['metas_seleccionadas'];
-                        $actividades = $indicador['actividades'];
-                        $errores = validator()->validate(["meta" => "required|min:1","actividades" => "required|min:1"], ["meta" => $metas,"actividades" => $actividades])->getErrors();
-                        $indicador['errores'] = $errores;
-                        if (!empty($errores)) {
-                            array_push($arrErrores, $errores);
-                        }
-
-                        foreach ($metas as &$meta) {
-                            $fuentes = $meta['fuentes_seleccionadas'];
-                            $errores = validator()->validate(["fuente" => "required|min:1",], ["fuente" => $fuentes])->getErrors();
-                            $meta['errores'] = $errores;
-                            if (!empty($errores)) {
-                                array_push($arrErrores, $errores);
-                            }
-
-                            foreach ($fuentes as &$fuente) {
-                                $errores = validator()->validate(["valor" => "required",], ["valor" => $fuente['valor']])->getErrors();
-                                $fuente['errores'] = $errores;
-                                if (!empty($errores)) {
-                                    array_push($arrErrores, $errores);
-                                }
-                            }
-                            $meta['fuentes_seleccionadas'] = $fuentes;
-                        }
-
-                        foreach ($actividades as &$actividad) {
-                            $errores = validator()->validate(["actividad" => "required",], ["actividad" => $actividad['descripcion']])->getErrors();
-                            $actividad['errores'] = $errores;
-                            if (!empty($errores)) {
-                                array_push($arrErrores, $errores);
-                            }
-                        }
-
-                        $indicador['metas_seleccionadas'] = $metas;
-                        $indicador['actividades'] = $actividades;
-                    }
-                    $det['indicadores_seleccionados'] = $indicadores;
-                }
-
-                $arrData['detalle'] = $arrDetalle;
-                if (!empty($arrErrores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrData];
-                } else {
-                    $intConsecutivo = intval($arrData['consecutivo']);
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        if (checkPermiso("w")) {
-                            $opcion = 1;
-                            $request = $this->model->insertDatos($arrData);
-                        }
-                    } else {
-                        if (checkPermiso("u")) {
-                            $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo, $arrData);
-                        }
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            HelperVarios::auditoria($request, 'crear');
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                        } else {
-                            HelperVarios::auditoria($intConsecutivo, 'editar');
-                            $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false,"msg" => "Este código bpin ya se encuentra inscrito."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
+        (new SolicitudProyectoPdf(
+            $this->entidad(),
+            $solicitud,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $hechoPor->name ?? '',
+            'assets/img/anulado.png',
+            (new FirmanteSolicitud(Database::connection()))->delArea($solicitud->areaId),
+        ))->render()->Output('solicitud_proyecto_'.$solicitud->numero.'.pdf', 'I');
         die();
     }
 
-    public function getDatos()
+    public function getDatosIniciales(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_solicitud_proyectos_cab ", "id") - 1];
-                } else {
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "consecutivos" => getConsecutivos("plan_solicitud_proyectos_cab", "id"),
-                        "areas" => getAreasPlaneacion(),
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->exigir('r');
+        $this->responder(['status' => true, 'areas' => $this->repository()->areas()]);
     }
 
-    public function getBuscar()
+    /** POST consecutivo: la solicitud, sus vecinas y, si está pendiente, lo que sus proyectos tienen por pedir. */
+    public function getDatos(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $intCodigo = strClean($_POST['codigo']);
-            $strBuscar = strClean($_POST['buscar']);
-            $intBpin = intval($_POST['bpin']);
-            $strIndicador = strClean($_POST['indicador']);
-            $strMeta = strClean($_POST['meta']);
-            $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-            $strSector = strClean($_POST['sector']);
-            $strPrograma = strClean($_POST['programa']);
-
-            if ($strTipoBusqueda == "banco_proyectos") {
-                $request = HelperPaginacion::bancoProyectos($intPaginas, $intPaginaNow, $strSector, $strPrograma, $strBuscar);
-            } elseif ($strTipoBusqueda == "indicadores") {
-                $request = HelperPaginacion::bancoProyectoIndicadores($intBpin, $intPaginas, $intPaginaNow, $strBuscar);
-            } elseif ($strTipoBusqueda == "metas") {
-                $request = HelperPaginacion::bancoProyectoMetas($intBpin, $strIndicador, $intPaginas, $intPaginaNow, $strBuscar);
-            } elseif ($strTipoBusqueda == "fuentes") {
-                $request = HelperPaginacion::bancoProyectoFuentes($intBpin, $strIndicador, $strMeta, $intPaginas, $intPaginaNow, $strBuscar);
-            } else {
-                $request = $this->model->selectBuscar([
-                    "fecha_inicial" => strClean($_POST["fecha_inicial"]),
-                    "fecha_final" => strClean($_POST["fecha_final"]),
-                    "paginas" => $intPaginas,
-                    "pagina" => $intPaginaNow,
-                    "codigo" => $intCodigo,
-                    "buscar" => $strBuscar,
-                    "sector" => $strSector,
-                    "programa" => $strPrograma
-                ]);
-            }
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
+        $this->exigir('r');
+        $repository = $this->repository();
+        $solicitud = $repository->documento((int) $this->texto('consecutivo'));
+        if ($solicitud === null) {
+            $this->responder(['status' => false, 'msg' => 'La solicitud no existe.']);
         }
-        die();
+        $proyectos = [];
+        foreach ($solicitud['detalle'] as $proyecto) {
+            $proyectos[$proyecto['id']] = $solicitud['estado'] === EstadoSolicitud::Pendiente->value ? $this->recursos($proyecto['id'], substr((string) $solicitud['fecha_solicitud'], 0, 4)) : [];
+        }
+        $solicitud['renglones'] = array_map(static fn (Renglon $renglon): array => $renglon->toArray(), $solicitud['renglones']);
+
+        $this->responder(['status' => true, 'data' => $solicitud, 'recursos' => (object) $proyectos, 'consecutivos' => $repository->consecutivos(), 'areas' => $repository->areas((int) $solicitud['solicita'])]);
     }
 
-    public function getDatosIniciales()
+    /** POST texto, fecha y pagina: los proyectos inscritos con recursos en el año de la fecha. */
+    public function getProyectos(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $arrResponse = [
-                "areas" => getAreasPlaneacion(),
-                "sectores" => getSectoresBancoProyectos(),
-                "programas" => getProgramasBancoProyectos(),
-            ];
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $this->exigir('r');
+        $this->responderPagina((new ProyectosInscritosQuery(Database::connection()))->buscar($this->texto('texto'), substr($this->texto('fecha'), 0, 4), max(1, (int) $this->texto('pagina')), SearchInput::PER_PAGE));
     }
 
-    public function changeEstado()
+    /** POST proyecto y fecha: lo que el proyecto tiene en el banco ese año y lo que queda por certificar. */
+    public function getRecursos(): void
     {
-        if (checkPermiso("d", "planeacion/procesos/solicitud-proyecto/buscar")) {
-            $intId = intval($_POST['id']);
-            $request = $this->model->selectDatos($intId);
-            if (empty($request)) {
-                $arrResponse = ["status" => false,"msg" => "El código que intenta eliminar no existe."];
-            } else {
-                $request = $this->model->deleteDatos($intId);
-                if ($request != 1) {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido anular, intente de nuevo."];
-                } else {
-                    HelperVarios::auditoria($intId, 'anular');
-                    $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
-                }
+        $this->exigir('r');
+        $this->responder(['status' => true, 'data' => $this->recursos((int) $this->texto('proyecto'), substr($this->texto('fecha'), 0, 4))]);
+    }
+
+    /** POST data: los campos de NuevaSolicitud::fromInput() y consecutivo, 0 para crear. */
+    public function guardar(): void
+    {
+        $datos = $this->datos();
+        $id = (int) ($datos['consecutivo'] ?? 0);
+        $this->exigir($id > 0 ? 'u' : 'w');
+        $this->escribir(function () use ($datos, $id): array {
+            $solicitud = NuevaSolicitud::fromInput($datos);
+            if ($id > 0) {
+                $this->recorder()->actualizar($id, $solicitud, $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+
+                return ['msg' => "La solicitud {$id} se actualizó.", 'id' => $id];
             }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+            $nueva = $this->recorder()->crear($solicitud, $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+
+            return ['msg' => "Se creó la solicitud {$nueva}.", 'id' => $nueva];
+        });
+    }
+
+    /** POST consecutivo. */
+    public function anular(): void
+    {
+        $this->exigir('d');
+        $id = (int) $this->texto('consecutivo');
+        $this->escribir(function () use ($id): array {
+            $this->recorder()->anular($id, $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+
+            return ['msg' => "La solicitud {$id} se anuló."];
+        });
+    }
+
+    /** POST los filtros de SolicitudProyectoSearch: una página. */
+    public function getBusqueda(): void
+    {
+        $this->exigir('r');
+        $search = SolicitudProyectoSearch::fromInput($_POST);
+        $this->responderPagina($this->repository()->search($search), $search->perPage, ['estados' => $this->repository()->statusTotals($search)]);
+    }
+
+    /** POST los filtros de la última búsqueda: todas las encontradas. */
+    public function excel(): void
+    {
+        $this->exigirPagina('r');
+        $search = SolicitudProyectoSearch::fromInput(['por_pagina' => ''] + $_POST);
+        $this->descargar(
+            (new SolicitudProyectoSpreadsheet($this->entidad(), $search, $this->repository()->search($search)['rows'], $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(),
+            SolicitudProyectoSpreadsheet::FILE_NAME,
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function recursos(int $proyecto, string $vigencia): array
+    {
+        $renglones = (new RenglonesQuery(Database::connection()))->delBanco($proyecto, $vigencia);
+        $cupos = (new CupoQuery(Database::connection()))->deRenglones($renglones, $vigencia);
+
+        return array_map(static fn (Renglon $renglon): array => ['disponible' => $cupos[$renglon->llave()]->disponible()] + $renglon->toArray(), $renglones);
+    }
+
+    private function repository(): SolicitudProyectoRepository
+    {
+        return new SolicitudProyectoRepository(Database::connection(), $this->ahora('Y-m-d'));
+    }
+
+    private function recorder(): SolicitudProyectoRecorder
+    {
+        return new SolicitudProyectoRecorder(Database::connection());
     }
 }

@@ -52440,37 +52440,6 @@ return array (
     array (
       'outcome' => 'home',
     ),
-    'Planeacion/Procesos/CertificadoProyecto/moverInfo' => 
-    array (
-      'outcome' => 'controller',
-      'file' => 'Controladores/Planeacion/Procesos/CertificadoProyecto.php',
-      'method' => 'moverInfo',
-      'params' => '',
-      'permission_route' => 'planeacion/procesos/certificadoproyecto/moverinfo//',
-      'permisos' => NULL,
-    ),
-    'Planeacion/Procesos/CertificadoProyecto/moverInfo/7' => 
-    array (
-      'outcome' => 'controller',
-      'file' => 'Controladores/Planeacion/Procesos/CertificadoProyecto.php',
-      'method' => 'moverInfo',
-      'params' => '7',
-      'permission_route' => 'planeacion/procesos/certificadoproyecto/moverinfo/7//',
-      'permisos' => NULL,
-    ),
-    'Planeacion/Procesos/CertificadoProyecto/moverInfo/7/X-y' => 
-    array (
-      'outcome' => 'controller',
-      'file' => 'Controladores/Planeacion/Procesos/CertificadoProyecto.php',
-      'method' => 'moverInfo',
-      'params' => '7,X-y',
-      'permission_route' => 'planeacion/procesos/certificadoproyecto/moverinfo/7/x-y//',
-      'permisos' => NULL,
-    ),
-    'planeacion/procesos/certificadoproyecto/moverInfo' => 
-    array (
-      'outcome' => 'home',
-    ),
     'Planeacion/Procesos/CertificadoProyecto/noExiste' => 
     array (
       'outcome' => 'error3',

@@ -90,7 +90,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 
 - [x] `plan-acradicacionexcel.php`
 - [x] `planeacion/paa/controllers/carguePaa_controller.php` (deleted: replaced by `modules/Almacen/Adquisiciones/`)
-- [x] `planeacion/planDesarrollo/controllers/cargueIndicadores_controller.php`
+- [x] `planeacion/planDesarrollo/controllers/cargueIndicadores_controller.php` (deleted: unused)
 - [x] `planeacion/planDesarrollo/controllers/cargueIsgr_controller.php`
 - [x] `planeacion/planDesarrollo/controllers/cargueProductos_controller.php`
 - [x] `planeacion/planIndicativo/controllers/cargueIndicativo_controller.php`
@@ -104,7 +104,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `plan-indicativoExcel.php`
 - [x] `plan-isgrExcel.php`
 - [x] `plan-plancomprasexcel.php`
-- [x] `plan-plantillaIndicadoresExcel.php`
+- [x] `plan-plantillaIndicadoresExcel.php` (deleted: unused)
 - [x] `plan-plurianualExcel.php`
 - [x] `plan-pqesbuscarexcel.php`
 - [x] `plan-solicitudCdpExcel.php`

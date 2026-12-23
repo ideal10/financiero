@@ -37,7 +37,7 @@
             $intResponsable = intval($this->arrData['responsable']);
 
             $sql = "SELECT id FROM plan_banco_proyectos
-                    WHERE pdt_id = ? AND bpin = ? AND seccion = ? AND dependencia = ?";
+                    WHERE pdt_id = ? AND bpin = ? AND seccion = ? AND dependencia = ? AND estado = 'S'";
             $existe = $this->select_all($sql, [$intPlan, $strBpin, $strSeccion, $strDependencia]);
 
             if(!empty($existe)){
@@ -137,7 +137,7 @@
             $intResponsable = intval($this->arrData['responsable']);
 
             $sql = "SELECT id FROM plan_banco_proyectos
-                    WHERE pdt_id = ? AND bpin = ? AND id != ? AND seccion = ? AND dependencia = ?";
+                    WHERE pdt_id = ? AND bpin = ? AND id != ? AND seccion = ? AND dependencia = ? AND estado = 'S'";
             $existe = $this->select($sql, [$intPlan, $strBpin, $this->intConsecutivo, $strSeccion, $strDependencia]);
 
             if(!empty($existe)){

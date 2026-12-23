@@ -2,7 +2,9 @@ import Button from "../../Components/button.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../Components/multiselect/multiselect.js";
 import { formatNumber } from "../../utils/generales.js";
+import { formularioPlaneacion } from "./formulario_comun.js";
 const app = {
+    mixins:[formularioPlaneacion],
     components:{
         "app-button":Button,
         "multiselect":Multiselect,
@@ -65,15 +67,31 @@ const app = {
     },
     methods: {
 
+        /** Abre un buscador sin el texto que quedó del anterior. */
+        abrirCatalogo:function(tipo,modal){
+            this.strBuscar = "";
+            this.arrData = [];
+            this[modal] = true;
+            this.getSearch(1,tipo);
+        },
+
+        /** Al centavo: las sumas llegan con decimales de más. */
+        dinero:function(valor){
+            return formatNumber(Math.round((Number(valor) || 0) * 100) / 100);
+        },
+
         save:async function(){
             if (this.intConsecutivo > 0 && this.strEstado !== "S") {
                 Swal.fire("Atención!","No es posible modificar una inscripción anulada o con certificados expedidos.","warning");
                 return false;
             }
+            if(!this.estaCompleto()){
+                return false;
+            }
             const vueObj = this;
             Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
+                title:"¿Está seguro de guardar?",
+                text:this.pendiente,
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -94,10 +112,12 @@ const app = {
                         vueObj.isLoading = false;
 
                         if(objData.status){
+                            vueObj.errores = [];
+                            vueObj.marcarGuardado();
                             Swal.fire("Guardado",objData.msg,"success");
                             if(objData.id && vueObj.intConsecutivo == 0){
                                 setTimeout(function(){
-                                    window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
+                                    vueObj.permitirSalida();window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
                                 },1500);
                             }
                         }else{
@@ -120,6 +140,7 @@ const app = {
             const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getDatosIniciales");
             const objData = await response.json();
             this.arrSectores = objData.sectores;
+            this.marcarGuardado();
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -147,6 +168,7 @@ const app = {
                 const objData = await response.json();
                 this.isLoading = false;
                 this.arrData = objData.data;
+                this.isCargado = true;
                 this.intInicioPagina  = objData.start_page;
                 this.intTotalBotones = objData.limit_page;
                 this.intTotalPaginas = objData.total_pages;
@@ -175,42 +197,18 @@ const app = {
                 this.strFecha = this.objProyecto.fecha;
                 this.intConsecutivo = this.objProyecto.id_certificado;
                 this.arrConsecutivos =  objData.consecutivos;
+                this.marcarGuardado();
             }else{
                 window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.consecutivo;
             }
         },
 
         changeStatus:function(id){
-            const vueObject = this;
-            Swal.fire({
-                title:"¿Estás seguro de anular?",
-                text:"Tendrás que volverlo a hacer...",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("id",id);
-                    try {
-                        const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/changeEstado",{method:"POST",body:formData});
-                        const objData = await response.json();
-                        if(objData.status){
-                            vueObject.getSearch();
-                            Swal.fire(objData.msg,"","success");
-                        }else{
-                            Swal.fire("Error",objData.msg,"error");
-                        }
-                    } catch (error) {
-                        Swal.fire("Error","Ocurrió un error al comunicarse con el servidor. Intente nuevamente.","error");
-                    }
-                }else{
-                    vueObject.getSearch();
-                }
-            });
+            this.anularRegistro("InscripcionProyecto",id,"¿Está seguro de anular la inscripción?","El proyecto queda sin inscribir y no se puede reactivar: habrá que inscribirlo de nuevo.");
+        },
+
+        imprimir:function(id){
+            window.open(base_url+"/planeacion/procesos/inscripcion-proyecto/pdf/"+id,"_blank");
         },
 
         getBotones:function(){
@@ -261,6 +259,7 @@ const app = {
         },
 
         formatCodigo:function(codigo, patron, separador = ".") {
+            codigo = String(codigo ?? "");
             let posicion = 0;
             let resultado = [];
 
@@ -273,6 +272,16 @@ const app = {
         }
     },
     computed:{
+        formulario:function(){
+            return [this.strFecha,this.objProyecto.id ?? ""];
+        },
+        pendiente:() => "",
+        requisitos:function(){
+            return [
+                {nombre:"Fecha de inscripción",listo:!!this.strFecha},
+                {nombre:"Proyecto del banco",listo:!!this.objProyecto.bpin},
+            ];
+        },
         valorProyecto:function() {
             let format =this.formatMoney(0);
             if(this.objProyecto.valor){

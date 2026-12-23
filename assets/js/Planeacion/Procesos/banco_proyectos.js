@@ -1,8 +1,11 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../Components/multiselect/multiselect.js";
-import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
+import { formatNumber } from "../../utils/generales.js";
+import { formularioPlaneacion } from "./formulario_comun.js";
+import { enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 const app = {
+    mixins:[formularioPlaneacion],
     components:{
         "app-button":Button,
         "multiselect":Multiselect,
@@ -94,10 +97,13 @@ const app = {
     methods: {
 
         save:async function(){
+            if(!this.estaCompleto()){
+                return false;
+            }
             const vueObj = this;
             Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
+                title:"¿Está seguro de guardar?",
+                text:this.pendiente,
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -148,10 +154,12 @@ const app = {
                         vueObj.isLoading = false;
 
                         if(objData.status){
+                            vueObj.errores = [];
+                            vueObj.marcarGuardado();
                             Swal.fire("Guardado",objData.msg,"success");
                             if(objData.id && vueObj.intConsecutivo == 0){
                                 setTimeout(function(){
-                                    window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
+                                    vueObj.permitirSalida();window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
                                 },1500);
                             }
                         }else{
@@ -176,6 +184,10 @@ const app = {
             this.arrPlanes = objData.planes || [];
             this.arrSecciones = objData.secciones;
             this.arrAreas = objData.areas;
+            if(this.arrPlanes.length === 1){
+                this.intPlan = this.arrPlanes[0].id;
+            }
+            this.marcarGuardado();
         },
 
         changePlan:function(){
@@ -187,7 +199,7 @@ const app = {
         },
 
         changeSeccion:async function(){
-            this.arrDependencias = [];
+            this.arrDependencias = null; // mientras llegan
             if(this.intSeccion != ""){
                 const formData = new FormData();
                 const fechaBase = (this.intConsecutivo != "" && this.strFechaActualizacion && this.strFechaActualizacion !== "0000-00-00")
@@ -286,6 +298,7 @@ const app = {
                 const objData = await response.json();
                 this.isLoading = false;
                 this.arrData = objData.data;
+                this.isCargado = true;
                 this.intInicioPagina  = objData.start_page;
                 this.intTotalBotones = objData.limit_page;
                 this.intTotalPaginas = objData.total_pages;
@@ -347,6 +360,10 @@ const app = {
                     codigo_subprograma:data.subprograma,
                     nombre_subprograma:data.nombre_subprograma
                 };
+                this.prepararValores();
+                const conRecursos = this.arrIndicadores.filter(e => this.totalIndicador(e) > 0);
+                this.arrAbiertos = (conRecursos.length > 0 ? conRecursos : this.arrIndicadores).slice(0,1).map(e => e.codigo);
+                this.marcarGuardado();
             }else{
                 window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.consecutivo;
             }
@@ -371,6 +388,8 @@ const app = {
                 const objData = await response.json();
                 this.arrIndicadores = objData.indicadores;
                 this.arrCuatrenio = objData.cuatrenio;
+                this.prepararValores();
+                this.arrAbiertos = this.arrIndicadores.slice(0,1).map(e => e.codigo);
                 this.arrRubros = [];
                 
             }else if(type=="fuente"){
@@ -414,6 +433,10 @@ const app = {
                 
                 this.isModalFuente = false;
             }
+        },
+
+        changeStatus:function(id){
+            this.anularRegistro("BancoProyectos",id,"¿Está seguro de anular el proyecto?","No se puede reactivar: habrá que crearlo de nuevo.");
         },
 
         view:function(id){
@@ -539,6 +562,7 @@ const app = {
         },
 
         formatCodigo:function(codigo, patron, separador = ".") {
+            codigo = String(codigo ?? "");
             let posicion = 0;
             let resultado = [];
 
@@ -550,13 +574,100 @@ const app = {
             return resultado.join(separador);
         },
 
-        formatInputNumber(data,conFormato, sinFormato) {
-            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
-            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+        /** El valor con comas de miles mientras se escribe; el número va en valor. */
+        escribirValor:function(fuente,evento){
+            fuente.valor_formato = enMiles(evento);
+            fuente.valor = parseNumber(fuente.valor_formato);
             this.setRubros();
+        },
+
+        /** Los valores que llegan del servidor, con el formato en que se escriben. */
+        prepararValores:function(){
+            const formato = valor => Number(valor) > 0 ? Number(valor).toLocaleString("en-US",{maximumFractionDigits:2}) : "";
+            this.arrIndicadores.forEach(indicador => indicador.metas.forEach(meta => {
+                [meta.fuente,...meta.fuentes].forEach(fuente => { fuente.valor_formato = formato(fuente.valor); });
+            }));
+        },
+
+        totalIndicador:function(indicador){
+            return indicador.metas.reduce((total,meta) => total + (Number(meta.valor_total) || 0),0);
+        },
+
+        /** Al centavo: las sumas llegan con decimales de más. */
+        dinero:function(valor){
+            return formatNumber(Math.round((Number(valor) || 0) * 100) / 100);
+        },
+
+        /** Abre un buscador sin el texto que quedó del anterior. */
+        abrirCatalogo:function(tipo,modal){
+            this.strBuscar = "";
+            this.arrData = [];
+            this[modal] = true;
+            this.getSearch(1,tipo);
+        },
+
+        abrirFuentes:function(indicador,meta,fuente = -1){
+            this.intIndex = indicador;
+            this.intIndexMeta = meta;
+            this.intIndexFuente = fuente;
+            this.abrirCatalogo("fuentes","isModalFuente");
         },
     },
     computed:{
+        formulario:function(){
+            return [String(this.intPlan),this.objSector.codigo,this.objPrograma.codigo,this.strBpin,this.strObjeto,this.strFechaRegistro,
+                String(this.intSeccion),String(this.intDependencia),String(this.intResponsable),this.strEstadoProyecto,
+                this.arrIndicadores.map(e => [e.codigo,e.actividad,e.actividades.map(a => a.descripcion),
+                    e.metas.map(m => m.fuentes.map(f => [f.codigo,f.medio_pago,String(f.vigencia),Number(f.valor)]))])];
+        },
+        requisitos:function(){
+            return [
+                {nombre:"Nombre del proyecto",listo:this.strObjeto.trim() != ""},
+                {nombre:"Código BPIN de 13 caracteres o más",listo:this.strBpin.trim().length >= 13},
+                {nombre:"Responsable",listo:!!this.intResponsable},
+                {nombre:"Plan, sector y programa",listo:!!this.intPlan && !!this.objSector.codigo && !!this.objPrograma.codigo},
+                {nombre:"Sección y dependencia",listo:!!this.intSeccion && !!this.intDependencia},
+                {nombre:"Estado del proyecto",listo:this.strEstadoProyecto != ""},
+                {nombre:"Al menos una fuente en una meta",listo:this.arrRubros.length > 0},
+            ];
+        },
+        /** Lo escrito en las líneas de agregar que no está en la lista. */
+        pendiente:function(){
+            const textos = [];
+            this.arrIndicadores.forEach(indicador => {
+                if(indicador.actividad.trim() != ""){
+                    textos.push(`la actividad «${indicador.actividad}»`);
+                }
+                indicador.metas.forEach(meta => {
+                    const agregada = meta.fuentes.some(e => e.codigo == meta.fuente.codigo && e.medio_pago == meta.fuente.medio_pago && e.vigencia == meta.vigencia);
+                    if(meta.fuente.codigo != "" && !agregada){
+                        textos.push(`la fuente ${meta.fuente.codigo} de la meta ${meta.codigo}`);
+                    }
+                });
+            });
+            return textos.length > 0 ? `No ha agregado y no se guardará: ${textos.join(", ")}.` : "";
+        },
+        nombrePlan:function(){
+            const plan = this.arrPlanes.find(e => e.id == this.intPlan);
+            return plan ? plan.nombre+" ("+plan.periodo+")" : "";
+        },
+        /** El año del que salen las dependencias: el de la última actualización o el del registro. */
+        intVigenciaDependencias:function(){
+            const fecha = this.intConsecutivo != "" && this.strFechaActualizacion && this.strFechaActualizacion !== "0000-00-00" ? this.strFechaActualizacion : this.strFechaRegistro;
+            return (fecha || "").split("-")[0];
+        },
+        /** Por qué la dependencia no aparece en la lista; "" si está bien. */
+        avisoDependencia:function(){
+            if(!this.intSeccion || this.arrDependencias === null){
+                return "";
+            }
+            if(this.arrDependencias.length === 0){
+                return `La sección ${this.intSeccion} no tiene dependencias en ${this.intVigenciaDependencias}. Créelas en Parametrización > Presupuesto > Dependencias.`;
+            }
+            return this.intDependencia && !this.arrDependencias.some(e => e.codigo == this.intDependencia)
+                ? `La dependencia guardada (${this.intDependencia}) no existe en la sección ${this.intSeccion} para ${this.intVigenciaDependencias}. Elija otra o créela para ese año.`
+                : "";
+        },
         totalValor:function(){
             let total = 0;
             this.arrRubros.forEach(e => {
@@ -568,5 +679,4 @@ const app = {
 };
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
-App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
 App.mount("#myapp");

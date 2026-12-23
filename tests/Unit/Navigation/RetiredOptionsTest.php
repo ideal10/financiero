@@ -140,6 +140,76 @@ final class RetiredOptionsTest extends TestCase
         $this->assertSame('opciones.legacy.377|1, opciones.legacy.378|0', $this->value($con, "SELECT GROUP_CONCAT(CONCAT_WS('|', llave, estado) ORDER BY id_opcion SEPARATOR ', ') FROM opciones"));
     }
 
+    public function test_deleting_removes_the_option_with_its_grants_and_favorites(): void
+    {
+        $con = $this->menu();
+        $con->query('CREATE TABLE opcion_menu (id int NOT NULL AUTO_INCREMENT PRIMARY KEY, id_opcion int NOT NULL)');
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Fuentes DANE', 'plan-buscaFuentesPpi', 1, 1, 'opciones.legacy.460'),
+            (2, 'Fuentes PPI', 'plan-buscaFuentesPpi.php', 1, 1, ''),
+            (3, 'Otra', 'plan-otra', 1, 1, NULL)");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id) VALUES (7, 1, '', 0), (7, 2, '', 0), (7, 3, '', 0)");
+        $con->query('INSERT INTO opciones_favoritas (id_usuario, id_opcion) VALUES (5, 1), (5, 3)');
+        $con->query('INSERT INTO opcion_menu (id_opcion) VALUES (2), (3)');
+        $retired = new RetiredOptions($this->legacyConnection($con));
+        $options = [['llave' => 'opciones.legacy.460'], ['path' => 'plan-buscaFuentesPpi']];
+
+        $this->assertSame(2, $retired->delete($options));
+        $this->assertSame(0, $retired->delete($options));
+        foreach (['opciones', 'rol_priv', 'opciones_favoritas', 'opcion_menu'] as $table) {
+            $this->assertSame('3', $this->value($con, "SELECT GROUP_CONCAT(id_opcion) FROM $table"), $table);
+        }
+    }
+
+    /** The kept option still has the old path until the sync runs. */
+    public function test_deleting_by_path_moves_the_grants_and_spares_the_keyed_option(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Periodos de gobierno', 'para-buscaPeriodoGobiernos', 1, 1, 'opciones.legacy.458'),
+            (2, 'Periodos de gobierno', 'para-buscaPeriodoGobiernos', 1, 1, ''),
+            (3, 'Periodos', 'para-buscaPeriodoGobiernos.php', 0, 1, '')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES (7, 1, '', 0, 1, 0, 0, 0), (7, 2, '', 0, 1, 1, 0, 0), (8, 2, '', 0, 1, 0, 0, 0), (9, 3, '', 0, 1, 1, 1, 1)");
+
+        $deleted = (new RetiredOptions($this->legacyConnection($con)))->delete([['path' => 'para-buscaPeriodoGobiernos', 'replacement' => 'opciones.legacy.458']]);
+
+        $this->assertSame(2, $deleted);
+        $this->assertSame('1', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM opciones'));
+        // A hidden option gave no access: its grants are not carried over.
+        $this->assertSame('1|7|1|1, 1|8|1|0', $this->value($con, "SELECT GROUP_CONCAT(CONCAT_WS('|', id_opcion, id_rol, r, w) ORDER BY id_rol SEPARATOR ', ') FROM rol_priv"));
+    }
+
+    public function test_deleting_leaves_the_row_when_the_replacing_option_is_missing(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES (2, 'Periodos', 'para-buscaPeriodoGobiernos', 1, 1, '')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id) VALUES (7, 2, '', 0)");
+
+        $this->assertSame(0, (new RetiredOptions($this->legacyConnection($con)))->delete([['path' => 'para-buscaPeriodoGobiernos', 'replacement' => 'opciones.legacy.458']]));
+        $this->assertSame('1|1', $this->value($con, "SELECT CONCAT_WS('|', (SELECT COUNT(*) FROM opciones), (SELECT COUNT(*) FROM rol_priv))"));
+    }
+
+    /**
+     * Las opciones de planeación eliminadas: Variables.php ya no las declara
+     * (el inicio de sesión las crearía otra vez), las que las reemplazan sí,
+     * y sus páginas se borraron.
+     */
+    public function test_the_unused_planeacion_options_are_deleted(): void
+    {
+        $menu = (string) file_get_contents(__DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php');
+        $source = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_23_000110_delete_unused_planeacion_options.php');
+        preg_match_all("/'(llave|path|replacement)' => '([^']+)'/", $source, $matches, PREG_SET_ORDER);
+
+        $this->assertCount(12, $matches);
+        foreach ($matches as [, $kind, $value]) {
+            match ($kind) {
+                'llave' => $this->assertStringNotContainsString("\"$value\"", $menu),
+                'replacement' => $this->assertStringContainsString("\"$value\"", $menu),
+                default => $this->assertFileDoesNotExist(__DIR__ . "/../../../$value.php"),
+            };
+        }
+    }
+
     /** Presupuesto > Reportes > Graficos tiene una sola opción visible: el tablero presupuestal. */
     public function test_graficos_has_only_the_budget_dashboard(): void
     {

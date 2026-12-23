@@ -126,6 +126,8 @@
             $this->intConsecutivo = intval($intConsecutivo);
             $sql = "SELECT cab.*,
             CONCAT(cab.programa, pro.codigo_subprograma) AS subprograma,
+            pro.nombre AS nombre_programa,
+            (SELECT se.nombre FROM ccpetsectores se WHERE se.codigo = cab.sector LIMIT 1) AS nombre_sector,
             pg.vigencia_inicial,
             pg.vigencia_final
             FROM plan_indicativo_cab cab

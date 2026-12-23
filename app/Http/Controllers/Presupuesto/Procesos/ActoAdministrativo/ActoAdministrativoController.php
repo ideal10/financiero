@@ -36,10 +36,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Presupuesto > Actos administrativos: crea un acto con su documento, busca
  * los actos y los exporta a Excel y PDF, y muestra uno para editarlo,
- * anularlo e imprimirlo. Reemplaza las pantallas de Presupuesto de
- * App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController,
- * que sigue atendiendo los actos de Planeación (plan_acuerdos). La lógica
- * está en Modules\Presupuesto\ActoAdministrativo (ver
+ * anularlo e imprimirlo. Los actos de Planeación (plan_acuerdos) tienen su
+ * propio controlador. La lógica está en Modules\Presupuesto\ActoAdministrativo (ver
  * docs/es/presupuesto/acto-administrativo.md).
  */
 class ActoAdministrativoController extends Controller

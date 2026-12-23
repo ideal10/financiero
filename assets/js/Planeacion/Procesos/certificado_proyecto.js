@@ -1,294 +1,157 @@
-import Button from "../../Components/button.js";
-import { formatNumber,cleanFormatNumber,formatCode } from "../../utils/generales.js";
-const app = {
-    components:{
-        "app-button":Button,
-    },
+/**
+ * Planeación > Certificado de proyecto: Crear y Ver
+ * (docs/es/planeacion/certificado-proyecto.md). Los recursos son los de la
+ * solicitud; al expedir se escribe la cantidad de cada meta y después solo
+ * cambian la fecha y el objeto.
+ */
+import { ymd } from "../../utils/buscador.js";
+import { enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { cicloComun } from "./ciclo_comun.js";
+
+const urlBase = base_url + "/planeacion/procesos/certificado-proyecto/";
+
+Vue.createApp({
+    mixins: [cicloComun(urlBase)],
     data() {
         return {
-            //Otros
-            isLoading:false,
-
-            //Modales
-            isModalProyectos:false,
-            isModalSolicitudes:false,
-            isModalIndicadores:false,
-            isModalMetas:false,
-            isModalFuentes:false,
-
-            //Paginación
-            intPagina:1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            intTotalResultados:0,
-            selectPorPagina:25,
-            arrBotones:[],
-            arrData:[],
-
-            //Filtros
-            strBuscar:"",
-            strCodigo:"",
-            strDescripcion:"",
-            strSector:"",
-            strPrograma:"",
-            strTipoBusqueda:"",
-            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            strFechaFinal:new Date().toISOString().split("T")[0],
-            arrSectores:[],
-            arrProgramas:[],
-
-            //Variables
-            intConsecutivo:"",
-            intValor:0,
-            intSolicita:"",
-            strEstado:"S",
-            strObjeto:"",
-            errores:[],
-            arrConsecutivos:[],
-            arrDetalle:[],
-            arrIndicadores:[],
-            arrMetas:[],
-            arrFuentes:[],
-            arrProyectos:[],
-            objSolicitud:{codigo:"",fecha_solicitud:"",fecha_vencimiento:"",detalle:[],total:0},
-            strFecha:new Date().toISOString().split("T")[0],
-            currentController:null
-            
+            strFecha: ymd(new Date()),
+            strVigencia: "",
+            strNombreEstado: "",
+            strObjeto: "",
+            objSolicitud: null,
         };
     },
-    async mounted(){
-        const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getEdit();
-        }else if(intPageVal == 3){
-            await this.getDatosIniciales();
-            await this.getSearch();
+    computed: {
+        isNuevo() {
+            return this.intConsecutivo === 0;
+        },
+        metas() {
+            return (this.objSolicitud?.detalle ?? []).flatMap((proyecto) => proyecto.indicadores_seleccionados.flatMap((indicador) => indicador.metas_seleccionadas));
+        },
+        formulario() {
+            const datos = { solicitud: this.objSolicitud?.id ?? 0, fecha: this.strFecha, objeto: this.strObjeto.trim() };
+            return this.isNuevo ? { ...datos, cantidades: Object.fromEntries(this.metas.map((meta) => [meta.llave, parseNumber(meta.cantidad)])) } : datos;
+        },
+        /** Las fuentes a las que no les alcanza el presupuesto que queda. */
+        sinCupo() {
+            return this.metas.flatMap((meta) => meta.fuentes_seleccionadas).filter((fuente) => fuente.alcanza === false);
+        },
+        fechaMinima() {
+            return this.objSolicitud?.fecha_solicitud ?? "";
+        },
+        fechaMaxima() {
+            const fin = this.fechaMinima.slice(0, 4) + "-12-31";
+            return this.objSolicitud && this.objSolicitud.fecha_vencimiento < fin ? this.objSolicitud.fecha_vencimiento : fin;
+        },
+        requisitos() {
+            const requisitos = [
+                { nombre: "Solicitud de proyecto", listo: this.objSolicitud !== null },
+                { nombre: "Fecha", listo: this.strFecha !== "" },
+                { nombre: "Objeto", listo: this.strObjeto.trim() !== "" },
+            ];
+            if (this.isNuevo) {
+                requisitos[1] = {
+                    nombre: this.objSolicitud ? `Fecha entre ${this.dmy(this.fechaMinima)} y ${this.dmy(this.fechaMaxima)}` : "Fecha",
+                    listo: this.strFecha !== "" && (!this.objSolicitud || (this.strFecha >= this.fechaMinima && this.strFecha <= this.fechaMaxima)),
+                };
+                requisitos.push(
+                    { nombre: "Cantidad de cada meta", listo: this.metas.length > 0 && this.metas.every((meta) => this.cantidadValida(meta)) },
+                    { nombre: "Presupuesto disponible en cada fuente", listo: this.metas.length > 0 && this.sinCupo.length === 0 },
+                );
+            }
+            return requisitos;
+        },
+        urlSolicitud() {
+            return `${base_url}/planeacion/procesos/solicitud-proyecto/ver/${this.objSolicitud?.id}`;
+        },
+    },
+    mounted() {
+        if (this.$refs.pageType.value === "2") {
+            this.abrir(this.$refs.intConsecutivo.value, this.$refs.vigencia.value);
+        } else {
+            this.marcarGuardado();
+            const solicitud = Number(this.$refs.solicitud.value);
+            if (solicitud > 0) {
+                this.elegirSolicitud(solicitud);
+            }
         }
     },
     methods: {
-        getDatosIniciales:async function(){
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatosIniciales");
-            const objData = await response.json();
-
-            this.arrSectores = objData.sectores;
-            this.arrProgramas = objData.programas;
+        async abrir(consecutivo, vigencia) {
+            const objData = await this.post("datos", { consecutivo, vigencia });
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            const certificado = objData.data;
+            this.intConsecutivo = certificado.consecutivo;
+            this.strVigencia = certificado.vigencia;
+            this.arrConsecutivos = objData.consecutivos;
+            this.strFecha = certificado.fecha;
+            this.strObjeto = certificado.objeto;
+            this.strEstado = certificado.estado;
+            this.strNombreEstado = certificado.nombre_estado;
+            this.objSolicitud = certificado.solicitud;
+            this.marcarGuardado();
         },
 
-        save:async function(){
-            const vueObj = this;
-            Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, guardar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    vueObj.objSolicitud.fecha_certificado = vueObj.strFecha
-                    vueObj.objSolicitud.consecutivo = vueObj.intConsecutivo;
+        releer() {
+            return this.abrir(this.intConsecutivo, this.strVigencia);
+        },
 
-                    const formData = new FormData();
-                    formData.append("data",JSON.stringify(vueObj.objSolicitud));
+        abrirSolicitudes() {
+            this.abrirModal("solicitudes");
+            this.buscarSolicitudes(1);
+        },
 
-                    vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/guardar",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    vueObj.isLoading = false;
+        buscarSolicitudes(pagina) {
+            this.buscarModal("solicitudes", pagina);
+        },
 
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.id;
-                            },1500);
-                        }
-                    }else{
-                        if(objData.errores){
-                            vueObj.objSolicitud = objData.errores;
-                        }
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }
+        async elegirSolicitud(id) {
+            const objData = await this.post("solicitud", { solicitud: id });
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            const solicitud = objData.data;
+            if (solicitud.estado !== "S" || solicitud.fecha_vencimiento < ymd(new Date())) {
+                Swal.fire(`La solicitud ${id} no se puede certificar`, solicitud.estado === "S" ? `Venció el ${this.dmy(solicitud.fecha_vencimiento)}.` : "Ya está certificada o anulada.", "warning");
+                return;
+            }
+            this.objSolicitud = solicitud;
+            this.strObjeto = solicitud.objeto;
+            this.metas.forEach((meta) => {
+                meta.cantidad = String(meta.cantidad || "");
             });
+            this.strModal = "";
         },
 
-        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-            if (this.currentController) {
-                this.currentController.abort();
-            }
-            this.currentController = new AbortController();
-            const { signal } = this.currentController;
-
-            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
-            this.intPagina = intPagina;
-
-            const formData = new FormData();
-            formData.append("fecha_inicial",this.strFechaInicial);
-            formData.append("fecha_final",this.strFechaFinal);
-            formData.append("codigo",this.strCodigo);
-            formData.append("buscar",strBuscar);
-            formData.append("paginas",this.selectPorPagina);
-            formData.append("pagina",this.intPagina);
-            formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("buscar_sector",this.strSector);
-            formData.append("buscar_programa",this.strPrograma);
-
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getBuscar",{method:"POST",body:formData,signal});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
+        escribirCantidad(meta, evento) {
+            meta.cantidad = enMiles(evento);
         },
 
-        getEdit:async function(){
-            const codigo = this.$refs.intConsecutivo.value;
-            let formData = new FormData();
-            formData.append("codigo",codigo);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatos",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            if(objData.status){
-                const data = objData.data;
-                this.arrConsecutivos =  objData.consecutivos;
-                this.objSolicitud = data.solicitud;
-                this.intConsecutivo = data.consecutivo;
-                this.strFecha = data.fecha;
-                this.strEstado = data.estado;
-                
-            }else{
-                window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.consecutivo;
-            }
+        /** El servidor tolera hasta una unidad de más por el redondeo. */
+        cantidadValida(meta) {
+            const cantidad = parseNumber(meta.cantidad);
+            return cantidad > 0 && cantidad < Number(meta.cantidad_programada ?? 0) + 1;
         },
 
-        getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
-            }
+        save() {
+            this.guardarDocumento(this.isNuevo ? "¿Expedir el certificado?" : "¿Guardar los cambios?", this.isNuevo ? this.formulario : { consecutivo: this.intConsecutivo, vigencia: this.strVigencia, ...this.formulario });
         },
 
-        getDetalle: async function(type,data){
-            const vue = this;
-            if(type=="indicadores"){
-                this.arrIndicadores = data.indicadores.filter(function(e){
-                    return vue.objSolicitud.proyecto.bpin == e.bpin && vue.objSolicitud.proyecto.dependencia == e.dependencia
-                    && vue.objSolicitud.proyecto.seccion == e.seccion;
-                });
-                this.isModalIndicadores = true;
-            }else if(type=="metas"){
-                this.arrMetas = data.indicador.metas;
-                this.isModalMetas = true;
-
-            }else if(type=="fuentes"){
-                this.arrFuentes = data.fuentes;
-                
-                const formData = new FormData();
-                formData.append("fuentes",JSON.stringify(this.arrFuentes));
-                formData.append("bpin", data.bpin);
-                formData.append("indicador", data.indicador);
-                formData.append("seccion", data.seccion);
-                formData.append("dependencia", data.dependencia);
-                formData.append("meta", data.codigo);
-
-                this.isLoading = true;
-                const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getSaldosFuentes",{method:"POST",body:formData});
-                const objData = await response.json();
-                this.isLoading = false;
-
-                this.arrFuentes = objData;
-                this.isModalFuentes = true;
-            }
+        anular() {
+            this.anularDocumento("¿Anular el certificado?", "Su solicitud vuelve a quedar pendiente de certificar.", { consecutivo: this.intConsecutivo, vigencia: this.strVigencia }, `${this.intConsecutivo}/${this.strVigencia}`);
         },
 
-        selectItem:async function (data,type=""){
-            this.isModalSolicitudes = false;
-            const formData = new FormData();
-            formData.append("id",data.id);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getSolicitud",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            if(objData.status){
-                this.objSolicitud = objData.data;
-                this.updateTotalFuentes();
-            }else{
-                Swal.fire("Error",objData.msg,"error");
-            }
+        /** Los vecinos son de la misma vigencia. */
+        view(id) {
+            window.location.href = urlBase + "ver/" + (String(id).includes("/") ? id : `${id}/${this.strVigencia}`);
         },
 
-        view:function(id){
-            window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id
-        },
-
-        changeStatus:function(id){
-            const vueObject = this;
-            Swal.fire({
-                title:"¿Estás seguro de anular?",
-                text:"Tendrás que volverlo a hacer...",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("id",id);
-                    const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/changeEstado",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        vueObject.getSearch();
-                        Swal.fire(objData.msg,"","success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }else{
-                    vueObject.getSearch();
-                }
-            });
-
-        },
-
-        nextItem:function(type){
-            let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && this.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && this.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
-            }
-            window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id;
+        pdf() {
+            window.open(`${urlBase}pdf/${this.intConsecutivo}/${this.strVigencia}`, "_blank");
         },
     },
-    computed:{
-        filterProgramas: function(){
-            const sector = this.strSector;
-            if(this.arrProgramas.length > 0){
-                
-                const arrProgramas = this.arrProgramas.filter(function(e){
-                    return e.sector == sector;
-                });
-
-                return arrProgramas;
-            }else{
-                return [];
-            }
-        }
-    }
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
-App.config.globalProperties.$formatCode = formatCode;
-App.mount("#myapp");
+}).mount("#myapp");
