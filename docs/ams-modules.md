@@ -8,6 +8,7 @@ from one menu link, instead of one wrapper page per AMS route.
 |---|---|---|
 | `treasury` | `/ams-treasury` (`ams-treasury.php`) | Tesorería › Predial |
 | `administration` | `/ams-administration` (`ams-administration.php`) | Administración › AMS › Administración AMS |
+| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, one option per screen; Parametrización › MIPG › Gestión Documental AMS for its settings |
 
 Gestión humana still uses the older per-page wrapper
 (`hum-ams-raw_planillas.php` calling `Embed::create()`), until it is migrated.
@@ -24,6 +25,15 @@ The web server rewrites those URLs to the module's root page and the page reads
 the sub-path from the original request URI: `docker/Caddyfile`
 (`@amsmodules`) and `.htaccess`, which must stay in sync.
 
+The iframe's address is `AMS_SCHEME` and the tenant's name on `AMS_HOST`, on the
+default port: `AMS_PORT` is only for the calls between servers. Set the optional
+`AMS_EMBED_PORT` when the browser needs another one.
+
+`mipg` holds `document_management`, the archive kept in AMS. It shares no data with the
+Gestión Documental screens of this application, which stay in their own menu.
+Its options are in two modules, so `codes` in `AMS\Modules` says which screens
+show the sidebar of Parametrización, and AMS leaves its own navigation bar out.
+
 ## How the page and the iframe stay in step
 
 `AMS\Embed::module()` renders the financiero layout (sidebar, header) with an
@@ -38,7 +48,7 @@ origins, and only from the iframe window.
 |---|---|---|
 | AMS → financiero | `navigated {url, title}` | address bar (`pushState`, `replaceState` for the first report), tab title; the loading panel goes away |
 | AMS → financiero | `open {url, target}` | opens the URL; an AMS URL of a hosted module opens as its host page |
-| AMS → financiero | `new-window` | opens the module's blank host page (`/ams-{module}`) |
+| AMS → financiero | `new-window` | opens the module's blank host page (`/ams-{module}`), or with `opensCover` the cover of the financiero module |
 | AMS → financiero | `duplicate-window` | opens the current address again |
 | AMS → financiero | `session-expired` | reloads the page, minting a new embed token (also done when AMS lands on `/office/login`) |
 | financiero → AMS | `visit {url}` | browser back/forward: the iframe goes to the AMS URL of the address |

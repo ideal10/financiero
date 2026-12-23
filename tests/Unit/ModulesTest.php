@@ -21,6 +21,7 @@ final class ModulesTest extends TestCase
         $this->assertSame('office/treasury/property_tax', Modules::amsPath('treasury', ''));
         $this->assertSame('office/treasury/property_tax', Modules::amsPath('treasury', '/'));
         $this->assertSame('office/administration', Modules::amsPath('administration', ''));
+        $this->assertSame('office/mipg/document_management/archive_files', Modules::amsPath('mipg', ''));
     }
 
     public function test_an_unknown_module_has_no_path(): void
@@ -59,6 +60,27 @@ final class ModulesTest extends TestCase
         $this->assertSame('', Modules::subPath('treasury', '/ams-treasury'));
         $this->assertSame('/properties/12', Modules::subPath('treasury', '/financiero/ams-treasury/properties/12', '/financiero'));
         $this->assertSame('', Modules::subPath('treasury', '/other-page'));
+    }
+
+    public function test_the_settings_of_document_management_show_the_sidebar_of_parametrizacion(): void
+    {
+        $this->assertSame('meci', Modules::sidebarCode('mipg', 'office/mipg/document_management/archive_files/2026-1'));
+        $this->assertSame('para', Modules::sidebarCode('mipg', 'office/mipg/document_management/retention_schedules/3'));
+        $this->assertSame('para', Modules::sidebarCode('mipg', 'office/mipg/document_management/locations'));
+        $this->assertSame('teso', Modules::sidebarCode('treasury', 'office/treasury/properties/12'));
+        $this->assertSame('admin', Modules::sidebarCode('administration', 'office/administration'));
+    }
+
+    public function test_every_module_has_its_page_and_its_rewrite_in_both_web_servers(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $pattern = '(' . implode('|', Modules::keys()) . ')(/.*)?$';
+
+        foreach (Modules::keys() as $key) {
+            $this->assertStringContainsString("Embed::module('{$key}')", (string) file_get_contents("{$root}/ams-{$key}.php"));
+        }
+        $this->assertStringContainsString('^/ams-' . $pattern, (string) file_get_contents("{$root}/docker/Caddyfile"));
+        $this->assertStringContainsString('^ams-' . $pattern, (string) file_get_contents("{$root}/.htaccess"));
     }
 
     public function test_every_module_names_the_financiero_module_its_sidebar_shows(): void

@@ -9,6 +9,7 @@ menú, en lugar de una página envoltorio por cada ruta de AMS.
 |---|---|---|
 | `treasury` | `/ams-treasury` (`ams-treasury.php`) | Tesorería › Predial |
 | `administration` | `/ams-administration` (`ams-administration.php`) | Administración › AMS › Administración AMS |
+| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, una opción por pantalla; Parametrización › MIPG › Gestión Documental AMS para su configuración |
 
 Gestión humana sigue usando la página envoltorio anterior
 (`hum-ams-raw_planillas.php` con `Embed::create()`) hasta que se migre.
@@ -25,6 +26,15 @@ El servidor web reescribe esas URL a la página raíz del módulo, que lee la
 subruta de la URI original: `docker/Caddyfile` (`@amsmodules`) y `.htaccess`,
 que deben mantenerse iguales.
 
+La dirección del iframe es `AMS_SCHEME` y el nombre de la entidad en `AMS_HOST`,
+en el puerto por defecto: `AMS_PORT` es solo para las llamadas entre servidores.
+Si el navegador necesita otro puerto, se pone en `AMS_EMBED_PORT` (opcional).
+
+`mipg` contiene `document_management`, el archivo que se lleva en AMS. No comparte datos con las
+pantallas de Gestión Documental de esta aplicación, que siguen en su propio menú.
+Sus opciones están en dos módulos: `codes`, en `AMS\Modules`, dice qué pantallas
+muestran la barra de Parametrización, y AMS no pinta su propia barra de navegación.
+
 ## Cómo se mantienen sincronizados la página y el iframe
 
 `AMS\Embed::module()` dibuja el diseño de financiero (barra lateral,
@@ -39,7 +49,7 @@ orígenes, y solo desde la ventana del iframe.
 |---|---|---|
 | AMS → financiero | `navigated {url, title}` | barra de direcciones (`pushState`; `replaceState` en el primer aviso) y título de la pestaña |
 | AMS → financiero | `open {url, target}` | abre la URL; una URL de AMS de un módulo alojado se abre como su página anfitriona |
-| AMS → financiero | `new-window` | abre la página en blanco del módulo (`/ams-{módulo}`) |
+| AMS → financiero | `new-window` | abre la página en blanco del módulo (`/ams-{módulo}`) o, con `opensCover`, la portada del módulo de financiero |
 | AMS → financiero | `duplicate-window` | abre de nuevo la dirección actual |
 | AMS → financiero | `session-expired` | recarga la página para obtener un nuevo token (también cuando AMS cae en `/office/login`) |
 | financiero → AMS | `visit {url}` | atrás/adelante del navegador: el iframe va a la URL de AMS de la dirección |

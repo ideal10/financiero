@@ -9,6 +9,7 @@
  *  - hostBases: for every hosted module, the base URL of its host page
  *    (`https://app/ams-treasury`), to translate AMS URLs into financiero URLs.
  *  - principal: the module's landing page in financiero.
+ *  - newWindow: what "Nueva ventana" opens, the module's host page or `principal`.
  *
  * AMS → host: navigated {url, title}, open {url, target}, new-window,
  * duplicate-window, session-expired, progress {state, value}. Host → AMS: visit {url}.
@@ -167,7 +168,7 @@
                 openUrl(message.url, message.target);
                 break;
             case 'new-window':
-                window.open(config.module ? config.hostBases[config.module] : config.principal, '_blank');
+                window.open(config.newWindow, '_blank');
                 break;
             case 'duplicate-window':
                 window.open(location.href, '_blank');

@@ -32,7 +32,7 @@ RewriteRule ^imagenes/(escudo|eng|firma|logo) - [F,L]
 # Hosted AMS modules: /ams-treasury and /ams-treasury/<AMS path> are served by
 # ams-treasury.php, which reads the AMS path from the original request URI.
 # Keep in sync with docker/Caddyfile and AMS\Modules.
-RewriteRule ^ams-(treasury|administration)(/.*)?$ ams-$1.php [L]
+RewriteRule ^ams-(treasury|administration|mipg)(/.*)?$ ams-$1.php [L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.php -f
