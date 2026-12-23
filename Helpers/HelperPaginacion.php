@@ -1537,5 +1537,118 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
+        public static function cuentasCaja($intPaginas,$intPaginaNow,$strBuscar) {
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = getConexion();
+            $sql = "SELECT 
+                cuenta, 
+                nombre, 
+                naturaleza, 
+                tipo 
+            FROM 
+                cuentasnicsp 
+            WHERE 
+                estado = 'S' AND 
+                cuenta LIKE '1105%' AND
+                tipo = 'Auxiliar' AND (
+                    nombre LIKE '%$strBuscar%' OR 
+                    cuenta LIKE '%$strBuscar%'
+                )
+                ORDER BY cuenta ASC 
+                $limit";
+
+            $sqlTotal = "SELECT 
+                count(*) as total
+            FROM 
+                cuentasnicsp 
+            WHERE 
+                estado = 'S' AND 
+                cuenta LIKE '1105%' AND
+                tipo = 'Auxiliar' AND (
+                    nombre LIKE '%$strBuscar%' OR 
+                    cuenta LIKE '%$strBuscar%'
+                )";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+        public static function cuentasContablesGastos($intPaginas,$intPaginaNow,$strBuscar) {
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = getConexion();
+            $sql = "SELECT 
+                cuenta, 
+                nombre, 
+                naturaleza, 
+                tipo 
+            FROM 
+                cuentasnicsp 
+            WHERE 
+                estado = 'S' AND 
+                tipo = 'Auxiliar'
+                AND (
+                    cuenta LIKE '5111%' OR 
+                    cuenta LIKE '5708%' OR 
+                    cuenta LIKE '7504%'
+                )  AND (
+                    nombre LIKE '%$strBuscar%' OR 
+                    cuenta LIKE '%$strBuscar%'
+                )
+                ORDER BY cuenta ASC 
+                $limit";
+
+            $sqlTotal = "SELECT 
+                count(*) as total
+            FROM 
+                cuentasnicsp 
+            WHERE 
+                estado = 'S' AND 
+                tipo = 'Auxiliar' AND (
+                    cuenta LIKE '5111%' OR 
+                    cuenta LIKE '5708%' OR 
+                    cuenta LIKE '7504%'
+                ) AND (
+                    nombre LIKE '%$strBuscar%' OR 
+                    cuenta LIKE '%$strBuscar%'
+                )";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+
     }
 ?>

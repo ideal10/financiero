@@ -26,9 +26,15 @@
     $router->setRoute("tesoreria/pagos/terceros/pdf/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/pdf");
 
     //Caja menor
+    $router->setRoute( "tesoreria/pagos/gestion-caja-menor/menu/","Tesoreria/Pagos/GestionCajaMenor/GestionCajaMenor/menu");
     $router->setRoute( "tesoreria/pagos/acuerdo-caja-menor/buscar/","Tesoreria/Pagos/GestionCajaMenor/AcuerdoCajaMenor/buscar");
-     $router->setRoute( "tesoreria/pagos/egreso-caja-menor/buscar/","Tesoreria/Pagos/GestionCajaMenor/EgresoCajaMenor/buscar");
-
+    $router->setRoute( "tesoreria/pagos/egreso-caja-menor/buscar/","Tesoreria/Pagos/GestionCajaMenor/EgresoCajaMenor/buscar");
+    $router->setRoute( "tesoreria/pagos/egreso-caja-menor/crear/","Tesoreria/Pagos/GestionCajaMenor/EgresoCajaMenor/crear");
+    $router->setRoute( "tesoreria/pagos/egreso-caja-menor/ver/","Tesoreria/Pagos/GestionCajaMenor/EgresoCajaMenor/ver");
+    $router->setRoute( "tesoreria/pagos/comprobante-caja-menor/buscar/","Tesoreria/Pagos/GestionCajaMenor/ComprobanteCajaMenor/buscar");
+    $router->setRoute( "tesoreria/pagos/comprobante-caja-menor/crear/","Tesoreria/Pagos/GestionCajaMenor/ComprobanteCajaMenor/crear");
+    $router->setRoute( "tesoreria/pagos/comprobante-caja-menor/ver/","Tesoreria/Pagos/GestionCajaMenor/ComprobanteCajaMenor/ver");
+    
     //Obligaciones
     $router->setRoute("tesoreria/pagos/obligaciones/crear/","Tesoreria/Pagos/Obligaciones/Obligaciones/crear");
     $router->setRoute("tesoreria/pagos/obligaciones/buscar/","Tesoreria/Pagos/Obligaciones/Obligaciones/buscar");

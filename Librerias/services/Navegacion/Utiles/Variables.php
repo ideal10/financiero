@@ -1416,32 +1416,7 @@
 						"comando"=>"TPI",
 						"orden"=>9,
 						"estado"=>1,
-						"opciones"=>[
-							[
-								"llave"=>"opciones.acuerdo_caja_menor",
-								"nombre"=>"Acuerdo Apertura Caja Menor",
-								"comando"=>"",
-								"orden"=>1,
-								"estado"=>1,
-								"ruta"=>"tesoreria/pagos/acuerdo-caja-menor/buscar",
-							],
-							[
-								"llave"=>"opciones.egreso_caja_menor",
-								"nombre"=>"Egreso Caja Menor",
-								"comando"=>"",
-								"estado"=>1,
-								"orden"=>2,
-								"ruta"=>"tesoreria/pagos/egreso-caja-menor/buscar",
-							],
-							[
-								"llave"=>"opciones.reintegro_caja_menor",
-								"nombre"=>"Contabiliza Reintegro Caja Menor",
-								"comando"=>"",
-								"estado"=>1,
-								"orden"=>3,
-								"ruta"=>"tesoreria/pagos/reintegro-caja-menor/buscar",
-							]
-						],
+						"ruta"=>"tesoreria/pagos/gestion-caja-menor/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.148",

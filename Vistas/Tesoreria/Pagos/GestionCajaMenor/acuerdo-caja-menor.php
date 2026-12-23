@@ -72,7 +72,7 @@
                     </td>
                     
                     <td>                         
-                        <?php if (true) { ?>
+                        <?php if (checkPermiso("u", "tesoreria/pagos/gestion-caja-menor/menu")) { ?>
                             <div class="d-flex align-items-center" style="justify-content: center;" v-if="data.estado == 'S'">
                                 <boton btn="editar" @click="getDatos(data.id_acuerdo)"></boton>
                             </div>
@@ -195,7 +195,7 @@
                                     <label class= "form-label"> &nbsp;</label>
                                      <div class="d-flex justify-center gap-2 p-1">
                                         <button type="button" class="btn btn-primary" @click="updateCabecera">Guardar</button>
-                                        <?php  if(true){ ?>
+                                        <?php  if(checkPermiso("d", "tesoreria/pagos/gestion-caja-menor/menu")){ ?>
                                             <div class="d-flex justify-center" v-if="objAcuerdo.estado == 'S'">
                                                 <boton btn="anular" @click="anular(objAcuerdo)">Anular</boton>
                                             </div>

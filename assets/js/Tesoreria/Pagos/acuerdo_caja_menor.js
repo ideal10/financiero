@@ -182,6 +182,7 @@ const app = ({
 
                     
                     if(objData.status){
+                        this.isModalEditarAcuerdo = false;
                         this.getSearch();
                         Swal.fire("Anulado", objData.msg, "success");
                     }else{
@@ -221,7 +222,7 @@ const app = ({
                     if(objData.status){
                         this.isModalEditarAcuerdo = false;
                         await this.getSearch();
-                        Swal.fire("Anulado", objData.msg, "success");
+                        Swal.fire("Actualizado", objData.msg, "success");
                     }else{
                         Swal.fire("Error", objData.msg, "error");
                     }

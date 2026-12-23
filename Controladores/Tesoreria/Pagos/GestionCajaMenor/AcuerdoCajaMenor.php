@@ -11,11 +11,11 @@
         }
 
         public function buscar(){
-            if(true){
+            if(checkPermiso("r", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true, "evento" => "@click", "funcion"=>"abrirModalCrear()"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/pagos/acuerdo-caja-menor/buscar"],
-                    "atras" => ["mostrar"=>true, "url"=>URL."/teso-gestioncajamenor"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w", "tesoreria/pagos/gestion-caja-menor/menu"), "evento" => "@click", "funcion"=>"abrirModalCrear()"],
+                    "duplicar_ventana" => ["mostrar" => checkPermiso("r", "tesoreria/pagos/gestion-caja-menor/menu"), "url" => URL . "/tesoreria/pagos/acuerdo-caja-menor/buscar"],
+                    "atras" => ["mostrar"=>true, "url"=>URL."/tesoreria/pagos/gestion-caja-menor/menu"],
                    
                 ];
                 $data['titulo_pagina'] = "Actos Administrativos";
@@ -31,7 +31,7 @@
         }
 
         public function  guardar(){
-            if(true){
+            if(checkPermiso("w", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $fecha=$_POST['fecha'];
                 $numeroAcuerdo=$_POST['numero'];
                 $valor=$_POST['valor'];
@@ -79,16 +79,20 @@
                         ];
 
                         $info = [
-                            "cabecera"=>[
-                                "Consecutivo|".$idAcuerdo,
-                                "Fecha|".$fecha,
-                                "Numero Acuerdo|".$numeroAcuerdo,
-                                "Acto Administrativo|".$detalleAcuerdo,
-                                "Valor|" .$valor
+                            "cabecera" => [
+                                "Consecutivo|" . $idAcuerdo,
+                                "Fecha|" . $fecha,
+                                "Numero Acuerdo|" . $numeroAcuerdo,
+                                "Acto Administrativo|" . $detalleAcuerdo,
+                                "Valor|" . $valor
                             ],
+                            "detalle" => [
+                                "columnas" => [],
+                                "contenido" => []
+                            ]
                         ];
 
-                        HelperVarios::auditoria($idAcuerdo, 'crear',"",$info);
+                        HelperVarios::auditoria($idAcuerdo, 'crear', "", $info);
 
                         $this->model->commit();
                     
@@ -110,8 +114,7 @@
 
 
         public function getBuscar(){
-
-            if(true){
+            if(checkPermiso("r", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -137,7 +140,7 @@
         }
 
         public function anular(){
-            if(true){
+            if(checkPermiso("d", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $id=$_POST['id_acuerdo'];
 
                 $request = $this->model->selectDato($id);  
@@ -160,13 +163,15 @@
                                     "Fecha|" . $request["fecha"],
                                     "Numero Acuerdo|" . $request["consecutivo"],
                                     "Acto Administrativo|" . $request["detalle_acuerdo"],
-                                    "Valor|" .$request["valor"],
-                                    "Acción|Anulación"
+                                    "Valor|" . $request["valor"]
                                 ],
+                                "detalle" => [
+                                    "columnas" => [],
+                                    "contenido" => []
+                                ]
                             ];
 
                             HelperVarios::auditoria($id, 'anular', "", $info);
-
                             $arrResponse = [
                                 "status" => true,
                                 "msg" => "El acuerdo se anuló correctamente."
@@ -192,7 +197,7 @@
         }
 
         public function updateCabecera(){
-            if(true){
+            if(checkPermiso("u", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $id=$_POST['id_acuerdo'];
                 $fecha=$_POST['fecha'];
                 $numeroAcuerdo=$_POST['numero'];
@@ -242,8 +247,11 @@
                                 "Fecha|" . $fecha,
                                 "Numero Acuerdo|" . $numeroAcuerdo,
                                 "Acto Administrativo|" . $detalleAcuerdo,
-                                "Valor|" . $valor,
-                                "Acción|Edición"
+                                "Valor|" . $valor
+                            ],
+                            "detalle" => [
+                                "columnas" => [],
+                                "contenido" => []
                             ]
                         ];
 
@@ -273,7 +281,7 @@
         
 
         public function getDatos(){         
-            if(true){
+            if(checkPermiso("r", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $id= $_POST['id'];
                 $request = $this->model->selectDato($id); 
 
