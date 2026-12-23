@@ -99,6 +99,46 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertStringContainsString('<h2 class="titulos m-0 text-center"><?=$strTitulo?></h2>', $source);
     }
 
+    public function test_a_search_or_create_screen_opens_with_the_card_of_its_form(): void
+    {
+        $card = $this->card(['titulo_pagina' => 'Recaudo de <prueba>'], ['seccion' => 'Tesorería › Recaudo', 'accion' => 'Buscar']);
+
+        $this->assertStringContainsString('<h1>Recaudo de &lt;prueba&gt;</h1>', $card);
+        $this->assertStringContainsString('<strong class="identidad-documento__accion">Buscar</strong>', $card);
+        $this->assertStringNotContainsString(':class', $card);
+        $this->assertStringNotContainsString('identidad-documento__datos', $card);
+        $this->assertStringContainsString("if(!empty(\$data['seccion']))", (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php'));
+    }
+
+    public function test_the_card_of_a_document_takes_the_color_of_its_status(): void
+    {
+        $card = html_entity_decode($this->card(['titulo_pagina' => 'CDP'], [
+            'seccion' => 'Presupuesto › Procesos',
+            'listo' => 'objCdp.number',
+            'numero' => ['nombre' => 'CDP', 'ir' => 'ir', 'anterior' => 'intAnterior', 'siguiente' => 'intSiguiente', 'texto' => 'intNumero'],
+            'estado' => ['texto' => 'objCdp.statusName', 'clase' => 'strClase'],
+            'datos' => ['Valor' => 'objCdp.total'],
+        ]), ENT_QUOTES);
+
+        $this->assertStringContainsString("<header class=\"identidad-documento\" :class=\"objCdp.number ? 'identidad-documento' + String(strClase).replace('badge-', '--') : ''\">", $card);
+        $this->assertStringContainsString("<dd :class=\"String(strClase).replace('badge-', 'text-')\">{{ objCdp.statusName }}</dd>", $card);
+        $this->assertStringContainsString(':disabled="!(intAnterior)" @click="ir(intAnterior)"', $card);
+        $this->assertStringContainsString('<dt>Valor</dt><dd>{{ objCdp.total }}</dd>', $card);
+        $this->assertStringNotContainsString('identidad-documento__accion', $card);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $identidad
+     */
+    private function card(array $data, array $identidad): string
+    {
+        ob_start();
+        require dirname(__DIR__, 2).'/Vistas/Templates/identidad.php';
+
+        return (string) ob_get_clean();
+    }
+
     public function test_the_automatic_loading_wraps_fetch_before_the_screen_script_and_replaces_the_vue_one(): void
     {
         $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');

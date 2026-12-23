@@ -83,7 +83,10 @@ Solo registro y presentación; la lógica ya está en `modules/`.
   escribe código para eso y se usa `fetch`, no axios ni jQuery. Una pantalla nueva de
   otro módulo lo activa con `$data['cargando'] = true` en su controlador.
 - **Vue**: `assets/js/<Modulo>/…` (transitorio): envía a la ruta, muestra los errores
-  con `Swal`, guarda los filtros de la última búsqueda para el Excel. Un formulario
+  con `Swal`. Una pantalla Buscar usa la búsqueda compartida
+  (`assets/js/utils/buscador.js`, `Vistas/Templates/Buscar/`, `App\Search`): vea
+  "Search screens" en [CLAUDE.md](../../CLAUDE.md). Toda pantalla abre con la ficha
+  `Vistas/Templates/identidad.php` ("Panels and fields"). Un formulario
   de creación o edición usa `assets/js/utils/cambios_sin_guardar.js`: un computed
   `hayCambios`, `protegerSalida()` en `mounted`, `confirmarDescartar()` antes de
   reemplazar el formulario en la misma página, `permitirSalida()` antes de

@@ -1,0 +1,87 @@
+<?php
+/**
+ * Los filtros de una pantalla Buscar. Es la búsqueda estándar de las pantallas
+ * nuevas: número exacto, documento relacionado, texto, valor exacto y fechas;
+ * debajo, los estados con cuántos hay en cada uno. Datos y métodos:
+ * assets/js/utils/buscador.js; en el servidor los lee App\Search\SearchInput.
+ *
+ * La vista arma `$busqueda` antes de incluirla:
+ *
+ * @var array{
+ *     numero: string,
+ *     texto: array{0: string, 1: string},
+ *     valor?: string,
+ *     todos: string,
+ *     estados: array<string, string>,
+ *     filtros?: list<array{campo: string, nombre: string, opciones?: list<array{code: string, name: string}>}>,
+ * } $busqueda  numero, valor: su rótulo; texto: rótulo y ayuda; todos: "Todos" o "Todas";
+ *     filtros: los propios de la pantalla, un número exacto (en la primera fila) o, si trae opciones, una lista (en la segunda)
+ */
+$html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+$filtrosNumero = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => ! isset($filtro['opciones']));
+$filtrosLista = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => isset($filtro['opciones']));
+?>
+    <div class="formulario-fila">
+        <div class="form-control campo-md">
+            <label class="form-label" for="numero"><?= $html($busqueda['numero']) ?></label>
+            <input type="search" id="numero" inputmode="numeric" maxlength="9" placeholder="Búsqueda exacta" :value="objBuscar.numero" @input="escribirNumero($event, 'numero')" @keyup.enter="getBusqueda(1)">
+        </div>
+<?php foreach ($filtrosNumero as $filtro) { ?>
+        <div class="form-control campo-md">
+            <label class="form-label" for="<?= $filtro['campo'] ?>"><?= $html($filtro['nombre']) ?></label>
+            <input type="search" id="<?= $filtro['campo'] ?>" inputmode="numeric" maxlength="9" placeholder="Búsqueda exacta" :value="objBuscar.<?= $filtro['campo'] ?>" :disabled="isNumeroExacto" @input="escribirNumero($event, '<?= $filtro['campo'] ?>')" @keyup.enter="getBusqueda(1)">
+        </div>
+<?php } ?>
+        <div class="form-control campo-xl">
+            <label class="form-label" for="texto"><?= $html($busqueda['texto'][0]) ?></label>
+            <input type="search" id="texto" placeholder="<?= $html($busqueda['texto'][1]) ?>" v-model="objBuscar.texto" :disabled="isNumeroExacto" @keyup.enter="getBusqueda(1)">
+        </div>
+<?php if (isset($busqueda['valor'])) { ?>
+        <div class="form-control campo-md">
+            <label class="form-label" for="valorBuscado"><?= $html($busqueda['valor']) ?></label>
+            <input type="text" id="valorBuscado" class="text-right" inputmode="decimal" placeholder="Exacto, 0.00" :value="objBuscar.valor" :disabled="isNumeroExacto" @input="escribirValorBuscado($event)" @keyup.enter="getBusqueda(1)">
+        </div>
+<?php } ?>
+        <div class="form-control campo-md">
+            <label class="form-label" for="fechaInicial">Fecha inicial</label>
+            <input type="date" id="fechaInicial" v-model="objBuscar.fecha_inicial" :disabled="isSinFechas">
+        </div>
+        <div class="form-control campo-md">
+            <label class="form-label" for="fechaFinal">Fecha final</label>
+            <input type="date" id="fechaFinal" v-model="objBuscar.fecha_final" :disabled="isSinFechas">
+        </div>
+        <div class="form-control campo-accion">
+            <button type="button" class="btn btn-primary" @click="getBusqueda(1)">Buscar</button>
+        </div>
+        <div class="form-control campo-accion">
+            <button type="button" class="btn btn-white" title="Volver a los filtros iniciales" @click="limpiarBusqueda()">Limpiar</button>
+        </div>
+    </div>
+    <div class="formulario-fila">
+        <div class="form-control campo-xl">
+            <span class="form-label">Estado</span>
+            <div class="segmentado" role="radiogroup" aria-label="Estado">
+<?php foreach (['' => $busqueda['todos']] + $busqueda['estados'] as $estado => $nombre) { ?>
+                <button type="button" role="radio" :disabled="isNumeroExacto" :aria-checked="objBuscar.estado === '<?= $estado ?>'" :class="{ 'segmentado--activo': objBuscar.estado === '<?= $estado ?>' }" @click="elegirEstado('<?= $estado ?>')"><?= $html($nombre) ?> ({{ <?= $estado === '' ? 'intTodos' : "objEstados.{$estado}?.count ?? 0" ?> }})</button>
+<?php } ?>
+            </div>
+        </div>
+<?php foreach ($filtrosLista as $filtro) { ?>
+        <div class="form-control campo-md">
+            <label class="form-label" for="<?= $filtro['campo'] ?>"><?= $html($filtro['nombre']) ?></label>
+            <select id="<?= $filtro['campo'] ?>" v-model="objBuscar.<?= $filtro['campo'] ?>" :disabled="isNumeroExacto" @change="getBusqueda(1)">
+                <option value="">Todas</option>
+<?php foreach ($filtro['opciones'] as $opcion) { ?>
+                <option value="<?= $html($opcion['code']) ?>"><?= $html(implode(' - ', array_filter([$opcion['code'], $opcion['name']]))) ?></option>
+<?php } ?>
+            </select>
+        </div>
+<?php } ?>
+        <div class="form-control campo-xs">
+            <label class="form-label" for="porPagina">Por página</label>
+            <select id="porPagina" v-model="strPorPagina" @change="getBusqueda(1)">
+                <option v-for="tamano in [25, 50, 100, 250, 500, 1000]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
+                <option value="">Todo</option>
+            </select>
+        </div>
+    </div>
