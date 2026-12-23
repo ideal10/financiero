@@ -87,8 +87,9 @@ reversados. Cada suma usa `LIKE` por clasificador (`%` = todos) y
   se rechaza la segunda ("Detalle repetido");
 - el CPC tiene que existir y empezar por el último dígito de la cuenta.
 
-**Reversar:** el CDP tiene que tener saldo, y cada valor tiene que estar entre 0
-y el saldo de su línea.
+**Reversar:** el CDP tiene que tener saldo, cada valor tiene que estar entre 0
+y el saldo de su línea, y el total tiene que ser mayor que cero (como en el
+hotfix de master).
 
 ## Dónde vive el código
 

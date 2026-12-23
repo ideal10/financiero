@@ -223,6 +223,7 @@ final class CdpBasicoRecorderTest extends TestCase
 
         $this->assertInvalid('Valor inválido. El valor a reversar no puede ser mayor al valor original (600,00)', fn () => $this->recorder()->reverse($this->reversal(ReversionCdp::PARTIAL, [1 => '600.01']), 'ana', $this->audit()));
         $this->assertInvalid('Valor inválido. El valor a reversar no puede ser menor a cero', fn () => $this->recorder()->reverse($this->reversal(ReversionCdp::PARTIAL, [1 => '-1']), 'ana', $this->audit()));
+        $this->assertInvalid('El valor total a reversar debe ser mayor a cero.', fn () => $this->recorder()->reverse($this->reversal(ReversionCdp::PARTIAL, [1 => '0', 2 => '0']), 'ana', $this->audit()));
         $this->assertSame(['S'], $this->db->table('ccpetcdp')->distinct()->pluck('estado')->all());
     }
 

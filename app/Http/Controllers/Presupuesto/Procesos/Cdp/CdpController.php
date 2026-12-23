@@ -81,8 +81,9 @@ class CdpController extends Controller
     /**
      * POST the filters (see BusquedaCdpFilters::fromInput()): one page of
      * 201 CDPs with their balance. As the legacy search did, the listed
-     * active CDPs with nothing left are marked complete (C); the rows keep
-     * the state they were read with.
+     * active CDPs with nothing left are marked complete (C), and complete
+     * ones with a balance again go back to S (see CdpCompletoRecorder); the
+     * rows keep the state they were read with.
      */
     public function getBusqueda(): void
     {
@@ -91,7 +92,7 @@ class CdpController extends Controller
         $db = Database::connection();
         $filters = BusquedaCdpFilters::fromInput($_POST);
         $result = (new BusquedaCdpQuery($db))->search($filters);
-        (new CdpCompletoRecorder($db))->markSpent($result['rows']);
+        (new CdpCompletoRecorder($db))->syncStatus($result['rows']);
 
         $this->respond([
             'status' => true,

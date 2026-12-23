@@ -38,7 +38,9 @@ Ruta: `/presupuesto/procesos/cdp/buscar`.
   líneas 201 menos sus 4xx. No se filtra por fecha ni por estado.
 - **Al buscar, los CDP activos de la página con saldo exactamente 0 pasan a
   completo (C).** Lo hacía la página legacy y otras pantallas dependen de eso:
-  un CDP completo ya no se ofrece para RP ni para reversiones.
+  un CDP completo ya no se ofrece para RP ni para reversiones. Como en el
+  hotfix de master, solo cambia la fila 201, y un CDP completo de la página que
+  vuelve a tener saldo (se reversó un RP suyo) vuelve a activo (S).
 
 ## Dónde vive el código
 
@@ -99,9 +101,9 @@ anular un CDP.
 3. **El saldo descuenta los RP sin filtrar fecha ni estado,** solo los de la misma
    vigencia (`test_the_balance_subtracts_each_201_rp_of_the_same_year_without_date_or_state_filter`).
 4. **Solo pasan a completo los CDP que aparecen en la página,** cuando el saldo
-   sin redondear es exactamente 0. Cambian todas sus filas activas, y la lista
+   sin redondear es exactamente 0. Cambia solo su fila 201 (hotfix de master), y la lista
    muestra el estado que tenían al leerla
-   (`test_only_the_listed_active_cdps_with_nothing_left_become_complete_in_every_row`,
+   (`test_only_the_listed_active_cdps_with_nothing_left_become_complete_on_their_201_row`,
    `test_a_cdp_is_spent_only_when_its_balance_is_exactly_zero`).
 
 ## Diferencias deliberadas

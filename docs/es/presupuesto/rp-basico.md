@@ -108,6 +108,9 @@ como antes; las consultas piden `r`.
 - la cabecera de la reversión (valor y saldo 0) se escribe solo la primera vez;
   una reversión parcial posterior agrega líneas bajo esa cabecera;
 - cada línea copia los clasificadores de la línea del RP que reversa;
+- si el CDP del RP estaba completo (`C`) y queda con saldo, su fila 201 vuelve
+  a activo (`S`), como en el hotfix de master (la página legacy lo dejaba en
+  `C` y el CDP ya no se ofrecía para otro RP);
 - se escriben las dos auditorías ("Reversar").
 
 **Saldo del RP** (`SaldoRpQuery`, el de `generaSaldoRPccpet()` y

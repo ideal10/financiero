@@ -57,7 +57,9 @@ use Modules\Presupuesto\Cdp\SaldoCdpQuery;
  *   whole balance in both); a later partial reversal adds lines under the
  *   first reversal's header instead of failing on the duplicate key;
  * - a reversal may not predate the RP, writes no empty bank account row
- *   and leaves the payroll links alone.
+ *   and leaves the payroll links alone;
+ * - a reversal puts the CDP back in state S when it is left with a
+ *   balance (master's hotfix; the legacy screen left it in C).
  */
 final readonly class RpBasicoRecorder
 {
@@ -219,8 +221,28 @@ final readonly class RpBasicoRecorder
                     'meta' => $line->goal,
                 ]);
             }
+            $this->releaseCdp((int) $header->idcdp, $fiscalYear);
             (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::RP))->record($audit, AuditAction::Reverse, 'Reversar', $number, (new AuditoriaRpDetalle($this->db))->changed($fiscalYear, $number, $before));
         });
+    }
+
+    /**
+     * Puts the RP's CDP back in state S when the reversal leaves it with a
+     * balance, so the CDP search and the RP screen offer it again, as
+     * master's ReversionCdpRpService::liberarCdpSiTieneSaldo() does.
+     */
+    private function releaseCdp(int $cdpNumber, string $fiscalYear): void
+    {
+        if ($this->cdpBalances->balance($cdpNumber, $fiscalYear, $fiscalYear.'-12-31') <= 0) {
+            return;
+        }
+
+        $this->db->table('ccpetcdp')
+            ->where('consvigencia', $cdpNumber)
+            ->where('vigencia', $fiscalYear)
+            ->where('tipo_mov', '201')
+            ->where('estado', 'C')
+            ->update(['estado' => 'S']);
     }
 
     /**

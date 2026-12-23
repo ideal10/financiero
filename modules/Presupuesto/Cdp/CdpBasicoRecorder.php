@@ -33,7 +33,8 @@ use Illuminate\Database\Connection;
  * line copies the sectoral detail, area and goal of the line it reverses
  * (the legacy screen left them empty, so the reversal of a line made from
  * a CDP request, which carries a sectoral detail, did not lower that
- * line's balance; the request screen copied them).
+ * line's balance; the request screen copied them). As master's hotfix
+ * does, a reversal that reverses nothing in total is refused.
  */
 final readonly class CdpBasicoRecorder
 {
@@ -113,6 +114,9 @@ final readonly class CdpBasicoRecorder
                     throw new InvalidCdpBasico('Valor inválido. El valor a reversar no puede ser mayor al valor original ('.number_format($balance, 2, ',', '.').')');
                 }
                 $values[$line->id] = $value;
+            }
+            if (round(array_sum($values), 2) <= 0) {
+                throw new InvalidCdpBasico('El valor total a reversar debe ser mayor a cero.');
             }
 
             $before = (new AuditoriaCdpDetalle($this->db))->snapshot($fiscalYear, $reversal->cdpNumber);

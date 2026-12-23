@@ -290,6 +290,30 @@ final class RpBasicoRecorderTest extends TestCase
         $this->assertSame('Reversar', $this->db->table('ccpet_auditoria')->value('accion'));
     }
 
+    public function test_a_reversal_puts_a_complete_cdp_left_with_a_balance_back_in_state_s(): void
+    {
+        $this->reversalScenario();
+        $this->seedCdpHeader(['consvigencia' => 10, 'tipo_mov' => '402', 'estado' => 'C', 'fecha' => '2026-03-02']);
+        $this->db->table('ccpetcdp')->where('consvigencia', 10)->update(['estado' => 'C']);
+        [$goods] = array_column($this->rpLines(8), 'id_cdpdetalle');
+
+        $this->recorder()->reverse($this->reversal('402', [$goods => '200']), 'cvega', $this->audit());
+
+        $this->assertSame(['201' => 'S', '402' => 'C'], $this->db->table('ccpetcdp')->where('consvigencia', 10)->pluck('estado', 'tipo_mov')->all());
+    }
+
+    public function test_a_reversal_leaves_a_cdp_with_nothing_left_in_state_c(): void
+    {
+        $this->reversalScenario();
+        $this->seedCdpHeader(['consvigencia' => 10, 'tipo_mov' => '401', 'estado' => 'C', 'fecha' => '2026-03-02']);
+        $this->seedCdpLine([...self::GOODS_LINE, 'consvigencia' => 10, 'tipo_mov' => '401', 'valor' => 1400]);
+        $this->db->table('ccpetcdp')->where('consvigencia', 10)->update(['estado' => 'C']);
+
+        $this->recorder()->reverse($this->reversal('401'), 'cvega', $this->audit());
+
+        $this->assertSame(['201' => 'C', '401' => 'C'], $this->db->table('ccpetcdp')->where('consvigencia', 10)->pluck('estado', 'tipo_mov')->all());
+    }
+
     public function test_a_partial_reversal_takes_the_values_written_and_a_later_one_adds_lines_under_the_first_header(): void
     {
         $this->reversalScenario();
