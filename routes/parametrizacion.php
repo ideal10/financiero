@@ -239,19 +239,19 @@ Route::any('parametrizacion/presupuesto/plantillas-contrato', [PlantillasContrat
 /* PLANEACION */
 
 //Periodos de gobierno
-Route::any('parametrizacion/planeacion/periodos-gobierno/buscar/{params?}', [PeriodosGobiernoController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/planeacion/periodos-gobierno/crear/{params?}', [PeriodosGobiernoController::class, 'crear'])->where('params', '.*');
-Route::any('parametrizacion/planeacion/periodos-gobierno/ver/{params?}', [PeriodosGobiernoController::class, 'ver'])->where('params', '.*');
+Route::any('parametrizacion/planeacion/periodos-gobierno/buscar', [PeriodosGobiernoController::class, 'buscar']);
+Route::any('parametrizacion/planeacion/periodos-gobierno/crear', [PeriodosGobiernoController::class, 'crear']);
+Route::any('parametrizacion/planeacion/periodos-gobierno/ver/{consecutivo?}', [PeriodosGobiernoController::class, 'ver']);
 
 //Plan de desarrollo
-Route::any('parametrizacion/planeacion/plan-desarrollo/buscar/{params?}', [PlanDesarrolloController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/planeacion/plan-desarrollo/crear/{params?}', [PlanDesarrolloController::class, 'crear'])->where('params', '.*');
-Route::any('parametrizacion/planeacion/plan-desarrollo/ver/{params?}', [PlanDesarrolloController::class, 'ver'])->where('params', '.*');
+Route::any('parametrizacion/planeacion/plan-desarrollo/buscar', [PlanDesarrolloController::class, 'buscar']);
+Route::any('parametrizacion/planeacion/plan-desarrollo/crear', [PlanDesarrolloController::class, 'crear']);
+Route::any('parametrizacion/planeacion/plan-desarrollo/ver/{consecutivo?}', [PlanDesarrolloController::class, 'ver']);
 
 //Líneas estratégicas
-Route::any('parametrizacion/planeacion/lineas-estrategicas/buscar/{params?}', [LineasEstrategicasController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/planeacion/lineas-estrategicas/crear/{params?}', [LineasEstrategicasController::class, 'crear'])->where('params', '.*');
-Route::any('parametrizacion/planeacion/lineas-estrategicas/ver/{params?}', [LineasEstrategicasController::class, 'ver'])->where('params', '.*');
+Route::any('parametrizacion/planeacion/lineas-estrategicas/buscar', [LineasEstrategicasController::class, 'buscar']);
+Route::any('parametrizacion/planeacion/lineas-estrategicas/crear', [LineasEstrategicasController::class, 'crear']);
+Route::any('parametrizacion/planeacion/lineas-estrategicas/ver/{consecutivo?}', [LineasEstrategicasController::class, 'ver']);
 
 /* Tesorería */
 Route::any('parametrizacion/tesoreria/parametros', [ParametrosTesoreriaController::class, 'editar']);

@@ -17,6 +17,7 @@ class PeriodosGobiernoController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:parametrizacion/planeacion/periodos-gobierno/buscar');
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -55,7 +56,7 @@ class PeriodosGobiernoController extends Controller
         }
     }
 
-    public function ver($params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("r", $this->resolverRutaPermiso())) {
             $data['botones'] = [
@@ -63,7 +64,7 @@ class PeriodosGobiernoController extends Controller
                 "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
                 "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/ver/$params"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/ver/$consecutivo"],
                 "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
             ];
             $data['titulo_pagina'] = "Periodos de gobierno";
@@ -71,7 +72,7 @@ class PeriodosGobiernoController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "para";
             $data['vue'] = 1;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Parametrizacion/Planeacion/periodos_gobierno.js";
             $this->view->getView($this, "Parametrizacion/Planeacion/PeriodosGobierno/periodos-gobierno-ver", $data, true);
         } else {

@@ -17,6 +17,7 @@ class LineasEstrategicasController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:parametrizacion/planeacion/lineas-estrategicas/buscar');
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -55,7 +56,7 @@ class LineasEstrategicasController extends Controller
         }
     }
 
-    public function ver($params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("r", $this->resolverRutaPermiso())) {
             $data['botones'] = [
@@ -63,7 +64,7 @@ class LineasEstrategicasController extends Controller
                 "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
                 "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/ver/$params"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/ver/$consecutivo"],
                 "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/lineas-estrategicas/buscar"],
             ];
             $data['titulo_pagina'] = "Líneas estratégicas";
@@ -71,7 +72,7 @@ class LineasEstrategicasController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "para";
             $data['vue'] = 1;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Parametrizacion/Planeacion/lineas_estrategicas.js";
             $this->view->getView($this, "Parametrizacion/Planeacion/LineasEstrategicas/lineas-estrategicas-ver", $data, true);
         } else {
