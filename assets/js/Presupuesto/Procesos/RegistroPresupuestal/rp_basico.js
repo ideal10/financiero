@@ -6,6 +6,7 @@
  * which reads the CDP lines again when it saves and checks every rule (see
  * docs/es/presupuesto/rp-basico.md).
  */
+import { SelectorTercero } from "../../../Components/selector_tercero.js";
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/basico/";
 const urlVer = base_url + "/presupuesto/procesos/registro-presupuestal/ver/";
@@ -69,11 +70,11 @@ const app = {
             objValoresReversion: {},
 
             // Pickers
+            urlTerceros: urlBase + "terceros",
             strModal: "",
             strBuscarModal: "",
             arrCdps: [],
             arrContratos: [],
-            arrTerceros: [],
             arrRps: [],
             arrCpc: [],
             objLineaCpc: null,
@@ -149,7 +150,6 @@ const app = {
             return {
                 cdp: "Disponibilidades con saldo",
                 contrato: "Contratos registrados",
-                tercero: "Terceros",
                 banco: "Cuentas bancarias del tercero",
                 rp: "RP con saldo",
                 cpc: "Seleccionar CPC",
@@ -167,7 +167,7 @@ const app = {
             return this.arrRps.filter((rp) => texto === "" || String(rp.number).includes(texto) || rp.purpose.toLowerCase().includes(texto));
         },
         listaModalVacia() {
-            const listas = { cdp: this.arrCdps, contrato: this.contratosFiltrados, tercero: this.arrTerceros, banco: this.arrCuentasBanco, rp: this.rpsFiltrados, cpc: this.arrCpc };
+            const listas = { cdp: this.arrCdps, contrato: this.contratosFiltrados, banco: this.arrCuentasBanco, rp: this.rpsFiltrados, cpc: this.arrCpc };
             return this.strModal !== "" && this.strModal !== "cpc" && !(listas[this.strModal] ?? []).length;
         },
     },
@@ -251,7 +251,7 @@ const app = {
                 this.alerta("Falta escoger la fecha de reversión.", "warning");
                 return;
             }
-            if (tipo !== "rp" && tipo !== "tercero" && this.strFecha === "") {
+            if (tipo !== "rp" && this.strFecha === "") {
                 this.alerta("Falta escoger la fecha del rp.", "warning");
                 return;
             }
@@ -278,7 +278,6 @@ const app = {
             const peticiones = {
                 cdp: ["cdps", { date: dmy(this.strFecha), keyword: this.strBuscarModal }, "arrCdps"],
                 contrato: ["contratos", { date: dmy(this.strFecha) }, "arrContratos"],
-                tercero: ["terceros", { keyword: this.strBuscarModal }, "arrTerceros"],
                 rp: ["rps", { date: dmy(this.strFechaReversion) }, "arrRps"],
                 cpc: ["cpc", { account: this.objLineaCpc?.account, keyword: this.strBuscarModal }, "arrCpc"],
             };
@@ -406,9 +405,8 @@ const app = {
             }
         },
 
-        elegirTercero(documento) {
-            this.strModal = "";
-            this.strTercero = documento;
+        elegirTercero(tercero) {
+            this.strTercero = tercero.document;
             this.getTercero();
         },
 
@@ -642,4 +640,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("selector-tercero", SelectorTercero);
 App.mount("#myapp");

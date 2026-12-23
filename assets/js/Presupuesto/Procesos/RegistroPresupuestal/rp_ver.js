@@ -8,6 +8,7 @@
  * ccp-rpPdf.php, which get the fields the legacy form posted: the saved RP,
  * not what is on screen.
  */
+import { SelectorTercero } from "../../../Components/selector_tercero.js";
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/";
@@ -45,8 +46,7 @@ const app = {
             strLetras: "",
             strPdf: "",
             strModal: "",
-            strBuscarModal: "",
-            arrTerceros: [],
+            urlTerceros: urlBase + "basico/terceros",
             arrCuentasBanco: [],
         };
     },
@@ -61,9 +61,6 @@ const app = {
         },
         enlaceCdp() {
             return base_url + "/presupuesto/procesos/cdp/ver/" + this.objRp.cdp + "?vigencia=" + this.strVigencia;
-        },
-        tituloModal() {
-            return { tercero: "Terceros", banco: "Cuentas bancarias del tercero" }[this.strModal] ?? "";
         },
         /** El supervisor con su nombre; se cambia en el registro de contrato. */
         textoSupervisor() {
@@ -154,26 +151,8 @@ const app = {
             this.strPdf = objData.pdf;
         },
 
-        abrirModal(tipo) {
-            if (!this.blnEditable) {
-                return;
-            }
-            this.strBuscarModal = "";
-            this.strModal = tipo;
-            this.buscarTerceros();
-        },
-
-        async buscarTerceros() {
-            if (this.strModal !== "tercero") {
-                return;
-            }
-            const objData = await this.post("basico/terceros", { keyword: this.strBuscarModal });
-            this.arrTerceros = objData.status ? objData.data : [];
-        },
-
-        elegirTercero(documento) {
-            this.strModal = "";
-            this.objRp.thirdParty = documento;
+        elegirTercero(tercero) {
+            this.objRp.thirdParty = tercero.document;
             this.getTercero();
         },
 
@@ -393,4 +372,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("selector-tercero", SelectorTercero);
 App.mount("#myapp");

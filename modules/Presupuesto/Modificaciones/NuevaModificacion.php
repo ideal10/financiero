@@ -31,21 +31,24 @@ final readonly class NuevaModificacion
     public const int LARGO_MAXIMO_JUSTIFICACION = 300;
 
     /**
+     * @param  ?int  $actoPlaneacion  el acto de Planeación que queda enlazado, 0 para dejarlo sin ninguno, o null si no se envió (se conserva el que tenga)
      * @param  list<LineaModificacion>  $lineas
      * @param  string  $justificacionFuentes  por qué se guarda con fuentes descuadradas; vacía si cuadran
+     * @param  string  $huellaPlaneacion  la RevisionPlaneacion::huella() de los rubros de Planeación que el usuario ya revisó; vacía si tiene cambios sin revisar
      */
     public function __construct(
         public TipoModificacion $tipo,
         public int $actoId,
-        public int $actoPlaneacion,
+        public ?int $actoPlaneacion,
         public bool $finalizar,
         public array $lineas,
         public string $justificacionFuentes = '',
+        public string $huellaPlaneacion = '',
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input  modificacion, acto_id, acto_planeacion_id, finalizar, justificacion_fuentes y detalle[n][...]
+     * @param  array<string, mixed>  $input  modificacion, acto_id, acto_planeacion_id, finalizar, justificacion_fuentes, planeacion_huella y detalle[n][...]
      *
      * @throws InvalidModificacion
      */
@@ -90,7 +93,8 @@ final readonly class NuevaModificacion
         }
 
         $justificacion = trim(preg_replace('/\s+/u', ' ', is_scalar($input['justificacion_fuentes'] ?? null) ? (string) $input['justificacion_fuentes'] : '') ?? '');
-        $modificacion = new self($tipo ?? TipoModificacion::Adicion, $actoId, max(0, (int) ($input['acto_planeacion_id'] ?? 0)), filter_var($input['finalizar'] ?? false, FILTER_VALIDATE_BOOLEAN), $lineas);
+        $huella = is_string($input['planeacion_huella'] ?? null) ? $input['planeacion_huella'] : '';
+        $modificacion = new self($tipo ?? TipoModificacion::Adicion, $actoId, isset($input['acto_planeacion_id']) ? max(0, (int) $input['acto_planeacion_id']) : null, filter_var($input['finalizar'] ?? false, FILTER_VALIDATE_BOOLEAN), $lineas, huellaPlaneacion: $huella);
         if ($tipo !== null && $lineas !== [] && round($modificacion->totalCredito() - $modificacion->totalContracredito(), 2) != 0.0) {
             $errores['diferencia'][] = $tipo === TipoModificacion::Traslado
                 ? 'No puede haber diferencias: el total de créditos debe ser igual al de contracréditos.'
@@ -102,7 +106,7 @@ final readonly class NuevaModificacion
             } elseif ($largo > self::LARGO_MAXIMO_JUSTIFICACION) {
                 $errores['fuentes'][] = 'La justificación de las fuentes descuadradas no puede pasar de '.self::LARGO_MAXIMO_JUSTIFICACION.' caracteres.';
             } else {
-                $modificacion = new self($modificacion->tipo, $modificacion->actoId, $modificacion->actoPlaneacion, $modificacion->finalizar, $lineas, $justificacion);
+                $modificacion = new self($modificacion->tipo, $modificacion->actoId, $modificacion->actoPlaneacion, $modificacion->finalizar, $lineas, $justificacion, $huella);
             }
         }
 

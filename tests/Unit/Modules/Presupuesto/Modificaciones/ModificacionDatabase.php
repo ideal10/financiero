@@ -92,6 +92,10 @@ trait ModificacionDatabase
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_acuerdo INT NOT NULL, tipo TINYINT NOT NULL, justificacion VARCHAR(300) NOT NULL,
                 usuario_id INT NOT NULL DEFAULT 0, fecha DATETIME NULL DEFAULT NULL, UNIQUE KEY acuerdo_tipo (id_acuerdo, tipo)
             )',
+            'CREATE TABLE ccpet_modificacion_planeacion (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_acuerdo INT NOT NULL, tipo TINYINT NOT NULL, plan_acuerdo_id INT NOT NULL,
+                rubros LONGTEXT NOT NULL, usuario_id INT NOT NULL DEFAULT 0, fecha DATETIME NOT NULL, UNIQUE KEY acuerdo_tipo (id_acuerdo, tipo)
+            )',
             'CREATE TABLE ccpetcdp_detalle (
                 cuenta VARCHAR(50), fuente VARCHAR(30), vigencia VARCHAR(4), seccion_presupuestal VARCHAR(5), medio_pago VARCHAR(3), codigo_vigenciag VARCHAR(5),
                 bpim VARCHAR(20), indicador_producto VARCHAR(30), meta VARCHAR(20), productoservicio VARCHAR(20) NULL, tipo_mov VARCHAR(3), valor DOUBLE

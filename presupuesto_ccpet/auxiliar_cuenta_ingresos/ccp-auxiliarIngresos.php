@@ -324,7 +324,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = (($__r = mysqli_query($this->linkbd, $sql)) ? ($__r->fetch_assoc() ?? []) : []);
                     $estado = "";
-                    $url = "teso-egresoverccpet.php?idop=".$e['idrecibo'];
+                    $url = "tesoreria/pagos/obligaciones/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
@@ -579,7 +579,7 @@
                     
                     //dep($requestObj);
                     $estado = "";
-                    $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
+                    $url = "tesoreria/recaudos/ingresos-internos/ver/".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
                     array_push($arrData,[
                         "reflejar"=>$reflejar,
@@ -610,8 +610,8 @@
             $fuente = " AND psrc.fuente = '$fuente'";
 
             $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor, tsrc.id_recaudo, tsrc.tercero, tsrc.concepto
-            FROM pptobienesyservicios psrc,tesobienesservicios tsrc
-            WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recaudo=psrc.idrecibo
+            FROM pptobienesyservicios psrc,teso_ingreso_bienes_servicios tsrc
+            WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
             AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
             $secPresupuestal $vigGasto $fuente";
             $request = (($__r = mysqli_query($this->linkbd,$sql)) ? mysqli_fetch_all($__r,MYSQLI_ASSOC) : []);

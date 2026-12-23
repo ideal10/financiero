@@ -74,10 +74,10 @@ final readonly class AuxiliarIngresosQuery
             'comprobante' => 'Ingresos internos', 'linea' => 'pptosinrecibocajappto', 'cabecera' => 'tesosinreciboscaja', 'union' => 'C.id_recibos = D.idrecibo',
             'uniones' => ['tesosinrecaudos AS SR ON SR.id_recaudo = C.id_recaudo'],
             'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo',
-            'tercero' => "COALESCE(SR.tercero, '')", 'objeto' => "IF(C.concepto = '', SR.concepto, C.concepto)", 'enlace' => 'teso-ingresoInternoEditar?id={id}',
+            'tercero' => "COALESCE(SR.tercero, '')", 'objeto' => "IF(C.concepto = '', SR.concepto, C.concepto)", 'enlace' => 'tesoreria/recaudos/ingresos-internos/ver/{id}',
         ],
         [
-            'comprobante' => 'Bienes y Servicios', 'linea' => 'pptobienesyservicios', 'cabecera' => 'tesobienesservicios', 'union' => 'C.id_recaudo = D.idrecibo',
+            'comprobante' => 'Bienes y Servicios', 'linea' => 'pptobienesyservicios', 'cabecera' => 'teso_ingreso_bienes_servicios', 'union' => 'C.id_recibos = D.idrecibo',
             'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo',
             'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'tesoreria/recaudos/bienes-servicios/ver/{id}',
         ],
@@ -117,7 +117,7 @@ final readonly class AuxiliarIngresosQuery
             'comprobante' => 'Orden Pago', 'linea' => 'pptoretencionpago', 'cabecera' => 'tesoordenpago', 'union' => 'C.id_orden = D.idrecibo',
             'condiciones' => ["NOT(C.estado = 'N')", "C.tipo_mov = '201'", "D.tipo = 'orden'", "NOT EXISTS (SELECT 1 FROM tesoordenpago AS R WHERE R.id_orden = C.id_orden AND R.tipo_mov = '401')"],
             'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo', 'tercero' => 'C.tercero', 'objeto' => 'C.conceptorden',
-            'enlace' => 'teso-egresoverccpet.php?idop={id}',
+            'enlace' => 'tesoreria/pagos/obligaciones/ver/{id}',
         ],
         [
             'comprobante' => 'Recaudo servicios públicos', 'linea' => 'srv_recaudo_factura_ppto', 'cabecera' => 'srv_recaudo_factura', 'union' => 'C.codigo_recaudo = D.codigo_recaudo',

@@ -38,7 +38,8 @@ entidad confirme su estatuto antes del primer cierre.
   se puede aplicar a todas las elegidas que no la tengan. El acto lleva tipo,
   número, fecha, concepto y las dos firmas (se proponen las de la última).
 - **Buscar**: por vigencia, estado, y número del acto, concepto, RP o tercero.
-- **Ver**: el acto, los totales por clase de gasto y fuente, y los registros.
+- **Ver**: la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar
+  (número, estado, fecha, vigencia y valor), el acto, los totales por clase de gasto y fuente, y los registros.
   **PDF** es el acta con las dos firmas; **Excel** trae todos los
   clasificadores del rubro. **Anular** pide el motivo y libera los saldos.
 

@@ -22,7 +22,7 @@ const app = {
     },
     computed: {
         hayCambios() {
-            return huella([this.arrLineas.map((l) => [this.llave(l), l.valor_formato]), this.blnFinalizar]) !== this.huellaInicial;
+            return huella([this.arrLineas.map((l) => [this.llave(l), l.valor_formato]), this.blnFinalizar, this.intActoPlaneacion]) !== this.huellaInicial;
         },
     },
     async mounted() {
@@ -32,7 +32,7 @@ const app = {
     },
     methods: {
         marcarSinCambios() {
-            this.huellaInicial = huella([this.arrLineas.map((l) => [this.llave(l), l.valor_formato]), this.blnFinalizar]);
+            this.huellaInicial = huella([this.arrLineas.map((l) => [this.llave(l), l.valor_formato]), this.blnFinalizar, this.intActoPlaneacion]);
         },
 
         /** Las tarjetas del tipo de modificación: elegir una es como cambiar el select de antes. */
@@ -70,7 +70,6 @@ const app = {
                 return;
             }
             this.arrActos = respuesta.actos;
-            this.arrActosPlaneacion = respuesta.actos_planeacion;
             if (!this.arrActos.length) {
                 alerta("No hay actos administrativos activos de la vigencia con valor de " + this.tiposModificacion[this.strTipo].toLowerCase() + ".", "info");
             }
@@ -84,6 +83,7 @@ const app = {
             this.intActoAnterior = this.intActo;
             this.intActoPlaneacion = 0;
             this.arrLineas = [];
+            this.arrLineasPlaneacion = [];
             this.objActo = null;
             if (!this.intActo) {
                 this.marcarSinCambios();
@@ -97,17 +97,9 @@ const app = {
                 window.location.href = urlBase + "ver/" + this.strTipo + "/" + this.intActo;
                 return;
             }
+            // Ya enlazado desde otra modificación del acto: esta empieza con sus rubros.
+            this.agregarFaltantes();
             this.marcarSinCambios();
-        },
-
-        /** Trae los rubros del acto de Planeación que el acto todavía no tiene. */
-        async elegirActoPlaneacion() {
-            const propias = this.arrLineas.filter((l) => l.origen !== "planeacion");
-            const respuesta = await this.cargarDetalle();
-            if (respuesta) {
-                const planeacion = this.arrLineas.filter((l) => l.origen === "planeacion");
-                this.arrLineas = [...propias, ...planeacion.filter((p) => !propias.some((l) => this.llave(l) === this.llave(p)))];
-            }
         },
 
         async save() {

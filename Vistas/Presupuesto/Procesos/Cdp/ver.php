@@ -7,11 +7,19 @@
  * ver CDP" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/Cdp/cdp_ver.js.
  */
-headerAdmin($data);
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$fechaCorta = "String(objGuardado.cdp.date ?? '').split('-').reverse().join('/')";
+$identidad = [
+    'seccion' => 'Presupuesto › Procesos',
+    'listo' => 'objCdp.number',
+    'numero' => ['nombre' => 'CDP', 'ir' => 'ir', 'listo' => 'intNumero', 'anterior' => 'intNumero > 1 && intNumero - 1', 'siguiente' => 'intNumero < intUltimo && intNumero + 1', 'modelo' => 'strNumero', 'alEscribir' => 'ir(Number(strNumero))'],
+    'estado' => ['texto' => 'objCdp.statusName', 'clase' => "(estados[objCdp.status] ?? 'badge-warning')"],
+    'datos' => ['Fecha' => $fechaCorta, 'Vigencia' => 'strVigencia', 'Valor' => "'$' + \$formatNumber(objCdp.total)"],
+];
 require __DIR__.'/Basico/_modales.php';
 ?>
-<div class="pantalla-paneles">
     <input type="hidden" ref="vigencia" value="<?= htmlspecialchars((string) $data['vigencia'], ENT_QUOTES, 'UTF-8') ?>">
+<?php require dirname(__DIR__, 3).'/Templates/identidad.php'; ?>
 
     <div v-if="objCdp.number" class="d-flex align-items-center barra-estado">
         <p class="nota-ayuda nota-ayuda--en-linea">
@@ -22,6 +30,8 @@ require __DIR__.'/Basico/_modales.php';
         <estado-formulario v-if="blnPuedeGuardar" modo="edicion" :cambios="hayCambios"></estado-formulario>
     </div>
 
+<div class="page-scroll-body">
+<div class="pantalla-paneles">
     <div v-if="arrMovimientos.length > 1" class="opciones-tarjeta opciones-tarjeta--compacta" role="radiogroup" aria-label="Movimiento del CDP">
         <button v-for="tipo in arrMovimientos" :key="tipo" type="button" role="radio" class="opciones-tarjeta__opcion" :title="'Movimiento ' + tipo"
             :class="{ 'opciones-tarjeta__opcion--activa': strMovimiento == tipo }" :aria-checked="strMovimiento == tipo" @click="elegirMovimiento(tipo)"><strong>{{ nombresMovimiento[tipo] ?? tipo }}</strong></button>
@@ -30,16 +40,7 @@ require __DIR__.'/Basico/_modales.php';
     <div class="paneles-formulario">
         <section class="panel-formulario">
             <header class="panel-formulario__encabezado">
-                <h2>Certificado de disponibilidad</h2>
-                <div class="encabezado-acto">
-                    <span class="campo-navegacion">
-                        <button type="button" class="btn btn-primary btn-sm" title="CDP anterior" :disabled="intNumero <= 1" @click="ir(intNumero - 1)">&lt;</button>
-                        <input type="text" class="cdp-ver__numero" aria-label="Número del CDP" title="Escriba otro número para abrirlo" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
-                        <button type="button" class="btn btn-primary btn-sm" title="CDP siguiente" :disabled="intNumero >= intUltimo" @click="ir(intNumero + 1)">&gt;</button>
-                    </span>
-                    <span class="panel-formulario__etiqueta">Vigencia {{ strVigencia }}</span>
-                    <span v-if="objCdp.statusName" :class="['badge', estados[objCdp.status] ?? 'badge-warning']">{{ objCdp.statusName }}</span>
-                </div>
+                <h2>Datos del CDP</h2>
             </header>
             <div class="panel-formulario__rejilla">
                 <div class="form-control">
@@ -257,5 +258,6 @@ require __DIR__.'/Basico/_modales.php';
             <svg class="panel-formulario__flecha" :class="{ 'panel-formulario__flecha--abierta': blnMostrarFormularioVigencia }" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
     </section>
+</div>
 </div>
 <?php footerAdmin($data); ?>

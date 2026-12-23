@@ -6,7 +6,7 @@
  * CDP" y "Registro de contratos" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/RegistroContrato/registro_contrato_buscar.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
 <div class="pantalla-paneles">
     <p class="nota-ayuda">Abra un registro con clic en su consecutivo o con doble clic en la fila.<template v-if="blnPuedeAnular"> Solo se anulan los pendientes de respuesta.</template></p>

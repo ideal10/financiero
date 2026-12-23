@@ -1,11 +1,11 @@
 <?php
 /**
  * El formulario de Crear y Editar, armado en paneles. Arriba, las partes del
- * registro y, al editar, el consecutivo con sus flechas. En "Información
+ * registro; al editar, antes va la ficha de editar.php. En "Información
  * general": los datos en cinco pasos, a la derecha el resumen con lo que
  * falta para guardar y, debajo, los items o artículos. En las demás partes,
  * los anexos de cada etapa, la minuta y las adiciones. Antes van las
- * ventanas de búsqueda (CDP, terceros, cuentas, registro principal,
+ * ventanas de búsqueda (CDP, cuentas, registro principal,
  * artículos) y el historial de anexos. Estilos: "Pantallas en paneles", "RP
  * básico" y "Registro de contratos" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/RegistroContrato/registro_contrato_formulario.js.
@@ -103,9 +103,8 @@
                             <button type="button" class="btn btn-primary" @click="crearArticulo()">Crear artículo</button>
                         </div>
                     </div>
-                    <div v-else-if="strModal != 'banco'" class="form-control">
-                        <input type="search" v-model="strBuscarModal" :placeholder="strModal == 'principal' ? 'Consecutivo, contrato, código SECOP, objeto, tercero o supervisor' : 'Documento o nombre del tercero'"
-                            @input="buscarConPausa(strModal == 'principal' ? buscarPrincipales : buscarTerceros)">
+                    <div v-else-if="strModal == 'principal'" class="form-control">
+                        <input type="search" v-model="strBuscarModal" placeholder="Consecutivo, contrato, código SECOP, objeto, tercero o supervisor" @input="buscarConPausa(buscarPrincipales)">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table v-if="strModal == 'cdp'" class="table table-hover fw-normal">
@@ -190,20 +189,6 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table v-else class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th style="width: 20%;">Documento</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="tercero in arrModal" :key="tercero.document" class="cursor-pointer" title="Clic para escoger el tercero" @click="elegirTercero(tercero.document)">
-                                    <td class="text-center">{{ tercero.document }}</td>
-                                    <td>{{ tercero.name }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
                         <p v-if="!arrModal.length" class="text-center fw-normal">{{ isLoading ? 'Buscando…' : mensajeModalVacio }}</p>
                     </div>
                     <div v-if="intPaginasModal > 1" class="list-pagination-container">
@@ -238,15 +223,6 @@
             <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'postcontractual' }" :aria-checked="strTab == 'postcontractual'" @click="strTab = 'postcontractual'"><strong>Postcontractual{{ contarAnexos('postcontractual') }}</strong></button>
             <button v-if="intId" type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'minuta' }" :aria-checked="strTab == 'minuta'" @click="strTab = 'minuta'"><strong>Minuta</strong></button>
             <button v-if="intId && !objForm.isAddition && arrAdiciones.length" type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': strTab == 'adiciones' }" :aria-checked="strTab == 'adiciones'" @click="strTab = 'adiciones'"><strong>Adiciones ({{ arrAdiciones.length }})</strong></button>
-        </div>
-        <div v-if="intId" class="encabezado-acto">
-            <span class="campo-navegacion">
-                <button type="button" class="btn btn-primary btn-sm" title="Registro anterior" :disabled="!objVecinos.previous" @click="irA(objVecinos.previous)">&lt;</button>
-                <strong class="contrato-barra__numero" title="Consecutivo">Nº {{ intNumero }}</strong>
-                <button type="button" class="btn btn-primary btn-sm" title="Registro siguiente" :disabled="!objVecinos.next" @click="irA(objVecinos.next)">&gt;</button>
-            </span>
-            <span class="panel-formulario__etiqueta">Vigencia {{ strVigencia }}</span>
-            <span :class="['badge', estados[strEstado]?.clase ?? 'badge-success']">{{ estados[strEstado]?.nombre ?? 'Aprobado' }}</span>
         </div>
     </div>
 
@@ -337,14 +313,9 @@
 
                 <p class="panel-formulario__paso"><span>3</span>Contratista y supervisor</p>
                 <div class="panel-formulario__rejilla">
-                    <div class="form-control campo-doble">
-                        <label class="form-label" for="contrato-tercero">Tercero<span class="text-danger">*</span></label>
-                        <div class="contrato-persona">
-                            <input id="contrato-tercero" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objForm.thirdParty" @change="getTercero('tercero')" @dblclick="abrirTerceros('tercero')" autocomplete="off">
-                            <button type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirTerceros('tercero')">Buscar</button>
-                            <input type="text" :value="objForm.thirdPartyName" :title="objForm.thirdPartyName" aria-label="Nombre" disabled>
-                            <button type="button" class="btn btn-white" title="Editar el tercero en otra pestaña" :disabled="!objForm.thirdPartyName" @click="editarTercero()">Editar</button>
-                        </div>
+                    <div class="contrato-persona campo-doble">
+                        <selector-tercero class="w-100" requerido :bloqueado="blnBloqueado" :documento="objForm.thirdParty" :nombre="objForm.thirdPartyName" :url="urlTerceros" @elegir="elegirTercero('tercero', $event)"></selector-tercero>
+                        <button v-if="objForm.thirdPartyName" type="button" class="btn btn-white" title="Editar el tercero en otra pestaña" @click="editarTercero()">Editar</button>
                     </div>
                     <div class="selector-catalogo " :class="{ 'selector-catalogo--elegido': objForm.bankAccount, 'selector-catalogo--bloqueado': blnBloqueado }" role="button" tabindex="0"
                         :aria-disabled="Boolean(blnBloqueado)" @click="abrirCuentas()" @keydown.enter.prevent="abrirCuentas()" @keydown.space.prevent="abrirCuentas()">
@@ -352,26 +323,12 @@
                         <span v-if="objForm.bankAccount" class="selector-catalogo__valor"><strong>{{ objForm.bankAccount }}</strong></span>
                         <span v-else class="selector-catalogo__vacio">{{ objForm.thirdPartyName ? 'Clic para escogerla' : 'Escoja primero el tercero' }}</span>
                     </div>
-                    <div class="form-control campo-doble">
-                        <label class="form-label" for="contrato-supervisor">Supervisor</label>
-                        <div class="contrato-persona">
-                            <input id="contrato-supervisor" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objForm.supervisor" @change="getTercero('supervisor')" @dblclick="abrirTerceros('supervisor')" autocomplete="off">
-                            <button type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirTerceros('supervisor')">Buscar</button>
-                            <input type="text" :value="objForm.supervisorName" :title="objForm.supervisorName" aria-label="Nombre" disabled>
-                        </div>
-                    </div>
+                    <selector-tercero class="selector-catalogo--doble" etiqueta="Supervisor" :bloqueado="blnBloqueado" :documento="objForm.supervisor" :nombre="objForm.supervisorName" :url="urlTerceros" @elegir="elegirTercero('supervisor', $event)" quitable @quitar="elegirTercero('supervisor', null)"></selector-tercero>
                     <div class="form-control">
                         <span class="form-label">Área (cargo del supervisor)</span>
                         <input type="text" :value="objForm.supervisorPost" :title="objForm.supervisorPost" aria-label="Área" disabled>
                     </div>
-                    <div class="form-control campo-doble">
-                        <label class="form-label" for="contrato-cesion">Cesión de contrato</label>
-                        <div class="contrato-persona">
-                            <input id="contrato-cesion" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objForm.assignee" @change="getTercero('cesion')" @dblclick="abrirTerceros('cesion')" autocomplete="off">
-                            <button type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirTerceros('cesion')">Buscar</button>
-                            <input type="text" :value="objForm.assigneeName" :title="objForm.assigneeName" aria-label="Nombre" disabled>
-                        </div>
-                    </div>
+                    <selector-tercero class="selector-catalogo--doble" etiqueta="Cesión de contrato" :bloqueado="blnBloqueado" :documento="objForm.assignee" :nombre="objForm.assigneeName" :url="urlTerceros" @elegir="elegirTercero('cesion', $event)" quitable @quitar="elegirTercero('cesion', null)"></selector-tercero>
                 </div>
 
                 <p class="panel-formulario__paso"><span>4</span>Valor, plazo y pago</p>

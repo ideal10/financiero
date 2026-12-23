@@ -252,7 +252,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
-                    $url = "teso-egresoverccpet.php?idop=".$e['idrecibo'];
+                    $url = "tesoreria/pagos/obligaciones/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
@@ -505,7 +505,7 @@
                     $estado = "";
                     $sqlObj = "SELECT concepto FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
                     $requestObj = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlObj)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
-                    $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
+                    $url = "tesoreria/recaudos/ingresos-internos/ver/".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
                     array_push($arrData,[
                         "reflejar"=>$reflejar,

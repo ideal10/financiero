@@ -38,8 +38,9 @@ lista de lo que falta para guardar:
   cero** cambian todas a la vez. Si después se cambia la fecha, los
   saldos se recalculan y el valor escrito en cada cuenta (con su reparto de CPC)
   y el objeto se conservan mientras el nuevo saldo alcance; si no alcanza, la
-  cuenta vuelve a su saldo y la pantalla avisa cuáles se ajustaron. Se escoge el tercero (se escribe
-  su documento o se busca) y su cuenta bancaria. Si el tercero tiene comisiones (viáticos)
+  cuenta vuelve a su saldo y la pantalla avisa cuáles se ajustaron. Se escoge el tercero (un clic
+  abre el buscador: palabras en cualquier orden, por persona natural o jurídica;
+  Enter escoge el del documento exacto) y su cuenta bancaria. Si el tercero tiene comisiones (viáticos)
   sin legalizar, la pantalla avisa pero deja guardar, como antes. Si una cuenta
   del CDP no tiene CPC y su cuenta CCPET lo exige, **Agregar CPC** reparte su
   valor entre códigos CPC; cada código queda como una línea del RP. Cuando el CDP
@@ -141,7 +142,7 @@ reversar piden el permiso `w`; el resto, `r`. Las fechas van en d/m/Y.
 | `cdps` | `date`, `keyword` | CDP del año con saldo en la fecha |
 | `cdp` | `date`, `cdp` | el CDP con sus líneas, el saldo de cada una, su clasificador CPC si no tiene CPC, y si tiene nómina |
 | `contratos` | `date` | contratos registrados que pueden originar el RP |
-| `terceros` | `keyword` | terceros por documento o nombre |
+| `terceros` | `keyword`, `person` | terceros activos por documento o nombre, y el total |
 | `tercero` | `document` | nombre, cuentas bancarias y si tiene comisiones por legalizar |
 | `cpc` | `account`, `keyword` | códigos CPC de la familia de la cuenta |
 | `rps` | `date` | RP del año con saldo |
@@ -281,6 +282,9 @@ cuáles corregir.
 12. **La lista de contratos registrados no repite contratos.**
 13. **El tercero se busca en un cuadro de la pantalla,** no en la ventana
     emergente vieja, y si tiene una sola cuenta bancaria se escoge sola.
+    El cuadro es el componente `selector-tercero`
+    (`assets/js/Components/selector_tercero.js`) y solo muestra terceros activos;
+    el documento ya no se digita en el formulario.
 14. **Una orden de pago de comisión con valor 0 no cuenta como pendiente.** En
     el legacy la división por cero hacía fallar el aviso, y el RP no se
     guardaba.

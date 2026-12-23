@@ -139,14 +139,15 @@ class RpBasicoController extends Controller
     }
 
     /**
-     * POST keyword: third parties by document or name.
+     * POST keyword and person (1 legal entity, 2 natural person, empty for
+     * both): the active third parties with those words in their document or name.
      */
     public function getTerceros(): void
     {
         $this->requirePermission('r', json: true);
-        $input = $this->validate($_POST, ['keyword' => 'nullable|string']);
+        $input = $this->validate($_POST, ['keyword' => 'nullable|string', 'person' => 'nullable|string']);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search((string) ($input['keyword'] ?? ''))]);
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find((string) ($input['keyword'] ?? ''), (string) ($input['person'] ?? ''))]);
     }
 
     /**

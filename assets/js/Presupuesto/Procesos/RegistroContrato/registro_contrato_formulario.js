@@ -7,6 +7,7 @@
  * ccp-registroContratoEditar.php and
  * presupuesto_ccpet/registroContrato/js/registro_functions.js.
  */
+import { SelectorTercero } from "../../../Components/selector_tercero.js";
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import { alerta, botones, enviarFormulario, estados, fechaDmy, formatNumber, post, urlBase } from "./registro_contrato_comun.js";
 
@@ -121,7 +122,7 @@ const app = {
             intArchivos: 0,
             intNuevosArchivos: 0,
             strModal: "",
-            strDestinoTercero: "",
+            urlTerceros: urlBase + "terceros",
             strBuscarModal: "",
             strUnspsc: "",
             arrModal: [],
@@ -183,7 +184,6 @@ const app = {
                 principal: "Buscar registros de contratos (vigencia " + this.objForm.date.slice(0, 4) + ")",
                 articulo: "Listado de artículos de almacén",
                 banco: "Cuentas bancarias del tercero",
-                tercero: "Terceros",
             }[this.strModal] ?? "";
         },
         mensajeModalVacio() {
@@ -192,7 +192,6 @@ const app = {
                 principal: "No hay registros de contratos en la vigencia.",
                 articulo: "No hay artículos con esa búsqueda.",
                 banco: "El tercero no tiene cuentas bancarias registradas.",
-                tercero: "No se encontraron terceros.",
             }[this.strModal] ?? "";
         },
     },
@@ -476,27 +475,11 @@ const app = {
             }
         },
 
-        abrirTerceros(destino) {
-            if (this.blnBloqueado) {
-                return;
-            }
-            this.strDestinoTercero = destino;
-            this.abrirModal("tercero");
-            this.buscarTerceros();
-        },
-
-        async buscarTerceros() {
-            this.isLoading = true;
-            const objData = await post("terceros", { keyword: this.strBuscarModal });
-            this.isLoading = false;
-            this.arrModal = objData.status ? objData.data : [];
-        },
-
-        elegirTercero(documento) {
-            this.strModal = "";
-            const campo = { tercero: "thirdParty", supervisor: "supervisor", cesion: "assignee" }[this.strDestinoTercero];
-            this.objForm[campo] = documento;
-            this.getTercero(this.strDestinoTercero);
+        /** Takes the third party picked for destino (tercero, supervisor or cesion); null empties it. */
+        elegirTercero(destino, tercero) {
+            const campo = { tercero: "thirdParty", supervisor: "supervisor", cesion: "assignee" }[destino];
+            this.objForm[campo] = tercero?.document ?? "";
+            this.getTercero(destino);
         },
 
         /**
@@ -897,4 +880,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("selector-tercero", SelectorTercero);
 App.mount("#myapp");

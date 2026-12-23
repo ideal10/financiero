@@ -68,7 +68,8 @@ valor (la suma de sus rubros), su vencimiento y, si tiene, el número de su CDP 
 botón Excel exporta **todas** las solicitudes que encuentran los filtros,
 no solo la página.
 
-**Ver.** Muestra la solicitud con los nombres de sus códigos, flechas a la
+**Ver.** Arriba, la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar.
+Muestra la solicitud con los nombres de sus códigos, flechas a la
 solicitud anterior y siguiente de la vigencia, el estado y el CDP. Quien
 tiene el permiso `u` puede cambiar, en una solicitud no anulada:
 

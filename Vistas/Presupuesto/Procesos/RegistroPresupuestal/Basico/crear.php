@@ -6,7 +6,7 @@
  * guardar. Estilos: "Pantallas en paneles" y "RP básico" de css/style.css;
  * datos y métodos: assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_basico.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
     <div v-show="strModal != ''" class="modal">
         <div class="modal-dialog modal-xl">
@@ -17,7 +17,7 @@ headerAdmin($data);
                 </div>
                 <div class="modal-body">
                     <div v-if="strModal != 'banco' && strModal != 'cpc'" class="form-control">
-                        <input ref="buscarModal" type="search" :placeholder="strModal == 'tercero' ? 'Documento o nombre del tercero' : 'Buscar'" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
+                        <input ref="buscarModal" type="search" placeholder="Buscar" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table v-if="strModal == 'cdp'" class="table table-hover fw-normal">
@@ -55,20 +55,6 @@ headerAdmin($data);
                                     <td class="text-center">{{ fechaDmy(registro.date) }}</td>
                                     <td>{{ registro.purpose }}</td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(registro.value) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <table v-if="strModal == 'tercero'" class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th style="width: 20%;">Documento</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="tercero in arrTerceros" :key="tercero.document" class="cursor-pointer" title="Clic para escoger el tercero" @click="elegirTercero(tercero.document)">
-                                    <td class="text-center">{{ tercero.document }}</td>
-                                    <td>{{ tercero.name }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -217,15 +203,8 @@ headerAdmin($data);
 
             <p class="panel-formulario__paso"><span>2</span>Beneficiario</p>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
-                    <label class="form-label" for="rp-tercero">Documento del tercero<span class="text-danger">*</span></label>
-                    <div class="campo-con-boton">
-                        <input id="rp-tercero" type="text" v-model="strTercero" placeholder="Escriba el documento" @change="getTercero()" autocomplete="off">
-                        <button type="button" class="btn btn-primary" @click="abrirModal('tercero')">Buscar</button>
-                    </div>
-                    <span v-if="strNombreTercero" class="rp-basico__tercero">{{ strNombreTercero }}</span>
-                </div>
-                <div class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': objCuentaBanco }"
+                <selector-tercero class="selector-catalogo--ancho" requerido :documento="strTercero" :nombre="strNombreTercero" :url="urlTerceros" @elegir="elegirTercero"></selector-tercero>
+                <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objCuentaBanco }"
                     role="button" tabindex="0" @click="abrirCuentasBanco()" @keydown.enter.prevent="abrirCuentasBanco()" @keydown.space.prevent="abrirCuentasBanco()">
                     <span class="selector-catalogo__etiqueta">Cuenta bancaria<span class="text-danger">*</span></span>
                     <span v-if="objCuentaBanco" class="selector-catalogo__valor"><strong>{{ objCuentaBanco.number }}</strong>{{ objCuentaBanco.type }} {{ objCuentaBanco.bankName }}</span>

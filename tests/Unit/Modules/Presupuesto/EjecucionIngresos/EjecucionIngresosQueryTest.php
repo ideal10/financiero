@@ -71,6 +71,23 @@ final class EjecucionIngresosQueryTest extends TestCase
         $this->assertArrayNotHasKey('C 1.1.01.01 1.3.2 SSF 1', $filas, 'Un rubro con solo una reducción no se muestra.');
     }
 
+    public function test_los_bienes_y_servicios_toman_la_fecha_y_el_estado_del_recaudo(): void
+    {
+        $this->db->statement('CREATE TABLE teso_ingreso_bienes_servicios (id_recibos FLOAT, id_recaudo DOUBLE, fecha DATE, estado VARCHAR(1))');
+        $this->db->statement('CREATE TABLE pptobienesyservicios (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, idrecibo DOUBLE, cuenta VARCHAR(40), fuente VARCHAR(50), productoservicio VARCHAR(30), seccion_presupuestal VARCHAR(2), medio_pago VARCHAR(3), vigencia_gasto VARCHAR(2), valor DOUBLE, vigencia VARCHAR(4))');
+        // El 2 está anulado, el 3 es de otra fecha y la liquidación 9 no es el recaudo 9.
+        $this->db->table('teso_ingreso_bienes_servicios')->insert([
+            ['id_recibos' => 1, 'id_recaudo' => 9, 'fecha' => '2025-02-01', 'estado' => 'S'],
+            ['id_recibos' => 2, 'id_recaudo' => 8, 'fecha' => '2025-02-01', 'estado' => 'N'],
+            ['id_recibos' => 3, 'id_recaudo' => 7, 'fecha' => '2024-12-31', 'estado' => 'S'],
+        ]);
+        foreach ([1 => 7, 2 => 100, 3 => 1000, 9 => 10000] as $recibo => $valor) {
+            $this->db->table('pptobienesyservicios')->insert(['idrecibo' => $recibo, 'cuenta' => '1.1.01.01', 'fuente' => '1.2.1', 'productoservicio' => '', 'seccion_presupuestal' => '16', 'medio_pago' => 'CSF', 'vigencia_gasto' => '1', 'valor' => $valor, 'vigencia' => '2025']);
+        }
+
+        $this->assertSame(477.0, self::filas($this->ejecucion())['C 1.1.01.01 1.2.1 CSF 1']['recaudo']);
+    }
+
     public function test_el_recaudo_con_cpc_suma_en_su_rubro_y_se_desglosa_debajo(): void
     {
         $filas = self::filas($this->ejecucion());

@@ -1,4 +1,4 @@
-<?php headerAdmin($data); ?>
+<?php headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data); ?>
 <?php require __DIR__.'/_modales.php'; ?>
     <div class="d-flex flex-wrap">
         <div class="form-control w-35">

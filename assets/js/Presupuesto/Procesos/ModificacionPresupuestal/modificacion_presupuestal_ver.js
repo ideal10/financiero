@@ -17,7 +17,7 @@ const app = {
     },
     computed: {
         hayCambios() {
-            return this.blnPuedeEditar && huella([this.arrLineas.map((l) => [this.llave(l), l.valor_formato]), this.blnFinalizar]) !== this.huellaInicial;
+            return this.blnPuedeEditar && (this.strRevisionPlaneacion !== "" || huella([this.arrLineas.map((l) => [this.llave(l), l.valor_formato]), this.blnFinalizar, this.intActoPlaneacion]) !== this.huellaInicial);
         },
         objEstado() {
             return this.objActo ? (this.estados[this.objActo.estado] ?? { nombre: this.objActo.estado, clase: "badge-warning" }) : null;
@@ -44,7 +44,7 @@ const app = {
             this.blnFinalizar = false;
             this.reiniciarNueva();
             this.blnCargado = true;
-            this.huellaInicial = huella([respuesta.lineas.map((l) => [this.llave(l), formatNumber(l.valor)]), false]);
+            this.huellaInicial = huella([respuesta.lineas.map((l) => [this.llave(l), formatNumber(l.valor)]), false, respuesta.acto_planeacion]);
         },
 
         async save() {
@@ -64,17 +64,19 @@ const app = {
         },
 
         /**
-         * Quita el finalizado del acto (vuelve a Activo) con el motivo que
+         * Quita el finalizado del acto (vuelve a Activo, y también su acto de
+         * Planeación si está finalizado) con el motivo que
          * escriba el usuario, que queda en la auditoría.
          */
         async quitarFinalizado() {
             if (this.blnReabriendo) {
                 return;
             }
+            const reabrePlaneacion = this.arrActosPlaneacion.some((a) => a.id === this.intActoPlaneacion && a.estado === "F");
             const respuesta = await Swal.fire({
                 icon: "question",
                 title: "Quitar el finalizado",
-                text: "El acto volverá a quedar activo y se le podrán registrar o corregir modificaciones. Escriba por qué; quedará en la auditoría.",
+                text: "El acto volverá a quedar activo y se le podrán registrar o corregir modificaciones." + (reabrePlaneacion ? " También volverá a quedar activo el acto de Planeación enlazado." : "") + " Escriba por qué; quedará en la auditoría.",
                 input: "textarea",
                 inputPlaceholder: "Motivo para quitar el finalizado",
                 inputAttributes: { maxlength: String(JUSTIFICACION.maximo) },

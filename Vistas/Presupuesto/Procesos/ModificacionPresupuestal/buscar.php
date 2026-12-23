@@ -1,4 +1,4 @@
-<?php headerAdmin($data); ?>
+<?php headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data); ?>
     <div class="formulario-fila">
         <div class="form-control campo-xl">
             <label class="form-label">Buscar:</label>

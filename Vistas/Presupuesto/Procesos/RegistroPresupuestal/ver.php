@@ -2,40 +2,31 @@
 /**
  * Presupuesto > Registro presupuestal > Ver: el movimiento (tarjetas, si el
  * RP tiene reversiones), sus datos a la izquierda y el resumen a la derecha;
- * debajo, los rubros. Antes van las ventanas de terceros y cuentas. Estilos: "Pantallas en paneles", "Buscar y ver CDP" y "Registro
+ * debajo, los rubros. Antes va la ventana de cuentas. Estilos: "Pantallas en paneles", "Buscar y ver CDP" y "Registro
  * de contratos" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_ver.js.
  */
-headerAdmin($data);
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$fechaCorta = "String(objGuardado.date ?? '').split('-').reverse().join('/')";
+$identidad = [
+    'seccion' => 'Presupuesto › Procesos',
+    'listo' => 'objRp.number',
+    'numero' => ['nombre' => 'RP', 'ir' => 'ir', 'listo' => 'intNumero', 'anterior' => 'intNumero > 1 && intNumero - 1', 'siguiente' => 'intNumero < intUltimo && intNumero + 1', 'modelo' => 'strNumero', 'alEscribir' => 'ir(Number(strNumero))'],
+    'estado' => ['texto' => 'objRp.statusName', 'clase' => "(estados[objRp.status] ?? 'badge-warning')"],
+    'datos' => ['Fecha' => $fechaCorta, 'Vigencia' => 'strVigencia', 'CDP' => 'objRp.cdp', 'Valor' => "'$' + \$formatNumber(objRp.total)"],
+];
 ?>
 
     <div v-show="strModal != ''" class="modal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ tituloModal }}</h5>
+                    <h5 class="modal-title">Cuentas bancarias del tercero</h5>
                     <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
                 </div>
                 <div class="modal-body">
-                    <div v-if="strModal != 'banco'" class="form-control">
-                        <input type="search" placeholder="Documento o nombre del tercero" v-model="strBuscarModal" @keyup.enter="buscarTerceros()" @search="buscarTerceros()">
-                    </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table v-if="strModal == 'tercero'" class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th style="width: 20%;">Documento</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="tercero in arrTerceros" :key="tercero.document" class="cursor-pointer" title="Clic para escoger el tercero" @click="elegirTercero(tercero.document)">
-                                    <td class="text-center">{{ tercero.document }}</td>
-                                    <td>{{ tercero.name }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <table v-if="strModal == 'banco'" class="table table-hover fw-normal">
+                        <table class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
                                     <th style="width: 20%;">Tipo de cuenta</th>
@@ -60,8 +51,8 @@ headerAdmin($data);
         </div>
     </div>
 
-<div class="pantalla-paneles">
     <input type="hidden" ref="vigencia" value="<?= htmlspecialchars((string) $data['vigencia'], ENT_QUOTES, 'UTF-8') ?>">
+<?php require dirname(__DIR__, 3).'/Templates/identidad.php'; ?>
 
     <div v-if="objRp.number" class="d-flex align-items-center barra-estado">
         <p class="nota-ayuda nota-ayuda--en-linea">
@@ -72,6 +63,8 @@ headerAdmin($data);
         <estado-formulario v-if="blnPuedeGuardar" modo="edicion" :cambios="hayCambios"></estado-formulario>
     </div>
 
+<div class="page-scroll-body">
+<div class="pantalla-paneles">
     <div v-if="arrMovimientos.length > 1" class="opciones-tarjeta opciones-tarjeta--compacta" role="radiogroup" aria-label="Movimiento del RP">
         <button v-for="tipo in arrMovimientos" :key="tipo" type="button" role="radio" class="opciones-tarjeta__opcion" :title="'Movimiento ' + tipo"
             :class="{ 'opciones-tarjeta__opcion--activa': strMovimiento == tipo }" :aria-checked="strMovimiento == tipo" @click="elegirMovimiento(tipo)"><strong>{{ nombresMovimiento[tipo] ?? tipo }}</strong></button>
@@ -80,30 +73,14 @@ headerAdmin($data);
     <div class="paneles-formulario">
         <section class="panel-formulario">
             <header class="panel-formulario__encabezado">
-                <h2>Registro presupuestal</h2>
-                <div class="encabezado-acto">
-                    <span class="campo-navegacion">
-                        <button type="button" class="btn btn-primary btn-sm" title="RP anterior" :disabled="intNumero <= 1" @click="ir(intNumero - 1)">&lt;</button>
-                        <input type="text" class="cdp-ver__numero" aria-label="Número del RP" title="Escriba otro número para abrirlo" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
-                        <button type="button" class="btn btn-primary btn-sm" title="RP siguiente" :disabled="intNumero >= intUltimo" @click="ir(intNumero + 1)">&gt;</button>
-                    </span>
-                    <span class="panel-formulario__etiqueta">Vigencia {{ strVigencia }}</span>
-                    <span v-if="objRp.statusName" :class="['badge', estados[objRp.status] ?? 'badge-warning']">{{ objRp.statusName }}</span>
-                </div>
+                <h2>Datos del RP</h2>
             </header>
             <div class="panel-formulario__rejilla">
                 <div class="form-control">
                     <label class="form-label" for="rp-fecha">Fecha<span class="text-danger">*</span></label>
                     <input id="rp-fecha" type="date" v-model="objRp.date" :disabled="!blnEditable">
                 </div>
-                <div class="form-control campo-doble">
-                    <label class="form-label" for="rp-tercero">Tercero<span class="text-danger">*</span></label>
-                    <div class="contrato-persona">
-                        <input id="rp-tercero" type="text" class="colordobleclik" placeholder="Documento" title="Escriba el documento, o doble clic para buscarlo" v-model="objRp.thirdParty" @change="getTercero()" @dblclick="abrirModal('tercero')" :disabled="!blnEditable" autocomplete="off">
-                        <button v-if="blnEditable" type="button" class="btn btn-white" title="Buscar por documento o nombre" @click="abrirModal('tercero')">Buscar</button>
-                        <input type="text" :value="objRp.thirdPartyName" :title="objRp.thirdPartyName" aria-label="Nombre del tercero" disabled>
-                    </div>
-                </div>
+                <selector-tercero class="selector-catalogo--doble" requerido :bloqueado="!blnEditable" :documento="objRp.thirdParty" :nombre="objRp.thirdPartyName" :url="urlTerceros" @elegir="elegirTercero"></selector-tercero>
                 <div class="form-control">
                     <label class="form-label" for="rp-contrato">Contrato</label>
                     <input id="rp-contrato" type="text" v-model="objRp.contract" maxlength="10" title="Hasta 10 caracteres" :disabled="!blnEditable">
@@ -190,5 +167,6 @@ headerAdmin($data);
             </table>
         </div>
     </section>
+</div>
 </div>
 <?php footerAdmin($data); ?>

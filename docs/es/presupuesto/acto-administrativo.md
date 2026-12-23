@@ -43,11 +43,11 @@ encuentran los filtros, no solo la página, con los totales de los valores
 sin contar los anulados. Una nota en cursiva indica que editar, anular e
 imprimir se hacen desde la vista.
 
-**Ver.** El mismo formulario que Crear. En el encabezado del panel de
-datos están el id con las flechas para pasar al acto anterior o siguiente,
-la vigencia y el estado; el enlace al documento actual está en el panel del
-documento. Sin título repetido: el de la página ya dice "Acto
-administrativo". Quien tiene permiso `u`
+**Ver.** El mismo formulario que Crear. Arriba está
+la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar:
+el id con las flechas para pasar al acto anterior o siguiente, el estado, el
+número, la fecha, la vigencia y el valor guardado; el enlace al documento actual está en el panel del
+documento. Quien tiene permiso `u`
 puede cambiar todos los campos y reemplazar el documento; un acto anulado
 solo se consulta. **Anular** (permiso `d`) y **PDF** están en los botones
 de arriba. La nota de arriba explica qué se puede hacer con ese acto y, si

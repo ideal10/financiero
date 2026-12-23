@@ -5,10 +5,8 @@
  * en assets/js/Presupuesto/Procesos/ActoAdministrativo/acto_administrativo_comun.js),
  * con los estilos de "Pantallas en paneles" de css/style.css: el tipo de
  * acuerdo arriba, los datos y la descripción a la izquierda y los valores y
- * el documento a la derecha. Ver pone en el encabezado del primer panel sus
- * datos propios ($encabezadoVer: id con anterior y siguiente, vigencia y
- * estado), y los campos se deshabilitan con soloLectura cuando el acto no se
- * puede editar.
+ * el documento a la derecha. Los campos se deshabilitan con soloLectura
+ * cuando el acto no se puede editar.
  */
 $erroresDe = fn (string $campo): string => '<ul v-if="objErrores.'.$campo.'" class="lista-errores"><li v-for="(mensaje, i) in objErrores.'.$campo.'" :key="i">{{ mensaje }}</li></ul>';
 $valor = fn (string $campo, string $etiqueta): string => <<<HTML
@@ -37,7 +35,6 @@ HTML;
         <section class="panel-formulario">
             <header class="panel-formulario__encabezado">
                 <h2>Datos del acto</h2>
-<?= $encabezadoVer ?? '' ?>
             </header>
             <div class="panel-formulario__rejilla">
                 <div class="form-control">

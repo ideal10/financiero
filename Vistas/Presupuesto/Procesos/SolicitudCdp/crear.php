@@ -6,7 +6,7 @@
  * básico" y "Solicitud de CDP" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_crear.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
 <modal-lista v-if="blnModalPaa" titulo="Plan anual de adquisiciones" :filas="arrPaa" :columnas="columnasPaa" @elegir="elegirPaa" @cerrar="blnModalPaa = false"></modal-lista>
 <div class="pantalla-paneles">

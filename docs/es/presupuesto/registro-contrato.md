@@ -24,8 +24,8 @@ antes), `d` para anular.
 básico y la solicitud de CDP. Arriba, las partes del registro (Información
 general, Precontractual, Contractual, Postcontractual y, en Editar, Minuta y
 Adiciones); las de anexos dicen cuántos documentos tienen archivo. En
-Editar, a la derecha, el consecutivo con sus flechas, la vigencia y el
-estado.
+Editar, antes va la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar:
+el consecutivo con sus flechas, el estado, la fecha, la vigencia, el CDP y el valor.
 
 **Información general**, en cinco pasos:
 
@@ -35,9 +35,12 @@ estado.
    en el encabezado del panel.
 2. **Contrato o acto**: tipo de documento en botones; tipo y número de
    contrato, o número y fecha del acto; contrato de gobernación y objeto.
-3. **Contratista y supervisor**: tercero (se escribe el documento, o se
-   busca con "Buscar" o doble clic) con su cuenta bancaria, supervisor con
-   su cargo (se muestra como "Área") y cesión de contrato.
+3. **Contratista y supervisor**: tercero (un clic abre el buscador: palabras en cualquier
+   orden, por persona natural o jurídica; Enter escoge el del documento exacto)
+   con su cuenta bancaria y el botón Editar; supervisor con su cargo (se
+   muestra como "Área") y cesión de contrato, que se pueden dejar vacíos con
+   "Quitar el elegido". Es el componente `selector-tercero`
+   (`assets/js/Components/selector_tercero.js`).
 4. **Valor, plazo y pago**: valor, duración en meses y días, garantías y
    forma de pago.
 5. **SECOP**: tipo de contratación, código y URL (con "Ver contrato" en
@@ -184,7 +187,7 @@ JSON `{status, msg, …}` salvo los archivos.
 | `datos-iniciales` | — | tipos de gobernación, SECOP y contrato, áreas, documentos, fecha de hoy |
 | `cdps` | `date_from`, `date_to`, `area`, `number`, `text`, `per_page`, `page` | CDP sin registro, paginados |
 | `solicitud` | `cdp`, `fiscal_year` | tipo de documento y contrato, acto, PAA, modalidad, meses |
-| `terceros` / `tercero` | `keyword` / `document` | terceros / nombre, cuentas y cargo |
+| `terceros` / `tercero` | `keyword`, `person` / `document` | terceros activos y el total / nombre, cuentas y cargo |
 | `principales` | `fiscal_year`, `text`, `per_page`, `page` | registros que una adición puede extender |
 | `articulos` | `text`, `unspsc`, `per_page`, `page` | artículos activos |
 | `plantilla-inventario` | — | Excel de la plantilla |
@@ -294,7 +297,9 @@ Cada una con su prueba:
   + 1 mes daba 28 de marzo; ahora 31).
 - **El tercero se busca por documento exacto** (la legacy tomaba el primero
   que empezara así) y el buscador de terceros muestra solo los activos,
-  como los demás buscadores nuevos.
+  como los demás buscadores nuevos. El documento ya no se digita en el campo
+  sino en el buscador, así que no se puede escoger un tercero inactivo; el que
+  un registro ya tenga se conserva.
 - **Búsqueda**: lista registros cuyo tercero no está en `terceros`; el
   beneficiario se busca con los nombres separados por espacios; objeto y
   código SECOP buscan cualquier parte (antes solo el texto completo).

@@ -6,11 +6,18 @@
  * "Solicitud de CDP" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_ver.js.
  */
-headerAdmin($data);
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$identidad = [
+    'seccion' => 'Presupuesto › Procesos',
+    'listo' => 'objSolicitud.number',
+    'numero' => ['nombre' => 'Solicitud', 'ir' => 'ir', 'anterior' => 'objSolicitud.previous', 'siguiente' => 'objSolicitud.next', 'modelo' => 'strNumero', 'alEscribir' => 'ir(Number(strNumero))'],
+    'estado' => ['texto' => '(estados[objSolicitud.status]?.nombre ?? objSolicitud.status)', 'clase' => "(estados[objSolicitud.status]?.clase ?? 'badge-warning')"],
+    'datos' => ['Fecha' => 'dmy(objSolicitud.requestDate)', 'Vigencia' => 'objSolicitud.fiscalYear', 'Valor' => "'$' + \$formatNumber(objSolicitud.total)"],
+];
 ?>
-<div class="pantalla-paneles">
     <input type="hidden" ref="vigencia" value="<?= htmlspecialchars((string) $data['vigencia'], ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" ref="consecutivo" value="<?= (int) $data['consecutivo'] ?>">
+<?php require dirname(__DIR__, 3).'/Templates/identidad.php'; ?>
 
     <template v-if="objSolicitud.number">
     <div class="d-flex align-items-center barra-estado">
@@ -24,19 +31,12 @@ headerAdmin($data);
         <estado-formulario v-if="blnPuedeGuardar" modo="edicion" :cambios="hayCambios"></estado-formulario>
     </div>
 
+<div class="page-scroll-body">
+<div class="pantalla-paneles">
     <div class="paneles-formulario">
         <section class="panel-formulario">
             <header class="panel-formulario__encabezado">
-                <h2>Solicitud de CDP</h2>
-                <div class="encabezado-acto">
-                    <span class="campo-navegacion">
-                        <button type="button" class="btn btn-primary btn-sm" title="Solicitud anterior" :disabled="!objSolicitud.previous" @click="ir(objSolicitud.previous)">&lt;</button>
-                        <input type="text" class="cdp-ver__numero" aria-label="Número de la solicitud" title="Escriba otro número para abrirla" v-model="strNumero" @change="ir(Number(strNumero))" inputmode="numeric">
-                        <button type="button" class="btn btn-primary btn-sm" title="Solicitud siguiente" :disabled="!objSolicitud.next" @click="ir(objSolicitud.next)">&gt;</button>
-                    </span>
-                    <span class="panel-formulario__etiqueta">Vigencia {{ objSolicitud.fiscalYear }}</span>
-                    <span :class="['badge', estados[objSolicitud.status]?.clase ?? 'badge-warning']">{{ estados[objSolicitud.status]?.nombre ?? objSolicitud.status }}</span>
-                </div>
+                <h2>Datos de la solicitud</h2>
             </header>
             <div class="panel-formulario__rejilla">
                 <div class="form-control">
@@ -104,7 +104,8 @@ headerAdmin($data);
             <vigencias-futuras v-model="objEdicion.future_years" :editable="blnPuedeGuardar"></vigencias-futuras>
         </div>
     </section>
+</div>
+</div>
     </template>
     <div v-else class="panel-formulario__vacio"><strong>{{ isLoading ? 'Cargando…' : strError }}</strong></div>
-</div>
 <?php footerAdmin($data); ?>

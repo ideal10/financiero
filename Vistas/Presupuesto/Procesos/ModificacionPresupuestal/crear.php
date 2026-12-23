@@ -4,7 +4,7 @@
  * de modificación en tarjetas, el acto administrativo y, debajo, los paneles
  * compartidos con Ver (_formulario.php).
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
 <div class="pantalla-paneles">
     <div class="d-flex align-items-center barra-estado">
@@ -31,18 +31,11 @@ headerAdmin($data);
         </div>
         <template v-else>
             <div class="panel-formulario__rejilla">
-                <div class="form-control" :class="objActo && arrActosPlaneacion.length ? 'campo-doble' : 'campo-ancho'">
+                <div class="form-control campo-ancho">
                     <label class="form-label">Acto<span class="text-danger">*</span></label>
                     <select v-model.number="intActo" @change="elegirActo()" :disabled="!arrActos.length">
                         <option :value="0">{{ arrActos.length ? 'Seleccione' : 'No hay actos disponibles' }}</option>
                         <option v-for="acto in arrActos" :key="acto.id" :value="acto.id">{{ acto.nombre }}</option>
-                    </select>
-                </div>
-                <div class="form-control" v-if="objActo && arrActosPlaneacion.length">
-                    <label class="form-label">Acto de Planeación</label>
-                    <select v-model.number="intActoPlaneacion" @change="elegirActoPlaneacion()" :disabled="blnPlaneacionFija">
-                        <option :value="0">Ninguno</option>
-                        <option v-for="acto in arrActosPlaneacion" :key="acto.id" :value="acto.id">{{ acto.nombre }}</option>
                     </select>
                 </div>
             </div>
@@ -52,6 +45,7 @@ headerAdmin($data);
             </dl>
         </template>
     </section>
+<?php require __DIR__.'/_planeacion.php'; ?>
 <?php require __DIR__.'/_formulario.php'; ?>
 </div>
 <?php footerAdmin($data); ?>

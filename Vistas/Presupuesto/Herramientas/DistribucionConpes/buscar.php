@@ -1,4 +1,4 @@
-<?php headerAdmin($data); ?>
+<?php headerAdmin(['seccion' => 'Presupuesto › Herramientas'] + $data); ?>
     <div class="formulario-fila">
         <div class="form-control campo-sm">
             <label class="form-label" for="buscar-numero">Documento:</label>

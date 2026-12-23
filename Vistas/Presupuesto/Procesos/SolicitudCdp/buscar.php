@@ -5,7 +5,7 @@
  * en paneles" y "Buscar y ver CDP" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_buscar.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
 <div class="pantalla-paneles">
     <p class="nota-ayuda">Abra una solicitud con clic en su número o con doble clic en la fila. Para anularla, ábrala y use el botón Anular.</p>

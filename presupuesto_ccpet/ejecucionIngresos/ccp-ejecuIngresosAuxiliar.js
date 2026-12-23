@@ -153,7 +153,7 @@ var app = new Vue({
                     break;
 
                     case 'Sin recibo de caja':
-                        var x = "teso-sinrecibocajaver.php?idrecibo="+auxiliar[2];
+                        var x = "tesoreria/recaudos/ingresos-internos/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;
@@ -183,7 +183,7 @@ var app = new Vue({
                     break;
 
                     case 'Orden Pago':
-                        var x = "teso-egresoverccpet.php?idop="+auxiliar[2];
+                        var x = "tesoreria/pagos/obligaciones/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

@@ -1373,8 +1373,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$sqlsinreccaja = "
 											SELECT psrc.valor, SUBSTRING_INDEX(psrc.fuente, '_', 1), psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal, tsrc.tercero
 											FROM pptobienesyservicios AS psrc
-											INNER JOIN tesobienesservicios AS tsrc
-											ON tsrc.id_recaudo = psrc.idrecibo AND psrc.cuenta LIKE '$rowcta[0]%'
+											INNER JOIN teso_ingreso_bienes_servicios AS tsrc
+											ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta LIKE '$rowcta[0]%'
 											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
 										$totalcx = $ressinreccaja instanceof \mysqli_result ? mysqli_num_rows($ressinreccaja) : null;

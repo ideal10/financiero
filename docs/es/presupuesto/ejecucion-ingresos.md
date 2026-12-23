@@ -79,7 +79,7 @@ Las lecturas son las de `presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngre
   - los recibos de caja, sin los anulados ni los reversados, y sin las líneas
     de tipo R;
   - los ingresos sin recibo;
-  - bienes y servicios;
+  - recaudos de bienes y servicios (`teso_ingreso_bienes_servicios`);
   - tránsito (sin recibo e impuesto vehicular);
   - notas bancarias (el CPC es la cuenta clasificadora);
   - recaudos por transferencia;
