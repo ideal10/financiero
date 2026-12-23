@@ -82,7 +82,10 @@ Only registration and presentation; the logic is already in `modules/`.
   code for it and use `fetch`, not axios or jQuery. A new screen of another module
   turns it on with `$data['cargando'] = true` in its controller.
 - **Vue**: `assets/js/<Modulo>/…` (transitional): post to the route, show errors with
-  `Swal`, keep the filters of the last search for the Excel. A create or edit form
+  `Swal`. A search screen uses the shared search (`assets/js/utils/buscador.js`,
+  `Vistas/Templates/Buscar/`, `App\Search`): see "Search screens" in
+  [CLAUDE.md](../CLAUDE.md). Every screen opens with the card
+  `Vistas/Templates/identidad.php` ("Panels and fields"). A create or edit form
   uses `assets/js/utils/cambios_sin_guardar.js`: a `hayCambios` computed,
   `protegerSalida()` in `mounted`, `confirmarDescartar()` before replacing the form
   in place, `permitirSalida()` before a redirect after saving, and the

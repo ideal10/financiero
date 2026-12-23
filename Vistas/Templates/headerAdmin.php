@@ -118,7 +118,11 @@ $cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
                 <div class="page-content m-2 p-2 shadow border-radius bg-white"<?= $cloak ?>>
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                     <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
-                    <?php if($strNombrePagina != "" || $strTitulo != ""){?>
+                    <?php /* seccion: las pantallas nuevas abren con la ficha en vez de la franja del título. */ ?>
+                    <?php if(!empty($data['seccion'])){
+                        $identidad = ['seccion' => $data['seccion'], 'accion' => $strNombrePagina];
+                        require __DIR__.'/identidad.php';
+                    } elseif($strNombrePagina != "" || $strTitulo != ""){?>
                     <h2 class="titulos m-0 text-center"><?=$strTitulo?></h2>
                     <?php }?>
         

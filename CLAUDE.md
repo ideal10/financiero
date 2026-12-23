@@ -155,7 +155,7 @@ something seems to be missing, look for how another screen solved it first.
 | Form with tabs over panels | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
 | Header + one long detail table | `Vistas/Contabilidad/Procesos/Comprobante/comprobante-crear.php` |
 | Several tables, in tabs | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-ver.php` |
-| Search | `Vistas/Mipg/Procesos/AtencionCiudadano/buscar.php` |
+| Search (the standard, see [below](#search-screens)) | `Vistas/Tesoreria/Recaudos/RecaudoIngresosInternos/buscar.php` |
 | Search or report with foldable filters | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-buscar.php`, `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` |
 | Panel contents (summary, editable lines, badges) | `Vistas/Presupuesto/Procesos/Cdp/ver.php` (its look, not its scroll) |
 
@@ -206,7 +206,9 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
   `.form-control` with a `label.form-label` tied by `for`/`id`; required ones
   carry `<span class="text-danger">*</span>`.
 - A few options: `.segmentado`, or `.opciones-tarjeta` for the choice that changes
-  the form. A value picked from a catalog: `.selector-catalogo`. Read-only data:
+  the form. A value picked from a catalog: `.selector-catalogo`. A third party:
+  `<selector-tercero>` (`assets/js/Components/selector_tercero.js`), field and
+  search window in one. Read-only data:
   `<dl class="datos-rubro">`, not disabled inputs.
 - A money input formats itself **while the user types** (thousands commas, up to
   two decimals), never only on blur or save: `type="text"`, `inputmode="decimal"`,
@@ -215,8 +217,39 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
   `assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js`: import
   them, do not write another formatter. A value loaded from the server shows
   formatted from the start.
-- View header: `.encabezado-acto` with the number between `<` and `>`
-  (`.campo-navegacion`) and the status as a `badge`.
+- Every new or redesigned screen opens with the card `Vistas/Templates/identidad.php`
+  instead of the title strip, and it stays in view:
+  - **Buscar and Crear**: only the name of the form and the action. `headerAdmin()`
+    prints it: `headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data)`.
+  - **Ver**: also the number between its arrows and, in columns, the status, the date
+    and what identifies that document. Fill `$identidad` and require the card (Tesorería
+    documents use `Vistas/Tesoreria/_documento/identidad.php`), pass `headerAdmin()` an
+    empty title and put the rest in `page-scroll-body`. Its top line takes the color of
+    the status, from the `badge-…` class of the screen. Copy from
+    `Vistas/Presupuesto/Procesos/Cdp/ver.php`.
+
+### Search screens
+
+Every new or redesigned Buscar uses the shared search; do not write its filters,
+paging or state again:
+
+- **View**: fill `$busqueda` and require `Vistas/Templates/Buscar/filtros.php`, then
+  the title with the totals, the table and `Vistas/Templates/Buscar/paginacion.php`.
+- **Vue**: the mixin `buscador()` of `assets/js/utils/buscador.js` (Tesorería
+  documents get it through `documentoComun()`).
+- **Server**: a `…Search` class that reads the input with `App\Search\SearchInput`
+  and names its filters with `App\Search\FilterLabel` for the Excel; the repository
+  has `search()` and `statusTotals()`.
+
+It works the same everywhere: the **exact number** finds only that document and
+ignores the other filters; the **text** and the exact number of a **related
+document** (obligation, settlement, collection…) ignore the dates; the **exact
+value** adds to the rest; the **statuses** are buttons with how many there are in
+each; Limpiar goes back to the first filters. Before finishing one, look at the
+real data and add the filters that screen needs (its related document, the bank
+account…), through `filtros`. A document waiting for its next step says so
+("Pendiente de recaudo", not "Activa") in `badge-warning`, a finished one is
+`badge-success` and an annulled one `badge-danger`.
 
 ### Tables, states and buttons
 

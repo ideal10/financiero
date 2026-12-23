@@ -5034,6 +5034,25 @@ tr.fila-error > td{
 .selector-catalogo__vacio{
     color: #8a94a6;
 }
+/* Una fecha al lado de un selector, con su misma tarjeta: el input va sin borde propio. */
+.selector-catalogo:focus-within{
+    background-color: var(--color-green-cyan);
+}
+.selector-catalogo input.selector-catalogo__campo{
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 0.8rem;
+    line-height: normal;
+    cursor: pointer;
+}
 /* Pocas opciones como botones pegados (CSF / SSF, tipo de acto); la elegida, verde. */
 .segmentado{
     display: flex;
@@ -5278,6 +5297,111 @@ tr.fila-error > td{
     min-width: 4rem;
     font-weight: 600;
     text-align: center;
+}
+
+/* Ver de un documento (Vistas/Templates/identidad.php): el nombre del formulario con el número y, debajo, los datos del documento en columnas. La línea de arriba lleva el color del estado. Buscar y Crear usan solo el título. */
+.identidad-documento{
+    flex-shrink: 0;
+    margin-bottom: 4px;
+    overflow: hidden;
+    border: 1px solid var(--color-gray);
+    border-top: 5px solid var(--color-success);
+    border-radius: 8px;
+    background-color: var(--color-white);
+}
+.identidad-documento__titulo{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.4rem 1rem;
+    color: var(--color-success);
+}
+.identidad-documento__titulo svg{
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    fill: currentColor;
+}
+.identidad-documento__seccion{
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    color: var(--color-black-light);
+}
+.identidad-documento__titulo h1{
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: inherit;
+}
+.identidad-documento__titulo .encabezado-acto{
+    margin-left: auto;
+}
+.identidad-documento .encabezado-acto__id{
+    width: 6rem;
+    height: 1.9rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 5px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+.identidad-documento span.encabezado-acto__id{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-black);
+}
+.identidad-documento__datos{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--color-gray-light);
+    background-color: #f8faf9;
+}
+.identidad-documento__datos > div{
+    padding: 0.3rem 1rem;
+    border-left: 1px solid var(--color-gray-light);
+}
+.identidad-documento__datos > div:first-child{
+    border-left: 0;
+}
+.identidad-documento__datos dt{
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--color-black-light);
+}
+.identidad-documento__datos dd{
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+.identidad-documento--warning{
+    border-top-color: var(--color-warning);
+}
+.identidad-documento--danger{
+    border-top-color: var(--color-danger);
+}
+.identidad-documento--primary{
+    border-top-color: var(--color-blue);
+}
+.identidad-documento__accion{
+    margin-left: auto;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    background-color: var(--color-secondary);
+    color: var(--color-black-light);
+}
+/* El verde de badge-primary se confunde con el de badge-success. */
+.identidad-documento__datos .text-primary{
+    color: var(--color-blue) !important;
+}
+/* El amarillo de badge-warning no se lee como letra sobre claro. */
+.identidad-documento__datos .text-warning{
+    color: #8a6400;
 }
 
 /* Catálogo de cuentas para uso de la entidad: el árbol de cuentas (sangría por nivel) y el editor de auxiliares. */
@@ -6940,13 +7064,6 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .rp-basico__objeto dd{
     white-space: normal;
 }
-.rp-basico__tercero{
-    display: block;
-    margin-top: 0.2rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--color-black-light);
-}
 .rp-basico__resumen{
     position: sticky;
     top: 0.5rem;
@@ -7133,10 +7250,6 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
     gap: 0.5rem;
     margin: 0.5rem 0;
 }
-.contrato-barra__numero{
-    padding: 0 0.5rem;
-    white-space: nowrap;
-}
 .contrato-campos{
     min-width: 0;
     margin: 0;
@@ -7171,14 +7284,6 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .contrato-persona > input{
     flex: 1 1 0;
     min-width: 0;
-}
-.contrato-persona > input.colordobleclik{
-    flex: 0 0 7.5rem;
-}
-.contrato-persona > input.colordobleclik:disabled{
-    border-color: var(--color-gray) !important;
-    background-color: var(--color-gray-light) !important;
-    cursor: not-allowed;
 }
 .contrato-persona > .btn{
     flex: 0 0 auto;
