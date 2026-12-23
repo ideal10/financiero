@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Navigation;
 
+use AMS\Modules;
 use PHPUnit\Framework\TestCase;
 
 final class MipgMenuTest extends TestCase
@@ -71,6 +72,24 @@ final class MipgMenuTest extends TestCase
         }
     }
 
+
+    public function test_meci_opens_the_internal_audit_of_ams(): void
+    {
+        self::enabledProcessOptions();
+        $menu = array_column(MODULO_MIPG['menu'], null, 'llave')['menus.meci.1'];
+
+        $this->assertSame('MECI', $menu['nombre']);
+        $this->assertSame([
+            'Universo de Auditoría' => 'ams-mipg/internal_audit/units',
+            'Plan Anual de Auditoría' => 'ams-mipg/internal_audit/plans',
+            'Auditorías' => 'ams-mipg/internal_audit/audits',
+            'Planes de Mejoramiento' => 'ams-mipg/internal_audit/improvement_plans',
+            'Informes de Ley' => 'ams-mipg/internal_audit/legal_reports',
+            'Mis Auditorías' => 'ams-mipg/internal_audit/my_audits',
+        ], array_column($menu['opciones'], 'ruta', 'nombre'));
+        // The sidebar is the one of Herramientas MIPG.
+        $this->assertSame('meci', Modules::sidebarCode('mipg', (string) Modules::amsPath('mipg', 'internal_audit/audits/2026-001')));
+    }
 
     public function test_the_key_less_publicaciones_ideal_option_is_hidden_by_a_tenant_migration(): void
     {

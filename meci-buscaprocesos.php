@@ -14,6 +14,11 @@ if (!checkPermisoLegacy("r", "meci-buscaprocesos.php")) {
 	header("location: index2");
 	die();
 }
+// AMS owns the processes once they are handed over: nothing is written here.
+if ((new \Modules\Mipg\Procesos\ProcesoRepository($linkbd))->isHandedOver()) {
+	header("location: ams-mipg/processes");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">

@@ -88,7 +88,7 @@ masivo).
 ### MIPG
 
 [agenda.md](mipg/agenda.md), [atencion-ciudadano.md](mipg/atencion-ciudadano.md),
-[tareas.md](mipg/tareas.md),
+[tareas.md](mipg/tareas.md), [procesos.md](mipg/procesos.md) (los administra AMS),
 [parametros-mipg.md](mipg/parametros-mipg.md) (anexos, áreas, dependencias,
 cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entidad.md).
 

@@ -2898,6 +2898,63 @@
 					],
 				]
 			],
+			//MECI: la auditoría interna está en AMS; cada opción abre su pantalla en el iframe (AMS\Modules).
+			[
+				"llave"=>"menus.meci.1",
+				"nombre"=>"MECI",
+				"estado"=>1,
+				"orden"=>7,
+				"opciones"=>[
+					[
+						"llave"=>"opciones.meci.1",
+						"nombre"=>"Universo de Auditoría",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/internal_audit/units",
+					],
+					[
+						"llave"=>"opciones.meci.2",
+						"nombre"=>"Plan Anual de Auditoría",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/internal_audit/plans",
+					],
+					[
+						"llave"=>"opciones.meci.3",
+						"nombre"=>"Auditorías",
+						"comando"=>"",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/internal_audit/audits",
+					],
+					[
+						"llave"=>"opciones.meci.4",
+						"nombre"=>"Planes de Mejoramiento",
+						"comando"=>"",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/internal_audit/improvement_plans",
+					],
+					[
+						"llave"=>"opciones.meci.5",
+						"nombre"=>"Informes de Ley",
+						"comando"=>"",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/internal_audit/legal_reports",
+					],
+					[
+						"llave"=>"opciones.meci.6",
+						"nombre"=>"Mis Auditorías",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/internal_audit/my_audits",
+					],
+				]
+			],
 		]
 	];
 
