@@ -75,7 +75,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 
 8 files. Review notes: `contra-plancompraslistaexcel.php` was already on PhpSpreadsheet but kept the PHPExcel border keys, so its borders were silently dropped; fixed. The `informe-cargue-*` leftovers are inside `/* */` comments.
 
-- [x] `contra-plancompraslistaexcel.php`
+- [x] `contra-plancompraslistaexcel.php` (deleted: replaced by `modules/Almacen/Adquisiciones/`)
 - [x] `Librerias/core/Helpers.php`
 - [x] `meci-listadoorganizacionalexcel.php`
 - [x] `tercerosExcel.php`

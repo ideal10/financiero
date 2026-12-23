@@ -19,7 +19,7 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
   al guardar: el mayor de la vigencia más uno, contando los anulados. El
   buscador de códigos trae clases (`tipo` 4, terminadas en 00) y productos (`tipo` 5).
 - **Visualizar**: los datos, lo que usa el PAA y su constancia. Si nada lo usa,
-  se puede modificar o anular.
+  se puede modificar o anular. Para modificarlo hay que escribir el motivo.
 - **Constancia** (PDF): confirma que el PAA está creado en el sistema, con sus
   datos y valores. No es un certificado ni reserva saldo, y así lo dice. La firman
   quienes firman el certificado de PAA en la fecha de impresión. No queda en los
@@ -35,6 +35,9 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
 - **En uso**: tiene certificados sin anular. No se modifica ni se anula; los
   cambios esperan a la solicitud de modificación. Vuelve a ser editable si se
   anulan todos.
+- **Motivo de la edición**: obligatorio al modificar, hasta 300 caracteres. Sin él
+  el servidor rechaza el cambio. Queda en la auditoría junto a lo que cambió; no se
+  guarda en `contraplancompras`.
 - Las **solicitudes de CDP** no se muestran ni bloquean, por ahora: esa validación
   pasaría a la aprobación del certificado.
 - Un PAA **anulado** o de una **vigencia bloqueada** tampoco cambia.
@@ -48,7 +51,9 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
 - El uso se revisaba en las solicitudes de CDP (comparando el código del PAA con
   `plan_solicitud_cdp.id_paa`, que guarda el `id`); ahora, en los certificados.
 - Un PAA en uso se podía modificar.
-- «Eliminar» ahora es «Anular», y los anulados se pueden consultar.
+- Modificar no pedía un motivo.
+- «Eliminar» ahora es «Anular», solo desde Visualizar y no desde Buscar, y los
+  anulados se pueden consultar.
 - Al editar se perdía lo que seguía a un segundo guion del responsable.
 - El cargo es opcional, como en el cargue masivo.
 - La vigencia se elige al crear; antes era la del usuario, que sigue siendo la
@@ -83,8 +88,13 @@ Un rol sin permiso en la opción nueva usa el que tenga en la anterior
 
 `plan-listadoPlanCompras.php` (Planeación) usa
 `planeacion/planCompras/buscar/`, `plan-plancompraspdf.php` y
-`plan-plancomprasexcel.php`. Las pantallas `contra-plancompras*` no se tocaron,
-salvo el enlace de su botón Nuevo.
+`plan-plancomprasexcel.php`.
+
+Las páginas `contra-plancompras*` (crear, buscar, editar, reporte y sus PDF y
+Excel) se eliminaron: cambiaban el PAA sin motivo, sin revisar su uso y sin
+auditoría. La migración `2026_12_23_000109` oculta la opción «Reporte Plan de
+Compras» que abría una de ellas; sus permisos no pasan al catálogo, donde también
+se edita y se anula.
 
 ## Cómo se verificó
 

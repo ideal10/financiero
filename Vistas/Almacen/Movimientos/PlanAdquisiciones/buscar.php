@@ -89,11 +89,8 @@ headerAdmin($data);
                         <div v-if="paa.in_use" class="celda-secundaria">En uso</div>
                     </td>
                     <td @dblclick.stop>
-                        <div class="d-flex justify-center gap-1">
+                        <div class="d-flex justify-center">
                             <app-button btn="editar" title="Editar" aria-label="Editar" @click="ver(paa.id)"></app-button>
-<?php if ($data['puede_anular']) { ?>
-                            <app-button v-if="!paa.annulled && !paa.in_use" btn="anular" title="Anular" aria-label="Anular" @click="anular(paa)"></app-button>
-<?php } ?>
                         </div>
                     </td>
                 </tr>

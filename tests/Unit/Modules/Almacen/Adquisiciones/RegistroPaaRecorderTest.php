@@ -43,13 +43,33 @@ final class RegistroPaaRecorderTest extends TestCase
         $con = $this->database();
         $this->create($con);
 
-        $this->recorder($con)->update(4, self::datos(['total' => 2000, 'codes' => '80111701']), $this->context());
+        $this->recorder($con)->update(4, self::datos(['total' => 2000, 'codes' => '80111701']), " Ajuste del\r\n presupuesto ", $this->context());
 
         $this->assertSame(['11', '2000', '80111701', 'S'], $con->query('SELECT codplan, valortotalest, codigosunspsc, estado FROM contraplancompras WHERE id = 4')->fetch_row());
         $entry = $this->audits($con)[1];
         $this->assertSame('editar', $entry['accion']);
-        $this->assertSame(['PAA|11', 'Vigencia|2026', 'Valor total estimado|1,000.50 → 2,000.00'], $entry['detalle']['cabecera']);
+        $this->assertSame(['PAA|11', 'Vigencia|2026', 'Motivo de la edición|Ajuste del presupuesto', 'Valor total estimado|1,000.50 → 2,000.00'], $entry['detalle']['cabecera']);
         $this->assertSame(['Eliminada|72154000'], $entry['detalle']['detalle']['contenido']);
+    }
+
+    public function test_an_edit_without_a_reason_is_refused(): void
+    {
+        $con = $this->database();
+        $this->create($con);
+
+        foreach ([" \n\u{A0}" => 'Escriba el motivo de la edición.', str_repeat('ñ', 301) => 'El motivo de la edición admite hasta 300 caracteres.'] as $reason => $message) {
+            try {
+                $this->recorder($con)->update(4, self::datos(['total' => 2000]), $reason, $this->context());
+                $this->fail('The edit was not refused.');
+            } catch (InvalidPaa $e) {
+                $this->assertSame($message, $e->getMessage());
+            }
+        }
+        $this->assertSame('1000.5', $con->query('SELECT valortotalest FROM contraplancompras WHERE id = 4')->fetch_row()[0]);
+        $this->assertCount(1, $this->audits($con));
+
+        $this->recorder($con)->update(4, self::datos(['total' => 2000]), str_repeat('ñ', 300), $this->context());
+        $this->assertCount(2, $this->audits($con));
     }
 
     public function test_the_same_entry_needs_a_confirmation_to_be_repeated(): void
@@ -99,7 +119,7 @@ final class RegistroPaaRecorderTest extends TestCase
         $con = $this->database();
         $con->query("INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, id_paa, estado) VALUES ('2026', 1, 2, 'A')");
 
-        $this->recorder($con)->update(2, self::datos(), $this->context());
+        $this->recorder($con)->update(2, self::datos(), 'Corrección', $this->context());
         $this->recorder($con)->annul(2, $this->context());
 
         $this->assertCount(2, $this->audits($con));
@@ -119,7 +139,7 @@ final class RegistroPaaRecorderTest extends TestCase
     private function assertRefused(mysqli $con, string $message, int $id): void
     {
         $before = count($this->audits($con));
-        foreach ([fn () => $this->recorder($con)->annul($id, $this->context()), fn () => $this->recorder($con)->update($id, self::datos(), $this->context())] as $change) {
+        foreach ([fn () => $this->recorder($con)->annul($id, $this->context()), fn () => $this->recorder($con)->update($id, self::datos(), 'Corrección', $this->context())] as $change) {
             try {
                 $change();
                 $this->fail('The change was not refused.');
