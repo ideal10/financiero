@@ -18,23 +18,28 @@ $isNew = $data['tipo_pagina'] === 1;
                             <option v-for="vigencia in arrVigencias" :key="vigencia" :value="vigencia">{{ vigencia }}</option>
                         </select>
                     </div>
+<?php } else { ?>
+                    <div class="formulario-fila campo-ancho">
 <?php } ?>
-                    <div class="form-control">
+                    <div class="form-control campo-lg">
                         <label class="form-label" for="paa-creacion">Fecha de creación<span class="text-danger">*</span></label>
                         <input id="paa-creacion" type="date" class="text-center" v-model="objForm.registered_on">
                     </div>
-                    <div class="form-control">
+                    <div class="form-control campo-lg">
                         <label class="form-label" for="paa-inicio">Fecha estimada de inicio<span class="text-danger">*</span></label>
                         <input id="paa-inicio" type="date" class="text-center" v-model="objForm.start_date">
                     </div>
-                    <div class="form-control">
+                    <div class="form-control campo-md">
                         <label class="form-label" for="paa-meses">Duración en meses<span class="text-danger">*</span></label>
                         <input id="paa-meses" type="number" class="text-center" min="0" max="9999" step="1" v-model="objForm.months">
                     </div>
-                    <div class="form-control">
+                    <div class="form-control campo-md">
                         <label class="form-label" for="paa-dias">Duración en días</label>
                         <input id="paa-dias" type="number" class="text-center" min="0" max="9999" step="1" v-model="objForm.days">
                     </div>
+<?php if (! $isNew) { ?>
+                    </div>
+<?php } ?>
                     <div class="form-control campo-ancho">
                         <label class="form-label" for="paa-modalidad">Modalidad de selección<span class="text-danger">*</span></label>
                         <select id="paa-modalidad" v-model="objForm.method">

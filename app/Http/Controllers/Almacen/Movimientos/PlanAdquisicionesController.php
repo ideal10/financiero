@@ -73,7 +73,6 @@ class PlanAdquisicionesController extends Controller
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
             'atras' => ['mostrar' => true, 'url' => URL.'/'.self::LEGACY_OPTION],
         ];
-        $data['puede_anular'] = $canWrite;
         $this->render('buscar', 'Buscar', 3, $data);
     }
 
@@ -210,9 +209,9 @@ class PlanAdquisicionesController extends Controller
     }
 
     /**
-     * POST the form (see DatosPaa::fromInput()) with vigencia, or with id to
-     * edit that entry. `repetido` in the answer means it is saved when the
-     * user confirms it (accepts_existing).
+     * POST the form (see DatosPaa::fromInput()) with vigencia, or with id and
+     * edit_reason to edit that entry. `repetido` in the answer means it is
+     * saved when the user confirms it (accepts_existing).
      */
     public function guardar(): void
     {
@@ -224,7 +223,7 @@ class PlanAdquisicionesController extends Controller
                 $saved = $this->recorder()->create(DatosPaa::fromInput($_POST), $this->text('vigencia'), (string) $_SESSION['cedulausu'], $this->audit());
                 $this->respond(['status' => true, 'msg' => "Creado el PAA {$saved['number']}.", 'id' => $saved['id']]);
             }
-            $this->recorder()->update($id, DatosPaa::fromInput($_POST), $this->audit());
+            $this->recorder()->update($id, DatosPaa::fromInput($_POST), $this->text('edit_reason'), $this->audit());
         } catch (InvalidPaa $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage(), 'repetido' => $e->isRepeated]);
         }

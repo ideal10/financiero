@@ -44,6 +44,7 @@ const app = {
             objUso: { certificates: [] },
             objVecinos: { previous: null, next: null },
             strMotivo: "",
+            strMotivoEdicion: "",
             strNumero: "",
             strError: "",
 
@@ -245,6 +246,11 @@ const app = {
                 this.alerta("No hay cambios por guardar.");
                 return;
             }
+            if (isEdicion && !this.strMotivoEdicion.trim()) {
+                await this.alerta("Escriba el motivo de la edición. Sin él no se pueden guardar los cambios.");
+                this.$refs.motivoEdicion.focus();
+                return;
+            }
             if (await this.confirmar(isEdicion ? `¿Guardar los cambios del PAA ${this.objPaa.number}?` : `¿Crear el PAA en la vigencia ${this.strVigencia}?`, "", "Sí, guardar")) {
                 await this.enviar(false);
             }
@@ -260,6 +266,7 @@ const app = {
                 accepts_existing: aceptaRepetido ? 1 : 0,
                 vigencia: this.strVigencia,
                 id: this.objPaa?.id ?? 0,
+                edit_reason: this.strMotivoEdicion,
             });
             this.isLoading = false;
             if (!objData.status) {
@@ -297,9 +304,8 @@ const app = {
             this.enviarFormulario("constancia", { id: this.objPaa.id });
         },
 
-        /** From a row of Buscar, or from Ver, which passes nothing. */
-        async anular(fila = null) {
-            const paa = fila ?? this.objPaa;
+        async anular() {
+            const paa = this.objPaa;
             if (this.isLoading || !paa || !(await this.confirmar(`¿Anular el PAA ${paa.number}?`, "No se puede deshacer. Se podrá consultar entre los anulados.", "Sí, anular"))) {
                 return;
             }
@@ -311,10 +317,6 @@ const app = {
                 return;
             }
             await Swal.fire({ icon: "success", title: "Anulado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            if (fila) {
-                this.getBusqueda(this.arrData.length === 1 ? Math.max(1, this.intPagina - 1) : this.intPagina);
-                return;
-            }
             permitirSalida();
             window.location.reload();
         },

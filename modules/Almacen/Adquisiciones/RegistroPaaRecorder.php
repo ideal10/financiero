@@ -19,11 +19,13 @@ use Throwable;
  *
  * Changed on purpose (docs/es/almacen/plan-adquisiciones.md): the rules are
  * the bulk load's, an entry in use (UsoPaa) is read-only, and everything is
- * checked, saved and audited in one transaction.
+ * checked, saved and audited in one transaction. An edit needs a reason.
  */
 final readonly class RegistroPaaRecorder
 {
     public const string AUDIT_FUNCTION = 'Plan anual de adquisiciones';
+
+    public const int REASON_LENGTH = 300;
 
     private const array FIELDS = [
         'registeredOn' => 'Fecha de creación',
@@ -75,17 +77,21 @@ final readonly class RegistroPaaRecorder
     }
 
     /**
+     * @param  string  $reason  why it is edited; required, and kept in the audit entry
+     *
      * @throws InvalidPaa
      */
-    public function update(int $id, DatosPaa $entry, AuditContext $audit): void
+    public function update(int $id, DatosPaa $entry, string $reason, AuditContext $audit): void
     {
-        $this->transaction(function () use ($id, $entry, $audit): void {
+        $reason = TextoPaa::line($reason);
+        $this->transaction(function () use ($id, $entry, $reason, $audit): void {
             $before = $this->editable($id);
+            self::assertReason($reason);
             $entry->assertValid($this->catalog->validator([$entry->line], $before->fiscalYear, $id));
             $this->store->update($id, $entry);
             $after = $this->locked($id);
             $this->record($audit, AuditAction::Edit, $after, AuditDetail::changes(
-                $this->context($after),
+                [...$this->context($after), 'Motivo de la edición' => $reason],
                 $this->fields($before),
                 $this->fields($after),
                 ['Código UNSPSC'],
@@ -112,6 +118,19 @@ final readonly class RegistroPaaRecorder
 
             return $entry;
         });
+    }
+
+    /**
+     * @throws InvalidPaa
+     */
+    private static function assertReason(string $reason): void
+    {
+        if ($reason === '') {
+            throw new InvalidPaa('Escriba el motivo de la edición.');
+        }
+        if (mb_strlen($reason) > self::REASON_LENGTH) {
+            throw new InvalidPaa('El motivo de la edición admite hasta '.self::REASON_LENGTH.' caracteres.');
+        }
     }
 
     /**
