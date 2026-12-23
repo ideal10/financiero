@@ -55,8 +55,6 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td>
 					<ol id="lista2">
-						<li onclick="location.href='plan-buscaPdt'" style="cursor:pointer">Plan desarrollo territorial</li>
-						<li onclick="location.href='plan-buscaEjeEstrategico'" style="cursor:pointer">Lineas estrategicas</li>
 						<li onclick="location.href='plan-buscaIndicadorResultado'" style="cursor:pointer">Indicadores de resultado</li>
 						<li onclick="location.href='plan-buscaIndicadorProducto'" style="cursor:pointer">Indicadores de producto</li>
 						<li onclick="location.href='plan-cargueIndicadorProducto'" style="cursor:pointer">Cargue masivo indicadores de producto</li>

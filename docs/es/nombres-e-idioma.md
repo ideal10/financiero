@@ -69,6 +69,7 @@ salieron en diciembre de 2026 (vea
 | `Inventory` | `Almacen` | El menú legacy y `app/Http/Controllers/Almacen` dicen *Almacén*; allí viven los flujos de existencias y compras. `Inventario` no se usa. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Plan de compras y sus certificados |
 | — | `Mipg` | Nuevo en diciembre de 2026: atención al ciudadano (`Mipg\AtencionCiudadano`) y sus parámetros (`Mipg\ArchivoAnexo`, `Mipg\Areas`, `Mipg\Dependencias`, `Mipg\Entidad`, `Mipg\CargosAdministrativos`, `Mipg\AsignacionCargos`) |
+| — | `Planeacion` | Reabierto en diciembre de 2026 con los parámetros: `Planeacion\PeriodosGobierno`, `Planeacion\PlanDesarrollo` y `Planeacion\LineasEstrategicas` |
 | `Home` | sigue en `App\Home` | Núcleo, en inglés: página de inicio y publicaciones |
 | `Users` | sigue en `App\Users` | Núcleo, en inglés |
 | `Help` | sigue en `App\Help` | Núcleo, en inglés: lee Ayuda de ideal-10.com |

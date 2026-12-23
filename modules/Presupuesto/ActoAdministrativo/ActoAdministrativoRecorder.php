@@ -9,6 +9,7 @@ use App\Audit\AuditDetail;
 use App\Storage\Disk;
 use App\Storage\StorageException;
 use Illuminate\Database\Connection;
+use Modules\Planeacion\Auditoria\RegistrosAuditados;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
 use Modules\Presupuesto\LiquidacionPresupuesto\CierrePresupuestoInicial;
@@ -47,6 +48,12 @@ use Throwable;
  * - el acto que liquida un presupuesto inicial finalizado no se edita hasta
  *   quitar el finalizado (CierrePresupuestoInicial);
  * - cada entrada de auditoría lleva su detalle.
+ *
+ * Con OrigenActo::Planeacion escribe los de Planeación (`plan_acuerdos`), con
+ * estas reglas propias: solo es una modificación con algún valor, solo se
+ * edita uno activo, su valor no baja de los
+ * rubros registrados (assertPlaneacionEditable()), no se anula uno enlazado a
+ * un acto de Presupuesto y se audita solo en `auditoria`.
  */
 final readonly class ActoAdministrativoRecorder
 {
@@ -59,8 +66,12 @@ final readonly class ActoAdministrativoRecorder
     /** `ccpet_funciones.nombre` del acto administrativo. */
     public const string FUNCTION = 'Acto Administrativo';
 
-    public function __construct(private Connection $db, private Disk $disk, private ModificacionesActoQuery $modifications)
-    {
+    public function __construct(
+        private Connection $db,
+        private Disk $disk,
+        private ModificacionesActoQuery $modifications,
+        private OrigenActo $origen = OrigenActo::Presupuesto,
+    ) {
     }
 
     /**
@@ -74,12 +85,14 @@ final readonly class ActoAdministrativoRecorder
         $extension = $file === null ? null : self::extensionOf($file);
 
         return $this->db->transaction(function () use ($act, $file, $extension, $audit): int {
+            $this->assertPlaneacionValues($act);
             $this->assertNumberFree($act, null);
 
             $stored = $this->store($file, $extension);
             try {
-                $id = (int) $this->db->table('ccpetacuerdos')->insertGetId([
-                    ...$this->row($act), 'estado' => ActoAdministrativo::ACTIVE, 'archivo' => $stored, 'plan_acuerdo_id' => 0,
+                $id = (int) $this->db->table($this->origen->tabla())->insertGetId([
+                    ...$this->row($act), 'estado' => ActoAdministrativo::ACTIVE, 'archivo' => $stored,
+                    ...($this->origen === OrigenActo::Presupuesto ? ['plan_acuerdo_id' => 0] : []),
                 ], 'id_acuerdo');
                 $this->log($audit, AuditAction::Create, 'Crear', $id, new AuditDetail($this->snapshot($id)));
             } catch (Throwable $e) {
@@ -102,14 +115,18 @@ final readonly class ActoAdministrativoRecorder
         $extension = $file === null ? null : self::extensionOf($file);
 
         $this->db->transaction(function () use ($id, $act, $file, $extension, $audit): void {
-            $current = $this->db->table('ccpetacuerdos')->where('id_acuerdo', $id)->lockForUpdate()->first();
+            $current = $this->db->table($this->origen->tabla())->where('id_acuerdo', $id)->lockForUpdate()->first();
             if ($current === null) {
                 throw new InvalidActoAdministrativo("El acto administrativo {$id} no existe.");
             }
             if ((string) $current->estado === ActoAdministrativo::ANNULLED) {
                 throw new InvalidActoAdministrativo('El acto administrativo está anulado: no se puede modificar.');
             }
-            $vigenciaLiquidada = (new CierrePresupuestoInicial($this->db))->vigenciaDelActo($id);
+            if ($this->origen === OrigenActo::Planeacion) {
+                $this->assertPlaneacionValues($act);
+                $this->assertPlaneacionEditable($id, $current, $act);
+            }
+            $vigenciaLiquidada = $this->origen === OrigenActo::Presupuesto ? (new CierrePresupuestoInicial($this->db))->vigenciaDelActo($id) : null;
             if ($vigenciaLiquidada !== null) {
                 throw new InvalidActoAdministrativo("El acto liquida el presupuesto inicial de {$vigenciaLiquidada}, que está finalizado: para editarlo, quite el finalizado en Liquidación del presupuesto inicial.");
             }
@@ -118,7 +135,7 @@ final readonly class ActoAdministrativoRecorder
             $before = $this->snapshot($id);
             $stored = $this->store($file, $extension);
             try {
-                $this->db->table('ccpetacuerdos')->where('id_acuerdo', $id)->update([
+                $this->db->table($this->origen->tabla())->where('id_acuerdo', $id)->update([
                     ...$this->row($act), ...($stored === '' ? [] : ['archivo' => $stored]),
                 ]);
                 $this->log($audit, AuditAction::Edit, 'Editar', $id, AuditDetail::changes(['Id' => (string) $id], $before, $this->snapshot($id)));
@@ -135,7 +152,7 @@ final readonly class ActoAdministrativoRecorder
      */
     public function annulRefusal(int $id): ?string
     {
-        $status = $this->db->table('ccpetacuerdos')->where('id_acuerdo', $id)->value('estado');
+        $status = $this->db->table($this->origen->tabla())->where('id_acuerdo', $id)->value('estado');
         if ($status === null) {
             return 'El acto administrativo que intenta anular no existe.';
         }
@@ -150,6 +167,12 @@ final readonly class ActoAdministrativoRecorder
         if ($modifications > 0) {
             return 'El acto administrativo ya tiene modificaciones, elimínelas antes de anular.';
         }
+        if ($this->origen === OrigenActo::Planeacion) {
+            $enlazado = $this->db->table('ccpetacuerdos')->where('plan_acuerdo_id', $id)->where('estado', '!=', ActoAdministrativo::ANNULLED)->first(['consecutivo', 'vigencia']);
+            if ($enlazado !== null) {
+                return "El acto administrativo {$enlazado->consecutivo} de {$enlazado->vigencia} de Presupuesto está enlazado a este: quite primero el enlace.";
+            }
+        }
 
         return null;
     }
@@ -160,13 +183,13 @@ final readonly class ActoAdministrativoRecorder
     public function annul(int $id, AuditoriaCdp $audit): void
     {
         $this->db->transaction(function () use ($id, $audit): void {
-            $this->db->table('ccpetacuerdos')->where('id_acuerdo', $id)->lockForUpdate()->value('estado');
+            $this->db->table($this->origen->tabla())->where('id_acuerdo', $id)->lockForUpdate()->value('estado');
             $refusal = $this->annulRefusal($id);
             if ($refusal !== null) {
                 throw new InvalidActoAdministrativo($refusal);
             }
             $before = $this->snapshot($id);
-            $this->db->table('ccpetacuerdos')->where('id_acuerdo', $id)->update(['estado' => ActoAdministrativo::ANNULLED]);
+            $this->db->table($this->origen->tabla())->where('id_acuerdo', $id)->update(['estado' => ActoAdministrativo::ANNULLED]);
             $this->log($audit, AuditAction::Annul, 'Anular', $id, AuditDetail::changes(['Id' => (string) $id], $before, $this->snapshot($id)));
         });
     }
@@ -178,7 +201,7 @@ final readonly class ActoAdministrativoRecorder
      */
     public function snapshot(int $id): array
     {
-        $row = $this->db->table('ccpetacuerdos')->where('id_acuerdo', $id)->first();
+        $row = $this->db->table($this->origen->tabla())->where('id_acuerdo', $id)->first();
         if ($row === null) {
             return [];
         }
@@ -226,7 +249,7 @@ final readonly class ActoAdministrativoRecorder
      */
     private function assertNumberFree(NuevoActoAdministrativo $act, ?int $exceptId): void
     {
-        $query = $this->db->table('ccpetacuerdos')
+        $query = $this->db->table($this->origen->tabla())
             ->where('consecutivo', $act->number)
             ->where('tipo_acto_adm', $act->actType->value)
             ->where('vigencia', $act->fiscalYear())
@@ -238,6 +261,60 @@ final readonly class ActoAdministrativoRecorder
             throw new InvalidActoAdministrativo('El número ya existe, pruebe con otro.', [
                 'number' => ['Ya hay un acto '.mb_strtolower($act->actType->label()).' con el número '.$act->number.' en la vigencia '.$act->fiscalYear().'.'],
             ]);
+        }
+    }
+
+    /**
+     * Un acto de Planeación solo modifica proyectos: nunca es de presupuesto
+     * inicial y necesita al menos un valor.
+     *
+     * @throws InvalidActoAdministrativo
+     */
+    private function assertPlaneacionValues(NuevoActoAdministrativo $act): void
+    {
+        if ($this->origen === OrigenActo::Presupuesto) {
+            return;
+        }
+        if ($act->agreementType !== TipoAcuerdo::Modificacion) {
+            throw new InvalidActoAdministrativo('Un acto de Planeación solo puede ser una modificación.', ['agreement_type' => ['Un acto de Planeación solo puede ser una modificación.']]);
+        }
+        if ($act->addition + $act->reduction + $act->transfer <= 0) {
+            throw new InvalidActoAdministrativo('Escriba el valor de la adición, la reducción o el traslado.', ['addition' => ['Escriba al menos un valor.']]);
+        }
+    }
+
+    /**
+     * Un acto de Planeación finalizado no cambia, y uno con rubros registrados
+     * sigue en su vigencia y vale al menos lo que ellos suman.
+     *
+     * @throws InvalidActoAdministrativo
+     */
+    private function assertPlaneacionEditable(int $id, \stdClass $current, NuevoActoAdministrativo $act): void
+    {
+        if ((string) $current->estado !== ActoAdministrativo::ACTIVE) {
+            throw new InvalidActoAdministrativo('El acto administrativo está finalizado: para modificarlo, quite el finalizado en Modificación al proyecto.');
+        }
+        $values = ['Adición' => ['addition', $act->addition], 'Reducción' => ['reduction', $act->reduction], 'Traslado' => ['transfer', $act->transfer]];
+        $errors = [];
+        foreach ($this->origen->tablasModificaciones() as $name => $table) {
+            $lines = $this->db->table($table)->where('id_acuerdo', $id);
+            if (! (clone $lines)->exists()) {
+                continue;
+            }
+            if ($act->fiscalYear() !== (string) $current->vigencia) {
+                $errors['date'] = ["El acto ya tiene rubros registrados: la fecha debe ser de {$current->vigencia}."];
+            }
+            // Un traslado vale lo mismo por los dos lados: cuenta el mayor.
+            $registered = $name === 'Traslado'
+                ? max((float) (clone $lines)->where('tipo', 'C')->sum('valor'), (float) (clone $lines)->where('tipo', 'R')->sum('valor'))
+                : (float) $lines->sum('valor');
+            [$field, $value] = $values[$name];
+            if (round($value - $registered, 2) < 0) {
+                $errors[$field] = ['Ya hay rubros registrados por '.AuditDetail::amount($registered).': el valor no puede ser menor.'];
+            }
+        }
+        if ($errors !== []) {
+            throw new InvalidActoAdministrativo(implode(' ', array_merge(...array_values($errors))), $errors);
         }
     }
 
@@ -287,6 +364,11 @@ final readonly class ActoAdministrativoRecorder
 
     private function log(AuditoriaCdp $audit, AuditAction $action, string $legacyAction, int $id, AuditDetail $detail): void
     {
+        if ($this->origen === OrigenActo::Planeacion) {
+            (new RegistrosAuditados($this->db))->guardar($audit->context, $action, $audit->optionName, (string) $id, $detail);
+
+            return;
+        }
         (new AuditoriaCdpLog($this->db, self::FUNCTION))->record($audit, $action, $legacyAction, $id, $detail);
     }
 }

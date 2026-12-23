@@ -20,11 +20,10 @@ opción: `r` para buscar, ver e imprimir; `w` para crear y `u` para guardar
 cambios en Ver.
 
 Las modificaciones de **Planeación** (`plan_acuerdos` y `plan_*`,
-`/planeacion/procesos/modificacion-proyecto/...`) no se reescribieron: siguen
-en `App\Http\Controllers\Presupuesto\Procesos\ModificacionesController` con
-las vistas `Vistas/Presupuesto/Procesos/Modificaciones/` y `modificaciones.js`.
-Esa pantalla imprime por `presupuesto/.../pdf/{tipo}/{acto}/2`; el controlador
-nuevo redirige ese `/2` a la ruta de Planeación.
+`/planeacion/procesos/modificacion-proyecto/...`) tienen su propia pantalla: ver
+[modificacion-proyecto.md](../planeacion/modificacion-proyecto.md). La anterior
+imprimía por `presupuesto/.../pdf/{tipo}/{acto}/2`; este controlador redirige
+ese `/2` a la ruta de Planeación.
 
 ## Qué hace
 

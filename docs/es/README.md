@@ -92,6 +92,20 @@ masivo).
 [parametros-mipg.md](mipg/parametros-mipg.md) (anexos, áreas, dependencias,
 cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entidad.md).
 
+### Planeación
+
+[periodos-gobierno.md](planeacion/periodos-gobierno.md),
+[plan-desarrollo.md](planeacion/plan-desarrollo.md),
+[lineas-estrategicas.md](planeacion/lineas-estrategicas.md),
+[plan-indicativo.md](planeacion/plan-indicativo.md),
+[banco-proyectos.md](planeacion/banco-proyectos.md),
+[inscripcion-proyectos.md](planeacion/inscripcion-proyectos.md),
+[solicitud-proyecto.md](planeacion/solicitud-proyecto.md),
+[certificado-proyecto.md](planeacion/certificado-proyecto.md),
+[acto-administrativo.md](planeacion/acto-administrativo.md),
+[modificacion-proyecto.md](planeacion/modificacion-proyecto.md),
+[pdf-proyectos.md](planeacion/pdf-proyectos.md) (inscripción, solicitud y certificado impresos).
+
 ### Tesorería
 
 [recibo-caja.md](tesoreria/recibo-caja.md), [anular-recibo-caja.md](tesoreria/anular-recibo-caja.md),

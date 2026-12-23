@@ -2,12 +2,20 @@
 
 namespace App\Http\Controllers\Planeacion\Procesos;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use Exception;
 use HelperPlaneacion;
 use HelperVarios;
+use Modules\Planeacion\Auditoria\RegistrosAuditados;
+use Modules\Planeacion\BancoProyectos\BancoProyectosRecorder;
+use Modules\Planeacion\BancoProyectos\InvalidProyecto;
+use Throwable;
 
 class BancoProyectosController extends Controller
 {
+    use ConAuditoriaPlaneacion;
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -34,8 +42,10 @@ class BancoProyectosController extends Controller
             $data['titulo_pagina'] = "Banco de proyectos";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['editable'] = true;
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
             $this->view->getView($this, "Planeacion/Procesos/BancoProyectos/banco-proyectos-crear", $data, true);
         } else {
@@ -50,6 +60,7 @@ class BancoProyectosController extends Controller
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/banco-proyectos/crear"],
                 "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
+                "anular" => ["mostrar" => checkPermiso("d"),"nombre" => "Anular","evento" => "v-if=\"strEstadoGuardado === 'S'\" @click","funcion" => "changeStatus(intConsecutivo)"],
                 "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/buscar"],
                 "ventana" => ["mostrar" => true],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/ver/$consecutivo"],
@@ -58,8 +69,10 @@ class BancoProyectosController extends Controller
             $data['titulo_pagina'] = "Banco de proyectos";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
+            $data['editable'] = (bool) checkPermiso("u");
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
             $this->view->getView($this, "Planeacion/Procesos/BancoProyectos/banco-proyectos-ver", $data, true);
@@ -82,6 +95,7 @@ class BancoProyectosController extends Controller
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "para";
             $data['vue'] = 1;
+            $data['cargando'] = true;
             $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
             $this->view->getView($this, "Planeacion/Procesos/BancoProyectos/banco-proyectos-buscar", $data, true);
         } else {
@@ -133,6 +147,7 @@ class BancoProyectosController extends Controller
                     $opcion = 0;
                     $request = 0;
                     $autorizado = false;
+                    $registros = new RegistrosAuditados(Database::connection());
                     try {
                         if ($intConsecutivo == 0) {
                             if (checkPermiso("w")) {
@@ -144,6 +159,11 @@ class BancoProyectosController extends Controller
                             if (checkPermiso("u")) {
                                 $autorizado = true;
                                 $opcion = 2;
+                                if ((new BancoProyectosRecorder(Database::connection()))->estaAnulado($intConsecutivo)) {
+                                    echo json_encode(["status" => false,"msg" => "El proyecto está anulado: no se puede modificar."], JSON_UNESCAPED_UNICODE);
+                                    die();
+                                }
+                                $antes = $registros->proyecto($intConsecutivo);
                                 $request = $this->model->updateDatos($intConsecutivo, $arrData);
                             }
                         }
@@ -153,42 +173,12 @@ class BancoProyectosController extends Controller
                         } elseif ($request === "existe") {
                             $arrResponse = ["status" => false,"msg" => "Este código BPIN ya existe para esta sección y dependencia, por favor cámbielo."];
                         } elseif ($request > 0 || $request === true) {
-                            $consecutivoAuditoria = $opcion == 1 ? $request : $intConsecutivo;
-                            $detalleAuditoria = [];
-                            foreach (($arrData['rubros'] ?? []) as $rubro) {
-                                $detalleAuditoria[] =
-                                    ($rubro['vigencia'] ?? '') . "|" .
-                                    ($rubro['indicador'] ?? '') . "|" .
-                                    ($rubro['codigo_meta'] ?? '') . "|" .
-                                    ($rubro['codigo'] ?? '') . " - " . ($rubro['nombre'] ?? '') . "|" .
-                                    ($rubro['medio_pago'] ?? '') . "|" .
-                                    formatNum($rubro['valor'] ?? 0, 2);
-                            }
-                            $infoAuditoria = [
-                                "cabecera" => [
-                                    "Consecutivo|" . $consecutivoAuditoria,
-                                    "BPIN|" . ($arrData['bpin'] ?? ''),
-                                    "Objeto|" . ($arrData['objeto'] ?? ''),
-                                    "Plan|" . ($arrData['plan'] ?? ''),
-                                    "Sector|" . ($arrData['sector'] ?? ''),
-                                    "Programa|" . ($arrData['programa'] ?? ''),
-                                    "Subprograma|" . ($arrData['subprograma'] ?? ''),
-                                    "Sección|" . ($arrData['seccion'] ?? ''),
-                                    "Dependencia|" . ($arrData['dependencia'] ?? ''),
-                                    "Estado proyecto|" . ($arrData['estado_proyecto'] ?? ''),
-                                    "Responsable|" . ($arrData['responsable'] ?? ''),
-                                ],
-                                "detalle" => [
-                                    "columnas" => ["Vigencia", "Indicador", "Meta", "Fuente", "Medio de pago", "Valor"],
-                                    "contenido" => $detalleAuditoria
-                                ]
-                            ];
                             if ($opcion == 1) {
-                                HelperVarios::auditoria($request, 'crear', '', $infoAuditoria);
-                                $arrResponse = array("status" => true,"msg" => "Datos guardados correctamente.","id" => $request);
+                                HelperVarios::auditoria($request, 'crear', '', $this->detalle($registros->proyecto((int) $request)->creado()));
+                                $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                             } else {
-                                HelperVarios::auditoria($intConsecutivo, 'editar', '', $infoAuditoria);
-                                $arrResponse = array("status" => true,"msg" => "Datos actualizados correctamente.");
+                                HelperVarios::auditoria($intConsecutivo, 'editar', '', $this->detalle($registros->proyecto($intConsecutivo)->cambiosDesde($antes)));
+                                $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                             }
                         } else {
                             $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
@@ -201,6 +191,26 @@ class BancoProyectosController extends Controller
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
         }
+        die();
+    }
+
+    /** POST id. */
+    public function changeEstado()
+    {
+        if (!checkPermiso("d", "planeacion/procesos/banco-proyectos/buscar")) {
+            $arrResponse = ["status" => false,"msg" => "No tiene permiso para esta acción."];
+        } else {
+            try {
+                (new BancoProyectosRecorder(Database::connection()))->anular(intval($_POST['id'] ?? 0), $this->auditoria("planeacion/procesos/banco-proyectos/buscar"), "Banco de proyectos: anular");
+                $arrResponse = ["status" => true,"msg" => "Proyecto anulado."];
+            } catch (InvalidProyecto $e) {
+                $arrResponse = ["status" => false,"msg" => $e->getMessage()];
+            } catch (Throwable $e) {
+                error_log("BancoProyectos::changeEstado error: ".$e->getMessage());
+                $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, inténtelo de nuevo."];
+            }
+        }
+        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         die();
     }
 

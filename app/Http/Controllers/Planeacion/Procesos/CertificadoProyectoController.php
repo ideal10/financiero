@@ -1,346 +1,188 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Planeacion\Procesos;
 
-use App\Http\Controllers\Controller;
-use HelperVarios;
+use App\Database;
+use App\Search\SearchInput;
+use App\Storage\Branding;
+use Modules\Planeacion\CertificadoProyecto\CertificadoProyecto;
+use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoPdf;
+use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoRecorder;
+use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoRepository;
+use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoSearch;
+use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoSpreadsheet;
+use Modules\Planeacion\CertificadoProyecto\NuevoCertificado;
+use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoRepository;
 
-class CertificadoProyectoController extends Controller
+/**
+ * Planeación > Procesos > Ciclo de proyecto > Certificado de proyecto: crear,
+ * buscar y ver (docs/es/planeacion/certificado-proyecto.md). El consecutivo
+ * empieza de nuevo cada año: a uno lo identifican los dos.
+ */
+class CertificadoProyectoController extends DocumentoPlaneacionController
 {
+    protected const string RUTA = 'planeacion/procesos/certificado-proyecto';
+
+    protected const string TITULO = 'Certificado de proyecto';
+
+    protected const string VISTAS = 'CertificadoProyecto';
+
+    protected const string SCRIPT = 'certificado_proyecto';
+
     public function __construct()
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         parent::__construct();
         $this->middleware('menu:planeacion/procesos/certificado-proyecto/buscar');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
-            die();
-        }
     }
 
-    public function crear()
+    public function buscar(): void
     {
-        if (checkPermiso("w", "planeacion/procesos/certificado-proyecto/buscar")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/buscar"],
-            ];
-            $data['titulo_pagina'] = "Certificado de proyecto";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
-            $this->view->getView($this, "Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $solicitudes = new SolicitudProyectoRepository(Database::connection(), $this->ahora('Y-m-d'));
+        $this->paginaBuscar(['areas' => $solicitudes->areas(), 'programas' => $solicitudes->programas()]);
     }
 
-    public function ver(string $consecutivo = '')
+    /** Sin vigencia es la actual, como en los enlaces antiguos; si no existe abre el último. */
+    public function ver(string $consecutivo = '', string $vigencia = ''): void
     {
-        if (checkPermiso("w", "planeacion/procesos/certificado-proyecto/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/certificado-proyecto/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/ver/$consecutivo"],
-                "pdf" => ["mostrar" => true,"evento" => "onclick","funcion" => "mypop=window.open('".URL.'/planeacion/procesos/certificado-proyecto/pdf/'.$consecutivo."','',''); mypop.focus();"],
-                "atras" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/buscar"],
-            ];
-            $data['titulo_pagina'] = "Certificado de proyecto";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = 1;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
-            $this->view->getView($this, "Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->exigirPagina('r');
+        $vigencia = $this->vigencia($vigencia);
+        $certificado = $this->repository()->documento((int) $consecutivo, $vigencia);
+        if ($certificado === null) {
+            $ultimo = $this->repository()->ultimo();
+            $this->redirigir($this->base().($ultimo === null ? '/buscar' : "/ver/{$ultimo['consecutivo']}/{$ultimo['vigencia']}"));
         }
+        $vigente = $certificado['estado'] === CertificadoProyecto::VIGENTE;
+        $this->paginaVer((int) $consecutivo.'/'.$vigencia, $vigente, $vigente, ['consecutivo' => (int) $consecutivo, 'vigencia' => $vigencia, 'vigente' => $vigente]);
     }
 
-    public function buscar()
+    public function pdf(string $id = '', string $vigencia = ''): void
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/certificado-proyecto/crear"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/certificado-proyecto/buscar"],
-            ];
-            $data['titulo_pagina'] = "Certificado de proyecto";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
-            $this->view->getView($this, "Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->exigirPagina('r');
+        $documento = $this->repository()->documento((int) $id, $this->vigencia($vigencia));
+        if ($documento === null || $documento['solicitud'] === null) {
+            $this->redirigir($this->base().'/buscar');
         }
+        $certificado = CertificadoProyecto::fromRow($documento);
+
+        (new CertificadoProyectoPdf(
+            $this->entidad(),
+            $certificado,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            'assets/img/anulado.png',
+            // Si dos firmantes coinciden en la fecha, firma solo el primero, como siempre.
+            array_slice($this->firmantes(CertificadoProyecto::FIRMA, $certificado->numero, $certificado->fecha->format('Y-m-d')), 0, 1),
+        ))->render()->Output("certificado_proyecto_{$certificado->numero}_{$certificado->vigencia}.pdf", 'I');
+        die();
     }
 
-    public function pdf(string $id = '')
+    /** POST consecutivo y vigencia: el certificado con su solicitud y los demás de su vigencia. */
+    public function getDatos(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            $intId = intval($id);
-            $request = $this->model->selectDatos($intId);
-            if (!empty($request)) {
-                $data['titulo_pagina'] = "CERTIFICADO DE PROYECTO BPIN";
-                $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
-                $data['nombre_archivo'] = "certificado_proyecto_bpin_".random_int(0, mt_getrandmax()) * 1000;
-                $data['data'] = $request;
-                $this->view->getView($this, "Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-pdf", $data, true);
-            } else {
-                header("location: ".URL);
-                die();
+        $this->exigir('r');
+        $vigencia = $this->vigencia($this->texto('vigencia'));
+        $certificado = $this->repository()->documento((int) $this->texto('consecutivo'), $vigencia);
+        if ($certificado === null) {
+            $this->responder(['status' => false, 'msg' => 'El certificado no existe.']);
+        }
+        unset($certificado['solicitud']['renglones']);
+        $this->responder(['status' => true, 'data' => $certificado, 'consecutivos' => $this->repository()->consecutivos($vigencia)]);
+    }
+
+    /** POST texto y pagina: las solicitudes pendientes y sin vencer. */
+    public function getSolicitudes(): void
+    {
+        $this->exigir('r');
+        $this->responderPagina($this->repository()->solicitudesPendientes($this->texto('texto'), max(1, (int) $this->texto('pagina')), SearchInput::PER_PAGE, $this->ahora('Y-m-d')));
+    }
+
+    /** POST solicitud: sus recursos, con el cupo de cada uno y la cantidad propuesta de cada meta. */
+    public function getSolicitud(): void
+    {
+        $this->exigir('r');
+        $solicitud = $this->repository()->porCertificar((int) $this->texto('solicitud'));
+        if ($solicitud === null) {
+            $this->responder(['status' => false, 'msg' => 'La solicitud no existe.']);
+        }
+        unset($solicitud['renglones']);
+        $this->responder(['status' => true, 'data' => $solicitud]);
+    }
+
+    /** POST data: los campos de NuevoCertificado::fromInput(); con consecutivo y vigencia, solo cambia la fecha y el objeto. */
+    public function guardar(): void
+    {
+        $datos = $this->datos();
+        $consecutivo = (int) ($datos['consecutivo'] ?? 0);
+        $this->exigir($consecutivo > 0 ? 'u' : 'w');
+        $this->escribir(function () use ($datos, $consecutivo): array {
+            $auditoria = $this->auditoria(self::RUTA.'/buscar');
+            if ($consecutivo > 0) {
+                $vigencia = $this->vigencia((string) ($datos['vigencia'] ?? ''));
+                $this->recorder()->actualizar($consecutivo, $vigencia, trim((string) ($datos['fecha'] ?? '')), trim((string) ($datos['objeto'] ?? '')), $auditoria, $this->funcion());
+
+                return ['msg' => "El certificado {$consecutivo} se actualizó.", 'id' => "{$consecutivo}/{$vigencia}"];
             }
-        } else {
-            header("location: ".URL);
-            die();
-        }
+            $certificado = NuevoCertificado::fromInput($datos);
+            $nuevo = $this->recorder()->crear($certificado, $auditoria, $this->funcion());
+
+            return ['msg' => "Se expidió el certificado {$nuevo}.", 'id' => "{$nuevo}/{$certificado->vigencia()}"];
+        });
     }
 
-    public function guardar()
+    /** POST consecutivo y vigencia. */
+    public function anular(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            if ($_POST) {
-                $arrErrores = [];
-                $arrSolicitud = json_decode($_POST['data'], true);
-                $arrDetalle = $arrSolicitud['detalle'];
-                $arrProyecto = $arrSolicitud['proyecto'];
-                $intConsecutivo = intval($arrSolicitud['consecutivo']);
+        $this->exigir('d');
+        $consecutivo = (int) $this->texto('consecutivo');
+        $this->escribir(function () use ($consecutivo): array {
+            $this->recorder()->anular($consecutivo, $this->vigencia($this->texto('vigencia')), $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
 
-                if ($intConsecutivo == 0) {
-                    $arrValid = [ "solicitud" => $arrSolicitud['id'], "objeto" => $arrSolicitud['objeto'], "fecha" => $arrSolicitud['fecha_certificado'] ];
-                    $errores = validator()->validate([
-                        "solicitud" => "required;solicitud de proyecto",
-                        "objeto" => "required",
-                        "fecha" => "required;fecha certificado"
-                    ], $arrValid)->getErrors();
-
-                    $arrSolicitud['errores'] = $errores;
-
-                    if (!empty($errores)) {
-                        array_push($arrErrores, $errores);
-                    }
-
-                    foreach ($arrDetalle as &$det) {
-                        $indicadores = $det['indicadores_seleccionados'];
-                        foreach ($indicadores as &$indicador) {
-                            $metas = $indicador['metas_seleccionadas'];
-
-                            foreach ($metas as &$meta) {
-                                $fuentes = $meta['fuentes_seleccionadas'];
-                                $cantidadProgramada = $meta['cantidad_programada'] + 1;
-                                $errores = validator()->validate([ "cantidad" => "required|less:$cantidadProgramada"], ["cantidad" => doubleval($meta['cantidad'])])->getErrors();
-                                $meta['errores'] = $errores;
-                                if (!empty($errores)) {
-                                    array_push($arrErrores, $errores);
-                                }
-
-                                foreach ($fuentes as &$fuente) {
-                                    $saldo = $fuente['saldo'] + 1;
-                                    $errores = validator()->validate(["valor" => "required|less:$saldo;valor solicitado",], ["valor" => $fuente['valor']])->getErrors();
-                                    $fuente['errores'] = $errores;
-                                    if (!empty($errores)) {
-                                        array_push($arrErrores, $errores);
-                                    }
-                                }
-                                $meta['fuentes_seleccionadas'] = $fuentes;
-                            }
-                            $indicador['metas_seleccionadas'] = $metas;
-                        }
-                        $det['indicadores_seleccionados'] = $indicadores;
-                    }
-                    $arrSolicitud['detalle'] = $arrDetalle;
-                }
-
-                if (!empty($arrErrores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrSolicitud];
-                } else {
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        if (checkPermiso("w")) {
-                            $opcion = 1;
-                            $request = $this->model->insertDatos($arrSolicitud);
-                        }
-                    } else {
-                        if (checkPermiso("u")) {
-                            $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo, $arrSolicitud);
-                        }
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            HelperVarios::auditoria($request, 'crear');
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => getConsecutivoVigencia("contrasolicitudproyecto ", "consecutivo") - 1];
-                        } else {
-                            HelperVarios::auditoria($intConsecutivo, 'editar');
-                            $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false,"msg" => "La solicitud de proyecto ya tiene certificado, anule el certificado o intente con otra."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+            return ['msg' => "El certificado {$consecutivo} se anuló y su solicitud quedó pendiente."];
+        });
     }
 
-    public function getDatosIniciales()
+    /** POST los filtros de CertificadoProyectoSearch: una página. */
+    public function getBusqueda(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            echo json_encode([
-                "sectores" => getSectoresBancoProyectos(),
-                "programas" => getProgramasBancoProyectos(),
-            ], JSON_UNESCAPED_UNICODE);
-        }
-
-        die();
+        $this->exigir('r');
+        $search = CertificadoProyectoSearch::fromInput($_POST);
+        $this->responderPagina($this->repository()->search($search), $search->perPage, ['estados' => $this->repository()->statusTotals($search)]);
     }
 
-    public function getDatos()
+    /** POST los filtros de la última búsqueda: todos los encontrados. */
+    public function excel(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => getConsecutivoVigencia("contrasolicitudproyecto ", "consecutivo") - 1];
-                } else {
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "consecutivos" => getConsecutivosVigencia("contrasolicitudproyecto", "consecutivo"),
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->exigirPagina('r');
+        $search = CertificadoProyectoSearch::fromInput(['por_pagina' => ''] + $_POST);
+        $this->descargar(
+            (new CertificadoProyectoSpreadsheet($this->entidad(), $search, $this->repository()->search($search)['rows'], $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(),
+            CertificadoProyectoSpreadsheet::FILE_NAME,
+        );
     }
 
-    public function getBuscar()
+    /**
+     * @return array<string, mixed>  la solicitud que llega elegida desde su pantalla
+     */
+    protected function paraCrear(): array
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $intCodigo = strClean($_POST['codigo']);
-            $strBuscar = strClean($_POST['buscar']);
-            $strSector = strClean($_POST['buscar_sector']);
-            $strPrograma = strClean($_POST['buscar_programa']);
-
-            $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-            if ($strTipoBusqueda == "solicitudes_proyecto") {
-                $request = $this->model->selectSolicitudes($intPaginas, $intPaginaNow, $intCodigo, $strBuscar);
-            } else {
-                $request = $this->model->selectBuscar(
-                    [
-                        "fecha_inicial" => strClean($_POST["fecha_inicial"]),
-                        "fecha_final" => strClean($_POST["fecha_final"]),
-                        "paginas" => $intPaginas,
-                        "pagina" => $intPaginaNow,
-                        "codigo" => $intCodigo,
-                        "buscar" => $strBuscar,
-                        "sector" => $strSector,
-                        "programa" => $strPrograma
-                    ]
-                );
-            }
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return ['solicitud' => is_scalar($_GET['solicitud'] ?? null) ? (int) $_GET['solicitud'] : 0];
     }
 
-    public function getSolicitud()
+    private function vigencia(string $vigencia): string
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            if ($_POST) {
-                $id = intval($_POST['id']);
-                $request = $this->model->selectSolicitud($id);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"msg" => "La solicitud no existe"];
-                } else {
-                    $arrResponse = ["status" => true,"data" => $request];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        return preg_match('/^\d{4}$/', $vigencia) === 1 ? $vigencia : $this->ahora('Y');
     }
 
-    public function getSaldosFuentes()
+    private function repository(): CertificadoProyectoRepository
     {
-        if (checkPermiso("r", "planeacion/procesos/certificado-proyecto/buscar")) {
-            if ($_POST) {
-                $arrFuentes = json_decode($_POST['fuentes'], true);
-                $strSeccion = strClean($_POST['seccion']);
-                $strDependencia = strClean($_POST['dependencia']);
-                $strBpin = strClean($_POST['bpin']);
-                $strIndicador = strClean($_POST['indicador']);
-                $strMeta = strClean($_POST['meta']);
-
-                foreach ($arrFuentes as &$fuente) {
-                    $fuente['ptto'] = getPttoEstadoRubro([
-                        "tipo_presupuesto" => 3,
-                        "bpin" => $strBpin,
-                        "dependencia" => $strDependencia,
-                        "indicador" => $strIndicador,
-                        "vigencia" => getVigenciaActual(),
-                        "medio_pago" => "CSF",
-                        "fuente" => $fuente['codigo'],
-                        "meta" => $strMeta
-                    ]);
-                }
-                echo json_encode($arrFuentes, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        return new CertificadoProyectoRepository(Database::connection());
     }
 
-    public function changeEstado()
+    private function recorder(): CertificadoProyectoRecorder
     {
-        if (checkPermiso("d", "planeacion/procesos/certificado-proyecto/buscar")) {
-            $intId = intval($_POST['id']);
-            $request = $this->model->selectDatos($intId);
-            if (empty($request)) {
-                $arrResponse = ["status" => false,"msg" => "El código que intenta eliminar no existe."];
-            } else {
-                $request = $this->model->deleteDatos($intId, $request);
-                if ($request == 1) {
-                    HelperVarios::auditoria($intId, 'anular');
-                    $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
-                } elseif ($request == "existe") {
-                    $arrResponse = [
-                        "status" => false,
-                        "msg" => "El BPIN certificado ya tiene certificados de disponibilidad presupuestal, por favor anularlos antes de anular el certificado."
-                    ];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido anular, intente de nuevo."];
-                }
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function moverInfo()
-    {
-        if ($_SESSION["id"] == 1) {
-            $request = $this->model->selectTempProyectos();
-        }
-        die();
+        return new CertificadoProyectoRecorder(Database::connection());
     }
 }

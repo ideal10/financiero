@@ -1048,7 +1048,7 @@
             $params[] = $strPrograma . "%";
             $whereParts[] = "cab.bpin LIKE ?";
             $params[] = $strBpin . "%";
-            $whereParts[] = $intInscrito ? "cab.inscrito = 1" : "cab.inscrito != 1";
+            $whereParts[] = $intInscrito ? "cab.inscrito = 1" : "cab.inscrito != 1 AND cab.estado = 'S'";
         }
         $whereSql = implode(" AND ", $whereParts);
 

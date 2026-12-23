@@ -1,263 +1,116 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Planeacion;
 
-use App\Http\Controllers\Controller;
-use Exception;
-use HelperVarios;
+use App\Database;
+use Modules\Planeacion\PeriodosGobierno\FiltrosPeriodos;
+use Modules\Planeacion\PeriodosGobierno\PeriodoGobierno;
+use Modules\Planeacion\PeriodosGobierno\PeriodosGobiernoRecorder;
+use Modules\Planeacion\PeriodosGobierno\PeriodosGobiernoRepository;
 
-class PeriodosGobiernoController extends Controller
+/**
+ * Parametrización > Planeación > Periodos de gobierno: buscar, crear y ver. La lógica está
+ * en Modules\Planeacion (ver docs/es/planeacion/periodos-gobierno.md).
+ * Permisos: r para buscar y ver, w para crear, u para editar, inactivar y reactivar.
+ */
+class PeriodosGobiernoController extends PantallaPlaneacionController
 {
-    private const RUTA_NUEVA = "parametrizacion/planeacion/periodos-gobierno/buscar";
-    private const RUTA_LEGACY = "para-buscaPeriodoGobiernos";
+    protected const string RUTA = 'parametrizacion/planeacion/periodos-gobierno';
 
-    public function __construct()
+    protected const string TITULO = 'Periodos de gobierno';
+
+    protected const string VISTAS = 'PeriodosGobierno/periodos-gobierno';
+
+    protected const string SCRIPT = 'periodos_gobierno.js';
+
+    protected const string PERMISO_ESTADO = 'u';
+
+    /** Lo que se puede elegir al crear y en los filtros. */
+    public function getDatosIniciales(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/planeacion/periodos-gobierno/buscar');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'opciones' => []]);
     }
 
-    private function resolverRutaPermiso(): string
+    /** POST los filtros de FiltrosPeriodos. */
+    public function getBuscar(): void
     {
-        getPermisos();
-        if (isset($_SESSION['opciones_permisos'][self::RUTA_NUEVA])) {
-            return self::RUTA_NUEVA;
-        }
-        return self::RUTA_LEGACY;
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'data' => $this->repository()->buscar(FiltrosPeriodos::fromInput($_POST))]);
     }
 
-    public function crear()
+    /** POST id: el registro, sus vecinos, lo que se puede elegir y dónde se usa. */
+    public function getDatos(): void
     {
-        if (checkPermiso("w", $this->resolverRutaPermiso())) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
-            ];
-            $data['titulo_pagina'] = "Periodos de gobierno";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Planeacion/periodos_gobierno.js";
-            $this->view->getView($this, "Parametrizacion/Planeacion/PeriodosGobierno/periodos-gobierno-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->requireAction('r');
+
+        $id = $this->id();
+        $repository = $this->repository();
+        $registro = $repository->encontrar($id);
+        if ($registro === null) {
+            $this->respond(['status' => false, 'msg' => 'El periodo de gobierno no existe.']);
         }
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => $registro->toArray(),
+            'vecinos' => $repository->vecinos($id),
+            'opciones' => [],
+            'fijo' => $repository->motivoAniosFijos($id),
+            'usos' => $repository->planes($id),
+        ]]);
     }
 
-    public function ver(string $consecutivo = '')
+    /** POST id (0 para crear) y los campos de PeriodoGobierno::fromInput(). */
+    public function guardar(): void
     {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/parametrizacion/planeacion/periodos-gobierno/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/ver/$consecutivo"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
-            ];
-            $data['titulo_pagina'] = "Periodos de gobierno";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Parametrizacion/Planeacion/periodos_gobierno.js";
-            $this->view->getView($this, "Parametrizacion/Planeacion/PeriodosGobierno/periodos-gobierno-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
+        $id = $this->id();
+        $this->requireAction($id > 0 ? 'u' : 'w');
 
-    public function buscar()
-    {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/parametrizacion/planeacion/periodos-gobierno/crear"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/periodos-gobierno/buscar"],
-            ];
-            $data['titulo_pagina'] = "Periodos de gobierno";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Planeacion/periodos_gobierno.js";
-            $this->view->getView($this, "Parametrizacion/Planeacion/PeriodosGobierno/periodos-gobierno-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function guardar()
-    {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            if ($_POST) {
-                $arrData = json_decode($_POST['data'] ?? '', true);
-                if (!is_array($arrData)) {
-                    echo json_encode(["status" => false,"msg" => "Los datos enviados no tienen un formato válido."], JSON_UNESCAPED_UNICODE);
-                    die();
-                }
-
-                $arrValid = [
-                    "vigencia_inicial" => $arrData['vigencia_inicial'] ?? '',
-                    "vigencia_final" => $arrData['vigencia_final'] ?? '',
-                ];
-
-                $errores = validator()->validate([
-                    "vigencia_inicial" => "required|numeric;Vigencia inicial",
-                    "vigencia_final" => "required|numeric;Vigencia final",
-                ], $arrValid)->getErrors();
-
-                $vigIni = intval($arrValid['vigencia_inicial']);
-                $vigFin = intval($arrValid['vigencia_final']);
-
-                if (empty($errores)) {
-                    if ($vigIni < 2000 || $vigIni > 2096) {
-                        $errores['vigencia_inicial'][] = "La vigencia inicial debe estar entre 2000 y 2096.";
-                    }
-                    if ($vigFin < 2003 || $vigFin > 2099) {
-                        $errores['vigencia_final'][] = "La vigencia final debe estar entre 2003 y 2099.";
-                    }
-                    if (($vigFin - $vigIni) !== 3) {
-                        $errores['vigencia_final'][] = "Un periodo de gobierno debe comprender exactamente 4 años (ej. {$vigIni} - ".($vigIni + 3).").";
-                    }
-                }
-
-                if (!empty($errores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
-                } else {
-                    $intConsecutivo = intval($arrData['consecutivo'] ?? 0);
-                    $opcion = 0;
-                    $request = 0;
-                    $autorizado = false;
-                    try {
-                        if ($intConsecutivo == 0) {
-                            if (checkPermiso("w")) {
-                                $autorizado = true;
-                                $opcion = 1;
-                                $request = $this->model->insertDatos($vigIni, $vigFin);
-                            }
-                        } else {
-                            if (checkPermiso("u")) {
-                                $autorizado = true;
-                                $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo, $vigIni, $vigFin);
-                            }
-                        }
-
-                        if (!$autorizado) {
-                            $arrResponse = ["status" => false,"msg" => "No tiene permisos para realizar esta acción."];
-                        } elseif ($request === "traslape") {
-                            $arrResponse = ["status" => false,"msg" => "Las vigencias se cruzan con otro periodo de gobierno activo. Verifique el rango."];
-                        } elseif ($request === "no_existe") {
-                            $arrResponse = ["status" => false,"msg" => "El periodo de gobierno seleccionado no existe."];
-                        } elseif ($request > 0 || $request === true) {
-                            if ($opcion == 1) {
-                                HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = ["status" => true,"msg" => "Periodo de gobierno guardado correctamente.","id" => $request];
-                            } else {
-                                HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = ["status" => true,"msg" => "Periodo de gobierno actualizado correctamente."];
-                            }
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente nuevamente."];
-                        }
-                    } catch (Exception $e) {
-                        error_log("PeriodosGobierno::guardar error: ".$e->getMessage());
-                        $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar el periodo de gobierno. Intente nuevamente."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $this->store(function () use ($id): array {
+            $datos = PeriodoGobierno::fromInput($_POST);
+            if ($id === 0) {
+                return ['msg' => 'Periodo de gobierno creado.', 'id' => $this->recorder()->crear($datos, $this->audit(), self::TITULO.': crear')];
             }
-        }
-        die();
+            $guardado = $this->recorder()->editar($id, $datos, $this->audit(), self::TITULO.': editar');
+
+            return ['msg' => $guardado ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
     }
 
-    public function getDatos()
+    /** POST id y activo (1 reactiva, 0 inactiva). */
+    public function cambiarEstado(): void
     {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo'] ?? 0);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => max(0, searchConsec("para_periodos_gobierno", "id") - 1)];
-                } else {
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "consecutivos" => getConsecutivos("para_periodos_gobierno", "id"),
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->requireAction(self::PERMISO_ESTADO);
+
+        $this->store(function (): array {
+            $activar = ($_POST['activo'] ?? '') === '1';
+            $this->recorder()->cambiarEstado($this->id(), $activar, $this->audit(), self::TITULO.': '.($activar ? 'reactivar' : 'inactivar'));
+
+            return ['msg' => $activar ? 'Periodo de gobierno reactivado.' : 'Periodo de gobierno inactivado.'];
+        });
     }
 
-    public function getBuscar()
+    protected function existe(int $id): bool
     {
-        if (checkPermiso("r", $this->resolverRutaPermiso())) {
-            $intPaginas = intval($_POST['paginas'] ?? 25);
-            $intPaginaNow = intval($_POST['pagina'] ?? 1);
-            $strCodigo = strClean($_POST['codigo'] ?? '');
-            $strBuscar = strClean($_POST['buscar'] ?? '');
-            $strEstado = strClean($_POST['estado'] ?? '');
-
-            $request = $this->model->selectBuscar($intPaginas, $intPaginaNow, $strCodigo, $strBuscar, $strEstado);
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->repository()->encontrar($id) !== null;
     }
 
-    public function changeEstado()
+    protected function vecinos(int $id): array
     {
-        if (checkPermiso("u", $this->resolverRutaPermiso())) {
-            if ($_POST) {
-                $intId = intval($_POST['id'] ?? 0);
-                $strEstadoActual = strClean($_POST['estado'] ?? '');
-                $strNuevoEstado = $strEstadoActual === 'S' ? 'N' : 'S';
+        return $this->repository()->vecinos($id);
+    }
 
-                try {
-                    $request = $this->model->updateEstado($intId, $strNuevoEstado);
-                    if ($request === true) {
-                        HelperVarios::auditoria($intId, 'editar');
-                        $arrResponse = [
-                            "status" => true,
-                            "estado" => $strNuevoEstado,
-                            "msg" => $strNuevoEstado === 'S' ? "Periodo activado correctamente." : "Periodo inactivado correctamente."
-                        ];
-                    } elseif ($request === "en_uso") {
-                        $arrResponse = ["status" => false,"msg" => "No es posible inactivar este periodo porque tiene planes de desarrollo activos asociados."];
-                    } elseif ($request === "traslape") {
-                        $arrResponse = ["status" => false,"msg" => "No es posible activar este periodo porque sus vigencias se cruzan con otro periodo activo."];
-                    } elseif ($request === "no_existe") {
-                        $arrResponse = ["status" => false,"msg" => "El periodo de gobierno seleccionado no existe."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se pudo cambiar el estado, intente nuevamente."];
-                    }
-                } catch (Exception $e) {
-                    error_log("PeriodosGobierno::changeEstado error: ".$e->getMessage());
-                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al actualizar el estado. Intente nuevamente."];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        } else {
-            echo json_encode(["status" => false,"msg" => "No tiene permisos para modificar el estado."], JSON_UNESCAPED_UNICODE);
-        }
-        die();
+    private function repository(): PeriodosGobiernoRepository
+    {
+        return new PeriodosGobiernoRepository(Database::connection());
+    }
+
+    private function recorder(): PeriodosGobiernoRecorder
+    {
+        return new PeriodosGobiernoRecorder(Database::connection(), $this->repository());
     }
 }

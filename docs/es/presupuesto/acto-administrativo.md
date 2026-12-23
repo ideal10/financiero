@@ -16,9 +16,9 @@ opción: `r` para buscar y ver, `w` para crear, `u` para guardar cambios en
 Ver y `d` para anular.
 
 Los actos de **Planeación** (`plan_acuerdos`,
-`/planeacion/procesos/acto-administrativo/...`) no se reescribieron: siguen
-en `App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativoController`,
-con sus vistas `acto-administrativo-*.php` y `acto_administrativo.js`.
+`/planeacion/procesos/acto-administrativo/...`) tienen su propia pantalla,
+que usa estas mismas clases con `OrigenActo::Planeacion`: ver
+[acto-administrativo.md de Planeación](../planeacion/acto-administrativo.md).
 
 ## Qué hace
 

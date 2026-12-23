@@ -26,12 +26,10 @@ use Throwable;
  */
 final readonly class ModificacionesActoQuery
 {
-    private const array TABLES = ['ccpet_adiciones', 'ccpet_reducciones', 'ccpet_traslados'];
-
     /**
      * @param  array<string, Closure(): mysqli>  $databases  nombre de la base => la abre
      */
-    public function __construct(private array $databases)
+    public function __construct(private array $databases, private OrigenActo $origen = OrigenActo::Presupuesto)
     {
     }
 
@@ -45,7 +43,7 @@ final readonly class ModificacionesActoQuery
         foreach ($this->databases as $name => $open) {
             try {
                 $con = $open();
-                foreach (self::TABLES as $table) {
+                foreach ($this->origen->tablasModificaciones() as $table) {
                     $total += (int) ($con->execute_query("SELECT COUNT(*) FROM {$table} WHERE id_acuerdo = ?", [$actId])->fetch_row()[0] ?? 0);
                 }
             } catch (Throwable) {

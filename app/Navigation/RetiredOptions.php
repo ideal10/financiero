@@ -74,6 +74,79 @@ final class RetiredOptions
     }
 
     /**
+     * Removes the menu options nobody uses, with everything that points at
+     * them: their grants, favorites and `opcion_menu` rows. Unlike retire(),
+     * nothing is left to restore. Each entry names an option either way:
+     *
+     * - `llave`: the option the menu sync owns. Its entry must also be gone
+     *   from Variables.php, or the next login creates it again.
+     * - `path` (without .php): only rows without llave, because the option
+     *   that replaced a page keeps the old path until the sync runs. With a
+     *   `replacement` llave, a visible row's grants are merged into it first;
+     *   if that option does not exist yet the row is left for the sync.
+     *
+     * Running it again changes nothing.
+     *
+     * @param  list<array{llave: string}|array{path: string, replacement?: string}>  $options
+     * @return int the options deleted
+     */
+    public function delete(array $options): int
+    {
+        $deleted = 0;
+        $tables = $this->dependentTables();
+        foreach ($options as $option) {
+            $rows = isset($option['llave'])
+                ? $this->con->select_all('SELECT id_opcion, estado FROM opciones WHERE tipo = 1 AND llave = ?', [$option['llave']])
+                : $this->con->select_all(
+                    "SELECT id_opcion, estado FROM opciones WHERE tipo = 1 AND (llave = '' OR llave IS NULL) AND ruta_opcion IN (?, ?)",
+                    [$option['path'], $option['path'].'.php'],
+                );
+            if (! is_array($rows) || $rows === []) {
+                continue;
+            }
+
+            $target = null;
+            if (isset($option['replacement'])) {
+                $row = $this->con->select('SELECT id_opcion FROM opciones WHERE tipo = 1 AND llave = ?', [$option['replacement']]);
+                if (! is_array($row) || ! isset($row['id_opcion'])) {
+                    continue;
+                }
+                $target = (int) $row['id_opcion'];
+            }
+
+            foreach ($rows as $row) {
+                $optionId = (int) $row['id_opcion'];
+                if ($target !== null && (int) $row['estado'] === 1) {
+                    $this->mergeGrants($optionId, $target);
+                }
+                foreach ($tables as $table) {
+                    $this->con->update("DELETE FROM {$table} WHERE id_opcion = ?", [$optionId]);
+                }
+                $this->con->update('DELETE FROM opciones WHERE id_opcion = ?', [$optionId]);
+                $deleted++;
+            }
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * The tables holding rows of an option; an older database may lack one.
+     *
+     * @return list<string>
+     */
+    private function dependentTables(): array
+    {
+        $rows = $this->con->select_all(
+            "SELECT table_name AS nombre FROM information_schema.tables
+            WHERE table_schema = DATABASE() AND table_name IN ('rol_priv', 'opciones_favoritas', 'opcion_menu')",
+            [],
+        );
+
+        return array_column(is_array($rows) ? $rows : [], 'nombre');
+    }
+
+    /**
      * Joins two options that a single one now replaces: the kept option takes
      * the grants and the favorites of the retired one, which is hidden. Rows
      * without llave are recognised by their path and given it, because the

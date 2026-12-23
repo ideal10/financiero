@@ -1,81 +1,89 @@
-<?php headerAdmin($data); ?>
-<div class="d-flex">
-    <div class="form-control w-25">
-        <label class="form-label">Código:</label>
-        <input type="text" v-model="strCodigo" @keyup.enter="getSearch()" placeholder="Ej. 1">
+<?php
+/**
+ * Planes de desarrollo > Buscar. Doble clic o el lápiz abren un plan
+ * (assets/js/Parametrizacion/Planeacion/parametro_comun.js).
+ */
+headerAdmin($data);
+?>
+    <p class="nota-ayuda">Abra un plan con doble clic en la fila o con el lápiz; allí se inactiva o reactiva. Solo se inactiva el que no tiene líneas, planes indicativos ni proyectos activos.</p>
+    <section class="panel-formulario">
+        <header class="panel-formulario__encabezado"><h2>Filtros</h2></header>
+        <div class="formulario-fila">
+            <div class="form-control campo-xs">
+                <label class="form-label" for="codigo">Código</label>
+                <input type="text" id="codigo" v-model.trim="objFiltros.codigo" @keyup.enter="getBusqueda(1)">
+            </div>
+            <div class="form-control campo-lg">
+                <label class="form-label" for="texto">Buscar</label>
+                <input type="search" id="texto" v-model="objFiltros.texto" placeholder="Nombre, mandatario o periodo" @keyup.enter="getBusqueda(1)">
+            </div>
+            <div class="form-control campo-sm">
+                <label class="form-label" for="filtroEstado">Estado</label>
+                <select id="filtroEstado" v-model="objFiltros.estado" @change="getBusqueda(1)">
+                    <option value="">Todos</option>
+                    <option value="S">Activos</option>
+                    <option value="N">Inactivos</option>
+                </select>
+            </div>
+            <div class="form-control campo-sm">
+                <label class="form-label" for="porPagina">Por página</label>
+                <select id="porPagina" v-model="objFiltros.por_pagina" @change="getBusqueda(1)">
+                    <option v-for="tamano in [25, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
+                    <option value="0">Todos</option>
+                </select>
+            </div>
+            <div class="form-control campo-accion">
+                <button type="button" class="btn btn-primary" :disabled="isLoading" @click="getBusqueda(1)">{{ isLoading ? 'Buscando…' : 'Buscar' }}</button>
+            </div>
+        </div>
+    </section>
+    <h2 class="titulos m-0 mt-2">Planes de desarrollo <span class="panel-formulario__contador">{{ intTotal }}</span></h2>
+    <div class="table-responsive">
+        <table class="table table-hover fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th style="width: 1%">Código</th>
+                    <th>Plan de desarrollo</th>
+                    <th class="text-nowrap" style="width: 1%">Periodo</th>
+                    <th>Mandatario</th>
+                    <th class="text-nowrap" style="width: 1%">Inicio</th>
+                    <th class="text-nowrap" style="width: 1%">Fin</th>
+                    <th style="width: 1%">Líneas</th>
+                    <th style="width: 1%">Proyectos</th>
+                    <th style="width: 1%">Estado</th>
+                    <th style="width: 1%">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="fila in arrFilas" :key="fila.id" class="cursor-pointer" title="Doble clic para abrir" @dblclick="abrir(fila.id)">
+                    <td class="text-center">{{ fila.id }}</td>
+                    <td>{{ fila.nombre }}</td>
+                    <td class="text-center text-nowrap">{{ fila.periodo }}</td>
+                    <td>{{ fila.mandatario }}</td>
+                    <td class="text-center text-nowrap">{{ fecha(fila.fecha_inicio) }}</td>
+                    <td class="text-center text-nowrap">{{ fecha(fila.fecha_final) }}</td>
+                    <td class="text-center">{{ fila.lineas }}</td>
+                    <td class="text-center">{{ fila.proyectos }}</td>
+                    <td class="text-center"><span class="badge" :class="fila.estado === 'S' ? 'badge-success' : 'badge-danger'">{{ fila.estado === 'S' ? 'Activo' : 'Inactivo' }}</span></td>
+                    <td @dblclick.stop>
+                        <div class="d-flex justify-center gap-2">
+                            <app-button btn="editar" title="Abrir el plan" aria-label="Abrir el plan" @click="abrir(fila.id)"></app-button>
+                        </div>
+                    </td>
+                </tr>
+                <tr v-if="arrFilas.length === 0">
+                    <td colspan="10" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay planes de desarrollo con esos filtros.' }}</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <div class="form-control">
-        <label class="form-label">Buscar:</label>
-        <input type="search" v-model="strBuscar" @keyup.enter="getSearch()" placeholder="Nombre del PDT, mandatario o periodo">
+    <div v-if="intPaginas > 1" class="list-pagination-container">
+        <p>Página {{ intPagina }} de {{ intPaginas }}</p>
+        <ul class="list-pagination">
+            <li v-show="intPagina > 1" @click="getBusqueda(1)">&lt;&lt;</li>
+            <li v-show="intPagina > 1" @click="getBusqueda(intPagina - 1)">&lt;</li>
+            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPagina + 1)">&gt;</li>
+            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPaginas)">&gt;&gt;</li>
+        </ul>
     </div>
-    <div class="form-control w-25">
-        <label class="form-label">Estado:</label>
-        <select v-model="strEstadoFiltro" @change="getSearch()">
-            <option value="S">Activo</option>
-            <option value="N">Inactivo</option>
-            <option value="">Todos</option>
-        </select>
-    </div>
-    <div class="form-control w-25">
-        <label class="form-label">Por página:</label>
-        <select v-model="selectPorPagina" @change="getSearch()">
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-            <option value="">Todo</option>
-        </select>
-    </div>
-    <div class="form-control justify-between w-25">
-        <label class="form-label"></label>
-        <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
-    </div>
-</div>
-
-<div class="table-responsive overflow-auto" style="height:55vh">
-    <table class="table table-hover fw-normal">
-        <thead>
-            <tr class="text-center">
-                <th>Código</th>
-                <th class="text-left">Plan de desarrollo territorial</th>
-                <th>Periodo</th>
-                <th class="text-left">Mandatario</th>
-                <th>Fecha inicio</th>
-                <th>Fecha fin</th>
-                <th>Líneas</th>
-                <th>Proyectos</th>
-                <th>Estado</th>
-                <th>Opciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-if="arrData.length === 0">
-                <td colspan="10" class="text-center">No se encontraron planes de desarrollo territorial.</td>
-            </tr>
-            <tr v-for="(data,index) in arrData" :key="data.id" class="text-center" @dblclick="view(data.id)" title="Doble clic para ver resumen y editar">
-                <td>{{data.id}}</td>
-                <td class="text-left">{{data.nombre_pdt}}</td>
-                <td>{{data.periodo}}</td>
-                <td class="text-left">{{data.nombre_mandatario}}</td>
-                <td>{{data.fecha_inicio}}</td>
-                <td>{{data.fecha_final}}</td>
-                <td>{{data.total_lineas}}</td>
-                <td>{{data.total_proyectos}}</td>
-                <td>
-                    <span :class="data.estado === 'S' ? 'badge-success' : 'badge-danger'" class="badge">
-                        {{ data.estado === 'S' ? 'Activo' : 'Inactivo' }}
-                    </span>
-                </td>
-                <td>
-                    <div class="d-flex justify-center gap-2">
-                        <app-button btn="editar" @click.stop="view(data.id)" title="Ver resumen y editar"></app-button>
-                        <?php if(checkPermiso("d")){ ?>
-                        <app-button btn="eliminar" v-if="data.estado === 'S'" @click.stop="delPdt(data.id)" title="Inactivar plan de desarrollo"></app-button>
-                        <?php } ?>
-                    </div>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-<?php getComponent("paginacion"); ?>
 <?php footerAdmin($data); ?>

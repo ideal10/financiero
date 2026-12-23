@@ -46,10 +46,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Presupuesto > Modificación a la programación presupuestal: registra las
  * adiciones, reducciones y traslados de un acto administrativo con sus
  * rubros en cada sección de la red, las busca y exporta, y muestra una para
- * editarla e imprimir su certificado en PDF y Excel. Reemplaza las pantallas
- * de Presupuesto de App\Http\Controllers\Presupuesto\Procesos\ModificacionesController,
- * que sigue atendiendo las modificaciones al proyecto de Planeación. La
- * lógica está en Modules\Presupuesto\Modificaciones (ver
+ * editarla e imprimir su certificado en PDF y Excel. Las modificaciones al
+ * proyecto de Planeación tienen su propio controlador. La lógica está en Modules\Presupuesto\Modificaciones (ver
  * docs/es/presupuesto/modificacion-presupuestal.md).
  */
 class ModificacionPresupuestalController extends Controller

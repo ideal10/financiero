@@ -1,7 +1,9 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../Components/multiselect/multiselect.js";
+import { formularioPlaneacion } from "./formulario_comun.js";
 const app = {
+    mixins:[formularioPlaneacion],
     components:{
         "app-button":Button,
         "multiselect":Multiselect,
@@ -68,13 +70,75 @@ const app = {
             this.getData();
         }
     },
+    computed:{
+        formulario:function(){
+            return [String(this.intPlanDesarrollo),this.selectLineas.map(String).sort(),this.intEstado,this.arrIndicadores];
+        },
+        requisitos:function(){
+            return [
+                {nombre:"Plan de desarrollo",listo:this.intPlanDesarrollo != ""},
+                {nombre:"Al menos una línea estratégica",listo:this.selectLineas.length > 0},
+                {nombre:"Al menos un indicador",listo:this.arrIndicadores.length > 0},
+            ];
+        },
+        pendiente:function(){
+            const sinAgregar = this.arrIndicadores.filter(e => e.meta.codigo.trim() != "").map(e => e.meta.codigo);
+            return sinAgregar.length > 0 ? `No ha agregado esta meta y no se guardará: ${sinAgregar.join(", ")}.` : "";
+        },
+        nombrePlan:function(){
+            const plan = this.arrPlanes.find(e => e.id == this.intPlanDesarrollo);
+            return plan ? plan.nombre+" ("+plan.periodo+")" : "";
+        },
+        nombresLineas:function(){
+            const elegidas = this.selectLineas.map(String);
+            return this.arrLineas.filter(e => elegidas.includes(String(e.id))).map(e => e.nombre);
+        },
+        totalMetas:function(){
+            return this.arrIndicadores.reduce((total,e) => total + e.metas.length,0);
+        },
+        indicadoresSinMetas:function(){
+            return this.arrIndicadores.filter(e => e.metas.length === 0).length;
+        },
+        metasSinProgramar:function(){
+            return this.arrIndicadores.reduce((total,e) => total + e.metas.filter(meta => !this.estaProgramada(meta)).length,0);
+        },
+    },
     methods: {
 
+        /** Alguno de los años de la meta tiene cantidad. */
+        estaProgramada:function(meta){
+            return meta.cuatrenio.some(e => Number(e.cantidad) > 0);
+        },
+
+        /** Abre un buscador sin el texto que quedó del anterior. */
+        abrirCatalogo:function(tipo,modal){
+            this.strBuscar = "";
+            this.arrData = [];
+            this[modal] = true;
+            this.getSearch(1,tipo);
+        },
+
+        quitarIndicador:async function(data){
+            const texto = data.metas.length > 0 ? `También se quitan sus ${data.metas.length} meta(s). Los proyectos que las usen las pierden al volverse a guardar.` : "";
+            if(await this.confirmarQuitar("¿Quitar el indicador?",texto)){
+                this.delItem("",data);
+            }
+        },
+
+        quitarMeta:async function(meta){
+            if(await this.confirmarQuitar(`¿Quitar la meta ${meta.codigo}?`,"Los proyectos que la usen la pierden al volverse a guardar.")){
+                this.delItem("meta",meta);
+            }
+        },
+
         save:async function(){
+            if(!this.estaCompleto()){
+                return false;
+            }
             const vueObj = this;
             Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
+                title:"¿Está seguro de guardar?",
+                text:this.pendiente,
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -101,10 +165,12 @@ const app = {
                         vueObj.isLoading = false;
 
                         if(objData.status){
+                            vueObj.errores = [];
+                            vueObj.marcarGuardado();
                             Swal.fire("Guardado",objData.msg,"success");
                             if(objData.id && vueObj.intConsecutivo == 0){
                                 setTimeout(function(){
-                                    window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
+                                    vueObj.permitirSalida();window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
                                 },1500);
                             }
                         }else{
@@ -127,6 +193,11 @@ const app = {
             const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getDatosIniciales");
             const objData = await response.json();
             this.arrPlanes = objData.planes;
+            if(this.arrPlanes.length === 1){
+                this.intPlanDesarrollo = this.arrPlanes[0].id;
+                await this.getLineasEstrategicas();
+            }
+            this.marcarGuardado();
         },
 
         getLineasEstrategicas:async function(){
@@ -220,6 +291,7 @@ const app = {
                 const objData = await response.json();
                 this.isLoading = false;
                 this.arrData = objData.data;
+                this.isCargado = true;
                 this.intInicioPagina  = objData.start_page;
                 this.intTotalBotones = objData.limit_page;
                 this.intTotalPaginas = objData.total_pages;
@@ -256,11 +328,14 @@ const app = {
                 this.intEstado = data.estado;
                 this.intPlanDesarrollo = data.pdt_id;
                 this.selectLineas = data.lineas;
-                this.objSector.codigo = data.sector;
+                this.objSector = {codigo:data.sector,nombre:data.nombre_sector};
                 this.objPrograma.codigo = data.programa;
+                this.objPrograma.nombre = data.nombre_programa;
                 this.objPrograma.codigo_subprograma = data.subprograma;
                 this.arrIndicadores = data.indicadores;
                 this.arrCuatrenio = data.cuatrenio;
+                this.arrAbiertos = this.arrIndicadores.slice(0,1).map(e => e.codigo);
+                this.marcarGuardado();
             }else{
                 window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.consecutivo;
             }
@@ -286,6 +361,10 @@ const app = {
                 this.objIndicador = data;
                 this.isModalIndicadores = false;
             }
+        },
+
+        changeStatus:function(id){
+            this.anularRegistro("PlanIndicativo",id,"¿Está seguro de inactivar el plan indicativo?","Sus metas no se podrán elegir en el banco de proyectos. Se puede reactivar cambiando el estado.");
         },
 
         view:function(id){
@@ -347,6 +426,8 @@ const app = {
                     metas:[], 
                 }
                 this.arrIndicadores.push(obj);
+                this.arrAbiertos.push(codigo);
+                this.objIndicador = {codigo:"",nombre:""};
 
             }else if(type=="meta"){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
@@ -413,6 +494,7 @@ const app = {
         },
 
         formatCodigo:function(codigo, patron, separador = ".") {
+            codigo = String(codigo ?? "");
             let posicion = 0;
             let resultado = [];
 
