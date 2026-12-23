@@ -169,6 +169,10 @@ Se conserva de la legacy (cada punto tiene su prueba en
   En la disponibilidad se quitan los espacios repetidos del nombre.
 - La retención de industria y comercio abre `tesoreria/ica/ver/{id}`. La legacy
   enlazaba a una ruta que no existe.
+- Los ingresos internos abren `tesoreria/recaudos/ingresos-internos/ver/{id}` y las
+  órdenes de pago, `tesoreria/pagos/obligaciones/ver/{id}`. La legacy abría las
+  páginas viejas (también se corrigió en ella). Los pagos de vigencias anteriores
+  siguen en `teso-editapagotercerosvigant.php`: no tienen pantalla nueva.
 - El buscador de rubros lista los de la vigencia de la fecha inicial. La
   legacy usaba la vigencia actual.
 - Se validan las fechas y el rubro. La legacy consultaba igual y mostraba

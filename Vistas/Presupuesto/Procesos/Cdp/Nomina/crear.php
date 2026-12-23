@@ -7,7 +7,7 @@
  * css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/Cdp/cdp_nomina.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
 ?>
     <div v-show="strModal != ''" class="modal">

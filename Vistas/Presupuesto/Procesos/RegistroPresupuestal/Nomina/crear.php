@@ -6,7 +6,7 @@
  * "Pantallas en paneles" y "RP básico" de css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_nomina.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
     <div v-show="strModal != ''" class="modal">
         <div class="modal-dialog modal-xl">

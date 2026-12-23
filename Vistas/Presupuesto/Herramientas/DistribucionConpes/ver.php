@@ -1,6 +1,16 @@
-<?php headerAdmin($data); ?>
+<?php
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$identidad = [
+    'seccion' => 'Presupuesto › Herramientas',
+    'listo' => 'objDocumento',
+    'numero' => ['nombre' => 'Documento', 'ir' => 'irA', 'anterior' => 'objVecinos.previous', 'siguiente' => 'objVecinos.next', 'texto' => "'N° ' + objDocumento.number"],
+    'estado' => ['texto' => 'objDocumento.status_label', 'clase' => "(objDocumento.status == 'S' ? 'badge-success' : 'badge-danger')"],
+    'datos' => ['Fecha' => "objDocumento.date.split('-').reverse().join('/')", 'Vigencia' => 'objDocumento.fiscal_year', 'Valor' => "'$' + \$formatNumber(objDocumento.total)"],
+];
+?>
 <?php require __DIR__.'/_terceros.php'; ?>
     <input type="hidden" value="<?= $data['editable'] ? '1' : '0' ?>" ref="isEditable">
+<?php require dirname(__DIR__, 3).'/Templates/identidad.php'; ?>
     <template v-if="objDocumento">
         <div class="d-flex align-items-center barra-estado">
             <p class="nota-ayuda nota-ayuda--en-linea">
@@ -10,17 +20,6 @@
             </p>
             <estado-formulario v-if="isEditable" modo="edicion" :cambios="hayCambios"></estado-formulario>
         </div>
-<?php ob_start(); ?>
-                <div class="encabezado-acto">
-                    <span class="campo-navegacion">
-                        <button type="button" class="btn btn-primary btn-sm" :disabled="!objVecinos.previous" title="Documento anterior" @click="irA(objVecinos.previous)">&lt;</button>
-                        <span class="encabezado-acto__id">N° {{ objDocumento.number }}</span>
-                        <button type="button" class="btn btn-primary btn-sm" :disabled="!objVecinos.next" title="Documento siguiente" @click="irA(objVecinos.next)">&gt;</button>
-                    </span>
-                    <span class="panel-formulario__etiqueta">Vigencia {{ objDocumento.fiscal_year }}</span>
-                    <span :class="['badge', objDocumento.status == 'S' ? 'badge-success' : 'badge-danger']">{{ objDocumento.status_label }}</span>
-                </div>
-<?php $encabezadoVer = ob_get_clean(); ?>
         <?php /* Solo esta parte se desplaza: el título y la nota quedan a la vista. */ ?>
         <div class="page-scroll-body">
         <div class="pantalla-paneles">

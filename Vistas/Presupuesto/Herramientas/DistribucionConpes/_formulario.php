@@ -3,17 +3,14 @@
  * El formulario de la distribución CONPES que comparten Crear y Ver, con los
  * estilos de "Pantallas en paneles" de css/style.css (como Acto
  * administrativo): los datos del documento a la izquierda, la línea que se
- * agrega a la derecha y, debajo, el detalle y el comprobante. Ver pone en el
- * encabezado del primer panel sus datos propios ($encabezadoVer: número con
- * anterior y siguiente, vigencia y estado); los campos se deshabilitan con
- * soloLectura cuando el documento no se puede editar.
+ * agrega a la derecha y, debajo, el detalle y el comprobante. Los campos se
+ * deshabilitan con soloLectura cuando el documento no se puede editar.
  */
 ?>
     <div class="paneles-formulario" :class="{ 'paneles-formulario--uno': soloLectura }">
         <section class="panel-formulario">
             <header class="panel-formulario__encabezado">
                 <h2>Datos del documento</h2>
-<?= $encabezadoVer ?? '' ?>
             </header>
             <div class="panel-formulario__rejilla">
                 <div class="form-control">

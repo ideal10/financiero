@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Presupuesto\AuxiliarPresupuestal;
 
 use App\Pdf\Issuer;
+use Modules\Presupuesto\AuxiliarPresupuestal\AuxiliarIngresosQuery;
 use Modules\Presupuesto\AuxiliarPresupuestal\AuxiliarPresupuestal;
 use Modules\Presupuesto\AuxiliarPresupuestal\AuxiliarPresupuestalPdf;
 use Modules\Presupuesto\AuxiliarPresupuestal\AuxiliarPresupuestalSpreadsheet;
@@ -144,5 +145,26 @@ final class AuxiliarPresupuestalTest extends TestCase
             [['etiqueta' => 'Definitivo', 'valor' => 1000.0], ['etiqueta' => 'Saldo', 'valor' => 200.0]],
             ['rubro' => '2.1.1.01-1.2.1-16-1-CSF', 'nombre_rubro' => 'Sueldo -1.2.1-ICLD', 'nombre_fuente' => 'ICLD', 'nombre_dependencia' => 'ADMINISTRACION', 'nombre_vigencia' => 'Vigencia actual'],
         );
+    }
+
+    /**
+     * Cada recaudo abre su documento en una pantalla que existe: una ruta o,
+     * si todavía no se ha migrado, su página.
+     */
+    public function test_los_enlaces_de_los_recaudos_abren_pantallas_que_existen(): void
+    {
+        $raiz = dirname(__DIR__, 5);
+        $rutas = implode('', array_map(file_get_contents(...), glob($raiz.'/routes/*.php') ?: []));
+        $enlaces = array_column(AuxiliarIngresosQuery::RECAUDOS, 'enlace', 'linea');
+
+        $this->assertSame('tesoreria/recaudos/ingresos-internos/ver/{id}', $enlaces['pptosinrecibocajappto']);
+        $this->assertSame('tesoreria/recaudos/bienes-servicios/ver/{id}', $enlaces['pptobienesyservicios']);
+        foreach ($enlaces as $linea => $enlace) {
+            if (str_contains($enlace, '/')) {
+                $this->assertStringContainsString("'".str_replace('{id}', '{', $enlace), $rutas, $linea);
+            } else {
+                $this->assertFileExists($raiz.'/'.basename(explode('?', $enlace)[0], '.php').'.php', $linea);
+            }
+        }
     }
 }

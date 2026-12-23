@@ -36,6 +36,28 @@ final readonly class ActoModificacionQuery
         return array_values($query->get()->map(fn (object $fila): ActoModificable => ActoModificable::fromRow($fila))->all());
     }
 
+    /**
+     * Los actos de Planeación que se pueden enlazar: de la vigencia y con
+     * valor para esa modificación, activos o finalizados (Planeación los
+     * finaliza al terminar), como los listaba getActoDetalle(). El que el
+     * acto ya tiene enlazado va siempre, aunque no cumpla las reglas, para
+     * poder mostrar su nombre.
+     *
+     * @return list<ActoModificable>
+     */
+    public function actosPlaneacion(TipoModificacion $tipo, string $vigencia, int $enlazado = 0): array
+    {
+        $actos = $this->actos($tipo, $vigencia, soloActivos: false, planeacion: true);
+        if ($enlazado > 0 && ! in_array($enlazado, array_map(fn (ActoModificable $acto): int => $acto->id, $actos), true)) {
+            $acto = $this->find($enlazado, planeacion: true);
+            if ($acto !== null) {
+                $actos[] = $acto;
+            }
+        }
+
+        return $actos;
+    }
+
     public function find(int $id, bool $planeacion = false): ?ActoModificable
     {
         $fila = $this->db->table($planeacion ? 'plan_acuerdos' : 'ccpetacuerdos')->where('id_acuerdo', $id)->first();

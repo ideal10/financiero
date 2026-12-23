@@ -6,7 +6,7 @@
  * datos y métodos:
  * assets/js/Presupuesto/Procesos/RegistroPresupuestal/rp_buscar.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
 <div class="pantalla-paneles">
     <p class="nota-ayuda">Abra un RP con clic en su número o con doble clic en la fila. Para anularlo, ábralo y use el botón Anular.</p>

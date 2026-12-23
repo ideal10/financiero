@@ -4,7 +4,7 @@
  * por pagar y las reservas de apropiación. Datos y métodos:
  * assets/js/Presupuesto/Procesos/ConstitucionCierre/constitucion_buscar.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 ?>
 <div class="pantalla-paneles">
     <input type="hidden" ref="ruta" value="<?= htmlspecialchars($data['ruta'], ENT_QUOTES, 'UTF-8') ?>">

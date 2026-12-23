@@ -110,7 +110,7 @@
                 </label>
                 <div>
                     <strong>Finalizar el acto al guardar</strong>
-                    <span v-if="puedeFinalizar">Los rubros suman el valor del acto: al finalizar no se le podrán registrar más modificaciones.</span>
+                    <span v-if="puedeFinalizar">Los rubros suman el valor del acto: al finalizar no se le podrán registrar más modificaciones<template v-if="finalizaPlaneacion"> y se finaliza también el acto de Planeación enlazado</template>.</span>
                     <span v-else-if="arrLineas.length">{{ motivoNoFinaliza }} Hasta entonces se puede guardar, pero no finalizar.</span>
                     <span v-else>Se habilita cuando los rubros sumen el valor del acto.</span>
                 </div>
@@ -166,6 +166,7 @@
                         <td>
                             <div class="fw-bold text-nowrap">{{ linea.rubro }}
                                 <span v-if="linea.origen == 'planeacion'" class="badge badge-warning">De Planeación</span>
+                                <span v-else-if="linea.origen == 'actualizada'" class="badge badge-warning">Valor de Planeación</span>
                                 <span v-else-if="linea.origen == 'nueva'" class="badge badge-success">Nuevo</span>
                                 <span v-else-if="linea.origen == 'restaurada'" class="badge badge-danger" title="Lo quitó, pero su saldo ya se usó: no se puede quitar">No se puede quitar</span>
                             </div>

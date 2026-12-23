@@ -35,8 +35,8 @@ controlador usa la clave vieja).
   más nuevo al más viejo, de 25 en 25, con su valor y estado. Filtra por
   número, detalle, fechas y estado. Doble clic en una fila abre Ver. Excel con
   todos los documentos del filtro.
-- **Ver**: el mismo formulario, con el número, las flechas al anterior y al
-  siguiente, la vigencia y el estado en el encabezado del panel de datos; el
+- **Ver**: el mismo formulario, debajo de la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar:
+  el número con sus flechas, el estado, la fecha, la vigencia y el valor; el
   detalle, el comprobante y PDF. Si no se puede editar, los campos quedan
   deshabilitados y no sale el panel "Agregar ingreso". Si el documento está activo, la fecha no está bloqueada y
   el usuario tiene permiso de escritura, Ver también lo edita (fecha, detalle y

@@ -129,7 +129,18 @@ export const modificacionMixin = {
             floValorActo: 0,
             arrActosPlaneacion: [],
             intActoPlaneacion: 0,
-            blnPlaneacionFija: false,
+            intActoPlaneacionAnterior: 0,
+            // El acto de Planeación que ya está guardado en el acto (0 si ninguno), las llaves
+            // de sus rubros y los guardados que salieron de la lista al cambiarlo.
+            intActoPlaneacionGuardado: 0,
+            arrLlavesPlaneacion: [],
+            arrRetiradasPlaneacion: [],
+            blnTrayendoPlaneacion: false,
+            arrLineasPlaneacion: [],
+            intTotalPlaneacion: 0,
+            objRevisionPlaneacion: { huella: "", desde: "", cambios: [], problema: "" },
+            // Qué decidió el usuario con los cambios: "", "actualizada" o "descartada".
+            strRevisionPlaneacion: "",
             blnFinalizar: false,
             arrLineas: [],
             arrLineasGuardadas: [],
@@ -247,8 +258,48 @@ export const modificacionMixin = {
                 { clave: "contracredito", nombre: this.etiquetaContracredito, valor: this.totales.contracredito, avance: avance(this.totales.contracredito) },
             ];
         },
+        /** El nombre del acto de Planeación elegido, para cuando solo se consulta. */
+        nombreActoPlaneacion() {
+            if (!this.intActoPlaneacion) {
+                return "Ninguno";
+            }
+            return this.arrActosPlaneacion.find((a) => a.id === this.intActoPlaneacion)?.nombre ?? "Acto " + this.intActoPlaneacion + " (ya no existe en Planeación)";
+        },
+        /** Los rubros del acto de Planeación que no están en la lista. */
+        faltantesPlaneacion() {
+            const enLista = new Set(this.arrLineas.map((l) => this.llave(l)));
+            return this.arrLineasPlaneacion.filter((l) => !enLista.has(this.llave(l)));
+        },
+        /** Los cambios de Planeación que falta revisar. */
+        cambiosPlaneacion() {
+            return this.strRevisionPlaneacion === "" ? this.objRevisionPlaneacion.cambios : [];
+        },
+        /** Lo que pasa con el acto de Planeación, debajo de su campo. */
+        ayudaPlaneacion() {
+            const tipo = (this.tiposModificacion[this.strTipo] ?? "").toLowerCase();
+            if (!this.intActoPlaneacion && this.intActoPlaneacionGuardado) {
+                return "Al guardar, el acto quedará sin acto de Planeación en todas sus modificaciones.";
+            }
+            if (!this.intActoPlaneacion) {
+                return this.arrActosPlaneacion.length
+                    ? "Opcional. Al elegirlo se agregan a la lista sus rubros de " + tipo + "."
+                    : "Planeación no tiene actos de " + tipo + " en la vigencia " + this.objActo.vigencia + ". Se registran en Planeación > Actos Administrativos; mientras tanto puede guardar sin enlazar ninguno.";
+            }
+            const enlace = this.intActoPlaneacion === this.intActoPlaneacionGuardado
+                ? "Enlazado. Puede cambiarlo o quitarlo mientras el acto esté activo."
+                : "Quedará enlazado al guardar, para todas las modificaciones de este acto.";
+            if (!this.intTotalPlaneacion) {
+                return enlace + " Este acto no tiene rubros de " + tipo + " registrados en Planeación > Modificación al proyecto.";
+            }
+            const faltan = this.faltantesPlaneacion.length;
+            return enlace + (faltan ? " Rubros de Planeación que no están en la lista: " + faltan + "." : " Sus rubros ya están en la lista.");
+        },
+        /** Si al finalizar se finaliza también el acto de Planeación (ModificacionRecorder). */
+        finalizaPlaneacion() {
+            return this.arrActosPlaneacion.some((a) => a.id === this.intActoPlaneacion && a.estado === "S");
+        },
         erroresGenerales() {
-            return ["modificacion", "acto_id", "detalle", "diferencia", "fuentes", "finalizar", "saldo"].flatMap((campo) => this.objErrores[campo] ?? []);
+            return ["modificacion", "acto_id", "acto_planeacion_id", "detalle", "diferencia", "fuentes", "finalizar", "saldo"].flatMap((campo) => this.objErrores[campo] ?? []);
         },
     },
     watch: {
@@ -272,10 +323,14 @@ export const modificacionMixin = {
             this.objNueva.seccion = this.arrSecciones[0]?.codigo ?? "";
         },
 
-        /** Carga el acto, sus rubros guardados y los de Planeación que le faltan. */
+        /**
+         * Carga el acto con sus rubros guardados y los actos de Planeación
+         * que se le pueden enlazar. Los rubros que falten del que ya tiene
+         * enlazado no entran solos a la lista: ver agregarFaltantes().
+         */
         async cargarDetalle() {
             this.isLoading = true;
-            const respuesta = await post("detalle", { tipo: this.strTipo, acto: this.intActo, acto_planeacion: this.intActoPlaneacion });
+            const respuesta = await post("detalle", { tipo: this.strTipo, acto: this.intActo });
             this.isLoading = false;
             if (!respuesta.status) {
                 alerta(respuesta.msg, "error");
@@ -283,18 +338,117 @@ export const modificacionMixin = {
             }
             this.objActo = respuesta.acto;
             this.floValorActo = respuesta.valor;
-            this.intActoPlaneacion = respuesta.acto_planeacion;
-            this.blnPlaneacionFija = respuesta.acto.acto_planeacion > 0;
+            this.arrActosPlaneacion = respuesta.actos_planeacion;
+            this.intActoPlaneacion = this.intActoPlaneacionAnterior = respuesta.acto_planeacion;
+            this.arrLineasPlaneacion = respuesta.lineas_planeacion;
+            this.intTotalPlaneacion = respuesta.total_planeacion;
+            this.intActoPlaneacionGuardado = respuesta.acto.acto_planeacion;
+            this.arrLlavesPlaneacion = respuesta.llaves_planeacion;
+            this.arrRetiradasPlaneacion = [];
+            this.objRevisionPlaneacion = respuesta.revision_planeacion;
+            this.strRevisionPlaneacion = "";
             this.arrSinLeer = respuesta.sin_leer;
             this.strJustificacionFuentes = respuesta.justificacion_fuentes ?? "";
             this.intLineasGuardadas = respuesta.lineas.length;
             this.arrLineasGuardadas = respuesta.lineas;
-            this.arrLineas = [
-                ...respuesta.lineas.map((linea) => lineaEditable(linea)),
-                ...respuesta.lineas_planeacion.map((linea) => lineaEditable(linea, "planeacion")),
-            ];
+            this.arrLineas = respuesta.lineas.map((linea) => lineaEditable(linea));
             this.objErrores = {};
             return respuesta;
+        },
+
+        /**
+         * Al cambiar el acto de Planeación salen de la lista los rubros que
+         * trajo el anterior y entran los del nuevo; lo demás que se lleva
+         * queda igual. Los del acto ya enlazado que estaban guardados solo
+         * salen si el usuario lo acepta, y vuelven si lo elige de nuevo. Si no
+         * se pueden leer, vuelve al anterior.
+         */
+        async elegirActoPlaneacion() {
+            let respuesta = { lineas_planeacion: [], total_planeacion: 0, sin_leer: this.arrSinLeer, revision_planeacion: { huella: "", desde: "", cambios: [], problema: "" } };
+            if (this.intActoPlaneacion) {
+                this.blnTrayendoPlaneacion = true;
+                respuesta = await post("detalle", { tipo: this.strTipo, acto: this.intActo, acto_planeacion: this.intActoPlaneacion });
+                this.blnTrayendoPlaneacion = false;
+                if (!respuesta.status) {
+                    this.intActoPlaneacion = this.intActoPlaneacionAnterior;
+                    alerta(respuesta.msg, "error");
+                    return;
+                }
+            }
+            const lineas = await this.lineasSinPlaneacionAnterior();
+            this.intActoPlaneacionAnterior = this.intActoPlaneacion;
+            this.strRevisionPlaneacion = "";
+            this.arrSinLeer = respuesta.sin_leer;
+            this.arrLineasPlaneacion = respuesta.lineas_planeacion;
+            this.intTotalPlaneacion = respuesta.total_planeacion;
+            this.objRevisionPlaneacion = respuesta.revision_planeacion;
+            this.arrLineas = lineas;
+            this.objErrores = {};
+            this.agregarFaltantes();
+        },
+
+        /**
+         * La lista sin lo que trajo el acto de Planeación que se deja.
+         *
+         * @returns {Promise<Array>}
+         */
+        async lineasSinPlaneacionAnterior() {
+            const lineas = this.arrLineas.filter((l) => l.origen !== "planeacion");
+            if (this.intActoPlaneacion === this.intActoPlaneacionGuardado) {
+                const enLista = new Set(lineas.map((l) => this.llave(l)));
+                const vuelven = this.arrRetiradasPlaneacion.filter((l) => !enLista.has(this.llave(l)));
+                this.arrRetiradasPlaneacion = [];
+                return [...lineas, ...vuelven];
+            }
+            if (!this.intActoPlaneacionGuardado || this.intActoPlaneacionAnterior !== this.intActoPlaneacionGuardado) {
+                return lineas;
+            }
+            const llaves = new Set(this.arrLlavesPlaneacion);
+            const delAnterior = lineas.filter((l) => llaves.has(this.llave(l)));
+            if (!delAnterior.length) {
+                return lineas;
+            }
+            const respuesta = await Swal.fire({
+                icon: "question",
+                title: "¿Quitar los rubros del acto anterior?",
+                text: "La lista tiene " + delAnterior.length + (delAnterior.length === 1 ? " rubro" : " rubros") + " del acto de Planeación que está cambiando. Nada se guarda hasta usar Guardar.",
+                showCancelButton: true,
+                confirmButtonText: "Sí, quitarlos",
+                cancelButtonText: "Dejarlos en la lista",
+            });
+            if (!respuesta.isConfirmed) {
+                return lineas;
+            }
+            this.arrRetiradasPlaneacion = delAnterior;
+            return lineas.filter((l) => !llaves.has(this.llave(l)));
+        },
+
+        /** Pone en la lista los rubros del acto de Planeación que no están. */
+        agregarFaltantes() {
+            this.arrLineas.push(...this.faltantesPlaneacion.map((linea) => lineaEditable(linea, "planeacion")));
+        },
+
+        /**
+         * Pasa a la lista lo que cambió Planeación: agrega los rubros nuevos,
+         * pone el valor de Planeación y quita los que quitó. Lo demás queda
+         * igual, y nada se guarda hasta usar Guardar.
+         */
+        actualizarConPlaneacion() {
+            this.cambiosPlaneacion.forEach(({ cambio, linea }) => {
+                const indice = this.arrLineas.findIndex((l) => this.llave(l) === this.llave(linea));
+                if (cambio === "quitado") {
+                    if (indice >= 0) {
+                        this.arrLineas.splice(indice, 1);
+                    }
+                } else if (indice >= 0) {
+                    this.arrLineas[indice].valor_formato = formatNumber(linea.valor);
+                    this.arrLineas[indice].origen = "actualizada";
+                } else {
+                    this.arrLineas.push(lineaEditable(linea, "planeacion"));
+                }
+            });
+            this.objErrores = {};
+            this.strRevisionPlaneacion = "actualizada";
         },
 
         reiniciarNueva() {
@@ -533,6 +687,7 @@ export const modificacionMixin = {
                 modificacion: this.strTipo,
                 acto_id: this.intActo,
                 acto_planeacion_id: this.intActoPlaneacion || 0,
+                planeacion_huella: this.cambiosPlaneacion.length ? "" : this.objRevisionPlaneacion.huella,
                 finalizar: this.blnFinalizar ? "1" : "0",
                 detalle: this.arrLineas.map((l) => ({
                     seccion: l.seccion, tipo: l.tipo, tipo_gasto: l.tipo_gasto, dependencia: l.dependencia, vigencia_gasto: l.vigencia_gasto,
@@ -615,12 +770,15 @@ export const modificacionMixin = {
                 return null;
             }
             const sinRubros = !this.arrLineas.length;
-            const confirmacion = justificacion !== "" ? { isConfirmed: true } : await Swal.fire(sinRubros ? {
+            const avisoFinalizar = !this.blnFinalizar ? "" : "El acto quedará finalizado y no se le podrán registrar más modificaciones."
+                + (this.finalizaPlaneacion ? " También se finalizará el acto de Planeación enlazado." : "")
+                + (this.cambiosPlaneacion.length ? " Atención: Planeación tiene cambios que no ha revisado (" + this.cambiosPlaneacion.length + ")." : "");
+            const confirmacion = justificacion !== "" && avisoFinalizar === "" ? { isConfirmed: true } : await Swal.fire(sinRubros ? {
                 title: "¿Quitar todos los rubros?",
                 text: "Se borrarán los " + this.intLineasGuardadas + " rubros guardados de esta modificación en todas las bases de la red. El acto quedará como si no tuviera la modificación: podrá anularlo en Actos administrativos o registrar los rubros de nuevo.",
                 icon: "warning", showCancelButton: true, confirmButtonText: "Sí, quitar todos", cancelButtonText: "Cancelar",
             } : {
-                title: titulo, text: this.blnFinalizar ? "El acto quedará finalizado y no se le podrán registrar más modificaciones." : "",
+                title: titulo, text: avisoFinalizar,
                 icon: "question", showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar",
             });
             if (!confirmacion.isConfirmed) {

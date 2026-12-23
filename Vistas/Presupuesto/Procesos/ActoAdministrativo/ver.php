@@ -1,6 +1,20 @@
-<?php headerAdmin($data); ?>
-<div class="pantalla-paneles">
+<?php
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$identidad = [
+    'seccion' => 'Presupuesto › Procesos',
+    'listo' => 'objGuardado',
+    'numero' => ['nombre' => 'Acto', 'ir' => 'irA', 'anterior' => 'intAnterior', 'siguiente' => 'intSiguiente', 'texto' => "'Id ' + intId"],
+    'estado' => ['texto' => 'objEstado.nombre', 'clase' => 'objEstado.clase'],
+    'datos' => [
+        'Número del acto' => 'objGuardado.number',
+        'Fecha' => "objGuardado.date.split('-').reverse().join('/')",
+        'Vigencia' => 'objGuardado.fiscalYear',
+        'Valor' => "'$' + \$formatNumber(objGuardado.agreementType == 'I' ? objGuardado.initial : objGuardado.addition + objGuardado.reduction + objGuardado.transfer)",
+    ],
+];
+?>
     <input type="hidden" ref="id" value="<?= (int) $data['id'] ?>">
+<?php require dirname(__DIR__, 3).'/Templates/identidad.php'; ?>
     <div class="d-flex align-items-center barra-estado">
         <p class="nota-ayuda nota-ayuda--en-linea" v-if="objGuardado">
             <template v-if="blnPuedeEditar">Puede modificar todos los campos y reemplazar el documento (botón Guardar).</template>
@@ -11,6 +25,8 @@
         </p>
         <estado-formulario v-if="blnPuedeEditar" modo="edicion" :cambios="hayCambios"></estado-formulario>
     </div>
+<div class="page-scroll-body">
+<div class="pantalla-paneles">
     <div v-if="objLiquidacion" class="finalizar-acto finalizar-acto--lista">
         <div>
             <strong>Liquida el presupuesto inicial de {{ objLiquidacion.vigencia }}, que está finalizado</strong>
@@ -19,17 +35,7 @@
         <button v-if="objLiquidacion.puede_quitar" type="button" class="btn btn-white ms-auto" :disabled="blnGuardando" @click="quitarFinalizado()">Quitar el finalizado</button>
         <span v-else class="celda-secundaria ms-auto">Para quitarlo necesita permiso de escritura en Captura de presupuesto inicial.</span>
     </div>
-<?php ob_start(); ?>
-                <div class="encabezado-acto">
-                    <span class="campo-navegacion">
-                        <button type="button" class="btn btn-primary btn-sm" :disabled="!intAnterior" title="Acto anterior" @click="irA(intAnterior)">&lt;</button>
-                        <span class="encabezado-acto__id">Id {{ intId }}</span>
-                        <button type="button" class="btn btn-primary btn-sm" :disabled="!intSiguiente" title="Acto siguiente" @click="irA(intSiguiente)">&gt;</button>
-                    </span>
-                    <span class="panel-formulario__etiqueta" v-if="objGuardado">Vigencia {{ objGuardado.fiscalYear }}</span>
-                    <span v-if="objEstado" :class="['badge', objEstado.clase]">{{ objEstado.nombre }}</span>
-                </div>
-<?php $encabezadoVer = ob_get_clean(); ?>
 <?php require __DIR__.'/_formulario.php'; ?>
+</div>
 </div>
 <?php footerAdmin($data); ?>

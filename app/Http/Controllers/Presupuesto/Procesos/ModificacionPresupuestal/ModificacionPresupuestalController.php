@@ -22,6 +22,7 @@ use Modules\Presupuesto\Modificaciones\BusquedaModificacionPdf;
 use Modules\Presupuesto\Modificaciones\BusquedaModificacionQuery;
 use Modules\Presupuesto\Modificaciones\BusquedaModificacionSpreadsheet;
 use Modules\Presupuesto\Modificaciones\BusquedaRubroQuery;
+use Modules\Presupuesto\Modificaciones\CambioPlaneacion;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\FiltrosRubro;
 use Modules\Presupuesto\Modificaciones\JustificacionFuentesRepository;
@@ -35,6 +36,8 @@ use Modules\Presupuesto\Modificaciones\ModificacionPresupuestalPdf;
 use Modules\Presupuesto\Modificaciones\ModificacionPresupuestalSpreadsheet;
 use Modules\Presupuesto\Modificaciones\ModificacionRecorder;
 use Modules\Presupuesto\Modificaciones\NuevaModificacion;
+use Modules\Presupuesto\Modificaciones\RevisionPlaneacion;
+use Modules\Presupuesto\Modificaciones\RevisionPlaneacionRepository;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
 use Modules\Presupuesto\Modificaciones\TipoModificacion;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -169,8 +172,7 @@ class ModificacionPresupuestalController extends Controller
     }
 
     /**
-     * POST tipo: los actos activos con valor para esa modificación y los de
-     * Planeación.
+     * POST tipo: los actos activos con valor para esa modificación.
      */
     public function getActos(): void
     {
@@ -179,35 +181,38 @@ class ModificacionPresupuestalController extends Controller
         if ($tipo === null) {
             $this->respond(['status' => false, 'msg' => 'Seleccione el tipo de modificación.']);
         }
-        $actos = new ActoModificacionQuery($this->db());
-        $lista = fn (bool $planeacion): array => array_map(
-            fn (ActoModificable $acto): array => $acto->toArray(),
-            $actos->actos($tipo, $this->now('Y'), soloActivos: true, planeacion: $planeacion),
-        );
+        $actos = (new ActoModificacionQuery($this->db()))->actos($tipo, $this->now('Y'), soloActivos: true);
 
-        $this->respond(['status' => true, 'actos' => $lista(false), 'actos_planeacion' => $lista(true)]);
+        $this->respond(['status' => true, 'actos' => array_map(fn (ActoModificable $acto): array => $acto->toArray(), $actos)]);
     }
 
     /**
      * POST tipo, acto y, si hay, acto_planeacion: el acto, sus rubros
-     * guardados, los de Planeación que le faltan, el motivo si se guardó con
-     * fuentes descuadradas y si se puede editar.
+     * guardados, los actos de Planeación que se le pueden enlazar, los
+     * rubros del enlazado que le faltan (o, si se envía otro acto de
+     * Planeación para cambiarlo, todos los de ese) y las llaves de los que
+     * tiene, el motivo si se guardó con
+     * fuentes descuadradas, si se puede editar y, en un acto sin finalizar,
+     * lo que cambió Planeación (revisionPlaneacion()).
      */
     public function getDetalle(): void
     {
         $this->requirePermission('r', json: true);
         $tipo = TipoModificacion::desde($_POST['tipo'] ?? null);
-        $acto = (new ActoModificacionQuery($this->db()))->find((int) ($_POST['acto'] ?? 0));
+        $actos = new ActoModificacionQuery($this->db());
+        $acto = $actos->find((int) ($_POST['acto'] ?? 0));
         if ($tipo === null || $acto === null) {
             $this->respond(['status' => false, 'msg' => 'El acto administrativo no existe.']);
         }
 
         $detalle = $this->detalleQuery();
         $guardado = $detalle->leer($acto->id, $tipo);
-        $actoPlaneacion = $acto->actoPlaneacion > 0 ? $acto->actoPlaneacion : max(0, (int) ($_POST['acto_planeacion'] ?? 0));
+        $enviado = $acto->estado === ActoModificable::ACTIVO ? max(0, (int) ($_POST['acto_planeacion'] ?? 0)) : 0;
+        $actoPlaneacion = $enviado > 0 ? $enviado : $acto->actoPlaneacion;
+        $seCambia = $acto->actoPlaneacion > 0 && $actoPlaneacion !== $acto->actoPlaneacion;
         $planeacion = $actoPlaneacion > 0
-            ? $detalle->faltantesDePlaneacion($actoPlaneacion, $tipo, $guardado['lineas'])
-            : ['lineas' => [], 'sin_leer' => []];
+            ? $detalle->faltantesDePlaneacion($actoPlaneacion, $tipo, $seCambia ? [] : $guardado['lineas'])
+            : ['lineas' => [], 'sin_leer' => [], 'total' => 0, 'planeacion' => []];
         $sinLeer = array_values(array_unique([...$guardado['sin_leer'], ...$planeacion['sin_leer']]));
         $esEditable = $acto->estado === ActoModificable::ACTIVO && $sinLeer === [];
 
@@ -217,13 +222,49 @@ class ModificacionPresupuestalController extends Controller
             'valor' => $acto->valor($tipo),
             'lineas' => array_map(fn (LineaModificacion $linea): array => $linea->toArray(), $guardado['lineas']),
             'lineas_planeacion' => array_map(fn (LineaModificacion $linea): array => $linea->toArray(), $planeacion['lineas']),
+            'total_planeacion' => $planeacion['total'],
+            'llaves_planeacion' => array_map(fn (LineaModificacion $linea): string => $linea->llave(), $planeacion['planeacion']),
             'acto_planeacion' => $actoPlaneacion,
+            'revision_planeacion' => $this->revisionPlaneacion($acto, $tipo, $actoPlaneacion, $planeacion['planeacion'], $guardado['lineas'], $sinLeer === []),
+            'actos_planeacion' => array_map(
+                fn (ActoModificable $plan): array => $plan->toArray(),
+                $actos->actosPlaneacion($tipo, $acto->vigencia, $actoPlaneacion),
+            ),
             'justificacion_fuentes' => (new JustificacionFuentesRepository($this->db()))->buscar($acto->id, $tipo),
             'sin_leer' => $sinLeer,
             'puede_editar' => $esEditable && (bool) checkPermiso('u', self::OPTION),
             'puede_crear' => $esEditable && (bool) checkPermiso('w', self::OPTION),
             'puede_reabrir' => $acto->estado === ActoModificable::FINALIZADO && (bool) checkPermiso('u', self::OPTION),
         ]);
+    }
+
+    /**
+     * Los cambios de Planeación que la modificación guardada no tiene, desde
+     * cuándo, y si el acto de Planeación enlazado fue anulado o ya no existe.
+     * La huella vuelve al guardar, cuando el usuario ya los revisó.
+     *
+     * @param  list<LineaModificacion>  $planeacion
+     * @param  list<LineaModificacion>  $guardadas
+     * @return array{huella: string, desde: string, cambios: list<array<string, mixed>>, problema: string}
+     */
+    private function revisionPlaneacion(ActoModificable $acto, TipoModificacion $tipo, int $actoPlaneacion, array $planeacion, array $guardadas, bool $seLeyoTodo): array
+    {
+        $revision = ['huella' => $actoPlaneacion > 0 ? RevisionPlaneacion::de($planeacion)->huella() : '', 'desde' => '', 'cambios' => [], 'problema' => ''];
+        if ($actoPlaneacion === 0 || $actoPlaneacion !== $acto->actoPlaneacion || $acto->estado !== ActoModificable::ACTIVO || $guardadas === [] || ! $seLeyoTodo) {
+            return $revision;
+        }
+        $plan = (new ActoModificacionQuery($this->db()))->find($actoPlaneacion, planeacion: true);
+        if ($plan === null || $plan->estado === ActoModificable::ANULADO) {
+            // Sin acto vigente no hay nada que traer, y la revisión anterior se conserva.
+            return [...$revision, 'huella' => '', 'problema' => $plan === null ? 'ya no existe en Planeación' : 'fue anulado en Planeación'];
+        }
+        $anterior = (new RevisionPlaneacionRepository($this->db()))->buscar($acto->id, $tipo, $actoPlaneacion);
+
+        return [
+            ...$revision,
+            'desde' => $anterior === null ? '' : (new DateTimeImmutable($anterior->fecha))->format('d/m/Y H:i'),
+            'cambios' => array_map(fn (CambioPlaneacion $cambio): array => $cambio->toArray(), CambioPlaneacion::pendientes($anterior, $planeacion, $guardadas)),
+        ];
     }
 
     /**
@@ -272,13 +313,15 @@ class ModificacionPresupuestalController extends Controller
         $this->requirePermission('u', json: true);
 
         try {
-            (new ModificacionRecorder($this->db(), $this->secciones(), $this->catalogo()))
+            $reabrePlaneacion = (new ModificacionRecorder($this->db(), $this->secciones(), $this->catalogo()))
                 ->reabrir((int) ($_POST['acto'] ?? 0), mb_substr((string) ($_POST['motivo'] ?? ''), 0, 1000), $this->auditContext(), $this->auditName());
         } catch (InvalidModificacion $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage(), 'errores' => $e->errors]);
         }
 
-        $this->respond(['status' => true, 'msg' => 'Se quitó el finalizado: el acto quedó activo.']);
+        $this->respond(['status' => true, 'msg' => $reabrePlaneacion
+            ? 'Se quitó el finalizado: el acto y su acto de Planeación quedaron activos.'
+            : 'Se quitó el finalizado: el acto quedó activo.']);
     }
 
     /**

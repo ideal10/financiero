@@ -35,9 +35,9 @@ pantallas angostas se apilan.
 - **Crear**: arriba, tres tarjetas con el tipo de modificación (adición,
   reducción, traslado) y lo que hace cada una. Debajo, el panel **Acto
   administrativo**: un acto activo de la vigencia actual con valor para ese
-  tipo y, si hay, el acto de Planeación (sus rubros que el acto todavía no
-  tiene se agregan al detalle); al elegirlo se ven su fecha y su valor. Si
-  el acto ya tiene esa modificación registrada, se abre en Ver.
+  tipo; al elegirlo se ven su fecha y su valor. Si el acto ya tiene esa
+  modificación registrada, se abre en Ver. Con el acto elegido sale el panel
+  **Acto administrativo de Planeación** (ver "Acto de Planeación").
   Luego dos paneles:
   - **Agregar rubro**, en tres pasos: (1) tipo de cuenta o lado del
     traslado como botones unidos, tipo de gasto y sección; (2) el rubro: un
@@ -62,9 +62,10 @@ pantallas angostas se apilan.
   **Crear rubro** (en el paso 2 y en el buscador sin resultados) abre
   [Creación de rubros](creacion-rubros.md) en otra pestaña, con el tipo de
   cuenta del rubro que se buscaba, sin perder lo que se lleva.
-- **Ver**: un encabezado con el tipo de modificación, el acto, su estado y
-  **Quitar finalizado** (si aplica), con la fecha, el valor y el acto de
-  Planeación; debajo los mismos paneles de Crear. Si el acto está activo y
+- **Ver**: la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar,
+  con el tipo de modificación, el estado, la fecha y el valor del acto; debajo, el acto y
+  **Quitar finalizado** (si aplica), y los
+  mismos paneles de Crear, también el del acto de Planeación. Si el acto está activo y
   se tiene permiso, se pueden cambiar los valores, agregar o quitar rubros y
   guardar; si no, solo se ven el resumen (a todo el ancho) y la tabla.
 - **Buscar**: una fila por cada modificación con valor (un acto con adición
@@ -156,6 +157,61 @@ pantallas angostas se apilan.
   a la deuda, Inversion, Ingresos; el código en traslados), `origen = IN` y
   `clasificador` vacío en adiciones, `producto_servicio` vacío en reducciones
   y traslados, y la meta solo si la entidad maneja metas.
+- **Acto de Planeación** (`_planeacion.php`), igual en adición, reducción y
+  traslado, en Crear y en Ver:
+  - el panel se ve siempre; si Planeación no tiene actos para enlazar, lo
+    dice, y se puede guardar sin ninguno (es opcional);
+  - se ofrecen los de `plan_acuerdos` de la vigencia del acto con valor para
+    esa modificación, activos o finalizados, sin los anulados;
+  - al elegir uno, entran a la lista sus rubros que el acto no tiene,
+    marcados "De Planeación"; al cambiarlo o dejarlo en "Ninguno" salen los
+    que había traído y lo demás queda igual;
+  - se enlaza al guardar (`ccpetacuerdos.plan_acuerdo_id`). Mientras el acto
+    esté activo se puede cambiar por otro o dejar en "Ninguno"; finalizado o
+    anulado, no. El enlace es del acto, no de cada modificación: vale para su
+    adición, su reducción y su traslado, y cambiarlo en una lo cambia en todas;
+  - al cambiar uno ya guardado se pregunta si salen de la lista los rubros del
+    acto anterior o se dejan; si se vuelve a elegir el guardado, regresan. La
+    auditoría deja el acto anterior y el nuevo;
+  - al **finalizar** el acto de presupuesto se finaliza también el de
+    Planeación enlazado, si está activo, en el mismo guardado y con su cambio
+    de estado en la auditoría. **Quitar finalizado** reabre los
+    dos (el de Planeación, si está finalizado; uno anulado no se toca),
+    también si Planeación lo había finalizado por su cuenta;
+  - ya enlazado, si Planeación tiene rubros que no están en la lista, el
+    panel dice cuántos y **Agregar a la lista** los trae (el botón de
+    actualizar de la legacy). En Ver no entran solos;
+  - el servidor revisa que el que se enlaza exista, no esté anulado y tenga
+    valor para la modificación; el ya enlazado no se vuelve a revisar.
+- **Si Planeación cambia el acto después de enlazarlo** (solo mientras el
+  acto de presupuesto está activo; en uno finalizado o anulado no se avisa):
+  - al guardar queda en `ccpet_modificacion_planeacion` (una por acto y tipo
+    de modificación, migración
+    `2026_12_23_000108_create_ccpet_modificacion_planeacion`) una copia de los
+    rubros y valores que tenía Planeación. Planeación borra y vuelve a escribir
+    sus rubros sin guardar la fecha, así que esa copia es la única forma de
+    saber qué cambió;
+  - al abrir la modificación en Ver se compara la copia con Planeación. Si
+    algo cambió, el panel lo avisa con una tabla: rubro agregado, con otro
+    valor o quitado, y lo que vale en cada lado. Lo que presupuesto cambió por
+    su cuenta no genera aviso, ni lo que ya quedó igual a Planeación;
+  - **Actualizar con Planeación** pasa esos cambios a la lista (agrega, pone el
+    valor y quita); los demás rubros no se tocan. Nada se guarda hasta usar
+    Guardar, que revisa el saldo y los totales como siempre;
+  - **Dejar como está** no cambia la lista; al guardar, el aviso no vuelve a
+    salir hasta que Planeación haga otro cambio;
+  - si se guarda sin escoger ninguna de las dos, o Planeación cambia otra vez
+    mientras tanto (`planeacion_huella` ya no coincide), se guarda igual y el
+    aviso sigue saliendo;
+  - la auditoría dice "Cambios de Planeación": cuántos se actualizaron o
+    cuántos se revisaron y quedaron sin actualizar;
+  - en los enlaces anteriores a esta opción no hay copia: se comparan los
+    rubros guardados con los de Planeación, el aviso solo dice que no
+    coinciden, y no señala rubros quitados porque pudieron ser de presupuesto.
+    Desde el primer guardado ya queda la copia;
+  - si el acto de Planeación fue anulado o ya no existe, el panel lo avisa y
+    los rubros no cambian;
+  - si alguna base de la red no se pudo leer, no se compara.
 - Los rubros de Planeación de tipo de gasto 3 pasan a "Inversion", como en
   `getActoDetalle()`.
 - El nombre de la cuenta lleva la fuente ("Materiales  -1.2.1-…") y la parte
@@ -186,6 +242,13 @@ pantallas angostas se apilan.
 - El saldo también se revisa al bajar o quitar adiciones y créditos (la
   legacy solo revisaba reducciones y contracréditos, con el saldo que
   mandaba la pantalla).
+- El acto de Planeación que se enlaza se revisa en el servidor (la legacy
+  guardaba el que llegara), y se listan los de la vigencia del acto, no los
+  de la actual.
+- Avisar los cambios de Planeación y poder traerlos es nuevo: la legacy solo
+  traía rubros que faltaran, no valores cambiados ni rubros quitados.
+- Cambiar o quitar el acto de Planeación ya enlazado, y finalizarlo junto con
+  el de presupuesto, es nuevo.
 - Se puede guardar sin rubros para borrar los guardados (nuevo).
 - Quitar el finalizado es nuevo (la legacy no permitía reabrir el acto).
 - Finalizar exige que los rubros sumen el valor del acto (la legacy
@@ -199,7 +262,9 @@ pantallas angostas se apilan.
 
 - `modules/Presupuesto/Modificaciones/`: `NuevaModificacion` (validación),
   `ModificacionRecorder` (guardado y auditoría), `JustificacionFuentesRepository`
-  (motivo de las fuentes descuadradas), `ModificacionDetalleQuery`
+  (motivo de las fuentes descuadradas), `CambioPlaneacion` (qué cambió
+  Planeación), `RevisionPlaneacion` y `RevisionPlaneacionRepository` (la copia
+  de lo que tenía), `ModificacionDetalleQuery`
   (lectura del detalle en la red), `ActoModificacionQuery`,
   `SaldoRubroModificacion`, `CatalogoRubros` (nombres), `BusquedaRubroQuery`
   y `FiltrosRubro` (buscador de rubros y sus filtros), `BusquedaModificacionQuery`, `ListadoModificaciones`,
@@ -208,7 +273,8 @@ pantallas angostas se apilan.
   `ModificacionPresupuestalSpreadsheet`, `SeccionRed`.
 - Controlador: `app/Http/Controllers/Presupuesto/Procesos/ModificacionPresupuestal/ModificacionPresupuestalController.php`.
 - Vistas: `Vistas/Presupuesto/Procesos/ModificacionPresupuestal/`
-  (`_formulario.php` con los rubros y el buscador, `crear.php`, `ver.php`,
+  (`_formulario.php` con los rubros y el buscador, `_planeacion.php` con el
+  acto de Planeación, `crear.php`, `ver.php`,
   `buscar.php`).
 - JS: `assets/js/Presupuesto/Procesos/ModificacionPresupuestal/`.
 - Tests: `tests/Unit/Modules/Presupuesto/Modificaciones/`.
@@ -221,10 +287,10 @@ por POST:
 | Ruta | Qué devuelve |
 |---|---|
 | `datos` | secciones de la red, si se manejan metas y la vigencia |
-| `actos` (`tipo`) | actos activos con valor para el tipo y actos de Planeación |
-| `detalle` (`tipo`, `acto`, `acto_planeacion`) | acto, líneas guardadas, líneas de Planeación faltantes, secciones sin leer y permisos |
+| `actos` (`tipo`) | actos activos con valor para el tipo |
+| `detalle` (`tipo`, `acto`, `acto_planeacion`) | acto, líneas guardadas, actos de Planeación para enlazar, líneas faltantes del enlazado (o todas las del que se envía para cambiarlo), sus llaves y cuántas tiene en total, `revision_planeacion` (huella, fecha de la copia, cambios y si el acto fue anulado), secciones sin leer y permisos |
 | `rubros` (`seccion`, `clase`, `tipo_gasto`, `texto`, `rubro`, `dependencia`, `vigencia_gasto`, `medio_pago`, `sector`, `programa`, `producto`, `page`, `per_page`, `con_filtros`) | rubros de la sección con su saldo y, con `con_filtros=1`, las opciones de los filtros |
-| `guardar` (`modificacion`, `acto_id`, `acto_planeacion_id`, `finalizar`, `detalle[n][...]`) | mensaje y URL de Ver |
+| `guardar` (`modificacion`, `acto_id`, `acto_planeacion_id`, `planeacion_huella`, `finalizar`, `detalle[n][...]`) | mensaje y URL de Ver |
 | `reabrir` (`acto`, `motivo`) | quita el finalizado del acto; mensaje |
 | `busqueda`, `listado-excel`, `listado-pdf` (`vigencia`, `tipo`, `estado`, `texto`) | el listado, su Excel y su PDF |
 

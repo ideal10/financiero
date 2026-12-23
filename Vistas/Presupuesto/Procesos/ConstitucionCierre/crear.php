@@ -6,7 +6,7 @@
  * "Buscar y ver CDP" y "Constitución del cierre" de css/style.css; datos y
  * métodos: assets/js/Presupuesto/Procesos/ConstitucionCierre/constitucion_crear.js.
  */
-headerAdmin($data);
+headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 $reservas = (bool) $data['reservas'];
 $e = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 ?>

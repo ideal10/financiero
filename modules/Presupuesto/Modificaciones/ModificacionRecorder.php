@@ -39,9 +39,17 @@ use Throwable;
  *   propio valor como saldo);
  * - solo se registra en un acto activo, que no sea de presupuesto inicial y
  *   con valor para esa modificación;
+ * - el acto de Planeación que se enlaza debe existir, no estar anulado y
+ *   tener valor para esa modificación (la legacy no lo revisaba); mientras
+ *   el acto esté activo se puede cambiar por otro o quitar (la legacy no
+ *   dejaba);
+ * - al finalizar el acto se finaliza también el de Planeación enlazado, si
+ *   está activo;
  * - si alguna sección no se puede abrir no se guarda nada, y las escrituras
  *   de todas las secciones se confirman juntas al final (la legacy escribía
  *   base por base sin transacción);
+ * - queda guardado qué rubros de Planeación revisó el usuario (revisarPlaneacion()),
+ *   para avisar si Planeación los cambia después;
  * - la auditoría distingue crear de editar y lleva el antes y el después;
  * - se puede guardar sin rubros si el acto ya tenía: se borran en todas las
  *   secciones (y el motivo de fuentes descuadradas), para anular el acto o
@@ -85,10 +93,12 @@ final readonly class ModificacionRecorder
         if ($acto->tipo === 'I' || $acto->valor($tipo) <= 0) {
             throw new InvalidModificacion('El acto administrativo no tiene valor de '.mb_strtolower($tipo->nombre()).'.');
         }
-        $actoPlaneacion = $acto->actoPlaneacion > 0 ? $acto->actoPlaneacion : $modificacion->actoPlaneacion;
-        if ($actoPlaneacion > 0 && $actos->find($actoPlaneacion, planeacion: true) === null) {
-            throw new InvalidModificacion("El acto de Planeación {$actoPlaneacion} no existe.");
+        $actoPlaneacion = $modificacion->actoPlaneacion ?? $acto->actoPlaneacion;
+        $plan = $actoPlaneacion > 0 ? $actos->find($actoPlaneacion, planeacion: true) : null;
+        if ($actoPlaneacion > 0 && $actoPlaneacion !== $acto->actoPlaneacion) {
+            self::revisarActoPlaneacion($plan, $actoPlaneacion, $tipo);
         }
+        $finalizaPlaneacion = $modificacion->finalizar && $plan?->estado === ActoModificable::ACTIVO;
 
         $errores = [];
         if ($modificacion->finalizar && ! self::sumaElValorDelActo($modificacion, $acto->valor($tipo))) {
@@ -118,6 +128,8 @@ final readonly class ModificacionRecorder
             (string) SeccionRed::buscar($this->secciones, $linea->seccion)?->nombre,
         ), $modificacion->lineas);
 
+        [$revision, $avisoPlaneacion] = $this->revisarPlaneacion($modificacion, $acto, $actoPlaneacion, $antes['lineas'], $lineas);
+
         $conexiones = [];
         try {
             foreach ($this->secciones as $seccion) {
@@ -131,7 +143,7 @@ final readonly class ModificacionRecorder
                 $conexiones[] = $this->db;
             }
             $cambiosActo = [];
-            if ($acto->actoPlaneacion === 0 && $actoPlaneacion > 0) {
+            if ($actoPlaneacion !== $acto->actoPlaneacion) {
                 $cambiosActo['plan_acuerdo_id'] = $actoPlaneacion;
             }
             if ($modificacion->finalizar) {
@@ -140,8 +152,17 @@ final readonly class ModificacionRecorder
             if ($cambiosActo !== []) {
                 $this->db->table('ccpetacuerdos')->where('id_acuerdo', $acto->id)->update($cambiosActo);
             }
+            if ($finalizaPlaneacion) {
+                $this->db->table('plan_acuerdos')->where('id_acuerdo', $actoPlaneacion)->where('estado', ActoModificable::ACTIVO)->update(['estado' => ActoModificable::FINALIZADO]);
+            }
             (new JustificacionFuentesRepository($this->db))->guardar($acto->id, $tipo, $modificacion->justificacionFuentes, $auditoria->userId, $auditoria->recordedAt);
-            $this->auditar($auditoria, $funcion, $acto, $tipo, $antes['lineas'], $lineas, $actoPlaneacion, $modificacion->finalizar, $modificacion->justificacionFuentes);
+            $revisiones = new RevisionPlaneacionRepository($this->db);
+            if ($lineas === [] || $actoPlaneacion === 0) {
+                $revisiones->borrar($acto->id, $tipo);
+            } elseif ($revision !== null) {
+                $revisiones->guardar($acto->id, $tipo, $actoPlaneacion, $revision, $auditoria->userId, $auditoria->recordedAt);
+            }
+            $this->auditar($auditoria, $funcion, $acto, $tipo, $antes['lineas'], $lineas, $actoPlaneacion, $modificacion->finalizar, $modificacion->justificacionFuentes, $avisoPlaneacion, $finalizaPlaneacion);
             foreach ($conexiones as $conexion) {
                 $conexion->commit();
             }
@@ -153,6 +174,58 @@ final readonly class ModificacionRecorder
             }
             throw $e instanceof InvalidModificacion ? $e : new InvalidModificacion('No se pudo guardar la modificación, intente de nuevo.');
         }
+    }
+
+    /**
+     * Que el acto de Planeación que se va a enlazar exista, no esté anulado
+     * y tenga valor para la modificación. El que ya estaba enlazado no se
+     * revisa: no debe impedir guardar los rubros.
+     *
+     * @throws InvalidModificacion
+     */
+    private static function revisarActoPlaneacion(?ActoModificable $plan, int $id, TipoModificacion $tipo): void
+    {
+        $error = match (true) {
+            $plan === null => "El acto de Planeación {$id} no existe.",
+            $plan->estado === ActoModificable::ANULADO => 'El acto de Planeación está anulado: elija otro.',
+            $plan->valor($tipo) <= 0 => 'El acto de Planeación no tiene valor de '.mb_strtolower($tipo->nombre()).': elija otro.',
+            default => null,
+        };
+        if ($error !== null) {
+            throw new InvalidModificacion($error, ['acto_planeacion_id' => [$error]]);
+        }
+    }
+
+    /**
+     * Los rubros de Planeación que el usuario ya revisó, para guardarlos con
+     * la modificación, y qué hizo con los que habían cambiado, para la
+     * auditoría. Si no los revisó, o Planeación los cambió otra vez mientras
+     * tanto (la huella ya no es la misma), no se guardan y el aviso sigue
+     * saliendo; eso no impide guardar.
+     *
+     * @param  list<LineaModificacion>  $antes
+     * @param  list<LineaModificacion>  $despues
+     * @return array{0: ?RevisionPlaneacion, 1: string}
+     */
+    private function revisarPlaneacion(NuevaModificacion $modificacion, ActoModificable $acto, int $actoPlaneacion, array $antes, array $despues): array
+    {
+        if ($actoPlaneacion === 0 || $modificacion->huellaPlaneacion === '') {
+            return [null, ''];
+        }
+        $plan = (new ModificacionDetalleQuery($this->secciones, $this->catalogo))->leerPlaneacion($actoPlaneacion, $modificacion->tipo)['lineas'];
+        $revision = RevisionPlaneacion::de($plan);
+        if ($revision->huella() !== $modificacion->huellaPlaneacion) {
+            return [null, ''];
+        }
+        $anterior = (new RevisionPlaneacionRepository($this->db))->buscar($acto->id, $modificacion->tipo, $actoPlaneacion);
+        $cambios = $antes === [] || $actoPlaneacion !== $acto->actoPlaneacion ? 0 : count(CambioPlaneacion::pendientes($anterior, $plan, $antes));
+        $quedan = count(CambioPlaneacion::pendientes($anterior, $plan, $despues));
+
+        return [$revision, match (true) {
+            $cambios === 0 => '',
+            $quedan === 0 => "Actualizados en la modificación ({$cambios})",
+            default => "Revisados ({$cambios}); quedaron sin actualizar {$quedan}",
+        }];
     }
 
     /**
@@ -278,11 +351,15 @@ final readonly class ModificacionRecorder
      * registrar o corregir modificaciones. Exige un motivo (de
      * NuevaModificacion::LARGO_MINIMO_JUSTIFICACION a LARGO_MAXIMO_JUSTIFICACION
      * caracteres), que queda en la auditoría con el cambio de estado. La
-     * legacy no tenía esta opción.
+     * legacy no tenía esta opción. Si el acto de Planeación enlazado está
+     * finalizado también vuelve a Activo, para que Planeación lo pueda
+     * corregir; uno anulado no se toca.
+     *
+     * @return bool si también se reabrió el acto de Planeación
      *
      * @throws InvalidModificacion
      */
-    public function reabrir(int $actoId, string $motivo, AuditContext $auditoria, string $funcion): void
+    public function reabrir(int $actoId, string $motivo, AuditContext $auditoria, string $funcion): bool
     {
         $motivo = trim(preg_replace('/\s+/u', ' ', $motivo) ?? '');
         $largo = mb_strlen($motivo);
@@ -290,7 +367,7 @@ final readonly class ModificacionRecorder
             throw new InvalidModificacion('Escriba el motivo para quitar el finalizado (de '.NuevaModificacion::LARGO_MINIMO_JUSTIFICACION.' a '.NuevaModificacion::LARGO_MAXIMO_JUSTIFICACION.' caracteres).', ['motivo' => ['El motivo debe tener de '.NuevaModificacion::LARGO_MINIMO_JUSTIFICACION.' a '.NuevaModificacion::LARGO_MAXIMO_JUSTIFICACION.' caracteres.']]);
         }
 
-        $this->db->transaction(function () use ($actoId, $motivo, $auditoria, $funcion): void {
+        return $this->db->transaction(function () use ($actoId, $motivo, $auditoria, $funcion): bool {
             $this->db->table('ccpetacuerdos')->where('id_acuerdo', $actoId)->lockForUpdate()->value('estado');
             $acto = (new ActoModificacionQuery($this->db))->find($actoId);
             if ($acto === null) {
@@ -300,19 +377,30 @@ final readonly class ModificacionRecorder
                 throw new InvalidModificacion('Solo se puede quitar el finalizado de un acto finalizado; este está '.mb_strtolower($acto->nombreEstado()).'.');
             }
             $this->db->table('ccpetacuerdos')->where('id_acuerdo', $actoId)->update(['estado' => ActoModificable::ACTIVO]);
+            $reabrePlaneacion = $acto->actoPlaneacion > 0 && $this->db->table('plan_acuerdos')
+                ->where('id_acuerdo', $acto->actoPlaneacion)->where('estado', ActoModificable::FINALIZADO)
+                ->update(['estado' => ActoModificable::ACTIVO]) > 0;
             if ($auditoria->moduleId === 0) {
-                return;
+                return $reabrePlaneacion;
+            }
+            $contexto = ['Acto administrativo' => $acto->nombre(), 'Fecha' => $acto->fechaFormato(), 'Motivo para quitar el finalizado' => $motivo];
+            $campos = ['Estado del acto'];
+            if ($reabrePlaneacion) {
+                $contexto['Acto de planeacion'] = (string) $acto->actoPlaneacion;
+                $campos[] = 'Estado del acto de planeacion';
             }
             $detalle = AuditDetail::changes(
-                ['Acto administrativo' => $acto->nombre(), 'Fecha' => $acto->fechaFormato(), 'Motivo para quitar el finalizado' => $motivo],
-                ['Estado del acto' => ActoModificable::ESTADOS[ActoModificable::FINALIZADO]],
-                ['Estado del acto' => ActoModificable::ESTADOS[ActoModificable::ACTIVO]],
+                $contexto,
+                array_fill_keys($campos, ActoModificable::ESTADOS[ActoModificable::FINALIZADO]),
+                array_fill_keys($campos, ActoModificable::ESTADOS[ActoModificable::ACTIVO]),
             );
             $this->db->table('auditoria')->insert([
                 'modulo_id' => $auditoria->moduleId, 'opcion_id' => $auditoria->optionId, 'usuario_id' => $auditoria->userId,
                 'accion' => AuditAction::Reopen->value, 'ip' => $auditoria->ipAddress, 'nombre_funcion' => $funcion, 'fecha' => $auditoria->recordedAt,
                 'consecutivo' => $acto->consecutivo, 'detalle' => $detalle->toJson(),
             ]);
+
+            return $reabrePlaneacion;
         });
     }
 
@@ -330,11 +418,14 @@ final readonly class ModificacionRecorder
      * @param  list<LineaModificacion>  $antes
      * @param  list<LineaModificacion>  $despues
      */
-    private function auditar(AuditContext $auditoria, string $funcion, ActoModificable $acto, TipoModificacion $tipo, array $antes, array $despues, int $actoPlaneacion, bool $finalizar, string $justificacionFuentes): void
+    private function auditar(AuditContext $auditoria, string $funcion, ActoModificable $acto, TipoModificacion $tipo, array $antes, array $despues, int $actoPlaneacion, bool $finalizar, string $justificacionFuentes, string $avisoPlaneacion, bool $finalizaPlaneacion): void
     {
         $contexto = ['Tipo de modificacion' => $tipo->nombre(), 'Acto administrativo' => $acto->nombre(), 'Fecha' => $acto->fechaFormato()];
         if ($justificacionFuentes !== '') {
             $contexto['Guardada con fuentes descuadradas'] = $justificacionFuentes;
+        }
+        if ($avisoPlaneacion !== '') {
+            $contexto['Cambios de Planeación'] = $avisoPlaneacion;
         }
         if ($despues === [] && $antes !== []) {
             $contexto['Se quitaron todos los rubros'] = 'Sí';
@@ -342,6 +433,11 @@ final readonly class ModificacionRecorder
         $campos = fn (string $estado, int $plan): array => ['Estado del acto' => ActoModificable::ESTADOS[$estado] ?? $estado, 'Acto de planeacion' => $plan > 0 ? (string) $plan : ''];
         $camposAntes = $campos($acto->estado, $acto->actoPlaneacion);
         $camposDespues = $campos($finalizar ? ActoModificable::FINALIZADO : $acto->estado, $actoPlaneacion);
+
+        if ($finalizaPlaneacion) {
+            $camposAntes['Estado del acto de planeacion'] = ActoModificable::ESTADOS[ActoModificable::ACTIVO];
+            $camposDespues['Estado del acto de planeacion'] = ActoModificable::ESTADOS[ActoModificable::FINALIZADO];
+        }
 
         if ($antes === []) {
             $detalle = new AuditDetail([...$contexto, ...array_filter($camposDespues)], self::COLUMNAS_AUDITORIA, array_map(self::filaAuditoria(...), $despues));

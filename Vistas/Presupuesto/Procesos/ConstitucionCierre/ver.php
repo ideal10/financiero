@@ -4,13 +4,22 @@
  * sus registros y sus totales. Datos y métodos:
  * assets/js/Presupuesto/Procesos/ConstitucionCierre/constitucion_ver.js.
  */
-headerAdmin($data);
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$identidad = [
+    'seccion' => 'Presupuesto › Procesos',
+    'listo' => 'objDatos',
+    'numero' => ['texto' => "'N° ' + objDatos.consecutivo"],
+    'estado' => ['texto' => "(objDatos.anulada ? 'Anulada' : 'Activa')", 'clase' => "(objDatos.anulada ? 'badge-danger' : 'badge-success')"],
+    'datos' => ['Fecha' => 'objDatos.fecha', 'Vigencia' => 'objDatos.vigencia', 'Valor' => "'$' + formato(objDatos.valor)"],
+];
 $reservas = (bool) $data['reservas'];
 $e = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 ?>
-<div class="pantalla-paneles">
     <input type="hidden" ref="ruta" value="<?= $e($data['ruta']) ?>">
     <input type="hidden" ref="id" value="<?= (int) $data['id'] ?>">
+<?php require dirname(__DIR__, 3).'/Templates/identidad.php'; ?>
+<div class="page-scroll-body">
+<div class="pantalla-paneles">
     <p class="nota-ayuda"><?= $e($data['fundamento']) ?></p>
     <template v-if="objDatos">
         <p v-if="objDatos.anulada" class="nota-ayuda nota-ayuda--alerta">Anulada: {{ objDatos.motivo_anulacion }}</p>
@@ -21,10 +30,6 @@ $e = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, '
             <section class="panel-formulario">
                 <header class="panel-formulario__encabezado">
                     <h2>{{ objDatos.acto }}</h2>
-                    <div class="encabezado-acto">
-                        <span class="panel-formulario__etiqueta">Vigencia {{ objDatos.vigencia }} · N° {{ objDatos.consecutivo }}</span>
-                        <span :class="['badge', objDatos.anulada ? 'badge-danger' : 'badge-success']">{{ objDatos.anulada ? 'Anulada' : 'Activa' }}</span>
-                    </div>
                 </header>
                 <dl class="datos-rubro datos-rubro--fondo">
                     <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDatos.concepto }}</dd></div>
@@ -102,5 +107,6 @@ $e = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, '
         </section>
     </template>
     <div v-else class="panel-formulario__vacio"><strong>{{ strError || 'Cargando…' }}</strong></div>
+</div>
 </div>
 <?php footerAdmin($data); ?>

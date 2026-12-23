@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Presupuesto\Modificaciones;
 
 use App\Audit\AuditContext;
 use Illuminate\Database\Connection;
+use Modules\Presupuesto\Modificaciones\ActoModificacionQuery;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 use Modules\Presupuesto\Modificaciones\JustificacionFuentesRepository;
 use Modules\Presupuesto\Modificaciones\ModificacionDetalleQuery;
@@ -13,6 +14,7 @@ use Modules\Presupuesto\Modificaciones\ModificacionRecorder;
 use Modules\Presupuesto\Modificaciones\NuevaModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
 use Modules\Presupuesto\Modificaciones\TipoModificacion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -43,10 +45,10 @@ final class ModificacionRecorderTest extends TestCase
     /**
      * @param  list<array<string, string>>  $detalle
      */
-    private function guardar(int $tipo, int $acto, array $detalle, bool $finalizar = false, int $actoPlaneacion = 0, string $justificacion = ''): void
+    private function guardar(int $tipo, int $acto, array $detalle, bool $finalizar = false, ?int $actoPlaneacion = null, string $justificacion = ''): void
     {
         (new ModificacionRecorder($this->db, $this->secciones(), $this->catalogo()))->guardar(
-            NuevaModificacion::fromInput(['modificacion' => (string) $tipo, 'acto_id' => (string) $acto, 'acto_planeacion_id' => (string) $actoPlaneacion, 'finalizar' => $finalizar ? '1' : '0', 'justificacion_fuentes' => $justificacion, 'detalle' => $detalle]),
+            NuevaModificacion::fromInput(['modificacion' => (string) $tipo, 'acto_id' => (string) $acto, 'acto_planeacion_id' => $actoPlaneacion === null ? null : (string) $actoPlaneacion, 'finalizar' => $finalizar ? '1' : '0', 'justificacion_fuentes' => $justificacion, 'detalle' => $detalle]),
             '2026',
             self::auditoria(),
             self::FUNCION,
@@ -423,5 +425,178 @@ final class ModificacionRecorderTest extends TestCase
         $this->assertSame(['2.1.2.02'], array_map(fn ($linea): string => $linea->cuenta, $faltantes));
         // El nombre de la cuenta lleva la fuente, como Rubros::getRubro() del legado.
         $this->assertSame('Materiales  -1.2.1-Ingresos corrientes', $faltantes[0]->nombre('nombre_cuenta'));
+    }
+
+    /**
+     * @return array<string, array{int, string, string, string, string}>
+     */
+    public static function tiposDeModificacion(): array
+    {
+        return [
+            'adición' => [1, 'valoradicion', 'plan_adiciones', 'I', 'G'],
+            'reducción' => [2, 'valorreduccion', 'plan_reducciones', 'I', 'G'],
+            'traslado' => [3, 'valortraslado', 'plan_traslados', 'C', 'R'],
+        ];
+    }
+
+    #[DataProvider('tiposDeModificacion')]
+    public function test_cada_modificacion_ofrece_trae_y_enlaza_su_acto_de_planeacion(int $codigo, string $columna, string $tabla, string $credito, string $contracredito): void
+    {
+        $this->modificacionDatabase();
+        $tipo = TipoModificacion::from($codigo);
+        $columnaTipo = $tipo->columnaTipo();
+        $acto = $this->acto(1, [$columna => 10]);
+        $plan = $this->acto(8, [$columna => 10, 'estado' => 'F'], planeacion: true);
+        $actos = new ActoModificacionQuery($this->db);
+        $this->assertSame([$plan], array_map(fn ($a): int => $a->id, $actos->actosPlaneacion($tipo, '2026')));
+
+        $this->filaDetalle($this->db, $tabla, $plan, [$columnaTipo => $contracredito, 'cuenta' => '2.1.2.02', 'tipo_gasto' => '3', 'valor' => 10]);
+        $consulta = new ModificacionDetalleQuery($this->secciones(), $this->catalogo());
+        $traidas = $consulta->faltantesDePlaneacion($plan, $tipo, []);
+        $this->assertSame(1, $traidas['total']);
+        $this->assertSame(['Inversion', $contracredito, 10.0], [$traidas['lineas'][0]->tipoGasto, $traidas['lineas'][0]->tipo, $traidas['lineas'][0]->valor]);
+
+        // Saldo para poder reducir o contracreditar: una adición previa de otro acto.
+        $previa = $this->acto(2, ['valoradicion' => 1000]);
+        foreach ([['I', '1.1.01'], ['G', '2.1.2.02'], ['G', '2.1.1.01']] as [$lado, $cuenta]) {
+            $this->filaDetalle($this->db, 'ccpet_adiciones', $previa, ['tipo_cuenta' => $lado, 'cuenta' => $cuenta, 'valor' => 1000, 'clasificador' => '1']);
+        }
+        $this->guardar($codigo, $acto, [
+            self::linea($credito, '10', ['cuenta' => $credito === 'I' ? '1.1.01' : '2.1.1.01']),
+            self::linea($contracredito, '10', ['cuenta' => '2.1.2.02', 'tipo_gasto' => $traidas['lineas'][0]->tipoGasto]),
+        ], actoPlaneacion: $plan);
+
+        $this->assertSame($plan, $actos->find($acto)?->actoPlaneacion);
+        $guardadas = $consulta->leer($acto, $tipo)['lineas'];
+        $this->assertCount(2, $guardadas);
+        $this->assertSame([[], 1], [$consulta->faltantesDePlaneacion($plan, $tipo, $guardadas)['lineas'], $consulta->faltantesDePlaneacion($plan, $tipo, $guardadas)['total']]);
+    }
+
+    public function test_los_actos_de_planeacion_son_de_la_vigencia_con_valor_y_sin_anular_mas_el_enlazado(): void
+    {
+        $this->modificacionDatabase();
+        $activo = $this->acto(1, ['valoradicion' => 5], planeacion: true);
+        $finalizado = $this->acto(2, ['valoradicion' => 5, 'estado' => 'F'], planeacion: true);
+        $anulado = $this->acto(3, ['valoradicion' => 5, 'estado' => 'N'], planeacion: true);
+        $this->acto(4, ['valortraslado' => 5], planeacion: true);
+        $this->acto(5, ['valoradicion' => 5, 'vigencia' => '2025'], planeacion: true);
+        $ids = fn (int $enlazado): array => array_map(fn ($a): int => $a->id, (new ActoModificacionQuery($this->db))->actosPlaneacion(TipoModificacion::Adicion, '2026', $enlazado));
+
+        $this->assertSame([$finalizado, $activo], $ids(0));
+        $this->assertSame([$finalizado, $activo], $ids($activo));
+        $this->assertSame([$finalizado, $activo, $anulado], $ids($anulado));
+        $this->assertSame([$finalizado, $activo], $ids(999));
+    }
+
+    public function test_no_enlaza_un_acto_de_planeacion_anulado_sin_valor_o_inexistente(): void
+    {
+        $this->modificacionDatabase();
+        $acto = $this->acto(1, ['valoradicion' => 100]);
+        $anulado = $this->acto(8, ['valoradicion' => 100, 'estado' => 'N'], planeacion: true);
+        $sinValor = $this->acto(9, ['valortraslado' => 100], planeacion: true);
+        $lineas = [self::linea('I', '100'), self::linea('G', '100')];
+
+        foreach ([[$anulado, 'El acto de Planeación está anulado: elija otro.'], [$sinValor, 'El acto de Planeación no tiene valor de adición: elija otro.'], [999, 'El acto de Planeación 999 no existe.']] as [$plan, $mensaje]) {
+            $error = $this->mensaje(fn () => $this->guardar(1, $acto, $lineas, actoPlaneacion: $plan));
+            $this->assertSame(['acto_planeacion_id' => [$mensaje]], $error->errors);
+        }
+        $this->assertSame(0, $this->db->table('ccpet_adiciones')->count());
+        $this->assertSame(0, (int) $this->db->table('ccpetacuerdos')->value('plan_acuerdo_id'));
+    }
+
+    public function test_enlazar_planeacion_despues_de_guardar_queda_en_la_auditoria_y_se_puede_cambiar_o_quitar(): void
+    {
+        $this->modificacionDatabase();
+        $acto = $this->acto(1, ['valoradicion' => 100]);
+        $plan = $this->acto(8, ['valoradicion' => 100], planeacion: true);
+        $otro = $this->acto(9, ['valoradicion' => 100], planeacion: true);
+        $lineas = [self::linea('I', '100'), self::linea('G', '100')];
+        $this->guardar(1, $acto, $lineas);
+
+        $this->guardar(1, $acto, $lineas, actoPlaneacion: $plan);
+
+        $this->assertSame($plan, (int) $this->db->table('ccpetacuerdos')->value('plan_acuerdo_id'));
+        $this->assertStringContainsString('Acto de planeacion', (string) $this->db->table('auditoria')->orderByDesc('id')->value('detalle'));
+
+        $this->guardar(1, $acto, $lineas, actoPlaneacion: $otro);
+        $this->assertSame($otro, (int) $this->db->table('ccpetacuerdos')->value('plan_acuerdo_id'));
+        $this->assertStringContainsString($plan.' → '.$otro, (string) $this->db->table('auditoria')->orderByDesc('id')->value('detalle'));
+
+        // Que Planeación anule o borre el enlazado no impide corregir los rubros, y sin enviarlo se conserva.
+        $this->db->table('plan_acuerdos')->where('id_acuerdo', $otro)->delete();
+        $this->guardar(1, $acto, [self::linea('I', '50'), self::linea('G', '50')]);
+        $this->assertSame(100.0, (float) $this->db->table('ccpet_adiciones')->sum('valor'));
+        $this->assertSame($otro, (int) $this->db->table('ccpetacuerdos')->value('plan_acuerdo_id'));
+
+        $this->guardar(1, $acto, $lineas, actoPlaneacion: 0);
+        $this->assertSame(0, (int) $this->db->table('ccpetacuerdos')->value('plan_acuerdo_id'));
+    }
+
+    public function test_no_cambia_el_acto_de_planeacion_por_uno_anulado_ni_si_el_acto_esta_finalizado(): void
+    {
+        $this->modificacionDatabase();
+        $acto = $this->acto(1, ['valoradicion' => 100]);
+        $plan = $this->acto(8, ['valoradicion' => 100], planeacion: true);
+        $anulado = $this->acto(9, ['valoradicion' => 100, 'estado' => 'N'], planeacion: true);
+        $lineas = [self::linea('I', '100'), self::linea('G', '100')];
+        $this->guardar(1, $acto, $lineas, actoPlaneacion: $plan);
+
+        $this->assertArrayHasKey('acto_planeacion_id', $this->mensaje(fn () => $this->guardar(1, $acto, $lineas, actoPlaneacion: $anulado))->errors);
+        $this->db->table('ccpetacuerdos')->update(['estado' => 'F']);
+        $this->mensaje(fn () => $this->guardar(1, $acto, $lineas, actoPlaneacion: 0));
+        $this->assertSame($plan, (int) $this->db->table('ccpetacuerdos')->value('plan_acuerdo_id'));
+    }
+
+    public function test_finalizar_el_acto_finaliza_tambien_el_de_planeacion_y_queda_en_la_auditoria(): void
+    {
+        $this->modificacionDatabase();
+        $acto = $this->acto(1, ['valoradicion' => 100]);
+        $plan = $this->acto(8, ['valoradicion' => 100], planeacion: true);
+        $otro = $this->acto(9, ['valoradicion' => 100], planeacion: true);
+        $lineas = [self::linea('I', '100'), self::linea('G', '100')];
+        $estado = fn (int $id): string => (string) $this->db->table('plan_acuerdos')->where('id_acuerdo', $id)->value('estado');
+
+        $this->guardar(1, $acto, $lineas, actoPlaneacion: $plan);
+        $this->assertSame('S', $estado($plan), 'Guardar sin finalizar no lo toca.');
+
+        $this->guardar(1, $acto, $lineas, finalizar: true, actoPlaneacion: $plan);
+        $this->assertSame(['F', 'S'], [$estado($plan), $estado($otro)]);
+        $this->assertStringContainsString('Estado del acto de planeacion', (string) $this->db->table('auditoria')->orderByDesc('id')->value('detalle'));
+    }
+
+    public function test_finalizar_no_revive_un_acto_de_planeacion_anulado(): void
+    {
+        $this->modificacionDatabase();
+        $acto = $this->acto(1, ['valoradicion' => 100]);
+        $plan = $this->acto(8, ['valoradicion' => 100], planeacion: true);
+        $lineas = [self::linea('I', '100'), self::linea('G', '100')];
+        $this->guardar(1, $acto, $lineas, actoPlaneacion: $plan);
+        $this->db->table('plan_acuerdos')->update(['estado' => 'N']);
+
+        $this->guardar(1, $acto, $lineas, finalizar: true, actoPlaneacion: $plan);
+
+        $this->assertSame('F', $this->db->table('ccpetacuerdos')->value('estado'));
+        $this->assertSame('N', $this->db->table('plan_acuerdos')->value('estado'));
+    }
+
+    public function test_quitar_el_finalizado_reabre_tambien_el_acto_de_planeacion_pero_no_uno_anulado(): void
+    {
+        $this->modificacionDatabase();
+        $plan = $this->acto(8, ['valoradicion' => 100, 'estado' => 'F'], planeacion: true);
+        $otro = $this->acto(9, ['valoradicion' => 100, 'estado' => 'F'], planeacion: true);
+        $acto = $this->acto(1, ['valoradicion' => 100, 'estado' => 'F', 'plan_acuerdo_id' => $plan]);
+        $reabrir = fn (): bool => (new ModificacionRecorder($this->db, $this->secciones(), $this->catalogo()))
+            ->reabrir($acto, 'Corregir un rubro mal digitado', self::auditoria(), self::FUNCION);
+        $estados = fn (): array => $this->db->table('plan_acuerdos')->orderBy('id_acuerdo')->pluck('estado', 'id_acuerdo')->all();
+
+        $this->assertTrue($reabrir());
+        $this->assertSame([$plan => 'S', $otro => 'F'], $estados());
+        $this->assertSame('S', $this->db->table('ccpetacuerdos')->value('estado'));
+        $this->assertStringContainsString('Estado del acto de planeacion', (string) $this->db->table('auditoria')->orderByDesc('id')->value('detalle'));
+
+        $this->db->table('ccpetacuerdos')->update(['estado' => 'F']);
+        $this->db->table('plan_acuerdos')->where('id_acuerdo', $plan)->update(['estado' => 'N']);
+        $this->assertFalse($reabrir());
+        $this->assertSame([$plan => 'N', $otro => 'F'], $estados());
     }
 }

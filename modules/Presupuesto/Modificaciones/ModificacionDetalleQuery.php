@@ -70,21 +70,34 @@ final readonly class ModificacionDetalleQuery
     /**
      * Las líneas del acto de Planeación que el acto de presupuesto todavía no
      * tiene (mismo rubro, sin mirar sección ni tipo), como las agregaba
-     * getActoDetalle(); un tipo de gasto 3 pasa a "Inversion".
+     * getActoDetalle(); un tipo de gasto 3 pasa a "Inversion". `total` son
+     * los rubros que tiene el acto de Planeación, para distinguir "ya están
+     * todos" de "no tiene ninguno", y `planeacion` todos ellos.
      *
      * @param  list<LineaModificacion>  $lineas
-     * @return array{lineas: list<LineaModificacion>, sin_leer: list<string>}
+     * @return array{lineas: list<LineaModificacion>, sin_leer: list<string>, total: int, planeacion: list<LineaModificacion>}
      */
     public function faltantesDePlaneacion(int $actoPlaneacion, TipoModificacion $tipo, array $lineas): array
     {
-        $plan = $this->leer($actoPlaneacion, $tipo, planeacion: true);
+        $plan = $this->leerPlaneacion($actoPlaneacion, $tipo);
         $existentes = array_map(fn (LineaModificacion $linea): string => $linea->llaveRubro(), $lineas);
-        $faltantes = [];
+        $faltantes = array_values(array_filter($plan['lineas'], fn (LineaModificacion $linea): bool => ! in_array($linea->llaveRubro(), $existentes, true)));
+
+        return ['lineas' => $faltantes, 'sin_leer' => $plan['sin_leer'], 'total' => count($plan['lineas']), 'planeacion' => $plan['lineas']];
+    }
+
+    /**
+     * Los rubros del acto de Planeación como entran a la modificación: un
+     * tipo de gasto 3 pasa a "Inversion".
+     *
+     * @return array{lineas: list<LineaModificacion>, sin_leer: list<string>}
+     */
+    public function leerPlaneacion(int $actoPlaneacion, TipoModificacion $tipo): array
+    {
+        $plan = $this->leer($actoPlaneacion, $tipo, planeacion: true);
+        $lineas = [];
         foreach ($plan['lineas'] as $linea) {
-            if (in_array($linea->llaveRubro(), $existentes, true)) {
-                continue;
-            }
-            $faltantes[] = $linea->tipoGasto === '3' ? new LineaModificacion(
+            $lineas[] = $linea->tipoGasto === '3' ? new LineaModificacion(
                 $linea->seccion,
                 $linea->tipo,
                 'Inversion',
@@ -101,6 +114,6 @@ final readonly class ModificacionDetalleQuery
             ) : $linea;
         }
 
-        return ['lineas' => $faltantes, 'sin_leer' => $plan['sin_leer']];
+        return ['lineas' => $lineas, 'sin_leer' => $plan['sin_leer']];
     }
 }

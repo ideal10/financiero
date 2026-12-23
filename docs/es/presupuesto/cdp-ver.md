@@ -18,8 +18,10 @@ toma la del usuario, como antes.
 - **Movimiento:** si el CDP tiene reversiones, unas tarjetas pequeñas arriba
   cambian entre los que tiene (201 creación, 401 reversión total, 402 reversión
   parcial). Con uno solo no aparecen, y el resumen dice cuál es.
-- **Certificado de disponibilidad:** número (con flechas para ir al anterior o
-  al siguiente, o escribiendo otro), vigencia, estado, fecha, solicita y objeto.
+- **Ficha:** la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar:
+  número (con flechas para ir al anterior o al siguiente, o escribiendo otro),
+  estado, fecha, vigencia y valor.
+- **Datos del CDP:** fecha, solicita y objeto.
   Sin permiso `w` los campos se ven pero no se pueden cambiar.
 - **Resumen:** el valor del movimiento, el total de las vigencias futuras si
   tiene, el valor en letras, de dónde salió el CDP y el usuario.

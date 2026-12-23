@@ -177,13 +177,14 @@ class RegistroContratoController extends Controller
     }
 
     /**
-     * POST keyword: third parties by document or name.
+     * POST keyword and person (1 legal entity, 2 natural person, empty for
+     * both): the active third parties with those words in their document or name.
      */
     public function getTerceros(): void
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch($this->db()))->search(self::text('keyword'))]);
+        $this->respond(['status' => true, ...(new TerceroSearch($this->db()))->find(self::text('keyword'), self::text('person'))]);
     }
 
     /**

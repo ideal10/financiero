@@ -16,8 +16,10 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/ver/<número>?vigencia=<año>
 Sin `vigencia` toma la del usuario, como antes. Es la pantalla que abre el RP
 básico después de guardar.
 
-- **Datos** (panel izquierdo): número (se escribe otro para abrirlo, o con las
-  flechas al anterior o al siguiente), vigencia, estado, fecha, tercero con su
+- **Ficha:** la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar:
+  número (se escribe otro para abrirlo, o con las flechas al anterior o al
+  siguiente), estado, fecha, vigencia, CDP y valor.
+- **Datos** (panel izquierdo): fecha, tercero con su
   nombre, contrato, cuenta bancaria, supervisor y objeto. Quien no tiene permiso
   para guardar los ve bloqueados.
 - **Movimiento:** si el RP tiene reversiones, unas tarjetas arriba cambian entre
@@ -30,7 +32,8 @@ básico después de guardar.
   [ese registro](registro-contrato.md) (ver la diferencia 12).
 - **Guardar** cambia la fecha, el contrato, el objeto y el
   tercero del movimiento que se ve, y la cuenta bancaria del RP.
-  - El tercero se busca con **Buscar** o se escribe; al cambiarlo hay que
+  - Un clic en el tercero abre el buscador (`selector-tercero`), que solo
+    muestra los activos; al cambiarlo hay que
     escoger de nuevo su cuenta (si tiene una sola, se escoge sola).
   - La cuenta se escoge con un clic entre las del tercero.
 - **PDF:** imprime con `rpPdf.php` si `configbasica.version` es 2, y si no con

@@ -60,7 +60,7 @@ final readonly class EjecucionIngresosQuery
             'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'cpc' => 'D.productoservicio',
         ],
         'bienes y servicios' => [
-            'linea' => 'pptobienesyservicios', 'cabecera' => 'tesobienesservicios', 'union' => 'C.id_recaudo = D.idrecibo',
+            'linea' => 'pptobienesyservicios', 'cabecera' => 'teso_ingreso_bienes_servicios', 'union' => 'C.id_recibos = D.idrecibo',
             'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'cpc' => 'D.productoservicio',
         ],
         'tránsito sin recibo' => [
