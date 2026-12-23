@@ -242,7 +242,7 @@
             $request = $this->select_all($sql, $params);
 
             if (!empty($request)) {
-                $planIds = array_map('intval', array_column($request, 'id'));
+                $planIds = array_map(intval(...), array_column($request, 'id'));
                 $placeholders = implode(',', array_fill(0, count($planIds), '?'));
 
                 $sqlLineas = "SELECT cab.plan_id, li.nombre

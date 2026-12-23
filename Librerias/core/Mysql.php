@@ -138,14 +138,8 @@
 			$this->arrValues = $values;
             $update = 0;
             try {
-                $hasPositional = strpos($this->strquery, '?') !== false;
-                $hasNamed = false;
-                foreach (array_keys($this->arrValues) as $k) {
-                    if (is_string($k)) {
-                        $hasNamed = true;
-                        break;
-                    }
-                }
+                $hasPositional = str_contains($this->strquery, '?');
+                $hasNamed = array_any(array_keys($this->arrValues), fn($k) => is_string($k));
                 if (!$hasPositional && !$hasNamed) {
                     return $this->conexion->exec($this->strquery) !== false;
                 }

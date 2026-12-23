@@ -19,7 +19,7 @@ class Migrator
     /** @var string */
     private $logDir;
 
-    public function __construct(Mysql $con = null, string $dbName = null)
+    public function __construct(?Mysql $con = null, ?string $dbName = null)
     {
         $this->con = $con ?: new Mysql();
         $pdo = $this->con->getPdo();

@@ -14,7 +14,7 @@ abstract class Migration
      */
     protected $schema;
 
-    public function __construct(Mysql $con, SchemaHelper $schema = null)
+    public function __construct(Mysql $con, ?SchemaHelper $schema = null)
     {
         $this->con = $con;
         if ($schema !== null) {
