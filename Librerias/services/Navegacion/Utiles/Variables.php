@@ -2841,6 +2841,63 @@
 				"estado"=>1,
 				"orden"=>4,
 			],
+			//Gestión documental de AMS: cada opción abre su pantalla en el iframe (AMS\Modules).
+			[
+				"llave"=>"menus.gestion_documental.2",
+				"nombre"=>"Gestión Documental AMS",
+				"estado"=>1,
+				"orden"=>6,
+				"opciones"=>[
+					[
+						"llave"=>"opciones.gestion_documental.9",
+						"nombre"=>"Expedientes",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/document_management/archive_files",
+					],
+					[
+						"llave"=>"opciones.gestion_documental.10",
+						"nombre"=>"Archivo Central",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/document_management/central_archive",
+					],
+					[
+						"llave"=>"opciones.gestion_documental.11",
+						"nombre"=>"Préstamos",
+						"comando"=>"",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/document_management/loans",
+					],
+					[
+						"llave"=>"opciones.gestion_documental.12",
+						"nombre"=>"Transferencias",
+						"comando"=>"",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/document_management/transfers",
+					],
+					[
+						"llave"=>"opciones.gestion_documental.13",
+						"nombre"=>"Disposición Final",
+						"comando"=>"",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/document_management/eliminations",
+					],
+					[
+						"llave"=>"opciones.gestion_documental.14",
+						"nombre"=>"Inventario Documental",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/document_management/inventory",
+					],
+				]
+			],
 		]
 	];
 
@@ -4880,6 +4937,32 @@
 						"orden"=>18,
 						"estado"=>0,
 						"ruta"=>"meci-variables",
+					],
+				],
+				"secciones"=>[
+					[
+						"llave"=>"secciones.gestion_documental.2",
+						"nombre"=>"Gestión Documental AMS",
+						"orden"=>2,
+						"estado"=>1,
+						"opciones"=>[
+							[
+								"llave"=>"opciones.gestion_documental.15",
+								"nombre"=>"Tabla de Retención Documental",
+								"comando"=>"",
+								"orden"=>1,
+								"estado"=>1,
+								"ruta"=>"ams-mipg/document_management/retention_schedules",
+							],
+							[
+								"llave"=>"opciones.gestion_documental.16",
+								"nombre"=>"Ubicaciones de Archivo",
+								"comando"=>"",
+								"orden"=>2,
+								"estado"=>1,
+								"ruta"=>"ams-mipg/document_management/locations",
+							],
+						],
 					],
 				]
 			],

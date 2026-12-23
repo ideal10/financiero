@@ -17,13 +17,20 @@ namespace AMS;
 final class Modules
 {
     /**
-     * @var array<string, array{code: string, title: string, landing: string}>
+     * @var array<string, array{code: string, title: string, landing: string, codes?: array<string, string>, opensCover?: bool}>
      *      `code`: financiero module whose sidebar the page shows;
+     *      `codes`: the same for the screens (start of the sub-path) whose
+     *      menu option is in another module;
+     *      `opensCover`: "Nueva ventana" opens the cover of that financiero
+     *      module, as its own screens do, instead of the landing page: for a
+     *      module whose screens are separate menu options;
      *      `landing`: AMS path under the module opened when no sub-path is given.
      */
     private const MODULES = [
         'treasury' => ['code' => 'teso', 'title' => ':: IDEAL 10 - Tesorería', 'landing' => 'property_tax'],
         'administration' => ['code' => 'admin', 'title' => ':: IDEAL 10 - Administración', 'landing' => ''],
+        'mipg' => ['code' => 'meci', 'title' => ':: IDEAL 10 - Herramientas MIPG', 'landing' => 'document_management/archive_files',
+            'codes' => ['document_management/retention_schedules' => 'para', 'document_management/locations' => 'para'], 'opensCover' => true],
     ];
 
     /**
@@ -35,7 +42,7 @@ final class Modules
     }
 
     /**
-     * @return array{code: string, title: string, landing: string}|null
+     * @return array{code: string, title: string, landing: string, codes?: array<string, string>, opensCover?: bool}|null
      */
     public static function find(string $key): ?array
     {
@@ -67,6 +74,24 @@ final class Modules
         }
 
         return 'office/' . $key . ($subPath === '' ? '' : '/' . $subPath);
+    }
+
+    /**
+     * The financiero module whose sidebar the page of an AMS path shows.
+     *
+     * @param  string  $amsPath  As `amsPath()` returns it.
+     */
+    public static function sidebarCode(string $key, string $amsPath): string
+    {
+        $module = self::find($key);
+
+        foreach ($module['codes'] ?? [] as $screen => $code) {
+            if (str_starts_with($amsPath . '/', "office/{$key}/{$screen}/")) {
+                return $code;
+            }
+        }
+
+        return $module['code'] ?? '';
     }
 
     /**

@@ -109,7 +109,7 @@ class Embed
 
         parse_str((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY), $query);
 
-        static::create($path, $module['code'], $module['title'], $key, $query);
+        static::create($path, Modules::sidebarCode($key, $path), $module['title'], $key, $query);
     }
 
     /**
@@ -197,11 +197,15 @@ EOF;
             $hostBases[$key] = $appUrl . '/ams-' . $key;
         }
 
+        $cover = $appUrl . '/' . $modulo . '-principal';
+        $opensCover = $module === null || (Modules::find($module)['opensCover'] ?? false);
+
         $config = json_encode([
             'amsOrigin' => $amsOrigin,
             'module' => $module,
             'hostBases' => $hostBases,
-            'principal' => $appUrl . '/' . $modulo . '-principal',
+            'principal' => $cover,
+            'newWindow' => $opensCover ? $cover : $hostBases[$module],
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $version = (int) @filemtime(__DIR__ . '/embed-host.js');
 

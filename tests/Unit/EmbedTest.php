@@ -81,6 +81,19 @@ final class EmbedTest extends TestCase
         $this->assertStringContainsString('src="ams/embed-host.js?', $script);
     }
 
+    public function test_a_new_window_opens_the_cover_of_the_module_only_where_the_screens_are_menu_options(): void
+    {
+        $_SERVER['HTTP_HOST'] = 'demo.test';
+        $_SERVER['SCRIPT_NAME'] = '/ams-treasury.php';
+        $_SERVER['HTTPS'] = 'on';
+        $script = new ReflectionMethod(Embed::class, 'hostScript');
+
+        $this->assertStringContainsString('"newWindow":"https://demo.test/ams-treasury"', $script->invoke(null, 'teso', 'https://tenant.ams.test', 'treasury'));
+        $this->assertStringContainsString('"newWindow":"https://demo.test/meci-principal"', $script->invoke(null, 'meci', 'https://tenant.ams.test', 'mipg'));
+        $this->assertStringContainsString('"newWindow":"https://demo.test/para-principal"', $script->invoke(null, 'para', 'https://tenant.ams.test', 'mipg'));
+        $this->assertStringContainsString('"newWindow":"https://demo.test/hum-principal"', $script->invoke(null, 'hum', 'https://tenant.ams.test', null));
+    }
+
     public function test_a_page_that_keeps_its_own_url_has_no_module_in_the_host_script(): void
     {
         $_SERVER['HTTP_HOST'] = 'demo.test';

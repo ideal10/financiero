@@ -52,6 +52,26 @@ final class MipgMenuTest extends TestCase
         $this->assertNotContains('Asignar Tarea', array_column(self::enabledProcessOptions(), 'nombre'));
     }
 
+    public function test_the_only_document_management_is_the_one_of_ams(): void
+    {
+        self::enabledProcessOptions();
+        $menus = array_column(MODULO_MIPG['menu'], null, 'llave');
+        $sections = array_column(MODULO_PARAMETRIZACION['menu'], null, 'llave')['menus.legacy.70']['secciones'];
+
+        $this->assertArrayNotHasKey('menus.gestion_documental.1', $menus);
+        $this->assertSame(['secciones.gestion_documental.2' => 'Gestión Documental AMS'], array_column($sections, 'nombre', 'llave'));
+        $this->assertSame(
+            ['Expedientes', 'Archivo Central', 'Préstamos', 'Transferencias', 'Disposición Final', 'Inventario Documental'],
+            array_column($menus['menus.gestion_documental.2']['opciones'], 'nombre'),
+        );
+        $this->assertSame(['Tabla de Retención Documental', 'Ubicaciones de Archivo'], array_column($sections[0]['opciones'], 'nombre'));
+        foreach ([...$menus['menus.gestion_documental.2']['opciones'], ...$sections[0]['opciones']] as $option) {
+            $this->assertSame(1, $option['estado']);
+            $this->assertStringStartsWith('ams-mipg/document_management/', $option['ruta']);
+        }
+    }
+
+
     public function test_the_key_less_publicaciones_ideal_option_is_hidden_by_a_tenant_migration(): void
     {
         $migration = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_14_000076_hide_publicaciones_ideal_option.php');
