@@ -53,17 +53,13 @@ const app = ({
             arrDetallesSectorial: [],
             sectorialGasto: '0',
             arrGastoSectorial: [],
-            arrItem: [],
+            arrItem: {},
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 3){
             this.getDatosIniciales();
-        }else if(intPageVal == 2){
-            
-        }else{
-            
         }
     },
 
@@ -127,15 +123,15 @@ const app = ({
 
             this.arrEstructuraPresupuestal = objData.estructura_presupuestal;
 
-            await this.arrEstructuraPresupuestal.forEach((element, index) => {
-                let sector = element.sector;
-                let programa = element.programa.substring(2, 4);
-                let subprograma = element.sub_programa;
-                let producto = element.producto.substring(4, 7);
-                let indicadorProducto = element.indicador_producto.substring(7, 9);
-                let bpin = element.bpin_proyecto;
-                let meta = element.codigo_meta;
-                let fuente = element.codigo_fuente;
+            this.arrEstructuraPresupuestal.forEach((element) => {
+                let sector = element.sector || "";
+                let programa = (element.programa || "").substring(2, 4);
+                let subprograma = element.sub_programa || "";
+                let producto = (element.producto || "").substring(4, 7);
+                let indicadorProducto = (element.indicador_producto || "").substring(7, 9);
+                let bpin = element.bpin_proyecto || "";
+                let meta = element.codigo_meta || "";
+                let fuente = element.codigo_fuente || "";
 
                 element.rubro = sector + "." + programa + "." + subprograma + "." + producto;
 
@@ -155,9 +151,28 @@ const app = ({
             this.isLoading = false;
         },
 
+        closeModalAtributos: function() {
+            this.isModalAtributos = false;
+            this.valorPresupuesto = '0';
+            this.valorPresupuestoFormat = '0';
+            this.situacionFondos = 'CSF';
+        },
+
         showAtributos: async function(item) {
             this.informacionRubro = item.rubro;
             this.arrItem = item;
+
+            // Seleccionar por defecto el medio de pago capturado en Presupuesto; si no hay captura, usar la sugerencia de Planeación
+            const valorCsf = parseFloat(item.valor_csf || 0);
+            const valorSsf = parseFloat(item.valor_ssf || 0);
+            if (valorSsf > 0 && valorCsf <= 0) {
+                this.situacionFondos = 'SSF';
+            } else if (valorCsf > 0) {
+                this.situacionFondos = 'CSF';
+            } else {
+                this.situacionFondos = item.medio_pago_sugerido === 'SSF' ? 'SSF' : 'CSF';
+            }
+
             const codigoSector = item.sector;
             await this.getSectoriales(codigoSector);
             await this.getValorPresupuesto();
@@ -189,7 +204,6 @@ const app = ({
         },
 
         getValorPresupuesto: async function() {
-            this.isLoading = false;
             let formData = new FormData();
             formData.append("bpin", this.arrItem['bpin_proyecto']);
             formData.append("vigencia", this.vigencia);
@@ -198,9 +212,10 @@ const app = ({
             formData.append("medio_pago", this.situacionFondos);
             formData.append("check_meta", this.checkMeta);
             formData.append("meta", this.checkMeta ? (this.arrItem['codigo_meta'] || '') : '');
+            formData.append("dependencia", this.arrItem['dependencia'] || '');
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getValorPresupuesto",{method:"POST",body:formData});
             const objData = await response.json();
-            if (objData.data_presupuesto != false) {
+            if (objData.data_presupuesto != false && objData.data_presupuesto != null) {
                 this.valorPresupuesto = objData.data_presupuesto.valor_presupuesto;
                 this.valorPresupuestoFormat = formatNumber(objData.data_presupuesto.valor_presupuesto);
                 this.codigoVigenciaGasto = objData.data_presupuesto.vigencia_gasto;
@@ -208,22 +223,54 @@ const app = ({
                 this.detalleSectorial = objData.data_presupuesto.detalle_sectorial;
                 this.sectorialGasto = objData.data_presupuesto.sectorial_gasto;
             } else {
-                this.valorPresupuesto = this.arrItem['valor_fuente'];
-                this.valorPresupuestoFormat = formatNumber(this.arrItem['valor_fuente']);
+                // Sugerir valor de Planeación solo para el medio de pago que corresponde, sin duplicar si ya existe captura en el otro medio
+                let sugerido = 0;
+                if (this.arrItem.en_planeacion !== false) {
+                    const planParaMedio = this.situacionFondos === 'CSF'
+                        ? parseFloat(this.arrItem.valor_planeacion_csf || 0)
+                        : parseFloat(this.arrItem.valor_planeacion_ssf || 0);
+                    if (planParaMedio > 0) {
+                        sugerido = planParaMedio;
+                    } else if (!this.arrItem.estado) {
+                        sugerido = parseFloat(this.arrItem.valor_fuente || 0);
+                    }
+                }
+                this.valorPresupuesto = String(sugerido);
+                this.valorPresupuestoFormat = formatNumber(sugerido);
                 this.codigoVigenciaGasto = "1";
                 this.codigoPoliticaPublica = '1';
                 this.detalleSectorial = '0';
                 this.sectorialGasto = '0';
             }
-           
-            this.isLoading = false;
         },
 
         saveAtributos: async function() {
+            const valorNum = parseFloat(this.valorPresupuesto || 0);
+            if (isNaN(valorNum) || valorNum < 0) {
+                Swal.fire("Valor inválido", "El valor del presupuesto inicial debe ser mayor o igual a cero.", "warning");
+                return false;
+            }
+
+            if (valorNum === 0) {
+                const confirmZero = await Swal.fire({
+                    title: "¿Retirar presupuesto en " + this.situacionFondos + "?",
+                    text: "Al guardar valor 0 se eliminará el registro de presupuesto inicial para esta situación de fondos (si no tiene ejecución).",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, continuar",
+                    cancelButtonText: "Cancelar"
+                });
+                if (!confirmZero.isConfirmed) {
+                    return false;
+                }
+            }
+
             let formData = new FormData();
             formData.append("vigencia", this.vigencia);
             formData.append("medio_pago", this.situacionFondos);
-            formData.append("valor", this.valorPresupuesto);
+            formData.append("valor", valorNum);
             formData.append("check_indicador", this.checkIndicadorProducto ? 1 : 0);
             formData.append("check_meta", this.checkMeta ? 1 : 0);
             formData.append("arr_item", JSON.stringify(this.arrItem));
@@ -232,17 +279,76 @@ const app = ({
             formData.append("detalle_sectorial", this.detalleSectorial);
             formData.append("sectorial_gasto", this.sectorialGasto);
             this.isLoading = true;
-            const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/saveAtributos",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
+            try {
+                const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/saveAtributos",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
 
-            if(objData.status) {        
-                Swal.fire("Guardado",objData.msg,"success");
-                this.isModalAtributos = false;
-                this.getEstructuraPresupuestalPoai();
-            } else {
-                Swal.fire("Error",objData.msg,"error");
+                if(objData.status) {
+                    Swal.fire("Guardado", objData.msg || "Presupuesto inicial guardado correctamente.", "success");
+                    this.closeModalAtributos();
+                    this.getEstructuraPresupuestalPoai();
+                } else {
+                    Swal.fire("Atención", objData.msg || "No fue posible guardar el registro.", "error");
+                }
+            } catch (e) {
+                this.isLoading = false;
+                Swal.fire("Error", "Ocurrió un error al comunicarse con el servidor. Intente nuevamente.", "error");
             }
+        },
+
+        deleteAtributos: async function(item) {
+            const confirmacion = await Swal.fire({
+                title: "¿Eliminar rubro del presupuesto inicial?",
+                html: `Se eliminará el presupuesto inicial (CSF y SSF) de la vigencia <strong>${this.vigencia}</strong> para el rubro:<br><br><strong>${item.rubro}</strong><br>Valor actual: <strong>${viewFormatNumber(item.valor_presupuesto || 0)}</strong>`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar"
+            });
+
+            if (!confirmacion.isConfirmed) {
+                return false;
+            }
+
+            let formData = new FormData();
+            formData.append("vigencia", this.vigencia);
+            formData.append("check_indicador", this.checkIndicadorProducto ? 1 : 0);
+            formData.append("check_meta", this.checkMeta ? 1 : 0);
+            formData.append("arr_item", JSON.stringify(item));
+
+            this.isLoading = true;
+            try {
+                const response = await fetch(base_url + "/Presupuesto/Procesos/InversionInicial/deleteAtributos", { method: "POST", body: formData });
+                const objData = await response.json();
+                this.isLoading = false;
+
+                if (objData.status) {
+                    Swal.fire("Eliminado", objData.msg || "Rubro eliminado correctamente.", "success");
+                    this.getEstructuraPresupuestalPoai();
+                } else {
+                    Swal.fire("No permitido", objData.msg || "No fue posible eliminar el rubro.", "warning");
+                }
+            } catch (e) {
+                this.isLoading = false;
+                Swal.fire("Error", "Ocurrió un error al comunicarse con el servidor. Intente nuevamente.", "error");
+            }
+        },
+
+        getTooltipPlaneacion: function(item) {
+            if (item.en_planeacion === false) {
+                return "No figura en la programación sugerida actual de Planeación.";
+            }
+            return `Sugerido Planeación — CSF: ${viewFormatNumber(item.valor_planeacion_csf || 0)} | SSF: ${viewFormatNumber(item.valor_planeacion_ssf || 0)}`;
+        },
+
+        getTooltipPresupuesto: function(item) {
+            if (!item.estado) {
+                return "Sin presupuesto inicial capturado.";
+            }
+            return `Capturado Presupuesto — CSF: ${viewFormatNumber(item.valor_csf || 0)} | SSF: ${viewFormatNumber(item.valor_ssf || 0)}`;
         },
         
         /* --------------------------
@@ -265,7 +371,7 @@ const app = ({
             let resultado = [];
 
             for (let longitud of patron) {
-                resultado.push(codigo.substr(posicion, longitud));
+                resultado.push((codigo || "").substr(posicion, longitud));
                 posicion += longitud;
             }
 
@@ -363,6 +469,10 @@ const app = ({
     },
 
     computed:{
+        totalNoEnPlaneacion: function() {
+            return this.arrEstructuraPresupuestal.filter(e => e.en_planeacion === false).length;
+        },
+
         filterProgramas:function(){
             const selected = this.selectSectores;
             const arrData = this.arrProgramas;
@@ -398,8 +508,6 @@ const app = ({
             });
             return filtro;
         },
-
-        
     }
 })
 const App = Vue.createApp(app);

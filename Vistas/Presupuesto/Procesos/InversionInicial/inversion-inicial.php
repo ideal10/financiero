@@ -77,6 +77,10 @@
         </div>  
     </div>
 
+    <div v-if="totalNoEnPlaneacion > 0" class="p-1 mt-1 mb-1 bg-warning" style="border-radius: 4px;">
+        <strong>Atención:</strong> Se encontraron <strong>{{ totalNoEnPlaneacion }}</strong> rubro(s) con presupuesto inicial registrado que ya no figuran en la programación sugerida por Planeación (resaltados en amarillo). Como encargado de Presupuesto puede conservarlos, editarlos o eliminarlos si no tienen ejecución.
+    </div>
+
     <div class="overflow-auto">
         <table class="table table-hover fw-normal">
             <thead>
@@ -93,13 +97,13 @@
                     <?php } ?> 
                     <th>Fuente</th>
                     <th>Rubro</th>
-                    <th>Valor planeación</th>
-                    <th>Valor presupuesto</th>
-                    <th></th>
+                    <th title="Valor sugerido desde el Banco de Proyectos en Planeación">Valor planeación</th>
+                    <th title="Valor definitivo aprobado en Presupuesto Inicial">Valor presupuesto</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(item,index) in arrEstructuraPresupuestal" :key="index" :class="item.estado ? 'bg-green-cyan' : 'bg-transparent'">
+                <tr v-for="(item,index) in arrEstructuraPresupuestal" :key="index" :class="item.en_planeacion === false ? 'bg-warning' : (item.estado ? 'bg-green-cyan' : 'bg-transparent')">
                     <td class="text-justify">{{ item.nombre_linea_estrategica }}</td>
                     <td class="text-justify">{{ item.sector }} - {{ item.nombre_sector }}</td>
                     <td class="text-justify">{{ formatCodigo(item.programa,[2,2]) }} - {{ item.nombre_programa }}</td>
@@ -110,14 +114,18 @@
                     <?php if($flagMeta){ ?>
                     <td class="text-justify">{{ item.codigo_meta }} - {{ item.nombre_meta }}</td>
                     <?php } ?>  
-                    <td class="text-justify">{{ item.codigo_fuente }} - {{ item.nombre_fuente }}</td>
+                    <td class="text-justify">
+                        <div>{{ item.codigo_fuente }} - {{ item.nombre_fuente }}</div>
+                        <span v-if="item.en_planeacion === false" class="badge badge-warning" title="Este rubro tiene presupuesto inicial registrado, pero ya no figura en la programación sugerida de Planeación. Puede conservarlo, editarlo o eliminarlo si no tiene ejecución.">No está en Planeación</span>
+                    </td>
                     <td class="text-justify">{{ item.rubro }}</td>
-                    <td class="text-right">{{ $formatNumber(item.valor_fuente) }}</td>
-                    <td class="text-right">{{ $formatNumber(item.valor_presupuesto) }}</td>
+                    <td class="text-right" :title="getTooltipPlaneacion(item)">{{ $formatNumber(item.valor_fuente) }}</td>
+                    <td class="text-right" :title="getTooltipPresupuesto(item)">{{ $formatNumber(item.valor_presupuesto) }}</td>
                     <td>
                         <?php if (checkPermiso("w", "ccp-capturapresupuestoinicial")) { ?>
-                            <div class="d-flex align-items-center" style="justify-content: center;">
-                                <boton btn="editar" @click="showAtributos(item)">Editar</boton>
+                            <div class="d-flex align-items-center gap-1" style="justify-content: center;">
+                                <boton btn="editar" @click="showAtributos(item)" title="Editar valor y atributos del presupuesto inicial">Editar</boton>
+                                <boton v-if="item.estado" btn="eliminar" @click="deleteAtributos(item)" title="Eliminar este rubro del presupuesto inicial (solo si no tiene ejecución)"></boton>
                             </div>
                         <?php } ?>  
                     </td>
@@ -132,11 +140,23 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Atributos</h5>
-                <button type="button" @click="isModalAtributos=false; valorPresupuesto='0'; valorPresupuestoFormat='0';" class="btn btn-close"><div></div><div></div></button>
+                <button type="button" @click="closeModalAtributos()" class="btn btn-close"><div></div><div></div></button>
             </div>
 
             <div class="modal-header">
-                <p>Rubro : {{ informacionRubro }}</p>
+                <div>
+                    <p class="m-0"><strong>Rubro:</strong> {{ informacionRubro }}</p>
+                    <p v-if="arrItem.en_planeacion !== false" class="m-0" style="font-size: 0.85em;">
+                        Sugerencia de Planeación: {{ $formatNumber(arrItem.valor_fuente) }}
+                        <span v-if="Number(arrItem.valor_planeacion_csf) > 0 || Number(arrItem.valor_planeacion_ssf) > 0">
+                            (CSF: {{ $formatNumber(arrItem.valor_planeacion_csf) }} | SSF: {{ $formatNumber(arrItem.valor_planeacion_ssf) }})
+                        </span>
+                        — Presupuesto tiene la decisión final sobre valor y situación de fondos.
+                    </p>
+                    <p v-else class="m-0 text-danger" style="font-size: 0.85em;">
+                        Este rubro no figura en la programación sugerida actual de Planeación. Puede ajustar su valor, dejarlo en 0 o eliminarlo desde la tabla si no tiene ejecución.
+                    </p>
+                </div>
             </div>
 
             <div class="modal-body">
@@ -145,13 +165,13 @@
                         <label class="form-label m-0" for="">Valor presupuesto inicial <span class="text-danger fw-bolder">*</span></label>
                         <div class="form-number number-primary">
                             <span></span>
-                            <input type="text" class="text-right" v-model="valorPresupuestoFormat" @input="formatInputNumber('valorPresupuestoFormat', 'valorPresupuesto')">
+                            <input type="text" class="text-right" v-model="valorPresupuestoFormat" @input="formatInputNumber('valorPresupuestoFormat', 'valorPresupuesto')" title="Digite el valor asignado para la situación de fondos seleccionada. Si lo deja en 0 se retirará esa situación de fondos (si no tiene ejecución).">
                         </div>
                     </div>
 
                     <div class="form-control">
                         <label class="form-label m-0" for="">Situación/Fondo <span class="text-danger fw-bolder">*</span></label>
-                        <select v-model="situacionFondos" @change="getValorPresupuesto">
+                        <select v-model="situacionFondos" @change="getValorPresupuesto" title="Seleccione si el valor corresponde a Con Situación de Fondos (CSF) o Sin Situación de Fondos (SSF)">
                             <option value="CSF">Con situación de fondos</option>
                             <option value="SSF">Sin situación de fondos</option>
                         </select>
@@ -191,7 +211,7 @@
 
             <div class="d-flex justify-end gap-2 p-1">
                 <button type="button" class="btn btn-primary" @click="saveAtributos">Guardar</button>
-                <button type="button" class="btn btn-danger" @click="isModalAtributos=false; valorPresupuesto='0'; valorPresupuestoFormat='0';">Cerrar</button>
+                <button type="button" class="btn btn-danger" @click="closeModalAtributos()">Cerrar</button>
             </div>  
         </div>
     </div>

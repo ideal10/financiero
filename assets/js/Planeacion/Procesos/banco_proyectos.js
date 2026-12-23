@@ -106,6 +106,19 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    const clavesVistas = new Set();
+                    for (const rubro of vueObj.arrRubros) {
+                        const clave = `${rubro.indicador}|${rubro.codigo_meta}|${rubro.vigencia}|${rubro.codigo}|${rubro.medio_pago}`;
+                        if (clavesVistas.has(clave)) {
+                            Swal.fire(
+                                "Fuente duplicada",
+                                `La fuente ${rubro.codigo} (${rubro.medio_pago}) ya está repetida en el indicador ${rubro.indicador}, meta ${rubro.codigo_meta}, periodo ${rubro.vigencia}. Revise antes de guardar.`,
+                                "warning"
+                            );
+                            return;
+                        }
+                        clavesVistas.add(clave);
+                    }
                     let obj = {
                         "consecutivo":vueObj.intConsecutivo,
                         "plan":vueObj.intPlan || vueObj.objSector.pdt_id,
@@ -362,14 +375,40 @@ const app = {
                 
             }else if(type=="fuente"){
                 if(this.intIndexFuente >= 0){
-                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].codigo = data.codigo;
-                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].medio_pago = "CSF";
-                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].nombre = data.nombre;
+                    const indicadorActual = this.arrIndicadores[this.intIndex];
+                    const metaActual = indicadorActual.metas[this.intIndexMeta];
+                    const fuenteEditada = metaActual.fuentes[this.intIndexFuente];
+                    const medioPagoActual = fuenteEditada.medio_pago || "CSF";
+                    const vigenciaActual = fuenteEditada.vigencia;
+
+                    const duplicada = metaActual.fuentes.some((e, idx) =>
+                        idx !== this.intIndexFuente &&
+                        e.codigo == data.codigo &&
+                        e.medio_pago == medioPagoActual &&
+                        e.vigencia == vigenciaActual
+                    );
+
+                    if (duplicada) {
+                        Swal.fire(
+                            "Atención!",
+                            `La fuente con el código ${data.codigo} (${medioPagoActual}) para la meta ${metaActual.codigo} del indicador ${indicadorActual.codigo} en el periodo ${vigenciaActual} ya está agregada, intente con otra.`,
+                            "warning"
+                        );
+                        this.intIndexFuente = -1;
+                        this.isModalFuente = false;
+                        return false;
+                    }
+
+                    fuenteEditada.codigo = data.codigo;
+                    fuenteEditada.medio_pago = medioPagoActual;
+                    fuenteEditada.nombre = data.nombre;
                     this.intIndexFuente = -1;
                     this.setRubros();
                 }else{
                     this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
-                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
+                    if (!this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago) {
+                        this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
+                    }
                     this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.nombre = data.nombre;
                 }
                 
