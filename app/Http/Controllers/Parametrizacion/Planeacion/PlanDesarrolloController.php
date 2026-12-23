@@ -17,6 +17,7 @@ class PlanDesarrolloController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:parametrizacion/planeacion/plan-desarrollo/buscar');
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -55,7 +56,7 @@ class PlanDesarrolloController extends Controller
         }
     }
 
-    public function ver($params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("r", $this->resolverRutaPermiso())) {
             $data['botones'] = [
@@ -63,7 +64,7 @@ class PlanDesarrolloController extends Controller
                 "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/plan-desarrollo/buscar"],
                 "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/plan-desarrollo/ver/$params"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/plan-desarrollo/ver/$consecutivo"],
                 "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/planeacion/plan-desarrollo/buscar"],
             ];
             $data['titulo_pagina'] = "Plan de desarrollo territorial";
@@ -71,7 +72,7 @@ class PlanDesarrolloController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "para";
             $data['vue'] = 1;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Parametrizacion/Planeacion/plan_desarrollo.js";
             $this->view->getView($this, "Parametrizacion/Planeacion/PlanDesarrollo/plan-desarrollo-ver", $data, true);
         } else {
