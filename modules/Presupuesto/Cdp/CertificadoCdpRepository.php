@@ -15,6 +15,12 @@ use Illuminate\Database\QueryException;
  * one, its own detail (`ccpetcdp_detalle`), with the names of every code
  * and the budget head who certifies it, through the query builder. A query
  * that fails reads as no rows, as the legacy page's did.
+ *
+ * A reversal (401, 402) prints its own lines and values from
+ * `ccpetcdp_detalle`, never the request's, and its amount leaves out the
+ * future-year commitments, as master's fix 334944e3e of cdpPdf.php does
+ * (before it, a reversal printed the request's lines with the screen's
+ * values by position).
  */
 final class CertificadoCdpRepository
 {
@@ -75,7 +81,7 @@ final class CertificadoCdpRepository
             date: $print->printedDate(),
             expiryDate: $print->expiryDate(),
             fiscalYear: $print->fiscalYear,
-            amount: $this->amount($print, $requestId) + (float) ($request['total_vigencia_futura'] ?? 0),
+            amount: $this->amount($print, $requestId) + ($print->isReversal() ? 0.0 : (float) ($request['total_vigencia_futura'] ?? 0)),
             certifier: $this->certifier($print->fiscalYear),
             validityType: $this->validityType($print, $requestId),
             procurementPlan: $procurementPlan,
@@ -128,11 +134,11 @@ final class CertificadoCdpRepository
 
     /**
      * The request detail's total, or the CDP detail's when the request has
-     * none.
+     * none or a reversal is printed.
      */
     private function amount(CdpPrintRequest $print, int $requestId): float
     {
-        $total = $this->value($this->db->table('plan_solicitud_cdp_det')->selectRaw('SUM(valor)')->where('id_solicitud_cdp', $requestId));
+        $total = $print->isReversal() ? null : $this->value($this->db->table('plan_solicitud_cdp_det')->selectRaw('SUM(valor)')->where('id_solicitud_cdp', $requestId));
         if (empty($total)) {
             $total = $this->value(
                 $this->cdpLines($print)->selectRaw('SUM(valor)'),
@@ -231,19 +237,20 @@ final class CertificadoCdpRepository
      */
     private function operatingLines(CdpPrintRequest $print, int $requestId, array &$names): array
     {
-        $rows = $this->rows($this->db->table('plan_solicitud_cdp_det')->select('cuenta', 'cpc', 'fuente', 'valor')->where('id_solicitud_cdp', $requestId)->where('indicador', ''));
+        $rows = $print->isReversal() ? [] : $this->rows($this->db->table('plan_solicitud_cdp_det')->select('cuenta', 'cpc', 'fuente', 'valor')->where('id_solicitud_cdp', $requestId)->where('indicador', ''));
         if ($rows === []) {
             $rows = $this->rows(
                 $this->cdpLines($print)
                     ->select('cuenta', 'productoservicio as cpc', 'fuente', 'valor')
-                    ->where(fn (Builder $query) => $query->where('indicador_producto', '')->orWhereNull('indicador_producto')),
+                    ->where(fn (Builder $query) => $query->where('indicador_producto', '')->orWhereNull('indicador_producto'))
+                    ->orderBy('cuenta'),
                 $print->number !== '',
             );
         }
 
         $version = $this->budgetVersion();
         $lines = [];
-        foreach ($rows as $key => $row) {
+        foreach ($rows as $row) {
             $account = (string) $row['cuenta'];
             $levels = [];
             foreach ([3, 5, 8, 11] as $length) {
@@ -267,7 +274,7 @@ final class CertificadoCdpRepository
                 'account' => "{$account} - {$accountName}",
                 'cpc' => $row['cpc'].' - '.$cpcName,
                 'source' => $row['fuente'].' - '.$sourceName,
-                'value' => (float) ($print->isReversal() ? ($print->lineValues[$key] ?? 0) : ($row['valor'] ?? 0)),
+                'value' => (float) ($row['valor'] ?? 0),
             ];
         }
 
@@ -284,7 +291,7 @@ final class CertificadoCdpRepository
      */
     private function investmentLines(CdpPrintRequest $print, int $requestId, array &$names): array
     {
-        $rows = $this->rows(
+        $rows = $print->isReversal() ? [] : $this->rows(
             $this->db->table('plan_solicitud_cdp_det as s')
                 ->select('s.indicador as codIndicador', 'b.codigo as bpin', 's.fuente as codFuente', 's.cuenta', 's.valor', 's.meta')
                 ->leftJoin('ccpproyectospresupuesto as b', 's.id_bpin', '=', 'b.id')
@@ -295,14 +302,15 @@ final class CertificadoCdpRepository
             $rows = $this->rows(
                 $this->cdpLines($print)
                     ->select('indicador_producto as codIndicador', 'bpim as bpin', 'fuente as codFuente', 'cuenta', 'valor', 'meta')
-                    ->where('indicador_producto', '!=', ''),
+                    ->where('indicador_producto', '!=', '')
+                    ->orderBy('cuenta'),
                 $print->number !== '',
             );
         }
 
         $version = $this->budgetVersion();
         $lines = [];
-        foreach ($rows as $key => $row) {
+        foreach ($rows as $row) {
             $indicator = (string) ($row['codIndicador'] ?? '');
             $bpin = (string) ($row['bpin'] ?? '');
             $sector = substr($indicator, 0, 2);
@@ -329,7 +337,7 @@ final class CertificadoCdpRepository
                 'goal' => $row['meta'].' - '.$goalName,
                 'source' => $row['codFuente'].' - '.$sourceName,
                 'account' => (string) $row['cuenta'],
-                'value' => (float) ($print->isReversal() ? ($print->lineValues[$key] ?? 0) : ($row['valor'] ?? 0)),
+                'value' => (float) ($row['valor'] ?? 0),
             ];
         }
 
@@ -368,7 +376,7 @@ final class CertificadoCdpRepository
      */
     private function items(CdpPrintRequest $print, int $requestId, array $names): array
     {
-        $rows = $this->rows(
+        $rows = $print->isReversal() ? [] : $this->rows(
             $this->db->table('plan_solicitud_cdp_det as s')
                 ->select('s.cuenta', 's.fuente as codFuente', 's.indicador as codIndicador', 'b.codigo as bpin', 's.valor', 's.meta')
                 ->leftJoin('ccpproyectospresupuesto as b', 's.id_bpin', '=', 'b.id')
@@ -377,7 +385,9 @@ final class CertificadoCdpRepository
         );
         if ($rows === []) {
             $rows = $this->rows(
-                $this->cdpLines($print)->select('cuenta', 'fuente as codFuente', 'indicador_producto as codIndicador', 'bpim as bpin', 'valor', 'meta'),
+                $this->cdpLines($print)
+                    ->select('cuenta', 'fuente as codFuente', 'indicador_producto as codIndicador', 'bpim as bpin', 'valor', 'meta', 'seccion_presupuestal', 'codigo_vigenciag', 'medio_pago')
+                    ->orderBy('cuenta'),
                 $print->number !== '',
             );
         }
@@ -394,7 +404,10 @@ final class CertificadoCdpRepository
             } elseif ($row['codIndicador'] != '') {
                 $indicator = (string) $row['codIndicador'];
                 if ($format == 2) {
-                    $code = "{$indicator}-{$row['bpin']}-{$source}-".substr($print->budgetSections[$key] ?? '', 0, 2).'-'.substr($print->expenseValidities[$key] ?? '', 0, 1).'-'.($print->paymentMeans[$key] ?? '');
+                    $section = isset($row['seccion_presupuestal']) ? trim(substr((string) $row['seccion_presupuestal'], 0, 2)) : substr($print->budgetSections[$key] ?? '', 0, 2);
+                    $validity = isset($row['codigo_vigenciag']) ? trim(substr((string) $row['codigo_vigenciag'], 0, 1)) : substr($print->expenseValidities[$key] ?? '', 0, 1);
+                    $paymentMeans = isset($row['medio_pago']) ? (string) $row['medio_pago'] : ($print->paymentMeans[$key] ?? '');
+                    $code = "{$indicator}-{$row['bpin']}-{$source}-{$section}-{$validity}-{$paymentMeans}";
                     $description = $names[(string) $row['bpin']] ?? '';
                 } else {
                     $subprogram = (string) $this->value($this->db->table('ccpetprogramas')->select('codigo_subprograma')->where('codigo', 'like', substr($indicator, 0, 4)));
@@ -410,14 +423,7 @@ final class CertificadoCdpRepository
             $items[$code]['value'] += (float) $row['valor'];
         }
 
-        $items = array_values($items);
-        if ($print->isReversal()) {
-            foreach ($items as $position => $item) {
-                $items[$position]['value'] = (float) ($print->lineValues[$position] ?? 0);
-            }
-        }
-
-        return $items;
+        return array_values($items);
     }
 
     private function sourceName(string $source): string

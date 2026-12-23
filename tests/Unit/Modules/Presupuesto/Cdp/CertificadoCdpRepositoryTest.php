@@ -80,24 +80,40 @@ final class CertificadoCdpRepositoryTest extends TestCase
         $this->assertSame([], $certificate->sectoralExpenses);
     }
 
-    public function test_a_cdp_without_a_request_reads_its_own_detail_and_a_reversal_prints_the_screen_values_by_position(): void
+    public function test_a_cdp_without_a_request_reads_its_own_detail_and_a_reversal_prints_its_own_lines_and_values(): void
     {
         $con = $this->database();
         $this->seedCatalogs($con, itemFormat: 2);
-        $con->query("INSERT INTO ccpetcdp_detalle (consvigencia, vigencia, tipo_mov, cuenta, productoservicio, fuente, indicador_producto, bpim, meta, valor, codigo_vigenciag) VALUES
-            (371, '2026', '401', '2.1.1.01.01.001-01', '', '1.2.1.0.00', '', '', '', 500, '1'),
-            (371, '2026', '401', '2.3.2.02', '', '1.2.4.3.03', '190503001', '2025000038879', '', 300, '1'),
-            (371, '2026', '201', '2.9', '', '9', '', '', '', 999, '1')");
+        $con->query("INSERT INTO ccpetcdp_detalle (consvigencia, vigencia, tipo_mov, cuenta, productoservicio, fuente, indicador_producto, bpim, meta, valor, codigo_vigenciag, seccion_presupuestal, medio_pago) VALUES
+            (371, '2026', '401', '2.3.2.02', '', '1.2.4.3.03', '190503001', '2025000038879', '', 300, '2', '17', 'SSF'),
+            (371, '2026', '401', '2.1.1.01.01.001-01', '', '1.2.1.0.00', '', '', '', 500, '1', '16', 'CSF'),
+            (371, '2026', '201', '2.9', '', '9', '', '', '', 999, '1', '16', 'CSF')");
 
         $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate($this->print('401', ['50', '30']));
 
         $this->assertSame(800.0, $certificate->amount);
-        $this->assertSame('Vigencia actual', $certificate->validityType);
         $this->assertSame(['NO APLICA', 'NO APLICA', 0], [$certificate->procurementPlan, $certificate->procurementMethod, $certificate->budgetType]);
-        $this->assertSame([50.0], array_column($certificate->operatingLines, 'value'));
-        $this->assertSame([50.0], array_column($certificate->investmentLines, 'value'));
-        $this->assertSame(['2.1.1.01.01.001-01-1.2.1.0.00', '190503001-2025000038879-1.2.4.3.03-16-1-CSF'], array_column($certificate->items, 'code'));
-        $this->assertSame([50.0, 30.0], array_column($certificate->items, 'value'));
+        $this->assertSame([500.0], array_column($certificate->operatingLines, 'value'));
+        $this->assertSame([300.0], array_column($certificate->investmentLines, 'value'));
+        $this->assertSame(['2.1.1.01.01.001-01-1.2.1.0.00', '190503001-2025000038879-1.2.4.3.03-17-2-SSF'], array_column($certificate->items, 'code'));
+        $this->assertSame([500.0, 300.0], array_column($certificate->items, 'value'));
+    }
+
+    public function test_a_reversal_of_a_cdp_with_a_request_prints_the_reversal_lines_without_the_future_years(): void
+    {
+        $con = $this->database();
+        $this->seedCatalogs($con, itemFormat: 1);
+        $this->seedRequest($con, sector: '19');
+        $con->query("INSERT INTO ccpetcdp_detalle (consvigencia, vigencia, tipo_mov, cuenta, productoservicio, fuente, indicador_producto, bpim, meta, valor, codigo_vigenciag) VALUES
+            (371, '2026', '402', '2.3.2.02', '', '1.2.4.3.03', '190503001', '2025000038879', 'M1', 250, '1'),
+            (371, '2026', '201', '2.3.2.02', '', '1.2.4.3.03', '190503001', '2025000038879', 'M1', 1000, '1')");
+
+        $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate($this->print('402', ['999']));
+
+        $this->assertSame(250.0, $certificate->amount);
+        $this->assertSame([], $certificate->operatingLines);
+        $this->assertSame([250.0], array_column($certificate->investmentLines, 'value'));
+        $this->assertSame([['code' => '19.05.0300.030.01-2025000038879-M1-1.2.4.3.03', 'description' => 'Proyecto: Salud pública 2026 - Meta: Vacunar - 1.2.4.3.03 SGP Salud', 'value' => 250.0]], $certificate->items);
     }
 
     public function test_request_values_are_never_read_as_sql(): void
@@ -194,7 +210,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
             'CREATE TABLE ccpet_solicitud_cdp (consecutivo INT, vigencia VARCHAR(4), id_solicitud_cdp INT)',
             'CREATE TABLE plan_solicitud_cdp (id INT, id_paa INT, tipo_presupuesto INT, tipo_gasto VARCHAR(20), sector VARCHAR(10), tipo_contrato_o_acto INT, tipo_contrato INT, numero_acto INT, fecha_acto DATE, numero_vigencia_futura TEXT, objeto_vigencia_futura TEXT, total_vigencia_futura DOUBLE)',
             "CREATE TABLE plan_solicitud_cdp_det (id_solicitud_cdp INT, id_vig_gasto INT, cuenta VARCHAR(30), cpc VARCHAR(20), fuente VARCHAR(20), indicador VARCHAR(20), id_bpin INT, meta VARCHAR(20), valor DOUBLE, dependencia VARCHAR(10), id_detalle_sectorial VARCHAR(10), id_sectorial_gasto VARCHAR(10))",
-            "CREATE TABLE ccpetcdp_detalle (consvigencia SMALLINT, vigencia VARCHAR(4), tipo_mov VARCHAR(3), cuenta VARCHAR(30), productoservicio VARCHAR(20), fuente VARCHAR(20), indicador_producto VARCHAR(20), bpim VARCHAR(20), meta VARCHAR(20), valor DOUBLE, codigo_vigenciag VARCHAR(5))",
+            "CREATE TABLE ccpetcdp_detalle (consvigencia SMALLINT, vigencia VARCHAR(4), tipo_mov VARCHAR(3), cuenta VARCHAR(30), productoservicio VARCHAR(20), fuente VARCHAR(20), indicador_producto VARCHAR(20), bpim VARCHAR(20), meta VARCHAR(20), valor DOUBLE, codigo_vigenciag VARCHAR(5), seccion_presupuestal VARCHAR(3) DEFAULT '16', medio_pago VARCHAR(3) DEFAULT 'CSF')",
             'CREATE TABLE plan_solicitud_cdp_vigencias_futuras (solicitud_id INT, vigencia VARCHAR(4), sector TEXT, proyecto TEXT, fuente TEXT, valor DOUBLE)',
             'CREATE TABLE ccpet_vigenciadelgasto (id INT, nombre VARCHAR(50))',
             'CREATE TABLE contraplancompras (id INT, codplan VARCHAR(20), modalidad INT, estado CHAR(1))',
