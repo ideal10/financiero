@@ -4,15 +4,12 @@ require_once __DIR__ . '/DbDialect.php';
 
 class SchemaHelper
 {
-    /** @var PDO */
-    private $pdo;
     /** @var DbDialect */
     private $dialect;
 
-    public function __construct(PDO $pdo, DbDialect $dialect = null)
+    public function __construct(private readonly PDO $pdo, ?DbDialect $dialect = null)
     {
-        $this->pdo = $pdo;
-        $this->dialect = $dialect ?: new DbDialect($pdo);
+        $this->dialect = $dialect ?: new DbDialect($this->pdo);
     }
 
     public function dialect(): DbDialect
@@ -168,14 +165,14 @@ class SchemaHelper
 
         if (!empty($options['primary'])) {
             $pkCols = is_array($options['primary']) ? $options['primary'] : [$options['primary']];
-            $quotedPk = array_map([$this->dialect, 'quoteId'], $pkCols);
+            $quotedPk = array_map($this->dialect->quoteId(...), $pkCols);
             $defs[] = 'PRIMARY KEY (' . implode(', ', $quotedPk) . ')';
         }
 
         if (!empty($options['foreignKeys']) && is_array($options['foreignKeys'])) {
             foreach ($options['foreignKeys'] as $fk) {
-                $fkCols = array_map([$this->dialect, 'quoteId'], (array)$fk['columns']);
-                $refCols = array_map([$this->dialect, 'quoteId'], (array)$fk['on']);
+                $fkCols = array_map($this->dialect->quoteId(...), (array)$fk['columns']);
+                $refCols = array_map($this->dialect->quoteId(...), (array)$fk['on']);
                 $refTable = $this->dialect->quoteId($fk['references']);
                 $onDelete = strtoupper($fk['onDelete'] ?? 'RESTRICT');
                 $onUpdate = strtoupper($fk['onUpdate'] ?? 'RESTRICT');
@@ -251,7 +248,7 @@ class SchemaHelper
      * @param string|array $definition   Definición SQL o arreglo portable ['type' => ...]
      * @param string|null  $afterColumn  Solo aplica en MySQL/MariaDB
      */
-    public function addColumnIfNotExists(string $table, string $column, $definition, string $afterColumn = null): void
+    public function addColumnIfNotExists(string $table, string $column, $definition, ?string $afterColumn = null): void
     {
         if (!$this->tableExists($table) || $this->columnExists($table, $column)) {
             return;
@@ -417,7 +414,7 @@ class SchemaHelper
 
         $t = $this->dialect->quoteId($table);
         $idx = $this->dialect->quoteId($indexName);
-        $cols = implode(', ', array_map([$this->dialect, 'quoteId'], $columns));
+        $cols = implode(', ', array_map($this->dialect->quoteId(...), $columns));
         $keyword = $unique ? 'UNIQUE INDEX' : 'INDEX';
 
         $this->pdo->exec("CREATE {$keyword} {$idx} ON {$t} ({$cols})");
@@ -467,8 +464,8 @@ class SchemaHelper
         $t = $this->dialect->quoteId($table);
         $cName = $this->dialect->quoteId($constraintName);
         $refT = $this->dialect->quoteId($refTable);
-        $cols = implode(', ', array_map([$this->dialect, 'quoteId'], $columns));
-        $refs = implode(', ', array_map([$this->dialect, 'quoteId'], $refColumns));
+        $cols = implode(', ', array_map($this->dialect->quoteId(...), $columns));
+        $refs = implode(', ', array_map($this->dialect->quoteId(...), $refColumns));
         $onDelete = strtoupper($onDelete);
         $onUpdate = strtoupper($onUpdate);
 

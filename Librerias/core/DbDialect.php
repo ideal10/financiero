@@ -2,20 +2,17 @@
 
 class DbDialect
 {
-    /** @var PDO */
-    private $pdo;
     /** @var string */
     private $driver;
     /** @var bool */
     private $isMariaDb = false;
 
-    public function __construct(PDO $pdo)
+    public function __construct(private readonly PDO $pdo)
     {
-        $this->pdo = $pdo;
-        $this->driver = strtolower((string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME));
+        $this->driver = strtolower((string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME));
 
         if ($this->driver === 'mysql') {
-            $version = (string)$pdo->query('SELECT VERSION()')->fetchColumn();
+            $version = (string)$this->pdo->query('SELECT VERSION()')->fetchColumn();
             $this->isMariaDb = stripos($version, 'mariadb') !== false;
         }
     }

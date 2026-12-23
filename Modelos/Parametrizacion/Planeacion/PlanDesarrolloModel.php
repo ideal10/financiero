@@ -10,9 +10,9 @@
             }
             $decoded = json_decode($raw, true);
             if(json_last_error() === JSON_ERROR_NONE && is_array($decoded)){
-                return array_values(array_filter(array_map('trim', $decoded), fn($v) => $v !== ''));
+                return array_values(array_filter(array_map(trim(...), $decoded), fn($v) => $v !== ''));
             }
-            return array_values(array_filter(array_map('trim', explode(',', $raw)), fn($v) => $v !== ''));
+            return array_values(array_filter(array_map(trim(...), explode(',', $raw)), fn($v) => $v !== ''));
         }
 
         public function selectRepresentante(): string{
