@@ -4,85 +4,91 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoPorClasificar;
 
-use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
-use Modules\Contabilidad\Comprobante\ComprobanteKey;
-use Modules\Contabilidad\Comprobante\ComprobanteReader;
-use Modules\Contabilidad\Comprobante\ComprobanteStore;
-use Modules\Contabilidad\Comprobante\WriteGuard;
+use App\Audit\AuditAction;
+use App\Audit\AuditContext;
+use App\Audit\AuditDetail;
+use App\Audit\AuditEntry;
+use App\Audit\AuditLog;
 use App\Query;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
 use mysqli;
 use Throwable;
 
 /**
- * Annuls an unclassified collection as the Anular button of
- * teso-buscasinidentificar.php did: the user must be allowed to change
- * documents of the collection's date, its voucher (type 27) is annulled
- * through the voucher store, and every row of the collection in
- * `tesosinidentificar` (the creation and any reversal) gets estado N, its
- * lines staying as they are, all in one transaction. The legacy screen left
- * no audit record and neither does this.
+ * Anula un recaudo por clasificar como el botón Anular de
+ * teso-buscasinidentificar.php: anula su comprobante (tipo 27), si está activo,
+ * y deja en estado N todas las filas del recaudo en `tesosinidentificar` (la
+ * creación y cualquier reversión); sus líneas quedan como estaban.
  *
- * Only an active collection (estado S) offers the button.
+ * Cambia a propósito: bloquea la fila, no deja anular uno que ya se identificó
+ * (aunque su estado siga activo) y queda en la auditoría.
  */
 final class RecaudoAnnulment
 {
     public const string NOT_ALLOWED = 'No tiene permisos para anular este documento.';
 
-    public const string NOT_ACTIVE = 'Solo se pueden anular los recaudos activos.';
-
-    /** @var array<string, bool> by user and date */
-    private array $openDates = [];
+    public const string NOT_ACTIVE = 'Solo se pueden anular los recaudos pendientes de identificar.';
 
     public function __construct(private readonly mysqli $connection)
     {
     }
 
     /**
-     * Whether the button is offered: the collection is active and the user
-     * may change documents of its date.
+     * @throws InvalidRecaudo si no existe, no está activo, ya se identificó o su fecha está cerrada para el usuario
+     * @throws InvalidComprobanteWrite si el comprobante no se puede anular
      */
-    public function canAnnul(string $status, string $date, string $userDocument): bool
+    public function annul(int $number, WriteGuard $guard, AuditContext $audit): void
     {
-        if ($status !== 'S') {
-            return false;
-        }
-        $key = $userDocument.'|'.$date;
-        $this->openDates[$key] ??= (new PeriodoCerrado($this->connection))->isOpenFor($userDocument, $date);
-
-        return $this->openDates[$key];
-    }
-
-    /**
-     * @throws InvalidRecaudo when the collection does not exist, is not active or the user may not change its date
-     * @throws InvalidComprobanteWrite when the voucher store refuses to annul the voucher
-     */
-    public function annul(string $number, WriteGuard $guard): void
-    {
-        $row = Query::select($this->connection, "SELECT fecha, estado FROM tesosinidentificar WHERE id_recaudo = ? AND tipo_mov = '201' LIMIT 1", [$number])[0] ?? null;
-        if ($row === null) {
-            throw new InvalidRecaudo("El recaudo {$number} no existe.");
-        }
-        if ($row['estado'] !== 'S') {
-            throw new InvalidRecaudo(self::NOT_ACTIVE);
-        }
-        if (! (new PeriodoCerrado($this->connection))->isOpenFor($guard->userDocument, (string) $row['fecha'])) {
-            throw new InvalidRecaudo(self::NOT_ALLOWED);
-        }
-
-        $key = new ComprobanteKey(RecaudoRecorder::VOUCHER_TYPE, (int) $number);
         $this->connection->begin_transaction();
         try {
-            // A collection without an active voucher has nothing to annul there.
-            if ((new ComprobanteReader($this->connection))->activeHeaderExists($key)) {
-                (new ComprobanteStore($this->connection))->annul($key, $guard);
+            $stored = (new RecaudoCatalog($this->connection))->lockPending($number, self::NOT_ACTIVE);
+            self::assertOpen($guard, $stored['date']);
+
+            $store = new ComprobanteStore($this->connection);
+            $key = new ComprobanteKey(RecaudoRecorder::VOUCHER_TYPE, $number);
+            // Un recaudo sin comprobante activo se anula igual.
+            $hasVoucher = $store->reader()->activeHeaderExists($key);
+            if ($hasVoucher) {
+                $store->annul($key, $guard);
             }
             Query::execute($this->connection, "UPDATE tesosinidentificar SET estado = 'N' WHERE id_recaudo = ?", [$number]);
+            $this->audit($number, $hasVoucher, $audit);
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();
 
             throw $e;
+        }
+    }
+
+    private function audit(int $number, bool $hasVoucher, AuditContext $audit): void
+    {
+        $row = Query::select($this->connection, "SELECT fecha, concepto, tercero, ncuentaban, valortotal FROM tesosinidentificar WHERE id_recaudo = ? AND tipo_mov = '201'", [$number])[0];
+        (new AuditLog($this->connection))->record(new AuditEntry($audit, AuditAction::Annul, RecaudoRecorder::AUDIT_FUNCTION, (string) $number, new AuditDetail([
+            'Recaudo' => (string) $number,
+            'Fecha' => (string) $row['fecha'],
+            'Cuenta bancaria' => (string) $row['ncuentaban'],
+            'Concepto' => (string) $row['concepto'],
+            'Contribuyente' => trim($row['tercero'].' - '.(new LegacyNames($this->connection))->thirdParty((string) $row['tercero']), ' -'),
+            'Valor' => AuditDetail::amount((float) $row['valortotal']),
+            'Estado' => 'Pendiente de identificar → Anulado',
+            'Comprobante contable' => $hasVoucher ? 'Activo → Anulado' : 'No tenía uno activo',
+        ])));
+    }
+
+    /**
+     * @throws InvalidRecaudo
+     */
+    private static function assertOpen(WriteGuard $guard, string $date): void
+    {
+        try {
+            $guard->assertOpen([$date]);
+        } catch (InvalidComprobanteWrite) {
+            throw new InvalidRecaudo(self::NOT_ALLOWED);
         }
     }
 }

@@ -8,9 +8,13 @@ use App\Audit\AuditContext;
 use App\Query;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\IngresosInternos\CuentaRecaudoCatalog;
+use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
+use Modules\Tesoreria\IngresosInternos\OrigenIngreso;
+use Modules\Tesoreria\IngresosInternos\RecaudoRecorder;
+use Modules\Tesoreria\IngresosInternos\RecaudoRepository;
+use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaCatalog;
 use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaCatalog;
-use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaRecorder;
-use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaRepository;
 use mysqli;
 use Tests\Unit\ThrowawayDatabase;
 
@@ -46,6 +50,9 @@ trait TransferCollectionTables
         $this->createVoucherTables($con);
         $this->createConceptAccountsTable($con);
         foreach ([
+            'CREATE TABLE configbasica (restriccion_fechas CHAR(1))',
+            "INSERT INTO configbasica VALUES ('N')",
+            'CREATE TABLE tesoparametros (cuentacaja VARCHAR(20) NOT NULL)',
             'CREATE TABLE tesorecaudotransferencia (id_recaudo FLOAT NOT NULL AUTO_INCREMENT, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, presupuesto INT(1) NOT NULL, mediopago VARCHAR(10) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT \'101\', fecha_reversion DATE DEFAULT NULL, concepto_reversion TEXT DEFAULT NULL, PRIMARY KEY (id_recaudo, tipo_mov))',
             'CREATE TABLE tesorecaudotransferencia_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, ingreso VARCHAR(10) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesorecaudotransferencialiquidar (id_recaudo FLOAT NOT NULL AUTO_INCREMENT, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, medio_pago INT(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT \'101\', fecha_reversion DATE DEFAULT NULL, concepto_reversion TEXT DEFAULT NULL, PRIMARY KEY (id_recaudo, tipo_mov))',
@@ -111,14 +118,17 @@ trait TransferCollectionTables
         return new RecaudoTransferenciaCatalog($this->throwawayConnection());
     }
 
-    private function repository(): RecaudoTransferenciaRepository
+    private function repository(): RecaudoRepository
     {
-        return new RecaudoTransferenciaRepository($this->throwawayConnection());
+        return new RecaudoRepository($this->throwawayConnection(), OrigenIngreso::Transferencia);
     }
 
-    private function recorder(mysqli $con): RecaudoTransferenciaRecorder
+    private function recorder(mysqli $con): RecaudoRecorder
     {
-        return new RecaudoTransferenciaRecorder($con, $this->catalog(), $this->repository());
+        $db = $this->throwawayConnection();
+        $origin = OrigenIngreso::Transferencia;
+
+        return new RecaudoRecorder($con, new LiquidacionTransferenciaCatalog($db), new CuentaRecaudoCatalog($db, $origin), new LiquidacionRepository($db, $origin), $this->repository(), $origin);
     }
 
     private function guard(mysqli $con): WriteGuard

@@ -289,7 +289,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php`
 - [x] `Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel.php`
 - [x] `Vistas/Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar.php`
-- [x] `Vistas/Tesoreria/Recaudos/liquidacion-ingresos-internos-excel.php`
+- [x] `Vistas/Tesoreria/Recaudos/liquidacion-ingresos-internos-excel.php` (deleted: replaced by `modules/Tesoreria/IngresosInternos/LiquidacionSpreadsheet.php`)
 
 ## Module: tesoreria-paginas (Tesorería (teso-*.php pages))
 
@@ -307,7 +307,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `teso-buscanotasbancariasexcel.php`
 - [x] `teso-buscapagoterceros-vigante-excel.php`
 - [x] `teso-buscapredialexcel.php`
-- [x] `teso-buscarecaudosexcel.php`
+- [x] `teso-buscarecaudosexcel.php` (eliminado: el Excel de `tesoreria/ingresos/otros-recaudos/buscar` lo arma `LiquidacionSpreadsheet`)
 - [x] `teso-buscarecibocajaexcel1.php`
 - [x] `teso-buscareportecobropredialexcel.php`
 - [x] `teso-buscareservasexcel.php`
@@ -327,11 +327,11 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `teso-ingresossinidentificarexcel.php`
 - [x] `teso-inscripcionIndustriaExcel.php`
 - [x] `teso-liquidapredialexcel.php`
-- [x] `teso-liquidarrecaudotransferenciaexcel.php` (eliminado: el Excel de `tesoreria/liquidaciones/transferencia/buscar` lo arma `LiquidacionTransferenciaSpreadsheet`)
+- [x] `teso-liquidarrecaudotransferenciaexcel.php` (eliminado: el Excel de `tesoreria/liquidaciones/transferencia/buscar` lo arma `LiquidacionSpreadsheet`)
 - [x] `teso-notasBancariasExcel.php`
 - [x] `teso-pagonominaexcel.php`
 - [x] `teso-recaudoterceroexcel.php`
-- [x] `teso-recaudotransferenciaexcel.php` (eliminado: el Excel de `tesoreria/recaudos/transferencia/buscar` lo arma `RecaudoTransferenciaSpreadsheet`)
+- [x] `teso-recaudotransferenciaexcel.php` (eliminado: el Excel de `tesoreria/recaudos/transferencia/buscar` lo arma `RecaudoSpreadsheet`)
 - [x] `teso-recibodecajaexcel.php`
 - [x] `teso-reporegresoscsv.php`
 - [x] `teso-reportecodigoingresoxls.php`

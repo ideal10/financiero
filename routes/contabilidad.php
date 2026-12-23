@@ -30,7 +30,9 @@ use App\Http\Controllers\Contabilidad\Herramientas\NivelCuentasController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\AprobarNomina\AprobarNominaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\EgresoNomina\EgresoNominaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\MenuReflejarController;
+use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarLiquidacionIngresosInternosController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarLiquidacionTransferenciaController;
+use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarRecaudoIngresosInternosController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarRecaudoTransferenciaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarReciboCajaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarTrasladosBancariosController;
@@ -56,8 +58,6 @@ use App\Http\Controllers\Contabilidad\Reportes\LibroMayorController;
 use App\Http\Controllers\Contabilidad\Reportes\LibrosOficialesController;
 use App\Http\Controllers\Contabilidad\Reportes\MovimientosPeriodoController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
-use App\Http\Controllers\Tesoreria\Recaudos\LiquidacionesController;
-use App\Http\Controllers\Tesoreria\Recaudos\RecaudosController;
 use Illuminate\Support\Facades\Route;
 
 /* Recursos */
@@ -168,8 +168,12 @@ Route::any('contabilidad/herramientas/reflejar/aprobar-nomina/ver/{id?}', [Aprob
 Route::any('contabilidad/herramientas/reflejar/traslados-bancarios/ver/{id?}', [ReflejarTrasladosBancariosController::class, 'ver']);
 Route::any('contabilidad/herramientas/reflejar/recibo-caja/ver/{id?}', [ReflejarReciboCajaController::class, 'ver']);
 
-Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/buscar', [LiquidacionesController::class, 'buscarReflejar']);
-Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/ver/{id?}', [LiquidacionesController::class, 'verReflejar']);
+Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/buscar', [ReflejarLiquidacionIngresosInternosController::class, 'buscar']);
+Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/ver/{id?}', [ReflejarLiquidacionIngresosInternosController::class, 'ver']);
+Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/pdf/{id?}', [ReflejarLiquidacionIngresosInternosController::class, 'pdf']);
+Route::post('contabilidad/herramientas/liquidacion-ingresos-internos/busqueda', [ReflejarLiquidacionIngresosInternosController::class, 'getBusqueda']);
+Route::post('contabilidad/herramientas/liquidacion-ingresos-internos/datos', [ReflejarLiquidacionIngresosInternosController::class, 'getDatos']);
+Route::post('contabilidad/herramientas/liquidacion-ingresos-internos/reflejar', [ReflejarLiquidacionIngresosInternosController::class, 'reflejar']);
 
 Route::any('contabilidad/herramientas/liquidacion-transferencia/buscar', [ReflejarLiquidacionTransferenciaController::class, 'buscar']);
 Route::any('contabilidad/herramientas/liquidacion-transferencia/ver/{id?}', [ReflejarLiquidacionTransferenciaController::class, 'ver']);
@@ -178,8 +182,12 @@ Route::post('contabilidad/herramientas/liquidacion-transferencia/busqueda', [Ref
 Route::post('contabilidad/herramientas/liquidacion-transferencia/datos', [ReflejarLiquidacionTransferenciaController::class, 'getDatos']);
 Route::post('contabilidad/herramientas/liquidacion-transferencia/reflejar', [ReflejarLiquidacionTransferenciaController::class, 'reflejar']);
 
-Route::any('contabilidad/herramientas/comprobante-ingresos-internos/buscar', [RecaudosController::class, 'buscarReflejar']);
-Route::any('contabilidad/herramientas/comprobante-ingresos-internos/ver/{id?}', [RecaudosController::class, 'verReflejar']);
+Route::any('contabilidad/herramientas/comprobante-ingresos-internos/buscar', [ReflejarRecaudoIngresosInternosController::class, 'buscar']);
+Route::any('contabilidad/herramientas/comprobante-ingresos-internos/ver/{id?}', [ReflejarRecaudoIngresosInternosController::class, 'ver']);
+Route::any('contabilidad/herramientas/comprobante-ingresos-internos/pdf/{id?}', [ReflejarRecaudoIngresosInternosController::class, 'pdf']);
+Route::post('contabilidad/herramientas/comprobante-ingresos-internos/busqueda', [ReflejarRecaudoIngresosInternosController::class, 'getBusqueda']);
+Route::post('contabilidad/herramientas/comprobante-ingresos-internos/datos', [ReflejarRecaudoIngresosInternosController::class, 'getDatos']);
+Route::post('contabilidad/herramientas/comprobante-ingresos-internos/reflejar', [ReflejarRecaudoIngresosInternosController::class, 'reflejar']);
 
 Route::any('contabilidad/herramientas/comprobante-transferencia/buscar', [ReflejarRecaudoTransferenciaController::class, 'buscar']);
 Route::any('contabilidad/herramientas/comprobante-transferencia/ver/{id?}', [ReflejarRecaudoTransferenciaController::class, 'ver']);

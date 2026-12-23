@@ -47,10 +47,23 @@ final class IdentificacionPdfTest extends TestCase
         $this->assertGreaterThan(strlen($active->render()->Output('', 'S')), strlen($annulled->render()->Output('', 'S')));
     }
 
+    public function test_the_voucher_is_printed_in_the_same_page(): void
+    {
+        $entries = [
+            ['account' => '240', 'name' => 'RECAUDOS POR CLASIFICAR', 'detail' => 'Ingreso por Identificar', 'debit' => 2000.0, 'credit' => 0.0],
+            ['account' => '111005', 'name' => 'CUENTA CORRIENTE', 'detail' => 'Ingreso por Identificar', 'debit' => 0.0, 'credit' => 2000.0],
+        ];
+        $pdf = $this->pdf(2, entries: $entries)->render();
+
+        $this->assertSame(1, $pdf->getNumPages());
+        $this->assertGreaterThan(strlen($this->pdf(2)->render()->Output('', 'S')), strlen($pdf->Output('', 'S')));
+    }
+
     /**
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $entries
      * @param  list<string>  $watermarks
      */
-    private function pdf(int $lines, string $status = 'S', array $watermarks = []): IdentificacionPdf
+    private function pdf(int $lines, string $status = 'S', array $watermarks = [], array $entries = []): IdentificacionPdf
     {
         $detail = new IdentificacionDetail(
             '5',
@@ -67,6 +80,7 @@ final class IdentificacionPdfTest extends TestCase
             'CUENTA CORRIENTE AGRARIO',
             '111005',
             array_fill(0, $lines, ['code' => '99', 'name' => 'INGRESOS POR CLASIFICAR', 'value' => '1000']),
+            $entries,
         );
 
         return new IdentificacionPdf(new Issuer('Municipio', '1'), $detail, 'mil pesos M/CTE', null, 'jdoe', '10.0.0.1', $watermarks);

@@ -2,18 +2,25 @@
 
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
-use App\Http\Controllers\Controller;
-use DateTimeImmutable;
-use DateTimeZone;
-use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\LegacyNames;
-use Modules\Contabilidad\TerceroSearch;
-use Modules\Contabilidad\VigenciaUsuario;
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
-use Modules\Contabilidad\Comprobante\WriteGuard;
+use App\Audit\AuditContext;
 use App\Database;
+use App\Http\Controllers\Controller;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Tesoreria\IngresosInternos\IngresoFingerprint;
+use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
+use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaCatalog;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionManual;
+use Modules\Tesoreria\RecaudoPorClasificar\InvalidRecaudo;
 use Modules\Tesoreria\RecaudoPorClasificar\Recaudo;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoAnnulment;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoCatalog;
@@ -22,23 +29,18 @@ use Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoRepository;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoSearch;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoSpreadsheet;
-use Modules\Tesoreria\RecaudoPorClasificar\InvalidRecaudo;
-use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionManual;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Recaudo por clasificar: crear, buscar and ver. Replaces
- * teso-sinidentificar.php, teso-buscasinidentificar.php,
- * teso-editasinidentificar.php, teso-pdfsinidentificar.php,
- * teso-sinidentificarpdf.php and teso-ingresossinidentificarexcel.php; the
- * logic lives in Modules\Tesoreria\RecaudoPorClasificar, which reproduces the
- * legacy pages. This controller only reads the request and answers.
+ * Tesorería > Recaudo > Recaudo por clasificar: crear, buscar y ver (con
+ * Guardar, Anular, la identificación manual, el PDF y el Excel). La lógica está
+ * en Modules\Tesoreria\RecaudoPorClasificar; aquí solo se lee la petición y se
+ * responde.
  */
 class RecaudoPorClasificarController extends Controller
 {
-    /** The menu option the screen hangs from, which carries its permissions. */
+    /** La opción del menú, que da los permisos. */
     private const string OPTION = 'tesoreria/recaudos/por-clasificar/crear';
-
 
     private const string CREATE_URL = '/tesoreria/recaudos/por-clasificar/crear';
 
@@ -70,15 +72,10 @@ class RecaudoPorClasificarController extends Controller
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::SEARCH_URL],
+            'buscar' => ['mostrar' => checkPermiso('r', self::OPTION), 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
         ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = 'Crear';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, 'Tesoreria/Recaudos/RecaudoPorClasificar/crear', $data, true);
+        $this->render('crear', 'Crear', 1, $data);
     }
 
     public function buscar(): void
@@ -86,188 +83,199 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('r');
 
         $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = 'Buscar';
-        $data['tipo_pagina'] = 3;
-        $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, 'Tesoreria/Recaudos/RecaudoPorClasificar/buscar', $data, true);
+        $data['cuentas'] = $this->repository()->accounts();
+        $this->render('buscar', 'Buscar', 3, $data);
     }
 
     /**
-     * @param  string  $id  the collection number
+     * Guardar y Anular salen solo si está activo, sin identificar y con su
+     * fecha en un periodo que el usuario tenga abierto.
+     *
+     * @param  string  $id  el número del recaudo; vacío abre el último
      */
     public function ver(string $id = ''): void
     {
         $this->requirePermission('r');
 
-        $number = (int) $id;
+        $repository = $this->repository();
+        $number = $id !== '' ? (int) $id : $repository->latest();
+        $collection = $repository->find((string) $number);
+        $isOpen = $collection !== null && (new PeriodoCerrado(Database::mysqli()))->isOpenFor($this->userDocument(), $collection->date);
+        $canChange = $isOpen && $collection->canChange();
+        $canSave = $canChange && checkPermiso('u', self::OPTION);
         $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => $canSave, 'funcion' => 'save()'],
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'anular' => ['mostrar' => $canChange && checkPermiso('d', self::OPTION), 'funcion' => 'anular(objDocumento)'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?recibo={$number}"],
+            'pdf' => ['mostrar' => $collection !== null, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?documento={$number}"],
         ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = 'Ver';
-        $data['tipo_pagina'] = 2;
         $data['consecutivo'] = $number;
-        $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, 'Tesoreria/Recaudos/RecaudoPorClasificar/ver', $data, true);
+        $data['editable'] = $canSave;
+        $data['periodo_abierto'] = $isOpen;
+        $data['identifica'] = (bool) checkPermiso('w', self::OPTION);
+        $this->render('ver', 'Ver', 2, $data);
     }
 
     /**
-     * The new collection's number, the income of its lines, the cost
-     * centers, the user's lock date and fiscal year.
+     * POST recaudo, al editar: los ingresos que puede llevar (el primero, el de
+     * las líneas nuevas), con su rubro y la huella de su parametrización; los
+     * centros de costo, las cuentas bancarias y la vigencia del usuario.
      */
     public function getDatosIniciales(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
-        $connection = Database::mysqli();
-        $catalog = new RecaudoCatalog($connection);
-        $user = $this->userDocument();
+        $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'consecutivo' => $catalog->nextNumber(),
-            'ingreso' => $catalog->income(),
+            'ingresos' => $this->incomes($catalog->incomes($this->storedNumber())),
             'centros' => $catalog->costCenters(),
-            'fecha_bloqueo' => $catalog->lockDate($user),
-            'vigencia' => (new VigenciaUsuario($connection))->of($user),
-            'letras' => $this->inWords(0),
+            'cuentas' => $catalog->bankAccounts(),
+            'vigencia' => (new VigenciaUsuario(Database::mysqli()))->of($this->userDocument()),
         ]);
     }
 
     /**
-     * POST total: the amount in words, as the screen shows it under the lines.
-     */
-    public function getLetras(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'letras' => $this->inWords((float) $this->input('total'))]);
-    }
-
-    /**
-     * POST buscar: the third parties of the picker.
+     * POST keyword y person (1 jurídica, 2 natural, vacío todas): los terceros
+     * activos con esas palabras en el documento o el nombre.
      */
     public function getTerceros(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->input('keyword'), $this->input('person'))]);
     }
 
     /**
-     * POST documento: the name of the third party typed on the screen.
+     * POST lo que se lleva escrito (ver Recaudo::draft()) y, al editar, recaudo:
+     * el comprobante que quedaría, o por qué no se puede. No guarda nada.
      */
-    public function getTercero(): void
+    public function previsualizar(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
-        $name = (new LegacyNames(Database::mysqli()))->thirdParty($this->input('documento'));
-        if ($name === '') {
-            $this->respond(['status' => false, 'msg' => 'Tercero Incorrecto o no Existe']);
+        $connection = Database::mysqli();
+        $catalog = $this->catalog();
+        try {
+            $draft = Recaudo::draft($_POST, $catalog->incomes($this->storedNumber()), $catalog->bankAccount($this->input('cuenta')));
+        } catch (InvalidRecaudo $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'nombre' => $name]);
+        $voucherLines = [];
+        $error = '';
+        try {
+            $voucherLines = (new RecaudoRecorder($connection, $catalog))->voucherLines($draft);
+        } catch (InvalidRecaudo $e) {
+            $error = $e->getMessage();
+        }
+        $names = new LegacyNames($connection);
+
+        $this->respond([
+            'status' => true,
+            'letras' => $this->inWords((float) $draft->total()),
+            'periodo_abierto' => (new PeriodoCerrado($connection))->isOpenFor($this->userDocument(), $draft->date),
+            // Sin la cuenta bancaria solo se sabría la mitad del comprobante.
+            'comprobante' => $draft->bankAccount === '' ? [] : array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $voucherLines),
+            'error' => $error,
+        ]);
     }
 
     /**
-     * POST buscar: the bank accounts of the picker.
-     */
-    public function getCuentasBancarias(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'data' => $this->catalog()->bankAccounts($this->input('buscar'))]);
-    }
-
-    /**
-     * POST the collection (see Modules\Tesoreria\RecaudoPorClasificar\Recaudo).
+     * POST fecha, cuenta, concepto, tercero, cc y lineas (ver Recaudo).
      */
     public function guardar(): void
     {
         $this->requirePermission('w', json: true);
 
-        $connection = Database::mysqli();
-        $catalog = new RecaudoCatalog($connection);
         try {
-            $collection = Recaudo::fromInput($_POST, $catalog->income());
-            if (! $catalog->hasBankAccount($collection->bankAccount, $collection->bankAccountNumber, $collection->bankHolder)) {
-                throw new InvalidRecaudo(Recaudo::MISSING_DATA);
-            }
-            $number = (new RecaudoRecorder($connection, $catalog))->record(
-                $collection,
-                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
-                (string) ($_SESSION['usuario'] ?? ''),
-            );
+            $number = (new RecaudoRecorder(Database::mysqli(), $this->catalog()))->create($this->collection(null), $this->guard(), $this->audit(), (string) ($_SESSION['usuario'] ?? ''));
         } catch (InvalidRecaudo|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => 'Se ha almacenado el Ingreso por identificar con Exito', 'consecutivo' => $number]);
+        $this->respond(['status' => true, 'msg' => "El recaudo {$number} se guardó con éxito.", 'consecutivo' => $number]);
     }
 
     /**
-     * POST numero, concepto, fecha_inicial, fecha_final: the collections
-     * found, with whether the user may annul each.
+     * POST recaudo y lo mismo que guardar().
+     */
+    public function actualizar(): void
+    {
+        $this->requirePermission('u', json: true);
+        $number = $this->number();
+
+        try {
+            (new RecaudoRecorder(Database::mysqli(), $this->catalog()))->update($number, $this->collection($number), $this->guard(), $this->audit());
+        } catch (InvalidRecaudo|InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => "El recaudo {$number} se actualizó con éxito."]);
+    }
+
+    /**
+     * POST recaudo: lo anula con su comprobante.
+     */
+    public function anular(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        try {
+            (new RecaudoAnnulment(Database::mysqli()))->annul($this->number(), $this->guard(), $this->audit());
+        } catch (InvalidRecaudo|InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'El recaudo se anuló con éxito.']);
+    }
+
+    /**
+     * POST los filtros (ver RecaudoSearch::fromInput()): una página.
      */
     public function getBuscar(): void
     {
         $this->requirePermission('r', json: true);
 
-        $connection = Database::mysqli();
-        $annulment = new RecaudoAnnulment($connection);
-        $user = $this->userDocument();
-        $rows = array_map(
-            fn (array $row): array => [...$row, 'can_annul' => $annulment->canAnnul($row['status'], $row['date'], $user)],
-            $this->repository()->search(RecaudoSearch::fromInput($_POST)),
-        );
-
-        $this->respond(['status' => true, 'data' => $rows]);
+        $search = RecaudoSearch::fromInput($_POST);
+        $repository = $this->repository();
+        $found = $repository->search($search);
+        $this->respond([
+            'status' => true,
+            'data' => $found['rows'],
+            'total' => $found['total'],
+            'valor' => $found['amount'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($found['total'] / $search->perPage)),
+        ]);
     }
 
     /**
-     * POST recaudo: annuls an active collection.
-     */
-    public function anular(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $connection = Database::mysqli();
-        try {
-            (new RecaudoAnnulment($connection))->annul(
-                $this->input('recaudo'),
-                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
-            );
-        } catch (InvalidRecaudo|InvalidComprobanteWrite $e) {
-            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
-        }
-
-        $this->respond(['status' => true, 'msg' => 'Se anuló el recaudo con éxito.']);
-    }
-
-    /**
-     * POST numero, concepto, fecha_inicial, fecha_final: every collection
-     * the Buscar filters find, as an Excel file.
+     * POST los filtros de la última búsqueda: todos los encontrados, en Excel.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
-        $connection = Database::mysqli();
-        $search = RecaudoSearch::fromInput($_POST);
+        $search = RecaudoSearch::fromInput([...$_POST, 'por_pagina' => '']);
         $spreadsheet = (new RecaudoSpreadsheet(
-            Issuer::current($connection),
+            Issuer::current(Database::mysqli()),
             $search,
-            $this->repository()->search($search),
+            $this->repository()->search($search)['rows'],
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -280,7 +288,7 @@ class RecaudoPorClasificarController extends Controller
     }
 
     /**
-     * POST recaudo: the collection as Ver shows it.
+     * POST recaudo: el recaudo y sus vecinos, para Ver.
      */
     public function getDatos(): void
     {
@@ -295,21 +303,21 @@ class RecaudoPorClasificarController extends Controller
 
         $this->respond([
             'status' => true,
-            'recaudo' => $collection->toArray(),
+            'documento' => $collection->toArray(),
             'letras' => $this->inWords((float) $collection->total()),
             'vecinos' => $repository->neighbors($number),
         ]);
     }
 
     /**
-     * POST recaudo and comprobante: saves the manual identification.
+     * POST recaudo y comprobante: guarda la identificación manual.
      */
     public function guardarIdentificacion(): void
     {
         $this->requirePermission('w', json: true);
 
         try {
-            $message = (new IdentificacionManual(Database::mysqli()))->identify($this->input('recaudo'), $this->rawInput('comprobante'));
+            $message = (new IdentificacionManual(Database::mysqli()))->identify($this->input('recaudo'), $this->rawInput('comprobante'), $this->audit());
         } catch (InvalidRecaudo $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -346,16 +354,104 @@ class RecaudoPorClasificarController extends Controller
     }
 
     /**
-     * The legacy convertir() (conversor.php) followed by "PESOS M/CTE".
+     * convertir() (conversor.php) seguido de "PESOS M/CTE".
      */
     private function inWords(float $amount): string
     {
         return convertir($amount).' PESOS M/CTE';
     }
 
+    /**
+     * Lo enviado, con la cuenta bancaria y los ingresos que se pueden usar.
+     *
+     * @param  int|null  $number  el recaudo que se edita
+     *
+     * @throws InvalidRecaudo
+     */
+    private function collection(?int $number): Recaudo
+    {
+        $catalog = $this->catalog();
+
+        return Recaudo::fromInput($_POST, $catalog->incomes($number), $catalog->bankAccount($this->input('cuenta')));
+    }
+
+    /**
+     * Cada ingreso con el rubro que tenga parametrizado, que este recaudo no
+     * afecta, y la huella con que la pantalla sabe si cambió.
+     *
+     * @param  list<array{code: string, name: string}>  $incomes
+     * @return list<array{code: string, name: string, rubros: list<array{rubro: string, rubro_name: string}>, fingerprint: string}>
+     */
+    private function incomes(array $incomes): array
+    {
+        $connection = Database::connection();
+        $codes = array_column($incomes, 'code');
+        $parametrized = array_column((new RubroLiquidacion($connection))->incomes(array_values(array_filter(
+            (new LiquidacionTransferenciaCatalog($connection))->incomes(),
+            static fn (array $income): bool => in_array((string) $income['code'], $codes, true),
+        ))), null, 'code');
+
+        return (new IngresoFingerprint($connection))->incomes(array_map(static fn (array $income): array => $income + [
+            'rubros' => array_values(array_map(
+                static fn (array $source): array => ['rubro' => $source['rubro'], 'rubro_name' => $source['rubro_name']],
+                array_filter($parametrized[$income['code']]['sources'] ?? [], static fn (array $source): bool => $source['rubro'] !== ''),
+            )),
+        ], $incomes));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function render(string $view, string $pageName, int $pageType, array $data): void
+    {
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = $pageName;
+        $data['tipo_pagina'] = $pageType;
+        $data['vue'] = true;
+        $data['cargando'] = true;
+        $data['js'] = self::SCRIPT;
+        // Los enlaces para modificar los parámetros del ingreso.
+        $data['parametriza'] = (bool) ($_SESSION['opciones_permisos']['tesoreria/ingresos/menu']['w'] ?? false);
+        $this->view->getView($this, 'Tesoreria/Recaudos/RecaudoPorClasificar/'.$view, $data, true);
+    }
+
+    /**
+     * Quién actúa, desde dónde y cuándo, para la auditoría.
+     */
+    private function audit(): AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+
+        return new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
+    }
+
+    private function guard(): WriteGuard
+    {
+        return WriteGuard::forUser(new PeriodoCerrado(Database::mysqli()), $this->userDocument());
+    }
+
     private function userDocument(): string
     {
         return (string) ($_SESSION['cedulausu'] ?? '');
+    }
+
+    private function number(): int
+    {
+        return (int) $this->validate($_POST, ['recaudo' => 'required|integer|min:1'])['recaudo'];
+    }
+
+    /**
+     * El recaudo que se edita, o null al crear.
+     */
+    private function storedNumber(): ?int
+    {
+        return ctype_digit($this->input('recaudo')) ? (int) $this->input('recaudo') : null;
     }
 
     private function input(string $key): string
@@ -364,7 +460,7 @@ class RecaudoPorClasificarController extends Controller
     }
 
     /**
-     * A posted value as it came, for what the legacy screen saved untouched.
+     * Un valor como llegó, para lo que la página vieja guardaba sin tocar.
      */
     private function rawInput(string $key): string
     {
@@ -383,17 +479,9 @@ class RecaudoPorClasificarController extends Controller
         return new RecaudoRepository(Database::connection(), new LegacyNames($connection), new RecaudoCatalog($connection));
     }
 
-    /**
-     * The path the session's permissions for this screen are kept under.
-     */
-    private function option(): string
-    {
-        return self::OPTION;
-    }
-
     private function requirePermission(string $permission, bool $json = false): void
     {
-        if (checkPermiso($permission, $this->option())) {
+        if (checkPermiso($permission, self::OPTION)) {
             return;
         }
 

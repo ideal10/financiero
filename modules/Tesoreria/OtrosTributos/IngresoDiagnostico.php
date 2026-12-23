@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\OtrosTributos;
 
+use Modules\Tesoreria\Parametrizacion\Anomalia;
+
 /**
  * What is wrong with the parametrization of one income code, in the words
  * shown to the staff. An error makes the income post incompletely (a missing
@@ -15,13 +17,23 @@ final readonly class IngresoDiagnostico
     /**
      * @param  list<string>  $errors
      * @param  list<string>  $warnings
+     * @param  array<string, string>  $types  el tipo de cada mensaje, para agruparlos en Buscar
      */
     public function __construct(
         public string $code,
         public string $name,
         public array $errors = [],
         public array $warnings = [],
+        private array $types = [],
     ) {
+    }
+
+    /**
+     * @return list<Anomalia>
+     */
+    public function anomalias(): array
+    {
+        return Anomalia::lista($this->errors, $this->warnings, $this->types);
     }
 
     public function isBlocking(): bool

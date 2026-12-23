@@ -23,7 +23,7 @@ final readonly class DevolucionComisionSpreadsheet
     public const string TITLE = 'Devoluciones de comisión';
 
     /**
-     * @param  list<array{number: int, date: string, obligation: string, third_party: string, third_party_name: string, obligation_value: float, value: float, detail: string, status: string}>  $rows
+     * @param  list<array{number: int, date: string, obligation: string, third_party: string, third_party_name: string, bank_account_number: string, obligation_value: float, value: float, detail: string, status: string}>  $rows
      * @param  string  $generatedAt  when the file was made, as shown under the title
      */
     public function __construct(
@@ -43,6 +43,7 @@ final readonly class DevolucionComisionSpreadsheet
             ['title' => 'Obligación', 'width' => 12, 'type' => ListingSpreadsheet::NUMBER],
             ['title' => 'Documento', 'width' => 15, 'type' => ListingSpreadsheet::CODE],
             ['title' => 'Beneficiario', 'width' => 34, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Cuenta bancaria', 'width' => 20, 'type' => ListingSpreadsheet::CODE],
             ['title' => 'Valor obligación', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Valor devolución', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Detalle', 'width' => 46, 'type' => ListingSpreadsheet::TEXT],
@@ -65,6 +66,7 @@ final readonly class DevolucionComisionSpreadsheet
                 $refund['obligation'],
                 $refund['third_party'],
                 $refund['third_party_name'],
+                $refund['bank_account_number'],
                 $refund['obligation_value'],
                 $refund['value'],
                 $refund['detail'],
@@ -82,33 +84,15 @@ final readonly class DevolucionComisionSpreadsheet
         return (new ListingSpreadsheet(
             $this->issuer,
             self::TITLE,
-            $this->filterLabel(),
+            $this->search->label(),
             $columns,
             $rows,
             $this->generatedAt,
-            totals: ['label' => $counted === 1 ? 'TOTAL 1 DEVOLUCIÓN' : "TOTAL {$counted} DEVOLUCIONES", 'values' => [5 => $obligationTotal, 6 => $refundTotal]],
+            totals: ['label' => $counted === 1 ? 'TOTAL 1 DEVOLUCIÓN' : "TOTAL {$counted} DEVOLUCIONES", 'values' => [6 => $obligationTotal, 7 => $refundTotal]],
             notes: $notes,
             logoPath: $this->logoPath,
             sheetName: 'Devoluciones',
             subject: 'Tesorería',
         ))->build();
-    }
-
-    /**
-     * What the rows were searched by; a single date does not filter, so it is not shown.
-     */
-    public function filterLabel(): string
-    {
-        $parts = array_filter([
-            $this->search->text !== '' ? 'Buscar: '.$this->search->text : '',
-            $this->search->filtersByDate() ? 'Del '.self::displayDate($this->search->dateFrom).' al '.self::displayDate($this->search->dateTo) : '',
-        ]);
-
-        return $parts === [] ? 'Sin filtros' : implode('   ·   ', $parts);
-    }
-
-    private static function displayDate(string $date): string
-    {
-        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
     }
 }

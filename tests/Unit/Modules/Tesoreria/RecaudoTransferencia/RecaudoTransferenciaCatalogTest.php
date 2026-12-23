@@ -71,26 +71,4 @@ final class RecaudoTransferenciaCatalogTest extends TestCase
         $this->assertNull($catalog->collectedIn('999', false));
         $this->assertNull($catalog->collectedIn('898', true));
     }
-
-    public function test_a_budget_section_books_on_its_cost_center_or_on_01(): void
-    {
-        $this->transferDatabase();
-        $catalog = $this->catalog();
-
-        $this->assertSame('02', $catalog->costCenterOf('16'));
-        $this->assertSame('01', $catalog->costCenterOf('77'));
-        $this->assertSame('01', $catalog->costCenterOf(''));
-    }
-
-    public function test_it_gives_the_budget_lines_of_an_income_and_the_accounts_of_its_concept_in_force(): void
-    {
-        $this->transferDatabase();
-        $catalog = $this->catalog();
-
-        $this->assertSame(['1.1.02.01'], array_column($catalog->incomeLines('13'), 'cuentapres'));
-        // The latest version on or before the date: 4111 starts in 2027.
-        $this->assertSame(['4110'], array_column($catalog->conceptAccounts('102', '02', '2026-03-10'), 'cuenta'));
-        $this->assertSame(['4109'], array_column($catalog->conceptAccounts('102', '02', '2024-03-10'), 'cuenta'));
-        $this->assertSame([], $catalog->conceptAccounts('103', '02', '2026-03-10'));
-    }
 }

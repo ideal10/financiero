@@ -53,6 +53,36 @@ final class DevolucionComisionRecorderTest extends TestCase
         );
     }
 
+    public function test_the_audit_tells_what_was_saved(): void
+    {
+        $con = $this->refundDatabase();
+
+        $this->record($con, $this->refund());
+
+        $detail = $this->rows($con, 'SELECT detalle FROM auditoria')[0][0];
+        foreach (['900 - ANA PEREZ', '123-45 - BANCO AGRARIO', '250.50', 'Reintegro viaticos', '111005', '5101'] as $text) {
+            $this->assertStringContainsString($text, $detail);
+        }
+    }
+
+    public function test_a_value_above_a_million_keeps_its_pesos_and_cents(): void
+    {
+        $con = $this->refundDatabase();
+        $con->query('UPDATE tesoordenpago SET valorpagar = 2000000 WHERE id_orden = 10');
+
+        $this->record($con, $this->refund(value: '1234567.89'));
+
+        $this->assertSame([['1234567.89']], $this->rows($con, 'SELECT valor_devolucion FROM teso_devolucion_comision'));
+    }
+
+    public function test_an_obligation_without_a_debit_account_is_refused(): void
+    {
+        $con = $this->refundDatabase();
+        $con->query('DELETE FROM tesoordenpago_cuenta WHERE id_orden = 10');
+
+        $this->assertRefused($con, $this->refund(), DevolucionComisionRecorder::NO_ACCOUNT);
+    }
+
     public function test_the_obligation_value_is_to_pay_minus_withholdings(): void
     {
         $con = $this->refundDatabase();

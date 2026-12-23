@@ -69,6 +69,7 @@ final class TipoComprobanteCatalogTest extends TestCase
     public function test_the_transfer_liquidation_reflects_in_its_new_screen(): void
     {
         $this->assertSame('contabilidad/herramientas/liquidacion-transferencia/ver', TipoComprobanteCatalog::REFLECT_PAGES['28']);
+        $this->assertSame('contabilidad/herramientas/liquidacion-ingresos-internos/ver', TipoComprobanteCatalog::REFLECT_PAGES['26']);
     }
 
     private function connection(): Connection

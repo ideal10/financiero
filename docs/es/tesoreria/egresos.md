@@ -53,9 +53,10 @@ controlador usa la clave vieja).
 | Número: el mayor `id_egreso` más uno (201 y 401), tomado con bloqueo al guardar | legacy |
 | `tesoegresos.vigencia` y `pptorecibopagoppto.vigencia`: el año del egreso; `pptoretencionpago.vigencia`: el de la orden | legacy |
 | `pptorecibopagoppto`: una fila por línea de la orden (movimiento 201, de cualquier estado) | legacy |
-| `pptoretencionpago`: por cada retención de la orden que no es de terceros, una fila por línea de la retención con cuenta presupuestal: valor × porcentaje / 100 redondeado a pesos, `tipo` egreso, `medio_pago` CSF, `vigencia_gasto` 1 | legacy |
+| `pptoretencionpago`: por cada retención de la orden que no es de terceros, una fila por línea de la retención con cuenta presupuestal: su parte según el porcentaje, en pesos, sumando exactamente la retención (`Reparto`), `tipo` egreso, `medio_pago` CSF, `vigencia_gasto` 1 | legacy |
 | Comprobante 6 (solo con `conta_pago` 1): por rubro, débito del valor neto a la `cuenta_cred` de la orden y crédito al banco, caja o medio de pago; detalle "Pago …" / "Pago Banco …" con el nombre del rubro; centro de costo de la sección presupuestal; tercero el beneficiario | legacy (`EgresoAsiento`) |
-| Neto de un rubro: su valor menos su parte de cada retención de la orden (de cualquier estado): no IVA, porcentaje de cada línea redondeado a pesos; IVA, el valor completo proporcional, una vez por línea de la retención; una línea se salta si con la anterior pasa de 100%; con `redondeo_miles`, a miles | `generaRetenciones()` |
+| Neto de un rubro: su valor menos su parte de cada retención de la orden (de cualquier estado), con el mismo reparto con que la obligación las causó | corregido (`Reparto`) |
+| Una orden con una retención propia mal parametrizada (sin cuenta presupuestal o fuente, o que no suma 100 %) no se paga; el mensaje dice qué falta | nuevo |
 | Cheque: suma uno al consecutivo de la chequera y marca el cheque P, destino EGRESO | legacy |
 | La orden queda P; las retenciones de la orden, `pasa_ppto` S; `tesoegresos_cheque` con el número de cheque o transferencia | legacy |
 | Reversar (401): fecha ≥ la del egreso, descripción de más de 12 caracteres; egreso R, fila 401, borra sus `pptoretencionpago`, la orden vuelve a S, comprobante 2006 con las líneas invertidas. No libera el cheque ni borra `pptorecibopagoppto` | legacy |
@@ -119,9 +120,7 @@ la copia local (borradas después) y uno tenía el cruce corregido abajo. Rareza
 conservadas, cada una con su prueba (`EgresoAsientoTest`, `EgresoRecorderTest`,
 `EgresoCatalogTest`):
 
-- Cuentan las retenciones de la orden de cualquier estado; IVA una vez por línea
-  de la retención; el salto de la línea que con la anterior pasa de 100%.
-- El crédito a banco o caja se redondea a centavos; el de medio de pago no.
+- Cuentan las retenciones de la orden de cualquier estado.
 - `pptorecibopagoppto` incluye las líneas anuladas de la orden.
 - Las vigencias distintas de `pptorecibopagoppto` y `pptoretencionpago`.
 - El cheque propuesto es el primero en orden de texto ("10" antes que "9").
@@ -131,6 +130,14 @@ conservadas, cada una con su prueba (`EgresoAsientoTest`, `EgresoRecorderTest`,
 
 Errores corregidos a propósito, cada uno con su prueba:
 
+- **Reparto de las retenciones.** `generaRetenciones()` las volvía a calcular
+  por cada línea de su parametrización: una de IVA con varias líneas se restaba
+  varias veces, y los redondeos (a pesos, o a miles con `redondeo_miles`) dejaban
+  el comprobante distinto del valor pagado. Ahora cada retención se reparte entre
+  los rubros y suma exactamente su valor. Comprobado con los 2.553 egresos activos
+  de `financiero` desde 2025: 2.539 iguales; en los otros 14 el neto nuevo es el
+  `valorpago` guardado y el del comprobante no (11 por pesos o centavos, 2 con el
+  mismo total repartido distinto entre rubros y el 13384, por $14.520.000).
 - El servidor lee la orden, sus valores, cuentas y el banco (antes confiaba en
   el formulario) y todo va en una transacción con bloqueo del número.
 - La chequera y el cheque solo se tocan al pagar con cheque (antes también con

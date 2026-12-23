@@ -34,7 +34,9 @@ y anotar las retenciones que aplican.
    del grupo 55 de un rubro de inversión sin destino solo salen si son del
    sector del rubro.
 4. **Retenciones.** Al menos una, o marcar que no aplican. Su total no puede
-   superar el valor del RP.
+   superar el valor del RP. Una inactiva o mal parametrizada se rechaza con lo
+   que le falta, porque la obligación no la podría causar (ver
+   [retenciones pagos](../tesoreria/retenciones-pago.md)).
 
 Al guardar se crea el radicado en `ccpetdc` (con el consecutivo siguiente),
 un renglón por rubro en `ccpetdc_detalle` con la primera pareja de cuentas,
@@ -101,6 +103,8 @@ encabezado fijo con filtros y hoja horizontal a una página de ancho.
   (destino en cada rubro, cuentas débito y crédito, al menos una retención o
   "no aplican", total de retenciones) y también que el RP siga radicable.
   Antes Crear dependía de que la pantalla lo hubiera revisado.
+- El botón Editar de una retención abre esa retención. Antes enviaba el `id` en
+  vez del código y podía abrir otra.
 - La cabecera y los rubros que se guardan se leen del RP en la base, no de lo
   que manda la pantalla, que solo aporta el destino, las cuentas y las
   retenciones. Si los rubros del RP cambiaron desde la consulta, pide volver a

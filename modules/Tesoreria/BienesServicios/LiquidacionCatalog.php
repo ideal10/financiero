@@ -30,87 +30,73 @@ final class LiquidacionCatalog
     }
 
     /**
-     * The active incomes whose code or name has $term, in code order, as the
-     * picker listed them: whether each is parametrized and the accounting
-     * concept it gives the line.
+     * Los ingresos activos cuyo código o nombre tiene $term, por código.
      *
-     * The picker carried its parametrized flag and its accounting concept
-     * from one row to the next: an income of another kind, or of kind C with
-     * budget accounts but no source, kept the previous row's. That is kept,
-     * over the whole list (the picker showed ten rows a page).
+     * El selector legacy pasaba de una fila a la siguiente si estaba
+     * parametrizado y su concepto contable, así que un ingreso podía salir
+     * con los de otro: aquí cada uno lleva solo lo suyo.
      *
-     * @return list<array{code: string, name: string, type: string, taxed: string, vat_code: string, accounting_concept: string, parametrized: bool}>
+     * @return list<IngresoLiquidable>
      */
     public function incomes(string $term = ''): array
     {
-        $isParametrized = true;
-        $concept = '';
-        $incomes = [];
-        $rows = Query::select(
-            $this->connection,
-            "SELECT codigo, nombre, tipo, terceros, gravado, concepto_iva FROM tesoingresos_ventas
-              WHERE estado = 'S' AND CONCAT_WS(' ', nombre, codigo) LIKE ? ORDER BY codigo",
-            ['%'.$term.'%'],
-        );
-        foreach ($rows as $row) {
-            $code = (string) $row['codigo'];
-            if ((string) $row['terceros'] === '') {
-                if ($row['tipo'] === 'S') {
-                    $detail = Query::select(
-                        $this->connection,
-                        'SELECT cuentapres, concepto FROM tesoingresos_ventas_det
-                          WHERE codigo = ? AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ventas_det WHERE codigo = ?)',
-                        [$code, $code],
-                    )[0] ?? null;
-                    $concept = (string) ($detail['concepto'] ?? '');
-                    $isParametrized = ! ((string) ($detail['cuentapres'] ?? '') === '' && $this->firstSource($code) === '');
-                } elseif ($row['tipo'] === 'C') {
-                    $accounts = 0;
-                    foreach (Query::select($this->connection, 'SELECT cuentapres, concepto FROM tesoingresos_ventas_det WHERE codigo = ?', [$code]) as $detail) {
-                        $concept = (string) $detail['concepto'];
-                        if ((string) $detail['cuentapres'] !== '') {
-                            $accounts++;
-                        }
-                    }
-                    $source = $this->firstSource($code);
-                    if ($accounts > 0 && $source !== '') {
-                        $isParametrized = true;
-                    } elseif ($accounts === 0 && $source === '') {
-                        $isParametrized = false;
-                    }
-                }
-            } else {
-                $isParametrized = in_array($row['terceros'], ['N', 'D', 'M'], true);
-            }
-
-            $incomes[] = [
-                'code' => $code,
-                'name' => (string) $row['nombre'],
-                'type' => (string) $row['tipo'],
-                'taxed' => (string) $row['gravado'],
-                'vat_code' => (string) $row['concepto_iva'],
-                'accounting_concept' => $concept,
-                'parametrized' => $isParametrized,
-            ];
-        }
-
-        return $incomes;
+        return $this->saleIncomes("CONCAT_WS(' ', nombre, codigo) LIKE ?", '%'.$term.'%');
     }
 
     /**
-     * The active income with this code, as typing it on the screen found it.
-     *
-     * @return array{code: string, name: string, taxed: string}|null
+     * El ingreso activo con este código, o null.
      */
-    public function income(string $code): ?array
+    public function saleIncome(string $code): ?IngresoLiquidable
     {
-        $row = Query::select(
-            $this->connection,
-            "SELECT codigo, nombre, gravado FROM tesoingresos_ventas WHERE codigo = ? AND estado = 'S' ORDER BY codigo LIMIT 1",
-            [$code],
-        )[0] ?? null;
+        return $this->saleIncomes('codigo = ?', $code)[0] ?? null;
+    }
 
-        return $row === null ? null : ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre'], 'taxed' => (string) $row['gravado']];
+    /**
+     * El concepto contable es el del primer detalle de la última vigencia
+     * en uno simple y el del último detalle en los demás, como en la legacy.
+     * Está parametrizado: uno de terceros, si dice de quién; uno compuesto,
+     * con cuenta presupuestal y fuente; los demás, con alguna de las dos.
+     *
+     * @return list<IngresoLiquidable>
+     */
+    private function saleIncomes(string $where, string $binding): array
+    {
+        $incomes = [];
+        $rows = Query::select(
+            $this->connection,
+            "SELECT codigo, nombre, tipo, terceros, gravado, concepto_iva FROM tesoingresos_ventas WHERE estado = 'S' AND {$where} ORDER BY codigo",
+            [$binding],
+        );
+        foreach ($rows as $row) {
+            $code = (string) $row['codigo'];
+            $details = $row['tipo'] === 'S'
+                ? array_slice(Query::select(
+                    $this->connection,
+                    'SELECT cuentapres, concepto FROM tesoingresos_ventas_det
+                      WHERE codigo = ? AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ventas_det WHERE codigo = ?)',
+                    [$code, $code],
+                ), 0, 1)
+                : Query::select($this->connection, 'SELECT cuentapres, concepto FROM tesoingresos_ventas_det WHERE codigo = ?', [$code]);
+            $hasAccount = array_filter(array_column($details, 'cuentapres'), static fn (mixed $account): bool => (string) $account !== '') !== [];
+            $hasSource = $this->firstSource($code) !== '';
+            $thirdParties = (string) $row['terceros'];
+
+            $incomes[] = new IngresoLiquidable(
+                $code,
+                (string) $row['nombre'],
+                (string) $row['tipo'],
+                $row['gravado'] === 'S',
+                (string) $row['concepto_iva'],
+                $details === [] ? '' : (string) $details[array_key_last($details)]['concepto'],
+                match (true) {
+                    $thirdParties !== '' => in_array($thirdParties, ['N', 'D', 'M'], true),
+                    $row['tipo'] === 'C' => $hasAccount && $hasSource,
+                    default => $hasAccount || $hasSource,
+                },
+            );
+        }
+
+        return $incomes;
     }
 
     /**
@@ -124,7 +110,7 @@ final class LiquidacionCatalog
             fn (array $row): array => ['code' => (string) $row['fuente'], 'name' => (string) $row['nombre']],
             Query::select(
                 $this->connection,
-                "SELECT TF.fuente, FC.nombre FROM tesoingresos_ventas_fuentes AS TF
+                "SELECT DISTINCT TF.fuente, FC.nombre FROM tesoingresos_ventas_fuentes AS TF
                   INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente
                   WHERE TF.codigo = ? AND TF.estado = 'S' AND CONCAT_WS(' ', TF.fuente, FC.nombre) LIKE ?",
                 [$incomeCode, '%'.$term.'%'],
@@ -151,15 +137,15 @@ final class LiquidacionCatalog
 
     /**
      * The active withholdings for the Retenciones tab, with the percentage
-     * the screen proposes.
+     * the screen proposes and whether it is taken from the VAT.
      *
-     * @return list<array{id: string, code: string, name: string, percentage: string}>
+     * @return list<array{id: string, code: string, name: string, percentage: string, on_vat: bool}>
      */
     public function withholdings(): array
     {
         return array_map(
-            fn (array $row): array => ['id' => (string) $row['id'], 'code' => (string) $row['codigo'], 'name' => (string) $row['nombre'], 'percentage' => (string) $row['retencion']],
-            Query::select($this->connection, "SELECT id, codigo, nombre, retencion FROM tesoretenciones WHERE estado = 'S'"),
+            fn (array $row): array => ['id' => (string) $row['id'], 'code' => (string) $row['codigo'], 'name' => (string) $row['nombre'], 'percentage' => (string) $row['retencion'], 'on_vat' => (string) $row['iva'] === '1'],
+            Query::select($this->connection, "SELECT id, codigo, nombre, retencion, iva FROM tesoretenciones WHERE estado = 'S'"),
         );
     }
 

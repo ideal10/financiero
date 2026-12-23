@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\RetencionPago;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
+use App\Audit\AuditSnapshot;
 use App\Query;
 use mysqli;
 use Throwable;
@@ -17,7 +19,7 @@ use Throwable;
  * Kept on purpose, each with a test:
  * - a new withholding takes the highest numeric code plus one, type C
  *   (compound), participation N and destination '', and is refused when
- *   another one has the same name; Editar does not check it;
+ *   another one has the same name;
  * - saving deletes the stored lines, their budget lines and the sources
  *   (`tesoretenciones_det_fuentes`, which nothing reads) under the code and
  *   writes the lines again; no source is written (the screen never sent
@@ -31,7 +33,10 @@ use Throwable;
  * - each line's cod_presu is the highest numeric one plus one; the legacy
  *   model took a text maximum ("99" above "100"), so lines shared one;
  * - Editar keeps the state, the type and the participation; the legacy
- *   model re-activated the withholding and forced type C and participation N.
+ *   model re-activated the withholding and forced type C and participation N;
+ * - Editar también rechaza cambiar el nombre por el de otra retención;
+ * - no se activa una retención mal parametrizada;
+ * - la auditoría guarda qué se creó o qué cambió.
  */
 final class RetencionPagoRecorder
 {
@@ -41,6 +46,17 @@ final class RetencionPagoRecorder
     public const string NAME_TAKEN = 'El nombre ya existe, pruebe con uno diferente.';
 
     public const string NOT_FOUND = 'La retención no existe.';
+
+    private const array AUDIT_FIELDS = [
+        'nombre' => 'Nombre', 'retencion' => 'Valor de la retención', 'terceros' => 'De terceros',
+        'iva' => 'IVA', 'nomina' => 'Nómina', 'estado' => 'Estado',
+    ];
+
+    private const array AUDIT_LINES = [
+        'conceptocausa' => 'Concepto causación', 'conceptoingreso' => 'Concepto ingreso', 'conceptosgr' => 'Concepto SGR',
+        'cuentapres' => 'Cuenta presupuestal', 'cuenta_clasificadora' => 'Cuenta clasificadora', 'fuente' => 'Fuente',
+        'seccion' => 'Sección', 'destino' => 'Destino', 'porcentaje' => 'Porcentaje',
+    ];
 
     public function __construct(private readonly mysqli $connection)
     {
@@ -65,35 +81,49 @@ final class RetencionPagoRecorder
                 [$code, $withholding->name, (string) $withholding->value, self::flag($withholding->forThirdParties), self::flag($withholding->isVat), self::flag($withholding->isPayroll)],
             );
             $this->writeLines($code, $withholding->lines);
-            $this->log($audit, AuditAction::Create, $code);
+            $saved = $this->snapshot($code);
+            $this->log($audit, AuditAction::Create, $code, new AuditDetail(['Retención' => $code, ...$saved['fields']], array_values(self::AUDIT_LINES), $saved['lines']));
 
             return $code;
         });
     }
 
     /**
-     * @throws InvalidRetencionPago when the withholding does not exist
+     * @throws InvalidRetencionPago when the withholding does not exist or takes the name of another one
      */
     public function update(string $code, RetencionPago $withholding, AuditoriaRetencion $audit): void
     {
         $this->transaction(function () use ($code, $withholding, $audit): void {
-            if (Query::select($this->connection, 'SELECT id FROM tesoretenciones WHERE codigo = ? LIMIT 1', [$code]) === []) {
+            $stored = Query::select($this->connection, 'SELECT nombre FROM tesoretenciones WHERE codigo = ? LIMIT 1 FOR UPDATE', [$code]);
+            if ($stored === []) {
                 throw new InvalidRetencionPago(self::NOT_FOUND);
             }
+            if ((string) $stored[0]['nombre'] !== $withholding->name && Query::select($this->connection, 'SELECT id FROM tesoretenciones WHERE nombre = ? AND codigo <> ? LIMIT 1', [$withholding->name, $code]) !== []) {
+                throw new InvalidRetencionPago(self::NAME_TAKEN);
+            }
+            $before = $this->snapshot($code);
             Query::execute(
                 $this->connection,
                 "UPDATE tesoretenciones SET nombre = ?, retencion = ?, terceros = ?, iva = ?, nomina = ? WHERE codigo = ?",
                 [$withholding->name, (string) $withholding->value, self::flag($withholding->forThirdParties), self::flag($withholding->isVat), self::flag($withholding->isPayroll), $code],
             );
             $this->writeLines($code, $withholding->lines);
-            $this->log($audit, AuditAction::Edit, $code);
+            $after = $this->snapshot($code);
+            $this->log($audit, AuditAction::Edit, $code, AuditDetail::changes(
+                ['Retención' => $code.' - '.$withholding->name],
+                $before['fields'],
+                $after['fields'],
+                array_values(self::AUDIT_LINES),
+                $before['lines'],
+                $after['lines'],
+            ));
         });
     }
 
     /**
      * Activates (S) or deactivates (N) a withholding.
      *
-     * @throws InvalidRetencionPago when the state is not S or N, or no withholding has the code
+     * @throws InvalidRetencionPago when the state is not S or N, no withholding has the code, or it is badly parametrized and would be activated
      */
     public function setStatus(string $code, string $status, AuditoriaRetencion $audit): void
     {
@@ -102,11 +132,14 @@ final class RetencionPagoRecorder
         }
         $number = (string) (int) $code;
         $this->transaction(function () use ($number, $status, $audit): void {
-            if (Query::select($this->connection, 'SELECT id FROM tesoretenciones WHERE codigo + 0 = ? LIMIT 1', [$number]) === []) {
-                throw new InvalidRetencionPago(self::NOT_FOUND);
+            $code = (string) (Query::select($this->connection, 'SELECT codigo FROM tesoretenciones WHERE codigo + 0 = ? LIMIT 1', [$number])[0]['codigo'] ?? '');
+            $definition = RetencionDefiniciones::forMysqli($this->connection)->byCode($code) ?? throw new InvalidRetencionPago(self::NOT_FOUND);
+            if ($status === 'S') {
+                RetencionParametrizacionCheck::forMysqli($this->connection)->assertUsable([$definition]);
             }
+            $before = $this->snapshot($code);
             Query::execute($this->connection, 'UPDATE tesoretenciones SET estado = ? WHERE codigo + 0 = ?', [$status, $number]);
-            $this->log($audit, AuditAction::Edit, $number);
+            $this->log($audit, AuditAction::Edit, $number, AuditDetail::changes(['Retención' => $definition->label()], $before['fields'], $this->snapshot($code)['fields']));
         });
     }
 
@@ -136,10 +169,43 @@ final class RetencionPagoRecorder
     }
 
     /**
+     * La retención como está guardada, para el detalle de la auditoría.
+     *
+     * @return array{fields: array<string, string>, lines: list<list<string>>}
+     */
+    private function snapshot(string $code): array
+    {
+        $row = Query::select($this->connection, 'SELECT nombre, retencion, terceros, iva, nomina, estado FROM tesoretenciones WHERE codigo = ? LIMIT 1', [$code])[0] ?? null;
+        if ($row !== null) {
+            foreach (['terceros', 'iva', 'nomina'] as $flag) {
+                $row[$flag] = ['1' => 'Sí', '0' => 'No'][(string) $row[$flag]] ?? 'Sin definir';
+            }
+            $row['estado'] = $row['estado'] === 'S' ? 'Activo' : 'Inactivo';
+        }
+        $lines = array_map(static function (array $line): array {
+            foreach (['conceptocausa', 'conceptoingreso', 'conceptosgr'] as $concept) {
+                $line[$concept] = (string) $line[$concept] === RetencionPagoLinea::NO_CONCEPT ? '' : $line[$concept];
+            }
+            $line['destino'] = RetencionPagoLinea::destinationLabel((string) $line['destino']);
+
+            return $line;
+        }, Query::select(
+            $this->connection,
+            'SELECT d.conceptocausa, d.conceptoingreso, d.conceptosgr, p.cuentapres, p.cuenta_clasificadora, p.fuente, p.seccion, d.destino, d.porcentaje
+               FROM tesoretenciones_det d
+               LEFT JOIN tesoretenciones_det_presu p ON p.codigo = d.codigo AND p.cod_presu = d.cod_presu AND p.id_retencion = d.id
+              WHERE d.codigo = ? ORDER BY d.id',
+            [$code],
+        ));
+
+        return ['fields' => AuditSnapshot::fields($row, self::AUDIT_FIELDS), 'lines' => AuditSnapshot::lines($lines, self::AUDIT_LINES)];
+    }
+
+    /**
      * The entry in `teso_auditoria` ("Crear" or "Editar") and, when the
      * request came from a menu option, in `auditoria`.
      */
-    private function log(AuditoriaRetencion $audit, AuditAction $action, string $code): void
+    private function log(AuditoriaRetencion $audit, AuditAction $action, string $code, AuditDetail $detail): void
     {
         $context = $audit->context;
         Query::execute(
@@ -152,8 +218,8 @@ final class RetencionPagoRecorder
         }
         Query::execute(
             $this->connection,
-            "INSERT INTO auditoria (modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo, detalle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')",
-            [(string) $context->moduleId, (string) $context->optionId, (string) $context->userId, $action->value, $context->ipAddress, ucfirst(strtolower($audit->optionName)), $context->recordedAt, $code],
+            "INSERT INTO auditoria (modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo, detalle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [(string) $context->moduleId, (string) $context->optionId, (string) $context->userId, $action->value, $context->ipAddress, ucfirst(strtolower($audit->optionName)), $context->recordedAt, $code, $detail->toJson()],
         );
     }
 

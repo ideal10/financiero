@@ -36,24 +36,34 @@ final class RecaudoSgrRecorderTest extends TestCase
         $this->assertSame(['Ingreso|1|FONPET|1,000.00', 'Retención||01 - TURISMO|300.00'], $detail['detalle']['contenido']);
     }
 
-    public function test_the_voucher_has_four_lines_per_discount_on_the_first_detail_rows_earliest_accounts(): void
+    public function test_the_voucher_has_four_lines_per_discount_on_the_accounts_in_force(): void
     {
         $con = $this->sgrDatabase();
 
-        // Withholding 13 is offered for M by its second detail row, but its
-        // accounts come from the first (concepts 01 and 11); RE 01 is 2401,
-        // the earliest start before the date, not the latest 2402.
-        $this->recorder($con)->create($this->newCollection(['destino' => 'M', 'retenciones' => json_encode([['retencion' => '13', 'valor' => '1000']])]), '2026', $this->guard($con), $this->audit());
+        // RE 01 is 2402, in force since 2025, and not the older 2401 of another cost center.
+        $this->recorder($con)->create($this->newCollection(), '2026', $this->guard($con), $this->audit());
 
         $this->assertSame(
             [
-                ['111005', '892', '01', 'Descuento . 01 - TURISMO', '1000', '0'],
-                ['2401', '892', '01', 'Descuento . 01 - TURISMO', '0', '1000'],
-                ['1904', '892', '01', 'Descuento . 01 - TURISMO', '1000', '0'],
-                ['190404001', '892', '01', 'Descuento . 01 - TURISMO', '0', '1000'],
+                ['111005', '892', '01', 'Descuento . 01 - TURISMO', '300', '0'],
+                ['2402', '892', '01', 'Descuento . 01 - TURISMO', '0', '300'],
+                ['1904', '892', '01', 'Descuento . 01 - TURISMO', '300', '0'],
+                ['190404001', '892', '01', 'Descuento . 01 - TURISMO', '0', '300'],
             ],
             $this->rows($con, 'SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito FROM comprobante_det ORDER BY id_det'),
         );
+    }
+
+    public function test_a_discount_is_shared_among_the_destinations_lines_by_their_percentages(): void
+    {
+        $con = $this->sgrDatabase();
+        $con->query("UPDATE tesoretenciones_det SET porcentaje = 90 WHERE codigo = '01' AND destino = 'D'");
+        $con->query("INSERT INTO tesoretenciones_det (codigo, conceptocausa, conceptosgr, porcentaje, destino) VALUES ('01', '01', '13', 10, 'D')");
+
+        $this->recorder($con)->create($this->newCollection(['retenciones' => json_encode([['retencion' => '13', 'valor' => '305']])]), '2026', $this->guard($con), $this->audit());
+
+        $this->assertSame([['1904', '275'], ['1905', '30']], $this->rows($con, "SELECT cuenta, valdebito FROM comprobante_det WHERE cuenta IN ('1904', '1905') ORDER BY id_det"));
+        $this->assertSame([['610', '610']], $this->rows($con, 'SELECT total_debito, total_credito FROM comprobante_cab'));
     }
 
     public function test_the_source_credited_is_the_last_lines(): void
@@ -122,7 +132,7 @@ final class RecaudoSgrRecorderTest extends TestCase
             [['ingresos' => json_encode([['fuente' => '3', 'valor' => '1000']])], sprintf(RecaudoSgrRecorder::SOURCE_NOT_FOUND, '3')],
             [['retenciones' => json_encode([['retencion' => '20', 'valor' => '300']])], sprintf(RecaudoSgrRecorder::WITHHOLDING_NOT_FOUND, '20')],
             [['retenciones' => json_encode([['retencion' => '21', 'valor' => '300']])], sprintf(RecaudoSgrRecorder::WITHHOLDING_NOT_FOUND, '21')],
-            [['destino' => 'M', 'retenciones' => json_encode([['retencion' => '20', 'valor' => '1000']])], sprintf(RecaudoSgrRecorder::NO_ACCOUNT, '03 - ADULTO MAYOR', 'RE')],
+            [['destino' => 'M', 'retenciones' => json_encode([['retencion' => '20', 'valor' => '1000']])], 'La retención 03 - ADULTO MAYOR no se puede contabilizar: el concepto de causación 03 no tiene cuenta contable vigente al 10/03/2026 en el centro de costo 01. Corríjalo en Contabilidad (conceptos contables) o en Tesorería › Recursos › Retenciones Pagos.'],
         ] as [$input, $message]) {
             $this->assertRefused($con, $this->newCollection($input), $message);
         }

@@ -1,70 +1,60 @@
-<?php headerAdmin($data); ?>
-    <div class="d-flex flex-wrap">
-        <div class="form-control">
-            <label class="form-label">Buscar:</label>
-            <input type="search" v-model="objBuscar.texto" placeholder="Consecutivo, obligación o documento del beneficiario" @keyup.enter="getBusqueda(1)">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha inicial:</label>
-            <input type="date" v-model="objBuscar.fecha_inicial">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha final:</label>
-            <input type="date" v-model="objBuscar.fecha_final">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Por página:</label>
-            <select v-model="strPorPagina" @change="getBusqueda(1)">
-                <option v-for="tamano in [25, 50, 100, 250, 500, 1000]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
-                <option value="">Todo</option>
-            </select>
-        </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" @click="getBusqueda(1)" class="btn btn-primary">Buscar</button>
-        </div>
-    </div>
-    <h2 class="titulos m-0">Devoluciones encontradas: {{ intTotal }}</h2>
+<?php
+/**
+ * Devolución de comisión > Buscar. Datos y métodos:
+ * assets/js/utils/buscador.js y assets/js/Tesoreria/Pagos/devolucion_comision.js.
+ *
+ * @var array<string, mixed> $data  cuentas: las bancarias del filtro
+ */
+use Modules\Tesoreria\DevolucionComision\DevolucionComisionDetail;
+
+headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
+$busqueda = [
+    'numero' => 'N.º de devolución',
+    'texto' => ['Beneficiario o detalle', 'Documento, nombre o detalle'],
+    'valor' => 'Valor devolución',
+    'todos' => 'Todas',
+    'estados' => DevolucionComisionDetail::STATUSES,
+    'filtros' => [
+        ['campo' => 'obligacion', 'nombre' => 'N.º de obligación'],
+        ['campo' => 'cuenta', 'nombre' => 'Cuenta bancaria', 'opciones' => $data['cuentas']],
+    ],
+];
+?>
+    <p class="nota-ayuda">Abra una devolución con doble clic en la fila. El número busca solo esa devolución, sin los demás filtros; el texto y la obligación buscan en todas las fechas. El Excel lleva todas las páginas de la última búsqueda.</p>
+<?php require dirname(__DIR__, 3).'/Templates/Buscar/filtros.php'; ?>
+    <h2 class="titulos m-0 mt-2">Devoluciones <span class="panel-formulario__contador">{{ intTotal }}</span> · Activas: ${{ $formatNumber(objEstados.S?.amount ?? 0) }} · Anuladas: ${{ $formatNumber(objEstados.N?.amount ?? 0) }}</h2>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th class="text-nowrap">Consecutivo</th>
-                    <th>Fecha</th>
-                    <th class="text-nowrap">Obligación</th>
+                    <th style="width: 1%">Número</th>
+                    <th style="width: 1%">Fecha</th>
+                    <th style="width: 1%">Obligación</th>
                     <th>Beneficiario</th>
-                    <th class="text-nowrap">Valor obligación</th>
-                    <th class="text-nowrap">Valor devolución</th>
                     <th>Detalle</th>
-                    <th>Estado</th>
-                    <th>Anular</th>
+                    <th style="width: 1%">Cuenta bancaria</th>
+                    <th style="width: 1%">Valor obligación</th>
+                    <th style="width: 1%">Valor devolución</th>
+                    <th style="width: 1%">Estado</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(data, index) in arrData" :key="index" class="cursor-pointer" @dblclick="verDevolucion(data.number)" title="Doble clic para ver la devolución">
+                <tr v-for="data in arrData" :key="data.number" class="cursor-pointer" :class="{ 'fw-bold': String(data.number) === strMarcado }" title="Doble clic para abrir la devolución" @dblclick="abrir(data.number)">
                     <td class="text-center">{{ data.number }}</td>
                     <td class="text-center text-nowrap">{{ fechaCorta(data.date) }}</td>
                     <td class="text-center">{{ data.obligation }}</td>
-                    <td>{{ data.third_party }} - {{ data.third_party_name }}</td>
+                    <td>{{ data.third_party }}<div class="celda-secundaria">{{ data.third_party_name }}</div></td>
+                    <td>{{ data.detail }}</td>
+                    <td class="text-center">{{ data.bank_account_number }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.obligation_value) }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
-                    <td>{{ data.detail }}</td>
-                    <td class="text-center"><span class="badge" :class="estado(data.status).clase">{{ estado(data.status).texto }}</span></td>
-                    <td class="text-center">
-                        <button v-if="data.can_annul" type="button" class="btn btn-sm btn-danger" title="Anular" @click.stop="anular(data)">Anular</button>
-                    </td>
+                    <td class="text-center"><span class="badge" :class="claseEstado(data.status)">{{ nombreEstado(data.status) }}</span></td>
+                </tr>
+                <tr v-if="!arrData.length">
+                    <td colspan="9" class="text-center">{{ isLoading || !isBuscado ? 'Buscando…' : textoSinResultados }}</td>
                 </tr>
             </tbody>
         </table>
-        <p v-if="isBuscado && !isLoading && arrData.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
     </div>
-    <div v-if="arrData.length > 0 && intPaginas > 1" class="list-pagination-container">
-        <p>Página {{ intPagina }} de {{ intPaginas }}</p>
-        <ul class="list-pagination">
-            <li v-show="intPagina > 1" @click="getBusqueda(1)">&lt;&lt;</li>
-            <li v-show="intPagina > 1" @click="getBusqueda(intPagina - 1)">&lt;</li>
-            <li v-for="pagina in botonesPagina" :key="pagina" :class="intPagina == pagina ? 'active' : ''" @click="getBusqueda(pagina)">{{ pagina }}</li>
-            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPagina + 1)">&gt;</li>
-            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPaginas)">&gt;&gt;</li>
-        </ul>
-    </div>
+<?php require dirname(__DIR__, 3).'/Templates/Buscar/paginacion.php'; ?>
 <?php footerAdmin($data); ?>

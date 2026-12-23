@@ -35,27 +35,39 @@ final readonly class RetencionPagoLinea
     /**
      * @param  array<string, mixed>  $input  causacion, ingreso, sgr, porcentaje, destino, cuenta, clasificadora, fuente, seccion
      *
-     * @throws InvalidRetencionPago when the share is not a number from 0 to 100
+     * @param  bool  $forThirdParties  una de terceros solo lleva el concepto de ingreso: no guarda causación, SGR ni datos de presupuesto
+     * @param  bool  $usesSgr  si la entidad es de regalías; las demás no guardan el concepto SGR
+     *
+     * @throws InvalidRetencionPago si falta un dato obligatorio o el porcentaje no es mayor que 0 y hasta 100
      */
-    public static function fromInput(array $input): self
+    public static function fromInput(array $input, bool $forThirdParties = false, bool $usesSgr = true): self
     {
         $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
         $percentage = $text('porcentaje');
-        if (! is_numeric($percentage) || (float) $percentage < 0 || (float) $percentage > 100) {
-            throw new InvalidRetencionPago('La división de la retención no puede ser mayor a 100 ni menor a 0.');
+        if (! is_numeric($percentage) || (float) $percentage <= 0 || (float) $percentage > 100) {
+            throw new InvalidRetencionPago('el porcentaje debe ser mayor que 0 y hasta 100.');
         }
+        $required = $forThirdParties
+            ? ['ingreso' => 'el concepto de ingreso']
+            : ['ingreso' => 'el concepto de ingreso', 'causacion' => 'el concepto de causación', 'cuenta' => 'la cuenta presupuestal', 'fuente' => 'la fuente'];
+        foreach ($required as $key => $label) {
+            if ($text($key) === '') {
+                throw new InvalidRetencionPago("falta {$label}.");
+            }
+        }
+        $own = static fn (string $key): string => $forThirdParties ? '' : $text($key);
         $destination = $text('destino');
 
         return new self(
-            $text('causacion'),
+            $own('causacion'),
             $text('ingreso'),
-            $text('sgr'),
+            $usesSgr ? $own('sgr') : '',
             (float) $percentage,
             array_key_exists($destination, self::DESTINATIONS) ? $destination : '',
-            $text('cuenta'),
-            $text('clasificadora'),
-            $text('fuente'),
-            $text('seccion'),
+            $own('cuenta'),
+            $own('clasificadora'),
+            $own('fuente'),
+            $own('seccion'),
         );
     }
 

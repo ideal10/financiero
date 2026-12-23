@@ -10,7 +10,7 @@ use mysqli;
 /**
  * What the Recaudo por clasificar screen (teso-sinidentificar.php) looks
  * up: the next number, the income every line takes, the active cost
- * centers, the user's lock date and the bank accounts of its picker
+ * centers and the bank accounts of its picker
  * (cuentasbancarias-ventana02.php, all account types).
  */
 final class RecaudoCatalog
@@ -20,22 +20,39 @@ final class RecaudoCatalog
     }
 
     /**
-     * The number the next collection takes, as selconsecutivo() gave it:
-     * the largest `id_recaudo` of any movement plus one.
+     * El número del recaudo que se está guardando: el mayor `id_recaudo` de
+     * cualquier movimiento más uno, como selconsecutivo(). Bloquea la tabla
+     * hasta el final de la transacción, para que dos personas que guardan a la
+     * vez no tomen el mismo.
      */
     public function nextNumber(): int
     {
-        $rows = Query::select($this->connection, 'SELECT MAX(CONVERT(id_recaudo, SIGNED INTEGER)) AS number FROM tesosinidentificar');
+        $rows = Query::select($this->connection, 'SELECT MAX(CONVERT(id_recaudo, SIGNED INTEGER)) AS number FROM tesosinidentificar FOR UPDATE');
 
         return (int) ($rows[0]['number'] ?? 0) + 1;
     }
 
     /**
-     * Whether a collection (of any movement) already has this number.
+     * Bloquea hasta el final de la transacción un recaudo que se va a cambiar.
+     *
+     * @return array{date: string} lo guardado
+     *
+     * @throws InvalidRecaudo si no existe, no está activo o ya se identificó
      */
-    public function exists(int $number): bool
+    public function lockPending(int $number, string $notActive): array
     {
-        return (int) (Query::select($this->connection, 'SELECT COUNT(*) AS total FROM tesosinidentificar WHERE id_recaudo = ?', [$number])[0]['total'] ?? 0) > 0;
+        $row = Query::select($this->connection, "SELECT fecha, estado FROM tesosinidentificar WHERE id_recaudo = ? AND tipo_mov = '201' LIMIT 1 FOR UPDATE", [$number])[0]
+            ?? throw new InvalidRecaudo("El recaudo {$number} no existe.");
+        if ($row['estado'] !== 'S') {
+            throw new InvalidRecaudo($notActive);
+        }
+        // Hay recaudos viejos que siguen activos aunque ya se identificaron.
+        $identification = Query::select($this->connection, "SELECT id FROM tesoidentificar WHERE idcomp = ? AND tipo_mov = '201' AND estado IN ('S', 'P') LIMIT 1", [$number])[0]['id'] ?? null;
+        if ($identification !== null) {
+            throw new InvalidRecaudo("El recaudo {$number} ya se identificó con el ingreso {$identification}: anule primero ese ingreso.");
+        }
+
+        return ['date' => (string) $row['fecha']];
     }
 
     /**
@@ -57,6 +74,27 @@ final class RecaudoCatalog
     }
 
     /**
+     * Los ingresos que puede llevar un recaudo, el primero para las líneas
+     * nuevas: el de los recaudos por clasificar y, al editar, los que ya tenía
+     * (la entidad pudo cambiar el suyo después).
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function incomes(?int $number = null): array
+    {
+        $current = $this->income();
+        $incomes = $current === null ? [] : [$current];
+        $stored = $number === null ? [] : Query::select($this->connection, "SELECT DISTINCT ingreso FROM tesosinidentificar_det WHERE id_recaudo = ? AND tipo_mov = '201'", [$number]);
+        foreach ($stored as $row) {
+            if ((string) $row['ingreso'] !== ($current['code'] ?? null)) {
+                $incomes[] = ['code' => (string) $row['ingreso'], 'name' => $this->incomeName((string) $row['ingreso'])];
+            }
+        }
+
+        return $incomes;
+    }
+
+    /**
      * The name of an active income, as buscaingresoPorIdentificar() gave it
      * (blank when there is none).
      */
@@ -74,19 +112,6 @@ final class RecaudoCatalog
             fn (array $row): array => ['code' => (string) $row['id_cc'], 'name' => (string) $row['nombre']],
             Query::select($this->connection, "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'"),
         );
-    }
-
-    /**
-     * The date before which the user may not change documents (Y-m-d), blank
-     * when the administrator gave them none, as the screen read it.
-     */
-    public function lockDate(string $user): string
-    {
-        return (string) (Query::select(
-            $this->connection,
-            "SELECT T2.valor_final FROM usuarios AS T1, dominios AS T2 WHERE T1.cc_usu = ? AND T2.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND T2.valor_inicial = T1.cc_usu",
-            [$user],
-        )[0]['valor_final'] ?? '');
     }
 
     /**
@@ -119,17 +144,20 @@ final class RecaudoCatalog
     }
 
     /**
-     * Whether the picker lists an account with this accounting account,
-     * number at the bank and holder.
+     * La cuenta bancaria activa de esa cuenta contable, o null si no la ofrece
+     * el buscador.
+     *
+     * @return array{holder: string, account: string, number: string}|null
      */
-    public function hasBankAccount(string $account, string $number, string $holder): bool
+    public function bankAccount(string $account): ?array
     {
-        return Query::select(
+        $row = Query::select(
             $this->connection,
-            "SELECT TB2.cuenta FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3
-              WHERE TB2.tercero = TB1.cedulanit AND TB2.estado = 'S' AND TB3.cuenta = TB2.cuenta
-                AND TB2.cuenta = ? AND TB2.ncuentaban = ? AND TB1.cedulanit = ? LIMIT 1",
-            [$account, $number, $holder],
-        ) !== [];
+            "SELECT TB1.cedulanit, TB2.cuenta, TB2.ncuentaban FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3
+              WHERE TB2.tercero = TB1.cedulanit AND TB2.estado = 'S' AND TB3.cuenta = TB2.cuenta AND TB2.cuenta = ? LIMIT 1",
+            [$account],
+        )[0] ?? null;
+
+        return $row === null ? null : ['holder' => (string) $row['cedulanit'], 'account' => (string) $row['cuenta'], 'number' => (string) $row['ncuentaban']];
     }
 }

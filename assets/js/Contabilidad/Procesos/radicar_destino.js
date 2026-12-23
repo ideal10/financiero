@@ -556,9 +556,9 @@ const app = ({
         },
 
         editarRetencion(item) {
-            const idTeso = item ? (item.idretencion || item.id) : null;
-            if (idTeso) {
-                window.open(base_url + "/tesoreria/recursos/retenciones-pagos/editar/" + idTeso, "_blank");
+            // La pantalla abre por el código, que no es el id de la retención.
+            if (item?.codigo) {
+                window.open(base_url + "/tesoreria/recursos/retenciones-pagos/editar/" + encodeURIComponent(item.codigo), "_blank");
             }
         },
 

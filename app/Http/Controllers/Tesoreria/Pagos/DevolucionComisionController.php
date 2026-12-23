@@ -93,6 +93,7 @@ class DevolucionComisionController extends Controller
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
+        $data['cuentas'] = $this->repository()->accounts();
         $this->render('buscar', 'Buscar', 3, $data);
     }
 
@@ -109,26 +110,58 @@ class DevolucionComisionController extends Controller
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
+            // Sale cuando la devolución cargada se puede anular, y se quita al anularla.
+            'anular' => ['mostrar' => (bool) checkPermiso('w', $this->option()), 'evento' => 'v-if="objDocumento && objDocumento.can_annul" @click', 'funcion' => 'anular(objDocumento)'],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?documento={$number}"],
         ];
         $data['consecutivo'] = $number;
         $this->render('ver', 'Ver', 2, $data);
     }
 
     /**
-     * The obligations a refund may be made against and the active bank accounts.
+     * The active bank accounts.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('w', json: true);
 
-        $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'obligaciones' => array_map(fn (ObligacionDisponible $obligation): array => $obligation->toArray(), $catalog->obligations()),
-            'cuentas' => array_map(fn (CuentaBancaria $account): array => $account->toArray(), $catalog->bankAccounts()),
+            'cuentas' => array_map(fn (CuentaBancaria $account): array => $account->toArray(), $this->catalog()->bankAccounts()),
         ]);
+    }
+
+    /**
+     * POST buscar: the obligations a refund may be made against, for the picker.
+     */
+    public function getObligaciones(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $this->respond([
+            'status' => true,
+            'data' => array_map(
+                fn (ObligacionDisponible $obligation): array => $obligation->toArray(),
+                $this->catalog()->obligations(is_scalar($_POST['buscar'] ?? null) ? trim((string) $_POST['buscar']) : ''),
+            ),
+        ]);
+    }
+
+    /**
+     * POST obligacion: the obligation typed, if a refund may still be made against it.
+     */
+    public function getObligacion(): void
+    {
+        $this->requirePermission('w', json: true);
+        $input = $this->validate($_POST, ['obligacion' => 'required|integer|min:1']);
+
+        $obligation = $this->catalog()->obligation((string) $input['obligacion']);
+        if ($obligation === null) {
+            $this->respond(['status' => false, 'msg' => DevolucionComisionRecorder::NOT_AVAILABLE]);
+        }
+
+        $this->respond(['status' => true, 'obligacion' => $obligation->toArray()]);
     }
 
     /**
@@ -159,7 +192,7 @@ class DevolucionComisionController extends Controller
 
     /**
      * POST the filters (see DevolucionComisionSearch::fromInput()): one page
-     * of refunds, with whether the user may annul each.
+     * of refunds.
      */
     public function getBusqueda(): void
     {
@@ -167,17 +200,13 @@ class DevolucionComisionController extends Controller
 
         $search = DevolucionComisionSearch::fromInput($_POST);
         $result = $this->repository()->search($search);
-        $annulment = new DevolucionComisionAnnulment(Database::mysqli());
-        $canWrite = (bool) checkPermiso('w', $this->option());
-        $user = $this->userDocument();
 
         $this->respond([
             'status' => true,
-            'data' => array_map(
-                fn (array $row): array => [...$row, 'can_annul' => $canWrite && $annulment->canAnnul($row['status'], $row['date'], $user)],
-                $result['rows'],
-            ),
+            'data' => $result['rows'],
             'total' => $result['total'],
+            'valor' => $result['amount'],
+            'estados' => $this->repository()->statusTotals($search),
             'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
         ]);
     }
@@ -244,7 +273,13 @@ class DevolucionComisionController extends Controller
             $this->respond(['status' => false, 'msg' => "La devolución de comisión {$number} no existe.", 'vecinos' => $repository->neighbors($number)]);
         }
 
-        $this->respond(['status' => true, 'devolucion' => $refund->toArray(), 'vecinos' => $repository->neighbors($number)]);
+        $canAnnul = checkPermiso('w', $this->option()) && (new DevolucionComisionAnnulment(Database::mysqli()))->canAnnul($refund->status, $refund->date, $this->userDocument());
+        $this->respond([
+            'status' => true,
+            'documento' => [...$refund->toArray(), 'can_annul' => $canAnnul],
+            'letras' => $this->inWords($refund->value),
+            'vecinos' => $repository->neighbors($number),
+        ]);
     }
 
     /**
@@ -277,6 +312,7 @@ class DevolucionComisionController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             ['assets/img/anulado.png'],
+            $this->inWords($refund->value),
         ))->render()->Output('devolucion_comision_'.$refund->number.'.pdf', 'I');
         die();
     }
@@ -290,6 +326,7 @@ class DevolucionComisionController extends Controller
         $data['nombre_tipo_pagina'] = $pageName;
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
+        $data['cargando'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, 'Tesoreria/Pagos/DevolucionComision/'.$view, $data, true);
     }
@@ -313,6 +350,14 @@ class DevolucionComisionController extends Controller
             (string) ($_SESSION['usuario'] ?? ''),
             (string) ($option['nombre'] ?? ''),
         );
+    }
+
+    /**
+     * The legacy convertir() (conversor.php) followed by "PESOS M/CTE".
+     */
+    private function inWords(float $amount): string
+    {
+        return convertir($amount).' PESOS M/CTE';
     }
 
     private function userDocument(): string

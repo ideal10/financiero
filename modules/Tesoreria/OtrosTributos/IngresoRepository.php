@@ -5,29 +5,16 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\OtrosTributos;
 
 use Illuminate\Database\ConnectionInterface;
+use Modules\Tesoreria\Parametrizacion\FiltroListado;
 
 /**
  * Reads the income codes of "otros tributos" for Buscar and Editar.
  *
- * search() keeps the query of
- * tesoreria/otros_tributos/buscar/teso-ingresosOtrosTributosBuscar.php
- * (deleted):
- *
- *   - rows whose `estado` is not empty, whose name or code STARTS with the
- *     text, ordered by the code as a number (CAST(codigo AS INT): codes
- *     with letters, as P07, count as 0 and come first);
- *   - each code's lines of module '4' (compared as text: "04" does not
- *     match) whose `vigencia` is the latest of ANY line of the code, the
- *     lines the receipts post with.
- *
- * Each row also carries the diagnosis of its parametrization
- * (IngresoParametrizacion), with the lines of its latest vigencia whatever
- * their module.
- *
- * Deliberate differences: one row per code (the legacy LEFT JOIN repeated a
- * compound code once per line), no pagination (the legacy total counted the
- * lines of the first code only, so it said "1" on most searches), and codes
- * with the same number keep their text order.
+ * search() lista los códigos cuyo `estado` no está vacío, por el código como
+ * número (los que tienen letras, como P07, cuentan como 0 y salen primero),
+ * con las líneas de su última vigencia, las que se contabilizan, y el
+ * diagnóstico de su parametrización (IngresoParametrizacion). Un código, una
+ * fila; sin páginas.
  *
  * find() loads a code for Editar: the lines of its latest year, in
  * `id_det` order (a simple code, its first one). The legacy page loaded the
@@ -44,53 +31,36 @@ final readonly class IngresoRepository
     /**
      * @return list<Ingreso>
      */
-    public function search(IngresoSearch $search): array
+    public function search(FiltroListado $filter = new FiltroListado()): array
     {
-        $query = $this->db->table('tesoingresos')
-            ->select('codigo', 'nombre', 'tipo', 'terceros', 'tipoIngreso', 'is_tercero', 'is_cuenta')
+        $rows = $this->db->table('tesoingresos')
+            ->select('codigo', 'nombre', 'tipo', 'estado', 'terceros', 'tipoIngreso', 'is_tercero', 'is_cuenta')
             ->where('estado', '<>', '')
             ->orderByRaw('CAST(codigo AS INT)')
-            ->orderBy('codigo');
-        if ($search->text !== '') {
-            $query->where(fn ($where) => $where->where('nombre', 'like', $search->text.'%')->orWhere('codigo', 'like', $search->text.'%'));
-        }
-        $rows = $query->get()->all();
-        if ($rows === []) {
-            return [];
-        }
+            ->orderBy('codigo')
+            ->get()->all();
 
         $lines = [];
         foreach ($this->db->table('tesoingresos_det as d')
             ->select('d.codigo', 'd.concepto', 'd.cuentapres')
-            ->where('d.modulo', '4')
-            ->whereIn('d.codigo', array_map(static fn (object $row): string => (string) $row->codigo, $rows))
             ->whereRaw('d.vigencia = (SELECT MAX(m.vigencia) FROM tesoingresos_det m WHERE m.codigo = d.codigo)')
             ->orderBy('d.id_det')
             ->get()->all() as $line) {
             $lines[self::key((string) $line->codigo)][] = $line;
         }
-
         $diagnoses = IngresoParametrizacionCheck::forConnection($this->db)->diagnose(
             array_map(static fn (object $row): string => (string) $row->codigo, $rows),
         );
         $conceptNames = $this->catalog?->conceptNames() ?? [];
-        $enabled = $this->catalog?->enabledAccounts(array_values(array_map(
-            static fn (array $codeLines): string => (string) $codeLines[0]->cuentapres,
-            $lines,
-        ))) ?? [];
 
-        return array_map(static function (object $row) use ($lines, $conceptNames, $enabled, $diagnoses): Ingreso {
-            $codeLines = $lines[self::key((string) $row->codigo)] ?? [];
-            $first = $codeLines[0] ?? null;
+        $incomes = array_map(static fn (object $row): Ingreso => Ingreso::fromRow(
+            $row,
+            $lines[self::key((string) $row->codigo)] ?? [],
+            $conceptNames,
+            $diagnoses[(string) $row->codigo] ?? null,
+        ), $rows);
 
-            return Ingreso::fromRow(
-                $row,
-                $codeLines,
-                $first === null ? null : ($conceptNames[self::key((string) $first->concepto)] ?? null),
-                $first !== null && isset($enabled[self::key((string) $first->cuentapres)]),
-                $diagnoses[(string) $row->codigo] ?? null,
-            );
-        }, $rows);
+        return array_values(array_filter($incomes, static fn (Ingreso $income): bool => $filter->matches($income->code, $income->name, $income->isActive, $income->anomalias)));
     }
 
     public function find(string $code): ?IngresoDetalle

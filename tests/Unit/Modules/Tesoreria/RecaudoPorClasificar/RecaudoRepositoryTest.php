@@ -8,8 +8,6 @@ use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoCatalog;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoRepository;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoSearch;
-use DateTimeImmutable;
-use DateTimeZone;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
@@ -23,81 +21,134 @@ final class RecaudoRepositoryTest extends TestCase
 
     public function test_the_search_by_dates_lists_the_collections_newest_first(): void
     {
-        $repository = $this->repositoryOver($this->database());
+        $found = $this->repositoryOver($this->database())->search(new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31'));
 
-        $found = $repository->search(new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31'));
-
-        $this->assertSame(['7', '6', '5'], array_column($found, 'number'));
+        $this->assertSame(['7', '6', '5'], array_column($found['rows'], 'number'));
         $this->assertSame([
-            'number' => '6', 'date' => '2026-03-20', 'concept' => 'APORTES MARZO', 'third_party' => '900',
-            'third_party_name' => 'ANA PEREZ', 'value' => 1500.5, 'status' => 'S',
-        ], $found[1]);
+            'number' => '6', 'date' => '2026-03-20', 'concept' => 'APORTES MARZO', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ',
+            'bank_account_number' => '123-45', 'identification' => '', 'value' => 1500.5, 'status' => 'S', 'status_label' => 'Pendiente de identificar',
+        ], $found['rows'][1]);
+        // El anulado no suma.
+        $this->assertSame([3, 1570.5], [$found['total'], $found['amount']]);
     }
 
-    public function test_the_dates_include_both_ends(): void
+    public function test_the_dates_include_both_ends_and_each_works_alone(): void
     {
-        $repository = $this->repositoryOver($this->database());
+        $con = $this->database();
 
-        $this->assertSame(['6', '5'], array_column($repository->search(new RecaudoSearch(dateFrom: '2026-03-10', dateTo: '2026-03-20')), 'number'));
+        $this->assertSame(['6', '5'], $this->numbers($con, new RecaudoSearch(dateFrom: '2026-03-10', dateTo: '2026-03-20')));
+        $this->assertSame(['8', '7'], $this->numbers($con, new RecaudoSearch(dateFrom: '2026-03-31')));
+        $this->assertSame(['5', '4'], $this->numbers($con, new RecaudoSearch(dateTo: '2026-03-10')));
+        $this->assertSame(['8', '7', '6', '5', '4'], $this->numbers($con, new RecaudoSearch()));
     }
 
     public function test_only_the_creation_movement_is_listed(): void
     {
         $con = $this->database();
         $this->savedCollection($con, 5, '2026-03-10', 'R', movement: '401');
-        $repository = $this->repositoryOver($con);
 
-        $this->assertSame(['7', '6', '5'], array_column($repository->search(new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31')), 'number'));
+        $this->assertSame(['7', '6', '5'], $this->numbers($con, new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31')));
     }
 
-    public function test_the_end_date_is_today_when_it_is_blank(): void
+    public function test_the_exact_number_ignores_the_other_filters(): void
     {
         $con = $this->database();
-        $today = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
-        $tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone('America/Bogota')))->format('Y-m-d');
-        $this->savedCollection($con, 20, $today);
-        $this->savedCollection($con, 21, $tomorrow);
+
+        $this->assertSame(['6'], $this->numbers($con, new RecaudoSearch(text: 'nada', dateFrom: '2026-12-01', status: 'N', number: 6, value: '1')));
+        $this->assertSame([], $this->numbers($con, new RecaudoSearch(number: 66)));
+    }
+
+    public function test_the_text_finds_the_concept_the_taxpayer_or_a_number_in_every_date(): void
+    {
+        $con = $this->database();
+        $this->savedIdentification($con, 31, 7);
+
+        $this->assertSame(['7', '6'], $this->numbers($con, new RecaudoSearch(text: 'marzo', dateFrom: '2026-12-01')));
+        $this->assertSame(['5'], $this->numbers($con, new RecaudoSearch(text: 'agrario')));
+        $this->assertSame(['8', '7', '6', '4'], $this->numbers($con, new RecaudoSearch(text: 'ana perez')));
+        $this->assertSame(['7'], $this->numbers($con, new RecaudoSearch(text: '31')));
+        $this->assertSame(['8'], $this->numbers($con, new RecaudoSearch(text: '8', status: 'S', value: '80')));
+        // Un comodín o una comilla son texto.
+        $this->assertSame([], $this->numbers($con, new RecaudoSearch(text: '%')));
+        $this->assertSame([], $this->numbers($con, new RecaudoSearch(text: "x' OR '1'='1")));
+    }
+
+    public function test_the_value_and_the_bank_account_add_to_the_rest(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tesosinidentificar SET ncuentaban = '777-1' WHERE id_recaudo = 8");
+
+        $this->assertSame(['6'], $this->numbers($con, new RecaudoSearch(value: '1500.50')));
+        $this->assertSame([], $this->numbers($con, new RecaudoSearch(dateFrom: '2026-04-01', value: '1500.50')));
+        $this->assertSame(['8'], $this->numbers($con, new RecaudoSearch(account: '777-1')));
+        $this->assertSame([['code' => '123-45', 'name' => 'BANCO AGRARIO'], ['code' => '777-1', 'name' => '']], $this->repositoryOver($con)->accounts());
+    }
+
+    public function test_the_number_of_the_identification_finds_its_collection_in_every_date(): void
+    {
+        $con = $this->database();
+        $this->savedIdentification($con, 3, 6, status: 'N');
+        $this->savedIdentification($con, 4, 7);
+
+        $this->assertSame(['7'], $this->numbers($con, new RecaudoSearch(dateFrom: '2026-12-01', identification: 4)));
+        $this->assertSame(['6'], $this->numbers($con, new RecaudoSearch(identification: 3)));
+        $this->assertSame([], $this->numbers($con, new RecaudoSearch(identification: 7)));
+        $rows = $this->repositoryOver($con)->search(new RecaudoSearch())['rows'];
+        // Una identificación anulada no se muestra en uno que sigue pendiente.
+        $this->assertSame(['7' => '4', '6' => ''], array_intersect_key(array_column($rows, 'identification', 'number'), ['7' => 1, '6' => 1]));
+    }
+
+    public function test_an_active_collection_with_an_active_identification_counts_as_identified(): void
+    {
+        $con = $this->database();
+        $this->savedIdentification($con, 4, 6);
         $repository = $this->repositoryOver($con);
 
-        $this->assertSame(['20', '8', '7', '6', '5'], array_column($repository->search(new RecaudoSearch(dateFrom: '2026-03-01')), 'number'));
+        $this->assertSame(['7', '6'], $this->numbers($con, new RecaudoSearch(status: 'I')));
+        $this->assertSame(['8', '4'], $this->numbers($con, new RecaudoSearch(status: 'S')));
+        $detail = $repository->find('6');
+        $this->assertSame(['S', 'I', false], [$detail?->status, $detail?->shownStatus(), $detail?->canChange()]);
+
+        $con->query("UPDATE tesoidentificar SET estado = 'N'");
+        $this->assertTrue($repository->find('6')?->canChange());
     }
 
-    public function test_an_end_date_alone_lists_every_collection(): void
+    public function test_the_status_totals_ignore_the_status_chosen(): void
     {
-        $repository = $this->repositoryOver($this->database());
+        $totals = $this->repositoryOver($this->database())->statusTotals(new RecaudoSearch(status: 'N'));
 
-        $this->assertSame(['8', '7', '6', '5', '4'], array_column($repository->search(new RecaudoSearch(dateTo: '2026-03-01')), 'number'));
+        $this->assertSame([
+            'S' => ['count' => 3, 'amount' => 2580.5],
+            'I' => ['count' => 1, 'amount' => 70.0],
+            'N' => ['count' => 1, 'amount' => 10.0],
+            'R' => ['count' => 0, 'amount' => 0.0],
+        ], $totals);
     }
 
-    public function test_without_a_filter_nothing_is_listed(): void
+    public function test_it_pages_the_rows_and_counts_them_all(): void
     {
-        $this->assertSame([], $this->repositoryOver($this->database())->search(new RecaudoSearch()));
+        $found = $this->repositoryOver($this->database())->search(new RecaudoSearch(page: 2, perPage: 2));
+
+        $this->assertSame([['6', '5'], 5], [array_column($found['rows'], 'number'), $found['total']]);
     }
 
-    public function test_the_number_and_the_concept_are_patterns_without_wildcards_added(): void
+    public function test_the_latest_is_the_largest_number(): void
     {
-        $repository = $this->repositoryOver($this->database());
+        $con = $this->database();
+        $this->savedCollection($con, 20, movement: '401');
 
-        $this->assertSame(['6'], array_column($repository->search(new RecaudoSearch(number: '6')), 'number'));
-        $this->assertSame(['8', '7', '6', '5', '4'], array_column($repository->search(new RecaudoSearch(number: '%')), 'number'));
-        $this->assertSame(['8', '7', '6', '5', '4'], array_column($repository->search(new RecaudoSearch(number: '_')), 'number'));
-        $this->assertSame([], $repository->search(new RecaudoSearch(number: '66')));
-        $this->assertSame(['7', '6'], array_column($repository->search(new RecaudoSearch(concept: 'aportes marzo')), 'number'));
-        $this->assertSame([], $repository->search(new RecaudoSearch(concept: 'MARZO')));
-        $this->assertSame(['7', '6'], array_column($repository->search(new RecaudoSearch(concept: '%MARZO')), 'number'));
+        $this->assertSame(8, $this->repositoryOver($con)->latest());
     }
 
-    public function test_the_filters_are_added_together(): void
+    public function test_it_reads_the_voucher_of_the_collection(): void
     {
-        $repository = $this->repositoryOver($this->database());
+        $con = $this->database();
+        $con->query("INSERT INTO comprobante_det (id_comp, tipo_comp, numerotipo, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('27 6', 27, 6, '111005', '900', '01', 'X', '', 1500.5, 0, '1', '2026'), ('27 6', 27, 6, '240', '900', '01', 'X', '', 0, 1500.5, '1', '2026')");
 
-        $this->assertSame(['7'], array_column($repository->search(new RecaudoSearch(number: '7', concept: 'APORTES MARZO', dateFrom: '2026-03-01', dateTo: '2026-03-31')), 'number'));
-        $this->assertSame([], $repository->search(new RecaudoSearch(number: '7', concept: 'OTRO')));
-    }
+        $document = $this->repositoryOver($con)->find('6')?->toArray() ?? [];
 
-    public function test_a_quote_in_the_search_is_just_text(): void
-    {
-        $this->assertSame([], $this->repositoryOver($this->database())->search(new RecaudoSearch(concept: "x' OR '1'='1")));
+        $this->assertSame([['111005', 'CUENTA CORRIENTE AGRARIO'], ['240', 'Cuenta no creada']], array_map(static fn (array $line): array => [$line['account'], $line['name']], $document['accounting_entries']));
+        $this->assertSame([1500.5, 1500.5], [$document['debit_total'], $document['credit_total']]);
     }
 
     public function test_the_neighbors_skip_the_other_movements(): void
@@ -172,6 +223,14 @@ final class RecaudoRepositoryTest extends TestCase
 
         $this->assertNull($repository->find('99'));
         $this->assertNull($repository->find('20'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function numbers(mysqli $con, RecaudoSearch $search): array
+    {
+        return array_column($this->repositoryOver($con)->search($search)['rows'], 'number');
     }
 
     private function repositoryOver(mysqli $con): RecaudoRepository

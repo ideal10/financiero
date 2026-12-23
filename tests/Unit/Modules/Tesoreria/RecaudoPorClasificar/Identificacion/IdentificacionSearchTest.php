@@ -9,27 +9,23 @@ use PHPUnit\Framework\TestCase;
 
 final class IdentificacionSearchTest extends TestCase
 {
-    public function test_it_reads_the_filters_as_typed(): void
+    public function test_it_reads_the_filters_and_the_page(): void
     {
-        $search = IdentificacionSearch::fromInput(['numero' => ' 5', 'concepto' => 'x ', 'fecha_inicial' => '2026-03-01', 'fecha_final' => '2026-03-31']);
+        $search = IdentificacionSearch::fromInput(['texto' => ' marzo ', 'estado' => 'R', 'fecha_inicial' => '2026-03-01', 'fecha_final' => '2026-03-31', 'pagina' => '3', 'por_pagina' => '100']);
 
-        $this->assertSame([' 5', 'x ', '2026-03-01', '2026-03-31'], [$search->number, $search->concept, $search->dateFrom, $search->dateTo]);
+        $this->assertSame(['marzo', 'R', '2026-03-01', '2026-03-31', 3, 100], [$search->text, $search->status, $search->dateFrom, $search->dateTo, $search->page, $search->perPage]);
     }
 
-    public function test_without_any_filter_nothing_is_searched(): void
+    public function test_an_empty_page_size_lists_everything_and_an_unknown_one_falls_back(): void
     {
-        $this->assertFalse((new IdentificacionSearch())->hasFilter());
-        $this->assertTrue((new IdentificacionSearch(concept: 'x'))->hasFilter());
+        $this->assertNull(IdentificacionSearch::fromInput(['por_pagina' => ''])->perPage);
+        $this->assertSame(25, IdentificacionSearch::fromInput(['por_pagina' => '5000'])->perPage);
+        $this->assertSame(1, IdentificacionSearch::fromInput(['pagina' => '-2'])->page);
     }
 
-    public function test_the_end_date_is_today_when_it_is_blank(): void
+    public function test_a_bad_date_or_status_is_dropped(): void
     {
-        $this->assertSame(['from' => '2026-03-01', 'to' => '2026-12-15'], (new IdentificacionSearch(dateFrom: '2026-03-01'))->period('2026-12-15'));
-        $this->assertSame(['from' => '2026-03-01', 'to' => '2026-03-31'], (new IdentificacionSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31'))->period('2026-12-15'));
-    }
-
-    public function test_an_end_date_alone_does_not_filter(): void
-    {
-        $this->assertNull((new IdentificacionSearch(dateTo: '2026-03-31'))->period('2026-12-15'));
+        $this->assertSame('', IdentificacionSearch::fromInput(['fecha_final' => "2026-03-01' OR 1"])->dateTo);
+        $this->assertSame('', IdentificacionSearch::fromInput(['estado' => 'X'])->status);
     }
 }

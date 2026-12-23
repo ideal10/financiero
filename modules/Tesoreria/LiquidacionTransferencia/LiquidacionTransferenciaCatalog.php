@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\LiquidacionTransferencia;
 
 use Illuminate\Database\Connection;
+use Modules\Tesoreria\RecaudoTransferencia\ConceptoCuentaQuery;
 use Modules\Tesoreria\RecaudoTransferencia\IngresoPresupuestoQuery;
 use Modules\Tesoreria\RetencionPago\RetencionPagoCatalog;
 
@@ -46,15 +47,17 @@ final class LiquidacionTransferenciaCatalog
     }
 
     /**
-     * The active incomes the picker offers.
+     * The active incomes the picker offers. `accounted` is "Contabilizar
+     * liquidación" (`gravado`): only an income with S gets voucher lines, so a
+     * blank one counts as not accounted.
      *
-     * @return list<array{code: string, name: string, type: string, usable: bool, sources: list<array{code: string, name: string, percentage: string, section: string}>}>
+     * @return list<array{code: string, name: string, type: string, accounted: bool, usable: bool, sources: list<array{code: string, name: string, percentage: string, section: string}>}>
      */
     public function incomes(): array
     {
         $incomes = $this->db->table('tesoingresos')->where('estado', 'S')
             ->orderByRaw("(codigo REGEXP '^[0-9]+\$') ASC, CASE WHEN codigo REGEXP '^[0-9]+\$' THEN CAST(codigo AS UNSIGNED) ELSE 0 END, codigo")
-            ->get(['codigo', 'nombre', 'tipo', 'is_cuenta', 'is_tercero'])->all();
+            ->get(['codigo', 'nombre', 'tipo', 'is_cuenta', 'is_tercero', 'gravado'])->all();
 
         $withBudget = array_values(array_filter($incomes, static fn (object $income): bool => self::postsToBudget($income)));
         $codes = array_map(static fn (object $income): string => (string) $income->codigo, $withBudget);
@@ -75,7 +78,7 @@ final class LiquidacionTransferenciaCatalog
             } elseif ((int) $income->is_cuenta === 1 || (int) $income->is_tercero === 1) {
                 $usable = true;
             }
-            $picker[] = ['code' => $code, 'name' => (string) $income->nombre, 'type' => (string) $income->tipo, 'usable' => $usable, 'sources' => $sources];
+            $picker[] = ['code' => $code, 'name' => (string) $income->nombre, 'type' => (string) $income->tipo, 'accounted' => $income->gravado === 'S', 'usable' => $usable, 'sources' => $sources];
         }
 
         return $picker;
@@ -156,6 +159,17 @@ final class LiquidacionTransferenciaCatalog
         }
 
         return $rows;
+    }
+
+    /**
+     * Las cuentas del concepto vigentes en una fecha (ver ConceptoCuentaQuery),
+     * con que contabiliza el recaudo de transferencia.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function conceptAccountsOn(string $concept, string $costCenter, string $date): array
+    {
+        return (new ConceptoCuentaQuery($this->db))->inForceOn($concept, 4, 'C', $costCenter, $date);
     }
 
     /**

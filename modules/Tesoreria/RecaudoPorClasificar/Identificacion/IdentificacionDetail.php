@@ -12,10 +12,17 @@ use App\LegacyNumber;
  */
 final readonly class IdentificacionDetail
 {
+    /** Estado => nombre; P (afectado en presupuesto) también es activo. */
+    public const array STATUSES = ['S' => 'Activo', 'N' => 'Anulado', 'R' => 'Reversado'];
+
     /**
      * @param  string  $collection  the number of the collection it identified (`idcomp`)
      * @param  string  $bankAccount  the bank's accounting account
      * @param  list<array{code: string, name: string, value: string}>  $lines
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries  las líneas de su comprobante (tipo 35)
+     * @param  string  $collectionDate  la fecha del recaudo, o '' si ya no existe
+     * @param  string  $collectionStatus  el estado del recaudo (S por clasificar, I identificado, N anulado, R reversado)
+     * @param  string  $voucherStatus  el estado del comprobante 35: 1 activo, otro no, '' si no tiene
      */
     public function __construct(
         public string $number,
@@ -32,19 +39,31 @@ final readonly class IdentificacionDetail
         public string $bankName,
         public string $bankAccount,
         public array $lines,
+        public array $accountingEntries = [],
+        public string $collectionDate = '',
+        public string $collectionStatus = '',
+        public string $voucherStatus = '',
     ) {
     }
 
-    /**
-     * ACTIVO (S and P), REVERSADO or ANULADO (any other), as the screen said.
-     */
     public function statusLabel(): string
     {
-        return match ($this->status) {
-            'S', 'P' => 'ACTIVO',
-            'R' => 'REVERSADO',
-            default => 'ANULADO',
-        };
+        return self::labelOf($this->status);
+    }
+
+    public static function labelOf(string $status): string
+    {
+        return $status === 'P' ? self::STATUSES['S'] : (self::STATUSES[$status] ?? $status);
+    }
+
+    public function debitTotal(): float
+    {
+        return array_sum(array_column($this->accountingEntries, 'debit'));
+    }
+
+    public function creditTotal(): float
+    {
+        return array_sum(array_column($this->accountingEntries, 'credit'));
     }
 
     public function isActive(): bool
@@ -72,6 +91,9 @@ final readonly class IdentificacionDetail
         return [
             'number' => $this->number,
             'collection' => $this->collection,
+            'collection_date' => $this->collectionDate,
+            'collection_status' => $this->collectionStatus,
+            'voucher_status' => $this->voucherStatus,
             'date' => $this->date,
             'fiscal_year' => $this->fiscalYear,
             'status' => $this->status,
@@ -86,6 +108,9 @@ final readonly class IdentificacionDetail
             'bank_account' => $this->bankAccount,
             'lines' => $this->lines,
             'total' => (float) $this->total(),
+            'accounting_entries' => $this->accountingEntries,
+            'debit_total' => $this->debitTotal(),
+            'credit_total' => $this->creditTotal(),
         ];
     }
 }

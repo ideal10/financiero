@@ -15,6 +15,9 @@ use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\RetencionPago\CuentasConcepto;
+use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
+use Modules\Tesoreria\RetencionPago\Reparto;
 use mysqli;
 use Throwable;
 
@@ -62,7 +65,7 @@ final class RecaudoSgrRecorder
 
     public const string WITHHOLDING_NOT_FOUND = 'La retención %s no aplica para el destino del recaudo.';
 
-    public const string NO_ACCOUNT = 'La retención %s no tiene cuenta contable %s antes de la fecha del recaudo.';
+    public const string NO_PERCENTAGE = 'La retención %s no tiene porcentaje para el destino del recaudo.';
 
     public const string NOT_FOUND = 'El recaudo %d no existe.';
 
@@ -187,7 +190,7 @@ final class RecaudoSgrRecorder
      * @return array{
      *     bank: array{number: string, account: string, account_name: string, holder: string, holder_name: string, type: string},
      *     source: array{code: string, name: string, account: string},
-     *     discounts: list<array{id: string, label: string, value: float, cause_account: string, sgr_account: string}>
+     *     discounts: list<array{id: string, label: string, value: float, parts: list<array{value: float, cause_account: string, sgr_account: string}>}>
      * }
      *
      * @throws InvalidRecaudoSgr
@@ -204,17 +207,30 @@ final class RecaudoSgrRecorder
         }
 
         $discounts = [];
+        $accounts = $this->catalog->conceptAccounts();
         foreach ($collection->discounts as $discount) {
             $withholding = $this->catalog->withholding($discount['withholding'], $collection->destination)
                 ?? throw new InvalidRecaudoSgr(sprintf(self::WITHHOLDING_NOT_FOUND, $discount['withholding']));
-            $accounts = [];
-            foreach (['cause_account' => ['cause_concept', 'RE'], 'sgr_account' => ['sgr_concept', 'SR']] as $field => [$concept, $type]) {
-                $accounts[$field] = $this->catalog->conceptAccount($withholding[$concept], $type, $collection->date);
-                if ($accounts[$field] === '') {
-                    throw new InvalidRecaudoSgr(sprintf(self::NO_ACCOUNT, $withholding['label'], $type));
+            $parts = [];
+            try {
+                // Las líneas del destino se reparten el descuento completo, que es solo de ese destino.
+                foreach (Reparto::of($discount['value'], $withholding->percentages()) as $index => $value) {
+                    if ($value > 0) {
+                        $line = $withholding->lines[$index];
+                        $parts[] = [
+                            'value' => $value,
+                            'cause_account' => $accounts->require($withholding, CuentasConcepto::CAUSATION, $line->causationConcept, $collection->costCenter, $collection->date, debit: false),
+                            'sgr_account' => $accounts->require($withholding, CuentasConcepto::SGR, $line->sgrConcept, $collection->costCenter, $collection->date, debit: true),
+                        ];
+                    }
                 }
+            } catch (InvalidRetencionPago $e) {
+                throw new InvalidRecaudoSgr($e->getMessage(), previous: $e);
             }
-            $discounts[] = ['id' => $withholding['id'], 'label' => $withholding['label'], 'value' => $discount['value'], ...$accounts];
+            if ($parts === []) {
+                throw new InvalidRecaudoSgr(sprintf(self::NO_PERCENTAGE, $withholding->label()));
+            }
+            $discounts[] = ['id' => $withholding->id, 'label' => $withholding->label(), 'value' => $discount['value'], 'parts' => $parts];
         }
         if ($discounts !== [] && $source['account'] === '') {
             throw new InvalidRecaudoSgr(sprintf(self::SOURCE_WITHOUT_ACCOUNT, $source['code'].' - '.$source['name']));

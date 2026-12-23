@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\BienesServicios;
 
+use Modules\Tesoreria\BienesServicios\IngresoLiquidable;
 use Modules\Tesoreria\BienesServicios\LiquidacionCatalog;
 use Modules\Tesoreria\BienesServicios\RetencionLiquidacion;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +22,7 @@ final class LiquidacionCatalogTest extends TestCase
         $this->assertSame(11, (new LiquidacionCatalog($con))->nextNumber());
     }
 
-    public function test_the_picker_flags_and_concepts_carry_over_as_the_legacy_picker_did(): void
+    public function test_each_income_has_its_own_concept_and_parametrization(): void
     {
         $con = $this->settlementDatabase();
         foreach ([
@@ -41,10 +42,10 @@ final class LiquidacionCatalogTest extends TestCase
         $incomes = (new LiquidacionCatalog($con))->incomes();
 
         $this->assertSame(
-            [['01', true, '03'], ['02', false, ''], ['03', false, '09'], ['04', false, '09'], ['05', true, '09']],
-            array_map(fn (array $income): array => [$income['code'], $income['parametrized'], $income['accounting_concept']], $incomes),
+            [['01', true, '03'], ['02', false, ''], ['03', false, '09'], ['04', false, ''], ['05', true, '']],
+            array_map(fn (IngresoLiquidable $income): array => [$income->code, $income->isParametrized, $income->accountingConcept], $incomes),
         );
-        $this->assertSame(['SOFTWARE', 'S', '01'], [$incomes[0]['name'], $incomes[0]['taxed'], $incomes[0]['vat_code']]);
+        $this->assertSame(['SOFTWARE', true, '01'], [$incomes[0]->name, $incomes[0]->isTaxed, $incomes[0]->vatCode]);
         $this->assertSame(['03'], array_column((new LiquidacionCatalog($con))->incomes('compu'), 'code'));
     }
 
@@ -57,8 +58,8 @@ final class LiquidacionCatalogTest extends TestCase
         $con->query("INSERT INTO conceptoscontables VALUES ('01', 'IVA GENERADO', '4', 'IG', '19'), ('01', 'IVA DESCONTABLE', '4', 'IV', '5')");
         $catalog = new LiquidacionCatalog($con);
 
-        $this->assertSame(['code' => '01', 'name' => 'SOFTWARE', 'taxed' => 'S'], $catalog->income('01'));
-        $this->assertNull($catalog->income('02'));
+        $this->assertSame('SOFTWARE', $catalog->saleIncome('01')?->name);
+        $this->assertNull($catalog->saleIncome('02'));
         $this->assertSame([['code' => '1.2.1', 'name' => 'INGRESOS CORRIENTES']], $catalog->sources('01'));
         $this->assertSame(['percentage' => '19', 'name' => 'IVA GENERADO'], $catalog->vatConcept('01'));
         $this->assertNull($catalog->vatConcept('02'));
@@ -71,7 +72,7 @@ final class LiquidacionCatalogTest extends TestCase
         $con->query("INSERT INTO ccpetdc_retenciones VALUES ('', '6', '2'), ('03', '6', '9')");
         $catalog = new LiquidacionCatalog($con);
 
-        $this->assertSame([['id' => '6', 'code' => '06', 'name' => 'ESTAMPILLAS', 'percentage' => '2']], $catalog->withholdings());
+        $this->assertSame([['id' => '6', 'code' => '06', 'name' => 'ESTAMPILLAS', 'percentage' => '2', 'on_vat' => false]], $catalog->withholdings());
         $this->assertEquals([new RetencionLiquidacion('6', '06 - ESTAMPILLAS', '2', 0.0)], $catalog->defaultWithholdings());
     }
 }

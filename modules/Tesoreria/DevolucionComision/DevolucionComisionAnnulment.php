@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\DevolucionComision;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
 use App\Query;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
@@ -61,7 +62,7 @@ final class DevolucionComisionAnnulment
      */
     public function annul(int $number, WriteGuard $guard, AuditoriaDevolucion $audit): void
     {
-        $row = Query::select($this->connection, 'SELECT fecha, estado FROM teso_devolucion_comision WHERE id = ?', [(string) $number])[0] ?? null;
+        $row = Query::select($this->connection, 'SELECT fecha, estado, cod_obligacion, CAST(valor_devolucion AS CHAR) AS valor_devolucion, detalle FROM teso_devolucion_comision WHERE id = ?', [(string) $number])[0] ?? null;
         if ($row === null) {
             throw new InvalidDevolucionComision("La devolución de comisión {$number} no existe.");
         }
@@ -79,7 +80,14 @@ final class DevolucionComisionAnnulment
             if ((new ComprobanteReader($this->connection))->activeHeaderExists($key)) {
                 (new ComprobanteStore($this->connection))->annul($key, $guard);
             }
-            (new AuditoriaDevolucionLog($this->connection))->record($audit, AuditAction::Annul, $number);
+            (new AuditoriaDevolucionLog($this->connection))->record($audit, AuditAction::Annul, $number, new AuditDetail([
+                'Devolución' => (string) $number,
+                'Fecha' => (string) $row['fecha'],
+                'Obligación' => (string) $row['cod_obligacion'],
+                'Valor devolución' => AuditDetail::amount((float) $row['valor_devolucion']),
+                'Detalle' => (string) $row['detalle'],
+                'Estado' => 'Activo → Anulado',
+            ]));
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();

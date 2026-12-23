@@ -8,42 +8,31 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Reads the commission refunds as the legacy DevolucionComisionModel and
- * DevolucionComisionExportController did.
- *
- * Kept on purpose, each with a test:
- * - the refund is joined to `tesoordenpago` by number alone, so an
- *   obligation with a reversal row (401) lists the refund twice, and Ver
- *   shows the first of them;
- * - the text filter is ANDed to the date filter but ORed, without
- *   parentheses, with the obligation and the beneficiary: a refund of the
- *   obligation or the beneficiary typed is found whatever its date;
- * - beneficiary and bank names come from the first third party whose
- *   document starts with the one stored (getNombreTercero()), with runs of
- *   spaces collapsed;
- * - the voucher lines print on the side of their balance, with the NICSP
- *   name or "Cuenta no creada".
+ * Lee las devoluciones de comisión para Buscar, Ver, el PDF y el Excel. Cada
+ * devolución sale una vez, unida a la obligación (movimiento 201) y no a su
+ * reversión; al buscar por texto las fechas no se aplican, y los nombres son los del tercero
+ * con el documento exacto. Las líneas del comprobante salen del lado de su
+ * saldo, con el nombre de la cuenta NICSP o "Cuenta no creada".
  */
 final class DevolucionComisionRepository
 {
-    /** @var array<string, string> */
-    private array $thirdPartyNames = [];
-
     public function __construct(private readonly Connection $db)
     {
     }
 
     /**
-     * One page of the refunds found, newest first, and how many there are.
+     * Una página de las devoluciones encontradas, de la más nueva a la más
+     * vieja, con cuántas son y cuánto suman las activas.
      *
-     * @return array{rows: list<array{number: int, date: string, obligation: string, third_party: string, third_party_name: string, obligation_value: float, value: float, detail: string, status: string}>, total: int}
+     * @return array{rows: list<array{number: int, date: string, obligation: string, third_party: string, third_party_name: string, bank_account_number: string, obligation_value: float, value: float, detail: string, status: string}>, total: int, amount: float}
      */
     public function search(DevolucionComisionSearch $search): array
     {
-        $total = (int) $this->filtered($search)->count();
+        $totals = $this->filtered($search)->selectRaw("COUNT(*) AS total, SUM(CASE WHEN d.estado = 'S' THEN d.valor_devolucion ELSE 0 END) AS amount")->first();
 
         $query = $this->filtered($search)
-            ->select('d.id', 'd.fecha', 'd.cod_obligacion', 'orden.tercero', 'd.valor_obligacion', 'd.valor_devolucion', 'd.detalle', 'd.estado')
+            ->select('d.id', 'd.fecha', 'd.cod_obligacion', 'orden.tercero', 'd.cuenta_bancaria', 'd.valor_obligacion', 'd.valor_devolucion', 'd.detalle', 'd.estado')
+            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
             ->orderByDesc('d.id');
         if ($search->perPage !== null) {
             $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
@@ -54,28 +43,56 @@ final class DevolucionComisionRepository
             'date' => (string) $row->fecha,
             'obligation' => (string) $row->cod_obligacion,
             'third_party' => (string) $row->tercero,
-            'third_party_name' => $this->thirdPartyName((string) $row->tercero),
+            'third_party_name' => (string) $row->nombre,
+            'bank_account_number' => (string) $row->cuenta_bancaria,
             'obligation_value' => (float) $row->valor_obligacion,
             'value' => (float) $row->valor_devolucion,
             'detail' => (string) $row->detalle,
             'status' => (string) $row->estado,
         ], $query->get()->all());
 
-        return ['rows' => $rows, 'total' => $total];
+        return ['rows' => $rows, 'total' => (int) ($totals->total ?? 0), 'amount' => (float) ($totals->amount ?? 0)];
+    }
+
+    /**
+     * Cuántos hay en cada estado y cuánto suman, con los demás filtros de la
+     * búsqueda.
+     *
+     * @return array<string, array{count: int, amount: float}> por estado
+     */
+    public function statusTotals(DevolucionComisionSearch $search): array
+    {
+        $totals = array_fill_keys(array_keys(DevolucionComisionDetail::STATUSES), ['count' => 0, 'amount' => 0.0]);
+        foreach ($this->matching($search)->selectRaw('d.estado, COUNT(*) AS total, SUM(d.valor_devolucion) AS amount')->groupBy('d.estado')->get() as $row) {
+            $totals[(string) $row->estado] = ['count' => (int) $row->total, 'amount' => (float) $row->amount];
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Las cuentas bancarias que tienen devoluciones, con el nombre de su banco, para el filtro.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function accounts(): array
+    {
+        return array_map(
+            fn (string $account): array => ['code' => $account, 'name' => $this->bankName($account)],
+            $this->db->table('teso_devolucion_comision')->where('cuenta_bancaria', '<>', '')->distinct()->orderBy('cuenta_bancaria')->pluck('cuenta_bancaria')->map(strval(...))->all(),
+        );
     }
 
     public function find(int $number): ?DevolucionComisionDetail
     {
-        $row = $this->db->table('teso_devolucion_comision as d')
+        $row = $this->joined()
             ->select('d.id', 'd.fecha', 'd.cod_obligacion', 'orden.tercero', 'orden.conceptorden', 'd.valor_obligacion', 'd.valor_devolucion', 'd.detalle', 'd.estado', 'd.cuenta_bancaria')
-            ->join('tesoordenpago as orden', 'd.cod_obligacion', '=', 'orden.id_orden')
+            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
             ->where('d.id', $number)
             ->first();
         if ($row === null) {
             return null;
         }
-
-        $bankHolder = (string) ($this->db->table('tesobancosctas')->where('ncuentaban', (string) $row->cuenta_bancaria)->value('tercero') ?? '');
 
         return new DevolucionComisionDetail(
             (int) $row->id,
@@ -83,11 +100,11 @@ final class DevolucionComisionRepository
             (string) $row->cod_obligacion,
             (string) $row->conceptorden,
             (string) $row->tercero,
-            $this->thirdPartyName((string) $row->tercero),
+            (string) $row->nombre,
             (float) $row->valor_obligacion,
             (float) $row->valor_devolucion,
             (string) $row->cuenta_bancaria,
-            $this->thirdPartyName($bankHolder),
+            $this->bankName((string) $row->cuenta_bancaria),
             (string) $row->detalle,
             (string) $row->estado,
             $this->accountingEntries($number),
@@ -159,43 +176,57 @@ final class DevolucionComisionRepository
         }, $rows);
     }
 
-    /**
-     * The refunds joined to their obligation, with the legacy WHERE: the
-     * dates and the text are written as one condition so its OR keeps the
-     * legacy precedence.
-     */
     private function filtered(DevolucionComisionSearch $search): Builder
     {
-        $sql = 'd.id != 0';
-        $bindings = [];
-        if ($search->filtersByDate()) {
-            $sql .= ' AND d.fecha BETWEEN ? AND ?';
-            array_push($bindings, $search->dateFrom, $search->dateTo);
-        }
-        if ($search->text !== '') {
-            $sql .= ' AND d.id = ? OR d.cod_obligacion = ? OR orden.tercero = ?';
-            array_push($bindings, $search->text, $search->text, $search->text);
-        }
+        $query = $this->matching($search);
 
-        return $this->db->table('teso_devolucion_comision as d')
-            ->join('tesoordenpago as orden', 'd.cod_obligacion', '=', 'orden.id_orden')
-            ->whereRaw($sql, $bindings);
+        return $search->status === '' || $search->number !== null ? $query : $query->where('d.estado', $search->status);
     }
 
     /**
-     * getNombreTercero(): the company name or the joined names of the first
-     * third party whose document starts with $document.
+     * Las que cumplen los filtros, sin mirar el estado.
      */
-    private function thirdPartyName(string $document): string
+    private function matching(DevolucionComisionSearch $search): Builder
     {
-        if (! isset($this->thirdPartyNames[$document])) {
-            $name = $this->db->table('terceros')
-                ->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = '' THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) ELSE razonsocial END AS nombre")
-                ->where('cedulanit', 'like', $document.'%')
-                ->value('nombre');
-            $this->thirdPartyNames[$document] = (string) preg_replace('/\s+/', ' ', trim((string) ($name ?? '')));
+        $query = $this->joined();
+        if ($search->number !== null) {
+            return $query->where('d.id', $search->number);
+        }
+        if ($search->isDateRangeApplied()) {
+            $query->when($search->dateFrom !== '', fn (Builder $dates): Builder => $dates->where('d.fecha', '>=', $search->dateFrom))
+                ->when($search->dateTo !== '', fn (Builder $dates): Builder => $dates->where('d.fecha', '<=', $search->dateTo));
+        }
+        if ($search->text !== '') {
+            $like = '%'.addcslashes($search->text, '%_\\').'%';
+            $isNumber = ctype_digit($search->text);
+            $query->where(fn (Builder $match): Builder => $match
+                ->where('d.detalle', 'like', $like)
+                ->orWhere('orden.tercero', 'like', $like)
+                ->orWhereRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like])
+                ->when($isNumber, fn (Builder $number): Builder => $number->orWhere('d.id', $search->text)->orWhere('d.cod_obligacion', $search->text)));
         }
 
-        return $this->thirdPartyNames[$document];
+        return $query->when($search->obligation !== null, fn (Builder $by): Builder => $by->where('d.cod_obligacion', $search->obligation))
+            ->when($search->value !== null, fn (Builder $by): Builder => $by->whereRaw('ROUND(d.valor_devolucion, 2) = ROUND(?, 2)', [$search->value]))
+            ->when($search->account !== '', fn (Builder $by): Builder => $by->where('d.cuenta_bancaria', $search->account));
+    }
+
+    /**
+     * Cada devolución una vez, con su obligación y su beneficiario cuando existen.
+     */
+    private function joined(): Builder
+    {
+        return $this->db->table('teso_devolucion_comision as d')
+            ->leftJoin('tesoordenpago as orden', fn ($join) => $join->on('d.cod_obligacion', '=', 'orden.id_orden')->where('orden.tipo_mov', '201'))
+            ->leftJoin('terceros as t', 'orden.tercero', '=', 't.cedulanit');
+    }
+
+    private function bankName(string $accountNumber): string
+    {
+        return (string) ($this->db->table('tesobancosctas as b')
+            ->join('terceros as t', 'b.tercero', '=', 't.cedulanit')
+            ->where('b.ncuentaban', $accountNumber)
+            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->value('nombre') ?? '');
     }
 }

@@ -9,11 +9,11 @@ use PHPUnit\Framework\TestCase;
 
 final class IdentificacionDetailTest extends TestCase
 {
-    public function test_the_status_is_labelled_as_the_screen_did(): void
+    public function test_the_status_is_labelled_and_an_unknown_one_reads_as_stored(): void
     {
         $label = fn (string $status): string => $this->detail($status)->statusLabel();
 
-        $this->assertSame(['ACTIVO', 'ACTIVO', 'REVERSADO', 'ANULADO', 'ANULADO'], array_map($label, ['S', 'P', 'R', 'N', 'X']));
+        $this->assertSame(['Activo', 'Activo', 'Reversado', 'Anulado', 'X'], array_map($label, ['S', 'P', 'R', 'N', 'X']));
         $this->assertTrue($this->detail('P')->isActive());
         $this->assertFalse($this->detail('R')->isActive());
     }

@@ -1,203 +1,192 @@
 <?php
 /**
- * The form of Crear and Editar: the header of the code, then either the one
- * line and the sources of a simple code or the lines of a compound one, with
- * the search window of accounts, sources and classifier accounts.
+ * El formulario de Editar en pasos, con el resumen de lo que falta
+ * para guardar; debajo, las líneas de un ingreso compuesto o las fuentes de
+ * uno simple. En consulta solo quedan los datos. Datos y métodos:
+ * assets/js/Tesoreria/Ingresos/ingresos_otros_tributos.js.
  */
+$editable = $data['editable'];
 ?>
-    <div class="d-flex justify-between align-items-center" style="margin: 4px 0;">
-        <p class="ms-2 m-0">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
-        <estado-formulario :modo="strCodigo ? 'edicion' : 'creacion'" :cambios="hayCambios"></estado-formulario>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15" style="min-width: 150px;">
-            <label class="form-label">Código:</label>
-            <div v-if="strCodigo" class="d-flex">
-                <button type="button" class="btn btn-primary" :disabled="!objVecinos.previous" @click="irA(objVecinos.previous)" title="Anterior">&lt;</button>
-                <input type="text" class="text-center" :value="strCodigo" disabled>
-                <button type="button" class="btn btn-primary" :disabled="!objVecinos.next" @click="irA(objVecinos.next)" title="Siguiente">&gt;</button>
-            </div>
-            <input v-else type="text" class="text-center" :value="strSiguiente" disabled title="Se asigna al guardar">
-        </div>
-        <div class="form-control" style="flex: 1; width: auto; min-width: 250px;">
-            <label class="form-label">Nombre del ingreso<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="objCabecera.nombre" maxlength="200">
-        </div>
-        <div class="form-control w-15" style="min-width: 130px;">
-            <label class="form-label">Precio venta:</label>
-            <input type="number" class="text-right" v-model="objCabecera.precio" min="0" step="any">
-        </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Tipo<span class="text-danger fw-bolder">*</span>:</label>
-            <select v-if="strTipoGuardado === 'S'" v-model="objCabecera.tipo" @change="cambiarTipo">
-                <option value="S">Simple</option>
-                <option value="C">Compuesto</option>
-            </select>
-            <input v-else type="text" value="Compuesto" disabled>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Terceros<span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="objCabecera.tercero">
-                <option value="" disabled>Seleccione</option>
-                <option value="1">Si</option>
-                <option value="2">No</option>
-            </select>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Destino<span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="objCabecera.destino">
-                <option v-if="!(objCabecera.destino in objDestinos)" :value="objCabecera.destino" disabled>Seleccione</option>
-                <option v-for="(nombre, codigo) in objDestinos" :key="codigo" :value="codigo">{{ nombreDestino(codigo) }}</option>
-            </select>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Tipo ingreso<span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="objCabecera.tipo_ingreso">
-                <option v-if="!(objCabecera.tipo_ingreso in objTiposIngreso)" :value="objCabecera.tipo_ingreso" disabled>Seleccione</option>
-                <option v-for="(nombre, codigo) in objTiposIngreso" :key="codigo" :value="codigo">{{ nombre }}</option>
-            </select>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Contabilizar liquidación<span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="objCabecera.contabilizar">
-                <option v-if="!['S', 'N'].includes(objCabecera.contabilizar)" :value="objCabecera.contabilizar" disabled>Seleccione</option>
-                <option value="S">Si</option>
-                <option value="N">No</option>
-            </select>
-        </div>
-        <div v-if="objCabecera.tercero === '2'" class="form-control w-15">
-            <label class="form-label">¿Afecta presupuesto?<span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="objCabecera.presupuesto" @change="cambiarPresupuesto">
-                <option value="1">No</option>
-                <option value="2">Si</option>
-            </select>
-        </div>
-    </div>
-
-    <template v-if="objCabecera.tipo === 'S'">
-        <h2 class="titulos m-0 mt-1">Detalle</h2>
-        <div class="d-flex flex-wrap align-items-end">
-<?php require __DIR__.'/_linea.php'; ?>
-        </div>
-        <template v-if="isPresupuestal">
-            <h2 class="titulos m-0 mt-2">Fuentes ({{ arrFuentes.length }})<span class="text-danger fw-bolder">*</span></h2>
-            <div class="d-flex flex-wrap align-items-end">
-                <div class="form-control w-25">
-                    <label class="form-label">Fuente:</label>
-                    <div class="d-flex">
-                        <input type="text" class="colordobleclik w-40" v-model="objFuente.code" @dblclick="abrirModal('fuente', 'simple')" @change="buscarFuenteSimple()" title="Doble clic para buscar">
-                        <input type="text" :value="objFuente.name" :title="objFuente.name" disabled>
+            <div class="paneles-formulario<?= $editable ? '' : ' paneles-formulario--uno' ?>">
+<?php if ($editable) { ?>
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Datos del ingreso</h2></header>
+                    <p class="panel-formulario__paso"><span>1</span>Identificación</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="form-control campo-ancho">
+                            <label class="form-label" for="nombre">Nombre del ingreso<span class="text-danger">*</span></label>
+                            <input type="text" id="nombre" v-model="objCabecera.nombre" maxlength="200">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="precio">Precio de venta</label>
+                            <input type="text" id="precio" class="text-right" inputmode="decimal" :value="objCabecera.precio" @input="objCabecera.precio = enMiles($event)">
+                        </div>
+                        <div class="form-control">
+                            <span class="form-label">Tipo<span class="text-danger">*</span></span>
+                            <div v-if="strTipoGuardado === 'S'" class="segmentado" role="group" aria-label="Tipo de ingreso">
+                                <button v-for="(texto, valor) in { S: 'Simple', C: 'Compuesto' }" :key="valor" type="button" :class="{ 'segmentado--activo': objCabecera.tipo === valor }" :aria-pressed="String(objCabecera.tipo === valor)" @click="elegirTipo(valor)">{{ texto }}</button>
+                            </div>
+                            <input v-else type="text" aria-label="Tipo de ingreso" value="Compuesto" disabled>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="tipoIngreso">Tipo de ingreso<span class="text-danger">*</span></label>
+                            <select id="tipoIngreso" v-model="objCabecera.tipo_ingreso">
+                                <option v-if="!(objCabecera.tipo_ingreso in objTiposIngreso)" :value="objCabecera.tipo_ingreso" disabled>Seleccione</option>
+                                <option v-for="(nombre, codigo) in objTiposIngreso" :key="codigo" :value="codigo">{{ nombre }}</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="form-control justify-end" style="width: auto;">
-                    <button type="button" class="btn btn-primary" @click="agregarFuente()">Agregar</button>
-                </div>
-            </div>
-            <div class="table-responsive overflow-auto" style="flex: 1 1 0; height: auto; max-height: none; min-height: min(10rem, 20vh);">
-                <table class="table fw-normal">
-                    <thead>
-                        <tr class="text-center">
-                            <th style="width: 20%;">Código</th>
-                            <th>Nombre</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(fuente, index) in arrFuentes" :key="fuente.code">
-                            <td>{{ fuente.code }}</td>
-                            <td>{{ fuente.name }}</td>
-                            <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="arrFuentes.splice(index, 1)">Eliminar</button></td>
-                        </tr>
-                        <tr v-if="!arrFuentes.length">
-                            <td colspan="3" class="text-center">Agregue al menos una fuente.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </template>
-    </template>
 
-    <template v-else>
-        <h2 class="titulos m-0 mt-1">Agregar detalle</h2>
-        <div class="d-flex flex-wrap align-items-end">
-<?php require __DIR__.'/_linea.php'; ?>
-            <div class="form-control justify-end" style="width: auto;">
-                <button type="button" class="btn btn-primary" @click="agregar()">Agregar</button>
-            </div>
-        </div>
-
-        <h2 class="titulos m-0 mt-2">Detalle ({{ arrLineas.length }})</h2>
-        <div class="table-responsive overflow-auto" style="flex: 1 1 0; height: auto; max-height: none; min-height: min(12rem, 25vh);">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th>Cuenta CCPET</th>
-                        <th>Sección presupuestal</th>
-                        <th>Fuente</th>
-                        <th>Concepto</th>
-                        <th>Cuenta clasificadora</th>
-                        <th>Porcentaje</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in arrLineas" :key="index">
-                        <td>{{ conNombre(linea.cuenta) }}</td>
-                        <td>{{ nombreSeccion(linea.seccion) }}</td>
-                        <td>{{ conNombre(linea.fuente) }}</td>
-                        <td>{{ nombreConcepto(linea.concepto) }}</td>
-                        <td>{{ conNombre(linea.clasificadora) }}</td>
-                        <td class="text-right">{{ linea.porcentaje }}%</td>
-                        <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="eliminar(index)">Eliminar</button></td>
-                    </tr>
-                    <tr v-if="!arrLineas.length">
-                        <td colspan="7" class="text-center">Agregue al menos un detalle.</td>
-                    </tr>
-                </tbody>
-                <tfoot v-if="arrLineas.length">
-                    <tr class="fw-bold">
-                        <td colspan="5" class="text-right">Total:</td>
-                        <td class="text-right">{{ totalPorcentaje }}%</td>
-                        <td></td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-    </template>
-
-    <div v-show="strModal != ''" class="modal">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ tituloModal }}</h5>
-                    <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-control">
-                        <input type="search" placeholder="Código o nombre" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
+                    <p class="panel-formulario__paso"><span>2</span>Destino y presupuesto</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="form-control">
+                            <span class="form-label">¿Es de terceros?<span class="text-danger">*</span></span>
+                            <div class="segmentado" role="group" aria-label="¿Es de terceros?">
+                                <button v-for="[valor, texto] in [['1', 'Sí'], ['2', 'No']]" :key="valor" type="button" :class="{ 'segmentado--activo': objCabecera.tercero === valor }" :aria-pressed="String(objCabecera.tercero === valor)" @click="objCabecera.tercero = valor">{{ texto }}</button>
+                            </div>
+                        </div>
+                        <div v-if="objCabecera.tercero === '2'" class="form-control">
+                            <span class="form-label">¿Afecta presupuesto?<span class="text-danger">*</span></span>
+                            <div class="segmentado" role="group" aria-label="¿Afecta presupuesto?">
+                                <button v-for="[valor, texto] in [['2', 'Sí'], ['1', 'No']]" :key="valor" type="button" :class="{ 'segmentado--activo': objCabecera.presupuesto === valor }" :aria-pressed="String(objCabecera.presupuesto === valor)" @click="elegirPresupuesto(valor)">{{ texto }}</button>
+                            </div>
+                        </div>
+                        <div v-else class="form-control">
+                            <label class="form-label" for="sinPresupuesto">¿Afecta presupuesto?</label>
+                            <input type="text" id="sinPresupuesto" :value="objCabecera.tercero === '1' ? 'No aplica: es de terceros' : 'Defina si es de terceros'" disabled>
+                        </div>
+                        <div class="form-control">
+                            <span class="form-label">¿Contabiliza la liquidación?<span class="text-danger">*</span></span>
+                            <div class="segmentado" role="group" aria-label="¿Contabiliza la liquidación?">
+                                <button v-for="[valor, texto] in [['S', 'Sí'], ['N', 'No']]" :key="valor" type="button" :class="{ 'segmentado--activo': objCabecera.contabilizar === valor }" :aria-pressed="String(objCabecera.contabilizar === valor)" @click="objCabecera.contabilizar = valor">{{ texto }}</button>
+                            </div>
+                        </div>
+                        <div class="form-control campo-ancho">
+                            <span class="form-label">Destino<span class="text-danger">*</span></span>
+                            <div class="segmentado" role="group" aria-label="Destino">
+                                <button v-for="(nombre, codigo) in objDestinos" :key="codigo" type="button" :class="{ 'segmentado--activo': objCabecera.destino === codigo }" :aria-pressed="String(objCabecera.destino === codigo)" @click="objCabecera.destino = codigo">{{ nombreDestino(codigo) }}</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th style="width: 20%;">Código</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="item in arrModal" :key="item.code" class="cursor-pointer" :class="{ 'fw-bold': item.selectable === false }" @dblclick="elegirModal(item)">
-                                    <td>{{ item.code }}</td>
-                                    <td>{{ item.name }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p v-if="isLoading" class="text-center fw-normal">Cargando…</p>
-                        <p v-else-if="arrModal.length == 0" class="text-center fw-normal">No hay coincidencias en la búsqueda.</p>
-                        <p v-else-if="arrModal.length >= <?= \Modules\Tesoreria\OtrosTributos\IngresoCatalog::SEARCH_LIMIT ?>" class="text-center fw-normal">Se muestran los primeros resultados; precise la búsqueda.</p>
+
+                    <p class="panel-formulario__paso"><span>3</span>{{ objCabecera.tipo === 'S' ? 'Detalle contable' : 'Agregar detalle contable' }}</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="form-control campo-doble">
+                            <label class="form-label" for="concepto">Concepto contable<span class="text-danger">*</span></label>
+                            <select id="concepto" v-model="objLinea.concepto">
+                                <option value="">Seleccione</option>
+                                <option v-if="objLinea.concepto && !arrConceptos.some((e) => e.code === objLinea.concepto)" :value="objLinea.concepto">{{ objLinea.concepto }} - (no es un concepto de ingresos)</option>
+                                <option v-for="concepto in arrConceptos" :key="concepto.code" :value="concepto.code">{{ concepto.code }} - {{ concepto.name }}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="porcentaje">Porcentaje<span class="text-danger">*</span></label>
+                            <input type="number" id="porcentaje" class="text-right" v-model="objLinea.porcentaje" min="0" max="100" step="any">
+                        </div>
+                        <template v-if="isPresupuestal">
+<?php require dirname(__DIR__).'/_rubro_tarjeta.php'; ?>
+                        </template>
+                        <div v-else-if="objCabecera.tipo === 'C'" class="form-control campo-ancho">
+                            <label class="form-label" for="seccion">Sección presupuestal</label>
+                            <select id="seccion" v-model="objLinea.seccion">
+                                <option value="">Ninguna</option>
+                                <option v-for="seccion in arrSecciones" :key="seccion.code" :value="seccion.code">{{ seccion.code }} - {{ seccion.name }}</option>
+                            </select>
+                        </div>
                     </div>
+                    <footer v-if="isPresupuestal || objCabecera.tipo === 'C'" class="panel-formulario__pie">
+                        <span>
+                            <template v-if="isPresupuestal">
+                                <button type="button" class="btn btn-white me-1" title="Abre Creación de rubros en otra pestaña, sin perder lo que lleva aquí; luego búsquelo de nuevo" @click="crearRubro()">Crear rubro</button>
+                                <button v-if="objLinea.cuenta.code" type="button" class="btn btn-white" title="Quitar el rubro elegido" @click="quitarRubro()">Quitar rubro</button>
+                            </template>
+                        </span>
+                        <span v-if="objCabecera.tipo === 'C'" class="d-flex align-items-center gap-1">
+                            <span class="badge" :class="porcentajeRestante === 0 ? 'badge-success' : 'badge-warning'">{{ porcentajeRestante === 0 ? 'Repartido 100%' : porcentajeRestante > 0 ? 'Falta repartir ' + porcentajeRestante + '%' : 'Sobra ' + -porcentajeRestante + '%' }}</span>
+                            <button type="button" class="btn btn-primary" @click="agregar()">Agregar detalle</button>
+                        </span>
+                    </footer>
+                </section>
+<?php } ?>
+
+                <div class="pantalla-paneles">
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2><?= $editable ? 'Resumen' : 'Datos del ingreso' ?></h2></header>
+                    <dl class="datos-rubro datos-rubro--fondo">
+                        <div class="datos-rubro__completo"><dt>Nombre</dt><dd>{{ objCabecera.nombre || '—' }}</dd></div>
+                        <div><dt>Código</dt><dd>{{ strCodigo || strSiguiente }}</dd></div>
+                        <div><dt>Tipo</dt><dd>{{ objCabecera.tipo === 'S' ? 'Simple' : 'Compuesto' }}</dd></div>
+                        <div><dt>Precio de venta</dt><dd>${{ objCabecera.precio || '0' }}</dd></div>
+                        <div><dt>Tipo de ingreso</dt><dd>{{ objTiposIngreso[objCabecera.tipo_ingreso] ?? objCabecera.tipo_ingreso }}</dd></div>
+                        <div><dt>De terceros</dt><dd>{{ { 1: 'Sí', 2: 'No' }[objCabecera.tercero] ?? 'Sin definir' }}</dd></div>
+                        <div><dt>Destino</dt><dd>{{ nombreDestino(objCabecera.destino) }}</dd></div>
+                        <div><dt>Contabiliza la liquidación</dt><dd>{{ objCabecera.contabilizar === 'S' ? 'Sí' : 'No' }}</dd></div>
+                        <div><dt>Afecta presupuesto</dt><dd>{{ isPresupuestal ? 'Sí' : 'No' }}</dd></div>
+                        <template v-if="objCabecera.tipo === 'S'">
+                            <div class="datos-rubro__completo"><dt>Concepto contable</dt><dd>{{ nombreConcepto(objLinea.concepto) || '—' }}</dd></div>
+                            <div v-if="isPresupuestal" class="datos-rubro__completo"><dt>Cuenta presupuestal</dt><dd>{{ conNombre(objLinea.cuenta) || '—' }}</dd></div>
+                            <div v-if="isPresupuestal && objLinea.clasificador" class="datos-rubro__completo"><dt>{{ objClasificadores[objLinea.clasificador] }}</dt><dd>{{ conNombre(objLinea.clasificadora) || '—' }}</dd></div>
+                        </template>
+                        <div><dt>Porcentaje</dt><dd>{{ objCabecera.tipo === 'S' ? objLinea.porcentaje : totalPorcentaje }}%</dd></div>
+                    </dl>
+<?php if ($editable) { ?>
+                    <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                        <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                            <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                        </li>
+                    </ul>
+                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading" @click="save()">Guardar cambios</button>
+<?php } ?>
+                </section>
+                <conceptos-contables :conceptos="conceptosElegidos" :tipos="['C']" :programacion="objProgramacion" :consultar="consultarConcepto" @actualizar="recargarConceptos()"></conceptos-contables>
                 </div>
             </div>
-        </div>
-    </div>
+
+            <section v-if="objCabecera.tipo === 'C'" class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Detalle contable <span class="panel-formulario__contador">{{ arrLineas.length }}</span></h2>
+                </header>
+                <p v-if="!arrLineas.length" class="panel-formulario__vacio"><?= $editable ? 'Agregue al menos un detalle en el paso 3.' : 'El ingreso no tiene detalle contable.' ?></p>
+                <div v-else class="overflow-auto">
+                    <table class="table fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Concepto</th>
+                                <th>Cuenta presupuestal</th>
+                                <th>Cuenta clasificadora</th>
+                                <th>Fuente</th>
+                                <th>Sección presupuestal</th>
+                                <th style="width: 1%">Porcentaje</th>
+<?php if ($editable) { ?>
+                                <th style="width: 1%"></th>
+<?php } ?>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(linea, index) in arrLineas" :key="index">
+                                <td>{{ nombreConcepto(linea.concepto) }}</td>
+                                <td>{{ linea.cuenta.code }}<div class="celda-secundaria">{{ linea.cuenta.name }}</div></td>
+                                <td>{{ linea.clasificadora.code }}<div class="celda-secundaria">{{ linea.clasificadora.name }}</div></td>
+                                <td>{{ linea.fuente.code }}<div class="celda-secundaria">{{ linea.fuente.name }}</div></td>
+                                <td>{{ nombreSeccion(linea.seccion) }}</td>
+                                <td class="text-right">{{ linea.porcentaje }}%</td>
+<?php if ($editable) { ?>
+                                <td class="text-center"><button type="button" class="btn btn-danger btn-sm" @click="arrLineas.splice(index, 1)">Eliminar</button></td>
+<?php } ?>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="5" class="text-right">Total:</td>
+                                <td class="text-right">{{ totalPorcentaje }}%</td>
+<?php if ($editable) { ?>
+                                <td></td>
+<?php } ?>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+            <template v-else-if="isPresupuestal">
+<?php require dirname(__DIR__).'/_fuentes.php'; ?>
+            </template>

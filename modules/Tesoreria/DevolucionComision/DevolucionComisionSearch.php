@@ -4,59 +4,98 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\DevolucionComision;
 
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
+
 /**
- * The filters of the Buscar screen, as teso-devolucion-comision-buscar.php
- * posted them: a text (refund number, obligation or beneficiary document),
- * the date range (used only when both dates are given) and the page.
+ * Los filtros de Buscar y su página: número exacto, número de la obligación,
+ * texto (beneficiario, detalle o uno de los números), valor exacto de la
+ * devolución, cuenta bancaria, estado y fechas (cada una por su lado).
+ *
+ * El número exacto busca solo ese documento: los demás filtros no se aplican.
  */
 final readonly class DevolucionComisionSearch
 {
-    /** The page sizes the screen offers; null lists every refund. */
-    public const array PAGE_SIZES = [25, 50, 100, 250, 500, 1000];
-
-    public const int DEFAULT_PAGE_SIZE = 25;
-
     public function __construct(
         public string $text = '',
         public string $dateFrom = '',
         public string $dateTo = '',
         public int $page = 1,
-        public ?int $perPage = self::DEFAULT_PAGE_SIZE,
+        public ?int $perPage = SearchInput::PER_PAGE,
+        public string $status = '',
+        public ?int $number = null,
+        public ?string $value = null,
+        public ?int $obligation = null,
+        public string $account = '',
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input  texto, fecha_inicial, fecha_final, pagina, por_pagina ('' for all)
+     * @param  array<array-key, mixed>  $input  numero, obligacion, cuenta, texto, valor, estado, fecha_inicial, fecha_final, pagina y por_pagina (vacío para todas)
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        $date = fn (string $key): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $text($key)) === 1 ? $text($key) : '';
-        $perPage = $text('por_pagina');
+        $filters = new SearchInput($input);
 
         return new self(
-            $text('texto'),
-            $date('fecha_inicial'),
-            $date('fecha_final'),
-            max(1, (int) $text('pagina')),
-            $perPage === '' ? null : (in_array((int) $perPage, self::PAGE_SIZES, true) ? (int) $perPage : self::DEFAULT_PAGE_SIZE),
+            text: $filters->text('texto'),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            page: $filters->page(),
+            perPage: $filters->perPage(),
+            status: $filters->choice('estado', DevolucionComisionDetail::STATUSES),
+            number: $filters->number('numero'),
+            value: $filters->amount('valor'),
+            obligation: $filters->number('obligacion'),
+            account: $filters->text('cuenta'),
         );
     }
 
-    public function filtersByDate(): bool
+    /**
+     * Los mismos filtros con todas las páginas.
+     */
+    public function allPages(): self
     {
-        return $this->dateFrom !== '' && $this->dateTo !== '';
+        return new self(
+            text: $this->text,
+            dateFrom: $this->dateFrom,
+            dateTo: $this->dateTo,
+            status: $this->status,
+            perPage: null,
+            number: $this->number,
+            value: $this->value,
+            obligation: $this->obligation,
+            account: $this->account,
+        );
     }
 
     /**
-     * @return array<string, string>
+     * Las fechas no se aplican al buscar por texto, por número o por obligación: así se encuentra de cualquier año.
      */
-    public function toArray(): array
+    public function isDateRangeApplied(): bool
     {
-        return [
-            'texto' => $this->text,
-            'fecha_inicial' => $this->dateFrom,
-            'fecha_final' => $this->dateTo,
-        ];
+        return $this->text === '' && $this->number === null && $this->obligation === null;
+    }
+
+    /**
+     * Los filtros en palabras, para el encabezado del Excel.
+     */
+    public function label(): string
+    {
+        if ($this->number !== null) {
+            return FilterLabel::of(['Devolución' => $this->number]);
+        }
+
+        return FilterLabel::of(
+            [
+                'Buscar' => $this->text,
+                'Obligación' => $this->obligation,
+                'Cuenta bancaria' => $this->account,
+                'Valor' => FilterLabel::amount($this->value),
+                'Estado' => DevolucionComisionDetail::STATUSES[$this->status] ?? '',
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
+        );
     }
 }

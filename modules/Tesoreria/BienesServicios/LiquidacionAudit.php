@@ -61,8 +61,9 @@ final class LiquidacionAudit
 
     /**
      * @param  array{date: string, third_party: string, concept: string, total: string}  $settlement  the settlement as it was before the annulment
+     * @param  bool  $hasVoucher  whether its voucher was annulled with it
      */
-    public static function annulled(AuditContext $context, string $number, array $settlement): AuditEntry
+    public static function annulled(AuditContext $context, string $number, array $settlement, bool $hasVoucher): AuditEntry
     {
         return new AuditEntry(
             $context,
@@ -76,6 +77,7 @@ final class LiquidacionAudit
                 'Concepto' => $settlement['concept'],
                 'Valor' => self::money((float) $settlement['total']),
                 'Estado' => 'Activa → Anulada',
+                'Comprobante contable' => $hasVoucher ? LiquidacionRecorder::VOUCHER_TYPE.' - '.$number.': Activo → Anulado' : 'No tenía',
             ]),
         );
     }

@@ -1,3 +1,9 @@
+<?php
+/**
+ * La ventana de búsqueda de obligaciones y cuentas bancarias de Crear. Va
+ * antes de page-scroll-body.
+ */
+?>
     <div v-show="strModal != ''" class="modal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -7,28 +13,32 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-control">
-                        <input type="search" :placeholder="strModal == 'cuentas' ? 'Busca por cuenta bancaria, banco o tipo' : 'Busca código, objeto o beneficiario'" v-model="strBuscarModal">
+                        <input type="search" aria-label="Buscar" :placeholder="strModal == 'cuentas' ? 'Cuenta bancaria, banco, tipo o cuenta contable' : 'Número, objeto o beneficiario'" v-model="strBuscarModal" @input="buscarModalAlEscribir()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table v-if="strModal == 'obligaciones'" class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
-                                    <th class="text-nowrap" style="width: 1%;">Obligación</th>
+                                    <th style="width: 1%">Obligación</th>
                                     <th>Objeto</th>
                                     <th>Beneficiario</th>
-                                    <th class="text-nowrap" style="width: 1%;">Valor</th>
+                                    <th style="width: 1%">Valor</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="obligacion in modalFiltrado" :key="obligacion.number" class="cursor-pointer" @dblclick="elegirObligacion(obligacion)">
+                                <tr v-for="obligacion in arrObligaciones" :key="obligacion.number" class="cursor-pointer" title="Clic para escoger" @click="elegirObligacion(obligacion)">
                                     <td class="text-center">{{ obligacion.number }}</td>
                                     <td>{{ obligacion.purpose }}</td>
-                                    <td>{{ obligacion.third_party }} - {{ obligacion.third_party_name }}</td>
+                                    <td>{{ obligacion.third_party }}<div class="celda-secundaria">{{ obligacion.third_party_name }}</div></td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(obligacion.value) }}</td>
+                                </tr>
+                                <tr v-if="!arrObligaciones.length">
+                                    <td colspan="4" class="text-center">{{ isBuscandoModal ? 'Buscando…' : 'No hay coincidencias en la búsqueda.' }}</td>
                                 </tr>
                             </tbody>
                         </table>
-                        <table v-else class="table table-hover fw-normal">
+                        <p v-if="strModal == 'obligaciones' && arrObligaciones.length >= <?= \Modules\Tesoreria\DevolucionComision\DevolucionComisionCatalog::SEARCH_LIMIT ?>" class="text-center fw-normal">Se muestran las más recientes; precise la búsqueda.</p>
+                        <table v-if="strModal == 'cuentas'" class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
                                     <th>Cuenta bancaria</th>
@@ -38,15 +48,17 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cuenta in modalFiltrado" :key="cuenta.number + cuenta.account" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
+                                <tr v-for="cuenta in cuentasFiltradas" :key="cuenta.number + cuenta.account" class="cursor-pointer" title="Clic para escoger" @click="elegirCuenta(cuenta)">
                                     <td class="text-center">{{ cuenta.number }}</td>
                                     <td>{{ cuenta.bank }}</td>
                                     <td class="text-center">{{ cuenta.type }}</td>
                                     <td class="text-center">{{ cuenta.account }}</td>
                                 </tr>
+                                <tr v-if="!cuentasFiltradas.length">
+                                    <td colspan="4" class="text-center">No hay coincidencias en la búsqueda.</td>
+                                </tr>
                             </tbody>
                         </table>
-                        <p v-if="!isLoading && modalFiltrado.length == 0" class="text-center fw-normal">No hay coincidencias en la búsqueda.</p>
                     </div>
                 </div>
             </div>

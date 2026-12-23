@@ -5,7 +5,7 @@
             <li onclick="window.location.href='<?= URL ?>/tesoreria/ingresos/predial/buscar'">Predial</li>
             <li onclick="window.location.href='<?= URL ?>/teso-buscaIngresosIca.php'">ICA</li>
             <li onclick="window.location.href='<?= URL ?>/tesoreria/ingresos/otros-tributos/buscar'">Recaudo Impuestos</li>
-            <li onclick="window.location.href='<?= URL ?>/teso-buscaingresosVentas.php'">Venta de bienes y servicios</li>
+            <li onclick="window.location.href='<?= URL ?>/tesoreria/ingresos/bienes-servicios/buscar'">Venta de bienes y servicios</li>
         </ol>
     </div>
 </div>

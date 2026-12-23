@@ -21,7 +21,7 @@ const claveBusqueda = "reciboCajaBuscar";
 const urlLiquidaciones = {
     1: base_url + "/teso-predialver.php?idpredial=",
     2: base_url + "/teso-industriaver.php?idrecaudo=",
-    3: base_url + "/teso-editarecaudos.php?idrecaudo=",
+    3: base_url + "/tesoreria/ingresos/otros-recaudos/ver/",
 };
 const urlIngresos = {
     1: base_url + "/tesoreria/ingresos/predial/editar/",

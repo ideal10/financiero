@@ -4,55 +4,99 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoPorClasificar\Identificacion;
 
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
+
 /**
- * The filters of the identification search (teso-buscaidentificar.php):
- * numero, concepto, fecha_inicial and fecha_final (Y-m-d). As on the legacy
- * screen, the number and the concept are LIKE patterns taken as typed (so
- * only "%" and "_" widen them), the dates are the Fecha inicial to the Fecha
- * final (today when it is blank), a Fecha final without a Fecha inicial is
- * ignored, and without any filter nothing is searched.
+ * Los filtros de Buscar y su página: número exacto del ingreso, número del
+ * recaudo que identificó, texto (contribuyente, concepto o uno de los
+ * números), valor exacto, cuenta bancaria, estado y fechas (cada una por su
+ * lado).
+ *
+ * El número exacto busca solo ese documento: los demás filtros no se aplican.
  */
 final readonly class IdentificacionSearch
 {
     public function __construct(
-        public string $number = '',
-        public string $concept = '',
+        public string $text = '',
         public string $dateFrom = '',
         public string $dateTo = '',
+        public int $page = 1,
+        public ?int $perPage = SearchInput::PER_PAGE,
+        public string $status = '',
+        public ?int $number = null,
+        public ?string $value = null,
+        public ?int $collection = null,
+        public string $account = '',
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input
+     * @param  array<array-key, mixed>  $input  numero, recaudo, cuenta, texto, valor, estado, fecha_inicial, fecha_final, pagina y por_pagina (vacío para todas)
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
+        $filters = new SearchInput($input);
 
-        return new self($text('numero'), $text('concepto'), $text('fecha_inicial'), $text('fecha_final'));
+        return new self(
+            text: $filters->text('texto'),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            page: $filters->page(),
+            perPage: $filters->perPage(),
+            status: $filters->choice('estado', IdentificacionDetail::STATUSES),
+            number: $filters->number('numero'),
+            value: $filters->amount('valor'),
+            collection: $filters->number('recaudo'),
+            account: $filters->text('cuenta'),
+        );
     }
 
     /**
-     * Whether any filter was given: the legacy screen asked for one ("Utilice
-     * el filtro de busqueda") and listed nothing without it.
+     * Los mismos filtros con todas las páginas.
      */
-    public function hasFilter(): bool
+    public function allPages(): self
     {
-        return $this->number !== '' || $this->concept !== '' || $this->dateFrom !== '' || $this->dateTo !== '';
+        return new self(
+            text: $this->text,
+            dateFrom: $this->dateFrom,
+            dateTo: $this->dateTo,
+            status: $this->status,
+            perPage: null,
+            number: $this->number,
+            value: $this->value,
+            collection: $this->collection,
+            account: $this->account,
+        );
     }
 
     /**
-     * The dates the search covers, or null when it has none: the Fecha
-     * inicial to the Fecha final, or to $today when that is blank.
-     *
-     * @return array{from: string, to: string}|null
+     * Las fechas no se aplican al buscar por texto, por número o por recaudo: así se encuentra de cualquier año.
      */
-    public function period(string $today): ?array
+    public function isDateRangeApplied(): bool
     {
-        if ($this->dateFrom === '') {
-            return null;
+        return $this->text === '' && $this->number === null && $this->collection === null;
+    }
+
+    /**
+     * Los filtros en palabras, para el encabezado del Excel.
+     */
+    public function label(): string
+    {
+        if ($this->number !== null) {
+            return FilterLabel::of(['Ingreso' => $this->number]);
         }
 
-        return ['from' => $this->dateFrom, 'to' => $this->dateTo !== '' ? $this->dateTo : $today];
+        return FilterLabel::of(
+            [
+                'Buscar' => $this->text,
+                'Recaudo' => $this->collection,
+                'Cuenta bancaria' => $this->account,
+                'Valor' => FilterLabel::amount($this->value),
+                'Estado' => IdentificacionDetail::STATUSES[$this->status] ?? '',
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
+        );
     }
 }

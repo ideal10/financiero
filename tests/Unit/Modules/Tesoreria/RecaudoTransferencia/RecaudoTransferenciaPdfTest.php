@@ -49,10 +49,21 @@ final class RecaudoTransferenciaPdfTest extends TestCase
         $this->assertGreaterThan($active, strlen($this->pdf('R', watermarks: $watermark)->render()->Output('', 'S')));
     }
 
+    public function test_another_document_prints_with_its_own_title(): void
+    {
+        $this->assertStringContainsString('Comprobante de transferencia', $this->title($this->pdf()));
+        $this->assertStringContainsString('Comprobante de ingresos internos 7', $this->title($this->pdf(documentName: 'Comprobante de ingresos internos')));
+    }
+
+    private function title(RecaudoTransferenciaPdf $pdf): string
+    {
+        return (string) (new \ReflectionProperty(\TCPDF::class, 'title'))->getValue($pdf);
+    }
+
     /**
      * @param  list<string>  $watermarks
      */
-    private function pdf(string $status = 'S', bool $empty = false, string $medium = '1', bool $withBank = true, int $lines = 2, array $watermarks = []): RecaudoTransferenciaPdf
+    private function pdf(string $status = 'S', bool $empty = false, string $medium = '1', bool $withBank = true, int $lines = 2, array $watermarks = [], string $documentName = 'Comprobante de transferencia'): RecaudoTransferenciaPdf
     {
         $settlementLines = [];
         for ($i = 1; $i <= $lines; $i++) {
@@ -72,6 +83,6 @@ final class RecaudoTransferenciaPdfTest extends TestCase
             ],
         );
 
-        return new RecaudoTransferenciaPdf(new Issuer('Municipio', '1'), $collection, null, 'jdoe', '10.0.0.1', $watermarks);
+        return new RecaudoTransferenciaPdf(new Issuer('Municipio', '1'), $collection, null, 'jdoe', '10.0.0.1', $watermarks, $documentName);
     }
 }

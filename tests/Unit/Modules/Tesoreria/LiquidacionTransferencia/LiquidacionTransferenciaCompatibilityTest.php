@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\LiquidacionTransferencia;
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Tesoreria\IngresosInternos\Liquidacion;
+use Modules\Tesoreria\IngresosInternos\LiquidacionSearch;
 use Modules\Tesoreria\ReversionLiquidacion\NuevaReversion;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionRecorder;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionRepository;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionSearch;
 use Modules\Tesoreria\ReversionLiquidacion\TipoLiquidacion;
-use Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaRepository;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,12 +29,12 @@ final class LiquidacionTransferenciaCompatibilityTest extends TestCase
         $con = $this->liquidationDatabase();
         $number = $this->recorder($con)->create($this->newSettlement(), $this->guard($con), $this->audit());
 
-        $result = (new RecaudoTransferenciaRepository($this->throwawayConnection()))->pending('', 1, 5);
+        $result = $this->repository()->search(new LiquidacionSearch(status: Liquidacion::ACTIVE));
 
         // 10, 11 and 16 are the seeded pending ones; 12 is paid, 13 collected, 14 and 15 are not active.
-        $this->assertSame([$number, 16, 11, 10], array_map(static fn ($settlement): int => $settlement->number, $result['rows']));
-        $new = $result['rows'][0];
-        $this->assertSame(['892', 'APORTES DE ABRIL', '1000.5', 1], [$new->thirdParty, $new->concept, $new->total, $new->paymentMedium]);
+        $this->assertSame([$number, 16, 11, 10], array_column($result['rows'], 'number'));
+        $new = $this->repository()->find($number);
+        $this->assertSame(['892', 'APORTES DE ABRIL', '1000.5', 1], [$new->thirdParty, $new->concept, $new->total, (int) $new->paymentMedium]);
         $this->assertSame([['13', '16', '600.25'], ['14', '21', '400.25']], array_map(static fn ($line): array => [$line->income, $line->section, $line->value], $new->lines));
     }
 
@@ -43,7 +44,7 @@ final class LiquidacionTransferenciaCompatibilityTest extends TestCase
         $number = $this->recorder($con)->create($this->newSettlement(), $this->guard($con), $this->audit());
         $this->recorder($con)->annul($number, $this->guard($con), $this->audit());
 
-        $numbers = array_map(static fn ($settlement): int => $settlement->number, (new RecaudoTransferenciaRepository($this->throwawayConnection()))->pending('', 1, 10)['rows']);
+        $numbers = array_column($this->repository()->search(new LiquidacionSearch(status: Liquidacion::ACTIVE))['rows'], 'number');
 
         $this->assertNotContains($number, $numbers);
     }

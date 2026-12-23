@@ -53,7 +53,7 @@ final class EgresoCatalogTest extends TestCase
         $order = $this->catalog()->order('50');
 
         $this->assertSame(['01', '02'], array_map(fn ($w) => $w->code, $order->withholdings));
-        $this->assertSame([50.0, 50.0], $order->withholdings[0]->splits);
+        $this->assertSame([50.0, 50.0], array_column($order->withholdings[0]->budgetLines, 'percentage'));
         $this->assertSame(['1.1.01', '1.1.02'], array_column($order->withholdings[0]->budgetLines, 'account'));
         $this->assertTrue($order->withholdings[1]->isForThirdParties);
         $this->assertSame(['01'], array_column($order->toArray()['withholdings'], 'code'));
@@ -100,7 +100,6 @@ final class EgresoCatalogTest extends TestCase
         $this->disbursementDatabase('2');
 
         $this->assertSame('2', $this->catalog()->withholdingAccounting());
-        $this->assertFalse($this->catalog()->roundsToThousands());
         $this->assertSame(['1'], array_column($this->catalog()->paymentMediums(), 'id'));
         $this->assertSame(['account' => '110501', 'name' => 'CAJA GENERAL'], $this->catalog()->cashAccount());
     }

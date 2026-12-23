@@ -13,7 +13,7 @@ elegida, en el mismo orden que la página legacy.
 | Predial | `tesoreria/ingresos/predial/buscar` ([ingresos-predial.md](ingresos-predial.md)) |
 | ICA | `teso-buscaIngresosIca.php` |
 | Recaudo Impuestos | `tesoreria/ingresos/otros-tributos/buscar` ([ingresos-otros-tributos.md](ingresos-otros-tributos.md)) |
-| Venta de bienes y servicios | `teso-buscaingresosVentas.php` |
+| Venta de bienes y servicios | `tesoreria/ingresos/bienes-servicios/buscar` ([ingresos-venta-bienes-servicios.md](ingresos-venta-bienes-servicios.md)) |
 
 Ver el menú pide el permiso de lectura de la opción `tesoreria/ingresos/menu`.
 Cada pantalla enlazada revisa sus propios permisos, como antes.
@@ -39,6 +39,8 @@ Cada pantalla enlazada revisa sus propios permisos, como antes.
 - La migración `2026_12_21_000082_retire_tesoreria_income_menu.php` oculta
   las opciones sin llave que todavía abrían `teso-menuIngresos` y pasa sus
   permisos a la opción con llave (`App\Navigation\RetiredOptions`).
+- La migración `2026_12_22_000105_retire_ingresos_ventas_page.php` hace lo mismo
+  con las que abrían `teso-buscaingresosVentas`.
 - Los botones "Atrás" de las búsquedas de Predial, ICA, Recaudo Impuestos,
   Venta de bienes y servicios y `teso-buscaingresos.php` vuelven a
   `tesoreria/ingresos/menu`.

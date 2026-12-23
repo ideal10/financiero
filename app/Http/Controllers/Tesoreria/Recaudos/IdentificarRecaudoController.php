@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
+use App\Audit\AuditContext;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -70,12 +71,7 @@ class IdentificarRecaudoController extends Controller
             'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
         ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = 'Crear';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, 'Tesoreria/Recaudos/IdentificarRecaudo/crear', $data, true);
+        $this->render('crear', 'Crear', 1, $data);
     }
 
     public function buscar(): void
@@ -87,12 +83,8 @@ class IdentificarRecaudoController extends Controller
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = 'Buscar';
-        $data['tipo_pagina'] = 3;
-        $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, 'Tesoreria/Recaudos/IdentificarRecaudo/buscar', $data, true);
+        $data['cuentas'] = (new IdentificacionRepository(Database::mysqli()))->accounts();
+        $this->render('buscar', 'Buscar', 3, $data);
     }
 
     /**
@@ -107,32 +99,23 @@ class IdentificarRecaudoController extends Controller
             'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
+            // Sale cuando el ingreso cargado se puede anular, y se quita al anularlo.
+            'anular' => ['mostrar' => (bool) checkPermiso('w', $this->option()), 'evento' => 'v-if="objDocumento && objDocumento.can_annul" @click', 'funcion' => 'anular(objDocumento)'],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?recibo={$number}"],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?documento={$number}"],
         ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = 'Ver';
-        $data['tipo_pagina'] = 2;
         $data['consecutivo'] = $number;
-        $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, 'Tesoreria/Recaudos/IdentificarRecaudo/ver', $data, true);
+        $this->render('ver', 'Ver', 2, $data);
     }
 
     /**
-     * The number the voucher will take when saved (the largest plus one, as
-     * the legacy screen showed it) and the user's fiscal year.
+     * The user's fiscal year, which the identification is saved under.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('w', json: true);
 
-        $connection = Database::mysqli();
-        $this->respond([
-            'status' => true,
-            'consecutivo' => (new IdentificacionRepository($connection))->nextNumber(),
-            'vigencia' => (new VigenciaUsuario($connection))->of($this->userDocument()),
-        ]);
+        $this->respond(['status' => true, 'vigencia' => (new VigenciaUsuario(Database::mysqli()))->of($this->userDocument())]);
     }
 
     /**
@@ -142,7 +125,7 @@ class IdentificarRecaudoController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->repository()->pending($this->rawInput('buscar'))]);
+        $this->respond(['status' => true, 'data' => $this->repository()->pending($this->input('buscar'))]);
     }
 
     /**
@@ -169,34 +152,39 @@ class IdentificarRecaudoController extends Controller
 
         $connection = Database::mysqli();
         try {
-            $saved = (new IdentificacionRecorder($connection, new IdentificacionRepository($connection)))->record(
+            $number = (new IdentificacionRecorder($connection, new IdentificacionRepository($connection)))->record(
                 Identificacion::fromInput($_POST),
                 WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
+                $this->audit(),
             );
         } catch (InvalidIdentificacion|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => 'Se ha almacenado el Ingreso por identificar con Exito', 'consecutivo' => $saved['id']]);
+        $this->respond(['status' => true, 'msg' => "Guardado el ingreso identificado {$number}.", 'consecutivo' => $number]);
     }
 
     /**
-     * POST numero, concepto, fecha_inicial, fecha_final: the identifications
-     * found, with whether the user may annul each.
+     * POST the filters (see IdentificacionSearch::fromInput()): one page of
+     * identifications.
      */
     public function getBuscar(): void
     {
         $this->requirePermission('r', json: true);
 
         $connection = Database::mysqli();
-        $annulment = new IdentificacionAnnulment($connection);
-        $user = $this->userDocument();
-        $rows = array_map(
-            fn (array $row): array => [...$row, 'can_annul' => $annulment->canAnnul($row['status'], $row['date'], $user)],
-            (new IdentificacionRepository($connection))->search(IdentificacionSearch::fromInput($_POST)),
-        );
+        $search = IdentificacionSearch::fromInput($_POST);
+        $repository = new IdentificacionRepository($connection);
+        $result = $repository->search($search);
 
-        $this->respond(['status' => true, 'data' => $rows]);
+        $this->respond([
+            'status' => true,
+            'data' => $result['rows'],
+            'total' => $result['total'],
+            'valor' => $result['amount'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
+        ]);
     }
 
     /**
@@ -211,6 +199,7 @@ class IdentificarRecaudoController extends Controller
             (new IdentificacionAnnulment($connection))->annul(
                 $this->input('ingreso'),
                 WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
+                $this->audit(),
             );
         } catch (InvalidIdentificacion|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
@@ -220,19 +209,18 @@ class IdentificarRecaudoController extends Controller
     }
 
     /**
-     * POST numero, concepto, fecha_inicial, fecha_final: every identification
-     * the Buscar filters find, as an Excel file.
+     * POST the filters of the last search: every identification found, as an Excel file.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = IdentificacionSearch::fromInput($_POST);
+        $search = IdentificacionSearch::fromInput([...$_POST, 'por_pagina' => '']);
         $spreadsheet = (new IdentificacionSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new IdentificacionRepository($connection))->search($search),
+            (new IdentificacionRepository($connection))->search($search)['rows'],
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -258,9 +246,10 @@ class IdentificarRecaudoController extends Controller
             $this->respond(['status' => false, 'msg' => "El ingreso identificado {$number} no existe."]);
         }
 
+        $canAnnul = checkPermiso('w', $this->option()) && (new IdentificacionAnnulment(Database::mysqli()))->canAnnul($identification->status, $identification->date, $this->userDocument());
         $this->respond([
             'status' => true,
-            'ingreso' => $identification->toArray(),
+            'documento' => [...$identification->toArray(), 'can_annul' => $canAnnul],
             'letras' => $this->inWords((float) $identification->total()),
             'vecinos' => $repository->neighbors($number),
         ]);
@@ -307,17 +296,40 @@ class IdentificarRecaudoController extends Controller
         return (string) ($_SESSION['cedulausu'] ?? '');
     }
 
-    private function input(string $key): string
+    /**
+     * Who acts, from where and when, or null when the session carries no module.
+     */
+    private function audit(): ?AuditContext
     {
-        return trim($this->rawInput($key));
+        $option = $_SESSION['opciones_permisos'][$this->option()] ?? [];
+        $module = (int) ($option['modulo'] ?? 0);
+
+        return $module === 0 ? null : new AuditContext(
+            $module,
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
     }
 
     /**
-     * A posted value as it came, for what the legacy screen used untouched.
+     * @param  array<string, mixed>  $data
      */
-    private function rawInput(string $key): string
+    private function render(string $view, string $pageName, int $pageType, array $data): void
     {
-        return is_scalar($_POST[$key] ?? null) ? (string) $_POST[$key] : '';
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = $pageName;
+        $data['tipo_pagina'] = $pageType;
+        $data['vue'] = true;
+        $data['cargando'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, 'Tesoreria/Recaudos/IdentificarRecaudo/'.$view, $data, true);
+    }
+
+    private function input(string $key): string
+    {
+        return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
     private function repository(): IdentificacionRepository

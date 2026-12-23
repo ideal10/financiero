@@ -1,36 +1,45 @@
+<?php
+/**
+ * La ventana de búsqueda de contribuyentes y de ingresos de Crear. Va antes
+ * de page-scroll-body.
+ */
+?>
     <div v-show="strModal != ''" class="modal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ objModales[strModal]?.titulo }}</h5>
+                    <h5 class="modal-title">{{ strModal == 'terceros' ? 'Contribuyentes' : 'Ingresos por venta de bienes y servicios' }}</h5>
                     <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
                 </div>
                 <div class="modal-body">
                     <div class="form-control">
-                        <input type="search" :placeholder="objModales[strModal]?.placeholder" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
+                        <input type="search" ref="buscarModal" aria-label="Buscar" :placeholder="strModal == 'terceros' ? 'Documento o nombre' : 'Código o nombre'" v-model="strBuscarModal" @input="buscarModalAlEscribir()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
-                                    <th>{{ strModal == 'terceros' ? 'Documento' : 'Código' }}</th>
+                                    <th style="width: 1%">{{ strModal == 'terceros' ? 'Documento' : 'Código' }}</th>
                                     <th>Nombre</th>
-                                    <th v-if="strModal == 'ingresos'">Tipo</th>
-                                    <th v-if="strModal == 'ingresos'">Parametrización</th>
+                                    <th v-if="strModal == 'ingresos'" style="width: 1%">IVA</th>
+                                    <th v-if="strModal == 'ingresos'" style="width: 1%">Parametrización</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(item, index) in arrModal" :key="index" class="cursor-pointer" @dblclick="elegirModal(item)">
-                                    <td class="text-center">{{ item.code ?? item.document }}</td>
+                                <tr v-for="item in arrModal" :key="item.code ?? item.document" class="cursor-pointer" title="Clic para escoger" @click="elegirModal(item)">
+                                    <td class="text-center text-nowrap">{{ item.code ?? item.document }}</td>
                                     <td>{{ item.name }}</td>
-                                    <td v-if="strModal == 'ingresos'" class="text-center">{{ item.type }}</td>
+                                    <td v-if="strModal == 'ingresos'" class="text-center text-nowrap">{{ item.taxed ? 'Gravado' : 'No gravado' }}</td>
                                     <td v-if="strModal == 'ingresos'" class="text-center">
-                                        <span class="badge" :class="item.parametrized ? 'badge-success' : 'badge-danger'">{{ item.parametrized ? 'Parametrizado' : 'No parametrizado' }}</span>
+                                        <span class="badge" :class="item.parametrized ? 'badge-success' : 'badge-danger'">{{ item.parametrized ? 'Completa' : 'Incompleta' }}</span>
                                     </td>
+                                </tr>
+                                <tr v-if="!arrModal.length">
+                                    <td colspan="4" class="text-center">{{ isBuscandoModal ? 'Buscando…' : 'No hay coincidencias en la búsqueda.' }}</td>
                                 </tr>
                             </tbody>
                         </table>
-                        <p v-if="!isLoading && arrModal.length == 0" class="text-center fw-normal">No hay coincidencias en la búsqueda.</p>
+                        <p v-if="strModal == 'terceros' && arrModal.length >= <?= \Modules\Contabilidad\TerceroSearch::LIMIT ?>" class="text-center fw-normal">Hay más contribuyentes; precise la búsqueda.</p>
                     </div>
                 </div>
             </div>

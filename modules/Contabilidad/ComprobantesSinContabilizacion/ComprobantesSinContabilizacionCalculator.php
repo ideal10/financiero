@@ -39,7 +39,7 @@ final class ComprobantesSinContabilizacionCalculator
         '2' => 'cont-recaudos-reflejar.php',
         '11' => 'cont-egreso-reflejar.php',
         '31' => 'cont-exentos-reflejar.php',
-        '26' => 'cont-sinrecaudos-reflejar.php',
+        '26' => 'contabilidad/herramientas/liquidacion-ingresos-internos/ver',
         '4' => 'cont-liquidarnomina-regrabar.php',
         '20' => 'cont-sinsituacion-reflejar.php',
         '21' => 'cont-buscasinsituacionegreso.php',

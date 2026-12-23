@@ -57,7 +57,7 @@ final class DestinoCompraCatalogTest extends TestCase
         $con->query("INSERT INTO ccpetcuentas_concepto_contable VALUES ('2.3.2.02.02.008', '12', 'G', 'S'), ('2.1.1.01', '13', 'G', 'N')");
         $con->query("INSERT INTO centrocostos_seccionpresupuestal VALUES ('1', '01')");
         $con->query("INSERT INTO ccpet_cuentasectores VALUES ('45', '5507')");
-        $con->query("INSERT INTO conceptoscontables_det VALUES
+        $con->query("INSERT INTO conceptoscontables_det (codigo, tipo, cuenta, cc, debito, destino_compra, asociado_a) VALUES
             ('12', 'G', '510101001', '01', 'S', '00', '240101001'),
             ('12', 'G', '510101001', '01', 'S', '01', '240101001'),
             ('12', 'G', '550705001', '01', 'S', '00', '240102001'),

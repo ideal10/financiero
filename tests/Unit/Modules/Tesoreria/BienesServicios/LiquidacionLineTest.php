@@ -33,13 +33,6 @@ final class LiquidacionLineTest extends TestCase
         $this->assertSame([0.0, 5000.0], [$line->vatValue, $line->netValue]);
     }
 
-    public function test_it_travels_through_the_screen_unchanged(): void
-    {
-        $line = $this->line('111111', true, ['percentage' => '19', 'name' => 'IVA']);
-
-        $this->assertEquals($line, LiquidacionLine::fromInput(json_decode((string) json_encode($line->toArray()), true)));
-    }
-
     /**
      * @param  array{percentage: string, name: string}|null  $vatConcept
      */

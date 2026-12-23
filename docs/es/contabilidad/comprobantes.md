@@ -117,8 +117,8 @@ En Tesorería también pasan por la interfaz:
 | `teso-editaconsignaciones.php` | Consignaciones (8) |
 | `teso-editaidentificar.php` (eliminado) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificacionAnnulment` (ver [identificar recaudo](../tesoreria/identificar-recaudo.md)) |
 | `teso-editasinidentificar.php` (eliminado) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `RecaudoAnnulment` (ver [recaudo por clasificar](../tesoreria/recaudo-por-clasificar.md)) |
-| `teso-editarecaudotransferencia.php` (eliminado) | Recaudo por transferencia (14); el comprobante lo escribe `Modules\Tesoreria\RecaudoTransferencia\RecaudoTransferenciaRecorder` (crear, editar, reflejar) y lo anula el mismo escritor (ver [recaudo transferencia](../tesoreria/recaudo-transferencia.md)) |
-| `teso-editarecaudotransferencialiquidar.php` (eliminado) | Liquidación recaudo transferencia (28); el comprobante lo escribe `Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaRecorder` (crear, editar, anular, reflejar; ver [liquidación recaudo transferencia](../tesoreria/liquidacion-transferencia.md)) |
+| `teso-editarecaudotransferencia.php` (eliminado) | Recaudo por transferencia (14); el comprobante lo escribe `Modules\Tesoreria\IngresosInternos\RecaudoRecorder` (crear, editar, reflejar) y lo anula el mismo escritor (ver [recaudo transferencia](../tesoreria/recaudo-transferencia.md)) |
+| `teso-editarecaudotransferencialiquidar.php` (eliminado) | Liquidación recaudo transferencia (28); el comprobante lo escribe `Modules\Tesoreria\IngresosInternos\LiquidacionRecorder` (crear, editar, anular, reflejar; ver [liquidación recaudo transferencia](../tesoreria/liquidacion-transferencia.md)) |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |
 | `teso-editapagoterceros.php`, `teso-editapagotercerosvigant.php`, `teso-pagoterceros-editar.php` | Pago a terceros (12 y 15) |
@@ -126,8 +126,8 @@ En Tesorería también pasan por la interfaz:
 | `Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder` | Notas bancarias (9) (ver [notas bancarias](../tesoreria/notas-bancarias.md)) |
 | `Modelos/Tesoreria/Ica/RetencionesModel.php` | Retenciones ICA (43) |
 | `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | Reconocimiento de liquidaciones de predial (1) |
-| `Modelos/Tesoreria/Recaudos/LiquidacionesModel.php` | Liquidaciones de ingresos internos (26); sin causación no queda comprobante |
-| `Modelos/Tesoreria/Recaudos/RecaudosModel.php` | Recaudos de ingresos internos (25) |
+| `Modules\Tesoreria\IngresosInternos\LiquidacionRecorder` | Liquidaciones de ingresos internos (26); sin causación no queda comprobante (ver [liquidación de ingresos internos](../tesoreria/liquidacion-ingresos-internos.md)) |
+| `Modules\Tesoreria\IngresosInternos\RecaudoRecorder` | Recaudos de ingresos internos (25) (ver [recaudo de ingresos internos](../tesoreria/recaudo-ingresos-internos.md)) |
 | `Modules\Tesoreria\DevolucionComision\DevolucionComisionRecorder` y `DevolucionComisionAnnulment` | Devolución de comisiones (49) (ver [devolución de comisión](../tesoreria/devolucion-comision.md)) |
 
 En Contabilidad pasan por la interfaz todas las páginas de reflejar vivas

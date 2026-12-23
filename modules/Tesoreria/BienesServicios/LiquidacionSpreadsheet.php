@@ -26,7 +26,7 @@ final readonly class LiquidacionSpreadsheet
     private const array AMOUNT_COLUMNS = [5 => 'value', 6 => 'vat', 7 => 'total', 8 => 'withholdings'];
 
     /**
-     * @param  list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, value: float, vat: float, total: float, withholdings: float, receipt: string, status: string}>  $rows  as SettlementRepository::search() returns them
+     * @param  list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, value: float, vat: float, total: float, withholdings: float, receipt: string, status: string, status_label: string}>  $rows  as SettlementRepository::search() returns them
      * @param  string  $generatedAt  when the file was made, as shown under the title
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
      */
@@ -52,7 +52,7 @@ final readonly class LiquidacionSpreadsheet
             ['title' => 'Total', 'width' => 16, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Retenciones', 'width' => 14, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'N° recaudo', 'width' => 12, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => 'Estado', 'width' => 11, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Estado', 'width' => 22, 'type' => ListingSpreadsheet::CODE],
         ];
 
         $rows = [];
@@ -77,7 +77,7 @@ final readonly class LiquidacionSpreadsheet
                 $settlement['total'],
                 $settlement['withholdings'],
                 $settlement['receipt'] !== '0' ? $settlement['receipt'] : '',
-                $isActive ? 'Activa' : 'Anulada',
+                $settlement['status_label'],
             ], $isActive ? '' : ListingSpreadsheet::MUTED);
         }
 
@@ -91,7 +91,7 @@ final readonly class LiquidacionSpreadsheet
         return (new ListingSpreadsheet(
             $this->issuer,
             'Liquidación bienes y servicios',
-            $this->filterLabel(),
+            $this->search->label(),
             $columns,
             $rows,
             $this->generatedAt,
@@ -101,24 +101,5 @@ final readonly class LiquidacionSpreadsheet
             sheetName: 'Liquidaciones',
             subject: 'Tesorería',
         ))->build();
-    }
-
-    /**
-     * What the rows were searched by: the code, the concept or the dates.
-     */
-    public function filterLabel(): string
-    {
-        return match (true) {
-            $this->search->number !== '' => 'Código: '.$this->search->number,
-            $this->search->concept !== '' => 'Concepto: '.$this->search->concept,
-            default => 'Del '.self::displayDate($this->search->dateFrom).' al '.self::displayDate($this->search->dateTo),
-        };
-    }
-
-    private static function displayDate(string $date): string
-    {
-        $parts = explode('-', $date);
-
-        return count($parts) === 3 ? "{$parts[2]}/{$parts[1]}/{$parts[0]}" : $date;
     }
 }

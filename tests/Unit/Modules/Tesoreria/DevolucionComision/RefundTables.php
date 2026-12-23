@@ -29,7 +29,7 @@ trait RefundTables
         $con->query("SET SESSION sql_mode=''");
         $this->createVoucherTables($con);
         foreach ([
-            'CREATE TABLE teso_devolucion_comision (id INT(11) NOT NULL AUTO_INCREMENT, fecha DATE NOT NULL, cod_obligacion INT(11) NOT NULL, valor_obligacion FLOAT NOT NULL, valor_devolucion FLOAT NOT NULL, cuenta_bancaria VARCHAR(20) NOT NULL, cuenta_contable VARCHAR(20) NOT NULL, detalle TEXT NOT NULL, estado CHAR(1) NOT NULL, PRIMARY KEY (id), KEY cod_obligacion (cod_obligacion))',
+            'CREATE TABLE teso_devolucion_comision (id INT(11) NOT NULL AUTO_INCREMENT, fecha DATE NOT NULL, cod_obligacion INT(11) NOT NULL, valor_obligacion DOUBLE NOT NULL, valor_devolucion DOUBLE NOT NULL, cuenta_bancaria VARCHAR(20) NOT NULL, cuenta_contable VARCHAR(20) NOT NULL, detalle TEXT NOT NULL, estado CHAR(1) NOT NULL, PRIMARY KEY (id), KEY cod_obligacion (cod_obligacion))',
             "CREATE TABLE tesoordenpago (id_orden FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, id_rp INT(11) NOT NULL, tercero VARCHAR(30) NOT NULL, conceptorden VARCHAR(300) NOT NULL, valorpagar DOUBLE NOT NULL, valorretenciones DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT '')",
             "CREATE TABLE tesoordenpago_cuenta (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT(11) NOT NULL, cuenta_deb VARCHAR(20) NOT NULL, cuenta_cred VARCHAR(20) NOT NULL, estado ENUM('S','N') NOT NULL, seccion_presupuestal VARCHAR(3) NOT NULL)",
             'CREATE TABLE centrocostos_seccionpresupuestal (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_sp INT(11) NOT NULL, id_cc VARCHAR(3) NOT NULL)',

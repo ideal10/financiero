@@ -1,50 +1,46 @@
-    <div v-show="strModal != ''" class="modal">
+<?php
+/**
+ * La ventana para escoger la cuenta bancaria en que entró el dinero. Va antes
+ * de page-scroll-body.
+ */
+?>
+    <div v-if="isModalCuentas" class="modal" style="display: flex;">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ strModal == 'cuentas' ? 'Cuentas bancarias' : 'Terceros' }}</h5>
-                    <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
+                    <h5 class="modal-title">Cuentas bancarias</h5>
+                    <button type="button" aria-label="Cerrar" @click="isModalCuentas = false" class="btn btn-close"><div></div><div></div></button>
                 </div>
                 <div class="modal-body">
                     <div class="form-control">
-                        <input type="search" :placeholder="strModal == 'cuentas' ? 'Tercero, razón social, cuenta o número' : 'Documento o nombre'" v-model="strBuscarModal" @keyup.enter="buscarModal()" @search="buscarModal()">
+                        <label class="form-label" for="cuentaTexto">Buscar</label>
+                        <input type="search" id="cuentaTexto" ref="buscarCuenta" placeholder="Número, banco, nombre o cuenta contable" v-model="strBuscarCuenta" @keyup.enter="cuentasFiltradas.length === 1 && elegirCuenta(cuentasFiltradas[0])">
+                    </div>
+                    <div class="resumen-busqueda">
+                        <span>Resultados: <strong>{{ cuentasFiltradas.length }}</strong> · clic en una fila para escoger la cuenta</span>
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table v-if="strModal == 'cuentas'" class="table table-hover fw-normal">
+                        <table class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
-                                    <th>Razón social</th>
-                                    <th>Cuenta</th>
+                                    <th style="width: 1%">Número de cuenta</th>
+                                    <th>Banco</th>
                                     <th>Cuenta contable</th>
-                                    <th>Cuenta bancaria</th>
-                                    <th>Tipo cuenta</th>
+                                    <th style="width: 1%">Tipo</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(cuenta, index) in arrModal" :key="index" class="cursor-pointer" style="text-transform: uppercase;" @dblclick="elegirCuenta(cuenta)">
-                                    <td>{{ cuenta.holder_name }}</td>
-                                    <td>{{ cuenta.account_name }}</td>
-                                    <td class="text-center">{{ cuenta.account }}</td>
-                                    <td class="text-center">{{ cuenta.number }}</td>
+                                <tr v-for="cuenta in cuentasFiltradas" :key="cuenta.account" class="cursor-pointer" :class="{ 'fila-seleccionada': cuenta.account === objCuenta?.account }" title="Clic para escoger la cuenta" @click="elegirCuenta(cuenta)">
+                                    <td class="text-nowrap fw-bold">{{ cuenta.number }}</td>
+                                    <td>{{ cuenta.holder_name }}<div class="celda-secundaria">{{ cuenta.holder }}</div></td>
+                                    <td>{{ cuenta.account }}<div class="celda-secundaria">{{ cuenta.account_name }}</div></td>
                                     <td class="text-center">{{ cuenta.type }}</td>
                                 </tr>
-                            </tbody>
-                        </table>
-                        <table v-else class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Documento</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(item, index) in arrModal" :key="index" class="cursor-pointer" @dblclick="elegirTercero(item)">
-                                    <td class="text-center">{{ item.document }}</td>
-                                    <td>{{ item.name }}</td>
+                                <tr v-if="!cuentasFiltradas.length">
+                                    <td colspan="4" class="text-center">No hay cuentas activas que coincidan con la búsqueda.</td>
                                 </tr>
                             </tbody>
                         </table>
-                        <p v-if="!isLoading && arrModal.length == 0" class="text-center fw-normal">No hay coincidencias en la búsqueda.</p>
                     </div>
                 </div>
             </div>

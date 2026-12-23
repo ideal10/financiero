@@ -46,14 +46,6 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 			document.form2.target = "";
 		}
 
-		function factura() {
-			document.form2.action = "facverpdf.php";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
-			document.form2.action = "";
-			document.form2.target = "";
-		}
-
 		function adelante() {
 			//alert("Balance Descuadrado");
 			//document.form2.oculto.value=2;

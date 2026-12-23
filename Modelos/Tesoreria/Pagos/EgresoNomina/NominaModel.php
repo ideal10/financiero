@@ -169,13 +169,6 @@
             return $request;
         }
 
-        private function selectCuentaRetencion($codigo){
-            $sql = "SELECT T2.conceptoingreso as codigo, T1.nombre FROM tesoretenciones T1, tesoretenciones_det T2
-            WHERE T1.id = T2.codigo AND T1.id = '$codigo'";
-            $request = $this->select($sql);
-            return $request;
-        }
-
         public function selectNominasAprobadas($data){
             $intPaginas = $data['paginas'];
             $intPaginaNow = $data['pagina'];

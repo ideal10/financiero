@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\BienesServicios;
 
 /**
- * One income of the settlement a goods and services receipt collects, as
- * teso-ingresoBienesServicios.php loaded it from `tesobienesservicios_det`:
- * the net value, the value with VAT and the VAT the screen carried for the
- * line (see ReceiptCatalog::settlement() for why that VAT may belong to
- * another line).
+ * Un ingreso de la liquidación que cobra un recaudo de bienes y servicios
+ * (`tesobienesservicios_det`): el valor sin IVA, el valor con IVA y el IVA.
  */
 final readonly class IngresoLine
 {
@@ -22,25 +19,6 @@ final readonly class IngresoLine
         public float $total,
         public float $vat,
     ) {
-    }
-
-    /**
-     * @param  array<string, mixed>  $input  as toArray() gives it
-     */
-    public static function fromInput(array $input): self
-    {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
-        $number = fn (string $key): float => is_numeric($input[$key] ?? null) ? (float) $input[$key] : 0.0;
-
-        return new self(
-            $text('income_code'),
-            $text('income_name'),
-            $text('cost_center'),
-            $text('source'),
-            $number('value'),
-            $number('total'),
-            $number('vat'),
-        );
     }
 
     /**

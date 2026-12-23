@@ -21,15 +21,6 @@ final readonly class RetencionLiquidacion
     }
 
     /**
-     * The withholding code the voucher uses: the first two characters of the
-     * name, as the legacy screen took them.
-     */
-    public function code(): string
-    {
-        return substr($this->name, 0, 2);
-    }
-
-    /**
      * @param  array<string, mixed>  $input  as toArray() gives it
      */
     public static function fromInput(array $input): self

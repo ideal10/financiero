@@ -19,8 +19,8 @@ final class IngresoAuditTest extends TestCase
         $receipt = new Ingreso(
             '2026-03-10',
             'banco',
-            '123-45',
-            '8',
+            '111005',
+            8,
             'Venta software',
             '900',
             1000.0,
@@ -30,7 +30,7 @@ final class IngresoAuditTest extends TestCase
             20.0,
         );
 
-        $entry = IngresoAudit::created(new AuditContext(4, 1930, 1, '10.0.0.1', '2026-03-10 09:30:00'), 5, $receipt, '111005', [['code' => '01', 'name' => 'IVA GENERADO', 'percentage' => '19', 'value' => 190.0]], 190.0);
+        $entry = IngresoAudit::created(new AuditContext(4, 1930, 1, '10.0.0.1', '2026-03-10 09:30:00'), 5, $receipt, [['code' => '01', 'name' => 'IVA GENERADO', 'percentage' => '19', 'value' => 190.0]], 190.0);
         $detail = json_decode($entry->detail->toJson(), true);
 
         $this->assertSame([AuditAction::Create, 'Ingreso bienes y servicios', '5'], [$entry->action, $entry->functionName, $entry->reference]);

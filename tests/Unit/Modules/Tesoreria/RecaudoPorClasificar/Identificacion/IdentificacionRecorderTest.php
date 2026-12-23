@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar\Identificacion;
 
+use App\Audit\AuditContext;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
@@ -19,8 +20,9 @@ use ReflectionMethod;
 use Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar\CollectionTables;
 
 /**
- * The recorder writes what teso-identificar.php wrote, quirks included; each
- * quirk has its own test so a later fix is a deliberate change.
+ * The recorder writes what teso-identificar.php wrote, except the fixes its
+ * docblock lists; each kept quirk has its own test so a later fix is a
+ * deliberate change.
  */
 final class IdentificacionRecorderTest extends TestCase
 {
@@ -30,9 +32,9 @@ final class IdentificacionRecorderTest extends TestCase
     {
         $con = $this->database();
 
-        $saved = $this->record($con, $this->identification(concept: 'identifica abril'));
+        $number = $this->record($con, $this->identification(concept: 'identifica abril'));
 
-        $this->assertSame(['id' => 1, 'voucher' => 1], $saved);
+        $this->assertSame(1, $number);
         $this->assertSame(
             [['1', '6', '2026-04-01', '2025', '800', '123-45', 'IDENTIFICA ABRIL', '900', '01', '1000', 'S', '201']],
             $this->rows($con, 'SELECT id, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, tipo_mov FROM tesoidentificar'),
@@ -51,7 +53,7 @@ final class IdentificacionRecorderTest extends TestCase
         ], $this->voucherLines($con));
     }
 
-    public function test_the_voucher_number_is_the_largest_number_plus_one_and_the_identification_takes_the_next_auto_increment(): void
+    public function test_the_voucher_takes_the_number_the_identification_gets(): void
     {
         $con = $this->database();
         $this->savedIdentification($con, 3, 4);
@@ -59,11 +61,11 @@ final class IdentificacionRecorderTest extends TestCase
         $con->query('DELETE FROM tesoidentificar_det WHERE id_identificar = 9');
         $con->query('DELETE FROM tesoidentificar WHERE id = 9');
 
-        $saved = $this->record($con, $this->identification());
+        $number = $this->record($con, $this->identification());
 
-        // The legacy screen numbered the voucher with the largest id + 1 (4) and the row got the AUTO_INCREMENT (10): they can differ.
-        $this->assertSame(['id' => 10, 'voucher' => 4], $saved);
-        $this->assertSame([['4']], $this->rows($con, 'SELECT numerotipo FROM comprobante_cab WHERE tipo_comp = 35'));
+        // Antes el comprobante tomaba el mayor más uno (4) y el ingreso el siguiente de la tabla (10).
+        $this->assertSame(10, $number);
+        $this->assertSame([['10']], $this->rows($con, 'SELECT numerotipo FROM comprobante_cab WHERE tipo_comp = 35'));
         $this->assertSame([['10']], $this->rows($con, "SELECT id FROM tesoidentificar WHERE idcomp = 6 AND estado = 'S'"));
         $this->assertSame([['10']], $this->rows($con, 'SELECT id_identificar FROM tesoidentificar_det WHERE id > 1'));
     }
@@ -79,7 +81,8 @@ final class IdentificacionRecorderTest extends TestCase
         $this->assertSame([['800', '1500']], $this->rows($con, 'SELECT tercero, valortotal FROM tesoidentificar'));
         $this->assertSame([['1000', '201'], ['500', '201']], $this->rows($con, 'SELECT valor, tipo_mov FROM tesoidentificar_det'));
         $this->assertSame(['800', '800', '800', '800'], array_column($this->voucherLines($con), 2));
-        $this->assertSame([['I', '201'], ['I', '401']], $this->rows($con, 'SELECT estado, tipo_mov FROM tesosinidentificar WHERE id_recaudo = 6 ORDER BY tipo_mov'));
+        // Solo la fila que estaba por clasificar pasa a identificada; la de la reversión queda como estaba.
+        $this->assertSame([['I', '201'], ['R', '401']], $this->rows($con, 'SELECT estado, tipo_mov FROM tesosinidentificar WHERE id_recaudo = 6 ORDER BY tipo_mov'));
         // Their lines keep the status they had.
         $this->assertSame([['S', '201'], ['R', '401']], $this->rows($con, 'SELECT estado, tipo_mov FROM tesosinidentificar_det WHERE id_recaudo = 6 ORDER BY tipo_mov'));
     }
@@ -101,7 +104,7 @@ final class IdentificacionRecorderTest extends TestCase
         $con = $this->database();
         $con->query("UPDATE tesoingresos_det SET porcentaje = '50'");
         $this->income($con, '99', '57', '50', '2026');
-        $this->savedCollection($con, 7, '2026-02-02', values: ['1000', '500.50']);
+        $this->savedCollection($con, 7, '2024-02-02', values: ['1000', '500.50']);
 
         $this->record($con, $this->identification(collection: 7, date: '2024-04-01'));
 
@@ -146,7 +149,7 @@ final class IdentificacionRecorderTest extends TestCase
         $this->assertSame(['240', '111005'], array_column($this->voucherLines($con), 1));
     }
 
-    public function test_the_parametrization_is_the_latest_dated_strictly_before_the_identification(): void
+    public function test_the_parametrization_is_in_force_from_its_own_date(): void
     {
         $con = $this->database();
         $this->conceptAccount($con, '57', '241', false, '2026-03-10');
@@ -155,8 +158,7 @@ final class IdentificacionRecorderTest extends TestCase
 
         $this->record($con, $this->identification(date: '2026-04-01'));
 
-        // The one dated the same day is not yet in force (the collection's own voucher takes "on or before").
-        $this->assertSame(['241', '111005'], array_column($this->voucherLines($con), 1));
+        $this->assertSame(['242', '111005'], array_column($this->voucherLines($con), 1));
     }
 
     public function test_a_parametrization_without_an_account_is_not_the_latest(): void
@@ -285,26 +287,51 @@ final class IdentificacionRecorderTest extends TestCase
         $this->assertUnparametrized($con, $this->identification(), 'no tiene cuenta contable activa con Débito = N');
     }
 
-    public function test_a_collection_that_is_no_longer_waiting_is_identified_all_the_same(): void
+    public function test_a_collection_that_is_no_longer_waiting_is_refused(): void
     {
         $con = $this->database();
         $con->query("UPDATE tesosinidentificar SET estado = 'N' WHERE id_recaudo = 6");
 
-        $this->record($con, $this->identification());
+        $this->assertRefused($con, $this->identification(), IdentificacionRecorder::NOT_PENDING);
 
-        $this->assertSame([['I']], $this->rows($con, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = 6'));
-        $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM tesoidentificar'));
+        $this->assertSame([['N']], $this->rows($con, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = 6'));
+        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesoidentificar), (SELECT COUNT(*) FROM comprobante_cab)'));
     }
 
-    public function test_a_collection_identified_twice_gets_two_identifications(): void
+    public function test_a_collection_with_an_active_identification_is_not_identified_again(): void
+    {
+        $con = $this->database();
+        $this->record($con, $this->identification());
+
+        $this->assertRefused($con, $this->identification(), 'El recaudo 6 ya se identificó con el ingreso 1.');
+        // Tampoco cuando el recaudo quedó por clasificar, como hay varios en producción.
+        $con->query("UPDATE tesosinidentificar SET estado = 'S' WHERE id_recaudo = 6");
+        $this->assertRefused($con, $this->identification(), 'El recaudo 6 ya se identificó con el ingreso 1.');
+        $con->query("UPDATE tesoidentificar SET estado = 'N'");
+
+        $this->assertSame(2, $this->record($con, $this->identification()));
+    }
+
+    public function test_the_audit_tells_what_was_saved(): void
     {
         $con = $this->database();
 
-        $first = $this->record($con, $this->identification());
-        $second = $this->record($con, $this->identification());
+        $this->record($con, $this->identification(concept: 'aporte'), new AuditContext(4, 77, 3, '10.0.0.1', '2026-04-01 08:00:00'));
 
-        $this->assertSame([1, 2], [$first['id'], $second['id']]);
-        $this->assertSame([['2']], $this->rows($con, 'SELECT COUNT(*) FROM tesoidentificar WHERE idcomp = 6'));
+        $this->assertSame([['4', '77', '3', 'crear', IdentificacionRecorder::AUDIT_FUNCTION, '1']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, nombre_funcion, consecutivo FROM auditoria'));
+        $detail = $this->rows($con, 'SELECT detalle FROM auditoria')[0][0];
+        foreach (['APORTE', '900 - ANA PEREZ', '123-45 - BANCO AGRARIO', '1,000.00', 'INGRESOS POR CLASIFICAR'] as $text) {
+            $this->assertStringContainsString($text, $detail);
+        }
+    }
+
+    public function test_a_date_before_the_collections_is_refused_but_the_same_day_is_not(): void
+    {
+        $con = $this->database();
+
+        $this->assertRefused($con, $this->identification(date: '2026-01-31'), IdentificacionRecorder::TOO_EARLY);
+
+        $this->assertSame(1, $this->record($con, $this->identification(date: '2026-02-01')));
     }
 
     public function test_a_collection_that_does_not_exist_is_refused(): void
@@ -400,12 +427,9 @@ final class IdentificacionRecorderTest extends TestCase
         return new Identificacion($collection, $date, $concept);
     }
 
-    /**
-     * @return array{id: int, voucher: int}
-     */
-    private function record(mysqli $con, Identificacion $identification): array
+    private function record(mysqli $con, Identificacion $identification, ?AuditContext $audit = null): int
     {
-        return (new IdentificacionRecorder($con, new IdentificacionRepository($con)))->record($identification, WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'));
+        return (new IdentificacionRecorder($con, new IdentificacionRepository($con)))->record($identification, WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'), $audit);
     }
 
     private function assertRefused(mysqli $con, Identificacion $identification, string $message): void

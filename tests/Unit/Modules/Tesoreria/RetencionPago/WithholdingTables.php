@@ -15,7 +15,8 @@ use Tests\Unit\ThrowawayDatabase;
 /**
  * A throwaway database with the withholding tables and the catalogs their
  * screens read, with the columns of the production ones, and the data every
- * test starts from: concepts 10 (RE), 20 (RI) and 30 (SR); section 16
+ * test starts from: concepts 10 (RE), 20 (RI) and 30 (SR), each with an
+ * account; section 16
  * active and 17 inactive; income accounts 1.1.01 (version 2, selected, CUIN
  * classifier), 1.1.02 (version 2, selected, auxiliary 001, goods
  * classifier), 1.9 (version 1 only); sources 1.2.1 (version 1) and 9.9
@@ -30,6 +31,7 @@ trait WithholdingTables
     {
         $con = $this->throwawayDatabase();
         $con->query("SET SESSION sql_mode=''");
+        $this->createConceptAccountsTable($con);
         foreach ([
             "CREATE TABLE tesoretenciones (id DOUBLE NOT NULL AUTO_INCREMENT, codigo VARCHAR(10) NOT NULL, nombre VARCHAR(150) NOT NULL, tipo VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL, retencion FLOAT NOT NULL, terceros VARCHAR(1) NOT NULL, iva VARCHAR(1) NOT NULL, destino VARCHAR(1) NOT NULL, nomina ENUM('0','1') NOT NULL, participacion ENUM('','S','N') NOT NULL, PRIMARY KEY (id), UNIQUE KEY codigo (codigo)) DEFAULT CHARSET=latin1",
             'CREATE TABLE tesoretenciones_det (id INT(11) NOT NULL AUTO_INCREMENT, codigo VARCHAR(25) NOT NULL, cod_presu VARCHAR(11) NOT NULL, conceptocausa VARCHAR(20) NOT NULL, conceptoingreso VARCHAR(20) NOT NULL, modulo VARCHAR(20) NOT NULL, tipoconce VARCHAR(20) NOT NULL, porcentaje DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, conceptosgr VARCHAR(20) NOT NULL, destino VARCHAR(1) NOT NULL, PRIMARY KEY (id)) DEFAULT CHARSET=latin1',
@@ -44,9 +46,12 @@ trait WithholdingTables
             'CREATE TABLE ccpet_cuin (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL, codigo_cuin VARCHAR(20) NOT NULL, version VARCHAR(5) NOT NULL)',
             'CREATE TABLE ccpetbienestransportables (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, grupo VARCHAR(30) NOT NULL, titulo VARCHAR(200) NOT NULL, version INT(2) NOT NULL)',
             'CREATE TABLE ccpetservicios (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, grupo VARCHAR(30) NOT NULL, titulo VARCHAR(200) NOT NULL, version INT(2) NOT NULL)',
+            "CREATE TABLE configbasica (nit VARCHAR(30) NOT NULL, tipo_entidad VARCHAR(2) NOT NULL DEFAULT '')",
             'CREATE TABLE teso_auditoria (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, teso_funciones_id INT(11) NOT NULL, nombre VARCHAR(255) DEFAULT NULL, accion TEXT DEFAULT NULL, cedula VARCHAR(15) NOT NULL, usuario VARCHAR(25) NOT NULL, ip VARCHAR(30) NOT NULL, fecha_hora DATETIME DEFAULT CURRENT_TIMESTAMP, consecutivo VARCHAR(30) DEFAULT NULL)',
             "CREATE TABLE auditoria (id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY, modulo_id INT(11) NOT NULL, opcion_id INT(11) NOT NULL, usuario_id INT(11) NOT NULL, accion ENUM('crear','editar','anular','eliminar','reversar','reflejar','exportar','cerrar','reabrir') DEFAULT NULL, ip VARCHAR(100) NOT NULL, nombre_funcion VARCHAR(300) DEFAULT NULL, fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, consecutivo TEXT NOT NULL, detalle TEXT NOT NULL)",
+            "INSERT INTO configbasica (nit, tipo_entidad) VALUES ('800', 'EG')",
             "INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo) VALUES ('10', 'CAUSA RETEFUENTE', '4', 'RE'), ('20', 'INGRESO RETEFUENTE', '4', 'RI'), ('30', 'SGR', '4', 'SR'), ('2', 'OTRO MODULO', '3', 'RE')",
+            "INSERT INTO conceptoscontables_det (codigo, tipo, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES ('10', 'RE', '1305', '01', 'S', 'N', 'S', '4', '2020-01-01'), ('20', 'RI', '4105', '01', 'N', 'S', 'S', '4', '2020-01-01'), ('30', 'SR', '1904', '01', 'N', 'S', 'S', '4', '2020-01-01')",
             "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, nombre, estado, vigencia) VALUES ('16', 'ALCALDIA', 'S', 2026), ('17', 'CONCEJO', 'N', 2026)",
             "INSERT INTO cuentasingresosccpet (codigo, nombre, version, tipo, codigo_auxiliar, nombre_auxiliar) VALUES
                 ('1.1.01', 'IMPUESTO A', 2, 'C', NULL, NULL), ('1.1.02', 'IMPUESTO B', 2, 'C', '001', 'AUX'), ('1.9', 'VIEJA', 1, 'C', NULL, NULL), ('1.1', 'TITULO', 2, 'A', '', '')",

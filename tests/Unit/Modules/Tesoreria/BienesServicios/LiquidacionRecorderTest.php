@@ -15,6 +15,7 @@ use Modules\Tesoreria\BienesServicios\LiquidacionCatalog;
 use Modules\Tesoreria\BienesServicios\LiquidacionLine;
 use Modules\Tesoreria\BienesServicios\LiquidacionRecorder;
 use Modules\Tesoreria\BienesServicios\RetencionLiquidacion;
+use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
@@ -71,41 +72,87 @@ final class LiquidacionRecorderTest extends TestCase
         $this->assertSame([['0'], ['0']], [$this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab')[0], $this->rows($con, 'SELECT COUNT(*) FROM tesobienesservicios WHERE id_recaudo = 8')[0]]);
     }
 
-    public function test_the_vat_is_booked_by_the_last_income_looked_up_against_the_causation_debit(): void
+    public function test_each_line_books_its_own_vat_against_the_causation_debit(): void
     {
         $con = $this->database();
-        $line = LiquidacionLine::calculate('01', 'SOFTWARE', '01', '', '1190', '01', '03', '1', true, ['percentage' => '19', 'name' => 'IVA']);
 
-        $this->record($con, $this->settlement([$line], isTaxed: true));
+        $this->record($con, $this->settlement([$this->taxedLine(), $this->line('500')]));
 
         $this->assertSame([
             ['41 8', '410', '900', '01', 'Causacion SOFTWARE', '', '0', '1000', '1', '2026'],
             ['41 8', '130', '900', '01', 'Causacion SOFTWARE', '', '1000', '0', '1', '2026'],
             ['41 8', '240', '900', '01', 'IVA 01 SOFTWARE', '', '0', '190', '1', '2026'],
             ['41 8', '130', '900', '01', 'IVA 01 SOFTWARE', '', '190', '0', '1', '2026'],
+            ['41 8', '410', '900', '01', 'Causacion SOFTWARE', '', '0', '500', '1', '2026'],
+            ['41 8', '130', '900', '01', 'Causacion SOFTWARE', '', '500', '0', '1', '2026'],
         ], $this->voucherLines($con));
-        $this->assertSame([['1000', '190', '01']], $this->rows($con, 'SELECT valor, iva, cod_iva FROM tesobienesservicios_det'));
-
-        $con->query('DELETE FROM comprobante_det');
-        $this->record($con, $this->settlement([$line], isTaxed: false));
-        $this->assertSame(['Causacion SOFTWARE', 'Causacion SOFTWARE'], array_column($this->voucherLines($con), 4));
+        $this->assertSame([['1000', '190', '01'], ['500', '0', '']], $this->rows($con, 'SELECT valor, iva, cod_iva FROM tesobienesservicios_det ORDER BY id_det'));
     }
 
-    public function test_each_withholding_is_booked_once_per_line(): void
+    public function test_a_vat_without_account_saves_nothing(): void
+    {
+        $con = $this->database();
+        $con->query("DELETE FROM conceptoscontables_det WHERE tipo = 'IG'");
+
+        $this->assertRefused($con, $this->settlement([$this->taxedLine()]), sprintf(LiquidacionRecorder::NO_VAT_ACCOUNT, '01 - SOFTWARE', '01', '01'));
+    }
+
+    public function test_the_voucher_can_be_seen_without_saving_anything(): void
+    {
+        $con = $this->database();
+        $recorder = new LiquidacionRecorder($con, new PeriodoCerrado($con), new LiquidacionCatalog($con));
+
+        $lines = $recorder->voucherLines($this->settlement([$this->taxedLine()]));
+
+        $this->assertSame(['410', '130', '240', '130'], array_column($lines, 'account'));
+        $this->assertTrue(ComprobanteChangeRules::isBalanced($lines));
+        $this->assertSame([], $recorder->voucherLines($this->settlement([$this->taxedLine()], causation: '2')));
+        $this->assertSame([], $this->voucherLines($con));
+        $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM tesobienesservicios'));
+    }
+
+    public function test_each_withholding_is_shared_among_the_lines(): void
     {
         $con = $this->database();
         $withholding = new RetencionLiquidacion('6', '06 - ESTAMPILLAS', '2', 20.0);
 
         $this->record($con, $this->settlement([$this->line('1000'), $this->line('500')], [$withholding]));
 
-        $lines = array_values(array_filter($this->voucherLines($con), fn (array $line): bool => str_starts_with($line[4], 'Retención')));
         $this->assertSame([
-            ['41 8', '290', '900', '01', 'Retención 06 SOFTWARE', '', '20', '0', '1', '2026'],
-            ['41 8', '130', '900', '01', 'Retención 06 SOFTWARE', '', '0', '20', '1', '2026'],
-            ['41 8', '290', '900', '01', 'Retención 06 SOFTWARE', '', '20', '0', '1', '2026'],
-            ['41 8', '130', '900', '01', 'Retención 06 SOFTWARE', '', '0', '20', '1', '2026'],
-        ], $lines);
+            ['41 8', '290', '900', '01', 'Retención 06 SOFTWARE', '', '13', '0', '1', '2026'],
+            ['41 8', '130', '900', '01', 'Retención 06 SOFTWARE', '', '0', '13', '1', '2026'],
+            ['41 8', '290', '900', '01', 'Retención 06 SOFTWARE', '', '7', '0', '1', '2026'],
+            ['41 8', '130', '900', '01', 'Retención 06 SOFTWARE', '', '0', '7', '1', '2026'],
+        ], $this->withheldLines($con));
         $this->assertSame([['6', '8', '2.00', '20', 'S', '', '']], $this->rows($con, 'SELECT * FROM tesobienesservicios_retenciones'));
+    }
+
+    public function test_a_withholding_is_booked_on_every_line_of_its_definition_with_the_accounts_in_force(): void
+    {
+        $con = $this->database();
+        $this->defineWithholding($con, 9, '15', 'TURISMO', [['income' => '14', 'percentage' => 91.0], ['income' => '20', 'percentage' => 9.0]]);
+        $this->conceptAccount($con, 'RI', '20', '291', true, '2020-01-01');
+        $this->conceptAccount($con, 'RI', '20', '292', true, '2026-01-01');
+        $this->conceptAccount($con, 'RI', '20', '293', true, '2026-04-01');
+
+        $this->record($con, $this->settlement([$this->line('1000')], [new RetencionLiquidacion('9', '15 - TURISMO', '2', 200.0)]));
+
+        $this->assertSame([['290', '182', '0'], ['130', '0', '182'], ['292', '18', '0'], ['130', '0', '18']], array_map(fn (array $line): array => [$line[1], $line[6], $line[7]], $this->withheldLines($con)));
+    }
+
+    public function test_a_badly_parametrized_withholding_saves_nothing(): void
+    {
+        $con = $this->database();
+        $this->defineWithholding($con, 9, '15', 'TURISMO', [['income' => '14', 'percentage' => 91.0]]);
+
+        try {
+            $this->record($con, $this->settlement([$this->line('1000')], [new RetencionLiquidacion('9', '15 - TURISMO', '2', 200.0)]));
+            $this->fail('Se guardó con una retención que no suma 100.');
+        } catch (InvalidRetencionPago $e) {
+            $this->assertStringContainsString('Los porcentajes suman 91 y deben sumar 100.', $e->getMessage());
+        }
+
+        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM tesobienesservicios WHERE id_recaudo = 8)'));
     }
 
     public function test_a_withholding_listed_twice_is_saved_once(): void
@@ -129,15 +176,13 @@ final class LiquidacionRecorderTest extends TestCase
         $this->assertSame([['ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - VENTA', '2']], $this->rows($con, 'SELECT concepto, tipo_causacion FROM tesobienesservicios WHERE id_recaudo = 8'));
     }
 
-    public function test_a_line_without_accounting_concept_books_nothing(): void
+    public function test_with_causation_an_income_without_accounts_saves_nothing(): void
     {
         $con = $this->database();
-        $line = LiquidacionLine::calculate('01', 'SOFTWARE', '01', '', '1000', '', '', '1', false, null);
+        $line = static fn (string $costCenter, string $concept): LiquidacionLine => LiquidacionLine::calculate('01', 'SOFTWARE', $costCenter, '', '1000', '', $concept, '1', false, null);
 
-        $this->record($con, $this->settlement([$line]));
-
-        $this->assertSame([], $this->voucherLines($con));
-        $this->assertSame([['1000']], $this->rows($con, 'SELECT valortotal FROM tesobienesservicios WHERE id_recaudo = 8'));
+        $this->assertRefused($con, $this->settlement([$line('01', '')]), sprintf(LiquidacionRecorder::NO_ACCOUNTS, '01 - SOFTWARE', '01', 'sin definir'));
+        $this->assertRefused($con, $this->settlement([$line('02', '03')]), sprintf(LiquidacionRecorder::NO_ACCOUNTS, '01 - SOFTWARE', '02', '03'));
     }
 
     public function test_a_closed_period_saves_nothing(): void
@@ -180,13 +225,37 @@ final class LiquidacionRecorderTest extends TestCase
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM auditoria'));
     }
 
+    private function assertRefused(mysqli $con, Liquidacion $settlement, string $message): void
+    {
+        try {
+            $this->record($con, $settlement);
+            $this->fail('Se guardó una liquidación que no se puede contabilizar.');
+        } catch (InvalidLiquidacion $e) {
+            $this->assertSame($message, $e->getMessage());
+        }
+        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM tesobienesservicios WHERE id_recaudo = 8)'));
+    }
+
+    private function taxedLine(): LiquidacionLine
+    {
+        return LiquidacionLine::calculate('01', 'SOFTWARE', '01', '', '1190', '01', '03', '1', true, ['percentage' => '19', 'name' => 'IVA']);
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private function withheldLines(mysqli $con): array
+    {
+        return array_values(array_filter($this->voucherLines($con), fn (array $line): bool => str_starts_with($line[4], 'Retención')));
+    }
+
     private function database(): mysqli
     {
         $con = $this->settlementDatabase();
         $con->query("INSERT INTO tesobienesservicios VALUES (7, 7, '2026-01-01', '2026', '1', 1, 'X', 'S', '', '1')");
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', 'jdoe', '2026-01-01', '')");
         $con->query("INSERT INTO conceptoscontables VALUES ('01', 'IVA GENERADO', '4', 'IG', '19')");
-        $con->query("INSERT INTO tesoretenciones_det (codigo, conceptoingreso, tipoconce) VALUES ('06', '14', 'RE-RI')");
+        $this->defineWithholding($con, 6, '06', 'ESTAMPILLAS', [['income' => '14']]);
         $this->conceptAccount($con, 'C', '03', '410', false);
         $this->conceptAccount($con, 'C', '03', '130', true);
         $this->conceptAccount($con, 'IG', '01', '240', false);
@@ -205,9 +274,9 @@ final class LiquidacionRecorderTest extends TestCase
      * @param  list<LiquidacionLine>  $lines
      * @param  list<RetencionLiquidacion>  $withholdings
      */
-    private function settlement(array $lines, array $withholdings = [], string $causation = '1', bool $isTaxed = false): Liquidacion
+    private function settlement(array $lines, array $withholdings = [], string $causation = '1'): Liquidacion
     {
-        return new Liquidacion('2026-03-10', '2026', $causation, '', 'venta', '900', $isTaxed, $lines, $withholdings);
+        return new Liquidacion('2026-03-10', '2026', $causation, '', 'venta', '900', $lines, $withholdings);
     }
 
     private function record(mysqli $con, Liquidacion $settlement): int

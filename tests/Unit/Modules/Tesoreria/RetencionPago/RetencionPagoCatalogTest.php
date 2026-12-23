@@ -19,6 +19,18 @@ final class RetencionPagoCatalogTest extends TestCase
         $this->assertNull($this->catalog()->section('17'));
     }
 
+    public function test_solo_el_tipo_de_entidad_regalias_usa_sgr(): void
+    {
+        $con = $this->withholdingDatabase();
+        $this->assertFalse($this->catalog()->isEntidadRegalias());
+
+        $con->query("UPDATE configbasica SET tipo_entidad = 'RG'");
+        $this->assertTrue($this->catalog()->isEntidadRegalias());
+
+        $con->query('DELETE FROM configbasica');
+        $this->assertFalse($this->catalog()->isEntidadRegalias());
+    }
+
     public function test_income_accounts_are_the_selected_ones_of_the_latest_version_by_the_start_of_code_or_name(): void
     {
         $this->withholdingDatabase();

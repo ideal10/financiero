@@ -9,15 +9,19 @@ use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\TerceroSearch;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
-use App\Audit\AuditLog;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use Modules\Tesoreria\BienesServicios\IngresoLiquidable;
 use Modules\Tesoreria\BienesServicios\InvalidLiquidacion;
-use Modules\Tesoreria\BienesServicios\Liquidacion;
+use Modules\Tesoreria\BienesServicios\LiquidacionAnnulment;
 use Modules\Tesoreria\BienesServicios\LiquidacionCatalog;
+use Modules\Tesoreria\BienesServicios\LiquidacionForm;
 use Modules\Tesoreria\BienesServicios\LiquidacionLine;
 use Modules\Tesoreria\BienesServicios\LiquidacionPdf;
 use Modules\Tesoreria\BienesServicios\LiquidacionRecorder;
@@ -25,6 +29,7 @@ use Modules\Tesoreria\BienesServicios\LiquidacionRepository;
 use Modules\Tesoreria\BienesServicios\LiquidacionSearch;
 use Modules\Tesoreria\BienesServicios\LiquidacionSpreadsheet;
 use Modules\Tesoreria\BienesServicios\RetencionLiquidacion;
+use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -48,6 +53,10 @@ class LiquidacionBienesServiciosController extends Controller
     private const string TITLE = 'Liquidación bienes y servicios';
 
     private const string SCRIPT = 'Tesoreria/Recaudos/liquidacion_bienes_servicios.js';
+
+    private const string SEARCH_SCRIPT = 'Tesoreria/Recaudos/liquidacion_bienes_servicios_buscar.js';
+
+    private const string CREATE_SCRIPT = 'Tesoreria/Recaudos/liquidacion_bienes_servicios_crear.js';
 
     public function __construct()
     {
@@ -76,7 +85,8 @@ class LiquidacionBienesServiciosController extends Controller
         $data['nombre_tipo_pagina'] = 'Crear';
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
+        $data['js'] = self::CREATE_SCRIPT;
+        $data['cargando'] = true;
         $this->view->getView($this, 'Tesoreria/Recaudos/LiquidacionBienesServicios/crear', $data, true);
     }
 
@@ -93,7 +103,8 @@ class LiquidacionBienesServiciosController extends Controller
         $data['nombre_tipo_pagina'] = 'Buscar';
         $data['tipo_pagina'] = 3;
         $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
+        $data['js'] = self::SEARCH_SCRIPT;
+        $data['cargando'] = true;
         $this->view->getView($this, 'Tesoreria/Recaudos/LiquidacionBienesServicios/buscar', $data, true);
     }
 
@@ -112,7 +123,7 @@ class LiquidacionBienesServiciosController extends Controller
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
             'anular' => ['mostrar' => ($annulment['annulment'] ?? '') === 'allowed' && checkPermiso('d', self::OPTION), 'funcion' => 'anular()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?liquidacion={$number}"],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?documento={$number}"],
         ];
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = 'Ver';
@@ -124,20 +135,19 @@ class LiquidacionBienesServiciosController extends Controller
     }
 
     /**
-     * The new settlement's number and the options of its selects.
+     * POST: el número que tomaría la liquidación, los centros de costo y las
+     * retenciones.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('w', json: true);
 
-        $connection = Database::mysqli();
-        $catalog = new LiquidacionCatalog($connection);
+        $catalog = $this->catalog();
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
             'centros' => (new CentroCostoRepository(Database::connection()))->active(),
             'retenciones' => $catalog->withholdings(),
-            'retenciones_iniciales' => array_map(fn (RetencionLiquidacion $withholding): array => $withholding->toArray(), $catalog->defaultWithholdings()),
         ]);
     }
 
@@ -148,32 +158,17 @@ class LiquidacionBienesServiciosController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->catalog()->incomes($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => array_map(static fn (IngresoLiquidable $income): array => $income->toArray(), $this->catalog()->incomes($this->input('buscar')))]);
     }
 
     /**
-     * POST codigo: the income typed on the screen.
-     */
-    public function getIngreso(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $income = $this->catalog()->income($this->input('codigo'));
-        if ($income === null) {
-            $this->respond(['status' => false, 'msg' => 'Codigo Ingresos Incorrecto']);
-        }
-
-        $this->respond(['status' => true, 'data' => $income]);
-    }
-
-    /**
-     * POST ingreso, buscar: the sources of an income.
+     * POST ingreso: the sources of an income.
      */
     public function getFuentes(): void
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->catalog()->sources($this->input('ingreso'), $this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => $this->catalog()->sources($this->input('ingreso'))]);
     }
 
     /**
@@ -187,47 +182,54 @@ class LiquidacionBienesServiciosController extends Controller
     }
 
     /**
-     * POST documento: the name of the third party typed on the screen.
+     * POST lo que se lleva escrito (ver LiquidacionForm::draft()): los
+     * ingresos con su IVA, el total en letras, los avisos y el comprobante
+     * que quedaría, o por qué no se puede hacer. No guarda nada.
      */
-    public function getTercero(): void
+    public function previsualizar(): void
     {
         $this->requirePermission('w', json: true);
 
-        $name = (new LegacyNames(Database::mysqli()))->thirdParty($this->input('documento'));
-        if ($name === '') {
-            $this->respond(['status' => false, 'msg' => 'Tercero Incorrecto o no Existe']);
+        $connection = Database::mysqli();
+        $form = $this->form();
+        $period = new PeriodoCerrado($connection);
+        try {
+            $settlement = $form->draft($_POST);
+        } catch (InvalidLiquidacion $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
+        $voucherError = '';
+        $voucher = [];
+        try {
+            $voucher = (new LiquidacionRecorder($connection, $period, $this->catalog()))->voucherLines($settlement);
+            if ($voucher !== [] && ! ComprobanteChangeRules::isBalanced($voucher)) {
+                $voucherError = 'Los débitos no son iguales a los créditos: revise las cuentas del concepto contable en la programación contable.';
+            }
+        } catch (InvalidLiquidacion|InvalidRetencionPago $e) {
+            $voucherError = $e->getMessage();
+        }
+        $names = new LegacyNames($connection);
 
-        $this->respond(['status' => true, 'nombre' => $name]);
+        $this->respond([
+            'status' => true,
+            'lineas' => array_map(static fn (LiquidacionLine $line): array => $line->toArray(), $settlement->lines),
+            'letras' => $this->inWords(round(array_sum(array_map(static fn (LiquidacionLine $line): float => $line->totalValue, $settlement->lines)), 2)),
+            'avisos' => $form->warnings($settlement),
+            'periodo_abierto' => $period->isOpenFor((string) ($_SESSION['cedulausu'] ?? ''), $settlement->date),
+            'comprobante' => array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'account_name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $voucher),
+            'comprobante_error' => $voucherError,
+        ]);
     }
 
     /**
-     * POST codigo, nombre, cc, fuente, valor, conciva, vconcepto, causacion
-     * and gravado: the line the Agregar button adds.
-     */
-    public function calcularLinea(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $isTaxed = $this->input('gravado') === 'S';
-        $line = LiquidacionLine::calculate(
-            $this->input('codigo'),
-            $this->input('nombre'),
-            $this->input('cc'),
-            $this->input('fuente'),
-            $this->input('valor'),
-            $this->input('conciva'),
-            $this->input('vconcepto'),
-            $this->input('causacion'),
-            $isTaxed,
-            $isTaxed ? $this->catalog()->vatConcept($this->input('conciva')) : null,
-        );
-
-        $this->respond(['status' => true, 'data' => $line->toArray()]);
-    }
-
-    /**
-     * POST the settlement (see Modules\Tesoreria\BienesServicios\Liquidacion).
+     * POST the settlement (see Modules\Tesoreria\BienesServicios\LiquidacionForm).
      */
     public function guardar(): void
     {
@@ -236,39 +238,47 @@ class LiquidacionBienesServiciosController extends Controller
         $connection = Database::mysqli();
         try {
             $number = (new LiquidacionRecorder($connection, new PeriodoCerrado($connection), new LiquidacionCatalog($connection)))
-                ->record(Liquidacion::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
-        } catch (InvalidLiquidacion|InvalidComprobanteWrite $e) {
+                ->record($this->form()->settlement($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
+        } catch (InvalidLiquidacion|InvalidRetencionPago|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => 'Se ha almacenado el Recaudo con Exito', 'consecutivo' => $number]);
+        $this->respond(['status' => true, 'msg' => "La liquidación {$number} se guardó con éxito.", 'consecutivo' => $number]);
     }
 
     /**
-     * POST numero, concepto, fecha_inicial, fecha_final.
+     * POST los filtros de LiquidacionSearch: una página de las encontradas.
      */
-    public function getBuscar(): void
+    public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->repository()->search(LiquidacionSearch::fromInput($_POST))]);
+        $search = LiquidacionSearch::fromInput($_POST);
+        $repository = $this->repository();
+        $found = $repository->search($search);
+        $this->respond([
+            'status' => true,
+            'data' => $found['rows'],
+            'total' => $found['total'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($found['total'] / $search->perPage)),
+        ]);
     }
 
     /**
-     * POST numero, concepto, fecha_inicial, fecha_final: the settlements
-     * Buscar finds, as an Excel file.
+     * POST los mismos filtros: todas las encontradas, en Excel.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = LiquidacionSearch::fromInput($_POST);
+        $search = LiquidacionSearch::fromInput($_POST)->allPages();
         date_default_timezone_set('America/Bogota');
         $spreadsheet = (new LiquidacionSpreadsheet(
             Issuer::current($connection),
             $search,
-            $this->repository()->search($search),
+            $this->repository()->search($search)['rows'],
             date('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
@@ -281,15 +291,20 @@ class LiquidacionBienesServiciosController extends Controller
     }
 
     /**
-     * POST liquidacion.
+     * POST liquidacion: la anula junto con su comprobante contable.
      */
     public function anular(): void
     {
         $this->requirePermission('d', json: true);
 
+        $connection = Database::mysqli();
         try {
-            $this->repository()->annul($this->input('liquidacion'), $this->auditContext());
-        } catch (InvalidLiquidacion $e) {
+            (new LiquidacionAnnulment($connection))->annul(
+                $this->input('liquidacion'),
+                WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')),
+                $this->auditContext(),
+            );
+        } catch (InvalidLiquidacion|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
         $this->respond(['status' => true, 'msg' => 'La liquidación se anuló con éxito.']);
@@ -319,16 +334,6 @@ class LiquidacionBienesServiciosController extends Controller
             'letras' => $this->inWords($settlement->total()),
             'retenciones' => $catalog->withholdings(),
         ]);
-    }
-
-    /**
-     * POST total: the amount in words, as the screens show it under the lines.
-     */
-    public function getLetras(): void
-    {
-        $this->requirePermission('r', json: true);
-
-        $this->respond(['status' => true, 'letras' => $this->inWords((float) $this->input('total'))]);
     }
 
     /**
@@ -376,6 +381,17 @@ class LiquidacionBienesServiciosController extends Controller
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
+    private function form(): LiquidacionForm
+    {
+        $names = new LegacyNames(Database::mysqli());
+
+        return new LiquidacionForm(
+            $this->catalog(),
+            array_map(strval(...), array_column((new CentroCostoRepository(Database::connection()))->active(), 'code')),
+            $names->thirdParty(...),
+        );
+    }
+
     private function catalog(): LiquidacionCatalog
     {
         return new LiquidacionCatalog(Database::mysqli());
@@ -385,7 +401,7 @@ class LiquidacionBienesServiciosController extends Controller
     {
         $connection = Database::mysqli();
 
-        return new LiquidacionRepository(Database::connection(), new LegacyNames($connection), new AuditLog($connection));
+        return new LiquidacionRepository(Database::connection(), new LegacyNames($connection));
     }
 
     /**

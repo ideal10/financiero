@@ -10,20 +10,20 @@ use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
 
 /**
- * The audit entry of a goods and services receipt: its header, with the
- * account it was collected into and its totals, and its incomes,
- * withholdings and VAT as the table, as they were saved.
+ * La auditoría de guardar un recaudo de bienes y servicios: su cabecera, con la
+ * cuenta en que entró y sus totales, y en la tabla sus ingresos, retenciones,
+ * IVA y presupuesto como se guardaron. Las de editar y anular las arma IngresoRecorder.
  */
 final class IngresoAudit
 {
-    /** The function its entries are listed under in the audit report. */
+    /** La función con que salen en el reporte de auditoría. */
     public const string FUNCTION_NAME = 'Ingreso bienes y servicios';
 
     /**
-     * @param  string  $account  the cash or bank account it was collected into
-     * @param  list<array{code: string, name: string, percentage: string, value: float}>  $vat  the VAT rows as saved
+     * @param  list<array{code: string, name: string, percentage: string, value: float}>  $vat  las filas de IVA como se guardaron
+     * @param  list<array<string, mixed>>  $budget  ver AfectacionIngreso::rows()
      */
-    public static function created(AuditContext $context, int $number, Ingreso $receipt, string $account, array $vat, float $vatTotal): AuditEntry
+    public static function created(AuditContext $context, int $number, Ingreso $receipt, array $vat, float $vatTotal, array $budget = []): AuditEntry
     {
         $rows = [];
         foreach ($receipt->lines as $line) {
@@ -35,6 +35,11 @@ final class IngresoAudit
         }
         foreach ($vat as $row) {
             $rows[] = ['IVA', self::name($row['code'], $row['name']), '', '', $row['percentage'].'%', self::money($row['value'])];
+        }
+        foreach ($budget as $row) {
+            if ($row['account'] !== '') {
+                $rows[] = ['Presupuesto', "{$row['account']} · {$row['section']} · {$row['medium']}", '', $row['source'], '', self::money((float) $row['value'])];
+            }
         }
 
         return new AuditEntry(
@@ -48,8 +53,8 @@ final class IngresoAudit
                     'Fecha' => self::displayDate($receipt->date),
                     'Vigencia' => $receipt->fiscalYear(),
                     'Recaudado en' => $receipt->mode === Ingreso::BANK ? 'Banco' : 'Caja',
-                    'Cuenta' => $account,
-                    'Liquidación' => $receipt->settlement,
+                    'Cuenta' => $receipt->account,
+                    'Liquidación' => (string) $receipt->settlement,
                     'Contribuyente' => $receipt->thirdParty,
                     'Concepto' => $receipt->concept,
                     'Valor' => self::money($receipt->value),
@@ -64,8 +69,8 @@ final class IngresoAudit
     }
 
     /**
-     * "code - name", once: the names of added withholdings already start
-     * with their code.
+     * "código - nombre", una sola vez: el nombre de las retenciones agregadas
+     * ya empieza con su código.
      */
     private static function name(string $code, string $name): string
     {
@@ -78,7 +83,7 @@ final class IngresoAudit
     }
 
     /**
-     * Y-m-d → d/m/Y, as the audit report prints its own dates.
+     * Y-m-d → d/m/Y, como las fechas del reporte de auditoría.
      */
     private static function displayDate(string $date): string
     {

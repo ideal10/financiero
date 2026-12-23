@@ -14,25 +14,32 @@ contabiliza cada código, además de su precio de venta
 (`tesoingresos_precios`) y, en los simples, sus fuentes
 (`tesoingresos_fuentes`).
 
-- **Buscar** lista los códigos, filtra por el comienzo del código o del
-  nombre y exporta la lista a Excel. Colorea en amarillo los que afectan
-  presupuesto y no tienen cuenta (**Cuenta sin asignar**) y en rojo los
-  simples cuya cuenta no está entre las cuentas de ingresos seleccionadas
-  (**Cuenta no habilitada**). Doble clic abre editar; al
-  volver, el código editado queda en negrilla (`?idcta=`).
-- **Crear** guarda un código compuesto nuevo con sus líneas.
-- **Editar** cambia la cabecera, el precio, las líneas y, en un código
-  simple, sus fuentes; las flechas van al código anterior o siguiente.
+- **Buscar** muestra todos los códigos con sus conceptos, sus cuentas y lo que
+  está mal en su parametrización (ver [Anomalías en Buscar](#anomalías-en-buscar)),
+  y los exporta a Excel. Doble clic abre editar; al volver, el código queda
+  resaltado (`?idcta=`) y se conservan los filtros.
+- **Crear** guarda un código compuesto nuevo con sus líneas. Todo está en una
+  página y los detalles se escriben en la misma tabla: concepto, rubro de
+  ingresos (o sección, si no afecta presupuesto) y porcentaje. Cada fila nueva
+  trae lo que falta para el 100 %, y abajo dice qué falta para guardar.
+- **Editar** se abre directamente desde Buscar y al guardar (no hay una página
+  Ver aparte). Muestra los problemas de parametrización y cambia la cabecera,
+  el precio, las líneas y, en un código simple, sus fuentes; las flechas van al
+  código anterior o siguiente.
+  En «Destino y presupuesto» cada pregunta se responde con un clic; en el
+  detalle, el rubro y su cuenta clasificadora se buscan con un clic, y los
+  botones y lo que falta por repartir quedan juntos al pie.
 
-Permisos: ver y exportar piden lectura de la opción `tesoreria/ingresos/menu`
-(Menu de Ingresos, la única que abre estas pantallas); crear y editar piden
-escritura.
+Permisos: buscar y exportar piden lectura de la opción `tesoreria/ingresos/menu`
+(Menu de Ingresos, la única que abre estas pantallas); crear y guardar piden
+escritura. Con solo lectura, editar abre los mismos datos en modo de consulta.
 
 ### Relación con la contabilidad
 
 Los recibos de caja de otros recaudos (`ContabilizacionOtrosRecaudos`), la
 identificación de recaudos por clasificar (`RecaudoRecorder`,
-`IdentificacionRecorder`) y las liquidaciones contabilizan con las líneas de la
+`IdentificacionRecorder`) y las liquidaciones (también la
+[de otros tributos](liquidacion-otros-tributos.md)) contabilizan con las líneas de la
 **última vigencia** del código en `tesoingresos_det`. Como la página legacy,
 guardar **borra todas las líneas del código, de todas las vigencias**, y
 escribe las del formulario con vigencia vacía. Por eso lo que se guarda es lo
@@ -42,14 +49,14 @@ apertura de año (`adm-iniciage.php`) desaparecen.
 ## Alertas de mala parametrización
 
 `IngresoParametrizacion` (con `IngresoParametrizacionCheck`, que lee las
-tablas) decide si un código se puede contabilizar completo. Se usa en tres
+tablas) decide si un código se puede contabilizar completo. Se usa en cuatro
 sitios:
 
-- **Buscar**: columna «Parametrización» con cada error (insignia roja) y aviso
-  (amarilla), casilla «Solo con problemas de parametrización», el total de mal
-  parametrizados en el título y la columna Observación del Excel.
+- **Buscar**: cuenta y agrupa las anomalías, y dice el motivo en cada fila (ver
+  [Anomalías en Buscar](#anomalías-en-buscar)).
 - **Guardar/actualizar un código**: se guarda igual, pero la respuesta trae
   `advertencias` y la pantalla las muestra antes de abrir editar.
+- **Editar** las muestra encima del formulario.
 - **Los procesos que contabilizan con el ingreso**: se **rechazan** si el
   ingreso tiene errores (recibo de caja de otros recaudos, recaudo por
   clasificar, identificar recaudo y recaudo por transferencia), con un mensaje
@@ -94,39 +101,97 @@ Pruebas: `IngresoParametrizacionTest`, `IngresoParametrizacionCheckTest`,
 `IngresoRepositoryTest`, `IngresoSpreadsheetTest` y las del recibo de caja, el
 recaudo por clasificar, su identificación y el recaudo por transferencia.
 
+## Anomalías en Buscar
+
+Recaudo Impuestos, Venta de bienes y servicios y Retenciones Pagos usan el
+mismo Buscar:
+
+- **Situación**: cada fila está en una sola, con su cantidad: Con error, Por
+  revisar (solo avisos), Completos e Inactivos. Un clic filtra. Un inactivo no
+  cuenta como error, porque ningún proceso lo usa.
+- **Tipos de anomalía**: debajo, las que hay («Sin detalle contable · 4»),
+  primero los errores. Un clic deja solo esas filas; otro lo quita.
+- **En la fila**: el tipo y el mensaje completo. Las completas van sin color.
+- **Texto**: parte del código o del nombre, sin importar mayúsculas ni tildes.
+- Al volver de editar se conservan los filtros, para seguir corrigiendo la misma
+  lista. El Excel lleva lo que se ve, con las columnas Situación y Observación.
+
+El código común está en `modules/Tesoreria/Parametrizacion/` (`Anomalia`,
+`Situacion`, `FiltroListado`), `Vistas/Tesoreria/_listado_*.php` y
+`assets/js/Tesoreria/listado_parametrizacion.js`.
+
 ## Reglas
 
 | Regla | Detalle |
 |---|---|
 | Filas de buscar | Solo las de `estado` no vacío, ordenadas por el código como número (`CAST(codigo AS INT)`): los que tienen letras (`P07`, `P64`) valen 0 y salen primero. Una fila por código. |
-| Filtro | `nombre LIKE 'texto%' OR codigo LIKE 'texto%'`: el comienzo del nombre o del código, el texto tal cual (sin recortar espacios); `%` y `_` funcionan como comodines. |
-| Líneas que lee buscar | Las de módulo `'4'` (comparado como texto: `04` no cuenta) de la última vigencia del código (contando líneas de cualquier módulo). |
-| Columnas | Tipo: S «Simple», cualquier otro «Compuesto». Presupuesto, Concepto («código-nombre») y Afecta presupuesto solo para los simples; un compuesto muestra «-» como concepto. Destino/Tercero: OTROS, DEPARTAMENTAL, MUNICIPAL o NACIONAL (otro valor no muestra nada) y «-TERCEROS» si `is_tercero` es 1, «-PROPIO» si no. Afecta presupuesto: `is_cuenta` 1 «No», 2 «Si», otro valor nada. Tipo ingreso en mayúsculas. |
-| Cuenta sin asignar | Código propio (`is_tercero` 2) que afecta presupuesto (`is_cuenta` 2) con una línea sin cuenta (un simple sin líneas también). |
-| Cuenta no habilitada | Código simple, propio y que afecta presupuesto cuya cuenta no está en `cuentasingresosccpetseleccionadas`. Los compuestos nunca. |
+| Líneas que lee buscar | Las de la última vigencia del código, de cualquier módulo: las mismas que revisa el diagnóstico. |
+| Columnas | Conceptos y cuentas presupuestales de todas sus líneas, sin repetir. Bajo el nombre: tipo, tipo de ingreso, si es propio o de terceros («Sin definir» si `is_tercero` no es 1 ni 2) y destino. |
 | Código nuevo | El mayor código numérico (los que empiezan por letra no cuentan) más uno, sin cero a la izquierda. Se asigna al guardar. |
 | Tipo | Crear solo guarda compuestos, el único tipo que ofrecía la legacy. Editar deja convertir un simple en compuesto, no al revés. |
 | Presupuesto | Un código «presupuestal» es propio (Terceros = No) y afecta presupuesto. Solo entonces sus líneas guardan cuenta, cuenta clasificadora y fuente; si no, se guardan vacías. «¿Afecta presupuesto?» se pide solo si Terceros = No, y elegir «No» pide confirmación. |
 | Simple | Una línea: concepto, porcentaje (mayor que 0 y hasta 100) y, si es presupuestal, cuenta presupuestal (obligatoria), cuenta clasificadora (obligatoria si la cuenta tiene clasificador) y al menos una fuente. |
 | Compuesto | Una o más líneas: concepto, porcentaje (mayor que 0), sección presupuestal y, si es presupuestal, cuenta (obligatoria), cuenta clasificadora (obligatoria si la cuenta tiene clasificador) y fuente (opcional). Los porcentajes suman a lo sumo 100. |
-| Catálogos | Conceptos tipo C del módulo 4; cuentas de `cuentasingresosccpetseleccionadas` que empiezan por el texto (solo las de detalle, tipo C, se pueden elegir); clasificador de `ccpetprogramarclasificadores` (CUIN, bienes, servicios); fuentes de la versión 1 de `ccpet_fuentes_cuipo`; secciones activas. |
+| Catálogos | Conceptos tipo C del módulo 4; rubros de ingresos del año (ver abajo) con cuenta de detalle (tipo C) en `cuentasingresosccpetseleccionadas`; clasificador de `ccpetprogramarclasificadores` (CUIN, bienes, servicios); fuentes de la versión 1 de `ccpet_fuentes_cuipo`; secciones activas. |
 | Lo que carga editar | La cabecera, el precio activo, las fuentes activas y las líneas de la última vigencia del código (un simple, la primera). `is_cuenta` vacío o 0 se muestra como «Si». |
 | Lo que guarda | Crear: el código con estado S, su precio y sus líneas. Editar: la cabecera (sin tocar el estado), borra todas las líneas del código y escribe las nuevas con vigencia vacía; el precio y las fuentes solo si cambiaron (los anteriores pasan a estado N). Todo en una transacción. |
 | Auditoría | Crear guarda lo creado con sus líneas; editar guarda los campos que cambiaron («antes → después») y las líneas agregadas y eliminadas. |
 
+### Rubro de ingresos
+
+La cuenta presupuestal, la fuente y la sección se escogen juntas, eligiendo un
+rubro de ingresos como en la
+[modificación a la programación presupuestal](../presupuesto/modificacion-presupuestal.md).
+Lo comparten Venta de bienes y servicios y Retenciones pagos
+(`BusquedaRubroIngreso`, `_rubro.php`, `_buscador.php`, `ingreso_comun.js`):
+
+- Salen los rubros con presupuesto inicial o modificaciones en el año actual, con
+  su saldo; se filtran por texto, dependencia, vigencia del gasto y medio de
+  pago. «Crear rubro» abre Creación de rubros
+  en otra pestaña.
+- En una línea se llenan la cuenta, la fuente y la sección (la dependencia del
+  rubro). En un ingreso con lista de fuentes (un simple, o una venta) la fuente
+  se agrega a la lista; «Agregar fuente» busca entre los rubros de la misma
+  cuenta, y cambiar la cuenta pide confirmar que se quitan las fuentes de la
+  anterior.
+- La vigencia del gasto y el medio de pago del rubro no se guardan: las tablas
+  no tienen esas columnas.
+- Un rubro cuya cuenta no está seleccionada o cuya fuente no está en el catálogo
+  no se puede elegir; la pantalla dice por qué.
+- Lo ya guardado se conserva aunque no tenga presupuesto en el año.
+
 ## Dónde vive el código
 
-- Dominio: `modules/Tesoreria/OtrosTributos/` (`Ingreso`, `IngresoSearch`,
-  `IngresoRepository`, `IngresoDetalle`, `IngresoForm`, `IngresoLinea`,
+- Dominio: `modules/Tesoreria/OtrosTributos/` (`Ingreso`, `IngresoRepository`, `IngresoDetalle`, `IngresoForm`, `IngresoLinea`,
   `IngresoCatalog`, `IngresoRecorder`, `IngresoSpreadsheet`,
   `InvalidIngreso`). El catálogo reutiliza las búsquedas de secciones,
   clasificadores y fuentes de `Modules\Tesoreria\RetencionPago\RetencionPagoCatalog`.
 - Controlador: `app/Http/Controllers/Tesoreria/Ingresos/IngresosOtrosTributosController.php`.
 - Rutas: `routes/tesoreria.php`.
 - Vistas: `Vistas/Tesoreria/Ingresos/OtrosTributos/` (`buscar.php`,
-  `crear.php`, `editar.php`, `_formulario.php`, `_linea.php`).
-- Vue: `assets/js/Tesoreria/Ingresos/ingresos_otros_tributos.js`.
+  `crear.php`, `editar.php` y su `_formulario.php`) y
+  las partes compartidas con Venta de bienes y servicios
+  (`Vistas/Tesoreria/Ingresos/_*.php`).
+- Vue: `assets/js/Tesoreria/Ingresos/ingresos_otros_tributos.js` e `ingreso_comun.js`.
 - Pruebas: `tests/Unit/Modules/Tesoreria/OtrosTributos/`.
+
+## Cuentas de los conceptos
+
+Al escoger un concepto contable, el panel **Cuentas de los conceptos** muestra
+lo que tiene parametrizado: las cuentas que rigen hoy, al débito y al crédito,
+con su nombre, centro de costo y fecha, y en "Otras fechas" las anteriores y las
+que empiezan después. Avisa si no tiene cuentas vigentes o si una no está en el
+plan de cuentas. También muestra los conceptos de los detalles ya agregados.
+
+Con permiso de escritura en Programación contable, los botones **Modificar** y
+**Crear** abren el concepto en otra pestaña; al volver, el panel y la lista de
+conceptos se actualizan sin perder lo escrito. Sin ese permiso, el aviso dice a
+quién pedirlo.
+
+Es informativo: no cambia cómo contabiliza cada proceso. Lo lee
+`ConceptoContable` (`modules/Tesoreria/Parametrizacion/`), que es también el
+único sitio con las direcciones de esas páginas, y lo muestra
+`assets/js/Tesoreria/conceptos_contables.js`.
 
 ## Endpoints
 
@@ -135,14 +200,15 @@ recaudo por clasificar, su identificación y el recaudo por transferencia.
 | GET | `tesoreria/ingresos/otros-tributos/buscar` | `idcta`, `filtro` (opcionales) | Buscar |
 | GET | `tesoreria/ingresos/otros-tributos/crear` | | Crear |
 | GET | `tesoreria/ingresos/otros-tributos/editar/{codigo}` | | Editar |
-| POST | `…/busqueda` | `texto` | `{status, data: [{code, name, type, type_label, budget_account, destination, affects_budget, concept, income_type, account_state}], puede_escribir}` |
-| POST | `…/excel` | `texto` | `ingresos_otros_tributos.xlsx` |
+| POST | `…/busqueda` | | `{status, data: [{code, name, active, type_label, income_type, owner, destination, affects_budget, concepts, accounts, anomalies: [{type, message, error}]}]}` |
+| POST | `…/excel` | `texto`, `situacion`, `anomalia` | `ingresos_otros_tributos.xlsx` |
 | POST | `…/datos-iniciales` | | `{status, conceptos, secciones, clasificadores, destinos, tipos_ingreso, siguiente}` |
-| POST | `…/cuentas` | `buscar` | `{status, data: [{code, name, selectable}]}` |
+| POST | `…/concepto` | `tipo`, `codigo` | `concepto`: `name`, `current` y `others` (cuentas), o null; `datos-iniciales` trae en `programacion` dónde se crea y modifica |
+| POST | `…/rubros` | `texto`, `dependencia`, `vigencia_gasto`, `medio_pago`, `page`, `con_filtros` | `{status, data, total, paginas, filtros}` |
 | POST | `…/cuenta` | `codigo` | `{status, cuenta, clasificador}` |
 | POST | `…/clasificadoras` | `clasificador`, `buscar` o `codigo` | `{status, data}` o `{status, cuenta}` |
-| POST | `…/fuentes` | `buscar` o `codigo` | `{status, data}` o `{status, fuente}` |
-| POST | `…/datos` | `codigo` | `{status, ingreso: {code, name, type, status, third_party, destination, income_type, accounted, affects_budget, price, lines, sources}, vecinos}` |
+| POST | `…/fuente` | `codigo` | `{status, fuente}` |
+| POST | `…/datos` | `codigo` | `{status, ingreso: {code, name, type, status, third_party, destination, income_type, accounted, affects_budget, price, lines, sources}, vecinos, advertencias}` |
 | POST | `…/guardar` | `nombre`, `tipo`, `tercero`, `destino`, `tipo_ingreso`, `contabilizar`, `presupuesto`, `precio`, `lineas` (JSON), `fuentes` (JSON) | `{status, msg, codigo}` |
 | POST | `…/actualizar` | `codigo` y lo mismo que guardar | `{status, msg, codigo}` |
 
@@ -164,7 +230,8 @@ recaudo por clasificar, su identificación y el recaudo por transferencia.
 
 En tres copias de tenant (cubarral_alcal, san_juan_alcal, santa_rosalia_alcal):
 
-- **Buscar**: la consulta legacy (con sus colores) y
+- **Buscar** (la versión anterior al rediseño de diciembre de 2026): la consulta
+  legacy (con sus colores) y
   `IngresoRepository::search()` con 20 filtros por tenant (vacío, `1`, `2`,
   `10`, `0`, `imp`, `IMP`, `a`, `p`, `P0`, `sobre`, `esta`, espacio, `%`,
   `_`, `Á`, `z`, `9`, `conv`, `tasa`): 60 combinaciones, mismos códigos,
@@ -188,8 +255,6 @@ Peculiaridades que se mantienen a propósito, cada una con su prueba:
   `test_quirk_affects_budget_is_blank_when_is_cuenta_is_null_or_zero`).
 - Concepto «-» o «código-» sin nombre
   (`test_quirk_a_simple_code_without_lines_shows_a_dash_and_an_unknown_concept_shows_its_code_and_a_dash`).
-- El selector de cuentas busca por el comienzo
-  (`test_quirk_the_account_picker_matches_the_start_of_the_code_or_name_and_only_detail_accounts_can_be_chosen`).
 - Guardar borra las líneas de todas las vigencias y escribe con vigencia
   vacía (`test_editar_deletes_every_line_of_the_code_of_every_year_and_what_is_saved_is_what_gets_posted`).
 
@@ -223,10 +288,12 @@ Las pantallas (controlador, vistas y Vue) no se probaron en el navegador.
 - **Porcentajes**: cada línea debe ser mayor que 0 y la suma de un compuesto
   a lo sumo 100 también con una sola línea (la legacy solo sumaba si ya había
   líneas).
-- **Selector de cuentas**: solo se eligen cuentas de detalle (tipo C), como
-  en Predial.
-- **Simple sin cuenta**: se marca «Cuenta sin asignar»; la legacy aplicaba
-  las dos clases (amarillo y rojo) o solo el rojo si no tenía líneas.
+- **Cuenta, fuente y sección**: se escogen con el rubro de ingresos; la legacy
+  las buscaba por separado en sus catálogos, sin mirar el presupuesto.
+- **Colores de la lista**: en vez del amarillo y el rojo de la legacy, cada fila
+  dice qué tiene mal. También se revisan las cuentas de los compuestos.
+- **Filtro**: busca en cualquier parte del código o del nombre; la legacy, solo
+  al comienzo y con `%` y `_` como comodines.
 - **Lista**: una fila por código (la legacy repetía un compuesto por cada
   línea), sin paginación (el total de la legacy contaba las líneas del primer
   código y casi siempre decía 1) y los códigos con el mismo número en orden de
@@ -240,5 +307,4 @@ Las pantallas (controlador, vistas y Vue) no se probaron en el navegador.
 - **Después de guardar**: crear y editar abren editar del código guardado.
 - **Código que no existe**: editar lo dice; la legacy saltaba al último
   código.
-- **Diseño**: un solo formulario en lugar de pestañas; las fuentes de un
-  simple van debajo del detalle.
+- **Diseño**: el de las pantallas de Presupuesto, en paneles y sin pestañas.

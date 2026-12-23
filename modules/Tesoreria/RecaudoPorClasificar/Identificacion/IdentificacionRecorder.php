@@ -10,6 +10,11 @@ use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use App\Audit\AuditAction;
+use App\Audit\AuditContext;
+use App\Audit\AuditDetail;
+use App\Audit\AuditEntry;
+use App\Audit\AuditLog;
 use App\LegacyNumber;
 use App\Query;
 use Modules\Tesoreria\OtrosTributos\AccountMark;
@@ -30,20 +35,15 @@ use Throwable;
  *   so the cost center cannot be changed, and the delete links of the lines
  *   never kept a line out: every row of the collection's lines (whatever
  *   its movement and status) is identified;
- * - the voucher number is the largest identification number plus one, read
- *   when the legacy screen opened and here when saving, inside the
- *   transaction. It is not the number the identification gets (the
- *   database's AUTO_INCREMENT), so both can differ if one was ever skipped;
  * - the user is checked against the period lock only through the voucher
  *   store (no check of its own), which refuses the date with its own
- *   message, and a collection that is no longer waiting (estado S) is
- *   identified all the same: nothing re-checks it;
+ *   message;
  * - the header takes the user's fiscal year, not the date's, the bank
  *   holder's NIT as its bank and the sum of the lines, not what the
  *   income's percentage books, as its total;
  * - the voucher gets, for each line, each row of the latest version of the
  *   income (`tesoingresos_det`) and each account of the income's concept
- *   (module 4, type C) of the latest parametrization strictly before the
+ *   (module 4, type C) of the latest parametrization on or before the
  *   identification's date that has an account, when the account is of the
  *   collection's cost center and marked as credit-side (`debito = 'N'`): a
  *   debit to that account and a credit to the bank account, both of value
@@ -61,6 +61,19 @@ use Throwable;
  *
  * Unlike the legacy screen, everything is saved in one transaction: a line
  * that cannot be saved no longer leaves the identification half written.
+ *
+ * Se corrigió a propósito:
+ * - el recaudo se bloquea y debe seguir por clasificar y sin otro ingreso
+ *   identificado activo: antes se podía identificar dos veces, y el
+ *   comprobante 27 quedaba cancelado dos veces;
+ * - el comprobante lleva el número que recibe el ingreso. Antes era el mayor
+ *   más uno, que podía ser otro, y Anular (que busca el comprobante por el
+ *   número del ingreso) habría anulado el de otro ingreso;
+ * - solo las filas activas del recaudo pasan a identificadas;
+ * - la fecha no puede ser anterior a la del recaudo;
+ * - la parametrización rige desde su misma fecha, como en el comprobante 27
+ *   (antes, desde el día siguiente);
+ * - queda en la auditoría.
  */
 final class IdentificacionRecorder
 {
@@ -70,6 +83,13 @@ final class IdentificacionRecorder
 
     public const string COLLECTION_MISSING = 'El recaudo por clasificar no existe.';
 
+    public const string NOT_PENDING = 'El recaudo ya no está por clasificar. Consúltelo de nuevo.';
+
+    public const string TOO_EARLY = 'La fecha no puede ser anterior a la del recaudo por clasificar.';
+
+    /** Como sale en el reporte de auditoría. */
+    public const string AUDIT_FUNCTION = 'Identificar recaudo por clasificar';
+
     public function __construct(
         private readonly mysqli $connection,
         private readonly IdentificacionRepository $repository,
@@ -77,17 +97,21 @@ final class IdentificacionRecorder
     }
 
     /**
-     * @return array{id: int, voucher: int} the identification's number and its voucher's
+     * @param  AuditContext|null  $audit  quién guarda; null no deja auditoría (una sesión sin módulo)
+     * @return int el número del ingreso identificado, que es también el de su comprobante
      *
      * @throws InvalidIdentificacion when the collection does not exist, has no bank to show or has an income that cannot be posted as parametrized
      * @throws InvalidComprobanteWrite when the voucher store refuses the voucher
      */
-    public function record(Identificacion $identification, WriteGuard $guard): array
+    public function record(Identificacion $identification, WriteGuard $guard, ?AuditContext $audit = null): int
     {
         $collection = $this->repository->collection((string) $identification->collectionNumber)
             ?? throw new InvalidIdentificacion(self::COLLECTION_MISSING);
         if (! $collection->hasBank()) {
             throw new InvalidIdentificacion(Identificacion::MISSING_DATA);
+        }
+        if ($identification->date < $collection->date) {
+            throw new InvalidIdentificacion(self::TOO_EARLY);
         }
         $refusal = IngresoParametrizacionCheck::forMysqli($this->connection)->refusal(
             array_values(array_unique(array_map(static fn ($line): string => $line->incomeCode, $collection->lines))),
@@ -108,7 +132,9 @@ final class IdentificacionRecorder
 
         $this->connection->begin_transaction();
         try {
-            $result = $this->save($identification, $collection, $voucherLines, $guard);
+            $this->lockPending($identification->collectionNumber);
+            $number = $this->save($identification, $collection, $voucherLines, $guard);
+            $this->audit($audit, $number, $identification, $collection);
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();
@@ -116,27 +142,15 @@ final class IdentificacionRecorder
             throw $e;
         }
 
-        return $result;
+        return $number;
     }
 
     /**
      * @param  list<ComprobanteLine>  $voucherLines
-     * @return array{id: int, voucher: int}
      */
-    private function save(Identificacion $identification, RecaudoPorIdentificar $collection, array $voucherLines, WriteGuard $guard): array
+    private function save(Identificacion $identification, RecaudoPorIdentificar $collection, array $voucherLines, WriteGuard $guard): int
     {
-        $voucher = $this->repository->nextNumber();
-        (new ComprobanteStore($this->connection))->create(
-            self::VOUCHER_TYPE,
-            $voucher,
-            $identification->date,
-            strtoupper($identification->concept),
-            $voucherLines,
-            CabeceraTotals::DebitCredit,
-            $guard,
-        );
-
-        Query::execute($this->connection, "UPDATE tesosinidentificar SET estado = 'I' WHERE id_recaudo = ?", [$identification->collectionNumber]);
+        Query::execute($this->connection, "UPDATE tesosinidentificar SET estado = 'I' WHERE id_recaudo = ? AND estado = 'S'", [$identification->collectionNumber]);
         Query::execute(
             $this->connection,
             "INSERT INTO tesoidentificar (idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, tipo_mov)
@@ -163,7 +177,53 @@ final class IdentificacionRecorder
             );
         }
 
-        return ['id' => $id, 'voucher' => $voucher];
+        (new ComprobanteStore($this->connection))->create(
+            self::VOUCHER_TYPE,
+            $id,
+            $identification->date,
+            strtoupper($identification->concept),
+            $voucherLines,
+            CabeceraTotals::DebitCredit,
+            $guard,
+        );
+
+        return $id;
+    }
+
+    /**
+     * @throws InvalidIdentificacion si el recaudo ya no está por clasificar o ya tiene un ingreso identificado activo
+     */
+    private function lockPending(int $collection): void
+    {
+        $states = array_column(Query::select($this->connection, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = ? FOR UPDATE', [$collection]), 'estado');
+        $active = Query::select($this->connection, "SELECT id FROM tesoidentificar WHERE idcomp = ? AND tipo_mov = '201' AND estado IN ('S', 'P') LIMIT 1", [$collection])[0]['id'] ?? null;
+        if ($active !== null) {
+            throw new InvalidIdentificacion("El recaudo {$collection} ya se identificó con el ingreso {$active}.");
+        }
+        if (! in_array('S', $states, true)) {
+            throw new InvalidIdentificacion(self::NOT_PENDING);
+        }
+    }
+
+    private function audit(?AuditContext $audit, int $number, Identificacion $identification, RecaudoPorIdentificar $collection): void
+    {
+        if ($audit === null) {
+            return;
+        }
+        (new AuditLog($this->connection))->record(new AuditEntry($audit, AuditAction::Create, self::AUDIT_FUNCTION, (string) $number, new AuditDetail(
+            [
+                'Ingreso' => (string) $number,
+                'Recaudo por clasificar' => $collection->number,
+                'Fecha' => $identification->date,
+                'Concepto' => strtoupper($identification->concept),
+                'Contribuyente' => trim($collection->thirdParty.' - '.$collection->thirdPartyName, ' -'),
+                'Centro de costo' => trim($collection->costCenter.' - '.$collection->costCenterName, ' -'),
+                'Cuenta bancaria' => trim($collection->bankAccountNumber.' - '.$collection->bankHolderName, ' -'),
+                'Valor' => AuditDetail::amount((float) $collection->total()),
+            ],
+            ['Ingreso', 'Nombre', 'Valor'],
+            array_map(static fn (IdentificacionLine $line): array => [$line->incomeCode, $line->incomeName, AuditDetail::amount((float) $line->amount())], $collection->lines),
+        )));
     }
 
     /**
@@ -204,7 +264,7 @@ final class IdentificacionRecorder
                 }
                 $startsOn = Query::select(
                     $this->connection,
-                    "SELECT MAX(fechainicial) AS starts_on FROM conceptoscontables_det WHERE (codigo + 0) = (? + 0) AND modulo = '4' AND tipo = 'C' AND fechainicial < ? AND cuenta != ''",
+                    "SELECT MAX(fechainicial) AS starts_on FROM conceptoscontables_det WHERE (codigo + 0) = (? + 0) AND modulo = '4' AND tipo = 'C' AND fechainicial <= ? AND cuenta != ''",
                     [$income['concepto'], $date],
                 )[0]['starts_on'] ?? $startsOn;
                 $accounts = Query::select(

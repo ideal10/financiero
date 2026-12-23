@@ -23,16 +23,6 @@ final class RecaudoCatalogTest extends TestCase
         $this->assertSame(10, $catalog->nextNumber());
     }
 
-    public function test_a_number_exists_in_any_movement(): void
-    {
-        $con = $this->collectionDatabase();
-        $this->savedCollection($con, 9, movement: '401');
-        $catalog = new RecaudoCatalog($con);
-
-        $this->assertTrue($catalog->exists(9));
-        $this->assertFalse($catalog->exists(8));
-    }
-
     public function test_the_income_is_the_last_row_of_the_domain(): void
     {
         $con = $this->collectionDatabase();
@@ -65,16 +55,6 @@ final class RecaudoCatalogTest extends TestCase
         $this->assertSame([['code' => '01', 'name' => 'ADMINISTRACION'], ['code' => '02', 'name' => 'SALUD']], $catalog->costCenters());
     }
 
-    public function test_the_lock_date_is_the_users(): void
-    {
-        $con = $this->collectionDatabase();
-        $con->query("UPDATE dominios SET valor_final = '2026-01-15' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
-        $catalog = new RecaudoCatalog($con);
-
-        $this->assertSame('2026-01-15', $catalog->lockDate('jdoe'));
-        $this->assertSame('', $catalog->lockDate('other'));
-    }
-
     public function test_the_bank_accounts_are_the_active_ones_of_every_type_found_by_any_of_their_names(): void
     {
         $con = $this->collectionDatabase();
@@ -92,13 +72,32 @@ final class RecaudoCatalogTest extends TestCase
         $this->assertSame(['111005'], array_column($catalog->bankAccounts('corriente'), 'account'));
     }
 
-    public function test_a_bank_account_is_checked_by_account_number_and_holder_together(): void
+    public function test_a_bank_account_is_found_by_its_accounting_account_while_it_is_active(): void
     {
-        $catalog = new RecaudoCatalog($this->collectionDatabase());
+        $con = $this->collectionDatabase();
+        $catalog = new RecaudoCatalog($con);
 
-        $this->assertTrue($catalog->hasBankAccount('111005', '123-45', '800'));
-        $this->assertFalse($catalog->hasBankAccount('111005', '123-45', '900'));
-        $this->assertFalse($catalog->hasBankAccount('111005', '000', '800'));
-        $this->assertFalse($catalog->hasBankAccount('999999', '123-45', '800'));
+        $this->assertSame(['holder' => '800', 'account' => '111005', 'number' => '123-45'], $catalog->bankAccount('111005'));
+        $this->assertNull($catalog->bankAccount('999999'));
+        $this->assertNull($catalog->bankAccount(''));
+
+        $con->query("UPDATE tesobancosctas SET estado = 'N'");
+        $this->assertNull($catalog->bankAccount('111005'));
+    }
+
+    public function test_a_collection_may_keep_the_income_it_was_saved_with(): void
+    {
+        $con = $this->collectionDatabase();
+        $this->savedCollection($con, 5, values: ['10', '20']);
+        $con->query("INSERT INTO tesoingresos (codigo, nombre, tipo, estado) VALUES ('98', 'EL NUEVO', 'N', 'S')");
+        $catalog = new RecaudoCatalog($con);
+        $this->assertSame([['code' => '99', 'name' => 'Aportes ñandú']], $catalog->incomes(5));
+
+        $con->query("UPDATE dominios SET valor_inicial = '98', descripcion_valor = 'Nuevo' WHERE nombre_dominio = 'INGRESOS_IDENTIFICAR'");
+        $this->assertSame([['code' => '98', 'name' => 'Nuevo']], $catalog->incomes());
+        $this->assertSame([['code' => '98', 'name' => 'Nuevo'], ['code' => '99', 'name' => 'INGRESOS POR CLASIFICAR']], $catalog->incomes(5));
+
+        $con->query("DELETE FROM dominios WHERE nombre_dominio = 'INGRESOS_IDENTIFICAR'");
+        $this->assertSame([], $catalog->incomes());
     }
 }

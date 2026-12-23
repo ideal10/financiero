@@ -158,7 +158,7 @@ class AprobarController extends Controller
                         $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                     } else {
                         $request = $this->model->insertData($data, (string) $_SESSION['cedulausu']);
-                        if ($request !== "existe" && $request > 0) {
+                        if (is_numeric($request) && $request > 0) {
                             insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Crear", $request, "Aprobar nomina", "hum_funciones");
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         } elseif ($request == "existe") {

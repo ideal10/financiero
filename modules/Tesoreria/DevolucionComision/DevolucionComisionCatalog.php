@@ -9,7 +9,7 @@ use Illuminate\Database\Query\Builder;
 use Modules\Tesoreria\CambioBanco\CuentaBancaria;
 
 /**
- * The lookups of the Crear screen, with the queries of the legacy
+ * The lookups of the Crear screen, with the conditions of the legacy
  * DevolucionComisionModel::getAllObligaciones() and getCuentasBancos()
  * (Librerias/core/Helpers.php):
  * - the payment orders (movement 201) that are not reversed (estado R) and
@@ -21,18 +21,38 @@ use Modules\Tesoreria\CambioBanco\CuentaBancaria;
  */
 final class DevolucionComisionCatalog
 {
+    /** El nombre de `terceros` (alias t): la razón social o los nombres y apellidos. */
+    public const string THIRD_PARTY_NAME = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = '' THEN TRIM(CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''))) ELSE t.razonsocial END";
+
+    /** Cuántas obligaciones trae la ventana de búsqueda como máximo. */
+    public const int SEARCH_LIMIT = 200;
+
     public function __construct(private readonly Connection $db)
     {
     }
 
     /**
-     * @return list<ObligacionDisponible> in the database's order, as the legacy list
+     * Las más nuevas primero y hasta SEARCH_LIMIT: antes se enviaban todas al
+     * abrir la pantalla (más de 13.000 en algunas entidades).
+     *
+     * @param  string  $term  el número, o parte del objeto o del beneficiario (documento o nombre)
+     * @return list<ObligacionDisponible>
      */
-    public function obligations(): array
+    public function obligations(string $term = ''): array
     {
+        $query = $this->obligationsQuery();
+        if ($term !== '') {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+            $query->where(fn (Builder $match): Builder => $match
+                ->where('orden.id_orden', 'like', addcslashes($term, '%_\\').'%')
+                ->orWhere('orden.conceptorden', 'like', $like)
+                ->orWhere('orden.tercero', 'like', $like)
+                ->orWhereRaw(self::THIRD_PARTY_NAME.' LIKE ?', [$like]));
+        }
+
         return array_map(
             fn (object $row): ObligacionDisponible => ObligacionDisponible::fromRow((array) $row),
-            $this->obligationsQuery()->orderBy('orden.id_orden')->get()->all(),
+            $query->orderByDesc('orden.id_orden')->limit(self::SEARCH_LIMIT)->get()->all(),
         );
     }
 
@@ -72,7 +92,7 @@ final class DevolucionComisionCatalog
         return $this->db->table('tesoordenpago as orden')
             ->select('orden.id_orden', 'orden.tercero', 'orden.conceptorden')
             ->selectRaw('orden.valorpagar - orden.valorretenciones AS valor')
-            ->selectRaw("CASE WHEN t.razonsocial IS NULL OR t.razonsocial = '' THEN CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) ELSE t.razonsocial END AS nombre")
+            ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre')
             ->join('terceros as t', 'orden.tercero', '=', 't.cedulanit')
             ->leftJoin('teso_devolucion_comision as d', function ($join): void {
                 $join->on('orden.id_orden', '=', 'd.cod_obligacion')->where('d.estado', '!=', 'N');

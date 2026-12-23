@@ -1,56 +1,73 @@
-<?php headerAdmin($data); ?>
-<?php require __DIR__.'/_modales.php'; ?>
-    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+<?php
+/**
+ * Devolución de comisión > Crear, en pasos y con el resumen de lo que falta.
+ * Datos y métodos: assets/js/Tesoreria/Pagos/devolucion_comision.js.
+ */
+headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
+require __DIR__.'/_modales.php';
+?>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">Registre el dinero que se devuelve de una comisión. Entra al banco y se descuenta de la cuenta de la obligación. Los campos con (*) son obligatorios.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
-    <h2 class="titulos m-0">Obligación</h2>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="strFecha">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Obligación<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="text-center colordobleclik" title="Doble clic para buscar la obligación" v-model="strObligacion" @change="buscarObligacion()" @dblclick="abrirModal('obligaciones')" autocomplete="off">
-        </div>
-        <div class="form-control w-45">
-            <label class="form-label">Beneficiario:</label>
-            <input type="text" :value="objObligacion ? objObligacion.third_party + ' - ' + objObligacion.third_party_name : ''" disabled>
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Valor obligación:</label>
-            <input type="text" class="text-right" :value="objObligacion ? '$' + $formatNumber(objObligacion.value) : ''" disabled>
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Objeto obligación:</label>
-            <textarea class="form-textarea" rows="2" :value="objObligacion ? objObligacion.purpose : ''" disabled></textarea>
-        </div>
-    </div>
+    <div class="page-scroll-body">
+        <div class="pantalla-paneles">
+            <div class="paneles-formulario">
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Datos de la devolución</h2></header>
+                    <p class="panel-formulario__paso"><span>1</span>Obligación</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objObligacion }" role="button" tabindex="0" @click="abrirModal('obligaciones')" @keyup.enter="abrirModal('obligaciones')">
+                            <span class="selector-catalogo__etiqueta">Obligación de la comisión<span class="text-danger">*</span></span>
+                            <span v-if="objObligacion" class="selector-catalogo__valor"><strong>{{ objObligacion.number }}</strong>{{ objObligacion.purpose }}</span>
+                            <span v-else class="selector-catalogo__vacio">Clic para buscar la obligación</span>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="obligacion">O escriba el número</label>
+                            <input type="text" id="obligacion" inputmode="numeric" v-model="strObligacion" @change="buscarObligacion()" autocomplete="off">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="fecha">Fecha<span class="text-danger">*</span></label>
+                            <input type="date" id="fecha" v-model="strFecha">
+                        </div>
+                    </div>
 
-    <h2 class="titulos m-0 mt-2">Devolución</h2>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-50">
-            <label class="form-label">Banco<span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input type="text" class="w-35 me-1 text-center colordobleclik" title="Doble clic para buscar la cuenta bancaria" :value="objCuenta ? objCuenta.number : ''" @dblclick="abrirModal('cuentas')" readonly>
-                <input type="text" :value="objCuenta ? objCuenta.bank + ' (' + objCuenta.type + ') - ' + objCuenta.account : ''" disabled>
+                    <p class="panel-formulario__paso"><span>2</span>Devolución</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objCuenta }" role="button" tabindex="0" @click="abrirModal('cuentas')" @keyup.enter="abrirModal('cuentas')">
+                            <span class="selector-catalogo__etiqueta">Cuenta bancaria donde entra<span class="text-danger">*</span></span>
+                            <span v-if="objCuenta" class="selector-catalogo__valor"><strong>{{ objCuenta.number }}</strong>{{ objCuenta.bank }} ({{ objCuenta.type }}) - {{ objCuenta.account }}</span>
+                            <span v-else class="selector-catalogo__vacio">Clic para buscar la cuenta bancaria</span>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="valor">Valor devolución<span class="text-danger">*</span></label>
+                            <input type="text" id="valor" class="text-right" inputmode="decimal" placeholder="0.00" :value="strValor" @input="strValor = enMiles($event)" autocomplete="off">
+                            <span v-if="isValorExcedido" class="text-danger small">No puede superar el valor de la obligación.</span>
+                        </div>
+                        <div class="form-control campo-ancho">
+                            <label class="form-label" for="detalle">Detalle<span class="text-danger">*</span></label>
+                            <textarea id="detalle" class="formulario-textarea" rows="3" v-model="strDetalle"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel-formulario rp-basico__resumen">
+                    <header class="panel-formulario__encabezado"><h2>Resumen</h2></header>
+                    <dl class="datos-rubro datos-rubro--fondo">
+                        <div class="datos-rubro__completo"><dt>Beneficiario</dt><dd>{{ objObligacion ? conNombre(objObligacion.third_party, objObligacion.third_party_name) : '—' }}</dd></div>
+                        <div class="datos-rubro__completo"><dt>Objeto de la obligación</dt><dd>{{ objObligacion?.purpose || '—' }}</dd></div>
+                        <div><dt>Valor obligación</dt><dd>{{ objObligacion ? '$' + $formatNumber(objObligacion.value) : '—' }}</dd></div>
+                        <div><dt>Valor devolución</dt><dd>${{ $formatNumber(valorNumerico) }}</dd></div>
+                        <div><dt>Diferencia</dt><dd :class="{ 'text-danger': isValorExcedido }">{{ objObligacion ? '$' + $formatNumber(saldo) : '—' }}</dd></div>
+                    </dl>
+                    <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                        <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                            <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                        </li>
+                    </ul>
+                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading" @click="save()">Guardar devolución</button>
+                </section>
             </div>
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Valor devolución<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="text-right" v-model="strValor" inputmode="decimal" @input="formatearValor()" placeholder="0.00">
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Saldo después de la devolución:</label>
-            <input type="text" class="text-right" :class="{ 'text-danger fw-bold': saldo < 0 }" :value="objObligacion ? '$' + $formatNumber(saldo) : ''" disabled>
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Detalle<span class="text-danger fw-bolder">*</span>:</label>
-            <textarea class="form-textarea" rows="2" v-model="strDetalle"></textarea>
         </div>
     </div>
 <?php footerAdmin($data); ?>
