@@ -136,11 +136,41 @@
                             } else if ($request === "existe") {
                                 $arrResponse = array("status"=>false,"msg"=>"Este código BPIN ya existe para esta sección y dependencia, por favor cámbielo.");
                             } else if ($request > 0 || $request === true) {
+                                $consecutivoAuditoria = $opcion == 1 ? $request : $intConsecutivo;
+                                $detalleAuditoria = [];
+                                foreach (($arrData['rubros'] ?? []) as $rubro) {
+                                    $detalleAuditoria[] =
+                                        ($rubro['vigencia'] ?? '') . "|" .
+                                        ($rubro['indicador'] ?? '') . "|" .
+                                        ($rubro['codigo_meta'] ?? '') . "|" .
+                                        ($rubro['codigo'] ?? '') . " - " . ($rubro['nombre'] ?? '') . "|" .
+                                        ($rubro['medio_pago'] ?? '') . "|" .
+                                        formatNum($rubro['valor'] ?? 0, 2);
+                                }
+                                $infoAuditoria = [
+                                    "cabecera" => [
+                                        "Consecutivo|" . $consecutivoAuditoria,
+                                        "BPIN|" . ($arrData['bpin'] ?? ''),
+                                        "Objeto|" . ($arrData['objeto'] ?? ''),
+                                        "Plan|" . ($arrData['plan'] ?? ''),
+                                        "Sector|" . ($arrData['sector'] ?? ''),
+                                        "Programa|" . ($arrData['programa'] ?? ''),
+                                        "Subprograma|" . ($arrData['subprograma'] ?? ''),
+                                        "Sección|" . ($arrData['seccion'] ?? ''),
+                                        "Dependencia|" . ($arrData['dependencia'] ?? ''),
+                                        "Estado proyecto|" . ($arrData['estado_proyecto'] ?? ''),
+                                        "Responsable|" . ($arrData['responsable'] ?? ''),
+                                    ],
+                                    "detalle" => [
+                                        "columnas" => ["Vigencia", "Indicador", "Meta", "Fuente", "Medio de pago", "Valor"],
+                                        "contenido" => $detalleAuditoria
+                                    ]
+                                ];
                                 if ($opcion == 1) {
-                                    HelperVarios::auditoria($request, 'crear');
+                                    HelperVarios::auditoria($request, 'crear', '', $infoAuditoria);
                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                                 } else {
-                                    HelperVarios::auditoria($intConsecutivo, 'editar');
+                                    HelperVarios::auditoria($intConsecutivo, 'editar', '', $infoAuditoria);
                                     $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                                 }
                             } else {

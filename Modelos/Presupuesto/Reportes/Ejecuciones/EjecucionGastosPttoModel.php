@@ -14,7 +14,7 @@
                 det.seccion_presupuestal, 
                 det.vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor 
                 FROM ccpetinicialgastosfun det
                 WHERE (vigencia = '$filtros[vigencia_inicial]' OR vigencia = '$filtros[vigencia_final]')
@@ -29,7 +29,7 @@
                 det.medio_pago, 
                 det.indicador_producto as indicador, 
                 det.vigencia_gasto, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 cab.nombre,
                 det.metas as meta,
                 sum(det.valorcsf) as valorcsf, 
@@ -37,9 +37,10 @@
                 FROM ccpproyectospresupuesto AS cab
                 INNER JOIN ccpproyectospresupuesto_presupuesto AS det ON cab.id=det.codproyecto
                 WHERE (cab.vigencia = '$filtros[vigencia_inicial]' OR cab.vigencia = '$filtros[vigencia_final]') 
-                $filtros[dependencia_otro] $filtros[vigencias] $filtros[fuentes_otro] $filtros[medio_pago] 
+                AND cab.estado = 'S' AND det.estado = 'S'
+                $filtros[dependencia_otro] $filtros[vigencias] $filtros[fuentes_otro] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas_otro] 
-                GROUP BY cab.idunidadej,cab.codigo,det.id_fuente,det.indicador_producto,det.vigencia_gasto,det.area,det.metas";
+                GROUP BY cab.idunidadej,cab.codigo,det.id_fuente,det.medio_pago,det.indicador_producto,det.vigencia_gasto,det.area,det.metas";
             }
             $request = $con->select_all($sql);
             //Cuando el registro tenga ambos valores mayores a  0, se duplica el registro para asignarle el medio de pago correspondiente
@@ -68,7 +69,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
@@ -83,7 +84,7 @@
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
                 det.meta,
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
                 WHERE  det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
@@ -105,7 +106,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor 
                 FROM ccpet_reducciones det
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' 
@@ -120,7 +121,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 det.meta,
                 sum(det.valor) as valor   
                 FROM ccpet_reducciones det
@@ -142,7 +143,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_traslados det
                 
@@ -159,7 +160,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 det.meta,
                 sum(det.valor) as valor  
                 FROM ccpet_traslados det
@@ -187,7 +188,7 @@
                 det.fuente, 
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
-                det.medio_pago,CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor 
+                det.medio_pago,CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,sum(det.valor) as valor 
                 FROM ccpetcdp_detalle AS det, ccpetcdp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' 
@@ -201,7 +202,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 det.meta,
                 sum(det.valor) as valor 
                 FROM ccpetcdp_detalle AS det, ccpetcdp cab 
@@ -231,7 +232,7 @@
                 det.fuente, 
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
-                det.medio_pago,CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor 
+                det.medio_pago,CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,sum(det.valor) as valor 
                 FROM ccpetrp_detalle AS det, ccpetrp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
@@ -246,7 +247,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 det.meta,
                 sum(det.valor) as valor 
                 FROM ccpetrp_detalle AS det, ccpetrp cab 
@@ -271,7 +272,7 @@
                 det.fuente, 
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
-                det.medio_pago, CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor  
+                det.medio_pago, CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,sum(det.valor) as valor  
                 FROM ccpetrp_detalle AS det
                 INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
                 INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
@@ -289,7 +290,7 @@
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
                 det.meta,
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM ccpetrp_detalle AS det
                 INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
@@ -345,7 +346,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det, tesoordenpago AS cab 
                 WHERE cab.id_orden = det.id_orden AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'R'
@@ -361,7 +362,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 det.meta,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det, tesoordenpago AS cab 
@@ -389,7 +390,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det 
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
@@ -406,7 +407,7 @@
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
                 det.meta,
-                CASE WHEN det.area IS NULL THEN '' END as area,
+                CASE WHEN det.area IS NULL THEN '' ELSE det.area END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det 
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
@@ -473,57 +474,93 @@
             $arrFiltros['dependencia_otro'] = " AND cab.idunidadej = $arrFiltros[dependencia]";
             $arrFiltros['dependencia']=" AND det.seccion_presupuestal = $arrFiltros[dependencia]";
 
-            $arrFiltros['medio_pago'] =$arrFiltros['medio_pago'] != "" ? "AND det.medio_pago = '$arrFiltros[medio_pago]'"  : ""; 
-            $arrFiltros['area']= isset($arrFiltros['area']) ? " AND det.area = $arrFiltros[area]" :"";
+            $arrFiltros['medio_pago'] = $arrFiltros['medio_pago'] != "" ? "AND det.medio_pago = '$arrFiltros[medio_pago]'" : ""; 
+            if (!empty($arrFiltros['areas']) && is_array($arrFiltros['areas'])) {
+                $datos = implode(",", $arrFiltros['areas']);
+                $arrFiltros['area'] = " AND det.area IN ($datos)";
+            } else if (isset($arrFiltros['area']) && $arrFiltros['area'] !== "") {
+                $arrFiltros['area'] = " AND det.area = $arrFiltros[area]";
+            } else {
+                $arrFiltros['area'] = "";
+            }
             
             if(!empty($arrFiltros['tipos'])){
                 $arrTipos = array_filter($arrFiltros['tipos'],function($e){return $e!="'2.3'";});
-                $datos = implode(",",$arrTipos);
-                $arrFiltros['tipos'] = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
-                $arrFiltros['tipos_otro'] = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
-            }else{$arrFiltros['tipos']="";}
+                if (!empty($arrTipos)) {
+                    $datos = implode(",",$arrTipos);
+                    $arrFiltros['tipos'] = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
+                    $arrFiltros['tipos_otro'] = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
+                } else {
+                    $arrFiltros['tipos'] = "";
+                    $arrFiltros['tipos_otro'] = "";
+                }
+            }else{
+                $arrFiltros['tipos'] = "";
+                $arrFiltros['tipos_otro'] = "";
+            }
 
             if(!empty($arrFiltros['vigencias'])){
                 $datos = implode(",",$arrFiltros['vigencias']);
                 $arrFiltros['vigencias'] = " AND det.vigencia_gasto IN ($datos)";
                 $arrFiltros['vigencias_otro'] = " AND det.codigo_vigenciag IN ($datos)";
-            }else{$arrFiltros['vigencias']="";}
+            }else{
+                $arrFiltros['vigencias'] = "";
+                $arrFiltros['vigencias_otro'] = "";
+            }
 
             if(!empty($arrFiltros['fuentes'])){
                 $datos = implode(",",$arrFiltros['fuentes']);
                 $arrFiltros['fuentes'] = " AND det.fuente IN ($datos)";
                 $arrFiltros['fuentes_otro'] = " AND det.id_fuente IN ($datos)";
-            }else{$arrFiltros['fuentes']="";}
+            }else{
+                $arrFiltros['fuentes'] = "";
+                $arrFiltros['fuentes_otro'] = "";
+            }
 
             if(!empty($arrFiltros['sectores'])){
                 $datos = implode(",",$arrFiltros['sectores']);
                 $arrFiltros['sectores'] = " AND SUBSTRING(det.programatico, 1, 2) IN ($datos)";
                 $arrFiltros['sectores_otro'] = " AND SUBSTRING(det.indicador_producto, 1, 2) IN ($datos)";
-            }else{$arrFiltros['sectores']="";}
+            }else{
+                $arrFiltros['sectores'] = "";
+                $arrFiltros['sectores_otro'] = "";
+            }
 
             if(!empty($arrFiltros['programas'])){
                 $datos = implode(",",$arrFiltros['programas']);
                 $arrFiltros['programas'] = " AND SUBSTRING(det.programatico, 1, 4) IN ($datos)";
                 $arrFiltros['programas_otro'] = " AND SUBSTRING(det.indicador_producto, 1, 4) IN ($datos)";
-            }else{$arrFiltros['programas']="";}
+            }else{
+                $arrFiltros['programas'] = "";
+                $arrFiltros['programas_otro'] = "";
+            }
 
             if(!empty($arrFiltros['productos'])){
                 $datos = implode(",",$arrFiltros['productos']);
                 $arrFiltros['productos'] = " AND SUBSTRING(det.programatico, 1, 7) IN ($datos)";
                 $arrFiltros['productos_otro'] = " AND SUBSTRING(det.indicador_producto, 1, 7) IN ($datos)";
-            }else{$arrFiltros['productos']="";}
+            }else{
+                $arrFiltros['productos'] = "";
+                $arrFiltros['productos_otro'] = "";
+            }
 
             if(!empty($arrFiltros['indicadores'])){
                 $datos = implode(",",$arrFiltros['indicadores']);
                 $arrFiltros['indicadores'] = " AND det.programatico IN ($datos)";
                 $arrFiltros['indicadores_otro'] = " AND det.indicador_producto IN ($datos)";
-            }else{$arrFiltros['indicadores']="";}
+            }else{
+                $arrFiltros['indicadores'] = "";
+                $arrFiltros['indicadores_otro'] = "";
+            }
 
             if(!empty($arrFiltros['metas'])){
                 $datos = implode(",",$arrFiltros['metas']);
                 $arrFiltros['metas'] = " AND det.meta IN ($datos)";
                 $arrFiltros['metas_otro'] = " AND det.metas IN ($datos)";
-            }else{$arrFiltros['metas']="";}
+            }else{
+                $arrFiltros['metas'] = "";
+                $arrFiltros['metas_otro'] = "";
+            }
 
 
             if($modo =="inversion"){
@@ -683,30 +720,76 @@
                 $sql .= " AND v.medio_pago = '$medioPago'";
             }
 
-            if (isset($arrFiltros['area']) && $arrFiltros['area'] !== '') {
+            if (!empty($arrFiltros['areas']) && is_array($arrFiltros['areas'])) {
+                $areas = array_map(function($valor){
+                    return "'" . addslashes(trim((string)$valor, "'")) . "'";
+                }, $arrFiltros['areas']);
+                $sql .= " AND v.area IN (" . implode(",", $areas) . ")";
+            } else if (isset($arrFiltros['area']) && $arrFiltros['area'] !== '') {
 
-                $area = addslashes($arrFiltros['area']);
+                $area = addslashes(trim((string)$arrFiltros['area'], "'"));
 
                 $sql .= " AND v.area = '$area'";
             }
 
             if (!empty($arrFiltros['tipos'])) {
+                $tiposLimpios = array_map(function($valor){
+                    return trim((string)$valor, "'");
+                }, $arrFiltros['tipos']);
 
-                $tipos = array_filter($arrFiltros['tipos'], function($valor){
-                    return trim($valor, "'") != '2.3';
-                });
+                $incluyeInversion = in_array('2.3', $tiposLimpios, true);
+                $tiposFuncionamiento = array_values(array_filter($tiposLimpios, function($valor){
+                    return $valor !== '2.3';
+                }));
 
-                if (!empty($tipos)) {
-
-                    $tipos = array_map(function($valor){
-                        return "'" . addslashes(trim($valor, "'")) . "'";
-                    }, $tipos);
-
-                    $sql .= " AND (
-                        v.bpim != ''
-                        OR SUBSTRING(v.cuenta, 1, 3) IN (" . implode(",", $tipos) . ")
-                    )";
+                if ($incluyeInversion && empty($tiposFuncionamiento)) {
+                    $sql .= " AND v.bpim != ''";
+                } elseif (!$incluyeInversion && !empty($tiposFuncionamiento)) {
+                    $tiposSql = array_map(function($valor){
+                        return "'" . addslashes($valor) . "'";
+                    }, $tiposFuncionamiento);
+                    $sql .= " AND v.bpim = '' AND SUBSTRING(v.cuenta, 1, 3) IN (" . implode(",", $tiposSql) . ")";
+                } elseif ($incluyeInversion && !empty($tiposFuncionamiento)) {
+                    $tiposSql = array_map(function($valor){
+                        return "'" . addslashes($valor) . "'";
+                    }, $tiposFuncionamiento);
+                    $sql .= " AND (v.bpim != '' OR SUBSTRING(v.cuenta, 1, 3) IN (" . implode(",", $tiposSql) . "))";
                 }
+            }
+
+            if (!empty($arrFiltros['sectores']) && is_array($arrFiltros['sectores'])) {
+                $sectores = array_map(function($valor){
+                    return "'" . addslashes(trim((string)$valor, "'")) . "'";
+                }, $arrFiltros['sectores']);
+                $sql .= " AND (v.bpim = '' OR SUBSTRING(v.indicador, 1, 2) IN (" . implode(",", $sectores) . "))";
+            }
+
+            if (!empty($arrFiltros['programas']) && is_array($arrFiltros['programas'])) {
+                $programas = array_map(function($valor){
+                    return "'" . addslashes(trim((string)$valor, "'")) . "'";
+                }, $arrFiltros['programas']);
+                $sql .= " AND (v.bpim = '' OR SUBSTRING(v.indicador, 1, 4) IN (" . implode(",", $programas) . "))";
+            }
+
+            if (!empty($arrFiltros['productos']) && is_array($arrFiltros['productos'])) {
+                $productos = array_map(function($valor){
+                    return "'" . addslashes(trim((string)$valor, "'")) . "'";
+                }, $arrFiltros['productos']);
+                $sql .= " AND (v.bpim = '' OR SUBSTRING(v.indicador, 1, 7) IN (" . implode(",", $productos) . "))";
+            }
+
+            if (!empty($arrFiltros['indicadores']) && is_array($arrFiltros['indicadores'])) {
+                $indicadores = array_map(function($valor){
+                    return "'" . addslashes(trim((string)$valor, "'")) . "'";
+                }, $arrFiltros['indicadores']);
+                $sql .= " AND (v.bpim = '' OR v.indicador IN (" . implode(",", $indicadores) . "))";
+            }
+
+            if (!empty($arrFiltros['metas']) && is_array($arrFiltros['metas'])) {
+                $metas = array_map(function($valor){
+                    return "'" . addslashes(trim((string)$valor, "'")) . "'";
+                }, $arrFiltros['metas']);
+                $sql .= " AND (v.bpim = '' OR v.meta IN (" . implode(",", $metas) . "))";
             }
 
             $sql .= "
@@ -733,6 +816,8 @@
 
             $fechaInicial = $arrFiltros['fecha_inicial'];
             $fechaFinal = $arrFiltros['fecha_final'];
+            $vigenciaInicial = intval(explode("-", $fechaInicial)[0]);
+            $vigenciaFinal = intval(explode("-", $fechaFinal)[0]);
 
             $sql = "SELECT
                         DATE_FORMAT(fecha_movimiento, '%Y-%m') AS mes,
@@ -740,7 +825,7 @@
                         SUM(valor) AS recaudo
                     FROM vw_ejecucion_ingresos
                     WHERE tipo_movimiento = 'RECAUDO'
-                    AND vigencia = '2026'
+                    AND vigencia IN ('$vigenciaInicial', '$vigenciaFinal')
                     AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal'
                     AND fuente IS NOT NULL
                     AND TRIM(fuente) <> ''

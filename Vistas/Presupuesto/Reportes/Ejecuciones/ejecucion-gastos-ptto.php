@@ -517,7 +517,7 @@
                         <div class="w-100 h-100">
                             <div class="w-100">
                                 <line-chart15 :datos-agotamiento="arrDatosAgotamiento"></line-chart15>
-                                <p class="text-center mt-2">Nota: Las fuentes que no aparecen en la gráfica no presentan una fecha estimada de agotamiento dentro de la vigencia 2026.</p>
+                                <p class="text-center mt-2">Nota: Las fuentes que no aparecen en la gráfica no presentan una fecha estimada de agotamiento dentro de la vigencia {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
                                 
                             </div>
                         </div>
@@ -525,7 +525,7 @@
                 </div>
                 <div class="w-100 justify-center m-4">
                     <h2 style="text-align: center;">Alerta Predictiva de Desequilibrio entre Recaudo y Compromisos por Fuente</h2>
-                     <p style="text-align: center;">Identificación de fuentes en las que los compromisos estimados podrían superar los recursos recaudados al cierre de la vigencia 2026.</p>
+                     <p style="text-align: center;">Identificación de fuentes en las que los compromisos estimados podrían superar los recursos recaudados al cierre de la vigencia {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
                     <div class="d-flex w-100 justify-center">
                         <div class="w-100 h-100">
                             <div class="w-100">
@@ -539,7 +539,7 @@
 
             <div>
                 <h2 class="text-center">Pronóstico de Necesidad de Traslado Presupuestal</h2>
-                <p class="text-center"> Identificación de cuentas que podrían requerir un traslado presupuestal según la proyección de compromisos y el agotamiento estimado para la vigencia 2026.</p>
+                <p class="text-center"> Identificación de cuentas que podrían requerir un traslado presupuestal según la proyección de compromisos y el agotamiento estimado para la vigencia {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
 
                 <div class="d-flex justify-content-center flex-wrap mt-4">
                     <div v-for="cuenta in arrIndicadorTraslado" :key="cuenta.codigo" class="cards" :style="{'--card-color': cuenta.necesidad === 'Necesita traslado' ? '#dc3545' : '#caa74a'}">
@@ -633,7 +633,7 @@
                 <div style="display: flex; justify-content: center;  gap: 150px; flex-wrap: wrap; margin: 20px auto;">
                     <div style="width: 500px; max-width: 100%;">
                         <h2 class="text-center" style="min-height: 55px;">Proyección de Compromisos Pendientes de Pago al Cierre de Vigencia</h2>
-                        <p class="text-center">Estima el valor de las obligaciones que podrían permanecer pendientes de pago al finalizar la vigencia 2026.</p>
+                        <p class="text-center">Estima el valor de las obligaciones que podrían permanecer pendientes de pago al finalizar la vigencia {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
                         <div class="cards" style="width: 500px; max-width: 100%; padding: 25px; text-align: center; --card-color: #dc3545;">
                             <div class="me-2 p-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 0 640 640">
@@ -642,7 +642,7 @@
                             </div>
                             <h2 class="fs-3 fw-bold m-0">Valor Estimado Pendiente de Pago</h2>
                             <h1 v-if="arrGastos">{{formatonumero(arrPagosPendientes.pagos_pendientes)}}</h1>
-                            <p>Proyección al 31 de diciembre de 2026.</p>
+                            <p>Proyección al 31 de diciembre de {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
 
                             <hr>
 
@@ -665,7 +665,7 @@
                     <div style="width: 500px; max-width: 100%;">
 
                         <h2 class="text-center" style="min-height: 55px;">Proyección del Saldo por Apropiar al Cierre de Vigencia</h2>
-                        <p class="text-center">Estima el saldo presupuestal que estaría disponible por apropiar al finalizar la vigencia 2026.</p>
+                        <p class="text-center">Estima el saldo presupuestal que estaría disponible por apropiar al finalizar la vigencia {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
                         <div class="cards" style="width: 500px; max-width: 100%; padding: 25px; text-align: center; --card-color: #556B2F;">
 
                             <div class="me-2 p-2">
@@ -676,7 +676,7 @@
 
                             <h2 class="fs-3 fw-bold m-0">Saldo por Apropiar Proyectado</h2>
                             <h1 v-if="arrGastos">{{formatonumero(arrDisponibilidadProyectada.saldo_por_apropiar_proyectado)}} </h1>
-                            <p>Proyección al 31 de diciembre de 2026.</p>
+                            <p>Proyección al 31 de diciembre de {{ strFechaFinal ? strFechaFinal.split('-')[0] : '' }}.</p>
 
                             <hr>
 
