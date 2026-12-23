@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RetencionPago;
 
+use Modules\Tesoreria\Parametrizacion\FiltroListado;
 use Modules\Tesoreria\RetencionPago\RetencionPagoDetail;
-use Modules\Tesoreria\RetencionPago\RetencionPagoSearch;
 use PHPUnit\Framework\TestCase;
 
 final class RetencionPagoRepositoryTest extends TestCase
@@ -18,12 +18,16 @@ final class RetencionPagoRepositoryTest extends TestCase
         $this->storedWithholding($con, '10', 'ICA', lines: [['10', '20', '-1', 50, '1.1.01', 'C-1', '1.2.1'], ['10', '20', '-1', 50, '1.1.02', '1234567', '1.2.1']]);
         $this->storedWithholding($con, '9', 'RETEFUENTE', 'N');
 
-        $rows = $this->repository()->search(new RetencionPagoSearch());
+        $rows = $this->repository()->search();
 
         $this->assertSame(['9', '10'], array_column($rows, 'code'));
-        $this->assertSame(['code' => '10', 'name' => 'ICA', 'type' => 'C', 'type_label' => 'Compuesto', 'status' => 'S', 'account' => '1.1.02', 'classifier_account' => '1234567'], $rows[1]);
-        $this->assertSame('', $rows[0]['account']);
-        $this->assertSame(['9'], array_column($this->repository()->search(new RetencionPagoSearch(status: 'N')), 'code'));
+        $this->assertSame(['code' => '10', 'name' => 'ICA', 'active' => true, 'type_label' => 'Compuesto', 'value' => 2.5, 'owner' => 'Propia', 'accounts' => ['1.1.01', '1.1.02'], 'anomalies' => []], $rows[1]);
+        $this->assertSame([false, []], [$rows[0]['active'], $rows[0]['accounts']]);
+        $this->assertSame([['type' => 'Sin detalle', 'message' => 'No tiene detalle (conceptos y porcentaje).', 'error' => true]], $rows[0]['anomalies']);
+        $this->assertTrue($this->repository()->diagnosis('9')->isBlocking());
+        $this->assertNull($this->repository()->diagnosis('99'));
+        $this->assertSame(['9'], array_column($this->repository()->search(FiltroListado::fromInput(['situacion' => 'inactiva', 'anomalia' => 'Sin detalle'])), 'code'));
+        $this->assertSame(['10'], array_column($this->repository()->search(FiltroListado::fromInput(['situacion' => 'completa'])), 'code'));
     }
 
     public function test_it_finds_a_withholding_with_its_lines_named_by_the_catalogs(): void
@@ -58,12 +62,32 @@ final class RetencionPagoRepositoryTest extends TestCase
 
         $this->assertSame('', $line['causation']['code']);
         $this->assertSame('', $line['income']['code']);
-        $this->assertSame('', $line['account']['code']);
-        $this->assertSame('', $line['classifier_account']['code']);
         $this->assertSame('', $line['source']['code']);
-        $this->assertSame('1.1.02-001', $line['stored']['account']);
-        $this->assertSame('1.1.02-001', RetencionPagoDetail::label($line['account'], $line['stored']['account']));
+        $this->assertSame('9.9', $line['stored']['source']);
+        $this->assertSame('9.9', RetencionPagoDetail::label($line['source'], $line['stored']['source']));
         $this->assertSame('', RetencionPagoDetail::label($line['sgr'], $line['stored']['sgr']));
+    }
+
+    public function test_a_stored_auxiliary_account_keeps_its_code_and_classifier(): void
+    {
+        $con = $this->withholdingDatabase();
+        $this->storedWithholding($con, '5', lines: [['10', '20', '-1', 100, '1.1.02-001', '1234567', '1.2.1']]);
+
+        $line = $this->repository()->find('5')->lines[0];
+
+        $this->assertSame('1.1.02-001', $line['account']['code']);
+        $this->assertSame('2', $line['classifier']);
+        $this->assertSame('1234567', $line['classifier_account']['code']);
+    }
+
+    public function test_a_withholding_that_never_said_if_it_is_for_third_parties_says_so(): void
+    {
+        $con = $this->withholdingDatabase();
+        $this->storedWithholding($con, '5');
+        $this->assertTrue($this->repository()->find('5')->isThirdPartiesDefined);
+        $con->query("UPDATE tesoretenciones SET terceros = ''");
+
+        $this->assertFalse($this->repository()->find('5')->toArray()['third_parties_defined']);
     }
 
     public function test_lines_stored_under_another_key_are_not_seen(): void

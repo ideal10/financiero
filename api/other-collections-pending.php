@@ -13,7 +13,7 @@ ams_require_inbound_token();
 /**
  * Read-only: the otros recaudos (tesorecaudos) a taxpayer can still pay, for
  * AMS's eCollect ERP Agent lookup (service code 03, the code printed in
- * Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-pdf.php's barcode,
+ * modules/Tesoreria/OtrosTributos/Liquidacion/CodigoBarras.php,
  * whose consecutive is id_recaudo). Filter by `tercero` (taxpayer document),
  * `id_recaudo` (collection number) or both.
  *

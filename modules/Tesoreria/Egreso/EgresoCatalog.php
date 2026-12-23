@@ -207,11 +207,6 @@ final class EgresoCatalog
         return (string) $this->db->table('tesoparametros')->value('conta_pago');
     }
 
-    public function roundsToThousands(): bool
-    {
-        return (string) $this->db->table('configbasica')->value('redondeo_miles') === 'S';
-    }
-
     /**
      * @return list<OrdenPorPagarLinea>
      */
@@ -272,7 +267,7 @@ final class EgresoCatalog
         $rows = $this->db->table('tesoordenpago_retenciones as r')
             ->join('tesoretenciones as t', 't.id', '=', 'r.id_retencion')
             ->where('r.id_orden', $order)
-            ->select('r.porcentaje', 'r.valor', 'r.estado', 't.codigo', 't.nombre', 't.iva', 't.terceros')
+            ->select('r.porcentaje', 'r.valor', 'r.estado', 't.codigo', 't.nombre', 't.terceros')
             ->orderBy('t.id')->get()->all();
 
         return array_map(fn (object $row): RetencionOrden => new RetencionOrden(
@@ -281,9 +276,7 @@ final class EgresoCatalog
             (float) $row->porcentaje,
             (float) $row->valor,
             (string) $row->estado,
-            (string) $row->iva === '1',
             (string) $row->terceros === '1',
-            array_map('floatval', $this->db->table('tesoretenciones_det')->where('codigo', $row->codigo)->orderByDesc('porcentaje')->pluck('porcentaje')->all()),
             array_map(fn (object $line): array => [
                 'account' => (string) $line->cuentapres,
                 'percentage' => (float) $line->porcentaje,

@@ -1,23 +1,24 @@
 # Recaudo Transferencias
 
-Tesorería › Recaudo › Recaudo Transferencias. Registra lo que llegó al banco
-por una liquidación de transferencia: guarda el recaudo
-(`tesorecaudotransferencia`, movimiento 101), una línea por cada ingreso de la
-liquidación (`tesorecaudotransferencia_det`), la afectación presupuestal de
-ingresos (`pptoingtranppto`) y el comprobante contable tipo 14, con el número
-del recaudo. Reemplaza `teso-recaudotransferencia.php`,
-`teso-buscarecaudotransferencia.php`, `teso-editarecaudotransferencia.php` y
-`teso-recaudotransferenciaexcel.php`, que se eliminaron.
+Tesorería › Recaudo › Recaudo Transferencias. Registra lo que llegó por una
+[liquidación de transferencia](liquidacion-transferencia.md): guarda el recaudo
+(`tesorecaudotransferencia`, movimiento 101), sus ingresos
+(`tesorecaudotransferencia_det`), los rubros que afecta (`pptoingtranppto`) y el
+comprobante contable tipo **14** con el número del recaudo. La liquidación pasa a
+pagada.
 
-La lógica vive en `modules/Tesoreria/RecaudoTransferencia/` y la pantalla en
-`RecaudoTransferenciaController`, hecha como la de
-[Recaudo Transferencia SGR](recaudo-transferencia-sgr.md). Antes compartía
-`RecaudosController`, `RecaudosModel` y `recaudos.js` con "Recaudo ingresos
-internos" (según `tipo_recaudo`); esa pantalla se quedó con ellos y no cambió.
-Ver también [liquidación recaudo transferencia](liquidacion-transferencia.md), [comprobantes](../contabilidad/comprobantes.md) y
-[migrar una pantalla](../migrar-una-pantalla.md).
+Es el mismo proceso del [recaudo de ingresos internos](recaudo-ingresos-internos.md):
+desde el 2026-12-23 comparten pantallas, reglas y código, y solo cambian las tablas,
+el tipo de comprobante y los nombres, que están en `OrigenIngreso`. **Un cambio en uno
+se ve en el otro.** Lo que hacen Crear, Buscar, Ver y Reflejar está en esa guía; aquí
+va lo propio de la transferencia.
 
-## Qué hace
+Reemplaza `teso-recaudotransferencia.php`, `teso-buscarecaudotransferencia.php`,
+`teso-editarecaudotransferencia.php` y `teso-recaudotransferenciaexcel.php`, que se
+eliminaron. Ver también [comprobantes](../contabilidad/comprobantes.md) y
+[cambio de banco](cambio-banco-recaudos-transferencia.md).
+
+## Pantallas
 
 | Pantalla | URL | Permiso |
 |---|---|---|
@@ -27,108 +28,108 @@ Ver también [liquidación recaudo transferencia](liquidacion-transferencia.md),
 | Reflejar: buscar y ver | `contabilidad/herramientas/comprobante-transferencia/buscar`, `…/ver/{id}` | `r` de la opción de reflejar (reflejar: `w` o `u`) |
 
 El permiso es el de la opción de menú `tesoreria/recaudos/transferencia/crear`
-("Recaudo Transferencias", llave `opciones.RecaudoTransferencias`). El menú abre
-Crear, como antes. El `{id}` de Ver es el `idrecaudo` de las páginas viejas; sin
-`{id}` abre el último recaudo.
+("Recaudo Transferencias", llave `opciones.RecaudoTransferencias`). Sin `{id}`, Ver
+abre el último recaudo.
 
-- **Crear**: fecha, liquidación (doble clic para elegir una liquidación de
-  transferencia pendiente), "Recaudado en" (banco, o medio de pago cuando la
-  liquidación es sin situación de fondos, doble clic) y la cuenta. Muestra el
-  contribuyente, el concepto, los ingresos con su sección presupuestal y fuente,
-  y el total. Avisa si se sale con cambios sin guardar. Al guardar abre Ver.
-- **Buscar**: fechas (del 1 de enero a hoy; se llenan las dos o ninguna),
-  código, liquidación, CC/NIT y texto (concepto o código); de 25 en 25 hasta
-  todo. Un recaudo se abre solo con doble clic. Cada fila tiene el PDF.
-  **Excel**, en la barra, exporta todos los recaudos que encuentra el último
-  filtro (no solo la página) con el total de los activos.
-- **Ver**: flechas al anterior y al siguiente, estado, ingresos y la pestaña de
-  afectación presupuestal; el enlace "Ver" de la liquidación y el botón atrás a
-  Buscar. **Guardar** (fecha y banco o medio de pago; el comprobante se vuelve
-  a escribir) y **Anular** salen solo si el recaudo está activo, el período
-  está abierto y el usuario tiene el permiso (`u` y `d`); si no, el botón no se
-  muestra. PDF siempre.
-- **Reflejar** (Contabilidad › Herramientas › Reflejar documentos ›
-  Comprobante de transferencia): la misma pantalla en modo reflejar. Buscar
-  tiene el botón Reflejar en cada fila (y abre Ver con doble clic); Ver tiene
-  el botón Reflejar. Reflejar vuelve a escribir las líneas, la afectación
-  presupuestal y el comprobante de un recaudo.
+## Reglas propias
 
-## Reglas
+Las demás son las de ingresos internos (`NuevoRecaudo`, `RecaudoRecorder`).
 
-| Regla | Origen |
+| Regla | Dónde |
 |---|---|
-| Fecha, liquidación y cuenta (o caja) son obligatorias | `NuevoRecaudoTransferencia` |
-| La fecha no puede estar bloqueada (período cerrado), para guardar, editar, anular y reflejar | `WriteGuard`, `PeriodoCerrado` |
-| Una liquidación ya recaudada (estado P) no se vuelve a ofrecer ni a guardar | `RecaudoTransferenciaRepository`, `RecaudoTransferenciaRecorder::create` |
-| Número del recaudo: el `id_recaudo` que da el insert; es el del comprobante 14, de las líneas y de la afectación presupuestal | `RecaudoTransferenciaRecorder` |
-| Cabecera: `idcomp` = liquidación, `banco` = tercero de la cuenta, `ncuentaban` = número de la cuenta, `concepto` y `tercero` los de la liquidación, `valortotal` de la liquidación, `presupuesto` = 3, `tipo_mov` = 101 (se escribe explícito), `cc` sin escribir | `RecaudoTransferenciaRecorder::create` |
-| Al recaudar la liquidación pasa a P; al anular el recaudo vuelve a S (por su número solamente) | `RecaudoTransferenciaRecorder` |
-| Líneas, valores y secciones presupuestales se leen de la liquidación, no del navegador | `Liquidacion`, `RecaudoTransferenciaRepository` |
-| Afectación presupuestal: por cada ingreso, una fila de `pptoingtranppto` por cada línea activa de `tesoingresos_det` **de la última vigencia** del ingreso que tenga cuenta presupuestal, con **su porcentaje** del valor (la última toma lo que queda para que sumen el valor), la fuente y la sección de la línea y el medio de pago CSF (con situación de fondos) o SSF | `AfectacionPresupuestal`, `IngresoPresupuestoQuery` |
-| Comprobante 14, por cada ingreso: crédito a la cuenta del concepto contable (módulo 4, tipo C, la fila de débito) y débito a la cuenta del banco, con el contribuyente de la liquidación y el centro de costo de la sección del ingreso (`centrocostos_seccionpresupuestal`, "01" si no hay); detalle "Ingreso NOMBRE" | `RecaudoTransferenciaAsiento` |
-| El comprobante toma, por cada línea (por `id_det`) de la última vigencia del ingreso, el concepto contable de esa línea con su porcentaje del valor | `RecaudoTransferenciaAsiento`, `AfectacionPresupuestal::shares` |
-| Un ingreso mal parametrizado se rechaza antes de guardar, editar o reflejar: sin líneas, con porcentajes que no suman 100, con un concepto sin cuenta con `debito = 'S'` en la fecha, o con una línea presupuestal sin cuenta, con cuenta no seleccionada o sin cuenta clasificadora donde la cuenta tiene clasificador (la fuente sale de la liquidación, no del ingreso). El mensaje dice qué falta y dónde corregirlo | `IngresoParametrizacionCheck` ([guía](ingresos-otros-tributos.md#alertas-de-mala-parametrización)) |
-| La cuenta del concepto es la versión vigente en la **fecha del documento**: de cada lado (débito y crédito) la de `fechainicial` más reciente que no pase la fecha | `ConceptoCuentaQuery` |
-| Editar (solo activos): se cambian fecha, vigencia, banco y cuenta, y se borran y vuelven a escribir las líneas, la afectación presupuestal y el comprobante | `RecaudoTransferenciaRecorder::update` |
-| Anular (solo activos): estado N en el recaudo y su comprobante anulado (cabecera y líneas, conservando valores); la liquidación vuelve a S; la afectación presupuestal **no** se borra, quienes la leen filtran por estado N/R | `RecaudoTransferenciaRecorder::annul` |
-| Reflejar: un recaudo anulado (N) no se refleja; uno reversado (R) sí | `RecaudoTransferenciaRecorder::reflect` |
-| Todos los accesos al recaudo son por `tipo_mov = '101'`: `tesorecaudotransferencia` guarda también las filas del cambio de banco (`tipo_mov = '301'`, mismo `id_recaudo`) | `RecaudoTransferenciaRepository`, `Recorder` |
-| Crear, editar, anular y reflejar escriben auditoría con detalle (qué se guardó, o antes → después, tomado en la misma transacción). Crear, editar y anular van con la opción de esta pantalla ("Recaudo transferencia"); reflejar, con la de reflejar ("Comprobante de transferencia") | `AuditDetail`, `AuditSnapshot` |
-| Buscar: solo `tipo_mov = '101'`, con `LIKE` en concepto y código, y el rango de fechas; código, liquidación y documento comparan como número; fecha inicial vacía lista hasta la final y fecha final vacía no lista nada | `RecaudoTransferenciaRepository::search` |
+| Una liquidación con situación de fondos (CSF) se recauda en una cuenta bancaria, y una sin situación (SSF), en un medio de pago. No hay opción de caja | `CuentaRecaudoCatalog` |
+| Se guarda el número de la cuenta en `ncuentaban` y su tercero en `banco`; de un medio de pago, su tercero en los dos | `OrigenIngreso::newCollectionColumns` |
+| La cuenta del concepto contable es la vigente en la **fecha del recaudo**: de cada lado, la de `fechainicial` más reciente que no pase la fecha | `ConceptoCuentaQuery` |
+| El concepto empieza con el de la liquidación y se puede cambiar (máximo 200 caracteres); la liquidación conserva el suyo | `NuevoRecaudo`, `OrigenIngreso::collectionConceptLength` |
+| La fecha no puede ser anterior a la de la liquidación; el mismo día sí. Al editar solo se revisa si se cambia | `RecaudoRecorder` |
+| Con `configbasica.restriccion_fechas` en 'S', la fecha sigue el orden de los recaudos de transferencia del mismo año | `OrdenCronologico` |
+| Un ingreso mal parametrizado se rechaza antes de guardar, editar o reflejar, y el mensaje dice qué falta | `IngresoParametrizacionCheck` ([guía](ingresos-otros-tributos.md#alertas-de-mala-parametrización)) |
+| Todos los accesos van con `tipo_mov = '101'`: la tabla guarda también las filas del cambio de banco (301), con el mismo número | `RecaudoRepository`, `RecaudoRecorder` |
+
+### Recaudos viejos sin medio de pago
+
+Al editar o reflejar un recaudo sin situación de fondos, las versiones anteriores
+borraban su medio de pago (`banco` y `ncuentaban`), y unos pocos recaudos guardaron la
+cuenta contable en lugar del número. Ver, editar y reflejar toman entonces el medio o
+la cuenta que tenga la **cuenta que debitó su comprobante**
+(`CuentaRecaudoCatalog::stored`). Si tampoco se encuentra, no se puede reflejar hasta
+elegir otra. En la base revisada están así 168 de los 570 activos de
+2024 a 2026.
 
 ### Particularidades que se mantienen
 
-Cada una tiene prueba, para que cambiarla sea una decisión:
+Cada una tiene prueba:
 
-- Buscar une la liquidación sin su movimiento: una liquidación reversada lista
-  su recaudo dos veces.
-- Ver lee las líneas con `INNER JOIN` a los ingresos y Crear con `LEFT JOIN`.
-- El comprobante del PDF se suma por cuenta sobre todas las líneas del tipo 14,
-  y la afectación presupuestal se nombra desde la primera fila de la cuenta.
-- El total del desglose presupuestal del PDF es el total del recaudo.
-- El PDF imprime el banco solo con `mediopago = 1`; con otro imprime SSF.
-- Un recaudo sin situación de fondos (SSF) se crea con el tercero del medio de
-  pago como `banco`, pero al editarlo o reflejarlo `banco` queda vacío.
-- Editar y reflejar escriben el total de la liquidación; la afectación toma el
-  valor completo de la línea.
-- Anular conserva las líneas y la afectación presupuestal.
-- Un recaudo reversado (R) se puede reflejar.
+- Una liquidación vieja con `medio_pago` 0 se muestra SSF, pero se recauda en banco.
+- Editar y reflejar escriben con la **parametrización actual** del ingreso y con la
+  sección de la liquidación.
+- Anular conserva los ingresos y las filas del presupuesto; los informes no las
+  cuentan porque miran el estado del recaudo.
+- Un recaudo reversado se puede reflejar; uno anulado, no.
+- El PDF suma el comprobante por cuenta.
+
+## Diferencias
+
+### Con la primera versión migrada (2026-12-23)
+
+- El recaudo tiene su propio concepto, que se puede cambiar.
+- La fecha no puede ser anterior a la de la liquidación y sigue el orden de los
+  documentos.
+- Editar o reflejar un recaudo SSF ya no borra su medio de pago.
+- El recaudo de una liquidación reversada sale una sola vez en Buscar.
+- Una liquidación con la fuente o la sección en blanco no afecta el presupuesto en
+  blanco: se completa con lo que el recaudo ya tenía o con la parametrización, y si no
+  se puede, se rechaza.
+- Un ingreso con varias líneas afecta solo la de la fuente de la liquidación, si la
+  tiene.
+- Buscar es la búsqueda común, con la cuenta donde se recaudó, el valor y el estado.
+- El PDF dice CSF o SSF según la liquidación.
+- La cuenta guardada sirve para reflejar aunque ya no esté activa.
+- Los mensajes y el detalle de la auditoría son los de ingresos internos.
+
+### Con la página vieja
+
+- Los porcentajes del ingreso se aplican: la vieja escribía el valor completo en cada
+  fila del presupuesto y contabilizaba todo en el concepto de la primera línea.
+- Un ingreso mal parametrizado se rechaza, en vez de guardar el recaudo incompleto.
+- Los ingresos, los valores y las secciones salen de la liquidación, no del navegador.
+- Al recaudar, la liquidación queda pagada y al anular vuelve a quedar activa.
+- Anular exige que el recaudo esté activo, no borra la afectación presupuestal y ya no
+  descuenta `pptocuentaspptoinicial.ingresos`, que al crear nunca se sumaba.
+- El centro de costo sale de la sección presupuestal; `cc` no se escribe y
+  `presupuesto` es siempre 3. Ya no existen "¿Ingresa presupuesto? NO" ni "No
+  contabiliza".
+- Se pueden cambiar la fecha y la cuenta; la vieja era de solo lectura.
+- Solo la última vigencia del ingreso entra a la afectación y al comprobante.
+- El número es el que da la tabla, no `MAX + 1`.
+- El detalle del comprobante es "Ingreso NOMBRE" (antes "Recaudo TransferenciaNOMBRE").
+- "Reversado" se muestra como tal; la vieja decía "Anulado".
 
 ## Dónde vive el código
 
-- Controladores: `app/Http/Controllers/Tesoreria/Recaudos/RecaudoTransferenciaController.php`
-  y `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarRecaudoTransferenciaController.php`.
-- Dominio: `modules/Tesoreria/RecaudoTransferencia/`: lectura
-  (`RecaudoTransferenciaRepository`, `RecaudoTransferenciaCatalog`,
-  `RecaudoTransferencia`, `Liquidacion`, `LiquidacionLine`, `CuentaRecaudo`,
-  `RecaudoTransferenciaSearch`, `RecaudoTransferenciaFilters`,
-  `RecaudoTransferenciaListed`), escritura (`RecaudoTransferenciaRecorder`,
-  `NuevoRecaudoTransferencia`, `CambioRecaudoTransferencia`,
-  `RecaudoTransferenciaAsiento`, `AfectacionPresupuestal`,
-  `IngresoPresupuestoQuery`, `ConceptoCuentaQuery`,
-  `InvalidRecaudoTransferencia`) y documentos (`RecaudoTransferenciaPdf`,
-  `RecaudoTransferenciaSpreadsheet`).
-- Rutas: `routes/tesoreria.php` y `routes/contabilidad.php`.
-- Vistas: `Vistas/Tesoreria/Recaudos/RecaudoTransferencia/{_modal,buscar,crear,ver}.php`.
-- Vue: `assets/js/Tesoreria/Recaudos/recaudo_transferencia.js` (en modo
-  reflejar usa las URL de Contabilidad).
-- Pruebas: `tests/Unit/Modules/Tesoreria/RecaudoTransferencia/`.
+| Qué | Dónde |
+|---|---|
+| Controladores | `RecaudoTransferenciaController` y `ReflejarRecaudoTransferenciaController`, hijos de `RecaudoIngresoController` y `ReflejarRecaudoIngresoController` |
+| Lógica | `modules/Tesoreria/IngresosInternos/` (`Recaudo*`, `NuevoRecaudo`), con `OrigenIngreso::Transferencia` |
+| Asiento, afectación, cuentas y PDF | `modules/Tesoreria/RecaudoTransferencia/` |
+| Vistas | `Vistas/Tesoreria/Recaudos/RecaudoIngresosInternos/` |
+| Vue | `assets/js/Tesoreria/Recaudos/recaudo_ingresos_internos.js`, que reconoce la transferencia por la URL |
+| Rutas | `routes/tesoreria.php`, `routes/contabilidad.php` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/RecaudoTransferencia/` |
+
+El **PDF** (`RecaudoTransferenciaPdf`) no está en el catálogo "Firmas pdf": lleva el
+espacio "Recibido y sello" en blanco.
 
 ## Endpoints
 
-| Ruta | Método | Salida |
-|---|---|---|
-| `tesoreria/recaudos/transferencia/buscar`, `crear`, `ver/{id?}` | GET | la pantalla |
-| `tesoreria/recaudos/transferencia/pdf/{id?}` | GET | el PDF |
-| `tesoreria/recaudos/transferencia/excel` | POST (`fecha_inicial`, `fecha_final`, `buscar`, `codigo`, `liquidacion`, `documento`) | el Excel |
-| `tesoreria/recaudos/transferencia/busqueda`, `liquidaciones`, `cuentas-bancarias`, `medios-pago`, `datos` | POST | JSON |
-| `tesoreria/recaudos/transferencia/guardar`, `actualizar`, `anular` | POST | JSON |
-| `contabilidad/herramientas/comprobante-transferencia/buscar`, `ver/{id?}`, `pdf/{id?}` | GET | pantalla y PDF del reflejar |
-| `contabilidad/herramientas/comprobante-transferencia/busqueda`, `datos`, `reflejar` | POST | JSON |
+Bajo `tesoreria/recaudos/transferencia/`: `crear`, `buscar`, `ver/{id?}`, `pdf/{id?}`
+(GET), y por POST `excel`, `busqueda`, `liquidaciones`, `cuentas`, `datos`,
+`previsualizar`, `guardar`, `actualizar` y `anular`, con los mismos campos de
+[ingresos internos](recaudo-ingresos-internos.md#endpoints). `cuentas` reemplaza a
+`cuentas-bancarias` y `medios-pago`.
 
-Las URL automáticas `Tesoreria/Recaudos/Recaudos/…` con `tipo_recaudo` =
-`transferencia` ya no sirven el recaudo de transferencia: quedan solo para
-ingresos internos. La ruta del PDF ya no lleva el segundo segmento `{tipo}`.
+Bajo `contabilidad/herramientas/comprobante-transferencia/`: `buscar`, `ver/{id?}`,
+`pdf/{id?}`, `busqueda`, `datos` y `reflejar`.
 
 ## Enlaces viejos
 
@@ -146,63 +147,25 @@ enlazaba a `teso-recaudoTransferenciaVer?id=`; ahora el número del recaudo abre
 `tesoreria/recaudos/transferencia/ver/N` con doble clic. No hace falta
 migración: las tablas no cambian.
 
-## Diferencias con la página vieja
+## Cómo se verificó
 
-Decididas, no accidentales:
+**El código compartido (2026-12-23)**, con una entidad real y en solo lectura: se
+armaron el comprobante y la afectación de los recaudos activos y se compararon con los
+guardados.
 
-- Anular rechaza un recaudo que no está activo (la vieja ponía la liquidación en
-  S aunque el recaudo ya estuviera anulado).
-- Un ingreso cuyo concepto no tiene cuenta vigente en la fecha rechaza el
-  guardado (la vieja guardaba el comprobante sin las líneas de ese ingreso).
-- Las líneas, los valores y las secciones presupuestales se leen de la
-  liquidación, no del navegador.
-- El pie del PDF dice quién lo imprimió y desde dónde ("Impreso por", IP), como
-  los demás documentos rediseñados, y ya no "Hecho por" ni los datos de contacto
-  de la entidad; el título "Discriminación presupuestal" se escribe bien.
-- Buscar pide las dos fechas o ninguna, como SGR; el PDF ya no lleva `{tipo}`.
-- Ver muestra "Reversado" para el estado R (la vieja lo mostraba como
-  "Anulado"), y su Guardar y Anular no se muestran si no se pueden usar.
-- El Reflejar buscar tiene los botones de ventana y atrás, como el de recibo de
-  caja.
-- El detalle de las líneas del comprobante es "Ingreso NOMBRE" (antes "Recaudo
-  TransferenciaNOMBRE") y el concepto no se pasa a mayúsculas.
-- Al recaudar, la liquidación queda en P y al anular vuelve a S (la vieja no la
-  tocaba).
-- Anular no borra la afectación presupuestal y ya no descuenta
-  `pptocuentaspptoinicial.ingresos`; la vieja lo descontaba aunque al crear
-  nunca lo había sumado.
-- El centro de costo se resuelve por la sección presupuestal del ingreso; ya no
-  se elige en la cabecera. La columna `cc` no se escribe y `presupuesto` es
-  siempre 3.
-- Ya no existe "¿Ingresa presupuesto? NO" ni la salida "No contabiliza" de los
-  medios de pago sin situación de fondos.
-- Ver permite cambiar la fecha y el banco o medio de pago (la vieja era de solo
-  lectura).
-- **Los porcentajes del ingreso se aplican** (2026-12-21): la vieja escribía el
-  valor completo en cada fila de afectación (el presupuesto de un ingreso
-  partido en dos quedaba duplicado) y contabilizaba todo en el concepto de la
-  primera línea. Los 79 conceptos que usa `cubarral_alcal` tienen una sola
-  línea al 100 %, así que ahí el resultado es el mismo; el único ingreso
-  partido que hay en los tenants de prueba (11 de `aguas_castillo`, 85,73 % y
-  14,27 %) no se ha recaudado por transferencia
-  (`test_the_percentages_of_the_income_split_the_budget_rows_and_the_voucher`).
-- **Un ingreso mal parametrizado se rechaza** en vez de guardar el recaudo
-  incompleto (`test_an_income_whose_percentages_do_not_add_up_to_100_is_refused`,
-  `test_an_income_with_a_budget_account_that_is_not_a_selected_income_account_is_refused`).
-- Leer, editar y anular van siempre con `tipo_mov = '101'` (con las 17 filas de
-  cambio de banco de `cubarral_alcal` se podía tocar la fila equivocada), y el
-  número es el que da el insert, no `MAX + 1`.
-- Solo la última vigencia del ingreso entra a la afectación y al concepto
-  contable (códigos 57, 64, 77, 79 y 104 en `cubarral_alcal`), y la cuenta del
-  comprobante es la vigente en la fecha del documento.
-- Buscar con un recaudo de liquidación reversada lo lista dos veces (se mantiene
-  la unión de la vieja; ver las particularidades).
-- La consulta de liquidaciones pendientes ya no une los recaudos (la unión no
-  repetía ninguna fila).
+| Año | Recaudos | Idénticos | Otro presupuesto | Otro comprobante | Los dos | Se rechazan |
+|---|---|---|---|---|---|---|
+| 2026 | 193 | 140 | 50 | 2 | 1 | 0 |
+| 2025 | 195 | 186 | 2 | 7 | 0 | 0 |
+| 2024 | 182 | 130 | 27 | 16 | 0 | 9 |
 
-## Cómo se verificó la equivalencia
+- **Presupuesto**: en los de 2026 que se revisaron cambia la sección: el recaudo quedó
+  en la 21 y su liquidación dice 16. Editar o reflejar uno de esos lo pasa a la 16, como
+  ya hacía la versión anterior.
+- **Comprobante**: el concepto contable del ingreso se reconfiguró después.
+- **Rechazos**: ingresos que hoy no tienen cuenta débito o líneas de contabilización.
 
-Contra el código de las páginas eliminadas (en el historial de git) y contra la
+**La primera migración**: contra el código de las páginas eliminadas (en el historial de git) y contra la
 copia de `cubarral_alcal`, solo lectura:
 
 - **Buscar**: 69 combinaciones de filtros (7 rangos de fechas por 8 textos,
@@ -219,9 +182,3 @@ copia de `cubarral_alcal`, solo lectura:
   que mandaba el navegador) y 1 en la cuenta presupuestal (ingreso
   reconfigurado). Los 1067 recaudos anteriores los escribieron versiones viejas
   con otros detalles y no son comparables.
-- Las pruebas con base de datos temporal (se omiten sin `PROPERTY_TAX_TEST_DB_*`)
-  cubren el repositorio, el catálogo, el escritor, el asiento, el Excel y el PDF.
-  Los controladores, las vistas y el JavaScript no se probaron en navegador:
-  hace falta una pasada de crear, buscar, ver (con los permisos `u` y `d` y con
-  período abierto y cerrado), los selectores, el doble clic, el PDF con sus
-  marcas de agua, el Excel y el reflejar.

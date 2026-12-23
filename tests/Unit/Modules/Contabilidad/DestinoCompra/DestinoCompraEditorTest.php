@@ -13,6 +13,7 @@ use Modules\Contabilidad\DestinoCompra\DestinoCompraRepository;
 use App\Audit\AuditContext;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class DestinoCompraEditorTest extends TestCase
@@ -150,6 +151,22 @@ final class DestinoCompraEditorTest extends TestCase
 
         $editor->annul($id);
         $this->assertSame(2, $editor->create('2026', 15, $this->settings(), [], true));
+    }
+
+    #[TestWith(["UPDATE tesoretenciones SET estado = 'N' WHERE id = 2", 'La retención 02 - RETENCIÓN CULTURA está inactiva.'])]
+    #[TestWith(["UPDATE tesoretenciones_det SET porcentaje = 50 WHERE codigo = '02'", 'Los porcentajes suman 50 y deben sumar 100.'])]
+    public function test_an_inactive_or_badly_parametrized_withholding_is_refused(string $sql, string $message): void
+    {
+        $con = $this->seededPurchaseDestinations();
+        $con->query($sql);
+
+        try {
+            $this->editor($con)->create('2026', 15, $this->settings(), [['id' => 2, 'code' => '', 'percentage' => 2.0, 'value' => 20000.0]], false, $this->audit());
+            $this->fail('Se guardó con una retención que no se puede usar.');
+        } catch (InvalidDestinoCompra $e) {
+            $this->assertStringContainsString($message, $e->getMessage());
+        }
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM ccpetdc'));
     }
 
     public function test_it_edits_the_settings_and_replaces_the_withholdings(): void

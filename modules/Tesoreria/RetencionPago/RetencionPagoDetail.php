@@ -15,6 +15,7 @@ final readonly class RetencionPagoDetail
 {
     /**
      * @param  list<Line>  $lines
+     * @param  bool  $isThirdPartiesDefined  false en retenciones viejas que nunca dijeron si son de terceros
      */
     public function __construct(
         public int $id,
@@ -29,6 +30,7 @@ final readonly class RetencionPagoDetail
         public string $destination,
         public string $participation,
         public array $lines,
+        public bool $isThirdPartiesDefined = true,
     ) {
     }
 
@@ -91,6 +93,7 @@ final readonly class RetencionPagoDetail
             'status_label' => $this->statusLabel(),
             'value' => $this->value,
             'third_parties' => $this->forThirdParties,
+            'third_parties_defined' => $this->isThirdPartiesDefined,
             'vat' => $this->isVat,
             'payroll' => $this->isPayroll,
             'destination' => $this->destination,

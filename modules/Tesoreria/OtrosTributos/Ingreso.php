@@ -4,103 +4,77 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\OtrosTributos;
 
+use Modules\Tesoreria\Parametrizacion\Anomalia;
+
 /**
- * An income code of "otros tributos" (`tesoingresos`) as Buscar lists it.
- *
- * Its accounting lines live in `tesoingresos_det`; the cash receipts, the
- * unclassified collections and the liquidations post with the lines of the
- * code's latest `vigencia` (ContabilizacionOtrosRecaudos, RecaudoRecorder).
- *
- * The columns keep the legacy labels:
- *   - Tipo: S is "Simple", anything else "Compuesto";
- *   - Presupuesto and Concepto only for simple codes; a compound one shows
- *     no account and "-" as concept;
- *   - Destino/Tercero: the destination (`terceros`: '' OTROS, D, M, N; any
- *     other value shows nothing) and "TERCEROS" when `is_tercero` is 1,
- *     "PROPIO" otherwise;
- *   - Afecta presupuesto, only for simple codes: `is_cuenta` 1 is "No", 2
- *     "Si", anything else (NULL, 0) nothing;
- *   - Tipo ingreso: `tipoIngreso` upper-cased.
+ * Un ingreso de otros tributos (`tesoingresos`) como lo lista Buscar: sus
+ * datos, los conceptos y cuentas de las líneas con que se contabiliza (las de
+ * su última vigencia) y lo que está mal en su parametrización.
  */
 final readonly class Ingreso
 {
     public const array DESTINATIONS = ['' => 'OTROS', 'D' => 'DEPARTAMENTAL', 'M' => 'MUNICIPAL', 'N' => 'NACIONAL'];
 
-    /** The account of a code that posts to the budget is empty ("Cuenta sin asignar"). */
-    public const string ACCOUNT_MISSING = 'sin_cuenta';
-
-    /** The account of a simple code is not among the selected income accounts ("Cuenta no habilitada"). */
-    public const string ACCOUNT_DISABLED = 'no_habilitada';
-
     /**
-     * @param  string  $budgetAccount  the simple code's account ('' for a compound one)
-     * @param  string  $concept  "code-name" of the simple code's concept, "-" for a compound one
-     * @param  string  $accountState  '', ACCOUNT_MISSING or ACCOUNT_DISABLED
+     * @param  string  $type  S es simple; cualquier otro, compuesto
+     * @param  string  $owner  Propio, De terceros o Sin definir
+     * @param  string  $affectsBudget  Sí, No o Sin definir
+     * @param  list<string>  $concepts  "código - nombre", sin repetir
+     * @param  list<string>  $accounts  las cuentas presupuestales, sin repetir
+     * @param  list<Anomalia>  $anomalias
      */
     public function __construct(
         public string $code,
         public string $name,
+        public bool $isActive,
         public string $type,
-        public string $budgetAccount,
+        public string $incomeType,
+        public string $owner,
         public string $destination,
         public string $affectsBudget,
-        public string $concept,
-        public string $incomeType,
-        public string $accountState,
-        public ?IngresoDiagnostico $diagnosis = null,
+        public array $concepts = [],
+        public array $accounts = [],
+        public array $anomalias = [],
     ) {
     }
 
     /**
-     * @param  object  $row  a `tesoingresos` row (codigo, nombre, tipo, terceros, tipoIngreso, is_tercero, is_cuenta)
-     * @param  list<object>  $lines  its module 4 lines of its latest year (concepto, cuentapres), in `id_det` order
-     * @param  string|null  $conceptName  the name of the first line's concept, null when it has none
-     * @param  bool  $accountEnabled  whether the first line's account is a selected income account
-     * @param  IngresoDiagnostico|null  $diagnosis  what is wrong with its parametrization, null when not checked
+     * @param  object  $row  fila de `tesoingresos` (codigo, nombre, tipo, estado, terceros, tipoIngreso, is_tercero, is_cuenta)
+     * @param  list<object>  $lines  las líneas de su última vigencia (concepto, cuentapres), en orden de `id_det`
+     * @param  array<string, string>  $conceptNames  por IngresoRepository::key()
      */
-    public static function fromRow(object $row, array $lines, ?string $conceptName, bool $accountEnabled, ?IngresoDiagnostico $diagnosis = null): self
+    public static function fromRow(object $row, array $lines, array $conceptNames, ?IngresoDiagnostico $diagnosis = null): self
     {
-        $simple = (string) $row->tipo === 'S';
-        $first = $lines[0] ?? null;
-        $postsToBudget = (int) $row->is_tercero === 2 && (int) $row->is_cuenta === 2;
-
-        $accountState = '';
-        if ($postsToBudget && $simple) {
-            if ($first === null || (string) $first->cuentapres === '') {
-                $accountState = self::ACCOUNT_MISSING;
-            } elseif (! $accountEnabled) {
-                $accountState = self::ACCOUNT_DISABLED;
-            }
-        } elseif ($postsToBudget && array_filter($lines, static fn (object $line): bool => (string) $line->cuentapres === '') !== []) {
-            $accountState = self::ACCOUNT_MISSING;
+        $concepts = $accounts = [];
+        foreach ($lines as $line) {
+            $concept = (string) $line->concepto;
+            $name = $conceptNames[IngresoRepository::key($concept)] ?? '';
+            $concepts[] = $name === '' ? $concept : $concept.' - '.$name;
+            $accounts[] = (string) $line->cuentapres;
         }
+        $distinct = static fn (array $values): array => array_values(array_unique(array_filter($values, static fn (string $value): bool => $value !== '')));
 
         return new self(
             (string) $row->codigo,
             (string) $row->nombre,
+            (string) $row->estado === 'S',
             (string) $row->tipo,
-            $simple && $first !== null ? (string) $first->cuentapres : '',
-            self::destinationLabel((string) $row->terceros, (int) $row->is_tercero === 1),
-            $simple ? self::affectsBudgetLabel($row->is_cuenta) : '',
-            $simple ? ($first === null ? '' : (string) $first->concepto).'-'.($conceptName ?? '') : '-',
-            mb_strtoupper((string) $row->tipoIngreso),
-            $accountState,
-            $diagnosis,
+            IngresoForm::INCOME_TYPES[(string) $row->tipoIngreso] ?? (string) $row->tipoIngreso,
+            match ((string) $row->is_tercero) {
+                '1' => 'De terceros',
+                '2' => 'Propio',
+                default => 'Sin definir',
+            },
+            mb_convert_case(self::DESTINATIONS[(string) $row->terceros] ?? '', MB_CASE_TITLE),
+            match ((string) $row->is_cuenta) {
+                '1' => 'No',
+                '2' => 'Sí',
+                default => 'Sin definir',
+            },
+            $distinct($concepts),
+            $distinct($accounts),
+            $diagnosis?->anomalias() ?? [],
         );
-    }
-
-    public static function destinationLabel(string $destination, bool $thirdParty): string
-    {
-        return (self::DESTINATIONS[$destination] ?? '').'-'.($thirdParty ? 'TERCEROS' : 'PROPIO');
-    }
-
-    public static function affectsBudgetLabel(mixed $isCuenta): string
-    {
-        return match ((string) $isCuenta) {
-            '1' => 'No',
-            '2' => 'Si',
-            default => '',
-        };
     }
 
     public function typeLabel(): string
@@ -109,23 +83,22 @@ final readonly class Ingreso
     }
 
     /**
-     * @return array{code: string, name: string, type: string, type_label: string, budget_account: string, destination: string, affects_budget: string, concept: string, income_type: string, account_state: string}
+     * @return array{code: string, name: string, active: bool, type_label: string, income_type: string, owner: string, destination: string, affects_budget: string, concepts: list<string>, accounts: list<string>, anomalies: list<array{type: string, message: string, error: bool}>}
      */
     public function toArray(): array
     {
         return [
             'code' => $this->code,
             'name' => $this->name,
-            'type' => $this->type,
+            'active' => $this->isActive,
             'type_label' => $this->typeLabel(),
-            'budget_account' => $this->budgetAccount,
+            'income_type' => $this->incomeType,
+            'owner' => $this->owner,
             'destination' => $this->destination,
             'affects_budget' => $this->affectsBudget,
-            'concept' => $this->concept,
-            'income_type' => $this->incomeType,
-            'account_state' => $this->accountState,
-            'problems' => $this->diagnosis->errors ?? [],
-            'warnings' => $this->diagnosis->warnings ?? [],
+            'concepts' => $this->concepts,
+            'accounts' => $this->accounts,
+            'anomalies' => array_map(static fn (Anomalia $anomalia): array => $anomalia->toArray(), $this->anomalias),
         ];
     }
 }

@@ -6,7 +6,7 @@ namespace Tests\Unit\Modules\Tesoreria\OtrosTributos;
 
 use Modules\Tesoreria\OtrosTributos\Ingreso;
 use Modules\Tesoreria\OtrosTributos\IngresoLinea;
-use Modules\Tesoreria\OtrosTributos\IngresoSearch;
+use Modules\Tesoreria\Parametrizacion\FiltroListado;
 use PHPUnit\Framework\TestCase;
 
 final class IngresoRepositoryTest extends TestCase
@@ -22,69 +22,32 @@ final class IngresoRepositoryTest extends TestCase
         $this->storeIncome($con, '2', 'SIN ESTADO', status: '');
         $this->storeIncome($con, '3', 'INACTIVO', status: 'N');
 
-        $this->assertSame(['P07', '3', '9', '10'], $this->codes($this->incomeRepository()->search(new IngresoSearch())));
+        $this->assertSame(['P07', '3', '9', '10'], $this->codes($this->incomeRepository()->search(new FiltroListado())));
     }
 
-    public function test_quirk_the_filter_matches_the_start_of_the_name_or_the_code_with_its_wildcards(): void
+    public function test_el_filtro_se_aplica_a_la_lista(): void
     {
         $con = $this->incomeDatabase();
         $this->storeIncome($con, '10', 'ESTAMPILLA PRO CULTURA');
-        $this->storeIncome($con, '110', 'CONVENIO');
-        $this->storeIncome($con, '20', 'SOBRETASA ESTAMPILLA');
+        $this->storeIncome($con, '20', 'SOBRETASA ESTAMPILLA', status: 'N');
         $repository = $this->incomeRepository();
 
-        $this->assertSame(['10'], $this->codes($repository->search(new IngresoSearch('estam'))));
-        $this->assertSame(['10', '110'], $this->codes($repository->search(new IngresoSearch('1'))));
-        $this->assertSame(['10', '20'], $this->codes($repository->search(new IngresoSearch('_0'))));
-        $this->assertSame(['10', '20', '110'], $this->codes($repository->search(new IngresoSearch('%'))));
-        $this->assertSame([], $this->codes($repository->search(new IngresoSearch(' estam'))));
+        $this->assertSame(['10', '20'], $this->codes($repository->search(new FiltroListado('estam'))));
+        $this->assertSame(['10'], $this->codes($repository->search(FiltroListado::fromInput(['situacion' => 'error', 'anomalia' => 'Sin detalle contable']))));
+        $this->assertSame(['20'], $this->codes($repository->search(FiltroListado::fromInput(['situacion' => 'inactiva']))));
     }
 
-    public function test_a_simple_code_shows_the_first_line_of_its_latest_year(): void
+    public function test_muestra_las_lineas_de_la_ultima_vigencia_de_cualquier_modulo(): void
     {
         $con = $this->incomeDatabase();
-        $this->storeIncome($con, '57', 'CONVENIOS', 'S');
-        $this->storeLine($con, '57', '13', '1.9', '2013', type: 'S');
-        $this->storeLine($con, '57', '14', '1.1.01', '2026', type: 'S');
-        $this->storeLine($con, '57', '13', '1.1.02', '2026', type: 'S');
+        $this->storeIncome($con, '57', 'CONVENIOS');
+        $this->storeLine($con, '57', '13', '1.9', '2013');
+        $this->storeLine($con, '57', '14', '1.1.01', '2026');
+        $this->storeLine($con, '57', '13', '1.1.02', '2026', module: '04');
 
-        $row = $this->incomeRepository()->search(new IngresoSearch())[0];
+        $row = $this->incomeRepository()->search()[0];
 
-        $this->assertSame(['1.1.01', '14-CONVENIOS', 'Si', ''], [$row->budgetAccount, $row->concept, $row->affectsBudget, $row->accountState]);
-    }
-
-    public function test_quirk_only_lines_of_module_4_as_text_count_but_the_latest_year_counts_any_module(): void
-    {
-        $con = $this->incomeDatabase();
-        $this->storeIncome($con, '57', 'CONVENIOS', 'S');
-        $this->storeLine($con, '57', '13', '1.1.01', '2025', type: 'S');
-        $this->storeLine($con, '57', '14', '1.1.02', '2026', module: '04', type: 'S');
-
-        $row = $this->incomeRepository()->search(new IngresoSearch())[0];
-
-        $this->assertSame(['', '-', Ingreso::ACCOUNT_MISSING], [$row->budgetAccount, $row->concept, $row->accountState]);
-    }
-
-    public function test_a_compound_code_with_several_lines_is_one_row_marked_when_a_line_has_no_account(): void
-    {
-        $con = $this->incomeDatabase();
-        $this->storeIncome($con, '49', 'ESTAMPILLA');
-        $this->storeLine($con, '49', '13', '', percentage: '15');
-        $this->storeLine($con, '49', '14', '1.1.01', percentage: '85');
-
-        $rows = $this->incomeRepository()->search(new IngresoSearch());
-
-        $this->assertCount(1, $rows);
-        $this->assertSame(['Compuesto', '', '-', Ingreso::ACCOUNT_MISSING], [$rows[0]->typeLabel(), $rows[0]->budgetAccount, $rows[0]->concept, $rows[0]->accountState]);
-    }
-
-    public function test_a_simple_account_that_is_not_selected_is_marked_disabled(): void
-    {
-        $con = $this->incomeDatabase();
-        $this->storeIncome($con, '57', 'CONVENIOS', 'S');
-        $this->storeLine($con, '57', '13', '7.7', type: 'S');
-
-        $this->assertSame(Ingreso::ACCOUNT_DISABLED, $this->incomeRepository()->search(new IngresoSearch())[0]->accountState);
+        $this->assertSame([['14 - CONVENIOS', '13 - DONACIONES'], ['1.1.01', '1.1.02']], [$row->concepts, $row->accounts]);
     }
 
     public function test_editar_loads_the_header_price_sources_and_the_lines_of_the_latest_year_with_their_names(): void
@@ -168,13 +131,13 @@ final class IngresoRepositoryTest extends TestCase
         $this->storeLine($con, '12', '13', '', '2026');
 
         $rows = [];
-        foreach ($this->incomeRepository()->search(new IngresoSearch()) as $row) {
+        foreach ($this->incomeRepository()->search(new FiltroListado()) as $row) {
             $rows[$row->code] = $row->toArray();
         }
 
-        $this->assertSame([[], []], [$rows['10']['problems'], $rows['10']['warnings']]);
-        $this->assertSame(['No tiene líneas de contabilización (concepto y porcentaje).'], $rows['11']['problems']);
-        $this->assertSame([[], ['Falta definir si es para terceros y si afecta presupuesto.']], [$rows['12']['problems'], $rows['12']['warnings']]);
+        $this->assertSame([], $rows['10']['anomalies']);
+        $this->assertSame([['type' => 'Sin detalle contable', 'message' => 'No tiene líneas de contabilización (concepto y porcentaje).', 'error' => true]], $rows['11']['anomalies']);
+        $this->assertSame([['type' => 'Sin definir terceros y presupuesto', 'message' => 'Falta definir si es para terceros y si afecta presupuesto.', 'error' => false]], $rows['12']['anomalies']);
     }
 
     /**

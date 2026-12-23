@@ -9,27 +9,37 @@ use PHPUnit\Framework\TestCase;
 
 final class RecaudoSearchTest extends TestCase
 {
-    public function test_it_reads_the_filters_as_typed(): void
+    public function test_it_reads_the_filters(): void
     {
-        $search = RecaudoSearch::fromInput(['numero' => ' 5', 'concepto' => 'x ', 'fecha_inicial' => '2026-03-01', 'fecha_final' => '2026-03-31']);
+        $search = RecaudoSearch::fromInput(['texto' => ' marzo ', 'valor' => '1,500.5', 'estado' => 'I', 'identificacion' => '4', 'cuenta' => '123-45', 'fecha_inicial' => '2026-03-01', 'fecha_final' => '2026-03-31', 'pagina' => '2', 'por_pagina' => '50']);
 
-        $this->assertSame([' 5', 'x ', '2026-03-01', '2026-03-31'], [$search->number, $search->concept, $search->dateFrom, $search->dateTo]);
+        $this->assertSame(
+            ['marzo', '1500.5', 'I', 4, '123-45', '2026-03-01', '2026-03-31', 2, 50, null],
+            [$search->text, $search->value, $search->status, $search->identification, $search->account, $search->dateFrom, $search->dateTo, $search->page, $search->perPage, $search->number],
+        );
     }
 
-    public function test_without_any_filter_nothing_is_searched(): void
+    public function test_what_is_not_valid_is_left_out(): void
     {
-        $this->assertFalse((new RecaudoSearch())->hasFilter());
-        $this->assertTrue((new RecaudoSearch(concept: 'x'))->hasFilter());
+        $search = RecaudoSearch::fromInput(['numero' => 'x', 'estado' => 'Z', 'fecha_inicial' => '01/03/2026', 'por_pagina' => '']);
+
+        $this->assertSame([null, '', '', null], [$search->number, $search->status, $search->dateFrom, $search->perPage]);
     }
 
-    public function test_the_end_date_is_today_when_it_is_blank(): void
+    public function test_the_text_the_number_and_the_identification_ignore_the_dates(): void
     {
-        $this->assertSame(['from' => '2026-03-01', 'to' => '2026-12-15'], (new RecaudoSearch(dateFrom: '2026-03-01'))->period('2026-12-15'));
-        $this->assertSame(['from' => '2026-03-01', 'to' => '2026-03-31'], (new RecaudoSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31'))->period('2026-12-15'));
+        $this->assertTrue((new RecaudoSearch(value: '10', account: '1'))->isDateRangeApplied());
+        $this->assertFalse((new RecaudoSearch(text: 'x'))->isDateRangeApplied());
+        $this->assertFalse((new RecaudoSearch(number: 1))->isDateRangeApplied());
+        $this->assertFalse((new RecaudoSearch(identification: 1))->isDateRangeApplied());
     }
 
-    public function test_an_end_date_alone_does_not_filter(): void
+    public function test_the_filters_are_said_in_words(): void
     {
-        $this->assertNull((new RecaudoSearch(dateTo: '2026-03-31'))->period('2026-12-15'));
+        $this->assertSame('Recaudo: 12', (new RecaudoSearch(text: 'x', number: 12))->label());
+        $this->assertSame('Cuenta bancaria: 123-45   ·   Valor: 10.00   ·   Estado: Pendiente de identificar   ·   Desde 01/03/2026', (new RecaudoSearch(dateFrom: '2026-03-01', status: 'S', value: '10', account: '123-45'))->label());
+        // Las fechas que no se aplicaron no se dicen.
+        $this->assertSame('Buscar: NUBE   ·   Ingreso identificado: 4', (new RecaudoSearch(text: 'NUBE', dateFrom: '2026-03-01', identification: 4))->label());
+        $this->assertSame('Sin filtros', (new RecaudoSearch())->label());
     }
 }

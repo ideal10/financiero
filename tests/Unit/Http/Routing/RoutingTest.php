@@ -137,13 +137,29 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::creartransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::exceltransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::excel',
-        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::pdf',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => ['App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoTransferenciaController::pdf', 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoIngresosInternosController::pdf'],
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoIngresosInternosController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoIngresosInternosController::crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudoIngresosInternosController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscarreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarRecaudoIngresosInternosController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::verreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarRecaudoIngresosInternosController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscartransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarRecaudoTransferenciaController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarRecaudoTransferenciaController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscartransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionTransferenciaController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::creartransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionTransferenciaController::crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferencia' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionTransferenciaController::ver',
-        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionTransferenciaController::pdf',
+        // La ruta del PDF era de las dos liquidaciones; cada una tiene ahora su controlador.
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionOtrosTributosController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionOtrosTributosController::crear',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionOtrosTributosController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionOtrosTributosController::pdf',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::facturapdf' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionOtrosTributosController::facturapdf',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::pdf' => ['App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionTransferenciaController::pdf', 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionIngresosInternosController::pdf'],
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionIngresosInternosController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionIngresosInternosController::crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionIngresosInternosController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscarreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionIngresosInternosController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::verreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionIngresosInternosController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscartransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::ver',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte',
@@ -164,11 +180,22 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::creartransferencia' => 'tesoreria/recaudos/transferencia/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::vertransferencia' => 'tesoreria/recaudos/transferencia/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::exceltransferencia' => 'tesoreria/recaudos/transferencia/crear',
-        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => 'tesoreria/recaudos/transferencia/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::pdf' => ['tesoreria/recaudos/transferencia/crear', 'tesoreria/recaudos/ingresos-internos/crear'],
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::buscar' => 'tesoreria/recaudos/ingresos-internos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::crear' => 'tesoreria/recaudos/ingresos-internos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\RecaudosController::ver' => 'tesoreria/recaudos/ingresos-internos/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscartransferencia' => 'tesoreria/liquidaciones/transferencia/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::creartransferencia' => 'tesoreria/liquidaciones/transferencia/crear',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferencia' => 'tesoreria/liquidaciones/transferencia/crear',
-        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::pdf' => 'tesoreria/liquidaciones/transferencia/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscar' => 'tesoreria/liquidaciones/ingresos-internos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::crear' => 'tesoreria/liquidaciones/ingresos-internos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::ver' => 'tesoreria/liquidaciones/ingresos-internos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::pdf' => ['tesoreria/liquidaciones/transferencia/crear', 'tesoreria/liquidaciones/ingresos-internos/crear'],
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::buscar' => 'tesoreria/ingresos/otros-recaudos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::crear' => 'tesoreria/ingresos/otros-recaudos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::ver' => 'tesoreria/ingresos/otros-recaudos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::pdf' => 'tesoreria/ingresos/otros-recaudos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::facturapdf' => 'tesoreria/ingresos/otros-recaudos/crear',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'presupuesto/reportes/otros/consolidado-rp',
     ];
 
@@ -249,9 +276,9 @@ final class RoutingTest extends TestCase
             && ($before['permisos'] === null || in_array($now['permisos'], [$before['permisos'], self::RENAMED_OPTIONS[$before['permisos']] ?? null], true));
 
         $rewritten = $before['outcome'] === 'controller' && $now['outcome'] === 'controller'
-            && (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? null) === $now['class'].'::'.$now['method']
+            && in_array($now['class'].'::'.$now['method'], (array) (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? []), true)
             && $now['args'] === $before['args']
-            && ($now['permisos'] === (self::REWRITTEN_OPTIONS[$before['class'].'::'.$before['method']] ?? $before['permisos']) || $before['permisos'] === null);
+            && (in_array($now['permisos'], (array) (self::REWRITTEN_OPTIONS[$before['class'].'::'.$before['method']] ?? $before['permisos']), true) || $before['permisos'] === null);
 
         return match (true) {
             // Una página legacy borrada redirige a su pantalla reescrita (ver MOVED).

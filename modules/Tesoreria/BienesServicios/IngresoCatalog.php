@@ -6,24 +6,26 @@ namespace Modules\Tesoreria\BienesServicios;
 
 use Modules\Contabilidad\LegacyNames;
 use App\Query;
-use DateTimeImmutable;
-use DateTimeZone;
 use mysqli;
 
 /**
- * What the Ingresos Bienes y Servicios screen (teso-ingresoBienesServicios.php)
- * looks up: the next numbers, the cash account, the settlements it can
- * collect, the bank accounts of its picker (cuentasbancarias-ventana02.php),
- * the settlement it collects and the VAT of its lines.
+ * Lo que necesita el recaudo de bienes y servicios: los números siguientes, la
+ * caja, las cuentas bancarias, la liquidación que cobra, el IVA de sus líneas y
+ * las cuentas del concepto. Lee por mysqli, como la transacción que lo guarda.
  */
 final class IngresoCatalog
 {
+    /** Las activas, con su banco (`terceros`) y su cuenta contable. */
+    private const string BANK_ACCOUNTS = "SELECT t.razonsocial, n.nombre, b.cuenta, b.ncuentaban
+           FROM tesobancosctas b JOIN terceros t ON t.cedulanit = b.tercero JOIN cuentasnicsp n ON n.cuenta = b.cuenta
+          WHERE b.estado = 'S'";
+
     public function __construct(private readonly mysqli $connection)
     {
     }
 
     /**
-     * The number the next receipt takes, as selconsecutivo() gave it.
+     * El número del recaudo siguiente: el mayor más uno.
      */
     public function nextNumber(): int
     {
@@ -31,7 +33,7 @@ final class IngresoCatalog
     }
 
     /**
-     * The id the next receipt line takes, as selconsecutivo() gave it.
+     * El id de la línea siguiente: el mayor más uno.
      */
     public function nextLineId(): int
     {
@@ -39,8 +41,7 @@ final class IngresoCatalog
     }
 
     /**
-     * The cash account of the treasury parameters: the last row's, as the
-     * screen read it.
+     * La cuenta de caja de los parámetros de tesorería: la de la última fila.
      */
     public function cashAccount(): string
     {
@@ -50,27 +51,30 @@ final class IngresoCatalog
     }
 
     /**
-     * The active settlements no receipt has taken, in number order. A
-     * receipt takes its settlement for good, even once it is annulled.
+     * Las cuentas bancarias activas, para escoger en cuál entró el dinero.
      *
-     * @return list<array{number: string, concept: string}>
+     * @return list<array{key: string, number: string, name: string, account: string, account_name: string}>
      */
-    public function pendingSettlements(): array
+    public function activeBankAccounts(): array
     {
-        return array_map(
-            fn (array $row): array => ['number' => $this->number($row['id_recaudo']), 'concept' => (string) $row['concepto']],
-            Query::select(
-                $this->connection,
-                "SELECT id_recaudo, concepto FROM tesobienesservicios
-                  WHERE estado = 'S' AND id_recaudo NOT IN (SELECT id_recaudo FROM teso_ingreso_bienes_servicios)
-                  ORDER BY id_recaudo ASC",
-            ),
-        );
+        return array_map(self::bankRow(...), Query::select($this->connection, self::BANK_ACCOUNTS.' ORDER BY n.cuenta, t.cedulanit'));
     }
 
     /**
-     * The active bank accounts whose holder, holder name, account name or
-     * number has $term, as the picker listed them.
+     * La cuenta bancaria activa con esta cuenta contable, que es su llave.
+     *
+     * @return array{key: string, number: string, name: string, account: string, account_name: string}|null
+     */
+    public function activeBankAccount(string $account): ?array
+    {
+        $row = Query::select($this->connection, self::BANK_ACCOUNTS.' AND b.cuenta = ? LIMIT 1', [$account])[0] ?? null;
+
+        return $row === null ? null : self::bankRow($row);
+    }
+
+    /**
+     * Las cuentas activas cuyo documento o nombre del titular, nombre contable
+     * o número tienen $term. La usa el Recibo de Caja (ReciboCajaCatalog).
      *
      * @return list<array{holder_name: string, account_name: string, account: string, number: string, type: string}>
      */
@@ -97,8 +101,8 @@ final class IngresoCatalog
     }
 
     /**
-     * The accounting account of the bank account with this number, the
-     * first one when several share it, active or not.
+     * La cuenta contable de la cuenta bancaria con este número: la primera si
+     * varias lo comparten, activa o no. La usa el Recibo de Caja.
      */
     public function bankAccount(string $number): string
     {
@@ -106,36 +110,41 @@ final class IngresoCatalog
     }
 
     /**
-     * The settlement as choosing it in No Liquid filled the screen: its
-     * concept, date, year, total and taxpayer, its incomes and its
-     * withholdings (type L), and what those withheld by kind.
+     * La caja de los parámetros de tesorería, o null si la entidad no tiene.
      *
-     * The legacy screen kept the VAT of the lines it showed before and put
-     * the new settlement's after them, so each line carries the VAT of the
-     * line in the same position of the previous settlement while there is
-     * one; $previousVat is the VAT of the lines on the screen. A settlement
-     * that does not exist (Seleccione ...) empties the screen and sets the
-     * date to 31/12/1969, as the legacy screen did.
-     *
-     * @param  list<float>  $previousVat
-     * @return array{concept: string, date: string, fiscal_year: string, value: float, third_party: string, third_party_name: string, lines: list<IngresoLine>, withholdings: list<RetencionIngreso>, vat_withheld: float, general_withheld: float}
+     * @return array{key: string, number: string, name: string, account: string, account_name: string}|null
      */
-    public function settlement(string $number, array $previousVat = []): array
+    public function cash(): ?array
+    {
+        $account = $this->cashAccount();
+        if ($account === '') {
+            return null;
+        }
+        $name = (string) (Query::select($this->connection, 'SELECT nombre FROM cuentasnicsp WHERE cuenta = ? LIMIT 1', [$account])[0]['nombre'] ?? '');
+
+        return ['key' => $account, 'number' => '', 'name' => $name !== '' ? $name : 'Caja', 'account' => $account, 'account_name' => $name];
+    }
+
+    /**
+     * La liquidación con sus ingresos y sus retenciones, o null si no existe.
+     */
+    public function settlement(int $number): ?LiquidacionPorRecaudar
     {
         $header = Query::select(
             $this->connection,
-            'SELECT concepto, fecha, vigencia, tercero, CAST(valortotal AS CHAR) AS valortotal FROM tesobienesservicios WHERE id_recaudo = ?',
-            [$number],
+            'SELECT concepto, fecha, tercero, estado, CAST(valortotal AS CHAR) AS valortotal FROM tesobienesservicios WHERE id_recaudo = ?',
+            [(string) $number],
         )[0] ?? null;
+        if ($header === null) {
+            return null;
+        }
 
-        $details = Query::select(
-            $this->connection,
-            'SELECT ingreso, CAST(valor AS CHAR) AS valor, cc, fuente, CAST(iva AS CHAR) AS iva FROM tesobienesservicios_det WHERE id_recaudo = ?',
-            [$number],
-        );
-        $vat = array_slice([...array_values($previousVat), ...array_map(fn (array $detail): float => (float) $detail['iva'], $details)], 0, count($details));
         $lines = [];
-        foreach ($details as $index => $detail) {
+        foreach (Query::select(
+            $this->connection,
+            'SELECT ingreso, CAST(valor AS CHAR) AS valor, cc, fuente, CAST(iva AS CHAR) AS iva FROM tesobienesservicios_det WHERE id_recaudo = ? ORDER BY id_det',
+            [(string) $number],
+        ) as $detail) {
             $name = Query::select($this->connection, "SELECT nombre FROM tesoingresos_ventas WHERE codigo = ? AND estado = 'S' ORDER BY codigo LIMIT 1", [(string) $detail['ingreso']])[0]['nombre'] ?? '';
             $lines[] = new IngresoLine(
                 (string) $detail['ingreso'],
@@ -144,18 +153,17 @@ final class IngresoCatalog
                 (string) $detail['fuente'],
                 (float) $detail['valor'],
                 (float) $detail['valor'] + (float) $detail['iva'],
-                $vat[$index],
+                (float) $detail['iva'],
             );
         }
 
         $withholdings = [];
         $vatWithheld = 0.0;
         $generalWithheld = 0.0;
-        foreach (Query::select($this->connection, 'SELECT id_retencion, porcentaje, CAST(valor AS CHAR) AS valor FROM tesobienesservicios_retenciones WHERE id_orden = ?', [$number]) as $row) {
-            $code = RetencionIngreso::codeFor((string) $row['id_retencion']);
-            $named = Query::select($this->connection, 'SELECT nombre, iva FROM tesoretenciones WHERE codigo = ? LIMIT 1', [$code])[0] ?? [];
+        foreach (Query::select($this->connection, 'SELECT id_retencion, porcentaje, CAST(valor AS CHAR) AS valor FROM tesobienesservicios_retenciones WHERE id_orden = ?', [(string) $number]) as $row) {
+            $named = Query::select($this->connection, 'SELECT codigo, nombre, iva FROM tesoretenciones WHERE id = ? LIMIT 1', [(string) $row['id_retencion']])[0] ?? [];
             $value = (float) $row['valor'];
-            $withholdings[] = new RetencionIngreso($code, (string) ($named['nombre'] ?? ''), (string) $row['porcentaje'], $value, RetencionIngreso::FROM_SETTLEMENT);
+            $withholdings[] = new RetencionIngreso((string) ($named['codigo'] ?? $row['id_retencion']), (string) ($named['nombre'] ?? ''), (string) $row['porcentaje'], $value, RetencionIngreso::FROM_SETTLEMENT);
             if (($named['iva'] ?? null) === '1') {
                 $vatWithheld += $value;
             } else {
@@ -163,26 +171,78 @@ final class IngresoCatalog
             }
         }
 
-        $thirdParty = (string) ($header['tercero'] ?? '');
+        $collection = Query::select($this->connection, "SELECT id_recibos FROM teso_ingreso_bienes_servicios WHERE id_recaudo = ? AND estado = 'S' ORDER BY id_recibos LIMIT 1", [(string) $number])[0]['id_recibos'] ?? null;
+        $thirdParty = (string) $header['tercero'];
 
-        return [
-            'concept' => (string) ($header['concepto'] ?? ''),
-            'date' => $header === null ? (new DateTimeImmutable('@0'))->setTimezone(new DateTimeZone('America/Bogota'))->format('Y-m-d') : (string) $header['fecha'],
-            'fiscal_year' => (string) ($header['vigencia'] ?? ''),
-            'value' => (float) ($header['valortotal'] ?? 0),
-            'third_party' => $thirdParty,
-            'third_party_name' => (new LegacyNames($this->connection))->thirdParty($thirdParty),
-            'lines' => $lines,
-            'withholdings' => $withholdings,
-            'vat_withheld' => $vatWithheld,
-            'general_withheld' => $generalWithheld,
-        ];
+        return new LiquidacionPorRecaudar(
+            $number,
+            (string) $header['fecha'],
+            (string) $header['concepto'],
+            $thirdParty,
+            (new LegacyNames($this->connection))->thirdParty($thirdParty),
+            (string) $header['estado'],
+            $collection === null ? null : (int) round((float) $collection),
+            (float) $header['valortotal'],
+            $lines,
+            $withholdings,
+            $vatWithheld,
+            $generalWithheld,
+        );
     }
 
     /**
-     * The VAT tab: the VAT concept (`conceptoscontables`, module 4, type IG)
-     * of each line whose income has one and whose VAT is above zero, and the
-     * total VAT of the lines whose income has a VAT concept, zero or not.
+     * Las retenciones agregadas, con el código y el nombre de la parametrización.
+     *
+     * @param  list<array{id: string, percentage: string, value: float}>  $chosen  ver NuevoIngreso::$withholdings
+     * @return list<RetencionIngreso>
+     *
+     * @throws InvalidIngreso si una no existe, no está activa o está repetida
+     */
+    public function addedWithholdings(array $chosen): array
+    {
+        $available = $chosen === [] ? [] : array_column((new LiquidacionCatalog($this->connection))->withholdings(), null, 'id');
+        $added = [];
+        foreach ($chosen as $row) {
+            $withholding = $available[$row['id']] ?? throw new InvalidIngreso('Una de las retenciones no existe o está inactiva.');
+            // El nombre lleva el código, como lo guardaba la página vieja.
+            $name = $withholding['code'].' - '.$withholding['name'];
+            if (isset($added[$row['id']])) {
+                throw new InvalidIngreso("La retención {$name} está repetida.");
+            }
+            $added[$row['id']] = new RetencionIngreso($withholding['code'], $name, $row['percentage'], $row['value'], RetencionIngreso::ADDED);
+        }
+
+        return array_values($added);
+    }
+
+    /**
+     * El concepto contable con que se causa un ingreso.
+     */
+    public function accountingConcept(string $income): string
+    {
+        return (string) (Query::select($this->connection, 'SELECT concepto FROM tesoingresos_ventas_det WHERE codigo = ? LIMIT 1', [$income])[0]['concepto'] ?? '');
+    }
+
+    /**
+     * La cuenta débito de la parametrización más antigua del concepto, anterior
+     * a la fecha: así la tomaba la página vieja (ORDER BY fechainicial ASC).
+     */
+    public function oldestDebitAccount(string $date, string $costCenter, string $concept): string
+    {
+        return (string) (Query::select(
+            $this->connection,
+            "SELECT cuenta FROM conceptoscontables_det
+              WHERE modulo = '4' AND tipo = 'C' AND fechainicial < ? AND cc = ? AND codigo = ? AND cuenta != '' AND debito = 'S'
+              ORDER BY fechainicial ASC LIMIT 1",
+            [$date, $costCenter, $concept],
+        )[0]['cuenta'] ?? '');
+    }
+
+    /**
+     * El IVA que se recauda. Las filas son de las líneas cuyo ingreso tiene
+     * concepto de IVA (`conceptoscontables`, módulo 4, tipo IG) y cuyo IVA es
+     * mayor que cero. El total deja fuera las líneas cuyo ingreso ya no tiene
+     * concepto de IVA, aunque la liquidación lo haya cobrado, como la página vieja.
      *
      * @param  list<IngresoLine>  $lines
      * @return array{rows: list<array{code: string, name: string, percentage: string, value: float}>, total: float}
@@ -218,10 +278,11 @@ final class IngresoCatalog
     }
 
     /**
-     * The FLOAT ids as the legacy screen printed them (1 rather than 1.0).
+     * @param  array<string, mixed>  $row
+     * @return array{key: string, number: string, name: string, account: string, account_name: string}
      */
-    private function number(mixed $value): string
+    private static function bankRow(array $row): array
     {
-        return (string) (int) round((float) $value);
+        return ['key' => (string) $row['cuenta'], 'number' => (string) $row['ncuentaban'], 'name' => (string) $row['razonsocial'], 'account' => (string) $row['cuenta'], 'account_name' => (string) $row['nombre']];
     }
 }

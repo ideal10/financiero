@@ -19,8 +19,8 @@ final class DevolucionComisionCatalogTest extends TestCase
         // The reversed 11 is left out; the annulled 12 is offered, as the legacy list did.
         $this->assertSame(
             [
-                ['number' => '10', 'purpose' => 'VIATICOS COMISION BOGOTA', 'third_party' => '900', 'third_party_name' => 'ANA  PEREZ ', 'value' => 900.0],
-                ['number' => '12', 'purpose' => 'ANULADA', 'third_party' => '900', 'third_party_name' => 'ANA  PEREZ ', 'value' => 300.0],
+                ['number' => '12', 'purpose' => 'ANULADA', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'value' => 300.0],
+                ['number' => '10', 'purpose' => 'VIATICOS COMISION BOGOTA', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'value' => 900.0],
             ],
             array_map(fn ($obligation): array => $obligation->toArray(), $catalog->obligations()),
         );
@@ -30,6 +30,19 @@ final class DevolucionComisionCatalogTest extends TestCase
         $this->savedRefund($con);
         $this->assertNull($catalog->obligation('10'));
         $this->assertNull($catalog->obligation('11'));
+    }
+
+    public function test_the_obligations_are_found_by_number_purpose_or_beneficiary(): void
+    {
+        $this->refundDatabase();
+        $catalog = new DevolucionComisionCatalog($this->throwawayConnection());
+        $found = fn (string $term): array => array_map(fn ($obligation): string => $obligation->number, $catalog->obligations($term));
+
+        $this->assertSame(['10'], $found('10'));
+        $this->assertSame(['10'], $found('bogota'));
+        $this->assertSame(['12', '10'], $found('ana perez'));
+        $this->assertSame(['12', '10'], $found('900'));
+        $this->assertSame([], $found('%'));
     }
 
     public function test_it_offers_the_active_bank_accounts_with_a_holder_and_an_account_in_the_chart(): void

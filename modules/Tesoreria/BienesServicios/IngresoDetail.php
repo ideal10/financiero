@@ -5,18 +5,26 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\BienesServicios;
 
 /**
- * A saved goods and services receipt as teso-visualizarIngresosBienesServicios.php
- * and its PDF showed it (see ReceiptRepository::find()).
+ * Un recaudo de bienes y servicios guardado, para Ver y para el PDF (ver
+ * IngresoRepository::find()).
  */
 final readonly class IngresoDetail
 {
+    public const string ACTIVE = 'S';
+
+    /** estado => nombre, para el filtro y los rótulos. */
+    public const array STATUSES = [self::ACTIVE => 'Activo', 'N' => 'Anulado', 'R' => 'Reversado'];
+
     /**
-     * @param  string  $bankAccount  the accounting account of the bank (`cuentabanco`), empty for cash
-     * @param  string  $bankAccountNumber  the account number at the bank (`ncuentaban`)
-     * @param  string  $bankAccountLabel  the holder's name, the type and the number, as the PDF printed them
-     * @param  list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string}>  $lines  the incomes (D)
-     * @param  list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string}>  $withholdings  RL and RN
-     * @param  list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string}>  $vat  I
+     * @param  string  $bankAccount  la cuenta contable del banco (`cuentabanco`), vacía si fue en caja
+     * @param  string  $bankAccountNumber  el número de la cuenta en el banco (`ncuentaban`)
+     * @param  string  $bankAccountLabel  el banco, la clase y el número, como los imprime el PDF
+     * @param  list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string, type: string}>  $lines  los ingresos (D), con IVA
+     * @param  list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string, type: string}>  $withholdings  RL y RN
+     * @param  list<array{code: string, name: string, percentage: string, value: float, cost_center: string, source: string, type: string}>  $vat  I
+     * @param  string  $account  la cuenta contable de la caja o del banco
+     * @param  string  $accountName  el banco o el nombre de la caja
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries  las líneas del comprobante
      */
     public function __construct(
         public string $number,
@@ -38,11 +46,25 @@ final readonly class IngresoDetail
         public array $lines,
         public array $withholdings,
         public array $vat,
+        public string $account = '',
+        public string $accountName = '',
+        public array $accountingEntries = [],
     ) {
     }
 
+    /** El nombre de un estado, o su código si no se conoce. */
+    public static function statusLabel(string $status): string
+    {
+        return self::STATUSES[$status] ?? $status;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::ACTIVE;
+    }
+
     /**
-     * caja or banco: banco when the receipt has a bank account.
+     * caja o banco: banco si tiene cuenta bancaria.
      */
     public function mode(): string
     {
@@ -58,10 +80,8 @@ final readonly class IngresoDetail
             'number' => $this->number,
             'date' => $this->date,
             'fiscal_year' => $this->fiscalYear,
-            'mode' => $this->mode(),
-            'bank_account' => $this->bankAccount,
-            'bank_account_number' => $this->bankAccountNumber,
-            'bank_account_label' => trim($this->bankAccountLabel),
+            'form' => $this->mode(),
+            'collected_in' => ['key' => $this->account, 'number' => $this->bankAccountNumber, 'name' => $this->accountName, 'account' => $this->account],
             'settlement' => $this->settlement,
             'settlement_concept' => $this->settlementConcept,
             'concept' => $this->concept,
@@ -72,9 +92,13 @@ final readonly class IngresoDetail
             'vat_total' => $this->vatTotal,
             'net_value' => $this->netValue,
             'status' => $this->status,
+            'status_label' => self::statusLabel($this->status),
             'lines' => $this->lines,
             'withholdings' => $this->withholdings,
             'vat' => $this->vat,
+            'accounting_entries' => $this->accountingEntries,
+            'debit_total' => round(array_sum(array_column($this->accountingEntries, 'debit')), 2),
+            'credit_total' => round(array_sum(array_column($this->accountingEntries, 'credit')), 2),
         ];
     }
 }

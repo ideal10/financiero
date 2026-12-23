@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Ingresos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Tesoreria\ConsultaConceptoContable;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
@@ -15,10 +16,11 @@ use Modules\Tesoreria\OtrosTributos\IngresoForm;
 use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use Modules\Tesoreria\OtrosTributos\IngresoRecorder;
 use Modules\Tesoreria\OtrosTributos\IngresoRepository;
-use Modules\Tesoreria\OtrosTributos\IngresoSearch;
 use Modules\Tesoreria\OtrosTributos\IngresoSpreadsheet;
 use Modules\Tesoreria\OtrosTributos\InvalidIngreso;
+use Modules\Tesoreria\Parametrizacion\FiltroListado;
 use Modules\Tesoreria\RetencionPago\RetencionPagoCatalog;
+use Modules\Tesoreria\RubroIngreso\BusquedaRubroIngreso;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,6 +32,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  */
 class IngresosOtrosTributosController extends Controller
 {
+    use ConsultaConceptoContable;
+
     /**
      * The menu option the screen hangs from: the income menu, the only one
      * that opens it (the legacy pages had no option of their own).
@@ -90,31 +94,37 @@ class IngresosOtrosTributosController extends Controller
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
         ];
         $data['codigo'] = '';
+        $data['editable'] = true;
         $this->render('crear', 'Crear', 1, $data);
     }
 
     /**
+     * El ingreso, para editarlo. Quien solo tiene lectura abre la misma
+     * página en modo de consulta, sin guardar.
+     *
      * @param  string  $codigo  the income code
      */
     public function editar(string $codigo): void
     {
-        $this->requirePermission('w');
+        $this->requirePermission('r');
 
         $code = self::code($codigo);
+        $canWrite = (bool) checkPermiso('w', self::OPTION);
         $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
+            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => $canWrite, 'funcion' => 'save()'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::EDIT_URL.rawurlencode($code)],
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL.'?idcta='.rawurlencode($code)],
         ];
         $data['codigo'] = $code;
-        $this->render('editar', 'Editar', 4, $data);
+        $data['editable'] = $canWrite;
+        $this->render('editar', $canWrite ? 'Editar' : 'Consultar', $canWrite ? 4 : 5, $data);
     }
 
     /**
-     * POST texto: the codes whose name or code starts with it.
+     * POST: toda la lista, con lo que está mal en cada uno; la pantalla la filtra.
      */
     public function getBusqueda(): void
     {
@@ -124,9 +134,8 @@ class IngresosOtrosTributosController extends Controller
             'status' => true,
             'data' => array_map(
                 static fn (Ingreso $row): array => $row->toArray(),
-                $this->repository()->search(IngresoSearch::fromInput($_POST)),
+                $this->repository()->search(),
             ),
-            'puede_escribir' => (bool) checkPermiso('w', self::OPTION),
         ]);
     }
 
@@ -136,12 +145,13 @@ class IngresosOtrosTributosController extends Controller
      */
     public function getDatosIniciales(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
         $catalog = $this->catalog();
         $this->respond([
             'status' => true,
             'conceptos' => $catalog->concepts(),
+            'programacion' => $this->programacionContable(['C']),
             'secciones' => $catalog->sections(),
             'clasificadores' => RetencionPagoCatalog::CLASSIFIERS,
             'destinos' => Ingreso::DESTINATIONS,
@@ -151,13 +161,14 @@ class IngresosOtrosTributosController extends Controller
     }
 
     /**
-     * POST buscar: the selected income accounts whose code or name starts with it.
+     * POST texto, los filtros, page y con_filtros: los rubros de
+     * ingresos de la vigencia (BusquedaRubroIngreso::buscar()).
      */
-    public function getCuentas(): void
+    public function getRubros(): void
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->catalog()->incomeAccounts(self::text('buscar'))]);
+        $this->respond(['status' => true, ...$this->rubros()->buscar($_POST)]);
     }
 
     /**
@@ -177,18 +188,14 @@ class IngresosOtrosTributosController extends Controller
     }
 
     /**
-     * POST buscar, or codigo for the source typed.
+     * POST codigo: la fuente del rubro elegido.
      */
-    public function getFuentes(): void
+    public function getFuente(): void
     {
         $this->requirePermission('w', json: true);
 
-        $catalog = $this->catalog();
-        if (isset($_POST['codigo'])) {
-            $source = $catalog->source(self::text('codigo'));
-            $this->respond($source === null ? ['status' => false, 'msg' => 'La fuente no existe.'] : ['status' => true, 'fuente' => $source]);
-        }
-        $this->respond(['status' => true, 'data' => $catalog->sources(self::text('buscar'))]);
+        $source = $this->catalog()->source(self::text('codigo'));
+        $this->respond($source === null ? ['status' => false, 'msg' => 'La fuente del rubro no existe en el catálogo de fuentes.'] : ['status' => true, 'fuente' => $source]);
     }
 
     /**
@@ -212,7 +219,7 @@ class IngresosOtrosTributosController extends Controller
      */
     public function getDatos(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
         $code = self::text('codigo');
         $repository = $this->repository();
@@ -221,7 +228,7 @@ class IngresosOtrosTributosController extends Controller
             $this->respond(['status' => false, 'msg' => "El ingreso {$code} no existe."]);
         }
 
-        $this->respond(['status' => true, 'ingreso' => $income->toArray(), 'vecinos' => $repository->neighbors($income->code)]);
+        $this->respond(['status' => true, 'ingreso' => $income->toArray(), 'vecinos' => $repository->neighbors($income->code), 'advertencias' => $this->parametrizacion($income->code)]);
     }
 
     /**
@@ -262,13 +269,13 @@ class IngresosOtrosTributosController extends Controller
     }
 
     /**
-     * POST texto, the filter of the last search: the codes found, as an Excel file.
+     * POST texto, situacion y anomalia (FiltroListado): lo que se ve en Buscar.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
-        $search = IngresoSearch::fromInput($_POST);
+        $search = FiltroListado::fromInput($_POST);
         $spreadsheet = (new IngresoSpreadsheet(
             Issuer::current(Database::mysqli()),
             $search,
@@ -309,6 +316,7 @@ class IngresosOtrosTributosController extends Controller
         $data['nombre_tipo_pagina'] = $pageName;
         $data['tipo_pagina'] = $pageType;
         $data['modulo'] = 'teso';
+        $data['cargando'] = true;
         $data['vue'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, 'Tesoreria/Ingresos/OtrosTributos/'.$view, $data, true);
@@ -323,6 +331,11 @@ class IngresosOtrosTributosController extends Controller
     private function parametrizacion(string $code): array
     {
         return (IngresoParametrizacionCheck::forConnection(Database::connection())->diagnose([$code])[$code] ?? null)?->messages() ?? [];
+    }
+
+    private function rubros(): BusquedaRubroIngreso
+    {
+        return new BusquedaRubroIngreso(Database::connection(), (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y'));
     }
 
     private function catalog(): IngresoCatalog

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar;
 
+use App\Audit\AuditContext;
 use Modules\Tesoreria\RecaudoPorClasificar\InvalidRecaudo;
 use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionManual;
 use PHPUnit\Framework\TestCase;
@@ -82,6 +83,19 @@ final class IdentificacionManualTest extends TestCase
         $this->expectException(InvalidRecaudo::class);
         $this->expectExceptionMessage(IdentificacionManual::LOCKED);
         $identification->identify('5', '13');
+    }
+
+    public function test_it_leaves_an_audit_record_with_what_was_stored(): void
+    {
+        $con = $this->database();
+
+        (new IdentificacionManual($con))->identify('5', '12abc', new AuditContext(4, 120, 5, '10.0.0.1', '2026-12-23 10:00:00'));
+
+        $this->assertSame([['editar', IdentificacionManual::AUDIT_FUNCTION, '5']], $this->rows($con, 'SELECT accion, nombre_funcion, consecutivo FROM auditoria'));
+        $this->assertSame(
+            ['Recaudo|5', 'Estado|Pendiente de identificar → Identificado', 'Comprobante manual|(vacío) → 12'],
+            json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true)['cabecera'],
+        );
     }
 
     public function test_it_changes_no_voucher_and_writes_nothing_else(): void

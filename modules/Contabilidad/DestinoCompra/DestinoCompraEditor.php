@@ -297,6 +297,10 @@ final readonly class DestinoCompraEditor
             if ($stored === null) {
                 throw new InvalidDestinoCompra('No se pudo identificar el ID de una de las retenciones seleccionadas.');
             }
+            $problem = $this->catalog->withholdingProblem($id);
+            if ($problem !== '') {
+                throw new InvalidDestinoCompra($problem);
+            }
             $applied[] = new Retencion($id, $stored['code'], $stored['name'], round($withholding['percentage'], 2), round($withholding['value'], 2));
         }
 

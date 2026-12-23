@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\DestinoCompra;
 
+use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
+use Modules\Tesoreria\RetencionPago\RetencionParametrizacionCheck;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -61,6 +63,24 @@ final class DestinoCompraCatalog
         $row = $this->rows($this->db->table('tesoretenciones')->selectRaw('CAST(id AS CHAR) AS id, codigo, nombre')->where('id', $id)->limit(1))[0] ?? null;
 
         return $row === null ? null : ['id' => (string) $row['id'], 'code' => (string) $row['codigo'], 'name' => (string) $row['nombre']];
+    }
+
+    /**
+     * Lo que impide aplicar una retención: que esté inactiva o mal
+     * parametrizada (la obligación del RP no la podría causar). '' si se puede.
+     */
+    public function withholdingProblem(int $id): string
+    {
+        $definition = RetencionDefiniciones::forConnection($this->db)->byId((string) $id);
+        if ($definition === null) {
+            return '';
+        }
+        if (! $definition->isActive()) {
+            return 'La retención '.$definition->label().' está inactiva.';
+        }
+        $diagnosis = RetencionParametrizacionCheck::forConnection($this->db)->diagnose([$definition])[$definition->code];
+
+        return $diagnosis->isBlocking() ? $diagnosis->refusal() : '';
     }
 
     /**

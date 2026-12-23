@@ -13,8 +13,8 @@ use Modules\Tesoreria\Egreso\RetencionOrden;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The voucher lines teso-girarcheques-ccpet.php built with conta_pago 1;
- * each kept quirk of generaRetenciones() has its own test.
+ * The voucher lines of a disbursement with conta_pago 1, with the withholdings
+ * shared among the order's lines as the obligation did.
  */
 final class EgresoAsientoTest extends TestCase
 {
@@ -34,55 +34,33 @@ final class EgresoAsientoTest extends TestCase
     {
         $order = $this->order([$this->withholding(40, status: 'N')]);
 
-        $this->assertSame(24.0, (new EgresoAsiento())->withholdingShare($order, 600));
+        $this->assertSame([24.0, 16.0], (new EgresoAsiento())->withheldByLine($order));
     }
 
-    public function test_a_line_after_one_that_adds_up_to_more_than_100_is_skipped(): void
+    public function test_the_shares_of_each_withholding_add_up_to_its_value(): void
     {
-        // 70 counts; 70 + 40 > 100 skips the 40; 40 + 10 counts the 10.
-        $order = $this->order([$this->withholding(100, splits: [70, 40, 10])]);
+        $order = $this->order([$this->withholding(100), $this->withholding(10.01)], lineValues: [333, 333, 334]);
 
-        $this->assertSame(80.0, (new EgresoAsiento())->withholdingShare($order, 1000));
+        // 33 + 34 + 33 de la primera; 3 + 4 + 3.01 de la segunda.
+        $withheld = (new EgresoAsiento())->withheldByLine($order);
+
+        $this->assertSame([36.0, 38.0, 36.01], $withheld);
+        $this->assertSame(110.01, round(array_sum($withheld), 2));
     }
 
-    public function test_a_vat_withholding_takes_its_whole_value_once_per_definition_line(): void
+    public function test_what_is_paid_is_the_net_value_of_the_order(): void
     {
-        $order = $this->order([$this->withholding(30, splits: [50, 50], isVat: true)]);
+        $order = $this->order([$this->withholding(77), $this->withholding(13)], lineValues: [333, 333, 334]);
 
-        $this->assertSame(36.0, (new EgresoAsiento())->withholdingShare($order, 600));
-    }
+        $lines = (new EgresoAsiento())->lines($order, new FormaPago(FormaPago::CASH, '110501'));
 
-    public function test_vat_shares_keep_cents_and_others_are_rounded_to_pesos(): void
-    {
-        $vat = $this->order([$this->withholding(10.01, splits: [100], isVat: true)]);
-        $other = $this->order([$this->withholding(10.01, splits: [100])]);
-
-        $this->assertSame(3.33, (new EgresoAsiento())->withholdingShare($vat, 333));
-        $this->assertSame(3.0, (new EgresoAsiento())->withholdingShare($other, 333));
-    }
-
-    public function test_with_redondeo_miles_each_part_is_rounded_to_thousands(): void
-    {
-        $order = $this->order([$this->withholding(4000, splits: [50, 50])]);
-
-        $this->assertSame(2000.0, (new EgresoAsiento(roundsToThousands: true))->withholdingShare($order, 600));
-    }
-
-    public function test_the_bank_credit_is_rounded_to_cents_and_a_medium_credit_is_not(): void
-    {
-        $order = $this->order([$this->withholding(1, splits: [100], isVat: true)], lineValues: [333.333]);
-
-        $bank = $this->table((new EgresoAsiento())->lines($order, new FormaPago(FormaPago::CASH, '110501')));
-        $medium = $this->table((new EgresoAsiento())->lines($order, new FormaPago(FormaPago::MEDIUM, '199001', mediumId: '1')));
-
-        $this->assertSame('333', $bank[1][5]);
-        $this->assertSame('333.003', $medium[1][5]);
-        $this->assertSame('333.003', $bank[0][4]);
+        $this->assertSame(910.0, round(array_sum(array_map(static fn (ComprobanteLine $line): float => (float) $line->debit, $lines)), 2));
+        $this->assertSame(910.0, round(array_sum(array_map(static fn (ComprobanteLine $line): float => (float) $line->credit, $lines)), 2));
     }
 
     public function test_a_line_whose_net_value_is_not_positive_gets_no_lines(): void
     {
-        $order = $this->order([$this->withholding(1000, splits: [100])], lineValues: [600, 0]);
+        $order = $this->order([$this->withholding(600)], lineValues: [600, 0]);
 
         $this->assertSame([], (new EgresoAsiento())->lines($order, new FormaPago(FormaPago::CASH, '110501')));
     }
@@ -115,16 +93,13 @@ final class EgresoAsientoTest extends TestCase
 
         return new OrdenPorPagar('50', '2026', '2026-02-01', '7', '900', 'ANA PEREZ', '', 'HONORARIOS', 1000, 60, 0, 0, '1', $lines, $withholdings ?? [
             $this->withholding(40),
-            $this->withholding(20, splits: [100], forThirdParties: true),
+            $this->withholding(20, forThirdParties: true),
         ]);
     }
 
-    /**
-     * @param  list<float>  $splits
-     */
-    private function withholding(float $value, array $splits = [50, 50], bool $isVat = false, bool $forThirdParties = false, string $status = 'S'): RetencionOrden
+    private function withholding(float $value, bool $forThirdParties = false, string $status = 'S'): RetencionOrden
     {
-        return new RetencionOrden('01', 'ICA', 4, $value, $status, $isVat, $forThirdParties, $splits, []);
+        return new RetencionOrden('01', 'ICA', 4, $value, $status, $forThirdParties, []);
     }
 
     /**

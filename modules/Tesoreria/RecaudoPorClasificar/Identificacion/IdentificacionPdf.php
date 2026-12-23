@@ -6,12 +6,14 @@ namespace Modules\Tesoreria\RecaudoPorClasificar\Identificacion;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\TitleCase;
 
 /**
  * The identified income receipt PDF, with the data of the legacy
  * teso-pdfidentificar.php (which printed ten lines at most): the taxpayer,
  * the bank account, the concept, every line, the total and the amount in
- * words, with room to sign and stamp as received. An identification that is
+ * words, the entries of its voucher (type 35), and room to sign and stamp
+ * as received (the document is not in the Firmas pdf catalog). An identification that is
  * not active carries a watermark.
  *
  *     $pdf = new IdentificacionPdf($issuer, $detail, 'MIL PESOS M/CTE', Branding::logoPath(), 'jdoe', '10.0.0.1', ['assets/img/anulado.png']);
@@ -20,6 +22,8 @@ use App\Pdf\Issuer;
 final class IdentificacionPdf extends DocumentPdf
 {
     private const float AMOUNT_WIDTH = 35.0;
+
+    private const float ENTRY_AMOUNT_WIDTH = 30.0;
 
     private const float LABEL_WIDTH = 28.0;
 
@@ -63,7 +67,8 @@ final class IdentificacionPdf extends DocumentPdf
             ['label' => 'Banco', 'value' => mb_strtoupper($identification->bankName), 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $half],
         ]);
         $this->fieldRow([
-            ['label' => 'Recaudo', 'value' => $identification->collection, 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
+            ['label' => 'Recaudo', 'value' => $identification->collection, 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $half],
+            ['label' => 'Centro de costo', 'value' => trim($identification->costCenter.' - '.$identification->costCenterName, ' -'), 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $half],
         ]);
         $this->fieldRow([
             ['label' => 'Son', 'value' => mb_strtoupper($this->amountInWords), 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
@@ -79,8 +84,29 @@ final class IdentificacionPdf extends DocumentPdf
             ],
             array_map(fn (array $line): array => [$line['code'], $line['name'], $this->money((float) $line['value'])], $identification->lines),
             ['label' => 'Total', 'values' => [$this->money($total)]],
-            keepAfter: $this->signaturesHeight(1),
+            keepAfter: $identification->accountingEntries === [] ? $this->signaturesHeight(1) : 0.0,
         );
+        if ($identification->accountingEntries !== []) {
+            $this->sectionTitle('Discriminación contable');
+            $this->table(
+                [
+                    ['label' => 'Cuenta', 'width' => 24.0, 'align' => 'L'],
+                    ['label' => 'Nombre', 'width' => 50.0, 'align' => 'L'],
+                    ['label' => 'Detalle', 'width' => $width - 74.0 - 2 * self::ENTRY_AMOUNT_WIDTH, 'align' => 'L'],
+                    ['label' => 'Débito', 'width' => self::ENTRY_AMOUNT_WIDTH, 'align' => 'R'],
+                    ['label' => 'Crédito', 'width' => self::ENTRY_AMOUNT_WIDTH, 'align' => 'R'],
+                ],
+                array_map(fn (array $entry): array => [
+                    $entry['account'],
+                    TitleCase::fromUpperCase($entry['name']),
+                    $entry['detail'],
+                    $this->money($entry['debit']),
+                    $this->money($entry['credit']),
+                ], $identification->accountingEntries),
+                ['label' => 'TOTALES', 'values' => [$this->money($identification->debitTotal()), $this->money($identification->creditTotal())]],
+                keepAfter: $this->signaturesHeight(1),
+            );
+        }
         $this->signatures([], 'RECIBIDO Y SELLO');
 
         return $this;
@@ -95,7 +121,7 @@ final class IdentificacionPdf extends DocumentPdf
     {
         return [
             'No.' => $this->identification->number,
-            'Fecha' => $this->identification->date,
+            'Fecha' => preg_replace('/^(\d{4})-(\d{2})-(\d{2})$/', '$3/$2/$1', $this->identification->date),
             'Vigencia' => $this->identification->fiscalYear,
         ];
     }

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\BienesServicios;
 
-use App\Audit\AuditContext;
-use App\Audit\AuditLog;
 use Modules\Contabilidad\LegacyNames;
-use Modules\Tesoreria\BienesServicios\InvalidLiquidacion;
 use Modules\Tesoreria\BienesServicios\LiquidacionRepository;
 use Modules\Tesoreria\BienesServicios\LiquidacionSearch;
 use Modules\Tesoreria\BienesServicios\RetencionLiquidacion;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,7 +22,7 @@ final class LiquidacionRepositoryTest extends TestCase
 
     public function test_it_searches_the_period_newest_first(): void
     {
-        $rows = $this->repository()->search(new LiquidacionSearch('', '', '2026-03-01', '2026-03-31'));
+        $rows = $this->repository()->search(new LiquidacionSearch('', '', '2026-03-01', '2026-03-31'))['rows'];
 
         $this->assertSame(['3', '2'], array_column($rows, 'number'));
         $this->assertSame(['ANA PEREZ', '2026-03-05', 'VENTA SOFTWARE'], [$rows[1]['third_party_name'], $rows[1]['date'], $rows[1]['concept']]);
@@ -32,7 +30,7 @@ final class LiquidacionRepositoryTest extends TestCase
 
     public function test_each_settlement_found_carries_its_line_and_withholding_sums(): void
     {
-        $rows = $this->repository()->search(new LiquidacionSearch('', '', '2026-03-01', '2026-03-31'));
+        $rows = $this->repository()->search(new LiquidacionSearch('', '', '2026-03-01', '2026-03-31'))['rows'];
 
         $this->assertSame([1500.0, 190.0, 1690.0, 20.0], [$rows[1]['value'], $rows[1]['vat'], $rows[1]['total'], $rows[1]['withholdings']]);
         $this->assertSame([10.0, 0.0, 10.0, 0.0], [$rows[0]['value'], $rows[0]['vat'], $rows[0]['total'], $rows[0]['withholdings']]);
@@ -46,43 +44,73 @@ final class LiquidacionRepositoryTest extends TestCase
         $con->query("INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente) VALUES (4, '01', 800, 'S', '01', '')");
         $repository = $this->repository($con);
 
-        $rows = $repository->search(new LiquidacionSearch('', '', '2026-03-01', '2026-03-31'));
+        $rows = $repository->search(new LiquidacionSearch('', '', '2026-03-01', '2026-03-31'))['rows'];
 
         $this->assertSame([800.0, 0.0, 800.0], [$rows[0]['value'], $rows[0]['vat'], $rows[0]['total']]);
         $this->assertSame(0.0, $repository->find('4')?->lines[0]['vat']);
     }
 
-    public function test_the_number_and_the_concept_replace_the_dates_and_match_whole(): void
+    /**
+     * @param  array<string, string>  $input
+     * @param  list<string>  $numbers
+     */
+    #[DataProvider('searches')]
+    public function test_the_search_finds(array $input, array $numbers): void
     {
-        $repository = $this->repository();
+        $found = $this->repository()->search(LiquidacionSearch::fromInput($input));
 
-        $this->assertSame(['1'], array_column($repository->search(new LiquidacionSearch('1', '', '2026-03-01', '2026-03-31')), 'number'));
-        $this->assertSame([], $repository->search(new LiquidacionSearch('', 'venta')));
-        $this->assertSame(['2'], array_column($repository->search(new LiquidacionSearch('', 'venta software')), 'number'));
-        $this->assertSame(['3', '2', '1'], array_column($repository->search(new LiquidacionSearch('', '%')), 'number'));
+        $this->assertSame([$numbers, count($numbers)], [array_column($found['rows'], 'number'), $found['total']]);
     }
 
-    public function test_the_number_and_the_concept_together_find_nothing(): void
+    /**
+     * @return array<string, array{array<string, string>, list<string>}>
+     */
+    public static function searches(): array
     {
-        $this->assertSame([], $this->repository()->search(new LiquidacionSearch('2', 'VENTA SOFTWARE')));
+        return [
+            'todas' => [[], ['3', '2', '1']],
+            'por número exacto, sin los demás filtros' => [['numero' => '1', 'texto' => 'nada', 'estado' => 'S', 'fecha_inicial' => '2030-01-01'], ['1']],
+            'el texto contiene, de cualquier fecha' => [['texto' => 'venta', 'fecha_inicial' => '2030-01-01'], ['2']],
+            'por nombre' => [['texto' => 'ana perez', 'estado' => 'P'], ['2']],
+            'un % no es comodín' => [['texto' => '%'], []],
+            'por recaudo exacto, de cualquier fecha' => [['recaudo' => '5', 'fecha_inicial' => '2030-01-01'], ['2']],
+            'por total con IVA' => [['valor' => '1,690.00'], ['2']],
+            'el valor sin IVA no es el total' => [['valor' => '1500'], []],
+            'pendientes de recaudo' => [['estado' => 'S'], ['3']],
+            'recaudadas' => [['estado' => 'P'], ['2']],
+            'anuladas' => [['estado' => 'N'], ['1']],
+        ];
     }
 
-    public function test_a_settlement_with_an_active_receipt_cannot_be_annulled(): void
+    public function test_the_totals_by_status_use_the_other_filters_but_not_the_status(): void
     {
-        $rows = $this->repository()->search(new LiquidacionSearch('', '%'));
+        $totals = $this->repository()->statusTotals(LiquidacionSearch::fromInput(['estado' => 'N', 'fecha_inicial' => '2026-03-01']));
 
-        $this->assertSame([['3', '0', 'allowed'], ['2', '5', 'collected'], ['1', '6', 'annulled']], array_map(fn (array $row): array => [$row['number'], $row['receipt'], $row['annulment']], $rows));
+        $this->assertSame(['S' => ['count' => 1, 'amount' => 10.0], 'P' => ['count' => 1, 'amount' => 1690.0], 'N' => ['count' => 0, 'amount' => 0.0]], $totals);
     }
 
-    public function test_annulling_leaves_the_voucher_active_as_the_legacy_screen_did(): void
+    public function test_the_search_goes_by_pages(): void
+    {
+        $found = $this->repository()->search(LiquidacionSearch::fromInput(['pagina' => '2', 'por_pagina' => '2']));
+
+        $this->assertSame([['1'], 3], [array_column($found['rows'], 'number'), $found['total']]);
+    }
+
+    public function test_a_settlement_with_an_active_receipt_is_collected_and_cannot_be_annulled(): void
+    {
+        $rows = $this->repository()->search(new LiquidacionSearch())['rows'];
+
+        $this->assertSame([
+            ['3', '0', 'allowed', null, 'Pendiente de recaudo'], ['2', '5', 'collected', '5', 'Recaudada'], ['1', '6', 'annulled', null, 'Anulada'],
+        ], array_map(fn (array $row): array => [$row['number'], $row['receipt'], $row['annulment'], $row['collection'], $row['status_label']], $rows));
+    }
+
+    public function test_the_active_receipt_counts_before_an_annulled_one(): void
     {
         $con = $this->database();
-        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (3, 41, '2026-03-20', 'X', 0, 1, 1, 0, '1')");
+        $con->query("INSERT INTO teso_ingreso_bienes_servicios (id_recibos, id_recaudo, estado) VALUES (20, 3, 'N'), (21, 3, 'S')");
 
-        $this->repository($con)->annul('3');
-
-        $this->assertSame('N', $con->query('SELECT estado FROM tesobienesservicios WHERE id_recaudo = 3')->fetch_row()[0]);
-        $this->assertSame('1', $con->query('SELECT estado FROM comprobante_cab WHERE numerotipo = 3')->fetch_row()[0]);
+        $this->assertSame(['receipt' => '21', 'annulment' => 'collected'], $this->repository($con)->annulment('3'));
     }
 
     public function test_it_tells_one_settlements_receipt_and_whether_it_can_be_annulled(): void
@@ -93,56 +121,6 @@ final class LiquidacionRepositoryTest extends TestCase
         $this->assertSame(['receipt' => '5', 'annulment' => 'collected'], $repository->annulment('2'));
         $this->assertSame(['receipt' => '6', 'annulment' => 'annulled'], $repository->annulment('1'));
         $this->assertNull($repository->annulment('99'));
-    }
-
-    public function test_annulling_writes_the_audit_log(): void
-    {
-        $con = $this->database();
-
-        $this->repository($con)->annul('3', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-21 08:00:00'));
-
-        $row = $con->query('SELECT accion, nombre_funcion, consecutivo, detalle FROM auditoria')->fetch_row();
-        $this->assertSame(['anular', 'Liquidación bienes y servicios', '3'], array_slice($row, 0, 3));
-        $this->assertStringContainsString('Estado|Activa → Anulada', $row[3]);
-    }
-
-    public function test_a_refused_annulment_writes_no_audit_log(): void
-    {
-        $con = $this->database();
-
-        try {
-            $this->repository($con)->annul('2', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-21 08:00:00'));
-        } catch (InvalidLiquidacion) {
-        }
-
-        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM auditoria')->fetch_row()[0]);
-    }
-
-    public function test_a_collected_settlement_is_not_annulled(): void
-    {
-        $con = $this->database();
-
-        try {
-            $this->repository($con)->annul('2');
-            $this->fail('A collected settlement was annulled.');
-        } catch (InvalidLiquidacion $e) {
-            $this->assertSame('La liquidación 2 ya tiene el recaudo 5 y no se puede anular.', $e->getMessage());
-        }
-        $this->assertSame('S', $con->query('SELECT estado FROM tesobienesservicios WHERE id_recaudo = 2')->fetch_row()[0]);
-    }
-
-    public function test_an_annulled_or_missing_settlement_is_not_annulled_again(): void
-    {
-        $repository = $this->repository();
-
-        foreach (['1' => 'La liquidación 1 ya está anulada.', '99' => 'La liquidación 99 no existe.'] as $number => $message) {
-            try {
-                $repository->annul((string) $number);
-                $this->fail("Settlement {$number} was annulled.");
-            } catch (InvalidLiquidacion $e) {
-                $this->assertSame($message, $e->getMessage());
-            }
-        }
     }
 
     public function test_it_shows_a_settlement_as_the_legacy_screen_did(): void
@@ -225,6 +203,6 @@ final class LiquidacionRepositoryTest extends TestCase
     {
         $con ??= $this->database();
 
-        return new LiquidacionRepository($this->throwawayConnection(), new LegacyNames($con), new AuditLog($con));
+        return new LiquidacionRepository($this->throwawayConnection(), new LegacyNames($con));
     }
 }

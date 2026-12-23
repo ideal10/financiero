@@ -10,6 +10,11 @@ use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use App\Audit\AuditAction;
+use App\Audit\AuditContext;
+use App\Audit\AuditDetail;
+use App\Audit\AuditEntry;
+use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
 use Throwable;
@@ -19,11 +24,14 @@ use Throwable;
  * did: the user must be allowed to change documents of the identification's
  * date, its voucher (type 35, with the identification's number) is annulled
  * through the voucher store, every row of the identification in
- * `tesoidentificar` gets estado N and every row of the collection it
- * identified in `tesosinidentificar` goes back to estado S, whatever it was
- * (so a collection annulled in the meantime is waiting again), its lines
- * staying as they are, all in one transaction. The legacy screen left no
- * audit record and neither does this.
+ * `tesoidentificar` gets estado N and the collection it identified goes back
+ * to estado S in `tesosinidentificar`, its lines staying as they are, all in
+ * one transaction.
+ *
+ * Se corrigió a propósito: el recaudo solo vuelve a quedar por clasificar si
+ * estaba identificado y no le queda otro ingreso identificado activo (hay
+ * recaudos viejos identificados dos veces), y la anulación queda en la
+ * auditoría.
  *
  * Only an active identification (estado S) offers the button.
  */
@@ -56,12 +64,14 @@ final class IdentificacionAnnulment
     }
 
     /**
+     * @param  AuditContext|null  $audit  quién anula; null no deja auditoría (una sesión sin módulo)
+     *
      * @throws InvalidIdentificacion when the identification does not exist, is not active or the user may not change its date
      * @throws InvalidComprobanteWrite when the voucher store refuses to annul the voucher
      */
-    public function annul(string $number, WriteGuard $guard): void
+    public function annul(string $number, WriteGuard $guard, ?AuditContext $audit = null): void
     {
-        $row = Query::select($this->connection, "SELECT idcomp, fecha, estado FROM tesoidentificar WHERE id = ? AND tipo_mov = '201' LIMIT 1", [$number])[0] ?? null;
+        $row = Query::select($this->connection, "SELECT idcomp, fecha, estado, concepto, CAST(valortotal AS CHAR) AS valortotal FROM tesoidentificar WHERE id = ? AND tipo_mov = '201' LIMIT 1", [$number])[0] ?? null;
         if ($row === null) {
             throw new InvalidIdentificacion("El ingreso identificado {$number} no existe.");
         }
@@ -80,7 +90,21 @@ final class IdentificacionAnnulment
                 (new ComprobanteStore($this->connection))->annul($key, $guard);
             }
             Query::execute($this->connection, "UPDATE tesoidentificar SET estado = 'N' WHERE id = ?", [$number]);
-            Query::execute($this->connection, "UPDATE tesosinidentificar SET estado = 'S' WHERE id_recaudo = ?", [$row['idcomp']]);
+            $other = Query::select($this->connection, "SELECT id FROM tesoidentificar WHERE idcomp = ? AND id <> ? AND tipo_mov = '201' AND estado IN ('S', 'P') LIMIT 1", [$row['idcomp'], $number])[0]['id'] ?? null;
+            if ($other === null) {
+                Query::execute($this->connection, "UPDATE tesosinidentificar SET estado = 'S' WHERE id_recaudo = ? AND estado = 'I'", [$row['idcomp']]);
+            }
+            if ($audit !== null) {
+                (new AuditLog($this->connection))->record(new AuditEntry($audit, AuditAction::Annul, IdentificacionRecorder::AUDIT_FUNCTION, $number, new AuditDetail([
+                    'Ingreso' => $number,
+                    'Recaudo por clasificar' => (string) $row['idcomp'],
+                    'Fecha' => (string) $row['fecha'],
+                    'Concepto' => (string) $row['concepto'],
+                    'Valor' => AuditDetail::amount((float) $row['valortotal']),
+                    'Estado' => 'Activo → Anulado',
+                    'Estado del recaudo' => $other === null ? 'Identificado → Por clasificar' : "Sigue identificado con el ingreso {$other}",
+                ])));
+            }
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();

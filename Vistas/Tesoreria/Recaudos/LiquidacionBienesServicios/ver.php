@@ -1,39 +1,28 @@
-<?php headerAdmin($data); ?>
-    <div v-if="objLiquidacion">
+<?php
+/**
+ * Liquidación de bienes y servicios > Ver. Datos y métodos:
+ * assets/js/Tesoreria/Recaudos/liquidacion_bienes_servicios.js.
+ */
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$recaudada = "objRecaudo?.annulment == 'collected'";
+$identidad = [
+    'seccion' => 'Tesorería › Recaudo',
+    'listo' => 'objLiquidacion',
+    'numero' => ['nombre' => 'Liquidación', 'ir' => 'irA', 'anterior' => 'objVecinas.previous', 'siguiente' => 'objVecinas.next', 'modelo' => 'strNumero', 'alEscribir' => 'irA(strNumero)'],
+    'estado' => [
+        'texto' => "(objLiquidacion.status != 'S' ? 'Anulada' : {$recaudada} ? 'Recaudada' : 'Pendiente de recaudo')",
+        'clase' => "(objLiquidacion.status != 'S' ? 'badge-danger' : {$recaudada} ? 'badge-success' : 'badge-warning')",
+    ],
+    'datos' => ['Fecha' => "objLiquidacion.date.split('-').reverse().join('/')", 'Vigencia' => 'objLiquidacion.fiscal_year', 'Recaudo' => "({$recaudada} ? objRecaudo.receipt : '—')", 'Causación contable' => 'objLiquidacion.causation', 'Valor' => "'$' + \$formatNumber(objLiquidacion.total)"],
+];
+require dirname(__DIR__, 3).'/Templates/identidad.php';
+?>
+    <div v-if="objLiquidacion" class="page-scroll-body">
         <div class="nav-tabs p-1">
             <div class="nav-item" :class="{ active: strTab == 'orden' }" @click="strTab = 'orden'">Orden de pago</div>
             <div class="nav-item" :class="{ active: strTab == 'retenciones' }" @click="strTab = 'retenciones'">Retenciones</div>
         </div>
         <div v-show="strTab == 'orden'">
-            <div class="d-flex flex-wrap">
-                <div class="form-control w-15">
-                    <label class="form-label">Número:</label>
-                    <div class="d-flex">
-                        <button type="button" class="btn btn-primary" @click="irA(objVecinas.previous)" :style="{ visibility: objVecinas.previous ? 'visible' : 'hidden' }" title="Liquidación anterior">&lt;</button>
-                        <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                        <button type="button" class="btn btn-primary" @click="irA(objVecinas.next)" :style="{ visibility: objVecinas.next ? 'visible' : 'hidden' }" title="Liquidación siguiente">&gt;</button>
-                    </div>
-                </div>
-                <div class="form-control w-15">
-                    <label class="form-label">Fecha:</label>
-                    <input type="text" class="text-center" :value="objLiquidacion.date" readonly>
-                </div>
-                <div class="form-control w-15">
-                    <label class="form-label">Vigencia:</label>
-                    <input type="text" class="text-center" :value="objLiquidacion.fiscal_year" readonly>
-                </div>
-                <div class="form-control w-15">
-                    <label class="form-label">Causación contable:</label>
-                    <input type="text" class="text-center" :value="objLiquidacion.causation" readonly>
-                </div>
-                <div class="form-control w-25">
-                    <label class="form-label">Estado:</label>
-                    <div class="d-flex align-items-center gap-2" style="height: 1.8rem;">
-                        <span class="badge" :class="objLiquidacion.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objLiquidacion.status == 'S' ? 'Activa' : 'Anulada' }}</span>
-                        <span v-if="objRecaudo && objRecaudo.annulment == 'collected'" class="badge badge-warning" title="Ya tiene recaudo, por eso no se puede anular.">Recaudada · recibo {{ objRecaudo.receipt }}</span>
-                    </div>
-                </div>
-            </div>
             <div class="d-flex flex-wrap">
                 <div class="form-control w-50">
                     <label class="form-label">Contribuyente:</label>

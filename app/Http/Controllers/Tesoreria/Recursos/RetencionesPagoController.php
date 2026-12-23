@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Tesoreria\Recursos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Tesoreria\ConsultaConceptoContable;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Tesoreria\Parametrizacion\FiltroListado;
 use Modules\Tesoreria\RetencionPago\AuditoriaRetencion;
 use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 use Modules\Tesoreria\RetencionPago\RetencionPago;
@@ -16,12 +18,13 @@ use Modules\Tesoreria\RetencionPago\RetencionPagoCatalog;
 use Modules\Tesoreria\RetencionPago\RetencionPagoPdf;
 use Modules\Tesoreria\RetencionPago\RetencionPagoRecorder;
 use Modules\Tesoreria\RetencionPago\RetencionPagoRepository;
-use Modules\Tesoreria\RetencionPago\RetencionPagoSearch;
 use Modules\Tesoreria\RetencionPago\RetencionPagoSpreadsheet;
+use Modules\Tesoreria\RetencionPago\RetencionPagoValidator;
+use Modules\Tesoreria\RubroIngreso\BusquedaRubroIngreso;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Recursos > Retenciones Pagos: buscar, crear, ver and editar,
+ * Tesorería > Recursos > Retenciones Pagos: buscar, crear and editar,
  * with the PDF and the search's Excel. Replaces teso-retencionesPagoBuscar.php,
  * teso-retencionesPagoCrear.php, teso-retencionesPagoEditar.php and
  * tesoreria/retenciones_pagos/, which were deleted. The logic lives in
@@ -30,6 +33,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  */
 class RetencionesPagoController extends Controller
 {
+    use ConsultaConceptoContable;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'tesoreria/recursos/retenciones-pagos/buscar';
 
@@ -42,8 +47,6 @@ class RetencionesPagoController extends Controller
     private const string CREATE_URL = '/tesoreria/recursos/retenciones-pagos/crear';
 
     private const string SEARCH_URL = '/tesoreria/recursos/retenciones-pagos/buscar';
-
-    private const string VIEW_URL = '/tesoreria/recursos/retenciones-pagos/ver/';
 
     private const string EDIT_URL = '/tesoreria/recursos/retenciones-pagos/editar/';
 
@@ -74,6 +77,8 @@ class RetencionesPagoController extends Controller
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
+        $data['marcado'] = self::query('idcta');
+        $data['filtro'] = self::query('filtro');
         $this->render('buscar', 'Buscar', 3, $data);
     }
 
@@ -90,52 +95,49 @@ class RetencionesPagoController extends Controller
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
         ];
         $data['codigo'] = '';
+        $data['editable'] = true;
         $this->render('crear', 'Crear', 1, $data);
     }
 
     /**
+     * La dirección anterior de consulta: abre Editar.
+     *
      * @param  string  $codigo  the withholding's code
      */
     public function ver(string $codigo): void
     {
-        $this->requirePermission('r');
-
-        $code = self::code($codigo);
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$code],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-        ];
-        $data['consecutivo'] = $code;
-        $data['puede_editar'] = (bool) checkPermiso('w', $this->option());
-        $this->render('ver', 'Ver', 2, $data);
+        header('location: '.URL.self::EDIT_URL.self::code($codigo));
+        die();
     }
 
     /**
+     * La retención, para editarla. Quien solo tiene lectura abre la misma
+     * página en modo de consulta, sin guardar.
+     *
      * @param  string  $codigo  the withholding's code
      */
     public function editar(string $codigo): void
     {
-        $this->requirePermission('w');
+        $this->requirePermission('r');
 
         $code = self::code($codigo);
+        $canWrite = (bool) checkPermiso('w', $this->option());
         $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
+            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => $canWrite, 'funcion' => 'save()'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::EDIT_URL.$code],
-            'atras' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$code],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL.'?idcta='.$code],
         ];
         $data['codigo'] = $code;
-        $this->render('editar', 'Editar', 4, $data);
+        $data['editable'] = $canWrite;
+        $this->render('editar', $canWrite ? 'Editar' : 'Consultar', $canWrite ? 4 : 5, $data);
     }
 
     /**
-     * POST texto, estado: every withholding that matches.
+     * POST: toda la lista, con lo que está mal en cada uno; la pantalla la filtra.
      */
     public function getBusqueda(): void
     {
@@ -143,7 +145,7 @@ class RetencionesPagoController extends Controller
 
         $this->respond([
             'status' => true,
-            'data' => $this->repository()->search(RetencionPagoSearch::fromInput($_POST)),
+            'data' => $this->repository()->search(),
             'puede_escribir' => (bool) checkPermiso('w', $this->option()),
         ]);
     }
@@ -166,11 +168,12 @@ class RetencionesPagoController extends Controller
     }
 
     /**
-     * The concepts and budget sections the form chooses from.
+     * The concepts and budget sections the form chooses from, and whether
+     * the entity is a royalties one, which is the only that uses SGR.
      */
     public function getDatosIniciales(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
         $catalog = $this->catalog();
         $this->respond([
@@ -178,17 +181,20 @@ class RetencionesPagoController extends Controller
             'conceptos' => $catalog->concepts(),
             'secciones' => $catalog->sections(),
             'clasificadores' => RetencionPagoCatalog::CLASSIFIERS,
+            'regalias' => $catalog->isEntidadRegalias(),
+            'programacion' => $this->programacionContable(['RI', 'RE', 'SR']),
         ]);
     }
 
     /**
-     * POST buscar: the income accounts whose code or name starts with it.
+     * POST texto, los filtros, page y con_filtros: los rubros de
+     * ingresos de la vigencia (BusquedaRubroIngreso::buscar()).
      */
-    public function getCuentas(): void
+    public function getRubros(): void
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->catalog()->incomeAccounts(self::text('buscar'))]);
+        $this->respond(['status' => true, ...$this->rubros()->buscar($_POST)]);
     }
 
     /**
@@ -203,22 +209,21 @@ class RetencionesPagoController extends Controller
         if ($account === null) {
             $this->respond(['status' => false, 'msg' => 'La cuenta presupuestal no existe o no está seleccionada.']);
         }
+        if ($account['type'] === 'A') {
+            $this->respond(['status' => false, 'msg' => 'Seleccione una cuenta de detalle.']);
+        }
         $this->respond(['status' => true, 'cuenta' => $account, 'clasificador' => $catalog->classifierOf($account['code']) ?? '']);
     }
 
     /**
-     * POST buscar, or codigo for the source typed.
+     * POST codigo: la fuente del rubro elegido.
      */
-    public function getFuentes(): void
+    public function getFuente(): void
     {
         $this->requirePermission('w', json: true);
 
-        $catalog = $this->catalog();
-        if (isset($_POST['codigo'])) {
-            $source = $catalog->source(self::text('codigo'));
-            $this->respond($source === null ? ['status' => false, 'msg' => 'La fuente no existe.'] : ['status' => true, 'fuente' => $source]);
-        }
-        $this->respond(['status' => true, 'data' => $catalog->sources(self::text('buscar'))]);
+        $source = $this->catalog()->source(self::text('codigo'));
+        $this->respond($source === null ? ['status' => false, 'msg' => 'La fuente del rubro no existe en el catálogo de fuentes.'] : ['status' => true, 'fuente' => $source]);
     }
 
     /**
@@ -238,19 +243,20 @@ class RetencionesPagoController extends Controller
     }
 
     /**
-     * POST the form (see RetencionPago::fromInput()).
+     * POST the form (see RetencionPago::fromInput()). Answers the code and what
+     * is still wrong in its parametrization (a concept without account, …).
      */
     public function guardar(): void
     {
         $this->requirePermission('w', json: true);
 
         try {
-            $code = (new RetencionPagoRecorder(Database::mysqli()))->create(RetencionPago::fromInput($_POST), $this->audit());
+            $code = (new RetencionPagoRecorder(Database::mysqli()))->create($this->form(), $this->audit());
         } catch (InvalidRetencionPago $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Guardada la retención {$code}.", 'codigo' => $code]);
+        $this->respond(['status' => true, 'msg' => "Guardada la retención {$code}.", 'codigo' => $code, 'advertencias' => $this->warnings($code)]);
     }
 
     /**
@@ -262,16 +268,16 @@ class RetencionesPagoController extends Controller
         $code = self::text('codigo');
 
         try {
-            (new RetencionPagoRecorder(Database::mysqli()))->update($code, RetencionPago::fromInput($_POST), $this->audit());
+            (new RetencionPagoRecorder(Database::mysqli()))->update($code, $this->form(), $this->audit());
         } catch (InvalidRetencionPago $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Actualizada la retención {$code}.", 'codigo' => $code]);
+        $this->respond(['status' => true, 'msg' => "Actualizada la retención {$code}.", 'codigo' => $code, 'advertencias' => $this->warnings($code)]);
     }
 
     /**
-     * POST codigo: the withholding as Ver and Editar show it, and its neighbors.
+     * POST codigo: the withholding as Editar shows it, and its neighbors.
      */
     public function getDatos(): void
     {
@@ -284,7 +290,7 @@ class RetencionesPagoController extends Controller
             $this->respond(['status' => false, 'msg' => "La retención {$code} no existe.", 'vecinos' => $repository->neighbors($code)]);
         }
 
-        $this->respond(['status' => true, 'retencion' => $withholding->toArray(), 'vecinos' => $repository->neighbors($code)]);
+        $this->respond(['status' => true, 'retencion' => $withholding->toArray(), 'vecinos' => $repository->neighbors($code), 'advertencias' => $this->warnings($code)]);
     }
 
     /**
@@ -314,13 +320,13 @@ class RetencionesPagoController extends Controller
     }
 
     /**
-     * POST the filters of the last search: every withholding found, as an Excel file.
+     * POST texto, situacion y anomalia (FiltroListado): lo que se ve en Buscar.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
-        $search = RetencionPagoSearch::fromInput($_POST);
+        $search = FiltroListado::fromInput($_POST);
         $spreadsheet = (new RetencionPagoSpreadsheet(
             Issuer::current(Database::mysqli()),
             $search,
@@ -345,6 +351,7 @@ class RetencionesPagoController extends Controller
         $data['nombre_tipo_pagina'] = $pageName;
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
+        $data['cargando'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, 'Tesoreria/Recursos/RetencionesPago/'.$view, $data, true);
     }
@@ -370,6 +377,35 @@ class RetencionesPagoController extends Controller
         );
     }
 
+    /**
+     * The posted form, checked against the catalogs.
+     *
+     * @throws InvalidRetencionPago
+     */
+    private function form(): RetencionPago
+    {
+        $catalog = $this->catalog();
+        $withholding = RetencionPago::fromInput($_POST, $catalog->isEntidadRegalias());
+        (new RetencionPagoValidator($catalog))->assertValid($withholding);
+
+        return $withholding;
+    }
+
+    /**
+     * @return array{errores: list<string>, avisos: list<string>}
+     */
+    private function warnings(string $code): array
+    {
+        $diagnosis = $this->repository()->diagnosis($code);
+
+        return ['errores' => $diagnosis->errors ?? [], 'avisos' => $diagnosis->warnings ?? []];
+    }
+
+    private function rubros(): BusquedaRubroIngreso
+    {
+        return new BusquedaRubroIngreso(Database::connection(), (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y'));
+    }
+
     private function catalog(): RetencionPagoCatalog
     {
         return new RetencionPagoCatalog(Database::connection());
@@ -386,6 +422,11 @@ class RetencionesPagoController extends Controller
     private static function code(string $code): string
     {
         return preg_match('/^\d{1,10}$/', $code) === 1 ? $code : '0';
+    }
+
+    private static function query(string $key): string
+    {
+        return is_scalar($_GET[$key] ?? null) ? trim((string) $_GET[$key]) : '';
     }
 
     private static function text(string $key): string

@@ -34,6 +34,7 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
 
     /**
      * @param  list<string>  $watermarks  images laid faintly over every page of an annulled or reversed collection
+     * @param  string  $documentName  the title; the internal income collection (Modules\Tesoreria\IngresosInternos\Recaudo) prints here too, with its own
      */
     public function __construct(
         Issuer $issuer,
@@ -42,11 +43,12 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly string $documentName = 'Comprobante de transferencia',
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
-        $this->SetTitle('Comprobante de transferencia '.$collection->number);
-        $this->SetSubject('Comprobante de transferencia');
+        $this->SetTitle($documentName.' '.$collection->number);
+        $this->SetSubject($documentName);
     }
 
     public function render(): self
@@ -135,7 +137,7 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
 
     protected function documentTitle(): string
     {
-        return 'Comprobante de transferencia';
+        return $this->documentName;
     }
 
     protected function headerFields(): array
@@ -171,7 +173,7 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
         }
         $bank = $this->collection->collectedIn;
 
-        return $bank === null ? 'Banco' : $bank->name.' - '.$bank->number;
+        return $bank === null ? 'Banco' : $bank->name.($bank->number === '' ? '' : ' - '.$bank->number);
     }
 
     private static function displayDate(string $date): string

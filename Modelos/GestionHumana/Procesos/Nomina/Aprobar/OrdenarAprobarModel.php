@@ -308,8 +308,8 @@
 					$cuenta = $arrCuenta['cuenta'];
 					$documento = $arrCuenta['beneficiario'];
 				}else{
-					$tipoRetencion = $this->selectCuentaRetencion($tipoRetencion);
-					$documento = $this->nit != "" && $this->nit !="0" ? $this->nit : $det['documento'];
+					array_push($arrData,...$this->ordenarRetencion($desc,$det,$strMes));
+					continue;
 				}
 				if($desc['valor'] > 0){
 					array_push($arrData,[
@@ -352,12 +352,45 @@
 			return $request;
 		}
 
-		private function selectCuentaRetencion($codigo){
-			$sql = "SELECT T2.conceptoingreso as codigo 
-			FROM tesoretenciones T1, tesoretenciones_det T2 
-			WHERE T1.codigo = T2.codigo AND T1.codigo = '$codigo'";
-			$request = $this->select($sql)['codigo'];
-			return $request;
+		/**
+		 * La retención de un empleado repartida entre las líneas de su
+		 * parametrización, cada una con su concepto de ingreso.
+		 *
+		 * @throws \Modules\Tesoreria\RetencionPago\InvalidRetencionPago si la retención no existe o está mal parametrizada
+		 */
+		private function ordenarRetencion(array $desc,array $det,string $strMes): array{
+			if($desc['valor'] <= 0){
+				return [];
+			}
+			$con = \App\Database::mysqli();
+			$retencion = \Modules\Tesoreria\RetencionPago\RetencionDefiniciones::forMysqli($con)->byCode((string) $desc['tipo_retencion']);
+			if($retencion === null){
+				throw new \Modules\Tesoreria\RetencionPago\InvalidRetencionPago("La retención ".$desc['tipo_retencion']." de la nómina no existe.");
+			}
+			\Modules\Tesoreria\RetencionPago\RetencionParametrizacionCheck::forMysqli($con)->assertUsable([$retencion],checksBudget: false);
+
+			$arrData = [];
+			$partes = \Modules\Tesoreria\RetencionPago\Reparto::of((float) $desc['valor'],$retencion->percentages(),100.0);
+			foreach ($partes as $i => $valor) {
+				if($valor > 0){
+					$arrData[] = [
+						"centro_costo"=>$det['centro_costo'],
+						"documento"=>$det['documento'],
+						"total"=>$valor,
+						"tipo"=>$det['tipo'],
+						"cod_pago"=>$det['cod_pago'],
+						"detalle"=>$desc['descripcion']." mes de ".$strMes,
+						"sector"=>"",
+						"tipo_descuento"=>$desc['tipo_descuento'],
+						"tipo_retencion"=>$retencion->lines[$i]->incomeConcept,
+						"retencion"=>$retencion,
+						"cuenta"=>"",
+						"entidad"=>$this->nit != "" && $this->nit !="0" ? $this->nit : $det['documento'],
+						"tercero"=>$det['documento'],
+					];
+				}
+			}
+			return $arrData;
 		}
 	}
 ?>

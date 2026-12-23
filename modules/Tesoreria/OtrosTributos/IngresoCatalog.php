@@ -166,14 +166,6 @@ final class IngresoCatalog
     }
 
     /**
-     * @return list<array{code: string, name: string}>
-     */
-    public function sources(string $search): array
-    {
-        return $this->shared->sources($search);
-    }
-
-    /**
      * @return array{code: string, name: string}|null
      */
     public function source(string $code): ?array

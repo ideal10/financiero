@@ -6,6 +6,10 @@ class PagoTercerosModel extends Mysql
     private $comprobante;
     private $cuenta;
 
+    private ?\Modules\Tesoreria\RetencionPago\RetencionContable $contable = null;
+    /** @var array<string, \Modules\Tesoreria\RetencionPago\RetencionDefinicion|null> las leídas, por id */
+    private array $retenciones = [];
+
     public function __construct()
     {
         parent::__construct();
@@ -508,19 +512,16 @@ class PagoTercerosModel extends Mysql
             WHERE T1.codigo = T2.codigo AND T1.id = '$retencion'";
         $codigo = $this->select($sqlConceptoCodigo)['codigo'];
 
-        $sqlConcepto = "SELECT * FROM conceptoscontables_det 
-            WHERE codigo='$codigo'
-            AND tipo = 'RI'
-            AND modulo=4 
-            AND cc = '01' 
-            ORDER BY fechainicial DESC";
-
-        $arrConcepto = $this->select($sqlConcepto);
-
-        $d["cc"] = $arrConcepto["cc"];
+        $d["cc"] = "01";
         $d['consecutivo'] = 0;
         $d['valor'] = $this->select($sql)['valor'];
-        $d['cuenta'] = $arrConcepto['cuenta'];
+        $d['cuenta'] = \Modules\Tesoreria\RetencionPago\CuentasConcepto::forMysqli(\App\Database::mysqli())->find(
+            \Modules\Tesoreria\RetencionPago\CuentasConcepto::INCOME,
+            (string) $codigo,
+            "01",
+            (string) $fechaFinal,
+            debit: false
+        );
         return $d;
     }
 
@@ -536,54 +537,16 @@ class PagoTercerosModel extends Mysql
             tp.id_pago,
             tr.valor,
             tp.tercero,
-            tp.cc
+            tp.cc,
+            tp.fecha
             FROM tesopagotercerosvigant_retenciones AS tr
             LEFT JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
             WHERE  tp.estado='S' AND tp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             AND tr.id_retencion='$d[id]' ORDER BY tp.id_pago";
 
         $request = $this->select_all($sql);
-        $condicion = $d['tipo'] == "C" ? "AND destino='$d[destino]' AND conceptoingreso!= '-1'" : "";
-
         foreach ($request as $req) {
-            $sql = "SELECT * FROM tesoretenciones_det 
-                WHERE codigo='$d[codigo]' $condicion 
-                ORDER BY porcentaje DESC";
-
-            $retenciones = $this->select_all($sql);
-            foreach ($retenciones as $ret) {
-                if ($ret['tipo'] == 'C' && $ret['destino'] != $d['destino']) {
-                    continue;
-                }
-
-                $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$ret[conceptoingreso]'
-                    AND modulo='$ret[modulo]' 
-                    AND tipo='RI' 
-                    AND cc LIKE '$req[cc]' 
-                    ORDER BY fechainicial DESC";
-
-                $arrConcepto = $this->select($sql);
-                if (!empty($arrConcepto['cuenta'])) {
-                    $porcentaje = $ret['porcentaje'];
-                    $valor = $ret['valor'];
-
-                    if ($d['tipo'] == "C") {
-                        if ($porcentaje <= 100) {
-                            $valor = $req['valor'] * ($porcentaje / 100);
-                        }
-                    }
-
-                    $d["cc"] = $req["cc"];
-                    $d['consecutivo'] = $req['id_retencion'];
-                    $d['cuenta'] = $arrConcepto['cuenta'];
-                    $d['valor'] = $valor;
-
-                    if ($valor > 0) {
-                        array_push($arrData, $d);
-                    }
-                }
-            }
+            array_push($arrData, ...$this->repartirRetencion($d, $req, (string) $req['id_retencion'], [["value" => floatval($req['valor']), "cost_center" => (string) $req['cc']]]));
         }
 
         return $arrData;
@@ -601,7 +564,9 @@ class PagoTercerosModel extends Mysql
                 tr.valor,
                 tp.base,
                 tp.iva,
-                tp.id_orden
+                tp.id_orden,
+                tp.id_orden as id_documento,
+                tp.fecha
                 FROM tesoordenpago as tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
                 WHERE tp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND tr.id_retencion='$d[id]'
@@ -611,7 +576,9 @@ class PagoTercerosModel extends Mysql
                 tr.valor,
                 tp.base,
                 tp.iva,
-                te.id_egreso as id_orden
+                tp.id_orden,
+                te.id_egreso as id_documento,
+                te.fecha
                 FROM tesoordenpago AS tp
                 INNER JOIN tesoegresos te ON tp.id_orden = te.id_orden
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
@@ -624,61 +591,42 @@ class PagoTercerosModel extends Mysql
 
         $request = $this->select_all($sql);
         foreach ($request as $req) {
-            $sql = "SELECT valor, cc FROM tesoordenpago_det WHERE id_orden='$req[id_orden]'";
-            $orden = $this->select_all($sql);
-            $total = 0;
-
-            foreach ($orden as $ord) {
-                $total += $ord['valor'];
-            }
-
-            foreach ($orden as $ord) {
-                if ($parametros == 1) {
-                    $condicion = $d['tipo'] == "C" ? "AND destino='$d[destino]' AND conceptoingreso!= '-1'" : "";
-                    $sql = "SELECT * FROM tesoretenciones_det WHERE codigo='$d[codigo]' $condicion ORDER BY porcentaje DESC";
-                } else {
-                    $condicion = $d['tipo'] == "C" ? "AND det.destino='$d[destino]'" : "";
-                    $sql = "SELECT * FROM tesoretenciones cab 
-                    INNER JOIN tesoretenciones_det det ON det.codigo = cab.codigo  
-                    WHERE det.codigo='$d[codigo]' $condicion ORDER BY det.porcentaje DESC";
-                }
-
-
-                $retPorcentaje = $ord['valor'] / $total;
-                $retenciones = $this->select_all($sql);
-
-                foreach ($retenciones as $ret) {
-                    if ($parametros != 1 && $ret['tipo'] == 'C' && $ret['destino'] != $d['destino']) {
-                        continue;
-                    }
-
-                    $sql = "SELECT * FROM conceptoscontables_det 
-                        WHERE codigo='$ret[conceptoingreso]'
-                        AND modulo='$ret[modulo]' 
-                        AND tipo='RI' 
-                        AND cc LIKE '$ord[cc]' 
-                        ORDER BY fechainicial DESC";
-
-                    $arrConcepto = $this->select($sql);
-                    if (!empty($arrConcepto['cuenta'])) {
-                        $porcentaje = $ret['porcentaje'];
-                        $valor = $req['valor'];
-                        $valor = ($valor * ($porcentaje / 100)) * $retPorcentaje;
-
-                        $d["cc"] = $ord["cc"];
-                        $d['consecutivo'] = $req['id_orden'];
-                        $d['cuenta'] = $arrConcepto['cuenta'];
-                        $d['valor'] = $valor;
-
-                        if ($valor > 0) {
-                            array_push($arrData, $d);
-                        }
-                    }
-                }
-            }
+            $orden = $this->select_all("SELECT valor, cc FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = '201' ORDER BY id_det", [$req['id_orden']]);
+            $rubros = array_map(fn($ord) => ["value" => floatval($ord['valor']), "cost_center" => (string) $ord['cc']], $orden);
+            array_push($arrData, ...$this->repartirRetencion($d, $req, (string) $req['id_documento'], $rubros));
         }
 
         return $arrData;
+    }
+
+    /**
+     * Lo que se debe al tercero por una retención aplicada, en las mismas
+     * cuentas y valores en que la causó la orden de pago
+     * (Modules\Tesoreria\RetencionPago\RetencionContable). De una compuesta,
+     * solo las líneas del destino que se paga.
+     */
+    private function repartirRetencion(array $d, array $req, string $documento, array $rubros): array
+    {
+        $con = \App\Database::mysqli();
+        $this->contable ??= \Modules\Tesoreria\RetencionPago\RetencionContable::forMysqli($con);
+        $this->retenciones[$d['id']] ??= \Modules\Tesoreria\RetencionPago\RetencionDefiniciones::forMysqli($con)->byId((string) $d['id']);
+        if ($this->retenciones[$d['id']] === null) {
+            return [];
+        }
+        $partes = $this->contable->incomeShares(
+            $this->retenciones[$d['id']],
+            floatval($req['valor']),
+            $rubros,
+            substr((string) $req['fecha'], 0, 10),
+            $d['tipo'] == "C" ? (string) $d['destino'] : null
+        );
+
+        return array_map(fn($parte) => array_merge($d, [
+            "cc" => $parte["cost_center"],
+            "consecutivo" => $documento,
+            "cuenta" => $parte["account"],
+            "valor" => $parte["value"]
+        ]), $partes);
     }
 
     public function selectRecaudosTransferencias($data){

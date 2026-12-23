@@ -467,7 +467,7 @@ class ObligacionesController extends Controller
                     $this->model->commit();
                     $arrResponse = ["status" => true,"msg" => "Datos guardados.","id" => $id];
                 }
-            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite|\Modules\Tesoreria\RetencionPago\InvalidRetencionPago $e) {
                 $this->model->rollback();
                 $arrResponse = ["status" => false,"msg" => "No se guardó la obligación: ".$e->getMessage()];
             } catch (\Throwable $th) {

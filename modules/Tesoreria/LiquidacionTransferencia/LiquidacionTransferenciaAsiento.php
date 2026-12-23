@@ -7,8 +7,9 @@ namespace Modules\Tesoreria\LiquidacionTransferencia;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 
 /**
- * The lines of the type 28 voucher ("Liquidación recaudo transferencia") of
- * one income line of a settlement, as LiquidacionesModel::insertLiquidacionDet()
+ * The lines of the voucher of one income line of a settlement: type 28
+ * ("Liquidación recaudo transferencia") and type 26 ("Liquidación de ingresos
+ * internos", Modules\Tesoreria\IngresosInternos), as LiquidacionesModel::insertLiquidacionDet()
  * wrote them: for each accounting line of the income that is gravado, one
  * voucher line for each account of its concept (the debit row, then the credit
  * row), on the debit or the credit side by the concept, with the line's value

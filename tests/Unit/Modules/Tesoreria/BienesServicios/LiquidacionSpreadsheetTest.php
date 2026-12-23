@@ -29,10 +29,13 @@ final class LiquidacionSpreadsheetTest extends TestCase
         $this->assertSame('A6:K8', $sheet->getAutoFilter()->getRange());
     }
 
-    public function test_the_code_or_the_concept_replace_the_period_in_the_heading(): void
+    public function test_the_number_the_receipt_and_the_text_replace_the_period_in_the_heading(): void
     {
-        $this->assertSame('Código: 12', (new LiquidacionSpreadsheet(new Issuer('M', '1'), new LiquidacionSearch('12'), [], ''))->filterLabel());
-        $this->assertSame('Concepto: NUBE', (new LiquidacionSpreadsheet(new Issuer('M', '1'), new LiquidacionSearch('', 'NUBE'), [], ''))->filterLabel());
+        $label = fn (array $input): string => LiquidacionSearch::fromInput($input + ['fecha_inicial' => '2026-01-01'])->allPages()->label();
+
+        $this->assertSame('Liquidación: 12', $label(['numero' => '12', 'texto' => 'NUBE']));
+        $this->assertSame('Buscar: NUBE   ·   Estado: Recaudada', $label(['texto' => 'NUBE', 'estado' => 'P']));
+        $this->assertSame('Recaudo: 5   ·   Total: 1,690.00', $label(['recaudo' => '5', 'valor' => '1690']));
     }
 
     public function test_each_settlement_is_a_row_with_real_dates_and_amounts(): void
@@ -44,7 +47,7 @@ final class LiquidacionSpreadsheetTest extends TestCase
             $sheet->rangeToArray('A7:K7', null, false, true)[0],
         );
         $this->assertSame(
-            ['2', '05/03/2026', '900', 'ANA PEREZ', 'VENTA SOFTWARE', '1,500.00', '190.00', '1,690.00', '20.00', '5', 'Activa'],
+            ['2', '05/03/2026', '900', 'ANA PEREZ', 'VENTA SOFTWARE', '1,500.00', '190.00', '1,690.00', '20.00', '5', 'Recaudada'],
             $sheet->rangeToArray('A8:K8', null, false, true)[0],
         );
         $this->assertSame('64748B', $sheet->getStyle('A7')->getFont()->getColor()->getRGB());
@@ -75,8 +78,8 @@ final class LiquidacionSpreadsheetTest extends TestCase
     private function sheet(?LiquidacionSearch $search = null): Worksheet
     {
         $rows = [
-            ['number' => '3', 'third_party' => '800', 'third_party_name' => 'LUIS GOMEZ', 'date' => '2026-03-20', 'concept' => 'NUBE', 'value' => 10.0, 'vat' => 0.0, 'total' => 10.0, 'withholdings' => 0.0, 'receipt' => '0', 'status' => 'N'],
-            ['number' => '2', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'date' => '2026-03-05', 'concept' => 'VENTA SOFTWARE', 'value' => 1500.0, 'vat' => 190.0, 'total' => 1690.0, 'withholdings' => 20.0, 'receipt' => '5', 'status' => 'S'],
+            ['number' => '3', 'third_party' => '800', 'third_party_name' => 'LUIS GOMEZ', 'date' => '2026-03-20', 'concept' => 'NUBE', 'value' => 10.0, 'vat' => 0.0, 'total' => 10.0, 'withholdings' => 0.0, 'receipt' => '0', 'status' => 'N', 'status_label' => 'Anulada'],
+            ['number' => '2', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'date' => '2026-03-05', 'concept' => 'VENTA SOFTWARE', 'value' => 1500.0, 'vat' => 190.0, 'total' => 1690.0, 'withholdings' => 20.0, 'receipt' => '5', 'status' => 'S', 'status_label' => 'Recaudada'],
         ];
 
         return (new LiquidacionSpreadsheet(

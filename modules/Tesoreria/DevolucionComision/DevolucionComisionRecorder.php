@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\DevolucionComision;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
 use App\Query;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
@@ -35,6 +36,10 @@ use Throwable;
  * bank's accounting account are read here instead of trusting the form,
  * and the refund, its voucher and its audit are saved in one transaction
  * (the legacy refund and voucher went through two connections).
+ *
+ * Al guardar se bloquea la obligación, para que dos personas no la devuelvan
+ * a la vez, y se rechaza una sin cuenta contable débito: su comprobante
+ * quedaba con la cuenta del crédito vacía.
  */
 final class DevolucionComisionRecorder
 {
@@ -45,6 +50,8 @@ final class DevolucionComisionRecorder
     public const string NOT_AVAILABLE = 'La obligación no existe o ya tiene una devolución activa.';
 
     public const string BANK_NOT_FOUND = 'La cuenta bancaria no existe o no está activa.';
+
+    public const string NO_ACCOUNT = 'La obligación no tiene cuenta contable débito: no se puede contabilizar su devolución.';
 
     public function __construct(
         private readonly mysqli $connection,
@@ -72,8 +79,14 @@ final class DevolucionComisionRecorder
             throw new InvalidDevolucionComision(self::BANK_NOT_FOUND);
         }
 
+        [$creditAccount, $costCenter] = $this->obligationAccount($obligation->number);
+        if (trim($creditAccount) === '') {
+            throw new InvalidDevolucionComision(self::NO_ACCOUNT);
+        }
+
         $this->connection->begin_transaction();
         try {
+            $this->lockObligation($obligation->number);
             Query::execute(
                 $this->connection,
                 "INSERT INTO teso_devolucion_comision (fecha, cod_obligacion, valor_obligacion, valor_devolucion, cuenta_bancaria, cuenta_contable, detalle, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'S')",
@@ -81,7 +94,6 @@ final class DevolucionComisionRecorder
             );
             $number = (int) $this->connection->insert_id;
 
-            [$creditAccount, $costCenter] = $this->obligationAccount($obligation->number);
             (new ComprobanteStore($this->connection))->create(
                 self::VOUCHER_TYPE,
                 $number,
@@ -95,7 +107,19 @@ final class DevolucionComisionRecorder
                 $guard,
             );
 
-            (new AuditoriaDevolucionLog($this->connection))->record($audit, AuditAction::Create, $number);
+            (new AuditoriaDevolucionLog($this->connection))->record($audit, AuditAction::Create, $number, new AuditDetail([
+                'Devolución' => (string) $number,
+                'Fecha' => $refund->date,
+                'Obligación' => $obligation->number,
+                'Beneficiario' => trim($obligation->thirdParty.' - '.$obligation->thirdPartyName, ' -'),
+                'Valor obligación' => AuditDetail::amount($obligation->value),
+                'Valor devolución' => AuditDetail::amount($refund->value),
+                'Cuenta bancaria' => trim($bank->number.' - '.$bank->bank, ' -'),
+                'Detalle' => $refund->detail,
+            ], ['Cuenta', 'Centro de costo', 'Débito', 'Crédito'], [
+                [$bank->account, $costCenter, AuditDetail::amount($refund->value), AuditDetail::amount(0.0)],
+                [$creditAccount, $costCenter, AuditDetail::amount(0.0), AuditDetail::amount($refund->value)],
+            ]));
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();
@@ -104,6 +128,17 @@ final class DevolucionComisionRecorder
         }
 
         return $number;
+    }
+
+    /**
+     * @throws InvalidDevolucionComision si otra persona devolvió la obligación entre la consulta y el guardado
+     */
+    private function lockObligation(string $obligation): void
+    {
+        Query::select($this->connection, "SELECT id_orden FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = '201' FOR UPDATE", [$obligation]);
+        if (Query::select($this->connection, "SELECT id FROM teso_devolucion_comision WHERE cod_obligacion = ? AND estado <> 'N' LIMIT 1 FOR UPDATE", [$obligation]) !== []) {
+            throw new InvalidDevolucionComision(self::NOT_AVAILABLE);
+        }
     }
 
     /**

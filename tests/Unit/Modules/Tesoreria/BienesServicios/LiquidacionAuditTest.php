@@ -23,7 +23,6 @@ final class LiquidacionAuditTest extends TestCase
             '01',
             'venta',
             '900',
-            true,
             [LiquidacionLine::calculate('01', 'Software', '02', '1.2.1', '1,190', '01', '03', '1', true, ['percentage' => '19', 'name' => 'IVA'])],
             [new RetencionLiquidacion('09', '09 - SERVICIOS 4%', '4', 40.0)],
         );
@@ -41,11 +40,11 @@ final class LiquidacionAuditTest extends TestCase
 
     public function test_the_annulment_names_the_settlement_it_annulled(): void
     {
-        $entry = LiquidacionAudit::annulled($this->context(), '3', ['date' => '2026-03-20', 'third_party' => '900 - ANA PEREZ', 'concept' => 'VENTA', 'total' => '1500']);
+        $entry = LiquidacionAudit::annulled($this->context(), '3', ['date' => '2026-03-20', 'third_party' => '900 - ANA PEREZ', 'concept' => 'VENTA', 'total' => '1500'], true);
 
         $this->assertSame([AuditAction::Annul, '3'], [$entry->action, $entry->reference]);
         $this->assertSame(
-            ['Liquidación|3', 'Fecha|20/03/2026', 'Contribuyente|900 - ANA PEREZ', 'Concepto|VENTA', 'Valor|$1,500.00', 'Estado|Activa → Anulada'],
+            ['Liquidación|3', 'Fecha|20/03/2026', 'Contribuyente|900 - ANA PEREZ', 'Concepto|VENTA', 'Valor|$1,500.00', 'Estado|Activa → Anulada', 'Comprobante contable|41 - 3: Activo → Anulado'],
             json_decode($entry->detail->toJson(), true)['cabecera'],
         );
     }

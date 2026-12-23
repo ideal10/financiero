@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar\Identificacion;
 
+use App\Audit\AuditContext;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
@@ -20,7 +21,7 @@ use Tests\Unit\Modules\Tesoreria\RecaudoPorClasificar\CollectionTables;
 /**
  * The annulment does what the Anular button of teso-buscaidentificar.php
  * did: the voucher and every row of the identification, and the collection
- * back to waiting, its lines untouched.
+ * back to waiting when it has no other, its lines untouched.
  */
 final class IdentificacionAnnulmentTest extends TestCase
 {
@@ -41,26 +42,39 @@ final class IdentificacionAnnulmentTest extends TestCase
         $this->assertSame([['I']], $this->rows($con, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = 7'));
     }
 
-    public function test_every_row_of_the_collection_goes_back_to_waiting_whatever_it_was(): void
+    public function test_only_the_identified_row_of_the_collection_goes_back_to_waiting(): void
     {
         $con = $this->database();
         $this->savedCollection($con, 6, '2026-02-01', 'N', values: ['5'], movement: '401');
 
         $this->annul($con, '1');
 
-        // The legacy update had no condition on the status: the reversal row and an annulled one are waiting again.
-        $this->assertSame([['S', '201'], ['S', '401']], $this->rows($con, 'SELECT estado, tipo_mov FROM tesosinidentificar WHERE id_recaudo = 6 ORDER BY tipo_mov'));
-        $this->assertSame([['S', '201'], ['N', '401']], $this->rows($con, 'SELECT estado, tipo_mov FROM tesosinidentificar_det WHERE id_recaudo = 6 ORDER BY tipo_mov'));
+        // Antes también "revivía" la fila anulada o reversada.
+        $this->assertSame([['S', '201'], ['N', '401']], $this->rows($con, 'SELECT estado, tipo_mov FROM tesosinidentificar WHERE id_recaudo = 6 ORDER BY tipo_mov'));
     }
 
-    public function test_it_leaves_no_audit_record(): void
+    public function test_a_collection_with_another_active_identification_stays_identified(): void
     {
         $con = $this->database();
-        $con->query('CREATE TABLE auditoria (id BIGINT AUTO_INCREMENT PRIMARY KEY)');
+        $this->savedIdentification($con, 5, 6, '2026-04-02');
 
         $this->annul($con, '1');
+        $this->assertSame([['I']], $this->rows($con, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = 6'));
 
-        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM auditoria'));
+        $this->annul($con, '5');
+        $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = 6'));
+    }
+
+    public function test_the_audit_tells_what_was_annulled(): void
+    {
+        $con = $this->database();
+
+        (new IdentificacionAnnulment($con))->annul('1', WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'), new AuditContext(4, 77, 3, '10.0.0.1', '2026-04-02 08:00:00'));
+
+        [$row] = $this->rows($con, 'SELECT accion, consecutivo, detalle FROM auditoria');
+        $this->assertSame(['anular', '1'], [$row[0], $row[1]]);
+        $this->assertStringContainsString('Activo → Anulado', $row[2]);
+        $this->assertStringContainsString('Identificado → Por clasificar', $row[2]);
     }
 
     public function test_an_identification_without_an_active_voucher_is_annulled_all_the_same(): void

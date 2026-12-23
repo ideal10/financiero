@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\IngresosInternos;
 
 use App\Pdf\Issuer;
+use Modules\Tesoreria\IngresosInternos\Liquidacion;
 use Modules\Tesoreria\IngresosInternos\LiquidacionDetail;
+use Modules\Tesoreria\IngresosInternos\LiquidacionLine;
 use Modules\Tesoreria\IngresosInternos\LiquidacionPdf;
 use PHPUnit\Framework\TestCase;
 
@@ -30,23 +32,26 @@ final class LiquidacionPdfTest extends TestCase
         $this->assertGreaterThan(1, $pdf->getNumPages());
     }
 
-    public function test_the_row_maps_the_legacy_columns(): void
+    public function test_a_stored_settlement_maps_to_what_the_pdf_prints(): void
     {
-        $settlement = LiquidacionDetail::fromRow($this->row());
+        $settlement = $this->stored('1');
 
-        $this->assertSame('5556', $settlement->number);
-        $this->assertSame('11/11/2026', $settlement->date);
-        $this->assertSame('2026', $settlement->fiscalYear);
-        $this->assertSame('ANA PEREZ', $settlement->thirdPartyName);
-        $this->assertSame(53000.0, $settlement->total);
+        $this->assertSame(['5556', '11/11/2026', '2026', 'ANA PEREZ', 'CSF', 53000.0], [$settlement->number, $settlement->date, $settlement->fiscalYear, $settlement->thirdPartyName, $settlement->paymentMethod, $settlement->total]);
         $this->assertSame([['code' => '01', 'name' => 'ARRIENDOS', 'value' => 53000.0]], $settlement->lines);
     }
 
     public function test_payment_method_one_is_csf_and_anything_else_ssf(): void
     {
-        $this->assertSame('CSF', LiquidacionDetail::fromRow($this->row())->paymentMethod);
-        $this->assertSame('SSF', LiquidacionDetail::fromRow(['medio_pago' => '2'] + $this->row())->paymentMethod);
-        $this->assertSame('SSF', LiquidacionDetail::fromRow(['medio_pago' => ''] + $this->row())->paymentMethod);
+        $this->assertSame('SSF', $this->stored('2')->paymentMethod);
+        $this->assertSame('SSF', $this->stored('')->paymentMethod);
+    }
+
+    private function stored(string $paymentMedium): LiquidacionDetail
+    {
+        return Liquidacion::fromRow([
+            'id_recaudo' => 5556.0, 'fecha' => '2026-11-11', 'vigencia' => '2026', 'estado' => 'S', 'concepto' => 'ARRIENDO',
+            'tercero' => '900', 'nombre' => 'ANA PEREZ', 'medio_pago' => $paymentMedium, 'total' => '53000', 'recaudo' => null,
+        ], [new LiquidacionLine('01', 'ARRIENDOS', '16', 'ADMINISTRACION CENTRAL', '1.2.3', 'RECURSOS PROPIOS', '53000')], [])->toPdfDetail();
     }
 
     private function pdf(int $lines): LiquidacionPdf
@@ -56,17 +61,5 @@ final class LiquidacionPdfTest extends TestCase
         ]));
 
         return new LiquidacionPdf(new Issuer('Municipio', '1'), $settlement, 'Liquidación de ingresos internos', null, 'jdoe', '10.0.0.1');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function row(): array
-    {
-        return [
-            'id_recaudo' => 5556.0, 'fecha' => '2026-11-11', 'vigencia' => '2026', 'estado' => 'S', 'concepto' => 'ARRIENDO',
-            'tercero' => '900', 'nombre_tercero' => 'ANA PEREZ', 'medio_pago' => '1', 'valortotal' => 53000.0,
-            'det' => [['codigo_ingreso' => '01', 'nombre_ingreso' => 'ARRIENDOS', 'valor' => 53000.0]],
-        ];
     }
 }

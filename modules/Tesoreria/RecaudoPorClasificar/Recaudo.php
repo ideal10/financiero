@@ -5,29 +5,34 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\RecaudoPorClasificar;
 
 /**
- * An unclassified collection to save, as the Recaudo por clasificar screen
- * (teso-sinidentificar.php, movement 201) posts it: consecutivo (the number
- * the screen showed), fecha (Y-m-d), cuenta_contable (the bank's accounting
- * account), cuenta (its number at the bank), tercero_banco (the holder's
- * NIT) and banco (its name, only checked), concepto, tercero, cc and valores
- * (a JSON list with the value of each line).
+ * Un recaudo por clasificar por guardar, al crear o al editar, como lo envía
+ * la pantalla: fecha (Y-m-d), cuenta (la contable del banco), concepto,
+ * tercero, cc y lineas (JSON: una lista de {ingreso, valor}).
  *
- * As on the legacy screen, nothing but the number, the date, the bank and
- * the values is checked: the concept and the taxpayer may be blank. Every
- * line takes the income the administrator set for unclassified collections
- * (`dominios` INGRESOS_IDENTIFICAR), as the screen's income field did.
+ * El número, el nombre de los ingresos y los datos del banco los pone el
+ * servidor. El concepto y el tercero pueden ir vacíos, como en la página
+ * vieja: al conocer el extracto no siempre se sabe quién consignó.
  */
 final readonly class Recaudo
 {
-    public const string MISSING_DATA = 'Falta informacion para Crear la Cuenta';
+    public const string MISSING_DATA = 'Elija una cuenta bancaria activa.';
 
-    public const string MISSING_LINE_DATA = 'Falta informacion para poder Agregar';
+    public const string INVALID_DATE = 'Escriba una fecha válida.';
+
+    public const string INVALID_VALUE = 'Cada ingreso debe tener un valor mayor que cero.';
+
+    public const string INCOME_NOT_ALLOWED = 'El ingreso no es el de los recaudos por clasificar.';
+
+    /** El tamaño de la columna: la base cortaba lo que sobrara, sin avisar. */
+    public const int CONCEPT_LENGTH = 200;
 
     /**
+     * @param  string  $bankAccount  la cuenta contable del banco
+     * @param  string  $bankAccountNumber  su número en el banco
+     * @param  string  $bankHolder  el NIT del titular
      * @param  list<RecaudoLine>  $lines
      */
     public function __construct(
-        public int $number,
         public string $date,
         public string $bankAccount,
         public string $bankAccountNumber,
@@ -40,51 +45,85 @@ final readonly class Recaudo
     }
 
     /**
-     * @param  array<string, mixed>  $input
-     * @param  array{code: string, name: string}|null  $income  the income of the lines, null when none is set up
+     * @param  array<array-key, mixed>  $input
+     * @param  list<array{code: string, name: string}>  $incomes  los que se pueden usar (ver RecaudoCatalog::incomes())
+     * @param  array{holder: string, account: string, number: string}|null  $bank  la cuenta elegida, o null si no está activa
      *
-     * @throws InvalidRecaudo when the number, the date, the bank or a value are missing, as the screen checked
+     * @throws InvalidRecaudo si falta la fecha o la cuenta, o un ingreso no sirve
      */
-    public static function fromInput(array $input, ?array $income): self
+    public static function fromInput(array $input, array $incomes, ?array $bank): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
-
-        $number = trim($text('consecutivo'));
-        $date = trim($text('fecha'));
-        if (preg_match('/^\d+$/', $number) !== 1 || (int) $number < 1 || ! self::isDate($date) || trim($text('banco')) === '') {
+        if ($bank === null) {
             throw new InvalidRecaudo(self::MISSING_DATA);
         }
 
-        $values = $input['valores'] ?? [];
-        $values = is_string($values) ? json_decode($values, true) : $values;
-        $lines = [];
-        foreach (is_array($values) ? $values : [] as $value) {
-            $value = is_scalar($value) ? trim((string) $value) : '';
-            if ($income === null || ! is_numeric($value) || (float) $value <= 0) {
-                throw new InvalidRecaudo(self::MISSING_LINE_DATA);
-            }
-            $lines[] = new RecaudoLine($income['code'], $income['name'], $value);
+        return self::draft($input, $incomes, $bank);
+    }
+
+    /**
+     * Lo que se lleva escrito, para la vista previa: la cuenta puede faltar.
+     *
+     * @param  array<array-key, mixed>  $input
+     * @param  list<array{code: string, name: string}>  $incomes
+     * @param  array{holder: string, account: string, number: string}|null  $bank
+     *
+     * @throws InvalidRecaudo si la fecha o un ingreso no sirve
+     */
+    public static function draft(array $input, array $incomes, ?array $bank): self
+    {
+        $text = static fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
+
+        $date = trim($text('fecha'));
+        if (! self::isDate($date)) {
+            throw new InvalidRecaudo(self::INVALID_DATE);
+        }
+        // El concepto se escribe en un cuadro de varios renglones; se guarda en uno.
+        $concept = (string) preg_replace('/[ \t]*[\r\n]+[ \t]*/', ' ', $text('concepto'));
+        if (mb_strlen($concept) > self::CONCEPT_LENGTH) {
+            throw new InvalidRecaudo('El concepto no puede pasar de '.self::CONCEPT_LENGTH.' caracteres.');
         }
 
         return new self(
-            (int) $number,
             $date,
-            $text('cuenta_contable'),
-            $text('cuenta'),
-            $text('tercero_banco'),
-            $text('concepto'),
-            $text('tercero'),
+            $bank['account'] ?? '',
+            $bank['number'] ?? '',
+            $bank['holder'] ?? '',
+            $concept,
+            trim($text('tercero')),
             $text('cc'),
-            $lines,
+            self::lines($text('lineas'), array_column($incomes, 'name', 'code')),
         );
     }
 
     /**
-     * The sum of the lines' values, which the header saves as its total.
+     * La suma de los valores digitados, que es el total de la cabecera.
      */
     public function total(): int|float
     {
-        return array_reduce($this->lines, fn (int|float $total, RecaudoLine $line): int|float => $total + $line->amount(), 0);
+        return array_reduce($this->lines, static fn (int|float $total, RecaudoLine $line): int|float => $total + $line->amount(), 0);
+    }
+
+    /**
+     * @param  array<array-key, string>  $names  código => nombre de los ingresos que se pueden usar
+     * @return list<RecaudoLine>
+     */
+    private static function lines(string $json, array $names): array
+    {
+        $rows = json_decode($json, true);
+        $lines = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $code = is_array($row) && is_scalar($row['ingreso'] ?? null) ? (string) $row['ingreso'] : '';
+            $value = is_array($row) && is_scalar($row['valor'] ?? null) ? trim((string) $row['valor']) : '';
+            if (! isset($names[$code])) {
+                throw new InvalidRecaudo(self::INCOME_NOT_ALLOWED);
+            }
+            if (! is_numeric($value) || (float) $value <= 0) {
+                throw new InvalidRecaudo(self::INVALID_VALUE);
+            }
+            $lines[] = new RecaudoLine($code, $names[$code], $value);
+        }
+
+        return $lines;
     }
 
     private static function isDate(string $date): bool

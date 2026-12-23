@@ -34,6 +34,7 @@ final class DevolucionComisionAnnulmentTest extends TestCase
         $this->assertSame([['0'], ['0']], $this->rows($con, 'SELECT estado FROM comprobante_det'));
         $this->assertSame([['Crear'], ['Anular']], $this->rows($con, 'SELECT accion FROM teso_auditoria ORDER BY id'));
         $this->assertSame([['crear'], ['anular']], $this->rows($con, 'SELECT accion FROM auditoria ORDER BY id'));
+        $this->assertStringContainsString('Activo → Anulado', $this->rows($con, 'SELECT detalle FROM auditoria ORDER BY id')[1][0]);
     }
 
     public function test_a_refund_without_an_active_voucher_is_still_annulled(): void

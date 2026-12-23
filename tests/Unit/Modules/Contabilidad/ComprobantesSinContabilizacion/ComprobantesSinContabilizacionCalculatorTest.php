@@ -266,5 +266,6 @@ final class ComprobantesSinContabilizacionCalculatorTest extends TestCase
         $pages = (new \ReflectionClassConstant(\Modules\Contabilidad\ComprobantesSinContabilizacion\ComprobantesSinContabilizacionCalculator::class, 'REFLECT_PAGES'))->getValue();
 
         $this->assertSame('contabilidad/herramientas/liquidacion-transferencia/ver', $pages['28']);
+        $this->assertSame('contabilidad/herramientas/liquidacion-ingresos-internos/ver', $pages['26']);
     }
 }

@@ -55,8 +55,8 @@ menú abre Crear, como antes.
 | `banco` = el tercero titular de la cuenta; `ncuentaban` = el número; `valortotal` = la suma de las fuentes; `detalleretencion` vacío | `guardar` |
 | Las líneas se guardan con estado 0 (la pantalla mandaba `'S'` a una columna numérica) | `guardar` |
 | Retenciones ofrecidas: activas, que se pagan a terceros (`terceros = 1`) y con una fila de `tesoretenciones_det` para el destino | `buscaretenciones` |
-| Las cuentas de una retención salen de su primera fila de `tesoretenciones_det` (por id), aunque la que la ofrece para el destino sea otra | `guardar` |
-| Cuenta de un concepto (RE o SR, módulo 4): la de fecha inicial **más antigua** estrictamente anterior a la fecha del recaudo | `guardar` |
+| Los conceptos de una retención son los de sus filas de `tesoretenciones_det` del destino del recaudo; si son varias, el descuento se reparte según sus porcentajes | corregido |
+| Cuenta de un concepto (RE o SR, módulo 4): la **vigente** en la fecha del recaudo, en su centro de costo | corregido |
 | Comprobante 46, por cada retención, con el detalle "Descuento . código - nombre", el contribuyente y el centro de costo: débito a la cuenta contable del banco, crédito a la cuenta RE (`conceptocausa`), débito a la cuenta SR (`conceptosgr`), crédito a la cuenta de la **última** fuente de recurso agregada | `guardar` (`RecaudoSgrAsiento`) |
 | Sin retenciones no hay comprobante | `guardar` |
 | Anular (solo activos): comprobante anulado y estado N en el recaudo y en sus retenciones | `buscar` |
@@ -114,8 +114,6 @@ prueba (`NuevoRecaudoSgrTest`, `RecaudoSgrCatalogTest`, `RecaudoSgrRecorderTest`
 `RecaudoSgrRepositoryTest`):
 
 - Los totales de un recaudo municipal se comparan sin decimales.
-- La cuenta de un concepto es la más antigua anterior a la fecha, no la vigente.
-- Las cuentas de la retención salen de su primera fila de detalle.
 - Se acredita la cuenta de la última fuente agregada, aunque haya varias.
 - El detalle del comprobante es "Descuento . código - nombre".
 - La fecha no puede ser anterior a la del último recaudo activo.
@@ -129,6 +127,9 @@ prueba (`NuevoRecaudoSgrTest`, `RecaudoSgrCatalogTest`, `RecaudoSgrRecorderTest`
 Errores corregidos a propósito, cada uno con su prueba:
 
 - El número se toma al guardar, con bloqueo (antes, al abrir la página).
+- La cuenta de un concepto es la vigente en la fecha y el centro de costo (antes
+  la más antigua de cualquier centro de costo), y los conceptos son los del
+  destino del recaudo (antes los de la primera fila de la retención).
 - Contribuyente, destino y al menos una fuente son obligatorios; los valores
   deben ser mayores a cero.
 - El servidor lee la cuenta bancaria, la cuenta de la fuente y las cuentas de

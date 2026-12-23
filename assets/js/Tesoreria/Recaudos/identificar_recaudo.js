@@ -1,322 +1,156 @@
 /**
- * Tesorería > Identificar recaudo por clasificar: crear (tipo_pagina 1), ver
- * (tipo_pagina 2) and buscar (tipo_pagina 3). The data comes from
- * app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php, which reads and
- * saves it through Modules\Tesoreria\RecaudoPorClasificar\Identificacion like
- * the legacy teso-identificar.php pages. The screen keeps the legacy rules on
- * purpose (see docs/es/tesoreria/identificar-recaudo.md): the lines, the taxpayer, the
- * cost center and the bank are those of the collection picked, and only the
- * date and the concept are typed.
+ * Tesorería > Identificar recaudo por clasificar: crear, buscar y ver. Los
+ * datos vienen de
+ * app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php
+ * (ver docs/es/tesoreria/identificar-recaudo.md). Buscar, Ver y Anular están
+ * en documento_comun.js; aquí queda el formulario de Crear, donde solo se
+ * digitan la fecha y el concepto: lo demás es del recaudo elegido.
  */
-import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
-const urlControlador = base_url + "/Tesoreria/Recaudos/IdentificarRecaudo";
-const urlBuscar = base_url + "/tesoreria/recaudos/identificar/buscar";
-const urlVer = base_url + "/tesoreria/recaudos/identificar/ver/";
-const urlRecaudo = base_url + "/tesoreria/recaudos/por-clasificar/ver/";
-const claveBusqueda = "identificarRecaudoBuscar";
+import { documentoComun, montar, ymd } from "../documento_comun.js";
 
-/** Y-m-d of a Date, in local time. */
-const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const hoy = new Date();
 
-/** Two decimals and comma thousands, as number_format() showed the amounts. */
-const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Los estados del recaudo por clasificar. */
+const estadosRecaudo = { S: "Por clasificar", I: "Identificado", N: "Anulado", R: "Reversado" };
 
-/** What each status of an identification is called and painted. */
-const estados = {
-    S: { texto: "Activo", clase: "badge-success" },
-    P: { texto: "Activo", clase: "badge-success" },
-    N: { texto: "Anulado", clase: "badge-danger" },
-    R: { texto: "Reversado", clase: "badge-warning" },
-};
-
-const app = {
+montar({
+    mixins: [documentoComun({
+        urlBase: base_url + "/tesoreria/recaudos/identificar/",
+        parametro: "ingreso",
+        articulo: "el ingreso identificado",
+        desde: ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
+        alAnular: "También se anula su comprobante contable, y el recaudo vuelve a quedar por clasificar.",
+        plural: "ingresos identificados",
+        filtros: { recaudo: "", cuenta: "" },
+        sinFechas: ["recaudo"],
+    })],
     data() {
-        const params = new URLSearchParams(window.location.search);
-        const filtros = params.has("fecha_inicial") ? params : new URLSearchParams(params.has("recibo") ? sessionStorage.getItem(claveBusqueda) ?? "" : "");
-        const hoy = new Date();
         return {
-            isLoading: false,
-            urlRecaudo,
-
-            // Crear
-            intConsecutivo: "",
+            urlRecaudo: base_url + "/tesoreria/recaudos/por-clasificar/ver/",
             strFecha: ymd(hoy),
             strVigencia: "",
             strConcepto: "",
             objRecaudo: null,
-            strLetras: "",
 
-            strModal: "",
+            isModal: false,
             strBuscarModal: "",
             arrModal: [],
-
-            // Buscar: the legacy screen opened blank; this one proposes the current month.
-            objBuscar: {
-                numero: filtros.get("numero") ?? "",
-                concepto: filtros.get("concepto") ?? "",
-                fecha_inicial: filtros.get("fecha_inicial") ?? ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
-                fecha_final: filtros.get("fecha_final") ?? ymd(hoy),
-            },
-            isBuscado: false,
-            objBuscado: null,
-            intResaltado: Number(params.get("recibo") ?? 0),
-            arrData: [],
-
-            // Ver
-            objIngreso: null,
-            objVecinos: { previous: null, next: null },
-            strNumero: "",
-            strError: "",
+            isBuscandoModal: false,
+            intEspera: null,
+            intPeticion: 0,
         };
     },
     computed: {
-        /** Crear only: a collection picked or a concept typed (the date is a default). */
+        /** La fecha viene puesta: no cuenta como cambio. */
         hayCambios() {
             return this.objRecaudo !== null || this.strConcepto.trim() !== "";
         },
-        arrLineas() {
-            return this.objRecaudo ? this.objRecaudo.lines : [];
+        isFechaAnterior() {
+            return this.objRecaudo !== null && this.strFecha !== "" && this.strFecha < this.objRecaudo.date;
         },
-        totalLineas() {
-            return this.arrLineas.reduce((total, linea) => total + Number(linea.value), 0);
+        isActivo() {
+            return ["S", "P"].includes(this.objDocumento?.status);
         },
-    },
-    mounted() {
-        const pageType = Number(this.$refs.pageType.value);
-        if (pageType === 1) {
-            protegerSalida(() => this.hayCambios);
-            this.getDatosIniciales();
-        } else if (pageType === 2) {
-            this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3) {
-            this.getBuscar();
-        }
+        /** Un ingreso activo cuyo comprobante no está activo o no cuadra. */
+        isContabilidadMal() {
+            return this.isActivo && !this.arrRecorrido[2].listo;
+        },
+        /** Ver: del recaudo por clasificar a su comprobante contable. */
+        arrRecorrido() {
+            const documento = this.objDocumento;
+            const debito = this.$formatNumber(documento.debit_total);
+            const credito = this.$formatNumber(documento.credit_total);
+            const hayComprobante = documento.accounting_entries.length > 0;
+            const isCuadrado = hayComprobante && debito === credito;
+            const isVigente = documento.voucher_status === "1";
+            const contable = !hayComprobante ? "Sin comprobante" : !isVigente ? "Anulado" : isCuadrado ? "Activo y cuadrado" : "Descuadrado";
+            return [
+                {
+                    titulo: "Recaudo por clasificar " + documento.collection,
+                    detalle: documento.collection_date ? "Entró al banco el " + this.fechaCorta(documento.collection_date) : "El recaudo ya no existe",
+                    estado: estadosRecaudo[documento.collection_status] ?? "No disponible",
+                    listo: this.isActivo && documento.collection_status === "I",
+                    url: documento.collection_date ? this.urlRecaudo + documento.collection : "",
+                },
+                {
+                    titulo: "Ingreso identificado " + documento.number,
+                    detalle: "Se identificó el " + this.fechaCorta(documento.date),
+                    estado: documento.status_label,
+                    listo: this.isActivo,
+                },
+                {
+                    titulo: "Comprobante contable 35-" + documento.number,
+                    detalle: hayComprobante ? `Débitos $${debito} · Créditos $${credito}` : "No tiene líneas contables",
+                    estado: contable,
+                    listo: this.isActivo && isCuadrado && isVigente,
+                },
+            ];
+        },
+        /** Lo que hace falta para guardar; IdentificacionRecorder lo revisa otra vez. */
+        requisitos() {
+            const lista = [
+                { nombre: "Recaudo por clasificar", listo: this.objRecaudo !== null },
+                { nombre: "Fecha", listo: this.strFecha !== "" },
+                { nombre: "Concepto", listo: this.strConcepto.trim() !== "" },
+            ];
+            if (this.objRecaudo) {
+                lista.push({ nombre: "Fecha igual o posterior a la del recaudo", listo: !this.isFechaAnterior });
+                lista.push({ nombre: "Cuenta bancaria activa y con titular", listo: this.objRecaudo.has_bank });
+            }
+            return lista;
+        },
     },
     methods: {
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlControlador + "/" + metodo, { method: "POST", body: formData });
-                return await response.json();
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
-
-        alerta(texto, icono = "error") {
-            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "", text: texto, confirmButtonText: "Continuar", timer: 2500 });
-        },
-
-        estado(estado) {
-            return estados[estado] ?? { texto: estado, clase: "badge-warning" };
-        },
-
-        // ---------- Crear ----------
-
-        async getDatosIniciales() {
-            this.isLoading = true;
-            const objData = await this.post("getDatosIniciales");
-            this.isLoading = false;
+        async iniciarCrear() {
+            const objData = await this.post("datos-iniciales");
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            // The number the voucher takes is computed again when saving.
-            this.intConsecutivo = objData.consecutivo;
             this.strVigencia = objData.vigencia;
         },
 
         abrirModal() {
-            this.strModal = "recaudos";
+            this.isModal = true;
             this.strBuscarModal = "";
             this.arrModal = [];
             this.buscarModal();
         },
 
-        async buscarModal() {
-            this.isLoading = true;
-            const objData = await this.post("getRecaudosPendientes", { buscar: this.strBuscarModal });
-            this.isLoading = false;
-            this.arrModal = objData.status ? objData.data : [];
+        buscarModalAlEscribir() {
+            clearTimeout(this.intEspera);
+            this.intEspera = setTimeout(() => this.buscarModal(), 300);
         },
 
-        /** Picking loads what the collection identifies; the typed date and concept stay as they were. */
+        async buscarModal() {
+            const peticion = ++this.intPeticion;
+            this.isBuscandoModal = true;
+            const objData = await this.post("recaudos", { buscar: this.strBuscarModal });
+            // Una respuesta que llega tarde no reemplaza la de la última búsqueda.
+            if (peticion !== this.intPeticion) {
+                return;
+            }
+            this.isBuscandoModal = false;
+            this.arrModal = objData.status ? objData.data : [];
+            if (!objData.status) {
+                this.alerta(objData.msg);
+            }
+        },
+
+        /** Trae lo que identifica el recaudo; la fecha y el concepto digitados se quedan. */
         async elegirRecaudo(item) {
-            this.isLoading = true;
-            const objData = await this.post("getRecaudo", { recaudo: item.number });
-            this.isLoading = false;
+            const objData = await this.post("recaudo", { recaudo: item.number });
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
             this.objRecaudo = objData.recaudo;
             this.strLetras = objData.letras;
-            this.strModal = "";
+            this.isModal = false;
         },
 
-        async save() {
-            // The legacy screen asked for the concept, the date and the bank of the collection.
-            if (this.strConcepto.trim() === "" || this.strFecha === "" || this.objRecaudo === null || !this.objRecaudo.has_bank) {
-                this.alerta("Falta informacion para Crear la Cuenta");
-                return;
-            }
-            const result = await Swal.fire({
-                icon: "question",
-                title: "¿Esta Seguro de Guardar?",
-                showDenyButton: true,
-                confirmButtonText: "Guardar",
-                denyButtonText: "Cancelar",
-            });
-            if (!result.isConfirmed) {
-                if (result.isDenied) {
-                    this.alerta("No se guardo", "info");
-                }
-                return;
-            }
-
-            this.isLoading = true;
-            const objData = await this.post("guardar", {
-                recaudo: this.objRecaudo.number,
-                fecha: this.strFecha,
-                concepto: this.strConcepto,
-            });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            // As on the legacy screen, a saved identification opens in Ver.
-            await Swal.fire({ icon: "success", title: objData.msg, text: "Ingreso No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
-            permitirSalida();
-            window.location.href = urlVer + objData.consecutivo;
-        },
-
-        // ---------- Buscar ----------
-
-        async getBuscar() {
-            // The legacy screen asked for both dates or none.
-            if ((this.objBuscar.fecha_inicial === "") !== (this.objBuscar.fecha_final === "")) {
-                this.alerta("Falta digitar fecha");
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("getBuscar", this.objBuscar);
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            // Without any filter the legacy screen asked for one instead of listing.
-            this.isBuscado = Object.values(this.objBuscar).some((valor) => valor !== "");
-            this.objBuscado = { ...this.objBuscar };
-            this.arrData = objData.data;
-            const params = new URLSearchParams(this.objBuscar);
-            sessionStorage.setItem(claveBusqueda, params.toString());
-            if (this.intResaltado) {
-                params.set("recibo", this.intResaltado);
-            }
-            window.history.replaceState(null, "", urlBuscar + "?" + params.toString());
-        },
-
-        verIngreso(ingreso) {
-            window.location.href = urlVer + ingreso;
-        },
-
-        async anular(ingreso) {
-            const result = await Swal.fire({
-                icon: "question",
-                title: "¿Seguro que quiere anular el recaudo por identificar?",
-                showDenyButton: true,
-                confirmButtonText: "Anular",
-                denyButtonText: "Cancelar",
-            });
-            if (!result.isConfirmed) {
-                if (result.isDenied) {
-                    this.alerta("No se anulo el recaudo", "info");
-                }
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("anular", { ingreso: ingreso.number });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            // The list shows the new status, the search staying as it was.
-            await this.getBuscar();
-        },
-
-        /**
-         * The Excel recomputes the search on the server with the filters of
-         * the last Buscar, so it lists every identification found.
-         */
-        excel() {
-            if (!this.objBuscado) {
-                this.alerta("Realice una búsqueda primero.", "warning");
-                return;
-            }
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlControlador + "/excel";
-            Object.entries(this.objBuscado).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
-
-        // ---------- Ver ----------
-
-        async getDatos(ingreso) {
-            this.isLoading = true;
-            const objData = await this.post("getDatos", { ingreso });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.strError = objData.msg;
-                return;
-            }
-            this.objIngreso = objData.ingreso;
-            this.strLetras = objData.letras;
-            this.objVecinos = objData.vecinos;
-            this.strNumero = objData.ingreso.number;
-        },
-
-        /** Opens another identification: the arrows go to the one before or after, Enter to the number typed. */
-        irA(ingreso) {
-            const numero = String(ingreso ?? "").trim();
-            if (numero === "" || numero === String(this.objIngreso.number)) {
-                this.strNumero = this.objIngreso.number;
-                return;
-            }
-            window.location.href = urlVer + encodeURIComponent(numero);
-        },
-
-        pdf() {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlControlador + "/pdf";
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = "ingreso";
-            input.value = this.objIngreso.number;
-            form.appendChild(input);
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+        save() {
+            this.guardarDocumento({ recaudo: this.objRecaudo?.number ?? "", fecha: this.strFecha, concepto: this.strConcepto });
         },
     },
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.component("estado-formulario", EstadoFormulario);
-App.mount("#myapp");
+});

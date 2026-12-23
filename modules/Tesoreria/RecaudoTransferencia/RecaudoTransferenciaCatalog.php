@@ -8,10 +8,9 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * What the transfer collection screen reads to be filled in and to book the
- * collection, as HelperPaginacion::cuentasBancarias() and mediosDePago()
- * (the pickers), HelperVarios::getCuentaBanco() and getMedioPago() (the
- * account a stored collection was collected in) and getCentroCosto() did.
+ * Where a settlement can be collected, as HelperPaginacion::cuentasBancarias()
+ * and mediosDePago() (the pickers) and HelperVarios::getCuentaBanco() and
+ * getMedioPago() (the account a stored collection was collected in) did.
  *
  * Kept on purpose, each with a test: the bank accounts offered are the
  * active ones whose holder and accounting account exist, found by any part
@@ -20,20 +19,12 @@ use Illuminate\Database\Query\Builder;
  * their name, accounting account or `tercero`; a stored collection is read
  * back by its account number (`ncuentaban`) in `tesobancosctas`, or, for a
  * settlement without financing (SSF), by the medium whose `tercero` is that
- * number; and a budget section without a cost center books on '01'.
+ * number.
  */
 final class RecaudoTransferenciaCatalog
 {
-    public const string DEFAULT_COST_CENTER = '01';
-
-    private readonly IngresoPresupuestoQuery $incomes;
-
-    private readonly ConceptoCuentaQuery $concepts;
-
     public function __construct(private readonly Connection $db)
     {
-        $this->incomes = new IngresoPresupuestoQuery($db);
-        $this->concepts = new ConceptoCuentaQuery($db);
     }
 
     /**
@@ -104,38 +95,6 @@ final class RecaudoTransferenciaCatalog
         $row = $this->bankQuery()->where('b.ncuentaban', $number)->first();
 
         return $row === null ? null : CuentaRecaudo::fromBankRow($row);
-    }
-
-    /**
-     * The cost center of a budget section (getCentroCosto()): the first
-     * `centrocostos_seccionpresupuestal` row of it, '01' when it has none.
-     */
-    public function costCenterOf(string $section): string
-    {
-        $costCenter = $this->db->table('centrocostos_seccionpresupuestal')->where('id_sp', $section)->value('id_cc');
-
-        return $costCenter === null ? self::DEFAULT_COST_CENTER : (string) $costCenter;
-    }
-
-    /**
-     * The budget lines of an income (see IngresoPresupuestoQuery).
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function incomeLines(string $income): array
-    {
-        return $this->incomes->latestVigenciaLines($income);
-    }
-
-    /**
-     * The credit concept rows of an income's concept in force on a date (see
-     * ConceptoCuentaQuery), for a cost center.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function conceptAccounts(string $concept, string $costCenter, string $date): array
-    {
-        return $this->concepts->inForceOn($concept, 4, 'C', $costCenter, $date);
     }
 
     private function bankQuery(): Builder

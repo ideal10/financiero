@@ -1,291 +1,249 @@
 /**
- * Tesorería > Recursos > Retenciones Pagos: crear (tipo_pagina 1), ver (2),
- * buscar (3) and editar (4). The data comes from
- * app/Http/Controllers/Tesoreria/Recursos/RetencionesPagoController.php,
- * which reads and saves it through Modules\Tesoreria\RetencionPago (see
- * docs/es/tesoreria/retenciones-pago.md).
+ * Tesorería > Recursos > Retenciones Pagos: crear, buscar y editar las
+ * retenciones que se aplican en los pagos. Los datos vienen de
+ * app/Http/Controllers/Tesoreria/Recursos/RetencionesPagoController.php (ver
+ * docs/es/tesoreria/retenciones-pago.md). La ventana de búsqueda y la cuenta
+ * de la línea son las de Menú de ingresos (ingreso_comun.js).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { BUSCAR, CONSULTAR, CREAR, ingresoComun, vacio } from "../Ingresos/ingreso_comun.js";
+import { ConceptosContables } from "../conceptos_contables.js";
+import { listadoParametrizacion } from "../listado_parametrizacion.js";
 
 const urlBase = base_url + "/tesoreria/recursos/retenciones-pagos/";
 
-const vacio = () => ({ code: "", name: "" });
-const lineaNueva = () => ({ causacion: "", ingreso: "", sgr: "", porcentaje: 100, destino: "", cuenta: vacio(), clasificador: "", clasificadora: vacio(), fuente: vacio(), seccion: "" });
+const lineaNueva = (porcentaje = 100) => ({ causacion: "", ingreso: "", sgr: "", porcentaje, destino: "", cuenta: vacio(), clasificador: "", clasificadora: vacio(), fuente: vacio(), seccion: "" });
+
+const redondear = (valor) => Math.round(valor * 1e6) / 1e6;
+
+const escapar = (texto) => {
+    const div = document.createElement("div");
+    div.textContent = texto;
+    return div.innerHTML;
+};
 
 const app = {
+    mixins: [ingresoComun(urlBase), listadoParametrizacion(urlBase)],
     data() {
         return {
-            isLoading: false,
-
-            // Buscar: as the legacy screen, every withholding is listed and filtered as you type.
-            objBuscar: { texto: "", estado: "" },
-            arrData: [],
-            isBuscado: false,
-            isEscritura: false,
-
-            // Ver
-            objRetencion: null,
-            objVecinos: { previous: null, next: null },
-            strCodigoVer: "",
-            strError: "",
-
             // Crear y editar
-            isCargado: false,
-            strGuardado: "",
-            strCodigo: "",
-            strNombre: "",
-            strValor: 0,
-            isTerceros: false,
-            isIva: false,
-            isNomina: false,
+            isActivo: true,
+            strTipo: "",
+            isRegalias: false,
+            objAdvertencias: { errores: [], avisos: [] },
+            arrPorElegir: [],
             arrConceptos: [],
             arrSecciones: [],
-            objClasificadores: {},
+            objDestinos: { "": "Otros", N: "Nacional", D: "Departamental", M: "Municipal" },
+            objCabecera: { nombre: "", valor: 0, terceros: "", iva: "0", nomina: "0" },
             objLinea: lineaNueva(),
             arrLineas: [],
-            destinos: { "": "Otros", N: "Nacional", D: "Departamental", M: "Municipal" },
-
-            // Search window: cuenta, fuente or clasificadora.
-            strModal: "",
-            strBuscarModal: "",
-            arrModal: [],
         };
     },
     computed: {
-        /**
-         * Crear: the user entered something. Editar: the form differs from what
-         * was loaded. The line being typed is not counted, only the lines added.
-         */
-        hayCambios() {
-            if (!this.isCargado) {
-                return false;
-            }
-            if (this.strCodigo) {
-                return huella(this.valoresEditables()) !== this.strGuardado;
-            }
-            return this.strNombre.trim() !== "" || Number(this.strValor) !== 0 || this.isTerceros || this.isIva || this.isNomina || this.arrLineas.length > 0;
+        /** Cada línea lleva su fuente. */
+        isFuenteEnLista() {
+            return false;
         },
-        arrFiltrados() {
-            const texto = this.objBuscar.texto.trim().toLowerCase();
-            const estado = this.objBuscar.estado;
-            return this.arrData.filter((fila) => {
-                if ((estado === "S" && fila.status !== "S") || (estado === "N" && fila.status === "S")) {
-                    return false;
-                }
-                return texto === "" || fila.name.toLowerCase().includes(texto) || fila.code.toLowerCase().includes(texto);
-            });
+        /** Una propia afecta el presupuesto de ingresos: lleva causación, cuenta y fuente. */
+        isPropia() {
+            return this.objCabecera.terceros === "0";
+        },
+        isTerceros() {
+            return this.objCabecera.terceros === "1";
+        },
+        /** El concepto SGR es solo de las entidades de regalías, y una de terceros no lo lleva. */
+        usaSgr() {
+            return this.isRegalias && !this.isTerceros;
+        },
+        /** Lo que se ve del detalle: lo que lleva esta retención y lo que tenga guardado de más. */
+        objColumnas() {
+            const tiene = (valor) => this.arrLineas.some((linea) => valor(linea) !== "");
+            return {
+                causacion: !this.isTerceros || tiene((linea) => linea.causacion),
+                sgr: this.usaSgr || tiene((linea) => linea.sgr),
+                presupuesto: !this.isTerceros || tiene((linea) => linea.cuenta.code),
+            };
+        },
+        columnasAntesDelTotal() {
+            return 2 + Number(this.objColumnas.causacion) + Number(this.objColumnas.sgr) + (this.objColumnas.presupuesto ? 4 : 0);
+        },
+        /** Lo guardado que no corresponde y que el servidor quita al guardar. */
+        strSobra() {
+            const tiene = (valor) => this.arrLineas.some((linea) => valor(linea) !== "");
+            if (this.isTerceros && tiene((linea) => linea.causacion + linea.sgr + linea.cuenta.code)) {
+                return "Una retención de terceros solo lleva el concepto de ingreso: al guardar se quitan de los detalles la causación, el SGR y el rubro.";
+            }
+            return !this.usaSgr && tiene((linea) => linea.sgr) ? "El concepto SGR es solo de las entidades de regalías: al guardar se quita de los detalles." : "";
+        },
+        tiposConcepto() {
+            return ["RI", ...(this.isTerceros ? [] : ["RE"]), ...(this.usaSgr ? ["SR"] : [])];
+        },
+        /** Los que se están escogiendo, primero, y los de los detalles agregados. */
+        conceptosElegidos() {
+            return this.conceptosSinRepetir([this.objLinea, ...this.arrLineas].flatMap((linea) => [
+                ["RI", linea.ingreso],
+                ["RE", this.isTerceros ? "" : linea.causacion],
+                ["SR", this.usaSgr ? linea.sgr : ""],
+            ]));
+        },
+        porcentajeRestante() {
+            return redondear(100 - this.totalPorcentaje);
         },
         totalPorcentaje() {
-            return Math.round(this.arrLineas.reduce((suma, linea) => suma + Number(linea.porcentaje || 0), 0) * 1e6) / 1e6;
+            return redondear(this.arrLineas.reduce((total, linea) => total + Number(linea.porcentaje || 0), 0));
         },
-        tituloModal() {
-            if (this.strModal === "cuenta") {
-                return "Buscar cuentas presupuestales";
+        hayCambios() {
+            return this.isCargado && huella(this.valores()) !== this.strGuardado;
+        },
+        /** La línea que se está escribiendo y no se ha agregado. */
+        hayLineaPendiente() {
+            const linea = this.objLinea;
+            // Lo que quedó en un campo que ya no se ve no cuenta: no se podría borrar.
+            return [linea.ingreso, ...(this.isTerceros ? [] : [linea.causacion, this.usaSgr ? linea.sgr : "", linea.cuenta.code, linea.fuente.code])].some((valor) => valor !== "");
+        },
+        /** Lo que hace falta para guardar; RetencionPago y RetencionPagoValidator lo revisan otra vez. */
+        requisitos() {
+            const { nombre, valor, terceros } = this.objCabecera;
+            const lista = [
+                { nombre: "Nombre", listo: nombre.trim() !== "" },
+                { nombre: "Valor entre 0 y 100", listo: valor !== "" && Number(valor) >= 0 && Number(valor) <= 100 },
+                { nombre: "Propia o de terceros", listo: terceros !== "" },
+                { nombre: "Al menos un detalle", listo: this.arrLineas.length > 0 },
+            ];
+            if (this.arrLineas.length > 0) {
+                lista.push({ nombre: "Detalle que sume 100%", listo: this.totalPorcentaje === 100 });
+                lista.push({
+                    nombre: this.isPropia ? "Conceptos, cuenta y fuente en cada detalle" : "Concepto de ingreso en cada detalle",
+                    listo: this.arrLineas.every((linea) => this.faltaEnLinea(linea) === ""),
+                });
             }
-            if (this.strModal === "fuente") {
-                return "Buscar fuentes";
-            }
-            return "Buscar " + (this.objClasificadores[this.objLinea.clasificador] ?? "");
+            return lista;
         },
     },
     mounted() {
         protegerSalida(() => this.hayCambios);
-        const pageType = Number(this.$refs.pageType.value);
-        if (pageType === 1) {
-            this.getDatosIniciales().then(() => (this.isCargado = true));
-        } else if (pageType === 2) {
-            this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3) {
-            this.getBusqueda();
-        } else if (pageType === 4) {
-            this.cargarEdicion(this.$refs.strEditar.value);
+        const pagina = Number(this.$refs.pageType.value);
+        if (pagina === BUSCAR) {
+            this.iniciarBusqueda();
+        } else {
+            this.cargar(pagina === CREAR ? "" : this.$refs.strCodigo.value, pagina === CONSULTAR);
         }
     },
     methods: {
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
-                const objData = await response.json();
-                if (!response.ok && objData.status === undefined) {
-                    return { status: false, msg: objData.message ?? "Datos no válidos." };
-                }
-                return objData;
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
-
-        alerta(texto, icono = "error") {
-            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
-        },
-
-        async confirmar(titulo, texto = "") {
-            const result = await Swal.fire({ icon: "warning", title: titulo, text: texto, showCancelButton: true, confirmButtonText: "Sí", cancelButtonText: "No, cancelar" });
-            return result.isConfirmed;
-        },
-
-        enviarFormulario(metodo, datos) {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlBase + metodo;
-            Object.entries(datos).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
-
-        /** "code - name", the stored code when the catalog does not know it, nothing for an empty concept (-1). */
-        etiqueta(nombrado, guardado) {
-            if (nombrado.code !== "") {
-                return nombrado.code + " - " + nombrado.name;
-            }
-            return guardado === "-1" ? "" : guardado;
-        },
-
         // ---------- Buscar ----------
 
-        async getBusqueda() {
+        /** El servidor no activa una con error en su parametrización: primero se corrige. */
+        tieneError(fila) {
+            return fila.anomalies.some((anomalia) => anomalia.error);
+        },
+
+        async cambiarEstado(fila) {
+            if (this.isLoading) {
+                return;
+            }
+            const isActivar = !fila.active;
+            const efecto = isActivar ? "Se podrá usar otra vez en los procesos nuevos." : "No se podrá usar en procesos nuevos. Puede volver a activarla.";
+            if (!(await this.confirmar(isActivar ? "¿Activar esta retención?" : "¿Desactivar esta retención?", `${fila.code} - ${fila.name}. ${efecto}`))) {
+                return;
+            }
             this.isLoading = true;
-            const objData = await this.post("busqueda");
+            const objData = await this.post("estado", { codigo: fila.code, estado: isActivar ? "S" : "N" });
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.arrData = objData.data;
-            this.isEscritura = objData.puede_escribir;
-            this.isBuscado = true;
-        },
-
-        ver(codigo) {
-            window.location.href = urlBase + "ver/" + codigo;
-        },
-
-        editar(codigo) {
-            window.location.href = urlBase + "editar/" + codigo;
-        },
-
-        async cambiarEstado(fila, evento) {
-            const estado = fila.status === "S" ? "N" : "S";
-            if (!(await this.confirmar("¿Estás segur@ de cambiar el estado?", fila.code + " - " + fila.name))) {
-                evento.target.checked = fila.status === "S";
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("estado", { codigo: fila.code, estado });
-            this.isLoading = false;
-            if (!objData.status) {
-                evento.target.checked = fila.status === "S";
-                this.alerta(objData.msg);
-                return;
-            }
-            fila.status = estado;
-            Swal.fire({ icon: "success", title: "Estado actualizado", confirmButtonText: "Continuar", timer: 1500 });
-        },
-
-        /** The Excel recomputes the filters on the server. */
-        excel() {
-            this.enviarFormulario("excel", this.objBuscar);
-        },
-
-        // ---------- Ver ----------
-
-        async getDatos(codigo) {
-            this.isLoading = true;
-            const objData = await this.post("datos", { codigo });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.strError = objData.msg;
-                return;
-            }
-            this.objRetencion = objData.retencion;
-            this.objVecinos = objData.vecinos;
-            this.strCodigoVer = objData.retencion.code;
-        },
-
-        irA(codigo) {
-            const valor = String(codigo ?? "").trim();
-            if (valor === "" || valor === this.objRetencion.code) {
-                this.strCodigoVer = this.objRetencion.code;
-                return;
-            }
-            window.location.href = urlBase + "ver/" + encodeURIComponent(valor);
+            fila.active = isActivar;
+            this.quitarAnomaliaAusente();
+            Swal.fire({ icon: "success", title: isActivar ? "Retención activada" : "Retención desactivada", showConfirmButton: false, timer: 1500 });
         },
 
         pdf() {
-            this.enviarFormulario("pdf", { codigo: this.objRetencion.code });
+            this.enviarFormulario("pdf", { codigo: this.strCodigo });
         },
 
         // ---------- Crear y editar ----------
 
-        /** The values the user can change in the form, to compare with the loaded ones. */
-        valoresEditables() {
-            return {
-                nombre: this.strNombre,
-                valor: Number(this.strValor),
-                terceros: this.isTerceros,
-                iva: this.isIva,
-                nomina: this.isNomina,
-                lineas: this.arrLineas,
+        valores() {
+            return [this.objCabecera, this.objLinea, this.arrLineas];
+        },
+
+        async cargar(codigo, isConsulta) {
+            const objInicial = await this.post("datos-iniciales");
+            if (!objInicial.status) {
+                this.strError = objInicial.msg;
+                return;
+            }
+            this.arrConceptos = objInicial.conceptos;
+            this.objProgramacion = objInicial.programacion;
+            this.arrSecciones = objInicial.secciones;
+            this.objClasificadores = objInicial.clasificadores;
+            this.isRegalias = Boolean(objInicial.regalias);
+            if (codigo !== "") {
+                const objData = await this.post("datos", { codigo });
+                if (!objData.status) {
+                    this.strError = objData.msg;
+                    return;
+                }
+                this.mostrar(objData, isConsulta);
+            }
+            this.strGuardado = huella(this.valores());
+            this.isCargado = true;
+        },
+
+        /**
+         * Un código que los catálogos no conocen se ve en consulta. Al editar queda
+         * vacío, para volver a elegirlo, y se avisa cuál era.
+         */
+        mostrar({ retencion, vecinos, advertencias }, isConsulta) {
+            this.arrPorElegir = [];
+            const isDeTerceros = retencion.third_parties_defined && retencion.third_parties;
+            const seLlena = (campo) => campo === "concepto de ingreso" || (!isDeTerceros && (campo !== "concepto SGR" || this.isRegalias));
+            const elegido = (nombrado, guardado, campo, index) => {
+                const isDesconocido = nombrado.code === "" && !["", "-1"].includes(String(guardado ?? ""));
+                if (isDesconocido && !isConsulta && seLlena(campo)) {
+                    this.arrPorElegir.push(`${campo} ${guardado} (detalle ${index + 1})`);
+                }
+                if (nombrado.code !== "" || !isConsulta) {
+                    return { code: nombrado.code, name: nombrado.name };
+                }
+                return { code: guardado === "-1" ? "" : guardado, name: "" };
             };
-        },
-
-        async getDatosIniciales() {
-            this.isLoading = true;
-            const objData = await this.post("datos-iniciales");
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return false;
-            }
-            this.arrConceptos = objData.conceptos;
-            this.arrSecciones = objData.secciones;
-            this.objClasificadores = objData.clasificadores;
-            return true;
-        },
-
-        /** Editar loads the lines as the legacy screen did: a code the catalogs do not know comes empty. */
-        async cargarEdicion(codigo) {
-            if (!(await this.getDatosIniciales())) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("datos", { codigo });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.strError = objData.msg;
-                return;
-            }
-            const retencion = objData.retencion;
             this.strCodigo = retencion.code;
-            this.strNombre = retencion.name;
-            this.strValor = retencion.value;
-            this.isTerceros = retencion.third_parties;
-            this.isIva = retencion.vat;
-            this.isNomina = retencion.payroll;
-            this.arrLineas = retencion.lines.map((linea) => ({
-                causacion: linea.causation.code,
-                ingreso: linea.income.code,
-                sgr: linea.sgr.code,
+            this.strTipo = retencion.type_label;
+            this.isActivo = retencion.status === "S";
+            this.objVecinos = vecinos;
+            this.objAdvertencias = advertencias;
+            this.objCabecera = {
+                nombre: retencion.name,
+                valor: retencion.value,
+                terceros: retencion.third_parties_defined ? (retencion.third_parties ? "1" : "0") : "",
+                iva: retencion.vat ? "1" : "0",
+                nomina: retencion.payroll ? "1" : "0",
+            };
+            this.arrLineas = retencion.lines.map((linea, index) => ({
+                causacion: elegido(linea.causation, linea.stored.causation, "concepto de causación", index).code,
+                ingreso: elegido(linea.income, linea.stored.income, "concepto de ingreso", index).code,
+                sgr: elegido(linea.sgr, linea.stored.sgr, "concepto SGR", index).code,
                 porcentaje: linea.percentage,
                 destino: linea.destination,
-                cuenta: { ...linea.account },
+                cuenta: elegido(linea.account, linea.stored.account, "cuenta", index),
                 clasificador: linea.classifier,
-                clasificadora: { ...linea.classifier_account },
-                fuente: { ...linea.source },
-                seccion: linea.section.code,
+                clasificadora: elegido(linea.classifier_account, linea.stored.classifier_account, "cuenta clasificadora", index),
+                fuente: elegido(linea.source, linea.stored.source, "fuente", index),
+                seccion: elegido(linea.section, linea.stored.section, "sección", index).code,
             }));
-            this.strGuardado = huella(this.valoresEditables());
-            this.isCargado = true;
+            this.objLinea = this.otraLinea();
+        },
+
+        /** Propone el porcentaje que falta para 100. */
+        otraLinea() {
+            return lineaNueva(Math.max(0, redondear(100 - this.totalPorcentaje)));
+        },
+
+        siNo(valor) {
+            return { 1: "Sí", 0: "No" }[valor] ?? "Sin definir";
         },
 
         conceptosDe(tipo) {
@@ -293,8 +251,7 @@ const app = {
         },
 
         nombreConcepto(codigo, tipo) {
-            const concepto = this.arrConceptos.find((e) => e.type === tipo && e.code === codigo);
-            return concepto ? `${concepto.code} - ${concepto.type} - ${concepto.name}` : "";
+            return this.arrConceptos.find((concepto) => concepto.type === tipo && concepto.code === codigo)?.name ?? "";
         },
 
         nombreSeccion(codigo) {
@@ -302,143 +259,88 @@ const app = {
             return seccion ? `${seccion.code} - ${seccion.name}` : codigo;
         },
 
-        codigoNombre(item) {
-            return item.code === "" ? "" : `${item.code} - ${item.name}`;
+        /** El dato obligatorio que le falta a una línea, o ''. */
+        faltaEnLinea(linea) {
+            if (linea.ingreso === "") {
+                return "el concepto de ingreso";
+            }
+            if (!this.isPropia) {
+                return "";
+            }
+            if (linea.causacion === "") {
+                return "el concepto de causación";
+            }
+            if (linea.cuenta.code === "") {
+                return "la cuenta presupuestal";
+            }
+            if (linea.clasificador && linea.clasificadora.code === "") {
+                return "la cuenta de " + this.objClasificadores[linea.clasificador];
+            }
+            return linea.fuente.code === "" ? "la fuente" : "";
         },
 
-        async abrirModal(tipo) {
-            this.strModal = tipo;
-            this.strBuscarModal = "";
-            this.arrModal = [];
-            await this.buscarModal();
-        },
-
-        async buscarModal() {
-            const metodo = { cuenta: "cuentas", fuente: "fuentes", clasificadora: "clasificadoras" }[this.strModal];
-            this.isLoading = true;
-            const objData = await this.post(metodo, { buscar: this.strBuscarModal, clasificador: this.objLinea.clasificador });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
+        errorLinea(linea) {
+            const falta = this.faltaEnLinea(linea);
+            if (falta) {
+                return "Elija " + falta + ".";
             }
-            this.arrModal = objData.data;
-        },
-
-        async elegirModal(item) {
-            if (this.strModal === "cuenta") {
-                if (item.type === "A") {
-                    this.alerta("Seleccione una cuenta de detalle.", "warning");
-                    return;
-                }
-                await this.elegirCuenta(item.code);
-            } else {
-                this.objLinea[this.strModal] = { code: item.code, name: item.name };
-            }
-            this.strModal = "";
-        },
-
-        /** Picks the account and, when it has a classifier, asks for its classifier account. */
-        async elegirCuenta(codigo) {
-            this.isLoading = true;
-            const objData = await this.post("cuenta", { codigo });
-            this.isLoading = false;
-            this.objLinea.clasificadora = vacio();
-            if (!objData.status) {
-                this.objLinea.cuenta = vacio();
-                this.objLinea.clasificador = "";
-                this.alerta(objData.msg, "warning");
-                return;
-            }
-            this.objLinea.cuenta = { code: objData.cuenta.code, name: objData.cuenta.name };
-            this.objLinea.clasificador = objData.clasificador;
-        },
-
-        async buscarCodigo(tipo) {
-            const codigo = this.objLinea[tipo].code.trim();
-            if (codigo === "") {
-                this.objLinea[tipo] = vacio();
-                if (tipo === "cuenta") {
-                    this.objLinea.clasificador = "";
-                    this.objLinea.clasificadora = vacio();
-                }
-                return;
-            }
-            if (tipo === "cuenta") {
-                await this.elegirCuenta(codigo);
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post(tipo === "fuente" ? "fuentes" : "clasificadoras", { codigo, clasificador: this.objLinea.clasificador });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.objLinea[tipo] = vacio();
-                this.alerta(objData.msg, "warning");
-                return;
-            }
-            this.objLinea[tipo] = { ...(objData.fuente ?? objData.cuenta) };
-        },
-
-        /** The checks of the legacy Agregar button; a repeated line is refused whether or not the account has a classifier. */
-        agregar() {
-            const linea = this.objLinea;
             const porcentaje = Number(linea.porcentaje);
-            if (linea.porcentaje === "" || Number.isNaN(porcentaje) || porcentaje < 0 || porcentaje > 100) {
-                this.alerta("La división de la retención no puede ser mayor a 100 ni menor a 0.", "warning");
-                return;
+            if (linea.porcentaje === "" || !(porcentaje > 0) || porcentaje > 100) {
+                return "El porcentaje debe ser mayor que 0 y hasta 100.";
             }
-            if (this.totalPorcentaje + porcentaje > 100) {
-                this.alerta("La suma de porcentajes no debe ser mayor a 100", "warning");
-                return;
+            if (redondear(this.totalPorcentaje + porcentaje) > 100) {
+                return "La suma de porcentajes no debe ser mayor a 100.";
             }
-            if (!this.isTerceros) {
-                if (linea.causacion === "" || linea.ingreso === "") {
-                    this.alerta("Los conceptos contables de causación e ingresos son obligatorios.", "warning");
-                    return;
-                }
-                if (linea.cuenta.code === "" || linea.fuente.code === "" || (linea.clasificador && linea.clasificadora.code === "")) {
-                    this.alerta("Los campos con (*) son obligatorios.", "warning");
-                    return;
-                }
-            } else if (linea.ingreso === "") {
-                this.alerta("El concepto de ingreso es obligatorio.", "warning");
-                return;
-            }
-            const nueva = this.isTerceros
-                ? { ...linea, cuenta: vacio(), clasificador: "", clasificadora: vacio(), fuente: vacio(), seccion: "" }
-                : { ...linea, cuenta: { ...linea.cuenta }, clasificadora: { ...linea.clasificadora }, fuente: { ...linea.fuente } };
             const clave = (e) => [e.causacion, e.ingreso, e.sgr, e.cuenta.code, e.destino, e.clasificadora.code, e.fuente.code, e.seccion].join("|");
-            if (this.arrLineas.some((e) => clave(e) === clave(nueva))) {
-                this.alerta("Este detalle ya fue agregado, debe tener al menos un dato distinto.", "warning");
-                return;
-            }
-            nueva.porcentaje = porcentaje;
-            this.arrLineas.push(nueva);
+            return this.arrLineas.some((e) => clave(e) === clave(linea)) ? "Este detalle ya fue agregado, debe tener al menos un dato distinto." : "";
         },
 
-        /** Asks first and saves only on yes (the legacy screen saved before asking). */
+        agregar() {
+            const soloIngreso = { causacion: "", cuenta: vacio(), clasificador: "", clasificadora: vacio(), fuente: vacio(), seccion: "" };
+            const linea = { ...this.objLinea, ...(this.usaSgr ? {} : { sgr: "" }), ...(this.isPropia ? {} : soloIngreso) };
+            const error = this.errorLinea(linea);
+            if (error) {
+                this.alerta(error, "warning");
+                return;
+            }
+            this.arrLineas.push({ ...linea, porcentaje: Number(linea.porcentaje) });
+            this.objLinea = this.otraLinea();
+        },
+
+        /** Devuelve una línea al paso 3 para cambiarla y agregarla otra vez. */
+        corregir(index) {
+            if (this.objCabecera.terceros === "") {
+                this.alerta("Defina primero si la retención es propia o de terceros.", "warning");
+                return;
+            }
+            if (this.hayLineaPendiente) {
+                this.alerta("Hay un detalle sin agregar. Agréguelo o borre sus datos antes de corregir otro.", "warning");
+                return;
+            }
+            this.objLinea = this.arrLineas.splice(index, 1)[0];
+        },
+
         async save() {
-            if (this.strNombre.trim() === "" || this.strValor === "" || Number(this.strValor) < 0) {
-                this.alerta("Los campos con (*) son obligatorios.", "warning");
+            if (this.isLoading) {
                 return;
             }
-            if (!this.arrLineas.length) {
-                this.alerta("Debe agregar al menos un detalle.", "warning");
+            // Una línea escrita y sin agregar se perdería al guardar.
+            if (this.hayLineaPendiente) {
+                this.alerta("Hay un detalle sin agregar. Agréguelo o borre sus datos antes de guardar.", "warning");
                 return;
             }
-            if (!this.isTerceros && this.arrLineas.some((linea) => linea.cuenta.code === "")) {
-                this.alerta("El detalle debe tener cuentas presupuestales.", "warning");
+            if (!(await this.estaCompleto()) || !(await this.confirmar("¿Está seguro de guardar?"))) {
                 return;
             }
-            if (!(await this.confirmar("¿Estás segur@ de guardar?"))) {
-                return;
-            }
-            const datos = {
-                nombre: this.strNombre,
-                retencion: this.strValor,
-                terceros: this.isTerceros ? 1 : 0,
-                iva: this.isIva ? 1 : 0,
-                nomina: this.isNomina ? 1 : 0,
+            const cabecera = this.objCabecera;
+            this.isLoading = true;
+            const objData = await this.post(this.strCodigo ? "actualizar" : "guardar", {
+                codigo: this.strCodigo,
+                nombre: cabecera.nombre,
+                retencion: cabecera.valor,
+                terceros: cabecera.terceros,
+                iva: cabecera.iva,
+                nomina: cabecera.nomina,
                 detalles: JSON.stringify(this.arrLineas.map((linea) => ({
                     causacion: linea.causacion,
                     ingreso: linea.ingreso,
@@ -450,24 +352,30 @@ const app = {
                     fuente: linea.fuente.code,
                     seccion: linea.seccion,
                 }))),
-            };
-            if (this.strCodigo) {
-                datos.codigo = this.strCodigo;
-            }
-            this.isLoading = true;
-            const objData = await this.post(this.strCodigo ? "actualizar" : "guardar", datos);
+            });
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            const { errores, avisos } = objData.advertencias;
+            if (errores.length || avisos.length) {
+                await Swal.fire({
+                    icon: "warning",
+                    title: errores.length ? "Guardada, pero no se puede usar todavía" : "Guardada, con avisos",
+                    html: "<p>" + escapar(objData.msg) + "</p><ul class='text-start'>" + [...errores, ...avisos].map((texto) => "<li>" + escapar(texto) + "</li>").join("") + "</ul>",
+                    confirmButtonText: "Continuar",
+                });
+            } else {
+                await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            }
             permitirSalida();
-            window.location.href = urlBase + "ver/" + objData.codigo;
+            this.abrir(objData.codigo);
         },
     },
 };
 
 const App = Vue.createApp(app);
 App.component("estado-formulario", EstadoFormulario);
+App.component("conceptos-contables", ConceptosContables);
 App.mount("#myapp");

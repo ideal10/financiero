@@ -31,6 +31,17 @@ final class LiquidacionTransferenciaCatalogTest extends TestCase
         $this->assertFalse(array_column($this->catalog()->incomes(), 'usable', 'code')['13']);
     }
 
+    public function test_an_income_says_whether_its_parameters_ask_for_a_voucher(): void
+    {
+        $con = $this->liquidationDatabase();
+        $con->query("UPDATE tesoingresos SET gravado = '' WHERE codigo = '15'");
+
+        $accounted = array_column($this->catalog()->incomes(), 'accounted', 'code');
+
+        // 13 has gravado S, 14 has N and 15 was left blank: the voucher skips both.
+        $this->assertSame([true, false, false], [$accounted['13'], $accounted['14'], $accounted['15']]);
+    }
+
     public function test_a_simple_income_offers_its_active_named_sources(): void
     {
         $this->liquidationDatabase();

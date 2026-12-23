@@ -71,30 +71,6 @@ final readonly class LiquidacionLine
     }
 
     /**
-     * @param  array<string, mixed>  $input  as toArray() gives it
-     */
-    public static function fromInput(array $input): self
-    {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
-        $number = fn (string $key): float => is_numeric($input[$key] ?? null) ? (float) $input[$key] : 0.0;
-
-        return new self(
-            $text('income_code'),
-            $text('income_name'),
-            $text('cost_center'),
-            $text('source'),
-            $number('net_value'),
-            $number('vat_value'),
-            $number('total_value'),
-            $text('vat_code'),
-            $number('vat_percentage'),
-            $text('vat_name'),
-            $text('accounting_concept'),
-            $text('causation'),
-        );
-    }
-
-    /**
      * @return array{income_code: string, income_name: string, cost_center: string, source: string, net_value: float, vat_value: float, total_value: float, vat_code: string, vat_percentage: float, vat_name: string, accounting_concept: string, causation: string}
      */
     public function toArray(): array

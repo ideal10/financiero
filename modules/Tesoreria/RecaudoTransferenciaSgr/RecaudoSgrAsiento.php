@@ -18,13 +18,16 @@ use Modules\Contabilidad\Comprobante\ComprobanteLine;
  *     debit   the withholding's SR account
  *     credit  the payment source's account
  *
+ * Una retención con varias líneas para el destino pone esas cuatro líneas por
+ * cada una, con la parte que le toca según su porcentaje.
+ *
  * so the voucher's debits and credits are both twice the discounts. A
  * collection without discounts has no lines and no voucher.
  */
 final class RecaudoSgrAsiento
 {
     /**
-     * @param  list<array{label: string, value: float, cause_account: string, sgr_account: string}>  $discounts
+     * @param  list<array{label: string, parts: list<array{value: float, cause_account: string, sgr_account: string}>}>  $discounts
      * @return list<ComprobanteLine>
      */
     public static function lines(string $bankAccount, string $sourceAccount, string $thirdParty, string $costCenter, array $discounts): array
@@ -32,11 +35,12 @@ final class RecaudoSgrAsiento
         $lines = [];
         foreach ($discounts as $discount) {
             $detail = 'Descuento . '.$discount['label'];
-            $value = $discount['value'];
-            $lines[] = ComprobanteLine::of($bankAccount, $thirdParty, $costCenter, $detail, $value, 0.0);
-            $lines[] = ComprobanteLine::of($discount['cause_account'], $thirdParty, $costCenter, $detail, 0.0, $value);
-            $lines[] = ComprobanteLine::of($discount['sgr_account'], $thirdParty, $costCenter, $detail, $value, 0.0);
-            $lines[] = ComprobanteLine::of($sourceAccount, $thirdParty, $costCenter, $detail, 0.0, $value);
+            foreach ($discount['parts'] as ['value' => $value, 'cause_account' => $causeAccount, 'sgr_account' => $sgrAccount]) {
+                $lines[] = ComprobanteLine::of($bankAccount, $thirdParty, $costCenter, $detail, $value, 0.0);
+                $lines[] = ComprobanteLine::of($causeAccount, $thirdParty, $costCenter, $detail, 0.0, $value);
+                $lines[] = ComprobanteLine::of($sgrAccount, $thirdParty, $costCenter, $detail, $value, 0.0);
+                $lines[] = ComprobanteLine::of($sourceAccount, $thirdParty, $costCenter, $detail, 0.0, $value);
+            }
         }
 
         return $lines;

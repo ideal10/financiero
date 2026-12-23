@@ -9,13 +9,31 @@ use PHPUnit\Framework\TestCase;
 
 final class RecaudoDetailTest extends TestCase
 {
-    public function test_the_status_is_labelled_as_the_screen_did(): void
+    public function test_the_pdf_labels_the_status_as_it_always_did(): void
     {
         $label = fn (string $status): string => $this->detail($status)->statusLabel();
 
         $this->assertSame(['ACTIVO', 'ACTIVO', 'IDENTIFICADO', 'REVERSADO', 'ANULADO', 'ANULADO'], array_map($label, ['S', 'P', 'I', 'R', 'N', 'X']));
         $this->assertTrue($this->detail('P')->isActive());
         $this->assertFalse($this->detail('I')->isActive());
+    }
+
+    public function test_the_screen_shows_an_active_one_as_waiting_until_it_is_identified(): void
+    {
+        $shown = fn (string $status, bool $isIdentified = false): string => $this->detail($status, $isIdentified)->toArray()['status_label'];
+
+        $this->assertSame(['Pendiente de identificar', 'Pendiente de identificar', 'Identificado', 'Anulado', 'Reversado'], array_map($shown, ['S', 'P', 'I', 'N', 'R']));
+        $this->assertSame('Identificado', $shown('S', true));
+        $this->assertSame('Anulado', $shown('N', true));
+    }
+
+    public function test_only_an_active_one_without_identification_can_be_changed(): void
+    {
+        $this->assertTrue($this->detail('S')->canChange());
+        $this->assertFalse($this->detail('S', true)->canChange());
+        foreach (['P', 'I', 'N', 'R'] as $status) {
+            $this->assertFalse($this->detail($status)->canChange());
+        }
     }
 
     public function test_a_saved_voucher_can_be_changed(): void
@@ -46,11 +64,11 @@ final class RecaudoDetailTest extends TestCase
         $this->assertSame(1500.5, $this->detail('S')->toArray()['total']);
     }
 
-    private function detail(string $status): RecaudoDetail
+    private function detail(string $status, bool $isIdentified = false): RecaudoDetail
     {
         return new RecaudoDetail('5', '2026-03-10', '2025', $status, 'APORTES', '900', 'ANA PEREZ', '01', 'ADMINISTRACION', '123-45', 'AGRARIO', '111005', [
             ['code' => '99', 'name' => 'Aportes', 'value' => '1000'],
             ['code' => '99', 'name' => 'Aportes', 'value' => '500.5'],
-        ], 'pending', '');
+        ], 'pending', '', $isIdentified ? '3' : null, $isIdentified);
     }
 }

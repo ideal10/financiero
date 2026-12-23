@@ -8,11 +8,12 @@ use App\Audit\AuditContext;
 use App\Query;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Tesoreria\LiquidacionTransferencia\CambioLiquidacionTransferencia;
+use Modules\Tesoreria\IngresosInternos\LiquidacionForm;
+use Modules\Tesoreria\IngresosInternos\LiquidacionRecorder;
+use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
+use Modules\Tesoreria\IngresosInternos\NuevaLiquidacion;
+use Modules\Tesoreria\IngresosInternos\OrigenIngreso;
 use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaCatalog;
-use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaRecorder;
-use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaRepository;
-use Modules\Tesoreria\LiquidacionTransferencia\NuevaLiquidacionTransferencia;
 use mysqli;
 use Tests\Unit\ThrowawayDatabase;
 
@@ -54,6 +55,9 @@ trait LiquidacionTransferenciaTables
         $this->createVoucherTables($con);
         $this->createConceptAccountsTable($con);
         foreach ([
+            'CREATE TABLE configbasica (restriccion_fechas CHAR(1))',
+            "INSERT INTO configbasica VALUES ('N')",
+            'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL, nombre VARCHAR(400) NOT NULL)',
             'CREATE TABLE tesorecaudotransferencia (id_recaudo FLOAT NOT NULL AUTO_INCREMENT, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, presupuesto INT(1) NOT NULL, mediopago VARCHAR(10) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT \'101\', fecha_reversion DATE DEFAULT NULL, concepto_reversion TEXT DEFAULT NULL, PRIMARY KEY (id_recaudo, tipo_mov))',
             'CREATE TABLE tesorecaudotransferencialiquidar (id_recaudo FLOAT NOT NULL AUTO_INCREMENT, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, medio_pago INT(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT \'101\', fecha_reversion DATE DEFAULT NULL, concepto_reversion TEXT DEFAULT NULL, PRIMARY KEY (id_recaudo, tipo_mov))',
             'CREATE TABLE tesorecaudotransferencialiquidar_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, ingreso VARCHAR(10) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, fuente VARCHAR(30) NOT NULL, cc VARCHAR(3) NOT NULL)',
@@ -137,14 +141,14 @@ trait LiquidacionTransferenciaTables
         return new LiquidacionTransferenciaCatalog($this->throwawayConnection());
     }
 
-    private function repository(): LiquidacionTransferenciaRepository
+    private function repository(): LiquidacionRepository
     {
-        return new LiquidacionTransferenciaRepository($this->throwawayConnection());
+        return new LiquidacionRepository($this->throwawayConnection(), OrigenIngreso::Transferencia);
     }
 
-    private function recorder(mysqli $con): LiquidacionTransferenciaRecorder
+    private function recorder(mysqli $con): LiquidacionRecorder
     {
-        return new LiquidacionTransferenciaRecorder($con, $this->catalog(), $this->repository());
+        return new LiquidacionRecorder($con, $this->catalog(), $this->repository(), OrigenIngreso::Transferencia);
     }
 
     /**
@@ -153,17 +157,9 @@ trait LiquidacionTransferenciaTables
      *
      * @param  array<string, mixed>  $input
      */
-    private function newSettlement(array $input = []): NuevaLiquidacionTransferencia
+    private function newSettlement(array $input = []): NuevaLiquidacion
     {
-        return NuevaLiquidacionTransferencia::fromInput($this->posted($input));
-    }
-
-    /**
-     * @param  array<string, mixed>  $input
-     */
-    private function change(int $number, array $input = []): CambioLiquidacionTransferencia
-    {
-        return CambioLiquidacionTransferencia::fromInput(['consecutivo' => $number] + $this->posted($input));
+        return (new LiquidacionForm($this->catalog(), OrigenIngreso::Transferencia))->settlement($this->posted($input));
     }
 
     /**
@@ -174,12 +170,12 @@ trait LiquidacionTransferenciaTables
     {
         $input = $input + [
             'fecha' => '2026-03-10', 'tercero' => '892', 'causacion' => '1', 'mediopago' => 'CSF', 'concepto' => 'Aportes de abril',
-            'detalle' => [
+            'lineas' => [
                 ['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '600.25'],
                 ['ingreso' => '14', 'seccion' => '21', 'fuente' => '1.2.3', 'valor' => '400.25'],
             ],
         ];
-        $input['detalle'] = is_array($input['detalle']) ? json_encode($input['detalle']) : $input['detalle'];
+        $input['lineas'] = is_array($input['lineas']) ? json_encode($input['lineas']) : $input['lineas'];
 
         return $input;
     }

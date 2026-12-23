@@ -14,6 +14,11 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
+use Modules\Tesoreria\RetencionPago\Reparto;
+use Modules\Tesoreria\RetencionPago\RetencionDefinicion;
+use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
+use Modules\Tesoreria\RetencionPago\RetencionParametrizacionCheck;
 use mysqli;
 use Throwable;
 
@@ -44,6 +49,9 @@ use Throwable;
  * the budget withholdings of every document with the same number and could
  * leave the order paid when the year changed; the annulment also changed
  * the reversal row and allowed annulling twice.
+ *
+ * Una orden con una retención mal parametrizada para el presupuesto no se
+ * paga hasta corregirla: antes `pptoretencionpago` quedaba incompleta.
  */
 final class EgresoRecorder
 {
@@ -84,6 +92,22 @@ final class EgresoRecorder
     }
 
     /**
+     * @throws InvalidEgreso con lo que le falta a la parametrización de una retención
+     */
+    private function assertWithholdings(OrdenPorPagar $order): void
+    {
+        $definitions = RetencionDefiniciones::forMysqli($this->connection);
+        try {
+            RetencionParametrizacionCheck::forMysqli($this->connection)->assertUsable(
+                array_values(array_filter(array_map(static fn (RetencionOrden $withholding): ?RetencionDefinicion => $definitions->byCode($withholding->code), $order->withholdings))),
+                checksConcepts: false,
+            );
+        } catch (InvalidRetencionPago $e) {
+            throw new InvalidEgreso($e->getMessage(), previous: $e);
+        }
+    }
+
+    /**
      * @return int the disbursement's number
      *
      * @throws InvalidEgreso when the order cannot be paid or the payment is not valid
@@ -104,13 +128,14 @@ final class EgresoRecorder
         if ($order->orderValue <= 0 || $order->linesTotal() <= 0) {
             throw new InvalidEgreso(self::NO_BALANCE);
         }
+        $this->assertWithholdings($order);
         $payment = $this->payment($egreso, $order);
         foreach ($order->lines as $line) {
             if ($line->debitAccount === '') {
                 throw new InvalidEgreso("La orden de pago no tiene cuenta contable para el rubro {$line->account}.");
             }
         }
-        $lines = (new EgresoAsiento($this->catalog->roundsToThousands()))->lines($order, $payment);
+        $lines = (new EgresoAsiento())->lines($order, $payment);
 
         return $this->atomically(function () use ($egreso, $order, $payment, $lines, $guard, $audit): int {
             $number = (int) (Query::select($this->connection, 'SELECT COALESCE(MAX(id_egreso), 0) + 1 AS siguiente FROM tesoegresos FOR UPDATE')[0]['siguiente'] ?? 1);
@@ -140,11 +165,12 @@ final class EgresoRecorder
                 if ($withholding->isForThirdParties) {
                     continue;
                 }
-                foreach ($withholding->budgetLines as $budgetLine) {
+                $shares = Reparto::of($withholding->value, array_column($withholding->budgetLines, 'percentage'), 100.0);
+                foreach ($withholding->budgetLines as $index => $budgetLine) {
                     Query::execute(
                         $this->connection,
                         "INSERT INTO pptoretencionpago (cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto, productoservicio) VALUES (?, ?, ?, ?, 'egreso', ?, ?, 'CSF', '1', ?)",
-                        [$budgetLine['account'], (string) $number, (string) round($withholding->value * ($budgetLine['percentage'] / 100), 0), $order->fiscalYear, $budgetLine['source'], $budgetLine['section'], $budgetLine['classifier_account']],
+                        [$budgetLine['account'], (string) $number, (string) $shares[$index], $order->fiscalYear, $budgetLine['source'], $budgetLine['section'], $budgetLine['classifier_account']],
                     );
                 }
             }

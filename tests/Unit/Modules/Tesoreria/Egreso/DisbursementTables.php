@@ -13,6 +13,7 @@ use Modules\Tesoreria\Egreso\EgresoCatalog;
 use Modules\Tesoreria\Egreso\EgresoRecorder;
 use Modules\Tesoreria\Egreso\NuevoEgreso;
 use mysqli;
+use Tests\Unit\Modules\Tesoreria\RetencionPago\WithholdingDefinitionTables;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -35,10 +36,12 @@ use Tests\Unit\ThrowawayDatabase;
 trait DisbursementTables
 {
     use ThrowawayDatabase;
+    use WithholdingDefinitionTables;
 
     private function disbursementDatabase(string $withholdingAccounting = '1'): mysqli
     {
         $con = $this->throwawayDatabase();
+        $this->createWithholdingDefinitionTables($con);
         $con->query("SET SESSION sql_mode=''");
         $this->createVoucherTables($con);
         foreach ([
@@ -46,9 +49,6 @@ trait DisbursementTables
             "CREATE TABLE tesoordenpago_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden FLOAT NOT NULL, cuentap VARCHAR(40) NOT NULL, cc VARCHAR(4) NOT NULL DEFAULT '', valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, vigencia VARCHAR(4) NOT NULL DEFAULT '', fuente VARCHAR(100) NOT NULL, productoservicio VARCHAR(50) NOT NULL DEFAULT '', indicador_producto VARCHAR(50) NOT NULL DEFAULT '', medio_pago ENUM('CSF','SSF') NOT NULL DEFAULT 'CSF', codigo_vigenciag VARCHAR(50) NOT NULL DEFAULT '1', codigo_politicap VARCHAR(50) NOT NULL DEFAULT '', bpim VARCHAR(50) NOT NULL DEFAULT '', seccion_presupuestal VARCHAR(3) NOT NULL, tipo_gasto VARCHAR(15) NOT NULL DEFAULT '', divipola VARCHAR(30) NOT NULL DEFAULT '', chip VARCHAR(30) NOT NULL DEFAULT '')",
             "CREATE TABLE tesoordenpago_cuenta (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT(11) NOT NULL, cuenta_deb VARCHAR(20) NOT NULL, cuenta_cred VARCHAR(20) NOT NULL, rubro VARCHAR(50) NOT NULL, fuente VARCHAR(30) NOT NULL, productoservicio VARCHAR(50) NOT NULL DEFAULT '', indicador_producto VARCHAR(50) NOT NULL DEFAULT '', tipo_mov VARCHAR(3) NOT NULL DEFAULT '201', estado ENUM('S','N') NOT NULL DEFAULT 'S', bpim VARCHAR(20) NOT NULL DEFAULT '', seccion_presupuestal VARCHAR(3) NOT NULL, codigo_vigenciag VARCHAR(15) NOT NULL DEFAULT '1', medio_pago VARCHAR(15) NOT NULL DEFAULT 'CSF')",
             "CREATE TABLE tesoordenpago_retenciones (id_retencion VARCHAR(4) NOT NULL, id_orden INT(11) NOT NULL, porcentaje DECIMAL(4,2) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, causacion VARCHAR(20) NOT NULL DEFAULT 'orden', pasa_ppto VARCHAR(5) NOT NULL DEFAULT '', base DOUBLE DEFAULT NULL, PRIMARY KEY (id_retencion, id_orden))",
-            "CREATE TABLE tesoretenciones (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(10) NOT NULL, nombre VARCHAR(200) NOT NULL, tipo VARCHAR(1) NOT NULL DEFAULT 'C', estado VARCHAR(1) NOT NULL DEFAULT 'S', terceros VARCHAR(1) NOT NULL DEFAULT '0', iva VARCHAR(1) NOT NULL DEFAULT '0')",
-            "CREATE TABLE tesoretenciones_det (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(10) NOT NULL, cod_presu VARCHAR(20) NOT NULL, porcentaje DOUBLE NOT NULL)",
-            "CREATE TABLE tesoretenciones_det_presu (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_retencion INT(11) NOT NULL, codigo VARCHAR(10) NOT NULL, cod_presu VARCHAR(20) NOT NULL, cuentapres VARCHAR(40) NOT NULL, vigencia VARCHAR(4) NOT NULL DEFAULT '', cuenta_clasificadora VARCHAR(40) NOT NULL DEFAULT '', fuente VARCHAR(40) NOT NULL DEFAULT '', seccion VARCHAR(10) NOT NULL DEFAULT '')",
             "CREATE TABLE tesoegresos (id_egreso DOUBLE NOT NULL, id_comp DOUBLE NOT NULL, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, retenciones DOUBLE NOT NULL, valorpago DOUBLE NOT NULL, concepto VARCHAR(300) NOT NULL, banco VARCHAR(40) NOT NULL, cheque VARCHAR(40) NOT NULL, tercero VARCHAR(40) NOT NULL, cuentabanco VARCHAR(40) NOT NULL, estado VARCHAR(1) NOT NULL, pago VARCHAR(20) NOT NULL, tipo_propa VARCHAR(30) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, user VARCHAR(100) DEFAULT NULL, PRIMARY KEY (id_egreso, tipo_mov))",
             "CREATE TABLE tesoegresos_cheque (id_cheque VARCHAR(30) NOT NULL, id_egreso INT(11) NOT NULL, estado VARCHAR(1) NOT NULL, motivo VARCHAR(100) NOT NULL, PRIMARY KEY (id_cheque, id_egreso))",
             "CREATE TABLE tesoegresos_multicuentas (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_egreso INT(11) NOT NULL, tercero VARCHAR(30) NOT NULL, cuentabanco VARCHAR(40) NOT NULL, banco VARCHAR(40) NOT NULL, valor DOUBLE NOT NULL)",
@@ -108,6 +108,7 @@ trait DisbursementTables
             "INSERT INTO tesoretenciones (id, codigo, nombre, terceros, iva) VALUES (1, '01', 'ICA', '0', '0'), (2, '02', 'ESTAMPILLA TERCEROS', '1', '0')",
             "INSERT INTO tesoretenciones_det (id, codigo, cod_presu, porcentaje) VALUES (10, '01', '100', 50), (11, '01', '100', 50), (12, '02', '101', 100)",
             "INSERT INTO tesoretenciones_det_presu (id_retencion, codigo, cod_presu, cuentapres, fuente, seccion, cuenta_clasificadora) VALUES (10, '01', '100', '1.1.01', '1.2.1', '16', 'C1'), (11, '01', '100', '1.1.02', '1.2.1', '16', ''), (12, '02', '101', '1.1.03', '1.2.1', '16', '')",
+            "INSERT INTO cuentasingresosccpetseleccionadas (codigo) VALUES ('1.1.01'), ('1.1.02')",
             "INSERT INTO tesoordenpago_retenciones (id_retencion, id_orden, porcentaje, valor, estado) VALUES ('1', 50, 4, 40, 'S'), ('2', 50, 2, 20, 'S')",
             "INSERT INTO centrocostos_seccionpresupuestal (id_sp, id_cc) VALUES (16, '02'), (17, '03')",
             "INSERT INTO cuentasccpet (codigo, nombre, version) VALUES ('2.1.01', 'VIEJO', 1), ('2.1.01', 'HONORARIOS', 2), ('2.1.02', 'MATERIALES', 2)",

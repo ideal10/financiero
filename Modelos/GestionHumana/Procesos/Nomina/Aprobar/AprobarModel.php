@@ -303,9 +303,18 @@
 					}else{
 						$arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
 						$arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
-						$arrConcepto[1] = array_first(is_array($legacyCountable = getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])) ? array_filter(
-							$legacyCountable
-						,fn($e) => $e['credito'] == "S") : []);
+						$arrConcepto[1] = [
+							'debito' => "N",
+							'credito' => "S",
+							'cuenta' => \Modules\Tesoreria\RetencionPago\CuentasConcepto::forMysqli(\App\Database::mysqli())->require(
+								$det['retencion'],
+								\Modules\Tesoreria\RetencionPago\CuentasConcepto::INCOME,
+								(string) $det['tipo_retencion'],
+								(string) $det['centro_costo'],
+								(string) $this->strFecha,
+								debit: false
+							),
+						];
 					}
 				}
 

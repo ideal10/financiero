@@ -23,7 +23,6 @@ trait ReceiptTables
             'DROP TABLE teso_ingreso_bienes_servicios',
             "CREATE TABLE teso_ingreso_bienes_servicios (id_recibos FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, fecha DATE NOT NULL, vigencia INT NOT NULL, id_recaudo DOUBLE NOT NULL, cuentacaja VARCHAR(30) NOT NULL, cuentabanco VARCHAR(30) NOT NULL, concepto VARCHAR(300) NOT NULL, tercero VARCHAR(50) NOT NULL, valor DOUBLE NOT NULL, retencion DOUBLE NOT NULL, iva DOUBLE NOT NULL, neto_pagar DOUBLE NOT NULL, estado ENUM('S','N','R') NOT NULL, tipo_mov ENUM('201','401') NOT NULL)",
             "CREATE TABLE teso_ingreso_bienes_servicios_det (id_det FLOAT NOT NULL PRIMARY KEY, id_recibos FLOAT NOT NULL, codigo VARCHAR(2) NOT NULL, nombre VARCHAR(100) NOT NULL, tipo ENUM('D','RL','RN','I') NOT NULL, porcentaje VARCHAR(10) NOT NULL, valor DOUBLE NOT NULL, cc VARCHAR(3) NOT NULL, fuente VARCHAR(30) NOT NULL, estado ENUM('S','N','R') NOT NULL)",
-            "ALTER TABLE tesoretenciones ADD COLUMN iva VARCHAR(1) NOT NULL DEFAULT ''",
             'CREATE TABLE tesoparametros (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuentacaja VARCHAR(30) NOT NULL)',
             'CREATE TABLE tesobancosctas (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, tercero VARCHAR(30) NOT NULL, ncuentaban VARCHAR(50) NOT NULL, tipo VARCHAR(15) NOT NULL, estado VARCHAR(1) NOT NULL, cuentant VARCHAR(20) NOT NULL)',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL, tipo VARCHAR(10) NOT NULL)',

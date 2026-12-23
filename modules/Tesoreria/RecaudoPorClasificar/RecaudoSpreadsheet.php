@@ -16,7 +16,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  * and the total of the others at the bottom. Every collection of the search
  * is listed, not only the page on screen.
  *
- *     $spreadsheet = (new RecaudoSpreadsheet($issuer, $search, $repository->search($search), '12/12/2026 10:30'))->build();
+ *     $spreadsheet = (new RecaudoSpreadsheet($issuer, $search, $repository->search($search)['rows'], '12/12/2026 10:30'))->build();
  */
 final readonly class RecaudoSpreadsheet
 {
@@ -24,14 +24,11 @@ final readonly class RecaudoSpreadsheet
 
     public const string TITLE = 'Recaudos por clasificar';
 
-    /** Status => label; any other status is shown as it is stored. */
-    public const array STATUSES = ['S' => 'Activo', 'P' => 'Activo', 'I' => 'Identificado', 'N' => 'Anulado', 'R' => 'Reversado'];
-
     /** The statuses left out of the total. */
     private const array VOID_STATUSES = ['N', 'R'];
 
     /**
-     * @param  list<array{number: string, date: string, concept: string, third_party: string, third_party_name: string, value: float, status: string}>  $rows  as CollectionRepository::search() returns them
+     * @param  list<array{number: string, date: string, concept: string, third_party: string, third_party_name: string, bank_account_number: string, identification: string, value: float, status: string}>  $rows  as RecaudoRepository::search() returns them
      * @param  string  $generatedAt  when the file was made, as shown under the title
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
      */
@@ -52,8 +49,10 @@ final readonly class RecaudoSpreadsheet
             ['title' => 'Fecha', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
             ['title' => 'Documento', 'width' => 15, 'type' => ListingSpreadsheet::CODE],
             ['title' => 'Contribuyente', 'width' => 34, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Cuenta bancaria', 'width' => 20, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Identificado con', 'width' => 16, 'type' => ListingSpreadsheet::CODE],
             ['title' => 'Valor', 'width' => 16, 'type' => ListingSpreadsheet::AMOUNT],
-            ['title' => 'Estado', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Estado', 'width' => 24, 'type' => ListingSpreadsheet::CODE],
         ];
 
         $rows = [];
@@ -71,8 +70,10 @@ final readonly class RecaudoSpreadsheet
                 $collection['date'],
                 $collection['third_party'],
                 $collection['third_party_name'],
+                $collection['bank_account_number'],
+                $collection['identification'],
                 $collection['value'],
-                self::STATUSES[$collection['status']] ?? $collection['status'],
+                RecaudoDetail::STATUSES[$collection['status']] ?? $collection['status'],
             ], $isVoid ? ListingSpreadsheet::MUTED : '');
         }
 
@@ -86,40 +87,15 @@ final readonly class RecaudoSpreadsheet
         return (new ListingSpreadsheet(
             $this->issuer,
             self::TITLE,
-            $this->filterLabel(),
+            $this->search->label(),
             $columns,
             $rows,
             $this->generatedAt,
-            totals: ['label' => $counted === 1 ? 'TOTAL 1 RECAUDO' : "TOTAL {$counted} RECAUDOS", 'values' => [5 => $total]],
+            totals: ['label' => $counted === 1 ? 'TOTAL 1 RECAUDO' : "TOTAL {$counted} RECAUDOS", 'values' => [7 => $total]],
             notes: $notes,
             logoPath: $this->logoPath,
             sheetName: self::TITLE,
             subject: 'Tesorería',
         ))->build();
-    }
-
-    /**
-     * What the rows were searched by: the number, the concept and the
-     * dates, as given (a Fecha final alone does not filter, so it is not
-     * shown).
-     */
-    public function filterLabel(): string
-    {
-        $parts = array_filter([
-            $this->search->number !== '' ? 'Número: '.$this->search->number : '',
-            $this->search->concept !== '' ? 'Concepto: '.$this->search->concept : '',
-            match (true) {
-                $this->search->dateFrom !== '' && $this->search->dateTo !== '' => 'Del '.self::displayDate($this->search->dateFrom).' al '.self::displayDate($this->search->dateTo),
-                $this->search->dateFrom !== '' => 'Desde '.self::displayDate($this->search->dateFrom),
-                default => '',
-            },
-        ]);
-
-        return $parts === [] ? 'Sin filtros' : implode('   ·   ', $parts);
-    }
-
-    private static function displayDate(string $date): string
-    {
-        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
     }
 }

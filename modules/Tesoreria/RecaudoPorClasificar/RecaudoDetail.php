@@ -8,10 +8,17 @@ use App\LegacyNumber;
 
 /**
  * A saved unclassified collection as teso-editasinidentificar.php showed it
- * (see CollectionRepository::find()), movement 201.
+ * (see RecaudoRepository::find()), movement 201.
  */
 final readonly class RecaudoDetail
 {
+    /**
+     * Cómo se llama cada estado en la pantalla y en el Excel. Uno activo falta
+     * por identificar; si ya tiene un ingreso identificado activo, se muestra
+     * identificado aunque su estado no haya cambiado (hay recaudos viejos así).
+     */
+    public const array STATUSES = ['S' => 'Pendiente de identificar', 'I' => 'Identificado', 'N' => 'Anulado', 'R' => 'Reversado'];
+
     /** The status of a collection that has been identified by hand (`estado` I). */
     public const string IDENTIFIED = 'I';
 
@@ -29,6 +36,8 @@ final readonly class RecaudoDetail
      * @param  list<array{code: string, name: string, value: string}>  $lines
      * @param  string  $manualVoucher  the manual voucher number typed, or "Con comprobante" when locked
      * @param  string|null  $identification  the number of the identification (`tesoidentificar`) of the collection, the active one when it has several, null when none
+     * @param  bool  $isIdentificationActive  si ese ingreso identificado está activo
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries
      */
     public function __construct(
         public string $number,
@@ -47,6 +56,8 @@ final readonly class RecaudoDetail
         public string $manualMode,
         public string $manualVoucher,
         public ?string $identification = null,
+        public bool $isIdentificationActive = false,
+        public array $accountingEntries = [],
     ) {
     }
 
@@ -71,7 +82,24 @@ final readonly class RecaudoDetail
     }
 
     /**
-     * ACTIVO (S and P), IDENTIFICADO, REVERSADO or ANULADO (any other).
+     * El estado que se muestra (ver STATUSES).
+     */
+    public function shownStatus(): string
+    {
+        return $this->isActive() ? ($this->isIdentificationActive ? self::IDENTIFIED : 'S') : $this->status;
+    }
+
+    /**
+     * Si se puede editar y anular: activo y sin identificar. El periodo se
+     * revisa aparte.
+     */
+    public function canChange(): bool
+    {
+        return $this->status === 'S' && ! $this->isIdentificationActive;
+    }
+
+    /**
+     * El estado como lo imprime el PDF: ACTIVO (S and P), IDENTIFICADO, REVERSADO or ANULADO (any other).
      */
     public function statusLabel(): string
     {
@@ -109,8 +137,8 @@ final readonly class RecaudoDetail
             'number' => $this->number,
             'date' => $this->date,
             'fiscal_year' => $this->fiscalYear,
-            'status' => $this->status,
-            'status_label' => $this->statusLabel(),
+            'status' => $this->shownStatus(),
+            'status_label' => self::STATUSES[$this->shownStatus()] ?? $this->shownStatus(),
             'concept' => $this->concept,
             'third_party' => $this->thirdParty,
             'third_party_name' => $this->thirdPartyName,
@@ -124,6 +152,9 @@ final readonly class RecaudoDetail
             'manual_mode' => $this->manualMode,
             'manual_voucher' => $this->manualVoucher,
             'identification' => $this->identification,
+            'accounting_entries' => $this->accountingEntries,
+            'debit_total' => array_sum(array_column($this->accountingEntries, 'debit')),
+            'credit_total' => array_sum(array_column($this->accountingEntries, 'credit')),
         ];
     }
 }

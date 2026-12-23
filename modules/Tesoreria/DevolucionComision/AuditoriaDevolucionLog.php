@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\DevolucionComision;
 
 use App\Audit\AuditAction;
+use App\Audit\AuditDetail;
 use App\Query;
 use mysqli;
 
@@ -13,7 +14,8 @@ use mysqli;
  * `teso_auditoria` under the 'Devolucion Comision' function (accion "Crear"
  * or "Anular", the refund's number as consecutivo), and `auditoria` when the
  * context carries a module, naming the menu option with
- * ucfirst(strtolower()), as HelperVarios::auditoria() did. Runs inside the
+ * ucfirst(strtolower()), as HelperVarios::auditoria() did, with the detail of
+ * what was done. Runs inside the
  * caller's transaction.
  */
 final readonly class AuditoriaDevolucionLog
@@ -25,7 +27,7 @@ final readonly class AuditoriaDevolucionLog
     {
     }
 
-    public function record(AuditoriaDevolucion $audit, AuditAction $action, int $number): void
+    public function record(AuditoriaDevolucion $audit, AuditAction $action, int $number, AuditDetail $detail): void
     {
         $functionId = (int) (Query::select($this->connection, 'SELECT id FROM teso_funciones WHERE nombre = ? LIMIT 1', [self::AUDIT_FUNCTION])[0]['id'] ?? 0);
         Query::execute(
@@ -40,8 +42,8 @@ final readonly class AuditoriaDevolucionLog
         }
         Query::execute(
             $this->connection,
-            "INSERT INTO auditoria (modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo, detalle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')",
-            [(string) $context->moduleId, (string) $context->optionId, (string) $context->userId, $action->value, $context->ipAddress, ucfirst(strtolower($audit->optionName)), $context->recordedAt, (string) $number],
+            "INSERT INTO auditoria (modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo, detalle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [(string) $context->moduleId, (string) $context->optionId, (string) $context->userId, $action->value, $context->ipAddress, ucfirst(strtolower($audit->optionName)), $context->recordedAt, (string) $number, $detail->toJson()],
         );
     }
 }

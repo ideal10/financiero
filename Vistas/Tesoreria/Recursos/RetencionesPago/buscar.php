@@ -1,50 +1,55 @@
-<?php headerAdmin($data); ?>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-50">
-            <label class="form-label">Buscar:</label>
-            <input type="search" placeholder="Código o nombre" v-model="objBuscar.texto">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Estado:</label>
-            <select v-model="objBuscar.estado">
-                <option value="">Todos</option>
-                <option value="S">Activos</option>
-                <option value="N">Inactivos</option>
-            </select>
-        </div>
-    </div>
-    <h2 class="titulos m-0">Retenciones encontradas: {{ arrFiltrados.length }}</h2>
+<?php
+/**
+ * Retenciones Pagos > Buscar. Datos y métodos:
+ * assets/js/Tesoreria/listado_parametrizacion.js y, para activar y
+ * desactivar, assets/js/Tesoreria/Recursos/retenciones_pago.js.
+ */
+headerAdmin($data);
+$strNota = 'Edite una retención con doble clic en la fila o con el botón Editar. Las que tienen error no se pueden usar en obligaciones, egresos ni liquidaciones hasta corregirlas.';
+$isEstadoAparte = true;
+require __DIR__.'/../../_listado_filtros.php';
+?>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Código</th>
-                    <th>Nombre</th>
-                    <th class="text-nowrap">Cuenta presupuestal</th>
-                    <th class="text-nowrap">Cuenta clasificadora</th>
-                    <th>Tipo</th>
-                    <th>Estado</th>
-                    <th v-if="isEscritura">Acciones</th>
+                    <th style="width: 1%">Código</th>
+                    <th>Retención</th>
+                    <th class="text-nowrap" style="width: 1%">Valor</th>
+                    <th>Presupuesto</th>
+                    <th style="width: 32%">Parametrización</th>
+                    <th style="width: 1%">Estado</th>
+                    <th style="width: 1%">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="data in arrFiltrados" :key="data.code" class="cursor-pointer" @dblclick="ver(data.code)" title="Doble clic para ver la retención">
-                    <td class="text-center">{{ data.code }}</td>
-                    <td>{{ data.name }}</td>
-                    <td>{{ data.account }}</td>
-                    <td>{{ data.classifier_account }}</td>
-                    <td class="text-center">{{ data.type_label }}</td>
-                    <td class="text-center"><span class="badge" :class="data.status == 'S' ? 'badge-success' : 'badge-danger'">{{ data.status == 'S' ? 'Activo' : 'Inactivo' }}</span></td>
-                    <td v-if="isEscritura" class="text-center text-nowrap">
-                        <button type="button" class="btn btn-sm btn-primary me-1" @click.stop="editar(data.code)">Editar</button>
-                        <label class="form-switch" :title="data.status == 'S' ? 'Desactivar' : 'Activar'" @click.stop>
-                            <input type="checkbox" :checked="data.status == 'S'" @change="cambiarEstado(data, $event)">
-                            <span></span>
-                        </label>
+                <tr v-for="fila in arrVisibles" :key="fila.code" :ref="'fila-' + fila.code" class="cursor-pointer" :class="{ 'fila-seleccionada': fila.code === strMarcado }" title="Doble clic para editar la retención" @dblclick="abrirFila(fila.code)">
+                    <td class="text-center">{{ fila.code }}</td>
+                    <td>{{ fila.name }}
+                        <div class="celda-secundaria">{{ fila.owner }} · {{ fila.type_label }}</div>
                     </td>
+                    <td class="text-right text-nowrap">{{ fila.value }} %</td>
+                    <td>
+                        <div v-for="cuenta in fila.accounts" :key="cuenta">{{ cuenta }}</div>
+                        <div v-if="!fila.accounts.length" class="celda-secundaria">Sin cuenta</div>
+                    </td>
+<?php require __DIR__.'/../../_listado_anomalias.php'; ?>
+                    <td class="text-center"><span :class="fila.active ? 'badge badge-success' : 'panel-formulario__etiqueta'">{{ fila.active ? 'Activa' : 'Inactiva' }}</span></td>
+                    <td @dblclick.stop>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-primary" :aria-label="(isEscritura ? 'Editar ' : 'Consultar ') + fila.name" @click="abrirFila(fila.code)">{{ isEscritura ? 'Editar' : 'Consultar' }}</button>
+                            <template v-if="isEscritura">
+                                <button v-if="fila.active" type="button" class="btn btn-sm btn-white" title="Deja de ofrecerse en los procesos nuevos" :aria-label="'Desactivar ' + fila.name" :disabled="isLoading" @click="cambiarEstado(fila)">Desactivar</button>
+                                <button v-else-if="!tieneError(fila)" type="button" class="btn btn-sm btn-success" :aria-label="'Activar ' + fila.name" :disabled="isLoading" @click="cambiarEstado(fila)">Activar</button>
+                            </template>
+                        </div>
+                        <div v-if="isEscritura && !fila.active && tieneError(fila)" class="celda-secundaria">Corríjala para activarla</div>
+                    </td>
+                </tr>
+                <tr v-if="!arrVisibles.length">
+                    <td colspan="7" class="text-center">{{ isBuscado ? 'No se encontraron retenciones.' : 'Buscando…' }}</td>
                 </tr>
             </tbody>
         </table>
-        <p v-if="isBuscado && !isLoading && arrFiltrados.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
     </div>
 <?php footerAdmin($data); ?>

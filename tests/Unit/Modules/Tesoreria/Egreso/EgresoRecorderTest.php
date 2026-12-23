@@ -58,6 +58,32 @@ final class EgresoRecorderTest extends TestCase
         $this->assertSame([['4', '77', 'crear', 'Egresos ccpet', '8']], $this->rows($con, 'SELECT modulo_id, opcion_id, accion, nombre_funcion, consecutivo FROM auditoria'));
     }
 
+    public function test_an_order_with_a_badly_parametrized_withholding_is_not_paid(): void
+    {
+        $con = $this->disbursementDatabase();
+        $con->query("UPDATE tesoretenciones_det SET porcentaje = 40 WHERE codigo = '01'");
+
+        try {
+            $this->create($con);
+            $this->fail('Se pagó una orden con una retención incompleta.');
+        } catch (InvalidEgreso $e) {
+            $this->assertStringContainsString('La retención 01 - ICA está mal parametrizada', $e->getMessage());
+            $this->assertStringContainsString('Los porcentajes suman 80 y deben sumar 100.', $e->getMessage());
+        }
+
+        $this->assertSame([['0', '0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesoegresos), (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM pptoretencionpago)'));
+    }
+
+    public function test_the_budget_withholdings_add_up_to_the_withholding(): void
+    {
+        $con = $this->disbursementDatabase();
+        $con->query("UPDATE tesoordenpago_retenciones SET valor = 41 WHERE id_retencion = '1'");
+
+        $this->create($con);
+
+        $this->assertSame([['21'], ['20']], $this->rows($con, 'SELECT valor FROM pptoretencionpago ORDER BY id'));
+    }
+
     public function test_a_cheque_uses_the_cheque_and_the_chequebook_and_a_transfer_does_not(): void
     {
         $con = $this->disbursementDatabase();

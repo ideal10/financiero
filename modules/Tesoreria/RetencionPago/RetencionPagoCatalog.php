@@ -24,6 +24,9 @@ final class RetencionPagoCatalog
     /** The classifier types of ccpetprogramarclasificadores. */
     public const array CLASSIFIERS = ['1' => 'CUIN', '2' => 'Bienes transportables', '3' => 'Servicios'];
 
+    /** `configbasica.tipo_entidad` de una entidad de regalías (Parametrización > MIPG > Entidad). */
+    private const string REGALIAS = 'RG';
+
     /** How many results a search returns at most. */
     public const int SEARCH_LIMIT = 200;
 
@@ -49,6 +52,14 @@ final class RetencionPagoCatalog
             ->whereIn('tipo', ['RE', 'SR', 'RI'])
             ->orderByRaw('CAST(codigo AS UNSIGNED)')
             ->get()->all());
+    }
+
+    /**
+     * Si la entidad es de regalías: solo ellas usan el concepto SGR.
+     */
+    public function isEntidadRegalias(): bool
+    {
+        return (string) $this->db->table('configbasica')->value('tipo_entidad') === self::REGALIAS;
     }
 
     /**
@@ -163,16 +174,22 @@ final class RetencionPagoCatalog
 
     /**
      * The classifier an income account is programmed with ('1' CUIN, '2'
-     * goods, '3' services), or null when it has none.
+     * goods, '3' services), or null when it has none. An auxiliary account
+     * without its own takes the one of its plain code.
      */
     public function classifierOf(string $account): ?string
     {
         if ($account === '') {
             return null;
         }
-        $classifier = (string) ($this->db->table('ccpetprogramarclasificadores')->where('cuenta', $account)->orderBy('id')->value('clasificadores') ?? '');
+        foreach (array_unique([$account, explode('-', $account, 2)[0]]) as $code) {
+            $classifier = (string) ($this->db->table('ccpetprogramarclasificadores')->where('cuenta', $code)->orderBy('id')->value('clasificadores') ?? '');
+            if (array_key_exists($classifier, self::CLASSIFIERS)) {
+                return $classifier;
+            }
+        }
 
-        return array_key_exists($classifier, self::CLASSIFIERS) ? $classifier : null;
+        return null;
     }
 
     /**

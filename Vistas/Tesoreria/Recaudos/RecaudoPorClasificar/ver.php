@@ -1,119 +1,137 @@
-<?php headerAdmin($data); ?>
-    <div v-if="objRecaudo">
-        <div class="d-flex">
-            <div class="form-control w-15">
-                <label class="form-label text-nowrap">Número ingreso:</label>
-                <div class="d-flex">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Recaudo anterior">&lt;</button>
-                    <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Recaudo siguiente">&gt;</button>
+<?php
+/**
+ * Recaudo por clasificar > Ver: el formulario si se puede cambiar, o la ficha
+ * de solo consulta; la identificación manual, y el comprobante guardado. Datos
+ * y métodos: assets/js/Tesoreria/Recaudos/recaudo_por_clasificar.js.
+ *
+ * @var array<string, mixed> $data  editable, periodo_abierto e identifica (si puede guardar la identificación manual), entre otros
+ */
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$nombreDocumento = 'Recaudo';
+$campoValor = 'total';
+$seccion = 'Tesorería › Recaudo';
+$datosPropios = ['Identificado con' => 'textoIdentificacion'];
+$textoGuardar = 'Guardar cambios';
+?>
+    <input type="hidden" value="<?= $data['editable'] ? '1' : '' ?>" ref="editable">
+<?php require dirname(__DIR__, 2).'/_documento/identidad.php'; ?>
+<?php
+if ($data['editable']) {
+    require __DIR__.'/_modales.php';
+}
+?>
+    <template v-if="objDocumento">
+        <div class="d-flex align-items-center barra-estado">
+<?php if ($data['editable']) { ?>
+            <p class="nota-ayuda nota-ayuda--en-linea">Puede cambiarlo mientras esté pendiente de identificar. Al guardar se vuelve a escribir su comprobante contable.</p>
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+<?php } else { ?>
+            <p class="nota-ayuda nota-ayuda--en-linea">Solo consulta{{ objDocumento.status !== 'S' ? ': está ' + objDocumento.status_label.toLowerCase() : '<?= $data['periodo_abierto'] ? '' : ': su fecha está en un periodo cerrado' ?>' }}.</p>
+<?php } ?>
+        </div>
+<?php if ($data['editable']) {
+    require __DIR__.'/_aviso_parametros.php';
+} ?>
+        <div class="page-scroll-body">
+            <div class="pantalla-paneles">
+<?php if ($data['editable']) {
+    require __DIR__.'/_formulario.php';
+} else { ?>
+                <div class="paneles-formulario">
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado"><h2>De dónde llegó el dinero</h2></header>
+                        <dl class="datos-rubro">
+                            <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd><strong>{{ objDocumento.third_party_name || '—' }}</strong><div v-if="objDocumento.third_party" class="celda-secundaria">CC/NIT {{ objDocumento.third_party }}</div></dd></div>
+                        </dl>
+                        <dl class="datos-rubro">
+                            <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+                            <div class="datos-rubro__completo"><dt>Cuenta bancaria</dt><dd>{{ objDocumento.bank_account_number || '—' }}<div v-if="objDocumento.bank_account" class="celda-secundaria">{{ objDocumento.bank_name }} · Cuenta contable {{ objDocumento.bank_account }}</div></dd></div>
+                        </dl>
+                        <dl class="datos-rubro datos-rubro--fondo">
+                            <div><dt>Fecha</dt><dd>{{ fechaCorta(objDocumento.date) }}</dd></div>
+                            <div><dt>Vigencia</dt><dd>{{ objDocumento.fiscal_year }}</dd></div>
+                            <div><dt>Centro de costo</dt><dd>{{ conNombre(objDocumento.cost_center, objDocumento.cost_center_name) }}</dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado">
+                            <h2>Identificación</h2>
+                            <span class="badge" :class="claseEstado(objDocumento.status)">{{ objDocumento.status_label }}</span>
+                        </header>
+                        <div class="resumen-modificacion">
+                            <div class="resumen-modificacion__cifra" :class="{ 'resumen-modificacion__cifra--completa': objDocumento.status === 'I', 'resumen-modificacion__cifra--error': !['S', 'I'].includes(objDocumento.status) }">
+                                <span>{{ { S: 'Valor por identificar', I: 'Valor identificado' }[objDocumento.status] ?? 'Valor del recaudo' }}</span>
+                                <strong>${{ $formatNumber(objDocumento.total) }}</strong>
+                            </div>
+                        </div>
+                        <dl class="datos-rubro">
+                            <div class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                            <div class="datos-rubro__completo"><dt>Identificado con</dt><dd>{{ textoIdentificacion }}</dd></div>
+                        </dl>
+                        <a v-if="objDocumento.identification" class="btn btn-primary btn-sm" :href="urlIdentificado + objDocumento.identification">Ver ingreso identificado {{ objDocumento.identification }}</a>
+                    </section>
                 </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="objRecaudo.date" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="objRecaudo.fiscal_year" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <span class="badge" :class="estado(objRecaudo.status).clase">{{ objRecaudo.status_label }}</span>
-                </div>
-            </div>
-            <div v-if="objRecaudo.identification" class="form-control w-15">
-                <label class="form-label">Ingreso identificado:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <a :href="urlIdentificado + objRecaudo.identification" title="Abrir el ingreso identificado">{{ objRecaudo.identification }}</a>
-                </div>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-50">
-                <label class="form-label">Cuenta:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-30 me-1 text-center" :value="objRecaudo.bank_account_number" readonly>
-                    <input type="text" :value="objRecaudo.bank_name" :title="objRecaudo.bank_name" readonly>
-                </div>
-            </div>
-            <div class="form-control w-50">
-                <label class="form-label">Centro de costo:</label>
-                <input type="text" :value="objRecaudo.cost_center + (objRecaudo.cost_center_name ? ' - ' + objRecaudo.cost_center_name : '')" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Concepto recaudo:</label>
-                <input type="text" :value="objRecaudo.concept" :title="objRecaudo.concept" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-50">
-                <label class="form-label">Contribuyente:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-30 me-1 text-center" :value="objRecaudo.third_party" readonly>
-                    <input type="text" :value="objRecaudo.third_party_name" :title="objRecaudo.third_party_name" readonly>
-                </div>
-            </div>
-            <div class="form-control w-25">
-                <label class="form-label">Valor:</label>
-                <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(objRecaudo.total)" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Son:</label>
-                <input type="text" :value="strLetras" :title="strLetras" readonly>
-            </div>
-        </div>
-        <h2 class="titulos m-0 mt-2">Identificar manual</h2>
-        <div class="d-flex">
-            <div class="form-control w-25">
-                <label class="form-label">Identificar manual:</label>
-                <select v-model="strIdentificar" :disabled="objRecaudo.manual_mode == 'locked'">
-                    <option value="identificado">Identificar manual</option>
-                    <option value="porIdentificar">Por identificar</option>
-                </select>
-            </div>
-            <div class="form-control w-25">
-                <label class="form-label">No comprobante:</label>
-                <input type="text" v-model="strComprobante" :readonly="!puedeIdentificar">
-            </div>
-            <div v-if="puedeIdentificar" class="form-control justify-end" style="width: auto;">
-                <button type="button" class="btn btn-primary" @click="guardarIdentificacion()">Guardar identificación manual</button>
-            </div>
-            <div v-if="objRecaudo.manual_mode != 'locked'" class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
-                <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado">
+                        <h2>Ingresos <span class="panel-formulario__contador">{{ objDocumento.lines.length }}</span></h2>
+                    </header>
+                    <p v-if="strAvisoEjecucion" class="nota-ayuda">{{ strAvisoEjecucion }}</p>
+                    <p v-if="!objDocumento.lines.length" class="panel-formulario__vacio">El recaudo no tiene ingresos.</p>
+                    <div v-else class="overflow-auto">
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Ingreso</th>
+                                    <th>Rubro presupuestal</th>
+                                    <th style="width: 1%">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(linea, index) in objDocumento.lines" :key="index">
+                                    <td>{{ linea.code }}<div class="celda-secundaria">{{ linea.name }}</div></td>
+                                    <td><span class="celda-secundaria">No afecta el presupuesto</span></td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2" class="text-right">Total:</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(objDocumento.total) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+<?php } ?>
+<?php if ($data['identifica']) { ?>
+                <section v-if="isManualDisponible" class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Identificación manual</h2></header>
+                    <p class="nota-ayuda">Solo si se clasificó por fuera del sistema: guarda el número del comprobante con que se hizo y deja el recaudo identificado, sin cambiar la contabilidad. Si no, use <a :href="urlIdentificar">Identificar recaudo por clasificar</a>.</p>
+                    <div class="formulario-fila">
+                        <div class="form-control campo-lg">
+                            <span class="form-label">Estado</span>
+                            <div class="segmentado" role="radiogroup" aria-label="Identificación manual">
+                                <button type="button" role="radio" :aria-checked="!isManual" :class="{ 'segmentado--activo': !isManual }" @click="isManual = false">Por identificar</button>
+                                <button type="button" role="radio" :aria-checked="isManual" :class="{ 'segmentado--activo': isManual }" @click="isManual = true">Identificar manual</button>
+                            </div>
+                        </div>
+                        <div class="form-control campo-md">
+                            <label class="form-label" for="comprobanteManual">N.º de comprobante</label>
+                            <input type="text" id="comprobanteManual" inputmode="numeric" autocomplete="off" v-model="strComprobante" :disabled="!isManual">
+                        </div>
+                        <div class="form-control campo-accion">
+                            <button type="button" class="btn btn-primary" :disabled="!isManual || isLoading" @click="guardarIdentificacion()">Guardar identificación manual</button>
+                        </div>
+                    </div>
+                </section>
+<?php } ?>
+                <template v-if="!isVistaPrevia">
+<?php require dirname(__DIR__, 2).'/_documento/contabilidad.php'; ?>
+                </template>
             </div>
         </div>
-        <h2 class="titulos m-0 mt-2">Detalle ingresos sin identificar<span v-if="objRecaudo.lines.length">: {{ objRecaudo.lines.length }} {{ objRecaudo.lines.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>
-        <div class="table-responsive" style="height: auto">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th class="text-nowrap" style="width: 1%;">Código</th>
-                        <th>Ingreso</th>
-                        <th class="text-nowrap" style="width: 1%;">Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in objRecaudo.lines" :key="index">
-                        <td class="text-center">{{ linea.code }}</td>
-                        <td>{{ linea.name }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                    </tr>
-                    <tr v-if="!objRecaudo.lines.length">
-                        <td colspan="3" class="text-center">Sin registros.</td>
-                    </tr>
-                    <tr v-else class="fw-bold bg-gray">
-                        <td colspan="2" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objRecaudo.total) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <p v-else-if="strError" class="text-center fw-normal">{{ strError }}</p>
+    </template>
+    <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
 <?php footerAdmin($data); ?>

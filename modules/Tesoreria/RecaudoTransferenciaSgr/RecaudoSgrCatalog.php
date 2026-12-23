@@ -6,6 +6,10 @@ namespace Modules\Tesoreria\RecaudoTransferenciaSgr;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Tesoreria\RetencionPago\CuentasConcepto;
+use Modules\Tesoreria\RetencionPago\RetencionDefinicion;
+use Modules\Tesoreria\RetencionPago\RetencionDefinicionLinea;
+use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
 
 /**
  * What the SGR transfer collection screen reads to be filled in, as
@@ -16,11 +20,12 @@ use Illuminate\Database\Query\Builder;
  * Kept on purpose, each with a test: the "Fuente de recurso" is a payment
  * source of `tesomediodepago`, not an income; the withholdings offered are
  * the active ones paid to third parties (`terceros` = 1) with a detail row
- * of the collection's destination; a withholding's accounting concepts come
- * from its first detail row whatever its destination; and the account of a
- * concept is the one with the EARLIEST start date before the collection's
- * date (strictly before, `fechainicial < fecha ORDER BY fechainicial ASC`),
- * for any cost center.
+ * of the collection's destination.
+ *
+ * Los conceptos de una retención son los de sus líneas de ese destino y su
+ * cuenta la vigente en la fecha y el centro de costo del recaudo. La página
+ * legacy tomaba la primera línea, de cualquier destino, y la cuenta más vieja
+ * de cualquier centro de costo.
  */
 final class RecaudoSgrCatalog
 {
@@ -136,42 +141,34 @@ final class RecaudoSgrCatalog
     }
 
     /**
-     * A withholding the tab offers for the destination, with the accounting
-     * concepts of its first detail row: `conceptocausa` (RE) and
-     * `conceptosgr` (SR).
-     *
-     * @return array{id: string, label: string, cause_concept: string, sgr_concept: string}|null
+     * La parametrización de una retención que la pestaña ofrece para el
+     * destino, solo con las líneas de ese destino; null si no la ofrece.
      */
-    public function withholding(string $id, string $destination): ?array
+    public function withholding(string $id, string $destination): ?RetencionDefinicion
     {
-        $offered = array_values(array_filter($this->withholdings($destination), fn (array $row): bool => $row['id'] === $id));
-        if ($offered === []) {
+        if (! in_array($id, array_column($this->withholdings($destination), 'id'), true)) {
             return null;
         }
-        $detail = $this->db->table('tesoretenciones_det as det')
-            ->join('tesoretenciones as cab', 'cab.codigo', '=', 'det.codigo')
-            ->select('det.conceptocausa', 'det.conceptosgr')
-            ->where('cab.id', $id)->orderBy('det.id')->first();
+        $definition = RetencionDefiniciones::forConnection($this->db)->byId($id);
 
-        return [
-            'id' => $id,
-            'label' => $offered[0]['code'].' - '.$offered[0]['name'],
-            'cause_concept' => (string) ($detail->conceptocausa ?? ''),
-            'sgr_concept' => (string) ($detail->conceptosgr ?? ''),
-        ];
+        return $definition === null ? null : new RetencionDefinicion(
+            $definition->id,
+            $definition->code,
+            $definition->name,
+            $definition->type,
+            $definition->status,
+            $definition->thirdParties,
+            $definition->value,
+            array_values(array_filter($definition->lines, static fn (RetencionDefinicionLinea $line): bool => $line->destination === $destination)),
+        );
     }
 
     /**
-     * The account of a module 4 accounting concept of that type for a
-     * collection of that date: of its rows with an account that start
-     * strictly before the date, the earliest. '' when there is none.
+     * Las cuentas de los conceptos de una retención.
      */
-    public function conceptAccount(string $concept, string $type, string $date): string
+    public function conceptAccounts(): CuentasConcepto
     {
-        return (string) ($this->db->table('conceptoscontables_det')
-            ->where('codigo', $concept)->where('modulo', '4')->where('tipo', $type)
-            ->where('fechainicial', '<', $date)->where('cuenta', '!=', '')
-            ->orderBy('fechainicial')->orderBy('id_det')->value('cuenta') ?? '');
+        return CuentasConcepto::forConnection($this->db);
     }
 
     /**

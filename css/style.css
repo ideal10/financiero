@@ -7260,6 +7260,53 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .page-scroll-body .rp-basico__resumen{
     top: 0;
 }
+/* Cuentas de un concepto contable (assets/js/Tesoreria/conceptos_contables.js): una tarjeta por concepto, con el débito y el crédito lado a lado, como en una cuenta T. */
+.concepto-contable__lista{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    gap: 0.6rem;
+    align-items: start;
+}
+.concepto-contable{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-gray);
+    border-left: 4px solid var(--color-primary);
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+.concepto-contable p{
+    margin: 0;
+}
+.concepto-contable__encabezado{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.concepto-contable__encabezado .btn{
+    flex: 0 0 auto;
+    width: auto;
+}
+.concepto-contable__lados{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.6rem;
+}
+.concepto-contable__lados > div{
+    padding: 0.5rem 0.6rem;
+    border-radius: 6px;
+    background-color: var(--color-green-cyan);
+}
+.concepto-contable__cuenta{
+    margin-top: 0.35rem;
+}
+.concepto-contable__otras > summary{
+    color: var(--color-success);
+    cursor: pointer;
+}
 .contrato-marcas{
     display: flex;
     flex-wrap: wrap;

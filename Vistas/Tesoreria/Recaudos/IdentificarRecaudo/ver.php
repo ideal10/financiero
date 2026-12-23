@@ -1,99 +1,94 @@
-<?php headerAdmin($data); ?>
-    <div v-if="objIngreso">
-        <div class="d-flex">
-            <div class="form-control w-15">
-                <label class="form-label text-nowrap">Número ingreso:</label>
-                <div class="d-flex">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Ingreso anterior">&lt;</button>
-                    <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Ingreso siguiente">&gt;</button>
+<?php
+/**
+ * Identificar recaudo por clasificar > Ver: el recorrido del dinero (recaudo,
+ * identificación y comprobante), de qué es a la izquierda, el valor y el
+ * banco a la derecha, y debajo la discriminación contable. Métodos:
+ * assets/js/Tesoreria/documento_comun.js; el recorrido, en
+ * assets/js/Tesoreria/Recaudos/identificar_recaudo.js.
+ */
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$nombreDocumento = 'Ingreso';
+$campoValor = 'total';
+$seccion = 'Tesorería › Recaudo';
+$datosPropios = ['Recaudo por clasificar' => "objDocumento.collection || '—'"];
+require dirname(__DIR__, 2).'/_documento/identidad.php';
+?>
+    <template v-if="objDocumento">
+        <p v-if="isContabilidadMal" class="nota-ayuda nota-ayuda--alerta">El ingreso está activo, pero su comprobante contable no está bien ({{ arrRecorrido[2].estado.toLowerCase() }}). Avise a contabilidad.</p>
+        <p v-else-if="isActivo" class="nota-ayuda">{{ objDocumento.can_annul ? 'Puede imprimirlo o anularlo con los botones de arriba. Si lo anula, el recaudo vuelve a quedar por clasificar.' : 'Solo puede consultarlo e imprimirlo.' }}</p>
+        <p v-else class="nota-ayuda nota-ayuda--alerta">Este ingreso está {{ objDocumento.status_label.toLowerCase() }}: ya no identifica el recaudo {{ objDocumento.collection }}.</p>
+        <div class="page-scroll-body">
+            <div class="pantalla-paneles">
+                <ol class="pasos-proceso" aria-label="Recorrido del recaudo">
+                    <li v-for="(paso, index) in arrRecorrido" :key="paso.titulo" class="pasos-proceso__paso" :class="{ 'pasos-proceso__paso--hecho': paso.listo }">
+                        <span class="pasos-proceso__numero" aria-hidden="true">{{ index + 1 }}</span>
+                        <div class="pasos-proceso__texto">
+                            <strong>{{ paso.titulo }}</strong>
+                            <span>{{ paso.detalle }}</span>
+                            <span class="pasos-proceso__estado">{{ paso.estado }}</span>
+                        </div>
+                        <a v-if="paso.url" class="btn btn-primary btn-sm pasos-proceso__acceso" :href="paso.url">Ver recaudo</a>
+                    </li>
+                </ol>
+
+                <div class="paneles-formulario">
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado">
+                            <h2>De qué es el recaudo <span class="panel-formulario__contador">{{ objDocumento.lines.length }}</span></h2>
+                        </header>
+                        <dl class="datos-rubro datos-rubro--fondo">
+                            <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+                            <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd>{{ conNombre(objDocumento.third_party, objDocumento.third_party_name) }}</dd></div>
+                        </dl>
+                        <p v-if="!objDocumento.lines.length" class="panel-formulario__vacio">El ingreso no tiene detalle.</p>
+                        <div v-else class="overflow-auto">
+                            <table class="table fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th style="width: 1%">Código</th>
+                                        <th>Ingreso</th>
+                                        <th style="width: 1%">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(linea, index) in objDocumento.lines" :key="index">
+                                        <td class="text-center">{{ linea.code }}</td>
+                                        <td>{{ linea.name }}</td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot v-if="objDocumento.lines.length > 1">
+                                    <tr class="fw-bold">
+                                        <td colspan="2" class="text-right">Total:</td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(objDocumento.total) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado">
+                            <h2>Resumen</h2>
+                            <span class="panel-formulario__etiqueta">Vigencia {{ objDocumento.fiscal_year }}</span>
+                        </header>
+                        <div class="resumen-modificacion">
+                            <div class="resumen-modificacion__cifra" :class="isActivo ? 'resumen-modificacion__cifra--completa' : 'resumen-modificacion__cifra--error'">
+                                <span>{{ isActivo ? 'Valor identificado' : 'Valor ' + objDocumento.status_label.toLowerCase() }}</span>
+                                <strong>${{ $formatNumber(objDocumento.total) }}</strong>
+                                <span>{{ strLetras }}</span>
+                            </div>
+                        </div>
+                        <dl class="datos-rubro datos-rubro--fondo">
+                            <div class="datos-rubro__completo"><dt>Entró a la cuenta bancaria</dt><dd>{{ conNombre(objDocumento.bank_account_number, objDocumento.bank_name) }}</dd></div>
+                            <div><dt>Cuenta contable</dt><dd>{{ objDocumento.bank_account || '—' }}</dd></div>
+                            <div><dt>Centro de costo</dt><dd>{{ conNombre(objDocumento.cost_center, objDocumento.cost_center_name) }}</dd></div>
+                        </dl>
+                    </section>
                 </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="objIngreso.date" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="objIngreso.fiscal_year" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <span class="badge" :class="estado(objIngreso.status).clase">{{ objIngreso.status_label }}</span>
-                </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Número recaudo:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <a :href="urlRecaudo + objIngreso.collection" title="Abrir el recaudo por clasificar">{{ objIngreso.collection }}</a>
-                </div>
+<?php require dirname(__DIR__, 2).'/_documento/contabilidad.php'; ?>
             </div>
         </div>
-        <div class="d-flex">
-            <div class="form-control w-50">
-                <label class="form-label">Cuenta:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-30 me-1 text-center" :value="objIngreso.bank_account_number" readonly>
-                    <input type="text" :value="objIngreso.bank_name" :title="objIngreso.bank_name" readonly>
-                </div>
-            </div>
-            <div class="form-control w-50">
-                <label class="form-label">Centro de costo:</label>
-                <input type="text" :value="objIngreso.cost_center + (objIngreso.cost_center_name ? ' - ' + objIngreso.cost_center_name : '')" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Concepto:</label>
-                <input type="text" :value="objIngreso.concept" :title="objIngreso.concept" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-50">
-                <label class="form-label">Contribuyente:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-30 me-1 text-center" :value="objIngreso.third_party" readonly>
-                    <input type="text" :value="objIngreso.third_party_name" :title="objIngreso.third_party_name" readonly>
-                </div>
-            </div>
-            <div class="form-control w-25">
-                <label class="form-label">Valor:</label>
-                <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(objIngreso.total)" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Son:</label>
-                <input type="text" :value="strLetras" :title="strLetras" readonly>
-            </div>
-        </div>
-        <h2 class="titulos m-0 mt-2">Detalle ingresos identificados<span v-if="objIngreso.lines.length">: {{ objIngreso.lines.length }} {{ objIngreso.lines.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>
-        <div class="table-responsive" style="height: auto">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th class="text-nowrap" style="width: 1%;">Código</th>
-                        <th>Ingreso</th>
-                        <th class="text-nowrap" style="width: 1%;">Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in objIngreso.lines" :key="index">
-                        <td class="text-center">{{ linea.code }}</td>
-                        <td>{{ linea.name }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                    </tr>
-                    <tr v-if="!objIngreso.lines.length">
-                        <td colspan="3" class="text-center">Sin registros.</td>
-                    </tr>
-                    <tr v-else class="fw-bold bg-gray">
-                        <td colspan="2" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objIngreso.total) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <p v-else-if="strError" class="text-center fw-normal">{{ strError }}</p>
+    </template>
+    <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
 <?php footerAdmin($data); ?>

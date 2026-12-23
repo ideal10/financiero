@@ -74,7 +74,7 @@ final readonly class AuxiliarIngresosQuery
             'comprobante' => 'Ingresos internos', 'linea' => 'pptosinrecibocajappto', 'cabecera' => 'tesosinreciboscaja', 'union' => 'C.id_recibos = D.idrecibo',
             'uniones' => ['tesosinrecaudos AS SR ON SR.id_recaudo = C.id_recaudo'],
             'condiciones' => ["NOT(C.estado = 'N' OR C.estado = 'R')"], 'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo',
-            'tercero' => "COALESCE(SR.tercero, '')", 'objeto' => 'SR.concepto', 'enlace' => 'teso-ingresoInternoEditar?id={id}',
+            'tercero' => "COALESCE(SR.tercero, '')", 'objeto' => "IF(C.concepto = '', SR.concepto, C.concepto)", 'enlace' => 'teso-ingresoInternoEditar?id={id}',
         ],
         [
             'comprobante' => 'Bienes y Servicios', 'linea' => 'pptobienesyservicios', 'cabecera' => 'tesobienesservicios', 'union' => 'C.id_recaudo = D.idrecibo',

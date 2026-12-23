@@ -13,6 +13,7 @@ use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrCatalog;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrRecorder;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrRepository;
 use mysqli;
+use Tests\Unit\Modules\Tesoreria\RetencionPago\WithholdingDefinitionTables;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -36,10 +37,12 @@ use Tests\Unit\ThrowawayDatabase;
 trait SgrCollectionTables
 {
     use ThrowawayDatabase;
+    use WithholdingDefinitionTables;
 
     private function sgrDatabase(): mysqli
     {
         $con = $this->throwawayDatabase();
+        $this->createWithholdingDefinitionTables($con);
         $con->query("SET SESSION sql_mode=''");
         $this->createVoucherTables($con);
         $this->createConceptAccountsTable($con);
@@ -50,8 +53,6 @@ trait SgrCollectionTables
             'CREATE TABLE pptoingtranpptosgr (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(40) NOT NULL, idrecibo DOUBLE NOT NULL, valor DOUBLE NOT NULL, vigencia VARCHAR(4) NOT NULL, fuente VARCHAR(30) NOT NULL, productoservicio VARCHAR(30) NOT NULL)',
             'CREATE TABLE pptocuentas (cuenta VARCHAR(80) NOT NULL, nombre VARCHAR(300) NOT NULL, vigencia VARCHAR(4) NOT NULL, vigenciaf VARCHAR(4) NOT NULL, PRIMARY KEY (cuenta, vigencia))',
             "CREATE TABLE tesomediodepago (id INT(11) NOT NULL PRIMARY KEY, nombre VARCHAR(150) NOT NULL, cuentacontable VARCHAR(50) NOT NULL, tercero VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL, tipo ENUM('O','N') NOT NULL)",
-            "CREATE TABLE tesoretenciones (id DOUBLE NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(10) NOT NULL UNIQUE, nombre VARCHAR(150) NOT NULL, tipo VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL, retencion FLOAT NOT NULL, terceros VARCHAR(1) NOT NULL, iva VARCHAR(1) NOT NULL, destino VARCHAR(1) NOT NULL, nomina ENUM('0','1') NOT NULL, participacion ENUM('','S','N') NOT NULL)",
-            'CREATE TABLE tesoretenciones_det (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(25) NOT NULL, cod_presu VARCHAR(11) NOT NULL, conceptocausa VARCHAR(20) NOT NULL, conceptoingreso VARCHAR(20) NOT NULL, modulo VARCHAR(20) NOT NULL, tipoconce VARCHAR(20) NOT NULL, porcentaje DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, conceptosgr VARCHAR(20) NOT NULL, destino VARCHAR(1) NOT NULL)',
             'CREATE TABLE centrocosto (id_cc VARCHAR(2) NOT NULL PRIMARY KEY, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL, entidad VARCHAR(1) NOT NULL)',
             "CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '', estado VARCHAR(1) NOT NULL DEFAULT 'S')",
             'CREATE TABLE tesobancosctas (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, tercero VARCHAR(30) NOT NULL, ncuentaban VARCHAR(50) NOT NULL, tipo VARCHAR(15) NOT NULL, estado VARCHAR(1) NOT NULL)',

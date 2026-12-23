@@ -450,125 +450,34 @@ trait ObligacionesRegistroTrait
         }
     }
 
+    /**
+     * Causa las retenciones según su parametrización; las reglas y los
+     * rechazos están en Modules\Tesoreria\RetencionPago\RetencionContable.
+     */
     private function contabilizarRetenciones(){
-        $detalle = $this->data["detalle"];
-        $descuentos = $this->data["descuentos"];
-        $valorTotal = floatval($this->data["total_orden"]);
-
-        $rubros = array_values(array_filter($detalle, fn($d) => floatval($d["saldo"]) > 0));
-        if(empty($rubros) || empty($descuentos)){
-            return;
-        }
-
         $centrosCostos = array_values(array_unique(HelperContabilidad::getCentrosCostos()));
-        if(count($centrosCostos) > 1){
-            foreach ($rubros as $d) {
-                $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
-                $contrapartidaBase = [
-                    "cuenta" => $d["cuenta_destino"]["credito_seleccionada"],
-                    "descripcion" => "Causacion " . $d["cuenta"]["nombre"]
-                ];
-
-                foreach ($descuentos as $desc) {
-                    foreach (HelperTesoreria::getRetencionDet($desc['id']) as $ret) {
-                        $valorPorcentaje = floatval($ret["porcentaje"]) / 100;
-                        $valorDescuento = $valorTotal > 0
-                            ? round((floatval($d["saldo"]) / $valorTotal) * $valorPorcentaje * floatval($desc["valor"]), 0)
-                            : 0;
-
-                        $contrapartida = $contrapartidaBase;
-                        $contrapartida["valor"] = $valorDescuento;
-                        $this->contabilizarRetencionDet($ret, $desc, $cc, $valorDescuento, [$contrapartida]);
-                    }
-                }
-            }
-            return;
-        }
-
-        $cc = $centrosCostos[0];
-        $cuentasCredito = [];
-        foreach ($rubros as $d) {
-            $cuenta = $d["cuenta_destino"]["credito_seleccionada"];
-            $cuentasCredito[$cuenta] ??= [
-                "cuenta" => $cuenta,
-                "saldo" => 0,
-                "descripcion" => "Causacion " . $d["cuenta"]["nombre"]
+        $rubros = [];
+        foreach ($this->data["detalle"] as $d) {
+            $rubros[] = [
+                "account" => (string) $d["cuenta_destino"]["credito_seleccionada"],
+                "name" => (string) $d["cuenta"]["nombre"],
+                "value" => floatval($d["saldo"]),
+                "cost_center" => (string) (count($centrosCostos) == 1 ? $centrosCostos[0] : getCentroCosto($d["dependencia"]["codigo"])["id_cc"])
             ];
-            $cuentasCredito[$cuenta]["saldo"] += floatval($d["saldo"]);
-        }
-        $cuentasCredito = array_values($cuentasCredito);
-        $totalSaldo = array_sum(array_column($cuentasCredito, "saldo"));
-        $totalCuentas = count($cuentasCredito);
-
-        foreach ($descuentos as $desc) {
-            $valorDescuento = floatval($desc["valor"]);
-            foreach (HelperTesoreria::getRetencionDet($desc['id']) as $ret) {
-                $contrapartidas = [];
-                $acumulado = 0;
-
-                foreach ($cuentasCredito as $i => $c) {
-                    if($i == $totalCuentas - 1){
-                        $valor = $valorDescuento - $acumulado;
-                    }else{
-                        $valor = $totalSaldo > 0 ? round(($c["saldo"] / $totalSaldo) * $valorDescuento, 0) : 0;
-                        $acumulado += $valor;
-                    }
-
-                    $contrapartidas[] = [
-                        "cuenta" => $c["cuenta"],
-                        "valor" => $valor,
-                        "descripcion" => $c["descripcion"]
-                    ];
-                }
-
-                $this->contabilizarRetencionDet($ret, $desc, $cc, $valorDescuento, $contrapartidas);
-            }
-        }
-    }
-
-    private function contabilizarRetencionDet(array $ret, array $desc, $cc, float $valorDescuento, array $contrapartidas){
-        if($valorDescuento <= 0){
-            return;
         }
 
-        $modulo = 4;
-        $nombre = "Descuento " . $desc["nombre"];
-        $medioPago = $this->data["medio_pago"];
-
-        $arrConceptoCausa = getConceptoDet($ret['conceptocausa'], $modulo, substr($ret["tipoconce"], 0, 2), $cc);
-        $arrConceptoIngreso = getConceptoDet($ret['conceptoingreso'], $modulo, substr($ret["tipoconce"], -2), $cc);
-        $cuentaIngreso = $arrConceptoIngreso[0]["cuenta"] ?? "";
-
-        if($medioPago != "1"){
-            $this->insertLineaComprobante($arrConceptoCausa, $cc, $valorDescuento, $nombre);
-            $this->insertLineaComprobante([["credito" => "S", "cuenta" => $cuentaIngreso]], $cc, $valorDescuento, $nombre);
-            $this->insertContrapartidas($contrapartidas, $cc);
-
-            $arrConceptoSgr = getConceptoDet($ret['conceptosgr'], $modulo, "SR", $cc);
-            $this->insertLineaComprobante($arrConceptoSgr, $cc, $valorDescuento, $nombre);
-            return;
-        }
-
-        $this->insertLineaComprobante([["credito" => "S", "cuenta" => $cuentaIngreso]], $cc, $valorDescuento, $nombre);
-        $this->insertContrapartidas($contrapartidas, $cc);
-
-        $realizaCausacion = floatval($ret["terceros"]) != 1 || $ret["tipo"] == "C";
-        $cuentaCausa = $arrConceptoCausa[0]["cuenta"] ?? "";
-        if($ret["conceptocausa"] != "-1" && $realizaCausacion && $cuentaCausa != ""){
-            $this->insertLineaComprobante([
-                ["credito" => "S", "cuenta" => $cuentaCausa],
-                ["debito" => "S", "cuenta" => $cuentaCausa]
-            ], $cc, $valorDescuento, $nombre);
-        }
-    }
-
-    private function insertContrapartidas(array $contrapartidas, $cc){
-        foreach ($contrapartidas as $c) {
+        $lineas = \Modules\Tesoreria\RetencionPago\RetencionContable::forMysqli(\App\Database::mysqli())->orderLines(
+            $rubros,
+            array_map(fn($r) => ["id" => (string) $r["id"], "name" => (string) $r["nombre"], "value" => floatval($r["valor"])], array_values($this->data["descuentos"])),
+            (string) $this->data["fecha"],
+            $this->data["medio_pago"] == "1"
+        );
+        foreach ($lineas as $linea) {
             $this->insertLineaComprobante(
-                [["debito" => "S", "cuenta" => $c["cuenta"]]],
-                $cc,
-                floatval($c["valor"]),
-                $c["descripcion"]
+                [[$linea["debit"] > 0 ? "debito" : "credito" => "S", "cuenta" => $linea["account"]]],
+                $linea["cost_center"],
+                $linea["debit"] + $linea["credit"],
+                $linea["detail"]
             );
         }
     }

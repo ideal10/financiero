@@ -43,23 +43,15 @@ final class RecaudoSgrCatalogTest extends TestCase
         $this->assertSame([], $catalog->withholdings('N'));
     }
 
-    public function test_a_withholdings_concepts_come_from_its_first_detail_row(): void
+    public function test_a_withholdings_lines_are_the_ones_of_the_destination(): void
     {
         $this->sgrDatabase();
 
-        $this->assertSame(['id' => '13', 'label' => '01 - TURISMO', 'cause_concept' => '01', 'sgr_concept' => '11'], $this->catalog()->withholding('13', 'M'));
+        $withholding = $this->catalog()->withholding('13', 'M');
+
+        $this->assertSame('01 - TURISMO', $withholding->label());
+        $this->assertSame([['99', '99', 100.0]], array_map(fn ($line): array => [$line->causationConcept, $line->sgrConcept, $line->percentage], $withholding->lines));
         $this->assertNull($this->catalog()->withholding('20', 'D'));
-    }
-
-    public function test_the_concept_account_is_the_earliest_starting_strictly_before_the_date(): void
-    {
-        $this->sgrDatabase();
-        $catalog = $this->catalog();
-
-        $this->assertSame('2401', $catalog->conceptAccount('01', 'RE', '2026-03-10'));
-        $this->assertSame('', $catalog->conceptAccount('03', 'RE', '2026-06-01'));
-        $this->assertSame('2403', $catalog->conceptAccount('03', 'RE', '2026-06-02'));
-        $this->assertSame('', $catalog->conceptAccount('-1', 'SR', '2026-03-10'));
     }
 
     public function test_the_contributors_name(): void

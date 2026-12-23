@@ -1,88 +1,99 @@
-<?php headerAdmin($data); ?>
-<?php require __DIR__.'/_modales.php'; ?>
-    <div class="d-flex justify-end align-items-center barra-estado" style="padding: 0 8px;">
+<?php
+/**
+ * Identificar recaudo por clasificar > Crear, en pasos y con el resumen de lo
+ * que falta. Datos y métodos:
+ * assets/js/Tesoreria/Recaudos/identificar_recaudo.js.
+ */
+headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
+require __DIR__.'/_modales.php';
+?>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">Elija el recaudo por clasificar que ya se sabe de qué es. Los ingresos, el banco y el contribuyente son los del recaudo. Los campos con (*) son obligatorios.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Número ingreso:</label>
-            <input type="text" class="text-center" :value="intConsecutivo" disabled>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="strFecha">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Vigencia:</label>
-            <input type="text" class="text-center" :value="strVigencia" disabled>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Número recaudo<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="text-center colordobleclik" title="Doble clic para buscar el recaudo por clasificar" :value="objRecaudo ? objRecaudo.number : ''" @dblclick="abrirModal()" autocomplete="off" readonly>
-        </div>
-        <div class="form-control w-30">
-            <label class="form-label">Centro de costo:</label>
-            <input type="text" :value="objRecaudo ? objRecaudo.cost_center + (objRecaudo.cost_center_name ? ' - ' + objRecaudo.cost_center_name : '') : ''" disabled>
-        </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control">
-            <label class="form-label">Concepto<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="strConcepto">
-        </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-50">
-            <label class="form-label">Recaudado:</label>
-            <div class="d-flex">
-                <input type="text" class="w-30 me-1 text-center" :value="objRecaudo ? objRecaudo.bank_account_number : ''" disabled>
-                <input type="text" :value="objRecaudo ? objRecaudo.bank_holder_name : ''" :title="objRecaudo ? objRecaudo.bank_name : ''" disabled>
+    <div class="page-scroll-body">
+        <div class="pantalla-paneles">
+            <div class="paneles-formulario">
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Datos del ingreso</h2></header>
+                    <p class="panel-formulario__paso"><span>1</span>Recaudo por clasificar</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objRecaudo }" role="button" tabindex="0" @click="abrirModal()" @keyup.enter="abrirModal()">
+                            <span class="selector-catalogo__etiqueta">Recaudo que se identifica<span class="text-danger">*</span></span>
+                            <span v-if="objRecaudo" class="selector-catalogo__valor"><strong>{{ objRecaudo.number }}</strong>{{ objRecaudo.concept }}</span>
+                            <span v-else class="selector-catalogo__vacio">Clic para buscar el recaudo</span>
+                        </div>
+                    </div>
+
+                    <p class="panel-formulario__paso"><span>2</span>Identificación</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="form-control">
+                            <label class="form-label" for="fecha">Fecha<span class="text-danger">*</span></label>
+                            <input type="date" id="fecha" v-model="strFecha" :min="objRecaudo ? objRecaudo.date : null">
+                            <span v-if="isFechaAnterior" class="text-danger small">No puede ser anterior a la del recaudo ({{ fechaCorta(objRecaudo.date) }}).</span>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="vigencia">Vigencia</label>
+                            <input type="text" id="vigencia" :value="strVigencia" disabled>
+                        </div>
+                        <div class="form-control campo-ancho">
+                            <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
+                            <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="200" v-model="strConcepto"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel-formulario rp-basico__resumen">
+                    <header class="panel-formulario__encabezado">
+                        <h2>Resumen</h2>
+                        <a v-if="objRecaudo" class="btn btn-primary btn-sm" :href="urlRecaudo + objRecaudo.number" target="_blank" rel="noopener">Ver recaudo</a>
+                    </header>
+                    <dl class="datos-rubro datos-rubro--fondo">
+                        <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd>{{ objRecaudo ? conNombre(objRecaudo.third_party, objRecaudo.third_party_name) : '—' }}</dd></div>
+                        <div class="datos-rubro__completo"><dt>Cuenta bancaria</dt><dd>{{ objRecaudo ? conNombre(objRecaudo.bank_account_number, objRecaudo.bank_holder_name) : '—' }}</dd></div>
+                        <div class="datos-rubro__completo"><dt>Centro de costo</dt><dd>{{ objRecaudo ? conNombre(objRecaudo.cost_center, objRecaudo.cost_center_name) : '—' }}</dd></div>
+                        <div><dt>Fecha del recaudo</dt><dd>{{ objRecaudo ? fechaCorta(objRecaudo.date) : '—' }}</dd></div>
+                        <div><dt>Valor</dt><dd>${{ $formatNumber(objRecaudo ? objRecaudo.total : 0) }}</dd></div>
+                        <div v-if="objRecaudo" class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                    </dl>
+                    <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                        <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                            <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                        </li>
+                    </ul>
+                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading" @click="save()">Guardar ingreso</button>
+                </section>
             </div>
-        </div>
-        <div class="form-control w-50">
-            <label class="form-label">Contribuyente:</label>
-            <div class="d-flex">
-                <input type="text" class="w-30 me-1 text-center" :value="objRecaudo ? objRecaudo.third_party : ''" disabled>
-                <input type="text" :value="objRecaudo ? objRecaudo.third_party_name : ''" :title="objRecaudo ? objRecaudo.third_party_name : ''" disabled>
-            </div>
-        </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control">
-            <label class="form-label">Concepto del recaudo:</label>
-            <input type="text" :value="objRecaudo ? objRecaudo.concept : ''" :title="objRecaudo ? objRecaudo.concept : ''" disabled>
-        </div>
-    </div>
-    <h2 class="titulos m-0 mt-2">Detalle ingresos por identificar<span v-if="arrLineas.length">: {{ arrLineas.length }} {{ arrLineas.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>
-    <div class="table-responsive" style="height: auto">
-        <table class="table fw-normal">
-            <thead>
-                <tr class="text-center">
-                    <th class="text-nowrap" style="width: 1%;">Código</th>
-                    <th>Ingreso</th>
-                    <th class="text-nowrap" style="width: 1%;">Valor</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="(linea, index) in arrLineas" :key="index">
-                    <td class="text-center">{{ linea.code }}</td>
-                    <td>{{ linea.name }}</td>
-                    <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                </tr>
-                <tr v-if="!arrLineas.length">
-                    <td colspan="3" class="text-center">Elija el recaudo por clasificar que se identifica.</td>
-                </tr>
-                <tr v-else class="fw-bold bg-gray">
-                    <td colspan="2" class="text-right">Total:</td>
-                    <td class="text-right text-nowrap">${{ $formatNumber(totalLineas) }}</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Son:</label>
-            <input type="text" :value="strLetras" disabled>
+            <section class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Ingresos identificados <span class="panel-formulario__contador">{{ objRecaudo ? objRecaudo.lines.length : 0 }}</span></h2>
+                </header>
+                <p v-if="!objRecaudo || !objRecaudo.lines.length" class="panel-formulario__vacio">{{ objRecaudo ? 'El recaudo no tiene ingresos.' : 'Elija el recaudo en el paso 1.' }}</p>
+                <div v-else class="overflow-auto">
+                    <table class="table fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th style="width: 1%">Código</th>
+                                <th>Ingreso</th>
+                                <th style="width: 1%">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(linea, index) in objRecaudo.lines" :key="index">
+                                <td class="text-center">{{ linea.code }}</td>
+                                <td>{{ linea.name }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="2" class="text-right">Total:</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(objRecaudo.total) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
         </div>
     </div>
 <?php footerAdmin($data); ?>

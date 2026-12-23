@@ -1,267 +1,189 @@
-# Ingreso de bienes y servicios
+# Recaudo de bienes y servicios
 
-Esta guía describe la pantalla **Tesorería › Ingresos bienes y servicios**:
-qué hace, dónde vive su código, cómo se comparó con las páginas legacy que
-reemplaza (`teso-ingresoBienesServicios.php`,
-`teso-buscarIngresosBienesServicios.php`,
-`teso-visualizarIngresosBienesServicios.php` y
-`teso-pdfIngresoBienesServicios.php`) y qué errores de lógica de esas
-páginas se conservan a propósito.
+Tesorería › Recaudo › Bienes y servicios. Registra que entró el dinero de una
+[liquidación de bienes y servicios](liquidacion-bienes-servicios.md)
+(`tesobienesservicios`): guarda el recaudo (`teso_ingreso_bienes_servicios`,
+movimiento 201), sus ingresos, IVA y retenciones
+(`teso_ingreso_bienes_servicios_det`) y el comprobante contable tipo **42** con el
+número del recaudo.
 
-La migración **no cambia la funcionalidad**: la pantalla escribe y muestra lo
-mismo que las páginas legacy, incluidos sus errores. Cada error conservado
-tiene su propia prueba, para que corregirlo sea una decisión explícita de
-tesorería y contabilidad.
+Reemplaza `teso-ingresoBienesServicios.php`, `teso-buscarIngresosBienesServicios.php`,
+`teso-visualizarIngresosBienesServicios.php` y `teso-pdfIngresoBienesServicios.php`,
+que se eliminaron (quedan en el historial de git). El 2026-12-23 la pantalla se
+rediseñó como el [recaudo de ingresos internos](recaudo-ingresos-internos.md).
 
 ## Qué hace
 
-Un recibo de bienes y servicios (`teso_ingreso_bienes_servicios`) recauda una
-[liquidación de bienes y servicios](liquidacion-bienes-servicios.md)
-(`tesobienesservicios`): registra lo que pagó el contribuyente, en caja o en
-un banco, y lo contabiliza en un comprobante tipo **42**.
+| Pantalla | URL | Permiso |
+|---|---|---|
+| Crear | `tesoreria/recaudos/bienes-servicios/crear` | `w` |
+| Buscar | `tesoreria/recaudos/bienes-servicios/buscar` | `r` |
+| Ver (y editar) | `tesoreria/recaudos/bienes-servicios/ver/{id}` | `r` (Guardar: `u`; Anular: `d`) |
 
-Tiene tres pantallas:
+Los permisos son los de la opción `tesoreria/recaudos/bienes-servicios/crear`. Ver sin
+`{id}` abre el último recaudo.
 
-- **Crear** (`/tesoreria/recaudos/bienes-servicios/crear`): fecha, forma de
-  recaudo (caja o banco, con el selector de cuentas bancarias), la
-  liquidación a recaudar y, con ella, concepto, contribuyente y valor. Tiene
-  tres pestañas:
-  - *Orden de pago*: las líneas de la liquidación (ingreso, centro de costo,
-    fuente, valor).
-  - *Retenciones*: las de la liquidación y las que agregue el usuario.
-  - *IVA*: el concepto de IVA de cada línea gravada.
-- **Buscar** (`/tesoreria/recaudos/bienes-servicios/buscar`): por número de
-  recibo, por concepto, por documento del contribuyente o por fechas; doble
-  clic abre el recibo. El botón **Excel** repite en el servidor la última
-  búsqueda (`Modules\Tesoreria\BienesServicios\IngresoSpreadsheet`, sobre el
-  Excel de listados común): la entidad, el título y el filtro arriba; por
-  recibo el número, la liquidación, la fecha, el concepto, el documento y el
-  nombre del contribuyente, el valor y el estado; y al final el total de los
-  activos (los anulados y reversados salen en gris y no suman).
-- **Ver** (`/tesoreria/recaudos/bienes-servicios/ver/{número}`): el recibo,
-  su valor en letras, las pestañas Orden de pago, Retenciones e IVA y su PDF.
-  Las flechas junto al número abren el recibo anterior o el siguiente (no
-  aparecen cuando no hay más hacia ese lado), y digitar un número y dar Enter
-  abre ese.
+- **Crear**, en dos pasos: qué liquidación se recauda (la ventana solo trae las
+  pendientes) y dónde, cuándo y por qué entró el dinero. "Caja" solo se ofrece si los
+  parámetros de tesorería tienen su cuenta. El concepto empieza con el de la
+  liquidación y, si se cambia, queda solo en el recaudo. Se pueden agregar
+  retenciones a las que ya trae la liquidación.
+- **El resumen** muestra el valor sin IVA, el IVA, las retenciones, el neto (también en
+  letras), lo que falta para guardar y los avisos. Abajo se ven los ingresos, su rubro
+  presupuestal y el comprobante que quedaría, calculados en el servidor con las mismas
+  clases con que se guarda.
+- **Buscar**: el número exacto trae solo ese recaudo; el texto (contribuyente o
+  concepto) y el número de la liquidación buscan en todas las fechas; el valor (sin
+  IVA) o el neto exactos, la cuenta, el estado y las fechas se combinan. El Excel
+  lleva todas las páginas de la última búsqueda.
+- **Ver**: si está activo, tiene liquidación y su fecha está en un periodo abierto para
+  el usuario, se pueden cambiar la fecha, la cuenta y el concepto; si no, es una ficha
+  de solo consulta. Las retenciones y la liquidación no se cambian: para eso se anula y
+  se crea otro.
+- **Anular** anula el recaudo y su comprobante, y la liquidación vuelve a quedar
+  pendiente.
 
-Solo se pueden recaudar liquidaciones activas (estado `S`) que no estén en
-ningún recibo.
+### Se ve en la ejecución de ingresos
 
-### Valores del recibo
+Al guardar o editar, `AfectacionIngreso` escribe en `pptobienesyservicios` una fila por
+ingreso, con `idrecibo` = el número del recaudo:
 
-    retenciones = todas las retenciones de la pantalla (de la liquidación y agregadas)
+- **Valor**: el de la línea **sin IVA** y sin descontar retenciones. Si el ingreso tiene
+  varias cuentas, se reparte por sus porcentajes.
+- **Cuenta y CPC**: los de la última vigencia del ingreso. La fuente es la de la línea.
+- **Sección**: la del centro de costo. Si tiene varias, la que tenga presupuestado ese
+  rubro en el año (inicial o adiciones) y, si ninguna lo tiene, la primera, como el
+  recibo de caja.
+- **Lo demás**: medio de pago CSF, vigencia del gasto 1 y el año de la fecha del recaudo.
+
+Un ingreso sin cuenta presupuestal se recauda, pero no suma en la ejecución; la pantalla
+lo avisa. Anular no borra las filas: la ejecución no cuenta los recaudos anulados.
+
+La ejecución de ingresos, su auxiliar, `vw_ejecucion_ingresos` (migración `000111`) y el
+reporte CUIPO de 2022 unían la tabla con la **liquidación**. Ahora la unen con el recaudo,
+que da la fecha y el estado.
+
+Los recaudos guardados antes de este cambio no tienen filas: Ver lo dice, y al guardar un
+cambio quedan en la ejecución.
+
+## Reglas
+
+| Regla | Dónde |
+|---|---|
+| Fecha, liquidación, cuenta (salvo en caja) y concepto (máximo 300 caracteres) son obligatorios | `NuevoIngreso` |
+| La liquidación debe estar activa, tener ingresos y no tener un recaudo activo; se bloquea mientras se guarda | `IngresoRecorder::pending`, `create` |
+| La fecha no puede ser anterior a la de la liquidación; el mismo día sí. Al editar solo se revisa si se cambia | `IngresoRecorder` |
+| Con `configbasica.restriccion_fechas` en 'S', la fecha no puede ser anterior a la del último recaudo vigente del mismo año. Al editar, si se cambia, debe quedar entre la del anterior y la del siguiente | `OrdenCronologico::ingresosBienesServicios` |
+| La fecha no puede estar en un periodo cerrado; al editar se revisan la que tenía y la nueva | `WriteGuard`, `PeriodoCerrado` |
+| La cuenta bancaria debe estar activa | `IngresoCatalog::activeBankAccount` |
+| Una retención agregada debe existir y estar activa, no repetirse y tener valor; las retenciones no pueden sumar más que el valor sin IVA | `IngresoCatalog::addedWithholdings`, `IngresoRecorder::receipt` |
+| Los valores, el IVA, el contribuyente y las retenciones de la liquidación se leen de ella, no de lo que envíe el navegador | `IngresoCatalog::settlement` |
+| Editar y anular: solo si está activo | `IngresoRecorder::update`, `annul` |
+
+    retenciones = las de la liquidación + las agregadas
     IVA         = suma del IVA de las líneas cuyo ingreso tiene concepto de IVA
-    neto        = valor − retenciones + IVA
+    neto        = valor sin IVA − retenciones + IVA
 
-### Al guardar
+### El comprobante
 
-1. Toma el número siguiente: `MAX(id_recibos) + 1`. La vigencia es el año de
-   la fecha.
-2. Escribe el recibo (`teso_ingreso_bienes_servicios`, movimiento `201`), con
-   la cuenta de caja (la de `tesoparametros`) o la del banco elegido.
-3. Escribe el comprobante tipo 42 con `Modules\Contabilidad\Comprobante\ComprobanteStore`, con
-   totales en 0. Si sus líneas no cuadran no se guarda nada; sin líneas no se
-   escribe comprobante.
-4. Por cada línea de la liquidación escribe la línea `D` del recibo y, en
-   `comprobante_det`, la **causación**: débito a la cuenta de caja o banco y
-   crédito a la cuenta débito de la parametrización más antigua del concepto
-   contable del ingreso (`conceptoscontables_det`, tipo `C`), por
-   `valor − retenciones agregadas − retenciones no IVA de la liquidación`.
-5. Por cada línea con IVA, la línea `I` del recibo y, en el comprobante,
-   débito a caja o banco y crédito a la cuenta de causación, por
-   `IVA − ReteIVA de la liquidación`.
-6. Por cada retención de la liquidación, la línea `RL` del recibo. Por cada
-   retención agregada, la línea `RN` y, en el comprobante, crédito a la
-   cuenta de causación y débito a la cuenta del concepto `RI` de la retención.
-
-Los permisos son los de la opción del menú (`teso-ingresoBienesServicios`):
-`r` para buscar, ver y el PDF, `w` para crear y guardar.
+1. Por cada ingreso, la **causación**: débito a la caja o el banco y crédito a la cuenta
+   débito del concepto contable del ingreso, por su valor menos la parte que le toca de
+   las retenciones que no son de IVA.
+2. Por cada fila de IVA, débito a la caja o el banco y crédito a la cuenta de causación,
+   por el IVA menos la parte que le toca del ReteIVA.
+3. Por cada retención agregada, crédito a la cuenta de causación y débito a la del
+   concepto `RI` de la retención (ver [retenciones pagos](retenciones-pago.md)).
 
 ### Auditoría
 
-Guardar queda en **Administración › Reportes › Auditoría** (`auditoria`),
-con la función "Ingreso bienes y servicios", el número del recibo, el
-usuario, la IP y la hora. El detalle trae fecha, vigencia, si se recaudó en
-caja o banco y la cuenta, la liquidación, el contribuyente, el concepto, el
-valor, las retenciones, el IVA y el neto; en la tabla, cada ingreso, cada
-retención (de la liquidación o agregada) y cada fila de IVA, como se
-guardaron. Las páginas legacy no auditaban.
+Crear, editar y anular quedan con la función "Ingreso bienes y servicios". El detalle
+dice qué se guardó al crear, qué cambió al editar (con las cuentas y los rubros agregados y quitados)
+y, al anular, el cambio de estado del recaudo, la liquidación y el comprobante.
+
+### Particularidades que se mantienen
+
+Cada una tiene su prueba:
+
+- El encabezado del comprobante queda con totales en 0.
+- La cuenta de causación es la de la parametrización **más antigua** del concepto, no la
+  vigente.
+- El IVA se acredita a la cuenta de causación de la última línea, no a una de IVA.
+- Las filas de IVA se emparejan **por posición** con las líneas: si una línea sin IVA va
+  primero, se guarda el IVA y el nombre de otra. El comprobante queda cuadrado, pero por
+  menos que el neto; la pantalla lo avisa.
+- El total de IVA deja fuera las líneas cuyo ingreso ya no tiene concepto de IVA. La
+  pantalla lo avisa.
+- Las retenciones de la liquidación se guardan en el recaudo, pero no llevan línea propia
+  en el comprobante: solo bajan la causación.
+- El estado de la liquidación no cambia: está recaudada si tiene un recaudo activo.
+- `teso_ingreso_bienes_servicios_det.codigo` guarda dos caracteres: el código de un
+  ingreso más largo queda cortado.
+- `convertir()` lee mal los centavos del valor en letras.
+
+## Diferencias con la pantalla vieja
+
+- El recaudo suma en la ejecución de ingresos; antes no escribía en el presupuesto.
+- Se puede editar y anular; antes no.
+- Una liquidación cuyo recaudo se anuló vuelve a quedar pendiente; antes no reaparecía.
+- Editar vuelve a escribir el comprobante con la parametrización actual de los ingresos.
+- La fecha sigue el orden de los recaudos y no puede ser anterior a la de la liquidación.
+- No se guarda sin liquidación, con una cuenta inactiva, ni con un ingreso sin cuenta
+  débito en su concepto contable.
+- La cuenta se guarda por su cuenta contable; antes se buscaba por el número escrito.
+- El concepto se puede cambiar sin tocar el de la liquidación.
+- Los filtros se combinan, el estado reversado se muestra y salen también los recaudos
+  sin líneas.
+- El Excel trae además la cuenta, las retenciones, el IVA y el neto.
+- Periodo cerrado, transacción, reparto de las retenciones y del ReteIVA entre las
+  líneas, y el código de la retención: corregidos desde la primera migración.
+
+Un recaudo viejo guardado sin liquidación se puede ver y anular, no editar.
+
+El **PDF** usa el diseño común (`App\Pdf\DocumentPdf`). Conserva los rótulos viejos:
+"Cuenta" es la cuenta contable y "Banco", el número de cuenta.
 
 ## Dónde vive el código
 
-| Pieza | Archivo |
+| Qué | Dónde |
 |---|---|
-| Dominio | `modules/Tesoreria/BienesServicios/`: `Ingreso` (lo que se guarda), `IngresoLine`, `RetencionIngreso`, `IngresoRecorder` (guardar), `IngresoAudit` (auditoría), `IngresoCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `IngresoRepository` (buscar, ver), `IngresoSearch`, `IngresoDetail`, `IngresoPdf`, `IngresoSpreadsheet` (Excel de Buscar), `InvalidIngreso` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php` |
-| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
-| Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` |
-| Vue | `assets/js/Tesoreria/Recaudos/ingreso_bienes_servicios.js` |
-| Pruebas | `tests/Unit/Modules/Tesoreria/BienesServicios/Ingreso*` |
+| Lógica | `modules/Tesoreria/BienesServicios/`: `NuevoIngreso` (lo que se envía), `LiquidacionPorRecaudar`, `Ingreso`, `IngresoRecorder`, `IngresoCatalog`, `IngresoAudit`, `IngresoRepository`, `IngresoSearch`, `IngresoDetail`, `IngresoPdf`, `IngresoSpreadsheet` |
+| Presupuesto | `AfectacionIngreso` (lo que se escribe) y `RubrosIngreso` (cómo se muestra), sobre `Modules\Tesoreria\IngresosInternos\RubroLiquidacion` |
+| Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` y las comunes de `Vistas/Tesoreria/_documento/` |
+| Vue | `assets/js/Tesoreria/Recaudos/ingreso_bienes_servicios.js` y `assets/js/Tesoreria/documento_comun.js` |
+| Rutas | `routes/tesoreria.php` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/BienesServicios/` |
 
 ## Endpoints
 
-Todos son `POST` a `/Tesoreria/Recaudos/IngresoBienesServicios/<método>` y
-responden JSON, salvo `pdf` y `excel`.
+Bajo `tesoreria/recaudos/bienes-servicios/`:
 
-| Método | Recibe | Responde |
+| Ruta | Método | Salida |
 |---|---|---|
-| `getDatosIniciales` | — | `consecutivo`, `liquidaciones`, `retenciones`, `letras` |
-| `getLiquidacion` | `liquidacion`, `iva` (JSON, el IVA de las líneas en pantalla) | la liquidación: concepto, fecha, contribuyente, valor, líneas y retenciones |
-| `getCuentasBancarias` | `buscar` | las cuentas del selector |
-| `guardar` | `fecha`, `modo`, `cuenta`, `banco`, `liquidacion`, `concepto`, `tercero`, `valor`, `lineas`, `retenciones` (JSON), `reteiva`, `retegeneral` | `consecutivo` |
-| `getBuscar` | `numero`, `concepto`, `documento`, `fecha_inicial`, `fecha_final` | `data` |
-| `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
-| `getDatos` | `recibo` | `recibo`, `letras` |
-| `pdf` | `recibo` | el PDF |
+| `crear`, `buscar`, `ver/{id?}` | GET | la pantalla |
+| `pdf/{id?}` | GET | el PDF |
+| `excel` | POST (los filtros) | el Excel |
+| `busqueda` | POST `numero`, `liquidacion`, `texto`, `valor`, `cuenta`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | JSON |
+| `datos-iniciales` | POST | JSON: cuentas bancarias, caja y retenciones |
+| `liquidaciones` | POST `texto`, `pagina` | JSON: las pendientes |
+| `datos`, `anular` | POST `recaudo` | JSON |
+| `previsualizar` | POST lo mismo que `guardar` (y `recaudo` al editar) | JSON: lo que quedaría, avisos y errores; no guarda |
+| `guardar`, `actualizar` | POST `fecha`, `liquidacion`, `forma`, `cuenta`, `concepto`, `retenciones` (y `recaudo`) | JSON |
 
-## Cómo se comparó con las páginas legacy
+Los métodos de las URL automáticas `Tesoreria/Recaudos/IngresoBienesServicios/…` que usaba
+el JavaScript viejo cambiaron de nombre.
 
-Sobre copias locales de bases de tenants:
+## Cómo se verificó
 
-- **Guardar**: se reconstruyeron con el código nuevo los recibos que guardó
-  la pantalla legacy y se compararon fila por fila el recibo, sus líneas y el
-  comprobante. En una base salieron 14 de 14 idénticos; en otra, 74 de 101.
-  Las 27 diferencias vienen de parametrización que cambió después de
-  guardarlos (concepto de IVA del ingreso, una cuenta que ya no está
-  parametrizada y dos recibos con la vigencia editada a mano).
-- **Buscar**: 10 búsquedas (fechas, una sola fecha, número, número con `%`,
-  concepto, documento con y sin ceros, documento con letras, dos filtros).
-  Mismos recibos y en el mismo orden.
-- **Ver**: los 409 recibos de una base. Mismo neto y mismas retenciones.
+- La primera migración comparó en copias de dos bases los recaudos guardados por la
+  pantalla vieja: 14 de 14 idénticos en una y 74 de 101 en la otra, con diferencias por
+  parametrización que cambió después.
+- El rediseño se probó con pruebas automáticas sobre bases temporales; las tablas de la
+  base de desarrollo están vacías. **Falta la revisión en navegador.**
 
 ## Enlaces viejos
 
-Las páginas legacy quedan como redirecciones (marcadas `RETIRED`, con su
-código como registro):
-
-- `teso-ingresoBienesServicios.php` lleva a Crear; el menú sigue apuntando
-  ahí.
-- `teso-buscarIngresosBienesServicios.php` lleva a Buscar.
-- `teso-visualizarIngresosBienesServicios.php?pos=N` lleva a Ver. Así siguen
-  funcionando los enlaces del auxiliar de ingresos de presupuesto.
-- `teso-pdfIngresoBienesServicios.php` lleva a Ver del recibo que se le
-  envíe (`idcomp`), desde donde se imprime.
-- `teso-verIngresosBienesServicios.php`, una copia de otra pantalla a la que
-  solo llevaba una función sin uso, se eliminó el 2026-12-20.
-
-`teso-IngresosBienesServiciosreflejar.php` (Contabilidad › Reflejar
-documentos) **no** se migró. Su botón PDF ahora abre Ver del recibo.
-
-## Errores de lógica conservados
-
-Estos errores venían de las páginas legacy y **siguen igual**. Se listan para
-que tesorería y contabilidad decidan cuáles corregir.
-
-### Al guardar (contabilidad)
-
-1. **Corregido:** revisa el periodo cerrado del usuario (`bloqueos()`) antes
-   de escribir.
-2. **Corregido:** todo se guarda en una transacción; un número que ya tiene
-   comprobante activo se rechaza. El número sigue siendo `MAX + 1`.
-3. **El encabezado del comprobante queda con totales en 0.**
-4. **Cada línea de causación resta todas las retenciones**: las agregadas y
-   las no IVA de la liquidación. Con varias líneas se restan varias veces y
-   el valor puede quedar negativo.
-5. **La cuenta de causación es la de la parametrización más antigua** del
-   concepto, no la vigente.
-6. **El IVA y las retenciones agregadas se acreditan a la cuenta de
-   causación de la última línea**, no a una cuenta de IVA o de retención.
-7. **Las filas de IVA se emparejan por posición** con las líneas: si una
-   línea sin IVA va primero, se guarda el IVA y el nombre de otra línea.
-8. **El ReteIVA de la liquidación se resta en cada fila de IVA**, no una
-   sola vez.
-9. **El débito de una retención agregada se describe con el ingreso que
-   está en la posición de la retención**; casi siempre queda solo
-   "Retención ".
-10. **El código de la retención es el `id` de `tesoretenciones` con un cero
-    adelante**, y con él se buscan su nombre y su concepto contable. Si el id
-    no coincide con el código, toma otra retención y otra cuenta.
-
-### Crear
-
-11. **Al cambiar de liquidación, las líneas conservan el IVA de la
-    liquidación elegida antes.**
-12. **Elegir "Seleccione..." vacía la pantalla y pone la fecha en
-    31/12/1969**, y así se puede guardar.
-13. **La vigencia mostrada no sigue la fecha escrita**, pero se guarda el
-    año de la fecha.
-14. **Se puede guardar sin liquidación** (queda con `id_recaudo` 0).
-15. **Una liquidación con recibo, aunque el recibo esté anulado, ya no
-    vuelve a aparecer para recaudar.**
-16. **El total de IVA deja fuera las líneas cuyo ingreso no tiene concepto
-    de IVA**, y usa el concepto actual del ingreso, no el que guardó la
-    liquidación.
-17. **La cuenta bancaria se busca por número al guardar**: toma la primera
-    que coincida, aunque esté inactiva, y acepta un número escrito a mano.
-
-### Buscar
-
-18. **Dos o más filtros juntos no encuentran nada** (la consulta se armaba
-    sin `AND` y fallaba).
-19. **Con cualquier filtro se ignoran las fechas**, pero aun así se exige al
-    menos una fecha.
-20. **Con una sola fecha la consulta compara contra `'--'`**: sin fecha
-    inicial trae todos los recibos hasta la final; sin fecha final no trae
-    nada.
-21. **El número se busca con `LIKE` sin comodines ni escape**: "50" no
-    encuentra el 500, pero "%" o "4%" sí traen recibos.
-22. **El documento se compara como número**: se ignoran los ceros iniciales
-    y, si tiene letras o guiones, no encuentra nada.
-23. **No aparecen los recibos sin líneas**, como los guardados sin
-    liquidación.
-24. **(Corregido)** El Excel salía con datos erróneos (concepto y tipo
-    vacíos, valor 0.00, el documento del contribuyente en "No Liquid" y sin
-    estado). Ver *Qué cambió*.
-25. **Los recibos reversados (estado `R`) no muestran estado.**
-
-### Ver y PDF
-
-26. **"Cuenta" muestra la cuenta contable del banco y "Banco" el número de
-    cuenta**, al revés de lo que dicen los rótulos.
-27. **La cuenta bancaria es la primera de `tesobancosctas` con esa cuenta
-    contable**, aunque el recibo se haya hecho con otra.
-
-### Valor en letras
-
-28. **`convertir()` lee mal los centavos**, como en la liquidación.
-
-## Qué cambió respecto a las páginas legacy
-
-No cambia lo que se guarda ni lo que se busca. Cambia:
-
-- **Seguridad:** todo el SQL usa sentencias preparadas. Antes un apóstrofo en
-  el concepto o en la búsqueda hacía fallar la consulta (y permitía
-  inyección SQL).
-- **Permisos:** se revisan `r` y `w` de la opción del menú. Antes
-  cualquiera que abriera la página podía guardar.
-- **Valor de la retención:** solo acepta números. Antes un texto hacía caer
-  la página.
-- **Excel:** ya no envía las filas al exportador compartido
-  `teso-ingresosinternosexcel.php` (que siguen usando otras pantallas
-  legacy), que las escribía con concepto y tipo vacíos, valor 0.00, el
-  documento en "No Liquid" y sin estado. Ahora el servidor repite la
-  búsqueda y arma el Excel de listados común con las columnas de la tabla,
-  el documento, fechas y valores de Excel, los anulados y reversados en
-  gris y el total de los activos.
-- **PDF:** usa el diseño común (`App\Pdf\DocumentPdf`) y se imprime desde
-  Ver. Omite "Cheque/Transf.", que siempre quedaba vacío, y "Hecho por",
-  que era el mismo usuario que lo imprimía.
-- **Ver es de solo lectura:** "Recaudado en" y "No liquidación" ya no se
-  pueden cambiar. Antes se podían cambiar antes de imprimir y eso alteraba
-  la forma de pago del PDF, sin guardar nada.
-- **Un recibo que no existe** muestra "El recibo N no existe." Antes salía la
-  pantalla vacía con fecha 31/12/1969.
-- **Orden de pago muestra un solo total.** Antes se repetía un total
-  acumulado debajo de cada línea.
-- **Botones que no hacían nada no aparecen:** el PDF de Crear (solo salía
-  unos segundos tras guardar) y Guardar de Ver (llamaba a una función que no
-  existía). Agenda tampoco, como en las demás pantallas nuevas, ni Nueva
-  ventana en Crear (abría una URL vacía). Ver tiene Atrás hacia la
-  búsqueda.
-- **Aviso de cambios sin guardar.** En Crear, una etiqueta arriba a la
-  derecha dice "En creación" y se vuelve ámbar ("cambios sin guardar") en
-  cuanto se elige o escribe algo que se perdería (recaudado en, cuenta,
-  liquidación, concepto o retenciones; la fecha y la vigencia que vienen por
-  defecto no cuentan). Mientras tanto, el navegador pide confirmar antes de
-  salir de la página. Ver es de solo lectura y no la muestra. El legacy no
-  avisaba.
+- El auxiliar de ingresos de presupuesto enlaza a Ver, pero con el número de la
+  liquidación en vez del número del recaudo.
+- `teso-IngresosBienesServiciosreflejar.php` (Contabilidad › Reflejar documentos) **no** se
+  migró. Su botón PDF abre Ver del recaudo.

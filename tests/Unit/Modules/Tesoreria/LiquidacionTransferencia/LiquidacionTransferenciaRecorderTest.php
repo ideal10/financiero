@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\LiquidacionTransferencia;
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
-use Modules\Tesoreria\LiquidacionTransferencia\InvalidLiquidacionTransferencia;
-use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferencia;
-use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaRecorder;
-use Modules\Tesoreria\LiquidacionTransferencia\NuevaLiquidacionTransferencia;
+use Modules\Tesoreria\IngresosInternos\InvalidLiquidacion;
+use Modules\Tesoreria\IngresosInternos\Liquidacion;
+use Modules\Tesoreria\IngresosInternos\NuevaLiquidacion;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -41,11 +40,11 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $headerId = $this->rows($con, 'SELECT id_comp FROM comprobante_cab WHERE tipo_comp = 28')[0][0];
         $this->assertSame([[$headerId]], $this->rows($con, "SELECT idcomp FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number}"));
 
-        $this->assertSame([['4', '108', '3', 'crear', LiquidacionTransferenciaRecorder::AUDIT_FUNCTION, (string) $number]], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, nombre_funcion, consecutivo FROM auditoria'));
+        $this->assertSame([['4', '108', '3', 'crear', 'Liquidación recaudo transferencia', (string) $number]], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, nombre_funcion, consecutivo FROM auditoria'));
         $detail = json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true);
         $this->assertContains('Valor|1,000.50', $detail['cabecera']);
-        $this->assertContains('Forma de pago|CSF', $detail['cabecera']);
-        $this->assertContains('Tercero|892-DEPARTAMENTO DEL META', $detail['cabecera']);
+        $this->assertContains('Medio de pago|CSF', $detail['cabecera']);
+        $this->assertContains('Tercero|892 - DEPARTAMENTO DEL META', $detail['cabecera']);
         $this->assertContains('Concepto|APORTES DE ABRIL', $detail['cabecera']);
         $this->assertSame(['13-Alumbrado publico|16-ADMINISTRACION CENTRAL|1.2.3-SOBRETASA|600.25', '14-Aseo|21-FONDO LOCAL|1.2.3-SOBRETASA|400.25'], $detail['detalle']['contenido']);
     }
@@ -78,7 +77,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
     {
         $con = $this->liquidationDatabase();
 
-        $number = $this->recorder($con)->create($this->newSettlement(['detalle' => [
+        $number = $this->recorder($con)->create($this->newSettlement(['lineas' => [
             ['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '0.1'],
             ['ingreso' => '14', 'seccion' => '21', 'fuente' => '1.2.3', 'valor' => '0.2'],
         ]]), $this->guard($con), $this->audit());
@@ -97,8 +96,8 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $this->assertSame([['2']], $this->rows($con, "SELECT COUNT(*) FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = {$number}"));
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab WHERE tipo_comp = 28'));
         $this->assertSame(
-            [['Forma de pago|SSF', 'Causación contable|No']],
-            [array_values(array_filter(json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true)['cabecera'], static fn (string $line): bool => str_starts_with($line, 'Causación') || str_starts_with($line, 'Forma')))],
+            [['Medio de pago|SSF', 'Causación contable|No']],
+            [array_values(array_filter(json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true)['cabecera'], static fn (string $line): bool => str_starts_with($line, 'Causación') || str_starts_with($line, 'Medio')))],
         );
     }
 
@@ -117,7 +116,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con->query("INSERT INTO tesoingresos VALUES ('ab', 'Cuota de Ñandú', 'S', 'S', '', '', 'S', 2, 1)");
         $con->query("INSERT INTO tesoingresos_det (codigo, concepto, modulo, tipoconce, porcentaje, cuentapres, cuenta_clasificadora, estado, vigencia, fuente, seccion) VALUES ('ab', '104', '4', 'C', '100', '', '', 'S', '2026', '', '')");
 
-        $number = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => 'ab', 'seccion' => '21', 'fuente' => '', 'valor' => '10']]]), $this->guard($con), $this->audit());
+        $number = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => 'ab', 'seccion' => '21', 'fuente' => '', 'valor' => '10']]]), $this->guard($con), $this->audit());
 
         $this->assertSame(['Causacion AB Cuota de Ñandú', 'Causacion AB Cuota de Ñandú'], array_column($this->rows($con, sprintf(self::VOUCHER, $number)), 3));
     }
@@ -129,7 +128,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con->query("UPDATE tesoingresos_det SET porcentaje = '33' WHERE codigo = '13'");
         $con->query("INSERT INTO tesoingresos_det (codigo, concepto, modulo, tipoconce, porcentaje, cuentapres, cuenta_clasificadora, estado, vigencia, fuente, seccion) VALUES ('13', '104', '4', 'C', '67', '1.1.02.02', '', 'S', '2026', '1.2.3', '16')");
 
-        $number = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '100.123']]]), $this->guard($con), $this->audit());
+        $number = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '100.123']]]), $this->guard($con), $this->audit());
 
         $this->assertSame([['1306', '33.04059', '0'], ['4110', '0', '33.04059']], array_map(static fn (array $row): array => [$row[0], $row[4], $row[5]], $this->rows($con, sprintf(self::VOUCHER, $number))));
     }
@@ -151,7 +150,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         foreach (['1', '2'] as $accounted) {
             $this->assertRefused(
                 $con,
-                $this->newSettlement(['causacion' => $accounted, 'detalle' => [
+                $this->newSettlement(['causacion' => $accounted, 'lineas' => [
                     ['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '100'],
                     ['ingreso' => '19', 'seccion' => '16', 'fuente' => '', 'valor' => '50'],
                 ]]),
@@ -165,7 +164,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
     {
         $con = $this->liquidationDatabase();
 
-        $this->assertRefusedWith($con, $this->newSettlement(['detalle' => [['ingreso' => '17', 'seccion' => '16', 'fuente' => '', 'valor' => '1']]]), 'No tiene líneas de contabilización');
+        $this->assertRefusedWith($con, $this->newSettlement(['lineas' => [['ingreso' => '17', 'seccion' => '16', 'fuente' => '', 'valor' => '1']]]), 'No tiene líneas de contabilización');
         $this->assertNothingWritten($con);
     }
 
@@ -192,7 +191,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         // Income 14 is not gravado and its concept 103 only has the debit account: nothing of it is posted.
-        $number = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => '14', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '50']]]), $this->guard($con), $this->audit());
+        $number = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => '14', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '50']]]), $this->guard($con), $this->audit());
 
         $this->assertSame([['0']], $this->rows($con, "SELECT idcomp FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number}"));
         $this->assertSame([['0']], $this->rows($con, "SELECT COUNT(*) FROM comprobante_cab WHERE numerotipo = {$number} AND tipo_comp = 28"));
@@ -218,11 +217,11 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         // Income 15 does not affect the budget (is_cuenta 1) and has no budget account.
-        $first = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => '15', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), $this->guard($con), $this->audit());
+        $first = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => '15', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), $this->guard($con), $this->audit());
         // Income 13 for third parties (is_tercero 1) without its budget account.
         $con->query("UPDATE tesoingresos SET is_tercero = 1 WHERE codigo = '13'");
         $con->query("UPDATE tesoingresos_det SET cuentapres = '' WHERE codigo = '13'");
-        $second = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), $this->guard($con), $this->audit());
+        $second = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), $this->guard($con), $this->audit());
 
         $this->assertSame([['1', '1']], $this->rows($con, "SELECT SUM(id_recaudo = {$first}), SUM(id_recaudo = {$second}) FROM tesorecaudotransferencialiquidar_det"));
     }
@@ -249,7 +248,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con->query("UPDATE tesoingresos_det SET fuente = '' WHERE codigo = '13'");
         $con->query("DELETE FROM tesoingresos_fuentes WHERE codigo = '13'");
 
-        $number = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '50']]]), $this->guard($con), $this->audit());
+        $number = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '1.2.3', 'valor' => '50']]]), $this->guard($con), $this->audit());
 
         $this->assertGreaterThan(0, $number);
     }
@@ -260,8 +259,8 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         // Concept 104 only has accounts from 2020; its debit one is moved to 2027.
         $con->query("UPDATE conceptoscontables_det SET fechainicial = '2027-01-01' WHERE codigo = '104' AND debito = 'S'");
 
-        $this->assertRefusedWith($con, $this->newSettlement(['fecha' => '2026-03-10', 'causacion' => '2', 'detalle' => [['ingreso' => '15', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), 'El concepto 104 no existe o no tiene cuenta contable activa con Débito = S');
-        $number = $this->recorder($con)->create($this->newSettlement(['fecha' => '2027-02-01', 'causacion' => '2', 'detalle' => [['ingreso' => '15', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), $this->guard($con), $this->audit());
+        $this->assertRefusedWith($con, $this->newSettlement(['fecha' => '2026-03-10', 'causacion' => '2', 'lineas' => [['ingreso' => '15', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), 'El concepto 104 no existe o no tiene cuenta contable activa con Débito = S');
+        $number = $this->recorder($con)->create($this->newSettlement(['fecha' => '2027-02-01', 'causacion' => '2', 'lineas' => [['ingreso' => '15', 'seccion' => '16', 'fuente' => '', 'valor' => '50']]]), $this->guard($con), $this->audit());
         $this->assertGreaterThan(0, $number);
     }
 
@@ -274,8 +273,8 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $before = $state();
 
         // No debit account, with and without accounting.
-        $this->assertUpdateRefused($con, $number, ['causacion' => '1', 'detalle' => [['ingreso' => '19', 'seccion' => '16', 'fuente' => '', 'valor' => '5']]], 'El concepto 105 no existe o no tiene cuenta contable activa con Débito = S');
-        $this->assertUpdateRefused($con, $number, ['causacion' => '2', 'detalle' => [['ingreso' => '19', 'seccion' => '16', 'fuente' => '', 'valor' => '5']]], 'El concepto 105 no existe o no tiene cuenta contable activa con Débito = S');
+        $this->assertUpdateRefused($con, $number, ['causacion' => '1', 'lineas' => [['ingreso' => '19', 'seccion' => '16', 'fuente' => '', 'valor' => '5']]], 'El concepto 105 no existe o no tiene cuenta contable activa con Débito = S');
+        $this->assertUpdateRefused($con, $number, ['causacion' => '2', 'lineas' => [['ingreso' => '19', 'seccion' => '16', 'fuente' => '', 'valor' => '5']]], 'El concepto 105 no existe o no tiene cuenta contable activa con Débito = S');
         // Percentages and budget account of an income of the stored lines.
         $con->query("UPDATE tesoingresos_det SET porcentaje = '60' WHERE codigo = '13'");
         $this->assertUpdateRefused($con, $number, ['causacion' => '2'], 'Los porcentajes suman 60 y deben sumar 100.');
@@ -289,7 +288,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $this->assertSame($before, $state());
 
         // Not accounted, the credit account is not needed: the change is saved and its voucher deleted.
-        $recorder->update($this->change($number, ['causacion' => '2']), $this->guard($con), $this->audit());
+        $recorder->update($number, $this->newSettlement(['causacion' => '2']), $this->guard($con), $this->audit());
         $this->assertSame([['0']], $this->rows($con, "SELECT idcomp FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number}"));
     }
 
@@ -313,12 +312,21 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         // Income 16: 2026 has 60 % of concept 102 and 40 % of 104; 2025 has 100 % of 102 and is not posted.
-        $number = $this->recorder($con)->create($this->newSettlement(['detalle' => [['ingreso' => '16', 'seccion' => '21', 'fuente' => '', 'valor' => '100']]]), $this->guard($con), $this->audit());
+        $number = $this->recorder($con)->create($this->newSettlement(['lineas' => [['ingreso' => '16', 'seccion' => '21', 'fuente' => '', 'valor' => '100']]]), $this->guard($con), $this->audit());
 
         $this->assertSame(
             [['1305', '60', '0'], ['4110', '0', '60'], ['1305', '40', '0'], ['4111', '0', '40']],
             array_map(static fn (array $row): array => [$row[0], $row[4], $row[5]], $this->rows($con, sprintf(self::VOUCHER, $number))),
         );
+    }
+
+    public function test_with_the_date_restriction_the_settlements_follow_the_order_of_their_dates(): void
+    {
+        $con = $this->liquidationDatabase();
+        $con->query("UPDATE configbasica SET restriccion_fechas = 'S'");
+
+        $this->assertRefusedWith($con, $this->newSettlement(['fecha' => '2026-03-01']), 'liquidación');
+        $this->assertSame(17, $this->recorder($con)->create($this->newSettlement(), $this->guard($con), $this->audit()));
     }
 
     public function test_a_closed_date_is_refused_with_the_legacy_message_and_nothing_is_saved(): void
@@ -328,7 +336,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         try {
             $this->recorder($con)->create($this->newSettlement(['fecha' => '2025-12-31']), $this->guard($con), $this->audit());
             $this->fail('Saved in a closed period.');
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertSame('No es posible guardar, la fecha está bloqueada.', $e->getMessage());
         }
 
@@ -340,15 +348,15 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         foreach ([
-            [['detalle' => [['ingreso' => '99', 'seccion' => '16', 'fuente' => '', 'valor' => '1']]], 'El ingreso 99 no existe.'],
-            [['concepto' => str_repeat('A', 201)], 'El concepto es demasiado largo (máximo 200 caracteres).'],
+            [['lineas' => [['ingreso' => '99', 'seccion' => '16', 'fuente' => '', 'valor' => '1']]], 'El ingreso 99 no existe.'],
+            [['concepto' => str_repeat('A', 201)], 'El concepto no puede pasar de 200 caracteres.'],
             // The prefix counts too.
-            [['causacion' => '2', 'concepto' => str_repeat('A', 160)], 'El concepto es demasiado largo (máximo 200 caracteres).'],
+            [['causacion' => '2', 'concepto' => str_repeat('A', 160)], 'El concepto no puede pasar de 152 caracteres.'],
         ] as [$input, $message]) {
             try {
                 $this->recorder($con)->create($this->newSettlement($input), $this->guard($con), $this->audit());
                 $this->fail('Saved an invalid settlement: '.$message);
-            } catch (InvalidLiquidacionTransferencia $e) {
+            } catch (InvalidLiquidacion $e) {
                 $this->assertSame($message, $e->getMessage());
             }
         }
@@ -377,31 +385,31 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $number = $recorder->create($this->newSettlement(), $this->guard($con), $this->audit());
         $oldHeader = $this->rows($con, 'SELECT id_comp FROM comprobante_cab WHERE tipo_comp = 28')[0][0];
 
-        $recorder->update($this->change($number, ['fecha' => '2026-03-12', 'tercero' => '8925', 'mediopago' => 'SSF', 'concepto' => 'ignored', 'detalle' => [
+        $recorder->update($number, $this->newSettlement(['fecha' => '2026-03-12', 'tercero' => '8925', 'mediopago' => 'SSF', 'concepto' => 'aportes de mayo', 'lineas' => [
             ['ingreso' => '13', 'seccion' => '21', 'fuente' => '1.2.3', 'valor' => '250'],
         ]]), $this->guard($con), $this->audit());
 
-        // The concept is kept (the field is disabled in Ver); date, contributor, medium and total change.
+        // Deliberate difference: the concept can be edited too; the legacy page kept it.
         $this->assertSame(
-            [['2026-03-12', '2026', 'APORTES DE ABRIL', '8925', '250', 'S', '2', '101']],
+            [['2026-03-12', '2026', 'APORTES DE MAYO', '8925', '250', 'S', '2', '101']],
             $this->rows($con, "SELECT fecha, vigencia, concepto, tercero, valortotal, estado, medio_pago, tipo_mov FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number}"),
         );
         $this->assertSame([['13', '250', '1.2.3', '21']], $this->rows($con, "SELECT ingreso, valor, fuente, cc FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = {$number}"));
         // Section 21 has no cost center (01): the concept 102 of 01 has 1305 and 4110.
         $this->assertSame([['1305', '8925', '01', '250', '0'], ['4110', '8925', '01', '0', '250']], array_map(static fn (array $row): array => [$row[0], $row[1], $row[2], $row[4], $row[5]], $this->rows($con, sprintf(self::VOUCHER, $number))));
-        $this->assertSame([['2026-03-12', 'APORTES DE ABRIL', '1']], $this->rows($con, "SELECT fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = 28 AND numerotipo = {$number}"));
+        $this->assertSame([['2026-03-12', 'APORTES DE MAYO', '1']], $this->rows($con, "SELECT fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = 28 AND numerotipo = {$number}"));
         $newHeader = $this->rows($con, 'SELECT id_comp FROM comprobante_cab WHERE tipo_comp = 28')[0][0];
         $this->assertNotSame($oldHeader, $newHeader);
         $this->assertSame([[$newHeader]], $this->rows($con, "SELECT idcomp FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number}"));
 
         $audit = $this->rows($con, "SELECT accion, nombre_funcion, consecutivo, detalle FROM auditoria WHERE accion = 'editar'");
-        $this->assertSame(['editar', LiquidacionTransferenciaRecorder::AUDIT_FUNCTION, (string) $number], array_slice($audit[0], 0, 3));
+        $this->assertSame(['editar', 'Liquidación recaudo transferencia', (string) $number], array_slice($audit[0], 0, 3));
         $detail = json_decode($audit[0][3], true);
         $this->assertContains('Fecha|2026-03-10 → 2026-03-12', $detail['cabecera']);
         $this->assertContains('Tercero|892 → 8925', $detail['cabecera']);
         $this->assertContains('Medio de pago|CSF → SSF', $detail['cabecera']);
         $this->assertContains('Valor|1,000.50 → 250.00', $detail['cabecera']);
-        $this->assertSame(['Eliminada|Ingreso|13|600.25', 'Eliminada|Ingreso|14|400.25', 'Eliminada|Débito|1306|600.25', 'Eliminada|Crédito|4110|600.25', 'Agregada|Ingreso|13|250.00', 'Agregada|Débito|1305|250.00', 'Agregada|Crédito|4110|250.00'], $detail['detalle']['contenido']);
+        $this->assertSame(['Eliminada|Ingreso|13 · 16 · 1.2.3|600.25', 'Eliminada|Ingreso|14 · 21 · 1.2.3|400.25', 'Eliminada|Débito|1306|600.25', 'Eliminada|Crédito|4110|600.25', 'Agregada|Ingreso|13 · 21 · 1.2.3|250.00', 'Agregada|Débito|1305|250.00', 'Agregada|Crédito|4110|250.00'], $detail['detalle']['contenido']);
     }
 
     public function test_editing_without_changes_says_so_in_the_audit(): void
@@ -410,7 +418,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $recorder = $this->recorder($con);
         $number = $recorder->create($this->newSettlement(), $this->guard($con), $this->audit());
 
-        $recorder->update($this->change($number), $this->guard($con), $this->audit());
+        $recorder->update($number, $this->newSettlement(), $this->guard($con), $this->audit());
 
         $detail = json_decode($this->rows($con, "SELECT detalle FROM auditoria WHERE accion = 'editar'")[0][0], true);
         $this->assertContains('Cambios|Ninguno', $detail['cabecera']);
@@ -421,20 +429,20 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
         $recorder = $this->recorder($con);
         $number = $recorder->create($this->newSettlement(), $this->guard($con), $this->audit());
-        $prefix = LiquidacionTransferencia::NO_ACCOUNTING_PREFIX;
+        $prefix = Liquidacion::NO_ACCOUNTING_PREFIX;
         $concepts = fn (): array => $this->rows($con, "SELECT concepto, idcomp FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number}");
 
         // Without accounting: the prefix is added and the voucher deleted.
-        $recorder->update($this->change($number, ['causacion' => '2']), $this->guard($con), $this->audit());
+        $recorder->update($number, $this->newSettlement(['causacion' => '2']), $this->guard($con), $this->audit());
         $this->assertSame([[$prefix.'APORTES DE ABRIL', '0']], $concepts());
         $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM comprobante_det)'));
 
         // Saved again without accounting: the prefix is not added twice (the legacy page did).
-        $recorder->update($this->change($number, ['causacion' => '2']), $this->guard($con), $this->audit());
+        $recorder->update($number, $this->newSettlement(['causacion' => '2']), $this->guard($con), $this->audit());
         $this->assertSame([[$prefix.'APORTES DE ABRIL', '0']], $concepts());
 
         // With accounting again: the prefix goes and the voucher is written, with the concept without it.
-        $recorder->update($this->change($number, ['causacion' => '1']), $this->guard($con), $this->audit());
+        $recorder->update($number, $this->newSettlement(['causacion' => '1']), $this->guard($con), $this->audit());
         $this->assertSame('APORTES DE ABRIL', $concepts()[0][0]);
         $this->assertNotSame('0', $concepts()[0][1]);
         $this->assertSame([['APORTES DE ABRIL']], $this->rows($con, "SELECT concepto FROM comprobante_cab WHERE tipo_comp = 28 AND numerotipo = {$number}"));
@@ -445,10 +453,10 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         // Settlement 11 has the prefix, so it is not accounted: saved without accounting it keeps its concept.
-        $this->recorder($con)->update($this->change(11, ['causacion' => '2', 'tercero' => '1007', 'mediopago' => 'SSF']), $this->guard($con), $this->audit());
+        $this->recorder($con)->update(11, $this->newSettlement(['causacion' => '2', 'tercero' => '1007', 'mediopago' => 'SSF', 'concepto' => 'RECAUDO SSF']), $this->guard($con), $this->audit());
 
         $this->assertSame([['ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - RECAUDO SSF']], $this->rows($con, 'SELECT concepto FROM tesorecaudotransferencialiquidar WHERE id_recaudo = 11'));
-        $this->assertTrue($this->repository()->find(11)->isAccounted() === false);
+        $this->assertFalse($this->repository()->find(11)->isAccounted());
     }
 
     public function test_editing_a_settlement_without_a_voucher_creates_it(): void
@@ -456,7 +464,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         // Seeded settlement 10 has no voucher yet.
-        $this->recorder($con)->update($this->change(10), $this->guard($con), $this->audit());
+        $this->recorder($con)->update(10, $this->newSettlement(), $this->guard($con), $this->audit());
 
         $this->assertSame(['1306', '4110'], array_column($this->rows($con, sprintf(self::VOUCHER, 10)), 0));
     }
@@ -468,9 +476,9 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
 
         foreach ([[10, '2026-03-10'], [11, '2025-12-31']] as [$number, $date]) {
             try {
-                $this->recorder($con)->update($this->change($number, ['fecha' => $date]), $this->guard($con), $this->audit());
+                $this->recorder($con)->update($number, $this->newSettlement(['fecha' => $date]), $this->guard($con), $this->audit());
                 $this->fail('Changed a settlement in a closed period.');
-            } catch (InvalidLiquidacionTransferencia $e) {
+            } catch (InvalidLiquidacion $e) {
                 $this->assertSame('No es posible guardar, la fecha está bloqueada.', $e->getMessage());
             }
         }
@@ -484,11 +492,11 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
     public static function unchangeable(): array
     {
         return [
-            'paid' => [12, LiquidacionTransferenciaRecorder::NOT_ACTIVE],
-            'annulled' => [14, LiquidacionTransferenciaRecorder::NOT_ACTIVE],
-            'reversed' => [15, LiquidacionTransferenciaRecorder::NOT_ACTIVE],
+            'paid' => [12, 'Este documento está anulado, reversado o pagado, no se puede actualizar.'],
+            'annulled' => [14, 'Este documento está anulado, reversado o pagado, no se puede actualizar.'],
+            'reversed' => [15, 'Este documento está anulado, reversado o pagado, no se puede actualizar.'],
             // Deliberate fix: still S, but an active collection collects it.
-            'collected while active' => [13, LiquidacionTransferenciaRecorder::COLLECTED],
+            'collected while active' => [13, 'La liquidación 13 ya tiene el recaudo 2, no se puede actualizar.'],
             'missing' => [99, 'La liquidación 99 no existe.'],
         ];
     }
@@ -500,9 +508,9 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $before = $this->rows($con, 'SELECT * FROM tesorecaudotransferencialiquidar ORDER BY id_recaudo, tipo_mov');
 
         try {
-            $this->recorder($con)->update($this->change($number, ['concepto' => 'otro']), $this->guard($con), $this->audit());
+            $this->recorder($con)->update($number, $this->newSettlement(['concepto' => 'otro']), $this->guard($con), $this->audit());
             $this->fail('Changed an unchangeable settlement.');
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertSame($message, $e->getMessage());
         }
 
@@ -515,7 +523,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
 
         // 16 is S and its collection 3 is annulled.
-        $this->recorder($con)->update($this->change(16), $this->guard($con), $this->audit());
+        $this->recorder($con)->update(16, $this->newSettlement(), $this->guard($con), $this->audit());
         $this->recorder($con)->annul(16, $this->guard($con), $this->audit());
 
         $this->assertSame([['N']], $this->rows($con, "SELECT estado FROM tesorecaudotransferencialiquidar WHERE id_recaudo = 16 AND tipo_mov = '101'"));
@@ -535,8 +543,8 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $this->assertSame([['2']], $this->rows($con, "SELECT COUNT(*) FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = {$number}"));
         $this->assertSame(['crear', 'anular'], array_column($this->rows($con, 'SELECT accion FROM auditoria ORDER BY id'), 0));
         $detail = json_decode($this->rows($con, "SELECT detalle FROM auditoria WHERE accion = 'anular'")[0][0], true);
-        $this->assertContains('Estado|Activo → Anulado', $detail['cabecera']);
-        $this->assertContains('Tercero|892-DEPARTAMENTO DEL META', $detail['cabecera']);
+        $this->assertContains('Estado|Pendiente de recaudo → Anulada', $detail['cabecera']);
+        $this->assertContains('Tercero|892 - DEPARTAMENTO DEL META', $detail['cabecera']);
         $this->assertContains('Valor|1,000.50', $detail['cabecera']);
     }
 
@@ -558,7 +566,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         try {
             $this->recorder($con)->annul($number, $this->guard($con), $this->audit());
             $this->fail('Annulled an unannullable settlement.');
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertSame(str_replace('actualizar', 'anular', $message), $e->getMessage());
         }
 
@@ -573,7 +581,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         try {
             $this->recorder($con)->annul(10, $this->guard($con), $this->audit());
             $this->fail('Annulled in a closed period.');
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertSame('No es posible anular, la fecha está bloqueada.', $e->getMessage());
         }
     }
@@ -591,7 +599,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $this->assertSame([[$headerId]], $this->rows($con, 'SELECT idcomp FROM tesorecaudotransferencialiquidar WHERE id_recaudo = 10 AND tipo_mov = \'101\''));
         // Fix: the lines are not written again (the legacy reflect lost the ones whose income no longer exists).
         $this->assertSame($detIds, $this->rows($con, 'SELECT id_det FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = 10 ORDER BY id_det'));
-        $this->assertSame([['reflejar', LiquidacionTransferenciaRecorder::REFLECT_AUDIT_FUNCTION, '10']], $this->rows($con, 'SELECT accion, nombre_funcion, consecutivo FROM auditoria'));
+        $this->assertSame([['reflejar', 'Liquidacion transferencia', '10']], $this->rows($con, 'SELECT accion, nombre_funcion, consecutivo FROM auditoria'));
         $detail = json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true);
         $this->assertContains('Agregada|Débito|1306|600.25', $detail['detalle']['contenido']);
     }
@@ -625,11 +633,11 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $con = $this->liquidationDatabase();
         $con->query("UPDATE tesorecaudotransferencialiquidar SET fecha = '2025-12-30' WHERE id_recaudo = 10");
 
-        foreach ([[14, 'Este documento fue anulado, no se puede reflejar.'], [99, 'Datos no encontrados.'], [10, 'No es posible reflejar, la fecha está bloqueada.']] as [$number, $message]) {
+        foreach ([[14, 'Este documento fue anulado, no se puede reflejar.'], [99, 'La liquidación 99 no existe.'], [10, 'No es posible reflejar, la fecha está bloqueada.']] as [$number, $message]) {
             try {
                 $this->recorder($con)->reflect($number, $this->guard($con), $this->audit());
                 $this->fail('Reflected what cannot be.');
-            } catch (InvalidLiquidacionTransferencia $e) {
+            } catch (InvalidLiquidacion $e) {
                 $this->assertSame($message, $e->getMessage());
             }
         }
@@ -672,7 +680,7 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $before = $this->rows($con, "SELECT * FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = {$number}");
 
         try {
-            $recorder->update($this->change($number, ['tercero' => '8925', 'detalle' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '', 'valor' => '1']]]), $this->guard($con), $this->audit());
+            $recorder->update($number, $this->newSettlement(['tercero' => '8925', 'lineas' => [['ingreso' => '13', 'seccion' => '16', 'fuente' => '', 'valor' => '1']]]), $this->guard($con), $this->audit());
             $this->fail('Saved over a voucher of a closed period.');
         } catch (InvalidComprobanteWrite) {
         }
@@ -682,41 +690,27 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
         $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM auditoria'));
     }
 
-    public function test_it_offers_guardar_and_anular_only_for_an_active_settlement_without_collection_in_an_open_period(): void
-    {
-        $con = $this->liquidationDatabase();
-        $recorder = $this->recorder($con);
-
-        $this->assertTrue($recorder->canChange($this->repository()->find(10), 'jdoe'));
-        $this->assertTrue($recorder->canChange($this->repository()->find(16), 'jdoe'));
-        foreach ([12, 13, 14, 15] as $number) {
-            $this->assertFalse($recorder->canChange($this->repository()->find($number), 'jdoe'));
-        }
-        $con->query("UPDATE tesorecaudotransferencialiquidar SET fecha = '2025-12-30' WHERE id_recaudo = 10");
-        $this->assertFalse($recorder->canChange($this->repository()->find(10), 'jdoe'));
-    }
-
     private const string REFUSAL_19 = 'El ingreso 19 - Sin cuenta está mal parametrizado y no se puede contabilizar completo: ';
 
     /**
      * Saving it is refused with exactly this message.
      */
-    private function assertRefused(mysqli $con, NuevaLiquidacionTransferencia $settlement, string $message): void
+    private function assertRefused(mysqli $con, NuevaLiquidacion $settlement, string $message): void
     {
         try {
             $this->recorder($con)->create($settlement, $this->guard($con), $this->audit());
             $this->fail('Saved a badly parametrized income: '.$message);
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertSame($message, $e->getMessage());
         }
     }
 
-    private function assertRefusedWith(mysqli $con, NuevaLiquidacionTransferencia $settlement, string $fragment): void
+    private function assertRefusedWith(mysqli $con, NuevaLiquidacion $settlement, string $fragment): void
     {
         try {
             $this->recorder($con)->create($settlement, $this->guard($con), $this->audit());
             $this->fail('Saved a badly parametrized income: '.$fragment);
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertStringContainsString($fragment, $e->getMessage());
         }
     }
@@ -727,9 +721,9 @@ final class LiquidacionTransferenciaRecorderTest extends TestCase
     private function assertUpdateRefused(mysqli $con, int $number, array $input, string $fragment): void
     {
         try {
-            $this->recorder($con)->update($this->change($number, $input), $this->guard($con), $this->audit());
+            $this->recorder($con)->update($number, $this->newSettlement($input), $this->guard($con), $this->audit());
             $this->fail('Changed a settlement to a badly parametrized income: '.$fragment);
-        } catch (InvalidLiquidacionTransferencia $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->assertStringContainsString($fragment, $e->getMessage());
         }
     }

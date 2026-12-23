@@ -41,7 +41,7 @@ final class IngresoParametrizacion
         $warnings = [];
 
         if ($facts->lines === []) {
-            $errors[] = 'No tiene líneas de contabilización (concepto y porcentaje).';
+            $errors['No tiene líneas de contabilización (concepto y porcentaje).'] = 'Sin detalle contable';
         }
 
         $concepts = [];
@@ -49,14 +49,14 @@ final class IngresoParametrizacion
         foreach ($facts->lines as $line) {
             $total += is_numeric($line->percentage) ? (float) $line->percentage : 0.0;
             if ($line->concept === '') {
-                $errors[] = 'Una línea no tiene concepto contable.';
+                $errors['Una línea no tiene concepto contable.'] = 'Sin concepto contable';
             } elseif (! isset($concepts[IngresoRepository::key($line->concept)])) {
                 $concepts[IngresoRepository::key($line->concept)] = true;
                 $errors = [...$errors, ...self::conceptErrors($facts, $line->concept, $mark)];
             }
         }
         if ($facts->lines !== [] && abs($total - 100.0) > self::PERCENTAGE_TOLERANCE) {
-            $errors[] = sprintf('Los porcentajes suman %s y deben sumar 100.', rtrim(rtrim(sprintf('%.2F', $total), '0'), '.'));
+            $errors[sprintf('Los porcentajes suman %s y deben sumar 100.', rtrim(rtrim(sprintf('%.2F', $total), '0'), '.'))] = 'Porcentajes que no suman 100';
         }
 
         if ($checksBudget) {
@@ -64,16 +64,16 @@ final class IngresoParametrizacion
         }
 
         if ($facts->thirdParty === null || $facts->affectsBudget === null) {
-            $warnings[] = 'Falta definir si es para terceros y si afecta presupuesto.';
+            $warnings['Falta definir si es para terceros y si afecta presupuesto.'] = 'Sin definir terceros y presupuesto';
         } elseif (! $facts->isBudgetary() && array_filter($facts->lines, static fn (IngresoLinea $line): bool => $line->budgetAccount !== '') !== []) {
-            $warnings[] = 'Tiene cuenta presupuestal pero no está marcado como propio que afecta presupuesto; los procesos igual afectan el presupuesto.';
+            $warnings['Tiene cuenta presupuestal pero no está marcado como propio que afecta presupuesto; los procesos igual afectan el presupuesto.'] = 'Cuenta presupuestal que no corresponde';
         }
 
-        return new IngresoDiagnostico($facts->code, $facts->name, array_values(array_unique($errors)), $warnings);
+        return new IngresoDiagnostico($facts->code, $facts->name, array_keys($errors), array_keys($warnings), [...$errors, ...$warnings]);
     }
 
     /**
-     * @return list<string>
+     * @return array<string, string> el tipo de anomalía de cada mensaje
      */
     private static function conceptErrors(IngresoFacts $facts, string $concept, AccountMark $mark): array
     {
@@ -83,11 +83,11 @@ final class IngresoParametrizacion
 
         $mark = $mark->description() === '' ? '' : ' '.$mark->description();
 
-        return ["El concepto {$concept} no existe o no tiene cuenta contable activa{$mark}, por lo que no genera asiento."];
+        return ["El concepto {$concept} no existe o no tiene cuenta contable activa{$mark}, por lo que no genera asiento." => 'Concepto sin cuenta contable'];
     }
 
     /**
-     * @return list<string>
+     * @return array<string, string> el tipo de anomalía de cada mensaje
      */
     private static function budgetErrors(IngresoFacts $facts, bool $checksSource): array
     {
@@ -95,20 +95,20 @@ final class IngresoParametrizacion
         foreach ($facts->lines as $line) {
             if ($line->budgetAccount === '') {
                 if ($facts->isBudgetary()) {
-                    $errors[] = 'Falta la cuenta presupuestal de una línea.';
+                    $errors['Falta la cuenta presupuestal de una línea.'] = 'Sin cuenta presupuestal';
                 }
 
                 continue;
             }
             $account = IngresoRepository::key($line->budgetAccount);
             if (! isset($facts->enabledAccounts[$account])) {
-                $errors[] = "La cuenta presupuestal {$line->budgetAccount} no está entre las cuentas de ingresos seleccionadas.";
+                $errors["La cuenta presupuestal {$line->budgetAccount} no está entre las cuentas de ingresos seleccionadas."] = 'Cuenta presupuestal no habilitada';
             }
             if (isset($facts->classifiedAccounts[$account]) && $line->classifierAccount === '') {
-                $errors[] = "La cuenta presupuestal {$line->budgetAccount} requiere cuenta clasificadora.";
+                $errors["La cuenta presupuestal {$line->budgetAccount} requiere cuenta clasificadora."] = 'Sin cuenta clasificadora';
             }
             if ($checksSource && $line->source === '' && ! $facts->hasSources) {
-                $errors[] = 'Falta la fuente de financiación (ni en la línea ni en las fuentes del ingreso).';
+                $errors['Falta la fuente de financiación (ni en la línea ni en las fuentes del ingreso).'] = 'Sin fuente';
             }
         }
 

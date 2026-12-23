@@ -240,5 +240,6 @@ final class ComprobantesDescuadradosCalculatorTest extends TestCase
         $pages = (new \ReflectionClassConstant(\Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosCalculator::class, 'REFLECT_PAGES'))->getValue();
 
         $this->assertSame('contabilidad/herramientas/liquidacion-transferencia/ver', $pages['28']);
+        $this->assertSame('contabilidad/herramientas/liquidacion-ingresos-internos/ver', $pages['26']);
     }
 }

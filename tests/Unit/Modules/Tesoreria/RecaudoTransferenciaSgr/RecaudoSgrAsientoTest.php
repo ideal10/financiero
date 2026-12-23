@@ -13,8 +13,8 @@ final class RecaudoSgrAsientoTest extends TestCase
     public function test_each_discount_moves_bank_cause_sgr_and_source(): void
     {
         $lines = RecaudoSgrAsiento::lines('111005', '190404001', '892', '01', [
-            ['label' => '01 - TURISMO', 'value' => 300.0, 'cause_account' => '2401', 'sgr_account' => '1904'],
-            ['label' => '03 - ADULTO MAYOR', 'value' => 50.5, 'cause_account' => '2403', 'sgr_account' => '1905'],
+            ['label' => '01 - TURISMO', 'parts' => [['value' => 300.0, 'cause_account' => '2401', 'sgr_account' => '1904']]],
+            ['label' => '03 - ADULTO MAYOR', 'parts' => [['value' => 50.5, 'cause_account' => '2403', 'sgr_account' => '1905']]],
         ]);
 
         $this->assertSame([

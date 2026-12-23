@@ -1,55 +1,61 @@
-<?php headerAdmin($data); ?>
-    <div class="d-flex">
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">No recibo:</label>
-            <input type="search" v-model="objBuscar.numero" @keyup.enter="getBuscar()">
-        </div>
-        <div class="form-control">
-            <label class="form-label">Concepto:</label>
-            <input type="search" v-model="objBuscar.concepto" @keyup.enter="getBuscar()">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Documento:</label>
-            <input type="search" v-model="objBuscar.documento" @keyup.enter="getBuscar()">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha inicial:</label>
-            <input type="date" v-model="objBuscar.fecha_inicial">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha final:</label>
-            <input type="date" v-model="objBuscar.fecha_final">
-        </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" @click="getBuscar()" class="btn btn-primary">Buscar</button>
-        </div>
-    </div>
-    <h2 class="titulos m-0">Recibos encontrados: {{ arrData.length }}</h2>
+<?php
+/**
+ * Recaudo de bienes y servicios > Buscar. Datos y métodos:
+ * assets/js/utils/buscador.js y
+ * assets/js/Tesoreria/Recaudos/ingreso_bienes_servicios.js.
+ *
+ * @var array<string, mixed> $data  cuentas: las del filtro
+ */
+use Modules\Tesoreria\BienesServicios\IngresoDetail;
+
+headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
+$busqueda = [
+    'numero' => 'N.º de recaudo',
+    'texto' => ['Contribuyente o concepto', 'Documento, nombre o concepto'],
+    'valor' => 'Valor o neto',
+    'todos' => 'Todos',
+    'estados' => IngresoDetail::STATUSES,
+    'filtros' => [
+        ['campo' => 'liquidacion', 'nombre' => 'N.º de liquidación'],
+        ['campo' => 'cuenta', 'nombre' => 'Recaudado en', 'opciones' => $data['cuentas']],
+    ],
+];
+?>
+    <p class="nota-ayuda">Abra un recaudo con doble clic en la fila. El número busca solo ese recaudo, sin los demás filtros; el texto y la liquidación buscan en todas las fechas. El Excel lleva todas las páginas de la última búsqueda.</p>
+<?php require dirname(__DIR__, 3).'/Templates/Buscar/filtros.php'; ?>
+    <h2 class="titulos m-0 mt-2">Recaudos <span class="panel-formulario__contador">{{ intTotal }}</span> · Neto de los activos: ${{ $formatNumber(objEstados.S?.amount ?? 0) }} · Anulados: ${{ $formatNumber(objEstados.N?.amount ?? 0) }}</h2>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th class="text-nowrap">No recibo</th>
-                    <th class="text-nowrap">No liquidación</th>
-                    <th>Fecha</th>
+                    <th style="width: 1%">Número</th>
+                    <th style="width: 1%">Fecha</th>
+                    <th style="width: 1%">Liquidación</th>
                     <th>Concepto</th>
                     <th>Contribuyente</th>
-                    <th>Valor</th>
-                    <th>Estado</th>
+                    <th style="width: 1%">Cuenta</th>
+                    <th class="text-nowrap" style="width: 1%">Valor sin IVA</th>
+                    <th style="width: 1%">Neto</th>
+                    <th style="width: 1%">Estado</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="data in arrData" :key="data.number" @dblclick="verRecibo(data.number)" :class="{ 'fw-bold': data.number == intResaltado }" class="cursor-pointer">
+                <tr v-for="data in arrData" :key="data.number" class="cursor-pointer" :class="{ 'fw-bold': String(data.number) === strMarcado }" title="Doble clic para abrir el recaudo" @dblclick="abrir(data.number)">
                     <td class="text-center">{{ data.number }}</td>
-                    <td class="text-center">{{ data.settlement }}</td>
-                    <td class="text-center text-nowrap">{{ data.date }}</td>
+                    <td class="text-center text-nowrap">{{ fechaCorta(data.date) }}</td>
+                    <td class="text-center">{{ data.settlement || '—' }}</td>
                     <td>{{ data.concept }}</td>
-                    <td>{{ data.third_party_name }}</td>
+                    <td>{{ data.third_party }}<div class="celda-secundaria">{{ data.third_party_name }}</div></td>
+                    <td class="text-center">{{ data.account }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
-                    <td class="text-center"><span v-if="data.status == 'S' || data.status == 'N'" class="badge" :class="data.status == 'S' ? 'badge-success' : 'badge-danger'">{{ data.status == 'S' ? 'Activo' : 'Anulado' }}</span></td>
+                    <td class="text-right text-nowrap">${{ $formatNumber(data.net_value) }}</td>
+                    <td class="text-center"><span class="badge" :class="claseEstado(data.status)">{{ data.status_label }}</span></td>
+                </tr>
+                <tr v-if="!arrData.length">
+                    <td colspan="9" class="text-center">{{ isLoading || !isBuscado ? 'Buscando…' : textoSinResultados }}</td>
                 </tr>
             </tbody>
         </table>
-        <p v-if="isBuscado && !isLoading && arrData.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
     </div>
+<?php require dirname(__DIR__, 3).'/Templates/Buscar/paginacion.php'; ?>
 <?php footerAdmin($data); ?>

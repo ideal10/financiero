@@ -4,62 +4,60 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\BienesServicios;
 
-use App\Audit\AuditContext;
-use App\Audit\AuditLog;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
 
 /**
- * Reads and annuls goods and services settlements (`tesobienesservicios`) as
+ * Reads goods and services settlements (`tesobienesservicios`) as
  * teso-liquidabienesserviciosbuscar.php and teso-liquidabienesserviciosver.php
- * did.
+ * did. LiquidacionAnnulment annuls them.
  */
 final class LiquidacionRepository
 {
+    /** Si la liquidación `b` tiene un recibo activo. */
+    private const string IS_COLLECTED = "EXISTS (SELECT 1 FROM teso_ingreso_bienes_servicios i WHERE i.id_recaudo = b.id_recaudo AND i.estado = 'S')";
+
+    /** Lo que suman las líneas de `b`, sin IVA. */
+    private const string LINE_VALUE = 'COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0)';
+
     /** Whether `tesobienesservicios_det` has the `iva` column, checked once. */
     private ?bool $linesHaveVat = null;
 
     /**
-     * @param  LegacyNames  $names  and $auditLog read and write over mysqli, as the vouchers' transactions do
+     * @param  LegacyNames  $names  read over mysqli
      */
     public function __construct(
         private readonly Connection $db,
         private readonly LegacyNames $names,
-        private readonly AuditLog $auditLog,
     ) {
     }
 
     /**
-     * The settlements that match, newest first, with the receipt that
-     * collected each (`teso_ingreso_bienes_servicios`) and whether it can be
-     * annulled, and its amounts: the value without VAT and the VAT of its
-     * lines, their sum and the withholdings saved with it.
+     * Una página de las liquidaciones encontradas, de la más nueva a la más
+     * vieja, y cuántas son. Cada una con el recibo que la recaudó
+     * (`teso_ingreso_bienes_servicios`), si se puede anular y sus valores: el
+     * de sus líneas sin IVA, el IVA, su suma y las retenciones guardadas.
      *
-     * @return list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, value: float, vat: float, total: float, withholdings: float, receipt: string, status: string, annulment: string}>
+     * @return array{rows: list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, value: float, vat: float, total: float, withholdings: float, status: string, receipt: string, annulment: string, collection: string|null, status_label: string}>, total: int}
      */
     public function search(LiquidacionSearch $search): array
     {
-        if ($search->number !== '' && $search->concept !== '') {
-            // The legacy screen joined both conditions without AND: the query failed and listed nothing.
-            return [];
+        $query = $this->filtered($search)
+            ->select('b.*')
+            ->selectRaw(self::LINE_VALUE.' AS line_value')
+            ->selectRaw($this->lineVat().' AS line_vat')
+            ->selectRaw('COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total')
+            ->orderByDesc('b.id_recaudo');
+        if ($search->perPage !== null) {
+            $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
         }
 
-        $vat = $this->linesHaveVat() ? 'COALESCE((SELECT SUM(d.iva) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0)' : '0';
-        $query = $this->db->table('tesobienesservicios as b')
-            ->select('b.*')
-            ->selectRaw('COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_value')
-            ->selectRaw("{$vat} AS line_vat")
-            ->selectRaw('COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total');
-        match (true) {
-            $search->number !== '' => $query->where('b.id_recaudo', 'like', $search->number),
-            $search->concept !== '' => $query->where('b.concepto', 'like', $search->concept),
-            default => $query->whereBetween('b.fecha', [$search->dateFrom, $search->dateTo]),
-        };
-        $rows = $this->rows($query->orderByDesc('b.id_recaudo'));
-
-        return array_map(function (array $row): array {
+        return ['rows' => array_map(function (array $row): array {
             $number = $this->number($row['id_recaudo']);
+            $status = (string) $row['estado'];
+            $collection = $this->collection($number, $status);
+            $isCollected = $status === 'S' && $collection['annulment'] === 'collected';
 
             return [
                 'number' => $number,
@@ -71,10 +69,31 @@ final class LiquidacionRepository
                 'vat' => (float) $row['line_vat'],
                 'total' => (float) $row['line_value'] + (float) $row['line_vat'],
                 'withholdings' => (float) $row['withholding_total'],
-                'status' => (string) $row['estado'],
-                ...$this->collection($number, (string) $row['estado']),
+                'status' => $status,
+                ...$collection,
+                'collection' => $isCollected ? $collection['receipt'] : null,
+                'status_label' => LiquidacionSearch::STATUSES[$isCollected ? LiquidacionSearch::COLLECTED : $status] ?? LiquidacionSearch::STATUSES[LiquidacionSearch::ANNULLED],
             ];
-        }, $rows);
+        }, $this->rows($query)), 'total' => $this->filtered($search)->count()];
+    }
+
+    /**
+     * Cuántos hay en cada estado y cuánto suman, con los demás filtros de la
+     * búsqueda. Una activa con un recibo activo cuenta como recaudada.
+     *
+     * @return array<string, array{count: int, amount: float}> por estado
+     */
+    public function statusTotals(LiquidacionSearch $search): array
+    {
+        $totals = array_fill_keys(array_keys(LiquidacionSearch::STATUSES), ['count' => 0, 'amount' => 0.0]);
+        $found = $this->matching($search)
+            ->selectRaw("IF(b.estado = 'S' AND ".self::IS_COLLECTED.", 'P', b.estado) AS shown")
+            ->selectRaw(self::LINE_VALUE.' + '.$this->lineVat().' AS total');
+        foreach ($this->db->query()->fromSub($found, 'f')->selectRaw('f.shown, COUNT(*) AS quantity, SUM(f.total) AS amount')->groupBy('f.shown')->get() as $row) {
+            $totals[(string) $row->shown] = ['count' => (int) $row->quantity, 'amount' => (float) $row->amount];
+        }
+
+        return $totals;
     }
 
     /**
@@ -108,40 +127,6 @@ final class LiquidacionRepository
             'previous' => $row['previous'] === null ? null : $this->number($row['previous']),
             'next' => $row['next'] === null ? null : $this->number($row['next']),
         ];
-    }
-
-    /**
-     * Marks the settlement annulled, unless it was collected or already
-     * annulled.
-     *
-     * The legacy screen also meant to annul its voucher, but that UPDATE
-     * separated its conditions with a comma and never ran, so the voucher
-     * stays active, as it did.
-     */
-    public function annul(string $number, ?AuditContext $audit = null): void
-    {
-        $annulment = $this->annulment($number);
-        if ($annulment === null) {
-            throw new InvalidLiquidacion("La liquidación {$number} no existe.");
-        }
-        if ($annulment['annulment'] === 'collected') {
-            throw new InvalidLiquidacion("La liquidación {$number} ya tiene el recaudo {$annulment['receipt']} y no se puede anular.");
-        }
-        if ($annulment['annulment'] === 'annulled') {
-            throw new InvalidLiquidacion("La liquidación {$number} ya está anulada.");
-        }
-
-        $this->db->table('tesobienesservicios')->where('id_recaudo', $number)->update(['estado' => 'N']);
-        if ($audit !== null) {
-            $row = $this->rows($this->db->table('tesobienesservicios')->select('fecha', 'tercero', 'concepto')->selectRaw('CAST(valortotal AS CHAR) AS valortotal')->where('id_recaudo', $number))[0];
-            $thirdParty = (string) $row['tercero'];
-            $this->auditLog->record(LiquidacionAudit::annulled($audit, $number, [
-                'date' => (string) $row['fecha'],
-                'third_party' => trim($thirdParty.' - '.$this->names->thirdParty($thirdParty), ' -'),
-                'concept' => (string) $row['concepto'],
-                'total' => (string) $row['valortotal'],
-            ]));
-        }
     }
 
     /**
@@ -215,12 +200,59 @@ final class LiquidacionRepository
         );
     }
 
+    private function filtered(LiquidacionSearch $search): Builder
+    {
+        $query = $this->matching($search);
+
+        return match ($search->number === null ? $search->status : '') {
+            '' => $query,
+            LiquidacionSearch::PENDING => $query->where('b.estado', 'S')->whereRaw('NOT '.self::IS_COLLECTED),
+            LiquidacionSearch::COLLECTED => $query->where('b.estado', 'S')->whereRaw(self::IS_COLLECTED),
+            default => $query->where('b.estado', $search->status),
+        };
+    }
+
     /**
+     * Las que cumplen los filtros, sin mirar el estado.
+     */
+    private function matching(LiquidacionSearch $search): Builder
+    {
+        $query = $this->db->table('tesobienesservicios as b');
+        if ($search->number !== null) {
+            return $query->where('b.id_recaudo', $search->number);
+        }
+        if ($search->isDateRangeApplied()) {
+            $query->when($search->dateFrom !== '', fn (Builder $dates): Builder => $dates->where('b.fecha', '>=', $search->dateFrom))
+                ->when($search->dateTo !== '', fn (Builder $dates): Builder => $dates->where('b.fecha', '<=', $search->dateTo));
+        }
+        if ($search->text !== '') {
+            $like = '%'.addcslashes($search->text, '%_\\').'%';
+            $query->where(fn (Builder $match): Builder => $match
+                ->where('b.concepto', 'like', $like)
+                ->orWhere('b.tercero', 'like', $like)
+                ->orWhereRaw("EXISTS (SELECT 1 FROM terceros t WHERE t.cedulanit = b.tercero AND CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, '')) LIKE ?)", [$like]));
+        }
+
+        return $query->when($search->receipt !== null, fn (Builder $by): Builder => $by->whereRaw('EXISTS (SELECT 1 FROM teso_ingreso_bienes_servicios i WHERE i.id_recaudo = b.id_recaudo AND i.id_recibos = ?)', [$search->receipt]))
+            ->when($search->value !== null, fn (Builder $by): Builder => $by->whereRaw('ROUND('.self::LINE_VALUE.' + '.$this->lineVat().', 2) = ROUND(?, 2)', [$search->value]));
+    }
+
+    /**
+     * El IVA que suman las líneas de `b`.
+     */
+    private function lineVat(): string
+    {
+        return $this->linesHaveVat() ? 'COALESCE((SELECT SUM(d.iva) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0)' : '0';
+    }
+
+    /**
+     * El recibo activo o, si no hay, uno de los otros.
+     *
      * @return array{receipt: string, annulment: 'collected'|'allowed'|'annulled'}
      */
     private function collection(string $number, string $status): array
     {
-        $receipt = $this->first($this->db->table('teso_ingreso_bienes_servicios')->select('id_recibos', 'estado')->where('id_recaudo', $number)->limit(1));
+        $receipt = $this->first($this->db->table('teso_ingreso_bienes_servicios')->select('id_recibos', 'estado')->where('id_recaudo', $number)->orderByRaw("estado = 'S' DESC")->limit(1));
 
         return [
             'receipt' => $receipt === null ? '0' : $this->number($receipt['id_recibos']),

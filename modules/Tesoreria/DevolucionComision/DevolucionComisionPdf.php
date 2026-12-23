@@ -13,7 +13,9 @@ use App\Pdf\TitleCase;
  * DevolucionComisionExportController.php on the shared document layout:
  * the obligation, its beneficiary and purpose, the bank, the values, the
  * detail and the accounting entries of its voucher (type 49), with who made
- * it in the footer. A refund that is not active carries a watermark.
+ * it in the footer, the value in words and a card to sign by hand (the
+ * document is not in the Firmas pdf catalog). A refund that is not active
+ * carries a watermark.
  *
  * The legacy PDF printed a value field it was never sent ($0.00 always);
  * this one prints the obligation's value and the refund's.
@@ -30,6 +32,7 @@ final class DevolucionComisionPdf extends DocumentPdf
     /**
      * @param  string  $madeBy  who made it, as the footer shows it
      * @param  list<string>  $watermarks  images laid faintly over every page of a refund that is not active
+     * @param  string  $amountInWords  the refund's value in words; left out when empty
      */
     public function __construct(
         Issuer $issuer,
@@ -39,6 +42,7 @@ final class DevolucionComisionPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly string $amountInWords = '',
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -72,6 +76,11 @@ final class DevolucionComisionPdf extends DocumentPdf
         $this->fieldRow([
             ['label' => 'Detalle', 'value' => $refund->detail, 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
         ]);
+        if ($this->amountInWords !== '') {
+            $this->fieldRow([
+                ['label' => 'Son', 'value' => mb_strtoupper($this->amountInWords), 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
+            ]);
+        }
         $this->Ln(2);
 
         if ($refund->accountingEntries !== []) {
@@ -92,8 +101,10 @@ final class DevolucionComisionPdf extends DocumentPdf
                     $this->money($entry['credit']),
                 ], $refund->accountingEntries),
                 ['label' => 'TOTALES', 'values' => [$this->money($refund->debitTotal()), $this->money($refund->creditTotal())]],
+                keepAfter: $this->signaturesHeight(1),
             );
         }
+        $this->signatures([]);
 
         return $this;
     }

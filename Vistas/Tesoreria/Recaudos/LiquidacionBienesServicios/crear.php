@@ -1,125 +1,230 @@
-<?php headerAdmin($data); ?>
-<?php require __DIR__.'/_modales.php'; ?>
-    <div class="d-flex justify-end align-items-center barra-estado" style="padding: 0 8px;">
+<?php
+/**
+ * Liquidación bienes y servicios > Crear, en pasos, con el resumen de lo que
+ * falta y el comprobante que quedaría. Datos y métodos:
+ * assets/js/Tesoreria/Recaudos/liquidacion_bienes_servicios_crear.js.
+ */
+headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
+require __DIR__.'/_modales.php';
+?>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">Elija el contribuyente, agregue los ingresos que se le cobran y, si aplica, las retenciones. Abajo ve el comprobante contable antes de guardar. Los campos con (*) son obligatorios.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
-    <div class="nav-tabs p-1">
-        <div class="nav-item" :class="{ active: strTab == 'orden' }" @click="strTab = 'orden'">Orden de pago</div>
-        <div class="nav-item" :class="{ active: strTab == 'retenciones' }" @click="strTab = 'retenciones'">Retenciones</div>
-    </div>
-    <div v-show="strTab == 'orden'">
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Número:</label>
-                <input type="text" class="text-center" :value="intConsecutivo" readonly>
+    <div class="page-scroll-body">
+        <div class="pantalla-paneles">
+            <div class="paneles-formulario">
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado">
+                        <h2>Datos de la liquidación</h2>
+                        <span v-if="intConsecutivo" class="panel-formulario__contador" title="El número definitivo se asigna al guardar">Número {{ intConsecutivo }}</span>
+                    </header>
+                    <p class="panel-formulario__paso"><span>1</span>A quién y por qué se le cobra</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objTercero }" role="button" tabindex="0" @click="abrirModal('terceros')" @keyup.enter="abrirModal('terceros')">
+                            <span class="selector-catalogo__etiqueta">Contribuyente<span class="text-danger">*</span></span>
+                            <span v-if="objTercero" class="selector-catalogo__valor"><strong>{{ objTercero.document }}</strong>{{ objTercero.name }}</span>
+                            <span v-else class="selector-catalogo__vacio">Clic para buscar el contribuyente</span>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="fecha">Fecha<span class="text-danger">*</span></label>
+                            <input type="date" id="fecha" v-model="strFecha">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="vigencia">Vigencia</label>
+                            <input type="text" id="vigencia" :value="strFecha.split('-')[0]" disabled>
+                        </div>
+                        <div class="form-control">
+                            <span class="form-label">Causación contable</span>
+                            <div class="segmentado" role="radiogroup" aria-label="Causación contable">
+                                <button v-for="(nombre, codigo) in { 1: 'Sí', 2: 'No' }" :key="codigo" type="button" role="radio" :aria-checked="strCausacion == codigo" :class="{ 'segmentado--activo': strCausacion == codigo }" @click="elegirCausacion(codigo)">{{ nombre }}</button>
+                            </div>
+                        </div>
+                        <div class="form-control campo-ancho">
+                            <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
+                            <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="<?= \Modules\Tesoreria\BienesServicios\LiquidacionForm::CONCEPT_LENGTH ?>" v-model="strConcepto"></textarea>
+                        </div>
+                    </div>
+
+                    <p class="panel-formulario__paso"><span>2</span>Ingresos que se liquidan</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objIngreso }" role="button" tabindex="0" @click="abrirModal('ingresos')" @keyup.enter="abrirModal('ingresos')">
+                            <span class="selector-catalogo__etiqueta">Ingreso<span class="text-danger">*</span></span>
+                            <span v-if="objIngreso" class="selector-catalogo__valor"><strong>{{ objIngreso.code }}</strong>{{ objIngreso.name }} · {{ objIngreso.taxed ? 'gravado con IVA' : 'no gravado' }}</span>
+                            <span v-else class="selector-catalogo__vacio">Clic para buscar el ingreso</span>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="centro">Centro de costo<span class="text-danger">*</span></label>
+                            <select id="centro" v-model="strCentroCosto">
+                                <option value="">Seleccione</option>
+                                <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ centro.name }}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="fuente">Fuente<span v-if="arrFuentes.length" class="text-danger">*</span></label>
+                            <select id="fuente" v-model="strFuente" :disabled="!arrFuentes.length">
+                                <option value="">{{ !objIngreso ? 'Elija primero el ingreso' : arrFuentes.length ? 'Seleccione' : 'El ingreso no tiene fuentes' }}</option>
+                                <option v-for="fuente in arrFuentes" :key="fuente.code" :value="fuente.code">{{ fuente.code }} - {{ fuente.name }}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label" for="valor">{{ objIngreso && objIngreso.taxed ? 'Valor con IVA incluido' : 'Valor' }}<span class="text-danger">*</span></label>
+                            <input type="text" id="valor" ref="valor" class="text-right" inputmode="decimal" placeholder="0.00" autocomplete="off" :value="strValor" @input="strValor = enMiles($event)" @keyup.enter="agregarIngreso()">
+                        </div>
+                    </div>
+                    <div class="panel-formulario__pie">
+                        <button type="button" class="btn btn-primary" :disabled="isAgregando" @click="agregarIngreso()">Agregar ingreso</button>
+                    </div>
+                </section>
+
+                <section class="panel-formulario rp-basico__resumen">
+                    <header class="panel-formulario__encabezado"><h2>Resumen</h2></header>
+                    <dl class="datos-rubro datos-rubro--fondo">
+                        <div><dt>Valor sin IVA</dt><dd>${{ $formatNumber(totalNeto) }}</dd></div>
+                        <div><dt>IVA</dt><dd>${{ $formatNumber(totalIva) }}</dd></div>
+                        <div><dt>Total</dt><dd>${{ $formatNumber(total) }}</dd></div>
+                        <div><dt>Retenciones</dt><dd>${{ $formatNumber(totalRetenciones) }}</dd></div>
+                        <div v-if="arrIngresos.length" class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                    </dl>
+                    <ul class="lista-verificacion" aria-label="Lo que hace falta para guardar">
+                        <li v-for="requisito in requisitos" :key="requisito.nombre" :class="{ 'lista-verificacion__item--listo': requisito.listo }">
+                            <span aria-hidden="true">{{ requisito.listo ? '✓' : '' }}</span>{{ requisito.nombre }}
+                        </li>
+                    </ul>
+                    <p v-if="strError && arrIngresos.length" class="nota-ayuda nota-ayuda--alerta">{{ strError }}</p>
+                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading || isRevisando" @click="save()">Guardar liquidación</button>
+                </section>
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFecha" @change="cambiarVigencia()">
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="strVigencia" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Causación contable:</label>
-                <select v-model="strCausacion">
-                    <option value="1">Si</option>
-                    <option value="2">No</option>
-                </select>
-            </div>
-            <div class="form-control w-40">
-                <label class="form-label">Centro de costo:</label>
-                <select v-model="strCentroCosto">
-                    <option value="">Seleccione ...</option>
-                    <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ centro.name }}</option>
-                </select>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-50">
-                <label class="form-label">Contribuyente:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar el tercero" v-model="objTercero.documento" @change="buscarTercero()" @dblclick="abrirModal('terceros')" autocomplete="off">
-                    <input type="text" :value="objTercero.nombre" readonly>
+
+            <section class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Ingresos <span class="panel-formulario__contador">{{ arrIngresos.length }}</span></h2>
+                </header>
+                <p v-for="aviso in arrAvisos" :key="aviso" class="nota-ayuda nota-ayuda--alerta">{{ aviso }}</p>
+                <p v-if="!arrIngresos.length" class="panel-formulario__vacio">Agregue los ingresos en el paso 2.</p>
+                <div v-else class="overflow-auto">
+                    <table class="table fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Ingreso</th>
+                                <th>Centro de costo</th>
+                                <th style="width: 1%">Fuente</th>
+                                <th style="width: 1%">Valor</th>
+                                <th style="width: 1%">IVA</th>
+                                <th style="width: 1%">Total</th>
+                                <th style="width: 1%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(linea, index) in arrIngresos" :key="index">
+                                <td>{{ linea.income_code }}<div class="celda-secundaria">{{ linea.income_name }}</div></td>
+                                <td>{{ linea.cost_center }}<div class="celda-secundaria">{{ nombreCentro(linea.cost_center) }}</div></td>
+                                <td class="text-center text-nowrap">{{ linea.source || '—' }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(linea.net_value) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(linea.vat_value) }}<div v-if="linea.vat_percentage" class="celda-secundaria">{{ linea.vat_percentage }}%</div></td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(linea.total_value) }}</td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-danger" :aria-label="'Quitar ' + linea.income_name" title="Quitar el ingreso" @click="quitarIngreso(index)">X</button></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-right">Total:</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(totalNeto) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(totalIva) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(total) }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-            </div>
-            <div class="form-control w-50">
-                <label class="form-label">Concepto:</label>
-                <input type="text" v-model="strConcepto">
-            </div>
-        </div>
-        <h2 class="titulos m-0 mt-2">Agregar ingreso</h2>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-40">
-                <label class="form-label">Ingreso:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-25 me-1 colordobleclik" title="Doble clic para buscar el ingreso" v-model="objIngreso.codigo" @change="buscarIngreso()" @dblclick="abrirModal('ingresos')" autocomplete="off">
-                    <input type="text" :value="objIngreso.nombre" readonly>
+            </section>
+
+            <section class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Retenciones <span class="panel-formulario__contador">{{ arrRetenciones.length }}</span></h2>
+                </header>
+                <div class="panel-formulario__rejilla">
+                    <div class="form-control campo-ancho">
+                        <label class="form-label" for="retencion">Agregar retención (opcional)</label>
+                        <select id="retencion" v-model="strRetencion" :disabled="!arrIngresos.length" @change="agregarRetencion()">
+                            <option value="">{{ arrIngresos.length ? 'Seleccione' : 'Agregue primero los ingresos' }}</option>
+                            <option v-for="retencion in retencionesLibres" :key="retencion.id" :value="retencion.id">{{ retencion.code }} - {{ retencion.name }}</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
-            <div class="form-control w-30">
-                <label class="form-label">Fuente:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-40 me-1 colordobleclik" title="Doble clic para ver las fuentes del ingreso" v-model="objFuente.codigo" @dblclick="abrirFuentes()" autocomplete="off">
-                    <input type="text" :value="objFuente.nombre" readonly>
+                <p v-if="!arrRetenciones.length" class="panel-formulario__vacio">Sin retenciones.</p>
+                <template v-else>
+                    <p class="nota-ayuda">El valor se calcula con el porcentaje y se puede cambiar.{{ strCausacion == 2 ? ' Sin causación contable, las retenciones quedan en la liquidación pero no en la contabilidad.' : '' }}</p>
+                    <div class="overflow-auto">
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Retención</th>
+                                    <th class="text-nowrap" style="width: 1%">Base</th>
+                                    <th style="width: 8rem">Porcentaje</th>
+                                    <th style="width: 12rem">Valor</th>
+                                    <th style="width: 1%"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(retencion, index) in arrRetenciones" :key="retencion.id">
+                                    <td>{{ retencion.code }}<div class="celda-secundaria">{{ retencion.name }}</div></td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(baseRetencion(retencion)) }}<div class="celda-secundaria">{{ retencion.on_vat ? 'IVA' : 'Valor sin IVA' }}</div></td>
+                                    <td><div class="form-control p-0"><input type="text" class="text-right" inputmode="decimal" :aria-label="'Porcentaje de ' + retencion.name" :value="retencion.percentage" @input="cambiarPorcentaje(retencion, $event)"></div></td>
+                                    <td><div class="form-control p-0"><input type="text" class="text-right" inputmode="decimal" :aria-label="'Valor de ' + retencion.name" :value="retencion.value" @input="cambiarValor(retencion, $event)"></div></td>
+                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" :aria-label="'Quitar ' + retencion.name" title="Quitar la retención" @click="arrRetenciones.splice(index, 1)">X</button></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="3" class="text-right">Total:</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(totalRetenciones) }}</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </template>
+            </section>
+
+            <section class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Comprobante contable</h2>
+                    <span v-if="strCausacion == 1 && arrIngresos.length && !isRevisando" class="badge" :class="isComprobanteListo ? 'badge-success' : 'badge-danger'">{{ isComprobanteListo ? 'Cuadrado' : 'Por revisar' }}</span>
+                </header>
+                <p v-if="strCausacion == 2" class="panel-formulario__vacio">Sin causación contable no se genera comprobante, y el concepto lo dirá.</p>
+                <p v-else-if="!arrIngresos.length" class="panel-formulario__vacio">Aquí verá las cuentas que se van a afectar.</p>
+                <p v-else-if="!arrComprobante.length" class="panel-formulario__vacio">{{ isRevisando ? 'Calculando…' : 'No se puede armar el comprobante: el motivo está en el resumen.' }}</p>
+                <div v-else class="overflow-auto">
+                    <table class="table fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Cuenta</th>
+                                <th class="text-nowrap" style="width: 1%">Centro de costo</th>
+                                <th>Detalle</th>
+                                <th style="width: 1%">Débito</th>
+                                <th style="width: 1%">Crédito</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(linea, index) in arrComprobante" :key="index">
+                                <td>{{ linea.account }}<div class="celda-secundaria">{{ linea.account_name || 'La cuenta no existe en el plan de cuentas' }}</div></td>
+                                <td class="text-center">{{ linea.cost_center }}</td>
+                                <td>{{ linea.detail }}</td>
+                                <td class="text-right text-nowrap">{{ linea.debit ? '$' + $formatNumber(linea.debit) : '' }}</td>
+                                <td class="text-right text-nowrap">{{ linea.credit ? '$' + $formatNumber(linea.credit) : '' }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-right">Total:</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(suma(arrComprobante, 'debit')) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(suma(arrComprobante, 'credit')) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Valor:</label>
-                <input type="text" class="text-right" v-model="strValor" inputmode="decimal" @input="strValor = soloDecimal(strValor)" @keyup.enter="agregarLinea()">
-            </div>
-            <div class="form-control justify-end" style="width: auto;">
-                <button type="button" class="btn btn-primary" @click="agregarLinea()">Agregar</button>
-            </div>
+            </section>
         </div>
-        <h2 class="titulos m-0 mt-2">Detalle<span v-if="arrLineas.length">: {{ arrLineas.length }} {{ arrLineas.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>
-        <div class="table-responsive" style="height: auto">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th class="text-nowrap" style="width: 1%;">Código</th>
-                        <th>Ingreso</th>
-                        <th>Centro de costo</th>
-                        <th class="text-nowrap" style="width: 1%;">Fuente</th>
-                        <th class="text-nowrap" style="width: 1%;">Valor</th>
-                        <th class="text-nowrap" style="width: 1%;">IVA</th>
-                        <th class="text-nowrap" style="width: 1%;">Total</th>
-                        <th style="width: 1%;"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in arrLineas" :key="index">
-                        <td class="text-center">{{ linea.income_code }}</td>
-                        <td>{{ linea.income_name }}</td>
-                        <td>{{ linea.cost_center }}</td>
-                        <td class="text-center text-nowrap">{{ linea.source }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.net_value) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.vat_value) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.total_value) }}</td>
-                        <td class="text-center"><button type="button" class="btn btn-sm btn-danger" title="Eliminar el ingreso" @click="eliminarLinea(index)">Eliminar</button></td>
-                    </tr>
-                    <tr v-if="!arrLineas.length">
-                        <td colspan="8" class="text-center">Agregue los ingresos de la liquidación.</td>
-                    </tr>
-                    <tr class="fw-bold bg-gray">
-                        <td colspan="4" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(totalNeto) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(totalIva) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(totalLineas) }}</td>
-                        <td></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Son:</label>
-                <input type="text" v-model="strLetras">
-            </div>
-        </div>
-    </div>
-    <div v-show="strTab == 'retenciones'">
-<?php require __DIR__.'/_retenciones.php'; ?>
     </div>
 <?php footerAdmin($data); ?>

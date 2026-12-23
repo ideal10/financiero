@@ -10,8 +10,7 @@ use mysqli;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The repository reads what DevolucionComisionModel read; each kept quirk
- * has its own test.
+ * Lo que leen Buscar, Ver, el PDF y el Excel.
  */
 final class DevolucionComisionRepositoryTest extends TestCase
 {
@@ -26,37 +25,63 @@ final class DevolucionComisionRepositoryTest extends TestCase
         $result = $this->repository()->search(new DevolucionComisionSearch());
 
         $this->assertSame(2, $result['total']);
+        // El valor suma solo las activas.
+        $this->assertSame(200.0, $result['amount']);
         $this->assertSame([
-            ['number' => 2, 'date' => '2026-03-05', 'obligation' => '12', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'obligation_value' => 900.0, 'value' => 50.5, 'detail' => 'REINTEGRO', 'status' => 'N'],
-            ['number' => 1, 'date' => '2026-03-01', 'obligation' => '10', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'obligation_value' => 900.0, 'value' => 200.0, 'detail' => 'REINTEGRO', 'status' => 'S'],
+            ['number' => 2, 'date' => '2026-03-05', 'obligation' => '12', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'bank_account_number' => '123-45', 'obligation_value' => 900.0, 'value' => 50.5, 'detail' => 'REINTEGRO', 'status' => 'N'],
+            ['number' => 1, 'date' => '2026-03-01', 'obligation' => '10', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'bank_account_number' => '123-45', 'obligation_value' => 900.0, 'value' => 200.0, 'detail' => 'REINTEGRO', 'status' => 'S'],
         ], $result['rows']);
     }
 
-    public function test_the_dates_filter_only_when_both_are_given(): void
+    public function test_each_date_and_the_status_filter_on_their_own(): void
     {
         $con = $this->refundDatabase();
         $this->savedRefund($con, date: '2026-03-01');
-        $this->savedRefund($con, obligation: 12, date: '2026-04-01');
+        $this->savedRefund($con, obligation: 12, date: '2026-04-01', status: 'N');
 
         $this->assertSame([1], $this->numbers(new DevolucionComisionSearch(dateFrom: '2026-03-01', dateTo: '2026-03-31')));
-        $this->assertSame([2, 1], $this->numbers(new DevolucionComisionSearch(dateFrom: '2026-03-01')));
+        $this->assertSame([2], $this->numbers(new DevolucionComisionSearch(dateFrom: '2026-03-02')));
+        $this->assertSame([1], $this->numbers(new DevolucionComisionSearch(dateTo: '2026-03-31')));
+        $this->assertSame([2], $this->numbers(new DevolucionComisionSearch(status: 'N')));
+        $this->assertSame([1], $this->numbers(new DevolucionComisionSearch(status: 'S')));
     }
 
-    public function test_the_text_finds_the_number_but_the_obligation_and_beneficiary_escape_the_dates(): void
+    public function test_the_text_finds_the_numbers_the_beneficiary_and_the_detail_of_any_date(): void
     {
         $con = $this->refundDatabase();
-        $this->savedRefund($con, date: '2026-03-01');
+        $this->savedRefund($con, date: '2026-03-01', detail: 'REINTEGRO AL 100%');
         $this->savedRefund($con, obligation: 12, date: '2026-04-01');
         $march = fn (string $text): DevolucionComisionSearch => new DevolucionComisionSearch($text, '2026-03-01', '2026-03-31');
 
         $this->assertSame([1], $this->numbers($march('1')));
-        // The legacy "AND id = x OR cod_obligacion = x OR tercero = 'x'" had no parentheses.
+        $this->assertSame([1], $this->numbers($march('10')));
         $this->assertSame([2], $this->numbers($march('12')));
         $this->assertSame([2, 1], $this->numbers($march('900')));
-        $this->assertSame([], $this->numbers($march('abc')));
+        $this->assertSame([2, 1], $this->numbers(new DevolucionComisionSearch('ana pe')));
+        $this->assertSame([1], $this->numbers(new DevolucionComisionSearch('100%')));
+        $this->assertSame([], $this->numbers(new DevolucionComisionSearch("x' OR '1'='1")));
     }
 
-    public function test_an_obligation_with_a_reversal_row_lists_its_refund_twice(): void
+    public function test_the_exact_filters_the_account_and_the_totals_by_status(): void
+    {
+        $con = $this->refundDatabase();
+        $this->savedRefund($con, date: '2026-03-01');
+        $this->savedRefund($con, obligation: 12, date: '2026-04-01', status: 'N', value: '1050.5');
+        $con->query("UPDATE teso_devolucion_comision SET cuenta_bancaria = '777' WHERE id = 2");
+        $find = fn (array $input): array => $this->numbers(DevolucionComisionSearch::fromInput($input));
+
+        // El número busca solo esa devolución; la obligación, de cualquier fecha.
+        $this->assertSame([1], $find(['numero' => '1', 'estado' => 'N', 'texto' => 'nada', 'fecha_inicial' => '2030-01-01']));
+        $this->assertSame([2], $find(['obligacion' => '12', 'fecha_final' => '2026-01-01']));
+        $this->assertSame([], $find(['obligacion' => '1']));
+        $this->assertSame([2], $find(['valor' => '1,050.50']));
+        $this->assertSame([], $find(['valor' => '1,050.50', 'fecha_final' => '2026-03-31']));
+        $this->assertSame([2], $find(['cuenta' => '777']));
+        $this->assertSame([['code' => '123-45', 'name' => 'BANCO AGRARIO'], ['code' => '777', 'name' => '']], $this->repository()->accounts());
+        $this->assertSame(['S' => ['count' => 1, 'amount' => 200.0], 'N' => ['count' => 1, 'amount' => 1050.5]], $this->repository()->statusTotals(new DevolucionComisionSearch(status: 'S')));
+    }
+
+    public function test_an_obligation_with_a_reversal_row_lists_its_refund_once(): void
     {
         $con = $this->refundDatabase();
         $this->savedRefund($con);
@@ -64,8 +89,8 @@ final class DevolucionComisionRepositoryTest extends TestCase
 
         $result = $this->repository()->search(new DevolucionComisionSearch());
 
-        $this->assertSame(2, $result['total']);
-        $this->assertSame([1, 1], array_column($result['rows'], 'number'));
+        $this->assertSame([1, 200.0, [1]], [$result['total'], $result['amount'], array_column($result['rows'], 'number')]);
+        $this->assertSame('VIATICOS COMISION BOGOTA', $this->repository()->find(1)?->purpose);
     }
 
     public function test_it_pages_the_results(): void
@@ -106,14 +131,14 @@ final class DevolucionComisionRepositoryTest extends TestCase
         $this->assertNull($this->repository()->find(99));
     }
 
-    public function test_names_come_from_the_first_document_starting_with_the_one_stored(): void
+    public function test_a_document_that_only_starts_like_the_beneficiarys_does_not_lend_its_name(): void
     {
         $con = $this->refundDatabase();
         $con->query("DELETE FROM terceros WHERE cedulanit = '900'");
-        $con->query("INSERT INTO terceros (cedulanit, razonsocial) VALUES ('9001', 'EMPRESA   NUEVE   MIL')");
+        $con->query("INSERT INTO terceros (cedulanit, razonsocial) VALUES ('9001', 'EMPRESA NUEVE MIL')");
         $this->savedRefund($con);
 
-        $this->assertSame('EMPRESA NUEVE MIL', $this->repository()->find(1)?->thirdPartyName);
+        $this->assertSame(['900', ''], [$this->repository()->find(1)?->thirdParty, $this->repository()->find(1)?->thirdPartyName]);
     }
 
     public function test_neighbors_and_who_made_it(): void
