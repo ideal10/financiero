@@ -8,7 +8,7 @@ from one menu link, instead of one wrapper page per AMS route.
 |---|---|---|
 | `treasury` | `/ams-treasury` (`ams-treasury.php`) | Tesorería › Predial |
 | `administration` | `/ams-administration` (`ams-administration.php`) | Administración › AMS › Administración AMS |
-| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, one option per screen; Parametrización › MIPG › Gestión Documental AMS for its settings |
+| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, one option per screen, and MECI for the internal audit; Parametrización › MIPG › Gestión Documental AMS for its settings, and Procesos once they are handed over |
 
 Gestión humana still uses the older per-page wrapper
 (`hum-ams-raw_planillas.php` calling `Embed::create()`), until it is migrated.
@@ -29,8 +29,11 @@ The iframe's address is `AMS_SCHEME` and the tenant's name on `AMS_HOST`, on the
 default port: `AMS_PORT` is only for the calls between servers. Set the optional
 `AMS_EMBED_PORT` when the browser needs another one.
 
-`mipg` holds `document_management`, the archive kept in AMS. It shares no data with the
-Gestión Documental screens of this application, which stay in their own menu.
+`mipg` holds `processes`, the entity's processes: AMS owns them once they are handed
+over, and `calprocesos` stays as the copy the quality documents read
+([procesos.md](es/mipg/procesos.md)). It also holds `document_management`, the archive kept in AMS. It shares no data with the
+Gestión Documental screens of this application, which stay in their own menu. `internal_audit` is the internal audit of the MECI, only in AMS; its
+options show for every entity, and AMS answers 404 until its feature is on.
 Its options are in two modules, so `codes` in `AMS\Modules` says which screens
 show the sidebar of Parametrización, and AMS leaves its own navigation bar out.
 

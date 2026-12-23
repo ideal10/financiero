@@ -62,11 +62,12 @@ final class ModulesTest extends TestCase
         $this->assertSame('', Modules::subPath('treasury', '/other-page'));
     }
 
-    public function test_the_settings_of_document_management_show_the_sidebar_of_parametrizacion(): void
+    public function test_the_settings_of_mipg_show_the_sidebar_of_parametrizacion(): void
     {
         $this->assertSame('meci', Modules::sidebarCode('mipg', 'office/mipg/document_management/archive_files/2026-1'));
         $this->assertSame('para', Modules::sidebarCode('mipg', 'office/mipg/document_management/retention_schedules/3'));
         $this->assertSame('para', Modules::sidebarCode('mipg', 'office/mipg/document_management/locations'));
+        $this->assertSame('para', Modules::sidebarCode('mipg', 'office/mipg/processes/12'));
         $this->assertSame('teso', Modules::sidebarCode('treasury', 'office/treasury/properties/12'));
         $this->assertSame('admin', Modules::sidebarCode('administration', 'office/administration'));
     }

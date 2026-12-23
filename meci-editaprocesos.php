@@ -15,6 +15,11 @@ $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];
 $altura = $_GET['altura'];
 $filtro = "'" . $_GET['filtro'] . "'";
+// AMS owns the processes once they are handed over: nothing is written here.
+if ((new \Modules\Mipg\Procesos\ProcesoRepository($linkbd))->isHandedOver()) {
+	header("location: ams-mipg/processes");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">
