@@ -82,6 +82,19 @@ final class MigrationQueryValuesTest extends TestCase
                     /** @var list<array{string, string, array<mixed>}> */
                     public array $statements = [];
 
+                    private ?PDO $pdo = null;
+
+                    /** An empty SQLite database, for the migrations that go through SchemaHelper. */
+                    public function getPdo(): PDO
+                    {
+                        return $this->pdo ??= new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                    }
+
+                    public function getSchemaHelper(): SchemaHelper
+                    {
+                        return new SchemaHelper($this->getPdo());
+                    }
+
                     public function __call(string $method, array $arguments): mixed
                     {
                         $sql = is_string($arguments[0] ?? null) ? $arguments[0] : '';

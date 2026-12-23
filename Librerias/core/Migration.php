@@ -19,7 +19,7 @@ abstract class Migration
         $this->con = $con;
         if ($schema !== null) {
             $this->schema = $schema;
-        } elseif ($con->getPdo() instanceof PDO) {
+        } elseif (method_exists($con, 'getPdo') && $con->getPdo() instanceof PDO) {
             $this->schema = $con->getSchemaHelper();
         }
     }
