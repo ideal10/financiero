@@ -46,6 +46,21 @@ final class AmsHelpersTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_the_embed_address_has_a_port_only_when_the_browser_needs_one(): void
+    {
+        $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        foreach (['AMS_SCHEME' => 'http', 'AMS_HOST' => 'ams.test', 'AMS_PORT' => '8080', 'AMS_EMBED_PORT' => ''] as $key => $value) {
+            putenv("{$key}={$value}");
+            $_ENV[$key] = $_SERVER[$key] = $value;
+        }
+        $this->assertSame('http://demo.ams.test', ams_embed_base_url());
+
+        putenv('AMS_EMBED_PORT=8090');
+        $_ENV['AMS_EMBED_PORT'] = $_SERVER['AMS_EMBED_PORT'] = '8090';
+        $this->assertSame('http://demo.ams.test:8090', ams_embed_base_url());
+    }
+
+    #[RunInSeparateProcess]
     public function test_the_env_inbound_token_is_accepted_with_tenancy_off(): void
     {
         self::useEnvTokens();

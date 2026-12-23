@@ -55,11 +55,16 @@ if (! function_exists('ams_api')) {
 
 if (! function_exists('ams_embed_base_url')) {
     /**
-     * Builds the browser-facing base URL for an embedded AMS page.
+     * Builds the browser-facing base URL for an embedded AMS page. AMS_PORT is
+     * the port this server calls, which the browser may not reach, so it is
+     * left out; AMS_EMBED_PORT (optional) names the browser's when it is not
+     * the scheme's default.
      */
     function ams_embed_base_url(): string
     {
-        return ams_env('AMS_SCHEME') . '://' . ams_tenant_host();
+        $port = (string) env('AMS_EMBED_PORT', '');
+
+        return ams_env('AMS_SCHEME') . '://' . ams_tenant_host() . ($port === '' ? '' : ':' . $port);
     }
 }
 

@@ -6,11 +6,12 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
+
 header('Content-Type: application/json;charset=utf8');
 
 ams_require_inbound_token();
 
-const NIT_DOCUMENT_TYPE = '31';
 const SEARCH_LIMIT = 20;
 
 function terceroToSearchResult(array $row): array
@@ -18,9 +19,8 @@ function terceroToSearchResult(array $row): array
     return [
         'identification_number' => $row['cedulanit'],
         'document_type' => $row['tipodoc'],
-        'name' => $row['tipodoc'] === NIT_DOCUMENT_TYPE
-            ? trim($row['razonsocial'])
-            : trim("{$row['nombre1']} {$row['nombre2']} {$row['apellido1']} {$row['apellido2']}"),
+        // The same name api/terceros-records.php gives.
+        'name' => TerceroRecord::fromRow((object) $row)->name,
         'address' => $row['direccion'] ?: null,
         'phone' => $row['telefono'] ?: null,
         'mobile_phone' => $row['celular'] ?: null,
@@ -42,7 +42,7 @@ try {
     $query = '%' . ($_GET['q'] ?? '') . '%';
 
     $stmt = $linkbd->prepare(
-        "SELECT cedulanit, tipodoc, nombre1, nombre2, apellido1, apellido2, razonsocial,
+        "SELECT id_tercero, cedulanit, tipodoc, persona, nombre1, nombre2, apellido1, apellido2, razonsocial,
                 direccion, telefono, celular, email, depto, mnpio, regimen, contribuyente, estado
          FROM terceros
          WHERE estado = 'S'
