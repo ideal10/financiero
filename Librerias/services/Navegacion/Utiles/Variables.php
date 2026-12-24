@@ -1362,6 +1362,14 @@
 						"ruta"=>"teso-girarcheques-ccpet",
 					],
 					[
+						"llave"=>"opciones.egresos_ccpet",
+						"nombre"=>"Egresos CCPET Nuevo",
+						"comando"=>"TPB",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"tesoreria/pagos/egresos/buscar",
+					],
+					[
 						"llave"=>"opciones.legacy.141",
 						"nombre"=>"Pago Recaudo Terceros",
 						"comando"=>"TPC",

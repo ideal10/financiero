@@ -65,14 +65,15 @@
                 }
 
                 $esActivo = !empty($orden) && $orden["estado"] == "S";
+                $sinEgresos = $esActivo && !$this->model->tieneEgresos($intId);
 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/obligaciones/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
-                    "guardar" => ["mostrar"=>$esActivo && checkPermiso("u","tesoreria/pagos/obligaciones/buscar"),"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$sinEgresos && checkPermiso("u","tesoreria/pagos/obligaciones/buscar"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/ver/$intId"],
                     "pdf" => ["mostrar"=>!empty($orden),"funcion"=>"pdf($intId)"],
-                    "anular" => ["mostrar"=>$esActivo && checkPermiso("d","tesoreria/pagos/obligaciones/buscar"),"funcion"=>"del($intId)"],
+                    "anular" => ["mostrar"=>$sinEgresos && checkPermiso("d","tesoreria/pagos/obligaciones/buscar"),"funcion"=>"del($intId)"],
                 ];
                 $data['titulo_pagina'] = "Obligaciones";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -474,6 +475,10 @@
                     $this->response(["status"=>false,"msg"=>"Solo se pueden anular obligaciones en estado activo."]);
                 }
 
+                if($this->model->tieneEgresos($id)){
+                    $this->response(["status"=>false,"msg"=>"No es posible anular la obligación porque tiene egresos activos asociados."]);
+                }
+
                 if(!checkBlock($_SESSION['cedulausu'], $orden['fecha'])){
                     $this->response(["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."]);
                 }
@@ -647,8 +652,9 @@
                             return trim(($item['tercero'] ?? '') . ' - ' . ($item['nombre'] ?? ''));
                         }],
                         ['label' => 'Detalle',    'key' => 'conceptorden', 'width' => 70],
-                        ['label' => 'Valor',      'key' => 'valorpagar', 'format' => 'currency', 'align' => 'right'],
-                        ['label' => 'Fecha',      'key' => 'fecha', 'align' => 'center'],
+                        ['label' => 'Valor',           'key' => 'valorpagar',      'format' => 'currency', 'align' => 'right'],
+                        ['label' => 'Saldo pendiente', 'key' => 'saldo_pendiente', 'format' => 'currency', 'align' => 'right'],
+                        ['label' => 'Fecha',           'key' => 'fecha',           'align' => 'center'],
                         ['label' => 'Estado',     'key' => function ($item) use ($estadosMap) {
                             return $estadosMap[$item['estado'] ?? ''] ?? 'Desconocido';
                         }, 'align' => 'center'],
