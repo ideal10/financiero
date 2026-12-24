@@ -41,9 +41,9 @@ final class SuperavitPdfTest extends TestCase
      */
     private function pdf(string $status = 'S', int $lines = 2, array $watermarks = []): SuperavitPdf
     {
-        $surplus = new SuperavitDetail(7, '2026-03-10', '2026', 5, 'ACUERDO 003 DE 2026', 'Recaudo', 680.0, $status, array_slice([
-            ['id' => 1, 'account' => '1.1.01', 'source' => '1.2.1', 'expense_validity' => '1', 'classifier' => '', 'surplus_classifier' => 'C1', 'value' => 600.0],
-            ['id' => 2, 'account' => '1.1.02', 'source' => '1.2.3', 'expense_validity' => '1', 'classifier' => '', 'surplus_classifier' => '', 'value' => 80.0],
+        $surplus = new SuperavitDetail(7, '2026-03-10', '2026', 5, 'Acuerdo 3 de 2026', 'ADICION DEL SUPERAVIT', '2026-02-01', 'Recaudo', 680.0, $status, array_slice([
+            ['id' => 1, 'account' => '1.1.01', 'source' => '1.2.1', 'section' => '16', 'payment_method' => 'CSF', 'expense_validity' => '1', 'classifier' => '', 'surplus_classifier' => 'C1', 'value' => 600.0],
+            ['id' => 2, 'account' => '1.1.02', 'source' => '1.2.3', 'section' => '16', 'payment_method' => 'CSF', 'expense_validity' => '1', 'classifier' => '', 'surplus_classifier' => '', 'value' => 80.0],
         ], 0, $lines));
 
         return new SuperavitPdf(new Issuer('Municipio', '1'), $surplus, 'Jane Doe', null, 'jdoe', '10.0.0.1', $watermarks);

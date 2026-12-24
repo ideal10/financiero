@@ -14,35 +14,35 @@ use mysqli;
 use Throwable;
 
 /**
- * Annuls a surplus as the switch of teso-buscaSuperavit-ccpet.php did: the
- * header gets estado N and its lines stay as they are. The legacy switch
- * could also turn it back on, but the search only listed active ones, so
- * that was never reachable and is not ported. New: only an active surplus
- * is annulled, and an audit entry "anular" is written.
+ * Anula un superávit activo: la cabecera queda en N y sus líneas no se tocan.
+ * Deja de sumar en la ejecución de ingresos y sus ingresos quedan otra vez por
+ * recaudar.
  */
 final class SuperavitAnnulment
 {
     public const string NOT_ACTIVE = 'Solo se pueden anular los superávit activos.';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly mysqli $connection, private readonly FechaSuperavit $dates)
     {
     }
 
     /**
-     * @throws InvalidSuperavit when it does not exist or is not active
+     * @throws InvalidSuperavit si no existe, no está activo o su fecha está en un periodo cerrado
      */
     public function annul(int $number, AuditContext $audit): void
     {
-        $row = Query::select($this->connection, 'SELECT id_acuerdo, concepto, valor, estado FROM tesosuperavit WHERE id = ?', [(string) $number])[0] ?? null;
-        if ($row === null) {
-            throw new InvalidSuperavit("El superávit {$number} no existe.");
-        }
-        if ($row['estado'] !== 'S') {
-            throw new InvalidSuperavit(self::NOT_ACTIVE);
-        }
-
         $this->connection->begin_transaction();
         try {
+            $row = Query::select($this->connection, 'SELECT fecha, concepto, valor, estado FROM tesosuperavit WHERE id = ? FOR UPDATE', [(string) $number])[0] ?? null;
+            if ($row === null) {
+                throw new InvalidSuperavit("El superávit {$number} no existe.");
+            }
+            if ($row['estado'] !== SuperavitDetail::ACTIVE) {
+                throw new InvalidSuperavit(self::NOT_ACTIVE);
+            }
+            if (! $this->dates->isOpen((string) $row['fecha'])) {
+                throw new InvalidSuperavit(FechaSuperavit::CLOSED);
+            }
             Query::execute($this->connection, "UPDATE tesosuperavit SET estado = 'N' WHERE id = ?", [(string) $number]);
             (new AuditLog($this->connection))->record(new AuditEntry(
                 $audit,
@@ -51,9 +51,10 @@ final class SuperavitAnnulment
                 (string) $number,
                 new AuditDetail([
                     'Superávit' => (string) $number,
-                    'Acuerdo' => (string) $row['id_acuerdo'],
+                    'Fecha' => (string) $row['fecha'],
                     'Concepto' => (string) $row['concepto'],
                     'Valor' => number_format((float) $row['valor'], 2),
+                    'Estado' => 'Activo → Anulado',
                 ]),
             ));
             $this->connection->commit();

@@ -7,8 +7,8 @@ namespace Modules\Tesoreria\Superavit;
 use RuntimeException;
 
 /**
- * A surplus (superávit) that cannot be saved or annulled; the message is
- * shown to the user as it is.
+ * Un superávit que no se puede guardar ni anular; el mensaje se le muestra al
+ * usuario como está.
  */
 final class InvalidSuperavit extends RuntimeException
 {
