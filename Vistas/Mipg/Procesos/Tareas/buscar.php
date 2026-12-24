@@ -42,6 +42,7 @@ headerAdmin($data);
                             <button type="button" class="tareas-fila" :class="['tareas-fila--' + fila.light, { 'tareas-fila--activa': fila.code === intAbierta }]" :aria-current="fila.code === intAbierta" @click="abrir(fila.code)">
                                 <span class="tareas-fila__titulo">{{ fila.title || 'Sin descripción' }}</span>
                                 <span class="tareas-fila__persona">{{ fila.person || 'Sin funcionario' }}</span>
+                                <span v-if="fila.holder" class="tareas-fila__persona" title="La tiene por su cargo">A nombre de {{ fila.holder }}</span>
                                 <span class="tareas-fila__datos">
                                     <strong>{{ fila.progress || fila.expects }}</strong>
                                     <span v-if="fila.external" title="Radicada por un ciudadano">Externa</span>
@@ -54,7 +55,7 @@ headerAdmin($data);
                 <div v-if="blnCargado && !arrFilas.length" class="panel-formulario__vacio">
                     <strong>{{ hayFiltros ? 'Ninguna tarea coincide' : (blnTerminadas ? 'No hay tareas terminadas' : 'No hay nada pendiente') }}</strong>
                     <span v-if="hayFiltros">Cambie o quite los filtros.</span>
-                    <span v-else-if="!blnTerminadas">{{ esMia ? 'Aquí aparecen las tareas que le asignen.' : 'Aquí aparecen las tareas internas que usted asigne.' }}</span>
+                    <span v-else-if="!blnTerminadas">{{ esMia ? 'Aquí aparecen las tareas que le asignen a usted o a su cargo.' : 'Aquí aparecen las tareas internas que usted asigne.' }}</span>
                 </div>
             </div>
             <div v-if="intPaginas > 1" class="tareas-lista__paginas">

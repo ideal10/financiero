@@ -14,6 +14,14 @@ Reemplaza a `plan-acradicacionbuscar.php`, `plan-acradicacion.php`,
 - **Buscar**: abre con las radicaciones del mes actual. Filtra por número o
   documento, tercero, tipo, dependencia, clase de proceso y fechas. El PDF y el
   Excel imprimen todas las filas del resultado, con los filtros usados.
+- Las listas de tipo de radicación y de dependencia (Buscar y el formulario)
+  muestran todas las opciones al abrirse y se filtran al escribir, sin importar
+  tildes ni mayúsculas. Solo se puede dejar una opción de la lista: Enter escoge
+  la primera que coincide, y al salir sin escoger vuelve la que estaba. Es
+  `campo-opciones` con `cerrada` (`assets/js/utils/campo_opciones.js`).
+- El buscador de terceros del formulario tiene el botón **Crear tercero**: abre
+  Terceros › Crear en otra pestaña, sin perder lo escrito, y al volver la lista
+  se actualiza sola. Solo lo ve quien puede crear terceros.
 - **Crear**: el número, la fecha y la hora se asignan en el servidor al guardar.
 - **Ver**: muestra la radicación, sus responsables, archivos e historial.
   Mientras nadie la haya visto, respondido o anulado, y con permiso de

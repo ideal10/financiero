@@ -30,7 +30,7 @@ final class Modules
         'treasury' => ['code' => 'teso', 'title' => ':: IDEAL 10 - Tesorería', 'landing' => 'property_tax'],
         'administration' => ['code' => 'admin', 'title' => ':: IDEAL 10 - Administración', 'landing' => ''],
         'mipg' => ['code' => 'meci', 'title' => ':: IDEAL 10 - Herramientas MIPG', 'landing' => 'document_management/archive_files',
-            'codes' => ['processes' => 'para', 'document_management/retention_schedules' => 'para', 'document_management/locations' => 'para'], 'opensCover' => true],
+            'codes' => ['processes' => 'para', 'quality_document_types' => 'para', 'document_management/retention_schedules' => 'para', 'document_management/locations' => 'para'], 'opensCover' => true],
     ];
 
     /**

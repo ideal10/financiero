@@ -9,7 +9,7 @@ menú, en lugar de una página envoltorio por cada ruta de AMS.
 |---|---|---|
 | `treasury` | `/ams-treasury` (`ams-treasury.php`) | Tesorería › Predial |
 | `administration` | `/ams-administration` (`ams-administration.php`) | Administración › AMS › Administración AMS |
-| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, una opción por pantalla, y MECI para la auditoría interna; Parametrización › MIPG › Gestión Documental AMS para su configuración, y Procesos cuando ya se entregaron |
+| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, una opción por pantalla, MECI para la auditoría interna, Procesos › Documentos de Calidad, y Reportes › Mapa Procesos e Historial de Cambios; Parametrización › MIPG › Gestión Documental AMS y Tipo de Documento para su configuración, y Procesos cuando ya se entregaron |
 
 Gestión humana sigue usando la página envoltorio anterior
 (`hum-ams-raw_planillas.php` con `Embed::create()`) hasta que se migre.
@@ -35,6 +35,8 @@ dueño y `calprocesos` queda como la copia que leen los documentos de calidad
 ([procesos.md](mipg/procesos.md)). También contiene `document_management`, el archivo que se lleva en AMS. No comparte datos con las
 pantallas de Gestión Documental de esta aplicación, que siguen en su propio menú. `internal_audit` es la auditoría interna del MECI, que solo está en AMS; sus
 opciones se ven en todas las entidades, y AMS responde 404 mientras su función esté apagada.
+Lo mismo pasa con `process_map` y `quality_documents`, que AMS copia de los de aquí
+([documentos-calidad.md](mipg/documentos-calidad.md)).
 Sus opciones están en dos módulos: `codes`, en `AMS\Modules`, dice qué pantallas
 muestran la barra de Parametrización, y AMS no pinta su propia barra de navegación.
 

@@ -8,7 +8,7 @@ from one menu link, instead of one wrapper page per AMS route.
 |---|---|---|
 | `treasury` | `/ams-treasury` (`ams-treasury.php`) | Tesorería › Predial |
 | `administration` | `/ams-administration` (`ams-administration.php`) | Administración › AMS › Administración AMS |
-| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, one option per screen, and MECI for the internal audit; Parametrización › MIPG › Gestión Documental AMS for its settings, and Procesos once they are handed over |
+| `mipg` | `/ams-mipg` (`ams-mipg.php`) | Herramientas MIPG › Gestión Documental AMS, one option per screen, MECI for the internal audit, Procesos › Documentos de Calidad, and Reportes › Mapa Procesos and Historial de Cambios; Parametrización › MIPG › Gestión Documental AMS and Tipo de Documento for their settings, and Procesos once they are handed over |
 
 Gestión humana still uses the older per-page wrapper
 (`hum-ams-raw_planillas.php` calling `Embed::create()`), until it is migrated.
@@ -33,7 +33,9 @@ default port: `AMS_PORT` is only for the calls between servers. Set the optional
 over, and `calprocesos` stays as the copy the quality documents read
 ([procesos.md](es/mipg/procesos.md)). It also holds `document_management`, the archive kept in AMS. It shares no data with the
 Gestión Documental screens of this application, which stay in their own menu. `internal_audit` is the internal audit of the MECI, only in AMS; its
-options show for every entity, and AMS answers 404 until its feature is on.
+options show for every entity, and AMS answers 404 until its feature is on. So do
+`process_map` and `quality_documents`, which AMS copies from the ones here
+([documentos-calidad.md](es/mipg/documentos-calidad.md)).
 Its options are in two modules, so `codes` in `AMS\Modules` says which screens
 show the sidebar of Parametrización, and AMS leaves its own navigation bar out.
 

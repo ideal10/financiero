@@ -2763,6 +2763,15 @@
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
+					//Está en AMS. El nombre es el de la opción antigua sin llave: así la sincronización la enlaza en su sitio, con sus permisos.
+					[
+						"llave"=>"opciones.calidad.2",
+						"nombre"=>"Documentos de Calidad",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/quality_documents",
+					],
 					[
 						"llave"=>"opciones.legacy.253",
 						"nombre"=>"Atención al Ciudadano",
@@ -2840,6 +2849,25 @@
 				"nombre"=>"Reportes",
 				"estado"=>1,
 				"orden"=>4,
+				"opciones"=>[
+					//Están en AMS. Los nombres son los de las opciones antiguas sin llave: así la sincronización las enlaza en su sitio, con sus permisos.
+					[
+						"llave"=>"opciones.calidad.1",
+						"nombre"=>"Mapa Procesos",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/process_map",
+					],
+					[
+						"llave"=>"opciones.calidad.3",
+						"nombre"=>"Historial de Cambios",
+						"comando"=>"",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"ams-mipg/quality_documents/changes",
+					],
+				],
 			],
 			//Gestión documental de AMS: cada opción abre su pantalla en el iframe (AMS\Modules).
 			[
@@ -4889,7 +4917,7 @@
 						"comando"=>"MAJ",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"meci-documentosbusca",
+						"ruta"=>"ams-mipg/quality_document_types",
 					],
 					[
 						"llave"=>"opciones.legacy.447",

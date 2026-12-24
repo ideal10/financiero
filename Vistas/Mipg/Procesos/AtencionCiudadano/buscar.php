@@ -9,18 +9,12 @@
             <input type="search" v-model="objBuscar.tercero" placeholder="Nombre" @keyup.enter="getBusqueda(1)">
         </div>
         <div class="form-control campo-lg">
-            <label class="form-label">Tipo de radicación</label>
-            <select v-model="objBuscar.tipo" @change="getBusqueda(1)">
-                <option value="">Todos</option>
-                <option v-for="tipo in arrTipos" :key="tipo.code" :value="String(tipo.code)">{{ tipo.name }}</option>
-            </select>
+            <label class="form-label" for="buscar-tipo">Tipo de radicación</label>
+            <campo-opciones id="buscar-tipo" v-model="objBuscar.tipo" :opciones="filtroTipos" cerrada @update:model-value="getBusqueda(1)"></campo-opciones>
         </div>
         <div class="form-control campo-lg">
-            <label class="form-label">Dependencia</label>
-            <select v-model="objBuscar.dependencia" @change="getBusqueda(1)">
-                <option value="">Todas</option>
-                <option v-for="dependencia in arrDependencias" :key="dependencia.code" :value="String(dependencia.code)">{{ dependencia.name }}</option>
-            </select>
+            <label class="form-label" for="buscar-dependencia">Dependencia</label>
+            <campo-opciones id="buscar-dependencia" v-model="objBuscar.dependencia" :opciones="filtroDependencias" cerrada @update:model-value="getBusqueda(1)"></campo-opciones>
         </div>
         <div class="form-control campo-md">
             <label class="form-label">Fecha inicial</label>

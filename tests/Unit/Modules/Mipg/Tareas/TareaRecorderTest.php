@@ -199,6 +199,48 @@ final class TareaRecorderTest extends TestCase
         $this->respond($con, 1, 'contestar', '200');
     }
 
+    public function test_who_holds_the_same_position_answers_it_and_is_left_as_its_employee(): void
+    {
+        $con = $this->taskDatabase();
+        $number = $this->create($con, ['responsables' => '[{"documento":"200","cargo":20,"responde":1}]']);
+
+        $this->respond($con, 1, 'contestar', '300');
+
+        $this->assertSame('300:AC', $this->statuses($con, $number));
+        $this->assertContains('Funcionario|200 → 300', $this->audited($con)['detalle']['cabecera']);
+        $this->expectExceptionMessage(TareaRecorder::CLOSED);
+        $this->respond($con, 1, 'contestar', '200');
+    }
+
+    public function test_who_redirects_consults_or_reads_for_the_position_is_left_as_its_employee(): void
+    {
+        $con = $this->taskDatabase();
+        $redirected = $this->create($con, ['responsables' => '[{"documento":"200","cargo":20,"responde":1}]']);
+        $consulted = $this->create($con, ['responsables' => '[{"documento":"200","cargo":20,"responde":1}]']);
+        $shared = $this->create($con, ['responsables' => '[{"documento":"200","cargo":20,"responde":1}]']);
+        $read = $this->create($con);
+
+        $this->respond($con, 1, 'redirigir', '300', '100');
+        $this->respond($con, 2, 'consultar', '300', '100');
+        $this->respond($con, 3, 'compartir', '300', '100');
+        $this->assertNotContains('Funcionario|200 → 300', $this->audited($con)['detalle']['cabecera'], 'sharing leaves it as it was');
+        $this->taskRecorder($con)->markRead(5, '300', self::NOW, self::auditContext());
+
+        $this->assertSame('300:AC 100:AR', $this->statuses($con, $redirected));
+        $this->assertSame('300:AN 100:CN', $this->statuses($con, $consulted));
+        $this->assertSame('200:AN 100:LN', $this->statuses($con, $shared));
+        $this->assertSame('100:AN 300:LS', $this->statuses($con, $read));
+    }
+
+    public function test_it_cannot_be_sent_to_oneself(): void
+    {
+        $con = $this->taskDatabase();
+        $this->create($con, ['responsables' => '[{"documento":"200","cargo":20,"responde":1}]']);
+
+        $this->expectExceptionMessage('No puede enviarse la tarea a usted mismo.');
+        $this->respond($con, 1, 'redirigir', '300', '300');
+    }
+
     public function test_what_is_closed_cannot_be_answered(): void
     {
         $con = $this->taskDatabase();
@@ -214,7 +256,7 @@ final class TareaRecorderTest extends TestCase
         $con = $this->taskDatabase();
         $this->insertFiling($con, 2026000001, ['estado' => 'LN']);
         $this->insertResponsible($con, 2026000001, ['estado' => 'LN', 'usuariocon' => '100']);
-        $this->insertResponsible($con, 2026000001, ['estado' => 'LN', 'usuariocon' => '200']);
+        $this->insertResponsible($con, 2026000001, ['estado' => 'LN', 'usuariocon' => '200', 'codcargo' => 20]);
         $read = fn (int $code, string $user) => $this->taskRecorder($con)->markRead($code, $user, self::NOW, self::auditContext());
 
         $read(1, '100');

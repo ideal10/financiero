@@ -14,8 +14,9 @@ use Modules\Mipg\AtencionCiudadano\RadicacionRepository;
 
 /**
  * Reads the tasks of a person (`planacresponsables`, one row for each
- * responsible of a filing or an internal task) and the internal ones they
- * assigned (`planacradicacion`, tipot TR), as plan-actareasbusca.php,
+ * responsible of a filing or an internal task), which are those of the
+ * position they hold (AlcanceTarea), and the internal ones they assigned
+ * (`planacradicacion`, tipot TR), as plan-actareasbusca.php,
  * plan-actareasmirar.php and plan-tareabuscar.php did.
  */
 final readonly class TareaRepository
@@ -41,9 +42,10 @@ final readonly class TareaRepository
     /**
      * One row for each task; the pending ones ordered as the inbox groups
      * them (EstadoTarea::GROUPS), the closest deadline first, and the
-     * finished ones newest first.
+     * finished ones newest first. `holder` names the employee of a task the
+     * person has through their position, empty in their own.
      *
-     * @return array{rows: list<array{code: int, number: int, external: bool, title: string, person: string, assigned: string, group: string, expects: string, status_label: string, light: string, due_label: string, progress: string}>, total: int}
+     * @return array{rows: list<array{code: int, number: int, external: bool, title: string, person: string, assigned: string, group: string, expects: string, status_label: string, light: string, due_label: string, progress: string, holder: string}>, total: int}
      */
     public function search(string $document, TareaSearch $search): array
     {
@@ -54,7 +56,7 @@ final readonly class TareaRepository
         if ($search->finished && $search->paged) {
             $query->offset(($search->page - 1) * TareaSearch::PER_PAGE)->limit(TareaSearch::PER_PAGE);
         }
-        $rows = $isMine ? $this->mineRows($query) : $this->assignedRows($query);
+        $rows = $isMine ? $this->mineRows($query, $document) : $this->assignedRows($query);
         if (! $search->finished) {
             $rank = array_flip(array_keys(EstadoTarea::GROUPS));
             usort($rows, fn (array $a, array $b): int => [$rank[$a['group']], $a['sort'], $a['code']] <=> [$rank[$b['group']], $b['sort'], $b['code']]);
@@ -83,14 +85,16 @@ final readonly class TareaRepository
 
     /**
      * A task of the person: their row, how it is going and the filing it
-     * belongs to with its history. Null when it is not theirs.
+     * belongs to with its history. Null when it is neither theirs nor of the
+     * position they hold.
      *
      * @param  int  $code  `planacresponsables.codigo`
      * @return array{own: array<string, mixed>, status: EstadoTarea, filing: Radicacion, kind: string, history: list<array<string, mixed>>}|null
      */
     public function find(string $document, int $code): ?array
     {
-        $row = $this->db->table('planacresponsables')->select('codradicacion', 'tipot', 'estado', 'fechares')->where('codigo', $code)->where('usuariocon', $document)->first();
+        $row = $this->db->table('planacresponsables as p')->select('p.codradicacion', 'p.tipot', 'p.estado', 'p.fechares')->where('p.codigo', $code)
+            ->whereRaw(AlcanceTarea::SQL, AlcanceTarea::bindings($document))->first();
         $kind = $row === null ? '' : self::kind((string) $row->tipot);
         $filing = $row === null ? null : $this->filings($kind)->find((int) $row->codradicacion);
         $own = $filing === null ? null : array_find($filing->responsibles, fn (array $responsible): bool => $responsible['id'] === $code);
@@ -138,7 +142,7 @@ final readonly class TareaRepository
     {
         $query = $this->db->table('planacresponsables as p')
             ->join('planacradicacion as r', fn ($join) => $join->on('r.numeror', '=', 'p.codradicacion')->on('r.tipot', '=', 'p.tipot'))
-            ->where('p.usuariocon', $document)
+            ->whereRaw(AlcanceTarea::SQL, AlcanceTarea::bindings($document))
             ->when($search->kind !== '', fn (Builder $kind): Builder => $kind->where('p.tipot', $search->kind))
             ->when($search->from !== '', fn (Builder $dates): Builder => $dates->whereBetween('p.fechasig', [$search->from, $search->to]));
         $this->whereText($query, $search->text);
@@ -171,12 +175,12 @@ final readonly class TareaRepository
     /**
      * @return list<array<string, mixed>>
      */
-    private function mineRows(Builder $query): array
+    private function mineRows(Builder $query, string $document): array
     {
-        $rows = $query->select('p.codigo', 'p.fechasig', 'p.fechares', 'p.usuarioasig', 'p.estado', 'p.tipot', 'r.numeror', 'r.fechalimite', 'r.descripcionr', 'r.estado2')->get()->all();
-        $names = $this->names(array_map(fn (object $row): string => (string) $row->usuarioasig, $rows));
+        $rows = $query->select('p.codigo', 'p.fechasig', 'p.fechares', 'p.usuarioasig', 'p.usuariocon', 'p.estado', 'p.tipot', 'r.numeror', 'r.fechalimite', 'r.descripcionr', 'r.estado2')->get()->all();
+        $names = $this->names(array_merge(...array_map(fn (object $row): array => [(string) $row->usuarioasig, (string) $row->usuariocon], $rows)));
 
-        return array_map(function (object $row) use ($names): array {
+        return array_map(function (object $row) use ($names, $document): array {
             $status = EstadoTarea::of((string) $row->estado, (string) $row->estado2 === EstadoRadicado::ANNULLED, (string) $row->fechalimite, (string) $row->fechares, $this->today);
 
             return [
@@ -192,6 +196,7 @@ final readonly class TareaRepository
                 'light' => $status->light,
                 'due_label' => $status->dueLabel,
                 'progress' => '',
+                'holder' => (string) $row->usuariocon === $document ? '' : ($names[(string) $row->usuariocon] ?? (string) $row->usuariocon),
                 'sort' => self::sortKey($status, (string) $row->fechalimite, (string) $row->fechasig),
             ];
         }, $rows);
@@ -228,6 +233,7 @@ final readonly class TareaRepository
                 'light' => $status->light,
                 'due_label' => $status->dueLabel,
                 'progress' => self::progress($statuses),
+                'holder' => '',
                 'sort' => self::sortKey($status, (string) $row->fechalimite, (string) $row->fechar),
             ];
         }, $rows);

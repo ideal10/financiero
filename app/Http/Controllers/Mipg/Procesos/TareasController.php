@@ -35,8 +35,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * plan-tareabuscar.php and plan-tareamirar.php, which were deleted. The
  * logic lives in Modules\Mipg\Tareas.
  *
- * With the permission to open it (r) everybody answers what they were
- * assigned, as in the legacy pages; assigning and annulling ask for w.
+ * With the permission to open it (r) everybody answers what was assigned to
+ * them or to the position they hold; assigning and annulling ask for w.
  */
 class TareasController extends PantallaMipgController
 {
@@ -147,6 +147,8 @@ class TareasController extends PantallaMipgController
                 'status_label' => $task['status_label'] ?? $status->label,
                 'light' => $status->light,
                 'progress' => $task['progress'] ?? '',
+                'holder' => $own === null || $own['document'] === $this->userDocument() ? '' : ($own['name'] ?: $own['document']),
+                'position' => $own['position_name'] ?? '',
                 'assigned_by' => $own['assigned_by'] ?? '',
                 'assigned_date' => trim(($own['assigned_date'] ?? '').' '.($own['assigned_time'] ?? '')),
                 'message' => $own['query'] ?? '',
@@ -164,13 +166,13 @@ class TareasController extends PantallaMipgController
     }
 
     /**
-     * The employees a task can be sent to.
+     * The employees a task can be sent to: everybody but the user.
      */
     public function getFuncionarios(): void
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->employees()]);
+        $this->respond(['status' => true, 'data' => array_values(array_filter($this->employees(), fn (array $employee): bool => $employee['document'] !== $this->userDocument()))]);
     }
 
     /**
