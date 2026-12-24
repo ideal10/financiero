@@ -72,9 +72,7 @@
                             && $e['fuente']== $usada['fuente'] 
                             && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
                             && $e['vigencia_gasto']== $usada['vigencia_gasto']
-                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
-                            && $e['medio_pago']== $usada['medio_pago']
-                            && $e['area']== $usada['area'];
+                            && $e['medio_pago']== $usada['medio_pago'];
                         }));
 
                         if($flag){
@@ -168,9 +166,7 @@
                             && $e['fuente']== $usada['fuente'] 
                             && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
                             && $e['vigencia_gasto']== $usada['vigencia_gasto']
-                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
-                            && $e['medio_pago']== $usada['medio_pago']
-                            && $e['area']== $usada['area'];
+                            && $e['medio_pago']== $usada['medio_pago'];
                         }));
                         if($flag){
                         
