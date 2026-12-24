@@ -31,8 +31,8 @@ default port: `AMS_PORT` is only for the calls between servers. Set the optional
 
 `mipg` holds `processes`, the entity's processes: AMS owns them once they are handed
 over, and `calprocesos` stays as the copy the quality documents read
-([procesos.md](es/mipg/procesos.md)). It also holds `document_management`, the archive kept in AMS. It shares no data with the
-Gestión Documental screens of this application, which stay in their own menu. `internal_audit` is the internal audit of the MECI, only in AMS; its
+([procesos.md](es/mipg/procesos.md)). It also holds `document_management`, the archive kept in AMS. It replaced the
+Gestión Documental screens of this application, deleted on 2026-12-24 with their `gd_*` tables. `internal_audit` is the internal audit of the MECI, only in AMS; its
 options show for every entity, and AMS answers 404 until its feature is on. So do
 `process_map` and `quality_documents`, which AMS copies from the ones here
 ([documentos-calidad.md](es/mipg/documentos-calidad.md)).

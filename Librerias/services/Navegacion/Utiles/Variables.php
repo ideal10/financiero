@@ -4928,14 +4928,6 @@
 						"ruta"=>"parametrizacion/mipg/eventos-agenda/buscar",
 					],
 					[
-						"llave"=>"opciones.legacy.448",
-						"nombre"=>"Referencia de Archivo (TRD)",
-						"comando"=>"MAL",
-						"orden"=>9,
-						"estado"=>1,
-						"ruta"=>"",
-					],
-					[
 						"llave"=>"opciones.legacy.449",
 						"nombre"=>"Variables Plan de Accion",
 						"comando"=>"MAK",

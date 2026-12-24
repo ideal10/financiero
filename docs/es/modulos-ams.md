@@ -32,8 +32,8 @@ Si el navegador necesita otro puerto, se pone en `AMS_EMBED_PORT` (opcional).
 
 `mipg` contiene `processes`, los procesos de la entidad: cuando se entregan, AMS es su
 dueño y `calprocesos` queda como la copia que leen los documentos de calidad
-([procesos.md](mipg/procesos.md)). También contiene `document_management`, el archivo que se lleva en AMS. No comparte datos con las
-pantallas de Gestión Documental de esta aplicación, que siguen en su propio menú. `internal_audit` es la auditoría interna del MECI, que solo está en AMS; sus
+([procesos.md](mipg/procesos.md)). También contiene `document_management`, el archivo que se lleva en AMS. Reemplazó las
+pantallas de Gestión Documental de esta aplicación, eliminadas el 2026-12-24 con sus tablas `gd_*`. `internal_audit` es la auditoría interna del MECI, que solo está en AMS; sus
 opciones se ven en todas las entidades, y AMS responde 404 mientras su función esté apagada.
 Lo mismo pasa con `process_map` y `quality_documents`, que AMS copia de los de aquí
 ([documentos-calidad.md](mipg/documentos-calidad.md)).

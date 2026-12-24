@@ -64,3 +64,4 @@ Route::any('mipg/procesos/tareas/guardar', [TareasController::class, 'guardar'])
 Route::any('mipg/procesos/tareas/anular', [TareasController::class, 'anular']);
 Route::any('mipg/procesos/tareas/excel', [TareasController::class, 'excel']);
 Route::any('mipg/procesos/tareas/pdf', [TareasController::class, 'pdf']);
+

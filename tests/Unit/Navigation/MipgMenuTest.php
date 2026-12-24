@@ -72,6 +72,30 @@ final class MipgMenuTest extends TestCase
         }
     }
 
+    public function test_a_tenant_migration_hides_the_deleted_document_management(): void
+    {
+        $migration = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_24_000113_hide_own_document_management.php');
+
+        foreach (['menus.gestion_documental.1', 'secciones.gestion_documental.1', 'opciones.legacy.448', 'opciones.gestion_documental.8'] as $llave) {
+            $this->assertStringContainsString("'{$llave}'", $migration);
+        }
+        $this->assertStringNotContainsString('gestion_documental.9', $migration);
+        $this->assertStringNotContainsString('DROP', $migration);
+    }
+
+    public function test_a_tenant_migration_drops_only_the_tables_document_management_created(): void
+    {
+        $directory = __DIR__ . '/../../../Database/Migraciones/';
+        $created = [];
+        foreach ((array) glob($directory . '2026_12_22_00010[2-6]_create_gd_*.php') as $file) {
+            preg_match_all('/CREATE TABLE IF NOT EXISTS (\w+)/', (string) file_get_contents((string) $file), $matches);
+            array_push($created, ...$matches[1]);
+        }
+        preg_match_all("/^        '(\w+)',$/m", (string) file_get_contents($directory . '2026_12_24_000114_drop_gestion_documental_tables.php'), $dropped);
+
+        $this->assertCount(13, $created);
+        $this->assertEqualsCanonicalizing($created, $dropped[1]);
+    }
 
     public function test_meci_opens_the_internal_audit_of_ams(): void
     {
