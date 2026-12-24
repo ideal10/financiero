@@ -18,6 +18,7 @@
                         <span class="tareas-detalle__plazo" :class="'tareas-detalle__plazo--' + objTarea.group">{{ objTarea.due_label }}</span>
                     </header>
                     <p class="tareas-detalle__descripcion">{{ objTarea.description }}</p>
+                    <p v-if="objTarea.holder" class="tareas-detalle__nota"><strong>Tarea de su cargo{{ objTarea.position ? ': ' + objTarea.position : '' }}</strong>Está a nombre de {{ objTarea.holder }}.<template v-if="acciones.length"> Si la responde, quedará a nombre de usted.</template></p>
                     <p v-if="objTarea.activity" class="tareas-detalle__nota"><strong>Su actividad</strong>{{ objTarea.activity }}</p>
                     <p v-if="objTarea.message" class="tareas-detalle__nota"><strong>Mensaje de {{ objTarea.assigned_by }}</strong>{{ objTarea.message }}</p>
                     <dl class="datos-rubro radicacion-datos">

@@ -1,7 +1,7 @@
 # Tareas (bandeja)
 
-Herramientas MIPG › Procesos › Tareas. Cada funcionario ve lo que le asignaron,
-ordenado por urgencia, y lo responde sin salir de la pantalla. Junta las tareas
+Herramientas MIPG › Procesos › Tareas. Cada funcionario ve lo asignado a
+su cargo, ordenado por urgencia, y lo responde sin salir de la pantalla. Junta las tareas
 internas y las radicaciones de [Atención al Ciudadano](atencion-ciudadano.md), que
 llama externas.
 
@@ -38,7 +38,21 @@ una sola opción, «Tareas».
 - Entrar y responder lo propio pide permiso de lectura; asignar y anular, de
   escritura. Al unir las dos opciones, quien podía escribir en cualquiera puede
   asignar.
-- Solo responde quien tiene la tarea, mientras siga abierta y sin anular. El
+- La tarea es del cargo al que se asignó (`planacresponsables.codcargo`), no de la
+  persona: la ve y la responde quien tenga ese cargo activo en Parametrización ›
+  Asignación de Cargos. Así, el reemplazo de quien está en vacaciones, incapacitado
+  o se retiró la atiende (`AlcanceTarea`).
+  - Si varios tienen el cargo, la ven todos y la cierra el primero que responda. La
+    lista y el detalle dicen a nombre de quién está.
+  - Quien deja el cargo deja de ver sus tareas abiertas y conserva las que terminó.
+    Si nadie tiene el cargo, siguen con la persona a la que se asignaron.
+  - Si la misma tarea se asignó por separado a varios del mismo cargo, cada uno ve
+    solo la suya.
+  - Al contestar, redirigir, consultar o leer, `usuariocon` pasa a ser el documento de
+    quien lo hizo. A quién estaba asignada queda en la auditoría («Funcionario: antes
+    → después»). Compartir no lo cambia.
+- Nadie se puede enviar una tarea a sí mismo.
+- Solo responde quien tiene la tarea o su cargo, mientras siga abierta y sin anular. El
   servidor lo comprueba con las filas bloqueadas.
 - Nadie recibe dos veces la misma tarea.
 - Una tarea por leer queda leída cuando el usuario la abre. La que se muestra sola
@@ -84,6 +98,7 @@ respuesta en `informacion/documentosradicados/responsables/<RA|TR>/<código>/`.
 | Controlador | `app/Http/Controllers/Mipg/Procesos/TareasController.php` |
 | Rutas | `routes/mipg.php` |
 | Vistas y Vue | `Vistas/Mipg/Procesos/Tareas/`, `assets/js/Mipg/Procesos/tareas.js` |
+| De quién es cada tarea | `modules/Mipg/Tareas/AlcanceTarea.php` |
 | Pruebas | `tests/Unit/Modules/Mipg/Tareas/` |
 
 Rutas, bajo `mipg/procesos/tareas/`: `buscar`, `crear`; JSON `listado`, `detalle`,
@@ -104,6 +119,7 @@ Rutas, bajo `mipg/procesos/tareas/`: `buscar`, `crear`; JSON `listado`, `detalle
 
 ## Cambió a propósito
 
+- Desde el 2026-12-24 las tareas se ven por cargo; antes, solo la persona asignada.
 - Compartir sin contestar ahora guarda; antes pedía confirmar y no hacía nada.
 - El PDF y el Excel funcionan; antes abrían páginas que no existían.
 - Las redirigidas y las consultas también vencen.

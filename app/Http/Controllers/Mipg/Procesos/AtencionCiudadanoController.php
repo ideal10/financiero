@@ -46,6 +46,9 @@ class AtencionCiudadanoController extends Controller
      */
     private const string LEGACY_OPTION = 'plan-acradicacionbuscar';
 
+    /** The options that let the user create third parties: the current path and the former one. */
+    private const array THIRD_PARTY_OPTIONS = ['parametrizacion/tesoreria/terceros/buscar', 'teso-buscaterceros'];
+
     private const string SEARCH_URL = '/mipg/procesos/atencion-ciudadano/buscar';
 
     private const string CREATE_URL = '/mipg/procesos/atencion-ciudadano/crear';
@@ -94,6 +97,7 @@ class AtencionCiudadanoController extends Controller
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
         ];
+        $data['puede_crear_tercero'] = $this->canCreateThirdParties();
         $this->render('crear', 'Crear', 1, $data);
     }
 
@@ -127,6 +131,7 @@ class AtencionCiudadanoController extends Controller
         ];
         $data['consecutivo'] = $number;
         $data['editable'] = $isEditable;
+        $data['puede_crear_tercero'] = $this->canCreateThirdParties();
         $this->render('ver', 'Ver', 2, $data);
     }
 
@@ -464,6 +469,23 @@ class AtencionCiudadanoController extends Controller
     private function option(): string
     {
         return isset($_SESSION['opciones_permisos'][self::OPTION]) ? self::OPTION : self::LEGACY_OPTION;
+    }
+
+    /**
+     * Whether to offer the shortcut to Terceros > Crear, which checks the
+     * permission again. Read from the session, already loaded by
+     * requirePermission(): checkPermiso() with another option would leave
+     * that one as the current one.
+     */
+    private function canCreateThirdParties(): bool
+    {
+        foreach (self::THIRD_PARTY_OPTIONS as $option) {
+            if (isset($_SESSION['opciones_permisos'][$option])) {
+                return (bool) ($_SESSION['opciones_permisos'][$option]['w'] ?? false);
+            }
+        }
+
+        return false;
     }
 
     private function requirePermission(string $permission, bool $json = false): void

@@ -7,6 +7,7 @@
  * docs/es/mipg/atencion-ciudadano.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { CampoOpciones } from "../../utils/campo_opciones.js";
 const urlBase = base_url + "/mipg/procesos/atencion-ciudadano/";
 
 /** Y-m-d of a date in the browser's local time (toISOString() would shift it to UTC). */
@@ -72,6 +73,15 @@ const app = {
     computed: {
         pideRespuesta() {
             return this.objForm.escrita || this.objForm.telefonica || this.objForm.correo;
+        },
+        opcionesTipo() {
+            return this.arrTipos.map((tipo) => ({ codigo: String(tipo.code), valor: `${tipo.name} (${tipo.term})` }));
+        },
+        filtroTipos() {
+            return [{ codigo: "", valor: "Todos" }, ...this.arrTipos.map((tipo) => ({ codigo: String(tipo.code), valor: tipo.name }))];
+        },
+        filtroDependencias() {
+            return [{ codigo: "", valor: "Todas" }, ...this.arrDependencias.map((dependencia) => ({ codigo: String(dependencia.code), valor: dependencia.name }))];
         },
         tipoElegido() {
             return this.arrTipos.find((tipo) => String(tipo.code) === this.objForm.tipo) ?? null;
@@ -270,6 +280,22 @@ const app = {
                 return;
             }
             this.arrTerceros = objData.data;
+        },
+
+        /** Opens Terceros > Crear in another tab; on coming back, the list shows the new one. */
+        crearTercero() {
+            window.open(base_url + "/parametrizacion/tesoreria/terceros/crear", "_blank", "noopener");
+            window.removeEventListener("focus", this.actualizarTerceros);
+            window.addEventListener("focus", this.actualizarTerceros);
+        },
+
+        /** Stops once the window is closed or shows the employees. */
+        actualizarTerceros() {
+            if (this.blnModal && this.strLista === "terceros") {
+                this.getTerceros();
+            } else {
+                window.removeEventListener("focus", this.actualizarTerceros);
+            }
         },
 
         async elegirTercero(tercero) {
@@ -535,4 +561,5 @@ const app = {
 
 const App = Vue.createApp(app);
 App.component("estado-formulario", EstadoFormulario);
+App.component("campo-opciones", CampoOpciones);
 App.mount("#myapp");

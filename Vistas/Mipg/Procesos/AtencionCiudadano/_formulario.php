@@ -17,10 +17,7 @@
                 <div class="panel-formulario__rejilla">
                     <div class="form-control campo-doble">
                         <label class="form-label" for="radicacion-tipo">Tipo de radicación<span class="text-danger">*</span></label>
-                        <select id="radicacion-tipo" v-model="objForm.tipo">
-                            <option value="" disabled>Seleccione</option>
-                            <option v-for="tipo in arrTipos" :key="tipo.code" :value="String(tipo.code)">{{ tipo.name }} ({{ tipo.term }})</option>
-                        </select>
+                        <campo-opciones id="radicacion-tipo" v-model="objForm.tipo" :opciones="opcionesTipo" cerrada placeholder="Elija o escriba para buscar"></campo-opciones>
                     </div>
                     <div class="form-control">
                         <label class="form-label" for="radicacion-folios">N° de folios<span class="text-danger">*</span></label>
@@ -187,7 +184,12 @@
                     <div class="formulario-fila">
                         <div class="form-control campo-xl">
                             <label class="form-label" for="radicacion-buscar">Buscar</label>
-                            <input id="radicacion-buscar" ref="buscarModal" type="search" v-model="strBuscar" :placeholder="strLista === 'terceros' ? 'Documento o nombre' : 'Nombre, documento o cargo'" @input="buscarConPausa()" @keydown.esc="blnModal = false">
+                            <div class="campo-con-boton">
+                                <input id="radicacion-buscar" ref="buscarModal" type="search" v-model="strBuscar" :placeholder="strLista === 'terceros' ? 'Documento o nombre' : 'Nombre, documento o cargo'" @input="buscarConPausa()" @keydown.esc="blnModal = false">
+<?php if ($data['puede_crear_tercero']) { ?>
+                                <button v-if="strLista === 'terceros'" type="button" class="btn btn-success d-flex align-items-center" title="Crear el tercero en otra pestaña sin perder lo que lleva aquí; al volver, la lista se actualiza" @click="crearTercero()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Crear tercero</span></button>
+<?php } ?>
+                            </div>
                         </div>
                     </div>
                     <div class="resumen-busqueda"><span>Clic en una fila para escogerla</span></div>
@@ -198,7 +200,7 @@
                                     <td class="fw-bold text-nowrap" style="width: 1%;">{{ tercero.document }}</td>
                                     <td>{{ tercero.name }}</td>
                                 </tr>
-                                <tr v-if="!arrTerceros.length"><td colspan="2" class="text-center">{{ blnBuscando ? 'Buscando…' : 'Ningún tercero coincide. Si no se identificó, use «Sin documento».' }}</td></tr>
+                                <tr v-if="!arrTerceros.length"><td colspan="2" class="text-center">{{ blnBuscando ? 'Buscando…' : 'Ningún tercero coincide. <?= $data['puede_crear_tercero'] ? 'Puede agregarlo con «Crear tercero» o, si' : 'Si' ?> no se identificó, use «Sin documento».' }}</td></tr>
                             </tbody>
                             <tbody v-else>
                                 <tr v-for="funcionario in funcionariosFiltrados" :key="funcionario.document + '|' + funcionario.position" class="cursor-pointer" @click="agregarResponsable(funcionario)">

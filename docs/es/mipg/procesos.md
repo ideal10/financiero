@@ -4,7 +4,8 @@ Los procesos de la entidad (`calprocesos`) pasan a administrarse en **AMS**, don
 los usa la auditoría interna del MECI. `calprocesos` queda aquí como **copia de
 lectura temporal**: la necesitan Documentos de Calidad (`calgestiondoc.proceso`
 guarda el id, y el código de cada documento se arma con el prefijo) y el mapa de
-procesos. Se elimina cuando esas pantallas se migren.
+procesos. AMS ya tiene los dos ([documentos-calidad.md](documentos-calidad.md)), pero la
+tabla se conserva hasta que estén en producción y se retiren las pantallas de aquí.
 
 ## Cómo funciona
 

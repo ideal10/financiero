@@ -132,6 +132,54 @@ final class TareaRepositoryTest extends TestCase
         $this->assertNull($this->tasks()->findAssigned('100', $first));
     }
 
+    public function test_a_task_is_seen_by_whoever_holds_its_position(): void
+    {
+        $con = $this->taskDatabase();
+        $this->assign($con, 1, '2026-03-20', user: '200');
+
+        $this->assertSame([[1, 'DIAZ LUIS']], $this->seenBy('300'));
+        $this->assertSame([[1, '']], $this->seenBy('200'));
+        $this->assertSame([], $this->seenBy('100'));
+        $this->assertSame(1, $this->tasks()->pendingCount('300'));
+        $this->assertSame('DIAZ LUIS', $this->tasks()->find('300', 1)['own']['name'] ?? null);
+        $this->assertNull($this->tasks()->find('100', 1));
+        $this->assertSame(['2026-03-20'], array_column($this->tasks()->deadlines('300', '2026-03-01', '2026-03-31'), 'date'));
+    }
+
+    public function test_who_leaves_the_position_leaves_its_open_tasks_and_keeps_the_finished_ones(): void
+    {
+        $con = $this->taskDatabase();
+        $this->assign($con, 1, '2026-03-20', user: '200');
+        $this->assign($con, 2, '2026-03-20', 'AC', user: '200');
+        $con->query("UPDATE planestructura_terceros SET estado = 'N' WHERE cedulanit = '200'");
+
+        $this->assertSame([], $this->seenBy('200'));
+        $this->assertNull($this->tasks()->find('200', 1));
+        $this->assertSame([[2, '']], $this->seenBy('200', finished: true));
+        $this->assertSame([[1, 'DIAZ LUIS']], $this->seenBy('300'));
+        $this->assertSame([[2, 'DIAZ LUIS']], $this->seenBy('300', finished: true));
+    }
+
+    public function test_a_task_of_a_position_nobody_holds_stays_with_its_employee(): void
+    {
+        $con = $this->taskDatabase();
+        $this->assign($con, 1, '2026-03-20', user: '200');
+        $con->query("UPDATE planestructura_terceros SET estado = 'N' WHERE codcargo = '20'");
+
+        $this->assertSame([[1, '']], $this->seenBy('200'));
+        $this->assertSame([], $this->seenBy('300'));
+    }
+
+    public function test_who_was_assigned_it_too_only_sees_their_own(): void
+    {
+        $con = $this->taskDatabase();
+        $this->taskRecorder($con)->create(self::task(['responsables' => '[{"documento":"200","cargo":20,"responde":1},{"documento":"300","cargo":20,"responde":1}]']), [], '100', self::NOW, self::auditContext());
+
+        $this->assertSame([1], array_column($this->tasks()->search('200', new TareaSearch())['rows'], 'code'));
+        $this->assertSame([2], array_column($this->tasks()->search('300', new TareaSearch())['rows'], 'code'));
+        $this->assertNull($this->tasks()->find('300', 1));
+    }
+
     public function test_the_excel_and_the_pdf_print_the_rows(): void
     {
         $con = $this->taskDatabase();
@@ -145,9 +193,17 @@ final class TareaRepositoryTest extends TestCase
         $this->assertStringStartsWith('%PDF', $listing->pdf('ana', '10.0.0.1')->Output('tareas.pdf', 'S'));
     }
 
+    /**
+     * @return list<array{int, string}> the number of each task and in whose name it is, when it is not theirs
+     */
+    private function seenBy(string $document, bool $finished = false): array
+    {
+        return array_map(fn (array $row): array => [$row['number'], $row['holder']], $this->tasks()->search($document, new TareaSearch(finished: $finished))['rows']);
+    }
+
     private function assign(mysqli $con, int $number, string $limit, string $status = 'AN', bool $annulled = false, string $user = '100', string $kind = 'RA', string $title = 'Tarea', string $assigned = '2026-03-02'): void
     {
         $this->insertFiling($con, $number, ['fechalimite' => $limit, 'tipot' => $kind, 'descripcionr' => $title, 'estado2' => $annulled ? 3 : 0]);
-        $this->insertResponsible($con, $number, ['estado' => $status, 'usuariocon' => $user, 'usuarioasig' => '200', 'tipot' => $kind, 'fechasig' => $assigned]);
+        $this->insertResponsible($con, $number, ['estado' => $status, 'usuariocon' => $user, 'usuarioasig' => '200', 'codcargo' => $user === '100' ? 10 : 20, 'tipot' => $kind, 'fechasig' => $assigned]);
     }
 }

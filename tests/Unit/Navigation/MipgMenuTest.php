@@ -91,6 +91,24 @@ final class MipgMenuTest extends TestCase
         $this->assertSame('meci', Modules::sidebarCode('mipg', (string) Modules::amsPath('mipg', 'internal_audit/audits/2026-001')));
     }
 
+    public function test_the_quality_screens_of_ams_are_where_the_old_ones_were(): void
+    {
+        self::enabledProcessOptions();
+        $menus = array_column(MODULO_MIPG['menu'], null, 'llave');
+        $settings = array_column(MODULO_PARAMETRIZACION['menu'], null, 'llave')['menus.legacy.70']['opciones'];
+
+        // The names are the ones of the old options, which the sync links by name.
+        $this->assertSame('ams-mipg/quality_documents', array_column($menus['menus.legacy.39']['opciones'], 'ruta', 'nombre')['Documentos de Calidad']);
+        $this->assertSame([
+            'Mapa Procesos' => 'ams-mipg/process_map',
+            'Historial de Cambios' => 'ams-mipg/quality_documents/changes',
+        ], array_column($menus['menus.legacy.41']['opciones'], 'ruta', 'nombre'));
+        $this->assertSame('ams-mipg/quality_document_types', array_column($settings, 'ruta', 'nombre')['Tipo de Documento']);
+        $this->assertSame('meci', Modules::sidebarCode('mipg', (string) Modules::amsPath('mipg', 'quality_documents/GFI-50223-PO-001')));
+        $this->assertSame('meci', Modules::sidebarCode('mipg', (string) Modules::amsPath('mipg', 'process_map')));
+        $this->assertSame('para', Modules::sidebarCode('mipg', (string) Modules::amsPath('mipg', 'quality_document_types')));
+    }
+
     public function test_the_key_less_publicaciones_ideal_option_is_hidden_by_a_tenant_migration(): void
     {
         $migration = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_14_000076_hide_publicaciones_ideal_option.php');

@@ -103,7 +103,8 @@ final readonly class TareaListado
     private function cells(array $row): array
     {
         return [
-            (string) $row['number'], $row['external'] ? 'Externa' : 'Interna', (string) $row['assigned'], (string) $row['due_label'], (string) $row['person'],
+            (string) $row['number'], $row['external'] ? 'Externa' : 'Interna', (string) $row['assigned'], (string) $row['due_label'],
+            (string) $row['person'].($row['holder'] === '' ? '' : ' (a nombre de '.$row['holder'].')'),
             (string) $row['title'], (string) ($row['progress'] !== '' ? $row['progress'] : $row['expects']), (string) $row['status_label'],
         ];
     }

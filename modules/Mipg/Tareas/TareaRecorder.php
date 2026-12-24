@@ -33,6 +33,10 @@ use Throwable;
  * done, and the receiver answers; nobody gets the same task twice; a consult
  * received cannot be redirected.
  *
+ * Changed on purpose: a task is of the position, not of the employee
+ * (AlcanceTarea). Who answers, redirects, consults or reads it is left as
+ * its employee (`usuariocon`); the audit entry says who had it before.
+ *
  * Fixed on purpose (docs/es/mipg/tareas.md): the number, the date and the
  * time are taken when saving, in one transaction; a task is only changed by
  * who has it, while it is open; sharing it alone is saved; a consult about
@@ -43,7 +47,7 @@ final readonly class TareaRecorder
 {
     public const string AUDIT_FUNCTION = 'Tareas';
 
-    public const string NOT_YOURS = 'La tarea no existe o no está asignada a usted.';
+    public const string NOT_YOURS = 'La tarea no existe o no está asignada a usted ni a su cargo.';
 
     public const string CLOSED = 'La tarea ya fue contestada o anulada, o no permite esa acción. Actualice la bandeja.';
 
@@ -137,13 +141,13 @@ final readonly class TareaRecorder
             if ((string) $own['estado'] !== 'LN' || (string) $filing['estado2'] === EstadoRadicado::ANNULLED) {
                 return;
             }
-            Query::execute($this->connection, "UPDATE planacresponsables SET estado = 'LS', fechares = ?, horresp = ? WHERE codigo = ?", [$today, $time, $code]);
+            Query::execute($this->connection, "UPDATE planacresponsables SET estado = 'LS', usuariocon = ?, fechares = ?, horresp = ? WHERE codigo = ?", [$userDocument, $today, $time, $code]);
             $this->touch($filing);
             if ((string) $filing['estado'] === 'LN'
                 && $this->one("SELECT codigo FROM planacresponsables WHERE codradicacion = ? AND tipot = ? AND estado = 'LN' LIMIT 1", [$filing['numeror'], $filing['tipot']]) === null) {
                 Query::execute($this->connection, "UPDATE planacradicacion SET estado = 'LS' WHERE numeror = ? AND tipot = ?", [$filing['numeror'], $filing['tipot']]);
             }
-            $this->audit($audit, AuditAction::Edit, (int) $filing['numeror'], AuditDetail::changes($this->context($filing), ['Estado' => 'Sin leer'], ['Estado' => 'Leída']));
+            $this->audit($audit, AuditAction::Edit, (int) $filing['numeror'], AuditDetail::changes($this->context($filing), ['Estado' => 'Sin leer', 'Funcionario' => (string) $own['usuariocon']], ['Estado' => 'Leída', 'Funcionario' => $userDocument]));
         });
     }
 
@@ -175,6 +179,9 @@ final readonly class TareaRecorder
 
                 $lines = [];
                 foreach ($answer->recipients as $recipient) {
+                    if ($recipient['document'] === $userDocument) {
+                        throw new InvalidTarea('No puede enviarse la tarea a usted mismo.');
+                    }
                     if ($this->one('SELECT codigo FROM planacresponsables WHERE codradicacion = ? AND tipot = ? AND usuariocon = ? LIMIT 1', [$number, $kind, $recipient['document']]) !== null) {
                         throw new InvalidTarea("El funcionario {$recipient['document']} ya tiene esta tarea.");
                     }
@@ -197,13 +204,13 @@ final readonly class TareaRecorder
                 match ($answer->action) {
                     AccionTarea::Answer, AccionTarea::Redirect => Query::execute(
                         $this->connection,
-                        'UPDATE planacresponsables SET estado = ?, fechares = ?, horresp = ?, respuesta = ?, idhistory = ? WHERE codigo = ?',
-                        [$isConsult ? 'CS' : 'AC', $today, $time, $answer->text, $this->nextHistory($number, $kind), $code],
+                        'UPDATE planacresponsables SET estado = ?, usuariocon = ?, fechares = ?, horresp = ?, respuesta = ?, idhistory = ? WHERE codigo = ?',
+                        [$isConsult ? 'CS' : 'AC', $userDocument, $today, $time, $answer->text, $this->nextHistory($number, $kind), $code],
                     ),
                     AccionTarea::Consult => Query::execute(
                         $this->connection,
-                        'UPDATE planacresponsables SET respuesta = ?, horresp = ?, idhistory = ? WHERE codigo = ?',
-                        [self::CONSULTED, $time, $this->nextHistory($number, $kind), $code],
+                        'UPDATE planacresponsables SET usuariocon = ?, respuesta = ?, horresp = ?, idhistory = ? WHERE codigo = ?',
+                        [$userDocument, self::CONSULTED, $time, $this->nextHistory($number, $kind), $code],
                     ),
                     AccionTarea::Share => null,
                 };
@@ -219,8 +226,8 @@ final readonly class TareaRecorder
                         'Texto' => $answer->text === '' ? AuditDetail::EMPTY : $answer->text,
                         ...($stored === [] ? [] : ['Archivos' => implode(', ', $stored)]),
                     ],
-                    ['Estado' => $status->label],
-                    ['Estado' => $newLabel],
+                    ['Estado' => $status->label, 'Funcionario' => (string) $own['usuariocon']],
+                    ['Estado' => $newLabel, 'Funcionario' => $answer->action === AccionTarea::Share ? (string) $own['usuariocon'] : $userDocument],
                     ['Funcionario', 'Cargo'],
                     [],
                     $lines,
@@ -253,15 +260,17 @@ final readonly class TareaRecorder
     }
 
     /**
-     * The user's row and its filing, locked until the transaction ends.
+     * The row of the user or of their position and its filing, locked until
+     * the transaction ends. Whose it is is checked once locked: somebody else
+     * in the position may have just answered it.
      *
      * @return array{array<string, mixed>, array<string, mixed>}
      */
     private function locked(int $code, string $userDocument): array
     {
-        $own = $this->one('SELECT codradicacion, tipot FROM planacresponsables WHERE codigo = ? AND usuariocon = ?', [$code, $userDocument]);
+        $own = $this->one('SELECT codradicacion, tipot FROM planacresponsables WHERE codigo = ?', [$code]);
         $filing = $own === null ? null : $this->one('SELECT * FROM planacradicacion WHERE numeror = ? AND tipot = ? ORDER BY id DESC LIMIT 1 FOR UPDATE', [$own['codradicacion'], $own['tipot']]);
-        $own = $filing === null ? null : $this->one('SELECT * FROM planacresponsables WHERE codigo = ? FOR UPDATE', [$code]);
+        $own = $filing === null ? null : $this->one('SELECT p.* FROM planacresponsables p WHERE p.codigo = ? AND '.AlcanceTarea::SQL.' FOR UPDATE', [$code, ...AlcanceTarea::bindings($userDocument)]);
 
         return $own === null || $filing === null ? throw new InvalidTarea(self::NOT_YOURS) : [$own, $filing];
     }
