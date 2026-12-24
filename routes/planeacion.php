@@ -87,6 +87,10 @@ Route::post('planeacion/procesos/modificacion-proyecto/listado-excel', [Modifica
 
 //POAI
 Route::any('planeacion/reportes/poai/buscar', [PoaiController::class, 'buscar']);
+Route::post('planeacion/reportes/poai/planes', [PoaiController::class, 'getPlanes']);
+Route::post('planeacion/reportes/poai/datos', [PoaiController::class, 'getDatos']);
+Route::get('planeacion/reportes/poai/pdf', [PoaiController::class, 'pdf']);
+Route::get('planeacion/reportes/poai/excel', [PoaiController::class, 'excel']);
 
 //Seguimiento al plan de desarrollo territorial
 Route::any('planeacion/reportes/seguimiento-pdt/buscar', [SeguimientoPdtController::class, 'buscar']);

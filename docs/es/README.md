@@ -105,7 +105,8 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [certificado-proyecto.md](planeacion/certificado-proyecto.md),
 [acto-administrativo.md](planeacion/acto-administrativo.md),
 [modificacion-proyecto.md](planeacion/modificacion-proyecto.md),
-[pdf-proyectos.md](planeacion/pdf-proyectos.md) (inscripción, solicitud y certificado impresos).
+[pdf-proyectos.md](planeacion/pdf-proyectos.md) (inscripción, solicitud y certificado impresos),
+[poai.md](planeacion/poai.md).
 
 ### Tesorería
 
