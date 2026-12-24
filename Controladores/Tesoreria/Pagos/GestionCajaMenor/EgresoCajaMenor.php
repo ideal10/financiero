@@ -207,20 +207,28 @@
                     "valor_reintegro" => $_POST['valor_reintegro'],
                     "cuentabanco" => $_POST['cuentabanco'],
                     "tercero" => $_POST['tercero'],
-                    "detalle" => $_POST['detalle'],
+                    "detalle" => trim($_POST['detalle']),
                     "formapago" => $_POST['formapago'],
                     "numformapago" => $_POST['numformapago'],
                     "detalles" => $detalles
                 ];
 
-                $errores = validator()->validate([
+                $reglas = [
                     "fecha" => "required;Fecha",
                     "tipo_egreso" => "required;Tipo de egreso",
                     "tercero" => "required;Tercero",
                     "detalle" => "required;Detalle",
                     "formapago" => "required;Forma de pago",
-                    "detalles" => "required;Tabla detalles"
-                ],$data)->getErrors();
+                    "cuentabanco" => "required;Cuenta bancaria"
+                ];
+
+                if($tipoEgreso === 'apertura'){
+                    $reglas["actoadministrativo"] = "required;Acto Administrativo";
+                }else if($tipoEgreso === 'reintegro'){
+                    $reglas["reintegro"] = "required;Reintegro";
+                }
+
+                $errores = validator()->validate($reglas,$data)->getErrors();
 
                 if(empty($detalles)){
                     $errores['detalles'][] = "Debe agregar al menos un detalle";
@@ -321,8 +329,36 @@
 
                 $id = $_POST['id'];
                 $fecha = $_POST['fecha'];
+                $detalle = trim($_POST['detalle']);
+                $detalles = json_decode($_POST['detalles'],true);
 
-                if(!checkBlock($_SESSION['cedulausu'],$fecha)){
+                $errores = validator()->validate([
+                    "fecha" => "required;Fecha",
+                    "tercero" => "required;Tercero",
+                    "detalle" => "required;Detalle",
+                    "formapago" => "required;Forma de pago",
+                    "cuentabanco" => "required;Cuenta bancaria"
+                ],[
+                    "fecha" => $fecha,
+                    "tercero" => $_POST['tercero'],
+                    "detalle" => $detalle,
+                    "formapago" => $_POST['formapago'],
+                    "cuentabanco" => $_POST['cuentabanco']
+                ])->getErrors();
+
+                if($_POST['tipo_egreso'] === 'apertura' && empty($detalles)){
+                    $errores['detalles'][] = "Debe agregar al menos un detalle";
+                }
+
+                if(!empty($errores)){
+
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "Por favor, revise los campos",
+                        "errores" => $errores
+                    ];
+
+                }else if(!checkBlock($_SESSION['cedulausu'],$fecha)){
 
                     $arrResponse = [
                         "status" => false,
@@ -338,13 +374,13 @@
                         $arrData = [
                             "id" => $id,
                             "fecha" => $fecha,
-                            "detalle" => $_POST['detalle'],
+                            "detalle" => $detalle,
                             "tercero" => $_POST['tercero'],
                             "cuentabanco" => $_POST['cuentabanco'],
                             "formapago" => $_POST['formapago'],
                             "numformapago" => $_POST['numformapago'],
                             "tipo_egreso" => $_POST['tipo_egreso'],
-                            "detalles" => json_decode($_POST['detalles'],true)
+                            "detalles" => $detalles
                         ];
 
                         $this->model->updateCabecera($arrData);

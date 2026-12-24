@@ -60,7 +60,39 @@ const app = ({
     },
     methods: {
 
+        // Marca los campos con error y le indica al usuario qué debe corregir
+        mostrarErrores: function(errores, msg = "") {
+            this.errores = errores || {};
+            const mensajes = Object.values(this.errores).flat();
+            Swal.fire({
+                title: "Atención!",
+                html: mensajes.length > 0 ? mensajes.join("<br>") : msg,
+                icon: "warning"
+            });
+        },
+
         async guardar(){
+            const errores = {};
+
+            if(!this.strFecha){
+                errores.fecha = ["El campo Fecha es obligatorio"];
+            }
+            if(!String(this.txtNumeroAcuerdo || "").trim()){
+                errores.numero = ["El campo Numero Acuerdo es obligatorio"];
+            }
+            if(!(Number(cleanFormatNumber(this.valor)) > 0)){
+                errores.valor = ["El campo Valor es obligatorio"];
+            }
+            if(!String(this.txtDetalleAcuerdo || "").trim()){
+                errores.detalle = ["El campo Acto Administrativo es obligatorio"];
+            }
+
+            if(Object.keys(errores).length > 0){
+                this.mostrarErrores(errores);
+                return;
+            }
+            this.errores = {};
+
             const vue = this;
             const formData = new FormData();
             
@@ -97,7 +129,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
 
                     }else{
-                        this.errores = objData.errores || {};
+                        this.mostrarErrores(objData.errores, objData.msg);
                     }
                     
                 }
@@ -149,6 +181,7 @@ const app = ({
         },
 
         abrirModalCrear(){
+            this.errores = {};
             this.isModalCrearAcuerdo = true;
         },
        
@@ -194,6 +227,27 @@ const app = ({
         },
 
         async updateCabecera(data){
+            const errores = {};
+
+            if(!this.objAcuerdo.fecha){
+                errores.fecha = ["El campo Fecha es obligatorio"];
+            }
+            if(!String(this.objAcuerdo.consecutivo || "").trim()){
+                errores.numero = ["El campo Numero Acuerdo es obligatorio"];
+            }
+            if(!(Number(cleanFormatNumber(this.objAcuerdo.valor)) > 0)){
+                errores.valor = ["El campo Valor es obligatorio"];
+            }
+            if(!String(this.objAcuerdo.detalle_acuerdo || "").trim()){
+                errores.detalle = ["El campo Acto Administrativo es obligatorio"];
+            }
+
+            if(Object.keys(errores).length > 0){
+                this.mostrarErrores(errores);
+                return;
+            }
+            this.errores = {};
+
              Swal.fire({
                 title:"¿Estás segur@ de actualizar la información?",
                 text:"",
@@ -211,7 +265,7 @@ const app = ({
                     formData.append("id_acuerdo", this.objAcuerdo.id_acuerdo);
                     formData.append("fecha", this.objAcuerdo.fecha);
                     formData.append("numero", this.objAcuerdo.consecutivo);
-                    formData.append("valor", this.objAcuerdo.valor);
+                    formData.append("valor", cleanFormatNumber(this.objAcuerdo.valor));
                     formData.append("detalle", this.objAcuerdo.detalle_acuerdo);
                             
                     this.isLoading = true;
@@ -223,6 +277,8 @@ const app = ({
                         this.isModalEditarAcuerdo = false;
                         await this.getSearch();
                         Swal.fire("Actualizado", objData.msg, "success");
+                    }else if(objData.errores){
+                        this.mostrarErrores(objData.errores, objData.msg);
                     }else{
                         Swal.fire("Error", objData.msg, "error");
                     }
@@ -241,6 +297,7 @@ const app = ({
             this.isLoading = false;
 
             if(objData.status){
+                this.errores = {};
                 this.objAcuerdo = objData.data; 
                 this.isModalEditarAcuerdo = true;
             }else{

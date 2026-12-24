@@ -6,7 +6,7 @@ getModal("Contabilidad/modalCuentasContables",$data);
 <div>
     <div class="d-flex">
 
-        <div class="form-control w-25">
+        <div class="form-control w-15">
             <label class="form-label m-0">No. comprobante:</label>
             <div class="d-flex">
                 <button type="button" class="btn btn-primary" @click="nextItem('prev')">&lt;</button>
@@ -14,19 +14,25 @@ getModal("Contabilidad/modalCuentasContables",$data);
                 <button type="button" class="btn btn-primary" @click="nextItem('next')">&gt;</button>
             </div>
         </div>
-        <div class="form-control w-25">
-            <label class="form-label m-0">Fecha:</label>
+        <div class="form-control w-15">
+            <label class="form-label m-0">Fecha:<span class="text-danger fw-bolder">*</span></label>
             <input type="date" class="text-center" v-model="objComprobante.fecha" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li>
+            </ul>
         </div>
 
-        <div class="form-control w-50">
-            <label class="form-label m-0">Objeto:</label>
-            <input type="text" v-model="objComprobante.objeto" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== 'S' || objComprobante.finaliza == 1 ">
+        <div class="form-control w-75">
+            <label class="form-label m-0">Objeto:<span class="text-danger fw-bolder">*</span></label>
+            <input type="text" v-model="objComprobante.objeto" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li>
+            </ul>
         </div>
         
-        <div class="form-control" style="width: 85px; flex: none;">
-            <div class="d-flex flex-column">
-                <label for="finaliza" class="mb-1">Liberar:</label>
+        <div class="form-control w-15">
+            <label for="finaliza" class="form-label m-0">Liberar:</label>
+            <div class="d-flex">
                 <label for="finaliza" class="form-switch">
                     <input type="checkbox" id="finaliza" v-model="objComprobante.finaliza" :true-value="1" :false-value="0" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1'">
                     <span></span>
@@ -34,7 +40,7 @@ getModal("Contabilidad/modalCuentasContables",$data);
             </div>
         </div>
 
-        <div class="form-control" style="width: 100px; flex: none;">
+        <div class="form-control w-15">
             <label class="form-label m-0">Estado:</label>
                 <span class="badge" :class="objComprobante.estado == 1 ? 'badge-success' : 'badge-danger'" style= "height: 28px;">{{objComprobante.estado == 1 ? "Activo" : "Anulado"}}</span>
         </div>
@@ -45,36 +51,36 @@ getModal("Contabilidad/modalCuentasContables",$data);
             <div class="form-control">
                 <label class="form-label m-0">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
-                    <input type="text" class="bg-warning cursor-pointer w-25" v-model="objTerceros.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
+                    <input type="text" class="bg-warning cursor-pointer w-50" v-model="objTerceros.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
                     <input type="text" :value="objTerceros.nombre" disabled>
                 </div>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-               <label class="form-labe lm-0 ">Cuenta:<span class="text-danger fw-bolder">*</span></label>
+               <label class="form-label m-0">Cuenta:<span class="text-danger fw-bolder">*</span></label>
                 <div class="d-flex">
-                    <input type="number" class="bg-warning cursor-pointer" v-model="objCuentasContables.cuenta" @dblclick="isModalCuentasContables=true; getSearch(1,'cuentas_contables')" readonly :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
+                    <input type="number" class="w-50 bg-warning cursor-pointer" v-model="objCuentasContables.cuenta" @dblclick="isModalCuentasContables=true; getSearch(1,'cuentas_contables')" readonly :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
                     <input type="text" v-model="objCuentasContables.nombre_cuenta" disabled>
-                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                        <li class="text-danger" v-for="(data,index) in errores.cuentaContable" :key="index">{{data}} </li>
-                    </ul>
                 </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.cuentaContable" :key="index">{{data}} </li>
+                </ul>
             </div>
             <div class="form-control">
                 <label class="form-label m-0 ">Cuenta Caja<span class="text-danger fw-bolder">*</span></label>
                 <div class="d-flex">
-                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentasCaja.cuenta_caja" @dblclick="isModalCuentasCaja=true; getSearch(1,'cuentas_caja')" readonly :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
+                    <input type="text" class="w-50 bg-warning cursor-pointer" v-model="objCuentasCaja.cuenta_caja" @dblclick="isModalCuentasCaja=true; getSearch(1,'cuentas_caja')" readonly :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
                     <input type="text" v-model="objCuentasCaja.nombre_cuenta_caja" disabled>
-                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                        <li class="text-danger" v-for="(data,index) in errores.cuentaCaja" :key="index">{{data}} </li>
-                    </ul>
                 </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.cuentaCaja" :key="index">{{data}} </li>
+                </ul>
             </div>
     </div>
 
     <div class="d-flex">
 
-        <div class="form-control">
+        <div class="form-control w-15">
             <label class="form-label m-0">Centro Costo <span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="selectCentroCosto" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
                 <option v-for="item in arrCentroCostos" :value="item.id_cc">{{item.id_cc+"-"+item.nombre}}</option>
@@ -84,9 +90,12 @@ getModal("Contabilidad/modalCuentasContables",$data);
             </ul>
         </div>
 
-        <div class="form-control">
-            <label class="form-label m-0">Detalle Orden de Pago:</label>
+        <div class="form-control w-60">
+            <label class="form-label m-0">Detalle Orden de Pago:<span class="text-danger fw-bolder">*</span></label>
             <input type="text" v-model="txtDetalle" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li>
+            </ul>
         </div>
 
         <div class="form-control w-25">
@@ -99,7 +108,7 @@ getModal("Contabilidad/modalCuentasContables",$data);
 
        
         
-        <div class="form-control justify-between text-center w-25">
+        <div class="form-control justify-between text-center w-15">
             <label class="form-label m-0"></label>
             <button type="button" class="btn btn-primary" @click="add()" :disabled="objComprobante.tiene_egreso == 1 || objComprobante.estado !== '1' || objComprobante.finaliza == 1 ">Agregar Detalle</button>
         </div>
@@ -107,6 +116,9 @@ getModal("Contabilidad/modalCuentasContables",$data);
     </div>
 
 
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+        <li class="text-danger" v-for="(data,index) in errores.detalles" :key="index">{{data}}</li>
+    </ul>
     <div class="table-responsive overflow-auto" style="height:33vh">
         <table class="table table-hover fw-normal">
             <thead>
@@ -162,9 +174,15 @@ getModal("Contabilidad/modalCuentasContables",$data);
 
                 <div class="modal-body">
 
-                    <div class="form-control">
-                        <label class="form-label">Buscar:</label>
-                        <input type="search" placeholder="Buscar por No.cuenta o nombre" v-model="searchCuenta" >
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Buscar:</label>
+                            <input type="search" placeholder="Buscar por No.cuenta o nombre" v-model="searchCuenta" @keyup.enter="getSearch(1,'cuentas_caja')">
+                        </div>
+                        <div class="form-control justify-between w-25">
+                            <div></div>
+                            <button type="button" @click="getSearch(1,'cuentas_caja')" class="btn btn-primary">Buscar</button>
+                        </div>
                     </div>
 
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">

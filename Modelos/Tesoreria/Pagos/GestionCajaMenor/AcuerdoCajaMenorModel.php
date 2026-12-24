@@ -117,5 +117,17 @@
             return $this->update($sql, [$fecha, $numeroAcuerdo, $valor, $detalleAcuerdo, $id]);
         }
 
+        public function validarEgresoApertura(int $idAcuerdo){
+            $sql = "SELECT COUNT(*) AS total
+            FROM tesoegresocajamenor
+            WHERE actoadministrativo = ?
+            AND tipo_egreso = 'apertura'
+            AND estado = 'S'";
+
+            $request = $this->select($sql, [$idAcuerdo]);
+
+            return $request['total'] > 0;
+        }
+
     }   
 ?>

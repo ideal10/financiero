@@ -6,27 +6,54 @@ getModal("modalCuentasBancarias");
 <div>
     <div class="d-flex">
 
-        <div class="form-control w-25">
+        <div class="form-control w-15">
             <label class="form-label m-0">Fecha:<span class="text-danger fw-bolder">*</span></label>
             <input type="date" class="text-center" v-model="strFecha">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li>
+            </ul>
         </div>
 
-        <div class="form-control">
+        <div class="form-control w-15">
                 <label class="form-label m-0" for="">Vigencia <span class="text-danger fw-bolder">*</span></label>
                 <select v-model="vigencia">
                     <option value="" disabled>Seleccione</option>
                     <option v-for="item in arrVigencias" :value="item.vigencia">{{ item.vigencia }}</option>
                 </select>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.vigencia" :key="index">{{data}}</li>
+                </ul>
         </div>
 
-        <div class="form-control">
-            <label class="form-label m-0">Tipo egreso:</label>
+        <div class="form-control w-15">
+            <label class="form-label m-0">Tipo egreso:<span class="text-danger fw-bolder">*</span></label>
             <select v-model="tipoEgreso" @change="cambiarTipoEgreso">>
                 <option value="">Seleccione</option>
                 <option value="apertura">Apertura</option>
                 <option value="reintegro">Reintegro</option>
             </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.tipo_egreso" :key="index">{{data}}</li>
+            </ul>
         </div>
+
+        <div class="form-control w-40">
+            <label class="form-label m-0">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+            <div class="d-flex">
+                <input type="text" class="bg-warning cursor-pointer w-50" v-model="objTerceros.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
+                <input type="text" :value="objTerceros.nombre" disabled>
+            </div>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
+        </div>
+
+        <div class="form-control w-55">
+            <label class="form-label m-0">Detalle Orden de Pago:<span class="text-danger fw-bolder">*</span></label>
+            <input type="text" v-model="txtDetalleEgreso">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li>
+            </ul>
+        </div>
+
     </div>
 
     <div v-if="tipoEgreso !== ''">
@@ -34,11 +61,11 @@ getModal("modalCuentasBancarias");
         <h2 class="titulos m-0">Información del egreso</h2>
 
         <div v-if="tipoEgreso === 'apertura'" class="d-flex">
-            <div class="form-control">
+            <div class="form-control w-35">
                 <label class="form-label m-0" for="">Acto Administrativo: <span class="text-danger fw-bolder">*</span></label>
                 <input type="text" class="bg-warning cursor-pointer" v-model="txtActoAdministrativo"  readonly @dblclick="isModalActoAdministrativo=true"/>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                    <li class="text-danger" v-for="(data,index) in errores.acuerdo" :key="index">{{data}}</li>
+                    <li class="text-danger" v-for="(data,index) in errores.actoadministrativo" :key="index">{{data}}</li>
                 </ul>
             </div>
             <div class="form-control w-25">
@@ -47,119 +74,118 @@ getModal("modalCuentasBancarias");
             </div>
 
             <div class="form-control w-25">
-                <label class="form-label m-0">Forma de Pago:</label>
+                <label class="form-label m-0">Forma de Pago:<span class="text-danger fw-bolder">*</span></label>
                 <select v-model="formaPago">
                     <option value="">Seleccione</option>
                     <option value="cheque">Cheque</option>
                     <option value="transferencia">Transferencia</option>
                 </select>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                    <li class="text-danger" v-for="(data,index) in errores.formaPago" :key="index"> {{data}} </li>
+                    <li class="text-danger" v-for="(data,index) in errores.formapago" :key="index"> {{data}} </li>
                 </ul>
+            </div>
+
+            <div class="form-control w-15">
+                <label class="form-label m-0 text-nowrap"> No. Cheque / Transferencia: </label>
+                <input type="text" v-model="numFormaPago">
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.numFormaPago" :key="index">{{data}}</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div v-if="tipoEgreso === 'apertura'" class="d-flex">
+
+            <div class="form-control w-60">
+                <label class="form-label m-0">Cuenta Bancaria:<span class="text-danger fw-bolder">*</span></label>
+                <div class="d-flex">
+                    <input type="text" class="w-35 bg-warning cursor-pointer" v-model="objCuentasBancarias.cuenta_banco" @dblclick="isModalCuentasBancarias=true; getSearch(1,'bancos')" readonly>
+                    <input type="text" v-model="objCuentasBancarias.nombre" disabled>
+                </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.cuentabanco" :key="index">{{data}}</li>
+                </ul>
+            </div>
+
+            <div class="form-control w-15">
+                <label class="form-label m-0">Centro Costo <span class="text-danger fw-bolder">*</span>:</label>
+                <select v-model="selectCentroCosto">
+                    <option v-for="item in arrCentroCostos" :value="item.id_cc">{{item.id_cc+"-"+item.nombre}}</option>
+                </select>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.centroCosto" :key="index">{{data}}</li>
+                </ul>
+            </div>
+
+            <div class="form-control w-25">
+                <label class="form-label m-0">Valor apertura:<span class="text-danger fw-bolder">*</span></label>
+                <input type="text" class="text-right" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato">
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.valor" :key="index">{{data}}</li>
+                </ul>
+            </div>
+
+            <div class="form-control justify-between text-center w-15">
+                <label class="form-label m-0"></label>
+                <button type="button" class="btn btn-primary" @click="add()">Agregar Detalle</button>
             </div>
 
         </div>
 
         <div v-if="tipoEgreso === 'reintegro'" class="d-flex">
-            <div class="form-control">
+            <div class="form-control w-25">
                 <label class="form-label m-0" for="">Reintegro: <span class="text-danger fw-bolder">*</span></label>
                 <input type="text" class="bg-warning cursor-pointer" v-model="txtReintegro"  readonly @dblclick="isModalReintegro=true"/>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.reintegro" :key="index">{{data}}</li>
+                </ul>
             </div>
 
-            <div class="form-control w-25">
+            <div class="form-control w-35">
                 <label class="form-label m-0">Valor Reintegro:</label>
-            <input type="text" :value="$formatNumber(valorReintegro)" disabled>
+                <input type="text" :value="$formatNumber(valorReintegro)" disabled>
             </div>
 
-            <div class="form-control w-25">
-                <label class="form-label m-0">Forma de Pago:</label>
+            <div class="form-control w-15">
+                <label class="form-label m-0">Forma de Pago:<span class="text-danger fw-bolder">*</span></label>
                 <select v-model="formaPago">
                     <option value="">Seleccione</option>
                     <option value="cheque">Cheque</option>
                     <option value="transferencia">Transferencia</option>
                 </select>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                    <li class="text-danger" v-for="(data,index) in errores.formaPago" :key="index"> {{data}} </li>
+                    <li class="text-danger" v-for="(data,index) in errores.formapago" :key="index"> {{data}} </li>
                 </ul>
             </div>
 
-        </div>
-
-    </div>
-
-    <div v-if="formaPago !== ''" class="d-flex">
-
-        <div class="form-control">
-            <label class="form-label m-0">Cuenta Bancaria:<span class="text-danger fw-bolder">*</span></label>
-            <div class="d-flex">
-                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentasBancarias.cuenta_banco" @dblclick="isModalCuentasBancarias=true; getSearch(1,'bancos')" readonly>
-                <input type="text" v-model="objCuentasBancarias.nombre" disabled>
+            <div class="form-control w-15">
+                <label class="form-label m-0 text-nowrap"> No. Cheque / Transferencia: </label>
+                <input type="text" v-model="numFormaPago">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                    <li class="text-danger" v-for="(data,index) in errores.cuentaBancaria" :key="index">{{data}} </li>
+                    <li class="text-danger" v-for="(data,index) in errores.numFormaPago" :key="index">{{data}}</li>
                 </ul>
             </div>
-        </div>
 
-
-        <div v-if="formaPago === 'transferencia' || formaPago === 'cheque'" class="form-control">
-            <label class="form-label m-0"> No. Cheque / Transferencia: </label>
-            <input type="text" v-model="numFormaPago">
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                <li class="text-danger" v-for="(data,index) in errores.numFormaPago" :key="index">{{data}}</li>
-            </ul>
-        </div>
-
-    </div>
-
-    <div v-if="tipoEgreso === 'apertura'" class="d-flex">
-
-        <div class="form-control">
-            <label class="form-label">Centro Costo <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="selectCentroCosto">
-                <option v-for="item in arrCentroCostos" :value="item.id_cc">{{item.id_cc+"-"+item.nombre}}</option>
-            </select>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                <li class="text-danger" v-for="(data,index) in errores.centroCosto" :key="index">{{data}}</li>
-            </ul>
-        </div>
-
-        <div class="form-control w-25">
-            <label class="form-label m-0">Valor apertura:<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" class="text-right" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato">
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                <li class="text-danger" v-for="(data,index) in errores.valor" :key="index">{{data}}</li>
-            </ul>
-        </div>
-
-        
-        <div class="form-control justify-between text-center w-25">
-            <label class="form-label m-0"></label>
-            <button type="button" class="btn btn-primary" @click="add()">Agregar Detalle</button>
-        </div>
-
-    </div>
-
-    <h2 class="titulos m-0">Detalle</h2>
-
-    <div class="d-flex">
-
-        <div class="form-control">
-            <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input type="text" class="bg-warning cursor-pointer w-25" v-model="objTerceros.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
-                <input type="text" :value="objTerceros.nombre" disabled>
+            <div class="form-control w-35">
+                <label class="form-label m-0">Cuenta Bancaria:<span class="text-danger fw-bolder">*</span></label>
+                <div class="d-flex">
+                    <input type="text" class="w-35 bg-warning cursor-pointer" v-model="objCuentasBancarias.cuenta_banco" @dblclick="isModalCuentasBancarias=true; getSearch(1,'bancos')" readonly>
+                    <input type="text" v-model="objCuentasBancarias.nombre" disabled>
+                </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.cuentabanco" :key="index">{{data}}</li>
+                </ul>
             </div>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
-        </div>
 
-
-       <div class="form-control">
-            <label class="form-label m-0">Detalle Orden de Pago:</label>
-            <input type="text" v-model="txtDetalleEgreso">
         </div>
 
     </div>
 
+
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+        <li class="text-danger" v-for="(data,index) in errores.detalles" :key="index">{{data}}</li>
+    </ul>
     <div class="table-responsive overflow-auto" style="height:33vh">
         <table class="table table-hover fw-normal">
 

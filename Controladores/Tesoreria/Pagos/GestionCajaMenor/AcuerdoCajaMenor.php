@@ -33,9 +33,9 @@
         public function  guardar(){
             if(checkPermiso("w", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $fecha=$_POST['fecha'];
-                $numeroAcuerdo=$_POST['numero'];
+                $numeroAcuerdo=trim($_POST['numero']);
                 $valor=$_POST['valor'];
-                $detalleAcuerdo=$_POST['detalle'];
+                $detalleAcuerdo=trim($_POST['detalle']);
                 $data = [
                     "fecha" => $fecha,
                     "numero" => $numeroAcuerdo,
@@ -200,8 +200,8 @@
             if(checkPermiso("u", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $id=$_POST['id_acuerdo'];
                 $fecha=$_POST['fecha'];
-                $numeroAcuerdo=$_POST['numero'];
-                $detalleAcuerdo=$_POST['detalle'];
+                $numeroAcuerdo=trim($_POST['numero']);
+                $detalleAcuerdo=trim($_POST['detalle']);
                 $valor=$_POST['valor'];
 
                 $datosacuerdo = $this->model->selectDato($id);
@@ -215,8 +215,36 @@
                     die();
                 }
 
+                if($this->model->validarEgresoApertura($id)){
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "No es posible actualizar, el acto administrativo ya fue utilizado en una apertura de caja menor."
+                    ];
 
-                if(!checkBlock($_SESSION['cedulausu'], $fecha )){
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                $errores= validator()->validate([
+                    "fecha"=>"required;Fecha",
+                    "numero"=>"required;Numero Acuerdo",
+                    "valor"=>"required;Valor",
+                    "detalle"=>"required;Acto Administrativo",
+                ],[
+                    "fecha" => $fecha,
+                    "numero" => $numeroAcuerdo,
+                    "valor" => $valor,
+                    "detalle" => $detalleAcuerdo
+                ])->getErrors();
+
+                if(!empty($errores)){
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "Por favor, revise los campos",
+                        "errores" => $errores
+                    ];
+
+                }else if(!checkBlock($_SESSION['cedulausu'], $fecha )){
                     $arrResponse = array(
                         "status"=>false,
                         "msg"=>"No es posible actualizar, la fecha está bloqueada.");

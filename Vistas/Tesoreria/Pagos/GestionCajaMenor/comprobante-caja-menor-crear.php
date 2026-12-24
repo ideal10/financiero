@@ -6,23 +6,29 @@ getModal("Contabilidad/modalCuentasContables",$data);
 <div>
     <div class="d-flex">
 
-        <div class="form-control w-25">
+        <div class="form-control w-15">
             <label class="form-label m-0">Fecha:<span class="text-danger fw-bolder">*</span></label>
             <input type="date" class="text-center" v-model="strFecha">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li>
+            </ul>
         </div>
 
         <div class="form-control">
-            <label class="form-label m-0">Objeto:</label>
+            <label class="form-label m-0">Objeto:<span class="text-danger fw-bolder">*</span></label>
             <input type="text" v-model="txtObjeto">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li>
+            </ul>
         </div>
 
     </div>
     <h2 class="titulos m-0">Información del comprobante</h2>    
     <div class="d-flex">
             <div class="form-control">
-                <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+                <label class="form-label m-0">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
-                    <input type="text" class="bg-warning cursor-pointer w-25" v-model="objTerceros.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
+                    <input type="text" class="bg-warning cursor-pointer w-50" v-model="objTerceros.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
                     <input type="text" :value="objTerceros.nombre" disabled>
                 </div>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
@@ -31,23 +37,23 @@ getModal("Contabilidad/modalCuentasContables",$data);
             <div class="form-control">
                <label class="form-label m-0">Cuenta:<span class="text-danger fw-bolder">*</span></label>
                 <div class="d-flex">
-                    <input type="number" class="bg-warning cursor-pointer" v-model="objCuentasContables.cuenta" @dblclick="isModalCuentasContables=true; getSearch(1,'cuentas_contables')" readonly>
+                    <input type="number" class="w-50 bg-warning cursor-pointer" v-model="objCuentasContables.cuenta" @dblclick="isModalCuentasContables=true; getSearch(1,'cuentas_contables')" readonly>
                     <input type="text" v-model="objCuentasContables.nombre_cuenta" disabled>
-                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                        <li class="text-danger" v-for="(data,index) in errores.cuentaContable" :key="index">{{data}} </li>
-                    </ul>
                 </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.cuentaContable" :key="index">{{data}} </li>
+                </ul>
             </div>
 
             <div class="form-control">
                 <label class="form-label m-0">Cuenta Caja<span class="text-danger fw-bolder">*</span></label>
                 <div class="d-flex">
-                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentasCaja.cuenta_caja" @dblclick="isModalCuentasCaja=true; getSearch(1,'cuentas_caja')" readonly>
+                    <input type="text" class="w-50 bg-warning cursor-pointer" v-model="objCuentasCaja.cuenta_caja" @dblclick="isModalCuentasCaja=true; getSearch(1,'cuentas_caja')" readonly>
                     <input type="text" v-model="objCuentasCaja.nombre_cuenta_caja" disabled>
-                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                        <li class="text-danger" v-for="(data,index) in errores.cuentaCaja" :key="index">{{data}} </li>
-                    </ul>
                 </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                    <li class="text-danger" v-for="(data,index) in errores.cuentaCaja" :key="index">{{data}} </li>
+                </ul>
             </div>
 
 
@@ -55,8 +61,8 @@ getModal("Contabilidad/modalCuentasContables",$data);
 
     <div class="d-flex">
 
-        <div class="form-control">
-            <label class="form-label">Centro Costo <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="form-control w-15">
+            <label class="form-label m-0">Centro Costo <span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="selectCentroCosto">
                 <option v-for="item in arrCentroCostos" :value="item.id_cc">{{item.id_cc+"-"+item.nombre}}</option>
             </select>
@@ -65,9 +71,12 @@ getModal("Contabilidad/modalCuentasContables",$data);
             </ul>
         </div>
 
-        <div class="form-control">
-            <label class="form-label m-0">Detalle Orden de Pago:</label>
+        <div class="form-control w-60">
+            <label class="form-label m-0">Detalle Orden de Pago:<span class="text-danger fw-bolder">*</span></label>
             <input type="text" v-model="txtDetalle">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                <li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li>
+            </ul>
         </div>
 
         <div class="form-control w-25">
@@ -79,7 +88,7 @@ getModal("Contabilidad/modalCuentasContables",$data);
         </div>
 
         
-        <div class="form-control justify-between text-center w-25">
+        <div class="form-control justify-between text-center w-15">
             <label class="form-label m-0"></label>
             <button type="button" class="btn btn-primary" @click="add()">Agregar Detalle</button>
         </div>
@@ -87,6 +96,9 @@ getModal("Contabilidad/modalCuentasContables",$data);
     </div>
 
 
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+        <li class="text-danger" v-for="(data,index) in errores.detalles" :key="index">{{data}}</li>
+    </ul>
     <div class="table-responsive overflow-auto" style="height:33vh">
         <table class="table table-hover fw-normal">
 
@@ -143,9 +155,15 @@ getModal("Contabilidad/modalCuentasContables",$data);
 
                 <div class="modal-body">
 
-                    <div class="form-control">
-                        <label class="form-label">Buscar:</label>
-                        <input type="search" placeholder="Buscar por No.cuenta o nombre" v-model="searchCuenta" >
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Buscar:</label>
+                            <input type="search" placeholder="Buscar por No.cuenta o nombre" v-model="searchCuenta" @keyup.enter="getSearch(1,'cuentas_caja')">
+                        </div>
+                        <div class="form-control justify-between w-25">
+                            <div></div>
+                            <button type="button" @click="getSearch(1,'cuentas_caja')" class="btn btn-primary">Buscar</button>
+                        </div>
                     </div>
 
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">

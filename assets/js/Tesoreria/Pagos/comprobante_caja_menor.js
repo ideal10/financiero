@@ -209,7 +209,7 @@ const app = ({
             formData.append("paginas", this.selectPorPagina);
             formData.append("pagina", this.intPagina);
             formData.append("tipo", tipoBusqueda);
-            formData.append("buscar", this.strBuscar);
+            formData.append("buscar", tipoBusqueda === "cuentas_caja" ? this.searchCuenta : this.strBuscar);
             formData.append("fecha_inicial", this.strFechaInicial);
             formData.append("fecha_final", this.strFechaFinal);
             formData.append("comprobante", this.filtroComprobante);
@@ -229,6 +229,14 @@ const app = ({
             this.isLoading = false;
 
             this.getBotones();
+        },
+
+        // Al cerrar un modal se limpia su búsqueda para que no afecte a los demás
+        limpiarBusqueda: function() {
+            this.strBuscar = "";
+            this.searchCuenta = "";
+            this.selectPorPagina = 25;
+            this.arrData = [];
         },
 
         viewEdit:function(id){
@@ -272,7 +280,38 @@ const app = ({
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
         },
 
+        // Marca los campos con error y le indica al usuario qué debe corregir
+        mostrarErrores: function(errores, msg = "") {
+            this.errores = errores || {};
+            const mensajes = Object.values(this.errores).flat();
+            Swal.fire({
+                title: "Atención!",
+                html: mensajes.length > 0 ? mensajes.join("<br>") : msg,
+                icon: "warning"
+            });
+        },
+
         async guardar(){
+            const errores = {};
+
+            if(!this.strFecha){
+                errores.fecha = ["El campo Fecha es obligatorio"];
+            }
+            if(!this.txtObjeto.trim()){
+                errores.objeto = ["El campo Objeto es obligatorio"];
+            }
+            if(this.detalles.length === 0){
+                errores.detalles = ["Debe agregar al menos un detalle"];
+            }else if(this.detalles.some(item => !(Number(item.valor) > 0))){
+                errores.detalles = ["El campo Valor es obligatorio en todas las filas del detalle"];
+            }
+
+            if(Object.keys(errores).length > 0){
+                this.mostrarErrores(errores);
+                return;
+            }
+            this.errores = {};
+
             const vue = this;
             const formData = new FormData();
             
@@ -306,7 +345,7 @@ const app = ({
                         }
                     
                     }else{
-                        this.errores = objData.errores || {};
+                        this.mostrarErrores(objData.errores, objData.msg);
                     }
                     
                     
@@ -338,10 +377,25 @@ const app = ({
                 return;
             }
 
-            if (this.detalles.length === 0) {
-                Swal.fire("Atención", "Debe existir al menos un detalle.", "warning");
+            const errores = {};
+
+            if(!this.objComprobante.fecha){
+                errores.fecha = ["El campo Fecha es obligatorio"];
+            }
+            if(!String(this.objComprobante.objeto || "").trim()){
+                errores.objeto = ["El campo Objeto es obligatorio"];
+            }
+            if(this.detalles.length === 0){
+                errores.detalles = ["Debe agregar al menos un detalle"];
+            }else if(this.detalles.some(item => !(Number(item.valor) > 0))){
+                errores.detalles = ["El campo Valor es obligatorio en todas las filas del detalle"];
+            }
+
+            if(Object.keys(errores).length > 0){
+                this.mostrarErrores(errores);
                 return;
             }
+            this.errores = {};
 
             const result = await Swal.fire({
                 title: "¿Estás segur@ de actualizar?",
@@ -360,7 +414,7 @@ const app = ({
                 formData.append("id", this.intConsecutivo);
                 formData.append("fecha", this.objComprobante.fecha);
                 formData.append("objeto", this.objComprobante.objeto);
-                formData.append("finaliza", this.objComprobante.finaliza ? 1 : 0);
+                formData.append("finaliza", Number(this.objComprobante.finaliza) === 1 ? 1 : 0);
                 formData.append("detalles", JSON.stringify(this.detalles));
 
                 this.isLoading = true;
@@ -381,6 +435,10 @@ const app = ({
 
                     Swal.fire("Actualizado", objData.msg, "success");
                     this.getDatos();
+
+                } else if (objData.errores) {
+
+                    this.mostrarErrores(objData.errores, objData.msg);
 
                 } else {
 
@@ -432,6 +490,18 @@ const app = ({
         
        
 
+    },
+
+    watch: {
+        isModalTercero(abierto) {
+            if (!abierto) this.limpiarBusqueda();
+        },
+        isModalCuentasContables(abierto) {
+            if (!abierto) this.limpiarBusqueda();
+        },
+        isModalCuentasCaja(abierto) {
+            if (!abierto) this.limpiarBusqueda();
+        }
     },
 
     computed: {

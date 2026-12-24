@@ -109,7 +109,7 @@
                             <div class="form-control">
                                     <label class="form-label">Numero Acuerdo <span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" v-model="txtNumeroAcuerdo">
-                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.valor" :key="index">{{data}}</li></ul>
+                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.numero" :key="index">{{data}}</li></ul>
                             </div>
                             <div class="form-control">
                                     <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
@@ -173,7 +173,7 @@
                             <div class="form-control">
                                     <label class="form-label">Numero Acuerdo <span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" v-model="objAcuerdo.consecutivo">
-                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.valor" :key="index">{{data}}</li></ul>
+                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.numero" :key="index">{{data}}</li></ul>
                             </div>
                             <div class="form-control">
                                     <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>

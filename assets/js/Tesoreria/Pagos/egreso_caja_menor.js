@@ -106,6 +106,10 @@ const app = ({
 
             const nuevoTotal = totalActual + valorNuevo;
 
+            if(!this.actosAdmin){
+                this.errores.actoadministrativo = ["El campo Acto Administrativo es obligatorio"];
+            }
+
             if(!this.selectCentroCosto){
                 this.errores.centroCosto = ["Debe seleccionar un centro de costo."];
             }
@@ -234,7 +238,61 @@ const app = ({
             } 
         },
 
+        // Marca los campos con error y le indica al usuario qué debe corregir
+        mostrarErrores: function(errores, msg = "") {
+            this.errores = errores || {};
+            const mensajes = Object.values(this.errores).flat();
+            Swal.fire({
+                title: "Atención!",
+                html: mensajes.length > 0 ? mensajes.join("<br>") : msg,
+                icon: "warning"
+            });
+        },
+
         async guardar(){
+            const errores = {};
+
+            if(!this.strFecha){
+                errores.fecha = ["El campo Fecha es obligatorio"];
+            }
+            if(!this.vigencia){
+                errores.vigencia = ["El campo Vigencia es obligatorio"];
+            }
+            if(!this.tipoEgreso){
+                errores.tipo_egreso = ["El campo Tipo de egreso es obligatorio"];
+            }
+            if(!String(this.objTerceros.cedulanit || "").trim()){
+                errores.tercero = ["El campo Tercero es obligatorio"];
+            }
+            if(!this.txtDetalleEgreso.trim()){
+                errores.detalle = ["El campo Detalle es obligatorio"];
+            }
+            if(this.tipoEgreso === "apertura" && !this.actosAdmin){
+                errores.actoadministrativo = ["El campo Acto Administrativo es obligatorio"];
+            }
+            if(this.tipoEgreso === "reintegro" && !this.reintegros){
+                errores.reintegro = ["El campo Reintegro es obligatorio"];
+            }
+            if(this.tipoEgreso && !this.formaPago){
+                errores.formapago = ["El campo Forma de pago es obligatorio"];
+            }
+            if(this.tipoEgreso && !this.objCuentasBancarias.cuenta_banco){
+                errores.cuentabanco = ["El campo Cuenta bancaria es obligatorio"];
+            }
+            if(this.tipoEgreso === "apertura" || this.reintegros){
+                if(this.detalles.length === 0){
+                    errores.detalles = ["Debe agregar al menos un detalle"];
+                }else if(this.detalles.some(item => !(Number(item.valor) > 0))){
+                    errores.detalles = ["El campo Valor es obligatorio en todas las filas del detalle"];
+                }
+            }
+
+            if(Object.keys(errores).length > 0){
+                this.mostrarErrores(errores);
+                return;
+            }
+            this.errores = {};
+
             const vue = this;
             const formData = new FormData();
             
@@ -280,7 +338,7 @@ const app = ({
                         }
                     
                     }else{
-                        this.errores = objData.errores || {};
+                        this.mostrarErrores(objData.errores, objData.msg);
                     }
                     
                     
@@ -430,6 +488,37 @@ const app = ({
         },
 
         async updateCabecera(data){
+            const errores = {};
+
+            if(!this.objEgreso.fecha){
+                errores.fecha = ["El campo Fecha es obligatorio"];
+            }
+            if(!String(this.objEgreso.tercero || "").trim()){
+                errores.tercero = ["El campo Tercero es obligatorio"];
+            }
+            if(!String(this.objEgreso.detalleordenp || "").trim()){
+                errores.detalle = ["El campo Detalle es obligatorio"];
+            }
+            if(!this.formaPago){
+                errores.formapago = ["El campo Forma de pago es obligatorio"];
+            }
+            if(!this.objEgreso.cuentabanco){
+                errores.cuentabanco = ["El campo Cuenta bancaria es obligatorio"];
+            }
+            if(this.objEgreso.tipo_egreso === "apertura"){
+                if(this.detalles.length === 0){
+                    errores.detalles = ["Debe agregar al menos un detalle"];
+                }else if(this.detalles.some(item => !(Number(item.valor) > 0))){
+                    errores.detalles = ["El campo Valor es obligatorio en todas las filas del detalle"];
+                }
+            }
+
+            if(Object.keys(errores).length > 0){
+                this.mostrarErrores(errores);
+                return;
+            }
+            this.errores = {};
+
              Swal.fire({
                 title:"¿Estás segur@ de actualizar la información?",
                 text:"",
@@ -462,6 +551,8 @@ const app = ({
                     if(objData.status){
                         Swal.fire("Actualizado",objData.msg,"success");
                         this.getDatos();
+                    }else if(objData.errores){
+                        this.mostrarErrores(objData.errores, objData.msg);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }

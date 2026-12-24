@@ -126,7 +126,7 @@
         public function guardar(){
             if(checkPermiso("w", "tesoreria/pagos/gestion-caja-menor/menu")){
                 $fecha = $_POST['fecha'];
-                $objeto = $_POST['objeto'];
+                $objeto = trim($_POST['objeto']);
                 $detalles = json_decode($_POST['detalles'], true);
 
                 $data = [
