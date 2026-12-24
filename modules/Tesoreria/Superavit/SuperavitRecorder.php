@@ -14,62 +14,62 @@ use mysqli;
 use Throwable;
 
 /**
- * Saves a surplus as the Guardar button of teso-superavit-ccpet.php did
- * (vue/presupuesto_ccp/teso-superavit-ccpet.php):
- * - the header in `tesosuperavit` (estado S) with the agreement, concept,
- *   date, fiscal year and, as total, the sum of the lines' whole parts
- *   (the legacy screen added parseInt() of each value);
- * - one `tesosuperavit_det` row per income line of the agreement and year
- *   (SuperavitCatalog::incomeLines()), with the value typed or the
- *   addition's: rubro = account, fuente, vigencia_gasto, seccion_presupuestal,
- *   medio_pago, clasificador_superavit = the addition's classifier, while
- *   clasificador stays empty and clasificacion 0 (the legacy screen sent
- *   the payment method into that integer column, which stored 0);
- * - an audit entry "crear" (new: the legacy screen left none).
+ * Guarda un superávit: la cabecera en `tesosuperavit` y, en
+ * `tesosuperavit_det`, una línea por cada ingreso del acto que tenga algo por
+ * recaudar. No hace comprobante contable. La ejecución de ingresos lee las
+ * líneas, por eso el total es su suma exacta.
  *
- * Kept from the legacy screen: an agreement may be collected more than
- * once, and one without income lines saves a header of 0. Unlike it, the
- * number is taken when saving (the highest plus one, under a row lock,
- * instead of when the page opened), everything goes in one transaction
- * with bound values, and a concept with commas or quotes is saved whole.
+ * El acto queda bloqueado mientras se guarda, para que dos usuarios no
+ * recauden el mismo ingreso. Como la legacy, `clasificador` queda vacío y
+ * `clasificacion` en 0; el clasificador de la adición va en
+ * `clasificador_superavit`.
  */
 final class SuperavitRecorder
 {
     public const string AUDIT_FUNCTION = 'Superavit';
 
-    public const string NO_AGREEMENT = 'El acuerdo no existe o no tiene adiciones.';
+    public const string NO_AGREEMENT = 'El acto administrativo no existe o está anulado.';
+
+    public const string NOTHING_PENDING = 'El acto administrativo no tiene ingresos por recaudar.';
+
+    public const string NO_VALUE = 'El superávit no puede quedar en 0.';
 
     public function __construct(
         private readonly mysqli $connection,
         private readonly SuperavitCatalog $catalog,
+        private readonly FechaSuperavit $dates,
     ) {
     }
 
     /**
-     * @return int the surplus number
+     * @return int el número del superávit
      *
-     * @throws InvalidSuperavit when the agreement has no addition or a value is out of range
+     * @throws InvalidSuperavit
      */
     public function record(Superavit $surplus, AuditContext $audit): int
     {
-        if ($this->catalog->agreementYear($surplus->agreement) === null) {
-            throw new InvalidSuperavit(self::NO_AGREEMENT);
-        }
-        $lines = [];
-        $total = 0;
-        foreach ($this->catalog->incomeLines($surplus->agreement, $surplus->fiscalYear) as $line) {
-            $value = $surplus->valueOf($line);
-            $lines[] = [$line, $value];
-            $total += (int) $value;
-        }
-
         $this->connection->begin_transaction();
         try {
+            Query::select($this->connection, 'SELECT id_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = ? FOR UPDATE', [(string) $surplus->agreement]);
+            $agreement = $this->catalog->agreement($surplus->agreement);
+            if ($agreement === null || $agreement->status === 'N') {
+                throw new InvalidSuperavit(self::NO_AGREEMENT);
+            }
+            $refusal = $this->dates->refusal($surplus->date, $agreement);
+            if ($refusal !== '') {
+                throw new InvalidSuperavit($refusal);
+            }
+            $lines = $this->lines($surplus, $agreement);
+            $total = round(array_sum(array_column($lines, 1)), 2);
+            if ($total <= 0) {
+                throw new InvalidSuperavit(self::NO_VALUE);
+            }
+
             $number = (int) (Query::select($this->connection, 'SELECT COALESCE(MAX(id), 0) + 1 AS siguiente FROM tesosuperavit FOR UPDATE')[0]['siguiente'] ?? 1);
             Query::execute(
                 $this->connection,
                 "INSERT INTO tesosuperavit (id, id_acuerdo, concepto, fecha, vigencia, valor, estado) VALUES (?, ?, ?, ?, ?, ?, 'S')",
-                [(string) $number, (string) $surplus->agreement, $surplus->concept, $surplus->date, $surplus->fiscalYear, (string) $total],
+                [(string) $number, (string) $agreement->id, $surplus->concept, $surplus->date, $agreement->fiscalYear, (string) $total],
             );
             foreach ($lines as [$line, $value]) {
                 Query::execute(
@@ -88,13 +88,13 @@ final class SuperavitRecorder
                     [
                         'Superávit' => (string) $number,
                         'Fecha' => $surplus->date,
-                        'Vigencia' => $surplus->fiscalYear,
-                        'Acuerdo' => (string) $surplus->agreement,
+                        'Vigencia' => $agreement->fiscalYear,
+                        'Acto administrativo' => $agreement->label,
                         'Concepto' => $surplus->concept,
                         'Valor' => number_format($total, 2),
                     ],
                     ['Rubro', 'Fuente', 'Valor'],
-                    array_map(fn (array $pair): array => [$pair[0]->account, $pair[0]->source, number_format($pair[1], 2)], $lines),
+                    array_map(static fn (array $pair): array => [$pair[0]->account, $pair[0]->source, number_format($pair[1], 2)], $lines),
                 ),
             ));
             $this->connection->commit();
@@ -105,5 +105,26 @@ final class SuperavitRecorder
         }
 
         return $number;
+    }
+
+    /**
+     * Los ingresos con algo por recaudar y el valor de cada uno, que puede ser 0.
+     *
+     * @return list<array{0: AdicionIngreso, 1: float}>
+     */
+    private function lines(Superavit $surplus, ActoAdicion $agreement): array
+    {
+        $lines = [];
+        foreach ($this->catalog->incomeLines($agreement) as $line) {
+            $value = $surplus->valueOf($line);
+            if ($line->pending() > 0) {
+                $lines[] = [$line, $value];
+            }
+        }
+        if ($lines === []) {
+            throw new InvalidSuperavit(self::NOTHING_PENDING);
+        }
+
+        return $lines;
     }
 }

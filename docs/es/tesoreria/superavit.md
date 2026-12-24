@@ -1,7 +1,7 @@
-# Superávit
+# Superávit fiscal
 
 Tesorería › Recaudo › Superávit. Registra el recaudo de los recursos del
-balance (superávit) que un acuerdo de presupuesto adicionó como ingresos: guarda
+balance (superávit) que un acto administrativo de presupuesto adicionó como ingresos: guarda
 el superávit (`tesosuperavit`) y una línea por cada ingreso adicionado
 (`tesosuperavit_det`). No genera comprobante contable. Reemplaza
 `teso-superavit-ccpet.php`, `teso-buscaSuperavit-ccpet.php`,
@@ -16,48 +16,48 @@ Ver también [migrar una pantalla](../migrar-una-pantalla.md).
 |---|---|---|
 | Crear | `tesoreria/recaudos/superavit/crear` | `w` |
 | Buscar | `tesoreria/recaudos/superavit/buscar` | `r` |
-| Ver | `tesoreria/recaudos/superavit/ver/{consecutivo}` | `r` (editar y anular: `w`) |
+| Ver | `tesoreria/recaudos/superavit/ver/{consecutivo}` | `r` (editar: `u`; anular: `d`) |
 
 El permiso es el de la opción de menú `tesoreria/recaudos/superavit/crear`
 (antes `teso-superavit-ccpet`; mientras una base no haya sincronizado el menú,
 el controlador usa la clave vieja).
 
-- **Crear**: fecha, vigencia, acuerdo y concepto. Al elegir el acuerdo y la
-  vigencia carga los ingresos que el acuerdo adicionó; cada valor se puede bajar
-  (antes, con doble clic y una ventana; ahora, en la misma tabla). Al elegir un
-  acuerdo se propone su vigencia. Al guardar abre Ver.
-- **Buscar**: como la legacy, no lista nada hasta buscar. Filtra por
-  consecutivo, ID del acuerdo y fechas (por defecto, del 1 de enero del año a
-  hoy); de 10 en 10 o todos. Doble clic en una fila abre Ver. Exporta a Excel
-  todos los superávit que encuentra el filtro.
-- **Ver**: los datos, el acuerdo, los ingresos con su total, flechas al anterior
-  y al siguiente y el PDF. Si el superávit está activo y hay permiso de
-  escritura, la misma pantalla edita la fecha, el concepto y el valor de cada
-  línea (Guardar) y anula (Anular, en la barra); el acuerdo y la vigencia no se
-  editan. Un superávit anulado o sin permiso se ve de solo lectura.
-  La pantalla no se desplaza: solo la tabla de ingresos, con el total fijo
-  abajo; la pestaña bajo la cabecera la recoge para ver la tabla completa.
+- **Crear**: se escoge el acto en una ventana (primero los que adicionaron
+  recursos del balance), la fecha y el concepto, que empieza con el nombre del
+  acto. Cada ingreso sale con su rubro, lo adicionado, lo ya recaudado y el valor,
+  que empieza en lo que falta. El resumen dice qué falta para guardar.
+- **Buscar**: la búsqueda compartida, con los filtros propios N.º del acto y
+  Fuente. Abre con las fechas del 1 de enero a hoy. El Excel lleva todos los
+  encontrados; los anulados van en gris y no suman.
+- **Ver**: la ficha con el estado, las flechas y el PDF. Si está activo y en un
+  periodo abierto, se cambian la fecha, el concepto y los valores; si no, es de
+  solo consulta. El acto no se cambia: otro acto es otro superávit. Avisa cuando
+  el total guardado no es la suma de los ingresos.
+
+No hace comprobante contable, pero sus líneas entran en la ejecución
+presupuestal de ingresos con la fecha del superávit. El PDF deja las firmas en
+blanco: el documento no está en el catálogo Firmas pdf.
 
 ## Reglas
 
 | Regla | Origen |
 |---|---|
-| Se ofrecen los acuerdos con adición (`ccpetacuerdos.valoradicion > 0`), de cualquier año y estado | backend legacy |
-| Las vigencias son los años abiertos (`admbloqueoanio.bloqueado = 'N'`) | `ccp-bancoproyectos.php?buscar=years` |
-| Los ingresos son las filas de `ccpet_adiciones` del acuerdo y la vigencia con cuenta que empieza por 1, de cualquier estado | backend legacy |
-| Fecha, vigencia, acuerdo y concepto son obligatorios ("Falta informacion para guardar.") | JavaScript legacy, ahora también en el servidor |
-| Un valor no puede ser menor a 0 ni mayor al adicionado; se comparan las partes enteras (`parseInt`), así que 100.9 pasa sobre 100 | JavaScript legacy, ahora también en el servidor |
-| El total suma la parte entera de cada valor | JavaScript legacy |
-| Cada línea guarda rubro, fuente, vigencia del gasto, sección presupuestal, medio de pago y el clasificador de la adición en `clasificador_superavit`; `clasificador` queda vacío y `clasificacion` en 0 | backend legacy |
-| Un acuerdo se puede recaudar más de una vez; uno sin ingresos en la vigencia guarda un superávit en 0 | legacy |
-| Buscar lista solo los activos, del más viejo al más nuevo; consecutivo y acuerdo se comparan con `LIKE` sin comodines; las fechas filtran solo si están las dos | `teso-buscaSuperavit-ccpet.php` |
-| Anular deja el superávit en N y no toca sus líneas | `teso-buscaSuperavit-ccpet.php` |
-| Editar permite cada línea hasta lo que el acuerdo adicionó para ella (misma cuenta, fuente, sección, medio de pago y vigencia del gasto); si ya no hay adición igual, hasta su valor actual | nuevo |
-| Auditoría en `auditoria` (función "Superavit"): crear, editar (valores antes y después) y anular, con el detalle que muestra Administración › Auditoría | nuevo |
+| Se ofrecen los actos no anulados, de una vigencia abierta (`admbloqueoanio`), con ingresos por recaudar | nuevo |
+| Los ingresos son las filas de `ccpet_adiciones` del acto, en su vigencia, con cuenta que empieza por 1, de cualquier estado | legacy |
+| La vigencia del superávit es la del acto | nuevo |
+| Lo recaudado de un ingreso es lo que suman los superávit activos del acto con la misma cuenta, fuente, sección, medio de pago y vigencia del gasto; si el acto lo adicionó dos veces, se descuenta primero del primero | nuevo |
+| Un valor va de 0 a lo que falta por recaudar, con centavos; al editar, una línea que ya tenía más puede quedar como está | nuevo |
+| El total es la suma exacta de las líneas y no puede ser 0. Al editar solo se vuelve a sumar si cambia un valor | nuevo |
+| La fecha está en un periodo abierto para el usuario, en la vigencia del acto, desde la fecha del acto y, con `configbasica.restriccion_fechas = 'S'`, en el orden de los demás superávit activos del año. Al editar, la fecha que ya tenía se acepta | nuevo |
+| Los ingresos que no son de recursos del balance (1.2.10) se aceptan, con un aviso: si también se registran en otro recaudo, suman dos veces en la ejecución | aviso nuevo |
+| `clasificador` queda vacío, `clasificacion` en 0 y el clasificador de la adición en `clasificador_superavit` | legacy |
+| Anular deja el superávit en N y no toca sus líneas; sus ingresos quedan otra vez por recaudar | legacy / nuevo |
+| Crear, editar (antes → después) y anular quedan en la auditoría (función "Superavit") con su detalle | nuevo |
 
 ## Dónde vive el código
 
-- Dominio: `modules/Tesoreria/Superavit/` (`SuperavitCatalog`, `Superavit`,
+- Dominio: `modules/Tesoreria/Superavit/` (`SuperavitCatalog`,
+  `ActoAdicion`, `AdicionIngreso`, `FechaSuperavit`, `Superavit`,
   `SuperavitRecorder`, `SuperavitEdicion`, `SuperavitEditor`,
   `SuperavitAnnulment`, `SuperavitRepository`, `SuperavitSearch`,
   `SuperavitPdf`, `SuperavitSpreadsheet`).
@@ -73,14 +73,15 @@ Todos bajo `tesoreria/recaudos/superavit/`, por POST:
 
 | Ruta | Entrada | Salida |
 |---|---|---|
-| `datos-iniciales` | — | acuerdos y vigencias |
-| `ingresos` | `acuerdo`, `vigencia` | ingresos adicionados |
-| `guardar` | `fecha`, `vigencia`, `acuerdo`, `concepto`, `valores` (JSON id_adicion → valor) | `consecutivo` |
-| `actualizar` | `superavit`, `fecha`, `concepto`, `valores` (JSON id de línea → valor) | `consecutivo` |
-| `busqueda` | `numero`, `acuerdo`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | filas, total, páginas |
+| `datos-iniciales` | — | `actos` con ingresos por recaudar |
+| `ingresos` | `acuerdo` | `ingresos` con su rubro y lo que falta |
+| `revisar-fecha` | `fecha`, `acuerdo`, `superavit` (al editar) | `error`, vacío si sirve |
+| `guardar` | `fecha`, `acuerdo`, `concepto`, `valores` (JSON id_adicion → valor) | `consecutivo` |
+| `actualizar` | `superavit`, `fecha`, `concepto`, `valores` (JSON id de línea → valor) | mensaje |
+| `busqueda` | `numero`, `acto`, `texto`, `valor`, `fuente`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | filas, total, estados, páginas |
 | `anular` | `superavit` | mensaje |
-| `excel` | filtros de la última búsqueda | `superavit.xlsx` |
-| `datos` | `superavit` | el superávit, sus vecinos y el tope de cada línea |
+| `excel` | los filtros de la última búsqueda | `superavit.xlsx` |
+| `datos` | `superavit` | `documento` (con el tope de cada línea), `vecinos`, `letras` |
 | `pdf` | `superavit` | el PDF |
 
 ## Enlaces viejos
@@ -96,42 +97,24 @@ la ruta nueva. Los auxiliares de ingresos de presupuesto
 pantalla y no cambia. No hace falta migración: las tablas no cambian y el menú se
 actualiza con la sincronización de `Variables.php`.
 
-## Equivalencia y rarezas conservadas
+## Lo que cambió al reescribirla
 
-Contra Cubarral (20 superávit, 167 líneas, 71 acuerdos con adición) se comparó
-con las consultas legacy: Buscar sin filtros y con acuerdo y fechas, Ver de los
-20, la lista de acuerdos y los ingresos del acuerdo 193; todo igual. Rarezas
-conservadas, cada una con su prueba:
+La primera versión conservaba las reglas legacy. Estas se cambiaron a propósito
+(diciembre de 2026):
 
-- Se comparan partes enteras (`test_values_are_checked_by_their_whole_part_as_the_legacy_screen_did`)
-  y el total las suma (`test_it_saves_the_header_one_line_per_income_addition_and_the_audit`).
-- Se ofrecen adiciones anuladas (`test_the_income_lines_are_the_additions_of_the_year_starting_with_1_even_annulled`).
-- Un acuerdo se recauda varias veces y uno sin ingresos guarda 0
-  (`test_an_agreement_may_be_collected_again_and_one_without_lines_saves_zero`).
-- Consecutivo y acuerdo se comparan exactos (`test_number_and_agreement_are_exact_like_comparisons`).
+- Un acto se podía recaudar varias veces completo, y entonces sumaba doble en la
+  ejecución. Ahora solo se recauda lo que falta, y el acto queda bloqueado
+  mientras se guarda.
+- El total sumaba las partes enteras y los valores se comparaban sin centavos.
+  Hay superávit viejos cuyo total es menor que sus líneas por esos centavos.
+- Un acto sin ingresos guardaba un superávit en 0; ahora no se guarda.
+- No se revisaban ni el periodo, ni la fecha del acto, ni el orden de las fechas.
+- La vigencia se escogía aparte del acto.
+- Editar pedía el permiso `w` y ahora `u`; anular, `w` y ahora `d`.
+- Buscar mostraba solo los activos, del más viejo al más nuevo; ahora también los
+  anulados, del más nuevo al más viejo.
+- Hay superávit viejos sin líneas, o cuyas líneas no suman su total: Ver lo avisa
+  y cambiarles el concepto no les cambia el valor.
 
-## Diferencias con la pantalla legacy
-
-- Editar (en Ver), la auditoría y el PDF son nuevos.
-- Buscar y Ver piden permiso de lectura; editar y anular, escritura (las páginas
-  legacy no revisaban permisos fuera de Crear).
-- El consecutivo se toma al guardar, con bloqueo (antes, al abrir la página: dos
-  usuarios a la vez chocaban).
-- El servidor lee los ingresos del acuerdo y revisa los valores (antes guardaba
-  lo que mandaba el navegador, sin transacción y armando el SQL con los valores).
-- Un concepto con comas o comillas se guarda completo (antes se cortaba en la
-  primera coma o fallaba el guardado).
-- El interruptor de Buscar podía "desanular", pero como Buscar solo lista
-  activos nunca se alcanzaba; no se portó. Anular pasó de cada fila de Buscar a
-  la barra de Ver; pide confirmación y solo anula activos.
-- Buscar valida que estén las dos fechas antes de buscar (antes, igual), abre
-  con las fechas del 1 de enero del año a hoy (antes, vacías) y la paginación
-  cuenta páginas.
-- El Excel trae todos los superávit del filtro con el total, en el diseño
-  compartido (antes, solo la página visible).
-- **Aviso de cambios sin guardar.** En Crear y en Ver (activo y con permiso), una etiqueta arriba
-  a la derecha dice "En creación" o "En edición" y se vuelve ámbar ("cambios
-  sin guardar") en cuanto se elige o escribe algo que se perdería (en Ver,
-  cuando la fecha, el concepto o un valor difieren de lo guardado). Mientras
-  tanto, el navegador pide confirmar antes de salir de la página. Un superávit
-  de solo lectura no la muestra. El legacy no avisaba.
+`teso-superavit.php` (Ingreso Superávit Fiscal, inactiva en el menú, de las
+tablas anteriores a CCPET) es otra pantalla y no cambia.

@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\Superavit;
 
 /**
- * The changes the Editar screen posts for a stored surplus: the date, the
- * concept and the value of each line (by `tesosuperavit_det.id`; a line
- * not posted keeps its value). The agreement and the fiscal year are not
- * edited: another agreement is another surplus.
+ * Lo que Ver cambia de un superávit guardado: la fecha, el concepto y el valor
+ * de cada línea (por `tesosuperavit_det.id`; la que no se envía queda igual).
+ * El acto no se cambia: otro acto es otro superávit.
  */
 final readonly class SuperavitEdicion
 {
     /**
-     * @param  array<int, float>  $values  value by line id
+     * @param  array<int, float>  $values  el valor por id de la línea
      */
     public function __construct(
         public int $number,
@@ -24,26 +23,17 @@ final readonly class SuperavitEdicion
     }
 
     /**
-     * @param  array<string, mixed>  $input  superavit, fecha (Y-m-d), concepto, valores (JSON object line id => valor)
+     * @param  array<string, mixed>  $input  superavit, fecha (Y-m-d), concepto, valores (JSON id de la línea => valor)
      *
-     * @throws InvalidSuperavit when a field is missing or a value is not a number
+     * @throws InvalidSuperavit si falta un dato o un valor no es un número
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        if (preg_match('/^\d+$/', $text('superavit')) !== 1 || preg_match('/^\d{4}-\d{2}-\d{2}$/', $text('fecha')) !== 1 || $text('concepto') === '') {
+        $number = Superavit::text($input, 'superavit');
+        if (! ctype_digit($number)) {
             throw new InvalidSuperavit(Superavit::MISSING_DATA);
         }
 
-        $values = [];
-        $posted = json_decode(is_string($input['valores'] ?? null) ? $input['valores'] : '{}', true);
-        foreach (is_array($posted) ? $posted : [] as $id => $value) {
-            if (! is_numeric($value)) {
-                throw new InvalidSuperavit(Superavit::NEGATIVE);
-            }
-            $values[(int) $id] = (float) $value;
-        }
-
-        return new self((int) $text('superavit'), $text('fecha'), (string) $input['concepto'], $values);
+        return new self((int) $number, Superavit::date($input), Superavit::concept($input), Superavit::values($input));
     }
 }

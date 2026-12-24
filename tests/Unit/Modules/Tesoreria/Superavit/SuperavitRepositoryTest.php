@@ -13,62 +13,67 @@ final class SuperavitRepositoryTest extends TestCase
 {
     use SurplusTables;
 
-    public function test_the_search_lists_only_active_surpluses_oldest_first(): void
+    public function test_the_search_lists_the_newest_first_with_the_agreement(): void
     {
         $con = $this->surplusDatabase();
         $this->savedSurplus($con, concept: 'A');
-        $this->savedSurplus($con, status: 'N', concept: 'B');
-        $this->savedSurplus($con, concept: 'C', agreement: 12);
+        $this->savedSurplus($con, status: 'N', concept: 'B', agreement: 12);
 
         $result = $this->repository()->search(new SuperavitSearch());
 
         $this->assertSame(2, $result['total']);
         $this->assertSame(
             [
-                ['number' => 1, 'agreement' => 5, 'concept' => 'A', 'date' => '2026-03-10', 'value' => 600.0],
-                ['number' => 3, 'agreement' => 12, 'concept' => 'C', 'date' => '2026-03-10', 'value' => 600.0],
+                ['number' => 2, 'agreement_label' => '', 'agreement_name' => '', 'concept' => 'B', 'date' => '2026-03-10', 'value' => 600.0, 'status' => 'N', 'status_label' => 'Anulado'],
+                ['number' => 1, 'agreement_label' => 'Acuerdo 3 de 2026', 'agreement_name' => 'ADICION DEL SUPERAVIT', 'concept' => 'A', 'date' => '2026-03-10', 'value' => 600.0, 'status' => 'S', 'status_label' => 'Activo'],
             ],
             $result['rows'],
         );
     }
 
-    public function test_number_and_agreement_are_exact_like_comparisons(): void
+    public function test_the_filters(): void
     {
         $con = $this->surplusDatabase();
-        foreach (range(1, 11) as $i) {
-            $this->savedSurplus($con, agreement: $i === 11 ? 15 : 5);
-        }
+        $this->savedSurplus($con, date: '2025-03-01', concept: 'VIEJO 100%');
+        $this->savedSurplus($con, date: '2026-03-01', concept: 'NUEVO', agreement: 6, lines: [['1.2.10.02', '1.2.3', 80.5]]);
+        $this->savedSurplus($con, date: '2026-04-01', status: 'N', agreement: 6);
 
-        $this->assertSame([1], array_column($this->repository()->search(new SuperavitSearch(number: '1'))['rows'], 'number'));
-        $this->assertSame([11], array_column($this->repository()->search(new SuperavitSearch(agreement: '15'))['rows'], 'number'));
-        $this->assertSame([], $this->repository()->search(new SuperavitSearch(agreement: '1'))['rows']);
+        foreach ([
+            'número exacto, sin los demás filtros' => [new SuperavitSearch(status: 'N', dateFrom: '2026-01-01', number: 1), [1]],
+            'fechas' => [new SuperavitSearch(dateFrom: '2026-01-01', dateTo: '2026-03-31'), [2]],
+            'el texto no mira fechas' => [new SuperavitSearch(text: '100%', dateFrom: '2026-01-01'), [1]],
+            'nombre del acto' => [new SuperavitSearch(text: 'traslado'), [3, 2]],
+            'número del acto, sin fechas' => [new SuperavitSearch(dateFrom: '2027-01-01', agreement: 4), [3, 2]],
+            'valor' => [new SuperavitSearch(value: '80.5'), [2]],
+            'fuente' => [new SuperavitSearch(source: '1.2.3'), [2]],
+            'estado' => [new SuperavitSearch(status: 'N'), [3]],
+        ] as $name => [$search, $numbers]) {
+            $this->assertSame($numbers, array_column($this->repository()->search($search)['rows'], 'number'), $name);
+        }
+        $page = $this->repository()->search(new SuperavitSearch(page: 2, perPage: 2));
+        $this->assertSame([[1], 3], [array_column($page['rows'], 'number'), $page['total']]);
     }
 
-    public function test_dates_filter_only_when_both_are_given_and_pages_cut_the_rows(): void
+    public function test_the_statuses_are_counted_without_the_status_filter(): void
     {
         $con = $this->surplusDatabase();
-        $this->savedSurplus($con, date: '2026-01-05');
-        $this->savedSurplus($con, date: '2026-02-05');
-        $this->savedSurplus($con, date: '2026-03-05');
+        $this->savedSurplus($con);
+        $this->savedSurplus($con, status: 'N');
 
-        $this->assertSame([2], array_column($this->repository()->search(new SuperavitSearch(dateFrom: '2026-02-01', dateTo: '2026-02-28'))['rows'], 'number'));
-        $this->assertSame(3, $this->repository()->search(new SuperavitSearch(dateFrom: '2026-02-01'))['total']);
-        $page = $this->repository()->search(new SuperavitSearch(page: 2, perPage: 2));
-        $this->assertSame([3], array_column($page['rows'], 'number'));
-        $this->assertSame(3, $page['total']);
+        $this->assertSame(['S' => ['count' => 1, 'amount' => 600.0], 'N' => ['count' => 1, 'amount' => 600.0]], $this->repository()->statusTotals(new SuperavitSearch(status: 'N')));
+        $this->assertSame([['code' => '1.2.1', 'name' => 'RECURSOS PROPIOS']], $this->repository()->sources());
     }
 
     public function test_it_finds_a_surplus_with_its_agreement_and_lines(): void
     {
         $con = $this->surplusDatabase();
-        $number = $this->savedSurplus($con, lines: [['1.1.01', '1.2.1', 500.0], ['1.7', '1.2.1', 80.5]]);
+        $number = $this->savedSurplus($con, lines: [['1.1.01', '1.2.1', 500.0], ['1.2.10.02', '1.2.1', 80.5]]);
 
-        $surplus = $this->repository()->find($number);
+        $surplus = $this->repository()->find($number)?->toArray() ?? [];
 
-        $this->assertSame('ACUERDO 003 DE 2026', $surplus->agreementName);
-        $this->assertSame(['1.1.01', '1.7'], array_column($surplus->lines, 'account'));
-        $this->assertSame(580.5, $surplus->linesTotal());
-        $this->assertSame('Activo', $surplus->statusLabel());
+        $this->assertSame(['Acuerdo 3 de 2026', 'ADICION DEL SUPERAVIT', '2026-02-01'], [$surplus['agreement_label'], $surplus['agreement_name'], $surplus['agreement_date']]);
+        $this->assertSame([['1.1.01', false], ['1.2.10.02', true]], array_map(static fn (array $line): array => [$line['account'], $line['is_balance']], $surplus['lines']));
+        $this->assertSame([580.5, 'Activo'], [$surplus['lines_total'], $surplus['status_label']]);
         $this->assertNull($this->repository()->find(99));
     }
 

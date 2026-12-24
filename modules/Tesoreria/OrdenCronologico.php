@@ -67,6 +67,12 @@ final readonly class OrdenCronologico
         return new self($connection, 'el recaudo', 'teso_ingreso_bienes_servicios', 'id_recibos', ['S'], '201');
     }
 
+    /** `tesosuperavit` no tiene movimiento: solo se anula. */
+    public static function superavit(mysqli $connection): self
+    {
+        return new self($connection, 'el superávit', 'tesosuperavit', 'id', ['S'], '');
+    }
+
     /**
      * Por qué la fecha no sirve, o vacío si sirve.
      *

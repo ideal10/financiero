@@ -48,9 +48,9 @@ final class SuperavitPdf extends DocumentPdf
 
         $this->AddPage();
         $this->summaryBoxes([
-            ['label' => 'Acuerdo', 'value' => (string) $surplus->agreement, 'width' => 26.0, 'align' => 'C'],
+            ['label' => 'Acto administrativo', 'value' => $surplus->agreementLabel !== '' ? $surplus->agreementLabel : (string) $surplus->agreement, 'width' => 46.0, 'align' => 'C'],
             ['label' => 'Vigencia', 'value' => $surplus->fiscalYear, 'width' => 26.0, 'align' => 'C'],
-            ['label' => 'Estado', 'value' => $surplus->statusLabel(), 'width' => 28.0, 'align' => 'C'],
+            ['label' => 'Estado', 'value' => SuperavitDetail::statusLabel($surplus->status), 'width' => 28.0, 'align' => 'C'],
             ['label' => 'Valor total', 'value' => $this->money($surplus->total), 'align' => 'R', 'emphasis' => true],
         ]);
         $this->fieldRow([

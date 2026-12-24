@@ -118,6 +118,7 @@ Route::get('tesoreria/recaudos/superavit/buscar', [SuperavitController::class, '
 Route::get('tesoreria/recaudos/superavit/ver/{consecutivo}', [SuperavitController::class, 'ver']);
 Route::post('tesoreria/recaudos/superavit/datos-iniciales', [SuperavitController::class, 'getDatosIniciales']);
 Route::post('tesoreria/recaudos/superavit/ingresos', [SuperavitController::class, 'getIngresos']);
+Route::post('tesoreria/recaudos/superavit/revisar-fecha', [SuperavitController::class, 'revisarFecha']);
 Route::post('tesoreria/recaudos/superavit/guardar', [SuperavitController::class, 'guardar']);
 Route::post('tesoreria/recaudos/superavit/actualizar', [SuperavitController::class, 'actualizar']);
 Route::post('tesoreria/recaudos/superavit/busqueda', [SuperavitController::class, 'getBusqueda']);

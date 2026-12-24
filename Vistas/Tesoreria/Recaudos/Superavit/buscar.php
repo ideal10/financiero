@@ -1,64 +1,54 @@
-<?php headerAdmin($data); ?>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Consecutivo:</label>
-            <input type="search" v-model="objBuscar.numero" @keyup.enter="getBusqueda(1)">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">ID acuerdo:</label>
-            <input type="search" v-model="objBuscar.acuerdo" @keyup.enter="getBusqueda(1)">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha inicial:</label>
-            <input type="date" v-model="objBuscar.fecha_inicial">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Fecha final:</label>
-            <input type="date" v-model="objBuscar.fecha_final">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label text-nowrap">Por página:</label>
-            <select v-model="strPorPagina" @change="getBusqueda(1)">
-                <option v-for="tamano in [10, 20, 30, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
-                <option value="">Todos</option>
-            </select>
-        </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" @click="getBusqueda(1)" class="btn btn-primary">Buscar</button>
-        </div>
-    </div>
-    <h2 class="titulos m-0">Superávit encontrados: {{ intTotal }}</h2>
+<?php
+/**
+ * Superávit fiscal > Buscar. Datos y métodos: assets/js/utils/buscador.js y
+ * assets/js/Tesoreria/Recaudos/superavit.js.
+ *
+ * @var array<string, mixed> $data  fuentes: las del filtro
+ */
+use Modules\Tesoreria\Superavit\SuperavitDetail;
+
+headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
+$busqueda = [
+    'numero' => 'N.º de superávit',
+    'texto' => ['Concepto o acto', 'Concepto o nombre del acto administrativo'],
+    'valor' => 'Valor',
+    'todos' => 'Todos',
+    'estados' => SuperavitDetail::STATUSES,
+    'filtros' => [
+        ['campo' => 'acto', 'nombre' => 'N.º del acto'],
+        ['campo' => 'fuente', 'nombre' => 'Fuente', 'opciones' => $data['fuentes']],
+    ],
+];
+?>
+    <p class="nota-ayuda">Abra un superávit con doble clic en la fila. El número busca solo ese superávit, sin los demás filtros; el texto y el número del acto buscan en todas las fechas. El Excel lleva todas las páginas de la última búsqueda.</p>
+<?php require dirname(__DIR__, 3).'/Templates/Buscar/filtros.php'; ?>
+    <h2 class="titulos m-0 mt-2">Superávit <span class="panel-formulario__contador">{{ intTotal }}</span> · Activos: ${{ $formatNumber(objEstados.S?.amount ?? 0) }} · Anulados: ${{ $formatNumber(objEstados.N?.amount ?? 0) }}</h2>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th class="text-nowrap">Consecutivo</th>
-                    <th>Acuerdo</th>
+                    <th style="width: 1%">Número</th>
+                    <th style="width: 1%">Fecha</th>
+                    <th>Acto administrativo</th>
                     <th>Concepto</th>
-                    <th>Fecha</th>
-                    <th>Valor</th>
+                    <th style="width: 1%">Valor</th>
+                    <th style="width: 1%">Estado</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="data in arrData" :key="data.number" class="cursor-pointer" @dblclick="ver(data.number)" title="Doble clic para ver el superávit">
+                <tr v-for="data in arrData" :key="data.number" class="cursor-pointer" :class="{ 'fw-bold': String(data.number) === strMarcado }" title="Doble clic para abrir el superávit" @dblclick="abrir(data.number)">
                     <td class="text-center">{{ data.number }}</td>
-                    <td class="text-center">{{ data.agreement }}</td>
-                    <td>{{ data.concept }}</td>
                     <td class="text-center text-nowrap">{{ fechaCorta(data.date) }}</td>
+                    <td>{{ data.agreement_label || '—' }}<div class="celda-secundaria">{{ data.agreement_name }}</div></td>
+                    <td>{{ data.concept }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
+                    <td class="text-center"><span class="badge" :class="claseEstado(data.status)">{{ data.status_label }}</span></td>
+                </tr>
+                <tr v-if="!arrData.length">
+                    <td colspan="6" class="text-center">{{ isLoading || !isBuscado ? 'Buscando…' : textoSinResultados }}</td>
                 </tr>
             </tbody>
         </table>
-        <p v-if="isBuscado && !isLoading && arrData.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
     </div>
-    <div v-if="arrData.length > 0 && intPaginas > 1" class="list-pagination-container">
-        <p>Página {{ intPagina }} de {{ intPaginas }}</p>
-        <ul class="list-pagination">
-            <li v-show="intPagina > 1" @click="getBusqueda(1)">&lt;&lt;</li>
-            <li v-show="intPagina > 1" @click="getBusqueda(intPagina - 1)">&lt;</li>
-            <li v-for="pagina in botonesPagina" :key="pagina" :class="intPagina == pagina ? 'active' : ''" @click="getBusqueda(pagina)">{{ pagina }}</li>
-            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPagina + 1)">&gt;</li>
-            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPaginas)">&gt;&gt;</li>
-        </ul>
-    </div>
+<?php require dirname(__DIR__, 3).'/Templates/Buscar/paginacion.php'; ?>
 <?php footerAdmin($data); ?>
