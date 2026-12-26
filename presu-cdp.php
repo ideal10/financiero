@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="">
 		<?php
 		$sesion = $_SESSION['cedulausu'];
-		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
+		$sqlr = "SELECT valor_final FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$sesion'";
 		$resp = mysqli_query($linkbd, $sqlr);
 		$fechaBloqueo = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
