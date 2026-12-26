@@ -2,11 +2,11 @@
  * Planeación > Solicitud de proyecto: Crear y Ver
  * (docs/es/planeacion/solicitud-proyecto.md). Cada proyecto muestra los
  * recursos que tiene en el banco en el año de la solicitud; se piden los que
- * tengan un valor escrito. Los pasos funcionan como los de la obligación
- * (assets/js/Tesoreria/Pagos/obligaciones.js).
+ * tengan un valor escrito. Los pasos: assets/js/utils/pasos_formulario.js.
  */
 import { ElegirFecha } from "../../Components/elegir_fecha.js";
 import { ymd } from "../../utils/buscador.js";
+import { pasosFormulario } from "../../utils/pasos_formulario.js";
 import { enMiles, formatNumber, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { cicloComun } from "./ciclo_comun.js";
 
@@ -19,7 +19,6 @@ const PASOS = [
     { nombre: "Actividades", ayuda: "Agregue las actividades de cada indicador al que le pidió recursos." },
     { nombre: "Revisar y guardar", ayuda: "Revise los datos antes de guardar. Para corregir, haga clic en el paso." },
 ];
-const REVISAR = PASOS.length;
 /** El paso en que se corrige cada campo que rechaza el servidor. */
 const PASO_DEL_CAMPO = { fecha: 1, solicita: 1, objeto: 1, renglones: 2, acuerdo: 2, futuras: 2, actividades: 3 };
 
@@ -59,14 +58,9 @@ function porIndicador(recursos, pedidos, actividades) {
 
 Vue.createApp({
     components: { "elegir-fecha": ElegirFecha },
-    mixins: [cicloComun(urlBase)],
+    mixins: [cicloComun(urlBase), pasosFormulario(PASOS)],
     data() {
         return {
-            intPaso: 1,
-            /** Hasta dónde ha llegado: solo esos pasos se marcan como hechos. */
-            intPasoMaximo: 1,
-            /** Lo que falta se dice al intentar avanzar, no antes. */
-            isFaltaVisible: false,
             isFuturasAbierto: false,
 
             // La ventana de proyectos; los del año están en arrModal.
@@ -243,30 +237,20 @@ Vue.createApp({
             }
             return lista;
         },
-        pasos() {
+        resumenes() {
             const [recursos, actividades] = [this.renglones.length, this.actividades.length];
-            const resumenes = [
+            return [
                 this.arrProyectos.length > 1 ? `${this.arrProyectos.length} proyectos` : this.arrProyectos[0] ? `${this.arrProyectos[0].bpin} · ${this.arrProyectos[0].objeto}` : "Proyecto, área y objeto",
                 recursos ? `${recursos} · ${this.dinero(this.total)}` : "Cuánto y de qué fuente",
                 actividades ? `${actividades} ${actividades === 1 ? "actividad" : "actividades"}` : "Lo que se va a hacer",
                 "Resumen de la solicitud",
             ];
-            return PASOS.map((paso, indice) => ({
-                numero: indice + 1,
-                nombre: paso.nombre,
-                resumen: resumenes[indice],
-                hecho: indice + 1 < this.intPasoMaximo && this.faltantesDe(indice + 1).length === 0,
-            }));
         },
         strAyuda() {
-            if (this.intConsecutivo > 0 && this.intPaso === REVISAR) {
+            if (this.intConsecutivo > 0 && this.isUltimoPaso) {
                 return "Puede cambiarla mientras no tenga certificado: haga clic en el paso que quiere corregir.";
             }
-            return PASOS[this.intPaso - 1].ayuda;
-        },
-        strFaltaPaso() {
-            const faltantes = this.isFaltaVisible ? this.faltantesDe(this.intPaso) : [];
-            return faltantes.length ? "Falta: " + faltantes.map((requisito) => requisito.nombre).join(", ") : "";
+            return this.strAyudaPaso;
         },
         strErrorServidor() {
             return Object.values(this.errores).join(" ");
@@ -306,29 +290,9 @@ Vue.createApp({
     methods: {
         llave,
 
-        // ---------- Los pasos ----------
-
-        faltantesDe(paso) {
-            return this.requisitos.filter((requisito) => !requisito.listo && requisito.paso === paso);
-        },
-
-        /** Atrás siempre se puede; adelante, hasta el primer paso incompleto. */
-        irPaso(paso) {
-            if (paso > this.intPaso) {
-                this.agregarEscritas();
-            }
-            const incompleto = PASOS.findIndex((_, indice) => indice + 1 < paso && this.faltantesDe(indice + 1).length > 0) + 1;
-            const destino = paso > this.intPaso && incompleto > 0 ? incompleto : paso;
-            this.isFaltaVisible = destino < paso;
-            this.mostrarPaso(destino);
-        },
-
-        mostrarPaso(paso) {
-            if (paso !== this.intPaso) {
-                this.intPaso = paso;
-                this.intPasoMaximo = Math.max(this.intPasoMaximo, paso);
-                this.$nextTick(() => this.$refs.cuerpo?.scrollTo(0, 0));
-            }
+        /** Lo que se escribió y no se agregó no se pierde al avanzar. */
+        alAvanzar() {
+            this.arrProyectos.flatMap((proyecto) => this.conValor(proyecto)).forEach((indicador) => this.agregarActividad(indicador));
         },
 
         async nueva() {
@@ -375,10 +339,8 @@ Vue.createApp({
                 ),
             }));
             if (this.isEditable) {
-                this.intPaso = REVISAR;
-                this.intPasoMaximo = REVISAR;
+                this.abrirEnRevisar();
             }
-            this.isFaltaVisible = false;
             this.marcarGuardado();
         },
 
@@ -551,11 +513,6 @@ Vue.createApp({
             }
         },
 
-        /** Lo que se escribió y no se agregó no se pierde al avanzar. */
-        agregarEscritas() {
-            this.arrProyectos.flatMap((proyecto) => this.conValor(proyecto)).forEach((indicador) => this.agregarActividad(indicador));
-        },
-
         async quitarActividad(indicador, actividad) {
             if (await this.confirmarQuitar("¿Quitar la actividad?", actividad.descripcion)) {
                 indicador.actividades = indicador.actividades.filter((otra) => otra !== actividad);
@@ -569,8 +526,8 @@ Vue.createApp({
 
         /** Desde cualquier paso, primero lleva a lo que falta o a revisar. */
         save() {
-            if (this.intPaso !== REVISAR) {
-                this.irPaso(REVISAR);
+            if (!this.isUltimoPaso) {
+                this.irPaso(PASOS.length);
                 return;
             }
             if (!this.hayCambios) {
