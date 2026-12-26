@@ -64,6 +64,27 @@ final class TerceroRecordTest extends TestCase
         $this->assertSame($isTaxpayer, TerceroRecord::fromRow($this->row(['contribuyente' => $stored]))->fields['is_taxpayer']);
     }
 
+    public function test_the_summary_of_the_lookups_gives_blank_fields_as_null(): void
+    {
+        $summary = TerceroRecord::fromRow($this->row(['tipodoc' => 31, 'persona' => 1, 'razonsocial' => 'ACME SAS', 'telefono' => ' 555 ', 'regimen' => 0]))->summary();
+
+        $this->assertSame([
+            'identification_number' => '900', 'document_type' => '31', 'name' => 'ACME SAS', 'address' => 'CALLE 1', 'phone' => '555',
+            'mobile_phone' => null, 'email' => null, 'department_code' => '41', 'municipality_code' => '001', 'tax_regime' => null,
+            'is_taxpayer' => true, 'is_active' => true,
+        ], $summary);
+    }
+
+    /**
+     * The lookups compared `contribuyente` with "S" alone, so every third
+     * party saved by the screens ("1") read as not a taxpayer.
+     */
+    public function test_the_summary_counts_a_taxpayer_as_the_record_does(): void
+    {
+        $this->assertTrue(TerceroRecord::fromRow($this->row(['contribuyente' => '1']))->summary()['is_taxpayer']);
+        $this->assertFalse(TerceroRecord::fromRow($this->row(['contribuyente' => '0']))->summary()['is_taxpayer']);
+    }
+
     public function test_only_state_s_is_active(): void
     {
         $this->assertFalse(TerceroRecord::fromRow($this->row(['estado' => 'N']))->fields['is_active']);

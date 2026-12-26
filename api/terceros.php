@@ -12,25 +12,6 @@ header('Content-Type: application/json;charset=utf8');
 
 ams_require_inbound_token();
 
-function terceroToArray(array $row): array
-{
-    return [
-        'identification_number' => $row['cedulanit'],
-        'document_type' => $row['tipodoc'],
-        // The same name api/terceros-records.php gives.
-        'name' => TerceroRecord::fromRow((object) $row)->name,
-        'address' => $row['direccion'] ?: null,
-        'phone' => $row['telefono'] ?: null,
-        'mobile_phone' => $row['celular'] ?: null,
-        'email' => $row['email'] ?: null,
-        'department_code' => $row['depto'] ?: null,
-        'municipality_code' => $row['mnpio'] ?: null,
-        'tax_regime' => $row['regimen'] ?: null,
-        'is_taxpayer' => $row['contribuyente'] === 'S',
-        'is_active' => $row['estado'] === 'S',
-    ];
-}
-
 // An empty array (not null) when not found, since AMS's FinancieroApiClient
 // decodes the response body as an array.
 $tercero = [];
@@ -39,11 +20,7 @@ try {
     $linkbd = conectar_v7();
     $linkbd->set_charset('utf8');
 
-    $stmt = $linkbd->prepare(
-        'SELECT id_tercero, cedulanit, tipodoc, persona, nombre1, nombre2, apellido1, apellido2, razonsocial,
-                direccion, telefono, celular, email, depto, mnpio, regimen, contribuyente, estado
-         FROM terceros WHERE cedulanit = ? LIMIT 1'
-    );
+    $stmt = $linkbd->prepare('SELECT ' . implode(', ', TerceroRecord::COLUMNS) . ' FROM terceros WHERE cedulanit = ? LIMIT 1');
     $stmt->bind_param('s', $_GET['cedulanit']);
     $stmt->execute();
 
@@ -52,7 +29,7 @@ try {
     $linkbd->close();
 
     if ($row) {
-        $tercero = terceroToArray($row);
+        $tercero = TerceroRecord::fromRow((object) $row)->summary();
     }
 } catch (\Throwable) {
     // financiero database unavailable: report an empty result, matching AMS's own graceful-degradation contract.

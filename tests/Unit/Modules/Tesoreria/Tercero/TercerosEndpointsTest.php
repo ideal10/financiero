@@ -53,6 +53,24 @@ final class TercerosEndpointsTest extends TestCase
     }
 
     /**
+     * Both lookups give a third party as TerceroRecord::summary() does: a
+     * taxpayer saved by the screens ("1") is a taxpayer.
+     */
+    public function test_the_search_and_the_single_read_give_the_same_summary(): void
+    {
+        $this->serve();
+        $this->storedThirdParty(1, '900', ['tipodoc' => 31, 'persona' => 1, 'razonsocial' => 'ACME SAS', 'contribuyente' => '1']);
+
+        $expected = [
+            'identification_number' => '900', 'document_type' => '31', 'name' => 'ACME SAS', 'address' => 'CALLE 1', 'phone' => null,
+            'mobile_phone' => null, 'email' => null, 'department_code' => '41', 'municipality_code' => '001', 'tax_regime' => '2',
+            'is_taxpayer' => true, 'is_active' => true,
+        ];
+        $this->assertSame([200, $expected], $this->get('terceros', 'cedulanit=900'));
+        $this->assertSame([200, [$expected]], $this->get('terceros-search', 'q=900'));
+    }
+
+    /**
      * @return array{0: int, 1: array<string, mixed>}
      */
     private function get(string $endpoint, string $query, string $token = self::TOKEN): array
