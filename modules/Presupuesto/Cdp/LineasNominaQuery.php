@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Cdp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 
 /**
@@ -177,9 +178,8 @@ final readonly class LineasNominaQuery
     private function employeeNames(array $documents): array
     {
         $names = [];
-        foreach ($this->db->table('terceros')->whereIn('cedulanit', $documents)->get(['cedulanit', 'razonsocial', 'nombre1', 'nombre2', 'apellido1', 'apellido2']) as $row) {
-            $name = (string) $row->razonsocial !== '' ? (string) $row->razonsocial : "{$row->nombre1} {$row->nombre2} {$row->apellido1} {$row->apellido2}";
-            $names[(string) $row->cedulanit] ??= (string) preg_replace('/\s+/', ' ', trim($name));
+        foreach ($this->db->table('terceros')->whereIn('cedulanit', $documents)->get(['cedulanit', ...TerceroRecord::NAME_COLUMNS]) as $row) {
+            $names[(string) $row->cedulanit] ??= TerceroRecord::name($row);
         }
 
         return $names;

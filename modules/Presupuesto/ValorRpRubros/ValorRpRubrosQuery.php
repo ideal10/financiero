@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\ValorRpRubros;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
@@ -79,7 +80,7 @@ final readonly class ValorRpRubrosQuery
                 (string) $linea->vigencia,
                 (string) $rp->idcdp,
                 (string) $rp->fecha,
-                $rp->tercero.' - '.implode(' ', array_filter([$rp->nombre1, $rp->nombre2, $rp->apellido1, $rp->apellido2, $rp->razonsocial])),
+                $rp->tercero.' - '.TerceroRecord::name($rp),
                 trim((string) $rp->contrato),
                 trim((string) $rp->detalle),
                 round((float) $linea->valor - ($reversado[self::llave($linea)] ?? 0.0), 2) + 0.0,
@@ -117,7 +118,7 @@ final readonly class ValorRpRubrosQuery
     {
         $rps = [];
         $query = $this->enRango($this->db->table('ccpetrp as cab')->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero'), $filtros);
-        foreach ($query->get(['cab.vigencia', 'cab.consvigencia', 'cab.idcdp', 'cab.fecha', 'cab.tercero', 'cab.contrato', 'cab.detalle', 't.nombre1', 't.nombre2', 't.apellido1', 't.apellido2', 't.razonsocial']) as $rp) {
+        foreach ($query->get(['cab.vigencia', 'cab.consvigencia', 'cab.idcdp', 'cab.fecha', 'cab.tercero', 'cab.contrato', 'cab.detalle', 't.persona', 't.nombre1', 't.nombre2', 't.apellido1', 't.apellido2', 't.razonsocial']) as $rp) {
             $rps[$rp->vigencia.'|'.$rp->consvigencia] ??= $rp;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\DistribucionConpes;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -18,8 +19,6 @@ use Illuminate\Database\Query\Builder;
  */
 final class DistribucionConpesRepository
 {
-    private const string THIRD_PARTY_NAME = "COALESCE(NULLIF(t.razonsocial, ''), CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, '')), '')";
-
     public function __construct(private readonly Connection $db)
     {
     }
@@ -64,7 +63,7 @@ final class DistribucionConpesRepository
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'd.tercero')
             ->select('d.tipomov', 'd.codigo', 'd.tercero', 'd.cc', 'd.valor')
             ->selectRaw("COALESCE(i.nombre, '') AS nombre_ingreso, COALESCE(cc.nombre, '') AS nombre_cc")
-            ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre_tercero')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre_tercero')
             ->where('d.id_conpes', $number)->orderBy('d.id_det')->get()->all();
 
         $entries = $this->db->table('comprobante_det as d')

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\DistribucionConpes;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 
 /**
@@ -22,8 +23,6 @@ use Illuminate\Database\Connection;
  */
 final class DistribucionConpesCatalog
 {
-    private const string THIRD_PARTY_NAME = "COALESCE(NULLIF(t.razonsocial, ''), CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, '')), '')";
-
     public function __construct(private readonly Connection $db)
     {
     }
@@ -73,7 +72,7 @@ final class DistribucionConpesCatalog
      */
     public function thirdPartyName(string $document): ?string
     {
-        $row = $this->db->table('terceros as t')->selectRaw(self::THIRD_PARTY_NAME.' AS nombre')->where('t.cedulanit', $document)->first();
+        $row = $this->db->table('terceros as t')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')->where('t.cedulanit', $document)->first();
 
         return $row === null ? null : (string) $row->nombre;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\AuxiliarPresupuestal;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 
 /**
@@ -34,8 +35,8 @@ final class TercerosAuxiliar
     {
         $faltan = array_values(array_diff(array_unique(array_filter(array_map('trim', $documentos), fn (string $doc): bool => $doc !== '')), array_keys($this->porDocumento)));
         foreach (array_chunk($faltan, 500) as $lote) {
-            foreach ($this->db->table('terceros')->whereIn('cedulanit', $lote)->get(['cedulanit', 'razonsocial', 'nombre1', 'nombre2', 'apellido1', 'apellido2']) as $fila) {
-                $this->porDocumento[(string) $fila->cedulanit] ??= (string) $fila->cedulanit.'-'.self::nombre($fila);
+            foreach ($this->db->table('terceros')->whereIn('cedulanit', $lote)->get(['cedulanit', ...TerceroRecord::NAME_COLUMNS]) as $fila) {
+                $this->porDocumento[(string) $fila->cedulanit] ??= (string) $fila->cedulanit.'-'.TerceroRecord::name($fila);
             }
             foreach ($lote as $documento) {
                 $this->porDocumento[$documento] ??= $documento;
@@ -60,23 +61,10 @@ final class TercerosAuxiliar
             $fila = $this->db->table('terceros')
                 ->whereRaw("CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) = ?", [$nombre])
                 ->orWhere('razonsocial', $nombre)
-                ->first(['cedulanit', 'razonsocial', 'nombre1', 'nombre2', 'apellido1', 'apellido2']);
-            $this->porNombre[$nombre] = $fila === null ? trim($nombre) : (string) $fila->cedulanit.'-'.self::nombre($fila);
+                ->first(['cedulanit', ...TerceroRecord::NAME_COLUMNS]);
+            $this->porNombre[$nombre] = $fila === null ? trim($nombre) : (string) $fila->cedulanit.'-'.TerceroRecord::name($fila);
         }
 
         return $this->porNombre[$nombre];
-    }
-
-    /**
-     * La razón social o los nombres y apellidos, sin espacios repetidos (en la
-     * disponibilidad la legacy los dejaba).
-     */
-    private static function nombre(object $fila): string
-    {
-        $nombre = trim((string) ($fila->razonsocial ?? '')) !== ''
-            ? (string) $fila->razonsocial
-            : implode(' ', [(string) $fila->nombre1, (string) $fila->nombre2, (string) $fila->apellido1, (string) $fila->apellido2]);
-
-        return (string) preg_replace('/\s+/', ' ', trim($nombre));
     }
 }

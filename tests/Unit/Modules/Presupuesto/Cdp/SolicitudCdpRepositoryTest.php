@@ -243,7 +243,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
             'CREATE TABLE cuipo_sec_prog_gastos (codigo VARCHAR(10), concepto VARCHAR(100))',
             'CREATE TABLE planaccargos (codcargo INT, codpadre INT, nombrecargo VARCHAR(100), dependencia INT, estado VARCHAR(2))',
             'CREATE TABLE planestructura_terceros (codcargo VARCHAR(10), cedulanit VARCHAR(20), estado CHAR(1))',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)',
         ] as $sql) {
             $con->query($sql);
         }
