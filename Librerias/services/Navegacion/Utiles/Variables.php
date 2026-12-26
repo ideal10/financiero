@@ -3360,6 +3360,15 @@
 						"estado"=>1,
 						"ruta"=>"planeacion/reportes/seguimiento-pdt-fuentes/buscar",
 					],
+
+					[
+						"llave"=>"opciones.radiografia_proyecto",
+						"nombre"=>"Radiografía de proyectos",
+						"comando"=>"",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"planeacion/reportes/radiografia-proyecto/buscar",
+					],
 				],
 			]
 		],

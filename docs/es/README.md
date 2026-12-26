@@ -108,7 +108,8 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [acto-administrativo.md](planeacion/acto-administrativo.md),
 [modificacion-proyecto.md](planeacion/modificacion-proyecto.md),
 [pdf-proyectos.md](planeacion/pdf-proyectos.md) (inscripción, solicitud y certificado impresos),
-[poai.md](planeacion/poai.md).
+[poai.md](planeacion/poai.md),
+[radiografia-proyecto.md](planeacion/radiografia-proyecto.md).
 
 ### Tesorería
 
@@ -134,8 +135,8 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [liquidacion-otros-tributos.md](tesoreria/liquidacion-otros-tributos.md),
 [devolucion-comision.md](tesoreria/devolucion-comision.md),
 [consignaciones.md](tesoreria/consignaciones.md),
-[egreso-no-presupuestal.md](tesoreria/egreso-no-presupuestal.md),
 [cierre-caja.md](tesoreria/cierre-caja.md),
+[egreso-no-presupuestal.md](tesoreria/egreso-no-presupuestal.md),
 [legalizacion-comision.md](tesoreria/legalizacion-comision.md),
 [pago-recaudo-terceros.md](tesoreria/pago-recaudo-terceros.md),
 [traslados-bancos.md](tesoreria/traslados-bancos.md),
