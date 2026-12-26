@@ -63,4 +63,30 @@ final readonly class TerceroRecord
 
         return new self((int) $row->id_tercero, preg_replace('/\s+/', ' ', $names) ?? $names, $fields);
     }
+
+    /**
+     * What api/terceros.php and api/terceros-search.php give for a third
+     * party: its name and contact fields, blank (or "0") ones as null.
+     *
+     * @return array{identification_number: string, document_type: string, name: string, address: string|null, phone: string|null, mobile_phone: string|null, email: string|null, department_code: string|null, municipality_code: string|null, tax_regime: string|null, is_taxpayer: bool, is_active: bool}
+     */
+    public function summary(): array
+    {
+        $orNull = fn (string $field): ?string => (string) $this->fields[$field] ?: null;
+
+        return [
+            'identification_number' => $this->fields['identification_number'],
+            'document_type' => $this->fields['document_type'],
+            'name' => $this->name,
+            'address' => $orNull('address'),
+            'phone' => $orNull('phone'),
+            'mobile_phone' => $orNull('mobile_phone'),
+            'email' => $orNull('email'),
+            'department_code' => $orNull('department_code'),
+            'municipality_code' => $orNull('municipality_code'),
+            'tax_regime' => $orNull('tax_regime'),
+            'is_taxpayer' => $this->fields['is_taxpayer'],
+            'is_active' => $this->fields['is_active'],
+        ];
+    }
 }

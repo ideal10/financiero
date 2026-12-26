@@ -14,25 +14,6 @@ ams_require_inbound_token();
 
 const SEARCH_LIMIT = 20;
 
-function terceroToSearchResult(array $row): array
-{
-    return [
-        'identification_number' => $row['cedulanit'],
-        'document_type' => $row['tipodoc'],
-        // The same name api/terceros-records.php gives.
-        'name' => TerceroRecord::fromRow((object) $row)->name,
-        'address' => $row['direccion'] ?: null,
-        'phone' => $row['telefono'] ?: null,
-        'mobile_phone' => $row['celular'] ?: null,
-        'email' => $row['email'] ?: null,
-        'department_code' => $row['depto'] ?: null,
-        'municipality_code' => $row['mnpio'] ?: null,
-        'tax_regime' => $row['regimen'] ?: null,
-        'is_taxpayer' => $row['contribuyente'] === 'S',
-        'is_active' => $row['estado'] === 'S',
-    ];
-}
-
 $results = [];
 
 try {
@@ -42,8 +23,7 @@ try {
     $query = '%' . ($_GET['q'] ?? '') . '%';
 
     $stmt = $linkbd->prepare(
-        "SELECT id_tercero, cedulanit, tipodoc, persona, nombre1, nombre2, apellido1, apellido2, razonsocial,
-                direccion, telefono, celular, email, depto, mnpio, regimen, contribuyente, estado
+        'SELECT ' . implode(', ', TerceroRecord::COLUMNS) . "
          FROM terceros
          WHERE estado = 'S'
            AND CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ?
@@ -57,7 +37,7 @@ try {
 
     $linkbd->close();
 
-    $results = array_map(terceroToSearchResult(...), $rows);
+    $results = array_map(static fn (array $row): array => TerceroRecord::fromRow((object) $row)->summary(), $rows);
 } catch (\Throwable) {
     // financiero database unavailable: report an empty result set, matching AMS's own graceful-degradation contract.
 }
