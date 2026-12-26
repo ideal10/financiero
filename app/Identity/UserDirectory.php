@@ -28,6 +28,13 @@ interface UserDirectory
     public function byUsername(string $username): ?User;
 
     /**
+     * The one active user with this email (`correo`, compared ignoring
+     * case), null when none or several active users have it. Used once per
+     * person, to link an AMS subject on the first sign-in through AMS.
+     */
+    public function byEmail(string $email): ?User;
+
+    /**
      * The user linked to this AMS subject, null when none is.
      */
     public function bySub(string $sub): ?User;

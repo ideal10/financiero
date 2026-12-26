@@ -87,6 +87,21 @@ final class LegacyUserDirectoryDatabaseTest extends TestCase
         $this->assertNull((new LegacyUserDirectory($this->connection))->bySub('01JABCDEFGHJKMNPQRSTVWXYZ0'));
     }
 
+    public function test_an_email_finds_the_one_active_user_with_it(): void
+    {
+        $users = new LegacyUserDirectory($this->connection);
+
+        $this->assertSame(7, $users->byEmail('JPerez@Example.org ')?->localId);
+        $this->assertNull($users->byEmail(''));
+        $this->assertNull($users->byEmail('nadie@example.org'));
+
+        $this->connection->query("UPDATE usuarios SET correo = 'jperez@example.org' WHERE id_usu = 5");
+        $this->assertSame(7, $users->byEmail('jperez@example.org')?->localId, 'an inactive user with the same email does not count');
+
+        $this->connection->query("UPDATE usuarios SET correo = 'jperez@example.org' WHERE id_usu = 9");
+        $this->assertNull($users->byEmail('jperez@example.org'), 'two active users share it');
+    }
+
     public function test_a_shared_document_resolves_to_the_active_user_first(): void
     {
         $this->assertSame(9, (new LegacyUserDirectory($this->connection))->byDocument('52000')?->localId);

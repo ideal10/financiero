@@ -49,6 +49,22 @@ final class LegacyUserDirectory implements UserDirectory
         return $this->manyByUsernames([$username])[$username] ?? null;
     }
 
+    public function byEmail(string $email): ?User
+    {
+        $email = trim($email);
+        if ($email === '') {
+            return null;
+        }
+
+        $rows = Query::select(
+            $this->connection,
+            self::SELECT." WHERE u.correo = ? AND u.est_usu = '1' ".self::PREFERENCE,
+            [$email],
+        );
+
+        return count($rows) === 1 ? self::userFromRow($rows[0]) : null;
+    }
+
     /**
      * Always null: `usuarios` has no AMS subject.
      */
