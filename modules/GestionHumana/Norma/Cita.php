@@ -6,7 +6,7 @@ namespace Modules\GestionHumana\Norma;
 
 /**
  * Una norma de un concepto: su nombre, el artículo, la página oficial donde se
- * lee y qué dice. Con vigencia, solo rige ese año. El id es el de ideal-10.com.
+ * lee y qué dice. Con vigencia, solo rige ese año. El id es el de AMS.
  */
 final readonly class Cita
 {

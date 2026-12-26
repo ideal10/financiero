@@ -51,7 +51,7 @@ class InicioController extends Controller
             $connection = \App\Database::connection();
             $feed = new \App\Home\HomeFeedRepository($connection);
             $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), date('Y-m-d'));
-            /* The general publications (ideal-10.com) and the entity's own;
+            /* The general publications (AMS) and the entity's own;
                the urgent ones are announced right after logging in, once
                per session, until the user acknowledges them. */
             $data['publications'] = \App\Home\Publications\HomePublications::forCurrentTenant()->active($_SESSION, date('Y-m-d'), time());

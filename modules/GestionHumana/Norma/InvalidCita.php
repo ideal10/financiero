@@ -7,7 +7,7 @@ namespace Modules\GestionHumana\Norma;
 use RuntimeException;
 
 /**
- * Por qué no se usa una norma que llegó de ideal-10.com.
+ * Por qué no se usa una norma que llegó de AMS.
  */
 final class InvalidCita extends RuntimeException
 {

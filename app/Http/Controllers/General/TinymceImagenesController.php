@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 
 /**
  * RETIRED: uploaded the images of the old help editor (Ayuda), whose
- * articles are now written in ideal-10.com's panel (Financiero › Ayuda)
+ * articles are now written in AMS's Admin (Financiero › Ayuda)
  * and read through App\Help\HelpCenter. Nothing calls it anymore; the
  * images it already uploaded are kept.
  */

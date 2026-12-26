@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Help;
 
 use App\Help\HelpCenter;
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\Client;
+use AMS\Content;
+use AMS\ContentUnavailable;
 use App\Help\HelpPage;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
@@ -17,6 +18,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Tests\Unit\ConfiguresAmsBridge;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';
 
@@ -26,6 +28,8 @@ require_once __DIR__ . '/../../../vendor/autoload.php';
  */
 final class HelpPageTest extends TestCase
 {
+    use ConfiguresAmsBridge;
+
     private const string APP_URL = 'https://castillo.ideal-10.com/financiero';
 
     /** @var list<array{request: RequestInterface}> */
@@ -37,7 +41,7 @@ final class HelpPageTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->sent));
 
-        return new HelpPage(new HelpCenter(new Ideal10Api(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com', 'secreto')), self::APP_URL . '/');
+        return new HelpPage(new HelpCenter(new Content(new Client(new GuzzleClient(['handler' => $stack])))), self::APP_URL . '/');
     }
 
     private static function json(array $body, int $status = 200): Response
@@ -92,7 +96,7 @@ final class HelpPageTest extends TestCase
             self::modules(),
         ])->build([5, 11], 'bodegas', null, 7);
 
-        $this->assertSame('/api/financiero/help/articles/bodegas', $this->path(0));
+        $this->assertSame('/office/api/financiero/content/help/articles/bodegas', $this->path(0));
         $this->assertSame([
             'title' => 'Bodegas',
             'module' => 'Almacén',
@@ -143,7 +147,7 @@ final class HelpPageTest extends TestCase
             self::modules(),
         ])->build([11], 'bodegas', '  traslado ', 7);
 
-        $this->assertSame('/api/financiero/help/search', $this->path(0));
+        $this->assertSame('/office/api/financiero/content/help/search', $this->path(0));
         $this->assertNull($page['article']);
         $this->assertNull($page['module']);
         $this->assertSame(['term' => 'traslado', 'results' => [[
@@ -162,13 +166,13 @@ final class HelpPageTest extends TestCase
 
         $this->assertSame(['term' => 'a', 'results' => []], $page['search']);
         $this->assertSame(HelpPage::TERM_TOO_SHORT, $page['notice']);
-        $this->assertSame('/api/financiero/help/modules', $this->path(0));
+        $this->assertSame('/office/api/financiero/content/help/modules', $this->path(0));
         $this->assertCount(1, $this->sent);
     }
 
-    public function test_an_unreachable_site_makes_the_page_unavailable(): void
+    public function test_an_unreachable_ams_makes_the_page_unavailable(): void
     {
-        $this->expectException(Ideal10ApiUnavailable::class);
+        $this->expectException(ContentUnavailable::class);
 
         $this->page([new ConnectException('timeout', new Request('GET', '/'))])->build([5], '', null);
     }

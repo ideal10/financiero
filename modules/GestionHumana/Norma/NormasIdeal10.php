@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Norma;
 
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\Content;
+use AMS\ContentUnavailable;
 
 /**
- * Las normas de nómina, que escribe Ideal 10 en el panel de ideal-10.com, leídas
- * de la API de ese sitio como la Ayuda. Solo entrega las activas. Lo que debe
+ * Las normas de nómina, que escribe Ideal 10 en el Admin de AMS, leídas por el
+ * puente de AMS como la Ayuda. Solo entrega las activas. Lo que debe
  * devolver está en docs/es/gestion-humana/normas.md.
  */
 final readonly class NormasIdeal10
 {
     private const string RUTA = 'normas-nomina';
 
-    public function __construct(private Ideal10Api $api)
+    public function __construct(private Content $content = new Content())
     {
     }
 
@@ -25,11 +25,11 @@ final readonly class NormasIdeal10
      *
      * @return list<Cita> nunca vacía: sin ninguna, la copia de la entidad no se toca
      *
-     * @throws Ideal10ApiUnavailable
+     * @throws ContentUnavailable
      */
     public function todas(): array
     {
-        $datos = $this->api->get(self::RUTA)['data'] ?? [];
+        $datos = $this->content->get(self::RUTA)['data'] ?? [];
 
         $citas = [];
         foreach (array_filter(is_array($datos) ? $datos : [], is_array(...)) as $dato) {
@@ -37,11 +37,11 @@ final readonly class NormasIdeal10
                 $cita = Cita::fromApi($dato);
                 $citas[$cita->id] = $cita;
             } catch (InvalidCita $error) {
-                error_log('Norma de nómina de ideal-10.com sin usar ('.json_encode($dato['id'] ?? null).'): '.$error->getMessage());
+                error_log('Norma de nómina de AMS sin usar ('.json_encode($dato['id'] ?? null).'): '.$error->getMessage());
             }
         }
         if ($citas === []) {
-            throw new Ideal10ApiUnavailable('ideal-10.com returned no usable payroll norms.');
+            throw new ContentUnavailable('AMS returned no usable payroll norms.');
         }
 
         return array_values($citas);

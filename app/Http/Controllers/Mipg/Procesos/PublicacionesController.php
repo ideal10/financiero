@@ -14,7 +14,7 @@ use App\Home\Publications\PublicationNotFound;
  * Herramientas MIPG › Procesos › Publicaciones
  * (/mipg/procesos/publicaciones/{buscar,crear,ver}): the entity's own
  * publications for the home page, written with the same Markdown editor
- * as ideal-10.com's panel. The work is done by
+ * as AMS's Admin. The work is done by
  * App\Home\Publications\EntityPublicationManager; this reads the request
  * and answers.
  */

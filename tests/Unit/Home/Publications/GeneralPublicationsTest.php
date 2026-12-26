@@ -7,8 +7,9 @@ namespace Tests\Unit\Home\Publications;
 use App\Home\Publications\GeneralPublications;
 use App\Home\Publications\Importance;
 use App\Home\Publications\PublicationSource;
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\Client;
+use AMS\Content;
+use AMS\ContentUnavailable;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -16,10 +17,13 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Tests\Unit\ConfiguresAmsBridge;
 
-/** The general publications come from ideal-10.com's API, with no module filter. */
+/** The general publications come from AMS through the bridge, with no module filter. */
 final class GeneralPublicationsTest extends TestCase
 {
+    use ConfiguresAmsBridge;
+
     /** @var list<array{request: RequestInterface}> */
     private array $sent = [];
 
@@ -29,7 +33,7 @@ final class GeneralPublicationsTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->sent));
 
-        return new GeneralPublications(new Ideal10Api(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com/', 'secreto'));
+        return new GeneralPublications(new Content(new Client(new GuzzleClient(['handler' => $stack]))));
     }
 
     private static function json(array $body, int $status = 200): Response
@@ -47,8 +51,8 @@ final class GeneralPublicationsTest extends TestCase
 
         $publications = $general->all();
 
-        $this->assertSame('https://ideal-10.com/api/financiero/publications', (string) $this->sent[0]['request']->getUri());
-        $this->assertSame('Bearer secreto', $this->sent[0]['request']->getHeaderLine('Authorization'));
+        $this->assertSame('http://castillo.ams.test/office/api/financiero/content/publications', (string) $this->sent[0]['request']->getUri());
+        $this->assertSame('Bearer secret', $this->sent[0]['request']->getHeaderLine('Authorization'));
         $this->assertCount(2, $publications);
         $this->assertSame(PublicationSource::General, $publications[0]->source);
         $this->assertSame(Importance::Urgent, $publications[0]->importance);
@@ -67,9 +71,9 @@ final class GeneralPublicationsTest extends TestCase
         ]);
 
         $this->assertSame('Cierre', $general->find(4)?->title);
-        $this->assertSame('https://ideal-10.com/api/financiero/publications/4', (string) $this->sent[0]['request']->getUri());
+        $this->assertSame('http://castillo.ams.test/office/api/financiero/content/publications/4', (string) $this->sent[0]['request']->getUri());
         $this->assertNull($general->find(9));
-        $this->expectException(Ideal10ApiUnavailable::class);
+        $this->expectException(ContentUnavailable::class);
         $general->find(5);
     }
 }

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Home\Publications;
 
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\Content;
+use AMS\ContentUnavailable;
 
 /**
  * The general publications every entity sees on its home page, written by
- * Ideal 10 in ideal-10.com's panel (Financiero › Publicaciones) and read
- * from that site's API. Only the active ones are served.
+ * Ideal 10 in AMS's Admin (Financiero › Publicaciones) and read through the
+ * AMS bridge. Only the active ones are served.
  */
 final readonly class GeneralPublications
 {
-    public function __construct(private Ideal10Api $api)
+    public function __construct(private Content $content = new Content())
     {
     }
 
@@ -23,11 +23,11 @@ final readonly class GeneralPublications
      *
      * @return list<Publication>
      *
-     * @throws Ideal10ApiUnavailable
+     * @throws ContentUnavailable
      */
     public function all(): array
     {
-        $items = $this->api->get('publications')['data'] ?? [];
+        $items = $this->content->get('publications')['data'] ?? [];
 
         return array_map(
             static fn (array $item): Publication => Publication::fromApi($item),
@@ -38,11 +38,11 @@ final readonly class GeneralPublications
     /**
      * An active one, or null when there is none with that id.
      *
-     * @throws Ideal10ApiUnavailable
+     * @throws ContentUnavailable
      */
     public function find(int $id): ?Publication
     {
-        $item = $this->api->get('publications/' . $id, allowNotFound: true)['data'] ?? null;
+        $item = $this->content->get('publications/' . $id, allowNotFound: true)['data'] ?? null;
 
         return is_array($item) ? Publication::fromApi($item) : null;
     }

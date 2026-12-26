@@ -287,7 +287,7 @@ diciembre de 2026, con los nombres en español del [glosario](nombres-e-idioma.m
 - orden: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad,
   Tesoreria; Contabilidad se movió entera y no por lotes, porque el verificador
   la cubrió en un solo paso;
-- `Audit`, `Home`, `Help`, `Users`, `Navigation`, `Ideal10` y las carpetas técnicas
+- `Audit`, `Home`, `Help`, `Users`, `Navigation` y las carpetas técnicas
   se quedan en `app/` como núcleo, en inglés;
 - los commits, ADR y revisiones anteriores usan los nombres en inglés;
   `app/Console/Rename/Glossary.php` relaciona cada clase vieja con la nueva.

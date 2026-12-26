@@ -10,7 +10,7 @@ namespace App\Home\Publications;
  */
 enum PublicationSource: string
 {
-    /** Written by Ideal 10 in ideal-10.com's panel, seen by every entity. */
+    /** Written by Ideal 10 in AMS's Admin, seen by every entity. */
     case General = 'general';
 
     /** Written by the entity itself, seen only by its own users. */

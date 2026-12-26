@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Help;
 
 use App\Help\HelpCenter;
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\Client;
+use AMS\Content;
+use AMS\ContentUnavailable;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
@@ -16,15 +17,18 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Tests\Unit\ConfiguresAmsBridge;
 
 require_once __DIR__ . '/../../../vendor/autoload.php';
 
 /**
- * The help articles come from ideal-10.com's API, limited to the user's
- * modules and authenticated with the installation's token.
+ * The help articles come from AMS through the bridge, limited to the
+ * user's modules and authenticated with the entity's token.
  */
 final class HelpCenterTest extends TestCase
 {
+    use ConfiguresAmsBridge;
+
     /** @var list<array{request: RequestInterface}> */
     private array $sent = [];
 
@@ -34,7 +38,7 @@ final class HelpCenterTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->sent));
 
-        return new HelpCenter(new Ideal10Api(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com/', 'secreto'));
+        return new HelpCenter(new Content(new Client(new GuzzleClient(['handler' => $stack]))));
     }
 
     private static function json(array $body, int $status = 200): Response
@@ -60,8 +64,8 @@ final class HelpCenterTest extends TestCase
 
         $this->assertSame([['id' => 3, 'name' => 'Almacén', 'financieroModuleId' => 5, 'articles' => [['title' => 'Bodegas', 'slug' => 'bodegas']]]], $modules);
         $request = $this->sent[0]['request'];
-        $this->assertSame('https://ideal-10.com/api/financiero/help/modules', (string) $request->getUri()->withQuery(''));
-        $this->assertSame('Bearer secreto', $request->getHeaderLine('Authorization'));
+        $this->assertSame('http://castillo.ams.test/office/api/financiero/content/help/modules', (string) $request->getUri()->withQuery(''));
+        $this->assertSame('Bearer secret', $request->getHeaderLine('Authorization'));
         $this->assertSame('application/json', $request->getHeaderLine('Accept'));
         $this->assertSame(['financiero_modules' => '5,13'], $this->query(0));
     }
@@ -106,7 +110,7 @@ final class HelpCenterTest extends TestCase
             'module' => 'Presupuesto CCPET',
             'html' => '<p>Paso 1</p>',
         ], $article);
-        $this->assertSame('/api/financiero/help/articles/modificaciones-al-presupuesto-%28actos-administrativos%29', $this->sent[0]['request']->getUri()->getPath());
+        $this->assertSame('/office/api/financiero/content/help/articles/modificaciones-al-presupuesto-%28actos-administrativos%29', $this->sent[0]['request']->getUri()->getPath());
     }
 
     public function test_an_article_the_user_cannot_see_is_null(): void
@@ -132,29 +136,29 @@ final class HelpCenterTest extends TestCase
         $this->assertSame(['q' => 'recibo', 'financiero_modules' => '4'], $this->query(0));
     }
 
-    public function test_errors_and_unreachable_site_make_it_unavailable(): void
+    public function test_errors_and_unreachable_ams_make_it_unavailable(): void
     {
         $help = $this->helpCenter([
             self::json(['message' => 'Unauthenticated.'], 401),
-            new ConnectException('Connection refused', new Request('GET', 'https://ideal-10.com/api/financiero/help/modules')),
+            new ConnectException('Connection refused', new Request('GET', 'http://castillo.ams.test/office/api/financiero/content/help/modules')),
             new Response(200, [], 'not json'),
         ]);
 
         foreach (range(1, 3) as $attempt) {
             try {
                 $help->modules([1]);
-                $this->fail('Expected Ideal10ApiUnavailable on attempt ' . $attempt);
-            } catch (Ideal10ApiUnavailable $e) {
+                $this->fail('Expected ContentUnavailable on attempt ' . $attempt);
+            } catch (ContentUnavailable $e) {
                 $this->assertStringContainsString('modules', $e->getMessage());
             }
         }
     }
 
-    public function test_a_missing_article_still_fails_when_the_site_is_down(): void
+    public function test_a_missing_article_still_fails_when_ams_is_down(): void
     {
         $help = $this->helpCenter([self::json(['message' => 'Server Error'], 500)]);
 
-        $this->expectException(Ideal10ApiUnavailable::class);
+        $this->expectException(ContentUnavailable::class);
         $help->article('x', [1]);
     }
 }

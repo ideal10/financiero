@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Visual editor (Tiptap) that reads and writes Markdown, the same one
- * ideal-10.com's panel uses: whoever writes sees the formatting (headings,
+ * AMS's Admin uses: whoever writes sees the formatting (headings,
  * bold, lists, links, images) instead of Markdown marks, but v-model is the
  * Markdown that gets saved and rendered on the server
  * (App\Home\Publications\MarkdownRenderer). It only offers what Markdown can

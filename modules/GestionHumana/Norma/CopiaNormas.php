@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Norma;
 
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\ContentUnavailable;
 use Closure;
 use Illuminate\Database\Connection;
 
 /**
- * Mantiene hum_normas igual a las normas de ideal-10.com, para que el botón
- * Norma siga funcionando cuando ese sitio no responde: entonces queda la última
+ * Mantiene hum_normas igual a las normas de AMS, para que el botón
+ * Norma siga funcionando cuando AMS no responde: entonces queda la última
  * copia. Cada sesión pregunta como mucho cada cinco minutos; si falló, al minuto,
- * para que un sitio caído no demore cada pantalla.
+ * para que un AMS caído no demore cada pantalla.
  */
 final readonly class CopiaNormas
 {
@@ -24,7 +23,7 @@ final readonly class CopiaNormas
     public const int SEGUNDOS_TRAS_FALLA = 60;
 
     /**
-     * @param  Closure(): list<Cita>  $leer  las trae de ideal-10.com
+     * @param  Closure(): list<Cita>  $leer  las trae de AMS
      */
     public function __construct(private Connection $db, private Closure $leer)
     {
@@ -32,13 +31,13 @@ final readonly class CopiaNormas
 
     public static function fromEnv(Connection $db): self
     {
-        return new self($db, static fn (): array => (new NormasIdeal10(Ideal10Api::fromEnv()))->todas());
+        return new self($db, static fn (): array => (new NormasIdeal10())->todas());
     }
 
     /**
      * @param  array<string, mixed>  $sesion  `$_SESSION`
      * @param  int  $ahora  hora Unix
-     * @return bool false si no se pudo consultar ideal-10.com y queda la última copia
+     * @return bool false si no se pudo consultar AMS y queda la última copia
      */
     public function actualizar(array &$sesion, int $ahora): bool
     {
@@ -50,7 +49,7 @@ final readonly class CopiaNormas
         try {
             $this->reemplazar(($this->leer)());
             $alDia = true;
-        } catch (Ideal10ApiUnavailable $error) {
+        } catch (ContentUnavailable $error) {
             error_log('Normas de nómina sin actualizar: '.$error->getMessage());
             $alDia = false;
         }

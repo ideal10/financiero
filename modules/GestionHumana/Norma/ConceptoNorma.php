@@ -7,7 +7,7 @@ namespace Modules\GestionHumana\Norma;
 /**
  * Los parámetros y cálculos de nómina que tienen norma, con su porqué. La lista
  * está en el código porque cada uno va unido a un campo; sus normas las escribe
- * Ideal 10 en ideal-10.com (NormasIdeal10), que usa los valores de este enum.
+ * Ideal 10 en AMS (NormasIdeal10), que usa los valores de este enum.
  */
 enum ConceptoNorma: string
 {

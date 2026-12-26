@@ -72,7 +72,7 @@ salieron en diciembre de 2026 (vea
 | — | `Planeacion` | Reabierto en diciembre de 2026 con los parámetros: `Planeacion\PeriodosGobierno`, `Planeacion\PlanDesarrollo` y `Planeacion\LineasEstrategicas` |
 | `Home` | sigue en `App\Home` | Núcleo, en inglés: página de inicio y publicaciones |
 | `Users` | `App\Identity` | Núcleo, en inglés: usuarios del personal, leídos con `Identity::users()` |
-| `Help` | sigue en `App\Help` | Núcleo, en inglés: lee Ayuda de ideal-10.com |
+| `Help` | sigue en `App\Help` | Núcleo, en inglés: lee Ayuda de AMS |
 | `Audit` | sigue en `App\Audit` | Núcleo, en inglés |
 | `Navigation` | sigue en `App\Navigation` | Núcleo, en inglés: menú y permisos |
 

@@ -5,12 +5,12 @@ namespace App\Http\Controllers\General;
 use App\Http\Controllers\Controller;
 use App\Home\Publications\HomePublications;
 use App\Home\Publications\PublicationSource;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\ContentUnavailable;
 
 /**
  * Publicaciones (/principal/publicaciones and
  * /principal/publicaciones/{general|entidad}/{id}): every active
- * publication, the general ones from ideal-10.com and the entity's own,
+ * publication, the general ones from AMS and the entity's own,
  * and the reader page of one. The view renders them without Vue.
  */
 class PublicacionesController extends Controller
@@ -43,7 +43,7 @@ class PublicacionesController extends Controller
             try {
                 $data['publication'] = $source === null || $id === 0 ? null : $publications->find($source, $id, date('Y-m-d'));
                 $data['notice'] = $data['publication'] === null ? "La publicación no existe o ya no está vigente." : null;
-            } catch (Ideal10ApiUnavailable $e) {
+            } catch (ContentUnavailable $e) {
                 error_log($e->getMessage());
                 $data['notice'] = "Las publicaciones generales no están disponibles en este momento. Intente de nuevo más tarde.";
             }

@@ -8,7 +8,7 @@ use App\Home\Publications\GeneralPublicationCache;
 use App\Home\Publications\Importance;
 use App\Home\Publications\Publication;
 use App\Home\Publications\PublicationSource;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\ContentUnavailable;
 use PHPUnit\Framework\TestCase;
 
 final class GeneralPublicationCacheTest extends TestCase
@@ -34,14 +34,14 @@ final class GeneralPublicationCacheTest extends TestCase
         $this->assertSame(2, $calls);
     }
 
-    public function test_an_unreachable_site_gives_none_and_is_retried_after_a_minute(): void
+    public function test_an_unreachable_ams_gives_none_and_is_retried_after_a_minute(): void
     {
         $session = [];
         $calls = 0;
         $load = function () use (&$calls): array {
             $calls++;
 
-            throw new Ideal10ApiUnavailable('down');
+            throw new ContentUnavailable('down');
         };
 
         $previous = ini_set('error_log', '/dev/null');

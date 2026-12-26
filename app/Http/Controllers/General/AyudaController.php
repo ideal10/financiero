@@ -5,12 +5,12 @@ namespace App\Http\Controllers\General;
 use App\Http\Controllers\Controller;
 use App\Help\HelpCenter;
 use App\Help\HelpPage;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\ContentUnavailable;
 
 /**
  * Ayuda (/principal/ayuda, /principal/ayuda/{slug}, ?modulo=, ?buscar=): the help
- * articles written and published in ideal-10.com's panel (Financiero ›
- * Ayuda), read from that site's API through App\Help\HelpCenter. Each user only gets the help
+ * articles written and published in AMS's Admin (Financiero › Ayuda),
+ * read through the AMS bridge by App\Help\HelpCenter. Each user only gets the help
  * of the modules they can open, plus the general help. App\Help\HelpPage
  * decides what the page shows; the view renders it without Vue.
  */
@@ -35,8 +35,8 @@ class AyudaController extends Controller
         $helpModuleId = isset($_GET['modulo']) && ctype_digit((string) $_GET['modulo']) ? (int) $_GET['modulo'] : null;
 
         try {
-            $page = (new HelpPage(HelpCenter::fromEnv(), URL))->build($this->moduleIds(), $slug, $term, $helpModuleId);
-        } catch (Ideal10ApiUnavailable $e) {
+            $page = (new HelpPage(new HelpCenter(), URL))->build($this->moduleIds(), $slug, $term, $helpModuleId);
+        } catch (ContentUnavailable $e) {
             error_log($e->getMessage());
             $page = null;
         }
@@ -68,9 +68,9 @@ class AyudaController extends Controller
         $moduleId = isset($_GET['modulo']) && ctype_digit((string) $_GET['modulo']) ? (int) $_GET['modulo'] : null;
 
         try {
-            $help = (new HelpPage(HelpCenter::fromEnv(), URL))->quickHelp($this->moduleIds(), $moduleId);
+            $help = (new HelpPage(new HelpCenter(), URL))->quickHelp($this->moduleIds(), $moduleId);
             echo json_encode(["status" => true] + $help, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        } catch (Ideal10ApiUnavailable $e) {
+        } catch (ContentUnavailable $e) {
             error_log($e->getMessage());
             echo json_encode(["status" => false, "message" => HelpPage::UNAVAILABLE, "url" => URL."/principal/ayuda"], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }

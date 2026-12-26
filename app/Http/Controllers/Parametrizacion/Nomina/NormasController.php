@@ -11,7 +11,7 @@ use Modules\GestionHumana\Norma\NormaRepository;
 
 /**
  * Parametrización > Nómina > Normas de nómina: buscar y ver las normas del botón
- * Norma. Solo se consultan: las administra Ideal 10 en ideal-10.com. La lógica
+ * Norma. Solo se consultan: las administra Ideal 10 en AMS. La lógica
  * está en Modules\GestionHumana\Norma (ver docs/es/gestion-humana/normas.md).
  */
 class NormasController extends PantallaNominaController

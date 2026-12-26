@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\GestionHumana\Norma;
 
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\ContentUnavailable;
 use Modules\GestionHumana\Norma\Cita;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\CopiaNormas;
@@ -17,7 +17,7 @@ final class CopiaNormasTest extends TestCase
 
     private int $consultas = 0;
 
-    /** @var list<Cita>|null  null: el sitio no responde */
+    /** @var list<Cita>|null  null: AMS no responde */
     private ?array $publicadas = null;
 
     public function test_la_copia_queda_igual_a_lo_publicado(): void
@@ -72,7 +72,7 @@ final class CopiaNormasTest extends TestCase
         return new CopiaNormas($this->throwawayConnection(), function (): array {
             $this->consultas++;
 
-            return $this->publicadas ?? throw new Ideal10ApiUnavailable('caído');
+            return $this->publicadas ?? throw new ContentUnavailable('caído');
         });
     }
 

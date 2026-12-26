@@ -278,7 +278,7 @@ Constraints that shape the rollout:
 - order: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad,
   Tesoreria; Contabilidad moved whole rather than in batches, since the
   verifier covered it in one step;
-- `Audit`, `Home`, `Help`, `Users`, `Navigation`, `Ideal10` and the technical
+- `Audit`, `Home`, `Help`, `Users`, `Navigation` and the technical
   folders stay in `app/` as the kernel, in English;
 - older commits, ADRs and reviews use the English names;
   `app/Console/Rename/Glossary.php` maps each old class to its new one.

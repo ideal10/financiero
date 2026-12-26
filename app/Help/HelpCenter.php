@@ -4,32 +4,25 @@ declare(strict_types=1);
 
 namespace App\Help;
 
-use App\Ideal10\Ideal10Api;
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\Content;
 
 /**
  * Reads the help articles financiero's users see in Ayuda
- * (/principal/ayuda) from ideal-10.com's API, where they are written and
- * published (Financiero › Ayuda in that site's panel).
+ * (/principal/ayuda) from AMS, where Ideal 10 writes and publishes them
+ * (Financiero › Ayuda in its Admin).
  *
- * Every call passes the financiero modules the user can open, so the API
+ * Every call passes the financiero modules the user can open, so AMS
  * only answers with the help of those modules plus the general help.
- * Every read throws Ideal10ApiUnavailable when the API can't be read.
+ * Every read throws \AMS\ContentUnavailable when AMS can't be read.
  */
 final class HelpCenter
 {
-    public function __construct(private readonly Ideal10Api $api)
+    public function __construct(private readonly Content $content = new Content())
     {
-    }
-
-    /** @throws Ideal10ApiUnavailable when the API is not configured */
-    public static function fromEnv(): self
-    {
-        return new self(Ideal10Api::fromEnv());
     }
 
     /**
-     * The modules with their published articles, in the site's order.
+     * The modules with their published articles, in the Admin's order.
      *
      * @param  list<int>  $moduleIds  financiero modules the user can open
      * `financieroModuleId` is the financiero module (`modulos.id_modulo`) the
@@ -111,6 +104,6 @@ final class HelpCenter
     {
         $query['financiero_modules'] = implode(',', array_map('intval', $moduleIds));
 
-        return $this->api->get('help/' . $path, $query, $allowNotFound);
+        return $this->content->get('help/' . $path, $query, $allowNotFound);
     }
 }

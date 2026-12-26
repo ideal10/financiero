@@ -59,7 +59,7 @@ final readonly class HelpPage
      * @param  int|null  $helpModuleId  the help module asked for, null for none
      * @return Page
      *
-     * @throws \App\Ideal10\Ideal10ApiUnavailable when ideal-10.com's API can't be read
+     * @throws \AMS\ContentUnavailable when AMS can't be read
      */
     public function build(array $moduleIds, string $slug, ?string $term, ?int $helpModuleId = null): array
     {
@@ -119,7 +119,7 @@ final readonly class HelpPage
      * @param  int|null  $financieroModuleId  the module of the page, null outside one
      * @return array{title: string, articles: list<array{title: string, url: string}>, url: string}
      *
-     * @throws \App\Ideal10\Ideal10ApiUnavailable when ideal-10.com's API can't be read
+     * @throws \AMS\ContentUnavailable when AMS can't be read
      */
     public function quickHelp(array $moduleIds, ?int $financieroModuleId): array
     {

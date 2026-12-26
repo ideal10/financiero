@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * The publications the home page and its reader pages show: the general
- * ones (ideal-10.com) together with the entity's own, newest first.
+ * ones (AMS) together with the entity's own, newest first.
  */
 final readonly class PublicationFeed
 {

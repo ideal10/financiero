@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Home\Publications;
 
 use App\Database;
-use App\Ideal10\Ideal10Api;
 use App\Storage;
 
 /**
  * Wires the publications for the pages that show them (the home page and
  * /principal/publicaciones) against the current tenant: its database and
- * uploads, and ideal-10.com's API for the general ones.
+ * uploads, and AMS for the general ones.
  */
 final readonly class HomePublications
 {
@@ -39,7 +38,7 @@ final readonly class HomePublications
     {
         $general = GeneralPublicationCache::publications(
             $session,
-            static fn (): array => (new GeneralPublications(Ideal10Api::fromEnv()))->all(),
+            static fn (): array => (new GeneralPublications())->all(),
             $now
         );
 
@@ -48,14 +47,14 @@ final readonly class HomePublications
 
     /**
      * One active publication for its reader page, or null. A general one is
-     * read fresh from the API.
+     * read fresh from AMS.
      *
-     * @throws \App\Ideal10\Ideal10ApiUnavailable when a general one can't be read
+     * @throws \AMS\ContentUnavailable when a general one can't be read
      */
     public function find(PublicationSource $source, int $id, string $today): ?Publication
     {
         return match ($source) {
-            PublicationSource::General => (new GeneralPublications(Ideal10Api::fromEnv()))->find($id),
+            PublicationSource::General => (new GeneralPublications())->find($id),
             PublicationSource::Entity => $this->feed->entityPublication($id, $today),
         };
     }

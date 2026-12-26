@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Home\Publications;
 
-use App\Ideal10\Ideal10ApiUnavailable;
+use AMS\ContentUnavailable;
 use Closure;
 
 /**
  * The general publications kept in the session for a few minutes, so the
- * home page doesn't call ideal-10.com on every visit. When the API can't be
+ * home page doesn't call AMS on every visit. When it can't be
  * read the home page goes on without them, and the failure is remembered
- * for a minute so a site that is down doesn't slow every visit.
+ * for a minute so an AMS that is down doesn't slow every visit.
  */
 final class GeneralPublicationCache
 {
@@ -23,7 +23,7 @@ final class GeneralPublicationCache
 
     /**
      * @param  array<string, mixed>  $session  `$_SESSION`
-     * @param  Closure(): list<Publication>  $load  reads them from the API
+     * @param  Closure(): list<Publication>  $load  reads them from AMS
      * @param  int  $now  Unix time
      * @return list<Publication>
      */
@@ -42,7 +42,7 @@ final class GeneralPublicationCache
             ];
 
             return $publications;
-        } catch (Ideal10ApiUnavailable $e) {
+        } catch (ContentUnavailable $e) {
             error_log('General publications unavailable: ' . $e->getMessage());
             $session[self::SESSION_KEY] = ['expires' => $now + self::FAILURE_TTL_SECONDS, 'items' => []];
 

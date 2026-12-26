@@ -5,7 +5,7 @@ Parametrización > Nómina > Normas de nómina: las normas que muestra el botón
 [Variables de pago](variables-pago.md), [Parafiscales](parafiscales.md),
 [Variables de descuentos](variables-descuentos.md),
 [Parámetros de nómina](parametros-nomina.md) y las pantallas de nómina que calculan.
-Las escribe Ideal 10 en el panel de ideal-10.com, para todas las entidades; aquí
+Las escribe Ideal 10 en el Admin de AMS, para todas las entidades; aquí
 **solo se consultan**, como los artículos de la Ayuda.
 
 | Pantalla | Ruta | Permiso |
@@ -19,24 +19,24 @@ hacen nada en ella.
 ## La copia de cada entidad
 
 `hum_normas` es una copia de lo publicado (`CopiaNormas`), para que el botón siga
-funcionando si ideal-10.com no responde.
+funcionando si AMS no responde.
 
 - Se actualiza sola al abrir Normas de nómina o una pantalla con el botón. Cada sesión
   pregunta como mucho cada cinco minutos; si falló, al minuto.
 - Queda igual a lo publicado: lo que se retira en el panel se borra aquí.
-- Si el sitio no responde, no está configurado o no entrega ninguna norma útil, la
+- Si AMS no responde, no está configurado o no entrega ninguna norma útil, la
   copia no se toca y Buscar avisa que muestra la última.
 - No escribe en Auditoría: no es un cambio de un usuario de la entidad.
 
-La conexión es la de la Ayuda: `IDEAL10_API_URL` e `IDEAL10_API_TOKEN` en el `.env`
-de cada instalación. El token se genera en el panel, en Financiero > Conexión.
+La conexión es la de la Ayuda: el puente de AMS (`AMS\Content`), con el token de la
+entidad. No tiene configuración propia.
 
-## Lo que debe entregar ideal-10.com
+## Lo que debe entregar AMS
 
-**Pendiente en ese sitio**, que es otro proyecto. Mientras no exista, cada entidad
+**Pendiente en AMS.** Mientras no exista, cada entidad
 muestra las veintiocho primeras normas.
 
-`GET /api/financiero/normas-nomina`, con el mismo token de la Ayuda
+`GET /office/api/financiero/content/normas-nomina`, con el mismo token de la Ayuda
 (`Authorization: Bearer …`). Todas las normas activas en una sola respuesta:
 
 ```json
@@ -130,7 +130,7 @@ empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_norma
 ## Dónde vive el código
 
 - `modules/GestionHumana/Norma/`: `ConceptoNorma`, `Cita` (revisa cada norma que
-  llega), `NormasIdeal10` (la lee de la API), `CopiaNormas`, `NormaRepository`
+  llega), `NormasIdeal10` (la lee de AMS), `CopiaNormas`, `NormaRepository`
   (`catalogo()` es lo que lee el botón) e `InvalidCita`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/NormasController.php`.
 - Pantallas: `assets/js/Parametrizacion/Nomina/Normas/` (`buscar.js`, `ver.js`), con el
