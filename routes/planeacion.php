@@ -9,6 +9,7 @@ use App\Http\Controllers\Planeacion\Procesos\PlanIndicativoController;
 use App\Http\Controllers\Planeacion\Procesos\SolicitudProyectoController;
 use App\Http\Controllers\Planeacion\Reportes\InformeSgpController;
 use App\Http\Controllers\Planeacion\Reportes\PoaiController;
+use App\Http\Controllers\Planeacion\Reportes\RadiografiaProyectoController;
 use App\Http\Controllers\Planeacion\Reportes\SeguimientoPdtController;
 use App\Http\Controllers\Planeacion\Reportes\SeguimientoPdtFuentesController;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +92,14 @@ Route::post('planeacion/reportes/poai/planes', [PoaiController::class, 'getPlane
 Route::post('planeacion/reportes/poai/datos', [PoaiController::class, 'getDatos']);
 Route::get('planeacion/reportes/poai/pdf', [PoaiController::class, 'pdf']);
 Route::get('planeacion/reportes/poai/excel', [PoaiController::class, 'excel']);
+
+//Radiografía de proyectos
+Route::any('planeacion/reportes/radiografia-proyecto/buscar', [RadiografiaProyectoController::class, 'buscar']);
+Route::get('planeacion/reportes/radiografia-proyecto/ver/{bpin}', [RadiografiaProyectoController::class, 'ver']);
+Route::post('planeacion/reportes/radiografia-proyecto/busqueda', [RadiografiaProyectoController::class, 'getBusqueda']);
+Route::post('planeacion/reportes/radiografia-proyecto/datos', [RadiografiaProyectoController::class, 'getDatos']);
+Route::post('planeacion/reportes/radiografia-proyecto/documentos', [RadiografiaProyectoController::class, 'getDocumentos']);
+Route::get('planeacion/reportes/radiografia-proyecto/excel/{bpin?}', [RadiografiaProyectoController::class, 'excel']);
 
 //Seguimiento al plan de desarrollo territorial
 Route::any('planeacion/reportes/seguimiento-pdt/buscar', [SeguimientoPdtController::class, 'buscar']);
