@@ -336,18 +336,12 @@ function decena($numdero){
 			return "No es un número válido";
 		}
 		
-		$partes = explode('.', (string)$numero);
-		$entero = $partes[0];
-		$decimal = $partes[1] ?? '00';
-		
-		if ($entero == '0') {
-			return 'cero';
-		}
+		// Siempre con dos decimales: 1000.5 son cincuenta centavos, no cinco.
+		[$entero, $decimal] = explode('.', number_format((float)$numero, 2, '.', ''));
 		
 		$texto = convertirEntero($entero);
 		
-		if ($decimal != '00' && $decimal != '0') {
-			$decimal = substr($decimal, 0, 2);
+		if ($decimal != '00') {
 			$texto .= ' con ' . convertirEntero($decimal) . ' centavos';
 		}
 		

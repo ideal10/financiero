@@ -12,7 +12,8 @@
  * `?documento=N` se repite la última búsqueda y N sale resaltado.
  *
  * `busqueda` responde {status, data, total, paginas, estados}, con estados
- * como {S: {count, amount}}; `excel` recibe los mismos filtros.
+ * como {S: {count, amount}}; si la pantalla tiene el método alBuscar(objData),
+ * lo llama con ella; `excel` recibe los mismos filtros.
  */
 import { enMiles } from "../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 
@@ -166,6 +167,8 @@ export const buscador = ({ urlBase, desde, articulo, plural, filtros = {}, sinFe
                 this.objEstados = objData.estados;
                 this.intPagina = pagina;
                 this.intPaginas = objData.paginas;
+                // Lo propio de la pantalla que venga en la respuesta.
+                this.alBuscar?.(objData);
                 sessionStorage.setItem(clave, JSON.stringify({ filtros: buscado, porPagina: this.strPorPagina, pagina }));
             },
 
