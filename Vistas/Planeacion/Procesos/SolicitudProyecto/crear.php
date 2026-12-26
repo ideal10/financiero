@@ -1,21 +1,20 @@
 <?php
 /**
- * Solicitud de proyecto > Crear. Datos y métodos:
+ * Solicitud de proyecto > Crear, en cuatro pasos. Datos y métodos:
  * assets/js/Planeacion/Procesos/solicitud_proyecto.js.
+ *
+ * @var array<string, mixed> $data
  */
 headerAdmin(['seccion' => 'Planeación › Ciclo de proyecto'] + $data);
+$textoGuardar = 'Guardar solicitud';
 require __DIR__.'/_proyectos.php';
 ?>
     <template v-if="isCargado">
         <div class="d-flex align-items-center barra-estado">
-            <p class="nota-ayuda nota-ayuda--en-linea">Escriba los datos, agregue uno o más proyectos y ponga el valor de los recursos que necesita. La solicitud vence a los 120 días si no se certifica.</p>
+            <p class="nota-ayuda nota-ayuda--en-linea">{{ strAyuda }}</p>
             <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
         </div>
-        <div class="page-scroll-body">
-            <div class="pantalla-paneles">
 <?php require __DIR__.'/_formulario.php'; ?>
-            </div>
-        </div>
     </template>
     <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
 <?php footerAdmin($data); ?>

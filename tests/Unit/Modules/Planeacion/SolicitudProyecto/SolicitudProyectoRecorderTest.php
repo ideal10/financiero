@@ -20,6 +20,22 @@ final class SolicitudProyectoRecorderTest extends TestCase
         return new SolicitudProyectoRepository($this->db, $hoy);
     }
 
+    /** Así está casi todo el banco: la meta termina en un espacio ("4.2.3. "). */
+    public function test_acepta_y_conserva_una_meta_que_en_el_banco_termina_en_espacio(): void
+    {
+        $this->proyecto();
+        $this->db->table('plan_banco_proyectos_det')->update(['meta' => '24.1 ']);
+        $renglon = static fn (string $meta): array => ['renglones' => [['proyecto' => 1, 'indicador' => '240900100', 'meta' => $meta, 'fuente' => '1.1', 'medio_pago' => 'CSF', 'valor' => '600']]];
+
+        $id = $this->solicitudes()->crear(self::nueva(cambios: $renglon('24.1 ')), self::auditoria(), 'prueba');
+        $this->assertSame('24.1 ', $this->db->table('plan_solicitud_proyectos_det')->where('solicitud_id', $id)->value('meta'));
+        $this->assertSame('Señalizar vías', $this->repository()->documento($id)['detalle'][0]['indicadores_seleccionados'][0]['metas_seleccionadas'][0]['nombre']);
+        $this->certificar($id);
+
+        // Y si llega sin el espacio, es la misma.
+        $this->assertGreaterThan($id, $this->solicitudes()->crear(self::nueva(cambios: $renglon('24.1')), self::auditoria(), 'prueba'));
+    }
+
     public function test_crea_la_solicitud_con_su_detalle_y_su_auditoria(): void
     {
         $this->proyecto();

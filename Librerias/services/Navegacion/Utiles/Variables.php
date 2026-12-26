@@ -3191,7 +3191,7 @@
 								"comando"=>"PSAC",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"planeacion/procesos/solicitud-proyecto/buscar",
+								"ruta"=>"planeacion/procesos/solicitud-proyecto/crear",
 							],
 							[
 								"llave"=>"opciones.legacy.288",
