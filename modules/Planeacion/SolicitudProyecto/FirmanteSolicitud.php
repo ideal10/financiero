@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\SolicitudProyecto;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pdf\Signatory;
 use Illuminate\Database\Connection;
 
@@ -35,8 +36,8 @@ final readonly class FirmanteSolicitud
         $documento = $this->db->table('planestructura_terceros')
             ->where('codcargo', (string) $cargo->codcargo)->where('estado', 'S')
             ->orderBy('codestter')->value('cedulanit');
-        $tercero = $documento === null ? null : $this->db->table('terceros')->where('cedulanit', $documento)->first(['nombre1', 'nombre2', 'apellido1', 'apellido2']);
-        $nombre = trim((string) preg_replace('/\s+/', ' ', implode(' ', (array) $tercero)));
+        $tercero = $documento === null ? null : $this->db->table('terceros')->where('cedulanit', $documento)->first(TerceroRecord::NAME_COLUMNS);
+        $nombre = TerceroRecord::name($tercero ?? []);
 
         return [new Signatory(mb_strtoupper($nombre), mb_strtoupper(trim((string) $cargo->nombrecargo)))];
     }
