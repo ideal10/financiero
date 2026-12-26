@@ -13,11 +13,25 @@ Planeación > Procesos > Ciclo de proyecto > Certificado de proyecto: certifica 
 El consecutivo empieza de nuevo cada año, por eso lleva la vigencia. Los enlaces antiguos sin
 ella abren el del año actual. Se anula en la barra de Ver, no en Buscar.
 
+El menú abre Crear; quien solo puede consultar pasa a Buscar. La opción del menú es
+`planeacion/procesos/certificado-proyecto/crear` (antes `…/buscar`; mientras una base no haya
+sincronizado el menú, los permisos se leen de la anterior).
+
 ## Pasos
 
-1. Elegir la solicitud, entre las pendientes y sin vencer.
-2. Fecha y objeto. El objeto llega de la solicitud y tiene hasta 900 caracteres.
+Crear es una bandeja: a la izquierda las solicitudes pendientes y sin vencer, a la derecha la que
+se certifica.
+
+1. Elegir la solicitud de la lista. Va primero la que vence antes; las que vencen en 15 días o
+   menos salen aparte, y las que no tienen presupuesto suficiente dicen "No alcanza". Se busca por
+   número, objeto o área.
+2. Fecha y objeto. La fecha tiene los botones Ayer y Hoy, y muestra entre qué fechas se admite.
+   El objeto llega de la solicitud y tiene hasta 900 caracteres.
 3. La cantidad que se certifica de cada meta. Se propone una y se puede cambiar.
+
+"Quedaría" descuenta todo lo que la solicitud pide del mismo rubro: si dos metas comparten cupo, se
+suman, igual que al expedir. "No alcanza" en la lista revisa cada solicitud por separado, sin contar
+las demás pendientes. Al expedir se puede ver el certificado o seguir con otra solicitud.
 
 ## Reglas para expedir
 

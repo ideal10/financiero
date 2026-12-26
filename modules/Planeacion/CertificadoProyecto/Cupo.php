@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\CertificadoProyecto;
 
+use Modules\Planeacion\Documentos\Renglon;
+
 /**
  * Lo que queda por certificar de un rubro: su presupuesto definitivo menos lo
  * que ya está comprometido, que es el mayor entre lo certificado y los CDP.
@@ -36,6 +38,25 @@ final readonly class Cupo
     public function alcanza(float $valor): bool
     {
         return round($valor, 2) <= $this->disponible();
+    }
+
+    /**
+     * Cuánto se pide de cada rubro. Dos registros del mismo BPIN, o dos metas
+     * presupuestadas juntas, gastan el mismo: se suman.
+     *
+     * @param  list<Renglon>  $renglones
+     * @param  array<string, self>  $cupos  los de CupoQuery::deRenglones()
+     * @return array<string, float>  por $rubro
+     */
+    public static function pedido(array $renglones, array $cupos): array
+    {
+        $pedido = [];
+        foreach ($renglones as $renglon) {
+            $rubro = $cupos[$renglon->llave()]->rubro;
+            $pedido[$rubro] = ($pedido[$rubro] ?? 0.0) + $renglon->valor;
+        }
+
+        return $pedido;
     }
 
     /** Si al quitar ese valor lo certificado que queda respalda los CDP expedidos. */

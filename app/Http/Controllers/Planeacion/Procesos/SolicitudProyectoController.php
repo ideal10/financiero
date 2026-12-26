@@ -28,11 +28,6 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
 {
     protected const string RUTA = 'planeacion/procesos/solicitud-proyecto';
 
-    protected const string OPCION = 'crear';
-
-    /** Su ruta anterior en el menú, para las bases que no lo han sincronizado. */
-    private const string OPCION_ANTERIOR = self::RUTA.'/buscar';
-
     protected const string TITULO = 'Solicitud de proyecto';
 
     protected const string VISTAS = 'SolicitudProyecto';
@@ -43,15 +38,6 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
     {
         parent::__construct();
         $this->middleware('menu:planeacion/procesos/solicitud-proyecto/crear');
-    }
-
-    /** La abre el menú: quien solo puede consultar pasa a Buscar. */
-    public function crear(): void
-    {
-        if (! $this->puede('w') && $this->puede('r')) {
-            $this->redirigir($this->base().'/buscar');
-        }
-        parent::crear();
     }
 
     public function buscar(): void
@@ -71,7 +57,7 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         }
         // Una vencida se puede editar: con otra fecha vuelve a tener plazo.
         $pendiente = $solicitud['estado'] === EstadoSolicitud::Pendiente->value && $solicitud['certificado'] === null;
-        $this->paginaVer((string) $id, $pendiente, $pendiente, ['consecutivo' => $id, 'pendiente' => $pendiente, 'certifica' => (bool) checkPermiso('w', 'planeacion/procesos/certificado-proyecto/buscar')]);
+        $this->paginaVer((string) $id, $pendiente, $pendiente, ['consecutivo' => $id, 'pendiente' => $pendiente, 'certifica' => (bool) checkPermiso('w', 'planeacion/procesos/certificado-proyecto/crear')]);
     }
 
     public function pdf(string $id = ''): void
@@ -184,11 +170,6 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
             (new SolicitudProyectoSpreadsheet($this->entidad(), $search, $this->repository()->search($search)['rows'], $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(),
             SolicitudProyectoSpreadsheet::FILE_NAME,
         );
-    }
-
-    protected function opcion(): string
-    {
-        return isset($_SESSION['opciones_permisos'][parent::opcion()]) ? parent::opcion() : self::OPCION_ANTERIOR;
     }
 
     /**

@@ -178,17 +178,15 @@ final readonly class CertificadoProyectoRecorder
         }
         $bpins = $this->db->table('plan_banco_proyectos')->whereIn('id', array_map(static fn (Renglon $renglon): int => $renglon->proyecto, $renglones))->get(['id', 'bpin', 'dependencia'])->keyBy('id');
         $cupos = (new CupoQuery($this->db))->deRenglones($renglones, $vigencia);
-        $pedido = [];
+        $pedido = Cupo::pedido($renglones, $cupos);
         $faltas = [];
         foreach ($renglones as $renglon) {
             $proyecto = $bpins->get($renglon->proyecto);
             if ($proyecto === null) {
                 throw new InvalidCertificadoProyecto('La solicitud tiene un recurso sin proyecto. Corríjala antes de certificarla.', 'solicitud');
             }
-            // Dos registros del mismo BPIN, o dos metas presupuestadas juntas, gastan el mismo rubro.
             $cupo = $cupos[$renglon->llave()];
             $rubro = $cupo->rubro;
-            $pedido[$rubro] = ($pedido[$rubro] ?? 0.0) + $renglon->valor;
             if (! $cupo->alcanza($pedido[$rubro])) {
                 $faltas[$rubro] = "{$proyecto->bpin}, ".$renglon->describir().': se piden '.self::dinero($pedido[$rubro]).' y quedan '.self::dinero(max(0, $cupo->disponible()));
             }

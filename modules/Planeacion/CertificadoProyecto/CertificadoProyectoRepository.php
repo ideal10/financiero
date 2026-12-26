@@ -6,6 +6,7 @@ namespace Modules\Planeacion\CertificadoProyecto;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Modules\Planeacion\Documentos\RecursosDocumento;
 use Modules\Planeacion\Documentos\Renglon;
 use Modules\Planeacion\SolicitudProyecto\EstadoSolicitud;
@@ -60,13 +61,18 @@ final readonly class CertificadoProyectoRepository
         }
         $propuestas = $this->cantidadesPropuestas($solicitud['renglones']);
         $cupos = (new CupoQuery($this->db))->deRenglones($solicitud['renglones'], $solicitud['vigencia']);
+        $pedido = Cupo::pedido($solicitud['renglones'], $cupos);
         foreach ($solicitud['detalle'] as &$proyecto) {
             foreach ($proyecto['indicadores_seleccionados'] as &$indicador) {
                 foreach ($indicador['metas_seleccionadas'] as &$meta) {
                     $meta['cantidad'] = $propuestas[$meta['llave']];
                     foreach ($meta['fuentes_seleccionadas'] as &$fuente) {
                         $cupo = $cupos[$fuente['llave']];
-                        $fuente += ['disponible' => $cupo->disponible(), 'alcanza' => $cupo->alcanza($fuente['valor'])];
+                        $fuente += [
+                            'disponible' => $cupo->disponible(),
+                            'quedaria' => round($cupo->disponible() - $pedido[$cupo->rubro], 2),
+                            'alcanza' => $cupo->alcanza($pedido[$cupo->rubro]),
+                        ];
                     }
                     unset($fuente);
                 }
@@ -80,7 +86,8 @@ final readonly class CertificadoProyectoRepository
     }
 
     /**
-     * Las solicitudes pendientes y sin vencer.
+     * Las solicitudes pendientes y sin vencer, primero la que vence antes.
+     * `covered` dice si el presupuesto que queda alcanza para certificarla.
      *
      * @param  string  $hoy  Y-m-d
      * @return array{rows: list<array<string, mixed>>, total: int}
@@ -95,15 +102,51 @@ final readonly class CertificadoProyectoRepository
             $query->where(static fn (Builder $q): Builder => $q->where('s.objeto', 'like', $like)->orWhere('a.nombrearea', 'like', $like)->orWhere('s.id', ctype_digit($texto) ? (int) $texto : 0));
         }
 
+        $total = (clone $query)->count();
+        $filas = $query->orderBy('s.fecha_vencimiento')->orderBy('s.id')->offset(($pagina - 1) * $porPagina)->limit($porPagina)
+            ->get(['s.id', 's.fecha_solicitud', 's.fecha_vencimiento', 's.objeto', 's.total', 'a.nombrearea']);
+        $alcanzan = $this->alcanzan($filas->mapWithKeys(static fn (\stdClass $fila): array => [(int) $fila->id => substr((string) $fila->fecha_solicitud, 0, 4)])->all());
+
         return [
-            'total' => (clone $query)->count(),
-            'rows' => $query->orderByDesc('s.id')->offset(($pagina - 1) * $porPagina)->limit($porPagina)
-                ->get(['s.id', 's.fecha_solicitud', 's.fecha_vencimiento', 's.objeto', 's.total', 'a.nombrearea'])
+            'total' => $total,
+            'rows' => $filas
                 ->map(static fn (\stdClass $fila): array => [
                     'number' => (int) $fila->id, 'date' => (string) $fila->fecha_solicitud, 'due_date' => (string) $fila->fecha_vencimiento,
                     'concept' => (string) $fila->objeto, 'area' => (string) $fila->nombrearea, 'value' => (float) $fila->total,
+                    'covered' => $alcanzan[(int) $fila->id],
                 ])->all(),
         ];
+    }
+
+    /**
+     * Si queda presupuesto para certificar cada solicitud por separado. Lee los
+     * recursos de todas a la vez, y cada proyecto una sola vez por vigencia.
+     *
+     * @param  array<int, string>  $solicitudes  id => vigencia
+     * @return array<int, bool>
+     */
+    private function alcanzan(array $solicitudes): array
+    {
+        $renglones = $this->db->table('plan_solicitud_proyectos_det')->whereIn('solicitud_id', array_keys($solicitudes))->get()
+            ->groupBy('solicitud_id')->map(static fn (Collection $filas): array => $filas->map(static fn (\stdClass $fila): Renglon => new Renglon(
+                (int) $fila->banco_proyecto_id,
+                (string) $fila->indicador,
+                (string) $fila->meta,
+                (string) $fila->fuente,
+                (string) $fila->medio_pago,
+                (float) $fila->valor,
+            ))->all())->all();
+        $alcanzan = array_fill_keys(array_keys($solicitudes), false);
+        foreach (array_unique($solicitudes) as $vigencia) {
+            $delAno = array_intersect_key($renglones, array_filter($solicitudes, static fn (string $otra): bool => $otra === $vigencia));
+            $cupos = (new CupoQuery($this->db))->deRenglones(array_merge(...array_values($delAno)), $vigencia);
+            foreach ($delAno as $id => $suyos) {
+                $pedido = Cupo::pedido($suyos, $cupos);
+                $alcanzan[$id] = array_all($suyos, static fn (Renglon $renglon): bool => $cupos[$renglon->llave()]->alcanza($pedido[$cupos[$renglon->llave()]->rubro]));
+            }
+        }
+
+        return $alcanzan;
     }
 
     /**

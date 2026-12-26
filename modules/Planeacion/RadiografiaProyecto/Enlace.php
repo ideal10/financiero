@@ -43,12 +43,12 @@ final readonly class Enlace
 
     public static function certificar(int $solicitud): self
     {
-        return new self("Certificar la solicitud {$solicitud}", self::PROCESOS."certificado-proyecto/crear?solicitud={$solicitud}", self::PROCESOS.'certificado-proyecto/buscar');
+        return new self("Certificar la solicitud {$solicitud}", self::PROCESOS."certificado-proyecto/crear?solicitud={$solicitud}", self::PROCESOS.'certificado-proyecto/crear');
     }
 
     public static function certificado(int $consecutivo, string $vigencia): self
     {
-        return new self("Abrir el certificado {$consecutivo}", self::PROCESOS."certificado-proyecto/ver/{$consecutivo}/{$vigencia}", self::PROCESOS.'certificado-proyecto/buscar');
+        return new self("Abrir el certificado {$consecutivo}", self::PROCESOS."certificado-proyecto/ver/{$consecutivo}/{$vigencia}", self::PROCESOS.'certificado-proyecto/crear');
     }
 
     /** @param  int  $acto  su id; 0 para una nueva */
