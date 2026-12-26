@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Query;
 use mysqli;
 
 /**
- * Account and third party names as the legacy `buscacuenta()` and
- * `buscatercero()` (funciones.inc) gave them, so the reports that replace
- * legacy screens print the same names. Each name is read once.
+ * Account names as the legacy `buscacuenta()` (funciones.inc) gave them, so
+ * the reports that replace legacy screens print the same names, and third
+ * party names by TerceroRecord::name(). Each name is read once.
  */
 final class LegacyNames
 {
@@ -48,19 +49,18 @@ final class LegacyNames
     }
 
     /**
-     * The non-empty name parts and the company name, joined by spaces.
+     * TerceroRecord::name(); empty when there is no third party with this
+     * document.
      */
     public function thirdParty(string $document): string
     {
         if (! isset($this->thirdPartyNames[$document])) {
             $row = Query::select(
                 $this->connection,
-                'SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ?',
+                'SELECT '.implode(', ', TerceroRecord::NAME_COLUMNS).' FROM terceros WHERE cedulanit = ?',
                 [$document],
             )[0] ?? [];
-            $this->thirdPartyNames[$document] = implode(' ', array_filter(
-                [$row['nombre1'] ?? null, $row['nombre2'] ?? null, $row['apellido1'] ?? null, $row['apellido2'] ?? null, $row['razonsocial'] ?? null],
-            ));
+            $this->thirdPartyNames[$document] = TerceroRecord::name($row);
         }
 
         return $this->thirdPartyNames[$document];

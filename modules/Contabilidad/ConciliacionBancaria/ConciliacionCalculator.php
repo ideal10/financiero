@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ConciliacionBancaria;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Query;
 use DateTimeImmutable;
 use mysqli;
@@ -218,9 +219,7 @@ final class ConciliacionCalculator
                     cab.fecha, cab.concepto, det.id_det, det.cuenta, det.tercero, det.centrocosto, det.cheque,
                     COALESCE(SUM(det.valdebito), 0) AS debito, COALESCE(SUM(det.valcredito), 0) AS credito,
                     tipo.nombre AS nombre_comp, tipo.codigo AS codigo_comp, tipo.id_cat AS categoria_comp,
-                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-                         THEN CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2)
-                         ELSE t.razonsocial END AS nombre_tercero
+                    ".TerceroRecord::nameSql('t')." AS nombre_tercero
                FROM comprobante_cab cab
               INNER JOIN comprobante_det det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
                LEFT JOIN tipo_comprobante tipo ON tipo.codigo = cab.tipo_comp

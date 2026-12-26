@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 
 /**
@@ -29,7 +30,7 @@ final class TerceroSearch
     public function search(string $term): array
     {
         return $this->db->table('terceros')
-            ->select('cedulanit', 'nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')
+            ->select(['cedulanit', ...TerceroRecord::NAME_COLUMNS])
             ->where('estado', 'S')
             ->whereRaw("CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ?", ['%'.trim($term).'%'])
             ->orderBy('apellido1')
@@ -40,7 +41,7 @@ final class TerceroSearch
             ->get()
             ->map(fn (object $row): array => [
                 'document' => (string) $row->cedulanit,
-                'name' => implode(' ', array_filter([$row->nombre1, $row->nombre2, $row->apellido1, $row->apellido2, $row->razonsocial])),
+                'name' => TerceroRecord::name($row),
             ])
             ->all();
     }
@@ -72,7 +73,7 @@ final class TerceroSearch
         return [
             'data' => $rows->map(static fn (object $row): array => [
                 'document' => (string) $row->cedulanit,
-                'name' => implode(' ', array_filter([$row->nombre1, $row->nombre2, $row->apellido1, $row->apellido2, $row->razonsocial])),
+                'name' => TerceroRecord::name($row),
                 'document_type' => (string) $row->documento,
                 'person' => self::PERSONS[(string) $row->persona] ?? '',
                 'contact' => implode(' · ', array_filter([trim((string) $row->direccion), trim((string) $row->celular) ?: trim((string) $row->telefono)])),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\DestinoCompra;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pagination;
 use Illuminate\Database\Connection;
 
@@ -18,13 +19,6 @@ use Illuminate\Database\Connection;
  */
 final class RpRepository
 {
-    /** The third party's company name, or the parts of their name when they have none. */
-    private const string THIRD_PARTY_NAME = "CASE
-            WHEN t.razonsocial IS NULL OR TRIM(t.razonsocial) = ''
-            THEN TRIM(CONCAT_WS(' ', NULLIF(TRIM(t.nombre1), ''), NULLIF(TRIM(t.nombre2), ''), NULLIF(TRIM(t.apellido1), ''), NULLIF(TRIM(t.apellido2), '')))
-            ELSE TRIM(t.razonsocial)
-        END";
-
     /**
      * The RPs of the CDP fiscal year that can still be filed: active
      * movements 201 with a balance, without a filing that is not annulled,
@@ -75,7 +69,7 @@ final class RpRepository
         $limit = $perPage === null ? '' : " LIMIT {$pagination->offset()}, {$perPage}";
         $rows = $this->select(
             'SELECT CAST(rp.consvigencia AS CHAR) AS consvigencia, rp.detalle, rp.vigencia, rp.fecha, CAST(rp.valor AS CHAR) AS valor, rp.tercero, '
-                .self::THIRD_PARTY_NAME.' AS nombre_tercero '
+                .TerceroRecord::nameSql('t').' AS nombre_tercero '
                 .self::PICKER_FROM.$search
                 ." ORDER BY rp.consvigencia ASC{$limit}",
             $parameters,
@@ -106,7 +100,7 @@ final class RpRepository
     {
         $row = $this->select(
             "SELECT CAST(rp.consvigencia AS CHAR) AS consvigencia, rp.vigencia, rp.fecha, rp.vigenciacdp, rp.contrato,
-                    CAST(rp.idcdp AS CHAR) AS idcdp, rp.tercero, ".self::THIRD_PARTY_NAME." AS nombre_tercero,
+                    CAST(rp.idcdp AS CHAR) AS idcdp, rp.tercero, ".TerceroRecord::nameSql('t')." AS nombre_tercero,
                     COALESCE(NULLIF(TRIM(cdp.objeto), ''), rp.detalle) AS objeto,
                     CAST(rp.valor AS CHAR) AS valor, CAST(rp.saldo AS CHAR) AS saldo, rp.estado, rp.tipo_mov,
                     CAST(COALESCE(rc.id, '') AS CHAR) AS id_registro_contrato, COALESCE(rc.secop_url, '') AS secop_url

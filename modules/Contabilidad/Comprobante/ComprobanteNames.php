@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -55,22 +56,18 @@ final class ComprobanteNames
     }
 
     /**
-     * The company name, else the four name parts, with runs of spaces
-     * collapsed; null when there is no third party with this document.
+     * TerceroRecord::name(); null when there is no third party with this
+     * document.
      */
     public function thirdParty(string $document): ?string
     {
         if (! array_key_exists($document, $this->thirdPartyNames)) {
             $rows = $this->rows(
                 $this->db->table('terceros')
-                    ->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = ''
-                        THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)
-                        ELSE razonsocial END AS nombre")
+                    ->select(TerceroRecord::NAME_COLUMNS)
                     ->where('cedulanit', $document),
             );
-            $this->thirdPartyNames[$document] = isset($rows[0])
-                ? (string) preg_replace('/\s+/', ' ', trim((string) $rows[0]['nombre']))
-                : null;
+            $this->thirdPartyNames[$document] = isset($rows[0]) ? TerceroRecord::name($rows[0]) : null;
         }
 
         return $this->thirdPartyNames[$document];

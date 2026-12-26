@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ConciliacionBancaria;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pdf\Signatory;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -309,14 +310,12 @@ final class ConciliacionRepository
     {
         $row = $this->rows(
             $this->db->table('terceros')
-                ->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = ''
-                         THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)
-                         ELSE razonsocial END AS nombre")
+                ->select(TerceroRecord::NAME_COLUMNS)
                 ->where('cedulanit', 'like', $document.'%')
                 ->limit(1),
         )[0] ?? null;
 
-        return $row === null ? '' : (string) preg_replace('/\s+/', ' ', trim((string) $row['nombre']));
+        return $row === null ? '' : TerceroRecord::name($row);
     }
 
     /**
