@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\AsignacionCargos;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Audit\AuditAction;
 use App\Audit\AuditContext;
 use App\Audit\AuditDetail;
@@ -106,7 +107,7 @@ final class AsignacionRecorder
     private function fields(string $code): array
     {
         $row = $this->writer->one(
-            "SELECT p.cedulanit, CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, '')) AS funcionario,
+            "SELECT p.cedulanit, ".TerceroRecord::nameSql('t')." AS funcionario,
                     CONCAT_WS(' - ', p.codcargo, c.nombrecargo) AS cargo
              FROM planestructura_terceros p LEFT JOIN planaccargos c ON c.codcargo = p.codcargo LEFT JOIN terceros t ON t.cedulanit = p.cedulanit WHERE p.codestter = ?",
             [$code],

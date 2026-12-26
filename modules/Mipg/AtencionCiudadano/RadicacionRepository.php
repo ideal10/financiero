@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\AtencionCiudadano;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -30,8 +31,6 @@ final class RadicacionRepository
     /** The internal tasks, which share the tables. */
     public const string TASK = 'TR';
 
-    private const string SENDER_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
-
     private ?bool $keepsUndocumented = null;
 
     /**
@@ -50,7 +49,7 @@ final class RadicacionRepository
         $total = $this->filtered($search)->count();
         $query = $this->filtered($search)
             ->select('r.numeror', 'r.fechar', 'r.fechalimite', 'r.descripcionr', 'r.estado', 'r.estado2', 'r.idtercero')
-            ->selectRaw(self::SENDER_NAME.' AS nombre_tercero')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre_tercero')
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'r.idtercero')
             ->orderByDesc('r.numeror')->orderByDesc('r.id');
         if ($search->perPage !== null) {
@@ -221,7 +220,7 @@ final class RadicacionRepository
     {
         $contact = ['name' => '', 'address' => (string) $row->direcciont, 'email' => (string) $row->emailt, 'phone' => (string) $row->telefonot, 'mobile' => (string) $row->celulart];
         if ((string) $row->idtercero !== '') {
-            $contact['name'] = (string) $this->db->table('terceros as t')->selectRaw(self::SENDER_NAME.' AS nombre')->where('t.cedulanit', $row->idtercero)->value('nombre');
+            $contact['name'] = (string) $this->db->table('terceros as t')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')->where('t.cedulanit', $row->idtercero)->value('nombre');
 
             return $contact;
         }
@@ -286,7 +285,7 @@ final class RadicacionRepository
      */
     private function personNames(array $documents): array
     {
-        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(RadicacionCatalog::PERSON_NAME.' AS nombre')
+        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->whereIn('t.cedulanit', array_values(array_unique($documents)))->get()
             ->mapWithKeys(fn (object $row): array => [(string) $row->cedulanit => trim((string) $row->nombre)])->all();
     }

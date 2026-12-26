@@ -7,6 +7,7 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\MenuOption;
+use App\Identity\ActiveUsers;
 use App\Identity\Identity;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -453,9 +454,8 @@ class AgendaController extends Controller
             $employees[$employee['document']] ??= ['document' => $employee['document'], 'name' => $employee['name'], 'position' => $employee['position_name']];
         }
         unset($employees[$this->userDocument()]);
-        $users = Identity::users()->manyByDocuments(array_column($employees, 'document'));
 
-        return array_values(array_filter($employees, fn (array $employee): bool => ($users[$employee['document']] ?? null)?->active ?? false));
+        return (new ActiveUsers(Identity::users()))->only($employees);
     }
 
     /**

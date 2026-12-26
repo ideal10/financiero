@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\Tareas;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Mipg\AtencionCiudadano\EstadoRadicado;
 use Modules\Mipg\AtencionCiudadano\PlazoRespuesta;
 use Modules\Mipg\AtencionCiudadano\Radicacion;
-use Modules\Mipg\AtencionCiudadano\RadicacionCatalog;
 use Modules\Mipg\AtencionCiudadano\RadicacionRepository;
 
 /**
@@ -316,7 +316,7 @@ final readonly class TareaRepository
      */
     private function names(array $documents): array
     {
-        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(RadicacionCatalog::PERSON_NAME.' AS nombre')
+        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->whereIn('t.cedulanit', array_values(array_unique($documents)))->get()
             ->mapWithKeys(fn (object $row): array => [(string) $row->cedulanit => trim((string) $row->nombre)])->all();
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mipg\Procesos;
 
 use App\Database;
 use App\Http\Controllers\Parametrizacion\Mipg\PantallaMipgController;
+use App\Identity\ActiveUsers;
 use App\Identity\Identity;
 use App\Pdf\Issuer;
 use App\Storage;
@@ -325,10 +326,7 @@ class TareasController extends PantallaMipgController
      */
     private function employees(): array
     {
-        $employees = $this->catalog()->employees();
-        $users = Identity::users()->manyByDocuments(array_column($employees, 'document'));
-
-        return array_map(fn (array $employee): array => [...$employee, 'user_active' => ($users[$employee['document']] ?? null)?->active ?? false], $employees);
+        return (new ActiveUsers(Identity::users()))->mark($this->catalog()->employees());
     }
 
     /**

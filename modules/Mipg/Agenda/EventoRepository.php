@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\Agenda;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use DateTimeImmutable;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
-use Modules\Mipg\AtencionCiudadano\RadicacionCatalog;
 
 /**
  * Reads the events of the legacy `agenda` table for one person: their own
@@ -125,7 +125,7 @@ final readonly class EventoRepository
      */
     public function names(array $documents): array
     {
-        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(RadicacionCatalog::PERSON_NAME.' AS nombre')
+        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->whereIn('t.cedulanit', array_values(array_unique($documents)))->get()
             ->mapWithKeys(fn (object $row): array => [(string) $row->cedulanit => trim((string) $row->nombre)])->all();
     }

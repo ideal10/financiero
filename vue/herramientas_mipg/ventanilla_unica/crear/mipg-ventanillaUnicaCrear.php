@@ -1,4 +1,8 @@
 <?php
+
+use App\Identity\ActiveUsers;
+use App\Identity\Identity;
+
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
@@ -123,12 +127,9 @@
 			INNER JOIN planaccargos pl ON pt.codcargo = pl.codcargo 
 			INNER JOIN planacareas pa ON pa.codarea = pl.dependencia WHERE pt.estado = 'S';";
 			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
-			$total = count($request);
-			for ($i=0; $i < $total; $i++) {
-				$sql = "SELECT id_usu FROM usuarios WHERE cc_usu = '".$request[$i]['documento']."' AND est_usu = '1'";
-				$usuarios = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
-				$totalUsuarios = count($usuarios);
-				$request[$i]['usuarioest'] = $totalUsuarios > 0 ? 'S' : 'N';
+			$isActive = (new ActiveUsers(Identity::users()))->lookup(array_map(strval(...), array_column($request, 'documento')));
+			foreach ($request as $i => $funcionario) {
+				$request[$i]['usuarioest'] = $isActive((string) $funcionario['documento']) ? 'S' : 'N';
 			}
 			return $request;
 		}

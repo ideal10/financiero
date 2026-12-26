@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mipg\Procesos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Identity\ActiveUsers;
 use App\Identity\Identity;
 use App\Pdf\Issuer;
 use App\Storage;
@@ -368,18 +369,17 @@ class AtencionCiudadanoController extends Controller
     private function withLinks(Radicacion $filing): array
     {
         $files = $this->files();
-        $users = Identity::users()->manyByDocuments(array_column($filing->responsibles, 'document'));
+        $activeUsers = new ActiveUsers(Identity::users());
         $responsible = fn (array $row): array => [
             ...$row,
-            'user_active' => ($users[$row['document']] ?? null)?->active ?? false,
             'files' => array_map(fn (string $name): array => ['name' => $name, 'url' => $files->answerUrl($row['id'], $name)], $row['files']),
         ];
         $data = $filing->toArray();
 
         return [
             ...$data,
-            'responsibles' => array_map($responsible, $data['responsibles']),
-            'history' => array_map($responsible, $data['history']),
+            'responsibles' => array_map($responsible, $activeUsers->mark($data['responsibles'])),
+            'history' => array_map($responsible, $activeUsers->mark($data['history'])),
             'files' => array_map(fn (array $file): array => [...$file, 'url' => $files->attachmentUrl($filing->number, $file['name'])], $filing->files),
         ];
     }
@@ -389,13 +389,10 @@ class AtencionCiudadanoController extends Controller
      */
     private function formOptions(?int $currentType = null): array
     {
-        $employees = $this->catalog()->employees();
-        $users = Identity::users()->manyByDocuments(array_column($employees, 'document'));
-
         return [
             'tipos' => $this->catalog()->types($currentType),
             'recepciones' => RadicacionCatalog::RECEPTIONS,
-            'funcionarios' => array_map(fn (array $employee): array => [...$employee, 'user_active' => ($users[$employee['document']] ?? null)?->active ?? false], $employees),
+            'funcionarios' => (new ActiveUsers(Identity::users()))->mark($this->catalog()->employees()),
         ];
     }
 

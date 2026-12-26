@@ -86,7 +86,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
         $this->assertSame(["Comité d'hacienda", 'Sala 2', 15, null, true], [$event->description, $event->place, $event->noticeMinutes, $event->series, $event->isOwn()]);
         $this->assertFalse($this->events()->find('200', $id)->isOwn());
         $this->assertNull($this->events()->find('300', $id));
-        $this->assertSame([['document' => '200', 'name' => 'DIAZ LUIS']], array_map(fn (array $guest): array => ['document' => $guest['document'], 'name' => $guest['name']], $this->events()->guests($id)));
+        $this->assertSame([['document' => '200', 'name' => 'LUIS DIAZ']], array_map(fn (array $guest): array => ['document' => $guest['document'], 'name' => $guest['name']], $this->events()->guests($id)));
         $audit = self::lastAudit($con);
         $this->assertSame(['crear', (string) $id, ['200']], [$audit['accion'], $audit['consecutivo'], $audit['lineas']]);
         $this->assertContains('Tipo|Reunión', $audit['cabecera']);

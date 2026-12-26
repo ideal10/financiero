@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\AsignacionCargos;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -12,9 +13,6 @@ use Illuminate\Database\Query\Builder;
  */
 final class AsignacionRepository
 {
-    /** Names first, then the legal name, as mipg-asignarCargosBuscar.php showed them. */
-    private const string PERSON_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
-
     public function __construct(private readonly Connection $db)
     {
     }
@@ -47,7 +45,7 @@ final class AsignacionRepository
      */
     public function employees(): array
     {
-        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(self::PERSON_NAME.' AS nombre')
+        return $this->db->table('terceros as t')->select('t.cedulanit')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('t.estado', 'S')->where('t.empleado', '1')
             ->orderBy('nombre')
             ->get()
@@ -62,7 +60,7 @@ final class AsignacionRepository
             ->leftJoin('planacareas as d', 'd.codarea', '=', 'c.dependencia')
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'p.cedulanit')
             ->select('p.codestter', 'p.codcargo', 'p.cedulanit', 'p.estado', 'c.nombrecargo', 'd.nombrearea')
-            ->selectRaw(self::PERSON_NAME.' AS funcionario');
+            ->selectRaw(TerceroRecord::nameSql('t').' AS funcionario');
     }
 
     /**

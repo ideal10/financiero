@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\Entidad;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Audit\AuditAction;
 use App\Audit\AuditContext;
 use App\Audit\AuditDetail;
@@ -137,7 +138,7 @@ final class EntidadRecorder
             throw new InvalidParametroMipg("{$label}: el documento {$document} no se puede guardar; debe ser un número de hasta ".self::LAST_DOCUMENT.'.');
         }
         $person = $this->writer->one(
-            "SELECT CONCAT_WS(' ', NULLIF(TRIM(razonsocial), ''), NULLIF(TRIM(nombre1), ''), NULLIF(TRIM(nombre2), ''), NULLIF(TRIM(apellido1), ''), NULLIF(TRIM(apellido2), '')) AS nombre FROM terceros WHERE cedulanit = ? AND estado = 'S'",
+            'SELECT '.TerceroRecord::nameSql()." AS nombre FROM terceros WHERE cedulanit = ? AND estado = 'S'",
             [$document],
         );
         if ($person === null) {

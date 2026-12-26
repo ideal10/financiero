@@ -1,4 +1,8 @@
 <?php
+
+use App\Identity\ActiveUsers;
+use App\Identity\Identity;
+
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
@@ -73,6 +77,7 @@
 			$sql = "SELECT * FROM planacresponsables WHERE tipot = 'RA' AND codradicacion = '$id' ORDER BY codradicacion ASC"; 
 			$request['planacresponsables'] = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : []; 
 			$total = count($request['planacresponsables']);
+			$isActive = (new ActiveUsers(Identity::users()))->lookup(array_map(strval(...), array_column($request['planacresponsables'], 'usuariocon')));
 			for ($i=0; $i < $total; $i++) {
 				$registro = $request['planacresponsables'][$i];
 
@@ -82,10 +87,7 @@
 					$funcionarioResult = mysqli_query($this->linkbd, $funcionarioSql); 
 					$registro['nombreFuncionario'] = ($funcionarioResult instanceof \mysqli_result ? mysqli_fetch_assoc($funcionarioResult) : null)['nombre']; 
 
-					$usuarioSql = "SELECT id_usu FROM usuarios WHERE cc_usu = {$registro['usuariocon']} AND est_usu = '1'"; 
-					$usuarios = ($legacyQueryResult = mysqli_query($this->linkbd, $usuarioSql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : []; 
-					$totalUsuarios = count($usuarios); 
-					$registro['usuarioest'] = $totalUsuarios > 0 ? 'S' : 'N';
+					$registro['usuarioest'] = $isActive((string) $registro['usuariocon']) ? 'S' : 'N';
 				} else { 
 					$registro['nombreFuncionario'] = '';
 					$registro['usuarioest'] = 'N';

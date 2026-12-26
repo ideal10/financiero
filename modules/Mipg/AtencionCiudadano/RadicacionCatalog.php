@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\AtencionCiudadano;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -32,9 +33,6 @@ final class RadicacionCatalog
         'D' => 'Denuncia',
         'F' => 'Felicitación',
     ];
-
-    /** The name buscaresponsable() and buscatercero2() gave: surnames first, or the legal name of a company. */
-    public const string PERSON_NAME = "IF(t.persona = 1, t.razonsocial, CONCAT_WS(' ', NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.nombre1, ''), NULLIF(t.nombre2, '')))";
 
     public function __construct(private readonly Connection $db)
     {
@@ -110,7 +108,7 @@ final class RadicacionCatalog
     {
         $row = $this->db->table('terceros as t')
             ->select('t.cedulanit', 't.direccion', 't.telefono', 't.celular', 't.email')
-            ->selectRaw(self::PERSON_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('t.cedulanit', $document)->where('t.estado', 'S')->first();
         if ($document === '' || $row === null) {
             return null;
@@ -133,7 +131,7 @@ final class RadicacionCatalog
             ->join('terceros as t', 't.cedulanit', '=', 'pt.cedulanit')
             ->join('planaccargos as c', 'c.codcargo', '=', 'pt.codcargo')
             ->select('t.cedulanit', 'c.codcargo', 'c.nombrecargo')
-            ->selectRaw(self::PERSON_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('pt.estado', 'S')
             ->orderBy('t.apellido1')->orderBy('t.apellido2')->orderBy('t.nombre1')->orderBy('t.nombre2');
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\Entidad;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 
 /**
@@ -13,8 +14,6 @@ use Illuminate\Database\Connection;
 final class EntidadRepository
 {
     public const int SEARCH_LIMIT = 100;
-
-    private const string PERSON_NAME = "CONCAT_WS(' ', NULLIF(TRIM(razonsocial), ''), NULLIF(TRIM(nombre1), ''), NULLIF(TRIM(nombre2), ''), NULLIF(TRIM(apellido1), ''), NULLIF(TRIM(apellido2), ''))";
 
     public function __construct(private readonly Connection $db)
     {
@@ -72,9 +71,9 @@ final class EntidadRepository
      */
     public function thirdParties(string $search): array
     {
-        return $this->db->table('terceros')->select('cedulanit')->selectRaw(self::PERSON_NAME.' AS nombre')
+        return $this->db->table('terceros')->select('cedulanit')->selectRaw(TerceroRecord::nameSql().' AS nombre')
             ->where('estado', 'S')
-            ->whereRaw("CONCAT(cedulanit, ' ', ".self::PERSON_NAME.') LIKE ?', ['%'.addcslashes($search, '%_\\').'%'])
+            ->whereRaw("CONCAT(cedulanit, ' ', ".TerceroRecord::nameSql().') LIKE ?', ['%'.addcslashes($search, '%_\\').'%'])
             ->orderBy('nombre')
             ->limit(self::SEARCH_LIMIT)
             ->get()
