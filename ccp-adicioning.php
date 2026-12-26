@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sesion = $_SESSION['cedulausu'];
 
-		$sqlr = "SELECT dominios.valor_final FROM usuarios,dominios WHERE usuarios.cc_usu=$sesion AND dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' AND dominios.valor_inicial=usuarios.cc_usu ";
+		$sqlr = "SELECT valor_final FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$sesion'";
 
 		$resp = mysqli_query($linkbd, $sqlr);
 		$fechaBloqueo = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;

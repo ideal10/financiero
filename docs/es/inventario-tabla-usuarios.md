@@ -27,9 +27,9 @@ marca un `SELECT *`.
 | `update` | modifica un usuario (contraseña, rol, estado, foto) | 12 | 7 |
 | `delete` | elimina usuarios | 2 | 2 |
 | `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 10 | 8 |
-| `join` | lee `usuarios` junto con otras tablas | 24 | 17 |
+| `join` | lee `usuarios` junto con otras tablas | 14 | 7 |
 | `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 17 | 10 |
-| **Total** | | **67** | **34** |
+| **Total** | | **57** | **24** |
 
 ## Por módulo
 
@@ -58,15 +58,6 @@ marca un `SELECT *`.
 | Archivo | Acceso | Columnas |
 |---|---|---|
 | `app/Identity/Legacy/LegacyUserDirectory.php` | join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
-
-### `ccp-*`
-
-| Archivo | Acceso | Columnas |
-|---|---|---|
-| `ccp-adicioning.php` | join | `cc_usu` |
-| `ccp-cdp.php` | join | `cc_usu` |
-| `ccp-cdpnomina.php` | join | `cc_usu` |
-| `ccp-rp.php` | join | `cc_usu` |
 
 ### `Database/`
 
@@ -107,18 +98,7 @@ marca un `SELECT *`.
 
 | Archivo | Acceso | Columnas |
 |---|---|---|
-| `presu-cdp.php` | join | `cc_usu` |
-| `presu-cdpnomina.php` | join | `cc_usu` |
 | `presu-principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
-| `presu-rp.php` | join | `cc_usu` |
-
-### `teso-*`
-
-| Archivo | Acceso | Columnas |
-|---|---|---|
-| `teso-egreso-ccpet.php` | join | `cc_usu` |
-| `teso-egreso.php` | join | `cc_usu` |
-| `teso-egresos-multicuenta-ccpet.php` | join | `cc_usu` |
 
 ### `tools/`
 

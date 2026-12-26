@@ -26,9 +26,9 @@ joined table also show up; `*` marks a `SELECT *`.
 | `update` | changes a user (password, role, state, photo) | 12 | 7 |
 | `delete` | removes users | 2 | 2 |
 | `credentials` | reads `pass_usu`: a login or password check | 10 | 8 |
-| `join` | reads `usuarios` together with other tables | 24 | 17 |
+| `join` | reads `usuarios` together with other tables | 14 | 7 |
 | `lookup` | reads `usuarios` alone, usually one user by document or nickname | 17 | 10 |
-| **Total** | | **67** | **34** |
+| **Total** | | **57** | **24** |
 
 ## By module
 
@@ -57,15 +57,6 @@ joined table also show up; `*` marks a `SELECT *`.
 | File | Access | Columns |
 |---|---|---|
 | `app/Identity/Legacy/LegacyUserDirectory.php` | join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
-
-### `ccp-*`
-
-| File | Access | Columns |
-|---|---|---|
-| `ccp-adicioning.php` | join | `cc_usu` |
-| `ccp-cdp.php` | join | `cc_usu` |
-| `ccp-cdpnomina.php` | join | `cc_usu` |
-| `ccp-rp.php` | join | `cc_usu` |
 
 ### `Database/`
 
@@ -106,18 +97,7 @@ joined table also show up; `*` marks a `SELECT *`.
 
 | File | Access | Columns |
 |---|---|---|
-| `presu-cdp.php` | join | `cc_usu` |
-| `presu-cdpnomina.php` | join | `cc_usu` |
 | `presu-principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
-| `presu-rp.php` | join | `cc_usu` |
-
-### `teso-*`
-
-| File | Access | Columns |
-|---|---|---|
-| `teso-egreso-ccpet.php` | join | `cc_usu` |
-| `teso-egreso.php` | join | `cc_usu` |
-| `teso-egresos-multicuenta-ccpet.php` | join | `cc_usu` |
 
 ### `tools/`
 

@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 		$maxVersion = ultimaVersionGastosCCPET();
 		$vigencia = vigencia_usuarios($_SESSION['cedulausu']);
 		$sesion = $_SESSION['cedulausu'];
-		$sqlr = "SELECT dominios.valor_final FROM usuarios, dominios WHERE usuarios.cc_usu=$sesion AND dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' AND dominios.valor_inicial=usuarios.cc_usu ";
+		$sqlr = "SELECT valor_final FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$sesion'";
 		$resp = mysqli_query($linkbd, $sqlr);
 		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
