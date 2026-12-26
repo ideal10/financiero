@@ -122,7 +122,7 @@ En Tesorería también pasan por la interfaz:
 | `teso-editarecaudotransferencialiquidar.php` (eliminado) | Liquidación recaudo transferencia (28); el comprobante lo escribe `Modules\Tesoreria\IngresosInternos\LiquidacionRecorder` (crear, editar, anular, reflejar; ver [liquidación recaudo transferencia](../tesoreria/liquidacion-transferencia.md)) |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |
-| `teso-editapagoterceros.php` | Pago a terceros (12). El egreso no presupuestal (15) ya usa [su pantalla nueva](../tesoreria/egreso-no-presupuestal.md) |
+| `Modules\Tesoreria\PagoTerceros\PagoTercerosRecorder` | Pago recaudo a terceros (12): crear, editar, anular y reflejar (ver [pago recaudo a terceros](../tesoreria/pago-recaudo-terceros.md)) |
 | `teso-recibocajabancover.php` (eliminado) | Recibo de caja (5) |
 | `Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder` | Notas bancarias (9) (ver [notas bancarias](../tesoreria/notas-bancarias.md)) |
 | `Modelos/Tesoreria/Ica/RetencionesModel.php` | Retenciones ICA (43) |
@@ -130,6 +130,7 @@ En Tesorería también pasan por la interfaz:
 | `Modules\Tesoreria\IngresosInternos\LiquidacionRecorder` | Liquidaciones de ingresos internos (26); sin causación no queda comprobante (ver [liquidación de ingresos internos](../tesoreria/liquidacion-ingresos-internos.md)) |
 | `Modules\Tesoreria\IngresosInternos\RecaudoRecorder` | Recaudos de ingresos internos (25) (ver [recaudo de ingresos internos](../tesoreria/recaudo-ingresos-internos.md)) |
 | `Modules\Tesoreria\DevolucionComision\DevolucionComisionRecorder` y `DevolucionComisionAnnulment` | Devolución de comisiones (49) (ver [devolución de comisión](../tesoreria/devolucion-comision.md)) |
+| `Modules\Tesoreria\LegalizacionComision\LegalizacionComisionRecorder` | Legalización de comisiones (48): crear, editar y anular (ver [legalización de comisión](../tesoreria/legalizacion-comision.md)) |
 
 En Contabilidad pasan por la interfaz todas las páginas de reflejar vivas
 (`cont-*-reflejar*.php`, `cont-reflejaractivo.php`,

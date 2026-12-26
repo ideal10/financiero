@@ -24,9 +24,12 @@ final class ReciboCajaAudit
      * @param  list<ReciboCajaLine>  $lines  the detail lines as saved
      * @param  string  $cashBoxName  the cash box a cash receipt went into, '' for a bank one
      * @param  string  $dateNotice  ver ReciboCajaAvisoFecha::answer()
+     * @param  string  $taxpayer  "documento - nombre" del contribuyente que se le puso, '' si es el de la liquidación
      */
-    public static function created(AuditContext $context, int $number, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $concept, string $account, array $lines, string $cashBoxName = '', string $dateNotice = ''): AuditEntry
+    public static function created(AuditContext $context, int $number, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $concept, string $account, array $lines, string $cashBoxName = '', string $dateNotice = '', string $taxpayer = ''): AuditEntry
     {
+        $settled = trim($settlement->thirdParty.' - '.$settlement->thirdPartyName, ' -');
+
         return new AuditEntry(
             $context,
             AuditAction::Create,
@@ -41,10 +44,10 @@ final class ReciboCajaAudit
                     'Liquidación' => $settlement->number,
                     'Recaudado en' => $receipt->mode === ReciboCaja::BANK ? 'Banco' : trim('Caja '.$cashBoxName),
                     'Cuenta' => $account,
-                    'Contribuyente' => trim($settlement->thirdParty.' - '.$settlement->thirdPartyName, ' -'),
+                    'Contribuyente' => $taxpayer !== '' ? $taxpayer : $settled,
                     'Concepto' => $concept,
                     'Total' => self::money((float) $settlement->total()),
-                ] + self::notice($dateNotice),
+                ] + ($taxpayer !== '' ? ['Contribuyente de la liquidación' => $settled] : []) + self::notice($dateNotice),
                 ['Código', 'Ingreso', 'Valor'],
                 array_map(fn (ReciboCajaLine $line): array => [$line->code, $line->name, self::money((float) $line->value)], $lines),
             ),
@@ -102,6 +105,30 @@ final class ReciboCajaAudit
                 'Concepto' => (string) $row['descripcion'],
                 'Valor' => self::money((float) $row['valor']),
             ] + self::notice($dateNotice), $before, $after),
+        );
+    }
+
+    /**
+     * El cambio del contribuyente o del concepto.
+     *
+     * @param  array<string, mixed>  $row  la fila de `tesoreciboscaja` antes del cambio
+     * @param  array<string, string>  $before
+     * @param  array<string, string>  $after
+     */
+    public static function dataChanged(AuditContext $context, int $number, array $row, array $before, array $after): AuditEntry
+    {
+        return new AuditEntry(
+            $context,
+            AuditAction::Edit,
+            self::FUNCTION_NAME,
+            (string) $number,
+            AuditDetail::changes([
+                'Recibo' => (string) $number,
+                'Fecha' => self::displayDate((string) $row['fecha']),
+                'Recaudo' => TipoRecibo::labelOf((string) $row['tipo']),
+                'Liquidación' => (string) (int) $row['id_recaudo'],
+                'Valor' => self::money((float) $row['valor']),
+            ], $before, $after),
         );
     }
 

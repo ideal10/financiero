@@ -241,6 +241,27 @@ final class ComprobanteStore
     }
 
     /**
+     * Puts every line of an active voucher under another third party. The
+     * accounts and the amounts do not change.
+     *
+     * @return int the lines changed
+     *
+     * @throws InvalidComprobanteWrite
+     */
+    public function reassignThirdParty(ComprobanteKey $key, string $thirdParty, WriteGuard $guard): int
+    {
+        $stored = $this->activeOrFail($key);
+        $guard->assertOpen([$stored->date]);
+        $this->assertNotInClosedReconciliation($key);
+
+        return $this->atomically(fn (): int => Query::execute(
+            $this->connection,
+            'UPDATE comprobante_det SET tercero = ? WHERE tipo_comp = ? AND numerotipo = ?',
+            [$thirdParty, $key->type, $key->number],
+        ));
+    }
+
+    /**
      * Marks the lines of $account of each voucher as part of the closed bank
      * reconciliation $closureId (`conciliacion_cierres.id`). No amount
      * changes, so the closed period is not checked; from then on the

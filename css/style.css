@@ -3844,6 +3844,10 @@ tr.fila-error > td{
     --bs-badge-color: var(--color-white);
     --bs-badge-bg: var(--color-primary);
 }
+.badge-info{
+    --bs-badge-color: var(--color-white);
+    --bs-badge-bg: var(--color-blue);
+}
 .badge-warning{
     --bs-badge-color: var(--color-black);
     --bs-badge-bg: var(--color-warning);
@@ -6176,6 +6180,133 @@ tr.fila-error > td{
     background-color: var(--color-green-cyan);
     color: var(--color-success);
 }
+/* Los pasos de un formulario (Tesorería > Obligaciones): en una línea fija, y cada uno es un botón. */
+.pasos-proceso--en-linea{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 0.6rem;
+}
+.pasos-proceso--en-linea .pasos-proceso__paso{
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0.45rem 0.7rem;
+    text-align: left;
+    cursor: pointer;
+}
+.pasos-proceso--en-linea .pasos-proceso__paso:focus-visible{
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+.pasos-proceso--en-linea .pasos-proceso__paso--actual{
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+.pasos-proceso--en-linea .pasos-proceso__texto{
+    gap: 0;
+}
+.pasos-proceso__resumen{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Un paso a la vista: centrado, para no leer de lado a lado de la pantalla. */
+.paso-formulario{
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+}
+/* Lo que se va a pagar (Tesorería > Obligaciones > Revisar): el neto en grande y en letras, y al lado la cuenta de donde sale. */
+.neto-pagar{
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    margin-bottom: 0.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--color-primary);
+    border-left-width: 5px;
+    border-radius: 8px;
+    background-color: var(--color-green-cyan);
+}
+.neto-pagar__valor{
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.neto-pagar__titulo{
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    color: var(--color-black-light);
+}
+.neto-pagar__valor strong{
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    color: var(--color-success);
+}
+.neto-pagar__letras{
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+.neto-pagar__letras::first-letter{
+    text-transform: uppercase;
+}
+.neto-pagar__cuenta{
+    margin: 0;
+    font-size: 0.85rem;
+}
+.neto-pagar__cuenta > div{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+}
+.neto-pagar__cuenta > div + div{
+    border-top: 1px dashed var(--color-gray);
+}
+.neto-pagar__cuenta .celda-secundaria{
+    display: block;
+}
+.neto-pagar__cuenta dd{
+    margin: 0;
+    font-weight: 600;
+    white-space: nowrap;
+}
+@media (max-width: 800px){
+    .neto-pagar{ grid-template-columns: minmax(0, 1fr); }
+}
+/* Debajo de lo que se desplaza: los totales y los botones para avanzar, siempre a la vista. */
+.panel-formulario.pie-pasos{
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.6rem;
+}
+.pie-pasos > .datos-rubro{
+    flex: 1 1 30rem;
+}
+.pie-pasos__botones{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-left: auto;
+    font-size: 0.85rem;
+}
+.pie-pasos__botones .btn{
+    width: auto;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+}
+@media (max-width: 800px){
+    .pasos-proceso--en-linea{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pasos-proceso--en-linea .pasos-proceso__resumen{ display: none; }
+}
 .pasos-proceso__acceso.btn{
     flex: 0 0 auto;
     width: auto;
@@ -8057,4 +8188,19 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .cargue-paa__opciones .btn[aria-pressed="true"]{
     outline: 2px solid var(--color-success);
     outline-offset: 1px;
+}
+
+/* La ventana de cuentas bancarias dentro del recuadro (iframe) de una página
+   antigua: ocupa todo el recuadro, que ya tiene su propio fondo oscuro. */
+.ventana-marco .modal{
+    background-color: var(--color-white);
+    align-items: stretch;
+}
+.ventana-marco .modal-dialog{
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+}
+.ventana-marco .max-vh-50{
+    max-height: calc(100vh - 13rem);
 }

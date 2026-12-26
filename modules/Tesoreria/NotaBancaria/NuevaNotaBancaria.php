@@ -4,85 +4,80 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\NotaBancaria;
 
-use DateTimeImmutable;
-
 /**
- * What the user typed to save or edit a bank note: date, concept, the
- * movement type (create only) and the lines, each with its cost center,
- * bank document, bank account number, charge code and value. Everything
- * else (accounts, third party, budget) the server reads.
+ * Una nota bancaria por guardar, al crear o al editar, como la envía la
+ * pantalla: fecha (Y-m-d), concepto y lineas (JSON: una lista de
+ * {centro_costo, documento, cuenta_bancaria, cuenta, gasto, valor}, con el
+ * número de la cuenta en el banco y, en `cuenta`, su cuenta contable).
+ *
+ * Los terceros, las cuentas contables y los rubros los lee el servidor.
  */
 final readonly class NuevaNotaBancaria
 {
-    public const string MISSING_DATA = 'Falta información para guardar la nota bancaria.';
+    public const string INVALID_DATE = 'Escriba una fecha válida.';
 
-    public const string NO_LINES = 'Se debe agregar por lo menos una nota para guardar.';
+    public const string NO_CONCEPT = 'Escriba el concepto de la nota bancaria.';
 
-    public const string INVALID_VALUE = 'El valor de cada nota debe ser mayor a cero.';
+    public const string NO_LINES = 'Agregue al menos un movimiento.';
 
-    public const string CONCEPT_TOO_LONG = 'El concepto no puede tener más de 200 caracteres.';
+    public const string MISSING_DATA = 'Cada movimiento debe tener cuenta bancaria, documento del banco, gasto o ingreso y centro de costo.';
 
-    public const string DOCUMENT_TOO_LONG = 'El documento del banco no puede tener más de 80 caracteres.';
+    public const string INVALID_VALUE = 'Cada movimiento debe tener un valor mayor que cero.';
+
+    /** Los tamaños de las columnas: la base cortaba lo que sobrara, sin avisar. */
+    public const int CONCEPT_LENGTH = 200;
+
+    public const int DOCUMENT_LENGTH = 80;
 
     /**
-     * @param  list<array{cost_center: string, document: string, bank_account: string, charge: string, value: float}>  $lines
+     * @param  list<array{cost_center: string, document: string, bank_account: string, account: string, charge: string, value: float}>  $lines
      */
     public function __construct(
         public string $date,
         public string $concept,
-        public string $movementType,
         public array $lines,
     ) {
     }
 
     /**
-     * Reads fecha (Y-m-d), concepto, tipo_mov and lineas (JSON list of
-     * {centro_costo, documento, cuenta_bancaria, gasto, valor}).
-     *
      * @param  array<array-key, mixed>  $input
      *
-     * @throws InvalidNotaBancaria
+     * @throws InvalidNotaBancaria si falta algo o no sirve
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (mixed $value): string => is_scalar($value) ? trim((string) $value) : '';
-        $date = $text($input['fecha'] ?? null);
-        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        $concept = $text($input['concepto'] ?? null);
-        if ($parsed === false || $parsed->format('Y-m-d') !== $date || $concept === '') {
-            throw new InvalidNotaBancaria(self::MISSING_DATA);
+        $note = self::draft($input);
+        if ($note->concept === '') {
+            throw new InvalidNotaBancaria(self::NO_CONCEPT);
         }
-        if (mb_strlen($concept) > 200) {
-            throw new InvalidNotaBancaria(self::CONCEPT_TOO_LONG);
-        }
-
-        $rows = json_decode($text($input['lineas'] ?? null), true);
-        if (! is_array($rows) || $rows === []) {
+        if ($note->lines === []) {
             throw new InvalidNotaBancaria(self::NO_LINES);
         }
-        $lines = [];
-        foreach ($rows as $row) {
-            $row = is_array($row) ? $row : [];
-            $line = [
-                'cost_center' => $text($row['centro_costo'] ?? null),
-                'document' => $text($row['documento'] ?? null),
-                'bank_account' => $text($row['cuenta_bancaria'] ?? null),
-                'charge' => $text($row['gasto'] ?? null),
-            ];
-            if (in_array('', $line, true)) {
-                throw new InvalidNotaBancaria(self::MISSING_DATA);
-            }
-            if (mb_strlen($line['document']) > 80) {
-                throw new InvalidNotaBancaria(self::DOCUMENT_TOO_LONG);
-            }
-            $value = $text($row['valor'] ?? null);
-            if (! is_numeric($value) || (float) $value <= 0) {
-                throw new InvalidNotaBancaria(self::INVALID_VALUE);
-            }
-            $lines[] = [...$line, 'value' => round((float) $value, 2)];
+
+        return $note;
+    }
+
+    /**
+     * Lo que se lleva escrito, para la vista previa: el concepto y las líneas
+     * pueden faltar todavía.
+     *
+     * @param  array<array-key, mixed>  $input
+     *
+     * @throws InvalidNotaBancaria si la fecha, el concepto o una línea no sirven
+     */
+    public static function draft(array $input): self
+    {
+        $date = self::text($input['fecha'] ?? null);
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts) !== 1 || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            throw new InvalidNotaBancaria(self::INVALID_DATE);
+        }
+        // El concepto se escribe en un cuadro de varios renglones; se guarda en uno.
+        $concept = (string) preg_replace('/\s*[\r\n]+\s*/', ' ', self::text($input['concepto'] ?? null));
+        if (mb_strlen($concept) > self::CONCEPT_LENGTH) {
+            throw new InvalidNotaBancaria('El concepto no puede pasar de '.self::CONCEPT_LENGTH.' caracteres.');
         }
 
-        return new self($date, $concept, $text($input['tipo_mov'] ?? null), $lines);
+        return new self($date, $concept, self::lines(self::text($input['lineas'] ?? null)));
     }
 
     public function year(): string
@@ -92,6 +87,45 @@ final readonly class NuevaNotaBancaria
 
     public function total(): float
     {
-        return array_sum(array_column($this->lines, 'value'));
+        return round(array_sum(array_column($this->lines, 'value')), 2);
+    }
+
+    /**
+     * @return list<array{cost_center: string, document: string, bank_account: string, account: string, charge: string, value: float}>
+     *
+     * @throws InvalidNotaBancaria
+     */
+    private static function lines(string $json): array
+    {
+        $rows = json_decode($json, true);
+        $lines = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $row = is_array($row) ? $row : [];
+            $line = [
+                'cost_center' => self::text($row['centro_costo'] ?? null),
+                'document' => self::text($row['documento'] ?? null),
+                'bank_account' => self::text($row['cuenta_bancaria'] ?? null),
+                'charge' => self::text($row['gasto'] ?? null),
+            ];
+            if (in_array('', $line, true)) {
+                throw new InvalidNotaBancaria(self::MISSING_DATA);
+            }
+            if (mb_strlen($line['document']) > self::DOCUMENT_LENGTH) {
+                throw new InvalidNotaBancaria('El documento del banco no puede pasar de '.self::DOCUMENT_LENGTH.' caracteres.');
+            }
+            $value = self::text($row['valor'] ?? null);
+            $amount = is_numeric($value) ? round((float) $value, 2) : 0.0;
+            if ($amount <= 0 || ! is_finite($amount)) {
+                throw new InvalidNotaBancaria(self::INVALID_VALUE);
+            }
+            $lines[] = [...$line, 'account' => self::text($row['cuenta'] ?? null), 'value' => $amount];
+        }
+
+        return $lines;
+    }
+
+    private static function text(mixed $value): string
+    {
+        return is_scalar($value) ? trim((string) $value) : '';
     }
 }

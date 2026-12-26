@@ -8,16 +8,15 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * What the bank note screens read, as vue/tesoreria/teso-notasbancarias_new.php
- * read it (buscaTM, buscaCC, buscaCU, vCuenta, buscaGB and the budget lookup
- * of guardar).
+ * Lo que leen las pantallas de notas bancarias: cuentas, centros de costo y
+ * gastos o ingresos bancarios con su cuenta contable y su rubro.
  *
- * Kept on purpose, each with a test: a charge's accounting concept and its
- * budget line come from its latest year in `tesogastosbancarios_det`, not
- * from the note's; the account is the concept's for the cost center at the
- * latest start date on or before the note's date (first by `credito`); a
- * bank account typed by its number is found even when inactive, while the
- * picker lists only active ones.
+ * El concepto contable y el rubro de un gasto son los de la vigencia más
+ * reciente de `tesogastosbancarios_det` que no pase del año de la nota (si
+ * todas son posteriores, la más reciente): así una nota de 2025 no toma la
+ * fuente configurada para 2026. La cuenta es la del concepto para el centro de
+ * costo, con la última fecha inicial que no pase de la fecha de la nota; entre
+ * varias, la primera por `credito`.
  */
 final class NotaBancariaCatalog
 {
@@ -28,21 +27,7 @@ final class NotaBancariaCatalog
     }
 
     /**
-     * The movement types (`tipo_movdocumentos` code 01 of module 3): the value
-     * is the id followed by the code ("101"), the first is the default.
-     *
-     * @return list<array{value: string, name: string}>
-     */
-    public function movementTypes(): array
-    {
-        return array_map(fn (object $row): array => [
-            'value' => $row->id.$row->codigo,
-            'name' => (string) $row->descripcion,
-        ], $this->db->table('tipo_movdocumentos')->select('id', 'codigo', 'descripcion')->where('codigo', '01')->where('modulo', '3')->orderBy('id')->get()->all());
-    }
-
-    /**
-     * Active cost centers of the entity.
+     * Los centros de costo activos de la entidad.
      *
      * @return list<array{code: string, name: string}>
      */
@@ -53,30 +38,39 @@ final class NotaBancariaCatalog
     }
 
     /**
-     * The picker's accounts: every active bank account with its bank and
-     * accounting account, by accounting account and bank.
+     * Las cuentas bancarias activas, por cuenta contable y banco.
      *
      * @return list<CuentaBancaria>
      */
     public function bankAccounts(): array
     {
-        return array_map(fn (object $row): CuentaBancaria => self::bankAccountFrom($row), $this->bankAccountQuery()
+        return array_map(static fn (object $row): CuentaBancaria => self::bankAccountFrom($row), $this->bankAccountQuery()
             ->where('b.estado', 'S')->orderBy('b.cuenta')->orderBy('b.tercero')->get()->all());
     }
 
     /**
-     * The account with that number at the bank, preferring an active one.
+     * La cuenta con ese número en el banco.
+     *
+     * @param  string  $account  su cuenta contable, para distinguir las que comparten número; vacía si no se sabe
+     * @param  bool  $withInactive  si sirve una inactiva, cuando no hay activa
      */
-    public function bankAccount(string $number): ?CuentaBancaria
+    public function bankAccount(string $number, string $account = '', bool $withInactive = false): ?CuentaBancaria
     {
-        $row = $this->bankAccountQuery()->where('b.ncuentaban', $number)->orderByRaw("b.estado = 'S' DESC")->orderBy('b.cuenta')->first();
+        $query = $this->bankAccountQuery()->where('b.ncuentaban', $number);
+        if ($account !== '') {
+            $query->where('b.cuenta', $account);
+        }
+        if (! $withInactive) {
+            $query->where('b.estado', 'S');
+        }
+        $row = $query->orderByRaw("b.estado = 'S' DESC")->orderBy('b.cuenta')->first();
 
         return $row === null ? null : self::bankAccountFrom($row);
     }
 
     /**
-     * The active charges, by code, with their account for the cost center
-     * and date ('' when the concept has none: the screen does not offer it).
+     * Los gastos e ingresos activos, por código, con su cuenta para el centro
+     * de costo y la fecha (vacía si no tienen: la pantalla no deja escogerlos).
      *
      * @return list<GastoBancario>
      */
@@ -89,41 +83,69 @@ final class NotaBancariaCatalog
     }
 
     /**
-     * One charge, active or not (an edited note may carry a retired one).
+     * @param  bool  $withInactive  si sirve uno inactivo
      */
-    public function bankCharge(string $code, string $date, string $costCenter): ?GastoBancario
+    public function bankCharge(string $code, string $date, string $costCenter, bool $withInactive = false): ?GastoBancario
     {
-        $row = $this->db->table('tesogastosbancarios')->select('codigo', 'nombre', 'tipo')->where('codigo', $code)->first();
+        $row = $this->db->table('tesogastosbancarios')->select('codigo', 'nombre', 'tipo')->where('codigo', $code)
+            ->when(! $withInactive, static fn (Builder $query): Builder => $query->where('estado', 'S'))->first();
 
         return $row === null ? null : $this->charge($row, $date, $costCenter);
     }
 
     /**
-     * The charge's budget line, from its latest row whatever its year,
-     * module or state, when it has a budget account and a source.
+     * El rubro del gasto o ingreso en el año de la nota, si tiene cuenta y fuente.
      *
      * @return array{account: string, source: string, classifier: string}|null
      */
-    public function budgetLine(string $code): ?array
+    public function budgetLine(string $code, string $year): ?array
     {
-        $row = $this->db->table('tesogastosbancarios_det')->select('cuentapres', 'fuente', 'cuenta_clasificadora')
-            ->where('codigo', $code)->orderByDesc('vigencia')->orderBy('id_det')->first();
-        if ($row === null || (string) $row->cuentapres === '' || in_array((string) $row->fuente, ['', '0'], true)) {
+        $row = $this->settings($code, $year);
+        if ($row === null || trim((string) $row->cuentapres) === '' || in_array(trim((string) $row->fuente), ['', '0'], true)) {
             return null;
         }
 
-        return ['account' => (string) $row->cuentapres, 'source' => (string) $row->fuente, 'classifier' => (string) $row->cuenta_clasificadora];
+        return ['account' => trim((string) $row->cuentapres), 'source' => trim((string) $row->fuente), 'classifier' => (string) $row->cuenta_clasificadora];
+    }
+
+    /**
+     * Las notas activas de la misma fecha con un movimiento igual (cuenta,
+     * documento, gasto o ingreso, y valor) a uno de $note: puede ser la misma
+     * nota digitada dos veces.
+     *
+     * @param  int|null  $except  la nota que se edita
+     * @return list<int>
+     */
+    public function repeatedIn(NuevaNotaBancaria $note, ?int $except = null): array
+    {
+        $rows = $this->db->table('tesonotasbancarias_cab as c')
+            ->join('tesonotasbancarias_det as d', 'd.id_notabancab', '=', 'c.id_comp')
+            ->where('c.fecha', $note->date)->where('c.estado', 'S')
+            ->when($except !== null, static fn (Builder $query): Builder => $query->where('c.id_comp', '<>', $except))
+            ->orderBy('c.id_comp')->get(['c.id_comp', 'd.ncuentaban', 'd.docban', 'd.gastoban', 'd.valor']);
+        $key = static fn (string $account, string $document, string $charge, float $value): string => implode('|', [$account, mb_strtolower($document), $charge, number_format($value, 2, '.', '')]);
+        $typed = array_map(static fn (array $line): string => $key($line['bank_account'], $line['document'], $line['charge'], $line['value']), $note->lines);
+
+        return $rows->filter(static fn (object $row): bool => in_array($key((string) $row->ncuentaban, (string) $row->docban, (string) $row->gastoban, (float) $row->valor), $typed, true))
+            ->map(static fn (object $row): int => (int) $row->id_comp)->unique()->values()->all();
     }
 
     private function charge(object $row, string $date, string $costCenter): GastoBancario
     {
         $code = (string) $row->codigo;
-        $details = fn (): Builder => $this->db->table('tesogastosbancarios_det')
-            ->where('codigo', $code)->where('tipoconce', 'GB')->where('modulo', '4')->where('estado', 'S');
-        $latestYear = $details()->max('vigencia');
-        $concept = $latestYear === null ? '' : (string) $details()->where('vigencia', $latestYear)->orderBy('id_det')->value('concepto');
+        $concept = (string) ($this->settings($code, substr($date, 0, 4))->concepto ?? '');
 
         return new GastoBancario($code, (string) $row->nombre, (string) $row->tipo, $concept, $concept === '' ? '' : $this->conceptAccount($concept, $date, $costCenter));
+    }
+
+    /**
+     * La configuración (concepto, rubro y fuente) del gasto en ese año.
+     */
+    private function settings(string $code, string $year): ?object
+    {
+        return $this->db->table('tesogastosbancarios_det')->select('concepto', 'cuentapres', 'fuente', 'cuenta_clasificadora')
+            ->where('codigo', $code)->where('tipoconce', 'GB')->where('modulo', '4')->where('estado', 'S')
+            ->orderByRaw('vigencia <= ? DESC', [$year])->orderByDesc('vigencia')->orderBy('id_det')->first();
     }
 
     private function conceptAccount(string $concept, string $date, string $costCenter): string

@@ -15,6 +15,8 @@ final readonly class DevolucionComisionDetail
     public const array STATUSES = ['S' => 'Activo', 'N' => 'Anulado'];
 
     /**
+     * @param  float  $settled  lo legalizado de la obligación, hoy
+     * @param  float  $refunded  lo devuelto de la obligación entre todas sus devoluciones activas, hoy
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries
      */
     public function __construct(
@@ -31,6 +33,8 @@ final readonly class DevolucionComisionDetail
         public string $detail,
         public string $status,
         public array $accountingEntries = [],
+        public float $settled = 0.0,
+        public float $refunded = 0.0,
     ) {
     }
 
@@ -42,6 +46,14 @@ final readonly class DevolucionComisionDetail
     public function statusLabel(): string
     {
         return self::STATUSES[$this->status] ?? 'Reversado';
+    }
+
+    /**
+     * Lo que falta por legalizar o devolver; negativo si se pasaron de lo pagado.
+     */
+    public function pending(): float
+    {
+        return round($this->obligationValue - $this->settled - $this->refunded, 2);
     }
 
     public function debitTotal(): float
@@ -67,6 +79,9 @@ final readonly class DevolucionComisionDetail
             'third_party' => $this->thirdParty,
             'third_party_name' => $this->thirdPartyName,
             'obligation_value' => $this->obligationValue,
+            'settled' => $this->settled,
+            'refunded' => $this->refunded,
+            'pending' => $this->pending(),
             'value' => $this->value,
             'bank_account_number' => $this->bankAccountNumber,
             'bank_name' => $this->bankName,

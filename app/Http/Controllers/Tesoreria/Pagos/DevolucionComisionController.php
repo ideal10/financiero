@@ -13,7 +13,7 @@ use DateTimeZone;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Tesoreria\CambioBanco\CuentaBancaria;
+use Modules\Tesoreria\BienesServicios\IngresoCatalog;
 use Modules\Tesoreria\DevolucionComision\AuditoriaDevolucion;
 use Modules\Tesoreria\DevolucionComision\DevolucionComision;
 use Modules\Tesoreria\DevolucionComision\DevolucionComisionAnnulment;
@@ -122,7 +122,7 @@ class DevolucionComisionController extends Controller
     }
 
     /**
-     * The active bank accounts.
+     * Las cuentas bancarias activas, las mismas del recibo de caja.
      */
     public function getDatosIniciales(): void
     {
@@ -130,7 +130,7 @@ class DevolucionComisionController extends Controller
 
         $this->respond([
             'status' => true,
-            'cuentas' => array_map(fn (CuentaBancaria $account): array => $account->toArray(), $this->catalog()->bankAccounts()),
+            'cuentas' => (new IngresoCatalog(Database::mysqli()))->bankAccounts(),
         ]);
     }
 

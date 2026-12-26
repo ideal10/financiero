@@ -60,11 +60,14 @@ Tiene tres pantallas:
   (cuenta, fuente, dependencia, vigencia del gasto y medio de pago, según
   `ccpet_parametros_rubro`); los ingresos; y la discriminación contable del
   comprobante tipo 5. La liquidación y cada ingreso abren su pantalla en otra
-  pestaña. El PDF sigue siendo `teso-pdfrecaja01.php`; firman los
+  pestaña. El **PDF** se describe [abajo](#el-pdf); firman los
   de "Firmas pdf" (Administración > Recursos), documento "Recibo de caja", vigentes en la fecha del
   recibo (antes, los de `firmaspdf_det` 15: hay que registrarlos de nuevo); si no hay,
-  sale el renglón "FIRMA" en blanco. Con el permiso de
-  eliminar tiene **Anular**, y con el de editar se cambia la fecha.
+  sale el espacio para firmar en blanco. Con el permiso de
+  eliminar tiene **Anular**, y con el de editar se cambian el contribuyente, el
+  concepto y la fecha. **Guardar**, en la barra, guarda de una vez todo lo que se haya cambiado;
+  cada parte conserva su botón, su permiso y su registro en la auditoría, y si una se rechaza
+  dice cuáles sí quedaron.
 
 ### Al guardar
 
@@ -120,8 +123,43 @@ cuyas líneas no cuadran, o un número que ya tiene un comprobante tipo 5
 activo.
 
 Los permisos son los de la opción del menú Recibo de Caja: `r` para abrir,
-buscar, ver, el Excel y la nota, `w` para guardar, `u` para cambiar la
-fecha y `d` para anular.
+buscar, ver, el Excel, el PDF y la nota, `w` para guardar, `u` para cambiar el
+contribuyente, el concepto y la fecha, y `d` para anular.
+
+### El contribuyente
+
+Es el de la liquidación, pero el recibo puede ir a nombre de otro tercero activo:
+se escoge en el paso 1 de Crear o se cambia después desde Ver. Queda en
+`tesoreciboscaja.contribuyente` (migración `2026_12_25_000121`; vacío es el de la
+liquidación, como en todos los anteriores) y en todas las líneas del comprobante
+tipo 5. Lo usan Buscar, Ver, el Excel, el PDF, Anular, Cambio de banco y Reflejar
+(`ContribuyenteRecibo`). Crear y Ver muestran también el de la liquidación cuando
+es otro, y Buscar encuentra el recibo por cualquiera de los dos.
+
+**La liquidación no cambia**, y el predio en AMS tampoco. Por eso los informes
+legacy que toman el tercero de `tesorecaudos` siguen mostrando el de la
+liquidación: `teso-reportecodigoingreso.php`, `teso-pagotercerosdetalle_fechas.php`,
+`teso-pagotercerosdetalle_rete.php` y la declaración de retenciones
+(`DeclaracionRetencionesModel`).
+
+### Al cambiar el contribuyente o el concepto
+
+Desde Ver, en los datos del recibo (`ReciboCajaDatos`). En una transacción cambian
+el recibo y su comprobante tipo 5: el tercero de todas las líneas
+(`ComprobanteStore::reassignThirdParty()`) y el concepto del encabezado. Los
+valores, las cuentas, los rubros y la liquidación quedan igual. Solo se envía lo que
+cambió.
+
+No se puede si el recibo está anulado o reversado, si su fecha está en un periodo
+cerrado para el usuario, si el comprobante está en una conciliación bancaria
+cerrada, si el tercero no existe o está inactivo, o si el concepto queda vacío o pasa
+de 500 caracteres. A diferencia de la fecha, sí se puede en los de un acuerdo de
+pago.
+
+`tesoreciboscaja.descripcion` guardaba 100 caracteres y cortaba los conceptos más
+largos; la misma migración la pasa a 500. Los recibos que ya estaban cortados
+muestran el concepto completo de su comprobante o su liquidación
+(`ConceptoRecibo`).
 
 ### Al cambiar la fecha
 
@@ -211,15 +249,15 @@ guardar todo se revisa otra vez.
 Guardar queda en **Administración › Reportes › Auditoría** con la función
 "Recibo de caja", el número del recibo, el usuario, la IP y la hora. El
 detalle trae fecha, vigencia, tipo, liquidación, forma de recaudo y cuenta,
-contribuyente, concepto, valor y cada ingreso. Anular guarda esos mismos datos
-del recibo, el cambio de estado y qué pasó con su comprobante; la nota y la
-fecha, lo que tenían antes y después. Las páginas legacy no auditaban.
+contribuyente (y el de la liquidación, si es otro), concepto, valor y cada ingreso. Anular guarda esos mismos datos
+del recibo, el cambio de estado y qué pasó con su comprobante; el contribuyente, el concepto,
+la nota y la fecha, lo que tenían antes y después. Las páginas legacy no auditaban.
 
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
+| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaDatos` (cambiar contribuyente y concepto), `ContribuyenteRecibo`, `ConceptoRecibo`, `ReciboCajaPdf`, `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/…` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |
@@ -235,13 +273,57 @@ Todos son `POST` a `/tesoreria/recaudos/recibos-caja/<ruta>`:
 | `datos-iniciales` | — | `consecutivo`, `cajas` (las activas, la principal primero), `cuentas` (las bancarias activas) |
 | `liquidaciones` | `tipo`, `buscar`, `pagina` | las liquidaciones pendientes, `total` y `paginas` |
 | `previsualizar` | lo mismo que `guardar`; puede faltar en dónde se recaudó | `liquidacion`, `letras`, `periodo_abierto`, `aviso_fecha` (`number` y `date`, o nulo), `presupuesto`, `comprobante` y `error` (por qué no se puede guardar) |
-| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `concepto`, `nota`, `acepta_aviso` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
+| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `tercero` (el contribuyente, vacío si es el de la liquidación), `concepto`, `nota`, `acepta_aviso` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
 | `busqueda` | `numero`, `liquidacion`, `texto`, `valor`, `tipo`, `cuenta`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | `data`, `total`, `paginas` y `estados` (cuántos y cuánto suman) |
 | `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
-| `datos` | `recibo` | `documento` (con `refusal`: por qué no se puede anular), `fecha` (`refusal`, `min`, `max`, `last`), `letras`, `vecinos` |
+| `datos` | `recibo` | `documento` (con `refusal`: por qué no se puede anular), `rechazo_datos` (por qué no se cambian el contribuyente ni el concepto), `fecha` (`refusal`, `min`, `max`, `last`), `letras`, `vecinos` |
 | `anular` | `recibo` | el mensaje de éxito o el motivo del rechazo |
+| `terceros` | `keyword`, `person` | los terceros activos |
+| `cambiar-datos` | `recibo` y lo que cambia: `tercero`, `concepto` | el mensaje de éxito o el motivo del rechazo |
+| `pdf` | `recibo` | el PDF |
 | `fecha` | `recibo`, `fecha`, `acepta_aviso` | el mensaje de éxito o el motivo del rechazo |
 | `nota` | `recibo`, `nota` | el mensaje |
+
+## La ventana de cuentas bancarias
+
+La misma en todas las pantallas nuevas que escogen una cuenta de la entidad
+(`Vistas/Tesoreria/_documento/modal_cuentas.php`; su lógica, en
+`assets/js/Tesoreria/cuentas_bancarias.js`): busca sin tildes por número, banco, nombre o cuenta
+contable, se escoge con un clic y resalta la elegida. Desde el 2026-12-25 también la usan
+Devolución de comisión, Egresos (con la columna Saldo), Notas bancarias, Recaudo de
+bienes y servicios, los recaudos de ingresos internos y de transferencias, Egresos de nómina,
+Retenciones de ICA y la Conciliación bancaria. Reemplazó a la plantilla `modalCuentasBancarias.php`,
+que se eliminó.
+
+Si el documento guarda la cuenta por su número, no deja escoger una que no lo tenga. Los
+medios de pago (sin situación de fondos) y las cuentas de un tercero son otras ventanas.
+
+Las páginas antiguas (caja menor, egresos multicuenta, pago de nómina, notas bancarias, recaudos y
+acuerdos de Servicios públicos…) la abren en su recuadro con
+`tesoreria/cuentas-bancarias/ventana` (`CuentasBancariasVentanaController`,
+`Modules\Tesoreria\CuentaBancaria\VentanaCuentas`), que reemplazó a `cuentasbancarias-ventana01`,
+`02`, `03`, `05.php` y `cuentasBancarias-ventana.php`. Cada página dice en la dirección qué campos
+llena (`campos[banco]=account`). Se conserva lo que ofrecía cada una:
+
+- Para cheque, solo las cuentas corrientes, y dice cuáles tienen chequera (antes salían resaltadas).
+- En los egresos multicuenta, solo los bancos amarrados a las fuentes de la orden, si los hay.
+- En caja menor, el saldo de la cuenta.
+- En Servicios públicos, también las cuentas inactivas y las que no tienen cuenta contable.
+
+Diferencias: exige haber iniciado sesión, y la búsqueda ya no va pegada en el SQL.
+
+## El PDF
+
+`ReciboCajaPdf`, rehecho el 2026-12-25 en el formato de documentos del sistema
+(`App\Pdf\DocumentPdf`): de quién se recibió, el valor y en letras, el concepto, el
+recaudo y la liquidación (en un acuerdo, con las cuotas pagadas), la forma de pago,
+el detalle de los ingresos, las firmas y quién lo elaboró. Uno anulado o reversado lleva
+marca de agua.
+
+Sale con lo guardado: el navegador solo envía el número, y exige sesión y permiso de
+lectura. El anterior, `teso-pdfrecaja01.php`, imprimía lo que recibía, sin revisar
+permiso: cualquiera podía sacar un recibo con otro valor u otro nombre. Ya no lo
+abre ninguna pantalla.
 
 ## El Excel
 
@@ -428,6 +510,9 @@ No cambia lo que se guarda. Cambia:
   liquidación, modo, cuenta, concepto o nota; la fecha que viene puesta no
   cuenta). Mientras tanto, el navegador pide
   confirmar antes de salir de la página. El legacy no avisaba.
+- **El contribuyente y el concepto se cambian**, y Ver los toma del recibo
+  (2026-12-25). La legacy mostraba en predial e industria y comercio el concepto de
+  la liquidación, aunque se hubiera guardado otro.
 - **Buscar y Ver, rehechas el 2026-12-25.** Buscar suma los filtros y los
   totales por estado; Ver muestra a la vez lo que estaba en pestañas y agrega la
   discriminación contable. La nota se edita en la página, no en una ventana.

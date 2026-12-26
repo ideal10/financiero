@@ -7,7 +7,9 @@ código, qué se conserva de la pantalla anterior y qué cambió.
 ## Qué hace
 
 Paga a un tercero las retenciones que se practicaron a otros (la DIAN, una
-estampilla) o los ingresos que se recaudaron para él. No toca el presupuesto.
+estampilla) o los ingresos que se recaudaron para él. Lo que se paga no toca el
+presupuesto; las retenciones propias que se practican al pagar sí: son ingreso de la
+entidad.
 
 El menú abre **Crear**. Quien puede consultar pero no crear pasa a Buscar.
 
@@ -22,8 +24,9 @@ El menú abre **Crear**. Quien puede consultar pero no crear pasa a Buscar.
 
   Debajo, **lo que se paga** (retención o ingreso, centro de costo y valor, en
   varias líneas que se pueden cambiar o quitar) y las **retenciones que se
-  practican al pagar**. Al final, el **comprobante contable que quedará**, calculado
-  en el servidor con la misma clase que guarda.
+  practican al pagar**. Al final, los **rubros de ingresos que afectan** y el
+  **comprobante contable que quedará**, calculados en el servidor con las mismas clases
+  que guardan.
 - **Buscar** (`…/buscar`), con la búsqueda común: número exacto; tercero, concepto,
   cheque, transferencia o resolución; valor exacto; cuenta de la que salió; retención
   o ingreso que se pagó; fechas y estados con cuántos hay en cada uno. El **Excel**
@@ -52,10 +55,17 @@ El menú abre **Crear**. Quien puede consultar pero no crear pasa a Buscar.
 - **Un cheque** solo sale de una cuenta corriente.
 - **Retenciones**: mayores que cero, sin repetir, y entre todas no pueden superar lo
   que se paga.
+- **Afectación presupuestal** (`pptoretencionotrosegresos`): cada retención propia se
+  reparte, al centavo, entre los rubros de su parametrización según sus porcentajes, con
+  su fuente, sección y clasificadora, en la vigencia de la fecha del egreso, medio de pago
+  `CSF` y vigencia del gasto 1. Es la regla del [egreso](egresos.md) con orden de pago. Una
+  de terceros no afecta. Si a una le falta algo (rubro, fuente, decir si es de terceros),
+  no se guarda y se dice qué. La leen la ejecución y el auxiliar de ingresos, el reporte
+  de fuentes y el PAC; los de un egreso anulado no se cuentan.
 - **Fechas**: en un periodo abierto para el usuario; al editar, también la que estaba
   guardada. No se exige que siga el orden de los números.
-- **Editar** (permiso `u`): cabecera, líneas, retenciones y comprobante en una sola
-  transacción. **Anular** (permiso `d`): deja todo en `N` y anula el comprobante. Un
+- **Editar** (permiso `u`): cabecera, líneas, retenciones, rubros y comprobante en una
+  sola transacción. **Anular** (permiso `d`): deja todo en `N` y anula el comprobante. Un
   egreso anulado no se puede cambiar.
 - **Auditoría** ("Otros Egresos"): al crear, lo guardado; al editar, solo lo que
   cambió; al anular, el cambio de estado.
@@ -76,13 +86,16 @@ El menú abre **Crear**. Quien puede consultar pero no crear pasa a Buscar.
   línea de un mismo concepto no se guardaba, sin aviso. Ver lo dice cuando el detalle
   no suma el valor. La migración `…000116` les da un id propio y su centro de costo.
 - **Cuentas de antes de 2018** (`11100514`): se leen como la actual (`111005014`).
+- **Sin afectación presupuestal**: la pantalla anterior no la escribía, aunque los informes
+  ya leían la tabla. Ver avisa si un egreso activo practicó retenciones propias y no la
+  tiene; se escribe al guardarlo otra vez, sin cambiar nada más, si su periodo está abierto.
 - Algunos pagos viejos no dicen con qué se pagó: salen como "Banco, sin número".
 
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/EgresoNoPresupuestal/`: `EgresoNoPresupuestal`, `EgresoLinea` y `EgresoRetencion` (lo que envía el formulario), `EgresoNoPresupuestalAsiento` (el comprobante), `EgresoNoPresupuestalRecorder` (guardar, editar, anular), `EgresoNoPresupuestalReflejo`, `RetencionGuardada`, `ArchivoResolucion`, y el catálogo, la consulta, la búsqueda, el PDF y el Excel |
+| Dominio | `modules/Tesoreria/EgresoNoPresupuestal/`: `EgresoNoPresupuestal`, `EgresoLinea` y `EgresoRetencion` (lo que envía el formulario), `EgresoNoPresupuestalAsiento` (el comprobante), `EgresoNoPresupuestalAfectacion` (los rubros), `EgresoNoPresupuestalRecorder` (guardar, editar, anular), `EgresoNoPresupuestalReflejo`, `RetencionGuardada`, `ArchivoResolucion`, y el catálogo, la consulta, la búsqueda, el PDF y el Excel |
 | Controlador | `app/Http/Controllers/Tesoreria/Pagos/EgresoNoPresupuestalController.php` |
 | Rutas | `routes/tesoreria.php`, sección Pagos |
 | Vistas | `Vistas/Tesoreria/Pagos/EgresoNoPresupuestal/` |
@@ -95,7 +108,7 @@ El menú abre **Crear**. Quien puede consultar pero no crear pasa a Buscar.
 |---|---|
 | GET `crear`, `buscar`, `ver/{número}` | Las pantallas |
 | POST `datos-iniciales`, `terceros` | Los catálogos |
-| POST `previsualizar` | El comprobante que quedaría; no guarda |
+| POST `previsualizar` | El comprobante y los rubros que quedarían; no guarda |
 | POST `guardar`, `actualizar`, `anular` | Lo que dicen |
 | POST `busqueda`, `excel` | Una página, y todas en Excel |
 | POST `datos`, `pdf` | Uno guardado, y su PDF |
@@ -129,6 +142,8 @@ Los permisos son los de la opción `tesoreria/pagos/egreso-no-presupuestal/crear
 - **Reflejar** usa el mismo cálculo. Antes leía el código de la retención como id y
   cambiaba la cuenta. No refleja un egreso con líneas perdidas.
 - El valor del PDF en letras es el neto.
+- Las retenciones propias afectan el presupuesto de ingresos. Reflejar no lo cambia: solo
+  vuelve a escribir el comprobante.
 
 ## Límites
 

@@ -228,7 +228,10 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
 - A few options: `.segmentado`, or `.opciones-tarjeta` for the choice that changes
   the form. A value picked from a catalog: `.selector-catalogo`. A third party:
   `<selector-tercero>` (`assets/js/Components/selector_tercero.js`), field and
-  search window in one. The date of a document: `<elegir-fecha>`
+  search window in one. A bank account of the entity: always the window
+  `Vistas/Tesoreria/_documento/modal_cuentas.php` with the mixin `ventanaCuentas`
+  (`assets/js/Tesoreria/cuentas_bancarias.js`); a legacy page opens it in its
+  iframe through `tesoreria/cuentas-bancarias/ventana`. The date of a document: `<elegir-fecha>`
   (`assets/js/Components/elegir_fecha.js`), with yesterday, today and, only where
   the server checks it (Tesorería), whether the period is open. Read-only data:
   `<dl class="datos-rubro">`, not disabled inputs.

@@ -12,6 +12,7 @@ import { documentoComun, montar, ymd } from "../documento_comun.js";
 
 const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const hoy = new Date();
+const urlBase = base_url + "/tesoreria/recaudos/recibos-caja/";
 
 /** Dónde se abre la liquidación de cada tipo de recaudo. */
 const urlLiquidaciones = {
@@ -22,7 +23,7 @@ const urlLiquidaciones = {
 
 montar({
     mixins: [documentoComun({
-        urlBase: base_url + "/tesoreria/recaudos/recibos-caja/",
+        urlBase,
         parametro: "recibo",
         articulo: "el recibo",
         plural: "recibos",
@@ -50,6 +51,9 @@ montar({
             /** El número escrito o escogido; objLiquidacion es la que encontró el servidor. */
             strLiquidacion: "",
             objLiquidacion: null,
+            urlTerceros: urlBase + "terceros",
+            /** El que se escogió en vez del de la liquidación. */
+            objOtroContribuyente: null,
             strModo: "",
             intCaja: null,
             objCuenta: null,
@@ -92,6 +96,12 @@ montar({
         /** La fecha que viene puesta no cuenta: no es trabajo que se pierda. */
         hayCambios() {
             return [this.strTipo, this.strModo, this.strConcepto.trim(), this.strNota.trim()].some((valor) => valor !== "");
+        },
+        objContribuyente() {
+            return this.objOtroContribuyente ?? { document: this.objLiquidacion.third_party, name: this.objLiquidacion.third_party_name };
+        },
+        isOtroContribuyente() {
+            return this.objOtroContribuyente !== null && this.objOtroContribuyente.document !== this.objLiquidacion?.third_party;
         },
         /** Al escribir el año a mano pasa por 0002, 0020…: esas no se revisan. */
         isFechaValida() {
@@ -192,6 +202,12 @@ montar({
         paraRevisar() {
             this.revisar();
         },
+        /** El contribuyente escogido era para la liquidación anterior. */
+        "objLiquidacion.number"(numero) {
+            if (numero !== undefined) {
+                this.objOtroContribuyente = null;
+            }
+        },
         /** Lo aceptado vale para la fecha y el recibo que se leyeron. */
         strFecha() {
             this.isAvisoAceptado = false;
@@ -227,6 +243,7 @@ montar({
                 modo: this.strModo,
                 cuenta: this.objCuenta?.number ?? "",
                 cash_box: this.intCaja ?? "",
+                tercero: this.isOtroContribuyente ? this.objOtroContribuyente.document : "",
                 concepto: this.strConcepto,
                 nota: this.strNota,
                 acepta_aviso: this.objAviso && this.isAvisoAceptado ? this.objAviso.number : "",
@@ -283,6 +300,7 @@ montar({
             }
             this.strTipo = tipo;
             this.strLiquidacion = "";
+            this.objOtroContribuyente = null;
             if (this.strConcepto === this.strConceptoPropuesto) {
                 this.strConcepto = "";
             }

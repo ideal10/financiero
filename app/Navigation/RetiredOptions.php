@@ -176,6 +176,51 @@ final class RetiredOptions
     }
 
     /**
+     * Deja una sola opción donde había dos que abrían la misma pantalla: la que
+     * queda recibe los permisos y favoritos de la eliminada. Cada quien conserva
+     * lo que podía hacer por cualquiera de las dos.
+     *
+     * A diferencia de join(), compara lo que cada quien puede de verdad: la fila
+     * de un usuario manda sobre la de su rol. Sin eso, quien entraba por el
+     * permiso de su rol en la eliminada lo perdería si en la que queda tiene una
+     * fila propia sin permisos. Si falta alguna de las dos no se toca nada.
+     * Ejecutarla otra vez no cambia nada.
+     *
+     * @param  array{llave: string, path: string}  $kept  path sin .php, para las filas sin llave
+     * @param  array{llave: string, path: string}  $retired
+     */
+    public function mergeDuplicate(array $kept, array $retired): void
+    {
+        [$keptId, $retiredId] = [$this->keyedOption($kept), $this->keyedOption($retired)];
+        if ($keptId === null || $retiredId === null) {
+            return;
+        }
+
+        [$old, $new] = [$this->grants($retiredId), $this->grants($keptId)];
+        foreach (array_keys($old + $new) as $owner) {
+            [$role, $user] = array_map(intval(...), explode(':', $owner));
+            $before = $old[$owner] ?? $old["{$role}:0"] ?? [];
+            $current = $new[$owner] ?? $new["{$role}:0"] ?? [];
+            $flags = array_map(
+                static fn (string $flag): int => max((int) ($before[$flag] ?? 0), (int) ($current[$flag] ?? 0)),
+                ['r', 'w', 'u', 'd'],
+            );
+            if (isset($new[$owner])) {
+                $this->con->update('UPDATE rol_priv SET r = ?, w = ?, u = ?, d = ? WHERE id_rolpriv = ?', [...$flags, $new[$owner]['id_rolpriv']]);
+
+                continue;
+            }
+            $this->con->insert(
+                'INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [$role, $keptId, $before['est_rolpriv'] ?? '', $user, ...$flags],
+            );
+        }
+
+        $this->con->update('UPDATE IGNORE opciones_favoritas SET id_opcion = ? WHERE id_opcion = ?', [$keptId, $retiredId]);
+        $this->delete([['llave' => $retired['llave']]]);
+    }
+
+    /**
      * Los permisos de una opción, por "rol:usuario" (usuario 0, los del rol).
      *
      * @return array<string, array<string, mixed>>

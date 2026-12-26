@@ -93,7 +93,8 @@ dice qué retención es y qué corregir.
 | [Radicar destino de compra](../contabilidad/radicar-destino-compra.md) | Rechaza una inactiva o mal parametrizada. |
 | Obligación (`RetencionContable`) | La reparte entre los rubros y las líneas. Con situación de fondos: crédito al concepto de ingreso, débito a la cuenta por pagar de cada rubro y, si es propia o compuesta con causación, crédito y débito a la cuenta de causación. Sin situación de fondos: débito a la causación y crédito al concepto SGR. No pueden sumar más que la orden. |
 | [Egreso](egresos.md) | Resta a cada rubro la misma parte que descontó la obligación y, si es propia, afecta el presupuesto de ingresos (`pptoretencionpago`) según los porcentajes. |
-| Pago a terceros | Propone pagar lo mismo que causó la obligación, en las mismas cuentas; de una compuesta, solo las líneas del destino que se paga. |
+| [Egreso no presupuestal](egreso-no-presupuestal.md) | La que se practica al pagar se descuenta de cada concepto según su valor y, si es propia, afecta el presupuesto de ingresos (`pptoretencionotrosegresos`) según los porcentajes, al centavo. |
+| [Pago recaudo a terceros](pago-recaudo-terceros.md) | Propone pagar lo mismo que causó la obligación, en las mismas cuentas; de una compuesta, solo las líneas del destino que se paga. |
 | Aprobar nómina | Acredita el concepto de ingreso de cada línea según su porcentaje. |
 | [Liquidación](liquidacion-bienes-servicios.md) e [ingreso de bienes y servicios](ingreso-bienes-servicios.md) | La reparte entre las líneas del documento. |
 | [Recaudo transferencia SGR](recaudo-transferencia-sgr.md) | Usa las líneas del destino del recaudo, con sus conceptos de causación y SGR. |
@@ -109,8 +110,8 @@ comprobantes. Se comparó la causación nueva con los comprobantes de 1.745
 usan la 24, que está mal parametrizada.
 
 Siguen con su propia contabilización, sin cambios, las páginas viejas que
-reflejan comprobantes (`cont-*reflejar*.php`) y las de pago a terceros
-(`teso-pagoterceros*.php`).
+reflejan comprobantes (`cont-*reflejar*.php`) y los reportes de pago a terceros
+(`teso-pagotercerosdetalle*.php`, `teso-pagotercerosbancos*.php`).
 
 ## Dónde vive el código
 

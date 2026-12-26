@@ -7,12 +7,10 @@ namespace Modules\Tesoreria\NotaBancaria;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 
 /**
- * The type 9 voucher lines of a bank note, as the Guardar button of
- * teso-notasbancarias_new.php built them: for each line, first the bank
- * account and then the charge's concept account, both with the bank as
- * third party, the line's cost center and the detail "Nota bancaria G - 01".
- * An expense (type G) debits the concept and credits the bank; any other
- * type debits the bank and credits the concept.
+ * Las líneas del comprobante tipo 9 de una nota: por cada movimiento, primero
+ * la cuenta del banco y luego la del concepto, las dos con el banco como
+ * tercero, el centro de costo de la línea y el detalle "Nota bancaria G - 01".
+ * Un gasto (tipo G) debita el concepto y acredita el banco; un ingreso, al revés.
  */
 final class NotaBancariaAsiento
 {

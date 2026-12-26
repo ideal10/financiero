@@ -413,6 +413,36 @@ final class IdentificacionRecorderTest extends TestCase
         $this->assertSame([], $method->invoke(new IdentificacionRecorder($con, new IdentificacionRepository($con)), 99, '2026-04-01', 'X', '01', [new IdentificacionLine('99', 'A', '1')]));
     }
 
+    public function test_the_preview_is_the_voucher_that_is_saved_and_writes_nothing(): void
+    {
+        $con = $this->database();
+        $recorder = new IdentificacionRecorder($con, new IdentificacionRepository($con));
+
+        $lines = $recorder->preview(Identificacion::draft(['recaudo' => '6', 'fecha' => '2026-04-01']));
+
+        $this->assertNothingSaved($con);
+        $this->record($con, $this->identification());
+        $this->assertSame(
+            array_map(static fn (array $line): array => [$line[1], $line[2], $line[3], $line[4], $line[6], $line[7]], $this->voucherLines($con)),
+            array_map(static fn ($line): array => [$line->account, $line->thirdParty, $line->costCenter, $line->detail, $line->debit, $line->credit], $lines),
+        );
+    }
+
+    public function test_the_preview_is_refused_for_what_would_not_be_saved(): void
+    {
+        $con = $this->database();
+        $recorder = new IdentificacionRecorder($con, new IdentificacionRepository($con));
+
+        foreach ([['6', '2026-01-31', IdentificacionRecorder::TOO_EARLY], ['99', '2026-04-01', IdentificacionRecorder::COLLECTION_MISSING], ['6', '2026-02-30', Identificacion::MISSING_DATA]] as [$collection, $date, $message]) {
+            try {
+                $recorder->preview(Identificacion::draft(['recaudo' => $collection, 'fecha' => $date]));
+                $this->fail('Mostró un asiento que no se puede guardar.');
+            } catch (InvalidIdentificacion $e) {
+                $this->assertSame($message, $e->getMessage());
+            }
+        }
+    }
+
     private function database(): mysqli
     {
         $con = $this->collectionDatabase();

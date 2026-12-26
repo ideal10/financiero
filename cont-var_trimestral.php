@@ -44,7 +44,7 @@ date_default_timezone_set("America/Bogota");
 				document.getElementById('ventana2').src = "";
 			} else {
 				if (v == 1) {
-					document.getElementById('ventana2').src = "cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+					document.getElementById('ventana2').src = "tesoreria/cuentas-bancarias/ventana?tipo=D&enviar=1&campos[banco]=account&campos[nbanco]=account_name&campos[cb]=number&campos[ter]=holder";
 				} else {
 					let vigenciaNota = document.getElementById("vigencias").value;
 					document.getElementById('ventana2').src = "notascontabilidad.php?periodo1=" + num_periodo + "&cuenta=" + cuenta + "&saldo=" + saldo + "&vigencia=" + vigenciaNota;

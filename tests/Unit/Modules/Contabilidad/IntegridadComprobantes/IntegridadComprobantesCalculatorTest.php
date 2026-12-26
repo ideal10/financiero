@@ -121,7 +121,7 @@ final class IntegridadComprobantesCalculatorTest extends TestCase
 
         $this->assertSame(['6-2', '6-2', '12-1'], $this->numbers($result));
         $this->assertEqualsCanonicalizing([self::BANK, self::PARENT], [$result->entries[0]->account, $result->entries[1]->account]);
-        $this->assertSame('cont-pagoterceros-reflejar.php', $result->entries[2]->reflectPage);
+        $this->assertSame('contabilidad/herramientas/pago-recaudo-terceros/ver', $result->entries[2]->reflectPage);
     }
 
     public function test_the_type_is_the_first_whose_code_is_the_voucher_type_as_a_number_of_any_status(): void

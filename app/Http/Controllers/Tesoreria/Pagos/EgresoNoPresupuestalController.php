@@ -20,6 +20,7 @@ use Modules\Contabilidad\TerceroSearch;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\EgresoNoPresupuestal\ArchivoResolucion;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestal;
+use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalAfectacion;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalAsiento;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalCatalog;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalPdf;
@@ -28,6 +29,7 @@ use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalRepository;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalSearch;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalSpreadsheet;
 use Modules\Tesoreria\EgresoNoPresupuestal\InvalidEgresoNoPresupuestal;
+use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 
@@ -144,7 +146,7 @@ class EgresoNoPresupuestalController extends Controller
 
     /**
      * POST lo que se lleva escrito (ver EgresoNoPresupuestal::draft()): el
-     * comprobante que quedaría, o por qué no se puede. No guarda nada.
+     * comprobante y los rubros que quedarían, o por qué no se puede. No guarda nada.
      */
     public function previsualizar(): void
     {
@@ -153,6 +155,7 @@ class EgresoNoPresupuestalController extends Controller
         $connection = Database::mysqli();
         $catalog = $this->catalog();
         $voucherLines = [];
+        $budgetRows = [];
         $error = '';
         try {
             $draft = EgresoNoPresupuestal::draft($_POST, $catalog);
@@ -167,6 +170,7 @@ class EgresoNoPresupuestalController extends Controller
             } elseif ($draft->payment !== null) {
                 $voucherLines = $entry->lines($draft, $draft->payment, $accounts);
             }
+            $budgetRows = (new EgresoNoPresupuestalAfectacion($catalog))->rows($draft);
         } catch (InvalidEgresoNoPresupuestal $e) {
             $error = $e->getMessage();
         }
@@ -184,6 +188,7 @@ class EgresoNoPresupuestalController extends Controller
                 'debit' => (float) $line->debit,
                 'credit' => (float) $line->credit,
             ], $voucherLines),
+            'presupuesto' => $this->rubros($budgetRows),
             'error' => $error,
         ]);
     }
@@ -314,7 +319,7 @@ class EgresoNoPresupuestalController extends Controller
 
         $this->respond([
             'status' => true,
-            'documento' => $disbursement->toArray(),
+            'documento' => $disbursement->toArray() + ['budget' => $this->rubros($disbursement->budget)],
             'archivo_url' => $this->files()->url($disbursement->file),
             'letras' => $this->inWords($disbursement->net()),
             'vecinos' => $repository->neighbors($number),
@@ -344,6 +349,7 @@ class EgresoNoPresupuestalController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             'assets/img/anulado.png',
             signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::EgresoNoPresupuestal, $disbursement->number, $disbursement->date),
+            budget: $this->rubros($disbursement->budget),
         ))->render()->Output('egreso_no_presupuestal_'.$disbursement->number.'.pdf', 'I');
         die();
     }
@@ -360,6 +366,17 @@ class EgresoNoPresupuestalController extends Controller
         $data['cargando'] = true;
         $data['js'] = 'Tesoreria/Pagos/egreso_no_presupuestal.js';
         $this->view->getView($this, 'Tesoreria/Pagos/EgresoNoPresupuestal/'.$view, $data, true);
+    }
+
+    /**
+     * Los rubros con el código completo y los nombres, como en la ejecución.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array{rubro: string, rubro_name: string, source: string, source_name: string, value: float}>
+     */
+    private function rubros(array $rows): array
+    {
+        return $rows === [] ? [] : (new RubroLiquidacion(Database::connection()))->budget($rows);
     }
 
     /**

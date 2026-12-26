@@ -21,7 +21,7 @@ final readonly class CuentaBancaria
     }
 
     /**
-     * @return array{number: string, account: string, account_name: string, bank: string, bank_name: string, type: string}
+     * @return array{number: string, account: string, account_name: string, holder: string, holder_name: string, type: string}
      */
     public function toArray(): array
     {
@@ -29,8 +29,8 @@ final readonly class CuentaBancaria
             'number' => $this->number,
             'account' => $this->account,
             'account_name' => $this->accountName,
-            'bank' => $this->bank,
-            'bank_name' => $this->bankName,
+            'holder' => $this->bank,
+            'holder_name' => $this->bankName,
             'type' => $this->type,
         ];
     }

@@ -15,7 +15,7 @@ final readonly class DevolucionComision
 {
     public const string MISSING_DATA = 'Todos los campos con (*) son obligatorios!';
 
-    public const string TOO_HIGH = 'El valor de devolución no puede ser mayor a el valor de la obligación!';
+    public const string TOO_HIGH = 'El valor de devolución no puede ser mayor a lo que queda sin legalizar ni devolver de la obligación!';
 
     public function __construct(
         public string $date,

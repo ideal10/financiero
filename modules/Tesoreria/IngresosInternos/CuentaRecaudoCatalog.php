@@ -44,7 +44,7 @@ final readonly class CuentaRecaudoCatalog
         $mediums = $this->shared->paymentMediums();
         $codes = array_map(static fn (CuentaRecaudo $account): string => $account->account, [...$banks, ...$mediums]);
         $names = $this->db->table('cuentasnicsp')->whereIn('cuenta', array_values(array_unique($codes)))->pluck('nombre', 'cuenta');
-        $toArray = static fn (CuentaRecaudo $account): array => $account->toArray() + ['account_name' => (string) ($names[$account->account] ?? '')];
+        $toArray = static fn (CuentaRecaudo $account): array => $account->toArray() + ['account_name' => (string) ($names[$account->account] ?? ''), 'holder_name' => $account->name, 'type' => $account->type];
 
         return [
             'bancos' => array_map($toArray, $banks),

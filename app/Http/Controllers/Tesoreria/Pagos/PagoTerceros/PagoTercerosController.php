@@ -2,602 +2,447 @@
 
 namespace App\Http\Controllers\Tesoreria\Pagos\PagoTerceros;
 
+use App\Audit\AuditContext;
+use App\Database;
 use App\Http\Controllers\Controller;
-use Exception;
-use HelperNomina;
-use HelperVarios;
+use App\Pdf\DocumentSigners;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\Tesoreria\DocumentoFirmado;
+use Modules\Tesoreria\PagoTerceros\InvalidPagoTerceros;
+use Modules\Tesoreria\PagoTerceros\PagoLinea;
+use Modules\Tesoreria\PagoTerceros\PagoTerceros;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosAsiento;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosCatalog;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosLiquidacion;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosPdf;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosRecorder;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosRepository;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosSearch;
+use Modules\Tesoreria\PagoTerceros\PagoTercerosSpreadsheet;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
+/**
+ * Tesorería > Pagos > Pago Recaudo Terceros: crear, buscar y ver (con Guardar,
+ * Anular, el PDF y el Excel). La lógica está en Modules\Tesoreria\PagoTerceros;
+ * aquí solo se lee la petición y se responde. Reflejar está en
+ * ReflejarPagoTercerosController. Guía: docs/es/tesoreria/pago-recaudo-terceros.md.
+ */
 class PagoTercerosController extends Controller
 {
+    /** La opción del menú, que da los permisos. */
+    private const string OPTION = 'tesoreria/pagos/terceros/crear';
+
+    /** Su ruta anterior, para las bases que no han sincronizado el menú. */
+    private const string LEGACY_OPTION = 'tesoreria/pagos/terceros/buscar';
+
+    private const string BASE_URL = '/tesoreria/pagos/terceros/';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-
         parent::__construct();
-        $this->middleware('menu:tesoreria/pagos/terceros/buscar');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
+        $this->middleware('menu:tesoreria/pagos/terceros/crear');
+        if (empty($_SESSION)) {
+            header('location: '.URL);
             die();
         }
     }
 
-
-    public function crear()
+    /**
+     * Lo abre el menú: quien solo puede consultar pasa a Buscar.
+     */
+    public function crear(): void
     {
-        if (checkPermiso("w", "tesoreria/pagos/terceros/buscar")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/pagos/terceros/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/pagos/terceros/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/tesoreria/pagos/terceros/buscar"],
-            ];
-            $data['titulo_pagina'] = "Pago recaudo a terceros";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Pagos/pago_terceros.js";
-            $this->view->getView($this, "pago-terceros-crear", $data);
-        } else {
-            header("location: ".URL);
+        if (! checkPermiso('w', $this->option()) && checkPermiso('r', $this->option())) {
+            header('location: '.URL.self::BASE_URL.'buscar');
             die();
         }
+        $this->requirePermission('w');
+
+        $this->render('crear', 'Crear', 1, ['botones' => [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
+            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
+            'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::BASE_URL.'buscar'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
+        ]]);
     }
 
-    public function ver(string $id = '')
+    public function buscar(): void
     {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            $arrParams = explode(",", $id);
-            $intId = intval($arrParams[0]);
-            $request = $this->model->selectDato($intId);
-            $estado = $request["estado"] == "S" && checkPermiso("u", "tesoreria/pagos/terceros/buscar") ? true : false;
+        $this->requirePermission('r');
 
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w", "tesoreria/pagos/terceros/buscar"),"url" => URL."/tesoreria/pagos/terceros/crear"],
-                "guardar" => ["mostrar" => $estado,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/tesoreria/pagos/terceros/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/pagos/terceros/ver/$intId"],
-                "pdf" => ["mostrar" => true,"funcion" => "pdf($intId)"],
-                "anular" => ["mostrar" => $request["estado"] == "S" && checkPermiso("d", "tesoreria/pagos/terceros/buscar"),"funcion" => "del($intId)"],
-            ];
-            $data['titulo_pagina'] = "Pago recaudo a terceros";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['vue'] = true;
-            $data['tipo_pagina'] = 2;
-            $data['consecutivo'] = $intId;
-            $data['js'] = "/Tesoreria/Pagos/pago_terceros.js";
+        $this->render('buscar', 'Buscar', 3, ['cuentas' => $this->repository()->accounts(), 'pagados' => $this->repository()->paidConcepts(), 'botones' => [
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::BASE_URL.'crear'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
+        ]]);
+    }
 
-            $this->view->getView($this, "pago-terceros-ver", $data);
-        } else {
-            header("location: ".URL);
-            die();
+    /**
+     * Guardar y Anular salen solo si está activo y con su fecha en un periodo
+     * que el usuario tenga abierto.
+     *
+     * @param  string  $id  el número del pago; vacío abre el último
+     */
+    public function ver(string $id = ''): void
+    {
+        $this->requirePermission('r');
+
+        $number = $id !== '' ? (int) $id : $this->repository()->latest();
+        $payment = $this->repository()->find($number);
+        $isOpen = $payment !== null && (new PeriodoCerrado(Database::mysqli()))->isOpenFor($this->userDocument(), $payment->date);
+        $canChange = $isOpen && $payment->isActive();
+        $canSave = $canChange && checkPermiso('u', $this->option());
+        $this->render('ver', 'Ver', 2, ['consecutivo' => $number, 'editable' => $canSave, 'periodo_abierto' => $isOpen, 'botones' => [
+            'guardar' => ['mostrar' => $canSave, 'funcion' => 'save()'],
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::BASE_URL.'crear'],
+            'anular' => ['mostrar' => $canChange && checkPermiso('d', $this->option()), 'funcion' => 'anular(objDocumento)'],
+            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'ver/'.$number],
+            'pdf' => ['mostrar' => $payment !== null, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL."buscar?documento={$number}"],
+        ]]);
+    }
+
+    /**
+     * POST: lo que se puede pagar y con qué.
+     */
+    public function getDatosIniciales(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $catalog = $this->catalog();
+        $this->respond([
+            'status' => true,
+            'conceptos' => $catalog->concepts(),
+            'cuentas' => $catalog->bankAccounts(),
+            'hay_caja' => $catalog->cashAccount() !== '',
+        ]);
+    }
+
+    /**
+     * POST keyword y person (1 jurídica, 2 natural, vacío todas): los terceros
+     * activos con esas palabras en el documento o el nombre.
+     */
+    public function getTerceros(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->input('keyword'), $this->input('person'))]);
+    }
+
+    /**
+     * POST lo que se lleva escrito (ver PagoTerceros::draft()) y, al editar,
+     * pago: lo que se debe y el comprobante que quedaría. No guarda nada.
+     */
+    public function liquidar(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $connection = Database::mysqli();
+        $catalog = $this->catalog();
+        try {
+            $draft = PagoTerceros::draft($_POST, $catalog);
+        } catch (InvalidPagoTerceros $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
-    }
-
-    public function buscar()
-    {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w", "tesoreria/pagos/terceros/buscar"),"url" => URL."/tesoreria/pagos/terceros/crear"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/tesoreria/pagos/terceros/buscar"],
-            ];
-            $data['titulo_pagina'] = "Pago recaudo a terceros";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['vue'] = true;
-            $data['tipo_pagina'] = 3;
-            $data['js'] = "/Tesoreria/Pagos/pago_terceros.js";
-            $this->view->getView($this, "pago-terceros-buscar", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function buscarReflejar()
-    {
-        if (checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
-            $data['botones'] = [
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/pago-recaudo-terceros/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/reflejar/menu"],
-            ];
-            $data['titulo_pagina'] = "Reflejar Pago recaudo a terceros";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['vue'] = true;
-            $data['tipo_pagina'] = 3;
-            $data['js'] = "/Tesoreria/Pagos/pago_terceros.js";
-            $this->view->getView($this, "pago-terceros-reflejar-buscar", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function verReflejar(string $id = '')
-    {
-        if (checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
-            $arrParams = explode(",", $id);
-            $intId = intval($arrParams[0]);
-            $request = $this->model->selectDato($intId);
-            $estado = $request["estado"] == "S" &&
-            (checkPermiso("w", "contabilidad/herramientas/reflejar/menu") ||
-            checkPermiso("u", "contabilidad/herramientas/reflejar/menu")) ? true : false;
-
-            $data['botones'] = [
-                "reflejar" => ["mostrar" => $estado,"funcion" => "reflejar($intId)"],
-                "buscar" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/pago-recaudo-terceros/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/pago-recaudo-terceros/ver/$intId"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/reflejar/menu"],
-            ];
-            $data['titulo_pagina'] = "Reflejar pago recaudo a terceros";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['vue'] = true;
-            $data['tipo_pagina'] = 2;
-            $data['consecutivo'] = $intId;
-            $data['js'] = "/Tesoreria/Pagos/pago_terceros.js";
-
-            $this->view->getView($this, "pago-terceros-reflejar-ver", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function pdf(string $id = '')
-    {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            $intId = intval($id);
-            $request = $this->model->selectDato($intId);
-            if (!empty($request)) {
-                $data['titulo_pagina'] = "COMPROBANTE PAGO RECAUDO A TERCEROS No.$intId";
-                $data['modulo'] = "TESORERIA";
-                $data['nombre_archivo'] = "comprobante_pago_recaudo_terceros_$intId";
-                $data['data'] = $request;
-                $this->view->getView($this, "pago-terceros-pdf", $data);
-            } else {
-                echo "Error de datos";
+        $number = (int) $this->input('pago');
+        $settlement = (new PagoTercerosLiquidacion($connection, $catalog))->of($draft, $number > 0 ? $number : null);
+        $total = $settlement->total();
+        $paid = $draft->paid($total);
+        $error = implode(' ', $settlement->problems);
+        $voucherLines = [];
+        if ($error === '' && $draft->concepts !== [] && $paid <= 0) {
+            $error = $total > 0 ? 'Lo que se debe no alcanza a mil pesos: quite el ajuste a miles.' : PagoTercerosRecorder::NOTHING_OWED;
+        } elseif ($error === '' && $draft->payment !== null && $settlement->lines !== []) {
+            try {
+                $voucherLines = (new PagoTercerosAsiento($catalog))->lines($draft->thirdParty, $draft->payment, $draft->from, $draft->to, $settlement->lines, round($paid - $total, 2));
+            } catch (InvalidPagoTerceros $e) {
+                $error = $e->getMessage();
             }
-
-        } else {
-            header("location: ".URL);
-            die();
         }
+        $names = new LegacyNames($connection);
+
+        $this->respond([
+            'status' => true,
+            'conceptos' => PagoLinea::byConcept($settlement->lines),
+            'ya_pagados' => array_map(static fn (array $row): array => ['concept' => $row['line']->concept->label(), 'source' => $row['line']->sourceLabel(), 'date' => $row['line']->date, 'value' => $row['line']->value, 'payment' => $row['payment']], $settlement->alreadyPaid),
+            'avisos' => $settlement->notices,
+            'liquidado' => $total,
+            'pagado' => $paid,
+            'letras' => $this->inWords($paid),
+            'periodo_abierto' => (new PeriodoCerrado($connection))->isOpenFor($this->userDocument(), $draft->date),
+            'comprobante' => array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $voucherLines),
+            'error' => $error,
+        ]);
     }
 
-    public function guardar()
+    /**
+     * POST lo de PagoTerceros::fromInput().
+     */
+    public function guardar(): void
     {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            $data = json_decode(file_get_contents("php://input"), true);
-            $arrValidaciones = [
-                "concepto" => "required",
-                "fecha_inicial" => "required;fecha inicial",
-                "fecha_final" => "required;fecha final",
-                "tercero" => "required",
-                "fecha" => "required",
-                "retenciones" => "required;retenciones/ingresos"
-            ];
+        $this->requirePermission('w', json: true);
 
-            $arrCampos = [
-                "concepto" => $data['concepto'],
-                "fecha_inicial" => $data['fecha_inicial'],
-                "fecha_final" => $data['fecha_final'],
-                "tercero" => $data['tercero']["cedulanit"],
-                "fecha" => $data['fecha'],
-                "retenciones" => $data['retenciones']
-            ];
-
-            if ($data['forma'] != "caja") {
-                $arrValidaciones['cuenta_banco'] = "required;cuenta bancaria";
-                $arrCampos["cuenta_banco"] = $data['banco']["cuenta_banco"];
-            }
-
-            $errores = validator()->validate($arrValidaciones, $arrCampos)->getErrors();
-            if (!empty($errores)) {
-                $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos obligatorios","errores" => $errores);
-            } elseif (!checkBlock($_SESSION['cedulausu'], $data['fecha'])) {
-                $arrResponse = array("status" => false,"msg" => "No es posible guardar, la fecha está bloqueada.");
-            } else {
-                try {
-                    $this->model->beginTransaction();
-                    $data["ajustes"] = boolval($data["ajustes"]);
-                    $id = intval($data["consecutivo"]);
-                    $accion = "";
-
-
-                    if ($id == 0  && checkPermiso("w", "tesoreria/pagos/terceros/buscar")) {
-                        $request = $this->model->insertDatos($data, (string) $_SESSION['cedulausu']);
-                        $accion = "crear";
-                        $arrResponse  = array("status" => true,"msg" => "Datos guardados.","id" => $request);
-                    } elseif ($id > 0 && checkPermiso("u", "tesoreria/pagos/terceros/buscar")) {
-                        $request = $this->model->selectDato($id);
-                        if ($request["estado"] != "S") {
-                            $arrResponse = array("status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []);
-                        } else {
-                            $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-                            $request = $id;
-                            $accion = "editar";
-                            $arrResponse  = array("status" => true,"msg" => "Datos actualizados.");
-                        }
-                    } else {
-                        $arrResponse  = array("status" => false,"msg" => "No tienes los permisos suficientes para esta operación.");
-                    }
-
-                    $infoDetalle = [];
-                    $arrDestinos = ["" => "Otros","N" => "Nacional","D" => "Departamental","M" => "Municipal"];
-                    foreach ($data["retenciones"] as $ret) {
-                        $detalle = $ret["detalle"];
-                        $destino = $arrDestinos[$ret["destino"]];
-
-                        foreach ($detalle as $det) {
-                            $infoDetalle[] = $det["consecutivo"].
-                            "|".$det["sigla"]."-".$det["codigo"].
-                            "|".$destino.
-                            "|".$det["nombre"].
-                            "|".$det["cuenta"].
-                            "|".formatNum($det["valor"], 2);
-                        }
-                    }
-
-                    $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : "Caja";
-                    $ajustes = $data["ajustes"] ? "Sí" : "No";
-                    $info = [
-                        "cabecera" => [
-                            "Consecutivo|".$request,
-                            "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha"]]),
-                            "Rango de fechas|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_final"]]),
-                            "Forma de pago|".$data["forma"],
-                            "Ajustes a miles|".$ajustes,
-                            "Banco|".$banco,
-                            "Tercero|".$data["tercero"]["codigo"]."-".$data["tercero"]["nombre"],
-                            "Concepto|".$data["concepto"],
-                            "Total|".formatNum($data["total_pago"], 2)
-                        ],
-                        "detalle" => [
-                            "columnas" => ["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
-                            "contenido" => $infoDetalle,
-                        ]
-                    ];
-
-                    HelperVarios::auditoria($request, $accion, "", $info);
-
-                    $this->model->commit();
-
-                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
-                    $this->model->rollback();
-                    $arrResponse = array("status" => false,"msg" => "No se guardó el pago: ".$e->getMessage());
-                } catch (\Throwable $th) {
-                    $this->model->rollback();
-                    $arrResponse = array("status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.");
-                    throw $th;
-                }
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        try {
+            $number = $this->recorder()->create(PagoTerceros::fromInput($_POST, $this->catalog()), $this->guard(), $this->audit());
+        } catch (InvalidPagoTerceros|InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
+
+        $this->respond(['status' => true, 'msg' => "El pago {$number} se guardó con éxito.", 'consecutivo' => $number]);
+    }
+
+    /**
+     * POST pago y lo mismo que guardar().
+     */
+    public function actualizar(): void
+    {
+        $this->requirePermission('u', json: true);
+        $number = $this->number();
+
+        try {
+            $this->recorder()->update($number, PagoTerceros::fromInput($_POST, $this->catalog()), $this->guard(), $this->audit());
+        } catch (InvalidPagoTerceros|InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => "El pago {$number} se actualizó con éxito."]);
+    }
+
+    /**
+     * POST pago: lo anula con su comprobante.
+     */
+    public function anular(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        try {
+            $this->recorder()->annul($this->number(), $this->guard(), $this->audit());
+        } catch (InvalidPagoTerceros|InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'El pago se anuló con éxito.']);
+    }
+
+    /**
+     * POST los filtros (ver PagoTercerosSearch::fromInput()): una página.
+     */
+    public function getBusqueda(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $search = PagoTercerosSearch::fromInput($_POST);
+        $repository = $this->repository();
+        $found = $repository->search($search);
+        $this->respond([
+            'status' => true,
+            'data' => $found['rows'],
+            'total' => $found['total'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($found['total'] / $search->perPage)),
+        ]);
+    }
+
+    /**
+     * POST los filtros de la última búsqueda: todos los encontrados, en Excel.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $search = PagoTercerosSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $repository = $this->repository();
+        $spreadsheet = (new PagoTercerosSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $search->label($search->paid === '' ? '' : array_column($repository->paidConcepts(), 'name', 'code')[$search->paid] ?? ''),
+            $repository->search($search)['rows'],
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.PagoTercerosSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
-    public function reflejar()
+    /**
+     * POST pago: el guardado y sus vecinos, para Ver.
+     */
+    public function getDatos(): void
     {
-        $data = json_decode(file_get_contents("php://input"), true);
-        $id = intval($data["consecutivo"]);
-        $request = $this->model->selectDato($id);
-        if (empty($request)) {
-            $arrResponse = array("status" => false,"msg" => "Datos no encontrados.");
-        } elseif (!checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
-            $arrResponse = array("status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada.");
-        } else {
-            if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu") ||
-            checkPermiso("u", "contabilidad/herramientas/reflejar/menu       ")) {
-                if ($request["estado"] != "S") {
-                    $arrResponse = array("status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []);
-                } else {
-                    try {
-                        $this->model->beginTransaction();
-                        $data = $request;
-                        $data["total_pago"] = $data["valor"];
+        $this->requirePermission('r', json: true);
 
-                        $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-                        $infoDetalle = [];
-                        $arrDestinos = ["" => "Otros","N" => "Nacional","D" => "Departamental","M" => "Municipal"];
-
-                        foreach ($data["retenciones"] as $ret) {
-                            $detalle = $ret["detalle"];
-                            $destino = $arrDestinos[$ret["destino"]];
-
-                            foreach ($detalle as $det) {
-                                $infoDetalle[] = $det["consecutivo"].
-                                "|".$det["sigla"]."-".$det["codigo"].
-                                "|".$destino.
-                                "|".$det["nombre"].
-                                "|".$det["cuenta"].
-                                "|".formatNum($det["valor"], 2);
-                            }
-                        }
-
-                        $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : "Caja";
-                        $ajustes = $data["ajustes"] ? "Sí" : "No";
-                        $info = [
-                            "cabecera" => [
-                                "Consecutivo|".$id,
-                                "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha"]]),
-                                "Rango de fechas|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_final"]]),
-                                "Forma de pago|".$data["forma"],
-                                "Ajustes a miles|".$ajustes,
-                                "Banco|".$banco,
-                                "Tercero|".$data["tercero"]["codigo"]."-".$data["tercero"]["nombre"],
-                                "Concepto|".$data["concepto"],
-                                "Total|".formatNum($data["total_pago"], 2)
-                            ],
-                            "detalle" => [
-                                "columnas" => ["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
-                                "contenido" => $infoDetalle,
-                            ]
-                        ];
-
-                        HelperVarios::auditoria($id, "reflejar", "", $info);
-
-                        $arrResponse = array("status" => true,"msg" => "Datos reflejados.");
-
-                        $this->model->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
-                        $this->model->rollback();
-                        $arrResponse = array("status" => false,"msg" => "No se reflejó el pago: ".$e->getMessage());
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        error_log("Error al reflejar pago recaudo terceros: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = array("status" => false,"msg" => "No se ha podido guardar, intente de nuevo.");
-                    }
-                }
-            }
+        $number = $this->number();
+        $repository = $this->repository();
+        $payment = $repository->find($number);
+        if ($payment === null) {
+            $this->respond(['status' => false, 'msg' => "El pago {$number} no existe."]);
         }
-        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+
+        $this->respond([
+            'status' => true,
+            'documento' => $payment->toArray(),
+            'letras' => $this->inWords($payment->value),
+            'vecinos' => $repository->neighbors($number),
+        ]);
+    }
+
+    /**
+     * POST pago.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $payment = $this->repository()->find($this->number());
+        if ($payment === null) {
+            http_response_code(404);
+            die();
+        }
+
+        date_default_timezone_set('America/Bogota');
+        (new PagoTercerosPdf(
+            Issuer::current(Database::mysqli()),
+            $payment,
+            $this->inWords($payment->value),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            'assets/img/anulado.png',
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::PagoTerceros, $payment->number, $payment->date),
+        ))->render()->Output('pago_recaudo_terceros_'.$payment->number.'.pdf', 'I');
         die();
     }
 
-    public function getDatosIniciales()
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function render(string $view, string $pageName, int $pageType, array $data): void
     {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            $arrRetenciones = $this->model->selectRetenciones();
-            $arrIngresos = $this->model->selectIngresos();
-            $retenciones = array_merge($arrRetenciones, $arrIngresos);
+        $data += ['editable' => false];
+        $data['reflejar'] = false;
+        $data['titulo_pagina'] = 'Pago de recaudo a terceros';
+        $data['nombre_tipo_pagina'] = $pageName;
+        $data['tipo_pagina'] = $pageType;
+        $data['vue'] = true;
+        $data['cargando'] = true;
+        $data['js'] = 'Tesoreria/Pagos/pago_terceros.js';
+        $this->view->getView($this, 'Tesoreria/Pagos/PagoTerceros/'.$view, $data, true);
+    }
 
-            echo json_encode([
-                "retenciones" => $retenciones,
-                "meses" => getMeses(false)
-            ], JSON_UNESCAPED_UNICODE);
+    /**
+     * convertir() (conversor.php) seguido de "PESOS M/CTE".
+     */
+    private function inWords(float $amount): string
+    {
+        return convertir($amount).' PESOS M/CTE';
+    }
+
+    /**
+     * Quién actúa, desde dónde y cuándo, para la auditoría.
+     */
+    private function audit(): AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][$this->option()] ?? [];
+
+        return new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
+    }
+
+    private function guard(): WriteGuard
+    {
+        return WriteGuard::forUser(new PeriodoCerrado(Database::mysqli()), $this->userDocument());
+    }
+
+    private function userDocument(): string
+    {
+        return (string) ($_SESSION['cedulausu'] ?? '');
+    }
+
+    private function number(): int
+    {
+        return (int) $this->validate($_POST, ['pago' => 'required|integer|min:1'])['pago'];
+    }
+
+    private function input(string $key): string
+    {
+        return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
+    }
+
+    private function catalog(): PagoTercerosCatalog
+    {
+        return new PagoTercerosCatalog(Database::mysqli());
+    }
+
+    private function recorder(): PagoTercerosRecorder
+    {
+        return new PagoTercerosRecorder(Database::mysqli(), $this->catalog());
+    }
+
+    private function repository(): PagoTercerosRepository
+    {
+        $connection = Database::mysqli();
+        $catalog = $this->catalog();
+
+        return new PagoTercerosRepository(Database::connection(), new LegacyNames($connection), $catalog, new PagoTercerosLiquidacion($connection, $catalog));
+    }
+
+    /**
+     * La ruta con que la sesión guarda los permisos de esta pantalla.
+     */
+    private function option(): string
+    {
+        return isset($_SESSION['opciones_permisos'][self::OPTION]) ? self::OPTION : self::LEGACY_OPTION;
+    }
+
+    private function requirePermission(string $permission, bool $json = false): void
+    {
+        if (checkPermiso($permission, $this->option())) {
+            return;
         }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
         die();
     }
 
-    public function calcular()
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
     {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            $data = json_decode(file_get_contents("php://input"), true);
-            if (!empty($data)) {
-                $retenciones = $data['retenciones'];
-                $vigencia = $data['vigencia'];
-                $ajustes = boolval($data["ajustes"]);
-                $mes = $data['mes'];
-
-                $parametros = $this->model->selectParametros();
-                $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
-                $arrInfo = [];
-                $totalPago = 0;
-                $totalDiferencia = 0;
-                $totalPagoMiles = 0;
-
-                foreach ($retenciones as $d) {
-                    unset($d['detalle'],$d['total'],$d['valor'],$d['cuenta'],$d['cc'],$d['consecutivo']);
-                    $detalle = [];
-                    $total = 0;
-                    $filtros = [
-                        "fecha_inicial" => $data["fecha_inicial"],
-                        "fecha_final" => $data["fecha_final"],
-                        "mes" => $mes,
-                        "vigencia" => $vigencia,
-                        "data" => $d,
-                        "parametros" => $parametros
-                    ];
-
-                    if ($d['sigla'] == "R") {
-                        if ($d['id'] == $retencionNomina) {
-                            $filtros['retencion'] = $retencionNomina;
-                            $rete = $this->model->selectRetencion($filtros);
-                            if (!empty($rete) && $rete['valor'] > 0) {
-                                $rete["valor"] = round($rete["valor"], 2);
-                                $total += $rete["valor"];
-                                $detalle[] = $rete;
-                            }
-
-                        }
-
-                        $arrPagoTerceros = $this->model->selectPagoTerceros($filtros);
-                        $arrOrden = $this->model->selectOrdenPago($filtros);
-
-                        foreach ($arrPagoTerceros as $k) {
-                            $k["valor"] = round($k["valor"], 2);
-                            $total += $k["valor"];
-                            $detalle[] = $k;
-                        }
-
-                        foreach ($arrOrden as $k) {
-                            $k["valor"] = round($k["valor"], 2);
-                            $total += $k["valor"];
-                            $detalle[] = $k;
-                        }
-                    } elseif ($d['sigla'] == "I") {
-                        $d["id"] = $d["codigo"];
-                        $arrRecaudo = $this->model->selectRecaudos($filtros);
-                        $arrRecaudoPropio = $this->model->selectRecaudosPropios($filtros);
-                        $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);
-
-                        foreach ($arrRecaudo as $k) {
-                            $k["valor"] = round($k["valor"], 2);
-                            $total += $k["valor"];
-                            $detalle[] = $k;
-                        }
-
-                        foreach ($arrRecaudoPropio as $k) {
-                            $k["valor"] = round($k["valor"], 2);
-                            $total += $k["valor"];
-                            $detalle[] = $k;
-                        }
-
-                        foreach ($arrRecaudoTransferencia as $k) {
-                            $k["valor"] = round($k["valor"], 2);
-                            $total += $k["valor"];
-                            $detalle[] = $k;
-                        }
-                    }
-
-                    $d['detalle'] = $detalle;
-                    $d["total"] = $total;
-                    $totalPago += $total;
-                    if (!empty($d['detalle'])) {
-                        $arrInfo[] = $d;
-                    }
-                }
-
-                if ($ajustes) {
-                    $totalPagoMiles = round($totalPago, -3);
-                }
-                $totalPagoMiles = $ajustes ? round($totalPago, -3) : $totalPago;
-                $totalDiferencia = $totalPagoMiles - $totalPago;
-
-                echo json_encode([
-                    "info" => $arrInfo,
-                    "total_pago" => $totalPago,
-                    "total_diferencia" => $totalDiferencia,
-                ], JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
-    }
-
-    public function getBuscar()
-    {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            if ($_POST) {
-                $intPaginas = intval($_POST['paginas']);
-                $intPaginaNow = intval($_POST['pagina']);
-                $strFechaInicial = strClean($_POST['fecha_inicial']);
-                $strFechaFinal = strClean($_POST['fecha_final']);
-                $strCodigo = strClean($_POST['codigo']);
-                $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
-                $strBuscar = replaceChar(strClean($_POST['buscar']));
-                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-
-                if ($strTipo == "buscar") {
-                    $request = $this->model->selectDatos(
-                        [
-                            "paginas" => $intPaginas,
-                            "pagina" => $intPaginaNow,
-                            "fecha_inicial" => $strFechaInicial,
-                            "fecha_final" => $strFechaFinal,
-                            "codigo" => $strCodigo,
-                            "tercero" => $strTercero,
-                            "buscar" => $strBuscar
-                        ]
-                    );
-                } elseif ($strTipo == "bancos") {
-                    $request = getPaginacionCuentasBancarias($intPaginas, $intPaginaNow, $strBuscar);
-                } elseif ($strTipo == "terceros") {
-                    $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
-                }
-
-                echo json_encode($request, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
-    }
-
-    public function getDatos()
-    {
-        if (checkPermiso("r", "tesoreria/pagos/terceros/buscar")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDato($intId);
-                if (empty($request)) {
-                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("tesopagoterceros ", "id_pago") - 1);
-                } else {
-                    $arrResponse = array(
-                        "status" => true,
-                        "data" => $request,
-                        "meses" => getMeses(false),
-                        "consecutivos" => getConsecutivos("tesopagoterceros", "id_pago"),
-                    );
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
-    }
-
-    public function delDatos()
-    {
-        if (checkPermiso("d", "tesoreria/pagos/terceros/buscar")) {
-            if ($_POST) {
-                $intConsecutivo = intval($_POST['id']);
-                $request = $this->model->selectDato($intConsecutivo);
-
-                if (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
-                    $arrResponse = array("status" => false,"msg" => "No es posible anular, la fecha está bloqueada.");
-
-                } else {
-                    try {
-                        $this->model->beginTransaction();
-
-                        $this->model->delDatos($intConsecutivo, (string) $_SESSION['cedulausu']);
-                        $arrResponse  = array("status" => true,"msg" => "Se ha anulado correctamente.");
-
-                        $infoDetalle = [];
-                        foreach ($request["retenciones"] as $ret) {
-                            $detalle = $ret["detalle"];
-
-                            foreach ($detalle as $det) {
-                                $destino = (($det["destino"] == "" ? "Otros" : $det["destino"] == "N") ? "Nacional" : $det["destino"] == "D") ? "Departamental" : "Municipal";
-                                $infoDetalle[] = $det["consecutivo"].
-                                "|".$det["tipo"]."-".$det["movimiento"].
-                                "|".$destino.
-                                "|".$det["nombre"].
-                                "|".$det["cuenta"].
-                                "|".formatNum($det["valor"], 2);
-                            }
-                        }
-
-                        $banco = $request['forma'] != "caja" ? $request["banco"]["cuenta_banco"].'-'.$request["banco"]["nombre"] : "Caja";
-                        $info = [
-                            "cabecera" => [
-                                "Consecutivo|".$request["consecutivo"],
-                                "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["fecha"]]),
-                                "Rango de fechas|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["desde"]])."-".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["hasta"]]),
-                                "Forma de pago|".$request["forma"],
-                                "Banco|".$banco,
-                                "Tercero|".$request["tercero"]["cedulanit"]."-".$request["tercero"]["nombre"],
-                                "Concepto|".$request["concepto"]
-                            ],
-                            "detalle" => [
-                                "columnas" => ["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
-                                "contenido" => $infoDetalle,
-                            ]
-                        ];
-
-                        HelperVarios::auditoria($request["consecutivo"], 'anular', "", $info);
-
-                        $this->model->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
-                        $this->model->rollback();
-                        $arrResponse = array("status" => false,"msg" => "No se anuló el pago: ".$e->getMessage());
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        $arrResponse = array("status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage());
-                    }
-                }
-
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }

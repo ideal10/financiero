@@ -108,6 +108,8 @@ final class DevolucionComisionRepository
             (string) $row->detalle,
             (string) $row->estado,
             $this->accountingEntries($number),
+            round((float) $this->db->table('teso_legalizacion')->where('cod_obligacion', $row->cod_obligacion)->where('estado', '<>', 'N')->sum('valor_legalizacion'), 2),
+            round((float) $this->db->table('teso_devolucion_comision')->where('cod_obligacion', $row->cod_obligacion)->where('estado', '<>', 'N')->sum('valor_devolucion'), 2),
         );
     }
 

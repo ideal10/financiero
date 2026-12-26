@@ -11,10 +11,11 @@
  *     numero: string,
  *     texto: array{0: string, 1: string},
  *     valor?: string,
- *     todos: string,
+ *     todos?: string,
  *     estados: array<string, string>,
  *     filtros?: list<array{campo: string, nombre: string, opciones?: list<array{code: string, name: string}>, codigos?: bool}>,
  * } $busqueda  numero, valor: su rótulo; texto: rótulo y ayuda; todos: "Todos" o "Todas";
+ *     estados va vacío si todos los documentos tienen el mismo, y no se muestra;
  *     filtros: los propios de la pantalla, un número exacto (en la primera fila) o, si trae opciones, una lista (en la segunda); codigos en false
  *     muestra solo los nombres, si los códigos son internos
  */
@@ -59,6 +60,7 @@ $filtrosLista = array_filter($busqueda['filtros'] ?? [], static fn (array $filtr
         </div>
     </div>
     <div class="formulario-fila">
+<?php if ($busqueda['estados'] !== []) { ?>
         <div class="form-control campo-xl">
             <span class="form-label">Estado</span>
             <div class="segmentado" role="radiogroup" aria-label="Estado">
@@ -67,6 +69,7 @@ $filtrosLista = array_filter($busqueda['filtros'] ?? [], static fn (array $filtr
 <?php } ?>
             </div>
         </div>
+<?php } ?>
 <?php foreach ($filtrosLista as $filtro) { ?>
         <div class="form-control campo-md">
             <label class="form-label" for="<?= $filtro['campo'] ?>"><?= $html($filtro['nombre']) ?></label>

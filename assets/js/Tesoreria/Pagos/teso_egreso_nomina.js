@@ -1,14 +1,15 @@
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { cuentasPaginadas, ventanaCuentas } from "../cuentas_bancarias.js";
 // This screen runs on Vue 2: the badge is registered globally before the instance is created.
 Vue.component("estado-formulario", EstadoFormulario);
 var app = new Vue({
     el:"#myapp",
+    mixins:[ventanaCuentas],
     data() {
         return {
             isLoading:false,
             intTipoPagina:0,
             isModalNominasAprobadas:false,
-            isModalCuentasBancarias:false,
             isModalTercero:false,
 
             //Paginación
@@ -82,6 +83,10 @@ var app = new Vue({
         }
     },
     computed: {
+        /** La elegida, para resaltarla en la ventana. */
+        objCuenta:function(){
+            return this.arrCuentas.find((cuenta) => cuenta.number == this.objBanco.cuenta_banco) || null;
+        },
         /**
          * Create only: an approved payroll, bank account, third party or transfer number was entered
          * (the default date, payment form and medium do not count). View and search have nothing to lose.
@@ -91,6 +96,23 @@ var app = new Vue({
         },
     },
     methods: {
+        abrirCuentas:async function(){
+            if(this.arrCuentas.length == 0){
+                this.isLoading = true;
+                this.arrCuentas = await cuentasPaginadas(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/getBuscar");
+                this.isLoading = false;
+            }
+            this.mostrarCuentas();
+        },
+
+        elegirCuenta:function(cuenta){
+            if(!this.tieneNumero(cuenta)){
+                return;
+            }
+            this.objBanco = {...cuenta.banco};
+            this.isModalCuentas = false;
+        },
+
         save:async function(){
             if(this.objNomina.id == "" || this.selectFormaPago == "" || this.objNomina.descripcion == ""){
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
@@ -234,9 +256,6 @@ var app = new Vue({
                 this.objNomina = data;
                 this.objNomina['detalle'] = {liquidacion:[],mes:""}
                 this.getNominaDetalle();
-            }else if(type=="bancos"){
-                this.objBanco = data;
-                this.isModalCuentasBancarias = false;
             }else if(type=="tercero"){
                 this.objTercero = data;
                 this.isModalTercero = false;

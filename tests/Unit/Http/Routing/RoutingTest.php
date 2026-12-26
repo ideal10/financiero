@@ -68,6 +68,8 @@ final class RoutingTest extends TestCase
         'tesoreria/ingresos/otros-recaudos/buscar' => 'tesoreria/ingresos/otros-recaudos/crear',
         'tesoreria/liquidaciones/ingresos-internos/buscar' => 'tesoreria/liquidaciones/ingresos-internos/crear',
         'tesoreria/liquidaciones/transferencia/buscar' => 'tesoreria/liquidaciones/transferencia/crear',
+        'tesoreria/pagos/obligaciones/buscar' => 'tesoreria/pagos/obligaciones/crear',
+        'tesoreria/pagos/terceros/buscar' => 'tesoreria/pagos/terceros/crear',
         'tesoreria/recaudos/ingresos-internos/buscar' => 'tesoreria/recaudos/ingresos-internos/crear',
         'tesoreria/recaudos/transferencia/buscar' => 'tesoreria/recaudos/transferencia/crear',
         'tesoreria/traslados/consignaciones/buscar' => 'tesoreria/traslados/consignaciones/crear',
@@ -169,6 +171,12 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::verreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionIngresosInternosController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::buscartransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\PagoTerceros\\PagoTercerosController::buscarreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarPagoTercerosController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\PagoTerceros\\PagoTercerosController::verreflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarPagoTercerosController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Pagos\\ObligacionesController::crear',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Pagos\\ObligacionesController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Pagos\\ObligacionesController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Pagos\\ObligacionesController::pdf',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte',
         // El mismo controlador: antes sin ruta propia (URL automática), ahora en routes/tesoreria.php.
@@ -207,6 +215,10 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::ver' => 'tesoreria/ingresos/otros-recaudos/crear',
         'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::pdf' => 'tesoreria/ingresos/otros-recaudos/crear',
         'App\\Http\\Controllers\\Tesoreria\\Ingresos\\OtrosRecaudosController::facturapdf' => 'tesoreria/ingresos/otros-recaudos/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::crear' => 'tesoreria/pagos/obligaciones/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::buscar' => 'tesoreria/pagos/obligaciones/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::ver' => 'tesoreria/pagos/obligaciones/crear',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::pdf' => 'tesoreria/pagos/obligaciones/crear',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'presupuesto/reportes/otros/consolidado-rp',
     ];
 

@@ -22,8 +22,9 @@ final readonly class EgresoNoPresupuestalDetail
      * @param  string  $document  el cheque o la transferencia
      * @param  float  $value  lo que se paga, sin descontar las retenciones
      * @param  list<array{kind: string, code: string, name: string, account: string, cost_center: string, cost_center_name: string, value: float}>  $lines
-     * @param  list<array{id: string, code: string, name: string, value: float}>  $withholdings
+     * @param  list<array{id: string, code: string, name: string, value: float, is_own: bool}>  $withholdings
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries
+     * @param  list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: float}>  $budget  los rubros de ingresos que afectó
      */
     public function __construct(
         public int $number,
@@ -46,6 +47,7 @@ final readonly class EgresoNoPresupuestalDetail
         public array $lines,
         public array $withholdings,
         public array $accountingEntries = [],
+        public array $budget = [],
     ) {
     }
 
@@ -72,6 +74,15 @@ final readonly class EgresoNoPresupuestalDetail
     public function net(): float
     {
         return round($this->value - $this->withheld(), 2);
+    }
+
+    /**
+     * Si practicó retenciones propias y no afectó el presupuesto: los de antes
+     * de diciembre de 2026 no lo escribían. Guardarlo otra vez lo escribe.
+     */
+    public function isBudgetPending(): bool
+    {
+        return $this->isActive() && $this->budget === [] && array_any($this->withholdings, static fn (array $line): bool => $line['is_own'] && $line['value'] > 0);
     }
 
     /**
@@ -114,6 +125,7 @@ final readonly class EgresoNoPresupuestalDetail
             'lines' => $this->lines,
             'lines_total' => $this->linesTotal(),
             'withholdings' => $this->withholdings,
+            'budget_pending' => $this->isBudgetPending(),
             'accounting_entries' => $this->accountingEntries,
             'debit_total' => round(array_sum(array_column($this->accountingEntries, 'debit')), 2),
             'credit_total' => round(array_sum(array_column($this->accountingEntries, 'credit')), 2),

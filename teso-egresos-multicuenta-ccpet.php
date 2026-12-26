@@ -53,7 +53,7 @@ date_default_timezone_set("America/Bogota");
 								codigoFuentes[i] = document.getElementsByName('drecursos[]').item(i).value;
 							}
 						}
-						document.getElementById('ventana2').src = "cuentasbancarias-ventana05.php?tipoc=" + _tipo + "&nivel=" + _nivel + "&fuentes=" + codigoFuentes;
+						document.getElementById('ventana2').src = "tesoreria/cuentas-bancarias/ventana?tipo=" + _tipo + "&fuentes=" + encodeURIComponent(codigoFuentes ?? "") + (_nivel == "N" ? "&campos[banco]=account&campos[nbanco]=account_name&campos[ter]=holder&campos[cb]=number&campos[tcta]=holder" : "&campos[bancoAux]=account&campos[ncuentaAux]=account_name&campos[terAux]=holder&campos[cuentaAux]=number&campos[tctaAux]=holder");
 						break;
 					case '4':
 						document.getElementById('ventana2').src = "reversar-egreso.php?vigencia=" + document.form2.vigencia.value;

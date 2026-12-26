@@ -1,43 +1,4 @@
-    <div v-show="isModal" class="modal"><!-- Cuentas -->
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Buscar cuentas</h5>
-                    <button type="button" @click="isModal = false" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <div class="d-flex flex-column">
-                        <div class="form-control m-0 mb-3">
-                            <input type="search" v-model="txtSearch" @keyup="search('modal')" placeholder="Buscar cuenta, cuenta bancaria o nombre">
-                        </div>
-                        <div class="form-control m-0 p-2">
-                            <label class="form-label">Resultados: <span class="fw-bold">{{ arrCuentasCopy.length }}</span></label>
-                        </div>
-                    </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table class="table table-hover fw-normal p-2">
-                            <thead>
-                                <tr>
-                                    <th class="text-center">Item</th>
-                                    <th class="text-center">Nombre</th>
-                                    <th class="text-center">Cuenta</th>
-                                    <th class="text-center">Cuenta banco</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(cuenta, index) in arrCuentasCopy" :key="index" class="cursor-pointer" @dblclick="selectItem(cuenta)">
-                                    <td>{{ index + 1 }}</td>
-                                    <td>{{ cuenta.name }}</td>
-                                    <td>{{ cuenta.code }}</td>
-                                    <td>{{ cuenta.bank_account }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<?php require dirname(__DIR__, 3).'/Tesoreria/_documento/modal_cuentas.php'; ?>
     <div v-show="isModal2" class="modal"><!-- Notas -->
         <div class="modal-dialog modal-lg">
             <div class="modal-content">

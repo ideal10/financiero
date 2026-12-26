@@ -23,9 +23,13 @@ final class ConciliacionRepositoryTest extends TestCase
 
     public function test_the_active_auxiliary_accounts_with_a_bank_account(): void
     {
+        $connection = $this->connection();
+        // Dos veces: un tercero repetido no repite la cuenta.
+        $connection->table('terceros')->insert(array_fill(0, 2, ['cedulanit' => '800', 'razonsocial' => 'BANCO DE BOGOTA S.A.']));
+
         $this->assertSame(
-            [['code' => self::BANK, 'name' => 'BANCO DE BOGOTA', 'bank_account' => '123-456']],
-            (new ConciliacionRepository($this->connection()))->bankAccounts(),
+            [['code' => self::BANK, 'name' => 'BANCO DE BOGOTA', 'bank_account' => '123-456', 'holder' => '800', 'holder_name' => 'BANCO DE BOGOTA S.A.', 'type' => 'Corriente']],
+            (new ConciliacionRepository($connection))->bankAccounts(),
         );
     }
 

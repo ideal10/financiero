@@ -28,8 +28,8 @@ final class OrdenPagoGuardadaTest extends TestCase
         $this->assertSame([1000.0, 940.0, 60.0, 900.0, 100.0], [$order->amount, $order->amountToPay, $order->withholdingsAmount, $order->withholdingBase, $order->vat]);
         $this->assertSame(['ANA PEREZ', '900', 'HONORARIOS FEBRERO', '165', 'JANE DOE'], [$order->beneficiaryName, $order->beneficiaryDocument, $order->detail, $order->contractNumber, $order->madeBy]);
         $this->assertSame([
-            ['name' => '1 - ICA', 'base' => 900.0, 'percentage' => '4.00', 'value' => 40.0],
-            ['name' => '2 - ESTAMPILLA TERCEROS', 'base' => 900.0, 'percentage' => '2.00', 'value' => 20.0],
+            ['name' => '01 - ICA', 'base' => 900.0, 'percentage' => '4.00', 'value' => 40.0],
+            ['name' => '02 - ESTAMPILLA TERCEROS', 'base' => 900.0, 'percentage' => '2.00', 'value' => 20.0],
         ], $order->withholdings);
     }
 

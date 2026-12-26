@@ -32,12 +32,29 @@ final readonly class Identificacion
      */
     public static function fromInput(array $input): self
     {
+        $identification = self::draft($input);
+        if (trim($identification->concept) === '') {
+            throw new InvalidIdentificacion(self::MISSING_DATA);
+        }
+
+        return $identification;
+    }
+
+    /**
+     * Lo que se lleva escrito, para ver el asiento: el concepto puede faltar.
+     *
+     * @param  array<string, mixed>  $input
+     *
+     * @throws InvalidIdentificacion si falta el recaudo o la fecha
+     */
+    public static function draft(array $input): self
+    {
         $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
 
         $number = trim($text('recaudo'));
         $date = trim($text('fecha'));
         $concept = $text('concepto');
-        if (preg_match('/^\d+$/', $number) !== 1 || (int) $number < 1 || ! self::isDate($date) || trim($concept) === '') {
+        if (preg_match('/^\d+$/', $number) !== 1 || (int) $number < 1 || ! self::isDate($date)) {
             throw new InvalidIdentificacion(self::MISSING_DATA);
         }
 

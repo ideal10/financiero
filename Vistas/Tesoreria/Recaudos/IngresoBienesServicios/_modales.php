@@ -62,43 +62,4 @@
         </div>
     </div>
 <?php } ?>
-    <div v-if="strModal === 'cuentas'" class="modal" style="display: flex;">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Cuentas bancarias</h5>
-                    <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-control">
-                        <label class="form-label" for="cuentaTexto">Buscar</label>
-                        <input type="search" id="cuentaTexto" ref="buscarModal" placeholder="Nombre, número o cuenta contable" v-model="strBuscarModal" @keyup.enter="cuentasFiltradas.length === 1 && elegirCuenta(cuentasFiltradas[0])">
-                    </div>
-                    <div class="resumen-busqueda">
-                        <span>Resultados: <strong>{{ cuentasFiltradas.length }}</strong> · clic en una fila para escoger</span>
-                    </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Banco</th>
-                                    <th>Cuenta contable</th>
-                                    <th>Número de cuenta</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="cuenta in cuentasFiltradas" :key="cuenta.key" class="cursor-pointer" :class="{ 'fila-seleccionada': cuenta.key === objCuenta?.key }" title="Clic para escoger" @click="elegirCuenta(cuenta)">
-                                    <td>{{ cuenta.name }}</td>
-                                    <td>{{ cuenta.account }}<div class="celda-secundaria">{{ cuenta.account_name }}</div></td>
-                                    <td class="text-center">{{ cuenta.number }}</td>
-                                </tr>
-                                <tr v-if="!cuentasFiltradas.length">
-                                    <td colspan="3" class="text-center">No hay cuentas que coincidan con la búsqueda.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<?php require dirname(__DIR__, 2).'/_documento/modal_cuentas.php'; ?>

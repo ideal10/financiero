@@ -32,6 +32,7 @@ use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\EgresoNomina\EgresoN
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\MenuReflejarController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarLiquidacionIngresosInternosController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarLiquidacionTransferenciaController;
+use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarPagoTercerosController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarRecaudoIngresosInternosController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarRecaudoTransferenciaController;
 use App\Http\Controllers\Contabilidad\Herramientas\Reflejar\ReflejarReciboCajaController;
@@ -57,7 +58,6 @@ use App\Http\Controllers\Contabilidad\Reportes\LibroDiarioController;
 use App\Http\Controllers\Contabilidad\Reportes\LibroMayorController;
 use App\Http\Controllers\Contabilidad\Reportes\LibrosOficialesController;
 use App\Http\Controllers\Contabilidad\Reportes\MovimientosPeriodoController;
-use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
 use Illuminate\Support\Facades\Route;
 
 /* Recursos */
@@ -196,7 +196,11 @@ Route::post('contabilidad/herramientas/comprobante-transferencia/busqueda', [Ref
 Route::post('contabilidad/herramientas/comprobante-transferencia/datos', [ReflejarRecaudoTransferenciaController::class, 'getDatos']);
 Route::post('contabilidad/herramientas/comprobante-transferencia/reflejar', [ReflejarRecaudoTransferenciaController::class, 'reflejar']);
 
-Route::any('contabilidad/herramientas/pago-recaudo-terceros/buscar', [PagoTercerosController::class, 'buscarReflejar']);
-Route::any('contabilidad/herramientas/pago-recaudo-terceros/ver/{id?}', [PagoTercerosController::class, 'verReflejar']);
+Route::any('contabilidad/herramientas/pago-recaudo-terceros/buscar', [ReflejarPagoTercerosController::class, 'buscar']);
+Route::any('contabilidad/herramientas/pago-recaudo-terceros/ver/{id?}', [ReflejarPagoTercerosController::class, 'ver']);
+Route::post('contabilidad/herramientas/pago-recaudo-terceros/pdf', [ReflejarPagoTercerosController::class, 'pdf']);
+Route::post('contabilidad/herramientas/pago-recaudo-terceros/busqueda', [ReflejarPagoTercerosController::class, 'getBusqueda']);
+Route::post('contabilidad/herramientas/pago-recaudo-terceros/datos', [ReflejarPagoTercerosController::class, 'getDatos']);
+Route::post('contabilidad/herramientas/pago-recaudo-terceros/reflejar', [ReflejarPagoTercerosController::class, 'reflejar']);
 
 Route::any('contabilidad/herramientas/reflejar/menu', [MenuReflejarController::class, 'menu']);

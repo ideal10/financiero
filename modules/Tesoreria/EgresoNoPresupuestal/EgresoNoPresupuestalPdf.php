@@ -10,7 +10,7 @@ use App\Pdf\Signatory;
 
 /**
  * El comprobante del egreso en PDF, de lo guardado: el tercero, con qué se
- * pagó, lo que se paga, las retenciones, el neto y las firmas. Uno anulado
+ * pagó, lo que se paga, las retenciones con los rubros que afectan, el neto y las firmas. Uno anulado
  * lleva la marca de agua.
  *
  * Reemplaza los tres formatos anteriores (municipal, departamental y el de
@@ -24,6 +24,7 @@ final class EgresoNoPresupuestalPdf extends DocumentPdf
     /**
      * @param  string  $watermark  la imagen de los anulados
      * @param  list<Signatory>  $signatories
+     * @param  list<array{rubro: string, rubro_name: string, source: string, source_name: string, value: float}>  $budget  ver RubroLiquidacion::budget()
      */
     public function __construct(
         Issuer $issuer,
@@ -34,6 +35,7 @@ final class EgresoNoPresupuestalPdf extends DocumentPdf
         string $ipAddress = '',
         private readonly string $watermark = '',
         private readonly array $signatories = [],
+        private readonly array $budget = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -74,7 +76,21 @@ final class EgresoNoPresupuestalPdf extends DocumentPdf
         ], $egreso->lines), $egreso->linesTotal(), $hasWithholdings ? 0.0 : $signatures);
         if ($hasWithholdings) {
             $this->Ln(2);
-            $this->amounts('Retenciones que se practican', array_map(static fn (array $line): array => [trim($line['code'].' - '.$line['name'], ' -'), '', '', $line['value']], $egreso->withholdings), $egreso->withheld(), $signatures);
+            $this->amounts('Retenciones que se practican', array_map(static fn (array $line): array => [trim($line['code'].' - '.$line['name'], ' -'), '', '', $line['value']], $egreso->withholdings), $egreso->withheld(), $this->budget === [] ? $signatures : 0.0);
+        }
+        if ($this->budget !== []) {
+            $this->Ln(2);
+            $this->sectionTitle('Afectación del presupuesto de ingresos');
+            $this->table(
+                [
+                    ['label' => 'Rubro', 'width' => $this->contentWidth() - 95.0, 'align' => 'L'],
+                    ['label' => 'Fuente', 'width' => 60.0, 'align' => 'L'],
+                    ['label' => 'Valor', 'width' => 35.0, 'align' => 'R'],
+                ],
+                array_map(fn (array $row): array => [trim($row['rubro'].' - '.$row['rubro_name'], ' -'), trim($row['source'].' - '.$row['source_name'], ' -'), $this->money($row['value'])], $this->budget),
+                ['label' => 'Total', 'values' => [$this->money(round(array_sum(array_column($this->budget, 'value')), 2))]],
+                keepAfter: $signatures,
+            );
         }
         $this->signatures($this->signatories);
 

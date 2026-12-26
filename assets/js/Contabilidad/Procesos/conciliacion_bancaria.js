@@ -8,6 +8,7 @@
  * docs/es/tesoreria/conciliacion-bancaria.md).
  */
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { ventanaCuentas } from "../../Tesoreria/cuentas_bancarias.js";
 const urlControlador = base_url + "/Contabilidad/Procesos/ConciliacionBancaria";
 const urlPantalla = base_url + "/contabilidad/procesos/conciliacion-bancaria";
 
@@ -38,10 +39,10 @@ const confirmar = (titulo, boton) => Swal.fire({
 });
 
 const app = {
+    mixins: [ventanaCuentas],
     data() {
         return {
             isLoading: false,
-            isModal: false,
             isModal2: false,
             isModal3: false,
             isExport: false,
@@ -49,13 +50,10 @@ const app = {
             /** The "select all" switches of the Sin Conciliar (1) and Conciliados (2) tabs. */
             isCheckAll: { 1: false, 2: true },
             tab: 1,
-            txtSearch: "",
             /* The legacy defaults: the first day of the month as a UTC date, the last one of the month. */
             txtFechaInicial: new Date(new Date().setDate(1)).toISOString().split("T")[0],
             txtFechaFinal: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
             objCuenta: { code: "", name: "" },
-            arrCuentas: [],
-            arrCuentasCopy: [],
             arrData: [],
             txtSaldoExtracto: 0,
             txtDiferencia: 0,
@@ -123,8 +121,7 @@ const app = {
          */
         async getData() {
             const objData = await this.post("/getCuentas", {});
-            this.arrCuentas = objData?.data ?? [];
-            this.arrCuentasCopy = this.arrCuentas;
+            this.arrCuentas = (objData?.data ?? []).map((cuenta) => ({ ...cuenta, account: cuenta.code, account_name: cuenta.name, number: cuenta.bank_account }));
             const params = new URLSearchParams(window.location.search);
             if (params.get("cod")) {
                 this.txtFechaInicial = params.get("fec");
@@ -139,16 +136,12 @@ const app = {
             this.getExtracto();
         },
 
-        search(type = "") {
-            if (type == "modal") {
-                const search = this.txtSearch.toLowerCase();
-                this.arrCuentasCopy = this.arrCuentas.filter((e) => e.code.toLowerCase().includes(search) || e.name.toLowerCase().includes(search));
-            } else if (type == "cod_cuenta") {
-                const cuenta = this.arrCuentas.find((e) => e.code == this.objCuenta.code);
-                this.objCuenta = cuenta ? { ...cuenta } : { code: "", name: "" };
-                if (this.objCuenta.name != "") {
-                    this.cargarPagina();
-                }
+        /** La cuenta digitada. */
+        buscarCuenta() {
+            const cuenta = this.arrCuentas.find((e) => e.code == this.objCuenta.code);
+            this.objCuenta = cuenta ? { ...cuenta } : { code: "", name: "" };
+            if (this.objCuenta.name != "") {
+                this.cargarPagina();
             }
         },
 
@@ -412,9 +405,9 @@ const app = {
             this.txtDiferencia = parseFloat((this.txtSaldoExtracto - this.txtSaldoExtractoCalculo).toFixed(2));
         },
 
-        selectItem(cuenta) {
+        elegirCuenta(cuenta) {
             this.objCuenta = { ...cuenta };
-            this.isModal = false;
+            this.isModalCuentas = false;
             this.cargarPagina();
         },
 

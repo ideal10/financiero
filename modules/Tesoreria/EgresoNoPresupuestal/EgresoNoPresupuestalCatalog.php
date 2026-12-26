@@ -11,6 +11,7 @@ use Modules\Tesoreria\RecaudoPorClasificar\RecaudoCatalog;
 use Modules\Tesoreria\RetencionPago\CuentasConcepto;
 use Modules\Tesoreria\RetencionPago\RetencionDefinicion;
 use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
+use Modules\Tesoreria\RetencionPago\RetencionParametrizacionCheck;
 use mysqli;
 
 /**
@@ -70,14 +71,15 @@ final class EgresoNoPresupuestalCatalog
     }
 
     /**
-     * Las retenciones activas, para practicarlas al pagar.
+     * Las retenciones activas, para practicarlas al pagar. Una propia afecta
+     * el presupuesto de ingresos (EgresoNoPresupuestalAfectacion).
      *
-     * @return list<array{id: string, code: string, name: string, percentage: float}>
+     * @return list<array{id: string, code: string, name: string, percentage: float, is_own: bool}>
      */
     public function withholdings(): array
     {
         return array_values(array_map(
-            static fn (RetencionDefinicion $definition): array => ['id' => $definition->id, 'code' => $definition->code, 'name' => $definition->name, 'percentage' => $definition->value],
+            static fn (RetencionDefinicion $definition): array => ['id' => $definition->id, 'code' => $definition->code, 'name' => $definition->name, 'percentage' => $definition->value, 'is_own' => $definition->isOwn()],
             array_filter($this->definitions(), static fn (RetencionDefinicion $definition): bool => $definition->isActive()),
         ));
     }
@@ -118,6 +120,12 @@ final class EgresoNoPresupuestalCatalog
     public function withholding(string $id): ?RetencionDefinicion
     {
         return $this->definition(static fn (RetencionDefinicion $definition): bool => $definition->id === $id);
+    }
+
+    /** Revisa si una retención está bien parametrizada. */
+    public function withholdingCheck(): RetencionParametrizacionCheck
+    {
+        return RetencionParametrizacionCheck::forMysqli($this->connection);
     }
 
     public function accounts(): CuentasConcepto

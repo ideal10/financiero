@@ -12,7 +12,6 @@ use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use mysqli;
@@ -77,7 +76,8 @@ final readonly class ReciboCajaAnnulment
             // La fila de tesoreciboscaja por posición, como la lee ReciboPredialAnnulment.
             $receipt = [0 => (string) $number, 4 => (string) (int) $row['id_recaudo'], 10 => (string) $row['tipo']];
             $hasVoucher = $this->annulVoucher($number, WriteGuard::forUser($this->closedPeriod, $user));
-            $thirdParty = $this->thirdParty($receipt[10], $receipt[4]);
+            $taxpayer = new ContribuyenteRecibo($this->connection);
+            $thirdParty = $taxpayer->label($taxpayer->of($number));
             $this->propertyTax->reopenLocally($receipt);
             if ($receipt[10] === '2' || $receipt[10] === '3') {
                 [$table, $key] = self::SETTLEMENTS[$receipt[10]];
@@ -132,20 +132,6 @@ final readonly class ReciboCajaAnnulment
             'SELECT 1 AS found FROM tesoabono WHERE recibo = ? AND tipomovimiento = ? LIMIT 1',
             [(string) $number, self::AGREEMENT_PAYMENT_MOVEMENT],
         ) !== [];
-    }
-
-    /**
-     * El contribuyente de lo que recaudó, "documento-nombre", para la auditoría.
-     */
-    private function thirdParty(string $type, string $settlement): string
-    {
-        if (! isset(self::SETTLEMENTS[$type])) {
-            return '';
-        }
-        [$table, $key] = self::SETTLEMENTS[$type];
-        $document = (string) (Query::select($this->connection, "SELECT tercero FROM {$table} WHERE {$key} = ? LIMIT 1", [$settlement])[0]['tercero'] ?? '');
-
-        return trim($document.' - '.(new LegacyNames($this->connection))->thirdParty($document), ' -');
     }
 
     /**

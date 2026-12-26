@@ -10,10 +10,11 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\VigenciaUsuario;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identificacion;
 use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionAnnulment;
@@ -111,16 +112,6 @@ class IdentificarRecaudoController extends Controller
     }
 
     /**
-     * The user's fiscal year, which the identification is saved under.
-     */
-    public function getDatosIniciales(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'vigencia' => (new VigenciaUsuario(Database::mysqli()))->of($this->userDocument())]);
-    }
-
-    /**
      * POST buscar: the collections waiting to be identified, for the picker.
      */
     public function getRecaudosPendientes(): void
@@ -143,6 +134,37 @@ class IdentificarRecaudoController extends Controller
         }
 
         $this->respond(['status' => true, 'recaudo' => $collection->toArray(), 'letras' => $this->inWords((float) $collection->total())]);
+    }
+
+    /**
+     * POST recaudo y fecha: el asiento que quedaría y si el periodo está
+     * abierto, o por qué no se puede guardar. No guarda nada.
+     */
+    public function previsualizar(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $connection = Database::mysqli();
+        try {
+            $draft = Identificacion::draft($_POST);
+            $voucherLines = (new IdentificacionRecorder($connection, new IdentificacionRepository($connection)))->preview($draft);
+        } catch (InvalidIdentificacion $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+        $names = new LegacyNames($connection);
+
+        $this->respond([
+            'status' => true,
+            'periodo_abierto' => (new PeriodoCerrado($connection))->isOpenFor($this->userDocument(), $draft->date),
+            'comprobante' => array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $voucherLines),
+        ]);
     }
 
     /**

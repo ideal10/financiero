@@ -105,6 +105,43 @@ final class IdentificacionRecorder
      */
     public function record(Identificacion $identification, WriteGuard $guard, ?AuditContext $audit = null): int
     {
+        [$collection, $voucherLines] = $this->prepare($identification);
+
+        $this->connection->begin_transaction();
+        try {
+            $this->lockPending($identification->collectionNumber);
+            $number = $this->save($identification, $collection, $voucherLines, $guard);
+            $this->audit($audit, $number, $identification, $collection);
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+
+        return $number;
+    }
+
+    /**
+     * Las líneas del comprobante que quedaría, las mismas que escribe record();
+     * no guarda nada. El concepto no hace falta: no va en las líneas.
+     *
+     * @return list<ComprobanteLine>
+     *
+     * @throws InvalidIdentificacion lo mismo que impediría guardar con ese recaudo y esa fecha
+     */
+    public function preview(Identificacion $identification): array
+    {
+        return $this->prepare($identification)[1];
+    }
+
+    /**
+     * @return array{RecaudoPorIdentificar, list<ComprobanteLine>}
+     *
+     * @throws InvalidIdentificacion
+     */
+    private function prepare(Identificacion $identification): array
+    {
         $collection = $this->repository->collection((string) $identification->collectionNumber)
             ?? throw new InvalidIdentificacion(self::COLLECTION_MISSING);
         if (! $collection->hasBank()) {
@@ -122,27 +159,14 @@ final class IdentificacionRecorder
         if ($refusal !== null) {
             throw new InvalidIdentificacion($refusal);
         }
-        $voucherLines = $this->voucherLines(
+
+        return [$collection, $this->voucherLines(
             $identification->collectionNumber,
             $identification->date,
             $identification->concept,
             $collection->costCenter,
             $collection->lines,
-        );
-
-        $this->connection->begin_transaction();
-        try {
-            $this->lockPending($identification->collectionNumber);
-            $number = $this->save($identification, $collection, $voucherLines, $guard);
-            $this->audit($audit, $number, $identification, $collection);
-            $this->connection->commit();
-        } catch (Throwable $e) {
-            $this->connection->rollback();
-
-            throw $e;
-        }
-
-        return $number;
+        )];
     }
 
     /**

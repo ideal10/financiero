@@ -13,11 +13,12 @@ use Modules\Tesoreria\CambioBanco\TipoRecibo;
  * screen shows), modo (caja or banco), cuenta (the bank account number),
  * cash_box (the id of the cash box, `teso_cajas`), concepto and nota.
  * acepta_aviso is the receipt of the date notice the user accepted
- * (ReciboCajaAvisoFecha). cuenta is only read for banco and cash_box only for caja.
+ * (ReciboCajaAvisoFecha). tercero is the taxpayer the user put on the receipt,
+ * empty for the settlement's (ContribuyenteRecibo). cuenta is only read for banco and cash_box only for caja.
  *
- * As on the legacy screen, the settlement's lines, value, taxpayer and
- * installments are read again when it is saved; only the concept the user
- * typed is kept, and the settlement's concept is used when it is empty.
+ * As on the legacy screen, the settlement's lines, value and installments
+ * are read again when it is saved; only the taxpayer and the concept the user
+ * chose are kept, and the settlement's concept is used when it is empty.
  */
 final readonly class ReciboCaja
 {
@@ -37,6 +38,7 @@ final readonly class ReciboCaja
         public string $note,
         public ?int $cashBox = null,
         public ?int $acceptedNotice = null,
+        public string $thirdParty = '',
     ) {
     }
 
@@ -60,6 +62,7 @@ final readonly class ReciboCaja
             throw new InvalidReciboCaja('Faltan datos para completar el registro');
         }
 
+        ConceptoRecibo::assertFits($raw('concepto'));
         $fiscalYear = $text('vigencia');
         if (preg_match('/^\d{4}$/', $fiscalYear) !== 1) {
             throw new InvalidReciboCaja('La vigencia no es válida.');
@@ -78,6 +81,7 @@ final readonly class ReciboCaja
             $raw('nota'),
             $cashBox,
             self::acceptedNotice($text('acepta_aviso')),
+            $text('tercero'),
         );
     }
 
@@ -106,7 +110,7 @@ final readonly class ReciboCaja
             throw new InvalidReciboCaja('Elija el tipo de recaudo, la fecha y la vigencia.');
         }
 
-        return new self($type, $text('liquidacion'), $text('fecha'), $text('vigencia'), '', '', '', '', '');
+        return new self($type, $text('liquidacion'), $text('fecha'), $text('vigencia'), '', '', '', '', '', thirdParty: $text('tercero'));
     }
 
     /**

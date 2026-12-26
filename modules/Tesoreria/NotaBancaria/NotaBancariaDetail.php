@@ -5,28 +5,30 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\NotaBancaria;
 
 /**
- * A bank note as Ver, Editar and the PDF show it.
+ * Una nota bancaria guardada, como la muestran Ver y el PDF.
  */
 final readonly class NotaBancariaDetail
 {
     public const array STATUSES = ['S' => 'Activa', 'N' => 'Anulada', 'R' => 'Reversada'];
 
     /**
-     * @param  list<array{cost_center: string, cost_center_name: string, document: string, bank_account: string, bank: string, bank_name: string, charge: string, charge_type: string, charge_name: string, value: float}>  $lines
+     * @param  string  $status  una de STATUSES
+     * @param  list<array{cost_center: string, cost_center_name: string, document: string, bank_account: string, account: string, bank: string, bank_name: string, charge: string, charge_type: string, charge_name: string, value: float}>  $lines  account: la contable, vacía si la cuenta ya no existe
      * @param  array{date: string, reason: string, user: string}|null  $annulment
-     * @param  list<array{account: string, name: string, third_party: string, cost_center: string, detail: string, debit: float, credit: float}>  $entries
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries
+     * @param  list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: float}>  $budget  lo que registró en el presupuesto de ingresos
      */
     public function __construct(
         public int $number,
         public string $date,
         public string $fiscalYear,
         public string $concept,
-        public string $movementType,
         public string $status,
         public string $createdBy,
         public array $lines,
         public ?array $annulment,
-        public array $entries,
+        public array $accountingEntries,
+        public array $budget = [],
     ) {
     }
 
@@ -42,7 +44,29 @@ final readonly class NotaBancariaDetail
 
     public function total(): float
     {
-        return array_sum(array_column($this->lines, 'value'));
+        return round(array_sum(array_column($this->lines, 'value')), 2);
+    }
+
+    /** Lo que el banco cobró. */
+    public function expenses(): float
+    {
+        return $this->sum(isExpense: true);
+    }
+
+    /** Lo que el banco abonó. */
+    public function incomes(): float
+    {
+        return $this->sum(isExpense: false);
+    }
+
+    public function debitTotal(): float
+    {
+        return round(array_sum(array_column($this->accountingEntries, 'debit')), 2);
+    }
+
+    public function creditTotal(): float
+    {
+        return round(array_sum(array_column($this->accountingEntries, 'credit')), 2);
     }
 
     /**
@@ -55,16 +79,24 @@ final readonly class NotaBancariaDetail
             'date' => $this->date,
             'fiscal_year' => $this->fiscalYear,
             'concept' => $this->concept,
-            'movement_type' => $this->movementType,
             'status' => $this->status,
             'status_label' => $this->statusLabel(),
-            'created_by' => $this->createdBy,
             'lines' => $this->lines,
             'total' => $this->total(),
-            'annulment' => $this->annulment,
-            'entries' => $this->entries,
-            'debit_total' => round(array_sum(array_column($this->entries, 'debit')), 2),
-            'credit_total' => round(array_sum(array_column($this->entries, 'credit')), 2),
+            'expenses' => $this->expenses(),
+            'incomes' => $this->incomes(),
+            'annulment' => $this->isActive() ? null : $this->annulment,
+            'accounting_entries' => $this->accountingEntries,
+            'debit_total' => $this->debitTotal(),
+            'credit_total' => $this->creditTotal(),
         ];
+    }
+
+    private function sum(bool $isExpense): float
+    {
+        return round(array_sum(array_column(array_filter(
+            $this->lines,
+            static fn (array $line): bool => ($line['charge_type'] === GastoBancario::EXPENSE) === $isExpense,
+        ), 'value')), 2);
     }
 }

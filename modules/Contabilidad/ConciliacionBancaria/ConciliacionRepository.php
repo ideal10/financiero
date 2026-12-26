@@ -35,13 +35,14 @@ final class ConciliacionRepository
      * The NICSP auxiliary accounts linked to a bank account, in the database's
      * order.
      *
-     * @return list<array{code: string, name: string, bank_account: string}>
+     * @return list<array{code: string, name: string, bank_account: string, holder: string, holder_name: string, type: string}>
      */
     public function bankAccounts(): array
     {
         $rows = $this->rows(
             $this->db->table('cuentasnicsp as nic')
-                ->select('nic.cuenta', 'nic.nombre', 'ban.ncuentaban')
+                ->select('nic.cuenta', 'nic.nombre', 'ban.ncuentaban', 'ban.tercero', 'ban.tipo')
+                ->selectRaw('(SELECT t.razonsocial FROM terceros t WHERE t.cedulanit = ban.tercero LIMIT 1) AS banco')
                 ->join('tesobancosctas as ban', 'ban.cuenta', '=', 'nic.cuenta')
                 ->where('nic.tipo', 'Auxiliar')
                 ->where('nic.estado', 'S'),
@@ -51,6 +52,9 @@ final class ConciliacionRepository
             'code' => (string) $row['cuenta'],
             'name' => (string) $row['nombre'],
             'bank_account' => (string) $row['ncuentaban'],
+            'holder' => (string) $row['tercero'],
+            'holder_name' => (string) $row['banco'],
+            'type' => (string) $row['tipo'],
         ], $rows);
     }
 

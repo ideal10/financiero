@@ -20,7 +20,8 @@ use Tests\Unit\ThrowawayDatabase;
 /**
  * Una base temporal con las tablas de los egresos no presupuestales, como en
  * producción: las retenciones 01 (id 13, cuenta 243601), 13 (id 20, 243613) y 07
- * (id 7, repartida 60/40 entre 240701 y 240702), el ingreso 80 (cuenta 290580),
+ * (id 7, repartida 60/40 entre 240701 y 240702), la propia 05 (id 5, 60/40 entre
+ * los rubros 1.1.01 y 1.1.02), el ingreso 80 (cuenta 290580),
  * un banco corriente y uno de ahorros, la caja en 110505 y el usuario jdoe, que
  * puede cambiar documentos desde 2020.
  */
@@ -40,6 +41,8 @@ trait DisbursementTables
             "CREATE TABLE tesopagotercerosvigant (id_pago FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, tercero VARCHAR(30) NOT NULL, banco VARCHAR(30) NOT NULL, cheque VARCHAR(30) NOT NULL, transferencia VARCHAR(30) NOT NULL, valor DOUBLE NOT NULL, mes VARCHAR(4) NOT NULL, concepto VARCHAR(250) NOT NULL, cc VARCHAR(4) NOT NULL, estado VARCHAR(1) NOT NULL, fecha DATE NOT NULL, modopago ENUM('CSF','SSF') NOT NULL, mediopago VARCHAR(3) NOT NULL, numero_resolucion VARCHAR(100) NOT NULL, fecha_resolucion DATE NOT NULL, archivo VARCHAR(100) NOT NULL)",
             "CREATE TABLE tesopagotercerosvigant_det (id_pago FLOAT NOT NULL, movimiento VARCHAR(4) NOT NULL, tipo VARCHAR(1) NOT NULL, valor DOUBLE NOT NULL, cuenta VARCHAR(20) NOT NULL, estado VARCHAR(1) NOT NULL, cc VARCHAR(4) NOT NULL DEFAULT '', id INT NOT NULL AUTO_INCREMENT PRIMARY KEY)",
             'CREATE TABLE tesopagotercerosvigant_retenciones (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_retencion VARCHAR(10) NOT NULL, id_egreso INT(11) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)',
+            'CREATE TABLE pptoretencionotrosegresos (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(100) DEFAULT NULL, idrecibo DOUBLE DEFAULT NULL, valor DOUBLE DEFAULT NULL, vigencia VARCHAR(4) DEFAULT NULL, tipo VARCHAR(20) DEFAULT NULL, fuente VARCHAR(50) DEFAULT NULL, productoservicio VARCHAR(30) DEFAULT NULL, seccion_presupuestal VARCHAR(3) DEFAULT NULL, medio_pago VARCHAR(3) NOT NULL, vigencia_gasto VARCHAR(3) DEFAULT NULL)',
+            'CREATE TABLE ccpet_fuentes_cuipo (codigo_fuente VARCHAR(50) NOT NULL, nombre VARCHAR(200) NOT NULL)',
             'CREATE TABLE tesomediodepago (id INT(11) NOT NULL PRIMARY KEY, nombre VARCHAR(150) NOT NULL, cuentacontable VARCHAR(50) NOT NULL, tercero VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesoingresos (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL, terceros VARCHAR(4) NOT NULL, is_tercero TINYINT(1) DEFAULT 0)',
             'CREATE TABLE tesoingresos_det (id_det INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, vigencia VARCHAR(4) NOT NULL)',
@@ -69,6 +72,12 @@ trait DisbursementTables
         $this->defineWithholding($con, 13, '01', 'RETEFUENTE', [['income' => 'R1']]);
         $this->defineWithholding($con, 20, '13', 'HONORARIOS', [['income' => 'R13']]);
         $this->defineWithholding($con, 7, '07', 'ESTAMPILLA', [['income' => 'E1', 'percentage' => 60], ['income' => 'E2', 'percentage' => 40]]);
+        $con->query("INSERT INTO cuentasingresosccpetseleccionadas (codigo) VALUES ('1.1.01'), ('1.1.02')");
+        $this->defineWithholding($con, 5, '05', 'ESTAMPILLA PROPIA', [
+            ['income' => 'R1', 'causation' => 'P1', 'percentage' => 60, 'account' => '1.1.01', 'source' => '1.2.1'],
+            ['income' => 'R1', 'causation' => 'P1', 'percentage' => 40, 'account' => '1.1.02', 'source' => '1.2.3'],
+        ], thirdParties: '0');
+        $con->query("UPDATE tesoretenciones_det_presu SET cuenta_clasificadora = '82130' WHERE cuentapres = '1.1.02'");
         $this->defineWithholding($con, 8, '08', 'PROPIA', [['income' => 'R1']], thirdParties: '');
         $this->defineWithholding($con, 9, '09', 'INACTIVA', [['income' => 'R1']], status: 'N');
         foreach (['01', '02'] as $costCenter) {

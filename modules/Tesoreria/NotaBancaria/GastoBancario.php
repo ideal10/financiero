@@ -15,7 +15,7 @@ final readonly class GastoBancario
     public const string EXPENSE = 'G';
 
     /**
-     * @param  string  $concept  the accounting concept of its latest year (`tesogastosbancarios_det`)
+     * @param  string  $concept  the accounting concept in force in the note's year (`tesogastosbancarios_det`)
      * @param  string  $account  the concept's account for the cost center and date, '' when it has none
      */
     public function __construct(

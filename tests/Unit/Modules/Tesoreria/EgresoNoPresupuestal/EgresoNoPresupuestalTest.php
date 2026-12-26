@@ -20,7 +20,7 @@ final class EgresoNoPresupuestalTest extends TestCase
 
         $this->assertEqualsCanonicalizing(['R-01', 'R-13', 'R-07', 'I-80', 'I-82'], array_map(static fn (array $concept): string => $concept['kind'].'-'.$concept['code'], $catalog->concepts()));
         // Al pagar se puede practicar cualquier retención activa, sea o no de terceros.
-        $this->assertEqualsCanonicalizing(['01', '13', '07', '08'], array_column($catalog->withholdings(), 'code'));
+        $this->assertEqualsCanonicalizing(['01', '13', '07', '08', '05'], array_column($catalog->withholdings(), 'code'));
         $this->assertSame(['01', '02'], array_column($catalog->costCenters(), 'code'));
         $this->assertSame(['1'], array_column($catalog->paymentMediums(), 'id'));
     }

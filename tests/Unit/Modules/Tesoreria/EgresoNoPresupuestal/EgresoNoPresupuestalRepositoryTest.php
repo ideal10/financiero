@@ -58,10 +58,28 @@ final class EgresoNoPresupuestalRepositoryTest extends TestCase
 
         $this->assertSame(['DIAN', 'transferencia', '678-90', 'BANCOLOMBIA', 'TR-9', '', 900.0], [$detail['third_party_name'], $detail['payment_type'], $detail['account_number'], $detail['payer'], $detail['document'], $detail['resolution_date'], $detail['net']]);
         $this->assertSame([['kind' => 'R', 'code' => '01', 'name' => 'RETEFUENTE', 'account' => '243601', 'cost_center' => '01', 'cost_center_name' => 'ADMINISTRACION', 'value' => 1000.0]], $detail['lines']);
-        $this->assertSame([['id' => '20', 'code' => '13', 'name' => 'HONORARIOS', 'value' => 100.0]], $detail['withholdings']);
+        $this->assertSame([['id' => '20', 'code' => '13', 'name' => 'HONORARIOS', 'value' => 100.0, 'is_own' => false]], $detail['withholdings']);
         $this->assertSame([1000.0, 1000.0], [$detail['debit_total'], $detail['credit_total']]);
         $this->assertNull($repository->find(99));
         $this->assertSame([['previous' => null, 'next' => 2], ['previous' => 2, 'next' => null]], [$repository->neighbors(1), $repository->neighbors(3)]);
+    }
+
+    public function test_it_reads_the_budget_and_says_when_an_old_one_never_wrote_it(): void
+    {
+        $con = $this->disbursementDatabase();
+        $this->create($con, ['retenciones' => [['id' => '5', 'valor' => 10]]]);
+        $this->create($con, ['retenciones' => [['id' => '20', 'valor' => 10]]]);
+
+        $own = $this->repository($con)->find(1) ?? $this->fail();
+        $this->assertSame(['account' => '1.1.01', 'source' => '1.2.1', 'section' => '16', 'medium' => 'CSF', 'expenseValidity' => '1', 'value' => 6.0], $own->budget[0]);
+        $this->assertFalse($own->isBudgetPending());
+        // Una de terceros no tiene nada pendiente.
+        $this->assertFalse($this->repository($con)->find(2)?->isBudgetPending());
+
+        $con->query('DELETE FROM pptoretencionotrosegresos');
+        $this->assertTrue($this->repository($con)->find(1)?->isBudgetPending());
+        $this->recorder($con)->annul(1, $this->guard($con), $this->context());
+        $this->assertFalse($this->repository($con)->find(1)?->isBudgetPending());
     }
 
     public function test_an_old_withholding_is_read_by_its_id(): void

@@ -736,7 +736,7 @@
             $limit = " LIMIT $intInicio,$intPaginas";
         }
         $con = getConexion();
-        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero, TB3.nombre as nombre_cuenta
         FROM tesobancosctas TB1
         INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
         INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta

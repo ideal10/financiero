@@ -81,13 +81,15 @@ final readonly class RetencionContable
     /**
      * Cuánto de una retención ya aplicada quedó en cada cuenta de ingreso, con
      * el mismo reparto de orderLines(): lo que se debe pagar al tercero. Una
-     * línea sin cuenta se omite.
+     * línea sin cuenta se omite, salvo que se exijan.
      *
      * @param  list<array{value: float, cost_center: string}>  $rubros
      * @param  string|null  $destination  solo las líneas de ese destino; null, todas
      * @return list<array{account: string, cost_center: string, value: float}>
+     *
+     * @throws InvalidRetencionPago si se exigen las cuentas y falta una
      */
-    public function incomeShares(RetencionDefinicion $withholding, float $value, array $rubros, string $date, ?string $destination = null): array
+    public function incomeShares(RetencionDefinicion $withholding, float $value, array $rubros, string $date, ?string $destination = null, bool $requireAccounts = false): array
     {
         $shares = [];
         foreach (self::byCostCenter($value, $rubros) as $costCenter => $amount) {
@@ -96,7 +98,9 @@ final readonly class RetencionContable
                 if ($share <= 0 || $destination !== null && $line->destination !== $destination) {
                     continue;
                 }
-                $account = $this->accounts->find(CuentasConcepto::INCOME, $line->incomeConcept, (string) $costCenter, $date, debit: false);
+                $account = $requireAccounts
+                    ? $this->accounts->require($withholding, CuentasConcepto::INCOME, $line->incomeConcept, (string) $costCenter, $date, debit: false)
+                    : $this->accounts->find(CuentasConcepto::INCOME, $line->incomeConcept, (string) $costCenter, $date, debit: false);
                 if ($account !== '') {
                     $shares[] = ['account' => $account, 'cost_center' => (string) $costCenter, 'value' => $share];
                 }

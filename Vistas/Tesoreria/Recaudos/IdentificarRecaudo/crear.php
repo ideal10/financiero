@@ -27,13 +27,9 @@ require __DIR__.'/_modales.php';
 
                     <p class="panel-formulario__paso"><span>2</span>Identificación</p>
                     <div class="panel-formulario__rejilla">
-                        <elegir-fecha v-model="strFecha" :minima="objRecaudo?.date"></elegir-fecha>
+                        <elegir-fecha v-model="strFecha" :minima="objRecaudo?.date" :abierto="isPeriodoAbierto" :revisada="strFechaRevisada" :revisando="isRevisando"></elegir-fecha>
                         <p v-if="isFechaAnterior" class="nota-ayuda nota-ayuda--alerta campo-ancho" role="alert">La fecha no puede ser anterior a la del recaudo ({{ fechaCorta(objRecaudo.date) }}).</p>
-                        <div class="form-control">
-                            <label class="form-label" for="vigencia">Vigencia</label>
-                            <input type="text" id="vigencia" :value="strVigencia" disabled>
-                        </div>
-                        <div class="form-control campo-doble">
+                        <div class="form-control campo-ancho">
                             <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
                             <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="200" v-model="strConcepto"></textarea>
                         </div>
@@ -86,6 +82,42 @@ require __DIR__.'/_modales.php';
                             <tr class="fw-bold">
                                 <td colspan="2" class="text-right">Total:</td>
                                 <td class="text-right text-nowrap">${{ $formatNumber(objRecaudo.total) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+            <section class="panel-formulario">
+                <header class="panel-formulario__encabezado">
+                    <h2>Asiento contable que quedará</h2>
+                    <span v-if="arrComprobante.length && !isRevisando" class="badge" :class="isCuadrado ? 'badge-success' : 'badge-danger'">{{ isCuadrado ? 'Cuadrado' : 'Descuadrado' }}</span>
+                </header>
+                <p v-if="!arrComprobante.length" class="panel-formulario__vacio">{{ textoSinComprobante }}</p>
+                <div v-else class="overflow-auto">
+                    <table class="table fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Cuenta</th>
+                                <th class="text-nowrap" style="width: 1%">Centro de costo</th>
+                                <th>Detalle</th>
+                                <th style="width: 1%">Débito</th>
+                                <th style="width: 1%">Crédito</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(linea, index) in arrComprobante" :key="index">
+                                <td>{{ linea.account }}<div class="celda-secundaria">{{ linea.name || 'La cuenta no existe en el plan de cuentas' }}</div></td>
+                                <td class="text-center">{{ linea.cost_center }}</td>
+                                <td>{{ linea.detail }}</td>
+                                <td class="text-right text-nowrap">{{ linea.debit ? '$' + $formatNumber(linea.debit) : '' }}</td>
+                                <td class="text-right text-nowrap">{{ linea.credit ? '$' + $formatNumber(linea.credit) : '' }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-right">Total:</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(suma(arrComprobante, 'debit')) }}</td>
+                                <td class="text-right text-nowrap">${{ $formatNumber(suma(arrComprobante, 'credit')) }}</td>
                             </tr>
                         </tfoot>
                     </table>

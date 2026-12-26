@@ -61,10 +61,10 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						document.getElementById('ventana2').src = "ordenpago-ventana1.php?vigencia=" + document.form2.vigencia.value;
 						break;
 					case '2':
-						document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=C";
+						document.getElementById('ventana2').src = "tesoreria/cuentas-bancarias/ventana?tipo=C&saldo=1&campos[banco]=account&campos[nbanco]=account_name&campos[ter]=holder&campos[cb]=number&campos[tcta]=balance";
 						break;
 					case '3':
-						document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=D";
+						document.getElementById('ventana2').src = "tesoreria/cuentas-bancarias/ventana?tipo=D&saldo=1&campos[banco]=account&campos[nbanco]=account_name&campos[ter]=holder&campos[cb]=number&campos[tcta]=balance";
 						break;
 					case '4':
 						document.getElementById('ventana2').src = "reversar-egreso.php?vigencia=" + document.form2.vigencia.value;

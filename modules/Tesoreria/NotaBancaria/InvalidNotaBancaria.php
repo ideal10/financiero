@@ -7,8 +7,8 @@ namespace Modules\Tesoreria\NotaBancaria;
 use RuntimeException;
 
 /**
- * A bank note that cannot be saved, edited or annulled; the message is
- * shown to the user as it is.
+ * Una nota bancaria que no se puede guardar, cambiar ni anular; el mensaje se
+ * muestra como está.
  */
 final class InvalidNotaBancaria extends RuntimeException
 {

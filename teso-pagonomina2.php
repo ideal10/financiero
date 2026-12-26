@@ -219,10 +219,10 @@ date_default_timezone_set("America/Bogota");
 			let url = '';
 			switch (scr) {
 				case "1":
-					url = "cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+					url = "tesoreria/cuentas-bancarias/ventana?tipo=D&enviar=1&campos[banco]=account&campos[nbanco]=account_name&campos[cb]=number&campos[ter]=holder";
 					break;
 				case "2":
-					url = "cuentasbancarias-ventana02.php?tipoc=C&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+					url = "tesoreria/cuentas-bancarias/ventana?tipo=C&enviar=1&campos[banco]=account&campos[nbanco]=account_name&campos[cb]=number&campos[ter]=holder";
 					break;
 				case "3":
 					url = "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";

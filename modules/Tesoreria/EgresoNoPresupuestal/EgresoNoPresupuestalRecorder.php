@@ -23,18 +23,21 @@ use Throwable;
 /**
  * Guarda, cambia y anula los egresos no presupuestales: la cabecera
  * (`tesopagotercerosvigant`), lo que se paga (`…_det`), las retenciones que se
- * practican (`…_retenciones`) y su comprobante, tipo 15 con el número del egreso
- * (EgresoNoPresupuestalAsiento).
+ * practican (`…_retenciones`), los rubros de ingresos que afectan las propias
+ * (`pptoretencionotrosegresos`, EgresoNoPresupuestalAfectacion) y su comprobante,
+ * tipo 15 con el número del egreso (EgresoNoPresupuestalAsiento).
  *
  * Se conserva de la pantalla anterior, cada cosa con su prueba: el valor de la
  * cabecera es lo que se paga sin descontar las retenciones; `cc` es el centro
  * de costo de la primera línea; la fecha no tiene que seguir el orden de los
- * números; no escribe en el presupuesto.
+ * números; lo que se paga no afecta el presupuesto.
  *
  * Cambia a propósito (docs/es/tesoreria/egreso-no-presupuestal.md): uno anulado no
  * se puede editar (antes, guardarlo lo volvía a activar); editar conserva el modo
  * y el medio de pago, la resolución y su archivo, que antes se borraban; el
- * número lo pone la base, y dos usuarios a la vez no chocan.
+ * número lo pone la base, y dos usuarios a la vez no chocan; las retenciones
+ * propias afectan el presupuesto de ingresos, que antes no se escribía aunque la
+ * ejecución ya lo leía.
  */
 final class EgresoNoPresupuestalRecorder
 {
@@ -47,6 +50,9 @@ final class EgresoNoPresupuestalRecorder
     public const string NOT_ALLOWED_TO_ANNUL = 'No es posible anular: la fecha está en un periodo cerrado para usted.';
 
     public const string NOT_ACTIVE = 'El egreso está anulado: no se puede cambiar.';
+
+    /** Con este `tipo` leen las filas del egreso la ejecución de ingresos y los demás informes. */
+    public const string BUDGET_TYPE = 'egreso';
 
     /** Así quedaba "sin fecha de resolución": la columna no admite nulos. */
     private const string NO_DATE = '0000-00-00';
@@ -61,9 +67,12 @@ final class EgresoNoPresupuestalRecorder
 
     private readonly EgresoNoPresupuestalAsiento $entry;
 
+    private readonly EgresoNoPresupuestalAfectacion $budget;
+
     public function __construct(private readonly mysqli $connection, EgresoNoPresupuestalCatalog $catalog)
     {
         $this->entry = new EgresoNoPresupuestalAsiento($catalog);
+        $this->budget = new EgresoNoPresupuestalAfectacion($catalog);
     }
 
     /**
@@ -79,8 +88,9 @@ final class EgresoNoPresupuestalRecorder
         $payment = self::payment($egreso);
         $accounts = $this->entry->accounts($egreso);
         $voucherLines = $this->entry->lines($egreso, $payment, $accounts);
+        $budgetRows = $this->budget->rows($egreso);
 
-        return $this->atomically(function () use ($egreso, $payment, $accounts, $voucherLines, $guard, $audit, $file): int {
+        return $this->atomically(function () use ($egreso, $payment, $accounts, $voucherLines, $budgetRows, $guard, $audit, $file): int {
             $header = [...self::header($egreso, $payment), 'mes' => '', 'estado' => 'S', 'archivo' => $file];
             Query::execute(
                 $this->connection,
@@ -89,6 +99,7 @@ final class EgresoNoPresupuestalRecorder
             );
             $number = (int) $this->connection->insert_id;
             $this->insertLines($number, $egreso, $accounts);
+            $this->insertBudget($number, $egreso->date, $budgetRows);
             (new ComprobanteStore($this->connection))->create(self::VOUCHER_TYPE, $number, $egreso->date, $egreso->concept, $voucherLines, CabeceraTotals::DebitCredit, $guard);
 
             $saved = $this->snapshot($number);
@@ -100,7 +111,7 @@ final class EgresoNoPresupuestalRecorder
 
     /**
      * Cambia un egreso activo y vuelve a escribir lo que se paga, sus
-     * retenciones y su comprobante. Conserva el número.
+     * retenciones, los rubros que afectan y su comprobante. Conserva el número.
      *
      * @param  string|null  $file  el archivo de la resolución; null conserva el que tenía
      *
@@ -114,6 +125,7 @@ final class EgresoNoPresupuestalRecorder
             $payment = self::payment($egreso);
             $accounts = $this->entry->accounts($egreso);
             $voucherLines = $this->entry->lines($egreso, $payment, $accounts);
+            $budgetRows = $this->budget->rows($egreso);
 
             $before = $this->snapshot($number);
             $header = self::header($egreso, $payment) + ($file === null ? [] : ['archivo' => $file]);
@@ -125,6 +137,8 @@ final class EgresoNoPresupuestalRecorder
             Query::execute($this->connection, 'DELETE FROM tesopagotercerosvigant_det WHERE id_pago = ?', [$number]);
             Query::execute($this->connection, 'DELETE FROM tesopagotercerosvigant_retenciones WHERE id_egreso = ?', [$number]);
             $this->insertLines($number, $egreso, $accounts);
+            Query::execute($this->connection, 'DELETE FROM pptoretencionotrosegresos WHERE idrecibo = ? AND tipo = ?', [$number, self::BUDGET_TYPE]);
+            $this->insertBudget($number, $egreso->date, $budgetRows);
             (new ComprobanteStore($this->connection))->rewrite(new ComprobanteKey(self::VOUCHER_TYPE, $number), $egreso->date, $egreso->concept, $voucherLines, CabeceraTotals::DebitCredit, $guard);
             $after = $this->snapshot($number);
 
@@ -134,7 +148,8 @@ final class EgresoNoPresupuestalRecorder
 
     /**
      * Anula un egreso activo con su detalle, sus retenciones y su comprobante,
-     * si lo tiene.
+     * si lo tiene. Sus rubros quedan como estaban, igual que en el egreso con
+     * orden de pago: la ejecución no cuenta los de un egreso anulado.
      *
      * @throws InvalidEgresoNoPresupuestal si no existe, ya está anulado o su fecha está cerrada
      * @throws InvalidComprobanteWrite si el comprobante no se puede anular
@@ -229,8 +244,24 @@ final class EgresoNoPresupuestalRecorder
     }
 
     /**
+     * El recaudo queda en la vigencia de la fecha del egreso.
+     *
+     * @param  list<array{account: string, source: string, section: string, classifier: string, medium: string, expenseValidity: string, value: float}>  $rows
+     */
+    private function insertBudget(int $number, string $date, array $rows): void
+    {
+        foreach ($rows as $row) {
+            Query::execute(
+                $this->connection,
+                'INSERT INTO pptoretencionotrosegresos (cuenta, idrecibo, valor, vigencia, tipo, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$row['account'], $number, (string) $row['value'], substr($date, 0, 4), self::BUDGET_TYPE, $row['source'], $row['classifier'], $row['section'], $row['medium'], $row['expenseValidity']],
+            );
+        }
+    }
+
+    /**
      * Lo que la auditoría muestra y compara: la cabecera, lo que se paga, las
-     * retenciones y el comprobante.
+     * retenciones, los rubros que afectan y el comprobante.
      *
      * @return array{fields: array<string, string>, lines: list<list<string>>}
      */
@@ -246,6 +277,9 @@ final class EgresoNoPresupuestalRecorder
         }
         foreach (Query::select($this->connection, 'SELECT t.codigo, r.valor FROM tesopagotercerosvigant_retenciones r LEFT JOIN tesoretenciones t ON t.id = r.id_retencion WHERE r.id_egreso = ? ORDER BY r.id', [$number]) as $row) {
             $lines[] = ['Retención practicada', (string) $row['codigo'], '', AuditDetail::amount((float) $row['valor'])];
+        }
+        foreach (Query::select($this->connection, 'SELECT cuenta, fuente, vigencia, valor FROM pptoretencionotrosegresos WHERE idrecibo = ? AND tipo = ? ORDER BY id', [$number, self::BUDGET_TYPE]) as $row) {
+            $lines[] = ["Rubro de ingresos {$row['vigencia']}", "{$row['cuenta']} · fuente {$row['fuente']}", '', AuditDetail::amount((float) $row['valor'])];
         }
         foreach (Query::select($this->connection, 'SELECT cuenta, centrocosto, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? ORDER BY id_det', [self::VOUCHER_TYPE, $number]) as $row) {
             foreach (['valdebito' => 'Débito', 'valcredito' => 'Crédito'] as $column => $side) {

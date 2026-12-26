@@ -40,7 +40,7 @@ final class IngresoCatalogTest extends TestCase
         $catalog = new IngresoCatalog($this->collectionDatabase());
 
         $this->assertSame(['123-45', '222'], array_column($catalog->activeBankAccounts(), 'number'));
-        $this->assertSame(['key' => '111006', 'number' => '222', 'name' => 'BANCO AGRARIO', 'account' => '111006', 'account_name' => 'AGRARIO AHORROS'], $catalog->activeBankAccount('111006'));
+        $this->assertSame(['key' => '111006', 'number' => '222', 'name' => 'BANCO AGRARIO', 'account' => '111006', 'account_name' => 'AGRARIO AHORROS', 'holder' => '800', 'holder_name' => 'BANCO AGRARIO', 'type' => 'Ahorros'], $catalog->activeBankAccount('111006'));
         $this->assertNull($catalog->activeBankAccount('111007'));
         $this->assertNull($catalog->activeBankAccount('999'));
     }

@@ -133,6 +133,8 @@ final class RecaudoRepositoryTest extends TestCase
         $options = $this->accounts()->options();
         $this->assertSame([['111005'], ['190404001'], null], [array_column($options['bancos'], 'account'), array_column($options['medios'], 'account'), $options['caja']]);
         $this->assertSame(['BANCO AGRARIO', 'AGRARIO AHORROS'], [$options['bancos'][0]['name'], $options['bancos'][0]['account_name']]);
+        // Lo que muestra la ventana compartida de cuentas bancarias.
+        $this->assertSame(['45050', '800', 'BANCO AGRARIO', 'Ahorros'], [$options['bancos'][0]['number'], $options['bancos'][0]['holder'], $options['bancos'][0]['holder_name'], $options['bancos'][0]['type']]);
 
         $con->query("UPDATE tesoparametros SET cuentacaja = '110501'");
         $this->assertSame('CAJA PRINCIPAL', $this->accounts()->options()['caja']['name']);

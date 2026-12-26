@@ -355,7 +355,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
             id_recibos FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_comp FLOAT NOT NULL DEFAULT 0, fecha DATE NOT NULL, vigencia INT NOT NULL,
             id_recaudo DOUBLE NOT NULL, recaudado VARCHAR(8) NOT NULL, cuentacaja VARCHAR(30) NOT NULL, cuentabanco VARCHAR(30) NOT NULL,
             valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo VARCHAR(10) NOT NULL, descripcion VARCHAR(100) NOT NULL,
-            usuario VARCHAR(20) NOT NULL DEFAULT \'\', tipo_mov VARCHAR(3) NOT NULL DEFAULT \'\') ENGINE=InnoDB');
+            usuario VARCHAR(20) NOT NULL DEFAULT \'\', tipo_mov VARCHAR(3) NOT NULL DEFAULT \'\', contribuyente VARCHAR(40) NOT NULL DEFAULT \'\') ENGINE=InnoDB');
         $con->query("INSERT INTO tesoreciboscaja (id_recibos, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion) VALUES
             (700, '2026-03-10', 2026, 50, 'banco', '', '111001', 1000, 'S', '1', 'Predial vigencia 2026'),
             (701, '2026-04-02', 2026, 60, 'banco', '', '111005', 300, 'S', '2', 'Industria y comercio cuota 1'),

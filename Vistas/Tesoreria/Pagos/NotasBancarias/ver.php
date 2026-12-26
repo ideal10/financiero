@@ -1,122 +1,92 @@
-<?php headerAdmin($data); ?>
-    <input type="hidden" value="<?= $data['editable'] ? '1' : '0' ?>" ref="isEditable">
-    <div v-if="objNota">
-        <div v-if="isEditable" class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
-            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
-        </div>
-        <h2 class="titulos m-0">Nota bancaria</h2>
-        <div class="d-flex align-items-end">
-            <div class="form-control w-15">
-                <label class="form-label">N° nota:</label>
-                <div class="d-flex">
-                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Nota anterior">&lt;</button>
-                    <input type="text" class="text-center" style="min-width: 0;" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Nota siguiente">&gt;</button>
-                </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha<span v-if="isEditable" class="text-danger fw-bolder">*</span>:</label>
-                <input v-if="isEditable" type="date" v-model="strFecha" @change="getGastos()">
-                <input v-else type="text" class="text-center" :value="fechaCorta(objNota.date)" disabled>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Tipo de movimiento:</label>
-                <input type="text" class="text-center" :value="objNota.movement_type" disabled>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <input type="text" class="text-center fw-bold" :class="objNota.status == 'S' ? 'text-success' : 'text-danger'" :value="objNota.status_label" disabled>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Valor total:</label>
-                <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(isEditable ? total : objNota.total)" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Concepto<span v-if="isEditable" class="text-danger fw-bolder">*</span>:</label>
-                <textarea class="form-textarea" rows="2" v-model="strConcepto" maxlength="200" :disabled="!isEditable"></textarea>
-            </div>
-        </div>
-        <div v-if="objNota.annulment && objNota.status != 'S'" class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Anulación:</label>
-                <input type="text" :value="fechaCorta(objNota.annulment.date) + ' - ' + objNota.annulment.user + ': ' + objNota.annulment.reason" disabled>
-            </div>
-        </div>
-
+<?php
+/**
+ * Notas bancarias > Ver: el formulario si se puede cambiar, o la ficha de solo
+ * consulta, con los rubros que afectó y su comprobante. Datos y métodos:
+ * assets/js/Tesoreria/Pagos/notas_bancarias.js.
+ *
+ * @var array<string, mixed> $data  editable y motivo_consulta, entre otros
+ */
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$nombreDocumento = 'Nota bancaria';
+$campoValor = 'total';
+$seccion = 'Tesorería › Pago';
+$datosPropios = ['Cobrado por el banco' => "'$' + \$formatNumber(objDocumento.expenses)", 'Abonado por el banco' => "'$' + \$formatNumber(objDocumento.incomes)"];
+$textoGuardar = 'Guardar cambios';
+?>
+    <input type="hidden" value="<?= $data['editable'] ? '1' : '' ?>" ref="editable">
+<?php
+require dirname(__DIR__, 2).'/_documento/identidad.php';
+if ($data['editable']) {
+    require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
+}
+?>
+    <template v-if="objDocumento">
+        <div class="d-flex align-items-center barra-estado">
 <?php if ($data['editable']) { ?>
-<?php require __DIR__.'/_formulario.php'; ?>
+            <p class="nota-ayuda nota-ayuda--en-linea">Puede cambiar la fecha, el concepto y los movimientos. Al guardar se vuelven a escribir su presupuesto y su comprobante contable.</p>
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
 <?php } else { ?>
-        <h2 class="titulos m-0 mt-2">Detalle</h2>
-        <div class="table-responsive" style="height: auto">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th style="width: 1%;">Item</th>
-                        <th>Centro de costo</th>
-                        <th>Doc. banco</th>
-                        <th>Cuenta bancaria</th>
-                        <th>Gasto bancario</th>
-                        <th>Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in objNota.lines" :key="index">
-                        <td class="text-center">{{ index + 1 }}</td>
-                        <td>{{ linea.cost_center }} - {{ linea.cost_center_name }}</td>
-                        <td>{{ linea.document }}</td>
-                        <td>{{ linea.bank_account }} - {{ linea.bank_name }}</td>
-                        <td>{{ linea.charge_type }} - {{ linea.charge }} - {{ linea.charge_name }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr class="fw-bold">
-                        <td colspan="5" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objNota.total) }}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-
+            <p class="nota-ayuda nota-ayuda--en-linea">Solo consulta<?= $data['motivo_consulta'] === '' ? '' : ': '.htmlspecialchars($data['motivo_consulta'], ENT_QUOTES, 'UTF-8') ?>.</p>
 <?php } ?>
-
-        <h2 class="titulos m-0 mt-2">Comprobante contable</h2>
-        <div class="table-responsive" style="height: auto">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th>Cuenta</th>
-                        <th>Tercero</th>
-                        <th>CC</th>
-                        <th>Detalle</th>
-                        <th>Débito</th>
-                        <th>Crédito</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(asiento, index) in objNota.entries" :key="index">
-                        <td>{{ asiento.account }} - {{ asiento.name }}</td>
-                        <td class="text-center">{{ asiento.third_party }}</td>
-                        <td class="text-center">{{ asiento.cost_center }}</td>
-                        <td>{{ asiento.detail }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(asiento.debit) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(asiento.credit) }}</td>
-                    </tr>
-                    <tr v-if="!objNota.entries.length">
-                        <td colspan="6" class="text-center">La nota no tiene comprobante contable.</td>
-                    </tr>
-                </tbody>
-                <tfoot v-if="objNota.entries.length">
-                    <tr class="fw-bold">
-                        <td colspan="4" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objNota.debit_total) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objNota.credit_total) }}</td>
-                    </tr>
-                </tfoot>
-            </table>
         </div>
-    </div>
-    <p v-else-if="strError" class="text-center fw-normal">{{ strError }}</p>
+        <div class="page-scroll-body">
+            <div class="pantalla-paneles">
+<?php if ($data['editable']) {
+    require __DIR__.'/_formulario.php';
+} else { ?>
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Datos de la nota</h2></header>
+                    <dl class="datos-rubro">
+                        <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+                        <div v-if="objDocumento.annulment" class="datos-rubro__completo"><dt>Anulación</dt><dd>{{ fechaCorta(objDocumento.annulment.date) }} · {{ objDocumento.annulment.user }}: {{ objDocumento.annulment.reason }}</dd></div>
+                        <div class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                        <div v-if="objDocumento.created_by" class="datos-rubro__completo"><dt>Hecha por</dt><dd>{{ objDocumento.created_by }}</dd></div>
+                    </dl>
+                </section>
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado">
+                        <h2>Movimientos <span class="panel-formulario__contador">{{ objDocumento.lines.length }}</span></h2>
+                    </header>
+                    <p v-if="!objDocumento.lines.length" class="panel-formulario__vacio">No tiene movimientos.</p>
+                    <div v-else class="overflow-auto">
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th style="width: 1%">Ítem</th>
+                                    <th>Doc. banco</th>
+                                    <th>Cuenta bancaria</th>
+                                    <th>Gasto o ingreso</th>
+                                    <th>Centro de costo</th>
+                                    <th style="width: 1%">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(linea, index) in objDocumento.lines" :key="index">
+                                    <td class="text-center">{{ index + 1 }}</td>
+                                    <td>{{ linea.document }}</td>
+                                    <td>{{ linea.bank_account }}<div class="celda-secundaria">{{ linea.bank_name }}</div></td>
+                                    <td>{{ conNombre(linea.charge, linea.charge_name) }}<div class="celda-secundaria">{{ esGasto(linea) ? 'Cobrado por el banco' : 'Abonado por el banco' }}</div></td>
+                                    <td>{{ conNombre(linea.cost_center, linea.cost_center_name) }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="5" class="text-right">Total:</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(objDocumento.total) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+<?php
+    require __DIR__.'/_presupuesto.php';
+} ?>
+                <template v-if="!isVistaPrevia">
+<?php require dirname(__DIR__, 2).'/_documento/contabilidad.php'; ?>
+                </template>
+            </div>
+        </div>
+    </template>
+    <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
 <?php footerAdmin($data); ?>

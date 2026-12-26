@@ -1,29 +1,22 @@
-<?php headerAdmin($data); ?>
-    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+<?php
+/**
+ * Notas bancarias > Crear, en pasos, con el resumen de lo que falta, los rubros
+ * que afecta y el comprobante que quedaría. Datos y métodos:
+ * assets/js/Tesoreria/Pagos/notas_bancarias.js.
+ *
+ * @var array<string, mixed> $data
+ */
+headerAdmin(['seccion' => 'Tesorería › Pago'] + $data);
+$textoGuardar = 'Guardar nota bancaria';
+require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
+?>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">Registre lo que el banco cobró (GMF, comisiones, IVA) o abonó (intereses, reintegros) en sus cuentas, un movimiento por línea. Abajo ve los rubros y el comprobante antes de guardar. Los campos con (*) son obligatorios.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
-    <h2 class="titulos m-0">Notas DB y CR Bancos</h2>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="strFecha" @change="getGastos()">
-        </div>
-        <div class="form-control w-30">
-            <label class="form-label">Tipo de movimiento:</label>
-            <select v-model="strTipoMov">
-                <option v-for="tipo in arrTipos" :key="tipo.value" :value="tipo.value">{{ tipo.value }} - {{ tipo.name }}</option>
-            </select>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Valor total:</label>
-            <input type="text" class="text-right fw-bold" :value="'$' + $formatNumber(total)" disabled>
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label">Concepto<span class="text-danger fw-bolder">*</span>:</label>
-            <textarea class="form-textarea" rows="2" v-model="strConcepto" maxlength="200" placeholder="Objeto de la nota bancaria"></textarea>
-        </div>
-    </div>
+    <div class="page-scroll-body">
+        <div class="pantalla-paneles">
 <?php require __DIR__.'/_formulario.php'; ?>
+        </div>
+    </div>
 <?php footerAdmin($data); ?>

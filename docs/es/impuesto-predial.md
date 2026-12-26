@@ -223,7 +223,7 @@ desde ese módulo.
   detiene si AMS lo rechaza; luego inserta `tesoreciboscaja`, marca pagado el
   espejo, fija `tesoprediosavaluos.pago` y contabiliza el tipo 5 y el
   presupuesto con `tesoingresos_predial_det` y `conceptoscontables_det`.
-- **Ver / imprimir** (`teso-recibocajaver.php`, `teso-pdfrecaja01.php`): leen el
+- **Ver / imprimir** (`tesoreria/recaudos/recibos-caja/ver`, `ReciboCajaPdf`): leen el
   recibo, el espejo y las tablas de acuerdos gen-1.
 - **Anular** (desde Ver, en `tesoreria/recaudos/recibos-caja`,
   `Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment`, que reemplazó a
@@ -493,7 +493,6 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `cont-abono-reflejar.php` | activo | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det` | `comprobante_cab`, `comprobante_det` |
 | `reversar-abono.php` | sin menú activo | `tesoabono` | — |
 | `teso-abonosPredialExcel.php` | activo | `tesoabono` | — |
-| `teso-pdfrecaja01.php` | activo | `tesoacuerdopredial` | — |
 | `teso-pdfrecaudostrans.php` | activo | `tesoacuerdopredial` | — |
 | `teso-pdfsinrecaja.php` | activo | `tesoacuerdopredial` | — |
 | `tesoreria/predial_abonos/buscar/teso-abonosPredialBuscar.php` | activo | `tesoabono`, `tesoacuerdopredial`, `tesoreciboscaja` | `tesoabono` |

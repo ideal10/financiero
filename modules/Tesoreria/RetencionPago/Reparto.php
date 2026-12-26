@@ -47,4 +47,16 @@ final class Reparto
 
         return $parts;
     }
+
+    /**
+     * Como of(), pero al centavo: para lo que debe cuadrar con lo que sale
+     * del banco.
+     *
+     * @param  list<float>  $weights
+     * @return list<float>
+     */
+    public static function inCents(float $value, array $weights, ?float $total = null): array
+    {
+        return array_map(static fn (float $cents): float => round($cents / 100, 2), self::of(round($value * 100), $weights, $total));
+    }
 }

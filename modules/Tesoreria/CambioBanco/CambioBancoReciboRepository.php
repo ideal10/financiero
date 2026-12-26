@@ -12,6 +12,7 @@ use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;
 use App\Query;
+use Modules\Tesoreria\ReciboCaja\ContribuyenteRecibo;
 use mysqli;
 use Throwable;
 
@@ -28,15 +29,8 @@ final class CambioBancoReciboRepository
     /** The `comprobante_det.tipo_comp` of a cash receipt's voucher. */
     private const string VOUCHER_TYPE = '5';
 
-    /**
-     * The receipt's third party, kept on its settlement: a property tax
-     * settlement, an industry and commerce one or another collection.
-     */
-    private const string THIRD_PARTY = "(CASE r.tipo
-            WHEN '1' THEN (SELECT l.tercero FROM tesoliquidapredial AS l WHERE l.idpredial = r.id_recaudo LIMIT 1)
-            WHEN '2' THEN (SELECT i.tercero FROM tesoindustria AS i WHERE i.id_industria = r.id_recaudo LIMIT 1)
-            WHEN '3' THEN (SELECT c.tercero FROM tesorecaudos AS c WHERE c.id_recaudo = r.id_recaudo LIMIT 1)
-        END)";
+    /** The receipt's third party: its own or its settlement's. */
+    private const string THIRD_PARTY = ContribuyenteRecibo::SQL;
 
     public function __construct(private readonly mysqli $connection)
     {

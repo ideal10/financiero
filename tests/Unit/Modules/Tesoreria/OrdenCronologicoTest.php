@@ -60,6 +60,16 @@ final class OrdenCronologicoTest extends TestCase
         $this->assertStringContainsString('anterior a la de la liquidación 1', $order->refusal('2026-03-19', 2, '2026-02-01'));
     }
 
+    public function test_la_reversion_de_una_obligacion_no_cuenta(): void
+    {
+        $con = $this->database();
+        $con->query('CREATE TABLE tesoordenpago (id_orden FLOAT NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL)');
+        $con->query("INSERT INTO tesoordenpago VALUES (1, '2026-03-01', 'P', '201'), (2, '2026-03-05', 'R', '201'), (2, '2026-06-01', 'R', '401')");
+
+        $this->assertSame('La fecha no puede ser anterior a la de la obligación 1 (01/03/2026).', OrdenCronologico::obligaciones($con)->refusal('2026-02-28'));
+        $this->assertSame('', OrdenCronologico::obligaciones($con)->refusal('2026-03-02'));
+    }
+
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();

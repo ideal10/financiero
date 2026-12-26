@@ -8,6 +8,7 @@ use App\Audit\AuditContext;
 use App\Query;
 use Illuminate\Database\Connection;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\NotaBancaria\NotaBancariaCatalog;
 use Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder;
@@ -21,13 +22,12 @@ use Tests\Unit\ThrowawayDatabase;
  * the columns of the production ones, and the data every test starts from:
  * - the user jdoe, free to change documents from 2026-01-01;
  * - cost centers 01 and 02 (and 05, not of the entity);
- * - the movement types 101 and 201;
  * - the active accounts 123-45 (111005, BANCO AGRARIO) and 678 (111006,
  *   BANCO POPULAR) and the inactive 999;
  * - the charges 01 GRAVAMEN (G, concept 01: 5105 in cost center 01 from
  *   2020, 5199 from 2026-06-01, none in 02), 04 INTERESES (I, concept 04:
- *   4805 in 01 and 4806 in 02; its latest row, of 2026, has the budget line
- *   1.2.05.03 / 1.3.2.2.03 / CL2) and the inactive 03 COMISIONES (G, no
+ *   4805 in 01 and 4806 in 02; its row of 2026 has the budget line 1.2.05.03 /
+ *   1.3.2.2.03 / CL2 and that of 2022, concept 09 and 1.2.05.02) and the inactive 03 COMISIONES (G, no
  *   account).
  */
 trait BankNoteTables
@@ -48,7 +48,6 @@ trait BankNoteTables
             'CREATE TABLE tesogastosbancarios (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesogastosbancarios_det (id_det INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, modulo VARCHAR(2) NOT NULL, tipoconce VARCHAR(2) NOT NULL, cuentapres VARCHAR(40) NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, fuente VARCHAR(50) NOT NULL, cuenta_clasificadora VARCHAR(50) NOT NULL)',
             'CREATE TABLE centrocosto (id_cc VARCHAR(2) NOT NULL PRIMARY KEY, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL, entidad VARCHAR(1) NOT NULL)',
-            'CREATE TABLE tipo_movdocumentos (id INT(11) NOT NULL, codigo VARCHAR(2) NOT NULL, descripcion VARCHAR(150) NOT NULL, estado VARCHAR(1) NOT NULL, modulo VARCHAR(4) NOT NULL, PRIMARY KEY (id, codigo, modulo))',
             "CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '')",
             'CREATE TABLE tesobancosctas (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, tercero VARCHAR(30) NOT NULL, ncuentaban VARCHAR(50) NOT NULL, tipo VARCHAR(15) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL)',
@@ -65,7 +64,6 @@ trait BankNoteTables
             "INSERT INTO dominios (nombre_dominio, valor_inicial, valor_final) VALUES ('PERMISO_MODIFICA_DOC', 'jdoe', '2026-01-01')",
             "INSERT INTO usuarios VALUES (3, 'Jane Doe', 'jdoe', 'jdoe')",
             "INSERT INTO centrocosto VALUES ('01', 'ADMINISTRACION', 'S', 'S'), ('02', 'CONCEJO', 'S', 'S'), ('05', 'OTRA', 'S', 'N')",
-            "INSERT INTO tipo_movdocumentos VALUES (1, '01', 'CREAR DOCUMENTO', 'S', '3'), (2, '01', 'CREAR DOCUMENTO MOVIMIENTO', 'S', '3'), (3, '02', 'REVERSAR PARCIAL', 'S', '3'), (1, '01', 'OTRO MODULO', 'S', '4')",
             "INSERT INTO terceros (cedulanit, razonsocial) VALUES ('800', 'BANCO AGRARIO')",
             "INSERT INTO terceros (cedulanit, nombre1, apellido1) VALUES ('801', 'BANCO', 'POPULAR')",
             "INSERT INTO tesobancosctas VALUES ('111005', '800', '123-45', 'Corriente', 'S'), ('111006', '801', '678', 'Ahorros', 'S'), ('111007', '800', '999', 'Ahorros', 'N')",
@@ -99,9 +97,9 @@ trait BankNoteTables
         return new NotaBancariaRecorder($con, $this->catalog());
     }
 
-    private function repository(): NotaBancariaRepository
+    private function repository(mysqli $con): NotaBancariaRepository
     {
-        return new NotaBancariaRepository($this->connection());
+        return new NotaBancariaRepository($this->connection(), new LegacyNames($con));
     }
 
     private function connection(): Connection
@@ -131,8 +129,8 @@ trait BankNoteTables
             'fecha' => '2026-03-10',
             'concepto' => 'GMF E INTERESES MARZO',
             'lineas' => json_encode([
-                ['centro_costo' => '01', 'documento' => 'EXT-1', 'cuenta_bancaria' => '123-45', 'gasto' => '01', 'valor' => '1000'],
-                ['centro_costo' => '01', 'documento' => 'EXT-2', 'cuenta_bancaria' => '678', 'gasto' => '04', 'valor' => '250.50'],
+                ['centro_costo' => '01', 'documento' => 'EXT-1', 'cuenta_bancaria' => '123-45', 'cuenta' => '111005', 'gasto' => '01', 'valor' => '1000'],
+                ['centro_costo' => '01', 'documento' => 'EXT-2', 'cuenta_bancaria' => '678', 'cuenta' => '111006', 'gasto' => '04', 'valor' => '250.50'],
             ]),
             ...$input,
         ]);

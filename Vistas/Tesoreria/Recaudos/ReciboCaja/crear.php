@@ -6,6 +6,8 @@
  *
  * @var array<string, mixed> $data  puede_guardar, entre otros
  */
+use Modules\Tesoreria\ReciboCaja\ConceptoRecibo;
+
 headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
 require __DIR__.'/_modal_liquidaciones.php';
 require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
@@ -43,10 +45,16 @@ require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
                             <div><dt>Valor de la liquidación</dt><dd>${{ $formatNumber(objLiquidacion.value) }}</dd></div>
                             <div v-if="strTipo === '2'"><dt>Cuota que se paga</dt><dd>{{ objLiquidacion.installment }} de {{ objLiquidacion.installments }}</dd></div>
                         </dl>
-                        <dl class="datos-rubro mt-2">
-                            <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd>{{ conNombre(objLiquidacion.third_party, objLiquidacion.third_party_name) }}</dd></div>
+                        <dl v-if="isOtroContribuyente" class="datos-rubro mt-2">
+                            <div class="datos-rubro__completo"><dt>Contribuyente de la liquidación</dt><dd>{{ conNombre(objLiquidacion.third_party, objLiquidacion.third_party_name) }}</dd></div>
                         </dl>
                     </div>
+                    <template v-if="objLiquidacion">
+                        <div class="panel-formulario__rejilla">
+                            <selector-tercero class="selector-catalogo--ancho" etiqueta="Contribuyente" :documento="objContribuyente.document" :nombre="objContribuyente.name" :url="urlTerceros" @elegir="objOtroContribuyente = $event"></selector-tercero>
+                        </div>
+                        <p v-if="isOtroContribuyente" class="nota-ayuda">El recibo y su comprobante quedan a nombre de este tercero; la liquidación no cambia. <button type="button" class="btn btn-white btn-sm" @click="objOtroContribuyente = null">Usar el de la liquidación</button></p>
+                    </template>
 
                     <p class="panel-formulario__paso"><span>2</span>Dónde y cuándo entró el dinero</p>
                     <div class="opciones-tarjeta" role="radiogroup" aria-label="Dónde entró el dinero">
@@ -93,7 +101,7 @@ require __DIR__.'/_aviso_fecha.php'; ?>
                     <div class="panel-formulario__rejilla">
                         <div class="form-control campo-ancho">
                             <label class="form-label" for="concepto">Concepto</label>
-                            <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="500" placeholder="Si lo deja vacío, se guarda el de la liquidación" v-model="strConcepto"></textarea>
+                            <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="<?= ConceptoRecibo::LENGTH ?>" placeholder="Si lo deja vacío, se guarda el de la liquidación" v-model="strConcepto"></textarea>
                         </div>
                         <div class="form-control campo-ancho">
                             <label class="form-label" for="nota">Nota para revelaciones (opcional)</label>

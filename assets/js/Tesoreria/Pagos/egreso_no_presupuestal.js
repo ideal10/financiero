@@ -3,7 +3,7 @@
  * vienen de app/Http/Controllers/Tesoreria/Pagos/EgresoNoPresupuestalController.php
  * (ver docs/es/tesoreria/egreso-no-presupuestal.md).
  *
- * El comprobante y el neto en letras los calcula el servidor en `previsualizar`,
+ * El comprobante, los rubros y el neto en letras los calcula el servidor en `previsualizar`,
  * con las mismas reglas con que guarda.
  */
 import { enMiles, formatNumber, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
@@ -21,7 +21,7 @@ montar({
         parametro: "egreso",
         articulo: "el egreso",
         desde: ymd(new Date(hoy.getFullYear(), 0, 1)),
-        alAnular: "También se anula su comprobante contable.",
+        alAnular: "También se anula su comprobante contable y deja de afectar el presupuesto.",
         plural: "egresos",
         filtros: { cuenta: "", pagado: "" },
     })],
@@ -52,7 +52,7 @@ montar({
             strUrlArchivo: "",
             /** {kind, code, name, cost_center, cost_center_name, value} */
             arrLineas: [],
-            /** {id, code, name, value} */
+            /** {id, code, name, value, is_own} */
             arrRetenciones: [],
             /** Lo guardado, para saber si hay cambios en Ver. */
             strOriginal: "",
@@ -70,6 +70,8 @@ montar({
 
             // Lo que respondió `previsualizar`
             arrComprobante: [],
+            /** {rubro, rubro_name, source, source_name, value} */
+            arrPresupuesto: [],
             strErrorRevision: "",
             isPeriodoAbierto: true,
             /** La fecha a la que corresponde isPeriodoAbierto. */
@@ -122,6 +124,25 @@ montar({
         /** En Ver, sin cambios se muestra el comprobante guardado. */
         isVistaPrevia() {
             return this.objDocumento === null || this.hayCambios;
+        },
+        /** Uno que no ha afectado el presupuesto se puede guardar aunque no se le cambie nada. */
+        puedeGuardar() {
+            return this.hayCambios || (this.isEditable && this.objDocumento?.budget_pending === true);
+        },
+        isPresupuestoPrevio() {
+            return this.isVistaPrevia || (this.isEditable && this.objDocumento.budget_pending);
+        },
+        rubrosAfectados() {
+            return this.isPresupuestoPrevio ? this.arrPresupuesto : this.objDocumento.budget;
+        },
+        hayRetenciones() {
+            return this.isPresupuestoPrevio ? this.arrRetenciones.length > 0 : this.objDocumento.withholdings.length > 0;
+        },
+        textoSinPresupuesto() {
+            if (this.isPresupuestoPrevio && this.arrRetenciones.some((retencion) => retencion.is_own)) {
+                return this.isRevisando ? "Calculando…" : "No se pueden calcular los rubros: el motivo está en el resumen.";
+            }
+            return this.isPresupuestoPrevio || !this.objDocumento.budget_pending ? "Las retenciones son de terceros: no afectan el presupuesto." : "No afectó el presupuesto.";
         },
         total() {
             return suma(this.arrLineas, "value");
@@ -226,6 +247,10 @@ montar({
 
         nombreTipo(tipo) {
             return { R: "Retención", I: "Ingreso" }[tipo] ?? "—";
+        },
+
+        textoAfecta(retencion) {
+            return retencion.is_own ? "Propia: lo afecta" : "No lo afecta";
         },
 
         async cargarCatalogos() {
@@ -403,7 +428,7 @@ montar({
                 this.alerta(retencion ? "Escriba un valor mayor que cero para la retención." : "Elija la retención que se practica.", "warning");
                 return;
             }
-            this.arrRetenciones.push({ id: retencion.id, code: retencion.code, name: retencion.name, value: valor });
+            this.arrRetenciones.push({ id: retencion.id, code: retencion.code, name: retencion.name, value: valor, is_own: retencion.is_own });
             this.strRetencion = "";
             this.strValorRetencion = "";
         },
@@ -439,6 +464,7 @@ montar({
             }
             this.isRevisando = false;
             this.arrComprobante = objData.status ? objData.comprobante : [];
+            this.arrPresupuesto = objData.status ? objData.presupuesto : [];
             this.strErrorRevision = objData.status ? objData.error : objData.msg;
             if (objData.status) {
                 this.strLetras = objData.letras;
@@ -474,11 +500,11 @@ montar({
                 return;
             }
             const faltantes = this.requisitos.filter((requisito) => !requisito.listo);
-            if (!this.hayCambios || faltantes.length > 0) {
-                this.alerta(this.hayCambios ? "Falta: " + faltantes.map((requisito) => requisito.nombre).join(", ") + "." : "No hay cambios para guardar.", "warning");
+            if (!this.puedeGuardar || faltantes.length > 0) {
+                this.alerta(this.puedeGuardar ? "Falta: " + faltantes.map((requisito) => requisito.nombre).join(", ") + "." : "No hay cambios para guardar.", "warning");
                 return;
             }
-            const result = await Swal.fire({ icon: "question", title: "¿Está seguro de guardar los cambios?", text: "Se vuelve a escribir su comprobante contable.", showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar" });
+            const result = await Swal.fire({ icon: "question", title: "¿Está seguro de guardar los cambios?", text: "Se vuelven a escribir su afectación presupuestal y su comprobante contable.", showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar" });
             if (!result.isConfirmed) {
                 return;
             }

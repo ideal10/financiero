@@ -8,57 +8,48 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Reads the liquidations the reversal screens list: the pending ones Crear
- * offers, as the legacy Reversion*Model::getAllLiquidacionesPendientes() did,
- * and the reversed ones of Buscar and Ver.
+ * Lee las liquidaciones de las pantallas de reversión: las pendientes que
+ * ofrece Crear y las reversadas de Buscar y Ver.
  *
- * Kept on purpose, each with a test:
- * - Crear offers the liquidations in S joined to `terceros` with an inner
- *   join, so one whose third party does not exist is not offered;
- * - a transfer liquidation with any row in `tesorecaudotransferencia`
- *   (whatever its state) is not offered;
- * - the liquidation's lines are joined to `tesoingresos` with an inner join,
- *   so a line whose code does not exist is not shown.
- *
- * A reversal made before this screen keeps its date and concept in the 301
- * row of the liquidation (ingresos internos and transferencia); Buscar and
- * Ver read them from there when the 101 row has none.
+ * Las reversiones hechas antes de estas pantallas guardan su fecha y su
+ * concepto en la fila 301 de la liquidación (ingresos internos y
+ * transferencia): se toman de allí cuando la fila 101 no los tiene.
  */
 final class ReversionRepository
 {
+    /** Cuántas liquidaciones muestra como máximo la ventana de Crear. */
+    public const int PENDING_LIMIT = 100;
+
+    /** La razón social o, si no tiene, sus nombres y apellidos. */
+    private const string THIRD_PARTY_NAME = "IF(COALESCE(t.razonsocial, '') = '', TRIM(REGEXP_REPLACE(CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2), ' +', ' ')), t.razonsocial)";
+
     public function __construct(private readonly Connection $db)
     {
     }
 
     /**
-     * One page of the liquidations Crear may reverse, newest first, and how
-     * many there are.
+     * Las liquidaciones que se pueden reversar, de la más nueva a la más
+     * vieja: en S y sin un cobro vigente. El texto busca por número o por
+     * tercero y concepto.
      *
-     * @return array{rows: list<Liquidacion>, total: int}
+     * @return list<Liquidacion>
      */
-    public function pending(TipoLiquidacion $type, ReversionSearch $search): array
+    public function pending(TipoLiquidacion $type, string $text = ''): array
     {
-        $query = $this->db->table($type->table().' as l')
-            ->join('terceros as t', 'l.tercero', '=', 't.cedulanit')
-            ->where('l.estado', 'S');
-        if ($type->hasMovementType()) {
-            $query->where('l.tipo_mov', '101');
-        }
-        if ($type->excludesCollected()) {
-            $query->whereNotExists(fn (Builder $collection): Builder => $collection->from('tesorecaudotransferencia as c')->whereColumn('c.idcomp', 'l.id_recaudo'));
-        }
-        $this->filterByText($query, $search->text, 'l.concepto');
+        $query = $this->pendingOf($type);
+        $this->filterByText($query, $text, 'l.concepto');
 
-        $total = (int) (clone $query)->count();
-        $query->select('l.id_recaudo', 'l.fecha', 'l.tercero', 'l.valortotal', 'l.concepto')
-            ->selectRaw(self::thirdPartyName('t').' AS nombre_tercero')
-            ->orderByDesc('l.id_recaudo');
-        $this->paginate($query, $search);
+        return array_map(Liquidacion::fromRow(...), $this->selectLiquidation($query)->orderByDesc('l.id_recaudo')->limit(self::PENDING_LIMIT)->get()->all());
+    }
 
-        return [
-            'rows' => array_map(Liquidacion::fromRow(...), $query->get()->all()),
-            'total' => $total,
-        ];
+    /**
+     * La liquidación, si se puede reversar.
+     */
+    public function pendingLiquidation(TipoLiquidacion $type, int $number): ?Liquidacion
+    {
+        $row = $this->selectLiquidation($this->pendingOf($type))->where('l.id_recaudo', $number)->first();
+
+        return $row === null ? null : Liquidacion::fromRow($row);
     }
 
     /**
@@ -70,36 +61,53 @@ final class ReversionRepository
     public function lines(TipoLiquidacion $type, int $number): array
     {
         $rows = $this->db->table($type->linesTable().' as d')
-            ->join('tesoingresos as i', 'd.ingreso', '=', 'i.codigo')
-            ->select('d.ingreso', 'i.nombre', 'd.valor')
+            ->select('d.ingreso', 'd.valor')
+            ->selectSub(fn (Builder $name): Builder => $name->from('tesoingresos as i')->select('i.nombre')->whereColumn('i.codigo', 'd.ingreso')->limit(1), 'nombre')
             ->where('d.id_recaudo', $number)
             ->orderBy('d.id_det')
             ->get()->all();
 
         return array_map(fn (object $row): array => [
             'code' => (string) $row->ingreso,
-            'name' => (string) $row->nombre,
+            'name' => (string) ($row->nombre ?? 'Ingreso no creado'),
             'value' => (float) $row->valor,
         ], $rows);
     }
 
     /**
-     * One page of the reversed liquidations, newest first, and how many
-     * there are. The dates filter the reversal's date.
+     * Una página de las reversadas, de la más nueva a la más vieja, con
+     * cuántas hay y cuánto suman.
      *
-     * @return array{rows: list<array{number: int, date: string, third_party: string, third_party_name: string, value: float, concept: string, reversal_date: string, reversal_concept: string}>, total: int}
+     * @return array{rows: list<array{number: int, date: string, third_party: string, third_party_name: string, value: float, concept: string, reversal_date: string, reversal_concept: string}>, total: int, amount: float}
      */
     public function search(TipoLiquidacion $type, ReversionSearch $search): array
     {
         $query = $this->reversed($type);
-        if ($search->filtersByDate()) {
-            $query->whereRaw($this->reversalDate($type).' BETWEEN ? AND ?', [$search->dateFrom, $search->dateTo]);
+        if ($search->number !== null) {
+            $query->where('l.id_recaudo', $search->number);
+        } else {
+            $this->filterByText($query, $search->text, 'l.concepto', $this->reversalConcept($type));
+            if ($search->value !== null) {
+                $query->whereRaw('ROUND(l.valortotal, 2) = ROUND(?, 2)', [$search->value]);
+            }
+            if ($search->fiscalYear !== null) {
+                $query->whereRaw('YEAR(l.fecha) = ?', [$search->fiscalYear]);
+            }
+            if ($search->isDateRangeApplied()) {
+                if ($search->dateFrom !== '') {
+                    $query->whereRaw($this->reversalDate($type).' >= ?', [$search->dateFrom]);
+                }
+                if ($search->dateTo !== '') {
+                    $query->whereRaw($this->reversalDate($type).' <= ?', [$search->dateTo]);
+                }
+            }
         }
-        $this->filterByText($query, $search->text, 'l.concepto', $this->reversalConcept($type));
 
-        $total = (int) (clone $query)->count();
+        $totals = (clone $query)->selectRaw('COUNT(*) AS total, SUM(l.valortotal) AS valor')->first();
         $this->selectReversal($query, $type)->orderByDesc('l.id_recaudo');
-        $this->paginate($query, $search);
+        if ($search->perPage !== null) {
+            $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
+        }
 
         return [
             'rows' => array_map(fn (object $row): array => [
@@ -107,8 +115,21 @@ final class ReversionRepository
                 'reversal_date' => (string) ($row->fecha_reversion_vista ?? ''),
                 'reversal_concept' => (string) ($row->concepto_reversion_vista ?? ''),
             ], $query->get()->all()),
-            'total' => $total,
+            'total' => (int) $totals->total,
+            'amount' => round((float) ($totals->valor ?? 0), 2),
         ];
+    }
+
+    /**
+     * Los años de las liquidaciones reversadas, para el filtro de Buscar.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function fiscalYears(TipoLiquidacion $type): array
+    {
+        $rows = $this->reversed($type)->selectRaw('DISTINCT YEAR(l.fecha) AS vigencia')->orderByDesc('vigencia')->get()->all();
+
+        return array_map(fn (object $row): array => ['code' => (string) $row->vigencia, 'name' => ''], $rows);
     }
 
     /**
@@ -128,6 +149,7 @@ final class ReversionRepository
             (string) ($row->concepto_reversion_vista ?? ''),
             $this->lines($type, $number),
             $this->accountingEntries($type, $number),
+            $this->db->table('comprobante_cab')->where('tipo_comp', $type->reversalVoucherType())->where('numerotipo', $number)->where('estado', '1')->exists(),
         );
     }
 
@@ -191,13 +213,34 @@ final class ReversionRepository
         return $query;
     }
 
-    private function selectReversal(Builder $query, TipoLiquidacion $type): Builder
+    /**
+     * Las liquidaciones en S (su fila 101) sin un cobro vigente.
+     */
+    private function pendingOf(TipoLiquidacion $type): Builder
+    {
+        $query = $this->db->table($type->table().' as l')->where('l.estado', 'S');
+        if ($type->hasMovementType()) {
+            $query->where('l.tipo_mov', '101');
+        }
+        $collections = $type->collections();
+
+        return $query->whereNotExists(fn (Builder $collection): Builder => $collection->from($collections['table'].' as c')
+            ->whereColumn('c.'.$collections['column'], 'l.id_recaudo')
+            ->whereRaw($collections['condition']));
+    }
+
+    private function selectLiquidation(Builder $query): Builder
     {
         return $query->select('l.id_recaudo', 'l.fecha', 'l.tercero', 'l.valortotal', 'l.concepto')
             ->selectSub(
-                fn (Builder $name): Builder => $name->from('terceros as t')->selectRaw(self::thirdPartyName('t'))->whereColumn('t.cedulanit', 'l.tercero')->limit(1),
+                fn (Builder $name): Builder => $name->from('terceros as t')->selectRaw(self::THIRD_PARTY_NAME)->whereColumn('t.cedulanit', 'l.tercero')->limit(1),
                 'nombre_tercero',
-            )
+            );
+    }
+
+    private function selectReversal(Builder $query, TipoLiquidacion $type): Builder
+    {
+        return $this->selectLiquidation($query)
             ->selectRaw($this->reversalDate($type).' AS fecha_reversion_vista')
             ->selectRaw($this->reversalConcept($type).' AS concepto_reversion_vista');
     }
@@ -213,8 +256,8 @@ final class ReversionRepository
     }
 
     /**
-     * The text finds the liquidation by number, by the start of the third
-     * party's document or by a piece of the concept columns given.
+     * El texto busca la liquidación por su número, por el inicio del documento
+     * del tercero, por su nombre o por una parte de los conceptos dados.
      */
     private function filterByText(Builder $query, string $text, string ...$concepts): void
     {
@@ -222,30 +265,16 @@ final class ReversionRepository
             return;
         }
 
-        $like = '%'.addcslashes($text, '%_\\').'%';
-        $query->where(function (Builder $where) use ($text, $like, $concepts): void {
-            if (preg_match('/^\d+$/', $text) === 1) {
+        $escaped = addcslashes($text, '%_\\');
+        $query->where(function (Builder $where) use ($text, $escaped, $concepts): void {
+            if (ctype_digit($text)) {
                 $where->orWhere('l.id_recaudo', (int) $text);
             }
-            $where->orWhere('l.tercero', 'like', addcslashes($text, '%_\\').'%');
+            $where->orWhere('l.tercero', 'like', $escaped.'%')
+                ->orWhereExists(fn (Builder $thirdParty): Builder => $thirdParty->from('terceros as t')->whereColumn('t.cedulanit', 'l.tercero')->whereRaw(self::THIRD_PARTY_NAME.' LIKE ?', ["%{$escaped}%"]));
             foreach ($concepts as $concept) {
-                $where->orWhereRaw($concept.' LIKE ?', [$like]);
+                $where->orWhereRaw($concept.' LIKE ?', ["%{$escaped}%"]);
             }
         });
-    }
-
-    private function paginate(Builder $query, ReversionSearch $search): void
-    {
-        if ($search->perPage !== null) {
-            $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
-        }
-    }
-
-    /**
-     * The company name, or the joined names when it has none, as the legacy query built it.
-     */
-    private static function thirdPartyName(string $alias): string
-    {
-        return "CASE WHEN {$alias}.razonsocial IS NULL OR {$alias}.razonsocial = '' THEN CONCAT({$alias}.nombre1, ' ', {$alias}.nombre2, ' ', {$alias}.apellido1, ' ', {$alias}.apellido2) ELSE {$alias}.razonsocial END";
     }
 }

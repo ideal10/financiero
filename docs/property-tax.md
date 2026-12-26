@@ -226,7 +226,7 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
   then inserts `tesoreciboscaja`, marks the mirror paid, sets
   `tesoprediosavaluos.pago`, and books type 5 plus the budget from
   `tesoingresos_predial_det` and `conceptoscontables_det`.
-- **Ver / imprimir** (`teso-recibocajaver.php`, `teso-pdfrecaja01.php`): read
+- **Ver / imprimir** (`tesoreria/recaudos/recibos-caja/ver`, `ReciboCajaPdf`): read
   the receipt, the mirror and the gen-1 agreement tables.
 - **Anular** (from Ver, in `tesoreria/recaudos/recibos-caja`,
   `Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment`, which replaced
@@ -503,7 +503,6 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `cont-abono-reflejar.php` | live | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det` | `comprobante_cab`, `comprobante_det` |
 | `reversar-abono.php` | no active menu | `tesoabono` | — |
 | `teso-abonosPredialExcel.php` | live | `tesoabono` | — |
-| `teso-pdfrecaja01.php` | live | `tesoacuerdopredial` | — |
 | `teso-pdfrecaudostrans.php` | live | `tesoacuerdopredial` | — |
 | `teso-pdfsinrecaja.php` | live | `tesoacuerdopredial` | — |
 | `tesoreria/predial_abonos/buscar/teso-abonosPredialBuscar.php` | live | `tesoabono`, `tesoacuerdopredial`, `tesoreciboscaja` | `tesoabono` |

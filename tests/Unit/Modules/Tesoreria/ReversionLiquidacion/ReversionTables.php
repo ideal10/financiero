@@ -35,6 +35,8 @@ trait ReversionTables
             "CREATE TABLE tesorecaudotransferencialiquidar (id_recaudo FLOAT NOT NULL AUTO_INCREMENT, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, medio_pago INT(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT '101', fecha_reversion DATE DEFAULT NULL, concepto_reversion TEXT DEFAULT NULL, PRIMARY KEY (id_recaudo, tipo_mov))",
             'CREATE TABLE tesorecaudotransferencialiquidar_det (id_det FLOAT NOT NULL AUTO_INCREMENT, id_recaudo FLOAT NOT NULL, ingreso VARCHAR(10) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, fuente VARCHAR(30) NOT NULL, cc VARCHAR(3) NOT NULL, PRIMARY KEY (id_det))',
             'CREATE TABLE tesorecaudotransferencia (id_recaudo FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL)',
+            'CREATE TABLE tesoreciboscaja (id_recibos FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL)',
+            'CREATE TABLE tesosinreciboscaja (id_recibos FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesoingresos (codigo VARCHAR(5) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL)',
             "CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '', estado VARCHAR(1) NOT NULL DEFAULT 'S')",
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL, tipo VARCHAR(10) NOT NULL)',
@@ -79,6 +81,17 @@ trait ReversionTables
                 ["{$voucher} {$number}", $account, $thirdParty, $detail, $debit, $credit, substr($date, 0, 4), $voucher, $number],
             );
         }
+    }
+
+    /**
+     * Un cobro de la liquidación, vigente salvo que se diga otro estado.
+     */
+    private function collection(mysqli $con, TipoLiquidacion $type, int $number, string $status = 'S', string $receiptType = '3'): void
+    {
+        $sql = $type === TipoLiquidacion::RecaudoTransferencia
+            ? "INSERT INTO tesorecaudotransferencia (idcomp, fecha, estado) VALUES ({$number}, '2026-03-02', '{$status}')"
+            : "INSERT INTO {$type->collections()['table']} (id_recaudo, tipo, estado) VALUES ({$number}, '{$receiptType}', '{$status}')";
+        $con->query($sql);
     }
 
     private function auditContext(): AuditContext

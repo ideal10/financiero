@@ -195,6 +195,20 @@ final class ComprobanteStoreTest extends TestCase
         $this->assertSame([['111005009', 'CH-9'], ['510101001', '']], $con->query('SELECT cuenta, cheque FROM comprobante_det ORDER BY id_det')->fetch_all());
     }
 
+    public function test_reassigning_the_third_party_changes_every_line_of_the_voucher_only(): void
+    {
+        $con = $this->database();
+        $store = $this->store($con);
+        $key = $store->create(6, null, '2026-03-10', 'PAGO', $this->lines(), CabeceraTotals::Zero, $this->guard($con))->key;
+        $store->create(6, null, '2026-03-11', 'OTRO', $this->lines(), CabeceraTotals::Zero, $this->guard($con));
+        $before = $con->query("SELECT cuenta, valdebito, valcredito, detalle FROM comprobante_det ORDER BY id_det")->fetch_all();
+
+        $this->assertSame(2, $store->reassignThirdParty($key, '700', $this->guard($con)));
+
+        $this->assertSame([['6 1'], ['6 1']], $con->query("SELECT id_comp FROM comprobante_det WHERE tercero = '700'")->fetch_all());
+        $this->assertSame($before, $con->query("SELECT cuenta, valdebito, valcredito, detalle FROM comprobante_det ORDER BY id_det")->fetch_all());
+    }
+
     public function test_a_reversal_has_the_type_plus_2000_and_the_lines_swapped(): void
     {
         $con = $this->database();
@@ -251,6 +265,7 @@ final class ComprobanteStoreTest extends TestCase
             'annul' => fn () => $store->annul($key, $guard),
             'delete' => fn () => $store->delete($key, $guard),
             'reassignLines' => fn () => $store->reassignLines($key, '111005001', '111005009', $guard),
+            'reassignThirdParty' => fn () => $store->reassignThirdParty($key, '700', $guard),
         ];
         foreach ($writes as $name => $write) {
             try {

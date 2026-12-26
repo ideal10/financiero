@@ -10,11 +10,6 @@ use Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
-/**
- * The recorder writes what the guardar and anulaN actions of
- * vue/tesoreria/teso-notasbancarias_new.php wrote; each fixed bug has its
- * own test.
- */
 final class NotaBancariaRecorderTest extends TestCase
 {
     use BankNoteTables;
@@ -47,24 +42,111 @@ final class NotaBancariaRecorderTest extends TestCase
         $this->assertSame([['4', '77', '3', 'crear', 'Nota bancaria', '7']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, nombre_funcion, consecutivo FROM auditoria'));
     }
 
-    public function test_the_movement_type_is_one_of_the_offered(): void
-    {
-        $con = $this->bankNoteDatabase();
-
-        $this->create($con, ['tipo_mov' => '201']);
-        $this->assertSame([['201'], ['201'], ['201']], $this->rows($con, 'SELECT tipo_mov FROM tesonotasbancarias_cab UNION ALL SELECT tipo_mov FROM tesonotasbancarias_det'));
-
-        $this->assertRefused($con, ['tipo_mov' => '302'], NotaBancariaRecorder::UNKNOWN_MOVEMENT, saved: 1);
-    }
-
-    public function test_the_server_reads_the_accounts_and_refuses_what_it_cannot_find(): void
+    public function test_el_servidor_lee_las_cuentas_y_rechaza_lo_que_no_encuentra_o_esta_inactivo(): void
     {
         $con = $this->bankNoteDatabase();
         $line = ['centro_costo' => '01', 'documento' => 'EXT-1', 'cuenta_bancaria' => '123-45', 'gasto' => '01', 'valor' => '10'];
 
-        $this->assertRefused($con, ['lineas' => json_encode([[...$line, 'cuenta_bancaria' => '5']])], sprintf(NotaBancariaRecorder::BANK_NOT_FOUND, '5'));
-        $this->assertRefused($con, ['lineas' => json_encode([[...$line, 'gasto' => '99']])], sprintf(NotaBancariaRecorder::CHARGE_NOT_FOUND, '99'));
-        $this->assertRefused($con, ['lineas' => json_encode([[...$line, 'centro_costo' => '02']])], sprintf(NotaBancariaRecorder::NO_ACCOUNT, '01 GRAVAMEN', '02'));
+        foreach ([
+            [['cuenta_bancaria' => '5'], sprintf(NotaBancariaRecorder::BANK_NOT_FOUND, '5')],
+            [['cuenta_bancaria' => '999'], sprintf(NotaBancariaRecorder::BANK_NOT_FOUND, '999')],
+            [['cuenta' => '111006'], sprintf(NotaBancariaRecorder::BANK_NOT_FOUND, '123-45')],
+            [['gasto' => '99'], sprintf(NotaBancariaRecorder::CHARGE_NOT_FOUND, '99')],
+            [['gasto' => '03'], sprintf(NotaBancariaRecorder::CHARGE_NOT_FOUND, '03')],
+            [['centro_costo' => '05'], sprintf(NotaBancariaRecorder::COST_CENTER_NOT_FOUND, '05')],
+            [['centro_costo' => '02'], sprintf(NotaBancariaRecorder::NO_ACCOUNT, '01 GRAVAMEN', '02')],
+        ] as [$change, $message]) {
+            $this->assertRefused($con, ['lineas' => json_encode([[...$line, ...$change]])], $message);
+        }
+    }
+
+    public function test_una_nota_vieja_conserva_al_editarla_lo_que_ya_no_esta_activo(): void
+    {
+        $con = $this->bankNoteDatabase();
+        $number = $this->create($con);
+        $con->query("UPDATE tesobancosctas SET estado = 'N' WHERE cuenta = '111005'");
+        $con->query("UPDATE tesogastosbancarios SET estado = 'N' WHERE codigo = '01'");
+        $con->query("UPDATE centrocosto SET estado = 'N' WHERE id_cc = '01'");
+
+        $this->recorder($con)->update($number, $this->newNote(['concepto' => 'CORREGIDA']), $this->guard($con), $this->audit());
+
+        $this->assertSame([['CORREGIDA']], $this->rows($con, 'SELECT concepto FROM tesonotasbancarias_cab'));
+        $this->assertRefused($con, [], sprintf(NotaBancariaRecorder::BANK_NOT_FOUND, '123-45'), saved: 1);
+    }
+
+    public function test_la_vista_previa_arma_lo_mismo_que_guarda_y_avisa_sin_escribir(): void
+    {
+        $con = $this->bankNoteDatabase();
+        $con->query("INSERT INTO tesogastosbancarios VALUES ('05', 'REINTEGROS', 'I', 'S')");
+        $con->query("INSERT INTO tesogastosbancarios_det (codigo, concepto, modulo, tipoconce, cuentapres, estado, vigencia, fuente, cuenta_clasificadora) VALUES ('05', '04', '4', 'GB', '', 'S', '2022', '', '')");
+        $first = $this->create($con);
+        $lines = json_decode((string) json_encode([
+            ['centro_costo' => '01', 'documento' => 'EXT-1', 'cuenta_bancaria' => '123-45', 'gasto' => '01', 'valor' => '1000'],
+            ['centro_costo' => '01', 'documento' => 'EXT-3', 'cuenta_bancaria' => '678', 'gasto' => '05', 'valor' => '7'],
+            ['centro_costo' => '01', 'documento' => 'EXT-4', 'cuenta_bancaria' => '678', 'gasto' => '04', 'valor' => '8'],
+        ]), true);
+        $note = $this->newNote(['lineas' => json_encode($lines)]);
+
+        $preview = $this->recorder($con)->preview($note);
+
+        $this->assertSame(['111005', '5105', '111006', '4805', '111006', '4805'], array_column($preview['entries'], 'account'));
+        $this->assertSame([['account' => '1.2.05.03', 'source' => '1.3.2.2.03', 'section' => '16', 'medium' => 'CSF', 'expenseValidity' => '1', 'value' => 8.0]], $preview['budget']);
+        $this->assertSame(['05 REINTEGROS'], $preview['without_budget'], 'un gasto sin rubro no se avisa');
+        $this->assertSame([$first], $preview['repeated']);
+        $this->assertSame([['1'], ['1']], $this->rows($con, 'SELECT COUNT(*) FROM tesonotasbancarias_cab UNION ALL SELECT COUNT(*) FROM auditoria'));
+
+        // Se puede guardar igual, y la auditoría dice que se parecía a otra.
+        $this->recorder($con)->create($note, $this->guard($con), $this->audit(), 'jdoe');
+        $this->assertStringContainsString('Nota '.$first, $this->rows($con, 'SELECT detalle FROM auditoria ORDER BY id DESC LIMIT 1')[0][0]);
+    }
+
+    public function test_dice_por_que_una_nota_no_se_puede_cambiar(): void
+    {
+        $con = $this->bankNoteDatabase();
+        $number = $this->create($con);
+        $reason = fn (): string => $this->recorder($con)->lockReason($this->repository($con)->find($number), $this->guard($con));
+        $this->assertSame('', $reason());
+
+        $con->query('UPDATE comprobante_det SET conciliacion_cierre = 5 LIMIT 1');
+        $this->assertSame('está en una conciliación bancaria cerrada', $reason());
+        foreach ([
+            fn () => $this->recorder($con)->update($number, $this->newNote(['concepto' => 'OTRO']), $this->guard($con), $this->audit()),
+            fn () => $this->recorder($con)->annul($number, 'RAZON SUFICIENTE', '2026-03-11', $this->guard($con), $this->audit(), 'jdoe'),
+        ] as $change) {
+            try {
+                $change();
+                $this->fail('Se cambió una nota conciliada.');
+            } catch (InvalidComprobanteWrite) {
+            }
+        }
+        $this->assertSame([['S', 'GMF E INTERESES MARZO']], $this->rows($con, 'SELECT estado, concepto FROM tesonotasbancarias_cab'));
+
+        $con->query("UPDATE tesonotasbancarias_cab SET fecha = '2025-01-01'");
+        $this->assertSame('su fecha está en un periodo cerrado', $reason());
+        $con->query("UPDATE tesonotasbancarias_cab SET estado = 'N'");
+        $this->assertSame('está anulada', $reason());
+    }
+
+    public function test_no_se_edita_hacia_ni_desde_un_periodo_cerrado(): void
+    {
+        $con = $this->bankNoteDatabase();
+        $number = $this->create($con);
+        $update = function (string $date) use ($con, $number): void {
+            $this->recorder($con)->update($number, $this->newNote(['fecha' => $date]), $this->guard($con), $this->audit());
+        };
+
+        foreach (['2025-12-31', '2026-05-01'] as $date) {
+            try {
+                $update($date);
+                $this->fail('Se cambió en un periodo cerrado.');
+            } catch (InvalidNotaBancaria $e) {
+                $this->assertSame(NotaBancariaRecorder::NOT_ALLOWED, $e->getMessage());
+            }
+            // La segunda vez, la guardada queda en el periodo cerrado y sin comprobante.
+            $con->query("UPDATE tesonotasbancarias_cab SET fecha = '2025-06-01'");
+            $con->query('DELETE FROM comprobante_cab');
+        }
+        $this->assertSame([['2']], $this->rows($con, 'SELECT COUNT(*) FROM tesonotasbancarias_det'));
     }
 
     public function test_a_locked_date_leaves_nothing_written(): void
@@ -74,7 +156,8 @@ final class NotaBancariaRecorderTest extends TestCase
         try {
             $this->create($con, ['fecha' => '2025-12-31']);
             $this->fail('A locked date was saved.');
-        } catch (InvalidComprobanteWrite) {
+        } catch (InvalidNotaBancaria $e) {
+            $this->assertSame(NotaBancariaRecorder::NOT_ALLOWED, $e->getMessage());
         }
 
         $this->assertSame([['0'], ['0'], ['0'], ['0'], ['0']], $this->rows($con, 'SELECT COUNT(*) FROM tesonotasbancarias_cab UNION ALL SELECT COUNT(*) FROM tesonotasbancarias_det UNION ALL SELECT COUNT(*) FROM pptonotasbanppto UNION ALL SELECT COUNT(*) FROM comprobante_cab UNION ALL SELECT COUNT(*) FROM auditoria'));
@@ -92,7 +175,8 @@ final class NotaBancariaRecorderTest extends TestCase
     public function test_editing_replaces_the_lines_budget_and_voucher_and_keeps_the_type_and_user(): void
     {
         $con = $this->bankNoteDatabase();
-        $number = $this->create($con, ['tipo_mov' => '201']);
+        $number = $this->create($con);
+        $con->query("UPDATE tesonotasbancarias_cab SET tipo_mov = '201'");
 
         $this->recorder($con)->update($number, $this->newNote([
             'fecha' => '2026-04-02',
@@ -106,6 +190,10 @@ final class NotaBancariaRecorderTest extends TestCase
         $this->assertSame([['2026-04-02', 'SOLO INTERESES', '300', '1']], $this->rows($con, 'SELECT fecha, concepto, total_debito, estado FROM comprobante_cab'));
         $this->assertSame([['111006', '300', '0'], ['4806', '0', '300']], $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
         $this->assertSame([['crear'], ['editar']], $this->rows($con, 'SELECT accion FROM auditoria ORDER BY id'));
+        $detail = $this->rows($con, "SELECT detalle FROM auditoria WHERE accion = 'editar'")[0][0];
+        foreach (['2026-03-10 → 2026-04-02', 'GMF E INTERESES MARZO → SOLO INTERESES', 'Eliminada', 'Agregada', 'EXT-1', 'EXT-9', 'Presupuesto'] as $part) {
+            $this->assertStringContainsString($part, $detail);
+        }
     }
 
     public function test_annulling_annuls_the_header_and_voucher_records_the_reason_and_keeps_the_lines(): void
@@ -148,7 +236,7 @@ final class NotaBancariaRecorderTest extends TestCase
         $con = $this->bankNoteDatabase();
         $con->query("INSERT INTO tesonotasbancarias_cab (id_comp, fecha, vigencia, estado, concepto, tipo_mov) VALUES (3, '2025-06-01', '2025', 'S', 'SIN COMPROBANTE', '201')");
 
-        foreach ([['DIEZ LETRA', NotaBancariaRecorder::SHORT_REASON], ['RAZON SUFICIENTE', NotaBancariaRecorder::LOCKED]] as [$reason, $message]) {
+        foreach ([['DIEZ LETRA', NotaBancariaRecorder::SHORT_REASON], ['RAZON SUFICIENTE', NotaBancariaRecorder::NOT_ALLOWED_TO_ANNUL]] as [$reason, $message]) {
             try {
                 $this->recorder($con)->annul(3, $reason, '2026-03-11', $this->guard($con), $this->audit(), 'jdoe');
                 $this->fail('The note was annulled.');
@@ -160,9 +248,6 @@ final class NotaBancariaRecorderTest extends TestCase
         $con->query("UPDATE dominios SET valor_final = '2025-01-01'");
         $this->recorder($con)->annul(3, 'RAZON SUFICIENTE', '2026-03-11', $this->guard($con), $this->audit(), 'jdoe');
         $this->assertSame([['N']], $this->rows($con, 'SELECT estado FROM tesonotasbancarias_cab'));
-        $this->assertFalse($this->recorder($con)->canChange('N', '2025-06-01', 'jdoe'));
-        $this->assertTrue($this->recorder($con)->canChange('S', '2025-06-01', 'jdoe'));
-        $this->assertFalse($this->recorder($con)->canChange('S', '2024-06-01', 'jdoe'));
 
         $this->expectExceptionMessage('La nota bancaria 8 no existe.');
         $this->recorder($con)->annul(8, 'RAZON SUFICIENTE', '2026-03-11', $this->guard($con), $this->audit(), 'jdoe');

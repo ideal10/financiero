@@ -218,6 +218,67 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
         $this->assertRefused(EgresoNoPresupuestalReflejo::INCOMPLETE, fn () => (new EgresoNoPresupuestalReflejo(new EgresoNoPresupuestalCatalog($con)))->lines($this->repository($con)->find(1) ?? $this->fail()));
     }
 
+    public function test_an_own_withholding_affects_the_income_budget_by_its_percentages(): void
+    {
+        $con = $this->disbursementDatabase();
+
+        // La 13 es de terceros: no lo afecta. Al centavo, y siempre con situación de fondos.
+        $this->create($con, ['modo' => 'SSF', 'forma' => 'medio', 'medio' => '1', 'retenciones' => [['id' => '5', 'valor' => 10.55], ['id' => '20', 'valor' => 50]]]);
+
+        $this->assertSame([
+            ['1.1.01', '1', '6.33', '2026', 'egreso', '1.2.1', '', '16', 'CSF', '1'],
+            ['1.1.02', '1', '4.22', '2026', 'egreso', '1.2.3', '82130', '16', 'CSF', '1'],
+        ], $this->budget($con));
+        $this->assertStringContainsString('1.1.02 · fuente 1.2.3', $this->lastAudit($con));
+    }
+
+    public function test_updating_writes_the_budget_again_and_only_its_own(): void
+    {
+        $con = $this->disbursementDatabase();
+        $this->create($con, ['retenciones' => [['id' => '5', 'valor' => 10]]]);
+        $con->query("INSERT INTO pptoretencionotrosegresos (cuenta, idrecibo, valor, tipo, medio_pago) VALUES ('X', 1, 1, 'otro', 'CSF'), ('Y', 2, 1, 'egreso', 'CSF')");
+
+        $this->update($con, ['fecha' => '2025-04-01', 'retenciones' => [['id' => '5', 'valor' => 100]]]);
+        $this->assertSame([['X', '1', ''], ['Y', '1', ''], ['1.1.01', '60', '2025'], ['1.1.02', '40', '2025']], $this->rows($con, 'SELECT cuenta, valor, vigencia FROM pptoretencionotrosegresos ORDER BY id'));
+
+        $this->update($con);
+        $this->assertSame([['X'], ['Y']], $this->rows($con, 'SELECT cuenta FROM pptoretencionotrosegresos ORDER BY id'));
+        $this->assertStringContainsString('Rubro de ingresos 2025', $this->lastAudit($con));
+    }
+
+    public function test_annulling_keeps_the_budget_rows_that_no_report_counts(): void
+    {
+        $con = $this->disbursementDatabase();
+        $this->create($con, ['retenciones' => [['id' => '5', 'valor' => 10]]]);
+        $counted = "SELECT COALESCE(SUM(D.valor), 0) FROM pptoretencionotrosegresos D JOIN tesopagotercerosvigant C ON C.id_pago = D.idrecibo WHERE C.estado = 'S' AND D.tipo = 'egreso'";
+        $this->assertSame([['10']], $this->rows($con, $counted));
+
+        $this->recorder($con)->annul(1, $this->guard($con), $this->context());
+
+        $this->assertSame([['0']], $this->rows($con, $counted));
+        $this->assertCount(2, $this->budget($con));
+    }
+
+    public function test_a_withholding_that_cannot_reach_the_budget_saves_nothing(): void
+    {
+        $con = $this->disbursementDatabase();
+
+        // La 08 no dice si es propia o de terceros.
+        $this->assertRefused('Falta definir si es de terceros', fn () => $this->create($con, ['retenciones' => [['id' => '8', 'valor' => 5]]]));
+        $con->query("UPDATE tesoretenciones_det_presu SET fuente = '' WHERE cuentapres = '1.1.02'");
+        $this->assertRefused('Falta la fuente', fn () => $this->create($con, ['retenciones' => [['id' => '5', 'valor' => 5]]]));
+
+        $this->assertSame([['0', '0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagotercerosvigant), (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM pptoretencionotrosegresos)'));
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private function budget(mysqli $con): array
+    {
+        return $this->rows($con, 'SELECT cuenta, idrecibo, valor, vigencia, tipo, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto FROM pptoretencionotrosegresos ORDER BY id');
+    }
+
     /**
      * @param  array<string, mixed>  $changes
      */
