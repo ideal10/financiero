@@ -85,6 +85,9 @@ opciones anteriores, permite aprobar.
 - El valor ya no se edita. La fecha solo se cambia allí en los certificados
   anteriores a las solicitudes.
 - «Anular» está en Ver, no en Buscar, y queda en la auditoría. El saldo se libera.
+- Ver muestra las **solicitudes de CDP** que lo usan y permite **Solicitar CDP** con él
+  ([solicitud de CDP](../presupuesto/solicitud-cdp.md)). Mientras tenga una sin anular no se
+  anula, ni toma una fecha posterior a la de ella (`SolicitudesCdpCertificado`).
 - El total de páginas de Buscar ahora tiene en cuenta el filtro de estado.
 
 Lo firma el almacenista: «Firmas pdf», código 6 (`adm_firma`), el mismo de las

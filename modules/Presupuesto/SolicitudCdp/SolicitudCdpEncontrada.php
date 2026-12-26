@@ -13,6 +13,8 @@ final readonly class SolicitudCdpEncontrada
      * @param  string  $requestDate  d/m/Y
      * @param  string  $expiryDate  d/m/Y
      * @param  int|null  $cdp  the number of the CDP made from it, null when there is none
+     * @param  string  $certificates  the numbers of its project certificates, "12, 15"
+     * @param  int|null  $procurementCertificate  the number of its procurement plan certificate
      */
     public function __construct(
         public int $id,
@@ -25,6 +27,8 @@ final readonly class SolicitudCdpEncontrada
         public float $value,
         public string $status,
         public ?int $cdp = null,
+        public string $certificates = '',
+        public ?int $procurementCertificate = null,
     ) {
     }
 
@@ -46,7 +50,14 @@ final readonly class SolicitudCdpEncontrada
             round((float) $row['valor'], 2),
             (string) $row['estado'],
             $row['cdp'] === null ? null : (int) $row['cdp'],
+            (string) ($row['certificados'] ?? ''),
+            isset($row['certificado_paa']) ? (int) $row['certificado_paa'] : null,
         );
+    }
+
+    public function statusName(): string
+    {
+        return SolicitudCdpSearch::STATUS_NAMES[$this->status] ?? $this->status;
     }
 
     /**
@@ -54,6 +65,6 @@ final readonly class SolicitudCdpEncontrada
      */
     public function toArray(): array
     {
-        return get_object_vars($this);
+        return [...get_object_vars($this), 'statusName' => $this->statusName()];
     }
 }

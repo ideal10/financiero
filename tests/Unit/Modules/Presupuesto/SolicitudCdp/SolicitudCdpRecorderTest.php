@@ -34,7 +34,7 @@ final class SolicitudCdpRecorderTest extends TestCase
 
         $this->assertSame(42, $created['number']);
         $header = $this->db->table('plan_solicitud_cdp')->where('id', $created['id'])->first();
-        $this->assertSame(['2026', '2026-12-18', '2026-12-31', 'S', '0000-00-00', '7', 500.0], [
+        $this->assertSame(['2026', '2026-12-18', '2026-12-31', 'S', '2026-12-01', '7', 500.0], [
             $header->vigencia, $header->fecha_solicitud, $header->fecha_vencimiento, $header->estado, $header->fecha_acto,
             $header->numero_vigencia_futura, (float) $header->total_vigencia_futura,
         ]);
@@ -129,12 +129,13 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->seedRequest(['consecutivo' => 10, 'fecha_solicitud' => '2026-12-01']);
         $this->seedRequestLine(['valor' => 900]);
 
-        $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-12-02', 'Otro objeto', new VigenciasFuturasSolicitud(), [
+        $this->recorder()->update($this->edit('2026-12-02', 'Otro objeto', [
             $this->investmentLineWith(950), $this->operatingLine(100),
         ]), $this->audit());
 
         $header = $this->db->table('plan_solicitud_cdp')->first();
         $this->assertSame(['2026-12-02', '2026-12-31', 'Otro objeto'], [$header->fecha_solicitud, $header->fecha_vencimiento, $header->objeto]);
+        $this->assertSame([0, 3, 10, 'S'], [(int) $header->id_paa, (int) $header->tipo_presupuesto, (int) $header->consecutivo, $header->estado]);
         $this->assertSame([950.0, 100.0], $this->db->table('plan_solicitud_cdp_det')->orderBy('id')->pluck('valor')->map(fn ($value): float => (float) $value)->all());
         $this->assertSame(['Update', '10'], array_values((array) $this->db->table('ccpet_auditoria')->first(['accion', 'consecutivo'])));
         $detail = $this->auditDetail();
@@ -150,7 +151,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->seedRequest();
         $this->seedRequestLine(['valor' => 900]);
         $this->seedRequestLine(['cpc' => '96221', 'valor' => 600]);
-        $edit = fn (array $lines): EdicionSolicitudCdp => new EdicionSolicitudCdp(1, '2026-12-05', 'Apertura', new VigenciasFuturasSolicitud(), $lines);
+        $edit = fn (array $lines): EdicionSolicitudCdp => $this->edit('2026-12-05', 'Apertura', $lines);
 
         $this->recorder()->update($edit([$this->investmentLineWith(900), $this->investmentLineWith(500, ['cpc' => '96221'])]), $this->audit());
         $this->assertSame(1400.0, (float) $this->db->table('plan_solicitud_cdp_det')->sum('valor'));
@@ -176,7 +177,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 9]);
 
         $this->expectExceptionMessage('Los rubros de la solicitud 366 no se pueden cambiar: ya tiene CDP.');
-        $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-12-05', 'Apertura', new VigenciasFuturasSolicitud(), [$this->operatingLine()]), $this->audit());
+        $this->recorder()->update($this->edit('2026-12-05', 'Apertura', [$this->operatingLine()]), $this->audit());
     }
 
     public function test_an_edited_date_stays_between_the_neighbour_requests_that_are_not_annulled(): void
@@ -210,12 +211,151 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->recorder()->annul(2, $this->audit());
     }
 
+    public function test_un_rubro_de_un_certificado_guarda_de_cual_sale_y_solo_pide_lo_que_le_queda(): void
+    {
+        $this->certificado(1, [400, 200]);
+        $delCertificado = fn (float $valor, string $cpc = '96220'): LineaSolicitud => $this->investmentLineWith($valor, ['certificate' => '1', 'cpc' => $cpc]);
+
+        $primera = $this->recorder()->create($this->request([$delCertificado(350), $delCertificado(50, '96221')]), '2026', $this->audit());
+
+        $this->assertSame([1, 1], $this->db->table('plan_solicitud_cdp_det')->pluck('certificado_id')->map(intval(...))->all());
+        $this->assertContains('Certificado de proyecto (id)', $this->auditDetail()['detalle']['columnas']);
+        $this->assertSame('Al certificado de proyecto 51 le quedan $200.00 por solicitar del rubro '.self::PROJECT.' / '.self::PROGRAM.' - '.self::SOURCE.' y se piden $250.00.', $this->refusalOf([$delCertificado(250)]));
+
+        // Al editarla, lo suyo no cuenta como pedido; al anularla, queda libre.
+        $this->recorder()->update($this->edit('2026-12-18', 'Apertura', [$delCertificado(600)]), $this->audit());
+        $this->recorder()->annul($primera['id'], $this->audit());
+        $this->recorder()->create($this->request([$delCertificado(600)]), '2026', $this->audit());
+        $this->assertSame(2, $this->db->table('plan_solicitud_cdp')->count());
+    }
+
+    public function test_rechaza_un_certificado_que_no_respalda_el_rubro(): void
+    {
+        $this->certificado(1);
+        $this->certificado(2, [600], ['estado' => 'N']);
+        $this->certificado(3, [600], ['vigencia' => '2025']);
+        $this->certificado(4, [600], ['fecha' => '2026-12-20']);
+        $this->certificado(5);
+        $linea = fn (int $certificado, array $cambios = []): LineaSolicitud => $this->investmentLineWith(100, ['certificate' => (string) $certificado, ...$cambios]);
+
+        $this->assertSame('Uno de los certificados de proyecto no existe. Quítelo de la solicitud.', $this->refusalOf([$linea(9)]));
+        $this->assertSame('El certificado de proyecto 52 está anulado. Quítelo de la solicitud.', $this->refusalOf([$linea(2)]));
+        $this->assertSame('El certificado de proyecto 53 es de 2025 y la solicitud es de 2026.', $this->refusalOf([$linea(3)]));
+        $this->assertSame('La fecha de la solicitud no puede ser anterior a la del certificado de proyecto 54 (20/12/2026).', $this->refusalOf([$linea(4)]));
+        $this->seed('ccpproyectospresupuesto_presupuesto', ['codproyecto' => 345, 'id_fuente' => '1.9', 'medio_pago' => 'CSF', 'rubro' => '', 'clasificacion' => 0, 'seccion' => '', 'divicion' => '', 'grupo' => '', 'clase' => '', 'subclase' => '', 'subproducto' => '', 'identidad' => 0, 'nitentidad' => '', 'codigocuin' => '', 'valorcsf' => 1000, 'valorssf' => 0, 'estado' => 'S', 'indicador_producto' => self::PROGRAM, 'metas' => '', 'politicas_publicas' => '', 'vigencia_gasto' => '1', 'detalle_sectorial' => '']);
+        $this->assertSame('El certificado de proyecto 51 no tiene el rubro '.self::PROJECT.' / '.self::PROGRAM.' - 1.9.', $this->refusalOf([$linea(1, ['source' => '1.9'])]));
+        $this->assertStringContainsString('no sale del mismo certificado', $this->refusalOf([$linea(1), $linea(5)]));
+        $this->assertSame(0, $this->db->table('plan_solicitud_cdp')->count());
+    }
+
+    public function test_con_cdp_la_fecha_tampoco_queda_antes_del_certificado(): void
+    {
+        $this->certificado(1);
+        $this->seedRequest(['estado' => 'A']);
+        $this->seedRequestLine(['certificado_id' => 1]);
+
+        $this->expectExceptionMessage('anterior a la del certificado de proyecto 51');
+        $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-11-30', 'Apertura', new VigenciasFuturasSolicitud()), $this->audit());
+    }
+
+    public function test_un_contrato_guarda_su_certificado_del_plan_y_solo_pide_lo_que_le_queda(): void
+    {
+        $this->certificadoPaa(1, 500);
+        $contrato = fn (float $valor): NuevaSolicitudCdp => $this->request([$this->operatingLine($valor)], procurementCertificate: 1);
+
+        $creada = $this->recorder()->create($contrato(300), '2026', $this->audit());
+
+        $guardada = $this->db->table('plan_solicitud_cdp')->where('id', $creada['id'])->first();
+        $this->assertSame([7, 1, '0000-00-00'], [(int) $guardada->id_paa, (int) $guardada->certificado_paa_id, $guardada->fecha_acto]);
+        $this->assertContains('Certificado del PAA (id)|1', $this->auditDetail()['cabecera']);
+        $this->assertSame('Al certificado del plan de adquisiciones 301 le quedan $200.00 por solicitar y se piden $250.00.', $this->refusalOf([$this->operatingLine(250)], 1));
+
+        // Al editarla, lo suyo no cuenta como pedido; al anularla, queda libre.
+        $edicion = fn (NuevaSolicitudCdp $pedido): EdicionSolicitudCdp => new EdicionSolicitudCdp($creada['id'], '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $pedido);
+        $this->recorder()->update($edicion($contrato(500)), $this->audit());
+        $this->recorder()->annul($creada['id'], $this->audit());
+        $otra = $this->recorder()->create($contrato(500), '2026', $this->audit());
+
+        // Si pasa a acto administrativo, suelta el certificado y el plan.
+        $this->recorder()->update(new EdicionSolicitudCdp($otra['id'], '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $this->request([$this->operatingLine(500)])), $this->audit());
+        $guardada = $this->db->table('plan_solicitud_cdp')->where('id', $otra['id'])->first();
+        $this->assertSame([0, 0], [(int) $guardada->id_paa, (int) $guardada->certificado_paa_id]);
+    }
+
+    public function test_rechaza_un_certificado_del_plan_que_no_respalda_el_contrato(): void
+    {
+        $this->certificadoPaa(1);
+        $this->certificadoPaa(2, cambios: ['estado' => 'N']);
+        $this->certificadoPaa(3, cambios: ['vigencia' => '2025']);
+        $this->certificadoPaa(4, cambios: ['fecha' => '2026-12-20']);
+        $this->certificadoPaa(5, cambios: ['codigo_paa' => 99]);
+        $linea = [$this->operatingLine(100)];
+
+        $this->assertSame('El certificado del plan de adquisiciones no existe. Escoja otro.', $this->refusalOf($linea, 9));
+        $this->assertSame('El certificado del plan de adquisiciones 302 está anulado. Escoja otro.', $this->refusalOf($linea, 2));
+        $this->assertSame('El certificado del plan de adquisiciones 303 es de 2025 y la solicitud es de 2026.', $this->refusalOf($linea, 3));
+        $this->assertSame('La fecha de la solicitud no puede ser anterior a la del certificado del plan de adquisiciones 304 (20/12/2026).', $this->refusalOf($linea, 4));
+        $this->assertSame('El certificado del plan de adquisiciones 305 es del código 99, que ya no está en el plan.', $this->refusalOf($linea, 5));
+        $this->assertSame(0, $this->db->table('plan_solicitud_cdp')->count());
+    }
+
+    public function test_un_contrato_de_inversion_exige_certificado_de_proyecto_y_un_acto_no(): void
+    {
+        $this->certificadoPaa(1);
+        $this->certificado(1);
+        $suelto = $this->investmentLineWith(100);
+
+        $this->assertSame('Un contrato de inversión necesita certificado de proyecto: el rubro '.self::PROJECT.' / '.self::PROGRAM.' - '.self::SOURCE.' no sale de ninguno.', $this->refusalOf([$suelto], 1));
+        $this->assertSame('', $this->refusalOf([$this->investmentLineWith(100, ['certificate' => '1'])], 1));
+        $this->assertSame('', $this->refusalOf([$suelto]));
+    }
+
+    public function test_con_cdp_la_fecha_tampoco_queda_antes_del_certificado_del_plan(): void
+    {
+        $this->certificadoPaa(1);
+        $this->seedRequest(['estado' => 'A', 'certificado_paa_id' => 1]);
+
+        $this->expectExceptionMessage('anterior a la del certificado del plan de adquisiciones 301');
+        $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-10-31', 'Apertura', new VigenciasFuturasSolicitud()), $this->audit());
+    }
+
     /**
+     * El mensaje con que se rechaza crear una solicitud con esos rubros, o ''
+     * si se guarda; con certificado del plan, por contrato.
+     *
      * @param  list<LineaSolicitud>  $lines
      */
-    private function request(array $lines, ?VigenciasFuturasSolicitud $futureYears = null): NuevaSolicitudCdp
+    private function refusalOf(array $lines, int $procurementCertificate = 0): string
     {
-        return new NuevaSolicitudCdp('2026-12-18', 4, 7, '3', '', '33', NuevaSolicitudCdp::CONTRACT, 4, '', null, 'Apertura', $lines, $futureYears ?? new VigenciasFuturasSolicitud());
+        try {
+            $this->recorder()->create($this->request($lines, procurementCertificate: $procurementCertificate), '2026', $this->audit());
+        } catch (InvalidSolicitudCdp $e) {
+            return $e->getMessage();
+        }
+
+        return '';
+    }
+
+    /**
+     * An edit of all of request 1, as the screen posts it while it is pending.
+     *
+     * @param  list<LineaSolicitud>  $lines
+     */
+    private function edit(string $date, string $purpose, array $lines): EdicionSolicitudCdp
+    {
+        return new EdicionSolicitudCdp(1, $date, $purpose, new VigenciasFuturasSolicitud(), $this->request($lines, date: $date, purpose: $purpose));
+    }
+
+    /**
+     * Por acto administrativo; con certificado del plan de adquisiciones, por contrato.
+     *
+     * @param  list<LineaSolicitud>  $lines
+     */
+    private function request(array $lines, ?VigenciasFuturasSolicitud $futureYears = null, string $date = '2026-12-18', string $purpose = 'Apertura', int $procurementCertificate = 0): NuevaSolicitudCdp
+    {
+        $isContract = $procurementCertificate !== 0;
+
+        return new NuevaSolicitudCdp($date, 4, $procurementCertificate, '3', '', '33', $isContract ? NuevaSolicitudCdp::CONTRACT : NuevaSolicitudCdp::ADMINISTRATIVE_ACT, $isContract ? 4 : 0, $isContract ? '' : '45', $isContract ? null : '2026-12-01', $purpose, $lines, $futureYears ?? new VigenciasFuturasSolicitud());
     }
 
     private function recorder(): SolicitudCdpRecorder

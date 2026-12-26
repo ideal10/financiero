@@ -4,7 +4,7 @@
  * derecha, el resumen y lo que falta. Crear usa _certificar.php. Datos y métodos:
  * assets/js/Planeacion/Procesos/certificado_proyecto.js.
  *
- * @var array<string, mixed> $data  editable
+ * @var array<string, mixed> $data  editable; solicitaCdp: si puede hacer solicitudes de CDP y está vigente
  */
 $editable = $data['editable'];
 $errorDe = static fn (string $campo): string => '<span v-if="errores.'.$campo.'" class="text-danger">{{ errores.'.$campo.' }}</span>';
@@ -85,6 +85,13 @@ $errorDe = static fn (string $campo): string => '<span v-if="errores.'.$campo.'"
                             <div><dt>Fecha de la solicitud</dt><dd>{{ dmy(objSolicitud.fecha_solicitud) }}</dd></div>
                             <div><dt>Vence</dt><dd>{{ dmy(objSolicitud.fecha_vencimiento) }}</dd></div>
                             <div class="datos-rubro__completo"><dt>Área que solicita</dt><dd>{{ objSolicitud.nombre_solicita || '—' }}</dd></div>
+                            <div class="datos-rubro__completo"><dt>Solicitudes de CDP</dt><dd>
+                                <template v-for="(cdp, k) in arrSolicitudesCdp" :key="cdp.number">{{ k ? ', ' : '' }}<a :href="urlSolicitudCdp + 'ver/' + cdp.number + '?vigencia=' + cdp.year" target="_blank" rel="noopener" title="Abrir la solicitud de CDP en otra pestaña">{{ cdp.number }}</a></template>
+                                <template v-if="!arrSolicitudesCdp.length">Ninguna amarrada</template>
+<?php if ($data['solicitaCdp'] ?? false) { ?>
+                                · <a :href="urlSolicitudCdp + 'crear?certificado=' + intCodigo">Solicitar CDP</a>
+<?php } ?>
+                            </dd></div>
                             <div class="datos-rubro__completo"><dt>Valor</dt><dd><strong>{{ dinero(objSolicitud.total) }}</strong></dd></div>
                         </dl>
                         <p v-else class="panel-formulario__vacio">El certificado no tiene solicitud.</p>

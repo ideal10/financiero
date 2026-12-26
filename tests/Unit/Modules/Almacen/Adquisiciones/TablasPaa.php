@@ -40,7 +40,7 @@ trait TablasPaa
             'CREATE TABLE inve_solicitud_paa_cambio (solicitud_id INT NOT NULL PRIMARY KEY, fecharegistro DATE NOT NULL, fechaestinicio DATE NOT NULL, duracionest INT NOT NULL, dias INT NOT NULL, descripcion VARCHAR(800) NOT NULL,
                 modalidad VARCHAR(20) NOT NULL, fuente VARCHAR(800) NOT NULL, valortotalest DOUBLE NOT NULL, valorestvigactual DOUBLE NOT NULL, requierevigfut VARCHAR(2) NOT NULL, estadovigfut VARCHAR(14) NOT NULL,
                 contacto_respon VARCHAR(255) NOT NULL, anterior LONGTEXT) DEFAULT CHARSET=utf8mb4',
-            'CREATE TABLE plan_solicitud_cdp (id INT AUTO_INCREMENT PRIMARY KEY, vigencia VARCHAR(4), consecutivo INT, fecha_solicitud DATE, id_paa INT, objeto TEXT, estado CHAR(1)) DEFAULT CHARSET=utf8mb4',
+            'CREATE TABLE plan_solicitud_cdp (id INT AUTO_INCREMENT PRIMARY KEY, vigencia VARCHAR(4), consecutivo INT, fecha_solicitud DATE, id_paa INT, certificado_paa_id INT NOT NULL DEFAULT 0, objeto TEXT, estado CHAR(1)) DEFAULT CHARSET=utf8mb4',
             'CREATE TABLE adm_firma (id INT PRIMARY KEY, nombre VARCHAR(100), estado INT)',
             'CREATE TABLE adm_firma_det (firma_id INT, usuario INT, cargo VARCHAR(100), fecha_inicial DATE, fecha_final DATE, orden INT)',
             'CREATE TABLE usuarios (id_usu INT PRIMARY KEY, nom_usu VARCHAR(100))',

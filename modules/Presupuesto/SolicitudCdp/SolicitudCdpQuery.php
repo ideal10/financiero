@@ -10,8 +10,8 @@ use Modules\Presupuesto\Cdp\VigenciaFutura;
 /**
  * Reads a CDP request as its screen shows it, as the visualizar action of
  * planeacion/solicitudCdp/controllers/cdp_controller.php did: the header
- * with the names of its codes, the lines, the future years and the CDP
- * made from it.
+ * with the names of its codes, the lines, the future years, the project
+ * certificates its lines come from and the CDP made from it.
  *
  * Deliberate difference, with a test: the request is found by its fiscal
  * year and number, and the arrows go to the previous and next number of
@@ -62,6 +62,7 @@ final readonly class SolicitudCdpQuery
             'areaCode' => (string) $row->id_area_solicitante,
             'areaName' => (string) ($row->nombrearea ?? ''),
             'procurement' => $this->catalog->procurementEntry((int) $row->id_paa),
+            'procurementCertificate' => (new CertificadosPaaQuery($this->db))->deId((int) $row->certificado_paa_id, $id)?->toArray(),
             'budgetType' => (string) $row->tipo_presupuesto,
             'expenseType' => (string) $row->tipo_gasto,
             'expenseTypeName' => (string) ($expenseTypes[(string) $row->tipo_gasto] ?? ''),
@@ -80,6 +81,10 @@ final readonly class SolicitudCdpQuery
                 $this->db->table('plan_solicitud_cdp_vigencias_futuras')->where('solicitud_id', $id)->orderBy('id')->get()
                     ->map(fn ($line): VigenciaFutura => VigenciaFutura::fromRow((array) $line))->values()->all(),
             ))->toArray(),
+            'certificates' => array_values(array_map(
+                static fn (CertificadoParaSolicitud $certificate): array => $certificate->toArray(),
+                (new CertificadosProyectoQuery($this->db))->deIds(array_map(static fn (LineaSolicitud $line): int => $line->certificate, $lines), $id),
+            )),
             'cdp' => $this->db->table('ccpet_solicitud_cdp as cs')
                 ->join('ccpetcdp as c', function ($join): void {
                     $join->on('c.consvigencia', '=', 'cs.consecutivo')->on('c.vigencia', '=', 'cs.vigencia')->where('c.tipo_mov', '=', '201')->where('c.estado', '!=', 'N');

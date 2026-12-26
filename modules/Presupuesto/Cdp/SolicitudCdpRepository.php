@@ -97,7 +97,20 @@ final class SolicitudCdpRepository
             sectoralExpenses: $sectoralExpenses,
             futureYears: $this->futureYears($print->id),
             madeBy: $madeBy !== '' ? $madeBy : $printedBy,
+            certificates: implode(', ', array_column($this->rows(
+                $this->db->table('plan_solicitud_cdp_det as d')->join('contrasolicitudproyecto as c', 'c.codigo', '=', 'd.certificado_id')
+                    ->select('c.consecutivo')->where('d.id_solicitud_cdp', $print->id)->distinct()->orderBy('c.consecutivo'),
+            ), 'consecutivo')),
+            procurementCertificate: $this->procurementCertificate($print->id),
         );
+    }
+
+    /** "328 del 09/12/2026", o '' si la solicitud no tiene certificado del plan de adquisiciones. */
+    private function procurementCertificate(int $requestId): string
+    {
+        $row = $this->first($this->db->table('plan_solicitud_cdp as s')->join('inve_certificado_paa as c', 'c.id', '=', 's.certificado_paa_id')->select('c.codigo', 'c.fecha')->where('s.id', $requestId));
+
+        return $row === [] ? '' : $row['codigo'].' del '.SolicitudCdpPrintRequest::printedDate((string) $row['fecha']);
     }
 
     /**

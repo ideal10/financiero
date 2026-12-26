@@ -41,13 +41,15 @@ use Modules\Presupuesto\DocumentosVecinos;
  *   code with longer ones under it is refused;
  * - the number is read with FOR UPDATE, so two users saving at once never
  *   get the same one;
- * - an edit may also change the lines of a pending request without a CDP;
+ * - an edit may also change everything of a pending request without a CDP;
  *   each budget line may then take up to its balance or up to what the
  *   request already asked of it, so a request saved over the balance can
  *   still lower its values;
  * - only a pending request without a CDP is annulled (the legacy controller
  *   annulled any id it was sent);
- * - the edit's audit entry carries the request's number, not its id.
+ * - the edit's audit entry carries the request's number, not its id;
+ * - an investment line may come from a project certificate of Planeación,
+ *   up to what the certificate still has (RevisionCertificados).
  */
 final readonly class SolicitudCdpRecorder
 {
@@ -60,7 +62,7 @@ final readonly class SolicitudCdpRecorder
     /** The columns of a request its audit detail shows. */
     private const array AUDIT_FIELDS = [
         'fecha_solicitud' => 'Fecha', 'fecha_vencimiento' => 'Vencimiento', 'id_area_solicitante' => 'Área solicitante',
-        'id_paa' => 'PAA (id)', 'tipo_presupuesto' => 'Tipo de presupuesto', 'tipo_gasto' => 'Tipo de gasto', 'sector' => 'Sector',
+        'id_paa' => 'PAA (id)', 'certificado_paa_id' => 'Certificado del PAA (id)', 'tipo_presupuesto' => 'Tipo de presupuesto', 'tipo_gasto' => 'Tipo de gasto', 'sector' => 'Sector',
         'tipo_contrato_o_acto' => 'Contrato o acto', 'tipo_contrato' => 'Tipo de contrato', 'numero_acto' => 'Número de acto',
         'fecha_acto' => 'Fecha de acto', 'objeto' => 'Objeto', 'estado' => 'Estado',
         'numero_vigencia_futura' => 'Acuerdo de vigencias futuras', 'objeto_vigencia_futura' => 'Objeto de vigencias futuras',
@@ -70,7 +72,7 @@ final readonly class SolicitudCdpRecorder
     /** The columns of a request's budget lines its audit detail shows. */
     private const array AUDIT_LINES = [
         'dependencia' => 'Dependencia', 'medio_pago' => 'Medio de pago', 'id_vig_gasto' => 'Vig. gasto', 'cuenta' => 'Cuenta',
-        'fuente' => 'Fuente', 'cpc' => 'CPC', 'indicador' => 'Programático', 'id_bpin' => 'Proyecto (id)', 'meta' => 'Meta', 'valor' => 'Valor',
+        'fuente' => 'Fuente', 'cpc' => 'CPC', 'indicador' => 'Programático', 'id_bpin' => 'Proyecto (id)', 'meta' => 'Meta', 'certificado_id' => 'Certificado de proyecto (id)', 'valor' => 'Valor',
     ];
 
     public function __construct(
@@ -95,15 +97,12 @@ final readonly class SolicitudCdpRecorder
                 throw new InvalidSolicitudCdp('La fecha de solicitud debe ser igual o mayor a la ultima solicitud de CDP creada');
             }
             $lines = $this->checkedLines($request->lines, $fiscalYear, null);
+            $this->certificates()->revisar($lines, $request->requestDate, $fiscalYear);
+            $procurementId = $this->contractRequirements()->revisar($request, $fiscalYear);
 
             $id = (int) $this->db->table('plan_solicitud_cdp')->insertGetId([
-                'vigencia' => $fiscalYear, 'consecutivo' => $number, 'fecha_solicitud' => $request->requestDate,
-                'fecha_vencimiento' => $request->expiryDate(), 'id_area_solicitante' => $request->areaCode,
-                'id_paa' => $request->procurementId, 'tipo_presupuesto' => (int) $request->budgetType,
-                'tipo_gasto' => $request->expenseType, 'sector' => $request->sector,
-                'tipo_contrato_o_acto' => $request->documentType, 'tipo_contrato' => $request->contractType,
-                'numero_acto' => (int) $request->actNumber, 'fecha_acto' => $request->actDate ?? '0000-00-00',
-                'objeto' => $request->purpose, 'estado' => self::PENDING, 'tipo_cdp' => 0,
+                'vigencia' => $fiscalYear, 'consecutivo' => $number, ...self::headerRow($request, $procurementId),
+                'estado' => self::PENDING, 'tipo_cdp' => 0,
                 'numero_vigencia_futura' => '', 'objeto_vigencia_futura' => '', 'total_vigencia_futura' => 0,
             ]);
             $this->writeLines($id, (int) $request->budgetType, $lines);
@@ -147,20 +146,25 @@ final readonly class SolicitudCdpRecorder
             $this->checkNeighbours((string) $request->vigencia, (int) $request->consecutivo, $edit->requestDate);
             $before = $this->snapshot((int) $request->id);
 
-            if ($edit->lines !== null) {
+            if ($edit->request !== null) {
                 if ($this->lockReason($request) !== null) {
                     throw new InvalidSolicitudCdp("Los rubros de la solicitud {$request->consecutivo} no se pueden cambiar: ya tiene CDP.");
                 }
-                $lines = $this->checkedLines($edit->lines, (string) $request->vigencia, (int) $request->id, $this->storedTotals((int) $request->id));
+                $lines = $this->checkedLines($edit->request->lines, (string) $request->vigencia, (int) $request->id, $this->storedTotals((int) $request->id));
+                $this->certificates()->revisar($lines, $edit->requestDate, (string) $request->vigencia, (int) $request->id);
+                $procurementId = $this->contractRequirements()->revisar($edit->request, (string) $request->vigencia, (int) $request->id);
                 $this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $request->id)->delete();
-                $this->writeLines((int) $request->id, (int) $request->tipo_presupuesto, $lines);
+                $this->writeLines((int) $request->id, (int) $edit->request->budgetType, $lines);
+                $this->header()->where('id', $request->id)->update(self::headerRow($edit->request, $procurementId));
+            } else {
+                $this->certificates()->revisarFecha($this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $request->id)->pluck('certificado_id')->all(), $edit->requestDate);
+                $this->contractRequirements()->revisarFecha((int) $request->certificado_paa_id, $edit->requestDate);
+                $this->header()->where('id', $request->id)->update([
+                    'fecha_solicitud' => $edit->requestDate,
+                    'fecha_vencimiento' => NuevaSolicitudCdp::expiryFor($edit->requestDate),
+                    'objeto' => $edit->purpose,
+                ]);
             }
-
-            $this->header()->where('id', $request->id)->update([
-                'fecha_solicitud' => $edit->requestDate,
-                'fecha_vencimiento' => NuevaSolicitudCdp::expiryFor($edit->requestDate),
-                'objeto' => $edit->purpose,
-            ]);
             $this->writeFutureYears((int) $request->id, $edit->futureYears);
             $after = $this->snapshot((int) $request->id);
             (new AuditoriaCdpLog($this->db, AuditoriaCdpLog::SOLICITUD))->record(
@@ -299,6 +303,9 @@ final readonly class SolicitudCdpRecorder
         $totals = [];
         foreach ($lines as $line) {
             foreach ($checked as $previous) {
+                if ($previous->sameAs($line) && $previous->certificate !== $line->certificate) {
+                    throw new InvalidSolicitudCdp("El rubro {$line->project} / {$line->program} - {$line->source} está dos veces con la misma cuenta y CPC, pero no sale del mismo certificado de proyecto. Cambie la cuenta o el CPC de uno, o haga otra solicitud.");
+                }
                 if ($previous->sameAs($line)) {
                     throw new InvalidSolicitudCdp('Este detalle ya ha sido agregado');
                 }
@@ -340,6 +347,7 @@ final readonly class SolicitudCdpRecorder
                     $line->sectoralDetail,
                     $line->sectoralExpense,
                     $line->publicPolicy,
+                    certificate: $line->certificate,
                 );
             }
             $key = $line->budgetKey();
@@ -425,6 +433,32 @@ final readonly class SolicitudCdpRecorder
             'fields' => $fields,
             'lines' => AuditSnapshot::lines($this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $id)->orderBy('id')->get(), self::AUDIT_LINES),
         ];
+    }
+
+    /**
+     * The columns of a request the user fills, except its future years.
+     *
+     * @param  int  $procurementId  `contraplancompras.id` of its certificate, 0 when it has none
+     * @return array<string, int|string>
+     */
+    private static function headerRow(NuevaSolicitudCdp $request, int $procurementId): array
+    {
+        return [
+            'fecha_solicitud' => $request->requestDate, 'fecha_vencimiento' => $request->expiryDate(), 'id_area_solicitante' => $request->areaCode,
+            'id_paa' => $procurementId, 'certificado_paa_id' => $request->procurementCertificateId, 'tipo_presupuesto' => (int) $request->budgetType, 'tipo_gasto' => $request->expenseType,
+            'sector' => $request->sector, 'tipo_contrato_o_acto' => $request->documentType, 'tipo_contrato' => $request->contractType,
+            'numero_acto' => (int) $request->actNumber, 'fecha_acto' => $request->actDate ?? '0000-00-00', 'objeto' => $request->purpose,
+        ];
+    }
+
+    private function certificates(): RevisionCertificados
+    {
+        return new RevisionCertificados(new CertificadosProyectoQuery($this->db));
+    }
+
+    private function contractRequirements(): RequisitosContrato
+    {
+        return new RequisitosContrato(new CertificadosPaaQuery($this->db));
     }
 
     private function header(): Builder

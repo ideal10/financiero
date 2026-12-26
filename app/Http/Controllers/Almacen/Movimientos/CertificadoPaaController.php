@@ -13,6 +13,7 @@ use Modules\Almacen\Adquisiciones\CertificadoPaaRecorder;
 use Modules\Almacen\Adquisiciones\CertificadoPaaRepository;
 use Modules\Almacen\Adquisiciones\InvalidPaa;
 use Modules\Almacen\Adquisiciones\PaaCatalog;
+use Modules\Almacen\Adquisiciones\SolicitudesCdpCertificado;
 
 /**
  * Almacén > Movimientos > Certificados del PAA: consults, prints and annuls
@@ -75,6 +76,8 @@ class CertificadoPaaController extends Controller
             $data['tipo_pagina'] = 2;
             $data['vue'] = true;
             $data['consecutivo'] = $consecutivo;
+            $data['solicitudes_cdp'] = $certificate === null ? [] : (new SolicitudesCdpCertificado(Database::mysqli()))->of((int) $consecutivo);
+            $data['solicita_cdp'] = $isActive && checkPermiso('w', 'presupuesto/procesos/solicitud-cdp/crear');
             $data['js'] = "/Almacen/Movimientos/certificado_paa.js";
             $this->view->getView($this, "Almacen/Movimientos/CertificadoPaa/certificado-paa-ver", $data, true);
         } else {

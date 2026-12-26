@@ -14,25 +14,30 @@ use Modules\Contabilidad\VigenciaUsuario;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\FiltrosRubro;
 use Modules\Presupuesto\SolicitudCdp\BusquedaRubroSolicitud;
-use Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpFilters;
 use Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpQuery;
 use Modules\Presupuesto\SolicitudCdp\BusquedaSolicitudCdpSpreadsheet;
+use Modules\Presupuesto\SolicitudCdp\CertificadoPaaParaSolicitud;
+use Modules\Presupuesto\SolicitudCdp\CertificadoParaSolicitud;
+use Modules\Presupuesto\SolicitudCdp\CertificadosPaaQuery;
+use Modules\Presupuesto\SolicitudCdp\CertificadosProyectoQuery;
 use Modules\Presupuesto\SolicitudCdp\EdicionSolicitudCdp;
 use Modules\Presupuesto\SolicitudCdp\InvalidSolicitudCdp;
 use Modules\Presupuesto\SolicitudCdp\NuevaSolicitudCdp;
+use Modules\Presupuesto\SolicitudCdp\RubroCertificado;
 use Modules\Presupuesto\SolicitudCdp\SaldoSolicitudQuery;
 use Modules\Presupuesto\SolicitudCdp\SolicitudCdpCatalog;
 use Modules\Presupuesto\SolicitudCdp\SolicitudCdpEncontrada;
 use Modules\Presupuesto\SolicitudCdp\SolicitudCdpQuery;
 use Modules\Presupuesto\SolicitudCdp\SolicitudCdpRecorder;
+use Modules\Presupuesto\SolicitudCdp\SolicitudCdpSearch;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Presupuesto > Solicitud de CDP: creates a CDP request (replaces
  * plan-creaSolicitudCdp.php), searches the requests and exports them to
  * Excel (replaces plan-buscaSolicitudCdp.php and plan-solicitudCdpExcel.php),
- * and shows a request, lets users change its date, purpose, future years
- * and, while it is pending, its budget lines, annul it and print it
+ * and shows a request, lets users change its date, purpose and future years
+ * (while it is pending, all of it), annul it and print it
  * (replaces plan-visualizarSolicitudCdp.php). The logic lives in
  * Modules\Presupuesto\SolicitudCdp; the PDF is still printed by
  * solicitudCdpPdf.php, which reads the fields the legacy form posted.
@@ -62,6 +67,10 @@ class SolicitudCdpController extends Controller
     public function crear(): void
     {
         $this->requirePermission('r');
+        // ?certificado=: el id del certificado de proyecto del que sale, desde Planeación.
+        $data['certificado'] = max(0, (int) ($_GET['certificado'] ?? 0));
+        // ?certificado_paa=: el id del certificado del plan de adquisiciones con que se soporta, desde Almacén.
+        $data['certificado_paa'] = max(0, (int) ($_GET['certificado_paa'] ?? 0));
 
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
@@ -70,7 +79,7 @@ class SolicitudCdpController extends Controller
             'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
         ];
-        $this->page('Crear', 1, 'crear', 'solicitud_cdp_crear.js', $data);
+        $this->page('Crear', 1, 'crear', 'solicitud_cdp.js', $data);
     }
 
     public function buscar(): void
@@ -84,6 +93,7 @@ class SolicitudCdpController extends Controller
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
         $data['vigencia'] = $this->fiscalYear();
+        $data['areas'] = (new SolicitudCdpCatalog($this->db()))->areas();
         $this->page('Buscar', 3, 'buscar', 'solicitud_cdp_buscar.js', $data);
     }
 
@@ -109,7 +119,7 @@ class SolicitudCdpController extends Controller
         ];
         $data['consecutivo'] = $number;
         $data['vigencia'] = $fiscalYear;
-        $this->page('Ver', 2, 'ver', 'solicitud_cdp_ver.js', $data);
+        $this->page('Ver', 2, 'ver', 'solicitud_cdp.js', $data);
     }
 
     /**
@@ -132,7 +142,6 @@ class SolicitudCdpController extends Controller
             'sectoriales_gasto' => $catalog->sectoralExpenses(),
             'politicas_publicas' => $catalog->publicPolicies(),
             'entidad' => $catalog->entity(),
-            'paa' => $catalog->procurementPlan($fiscalYear),
         ]);
     }
 
@@ -179,10 +188,9 @@ class SolicitudCdpController extends Controller
     {
         $this->requirePermission('r', json: true);
         $input = $this->validate($_POST, ['budget_type' => 'required|in:1,2,4,5', 'expense_type' => 'nullable|string']);
-        $requestId = (int) ($_POST['request_id'] ?? 0);
 
         $db = $this->db();
-        $busqueda = new BusquedaRubroSolicitud($db, new CatalogoRubros($db), $this->fiscalYear(), $requestId > 0 ? $requestId : null);
+        $busqueda = new BusquedaRubroSolicitud($db, new CatalogoRubros($db), $this->fiscalYear(), $this->requestId());
         $resultado = $busqueda->buscar(
             $input['budget_type'],
             trim((string) ($input['expense_type'] ?? '')),
@@ -203,6 +211,62 @@ class SolicitudCdpController extends Controller
     }
 
     /**
+     * POST request_id al editar: los certificados de proyecto vigentes de la
+     * vigencia del usuario, con lo que a cada uno le queda por solicitar.
+     */
+    public function getCertificados(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond([
+            'status' => true,
+            'data' => array_map(
+                static fn (CertificadoParaSolicitud $certificado): array => $certificado->toArray(),
+                (new CertificadosProyectoQuery($this->db()))->deVigencia($this->fiscalYear(), $this->requestId()),
+            ),
+        ]);
+    }
+
+    /**
+     * POST request_id al editar: los certificados del plan de adquisiciones
+     * vigentes de la vigencia del usuario, con lo que queda por solicitar.
+     */
+    public function getCertificadosPaa(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond([
+            'status' => true,
+            'data' => array_map(
+                static fn (CertificadoPaaParaSolicitud $certificado): array => $certificado->toArray(),
+                (new CertificadosPaaQuery($this->db()))->deVigencia($this->fiscalYear(), $this->requestId()),
+            ),
+        ]);
+    }
+
+    /**
+     * POST ids (JSON) y request_id al editar: esos certificados, con el saldo
+     * de Presupuesto de cada rubro.
+     */
+    public function getRubrosCertificados(): void
+    {
+        $this->requirePermission('r', json: true);
+        $ids = json_decode((string) ($_POST['ids'] ?? ''), true);
+        $db = $this->db();
+        $saldos = new SaldoSolicitudQuery($db);
+
+        $data = [];
+        foreach ((new CertificadosProyectoQuery($db))->deIds(array_map(intval(...), is_array($ids) ? $ids : []), $this->requestId()) as $certificado) {
+            if (! $certificado->vigente || $certificado->vigencia !== $this->fiscalYear()) {
+                $this->respond(['status' => false, 'msg' => "El certificado de proyecto {$certificado->consecutivo} de {$certificado->vigencia} no se puede usar en una solicitud de {$this->fiscalYear()}."]);
+            }
+            $data[] = $certificado->toArray(array_map(fn (RubroCertificado $rubro): float => $saldos->balance($rubro->linea, $certificado->vigencia, $this->requestId()), $certificado->rubros));
+        }
+
+        $this->respond(['status' => $data !== [], 'msg' => $data === [] ? 'El certificado de proyecto no existe.' : '', 'data' => $data]);
+    }
+
+    /**
      * POST the new request (see NuevaSolicitudCdp::fromInput()).
      */
     public function guardar(): void
@@ -219,20 +283,22 @@ class SolicitudCdpController extends Controller
     }
 
     /**
-     * POST the filters (see BusquedaSolicitudCdpFilters::fromInput()): one page of requests.
+     * POST los filtros de SolicitudCdpSearch: una página.
      */
     public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
 
-        $filters = BusquedaSolicitudCdpFilters::fromInput($this->fiscalYear(), $_POST);
-        $result = (new BusquedaSolicitudCdpQuery($this->db()))->search($filters);
+        $search = SolicitudCdpSearch::fromInput($this->fiscalYear(), $_POST);
+        $query = new BusquedaSolicitudCdpQuery($this->db());
+        $result = $query->search($search);
 
         $this->respond([
             'status' => true,
             'data' => array_map(fn (SolicitudCdpEncontrada $row): array => $row->toArray(), $result['rows']),
             'total' => $result['total'],
-            'paginas' => $filters->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $filters->perPage)),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
+            'estados' => $query->statusTotals($search),
         ]);
     }
 
@@ -243,10 +309,10 @@ class SolicitudCdpController extends Controller
     {
         $this->requirePermission('r');
 
-        $filters = BusquedaSolicitudCdpFilters::fromInput($this->fiscalYear(), [...$_POST, 'per_page' => '']);
-        $rows = (new BusquedaSolicitudCdpQuery($this->db()))->search($filters)['rows'];
+        $search = SolicitudCdpSearch::fromInput($this->fiscalYear(), [...$_POST, 'por_pagina' => '']);
+        $rows = (new BusquedaSolicitudCdpQuery($this->db()))->search($search)['rows'];
         $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
-        $spreadsheet = (new BusquedaSolicitudCdpSpreadsheet(Issuer::current(Database::mysqli()), $filters, $rows, $generatedAt, Branding::logoPath()))->build();
+        $spreadsheet = (new BusquedaSolicitudCdpSpreadsheet(Issuer::current(Database::mysqli()), $search, $rows, $generatedAt, Branding::logoPath()))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.BusquedaSolicitudCdpSpreadsheet::FILE_NAME.'"');
@@ -349,6 +415,14 @@ class SolicitudCdpController extends Controller
     private function fiscalYear(): string
     {
         return (new VigenciaUsuario(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
+    }
+
+    /** La solicitud que se edita, cuyos rubros no cuentan como pedidos; null al crear. */
+    private function requestId(): ?int
+    {
+        $id = (int) ($_POST['request_id'] ?? 0);
+
+        return $id > 0 ? $id : null;
     }
 
     private function db(): Connection

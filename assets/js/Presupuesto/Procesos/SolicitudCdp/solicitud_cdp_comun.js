@@ -1,5 +1,5 @@
 /**
- * Presupuesto > Solicitud de CDP: what the create and view screens share.
+ * Presupuesto > Solicitud de CDP: what the create and view screen shares with others.
  * The line editor picks each budget line as the CDP básico and the budget
  * modifications do (BusquedaRubroSolicitud), with the balance the server
  * validates (SaldoSolicitudQuery) and the lists of the legacy modals; the future
@@ -102,7 +102,7 @@ export const conTipoGasto = (tipo) => ["1", "4", "5"].includes(String(tipo));
 /** An empty line, with the default codes of the legacy screen. */
 const lineaVacia = () => ({
     budget_section: "", payment_method: "CSF", expense_validity: "", account: "", source: "", cpc: "", value: 0,
-    program: "", project: "", project_id: 0, goal: "", sectoral_detail: "0", sectoral_expense: "0", public_policy: "1",
+    program: "", project: "", project_id: 0, goal: "", sectoral_detail: "0", sectoral_expense: "0", public_policy: "1", certificate: 0,
     names: { budgetSection: "", expenseValidity: "", account: "", source: "", cpc: "", project: "", program: "" },
 });
 
@@ -111,7 +111,7 @@ export const lineaDesdeServidor = (linea) => ({
     budget_section: linea.budgetSection, payment_method: linea.paymentMethod, expense_validity: linea.expenseValidity,
     account: linea.account, source: linea.source, cpc: linea.cpc, value: Number(linea.value), program: linea.program,
     project: linea.project, project_id: Number(linea.projectId), goal: linea.goal, sectoral_detail: linea.sectoralDetail,
-    sectoral_expense: linea.sectoralExpense, public_policy: linea.publicPolicy, names: { ...linea.names },
+    sectoral_expense: linea.sectoralExpense, public_policy: linea.publicPolicy, certificate: Number(linea.certificate ?? 0), names: { ...linea.names },
 });
 
 /** The fields of a line the server reads, without the names. */
@@ -119,6 +119,12 @@ export const lineaParaServidor = ({ names, ...linea }) => linea;
 
 /** The budget line a line takes its balance from, as LineaSolicitud::budgetKey(). */
 export const claveRubro = (l) => [l.budget_section, l.payment_method, l.expense_validity, l.program !== "" ? "" : l.account, l.source, l.program, l.project, l.goal].join("|");
+
+/** La cuenta y el CPC no vienen en el certificado de proyecto: se escogen aquí. */
+export const estaIncompleta = (l) => l.account === "";
+
+/** El código completo del rubro, como lo busca `rubros`. */
+const codigoDeRubro = (l) => [...(l.program !== "" ? [l.program, l.project] : [l.account]), l.source, l.budget_section, l.expense_validity, l.payment_method].join("-");
 
 /** The same line, as LineaSolicitud::sameAs(): every code but the value. */
 const mismaLinea = (a, b) => ["budget_section", "payment_method", "expense_validity", "account", "source", "cpc", "program", "project", "goal", "sectoral_detail", "sectoral_expense", "public_policy"]
@@ -442,12 +448,16 @@ export const EditorLineas = {
         sector: { type: String, default: "" },
         solicitud: { type: Number, default: 0 },
         editable: { type: Boolean, default: true },
+        /** Los certificados de proyecto de la solicitud (CertificadoParaSolicitud::toArray()): limitan los rubros que salen de ellos. */
+        certificados: { type: Array, default: () => [] },
     },
     emits: ["update:modelValue", "sector"],
     data() {
         return {
             linea: lineaVacia(), tipoLinea: "1", tiposGastoLinea: [], rubro: null, codigoRubro: "", leyendo: false, textoBuscador: "", valorTexto: "",
             cuentas: [], cpcs: [], modal: "", formulario: false,
+            /** El renglón que se completa o corrige; -1 si se agrega uno. */
+            indiceEditado: -1,
         };
     },
     computed: {
@@ -486,7 +496,15 @@ export const EditorLineas = {
                 return 0;
             }
             const clave = claveRubro(this.linea);
-            return round2(Number(this.rubro.saldo) - this.lineas.filter((l) => claveRubro(l) === clave).reduce((suma, l) => suma + Number(l.value), 0));
+            const saldo = round2(Number(this.rubro.saldo) - this.otras.filter((l) => claveRubro(l) === clave).reduce((suma, l) => suma + Number(l.value), 0));
+            return Math.min(saldo, this.restanteCertificado(this.linea, this.otras));
+        },
+        isEditando() {
+            return this.indiceEditado >= 0;
+        },
+        /** Las demás líneas: todas, menos la que se está editando. */
+        otras() {
+            return this.lineas.filter((_, i) => i !== this.indiceEditado);
         },
         sectorDetallado() {
             const entidad = this.catalogos.entidad ?? {};
@@ -530,6 +548,56 @@ export const EditorLineas = {
             this.rubro = null;
             this.valorTexto = "";
             this.cpcs = [];
+            this.indiceEditado = -1;
+        },
+        cerrarFormulario() {
+            this.formulario = false;
+            this.limpiar();
+        },
+        certificadoDe(linea) {
+            return this.certificados.find((certificado) => certificado.id === linea.certificate) ?? null;
+        },
+        /** Lo que le queda por solicitar al certificado de la línea, sin las otras; sin certificado no hay límite. */
+        restanteCertificado(linea, otras) {
+            if (!linea.certificate) {
+                return Infinity;
+            }
+            const clave = claveRubro(linea);
+            const rubro = this.certificadoDe(linea)?.lines.find((item) => claveRubro(lineaDesdeServidor(item.line)) === clave);
+            return round2(Number(rubro?.available ?? 0) - otras.filter((l) => l.certificate === linea.certificate && claveRubro(l) === clave).reduce((suma, l) => suma + Number(l.value), 0));
+        },
+        superaCertificado(linea, indice) {
+            return this.editable && Number(linea.value) > this.restanteCertificado(linea, this.lineas.filter((_, i) => i !== indice));
+        },
+        estaIncompleta,
+        /** Completa o corrige un renglón: su rubro no cambia, sí la cuenta, los clasificadores y el valor. */
+        async editar(indice) {
+            if (this.leyendo) {
+                return;
+            }
+            const linea = this.lineas[indice];
+            this.leyendo = true;
+            const respuesta = await post("rubros", { budget_type: linea.program !== "" ? "2" : this.tipoPresupuesto === "3" ? "1" : this.tipoPresupuesto, expense_type: linea.program !== "" ? "" : this.gastoCuentas, rubro: codigoDeRubro(linea), page: 1, per_page: 25, request_id: this.solicitud || "" });
+            this.leyendo = false;
+            const rubro = respuesta.status ? respuesta.data.find((r) => claveRubro(lineaDeRubro(r)) === claveRubro(linea)) : null;
+            if (!rubro) {
+                alerta(respuesta.status ? "El rubro " + codigoDeRubro(linea) + " no tiene presupuesto en la vigencia." : respuesta.msg, "error");
+                return;
+            }
+            this.tipoLinea = linea.program !== "" ? "2" : "1";
+            this.limpiar();
+            this.rubro = rubro;
+            this.indiceEditado = indice;
+            this.linea = { ...linea, names: { ...linea.names } };
+            this.valorTexto = formatNumber(linea.value);
+            this.formulario = true;
+            if (this.esInversion) {
+                this.$emit("sector", rubro.sector, rubro.nombre_sector);
+            }
+            if (linea.account !== "") {
+                await this.leerCpcs();
+            }
+            this.$nextTick(() => this.$refs.formulario?.scrollIntoView({ block: "start" }));
         },
         abrirFormulario() {
             if (this.tipoPresupuesto === "") {
@@ -611,6 +679,8 @@ export const EditorLineas = {
                 account: this.esInversion ? "" : rubro.nombre, project: this.esInversion ? rubro.nombre : "", program: rubro.nombre_indicador,
             });
             if (this.esInversion) {
+                // Si es de un certificado de la solicitud, sale de él mientras le quede.
+                this.linea.certificate = this.certificados.find((certificado) => this.restanteCertificado({ ...this.linea, certificate: certificado.id }, this.lineas) > 0)?.id ?? 0;
                 this.$emit("sector", rubro.sector, rubro.nombre_sector);
             } else {
                 await this.leerCpcs();
@@ -698,7 +768,7 @@ export const EditorLineas = {
                 return;
             }
             const l = { ...this.linea, names: { ...this.linea.names }, value: round2(parseNumber(this.valorTexto)) };
-            if (this.lineas.some((otra) => mismaLinea(otra, l))) {
+            if (this.otras.some((otra) => mismaLinea(otra, l))) {
                 alerta("Este detalle ya ha sido agregado");
                 return;
             }
@@ -725,13 +795,25 @@ export const EditorLineas = {
                 return;
             }
             if (l.value > this.disponible) {
-                alerta("El valor no puede ser mayor al saldo: quedan $" + formatNumber(this.disponible) + " en el rubro.");
+                alerta("El valor no puede ser mayor al disponible: quedan $" + formatNumber(this.disponible) + " en el rubro" + (l.certificate ? ", entre su saldo y lo que le falta por solicitar al certificado" : "") + ".");
                 return;
             }
-            this.$emit("update:modelValue", [...this.lineas, l]);
-            this.limpiar();
+            if (!this.isEditando) {
+                this.$emit("update:modelValue", [...this.lineas, l]);
+                this.limpiar();
+                return;
+            }
+            const lineas = this.lineas.map((otra, i) => (i === this.indiceEditado ? l : otra));
+            this.$emit("update:modelValue", lineas);
+            this.cerrarFormulario();
+            // Al completar uno sigue con el próximo que falte.
+            const siguiente = lineas.findIndex(estaIncompleta);
+            if (siguiente >= 0) {
+                this.$nextTick(() => this.editar(siguiente));
+            }
         },
         quitar(indice) {
+            this.cerrarFormulario();
             this.$emit("update:modelValue", this.lineas.filter((_, i) => i !== indice));
         },
         cambiarValor(indice, texto) {
@@ -745,13 +827,14 @@ export const EditorLineas = {
             <buscador-rubros v-if="modal === 'rubro'" :tipo="tipo" :tipo-gasto="gastoCuentas" :tipos-gasto="tiposGastoLinea" :solicitud="solicitud" :texto-inicial="textoBuscador"
                 :elegido="rubro ? claveDe(linea) : ''" :agregados="clavesAgregadas" @elegir="elegirRubro" @cerrar="modal = ''"></buscador-rubros>
 
-            <div v-if="editable && formulario" class="solicitud-cdp__rubro">
+            <div v-if="editable && formulario" ref="formulario" class="solicitud-cdp__rubro">
                 <header class="panel-formulario__encabezado">
-                    <h2>Agregar rubro</h2>
+                    <h2>{{ isEditando ? (estaIncompleta(lineas[indiceEditado]) ? 'Completar el rubro' : 'Editar el rubro') : 'Agregar rubro' }}</h2>
                     <span class="panel-formulario__etiqueta" title="Formato del código del rubro">{{ esInversion ? 'Programático-BPIN-fuente-dependencia-vigencia del gasto-medio de pago' : 'Cuenta-fuente-dependencia-vigencia del gasto-medio de pago' }}</span>
-                    <button type="button" class="btn btn-white" @click="formulario = false; limpiar()">Cerrar</button>
+                    <button type="button" class="btn btn-white" @click="cerrarFormulario()">Cerrar</button>
                 </header>
 
+                <template v-if="!isEditando">
                 <p class="panel-formulario__paso"><span>1</span>Tipo de gasto</p>
                 <div class="panel-formulario__rejilla">
                     <div class="form-control campo-ancho">
@@ -778,8 +861,11 @@ export const EditorLineas = {
                     </div>
                 </div>
 
+                </template>
+                <p v-else class="m-0"><strong>{{ rubro.rubro }}</strong> {{ rubro.nombre }}</p>
+
                 <template v-if="rubro">
-                    <p class="panel-formulario__paso"><span>3</span>Clasificadores y valor</p>
+                    <p v-if="!isEditando" class="panel-formulario__paso"><span>3</span>Clasificadores y valor</p>
                     <div class="rubro-elegido" :key="rubro.rubro">
                         <dl class="datos-rubro">
                             <div><dt>Fuente</dt><dd :title="linea.names.source">{{ linea.source }} - {{ linea.names.source }}</dd></div>
@@ -789,6 +875,7 @@ export const EditorLineas = {
                             <div><dt>Saldo disponible</dt><dd class="text-right">\${{ formatNumber(disponible) }}</dd></div>
                         </dl>
                         <div v-if="esInversion" class="celda-secundaria mb-1">Indicador {{ linea.program }} - {{ linea.names.program }}<template v-if="linea.goal"> · Meta {{ linea.goal }}</template></div>
+                        <div v-if="certificadoDe(linea)" class="celda-secundaria mb-1">Sale del certificado de proyecto {{ certificadoDe(linea).number }}. El disponible es lo menor entre el saldo del rubro y lo que le falta por solicitar al certificado.</div>
 
                         <div v-if="esInversion || cpcs.length" class="panel-formulario__rejilla">
                             <campo-codigo v-if="esInversion" class="campo-ancho" etiqueta="Cuenta CCPET" :codigo="linea.account" :nombre="linea.names.account"
@@ -810,8 +897,8 @@ export const EditorLineas = {
                                 <span>$</span>
                                 <input ref="valorRubro" type="text" :value="valorTexto" @input="valorTexto = enMiles($event)" inputmode="decimal" placeholder="0.00" aria-label="Valor del rubro" @keyup.enter="agregar()">
                             </label>
-                            <button type="button" class="btn btn-primary" @click="agregar()">Agregar a la lista</button>
-                            <button type="button" class="btn btn-white" title="Descartar el rubro elegido" @click="limpiar()">Quitar</button>
+                            <button type="button" class="btn btn-primary" @click="agregar()">{{ isEditando ? 'Aplicar al rubro' : 'Agregar a la lista' }}</button>
+                            <button v-if="!isEditando" type="button" class="btn btn-white" title="Descartar el rubro elegido" @click="limpiar()">Quitar</button>
                         </div>
                         <p class="celda-secundaria">No puede pasar del saldo disponible del rubro.</p>
                     </div>
@@ -835,25 +922,28 @@ export const EditorLineas = {
                     <tbody>
                         <tr v-for="(l, indice) in lineas" :key="indice">
                             <td>
-                                <div class="fw-bold text-nowrap">{{ l.account }}</div>
+                                <div v-if="estaIncompleta(l)" class="text-danger">Falta la cuenta CCPET</div>
+                                <div v-else class="fw-bold text-nowrap">{{ l.account }}</div>
                                 <div class="celda-secundaria">{{ l.names.account }}</div>
                                 <div v-if="l.project" class="celda-secundaria">Proyecto {{ l.project }}<template v-if="l.names.project"> - {{ l.names.project }}</template></div>
                                 <div v-if="l.program" class="celda-secundaria">Indicador {{ l.program }}<template v-if="l.names.program"> - {{ l.names.program }}</template><template v-if="l.goal"> · Meta {{ l.goal }}</template></div>
                                 <div v-if="l.program" class="celda-secundaria">Detalle sectorial {{ l.sectoral_detail }} · Sectorial de gasto {{ l.sectoral_expense }} · Política pública {{ l.public_policy }}</div>
+                                <div v-if="certificadoDe(l)" class="celda-secundaria">Certificado de proyecto {{ certificadoDe(l).number }}</div>
                             </td>
                             <td>{{ l.source }}<div class="celda-secundaria">{{ l.names.source }}</div></td>
                             <td>{{ l.budget_section }}<div class="celda-secundaria">{{ l.names.budgetSection }}</div></td>
                             <td>{{ l.names.expenseValidity || l.expense_validity }}</td>
                             <td class="text-center">{{ l.payment_method }}</td>
-                            <td><template v-if="l.cpc">{{ l.cpc }}<div class="celda-secundaria">{{ l.names.cpc }}</div></template><span v-else class="celda-secundaria">No lleva</span></td>
+                            <td><template v-if="l.cpc">{{ l.cpc }}<div class="celda-secundaria">{{ l.names.cpc }}</div></template><span v-else class="celda-secundaria">{{ estaIncompleta(l) ? '—' : 'No lleva' }}</span></td>
                             <td class="text-right text-nowrap">
                                 <label v-if="editable" class="campo-moneda">
                                     <span>$</span>
                                     <input type="text" :value="formatNumber(l.value)" inputmode="decimal" :aria-label="'Valor de ' + l.account" @input="enMiles($event)" @change="cambiarValor(indice, $event.target.value)">
                                 </label>
                                 <span v-else>\${{ formatNumber(l.value) }}</span>
+                                <div v-if="superaCertificado(l, indice)" class="text-danger">Supera lo que queda del certificado</div>
                             </td>
-                            <td v-if="editable" class="text-center"><button type="button" class="btn btn-danger btn-sm" title="Quitar el rubro" @click="quitar(indice)">Quitar</button></td>
+                            <td v-if="editable" class="text-center text-nowrap"><button type="button" class="btn btn-sm" :class="estaIncompleta(l) ? 'btn-primary' : 'btn-white'" :disabled="leyendo" @click="editar(indice)">{{ estaIncompleta(l) ? 'Completar' : 'Editar' }}</button> <button type="button" class="btn btn-danger btn-sm" title="Quitar el rubro" @click="quitar(indice)">Quitar</button></td>
                         </tr>
                     </tbody>
                     <tfoot>

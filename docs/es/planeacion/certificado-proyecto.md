@@ -1,7 +1,9 @@
 # Certificado de proyecto
 
 Planeación > Procesos > Ciclo de proyecto > Certificado de proyecto: certifica una
-[solicitud](solicitud-proyecto.md) pendiente. Con él se expide el CDP.
+[solicitud](solicitud-proyecto.md) pendiente. Con él se hace la
+[solicitud de CDP](../presupuesto/solicitud-cdp.md), que trae sus rubros: Ver muestra las que salieron
+de él y el enlace **Solicitar CDP**.
 
 | Pantalla | Ruta | Permiso |
 |---|---|---|
@@ -61,8 +63,9 @@ certificados y los CDP de todas, y dos metas pedidas en la misma solicitud se su
 - De uno expedido solo cambian la fecha, dentro de su vigencia, y el objeto. Para corregir
   recursos o cantidades se anula y se expide otro.
 - Al anular, la solicitud vuelve a quedar pendiente.
-- No se anula si lo que queda certificado no respalda los CDP de alguno de sus rubros. No hay
-  un enlace directo entre CDP y certificado, y casi todos los rubros se comparten.
+- No se anula si de él salió una solicitud de CDP sin anular: primero se anula esa.
+- Tampoco si lo que queda certificado no respalda los CDP de alguno de sus rubros. Las solicitudes
+  de CDP anteriores al 2026-12-26 no dicen de qué certificado salieron, y casi todos los rubros se comparten.
 - Uno anulado no se puede guardar. Antes, guardarlo lo volvía a activar.
 
 ## Se conserva

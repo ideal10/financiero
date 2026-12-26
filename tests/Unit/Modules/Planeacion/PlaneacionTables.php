@@ -54,6 +54,8 @@ trait PlaneacionTables
             'CREATE TABLE contrasolicitudproyecto (codigo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codsolicitud VARCHAR(50) NOT NULL, codproyecto VARCHAR(50) NOT NULL, vigencia VARCHAR(20) NOT NULL, estado VARCHAR(20) NOT NULL, fecha VARCHAR(50) NOT NULL,
                 val_actividad DOUBLE NOT NULL, apor_convenio DOUBLE NOT NULL, apor_municipio DOUBLE NOT NULL, observaciones VARCHAR(900) NOT NULL, descripcion VARCHAR(200) NOT NULL, fecha_certi VARCHAR(60) NOT NULL, tipo VARCHAR(20) NOT NULL,
                 metascert VARCHAR(200) NOT NULL, solicitud_id INT NOT NULL, pdt_id INT NOT NULL, consecutivo INT NOT NULL)',
+            'CREATE TABLE plan_solicitud_cdp (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, vigencia VARCHAR(4) NOT NULL, consecutivo INT NOT NULL, estado VARCHAR(1) NOT NULL)',
+            'CREATE TABLE plan_solicitud_cdp_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_solicitud_cdp INT NOT NULL, certificado_id INT NOT NULL DEFAULT 0)',
             'CREATE TABLE plan_certificado_metas (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cab_id INT NOT NULL, codigo VARCHAR(200) NOT NULL, producto VARCHAR(20) NOT NULL, indicador VARCHAR(20) NOT NULL, periodo VARCHAR(20) NOT NULL, cantidad DOUBLE NOT NULL, banco_proyecto_id INT NOT NULL)',
             'CREATE TABLE ccpetproductos (codigo_indicador VARCHAR(11) NOT NULL, indicador_producto VARCHAR(200) NOT NULL, unidad_medida VARCHAR(30) NOT NULL)',
             'CREATE TABLE ccpet_fuentes_cuipo (codigo_fuente VARCHAR(50) NOT NULL, nombre VARCHAR(300) NOT NULL)',

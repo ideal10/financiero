@@ -28,6 +28,11 @@ trait SolicitudCdpDatabase
         'plan_fuentes_paa' => 'CREATE TABLE `plan_fuentes_paa` ( `id` int(11) NOT NULL AUTO_INCREMENT, `codigo` int(11) NOT NULL, `nombre` text NOT NULL, PRIMARY KEY (`id`) )',
         'ppto_codigos_sectoriales' => 'CREATE TABLE `ppto_codigos_sectoriales` ( `codigo` varchar(10) NOT NULL, `concepto` varchar(150) NOT NULL, `grupo` varchar(100) NOT NULL, `sector` varchar(50) NOT NULL )',
         'cuipo_sec_prog_gastos' => 'CREATE TABLE `cuipo_sec_prog_gastos` ( `id` int(11) NOT NULL AUTO_INCREMENT, `codigo` varchar(100) NOT NULL, `concepto` varchar(500) NOT NULL, PRIMARY KEY (`id`) )',
+        'plan_banco_proyectos' => 'CREATE TABLE `plan_banco_proyectos` ( `id` int(11) NOT NULL AUTO_INCREMENT, `bpin` varchar(200) NOT NULL, `dependencia` varchar(2) NOT NULL, PRIMARY KEY (`id`) )',
+        'plan_solicitud_proyectos_cab' => 'CREATE TABLE `plan_solicitud_proyectos_cab` ( `id` int(11) NOT NULL AUTO_INCREMENT, `solicita` int(11) NOT NULL, `numero_vigencia_futura` text NOT NULL, `objeto_vigencia_futura` text NOT NULL, PRIMARY KEY (`id`) )',
+        'plan_solicitud_proyectos_det' => 'CREATE TABLE `plan_solicitud_proyectos_det` ( `id` int(11) NOT NULL AUTO_INCREMENT, `solicitud_id` int(11) NOT NULL, `valor` double NOT NULL, `fuente` varchar(100) NOT NULL, `meta` varchar(100) NOT NULL, `indicador` varchar(20) NOT NULL, `banco_proyecto_id` int(11) NOT NULL, `medio_pago` varchar(3) NOT NULL, PRIMARY KEY (`id`) )',
+        'plan_solicitud_proyectos_cab_vigencias_futuras' => 'CREATE TABLE `plan_solicitud_proyectos_cab_vigencias_futuras` ( `id` int(11) NOT NULL AUTO_INCREMENT, `solicitud_id` int(11) NOT NULL, `vigencia` varchar(4) NOT NULL, `sector` text NOT NULL, `proyecto` text NOT NULL, `fuente` text NOT NULL, `valor` double NOT NULL, PRIMARY KEY (`id`) )',
+        'contrasolicitudproyecto' => 'CREATE TABLE `contrasolicitudproyecto` ( `codigo` int(11) NOT NULL AUTO_INCREMENT, `vigencia` varchar(20) NOT NULL, `estado` varchar(20) NOT NULL, `fecha` varchar(50) NOT NULL, `observaciones` varchar(900) NOT NULL, `solicitud_id` int(11) NOT NULL, `consecutivo` int(11) NOT NULL, PRIMARY KEY (`codigo`) )',
         'ccpet_politicapublica' => 'CREATE TABLE `ccpet_politicapublica` ( `id` int(11) NOT NULL AUTO_INCREMENT, `codigo` varchar(50) NOT NULL, `nombre` varchar(300) NOT NULL, `observacion` varchar(50) NOT NULL, `version` varchar(5) NOT NULL, PRIMARY KEY (`id`) )',
     ];
 
@@ -45,6 +50,42 @@ trait SolicitudCdpDatabase
         $this->db->table('configbasica')->update(['orden' => $order, 'tipo_entidad' => 'EG']);
         $this->seed('ccpet_funciones', ['id' => 2, 'nombre' => 'Solicitud Cdp']);
         $this->requestBudget();
+    }
+
+    /**
+     * Un certificado de proyecto de 2026 sobre el rubro de inversión de
+     * SolicitudCdpSeeds; cada valor es una meta de ese rubro.
+     *
+     * @param  list<float>  $valores
+     * @param  array<string, int|string>  $cambios
+     */
+    private function certificado(int $codigo = 1, array $valores = [600], array $cambios = []): void
+    {
+        $this->db->table('plan_banco_proyectos')->insertOrIgnore(['id' => 9, 'bpin' => self::PROJECT, 'dependencia' => '16']);
+        $this->seed('plan_solicitud_proyectos_cab', ['id' => 100 + $codigo, 'solicita' => 4, 'numero_vigencia_futura' => '', 'objeto_vigencia_futura' => '']);
+        foreach ($valores as $meta => $valor) {
+            $this->seed('plan_solicitud_proyectos_det', ['solicitud_id' => 100 + $codigo, 'valor' => $valor, 'fuente' => self::SOURCE, 'meta' => "33.{$meta} ", 'indicador' => self::PROGRAM, 'banco_proyecto_id' => 9, 'medio_pago' => 'CSF']);
+        }
+        $this->seed('contrasolicitudproyecto', ['codigo' => $codigo, 'vigencia' => '2026', 'estado' => 'CE', 'fecha' => '2026-12-01', 'observaciones' => 'Festival del barrio ', 'solicitud_id' => 100 + $codigo, 'consecutivo' => 50 + $codigo, ...$cambios]);
+    }
+
+    /**
+     * Un certificado del plan de adquisiciones de 2026, número 300 más su id,
+     * sobre la entrada 7 del plan (código 15).
+     *
+     * @param  array<string, float|int|string|null>  $cambios
+     */
+    private function certificadoPaa(int $id = 1, float $valor = 5000, array $cambios = []): void
+    {
+        $this->db->table('contraplancompras')->insertOrIgnore([
+            'id' => 7, 'codplan' => '15', 'vigencia' => '2026', 'fecharegistro' => '2026-01-01', 'codelaboradopor' => '', 'codigosunspsc' => '', 'descripcion' => 'Papelería',
+            'fechaestinicio' => '2026-01-01', 'duracionest' => '', 'modalidad' => '1', 'fuente' => '2', 'valortotalest' => 10, 'valorestvigactual' => 10,
+            'requierevigfut' => '', 'estadovigfut' => '', 'estado' => 'S', 'contacto_respon' => 'X', 'clasificador' => '',
+        ]);
+        $this->seed('inve_certificado_paa', [
+            'id' => $id, 'vigencia' => '2026', 'codigo' => 300 + $id, 'codigo_paa' => 15, 'fecha' => '2026-11-01', 'descripcion' => 'Papelería', 'valor_solicitado' => $valor, 'estado' => 'S',
+            'paa_descripcion' => 'Papelería', 'paa_modalidad' => 'CONTRATACION_DIRECTA', 'paa_responsable' => 'ANA    GOBIERNO', ...$cambios,
+        ]);
     }
 
     private function audit(): AuditoriaCdp

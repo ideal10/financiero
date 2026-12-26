@@ -120,6 +120,11 @@ final class SolicitudCdpPdf extends DocumentPdf
             ['label' => 'Plan de compras', 'value' => $request->procurementPlan, 'labelWidth' => 30.0, 'valueWidth' => 25.0, 'align' => 'C'],
             ['label' => 'Modalidad de contratación', 'value' => $request->procurementMethod, 'labelWidth' => 45.0, 'valueWidth' => $width - 100.0],
         ]);
+        foreach (['Certificado del PAA' => $request->procurementCertificate, 'Certificado de proyecto' => $request->certificates] as $label => $value) {
+            if ($value !== '') {
+                $this->fieldRow([['label' => $label, 'value' => $value, 'labelWidth' => 50.0, 'valueWidth' => $width - 50.0]]);
+            }
+        }
         $this->optionRow('Tipo de presupuesto asignado', 50.0, [
             'Funcionamiento' => $request->budgetType === SolicitudCdpPrintRequest::OPERATING,
             'Inversión' => $request->budgetType === SolicitudCdpPrintRequest::INVESTMENT,

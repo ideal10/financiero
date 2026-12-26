@@ -12,8 +12,10 @@ use DateTimeImmutable;
  *
  * The checks that need no database are made here, with the legacy
  * screen's messages (it made them in the browser): the required fields,
- * the procurement plan entry, the contract or administrative act, at least
- * one line, and the request value equal to the lines' total.
+ * the contract or administrative act, at least one line, and the request
+ * value equal to the lines' total. A contract also needs the certificate of
+ * the procurement plan (its rules, in RequisitosContrato); an
+ * administrative act does not take it.
  */
 final readonly class NuevaSolicitudCdp
 {
@@ -27,13 +29,13 @@ final readonly class NuevaSolicitudCdp
     public const string MISSING_DATA = 'Todos los campos con (*) son obligatorios';
 
     /**
-     * @param  int  $procurementId  `contraplancompras.id`, 0 when the plan does not apply
+     * @param  int  $procurementCertificateId  `inve_certificado_paa.id`, 0 for an administrative act
      * @param  list<LineaSolicitud>  $lines
      */
     public function __construct(
         public string $requestDate,
         public int $areaCode,
-        public int $procurementId,
+        public int $procurementCertificateId,
         public string $budgetType,
         public string $expenseType,
         public string $sector,
@@ -48,7 +50,7 @@ final readonly class NuevaSolicitudCdp
     }
 
     /**
-     * @param  array<string, mixed>  $input  request_date (Y-m-d), area, procurement_id, budget_type,
+     * @param  array<string, mixed>  $input  request_date (Y-m-d), area, procurement_certificate, budget_type,
      *                                       expense_type, sector, document_type, contract_type,
      *                                       act_number, act_date, purpose, requested_value,
      *                                       lines (JSON list, see LineaSolicitud::fromInput()),
@@ -81,8 +83,8 @@ final readonly class NuevaSolicitudCdp
         if ($documentType === self::ADMINISTRATIVE_ACT && ($text('act_number') === '' || $actDate === null)) {
             throw new InvalidSolicitudCdp(self::MISSING_DATA);
         }
-        if (preg_match('/^\d+$/', $text('procurement_id')) !== 1) {
-            throw new InvalidSolicitudCdp('Por favor selecciona un código de plan anual de adquisiciones');
+        if ($documentType === self::CONTRACT && (int) $text('procurement_certificate') <= 0) {
+            throw new InvalidSolicitudCdp('Un contrato necesita el certificado del plan anual de adquisiciones. Solo un acto administrativo no lo exige.');
         }
         if ((int) $text('area') <= 0) {
             throw new InvalidSolicitudCdp('El área solicitante es obligatoria');
@@ -92,7 +94,7 @@ final readonly class NuevaSolicitudCdp
         $request = new self(
             requestDate: $date,
             areaCode: (int) $text('area'),
-            procurementId: (int) $text('procurement_id'),
+            procurementCertificateId: $documentType === self::CONTRACT ? (int) $text('procurement_certificate') : 0,
             budgetType: $budgetType,
             expenseType: SolicitudCdpCatalog::hasExpenseType($budgetType) ? $text('expense_type') : '',
             sector: $text('sector'),
@@ -109,9 +111,6 @@ final readonly class NuevaSolicitudCdp
         if ($requested == 0.0 || abs($requested - $request->total()) > 0.001) {
             throw new InvalidSolicitudCdp('El valor total de la solicitud debe ser igual al valor de los detalles');
         }
-        if ($request->procurementId === 0 && $documentType !== self::ADMINISTRATIVE_ACT && $request->hasCurrentYearLine()) {
-            throw new InvalidSolicitudCdp('Si el plan de compras no es aplicable para esta solicitud, selecciona el acto administrativo correspondiente.');
-        }
 
         return $request;
     }
@@ -121,7 +120,7 @@ final readonly class NuevaSolicitudCdp
      *
      * @throws InvalidSolicitudCdp
      */
-    public static function lines(mixed $input): array
+    private static function lines(mixed $input): array
     {
         $input = is_string($input) ? json_decode($input, true) : $input;
         if (! is_array($input) || $input === []) {
@@ -153,20 +152,6 @@ final readonly class NuevaSolicitudCdp
     public function total(): float
     {
         return round(array_sum(array_map(static fn (LineaSolicitud $line): float => $line->value, $this->lines)), 2);
-    }
-
-    /**
-     * Whether a line spends the current year's budget (expense validity 1).
-     */
-    private function hasCurrentYearLine(): bool
-    {
-        foreach ($this->lines as $line) {
-            if ($line->expenseValidity === '1') {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public static function parseDate(string $date): ?string

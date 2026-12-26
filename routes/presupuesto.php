@@ -142,6 +142,9 @@ Route::post('presupuesto/procesos/solicitud-cdp/tipos-gasto', [SolicitudCdpContr
 Route::post('presupuesto/procesos/solicitud-cdp/cuentas', [SolicitudCdpController::class, 'getCuentas']);
 Route::post('presupuesto/procesos/solicitud-cdp/cpc', [SolicitudCdpController::class, 'getCpc']);
 Route::post('presupuesto/procesos/solicitud-cdp/rubros', [SolicitudCdpController::class, 'getRubros']);
+Route::post('presupuesto/procesos/solicitud-cdp/certificados', [SolicitudCdpController::class, 'getCertificados']);
+Route::post('presupuesto/procesos/solicitud-cdp/certificados-paa', [SolicitudCdpController::class, 'getCertificadosPaa']);
+Route::post('presupuesto/procesos/solicitud-cdp/rubros-certificados', [SolicitudCdpController::class, 'getRubrosCertificados']);
 Route::post('presupuesto/procesos/solicitud-cdp/guardar', [SolicitudCdpController::class, 'guardar']);
 Route::post('presupuesto/procesos/solicitud-cdp/busqueda', [SolicitudCdpController::class, 'getBusqueda']);
 Route::post('presupuesto/procesos/solicitud-cdp/excel', [SolicitudCdpController::class, 'excel']);
