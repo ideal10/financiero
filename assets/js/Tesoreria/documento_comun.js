@@ -67,7 +67,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
                 this.getDatos(this.$refs.intConsecutivo.value);
             } else {
                 protegerSalida(() => this.hayCambios);
-                this.iniciarCrear();
+                this.iniciarCrear?.();
             }
         },
         methods: {

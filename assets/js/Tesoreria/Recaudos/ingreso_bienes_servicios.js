@@ -9,14 +9,14 @@
 import { enMiles, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 import { documentoComun, montar, ymd } from "../documento_comun.js";
+import { ventanaCuentas } from "../cuentas_bancarias.js";
 
 const urlBase = base_url + "/tesoreria/recaudos/bienes-servicios/";
-const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const suma = (lista, campo) => round2(lista.reduce((total, item) => total + Number(item[campo]), 0));
 const hoy = new Date();
 
 montar({
-    mixins: [documentoComun({
+    mixins: [ventanaCuentas, documentoComun({
         urlBase,
         parametro: "recaudo",
         articulo: "el recaudo",
@@ -29,7 +29,6 @@ montar({
     data() {
         return {
             isEditable: false,
-            arrBancos: [],
             objCaja: null,
             arrRetencionesDisponibles: [],
 
@@ -95,10 +94,6 @@ montar({
         },
         hayCaja() {
             return this.objCaja !== null;
-        },
-        cuentasFiltradas() {
-            const texto = sinTildes(this.strBuscarModal.trim());
-            return this.arrBancos.filter((cuenta) => sinTildes([cuenta.name, cuenta.account, cuenta.account_name, cuenta.number].join(" ")).includes(texto));
         },
         arrIngresos() {
             if (this.objLiquidacion !== null) {
@@ -241,7 +236,7 @@ montar({
                 this.alerta(objData.msg);
                 return;
             }
-            this.arrBancos = objData.bancos;
+            this.arrCuentas = objData.bancos;
             this.objCaja = objData.caja;
             this.arrRetencionesDisponibles = [...objData.retenciones].sort((a, b) => a.code.localeCompare(b.code, "es", { numeric: true }));
         },
@@ -377,7 +372,7 @@ montar({
         },
 
         elegirCuenta(cuenta) {
-            this.strModal = "";
+            this.isModalCuentas = false;
             this.objCuenta = cuenta;
         },
 

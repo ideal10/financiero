@@ -4,71 +4,82 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\NotaBancaria;
 
-use DateTimeImmutable;
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
 
 /**
- * The filters of Buscar: the note's number, the concept, dates (both or
- * none, as teso-buscanotasbancarias_new.php) and the state; 25 a page by
- * default, null for all.
+ * Los filtros de Buscar y su página: número exacto, texto (concepto, documento
+ * del banco, cuenta o banco), valor exacto, cuenta bancaria, gasto o ingreso
+ * bancario, estado y fechas.
+ *
+ * El número busca solo esa nota; el texto, en todas las fechas.
  */
 final readonly class NotaBancariaSearch
 {
-    public const int PER_PAGE = 25;
-
+    /**
+     * @param  int|null  $perPage  null trae todas las filas
+     * @param  string  $account  el número de la cuenta en el banco
+     * @param  string  $charge  el código del gasto o ingreso bancario
+     */
     public function __construct(
-        public string $number = '',
         public string $text = '',
-        public string $from = '',
-        public string $to = '',
-        public string $status = '',
+        public string $dateFrom = '',
+        public string $dateTo = '',
         public int $page = 1,
-        public ?int $perPage = self::PER_PAGE,
+        public ?int $perPage = SearchInput::PER_PAGE,
+        public string $status = '',
+        public ?int $number = null,
+        public ?string $value = null,
+        public string $account = '',
+        public string $charge = '',
     ) {
     }
 
     /**
-     * Reads numero, texto, fecha_inicial, fecha_final (Y-m-d), estado (S, N
-     * or R), pagina and por_pagina (0 for all).
-     *
-     * @param  array<array-key, mixed>  $input
+     * @param  array<array-key, mixed>  $input  numero, texto, valor, cuenta, gasto, estado, fecha_inicial, fecha_final, pagina y por_pagina (vacío para todas)
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        $date = function (string $key) use ($text): string {
-            $value = $text($key);
-            $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-
-            return $parsed !== false && $parsed->format('Y-m-d') === $value ? $value : '';
-        };
-        $from = $date('fecha_inicial');
-        $to = $date('fecha_final');
-        if ($from === '' || $to === '') {
-            $from = $to = '';
-        }
-        $perPage = (int) $text('por_pagina');
+        $filters = new SearchInput($input);
 
         return new self(
-            preg_replace('/\D/', '', $text('numero')) ?? '',
-            $text('texto'),
-            $from,
-            $to,
-            in_array($text('estado'), ['S', 'N', 'R'], true) ? $text('estado') : '',
-            max(1, (int) $text('pagina')),
-            $text('por_pagina') === '' ? self::PER_PAGE : ($perPage > 0 ? $perPage : null),
+            text: $filters->text('texto'),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            page: $filters->page(),
+            perPage: $filters->perPage(),
+            status: $filters->choice('estado', NotaBancariaDetail::STATUSES),
+            number: $filters->number('numero'),
+            value: $filters->amount('valor'),
+            account: $filters->text('cuenta'),
+            charge: $filters->text('gasto'),
         );
     }
 
-    /**
-     * The same filters, every row.
-     */
-    public function all(): self
+    public function isDateRangeApplied(): bool
     {
-        return new self($this->number, $this->text, $this->from, $this->to, $this->status, 1, null);
+        return $this->text === '' && $this->number === null;
     }
 
-    public function filtersByDate(): bool
+    /**
+     * Los filtros en palabras, para el encabezado del Excel.
+     */
+    public function label(): string
     {
-        return $this->from !== '';
+        if ($this->number !== null) {
+            return FilterLabel::of(['Nota bancaria' => $this->number]);
+        }
+
+        return FilterLabel::of(
+            [
+                'Buscar' => $this->text,
+                'Cuenta bancaria' => $this->account,
+                'Gasto o ingreso' => $this->charge,
+                'Valor' => FilterLabel::amount($this->value),
+                'Estado' => NotaBancariaDetail::STATUSES[$this->status] ?? '',
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
+        );
     }
 }

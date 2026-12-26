@@ -1,11 +1,10 @@
 /**
- * Tesorería > Recibo de caja: Buscar y Ver, con Anular, la fecha y la nota
- * para revelaciones; Crear es recibo_caja_crear.js. Los datos vienen de
+ * Tesorería > Recibo de caja: Buscar y Ver, con Anular, el contribuyente, el
+ * concepto, la fecha y la nota para revelaciones; Crear es recibo_caja_crear.js. Los datos vienen de
  * app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php (ver
  * docs/es/tesoreria/recibo-caja.md). La búsqueda y lo común de Ver están en
  * documento_comun.js.
  */
-import { formatNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { protegerSalida } from "../../utils/cambios_sin_guardar.js";
 import { documentoComun, montar, VER, ymd } from "../documento_comun.js";
 
@@ -38,6 +37,11 @@ montar({
     mixins: [comun],
     data() {
         return {
+            urlTerceros: urlBase + "terceros",
+            /** Por qué no se pueden cambiar el contribuyente ni el concepto ("" si se puede). */
+            strRechazoDatos: "",
+            objContribuyente: { document: "", name: "" },
+            strConcepto: "",
             strNota: "",
             strFecha: "",
             /** Por qué no se puede cambiar la fecha ("" si se puede) y entre cuáles. */
@@ -46,9 +50,21 @@ montar({
         };
     },
     computed: {
-        /** En Ver se editan la fecha y la nota, cada una con su botón. */
+        /** En Ver se editan los datos, la fecha y la nota, cada parte con su botón o todo con el de la barra. */
         hayCambios() {
-            return this.isNotaCambiada || this.isFechaCambiada;
+            return this.isDatosCambiados || this.isNotaCambiada || this.isFechaCambiada;
+        },
+        isDatosEditables() {
+            return this.objDocumento !== null && this.strRechazoDatos === "";
+        },
+        isContribuyenteCambiado() {
+            return this.isDatosEditables && this.objContribuyente.document !== this.objDocumento.third_party;
+        },
+        isConceptoCambiado() {
+            return this.isDatosEditables && this.strConcepto.trim() !== this.objDocumento.concept.trim();
+        },
+        isDatosCambiados() {
+            return this.isContribuyenteCambiado || this.isConceptoCambiado;
         },
         isFechaCambiada() {
             return this.objDocumento !== null && this.objFecha.refusal === "" && this.strFecha !== this.objDocumento.date;
@@ -99,9 +115,17 @@ montar({
                 this.isAvisoAceptado = false;
             }
         },
-        /** Al anular o cambiar la fecha se vuelve a cargar el recibo: una nota sin guardar se conserva. */
+        /** Al guardar una parte se vuelve a cargar el recibo: lo que falta por guardar de las otras se conserva. */
         objDocumento(documento, anterior) {
-            this.strFecha = documento.date;
+            if (anterior === null || this.strFecha === anterior.date) {
+                this.strFecha = documento.date;
+            }
+            if (anterior === null || this.objContribuyente.document === anterior.third_party) {
+                this.objContribuyente = { document: documento.third_party, name: documento.third_party_name };
+            }
+            if (anterior === null || this.strConcepto.trim() === anterior.concept.trim()) {
+                this.strConcepto = documento.concept;
+            }
             if (anterior === null || this.strNota.trim() === anterior.note.trim()) {
                 this.strNota = documento.note;
             }
@@ -117,47 +141,146 @@ montar({
             return urlIngresos[this.objDocumento.type] + encodeURIComponent(codigo);
         },
 
-        /** Lo común de Ver, y los límites de la fecha. */
+        /** Lo común de Ver, qué se puede cambiar y los límites de la fecha. */
         alCargarDocumento(objData) {
+            this.strRechazoDatos = objData.rechazo_datos;
             this.objFecha = objData.fecha;
         },
 
+        /** El Guardar de la barra: todo lo que esté cambiado, de una vez. */
+        async guardar() {
+            if (!this.hayCambios) {
+                this.alerta("No hay cambios por guardar.", "info");
+                return;
+            }
+            const partes = [];
+            if (this.isDatosCambiados) {
+                partes.push("datos");
+            }
+            if (this.isFechaCambiada) {
+                partes.push("fecha");
+            }
+            if (this.isNotaCambiada) {
+                partes.push("nota");
+            }
+            await this.guardarPartes(partes);
+        },
+
+        async guardarDatos() {
+            await this.guardarPartes(["datos"]);
+        },
+
         async guardarFecha() {
-            const result = await Swal.fire({
-                icon: "question",
-                title: `¿Cambiar la fecha del recibo ${this.objDocumento.number}?`,
-                text: `Pasa del ${this.fechaCorta(this.objDocumento.date)} al ${this.fechaCorta(this.strFecha)}, con su comprobante contable.`,
-                showCancelButton: true,
-                confirmButtonText: "Sí, cambiar",
-                cancelButtonText: "Cancelar",
-            });
-            if (!result.isConfirmed) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("fecha", { recibo: this.objDocumento.number, fecha: this.strFecha, acepta_aviso: this.objAviso && this.isAvisoAceptado ? this.objAviso.number : "" });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.objFecha = objData.fecha;
-                this.alerta(objData.msg);
-                return;
-            }
-            Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
-            await this.getDatos(this.objDocumento.number);
+            await this.guardarPartes(["fecha"]);
         },
 
         async guardarNota() {
-            this.isLoading = true;
-            const nota = this.strNota.trim();
-            const objData = await this.post("nota", { recibo: this.objDocumento.number, nota });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
+            await this.guardarPartes(["nota"]);
+        },
+
+        /** Lo que falta para poder guardar esas partes, o "" si nada. */
+        rechazoPartes(partes) {
+            if (partes.includes("datos") && this.strConcepto.trim() === "") {
+                return "Escriba el concepto del recibo.";
+            }
+            if (partes.includes("fecha")) {
+                if (this.strErrorFecha !== "") {
+                    return this.strErrorFecha;
+                }
+                if (this.objAviso !== null && !this.isAvisoAceptado) {
+                    return "La fecha es anterior a la del último recibo: marque que leyó el aviso y lo acepta.";
+                }
+            }
+            return "";
+        },
+
+        /** Qué se envía de cada parte: de los datos, solo el que cambió. */
+        peticion(parte) {
+            const recibo = this.objDocumento.number;
+            if (parte === "fecha") {
+                return ["fecha", { recibo, fecha: this.strFecha, acepta_aviso: this.objAviso && this.isAvisoAceptado ? this.objAviso.number : "" }];
+            }
+            if (parte === "nota") {
+                return ["nota", { recibo, nota: this.strNota.trim() }];
+            }
+            const datos = { recibo };
+            if (this.isContribuyenteCambiado) {
+                datos.tercero = this.objContribuyente.document;
+            }
+            if (this.isConceptoCambiado) {
+                datos.concepto = this.strConcepto.trim();
+            }
+            return ["cambiar-datos", datos];
+        },
+
+        /** Lo que se pregunta antes de guardar; la nota sola no se pregunta. */
+        textoCambios(partes) {
+            const cambios = [];
+            if (partes.includes("datos") && this.isContribuyenteCambiado) {
+                cambios.push("el contribuyente pasa a " + this.conNombre(this.objContribuyente.document, this.objContribuyente.name));
+            }
+            if (partes.includes("datos") && this.isConceptoCambiado) {
+                cambios.push("cambia el concepto");
+            }
+            if (partes.includes("fecha")) {
+                cambios.push(`la fecha pasa del ${this.fechaCorta(this.objDocumento.date)} al ${this.fechaCorta(this.strFecha)}`);
+            }
+            if (!cambios.length) {
+                return "";
+            }
+            const texto = cambios.join("; ") + ". También cambia el comprobante contable." + (partes.includes("nota") ? " Se guarda además la nota." : "");
+            return texto.charAt(0).toUpperCase() + texto.slice(1);
+        },
+
+        /**
+         * Cada parte tiene su permiso, sus controles y su registro en la auditoría:
+         * se envían una tras otra y, si una se rechaza, se dice cuáles ya quedaron.
+         */
+        async guardarPartes(partes) {
+            const rechazo = this.rechazoPartes(partes);
+            if (rechazo !== "") {
+                this.alerta(rechazo, "warning");
                 return;
             }
-            this.objDocumento.note = nota;
-            this.strNota = nota;
-            Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            const texto = this.textoCambios(partes);
+            if (texto !== "") {
+                const result = await Swal.fire({
+                    icon: "question",
+                    title: `¿Guardar los cambios del recibo ${this.objDocumento.number}?`,
+                    text: texto,
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, guardar",
+                    cancelButtonText: "Cancelar",
+                });
+                if (!result.isConfirmed) {
+                    return;
+                }
+            }
+            const peticiones = partes.map((parte) => [parte, ...this.peticion(parte)]);
+            const nombres = { datos: "los datos", fecha: "la fecha", nota: "la nota" };
+            const guardadas = [];
+            let error = "";
+            let mensaje = "";
+            this.isLoading = true;
+            for (const [parte, ruta, datos] of peticiones) {
+                const objData = await this.post(ruta, datos);
+                if (!objData.status) {
+                    error = objData.msg;
+                    this.objFecha = objData.fecha ?? this.objFecha;
+                    break;
+                }
+                mensaje = objData.msg;
+                guardadas.push(nombres[parte]);
+            }
+            this.isLoading = false;
+            if (guardadas.length) {
+                await this.getDatos(this.objDocumento.number);
+            }
+            if (error !== "") {
+                this.alerta(guardadas.length ? `${error.replace(/\.?$/, ".")} Sí se guardó: ${guardadas.join(" y ")}.` : error);
+                return;
+            }
+            Swal.fire({ icon: "success", title: guardadas.length > 1 ? "Los cambios se guardaron con éxito." : mensaje, showConfirmButton: false, timer: 1500 });
         },
 
         /** Las filas de esta página, con las columnas del reporterecibos.csv legacy. */
@@ -178,45 +301,6 @@ montar({
             enlace.click();
             document.body.removeChild(enlace);
             URL.revokeObjectURL(enlace.href);
-        },
-
-        /** Los campos que lee teso-pdfrecaja01.php, como los enviaba el formulario de Ver legacy. */
-        pdf() {
-            const recibo = this.objDocumento;
-            if (!recibo) {
-                return;
-            }
-            const campos = [
-                ["idcomp", recibo.number],
-                ["fecha", recibo.date],
-                ["estado", recibo.status_label.toUpperCase()],
-                ["tipo", recibo.type === "1" ? (recibo.is_agreement ? "1" : "2") : ""],
-                ["idrecaudo", recibo.settlement],
-                ["modorec", recibo.mode],
-                ["cb", recibo.bank_account_number],
-                ["nbanco", recibo.bank_name],
-                ["concepto", recibo.concept],
-                ["tercero", recibo.third_party],
-                ["ntercero", recibo.third_party_name],
-                ["totalcf", recibo.total != 0 ? formatNumber(recibo.total) : "0"],
-                ["letras", this.strLetras],
-                ["usuario_elaboro", recibo.created_by],
-                ...recibo.lines.flatMap((linea) => [["dcoding[]", linea.code], ["dncoding[]", linea.name], ["dvalores[]", linea.value]]),
-            ];
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = base_url + "/teso-pdfrecaja01.php";
-            campos.forEach(([nombre, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = nombre;
-                input.value = valor ?? "";
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
         },
     },
 });

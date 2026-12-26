@@ -43,7 +43,7 @@ date_default_timezone_set("America/Bogota");
 					parent.despliegamodal2("hidden");
 				}
 			} else if (_table == 'srvcuentasbancarias') {
-				document.getElementById('ventana2').src = 'cuentasBancarias-ventana.php';
+				document.getElementById('ventana2').src = 'tesoreria/cuentas-bancarias/ventana?todas=1&campos[banco]=number&campos[nbanco]=holder_name&campos[cuentaBancaria]=account';
 			}
 		}
 

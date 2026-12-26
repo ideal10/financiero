@@ -11,6 +11,7 @@
 import { round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 import { documentoComun, montar, ymd } from "../documento_comun.js";
+import { ventanaCuentas } from "../cuentas_bancarias.js";
 
 const isReflejar = window.location.href.includes("/contabilidad/herramientas/");
 const origen = window.location.pathname.includes("transferencia/") ? "transferencia" : "ingresos-internos";
@@ -19,7 +20,7 @@ const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, 
 const hoy = new Date();
 
 montar({
-    mixins: [documentoComun({
+    mixins: [ventanaCuentas, documentoComun({
         urlBase,
         parametro: "recaudo",
         articulo: "el recaudo",
@@ -94,10 +95,9 @@ montar({
         nombreCuenta() {
             return this.isEnMedio ? "Medio de pago" : "Cuenta bancaria";
         },
-        cuentasFiltradas() {
+        mediosFiltrados() {
             const texto = sinTildes(this.strBuscarModal.trim());
-            return (this.isEnMedio ? this.objCuentas.medios : this.objCuentas.bancos)
-                .filter((cuenta) => sinTildes([cuenta.name, cuenta.account, cuenta.account_name, cuenta.number].join(" ")).includes(texto));
+            return this.objCuentas.medios.filter((medio) => sinTildes([medio.name, medio.account, medio.account_name, medio.number].join(" ")).includes(texto));
         },
         arrRubros() {
             return this.isVistaPrevia ? this.arrPresupuesto : this.objDocumento.budget;
@@ -208,6 +208,7 @@ montar({
                 return;
             }
             this.objCuentas = objData.cuentas;
+            this.arrCuentas = objData.cuentas.bancos;
         },
 
         textoCuenta(cuenta) {
@@ -289,11 +290,16 @@ montar({
                 this.alerta("Elija primero la liquidación.", "warning");
                 return;
             }
-            this.abrirModal("cuentas");
+            if (this.isEnMedio) {
+                this.abrirModal("medios");
+                return;
+            }
+            this.mostrarCuentas();
         },
 
         elegirCuenta(cuenta) {
             this.strModal = "";
+            this.isModalCuentas = false;
             this.objCuenta = cuenta;
         },
 

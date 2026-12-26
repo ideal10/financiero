@@ -1,11 +1,32 @@
 # Devolución de comisión
 
-Tesorería › Pago › Devolución de Comisión (y Recaudo › Devolución por Comisión,
-que abre la misma pantalla). Registra el dinero que un funcionario devuelve de
+Tesorería › Recaudo › Devolución por Comisión (hasta diciembre de 2026 también en Pagos,
+que abría la misma pantalla). Registra el dinero que un funcionario devuelve de
 una comisión pagada con una obligación: guarda la devolución y su comprobante
 contable (tipo 49). Reemplaza `teso-devolucion-comision-crear.php`,
 `teso-devolucion-comision-buscar.php` y `teso-devolucion-comision-visualizar.php`,
 que se eliminaron.
+
+Lo que sí se gastó se registra en [legalización de comisión](legalizacion-comision.md).
+Solo se devuelve lo que queda sin legalizar: entre las dos no se pasa de lo pagado.
+
+## Varias devoluciones de una misma comisión
+
+Una obligación puede tener varias devoluciones activas (desde el 2026-12-25; antes, una
+sola). Cada una es una entrada distinta al banco, con su fecha y su comprobante 49. Por eso
+no se edita la primera para sumarle otro reintegro: cambiaría un comprobante que ya
+pudo conciliarse o quedar en un periodo cerrado. Para corregir una mal hecha, se anula y se
+hace de nuevo. La legalización sí es una sola y se amplía editándola en su Ver.
+
+| Paso | Legalizado | Devuelto | Queda |
+|---|---|---|---|
+| Obligación de 5.000.000 | 0 | 0 | 5.000.000 |
+| Legalización de 2.000.000 | 2.000.000 | 0 | 3.000.000 |
+| Devolución de 1.000.000 | 2.000.000 | 1.000.000 | 2.000.000 |
+| Se edita la legalización a 3.000.000 | 3.000.000 | 1.000.000 | 1.000.000 |
+| Otra devolución de 1.000.000 | 3.000.000 | 2.000.000 | 0: ya no se ofrece |
+
+La prueba `ComisionLegalizadaYDevueltaTest` recorre este ejemplo.
 
 Ver también [comprobantes](../contabilidad/comprobantes.md) y
 [migrar una pantalla](../migrar-una-pantalla.md).
@@ -23,9 +44,11 @@ El permiso es el de la opción de menú `tesoreria/pagos/devolucion-comision/cre
 el menú, el controlador usa la clave vieja).
 
 - **Crear**: en dos pasos, con el resumen de lo que falta para guardar. Primero
-  la obligación (se busca en una ventana por número, objeto o beneficiario, o se
-  escribe el número) y la fecha; después la cuenta bancaria, el valor (con miles
-  mientras se escribe) y el detalle. Al guardar abre Ver.
+  la obligación de comisión (se busca en una ventana por número, objeto o beneficiario, o se
+  escribe el número) y la fecha; después, en una misma línea, la cuenta bancaria (en la
+  [ventana compartida](recibo-caja.md#la-ventana-de-cuentas-bancarias)) y el valor (con miles
+  mientras se escribe) y el detalle. El resumen dice lo legalizado, lo ya devuelto (con
+  los números de esas devoluciones) y lo que queda. Al guardar abre Ver.
 - **Buscar**: abre con las devoluciones del 1 de enero a hoy, de la más nueva a
   la más vieja, de 25 en 25. El número exacto trae solo esa devolución, sin los
   demás filtros. El número de la obligación y el texto (beneficiario o detalle)
@@ -35,7 +58,7 @@ el menú, el controlador usa la clave vieja).
   lleva todas las que encuentra el filtro, no solo la página. Al volver de Ver
   se repite la última búsqueda.
 - **Ver**: la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar
-  (estado, fecha, obligación y valor); los datos de la devolución y de la obligación, el valor en letras, la
+  (estado, fecha, obligación y valor); los datos de la devolución y de la obligación (con lo legalizado, lo devuelto y lo pendiente a hoy), el valor en letras, la
   discriminación contable, flechas a la anterior y la siguiente, un número que
   se puede digitar y el PDF. **Anular** está en la barra de botones, junto a
   Nuevo y Buscar, y solo sale si la devolución está activa y el usuario puede
@@ -48,14 +71,14 @@ el menú, el controlador usa la clave vieja).
 
 | Regla | Origen |
 |---|---|
-| Se ofrecen las obligaciones (`tesoordenpago`, movimiento 201) no reversadas (`estado` ≠ R) y sin devolución activa; una obligación anulada (N) también se ofrece, y no se exige que sea de comisión | `getAllObligaciones()` legacy |
+| Se ofrecen las obligaciones (`tesoordenpago`, movimiento 201) marcadas como comisión (`tesoordenpago_comision` = S), no reversadas (`estado` ≠ R) y con algo sin legalizar ni devolver; una obligación anulada (N) también se ofrece | `getAllObligaciones()` legacy; la marca de comisión y el saldo son de diciembre de 2026, como en la legalización |
 | El valor de la obligación es `valorpagar − valorretenciones` | legacy |
 | Todos los campos con (*) son obligatorios; un valor 0 cuenta como vacío | JavaScript legacy |
-| El valor de la devolución no puede superar el de la obligación | JavaScript legacy, ahora también en el servidor |
+| El valor de la devolución no puede superar el de la obligación menos sus legalizaciones y devoluciones activas | JavaScript legacy (solo el valor de la obligación); lo legalizado y la revisión en el servidor son nuevos, diciembre de 2026 |
 | El detalle se limpia con `strClean(replaceChar())` (sin tildes, sin comas ni punto y coma) | controlador legacy |
 | Comprobante 49 con el número de la devolución: débito a la cuenta contable del banco, crédito a la `cuenta_deb` de la primera cuenta activa de la obligación (`tesoordenpago_cuenta`, por id), tercero el beneficiario, centro de costo el de la sección presupuestal de esa fila (vacío si no tiene), detalle "Devolucion de comision" | `insertDevolucionContabilidad()` |
 | La obligación debe tener cuenta contable débito; si no, no se guarda | nueva: el comprobante quedaba con la cuenta del crédito vacía |
-| Al guardar se bloquea la obligación y se revisa otra vez que no tenga devolución activa | nueva |
+| Al guardar se bloquea la obligación y se vuelve a sumar lo legalizado y lo devuelto | nueva |
 | Anular deja la devolución en N y anula su comprobante si tiene uno activo | `anulaDevolucion()` |
 | Auditoría: `teso_auditoria` (función "Devolucion Comision", acción Crear/Anular) y `auditoria` cuando la sesión trae módulo, con el detalle de lo guardado o anulado | `insertAuditoria()` |
 | El PDF dice "Hecho por" el usuario de la primera auditoría de la devolución, o el nombre del usuario actual | exportador legacy |
@@ -98,7 +121,11 @@ Se eliminaron las tres páginas `teso-devolucion-comision-*.php` y sus backends
 `tesoreria/controllers/DevolucionComisionExportController.php`,
 `tesoreria/models/DevolucionComisionModel.php` y
 `tesoreria/js/functions_devolucion_comision.js`. Las cinco entradas del menú que
-apuntaban a `teso-devolucion-comision-crear` (dos activas) apuntan a la ruta nueva.
+apuntaban a `teso-devolucion-comision-crear` (dos activas) quedaron en una sola:
+**Tesorería › Recaudo › Devolucion por Comision** (`opciones.legacy.117`). La de
+Pagos (`opciones.legacy.146`) y sus tres copias ocultas las elimina la migración
+`…000119_remove_devolucion_comision_from_pagos`, que pasa sus permisos y favoritos a
+la de Recaudo; nadie pierde lo que podía hacer. La URL sigue bajo `tesoreria/pagos/`.
 `teso_devolucion_comision` la siguen leyendo la legalización de comisión y el
 reporte de comisiones, que no cambian. El menú se
 actualiza con la sincronización de `Variables.php`.
@@ -116,7 +143,7 @@ así que la equivalencia se comprobó con pruebas sobre bases desechables con la
 columnas de producción. Rarezas conservadas, cada una con su prueba:
 
 - Una obligación anulada se ofrece, confirmado el 2026-12-22 (`test_a_reversed_obligation_is_refused_but_an_annulled_one_is_offered`).
-- Una devolución anulada libera la obligación (`test_an_obligation_with_an_active_refund_is_refused_but_one_whose_refund_was_annulled_is_not`).
+- Una devolución anulada deja otra vez su valor por devolver (`test_several_refunds_never_pass_what_was_paid`).
 - Una obligación cuya sección presupuestal no tiene centro de costo deja las
   líneas del comprobante sin él (misma prueba de la obligación anulada).
 - La auditoría nombra la opción con `ucfirst(strtolower())`, que deja las
@@ -124,6 +151,9 @@ columnas de producción. Rarezas conservadas, cada una con su prueba:
 
 ## Diferencias con la pantalla legacy
 
+- Solo ofrece obligaciones marcadas como comisión y admite varias devoluciones de cada una
+  (antes, cualquier obligación y una sola). Las devoluciones ya hechas sobre una
+  que no es de comisión se siguen viendo y anulando.
 - Buscar y Ver piden permiso de lectura y anular pide escritura (las páginas
   legacy no revisaban permisos fuera de Crear).
 - El servidor revisa la obligación, el valor y el banco, y lee él mismo el valor

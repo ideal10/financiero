@@ -27,7 +27,9 @@ use Throwable;
  * the receipt (`tesoreciboscaja`), its voucher (type 5, ContabilizacionPredial,
  * ContabilizacionIndustriaComercio or ContabilizacionOtrosRecaudos), its budget
  * execution (`pptorecibocajappto`), its detail (`tesoreciboscaja_det`) and
- * its note, and marks the settlement as paid.
+ * its note, and marks the settlement as paid. The user may put another
+ * taxpayer on it (ContribuyenteRecibo): the receipt keeps it and the voucher
+ * takes it, the settlement does not change.
  *
  * It writes the same rows as the legacy screen, including what the legacy
  * screen got wrong, so a fix is a deliberate change:
@@ -126,7 +128,7 @@ final class ReciboCajaRecorder
         try {
             $account = $receipt->mode === '' ? '' : $this->destination($receipt)['account'];
             $this->refuseUnsavable($ledger, $settlement, $fee, $receipt->date);
-            $this->post($ledger, $this->context($receipt, $settlement, $account, '0'), $receipt, $settlement, $fee);
+            $this->post($ledger, $this->context($receipt, $this->taxpayer($receipt, $settlement) ?: $settlement->thirdParty, $account, '0'), $receipt, $settlement, $fee);
             $lines = $ledger->voucherLines();
             if ($lines === [] || ! ComprobanteChangeRules::isBalanced($lines)) {
                 $error = $lines === [] ? 'Estos ingresos no tienen cuentas contables para la fecha: revise su concepto en la programación contable.' : ComprobanteChangeRules::UNBALANCED;
@@ -150,6 +152,7 @@ final class ReciboCajaRecorder
         ReciboCajaFecha::assertNotBefore($settlement->number, $settlement->date, $receipt->date);
         $dateNotice = (new ReciboCajaAvisoFecha($this->connection))->answer($receipt->date, $receipt->acceptedNotice);
 
+        $taxpayer = $this->taxpayer($receipt, $settlement);
         $concept = $receipt->concept !== '' ? $receipt->concept : $settlement->concept;
         ['account' => $debitAccount, 'cash_box' => $cashBoxName] = $this->destination($receipt);
         $isBank = $receipt->mode === ReciboCaja::BANK;
@@ -158,10 +161,10 @@ final class ReciboCajaRecorder
 
         $ledger = new ReciboCajaQueries($this->connection);
         $total = $settlement->total();
-        $header = fn (string $number): ContabilizacionContext => $this->context($receipt, $settlement, $debitAccount, $number);
+        $header = fn (string $number): ContabilizacionContext => $this->context($receipt, $taxpayer ?: $settlement->thirdParty, $debitAccount, $number);
         $receiptRow = fn (int|string $voucherId, string $movement): array => [
             $voucherId, $receipt->date, $receipt->fiscalYear, $settlement->number, $receipt->mode, $cashAccount, $bankAccount,
-            ReciboCajaQueries::text($total), $receipt->type->value, $concept, $userNick, $movement,
+            ReciboCajaQueries::text($total), $receipt->type->value, $concept, $userNick, $movement, $taxpayer,
         ];
         $guard = WriteGuard::forUser($this->closedPeriod, $userId);
 
@@ -227,7 +230,7 @@ final class ReciboCajaRecorder
         }
 
         if ($audit !== null) {
-            (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName, $dateNotice));
+            (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName, $dateNotice, $taxpayer === '' ? '' : (new ContribuyenteRecibo($this->connection))->label($taxpayer)));
         }
 
         if ($receipt->type === TipoRecibo::PropertyTax) {
@@ -272,13 +275,28 @@ final class ReciboCajaRecorder
         return ['account' => $cashBox->account, 'cash_box' => $cashBox->name];
     }
 
-    private function context(ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $debitAccount, string $number): ContabilizacionContext
+    /**
+     * El documento del contribuyente que se le puso al recibo, '' si es el de la
+     * liquidación.
+     *
+     * @throws InvalidReciboCaja si no existe o está inactivo
+     */
+    private function taxpayer(ReciboCaja $receipt, LiquidacionReciboCaja $settlement): string
+    {
+        if ($receipt->thirdParty === '' || $receipt->thirdParty === $settlement->thirdParty) {
+            return '';
+        }
+
+        return (new ContribuyenteRecibo($this->connection))->active($receipt->thirdParty);
+    }
+
+    private function context(ReciboCaja $receipt, string $thirdParty, string $debitAccount, string $number): ContabilizacionContext
     {
         return new ContabilizacionContext(
             $number,
             $receipt->date,
             $receipt->fiscalYear,
-            $settlement->thirdParty,
+            $thirdParty,
             $debitAccount,
             $receipt->mode,
             $this->catalog->defaultBudgetSection(),
@@ -384,7 +402,7 @@ final class ReciboCajaRecorder
     }
 
     /**
-     * @param  list<int|string>  $row  id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, tipo, descripcion, usuario, tipo_mov
+     * @param  list<int|string>  $row  id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, tipo, descripcion, usuario, tipo_mov, contribuyente
      * @param  string|null  $number  the receipt's number; the table's AUTO_INCREMENT when null (property tax)
      * @return int the receipt's id
      */
@@ -392,8 +410,8 @@ final class ReciboCajaRecorder
     {
         if ($number !== null) {
             $ledger->insert(
-                "INSERT INTO tesoreciboscaja (id_recibos, id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?)",
+                "INSERT INTO tesoreciboscaja (id_recibos, id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov, contribuyente)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?, ?)",
                 [$number, ...$row],
             );
 
@@ -401,8 +419,8 @@ final class ReciboCajaRecorder
         }
 
         return $ledger->insert(
-            "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?)",
+            "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov, contribuyente)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'S', ?, ?, ?, ?, ?)",
             $row,
         );
     }

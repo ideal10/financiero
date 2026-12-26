@@ -16,7 +16,7 @@ use mysqli;
 final class IngresoCatalog
 {
     /** Las activas, con su banco (`terceros`) y su cuenta contable. */
-    private const string BANK_ACCOUNTS = "SELECT t.razonsocial, n.nombre, b.cuenta, b.ncuentaban
+    private const string BANK_ACCOUNTS = "SELECT t.razonsocial, n.nombre, b.cuenta, b.ncuentaban, b.tercero, b.tipo
            FROM tesobancosctas b JOIN terceros t ON t.cedulanit = b.tercero JOIN cuentasnicsp n ON n.cuenta = b.cuenta
           WHERE b.estado = 'S'";
 
@@ -53,7 +53,7 @@ final class IngresoCatalog
     /**
      * Las cuentas bancarias activas, para escoger en cuál entró el dinero.
      *
-     * @return list<array{key: string, number: string, name: string, account: string, account_name: string}>
+     * @return list<array{key: string, number: string, name: string, account: string, account_name: string, holder: string, holder_name: string, type: string}>
      */
     public function activeBankAccounts(): array
     {
@@ -63,7 +63,7 @@ final class IngresoCatalog
     /**
      * La cuenta bancaria activa con esta cuenta contable, que es su llave.
      *
-     * @return array{key: string, number: string, name: string, account: string, account_name: string}|null
+     * @return array{key: string, number: string, name: string, account: string, account_name: string, holder: string, holder_name: string, type: string}|null
      */
     public function activeBankAccount(string $account): ?array
     {
@@ -284,6 +284,6 @@ final class IngresoCatalog
      */
     private static function bankRow(array $row): array
     {
-        return ['key' => (string) $row['cuenta'], 'number' => (string) $row['ncuentaban'], 'name' => (string) $row['razonsocial'], 'account' => (string) $row['cuenta'], 'account_name' => (string) $row['nombre']];
+        return ['key' => (string) $row['cuenta'], 'number' => (string) $row['ncuentaban'], 'name' => (string) $row['razonsocial'], 'account' => (string) $row['cuenta'], 'account_name' => (string) $row['nombre'], 'holder' => (string) $row['tercero'], 'holder_name' => (string) $row['razonsocial'], 'type' => (string) $row['tipo']];
     }
 }

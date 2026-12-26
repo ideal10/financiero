@@ -235,7 +235,7 @@ titlepag();
 
 
 			if (_table == 'srvcuentasbancarias') {
-				document.getElementById('ventana2').src = 'cuentasBancarias-ventana.php';
+				document.getElementById('ventana2').src = 'tesoreria/cuentas-bancarias/ventana?todas=1&campos[banco]=number&campos[nbanco]=holder_name&campos[cuentaBancaria]=account';
 			}
 		}
 

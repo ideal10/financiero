@@ -25,7 +25,7 @@ final class DocumentSignersTest extends TestCase
     {
         $con = $this->catalog();
         // El personal ya había creado uno: su id no es de nadie más y no se toca.
-        $con->query("INSERT INTO adm_firma VALUES (11, 'Traslados', 4, 1, '2026-01-10'), (15, 'Recibo de caja', 4, 1, '2026-01-10'), (23, 'Consignaciones', 4, 1, '2026-02-01')");
+        $con->query("INSERT INTO adm_firma VALUES (11, 'Traslados', 4, 1, '2026-01-10'), (15, 'Recibo de caja', 4, 1, '2026-01-10'), (22, 'Pago recaudo a terceros', 4, 1, '2026-01-10'), (23, 'Consignaciones', 4, 1, '2026-02-01')");
 
         $this->migrate($con);
         $before = $con->query('SELECT * FROM adm_firma ORDER BY id')->fetch_all();
@@ -35,7 +35,8 @@ final class DocumentSignersTest extends TestCase
         $keys = array_column($con->query('SELECT llave FROM adm_firma WHERE llave IS NOT NULL')->fetch_all(), 0);
         $this->assertEqualsCanonicalizing(array_column(DocumentoFirmado::cases(), 'value'), $keys);
         $signers = new DocumentSigners($this->throwawayConnection());
-        $this->assertSame([11, 15], [$signers->idOf(DocumentoFirmado::TrasladoBancario), $signers->idOf(DocumentoFirmado::ReciboCaja)]);
+        $this->assertSame([11, 15, 22], array_map($signers->idOf(...), [DocumentoFirmado::TrasladoBancario, DocumentoFirmado::ReciboCaja, DocumentoFirmado::PagoTerceros]));
+        $this->assertCount(1, $con->query("SHOW COLUMNS FROM tesopagoterceros_det LIKE 'origen'")->fetch_all());
         $this->assertSame(['Traslados', null], $con->query('SELECT (SELECT nombre FROM adm_firma WHERE id = 11), (SELECT llave FROM adm_firma WHERE id = 23)')->fetch_row());
         $this->assertGreaterThan(23, $signers->idOf(DocumentoFirmado::Consignacion));
     }
@@ -43,11 +44,13 @@ final class DocumentSignersTest extends TestCase
     public function test_an_id_taken_by_another_module_does_not_get_the_key(): void
     {
         $con = $this->catalog();
-        $con->query("INSERT INTO adm_firma VALUES (11, 'Otro', 2, 1, '2026-01-10')");
+        $con->query("INSERT INTO adm_firma VALUES (11, 'Otro', 2, 1, '2026-01-10'), (22, 'Uno del personal', 4, 1, '2026-01-10')");
 
         $this->migrate($con);
 
-        $this->assertNotContains((new DocumentSigners($this->throwawayConnection()))->idOf(DocumentoFirmado::TrasladoBancario), [null, 11]);
+        $signers = new DocumentSigners($this->throwawayConnection());
+        $this->assertNotContains($signers->idOf(DocumentoFirmado::TrasladoBancario), [null, 11]);
+        $this->assertNotContains($signers->idOf(DocumentoFirmado::PagoTerceros), [null, 22]);
     }
 
     #[RunInSeparateProcess]
@@ -73,6 +76,9 @@ final class DocumentSignersTest extends TestCase
     {
         $con = $this->throwawayDatabase();
         $con->query('CREATE TABLE adm_firma (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(200) NOT NULL, modulo_id INT NOT NULL, estado TINYINT NOT NULL DEFAULT 1, fecha DATE NOT NULL)');
+        $con->query('CREATE TABLE tesopagoterceros_det (id_pago FLOAT NOT NULL, tipo VARCHAR(1) NOT NULL, movimiento VARCHAR(4) NOT NULL)');
+        $con->query('CREATE TABLE teso_legalizacion (cod_obligacion INT NOT NULL, valor_obligacion FLOAT NOT NULL, valor_legalizacion FLOAT NOT NULL)');
+        $con->query('CREATE TABLE teso_legalizacion_det (consec_legalizacion INT NOT NULL, tercero INT NOT NULL, concepto VARCHAR(3) NOT NULL, cuenta_contable VARCHAR(11) NOT NULL, valor FLOAT NOT NULL)');
 
         return $con;
     }
@@ -106,7 +112,7 @@ final class DocumentSignersTest extends TestCase
             }
         };
 
-        foreach (['000115_add_llave_adm_firma', '000117_add_firma_egreso_no_presupuestal'] as $migration) {
+        foreach (['000115_add_llave_adm_firma', '000117_add_firma_egreso_no_presupuestal', '000118_add_origen_tesopagoterceros_det', '000120_rewrite_legalizacion_comision', '000122_add_firmas_reversion_liquidacion', '000123_add_firma_nota_bancaria'] as $migration) {
             $source = (string) file_get_contents($root.'/Database/Migraciones/2026_12_25_'.$migration.'.php');
             $source = str_replace('new class($con) extends Migration {', 'new class($con, $schema) { public function __construct(private $con, private $schema) {}', substr($source, 5), $count);
             $this->assertSame(1, $count);

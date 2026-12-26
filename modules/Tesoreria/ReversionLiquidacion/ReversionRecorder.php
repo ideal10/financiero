@@ -21,72 +21,71 @@ use mysqli;
 use Throwable;
 
 /**
- * Reverses a pending liquidation as the legacy Reversion*Model::insertReversion*()
- * did: the liquidation gets estado R with the reversal's date and concept,
- * and a reversal voucher (the liquidation's type plus 2000, same number,
- * dated on the reversal) carries every line of the liquidation's voucher
- * with debit and credit swapped and "reversion " before its detail. In a
- * later year than the liquidation's, the lines that become debits post to
- * the deficit account (`dominios` CUENTA_DEFICIT).
+ * Reversa una liquidación pendiente: queda en R con la fecha y el concepto de
+ * la reversión, y un comprobante (el tipo de la liquidación más 2000, con su
+ * mismo número y la fecha de la reversión) lleva cada línea del comprobante de
+ * la liquidación con débito y crédito cambiados y "reversion " antes del
+ * detalle.
  *
- * Kept on purpose, each with a test: a negative amount becomes 0 on the
- * other side (the legacy `> 0` checks); the voucher concept is the cleaned
- * one while the liquidation keeps the concept as typed.
+ * Si se reversa en un año posterior, los ingresos de la liquidación ya se
+ * cerraron: sus débitos van a la cuenta déficit (`dominios` CUENTA_DEFICIT).
+ * Solo las cuentas de resultado (clases 4 a 7); las de balance, como lo
+ * recaudado para terceros, no se cierran y vuelven a su propia cuenta. El
+ * modelo legacy mandaba todos los débitos a la de déficit y dejaba viva la
+ * cuenta por pagar.
  *
- * Fixed: the server checks that the liquidation is still pending (the legacy
- * screen reversed whatever number it was sent), reads its date from the
- * database instead of the form, refuses a reversal dated before the
- * liquidation, asks for the deficit account in ingresos internos too (it
- * posted the lines with a blank account) and writes the audit entry with its
- * detail in the same transaction (the legacy one went through another
- * connection, without detail).
+ * Se conserva, con su prueba: un valor negativo queda en 0 al cambiar de lado.
+ *
+ * No se reversa una liquidación con un cobro vigente aunque siga en estado S
+ * (hay liquidaciones viejas así), ni una sin asiento contable activo.
  */
 final class ReversionRecorder
 {
     public const string NO_DEFICIT_ACCOUNT = 'Debe parametrizar primeramente la cuenta déficit para reversar otras vigencias';
+
+    /** Primer dígito de las cuentas que se cierran al terminar el año. */
+    private const array RESULT_CLASSES = ['4', '5', '6', '7'];
 
     public function __construct(private readonly mysqli $connection)
     {
     }
 
     /**
-     * @throws InvalidReversion when the liquidation does not exist, is not pending, the date is before it or the deficit account is missing
-     * @throws InvalidComprobanteWrite when the voucher store refuses the reversal voucher (closed period, no lines, unbalanced)
+     * Las líneas que tendría el comprobante de la reversión, con las mismas
+     * reglas con que se guarda y sin guardar nada. `deficit_account` es la
+     * cuenta déficit si alguna línea la usa, o ''.
+     *
+     * @return array{lines: list<ComprobanteLine>, deficit_account: string}
+     *
+     * @throws InvalidReversion si no se puede reversar en esa fecha
+     */
+    public function preview(TipoLiquidacion $type, int $liquidation, string $date): array
+    {
+        $lines = $this->prepare($type, $liquidation, $date)['lines'];
+        $deficitAccount = $this->deficitAccount();
+
+        return [
+            'lines' => $lines,
+            'deficit_account' => $deficitAccount !== '' && in_array($deficitAccount, array_map(static fn (ComprobanteLine $line): string => $line->account, $lines), true) ? $deficitAccount : '',
+        ];
+    }
+
+    /**
+     * @throws InvalidReversion si no existe, no está pendiente, ya se cobró, no tiene comprobante, la fecha es anterior o falta la cuenta déficit
+     * @throws InvalidComprobanteWrite si el comprobante no se puede guardar (periodo cerrado, descuadrado)
      */
     public function record(TipoLiquidacion $type, NuevaReversion $reversal, WriteGuard $guard, AuditContext $audit): void
     {
         $this->connection->begin_transaction();
         try {
-            $liquidation = $this->pendingLiquidation($type, $reversal->liquidation);
-            if ($reversal->date < $liquidation['fecha']) {
-                throw new InvalidReversion('La fecha de reversión no puede ser anterior a la de la liquidación ('.self::shortDate($liquidation['fecha']).').');
-            }
-
-            $isLaterYear = (int) substr($liquidation['fecha'], 0, 4) < (int) substr($reversal->date, 0, 4);
-            $deficitAccount = $isLaterYear ? $this->deficitAccount() : '';
-            if ($isLaterYear && $deficitAccount === '') {
-                throw new InvalidReversion(self::NO_DEFICIT_ACCOUNT);
-            }
-
-            $lines = array_map(
-                fn (ComprobanteLine $line): ComprobanteLine => self::reversed($line, $isLaterYear ? $deficitAccount : null),
-                (new ComprobanteReader($this->connection))->lines(new ComprobanteKey($type->voucherType(), $reversal->liquidation)),
-            );
+            ['liquidation' => $liquidation, 'lines' => $lines] = $this->prepare($type, $reversal->liquidation, $reversal->date);
 
             Query::execute(
                 $this->connection,
                 "UPDATE {$type->table()} SET fecha_reversion = ?, concepto_reversion = ?, estado = 'R' WHERE id_recaudo = ? AND estado = 'S'".($type->hasMovementType() ? " AND tipo_mov = '101'" : ''),
                 [$reversal->date, $reversal->concept, $reversal->liquidation],
             );
-            (new ComprobanteStore($this->connection))->create(
-                $type->reversalVoucherType(),
-                $reversal->liquidation,
-                $reversal->date,
-                $reversal->voucherConcept,
-                $lines,
-                CabeceraTotals::DebitCredit,
-                $guard,
-            );
+            $this->saveVoucher(new ComprobanteKey($type->reversalVoucherType(), $reversal->liquidation), $reversal, $lines, $guard);
             (new AuditLog($this->connection))->record(self::auditEntry($type, $reversal, $liquidation, $lines, $audit));
 
             $this->connection->commit();
@@ -95,6 +94,42 @@ final class ReversionRecorder
 
             throw $e;
         }
+    }
+
+    /**
+     * La liquidación, que dentro de una transacción queda bloqueada, y las
+     * líneas de su reversión.
+     *
+     * @return array{liquidation: array{fecha: string, tercero: string, valortotal: string, concepto: string}, lines: list<ComprobanteLine>}
+     *
+     * @throws InvalidReversion
+     */
+    private function prepare(TipoLiquidacion $type, int $number, string $date): array
+    {
+        $liquidation = $this->pendingLiquidation($type, $number);
+        if ($date < $liquidation['fecha']) {
+            throw new InvalidReversion('La fecha de reversión no puede ser anterior a la de la liquidación ('.self::shortDate($liquidation['fecha']).').');
+        }
+
+        $reader = new ComprobanteReader($this->connection);
+        $key = new ComprobanteKey($type->voucherType(), $number);
+        $voucherLines = $reader->activeHeaderExists($key) ? $reader->lines($key) : [];
+        if ($voucherLines === []) {
+            throw new InvalidReversion("La liquidación {$number} no tiene un asiento contable activo que reversar. Si no se va a recaudar, anúlela desde su pantalla.");
+        }
+
+        $isLaterYear = (int) substr($liquidation['fecha'], 0, 4) < (int) substr($date, 0, 4);
+        $deficitAccount = $isLaterYear ? $this->deficitAccount() : '';
+        $lines = [];
+        foreach ($voucherLines as $line) {
+            $usesDeficit = $isLaterYear && (float) $line->credit > 0 && in_array(substr($line->account, 0, 1), self::RESULT_CLASSES, true);
+            if ($usesDeficit && $deficitAccount === '') {
+                throw new InvalidReversion(self::NO_DEFICIT_ACCOUNT);
+            }
+            $lines[] = self::reversed($line, $usesDeficit ? $deficitAccount : $line->account);
+        }
+
+        return ['liquidation' => $liquidation, 'lines' => $lines];
     }
 
     /**
@@ -117,7 +152,8 @@ final class ReversionRecorder
         if ($row['estado'] !== 'S') {
             throw new InvalidReversion("La liquidación {$number} no está activa sin pagar: no se puede reversar.");
         }
-        if ($type->excludesCollected() && Query::select($this->connection, 'SELECT 1 FROM tesorecaudotransferencia WHERE idcomp = ? LIMIT 1', [$number]) !== []) {
+        $collections = $type->collections();
+        if (Query::select($this->connection, "SELECT 1 FROM {$collections['table']} c WHERE c.{$collections['column']} = ? AND {$collections['condition']} LIMIT 1", [$number]) !== []) {
             throw new InvalidReversion("La liquidación {$number} ya tiene recaudo: no se puede reversar.");
         }
 
@@ -129,6 +165,27 @@ final class ReversionRecorder
         ];
     }
 
+    /**
+     * Si la liquidación ya tuvo una reversión que se anuló, el comprobante
+     * nuevo reemplaza al anulado: con el mismo número, sus líneas quedarían
+     * mezcladas.
+     *
+     * @param  list<ComprobanteLine>  $lines
+     *
+     * @throws InvalidComprobanteWrite
+     */
+    private function saveVoucher(ComprobanteKey $key, NuevaReversion $reversal, array $lines, WriteGuard $guard): void
+    {
+        $store = new ComprobanteStore($this->connection);
+        $reader = $store->reader();
+        if ($reader->headerDates($key) !== [] && ! $reader->activeHeaderExists($key)) {
+            $store->rewrite($key, $reversal->date, $reversal->concept, $lines, CabeceraTotals::DebitCredit, $guard);
+
+            return;
+        }
+        $store->create($key->type, $key->number, $reversal->date, $reversal->concept, $lines, CabeceraTotals::DebitCredit, $guard);
+    }
+
     private function deficitAccount(): string
     {
         $row = Query::select($this->connection, "SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'CUENTA_DEFICIT' LIMIT 1")[0] ?? null;
@@ -138,21 +195,17 @@ final class ReversionRecorder
 
     /**
      * The line with its sides swapped as the legacy loop did (a side only
-     * when it is above 0) and, in a later year, its new debit on the
-     * deficit account.
+     * when it is above 0), on the account given.
      */
-    private static function reversed(ComprobanteLine $line, ?string $deficitAccount): ComprobanteLine
+    private static function reversed(ComprobanteLine $line, string $account): ComprobanteLine
     {
-        $debit = (float) $line->credit > 0 ? (float) $line->credit : 0.0;
-        $credit = (float) $line->debit > 0 ? (float) $line->debit : 0.0;
-
         return ComprobanteLine::of(
-            $deficitAccount !== null && $debit > 0 ? $deficitAccount : $line->account,
+            $account,
             $line->thirdParty,
             $line->costCenter,
             'reversion '.$line->detail,
-            $debit,
-            $credit,
+            max(0.0, (float) $line->credit),
+            max(0.0, (float) $line->debit),
         );
     }
 

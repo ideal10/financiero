@@ -1,14 +1,15 @@
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { cuentasPaginadas, ventanaCuentas } from "../cuentas_bancarias.js";
 
 Vue.component("estado-formulario", EstadoFormulario);
 
 var app = new Vue({
 	el:"#myapp",
+	mixins:[ventanaCuentas],
 	data() {
 		return {
 			isLoading:false,
 			intPageVal: "",
-			isModalCuentasBancarias:false,
 			isModalTercero:false,
 			txtConsecutivo:0,
 
@@ -104,6 +105,10 @@ var app = new Vue({
 		}
 	},
 	computed:{
+		/** La elegida, para resaltarla en la ventana. */
+		objCuenta:function(){
+			return this.arrCuentas.find((cuenta) => cuenta.number == this.objBanco.cuenta_banco) || null;
+		},
 		/**
 		 * Edit: the form differs from what was loaded or last saved. Create: the
 		 * user entered something (today's date and the current year do not count).
@@ -159,6 +164,23 @@ var app = new Vue({
 		}
 	},
 	methods: {
+		abrirCuentas:async function(){
+			if(this.arrCuentas.length == 0){
+				this.isLoading = true;
+				this.arrCuentas = await cuentasPaginadas(base_url+"/Tesoreria/Ica/Retenciones/getSearch");
+				this.isLoading = false;
+			}
+			this.mostrarCuentas();
+		},
+
+		elegirCuenta:function(cuenta){
+			if(!this.tieneNumero(cuenta)){
+				return;
+			}
+			this.objBanco = {...cuenta.banco};
+			this.isModalCuentas = false;
+		},
+
 		/** The values the user can change in the form, to compare with the saved ones. */
 		valoresEditables:function() {
 			return {
@@ -454,17 +476,12 @@ var app = new Vue({
 		},
 
 		selectItem:function ({...data},type=""){
-			if(type=="bancos"){
-                this.objBanco = data;
-                this.isModalCuentasBancarias = false;
-            }else{
-				if(this.selectBusqueda == 1){
-					this.objRetenedor = data;
-				}else{
-					this.objRetenido = data;
-				}
-				this.isModalTercero = false;
+			if(this.selectBusqueda == 1){
+				this.objRetenedor = data;
+			}else{
+				this.objRetenido = data;
 			}
+			this.isModalTercero = false;
 		},
 
 		showTab:function(tab){

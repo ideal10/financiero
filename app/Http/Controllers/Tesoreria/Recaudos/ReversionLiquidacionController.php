@@ -5,27 +5,34 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\ReversionLiquidacion\InvalidReversion;
 use Modules\Tesoreria\ReversionLiquidacion\Liquidacion;
 use Modules\Tesoreria\ReversionLiquidacion\NuevaReversion;
+use Modules\Tesoreria\ReversionLiquidacion\ReversionAnnulment;
+use Modules\Tesoreria\ReversionLiquidacion\ReversionPdf;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionRecorder;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionRepository;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionSearch;
+use Modules\Tesoreria\ReversionLiquidacion\ReversionSpreadsheet;
 use Modules\Tesoreria\ReversionLiquidacion\TipoLiquidacion;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Reversión liquidación ingresos internos, otros tributos and
  * recaudo transferencia: crear, buscar and ver. The three screens are the
  * same but for the liquidation they reverse; each subclass names its
- * TipoLiquidacion. They replace the legacy controllers of the same names and
- * their Reversion*Model, which were deleted. The logic lives in
- * Modules\Tesoreria\ReversionLiquidacion; this controller only reads the
- * request and answers.
+ * TipoLiquidacion. The logic lives in Modules\Tesoreria\ReversionLiquidacion;
+ * this controller only reads the request and answers.
  */
 abstract class ReversionLiquidacionController extends Controller
 {
@@ -67,7 +74,9 @@ abstract class ReversionLiquidacionController extends Controller
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', $this->type()->menuOption()), 'url' => $this->url('crear')],
             'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('buscar')],
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
+        $data['vigencias'] = $this->repository()->fiscalYears($this->type());
         $this->render('buscar', 'Buscar', 3, $data);
     }
 
@@ -83,48 +92,79 @@ abstract class ReversionLiquidacionController extends Controller
             'nuevo' => ['mostrar' => checkPermiso('w', $this->type()->menuOption()), 'url' => $this->url('crear')],
             'buscar' => ['mostrar' => true, 'url' => $this->url('buscar')],
             'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('ver/'.$number)],
-            'atras' => ['mostrar' => true, 'url' => $this->url('buscar')],
+            // Sale cuando la reversión cargada se puede anular.
+            'anular' => ['mostrar' => (bool) checkPermiso('d', $this->type()->menuOption()), 'nombre' => 'Anular reversión', 'evento' => 'v-if="objDocumento && objDocumento.can_annul" @click', 'funcion' => 'anularReversion()'],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => $this->url("buscar?documento={$number}")],
         ];
         $data['consecutivo'] = $number;
         $this->render('ver', 'Ver', 2, $data);
     }
 
     /**
-     * The user's lock date, which Crear checks before saving as the legacy screen did.
-     */
-    public function getDatosIniciales(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'fecha_bloqueo' => (string) getFechaBlock($this->userDocument())]);
-    }
-
-    /**
-     * POST texto, pagina, por_pagina: one page of the liquidations Crear may reverse.
+     * POST buscar: las liquidaciones que se pueden reversar, para la ventana de Crear.
      */
     public function getLiquidaciones(): void
     {
         $this->requirePermission('w', json: true);
 
-        $search = ReversionSearch::fromInput($_POST);
-        $result = $this->repository()->pending($this->type(), $search);
         $this->respond([
             'status' => true,
-            'data' => array_map(fn (Liquidacion $liquidation): array => $liquidation->toArray(), $result['rows']),
-            'total' => $result['total'],
-            'paginas' => $search->pages($result['total']),
+            'data' => array_map(static fn (Liquidacion $liquidation): array => $liquidation->toArray(), $this->repository()->pending($this->type(), $this->input('buscar'))),
         ]);
     }
 
     /**
-     * POST liquidacion: the lines of the liquidation chosen in Crear.
+     * POST liquidacion: la elegida en Crear, con su detalle.
      */
-    public function getLineas(): void
+    public function getLiquidacion(): void
     {
         $this->requirePermission('w', json: true);
-        $input = $this->validate($_POST, ['liquidacion' => 'required|integer|min:1']);
 
-        $this->respond(['status' => true, 'lineas' => $this->repository()->lines($this->type(), (int) $input['liquidacion'])]);
+        $number = (int) $this->input('liquidacion');
+        $repository = $this->repository();
+        $liquidation = $repository->pendingLiquidation($this->type(), $number);
+        if ($liquidation === null) {
+            $this->respond(['status' => false, 'msg' => "La liquidación {$number} no está pendiente: no se puede reversar."]);
+        }
+
+        $this->respond([
+            'status' => true,
+            'liquidacion' => [...$liquidation->toArray(), 'lines' => $repository->lines($this->type(), $number)],
+            'letras' => $this->inWords($liquidation->value),
+        ]);
+    }
+
+    /**
+     * POST liquidacion y fecha: el asiento que quedaría y si el periodo está
+     * abierto, o por qué no se puede reversar. No guarda nada.
+     */
+    public function previsualizar(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $connection = Database::mysqli();
+        try {
+            $draft = NuevaReversion::draft($_POST);
+            $preview = (new ReversionRecorder($connection))->preview($this->type(), $draft->liquidation, $draft->date);
+        } catch (InvalidReversion $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+        $names = new LegacyNames($connection);
+
+        $this->respond([
+            'status' => true,
+            'periodo_abierto' => (new PeriodoCerrado($connection))->isOpenFor($this->userDocument(), $draft->date),
+            'cuenta_deficit' => $preview['deficit_account'],
+            'comprobante' => array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $preview['lines']),
+        ]);
     }
 
     /**
@@ -134,11 +174,9 @@ abstract class ReversionLiquidacionController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $concept = is_scalar($_POST['concepto'] ?? null) ? (string) $_POST['concepto'] : '';
         $connection = Database::mysqli();
         try {
-            // The legacy model cleaned the voucher's concept with replaceChar(strClean()).
-            $reversal = NuevaReversion::fromInput($_POST, replaceChar(strClean($concept)));
+            $reversal = NuevaReversion::fromInput($_POST);
             (new ReversionRecorder($connection))->record(
                 $this->type(),
                 $reversal,
@@ -151,11 +189,36 @@ abstract class ReversionLiquidacionController extends Controller
             $this->respond(['status' => false, 'msg' => 'No se guardó la reversión: '.$e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => 'Reversión realizada con éxito', 'consecutivo' => $reversal->liquidation]);
+        $this->respond(['status' => true, 'msg' => "Se reversó la liquidación {$reversal->liquidation}.", 'consecutivo' => $reversal->liquidation]);
     }
 
     /**
-     * POST texto, fecha_inicial, fecha_final, pagina, por_pagina: one page of the reversed liquidations.
+     * POST liquidacion: anula su reversión y la deja otra vez pendiente.
+     */
+    public function anular(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        $connection = Database::mysqli();
+        $number = (int) $this->input('liquidacion');
+        try {
+            (new ReversionAnnulment($connection))->annul(
+                $this->type(),
+                $number,
+                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
+                $this->audit(),
+            );
+        } catch (InvalidReversion $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => 'No se anuló la reversión: '.$e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => "Se anuló la reversión: la liquidación {$number} quedó pendiente de recaudo."]);
+    }
+
+    /**
+     * POST los filtros (ver ReversionSearch::fromInput()): una página de las reversadas.
      */
     public function getBusqueda(): void
     {
@@ -167,27 +230,99 @@ abstract class ReversionLiquidacionController extends Controller
             'status' => true,
             'data' => $result['rows'],
             'total' => $result['total'],
+            'valor' => $result['amount'],
+            'estados' => ['R' => ['count' => $result['total'], 'amount' => $result['amount']]],
             'paginas' => $search->pages($result['total']),
         ]);
     }
 
     /**
-     * POST liquidacion: the reversal as Ver shows it and its neighbors.
+     * POST los filtros de la última búsqueda: todas sus páginas en un Excel.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $search = ReversionSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $spreadsheet = (new ReversionSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $this->type(),
+            $search,
+            $this->repository()->search($this->type(), $search)['rows'],
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.ReversionSpreadsheet::fileName($this->type()).'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * POST liquidacion: la reversión como la muestra Ver, con sus vecinas.
      */
     public function getDatos(): void
     {
         $this->requirePermission('r', json: true);
-        $input = $this->validate($_POST, ['liquidacion' => 'required|integer|min:0']);
 
-        $number = (int) $input['liquidacion'];
+        $number = (int) $this->input('liquidacion');
         $repository = $this->repository();
         $reversal = $repository->find($this->type(), $number);
-        $neighbors = $repository->neighbors($this->type(), $number);
         if ($reversal === null) {
-            $this->respond(['status' => false, 'msg' => "La liquidación {$number} no existe o no está reversada.", 'vecinos' => $neighbors]);
+            $this->respond(['status' => false, 'msg' => "La liquidación {$number} no existe o no está reversada."]);
         }
 
-        $this->respond(['status' => true, 'reversion' => $reversal->toArray(), 'vecinos' => $neighbors]);
+        $this->respond([
+            'status' => true,
+            'documento' => [
+                ...$reversal->toArray(),
+                'can_annul' => checkPermiso('d', $this->type()->menuOption())
+                    && (new PeriodoCerrado(Database::mysqli()))->isOpenFor($this->userDocument(), $reversal->date !== '' ? $reversal->date : $reversal->liquidation->date),
+            ],
+            'letras' => $this->inWords($reversal->liquidation->value),
+            'vecinos' => $repository->neighbors($this->type(), $number),
+        ]);
+    }
+
+    /**
+     * POST liquidacion.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $reversal = $this->repository()->find($this->type(), (int) $this->input('liquidacion'));
+        if ($reversal === null) {
+            http_response_code(404);
+            die();
+        }
+
+        date_default_timezone_set('America/Bogota');
+        $number = $reversal->liquidation->number;
+        $pdf = new ReversionPdf(
+            Issuer::current(Database::mysqli()),
+            $this->type(),
+            $reversal,
+            $this->inWords($reversal->liquidation->value),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            (new DocumentSigners(Database::connection()))->of($this->type()->signedDocument(), $number, $reversal->date),
+        );
+        $pdf->render()->Output("reversion_liquidacion_{$number}.pdf", 'I');
+        die();
+    }
+
+    private function inWords(float $amount): string
+    {
+        return convertir($amount).' PESOS M/CTE';
+    }
+
+    private function input(string $key): string
+    {
+        return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
     /**
@@ -199,8 +334,10 @@ abstract class ReversionLiquidacionController extends Controller
         $data['nombre_tipo_pagina'] = $pageName;
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
+        $data['cargando'] = true;
         $data['js'] = self::SCRIPT;
         $data['url_base'] = $this->url('');
+        $data['url_liquidacion'] = URL.'/'.$this->type()->liquidationUrl();
         $data['liquidacion'] = $this->type()->label();
         $data['tipo_comprobante'] = $this->type()->reversalVoucherType();
         $this->view->getView($this, 'Tesoreria/Recaudos/ReversionLiquidacion/'.$view, $data, true);

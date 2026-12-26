@@ -4,54 +4,81 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReversionLiquidacion;
 
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
+
 /**
- * The filters of Buscar and of Crear's list of pending liquidations: a text
- * (the liquidation's number, the start of the third party's document or a
- * piece of the concept), the date range (used only when both dates are
- * given) and the page.
+ * Los filtros de Buscar y su página: número exacto de la liquidación
+ * reversada, texto (tercero, concepto de la liquidación o de la reversión),
+ * valor exacto, año de la liquidación y fechas de la reversión (cada una por
+ * su lado).
+ *
+ * El número exacto busca solo esa liquidación: los demás filtros no se aplican.
  */
 final readonly class ReversionSearch
 {
-    /** The page sizes the screens offer; null lists every row. */
-    public const array PAGE_SIZES = [25, 50, 100, 250, 500, 1000];
-
-    public const int DEFAULT_PAGE_SIZE = 25;
-
     public function __construct(
         public string $text = '',
         public string $dateFrom = '',
         public string $dateTo = '',
         public int $page = 1,
-        public ?int $perPage = self::DEFAULT_PAGE_SIZE,
+        public ?int $perPage = SearchInput::PER_PAGE,
+        public ?int $number = null,
+        public ?string $value = null,
+        public ?int $fiscalYear = null,
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input  texto, fecha_inicial, fecha_final, pagina, por_pagina ('' for all)
+     * @param  array<array-key, mixed>  $input  numero, texto, valor, vigencia, fecha_inicial, fecha_final, pagina y por_pagina (vacío para todas)
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        $date = fn (string $key): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $text($key)) === 1 ? $text($key) : '';
-        $perPage = $text('por_pagina');
+        $filters = new SearchInput($input);
 
         return new self(
-            $text('texto'),
-            $date('fecha_inicial'),
-            $date('fecha_final'),
-            max(1, (int) $text('pagina')),
-            $perPage === '' ? null : (in_array((int) $perPage, self::PAGE_SIZES, true) ? (int) $perPage : self::DEFAULT_PAGE_SIZE),
+            text: $filters->text('texto'),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            page: $filters->page(),
+            perPage: $filters->perPage(),
+            number: $filters->number('numero'),
+            value: $filters->amount('valor'),
+            fiscalYear: $filters->number('vigencia'),
         );
     }
 
-    public function filtersByDate(): bool
+    /**
+     * Las fechas no se aplican al buscar por texto o por número: así se encuentra de cualquier año.
+     */
+    public function isDateRangeApplied(): bool
     {
-        return $this->dateFrom !== '' && $this->dateTo !== '';
+        return $this->text === '' && $this->number === null;
     }
 
-    /** How many pages $total rows fill, at least one. */
+    /** Las páginas que llenan $total filas, al menos una. */
     public function pages(int $total): int
     {
         return $this->perPage === null ? 1 : max(1, (int) ceil($total / $this->perPage));
+    }
+
+    /**
+     * Los filtros en palabras, para el encabezado del Excel.
+     */
+    public function label(): string
+    {
+        if ($this->number !== null) {
+            return FilterLabel::of(['Liquidación' => $this->number]);
+        }
+
+        return FilterLabel::of(
+            [
+                'Buscar' => $this->text,
+                'Valor' => FilterLabel::amount($this->value),
+                'Vigencia de la liquidación' => $this->fiscalYear,
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
+        );
     }
 }

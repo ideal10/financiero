@@ -21,48 +21,56 @@ Ver también [comprobantes](../contabilidad/comprobantes.md) y
 |---|---|---|
 | Crear | `tesoreria/pagos/notas-bancarias/crear` | `w` |
 | Buscar | `tesoreria/pagos/notas-bancarias/buscar` | `r` |
-| Ver | `tesoreria/pagos/notas-bancarias/ver/{numero}` | `r` (editar y anular: `w`) |
+| Ver | `tesoreria/pagos/notas-bancarias/ver/{numero}` | `r` (editar: `u`; anular: `d`) |
 
 El permiso es el de la opción de menú `tesoreria/pagos/notas-bancarias/crear`
 (antes `teso-notasbancarias_new`; mientras una base no haya sincronizado el
 menú, el controlador usa la clave vieja).
 
-- **Crear**: fecha, tipo de movimiento (el primero por defecto) y concepto. Cada
-  nota se agrega con centro de costo, documento del banco, cuenta bancaria (se
-  escribe el número o, con doble clic, se elige de la lista), gasto bancario y
-  valor. Los gastos sin cuenta contable para el centro de costo y la fecha
-  aparecen deshabilitados. Al guardar abre Ver.
-- **Buscar**: al abrir lista las notas del año (del 1 de enero a hoy), de la más
-  nueva a la más vieja, de 25 en 25. Filtra por número, concepto, fechas y
-  estado. Doble clic en una fila abre Ver. Excel con todas las notas del filtro.
-- **Ver**: datos, estado, la anulación si la tiene, el detalle, el comprobante,
-  flechas a la anterior y a la siguiente y PDF. Si la nota está activa, la fecha
-  no está bloqueada y el usuario tiene permiso de escritura, Ver también la
-  edita (fecha, concepto y notas; el tipo de movimiento no cambia) con Guardar
-  y Anular en la barra de herramientas. Ya no hay pantalla Editar aparte.
+- **Crear**, en dos pasos: fecha y concepto; y cada movimiento del banco con su
+  cuenta (de la ventana de cuentas bancarias), documento, centro de costo, gasto
+  o ingreso y valor. Un movimiento agregado se puede cambiar o quitar. La cuenta,
+  el documento y el centro de costo se conservan para el siguiente. Mientras se
+  escribe, el servidor muestra lo cobrado, lo abonado, los rubros que afecta (con
+  el código completo de la ejecución) y el comprobante que quedará.
+- **Avisos que no impiden guardar**: ya hay una nota activa de la misma fecha con
+  un movimiento igual (cuenta, documento, gasto o ingreso, y valor), o un ingreso
+  no tiene rubro o fuente y no afecta el presupuesto. Salen también al confirmar.
+- **Buscar**: la búsqueda compartida, con filtros por cuenta bancaria y por gasto
+  o ingreso. El texto busca en el concepto, el documento, la cuenta y el banco.
+- **Ver**: si la nota está activa, su fecha abierta y su comprobante fuera de una
+  conciliación bancaria cerrada, es el mismo formulario; si no, la ficha de solo
+  consulta con el motivo. Anular pide una razón de más de 10 caracteres.
+- **PDF**: lo cobrado y lo abonado, los movimientos, los rubros, el comprobante y
+  las firmas. Si no está activa, la razón y la marca de agua.
 
 ## Reglas
 
-| Regla | Origen |
+| Regla | Dónde |
 |---|---|
-| Tipos de movimiento: `tipo_movdocumentos` código 01 del módulo 3; el valor es el id seguido del código ("101") | `buscaTM` |
-| Centros de costo activos de la entidad | `buscaCC` |
-| El concepto contable de un gasto es el de su vigencia más reciente en `tesogastosbancarios_det` (GB, módulo 4, activo), no el del año de la nota | `buscaGB` |
-| La cuenta es la del concepto (`conceptoscontables_det` GB, módulo 4, tipo N) para el centro de costo con la fecha inicial más reciente hasta la fecha de la nota; si hay varias, la primera por `credito` | `buscaGB` |
-| Una cuenta bancaria escrita se busca por número aunque esté inactiva; la lista solo muestra activas | `vCuenta`, `buscaCU` |
-| Número: el mayor `id_comp` más uno, tomado con bloqueo al guardar | `buscaNC` |
-| `vigencia` = año de la fecha; `user` = quien la crea; cada línea guarda el banco como tercero y el tipo de movimiento de la cabecera | `guardar` |
-| `pptonotasbanppto`: por cada línea cuyo gasto tiene, en su fila más reciente (cualquier vigencia, módulo o estado), rubro y fuente: el valor, la vigencia de la nota, el código del gasto en `condigo`, sección 16, CSF, vigencia del gasto 1 y la cuenta clasificadora | `guardar` |
-| Comprobante 9: por línea, primero la cuenta contable del banco y luego la del concepto, ambas con el banco como tercero, el centro de costo de la línea y el detalle "Nota bancaria G - 01". Tipo G (gasto): débito al concepto, crédito al banco; otro tipo (ingreso): débito al banco, crédito al concepto | `guardar` (`NotaBancariaAsiento`) |
-| Anular: estado N, comprobante anulado y la razón en `tesonotasbancarias_anu` (más de 10 caracteres); las líneas y el presupuesto quedan, porque los informes de presupuesto excluyen las notas por el estado de la cabecera | `anulaN` |
-| Buscar lista todas las notas de cualquier estado con la suma de todas sus líneas; un número repetido en la cabecera (datos de 2022) sale una vez por fila y Ver muestra la última | `vNotas`, `inicioEditar` |
+| El concepto contable y el rubro de un gasto o ingreso son los de la vigencia más reciente de `tesogastosbancarios_det` (GB, módulo 4, activo) que no pase del año de la nota; si todas son posteriores, la más reciente | `NotaBancariaCatalog` |
+| La cuenta es la del concepto (`conceptoscontables_det` GB, módulo 4, tipo N) para el centro de costo, con la fecha inicial más reciente hasta la fecha de la nota; si hay varias, la primera por `credito` | `NotaBancariaCatalog` |
+| La cuenta bancaria, el centro de costo y el gasto deben estar activos, salvo los que ya tenía la nota que se edita | `NotaBancariaRecorder` |
+| Número: el mayor `id_comp` más uno, tomado con bloqueo al guardar | `NotaBancariaRecorder::create()` |
+| `vigencia` = año de la fecha; cada línea guarda el banco como tercero | `NotaBancariaRecorder` |
+| `pptonotasbanppto`: una fila por cada línea con rubro y fuente, con sección 16, CSF y vigencia del gasto 1 | `LineaNotaBancaria` |
+| Comprobante 9: por línea, primero la cuenta del banco y luego la del concepto, con el banco como tercero y el detalle "Nota bancaria G - 01". Tipo G (gasto): débito al concepto, crédito al banco; los demás (ingresos), al revés | `NotaBancariaAsiento` |
+| Editar revisa el periodo de la fecha guardada y el de la nueva | `NotaBancariaRecorder::update()` |
+| Anular: estado N, comprobante anulado y la razón en `tesonotasbancarias_anu`; las líneas y el presupuesto quedan, porque los informes excluyen las notas anuladas por su cabecera | `NotaBancariaRecorder::annul()` |
+
+**Firmas del PDF**: las de "Firmas pdf" (llave `tesoreria.nota-bancaria`, que
+registra la migración `…000123_add_firma_nota_bancaria`), según la fecha de la
+nota. Mientras no haya nadie registrado para esa fecha se usan las que la entidad
+tenía en `pptofirmas` (documento 20); sin ninguna, queda el espacio para firmar.
+
+**Auditoría** (función "Nota bancaria"): al crear, los datos, los movimientos, el
+presupuesto y el comprobante; al editar, solo lo que cambió, antes → después; al
+anular, el cambio de estado y la razón. Si se guardó pese al aviso de repetida,
+dice a cuál nota se parecía.
 
 ## Dónde vive el código
 
-- Dominio: `modules/Tesoreria/NotaBancaria/` (`NotaBancariaCatalog`,
-  `NuevaNotaBancaria`, `NotaBancariaAsiento`, `NotaBancariaRecorder`,
-  `NotaBancariaRepository`, `NotaBancariaSearch`, `NotaBancariaPdf`,
-  `NotaBancariaSpreadsheet`).
+- Dominio: `modules/Tesoreria/NotaBancaria/`.
 - Controlador: `app/Http/Controllers/Tesoreria/Pagos/NotasBancariasController.php`.
 - Rutas: `routes/tesoreria.php`.
 - Vistas: `Vistas/Tesoreria/Pagos/NotasBancarias/`.
@@ -75,15 +83,15 @@ Todos bajo `tesoreria/pagos/notas-bancarias/`, por POST:
 
 | Ruta | Entrada | Salida |
 |---|---|---|
-| `datos-iniciales` | — | fecha, tipos de movimiento, centros de costo, cuentas bancarias |
-| `gastos` | `fecha`, `centro_costo` | gastos bancarios con su cuenta |
-| `cuenta` | `cuenta_bancaria` | la cuenta bancaria |
-| `guardar` | `fecha`, `concepto`, `tipo_mov`, `lineas` (JSON de `centro_costo`, `documento`, `cuenta_bancaria`, `gasto`, `valor`) | `consecutivo` |
-| `actualizar` | `nota`, `fecha`, `concepto`, `lineas` | `consecutivo` |
-| `busqueda` | `numero`, `texto`, `fecha_inicial`, `fecha_final`, `estado`, `pagina`, `por_pagina` | filas, total, páginas |
+| `datos-iniciales` | — | centros de costo y cuentas bancarias |
+| `gastos` | `fecha`, `centro_costo` | gastos e ingresos bancarios con su cuenta |
+| `previsualizar` | `fecha`, `concepto`, `lineas` y, al editar, `nota` | total en letras, periodo, comprobante, presupuesto, avisos y error |
+| `guardar` | `fecha`, `concepto`, `lineas` (JSON de `centro_costo`, `documento`, `cuenta_bancaria`, `cuenta`, `gasto`, `valor`) | `consecutivo` |
+| `actualizar` | `nota`, `fecha`, `concepto`, `lineas` | mensaje |
 | `anular` | `nota`, `razon` | mensaje |
-| `excel` | filtros de la última búsqueda | `notas_bancarias.xlsx` |
-| `datos` | `nota` | la nota, sus vecinas, si se puede cambiar y, si se puede, los centros de costo y las cuentas bancarias |
+| `busqueda` | `numero`, `texto`, `valor`, `cuenta`, `gasto`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | filas, total, totales por estado, páginas |
+| `excel` | los filtros de la última búsqueda | `notas_bancarias.xlsx` |
+| `datos` | `nota` | la nota, el total en letras y sus vecinas |
 | `pdf` | `nota` | el PDF |
 
 ## Enlaces viejos
@@ -96,57 +104,39 @@ ingresos de presupuesto (`ccp-auxiliarIngresos.php`,
 ahora abren `ver/{numero}`. Las pantallas viejas sin `_new`
 (`teso-notasbancarias.php`, `teso-buscarnotasbancarias.php`, …) y los PDF viejos
 sin enlaces (`teso-notasbancariaspdf.php`, `teso-pdfnotasbancarias.php`) no se
-tocaron. No hace falta migración: las tablas no cambian.
+tocaron. Las tablas no cambian.
 
-## Equivalencia y rarezas conservadas
+## Equivalencia y diferencias
 
-Se recalculó con `NotaBancariaAsiento` el comprobante de cada nota activa desde
-2025 (desde las líneas guardadas y la configuración actual) y se comparó con el
-guardado (cuenta, tercero, centro de costo, detalle y valor): `cubarral_alcal`
-1.164 de 1.164 iguales, `aguas_castillo` 75 de 75, `financiero` 8 de 8.
-`pptonotasbanppto` sale igual salvo 9 notas de enero de 2025 en
-`cubarral_alcal`, del gasto 06, cuya fuente cambió cuando se agregó su fila de
-2026 (la pantalla legacy también tomaría hoy la fuente nueva). Rarezas
-conservadas, cada una con su prueba (`NotaBancariaCatalogTest`,
-`NotaBancariaRecorderTest`, `NotaBancariaRepositoryTest`):
+Con `NotaBancariaRecorder::preview()` se recalculó cada nota activa desde 2025 de
+la base `financiero` y se comparó con lo guardado: 1.215 de 1.215 con el mismo
+comprobante y el mismo presupuesto. Con la regla anterior (la configuración más
+reciente, sin mirar el año) no coincidían 9 de enero de 2025, cuya fuente cambió
+al agregar la fila de 2026.
 
-- El concepto y el rubro del gasto salen de su vigencia más reciente.
-- Entre dos cuentas de la misma fecha inicial gana la primera por `credito`.
-- Una cuenta bancaria inactiva escrita por número se acepta.
-- Anular no borra las líneas ni el presupuesto.
-- Buscar muestra cada fila de un número repetido.
+Se conserva, con su prueba: entre dos cuentas de la misma fecha inicial gana la
+primera por `credito`, y anular no borra las líneas ni el presupuesto.
 
-## Diferencias con la pantalla legacy
+Cambió a propósito al rediseñarla (diciembre de 2026):
 
-Errores corregidos a propósito, cada uno con su prueba:
+- El concepto contable y el rubro son los del año de la nota.
+- Ya no se escoge el tipo de movimiento: queda siempre 101 (el que salía
+  marcado). Ningún informe lo usa, y la lista ofrecía "Reversar documento", que
+  guardaba una nota corriente. Al editar se conserva el que tenía.
+- Editar y anular piden sus propios permisos (antes bastaba el de crear).
+- No se aceptan cuentas, gastos ni centros de costo inactivos (antes sí, si se
+  mandaba el código), y la cuenta se identifica también por su contable, por si
+  dos bancos usan el mismo número.
+- Editar revisa el periodo de la fecha guardada aunque falte el comprobante; la
+  nota se bloquea mientras se edita o anula, así que dos personas no la cambian a
+  la vez; y una conciliada en firme ya no ofrece Guardar ni Anular.
+- Un número repetido en la cabecera (datos de 2019 a 2022) sale una sola vez en
+  Buscar, con la fila que muestra Ver. Antes sumaba dos o más veces.
+- El Excel trae documento, cuenta y gasto o ingreso.
 
-- El número se toma al guardar, con bloqueo (antes, al abrir la página: dos
-  usuarios guardando a la vez reemplazaban la nota y el comprobante del otro).
-- El servidor lee las cuentas del banco, el tercero y la cuenta del gasto (antes
-  confiaba en lo que mandaba el navegador, unido con comas: una coma en el
-  documento o en el nombre del banco corría los campos) y rechaza valores en
-  cero, negativos o no numéricos, gastos sin cuenta y cuentas que no existen.
-- Editar una nota anulada ya no la vuelve a activar (ahora solo se editan las
-  activas) y no cambia el usuario que la creó ni el tipo de movimiento.
-- Anular revisa el periodo bloqueado aunque la nota no tenga comprobante, no
-  anula dos veces ni registra la anulación de notas que no existen, y usa la
-  fecha de Bogotá.
-- El mensaje de éxito sale cuando el servidor responde (antes, al editar, salía
-  antes de la respuesta aunque fallara); el concepto con comillas se guarda
-  completo.
-- Las pantallas de buscar y ver y el backend piden permiso (antes solo
-  Crear lo revisaba).
-- Al cambiar la fecha se recargan las cuentas de los gastos (antes quedaban las
-  de la fecha con que se abrió la página).
-- Nuevo: auditoría (`auditoria`, función "Nota bancaria": crear, editar y
-  anular), filtros por concepto y estado, paginación, Excel con todas las notas
-  del filtro (el legacy no tenía botón y marcaba las reversadas como
-  "Anulado"), y el PDF con el total, el comprobante y la marca de agua de las
-  anuladas.
-- Nuevo: aviso de cambios sin guardar. Una etiqueta sobre el título dice "En
-  creación" (Crear) o "En edición" (Ver de una nota editable) y se vuelve ámbar ("cambios sin
-  guardar") cuando se escribe el concepto, se llena o agrega una nota, o cuando
-  la fecha, el concepto o las notas difieren de lo guardado. El navegador pide
-  confirmar antes de salir de la página. El legacy no avisaba.
+De la primera migración siguen: el número se toma al guardar, el servidor lee las
+cuentas y el tercero (no confía en el navegador), solo se editan las activas y no
+cambia quien la creó.
 
-Las pantallas no se probaron en el navegador.
+Se probó en el navegador con datos reales y las respuestas del servidor
+simuladas. Falta guardar, editar y anular una nota en la aplicación.

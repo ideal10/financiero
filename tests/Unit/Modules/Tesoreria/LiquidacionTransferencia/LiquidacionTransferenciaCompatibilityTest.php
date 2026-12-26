@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\LiquidacionTransferencia;
 
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Tesoreria\IngresosInternos\Liquidacion;
 use Modules\Tesoreria\IngresosInternos\LiquidacionSearch;
+use Modules\Tesoreria\ReversionLiquidacion\InvalidReversion;
 use Modules\Tesoreria\ReversionLiquidacion\NuevaReversion;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionRecorder;
 use Modules\Tesoreria\ReversionLiquidacion\ReversionRepository;
-use Modules\Tesoreria\ReversionLiquidacion\ReversionSearch;
 use Modules\Tesoreria\ReversionLiquidacion\TipoLiquidacion;
 use PHPUnit\Framework\TestCase;
 
@@ -54,12 +53,12 @@ final class LiquidacionTransferenciaCompatibilityTest extends TestCase
         $con = $this->liquidationDatabase();
         $number = $this->recorder($con)->create($this->newSettlement(), $this->guard($con), $this->audit());
 
-        $pending = (new ReversionRepository($this->throwawayConnection()))->pending(TipoLiquidacion::RecaudoTransferencia, new ReversionSearch('APORTES DE ABRIL'));
-        $this->assertSame([$number], array_column(array_map(static fn ($liquidation): array => $liquidation->toArray(), $pending['rows']), 'number'));
+        $pending = (new ReversionRepository($this->throwawayConnection()))->pending(TipoLiquidacion::RecaudoTransferencia, 'APORTES DE ABRIL');
+        $this->assertSame([$number], array_column(array_map(static fn ($liquidation): array => $liquidation->toArray(), $pending), 'number'));
 
         (new ReversionRecorder($con))->record(
             TipoLiquidacion::RecaudoTransferencia,
-            new NuevaReversion($number, '2026-03-12', 'POR CAMBIO DE TERCERO', 'POR CAMBIO DE TERCERO'),
+            new NuevaReversion($number, '2026-03-12', 'POR CAMBIO DE TERCERO'),
             $this->guard($con),
             $this->audit(),
         );
@@ -80,13 +79,13 @@ final class LiquidacionTransferenciaCompatibilityTest extends TestCase
         try {
             (new ReversionRecorder($con))->record(
                 TipoLiquidacion::RecaudoTransferencia,
-                new NuevaReversion($number, '2026-03-12', 'POR CAMBIO DE TERCERO', 'POR CAMBIO DE TERCERO'),
+                new NuevaReversion($number, '2026-03-12', 'POR CAMBIO DE TERCERO'),
                 $this->guard($con),
                 $this->audit(),
             );
             $this->fail('Reversed a settlement without a voucher.');
-        } catch (InvalidComprobanteWrite) {
-            // The store refuses a reversal voucher without lines: the settlement stays pending.
+        } catch (InvalidReversion) {
+            // There are no entries to reverse: the settlement stays pending.
         }
 
         $this->assertSame([['S']], $this->rows($con, "SELECT estado FROM tesorecaudotransferencialiquidar WHERE id_recaudo = {$number} AND tipo_mov = '101'"));

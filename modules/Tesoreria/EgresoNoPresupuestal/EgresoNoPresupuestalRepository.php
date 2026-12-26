@@ -16,7 +16,8 @@ use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
 
 /**
  * Lee los egresos no presupuestales (`tesopagotercerosvigant`) con lo que pagan
- * (`…_det`) y sus retenciones (`…_retenciones`).
+ * (`…_det`), sus retenciones (`…_retenciones`) y los rubros de ingresos que estas
+ * afectaron (`pptoretencionotrosegresos`).
  */
 final class EgresoNoPresupuestalRepository
 {
@@ -180,6 +181,7 @@ final class EgresoNoPresupuestalRepository
             $this->lines($number, (string) $header->fecha, (string) $header->cc),
             $this->withholdings($number),
             (new LiquidacionRepository($this->db))->accountingEntries(EgresoNoPresupuestalRecorder::VOUCHER_TYPE, $number),
+            $this->budget($number),
         );
     }
 
@@ -213,7 +215,22 @@ final class EgresoNoPresupuestalRepository
     }
 
     /**
-     * @return list<array{id: string, code: string, name: string, value: float}>
+     * @return list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: float}>
+     */
+    private function budget(int $number): array
+    {
+        return array_map(static fn (object $row): array => [
+            'account' => (string) $row->cuenta,
+            'source' => (string) $row->fuente,
+            'section' => (string) $row->seccion_presupuestal,
+            'medium' => (string) $row->medio_pago,
+            'expenseValidity' => (string) $row->vigencia_gasto,
+            'value' => (float) $row->valor,
+        ], $this->db->table('pptoretencionotrosegresos')->where('idrecibo', $number)->where('tipo', EgresoNoPresupuestalRecorder::BUDGET_TYPE)->orderBy('id')->get()->all());
+    }
+
+    /**
+     * @return list<array{id: string, code: string, name: string, value: float, is_own: bool}>
      */
     private function withholdings(int $number): array
     {
@@ -224,6 +241,7 @@ final class EgresoNoPresupuestalRepository
             'code' => ($definitions[$row->id_retencion] ?? null)->code ?? (string) $row->id_retencion,
             'name' => ($definitions[$row->id_retencion] ?? null)->name ?? '',
             'value' => (float) $row->valor,
+            'is_own' => ($definitions[$row->id_retencion] ?? null)?->isOwn() ?? false,
         ], $this->db->table('tesopagotercerosvigant_retenciones')->where('id_egreso', $number)->orderBy('id')->get()->all());
     }
 

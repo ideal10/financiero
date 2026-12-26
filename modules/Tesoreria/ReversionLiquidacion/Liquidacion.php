@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\ReversionLiquidacion;
 
 /**
- * A liquidation's header as the reversal screens show it: in Crear's list of
- * pending ones and at the top of Ver.
+ * Los datos de una liquidación en las pantallas de reversión.
  */
 final readonly class Liquidacion
 {

@@ -19,14 +19,10 @@ use Modules\Tesoreria\Parametros\CajaRepository;
  */
 final class ReciboCajaRepository
 {
-    /** The taxpayer of a receipt, from its settlement's table by type. */
-    private const string THIRD_PARTY = "(CASE r.tipo
-            WHEN '1' THEN (SELECT l.tercero FROM tesoliquidapredial AS l WHERE l.idpredial = r.id_recaudo LIMIT 1)
-            WHEN '2' THEN (SELECT i.tercero FROM tesoindustria AS i WHERE i.id_industria = r.id_recaudo LIMIT 1)
-            WHEN '3' THEN (SELECT c.tercero FROM tesorecaudos AS c WHERE c.id_recaudo = r.id_recaudo LIMIT 1)
-        END)";
-
     private const int VOUCHER_TYPE = 5;
+
+    /** El nombre completo de un tercero (`t`). */
+    private const string FULL_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
 
     /** La cuenta contable en que entró el dinero. */
     private const string ACCOUNT = "IF(r.recaudado = 'banco', r.cuentabanco, r.cuentacaja)";
@@ -57,7 +53,7 @@ final class ReciboCajaRepository
             ->selectRaw('CAST(r.valor AS CHAR) AS valor')
             ->addSelect('r.id_recaudo', 'r.tipo', 'r.estado')
             ->selectRaw(self::ACCOUNT.' AS cuenta')
-            ->selectRaw(self::THIRD_PARTY.' AS tercero')
+            ->selectRaw(ContribuyenteRecibo::SQL.' AS tercero')
             ->orderByDesc('r.id_recibos');
         if ($search->perPage !== null) {
             $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
@@ -151,6 +147,7 @@ final class ReciboCajaRepository
             $like = '%'.addcslashes($search->text, '%_\\').'%';
             $query->where(fn (Builder $match): Builder => $match
                 ->where('r.descripcion', 'like', $like)
+                ->orWhereRaw("(r.contribuyente <> '' AND (r.contribuyente LIKE ? OR EXISTS (SELECT 1 FROM terceros t WHERE t.cedulanit = r.contribuyente AND ".self::FULL_NAME.' LIKE ?)))', [$like, $like])
                 ->orWhereRaw(self::taxpayerMatches('1', 'tesoliquidapredial', 'idpredial', 's.codigocatastral LIKE ? OR '), [$like, $like, $like])
                 ->orWhereRaw(self::taxpayerMatches('2', 'tesoindustria', 'id_industria'), [$like, $like])
                 ->orWhereRaw(self::taxpayerMatches('3', 'tesorecaudos', 'id_recaudo'), [$like, $like]));
@@ -172,7 +169,7 @@ final class ReciboCajaRepository
     {
         return "(r.tipo = '{$type}' AND EXISTS (SELECT 1 FROM {$table} s LEFT JOIN terceros t ON t.cedulanit = s.tercero
             WHERE s.{$key} = r.id_recaudo AND ({$also}s.tercero LIKE ?
-                OR CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, '')) LIKE ?)))";
+                OR ".self::FULL_NAME.' LIKE ?)))';
     }
 
     /**
@@ -200,7 +197,8 @@ final class ReciboCajaRepository
      * The receipt as the Ver screen showed it, or null when it does not
      * exist. $userYear is the user's year (`dominios` PERMISO_MODIFICA_DOC):
      * the screen chose the property tax income of each line and the year of
-     * the charge per receipt by it, not by the receipt's.
+     * the charge per receipt by it, not by the receipt's. El contribuyente y el
+     * concepto son los del recibo; la legacy mostraba siempre los de la liquidación.
      */
     public function find(string $number, string $userYear, CobroRecibo $fee): ?ReciboCajaDetail
     {
@@ -209,7 +207,7 @@ final class ReciboCajaRepository
             ->selectRaw('CAST(id_recaudo AS CHAR) AS id_recaudo')
             ->addSelect('recaudado', 'cuentacaja', 'cuentabanco')
             ->selectRaw('CAST(valor AS CHAR) AS valor')
-            ->addSelect('estado', 'tipo', 'descripcion', 'usuario')
+            ->addSelect('estado', 'tipo', 'descripcion', 'usuario', 'contribuyente')
             ->where('id_recibos', $number));
         if ($receipt === null) {
             return null;
@@ -223,6 +221,9 @@ final class ReciboCajaRepository
             '3' => $this->otherCollectionHeader($number, $receipt),
             default => self::emptyHeader(),
         };
+
+        $taxpayer = (string) $receipt['contribuyente'];
+        $voucherConcept = $this->first($this->db->table('comprobante_cab')->select('concepto')->where('tipo_comp', self::VOUCHER_TYPE)->where('numerotipo', $number)->where('estado', '1')->limit(1))['concepto'] ?? '';
 
         $lines = [];
         if ($header['found']) {
@@ -251,9 +252,9 @@ final class ReciboCajaRepository
             $bankAccountNumber,
             $bankAccountLabel,
             $bankName,
-            $header['concept'],
-            $header['third_party'],
-            $header['third_party_name'],
+            ConceptoRecibo::of((string) $receipt['descripcion'], (string) $voucherConcept, $header['concept']),
+            $taxpayer !== '' ? $taxpayer : $header['third_party'],
+            $taxpayer !== '' ? $this->names->thirdParty($taxpayer) : $header['third_party_name'],
             $header['value'],
             $header['installment'],
             $header['installments'],
@@ -264,6 +265,7 @@ final class ReciboCajaRepository
             $this->budget($number, substr((string) $receipt['fecha'], 0, 4)),
             (string) $receipt['recaudado'] === ReciboCaja::CASH ? $this->cashBoxes->nameByAccount((string) $receipt['cuentacaja']) : '',
             (new AsientosRecibo($this->db))->accountingEntries(self::VOUCHER_TYPE, (int) $number),
+            $taxpayer !== '' && $taxpayer !== $header['third_party'] ? trim($header['third_party'].' - '.$header['third_party_name'], ' -') : '',
         );
     }
 

@@ -26,6 +26,7 @@ final readonly class ReciboCajaDetail
      * @param  list<array{rubro: string, account: string, name: string, source: string, source_name: string, section: string, section_name: string, value: float}>  $budget
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries  the lines of its voucher (type 5)
      * @param  string  $cashBoxName  the cash box (`teso_cajas`) whose account a cash receipt debited, '' when none has it
+     * @param  string  $settledThirdParty  "documento - nombre" de la liquidación, si el recibo tiene otro contribuyente
      */
     public function __construct(
         public string $number,
@@ -52,6 +53,7 @@ final readonly class ReciboCajaDetail
         public array $budget,
         public string $cashBoxName = '',
         public array $accountingEntries = [],
+        public string $settledThirdParty = '',
     ) {
     }
 
@@ -99,6 +101,7 @@ final readonly class ReciboCajaDetail
             'concept' => $this->concept,
             'third_party' => $this->thirdParty,
             'third_party_name' => $this->thirdPartyName,
+            'settled_third_party' => $this->settledThirdParty,
             'value' => $this->value,
             'installment' => $this->installment,
             'installments' => $this->installments,

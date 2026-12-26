@@ -16,8 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The recorder writes what the legacy Reversion*Model::insertReversion*()
- * wrote; each kept rule and each fix has its own test.
+ * Lo que escribe una reversión y cuándo se rechaza.
  */
 final class ReversionRecorderTest extends TestCase
 {
@@ -41,7 +40,7 @@ final class ReversionRecorderTest extends TestCase
         $con = $this->reversionDatabase();
         $this->liquidation($con, $type, 7);
 
-        $this->record($con, $type, $this->reversal(concept: 'Por cambio de código', voucherConcept: 'Por cambio de codigo'));
+        $this->record($con, $type, $this->reversal(concept: 'Por cambio de código'));
 
         $this->assertSame(
             [['R', '2026-03-10', 'Por cambio de código']],
@@ -49,7 +48,7 @@ final class ReversionRecorderTest extends TestCase
         );
         $reversalType = (string) $type->reversalVoucherType();
         $this->assertSame(
-            [[$reversalType, '7', '2026-03-10', 'Por cambio de codigo', '1000', '1000', '1']],
+            [[$reversalType, '7', '2026-03-10', 'Por cambio de código', '1000', '1000', '1']],
             $this->rows($con, "SELECT tipo_comp, numerotipo, fecha, concepto, total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp = {$reversalType}"),
         );
         $this->assertSame([
@@ -136,14 +135,80 @@ final class ReversionRecorderTest extends TestCase
         $this->assertRefused($con, $type, $this->reversal(), 'La liquidación 7 no está activa sin pagar: no se puede reversar.', vouchers: 2);
     }
 
-    public function test_a_collected_transfer_liquidation_is_refused(): void
+    #[DataProvider('types')]
+    public function test_a_liquidation_with_a_live_collection_is_refused_even_in_s(TipoLiquidacion $type): void
     {
         $con = $this->reversionDatabase();
-        $type = TipoLiquidacion::RecaudoTransferencia;
         $this->liquidation($con, $type, 7);
-        $con->query("INSERT INTO tesorecaudotransferencia (idcomp, fecha, estado) VALUES (7, '2026-03-02', 'N')");
+        $this->collection($con, $type, 7);
 
         $this->assertRefused($con, $type, $this->reversal(), 'La liquidación 7 ya tiene recaudo: no se puede reversar.');
+    }
+
+    #[DataProvider('types')]
+    public function test_an_annulled_collection_does_not_block_the_reversal(TipoLiquidacion $type): void
+    {
+        $con = $this->reversionDatabase();
+        $this->liquidation($con, $type, 7);
+        $this->collection($con, $type, 7, 'N');
+
+        $this->record($con, $type, $this->reversal());
+
+        $this->assertSame([['R']], $this->rows($con, "SELECT estado FROM {$type->table()}"));
+    }
+
+    public function test_a_liquidation_without_an_active_voucher_is_refused(): void
+    {
+        $con = $this->reversionDatabase();
+        $type = TipoLiquidacion::IngresosInternos;
+        $this->liquidation($con, $type, 7);
+        $con->query("UPDATE comprobante_cab SET estado = '0'");
+
+        $this->assertRefused($con, $type, $this->reversal(), 'La liquidación 7 no tiene un asiento contable activo que reversar. Si no se va a recaudar, anúlela desde su pantalla.');
+    }
+
+    public function test_in_a_later_year_the_balance_accounts_keep_their_own_account(): void
+    {
+        $con = $this->reversionDatabase();
+        $type = TipoLiquidacion::IngresosInternos;
+        $this->liquidation($con, $type, 7, date: '2025-11-20');
+        // Los 400 son de un tercero: el pasivo no se cierra con el año.
+        $con->query("UPDATE comprobante_det SET cuenta = '240720' WHERE cuenta = '4102'");
+
+        $preview = (new ReversionRecorder($con))->preview($type, 7, '2026-02-01');
+
+        $this->assertSame(['111005', '311002', '240720'], array_map(static fn ($line): string => $line->account, $preview['lines']));
+        $this->assertSame('311002', $preview['deficit_account']);
+    }
+
+    public function test_the_deficit_account_is_only_asked_when_a_line_needs_it(): void
+    {
+        $con = $this->reversionDatabase();
+        $type = TipoLiquidacion::IngresosInternos;
+        $this->liquidation($con, $type, 7, date: '2025-11-20');
+        $con->query("DELETE FROM dominios WHERE nombre_dominio = 'CUENTA_DEFICIT'");
+        $con->query("UPDATE comprobante_det SET cuenta = '240720' WHERE cuenta LIKE '4%'");
+
+        $this->record($con, $type, $this->reversal(date: '2026-02-01'));
+
+        $this->assertSame([['R']], $this->rows($con, 'SELECT estado FROM tesosinrecaudos'));
+    }
+
+    #[DataProvider('types')]
+    public function test_the_preview_is_what_gets_saved_and_saves_nothing(TipoLiquidacion $type): void
+    {
+        $con = $this->reversionDatabase();
+        $this->liquidation($con, $type, 7);
+
+        $preview = (new ReversionRecorder($con))->preview($type, 7, '2026-03-10');
+
+        $this->assertSame([['S', '1', '0']], $this->rows($con, "SELECT (SELECT estado FROM {$type->table()}), (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM auditoria)"));
+        $this->assertSame('', $preview['deficit_account']);
+        $this->record($con, $type, $this->reversal());
+        $this->assertSame(
+            $this->rows($con, "SELECT cuenta, detalle, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = {$type->reversalVoucherType()} ORDER BY id_det"),
+            array_map(static fn ($line): array => [$line->account, $line->detail, (string) (float) $line->debit, (string) (float) $line->credit], $preview['lines']),
+        );
     }
 
     public function test_the_date_cannot_be_before_the_liquidation(): void
@@ -182,9 +247,9 @@ final class ReversionRecorderTest extends TestCase
         $this->assertSame([['101', 'R']], $this->rows($con, 'SELECT tipo_mov, estado FROM tesosinrecaudos'));
     }
 
-    private function reversal(int $liquidation = 7, string $date = '2026-03-10', string $concept = 'POR CAMBIO DE TERCERO', ?string $voucherConcept = null): NuevaReversion
+    private function reversal(int $liquidation = 7, string $date = '2026-03-10', string $concept = 'POR CAMBIO DE TERCERO'): NuevaReversion
     {
-        return new NuevaReversion($liquidation, $date, $concept, $voucherConcept ?? $concept);
+        return new NuevaReversion($liquidation, $date, $concept);
     }
 
     private function record(mysqli $con, TipoLiquidacion $type, NuevaReversion $reversal): void

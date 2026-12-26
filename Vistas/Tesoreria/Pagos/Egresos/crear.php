@@ -64,7 +64,7 @@
                 <label class="form-label">Cuenta bancaria<span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
                     <input type="text" class="w-35 me-1 text-center colordobleclik" title="Doble clic para buscar la cuenta bancaria" :value="objCuenta ? objCuenta.number : ''" @dblclick="abrirCuentas()" readonly>
-                    <input type="text" :value="objCuenta ? objCuenta.bank + ' - ' + objCuenta.account + ' ' + objCuenta.name : ''" disabled>
+                    <input type="text" :value="objCuenta ? objCuenta.holder_name + ' - ' + objCuenta.account + ' ' + objCuenta.account_name : ''" disabled>
                 </div>
             </div>
             <div class="form-control w-20">

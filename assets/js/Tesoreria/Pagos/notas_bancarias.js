@@ -1,371 +1,408 @@
 /**
- * Tesorería > Pago > Notas DB y CR Bancos: crear (tipo_pagina 1), ver (2),
- * which also edits an active note and annuls it, and buscar (3). The data comes from
- * app/Http/Controllers/Tesoreria/Pagos/NotasBancariasController.php, which
- * reads and saves it through Modules\Tesoreria\NotaBancaria as the legacy
- * teso-*notasbancarias_new.php pages did (see docs/es/tesoreria/notas-bancarias.md).
+ * Tesorería > Pago > Notas DB y CR Bancos: Crear, Buscar y Ver, que también
+ * cambia y anula una nota. Los datos vienen de
+ * app/Http/Controllers/Tesoreria/Pagos/NotasBancariasController.php (ver
+ * docs/es/tesoreria/notas-bancarias.md).
+ *
+ * Los rubros, el comprobante, los avisos y el total en letras los calcula el
+ * servidor en `previsualizar`, con las mismas reglas con que guarda.
  */
-import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
-const urlBase = base_url + "/tesoreria/pagos/notas-bancarias/";
+import { enMiles, formatNumber, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { ventanaCuentas } from "../cuentas_bancarias.js";
+import { CREAR, documentoComun, montar, VER, ymd } from "../documento_comun.js";
 
-/** Two decimals and comma thousands, as number_format() showed the amounts. */
-const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** Y-m-d of a date in the browser's local time (toISOString() would shift it to UTC). */
-const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const suma = (lista, campo) => round2(lista.reduce((total, item) => total + Number(item[campo]), 0));
 const hoy = new Date();
+/** El tipo de los gastos (los cobra el banco); los demás son ingresos. */
+const GASTO = "G";
 
-const lineaVacia = () => ({ centro_costo: "", documento: "", cuenta_bancaria: "", cuenta: null, gasto: "", valor: "" });
-
-const app = {
+montar({
+    mixins: [ventanaCuentas, documentoComun({
+        urlBase: base_url + "/tesoreria/pagos/notas-bancarias/",
+        parametro: "nota",
+        articulo: "la nota bancaria",
+        desde: ymd(new Date(hoy.getFullYear(), 0, 1)),
+        alAnular: "",
+        plural: "notas bancarias",
+        filtros: { cuenta: "", gasto: "" },
+    })],
     data() {
         return {
-            isLoading: false,
-            intTipoPagina: 0,
-            strGuardado: "",
-
-            // Crear y ver
-            strFecha: fechaLocal(hoy),
-            strTipoMov: "",
-            strConcepto: "",
-            arrTipos: [],
-            arrCentros: [],
-            arrCuentas: [],
-            arrGastos: [],
-            objLinea: lineaVacia(),
-            arrLineas: [],
-            isModalCuentas: false,
-            strBuscarCuenta: "",
-
-            // Buscar: as the legacy screen, from January 1 to today.
-            objBuscar: { numero: "", texto: "", fecha_inicial: `${hoy.getFullYear()}-01-01`, fecha_final: fechaLocal(hoy), estado: "" },
-            strPorPagina: "25",
-            isBuscado: false,
-            arrData: [],
-            intTotal: 0,
-            intPagina: 1,
-            intPaginas: 1,
-
-            // Ver
-            /** The note is active, its date open and the user may write: Ver edits it. */
             isEditable: false,
-            objNota: null,
-            objVecinos: { previous: null, next: null },
-            strNumero: "",
-            strError: "",
+            arrCentros: [],
+            /** Los del centro de costo y la fecha elegidos, con su cuenta contable. */
+            arrGastos: [],
+
+            strFecha: ymd(hoy),
+            strConcepto: "",
+            /** {document, bank_account, account, bank_name, charge, charge_type, charge_name, cost_center, cost_center_name, value}. */
+            arrLineas: [],
+            /** Lo guardado, para saber si hay cambios en Ver. */
+            strOriginal: "",
+
+            // El movimiento que se escribe en el paso 2
+            /** La posición del que se cambia; null al agregar uno. */
+            intLinea: null,
+            objCuenta: null,
+            strDocumento: "",
+            strCentro: "",
+            strGasto: "",
+            strValor: "",
+
+            // Lo que respondió `previsualizar`
+            arrComprobante: [],
+            arrPresupuesto: [],
+            arrSinRubro: [],
+            arrRepetidas: [],
+            strErrorRevision: "",
+            isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
+            isRevisando: false,
+            intRevision: 0,
+            intEsperaRevision: null,
         };
     },
     computed: {
-        /** Values the user can save in a bank note: date, concept and lines. */
-        huellaNota() {
-            return huella({ fecha: this.strFecha, concepto: this.strConcepto, lineas: this.arrLineas.map((linea) => [linea.centro_costo, linea.documento, linea.cuenta_bancaria, linea.gasto, linea.valor]) });
+        lineasEnviadas() {
+            return this.arrLineas.map((linea) => ({ centro_costo: linea.cost_center, documento: linea.document, cuenta_bancaria: linea.bank_account, cuenta: linea.account, gasto: linea.charge, valor: linea.value }));
         },
-        /**
-         * Create: the user wrote a concept, filled the line being added or added lines (the default
-         * date, type and cost center do not count). Ver: differs from what was loaded.
-         */
+        /** Todo lo que se guarda y cambia los rubros o el comprobante. */
+        huellaActual() {
+            return huella([this.strFecha, this.strConcepto.trim(), this.lineasEnviadas]);
+        },
+        /** Si hay un movimiento a medio escribir en el paso 2: la cuenta, el documento y el centro se conservan entre uno y otro. */
+        isLineaPendiente() {
+            return this.intLinea !== null || this.strGasto !== "" || this.strValor !== "";
+        },
         hayCambios() {
-            if (this.intTipoPagina === 1) {
-                return this.strConcepto.trim() !== "" || this.arrLineas.length > 0 || this.objLinea.documento.trim() !== "" || this.objLinea.cuenta_bancaria.trim() !== "" || this.objLinea.gasto !== "" || String(this.objLinea.valor) !== "";
+            if (this.objDocumento !== null) {
+                return this.isEditable && (this.isLineaPendiente || this.huellaActual !== this.strOriginal);
             }
-            return this.intTipoPagina === 2 && this.isEditable && this.strGuardado !== "" && this.huellaNota !== this.strGuardado;
+            return this.isLineaPendiente || this.objCuenta !== null || this.strDocumento.trim() !== "" || this.strConcepto.trim() !== "" || this.arrLineas.length > 0;
+        },
+        /** En Ver, sin cambios se muestran los rubros y el comprobante guardados. */
+        isVistaPrevia() {
+            return this.objDocumento === null || this.hayCambios;
         },
         total() {
-            return this.arrLineas.reduce((suma, linea) => suma + Number(linea.valor), 0);
+            return suma(this.arrLineas, "value");
         },
-        cuentasFiltradas() {
-            const texto = this.strBuscarCuenta.trim().toLowerCase();
-            if (texto === "") {
-                return this.arrCuentas;
-            }
-            return this.arrCuentas.filter((cuenta) => [cuenta.number, cuenta.bank, cuenta.bank_name, cuenta.account, cuenta.account_name].some((valor) => String(valor).toLowerCase().includes(texto)));
+        totalGastos() {
+            return suma(this.arrLineas.filter(this.esGasto), "value");
         },
-        botonesPagina() {
-            const inicio = Math.max(1, Math.min(this.intPagina - 2, this.intPaginas - 4));
-            const fin = Math.min(this.intPaginas, inicio + 4);
-            const botones = [];
-            for (let pagina = inicio; pagina <= fin; pagina++) {
-                botones.push(pagina);
+        totalIngresos() {
+            return round2(this.total - this.totalGastos);
+        },
+        gruposGastos() {
+            return [
+                { nombre: "Lo cobra el banco (gastos)", gastos: this.arrGastos.filter((gasto) => gasto.type === GASTO) },
+                { nombre: "Lo abona el banco (ingresos)", gastos: this.arrGastos.filter((gasto) => gasto.type !== GASTO) },
+            ].filter((grupo) => grupo.gastos.length);
+        },
+        rubrosAfectados() {
+            return this.isVistaPrevia ? this.arrPresupuesto : this.objDocumento.budget;
+        },
+        hayIngresos() {
+            const lineas = this.isVistaPrevia ? this.arrLineas : this.objDocumento.lines;
+            return lineas.some((linea) => !this.esGasto(linea));
+        },
+        textoSinPresupuesto() {
+            if (!this.isVistaPrevia) {
+                return "La nota no registró sus ingresos en el presupuesto.";
             }
-            return botones;
+            return this.isRevisando ? "Calculando…" : "Los ingresos de la nota no tienen rubro.";
+        },
+        textoSinComprobante() {
+            if (!this.arrLineas.length) {
+                return "Aquí verá las cuentas que se van a afectar.";
+            }
+            return this.isRevisando ? "Calculando…" : "No se puede armar el comprobante: el motivo está en el resumen.";
+        },
+        /** Lo que hay que revisar, pero no impide guardar. */
+        avisos() {
+            const avisos = [];
+            if (this.arrRepetidas.length) {
+                avisos.push(`Ya hay un movimiento igual (cuenta, documento, gasto o ingreso, y valor) con esta fecha en la nota ${this.arrRepetidas.join(", ")}. Revise que no la esté digitando dos veces.`);
+            }
+            if (this.arrSinRubro.length) {
+                avisos.push(`No afecta el presupuesto porque no tiene rubro o fuente en Gastos bancarios: ${this.arrSinRubro.join(", ")}.`);
+            }
+            return avisos;
+        },
+        /** Lo que hace falta para guardar; el servidor lo revisa otra vez. */
+        requisitos() {
+            const lista = [
+                { nombre: "Fecha", listo: this.strFecha !== "" },
+                { nombre: "Concepto", listo: this.strConcepto.trim() !== "" },
+                { nombre: "Al menos un movimiento", listo: this.arrLineas.length > 0 },
+            ];
+            if (this.strFecha !== "" && !this.isPeriodoAbierto) {
+                lista.push({ nombre: "Fecha en un periodo que usted tenga abierto", listo: false });
+            }
+            if (this.strErrorRevision !== "") {
+                lista.push({ nombre: "Corregir lo que dice el aviso", listo: false });
+            }
+            return lista;
+        },
+    },
+    watch: {
+        huellaActual() {
+            if (Number(this.$refs.pageType.value) === VER && !this.isEditable) {
+                return;
+            }
+            clearTimeout(this.intEsperaRevision);
+            this.isRevisando = true;
+            this.intEsperaRevision = setTimeout(() => this.revisar(), 350);
+        },
+        /** La cuenta contable de cada gasto depende del centro de costo y de la fecha. */
+        strCentro() {
+            this.cargarGastos();
+        },
+        strFecha() {
+            this.cargarGastos();
+        },
+        objDocumento(nuevo) {
+            if (this.isEditable) {
+                this.llenarFormulario(nuevo);
+            }
         },
     },
     mounted() {
-        const pageType = Number(this.$refs.pageType.value);
-        this.intTipoPagina = pageType;
-        protegerSalida(() => this.hayCambios);
-        if (pageType === 1) {
-            this.getDatosIniciales();
-        } else if (pageType === 2) {
-            this.isEditable = this.$refs.isEditable.value === "1";
-            this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3) {
-            this.getBusqueda(1);
+        const pagina = Number(this.$refs.pageType.value);
+        this.isEditable = this.$refs.editable?.value === "1";
+        if (pagina === VER) {
+            protegerSalida(() => this.hayCambios);
+        }
+        if (pagina === CREAR || this.isEditable) {
+            this.cargarCatalogos();
+        }
+        if (pagina === CREAR) {
+            this.revisar();
         }
     },
     methods: {
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
-                const objData = await response.json();
-                if (!response.ok && objData.status === undefined) {
-                    return { status: false, msg: objData.message ?? "Datos no válidos." };
-                }
-                return objData;
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
+        enMiles,
+        suma,
+
+        esGasto(linea) {
+            return linea.charge_type === GASTO;
         },
 
-        alerta(texto, icono = "error") {
-            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
-        },
+        // Los catálogos los carga mounted(), que sirve también a Ver.
+        iniciarCrear() {},
 
-        /** Y-m-d → d/m/Y. */
-        fechaCorta(fecha) {
-            const partes = String(fecha ?? "").split("-");
-            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
-        },
-
-        enviarFormulario(metodo, datos) {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlBase + metodo;
-            Object.entries(datos).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
-
-        async confirmar(titulo, texto = "") {
-            const result = await Swal.fire({
-                icon: "warning",
-                title: titulo,
-                text: texto,
-                showCancelButton: true,
-                confirmButtonText: "Sí",
-                cancelButtonText: "No, cancelar",
-            });
-            return result.isConfirmed;
-        },
-
-        // Crear y ver
-
-        async getDatosIniciales() {
-            this.isLoading = true;
+        async cargarCatalogos() {
             const objData = await this.post("datos-iniciales");
-            this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.strFecha = objData.fecha;
-            this.arrTipos = objData.tipos;
-            this.strTipoMov = objData.tipos.length ? objData.tipos[0].value : "";
             this.arrCentros = objData.centros;
             this.arrCuentas = objData.cuentas;
-            if (this.arrCentros.length) {
-                this.objLinea.centro_costo = this.arrCentros[0].code;
-                this.getGastos();
-            }
+            // Como en la pantalla anterior, abre con el primer centro de costo.
+            this.strCentro = this.arrCentros[0]?.code ?? "";
         },
 
-        /** The charges and their accounts depend on the cost center and the date. */
-        async getGastos() {
-            const gastoElegido = this.objLinea.gasto;
-            this.arrGastos = [];
-            this.objLinea.gasto = "";
-            if (this.objLinea.centro_costo === "" || this.strFecha === "") {
+        async cargarGastos() {
+            const fecha = this.strFecha;
+            const centro = this.strCentro;
+            if (fecha === "" || centro === "") {
+                this.arrGastos = [];
+                this.strGasto = "";
                 return;
             }
-            const objData = await this.post("gastos", { fecha: this.strFecha, centro_costo: this.objLinea.centro_costo });
+            const objData = await this.post("gastos", { fecha, centro_costo: centro });
+            // Una respuesta que llega tarde no reemplaza la de la última elección.
+            if (fecha !== this.strFecha || centro !== this.strCentro) {
+                return;
+            }
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
             this.arrGastos = objData.gastos;
-            if (this.arrGastos.some((gasto) => gasto.code === gastoElegido && gasto.account !== "")) {
-                this.objLinea.gasto = gastoElegido;
+            if (!this.arrGastos.some((gasto) => gasto.code === this.strGasto && gasto.account !== "")) {
+                this.strGasto = "";
             }
         },
 
-        abrirCuentas() {
-            this.strBuscarCuenta = "";
-            this.isModalCuentas = true;
+        llenarFormulario(documento) {
+            this.strFecha = documento.date;
+            this.strConcepto = documento.concept;
+            this.arrLineas = documento.lines.map((linea) => ({ ...linea }));
+            this.limpiarLinea();
+            this.strOriginal = this.huellaActual;
         },
+
+        // ---------- Los movimientos ----------
 
         elegirCuenta(cuenta) {
-            this.objLinea.cuenta_bancaria = cuenta.number;
-            this.objLinea.cuenta = cuenta;
+            if (!this.tieneNumero(cuenta)) {
+                return;
+            }
+            this.objCuenta = cuenta;
             this.isModalCuentas = false;
-        },
-
-        async getCuenta() {
-            this.objLinea.cuenta = null;
-            if (this.objLinea.cuenta_bancaria.trim() === "") {
-                return;
-            }
-            const objData = await this.post("cuenta", { cuenta_bancaria: this.objLinea.cuenta_bancaria });
-            if (!objData.status) {
-                this.objLinea.cuenta_bancaria = "";
-                this.alerta(objData.msg);
-                return;
-            }
-            this.objLinea.cuenta = objData.cuenta;
+            this.$nextTick(() => this.$refs.documento?.focus());
         },
 
         agregarLinea() {
-            const linea = this.objLinea;
-            const gasto = this.arrGastos.find((item) => item.code === linea.gasto);
-            if (linea.centro_costo === "" || linea.documento.trim() === "" || !linea.cuenta || !gasto || String(linea.valor) === "") {
-                this.alerta("Se debe diligenciar todos los campos para agregar.");
+            const valor = parseNumber(this.strValor);
+            const gasto = this.arrGastos.find((item) => item.code === this.strGasto);
+            const faltantes = [
+                [this.objCuenta === null, "la cuenta bancaria"],
+                [this.strDocumento.trim() === "", "el documento del banco"],
+                [this.strCentro === "", "el centro de costo"],
+                [gasto === undefined, "el gasto o ingreso bancario"],
+                [!(valor > 0), "un valor mayor que cero"],
+            ].filter(([isFalta]) => isFalta).map(([, nombre]) => nombre);
+            if (faltantes.length) {
+                this.alerta("Falta: " + faltantes.join(", ") + ".", "warning");
                 return;
             }
-            if (!(Number(linea.valor) > 0)) {
-                this.alerta("El valor de la nota debe ser mayor a cero.");
-                return;
-            }
-            this.arrLineas.push({
-                centro_costo: linea.centro_costo,
-                documento: linea.documento.trim(),
-                cuenta_bancaria: linea.cuenta.number,
-                banco: linea.cuenta.bank_name,
-                gasto: gasto.code,
-                gasto_label: gasto.label,
-                gasto_nombre: gasto.name,
-                valor: Number(linea.valor),
-            });
-            linea.gasto = "";
-            linea.valor = "";
-        },
-
-        async quitarLinea(index) {
-            if (await this.confirmar("¿Está seguro de quitar esta nota?")) {
-                this.arrLineas.splice(index, 1);
-            }
-        },
-
-        datosFormulario() {
-            return {
-                fecha: this.strFecha,
-                concepto: this.strConcepto,
-                lineas: JSON.stringify(this.arrLineas.map((linea) => ({
-                    centro_costo: linea.centro_costo,
-                    documento: linea.documento,
-                    cuenta_bancaria: linea.cuenta_bancaria,
-                    gasto: linea.gasto,
-                    valor: linea.valor,
-                }))),
+            const linea = {
+                document: this.strDocumento.trim(),
+                bank_account: this.objCuenta.number,
+                account: this.objCuenta.account,
+                bank_name: this.objCuenta.holder_name,
+                charge: gasto.code,
+                charge_type: gasto.type,
+                charge_name: gasto.name,
+                cost_center: this.strCentro,
+                cost_center_name: this.arrCentros.find((centro) => centro.code === this.strCentro)?.name ?? "",
+                value: valor,
             };
+            this.arrLineas.splice(this.intLinea ?? this.arrLineas.length, this.intLinea === null ? 0 : 1, linea);
+            this.limpiarLinea();
+            this.$nextTick(() => this.$refs.gasto?.focus());
         },
 
-        validarFormulario() {
-            if (this.strFecha === "" || this.strConcepto.trim() === "") {
-                this.alerta("Falta información para guardar la nota bancaria.");
-                return false;
-            }
-            if (!this.arrLineas.length) {
-                this.alerta("Se debe agregar por lo menos una nota para guardar.");
-                return false;
-            }
-            return true;
+        /** Deja listo el paso 2 para otro; conserva la cuenta, el documento y el centro de costo, que suelen repetirse. */
+        limpiarLinea() {
+            this.intLinea = null;
+            this.strGasto = "";
+            this.strValor = "";
         },
 
-        async save() {
-            if (this.isLoading || !this.validarFormulario() || !(await this.confirmar("¿Está seguro de guardar la nota bancaria?"))) {
-                return;
+        async editarLinea(index) {
+            const linea = this.arrLineas[index];
+            this.intLinea = index;
+            this.objCuenta = this.arrCuentas.find((cuenta) => cuenta.number === linea.bank_account && cuenta.account === linea.account) ?? null;
+            this.strDocumento = linea.document;
+            this.strValor = formatNumber(linea.value);
+            this.strCentro = this.arrCentros.some((centro) => centro.code === linea.cost_center) ? linea.cost_center : "";
+            this.strGasto = "";
+            await this.cargarGastos();
+            if (this.intLinea === index && this.arrGastos.some((gasto) => gasto.code === linea.charge && gasto.account !== "")) {
+                this.strGasto = linea.charge;
             }
-            this.isLoading = true;
-            const objData = await this.post("guardar", { ...this.datosFormulario(), tipo_mov: this.strTipoMov });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            permitirSalida();
-            window.location.href = urlBase + "ver/" + objData.consecutivo;
         },
 
-        async saveEdit() {
-            if (this.isLoading || !this.objNota || !this.isEditable || !this.validarFormulario() || !(await this.confirmar("¿Está seguro de modificar la nota bancaria?"))) {
-                return;
+        quitarLinea(index) {
+            this.arrLineas.splice(index, 1);
+            if (this.intLinea === index) {
+                this.limpiarLinea();
+            } else if (this.intLinea !== null && this.intLinea > index) {
+                this.intLinea--;
             }
-            this.isLoading = true;
-            const objData = await this.post("actualizar", { ...this.datosFormulario(), nota: this.objNota.number });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            permitirSalida();
-            window.location.href = urlBase + "ver/" + objData.consecutivo;
         },
 
-        // Buscar
+        textoCuenta(cuenta) {
+            return [cuenta.number, cuenta.holder_name, cuenta.account_name, "cuenta contable " + cuenta.account].filter((parte) => parte).join(" · ");
+        },
 
-        async getBusqueda(pagina) {
+        // ---------- Lo que calcula el servidor ----------
+
+        datos() {
+            const datos = { fecha: this.strFecha, concepto: this.strConcepto.trim(), lineas: JSON.stringify(this.lineasEnviadas) };
+            return this.objDocumento === null ? datos : { nota: this.objDocumento.number, ...datos };
+        },
+
+        async revisar() {
+            const revision = ++this.intRevision;
+            const fecha = this.strFecha;
+            this.isRevisando = true;
+            const objData = fecha === "" ? { status: false, msg: "Escriba la fecha." } : await this.post("previsualizar", this.datos());
+            // Una respuesta que llega tarde no reemplaza la de la última revisión.
+            if (revision !== this.intRevision) {
+                return;
+            }
+            this.isRevisando = false;
+            this.arrComprobante = objData.status ? objData.comprobante : [];
+            this.arrPresupuesto = objData.status ? objData.presupuesto : [];
+            this.arrSinRubro = objData.status ? objData.sin_rubro : [];
+            this.arrRepetidas = objData.status ? objData.repetidas : [];
+            this.strErrorRevision = objData.status ? objData.error : objData.msg;
+            if (objData.status) {
+                this.strLetras = objData.letras;
+                this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
+            }
+        },
+
+        // ---------- Guardar y anular ----------
+
+        save() {
+            if (this.isLineaPendiente) {
+                this.alerta(this.intLinea === null ? "Tiene un movimiento sin agregar: agréguelo a la lista antes de guardar." : "Termine de cambiar el movimiento antes de guardar.", "warning");
+                return;
+            }
+            // Mientras revisa, los avisos y los requisitos son de antes del último cambio.
+            if (this.isRevisando) {
+                this.alerta("Espere a que termine de revisar los cambios.", "warning");
+                return;
+            }
+            if (this.objDocumento === null) {
+                this.guardarDocumento(this.datos(), this.avisos.join(" "));
+                return;
+            }
+            this.actualizar();
+        },
+
+        async actualizar() {
             if (this.isLoading) {
                 return;
             }
-            if ((this.objBuscar.fecha_inicial === "") !== (this.objBuscar.fecha_final === "")) {
-                this.alerta("Seleccione las dos fechas o ninguna.");
+            const faltantes = this.requisitos.filter((requisito) => !requisito.listo);
+            if (!this.hayCambios || faltantes.length > 0) {
+                this.alerta(this.hayCambios ? "Falta: " + faltantes.map((requisito) => requisito.nombre).join(", ") + "." : "No hay cambios para guardar.", "warning");
                 return;
             }
-            if (this.objBuscar.fecha_inicial !== "" && this.objBuscar.fecha_inicial > this.objBuscar.fecha_final) {
-                this.alerta("La fecha inicial no puede ser mayor a la fecha final.");
+            const texto = ["Se vuelven a escribir su presupuesto y su comprobante contable.", ...this.avisos].join(" ");
+            const result = await Swal.fire({ icon: "question", title: "¿Está seguro de guardar los cambios?", text: texto, showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar" });
+            if (!result.isConfirmed) {
                 return;
             }
             this.isLoading = true;
-            const objData = await this.post("busqueda", { ...this.objBuscar, pagina, por_pagina: this.strPorPagina });
+            const objData = await this.post("actualizar", this.datos());
             this.isLoading = false;
-            this.isBuscado = true;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.arrData = objData.data;
-            this.intTotal = objData.total;
-            this.intPagina = pagina;
-            this.intPaginas = objData.paginas;
+            Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            await this.getDatos(this.objDocumento.number);
         },
 
-        excel() {
-            this.enviarFormulario("excel", { ...this.objBuscar });
-        },
-
-        ver(numero) {
-            window.location.href = urlBase + "ver/" + numero;
-        },
-
-        async anular() {
-            if (!this.objNota || !this.isEditable) {
+        /** Pide la razón, que queda en la nota y en su PDF. */
+        async anularNota() {
+            if (!this.objDocumento || this.isLoading) {
                 return;
             }
-            const numero = this.objNota.number;
             const result = await Swal.fire({
                 icon: "warning",
-                title: `¿Anular la nota bancaria ${numero}?`,
+                title: `¿Está seguro de anular la nota bancaria ${this.objDocumento.number}?`,
+                text: (this.hayCambios ? "Los cambios sin guardar se pierden. " : "") + "También se anula su comprobante contable y deja de contar en el presupuesto.",
                 input: "textarea",
-                inputLabel: "¿Por qué desea anular la nota bancaria?",
-                text: this.hayCambios ? "Los cambios sin guardar se perderán." : "",
+                inputLabel: "Razón de la anulación",
                 inputAttributes: { maxlength: 200 },
                 showCancelButton: true,
-                confirmButtonText: "Anular",
+                confirmButtonText: "Sí, anular",
                 cancelButtonText: "Cancelar",
                 preConfirm: (razon) => {
                     if (String(razon ?? "").trim().length <= 10) {
-                        Swal.showValidationMessage("La razón debe tener más de 10 caracteres.");
+                        Swal.showValidationMessage("Escriba la razón, con más de 10 caracteres.");
                         return false;
                     }
                     return razon;
@@ -375,74 +412,16 @@ const app = {
                 return;
             }
             this.isLoading = true;
-            const objData = await this.post("anular", { nota: numero, razon: result.value });
+            const objData = await this.post("anular", { nota: this.objDocumento.number, razon: result.value });
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            await Swal.fire({ icon: "success", title: "Anulada", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            // Al anular cambian los botones y el formulario: se carga la página otra vez.
             permitirSalida();
             window.location.reload();
         },
-
-        // Ver
-
-        async getDatos(numero) {
-            this.isLoading = true;
-            const objData = await this.post("datos", { nota: numero });
-            this.isLoading = false;
-            this.objVecinos = objData.vecinos ?? { previous: null, next: null };
-            if (!objData.status) {
-                this.objNota = null;
-                this.strError = objData.msg;
-                return;
-            }
-            this.objNota = objData.nota;
-            this.strNumero = String(objData.nota.number);
-            this.strConcepto = objData.nota.concept;
-            this.isEditable = this.isEditable && objData.puede_cambiar;
-            if (!this.isEditable) {
-                return;
-            }
-            this.strFecha = objData.nota.date;
-            this.strConcepto = objData.nota.concept;
-            this.arrCentros = objData.centros;
-            this.arrCuentas = objData.cuentas;
-            this.arrLineas = objData.nota.lines.map((linea) => ({
-                centro_costo: linea.cost_center,
-                documento: linea.document,
-                cuenta_bancaria: linea.bank_account,
-                banco: linea.bank_name,
-                gasto: linea.charge,
-                gasto_label: `${linea.charge_type} - ${linea.charge}`,
-                gasto_nombre: linea.charge_name,
-                valor: linea.value,
-            }));
-            this.strGuardado = this.huellaNota;
-            this.objLinea.centro_costo = this.arrCentros.length ? this.arrCentros[0].code : "";
-            this.getGastos();
-        },
-
-        /** A full load, so the toolbar shows Guardar and Anular only for an editable note. */
-        irA(numero) {
-            const destino = String(numero ?? "").trim();
-            if (destino === "" || (this.objNota && destino === String(this.objNota.number))) {
-                this.strNumero = this.objNota ? String(this.objNota.number) : "";
-                return;
-            }
-            window.location.href = urlBase + "ver/" + encodeURIComponent(destino);
-        },
-
-        pdf() {
-            if (this.objNota) {
-                this.enviarFormulario("pdf", { nota: this.objNota.number });
-            }
-        },
     },
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.component("estado-formulario", EstadoFormulario);
-App.mount("#myapp");
+});

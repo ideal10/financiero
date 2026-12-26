@@ -69,7 +69,7 @@ final readonly class EgresoNoPresupuestalAsiento
     public function lines(EgresoNoPresupuestal $egreso, FormaPago $payment, array $accounts): array
     {
         $values = array_map(static fn (EgresoLinea $line): float => $line->value, $egreso->lines);
-        $shares = array_map(static fn (EgresoRetencion $withholding): array => self::inCents($withholding->value, $values), $egreso->withholdings);
+        $shares = array_map(static fn (EgresoRetencion $withholding): array => Reparto::inCents($withholding->value, $values), $egreso->withholdings);
 
         $voucherLines = [];
         foreach ($egreso->lines as $index => $line) {
@@ -109,7 +109,7 @@ final readonly class EgresoNoPresupuestalAsiento
         $voucherLines = [];
         foreach ($byCostCenter as $costCenter => $amounts) {
             $costCenter = (string) $costCenter;
-            foreach (self::inCents(round(array_sum($amounts), 2), array_map(static fn (RetencionDefinicionLinea $line): float => $line->percentage, $parts)) as $index => $amount) {
+            foreach (Reparto::inCents(round(array_sum($amounts), 2), array_map(static fn (RetencionDefinicionLinea $line): float => $line->percentage, $parts)) as $index => $amount) {
                 if ($amount <= 0) {
                     continue;
                 }
@@ -133,17 +133,5 @@ final readonly class EgresoNoPresupuestalAsiento
     private function line(EgresoNoPresupuestal $egreso, string $account, string $costCenter, string $detail, float $debit, float $credit, string $document = ''): ComprobanteLine
     {
         return ComprobanteLine::of($account, $egreso->thirdParty, $costCenter, mb_substr($detail, 0, self::DETAIL_LENGTH), $debit, $credit, ['cheque' => $document]);
-    }
-
-    /**
-     * Reparto trabaja en pesos; aquí, en centavos, para que lo retenido sea
-     * exactamente lo que no sale del banco.
-     *
-     * @param  list<float>  $weights
-     * @return list<float>
-     */
-    private static function inCents(float $value, array $weights): array
-    {
-        return array_map(static fn (float $cents): float => round($cents / 100, 2), Reparto::of(round($value * 100), $weights));
     }
 }

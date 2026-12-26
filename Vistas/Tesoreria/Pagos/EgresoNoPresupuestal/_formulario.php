@@ -1,7 +1,7 @@
 <?php
 /**
- * Los pasos, el resumen, lo que se paga, las retenciones que se practican y el
- * comprobante que quedaría: lo usan Crear y Ver cuando se puede cambiar.
+ * Los pasos, el resumen, lo que se paga, las retenciones que se practican, los
+ * rubros que afectan y el comprobante que quedaría: lo usan Crear y Ver cuando se puede cambiar.
  *
  * @var string $textoGuardar  el botón del resumen
  */
@@ -96,7 +96,7 @@ use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestal;
                         </li>
                     </ul>
                     <p v-if="strErrorRevision" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ strErrorRevision }}</p>
-                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading || isRevisando || !hayCambios" @click="save()"><?= $textoGuardar ?></button>
+                    <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading || isRevisando || !puedeGuardar" @click="save()"><?= $textoGuardar ?></button>
                 </section>
             </div>
 
@@ -189,6 +189,7 @@ use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestal;
                         <thead>
                             <tr class="text-center">
                                 <th>Retención</th>
+                                <th style="width: 1%">Presupuesto</th>
                                 <th style="width: 1%">Valor</th>
                                 <th style="width: 1%">Acciones</th>
                             </tr>
@@ -196,13 +197,14 @@ use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestal;
                         <tbody>
                             <tr v-for="(retencion, index) in arrRetenciones" :key="retencion.id">
                                 <td>{{ conNombre(retencion.code, retencion.name) }}</td>
+                                <td class="text-center text-nowrap">{{ textoAfecta(retencion) }}</td>
                                 <td class="text-right text-nowrap">${{ $formatNumber(retencion.value) }}</td>
                                 <td class="text-center"><button type="button" class="btn btn-sm btn-danger" :aria-label="'Quitar ' + retencion.name" title="Quitar" @click="arrRetenciones.splice(index, 1)">X</button></td>
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr class="fw-bold">
-                                <td class="text-right">Total:</td>
+                                <td colspan="2" class="text-right">Total:</td>
                                 <td class="text-right text-nowrap">${{ $formatNumber(retenido) }}</td>
                                 <td></td>
                             </tr>
@@ -211,4 +213,7 @@ use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestal;
                 </div>
             </section>
 
-<?php require dirname(__DIR__, 2).'/Recaudos/RecaudoIngresosInternos/_comprobante_previo.php'; ?>
+<?php
+require __DIR__.'/_presupuesto.php';
+require dirname(__DIR__, 2).'/Recaudos/RecaudoIngresosInternos/_comprobante_previo.php';
+?>

@@ -4,7 +4,8 @@
  * app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php
  * (ver docs/es/tesoreria/identificar-recaudo.md). Buscar, Ver y Anular están
  * en documento_comun.js; aquí queda el formulario de Crear, donde solo se
- * digitan la fecha y el concepto: lo demás es del recaudo elegido.
+ * digitan la fecha y el concepto: lo demás es del recaudo elegido. El asiento
+ * lo arma el servidor (`previsualizar`) con las mismas reglas con que guarda.
  */
 import { documentoComun, montar, ymd } from "../documento_comun.js";
 
@@ -28,9 +29,17 @@ montar({
         return {
             urlRecaudo: base_url + "/tesoreria/recaudos/por-clasificar/ver/",
             strFecha: ymd(hoy),
-            strVigencia: "",
             strConcepto: "",
             objRecaudo: null,
+
+            // Lo que respondió `previsualizar`
+            arrComprobante: [],
+            strErrorRevision: "",
+            isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
+            isRevisando: false,
+            intRevision: 0,
 
             isModal: false,
             strBuscarModal: "",
@@ -96,18 +105,58 @@ montar({
             if (this.objRecaudo) {
                 lista.push({ nombre: "Fecha igual o posterior a la del recaudo", listo: !this.isFechaAnterior });
                 lista.push({ nombre: "Cuenta bancaria activa y con titular", listo: this.objRecaudo.has_bank });
+                if (!this.isRevisando && !this.isPeriodoAbierto) {
+                    lista.push({ nombre: "Periodo contable abierto en esa fecha", listo: false });
+                }
+                lista.push({ nombre: "Asiento contable", listo: !this.isRevisando && this.arrComprobante.length > 0 });
             }
             return lista;
         },
+        /** De lo que depende el asiento. */
+        paraRevisar() {
+            return [this.objRecaudo?.number ?? "", this.strFecha].join("|");
+        },
+        isCuadrado() {
+            return this.$formatNumber(this.suma(this.arrComprobante, "debit")) === this.$formatNumber(this.suma(this.arrComprobante, "credit"));
+        },
+        textoSinComprobante() {
+            if (this.objRecaudo === null) {
+                return "Elija el recaudo para ver las cuentas que se van a afectar.";
+            }
+            if (this.isRevisando) {
+                return "Calculando…";
+            }
+            return this.strErrorRevision || "Los ingresos del recaudo no tienen cuentas contables para su centro de costo en esa fecha: revise la parametrización.";
+        },
+    },
+    watch: {
+        paraRevisar() {
+            this.revisar();
+        },
     },
     methods: {
-        async iniciarCrear() {
-            const objData = await this.post("datos-iniciales");
-            if (!objData.status) {
-                this.alerta(objData.msg);
+        suma(lineas, campo) {
+            return lineas.reduce((total, linea) => total + Number(linea[campo]), 0);
+        },
+
+        /** Pide el asiento que quedaría con el recaudo y la fecha elegidos. */
+        async revisar() {
+            const revision = ++this.intRevision;
+            const fecha = this.strFecha;
+            if (this.objRecaudo === null) {
                 return;
             }
-            this.strVigencia = objData.vigencia;
+            this.isRevisando = true;
+            const objData = fecha === "" ? { status: false, msg: "Escriba la fecha." } : await this.post("previsualizar", { recaudo: this.objRecaudo.number, fecha });
+            // Una respuesta que llega tarde no reemplaza la de la última revisión.
+            if (revision !== this.intRevision) {
+                return;
+            }
+            this.isRevisando = false;
+            this.arrComprobante = objData.status ? objData.comprobante : [];
+            this.strErrorRevision = objData.status ? "" : objData.msg;
+            this.isPeriodoAbierto = objData.status ? objData.periodo_abierto : true;
+            this.strFechaRevisada = objData.status ? fecha : "";
         },
 
         abrirModal() {

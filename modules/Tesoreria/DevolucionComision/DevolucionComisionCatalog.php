@@ -12,10 +12,11 @@ use Modules\Tesoreria\CambioBanco\CuentaBancaria;
  * The lookups of the Crear screen, with the conditions of the legacy
  * DevolucionComisionModel::getAllObligaciones() and getCuentasBancos()
  * (Librerias/core/Helpers.php):
- * - the payment orders (movement 201) that are not reversed (estado R) and
- *   have no active refund (estado other than N); an annulled order (N) is
- *   still offered, as the legacy list did, and so is one without a
- *   commission;
+ * - las obligaciones (movimiento 201) no reversadas (estado R); una anulada (N)
+ *   se sigue ofreciendo. Desde diciembre de 2026 deben estar marcadas como
+ *   comisión, igual que en la legalización, y tener algo sin legalizar ni
+ *   devolver. Haberse devuelto en parte ya no las saca de la lista: una
+ *   obligación puede tener varias devoluciones;
  * - the active bank accounts whose holder is a third party and whose
  *   accounting account is in the NICSP chart.
  */
@@ -23,6 +24,15 @@ final class DevolucionComisionCatalog
 {
     /** El nombre de `terceros` (alias t): la razón social o los nombres y apellidos. */
     public const string THIRD_PARTY_NAME = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = '' THEN TRIM(CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''))) ELSE t.razonsocial END";
+
+    /** Lo legalizado de la obligación (alias orden) que no está anulado. */
+    private const string SETTLED = "(SELECT COALESCE(SUM(l.valor_legalizacion), 0) FROM teso_legalizacion l WHERE l.cod_obligacion = orden.id_orden AND l.estado <> 'N')";
+
+    /** Lo devuelto de la obligación (alias orden) que no está anulado. */
+    private const string REFUNDED = "(SELECT COALESCE(SUM(d.valor_devolucion), 0) FROM teso_devolucion_comision d WHERE d.cod_obligacion = orden.id_orden AND d.estado <> 'N')";
+
+    /** Los números de esas devoluciones: '3, 8'. */
+    private const string REFUNDS = "(SELECT GROUP_CONCAT(d.id ORDER BY d.id SEPARATOR ', ') FROM teso_devolucion_comision d WHERE d.cod_obligacion = orden.id_orden AND d.estado <> 'N')";
 
     /** Cuántas obligaciones trae la ventana de búsqueda como máximo. */
     public const int SEARCH_LIMIT = 200;
@@ -67,17 +77,6 @@ final class DevolucionComisionCatalog
     }
 
     /**
-     * @return list<CuentaBancaria>
-     */
-    public function bankAccounts(): array
-    {
-        return array_map(
-            fn (object $row): CuentaBancaria => CuentaBancaria::fromRow((array) $row),
-            $this->bankAccountsQuery()->orderBy('b.ncuentaban')->get()->all(),
-        );
-    }
-
-    /**
      * The active bank account with this number, or null.
      */
     public function bankAccount(string $number): ?CuentaBancaria
@@ -92,14 +91,15 @@ final class DevolucionComisionCatalog
         return $this->db->table('tesoordenpago as orden')
             ->select('orden.id_orden', 'orden.tercero', 'orden.conceptorden')
             ->selectRaw('orden.valorpagar - orden.valorretenciones AS valor')
+            ->selectRaw(self::SETTLED.' AS legalizado')
+            ->selectRaw(self::REFUNDED.' AS devuelto')
+            ->selectRaw(self::REFUNDS.' AS devoluciones')
             ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre')
             ->join('terceros as t', 'orden.tercero', '=', 't.cedulanit')
-            ->leftJoin('teso_devolucion_comision as d', function ($join): void {
-                $join->on('orden.id_orden', '=', 'd.cod_obligacion')->where('d.estado', '!=', 'N');
-            })
             ->where('orden.tipo_mov', '201')
             ->where('orden.estado', '!=', 'R')
-            ->whereNull('d.cod_obligacion');
+            ->whereRaw("EXISTS (SELECT 1 FROM tesoordenpago_comision c WHERE c.orden_id = orden.id_orden AND c.comision = 'S')")
+            ->whereRaw('ROUND(orden.valorpagar - orden.valorretenciones, 2) > ROUND('.self::SETTLED.' + '.self::REFUNDED.', 2)');
     }
 
     private function bankAccountsQuery(): Builder

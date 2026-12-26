@@ -1377,7 +1377,7 @@
 						"comando"=>"TPA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"tesoreria/pagos/obligaciones/buscar"
+						"ruta"=>"tesoreria/pagos/obligaciones/crear"
 					],
 					[
 						"llave"=>"opciones.legacy.140",
@@ -1393,8 +1393,7 @@
 						"comando"=>"TPC",
 						"orden"=>3,
 						"estado"=>1,
-						//"ruta"=>"teso-pagoterceros",
-						"ruta"=>"tesoreria/pagos/terceros/buscar",
+						"ruta"=>"tesoreria/pagos/terceros/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.142",
@@ -1426,15 +1425,7 @@
 						"comando"=>"TPG",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"teso-creaLegalizacionComision",
-					],
-					[
-						"llave"=>"opciones.legacy.146",
-						"nombre"=>"Devolución de Comisión",
-						"comando"=>"TPH",
-						"orden"=>8,
-						"estado"=>1,
-						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
+						"ruta"=>"tesoreria/pagos/legalizacion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.147",
@@ -1443,31 +1434,6 @@
 						"orden"=>9,
 						"estado"=>1,
 						"ruta"=>"teso-gestioncajamenor",
-					],
-
-					[
-						"llave"=>"opciones.legacy.148",
-						"nombre"=>"Devolucióon decomision",
-						"comando"=>"TPH",
-						"orden"=>8,
-						"estado"=>0,
-						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
-					],
-					[
-						"llave"=>"opciones.legacy.149",
-						"nombre"=>"Devolucion de comision",
-						"comando"=>"TPH",
-						"orden"=>8,
-						"estado"=>0,
-						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
-					],
-					[
-						"llave"=>"opciones.legacy.150",
-						"nombre"=>"Devolución decomision",
-						"comando"=>"TPH",
-						"orden"=>8,
-						"estado"=>0,
-						"ruta"=>"tesoreria/pagos/devolucion-comision/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.151",

@@ -23,13 +23,16 @@ final readonly class AuditoriaDevolucionLog
     /** `teso_funciones.nombre` of the commission refund. */
     public const string AUDIT_FUNCTION = 'Devolucion Comision';
 
-    public function __construct(private mysqli $connection)
+    /**
+     * @param  string  $function  `teso_funciones.nombre`; la legalización de comisión pone la suya
+     */
+    public function __construct(private mysqli $connection, private string $function = self::AUDIT_FUNCTION)
     {
     }
 
     public function record(AuditoriaDevolucion $audit, AuditAction $action, int $number, AuditDetail $detail): void
     {
-        $functionId = (int) (Query::select($this->connection, 'SELECT id FROM teso_funciones WHERE nombre = ? LIMIT 1', [self::AUDIT_FUNCTION])[0]['id'] ?? 0);
+        $functionId = (int) (Query::select($this->connection, 'SELECT id FROM teso_funciones WHERE nombre = ? LIMIT 1', [$this->function])[0]['id'] ?? 0);
         Query::execute(
             $this->connection,
             'INSERT INTO teso_auditoria (teso_funciones_id, accion, cedula, usuario, ip, consecutivo) VALUES (?, ?, ?, ?, ?, ?)',

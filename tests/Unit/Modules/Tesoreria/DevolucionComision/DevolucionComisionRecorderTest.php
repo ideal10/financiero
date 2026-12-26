@@ -99,14 +99,32 @@ final class DevolucionComisionRecorderTest extends TestCase
         $this->assertRefused($con, $this->refund(value: '900.01'), DevolucionComision::TOO_HIGH);
     }
 
-    public function test_an_obligation_with_an_active_refund_is_refused_but_one_whose_refund_was_annulled_is_not(): void
+    public function test_only_what_was_not_settled_can_be_refunded(): void
     {
         $con = $this->refundDatabase();
-        $this->savedRefund($con, status: 'N');
+        $this->savedSettlement($con, 10, '600.5');
 
-        $this->record($con, $this->refund());
+        $this->assertRefused($con, $this->refund(value: '299.51'), DevolucionComision::TOO_HIGH);
+        $this->record($con, $this->refund(value: '299.5'));
 
-        $this->assertRefused($con, $this->refund(), DevolucionComisionRecorder::NOT_AVAILABLE, saved: 2);
+        // El valor de la obligación sigue siendo el pagado.
+        $this->assertSame([['900', '299.5']], $this->rows($con, 'SELECT valor_obligacion, valor_devolucion FROM teso_devolucion_comision'));
+        $this->assertStringContainsString('600.50', $this->rows($con, 'SELECT detalle FROM auditoria')[0][0]);
+    }
+
+    public function test_several_refunds_never_pass_what_was_paid(): void
+    {
+        $con = $this->refundDatabase();
+        $this->savedRefund($con, status: 'N', value: '900');
+
+        $this->record($con, $this->refund(value: '250.5'));
+        $this->assertRefused($con, $this->refund(value: '649.51'), DevolucionComision::TOO_HIGH, saved: 2);
+        $this->record($con, $this->refund(value: '649.5'));
+        $this->assertRefused($con, $this->refund(value: '1'), DevolucionComisionRecorder::NOT_AVAILABLE, saved: 3);
+
+        // Cada una con su comprobante, y la segunda dice en la auditoría lo que ya se había devuelto.
+        $this->assertSame([['2', '250.5'], ['3', '649.5']], $this->rows($con, 'SELECT numerotipo, total_debito FROM comprobante_cab ORDER BY numerotipo'));
+        $this->assertStringContainsString('Ya devuelto|250.50', $this->rows($con, 'SELECT detalle FROM auditoria ORDER BY id DESC LIMIT 1')[0][0]);
     }
 
     public function test_a_reversed_obligation_is_refused_but_an_annulled_one_is_offered(): void
@@ -114,6 +132,7 @@ final class DevolucionComisionRecorderTest extends TestCase
         $con = $this->refundDatabase();
 
         $this->assertRefused($con, $this->refund(obligation: '11'), DevolucionComisionRecorder::NOT_AVAILABLE);
+        $this->assertRefused($con, $this->refund(obligation: '13'), DevolucionComisionRecorder::NOT_AVAILABLE);
 
         $this->record($con, $this->refund(obligation: '12', value: '100'));
         // The annulled obligation's section has no cost center: the voucher lines carry none.

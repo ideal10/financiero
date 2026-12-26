@@ -70,7 +70,6 @@ require dirname(__DIR__, 2).'/_documento/identidad.php';
                     <section class="panel-formulario">
                         <header class="panel-formulario__encabezado">
                             <h2>Resumen</h2>
-                            <span class="panel-formulario__etiqueta">Vigencia {{ objDocumento.fiscal_year }}</span>
                         </header>
                         <div class="resumen-modificacion">
                             <div class="resumen-modificacion__cifra" :class="isActivo ? 'resumen-modificacion__cifra--completa' : 'resumen-modificacion__cifra--error'">

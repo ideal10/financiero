@@ -91,7 +91,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
             switch (_num) {
                 case '1':
                     document.getElementById('ventana2').src =
-                        "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuentaBancaria&nobjeto=nbanco&cobjeto=ccuenta_banca&tcobjeto=tccuenta_banca";
+                        "tesoreria/cuentas-bancarias/ventana?campos[cuentaBancaria]=number&campos[nbanco]=holder_name&campos[ccuenta_banca]=account&campos[tccuenta_banca]=holder";
                     break;
                 case '2':
                     fecha = new Date();

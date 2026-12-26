@@ -405,6 +405,58 @@ final class RetiredOptionsTest extends TestCase
         $this->assertStringNotContainsString('anular-recibos-caja', $menu);
     }
 
+    /** Devolución de comisión estaba en Pagos y en Recaudo; queda la de Recaudo. */
+    public function test_the_duplicated_refund_option_leaves_pagos_and_nobody_loses_access(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Devolucion por Comision', 'tesoreria/pagos/devolucion-comision/crear', 1, 1, 'opciones.legacy.117'),
+            (2, 'Devolución de Comisión', 'tesoreria/pagos/devolucion-comision/crear', 1, 1, 'opciones.legacy.146'),
+            (3, 'Devolucion de comision', 'tesoreria/pagos/devolucion-comision/crear', 0, 1, 'opciones.legacy.149'),
+            (4, 'Devolucion de comision', 'teso-devolucion-comision-crear', 0, 1, NULL),
+            (5, 'Consignaciones', 'tesoreria/traslados/consignaciones/crear', 1, 1, 'opciones.legacy.1')");
+        // El usuario 5 entra por su rol en Pagos y tiene en cero la suya de Recaudo; el 8, al revés.
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES
+            (6, 1, '', 0, 0, 0, 0, 0), (6, 2, '', 0, 1, 1, 0, 0),
+            (7, 1, '', 0, 0, 0, 0, 0), (7, 2, '', 0, 0, 0, 0, 0), (7, 5, '', 0, 1, 1, 1, 1),
+            (12, 2, '', 0, 1, 1, 1, 1), (12, 1, '', 5, 0, 0, 0, 0),
+            (13, 1, '', 0, 1, 0, 0, 0), (13, 2, '', 8, 0, 0, 0, 0),
+            (14, 4, '', 0, 1, 1, 1, 1)");
+        $con->query('INSERT INTO opciones_favoritas VALUES (5, 2), (8, 1), (8, 2)');
+
+        for ($run = 0; $run < 2; $run++) {
+            $this->runMigration('2026_12_25_000119_remove_devolucion_comision_from_pagos', $this->legacyConnection($con));
+        }
+
+        $this->assertSame('1,5', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion ORDER BY id_opcion) FROM opciones'));
+        $this->assertSame(
+            '6:0 1100, 7:0 0000, 12:0 1111, 12:5 1111, 13:0 1000, 13:8 1000',
+            $this->value($con, "SELECT GROUP_CONCAT(CONCAT(id_rol, ':', usuario_id, ' ', r, w, u, d) ORDER BY id_rol, usuario_id SEPARATOR ', ') FROM rol_priv WHERE id_opcion = 1"),
+        );
+        $this->assertSame('1', $this->value($con, 'SELECT COUNT(*) FROM rol_priv WHERE id_opcion <> 1'));
+        $this->assertSame('5:1,8:1', $this->value($con, "SELECT GROUP_CONCAT(CONCAT(id_usuario, ':', id_opcion) ORDER BY id_usuario) FROM opciones_favoritas"));
+    }
+
+    public function test_the_refund_option_is_only_in_recaudo(): void
+    {
+        $menu = (string) file_get_contents(__DIR__.'/../../../Librerias/services/Navegacion/Utiles/Variables.php');
+
+        $this->assertSame(1, substr_count($menu, '"tesoreria/pagos/devolucion-comision/crear"'));
+        $this->assertStringContainsString('"opciones.legacy.117"', $menu);
+        foreach ([146, 148, 149, 150] as $key) {
+            $this->assertStringNotContainsString("\"opciones.legacy.{$key}\"", $menu);
+        }
+    }
+
+    private function runMigration(string $name, object $connection): void
+    {
+        $source = (string) file_get_contents(__DIR__."/../../../Database/Migraciones/{$name}.php");
+        $source = str_replace('new class($con) extends Migration {', 'new class($con) { public function __construct(private $con) {}', substr($source, 5), $count);
+        $this->assertSame(1, $count);
+
+        (static fn (object $con): object => eval($source))($connection)->up();
+    }
+
     private function menu(): mysqli
     {
         $con = $this->throwawayDatabase();

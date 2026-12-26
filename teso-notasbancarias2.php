@@ -38,10 +38,10 @@ require_once('/controllers/TesoRetencionesController.php');
                 scr = formaPago;
             }
             if (scr == "1") {
-                var url = "cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cuentaBancaria&obj05=ter";
+                var url = "tesoreria/cuentas-bancarias/ventana?tipo=D&enviar=1&campos[banco]=account&campos[nbanco]=account_name&campos[cuentaBancaria]=number&campos[ter]=holder";
             }
             if (scr == "2") {
-                var url = "cuentasbancarias-ventana02.php?tipoc=C&obj01=banco&obj02=nbanco&obj03=&obj04=cuentaBancaria&obj05=ter";
+                var url = "tesoreria/cuentas-bancarias/ventana?tipo=C&enviar=1&campos[banco]=account&campos[nbanco]=account_name&campos[cuentaBancaria]=number&campos[ter]=holder";
             }
             if (scr == "3") {
                 var url = "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";

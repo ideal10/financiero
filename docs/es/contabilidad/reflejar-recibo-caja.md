@@ -65,8 +65,12 @@ El botón **PDF** abre el recibo en el formato de documentos del sistema
 total, recaudo, liquidación, dónde se recaudó y la cuenta, concepto, nota, total
 en letras y el detalle de ingresos. Un recibo anulado lleva la marca de agua.
 La página legacy no tenía PDF ni Excel: su función `pdf()` no tenía botón y
-apuntaba a `teso-pdfrecaja.php`, que no existe. El PDF de Tesorería
-(`teso-pdfrecaja01.php`) no cambió.
+apuntaba a `teso-pdfrecaja.php`, que no existe. El PDF de Tesorería es
+otro ([recibo-caja.md](../tesoreria/recibo-caja.md#el-pdf)).
+
+El contribuyente y el concepto son los del recibo, que se pueden cambiar en Ver
+([recibo-caja.md](../tesoreria/recibo-caja.md#el-contribuyente)). La legacy tomaba los de la
+liquidación: reflejar habría deshecho el cambio.
 
 ## Permisos y enlaces
 

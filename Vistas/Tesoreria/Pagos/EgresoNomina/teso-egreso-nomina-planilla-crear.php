@@ -1,7 +1,7 @@
 <?php
     headerAdmin($data);
     getModal("modalNominasAprobadas",$data);
-    getModal("modalCuentasBancarias",$data);
+    require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
     getModal("modalTerceros",$data);
 ?>
 <input type="hidden" ref="tipoEgreso" value="2">
@@ -36,7 +36,7 @@
         <div class="form-control">
             <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text" class="bg-warning cursor-pointer w-25" v-model="objBanco.cuenta_banco" @change="getSearch(1,'bancos',objBanco.cuenta_banco)" @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
+                <input type="text" class="bg-warning cursor-pointer w-25" v-model="objBanco.cuenta_banco" @change="getSearch(1,'bancos',objBanco.cuenta_banco)" @dblclick="abrirCuentas()">
                 <input type="text" :value="objBanco.nombre" disabled>
             </div>
         </div>

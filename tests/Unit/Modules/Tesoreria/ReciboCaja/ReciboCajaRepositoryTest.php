@@ -151,7 +151,7 @@ final class ReciboCajaRepositoryTest extends TestCase
         $current = $repository->find('10', '2026', CobroRecibo::none());
         $later = $repository->find('10', '2027', new CobroRecibo('99', '2000', true));
 
-        $this->assertSame('Predial Cod Catastral No 01020003', $current?->concept);
+        $this->assertSame('Arriendo', $current?->concept);
         $this->assertSame([['01', 'Predial vigente 2026', '1500']], $this->lines($current->lines));
         // The screen read the incomes and the charge per receipt by the user's year, not the receipt's.
         $this->assertSame([['99', 'Estampilla 2027', '2000'], ['02', 'Predial anterior 2026', '1500']], $this->lines($later?->lines ?? []));
@@ -168,7 +168,7 @@ final class ReciboCajaRepositoryTest extends TestCase
         $receipt = $this->repositoryOver($con)->find('10', '2026', CobroRecibo::none());
 
         $this->assertTrue($receipt?->isAgreement);
-        $this->assertSame(['Años liquidados: 2024-2025 Cod Catastral No 01020003', '300', '2', '4'], [$receipt->concept, $receipt->value, $receipt->installment, $receipt->installments]);
+        $this->assertSame(['Arriendo', '300', '2', '4'], [$receipt->concept, $receipt->value, $receipt->installment, $receipt->installments]);
         // The owner was looked up with an empty code.
         $this->assertSame('', $receipt->thirdPartyName);
         // The lines are those of the agreement numbered as the receipt's settlement: there is none.
@@ -203,6 +203,42 @@ final class ReciboCajaRepositoryTest extends TestCase
         $this->assertSame('Caja sede norte', $repository->find('10', '2026', CobroRecibo::none())->cashBoxName);
         $this->assertSame('', $repository->find('12', '2026', CobroRecibo::none())->cashBoxName, 'A bank receipt has no cash box.');
         $this->assertSame('', $repository->find('13', '2026', CobroRecibo::none())->cashBoxName, 'No box has an empty account.');
+    }
+
+    public function test_a_receipt_with_its_own_taxpayer_shows_it_and_is_found_by_it(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'terceros', ['cedulanit' => '700', 'razonsocial' => 'LUIS GIL']);
+        $con->query("UPDATE tesoreciboscaja SET contribuyente = '700' WHERE id_recibos IN (10, 12)");
+        $repository = $this->repositoryOver($con);
+        $byText = fn (string $text): array => $this->found($repository, new ReciboCajaSearch(text: $text));
+
+        foreach (['10', '12'] as $number) {
+            $receipt = $repository->find($number, '2026', CobroRecibo::none());
+            $this->assertSame(['700', 'LUIS GIL', '900 - ANA PEREZ'], [$receipt?->thirdParty, $receipt?->thirdPartyName, $receipt?->settledThirdParty]);
+        }
+        $this->assertSame('', $repository->find('11', '2026', CobroRecibo::none())?->settledThirdParty);
+        $this->assertSame(['700', 'LUIS GIL'], array_values(array_intersect_key($repository->search(new ReciboCajaSearch(number: 12))['rows'][0], ['third_party' => 1, 'third_party_name' => 1])));
+        $this->assertSame(['12', '10'], $byText('luis g'));
+        $this->assertSame(['12', '10'], $byText('700'));
+        // Por el de la liquidación también se encuentra.
+        $this->assertSame(['12', '10'], $byText('ana per'));
+    }
+
+    public function test_the_concept_is_the_receipts_completed_when_it_was_cut_and_the_settlements_when_empty(): void
+    {
+        $con = $this->database();
+        $cut = str_repeat('Canon ', 16).'años';
+        $con->query("UPDATE tesoreciboscaja SET descripcion = '' WHERE id_recibos IN (10, 11)");
+        $con->query("UPDATE tesoreciboscaja SET descripcion = '{$cut}' WHERE id_recibos = 12");
+        $this->insert($con, 'comprobante_cab', ['numerotipo' => 12, 'tipo_comp' => 5, 'concepto' => $cut.' 2026', 'estado' => '1']);
+        $repository = $this->repositoryOver($con);
+        $concept = fn (string $number): ?string => $repository->find($number, '2026', CobroRecibo::none())?->concept;
+
+        $this->assertSame(
+            ['Predial Cod Catastral No 01020003', 'Liquidacion Industria y Comercio avisos y tableros - 2025', $cut.' 2026'],
+            array_map($concept, ['10', '11', '12']),
+        );
     }
 
     public function test_an_unknown_receipt_is_null(): void

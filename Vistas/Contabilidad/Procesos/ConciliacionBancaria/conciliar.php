@@ -13,7 +13,7 @@
             <div class="form-control">
                 <label class="form-label">Cuenta:</label>
                 <div class="d-flex">
-                    <input type="text" class="bg-warning w-30 cursor-pointer" title="Doble clic para buscar" @dblclick="isModal = true" v-model="objCuenta.code" @change="search('cod_cuenta')">
+                    <input type="text" class="bg-warning w-30 cursor-pointer" title="Doble clic para buscar" @dblclick="abrirCuentas()" v-model="objCuenta.code" @change="buscarCuenta()">
                     <input type="text" disabled v-model="objCuenta.name">
                 </div>
             </div>

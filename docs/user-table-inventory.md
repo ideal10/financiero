@@ -27,8 +27,8 @@ joined table also show up; `*` marks a `SELECT *`.
 | `delete` | removes users | 2 | 2 |
 | `credentials` | reads `pass_usu`: a login or password check | 10 | 8 |
 | `join` | reads `usuarios` together with other tables | 27 | 19 |
-| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 63 | 50 |
-| **Total** | | **116** | **75** |
+| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 61 | 48 |
+| **Total** | | **114** | **73** |
 
 ## By module
 
@@ -129,7 +129,6 @@ joined table also show up; `*` marks a `SELECT *`.
 | `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
 | `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
-| `Modelos/Tesoreria/Pagos/Obligaciones/Traits/ObligacionesPdfTrait.php` | lookup | `nom_usu`, `usu_usu` |
 
 ### `modules/`
 
@@ -180,7 +179,6 @@ joined table also show up; `*` marks a `SELECT *`.
 | `teso-historicoPredialPdf.php` | lookup | `*`, `cc_usu` |
 | `teso-inscripcionIndustriaCertificadoPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `teso-inscripcionIndustriaPdf.php` | lookup | `*`, `cc_usu` |
-| `teso-pdfrecaja01.php` | lookup | `nom_usu`, `usu_usu` |
 
 ### `tools/`
 

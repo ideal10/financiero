@@ -9,11 +9,8 @@ use App\Spreadsheet\ListingSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 /**
- * The Excel of the Buscar screen, the columns of teso-buscanotasbancariasexcel.php
- * (nota, fecha, concepto, valor, estado) on the shared listing layout, with
- * every note the filters find and their total. The legacy file mapped a
- * reversed note to "Anulado"; each state now has its own label. Annulled
- * and reversed notes are greyed and left out of the total.
+ * El Excel de Buscar: una fila por nota, con todas las de la búsqueda (no solo
+ * la página en pantalla). Las anuladas y reversadas salen en gris y no suman.
  *
  *     $spreadsheet = (new NotaBancariaSpreadsheet($issuer, $search, $rows, '12/12/2026 10:30'))->build();
  */
@@ -24,7 +21,7 @@ final readonly class NotaBancariaSpreadsheet
     public const string TITLE = 'Notas bancarias';
 
     /**
-     * @param  list<array{number: int, date: string, concept: string, value: float, status: string, status_label: string}>  $rows
+     * @param  list<array{number: int, date: string, concept: string, documents: string, accounts: string, charges: string, value: float, status: string, status_label: string}>  $rows  las de NotaBancariaRepository::search()
      */
     public function __construct(
         private Issuer $issuer,
@@ -40,48 +37,31 @@ final readonly class NotaBancariaSpreadsheet
         $columns = [
             ['title' => 'Nota bancaria', 'width' => 14, 'type' => ListingSpreadsheet::NUMBER],
             ['title' => 'Fecha', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
-            ['title' => 'Concepto', 'width' => 60, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Concepto', 'width' => 56, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Doc. banco', 'width' => 18, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Cuenta bancaria', 'width' => 26, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Gasto o ingreso', 'width' => 44, 'type' => ListingSpreadsheet::TEXT],
             ['title' => 'Valor', 'width' => 20, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Estado', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
         ];
-        $rows = array_map(fn (array $row): array => ListingSpreadsheet::row(
-            [$row['number'], $row['date'], $row['concept'], $row['value'], mb_strtoupper($row['status_label'])],
+        $rows = array_map(static fn (array $row): array => ListingSpreadsheet::row(
+            [$row['number'], $row['date'], $row['concept'], $row['documents'], $row['accounts'], $row['charges'], $row['value'], mb_strtoupper($row['status_label'])],
             $row['status'] === 'S' ? '' : ListingSpreadsheet::MUTED,
         ), $this->rows);
-        $active = array_filter($this->rows, fn (array $row): bool => $row['status'] === 'S');
-        $count = count($this->rows);
+        $active = array_filter($this->rows, static fn (array $row): bool => $row['status'] === 'S');
+        $count = count($active);
 
         return (new ListingSpreadsheet(
             $this->issuer,
             self::TITLE,
-            $this->filterLabel(),
+            $this->search->label(),
             $columns,
             $rows,
             $this->generatedAt,
-            totals: ['label' => $count === 1 ? 'TOTAL 1 NOTA (ACTIVAS)' : "TOTAL {$count} NOTAS (ACTIVAS)", 'values' => [3 => array_sum(array_column($active, 'value'))]],
+            totals: ['label' => $count === 1 ? 'TOTAL 1 NOTA ACTIVA' : "TOTAL {$count} NOTAS ACTIVAS", 'values' => [6 => round(array_sum(array_column($active, 'value')), 2)]],
             logoPath: $this->logoPath,
             sheetName: 'Notas bancarias',
             subject: 'Tesorería',
         ))->build();
-    }
-
-    /**
-     * What the rows were searched by; a single date does not filter, so it is not shown.
-     */
-    public function filterLabel(): string
-    {
-        $parts = array_filter([
-            $this->search->number !== '' ? 'Nota: '.$this->search->number : '',
-            $this->search->text !== '' ? 'Concepto: '.$this->search->text : '',
-            $this->search->filtersByDate() ? 'Del '.self::displayDate($this->search->from).' al '.self::displayDate($this->search->to) : '',
-            $this->search->status !== '' ? 'Estado: '.NotaBancariaDetail::STATUSES[$this->search->status] : '',
-        ]);
-
-        return $parts === [] ? 'Sin filtros' : implode('   ·   ', $parts);
-    }
-
-    private static function displayDate(string $date): string
-    {
-        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
     }
 }

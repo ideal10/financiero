@@ -28,7 +28,8 @@ controlador usa la clave vieja).
 
 - **Crear**: fecha, orden de pago (doble clic abre las órdenes por pagar; también
   se escribe el número), concepto (se propone el de la orden) y forma de pago:
-  cheque o transferencia (cuenta bancaria con doble clic; para cheque propone el
+  cheque o transferencia (cuenta bancaria con doble clic, en la
+  [ventana compartida](recibo-caja.md#la-ventana-de-cuentas-bancarias) más el saldo; para cheque propone el
   primer cheque libre), efectivo (cuenta de caja de los parámetros) o, si la
   orden es sin situación de fondos (`medio_pago` 2), medio de pago. Muestra el
   beneficiario, su cuenta, los valores, el detalle de la orden con la cuenta

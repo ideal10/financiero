@@ -5,6 +5,7 @@
  * and saves it through Modules\Tesoreria\Egreso (see docs/es/tesoreria/egresos.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { ventanaCuentas } from "../cuentas_bancarias.js";
 const urlBase = base_url + "/tesoreria/pagos/egresos/";
 const urlVer = urlBase + "ver/";
 
@@ -22,6 +23,7 @@ const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1)
 const hoy = new Date();
 
 const app = {
+    mixins: [ventanaCuentas],
     data() {
         return {
             isLoading: false,
@@ -39,8 +41,7 @@ const app = {
             arrMedios: [],
             objCaja: { account: "", name: "" },
             arrOrdenes: [],
-            arrCuentas: [],
-            strModal: "",
+            isModalOrdenes: false,
             strBuscarModal: "",
 
             // Buscar: on opening it lists the disbursements of this year (January 1 to today).
@@ -79,10 +80,6 @@ const app = {
                 return this.strOrden.trim() !== "" || this.objOrden !== null || this.strConcepto.trim() !== "" || this.strTipoPago !== "" || this.strDocumento.trim() !== "" || this.strMedio !== "" || this.objCuenta !== null;
             }
             return this.intTipoPagina === 4 && this.strGuardado !== "" && this.huellaEgreso !== this.strGuardado;
-        },
-        cuentasFiltradas() {
-            const buscar = this.strBuscarModal.trim().toLowerCase();
-            return this.arrCuentas.filter((e) => buscar === "" || [e.number, e.bank, e.account, e.name].some((v) => String(v).toLowerCase().includes(buscar)));
         },
         /** At most five page buttons around the current page. */
         botonesPagina() {
@@ -175,7 +172,7 @@ const app = {
         },
 
         abrirOrdenes() {
-            this.strModal = "ordenes";
+            this.isModalOrdenes = true;
             this.strBuscarModal = "";
             this.getOrdenes();
         },
@@ -188,7 +185,7 @@ const app = {
         },
 
         async elegirOrden(numero) {
-            this.strModal = "";
+            this.isModalOrdenes = false;
             const orden = String(numero ?? "").trim();
             if (orden === "") {
                 this.objOrden = null;
@@ -220,8 +217,8 @@ const app = {
         },
 
         async abrirCuentas() {
-            this.strModal = "cuentas";
-            this.strBuscarModal = "";
+            this.arrCuentas = [];
+            this.mostrarCuentas();
             this.isLoading = true;
             const objData = await this.post("cuentas", { tipo_pago: this.strTipoPago, orden: this.objOrden?.number ?? "" });
             this.isLoading = false;
@@ -230,8 +227,11 @@ const app = {
 
         /** For a cheque, proposes the first unused cheque of the account, as the legacy screen did. */
         async elegirCuenta(cuenta) {
+            if (!this.tieneNumero(cuenta)) {
+                return;
+            }
             this.objCuenta = cuenta;
-            this.strModal = "";
+            this.isModalCuentas = false;
             if (this.strTipoPago === "cheque") {
                 const objData = await this.post("cheque", { cuenta_bancaria: cuenta.number });
                 this.strDocumento = objData.status ? objData.cheque : "";

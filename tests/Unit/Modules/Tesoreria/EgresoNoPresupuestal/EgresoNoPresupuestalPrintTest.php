@@ -57,12 +57,13 @@ final class EgresoNoPresupuestalPrintTest extends TestCase
 
         return new EgresoNoPresupuestalPdf(
             new Issuer('Municipio', '1'),
-            new EgresoNoPresupuestalDetail(5, '2026-03-10', $status, 'PAGO', '900', 'DIAN', 'CSF', 'transferencia', '111006', '678-90', 'BANCOLOMBIA', 'TR-9', '', '045', '2026-03-01', '', 1000.0 * $lines, array_fill(0, $lines, $line), [['id' => '7', 'code' => '07', 'name' => 'ESTAMPILLA', 'value' => 100.0]]),
+            new EgresoNoPresupuestalDetail(5, '2026-03-10', $status, 'PAGO', '900', 'DIAN', 'CSF', 'transferencia', '111006', '678-90', 'BANCOLOMBIA', 'TR-9', '', '045', '2026-03-01', '', 1000.0 * $lines, array_fill(0, $lines, $line), [['id' => '7', 'code' => '07', 'name' => 'ESTAMPILLA', 'value' => 100.0, 'is_own' => true]]),
             'mil PESOS M/CTE',
             null,
             'jdoe',
             '10.0.0.1',
             dirname(__DIR__, 5).'/assets/img/anulado.png',
+            budget: [['rubro' => '1.1.01-1.2.1-16-1-CSF', 'rubro_name' => 'ESTAMPILLA', 'source' => '1.2.1', 'source_name' => 'PROPIOS', 'value' => 100.0]],
         );
     }
 }

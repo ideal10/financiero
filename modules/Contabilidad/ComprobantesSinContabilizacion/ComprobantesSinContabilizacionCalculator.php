@@ -44,7 +44,7 @@ final class ComprobantesSinContabilizacionCalculator
         '20' => 'cont-sinsituacion-reflejar.php',
         '21' => 'cont-buscasinsituacionegreso.php',
         '3' => 'cont-industriaver-reflejar.php',
-        '12' => 'cont-pagoterceros-reflejar.php',
+        '12' => 'contabilidad/herramientas/pago-recaudo-terceros/ver',
         '14' => 'cont-recaudotransferencia-reflejar.php',
         '28' => 'contabilidad/herramientas/liquidacion-transferencia/ver',
     ];

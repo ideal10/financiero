@@ -1,248 +1,208 @@
 /**
- * Tesorería > Reversión liquidación ingresos internos, otros tributos and
- * recaudo transferencia: crear (tipo_pagina 1), ver (tipo_pagina 2) and
- * buscar (tipo_pagina 3). The three screens share this file; the view gives
- * the screen's URL (ref urlBase). The data comes from
- * app/Http/Controllers/Tesoreria/Recaudos/ReversionLiquidacionController.php,
- * which reads and saves it through Modules\Tesoreria\ReversionLiquidacion
- * (see docs/es/tesoreria/reversion-liquidaciones.md).
+ * Tesorería > Reversión liquidación ingresos internos, otros tributos y
+ * recaudo transferencia: crear, buscar y ver. Las tres usan este archivo; la
+ * vista da la ruta de cada una (`#reversion-rutas`). Los datos vienen de
+ * app/Http/Controllers/Tesoreria/Recaudos/ReversionLiquidacionController.php
+ * (ver docs/es/tesoreria/reversion-liquidaciones.md). Buscar y Ver están en
+ * documento_comun.js; aquí queda el formulario de Crear. El asiento lo arma el
+ * servidor (`previsualizar`) con las mismas reglas con que guarda.
  */
-import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { claseLiquidacion, documentoComun, montar, ymd } from "../documento_comun.js";
 
-/** Two decimals and comma thousands. */
-const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rutas = document.querySelector("#reversion-rutas").dataset;
 
-const app = {
+montar({
+    mixins: [documentoComun({
+        urlBase: rutas.base,
+        parametro: "liquidacion",
+        articulo: "la liquidación reversada",
+        plural: "liquidaciones reversadas",
+        // Son pocas: se abre con todas.
+        desde: "",
+        filtros: { vigencia: "" },
+    })],
     data() {
         return {
-            isLoading: false,
-            intTipoPagina: 0,
-            strUrlBase: "",
+            fltTotal: 0,
 
             // Crear
-            strFecha: "",
+            strFecha: ymd(new Date()),
             strConcepto: "",
-            strFechaBloqueo: "",
             objLiquidacion: null,
-            arrLineas: [],
+
+            // Lo que respondió `previsualizar`
+            arrComprobante: [],
+            strCuentaDeficit: "",
+            strErrorRevision: "",
+            isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
+            isRevisando: false,
+            intRevision: 0,
+
             isModal: false,
             strBuscarModal: "",
-            strPorPaginaModal: "25",
-            arrLiquidaciones: [],
-            intPaginaModal: 1,
-            intPaginasModal: 1,
-
-            // Buscar: every reversal, newest first (they are few).
-            objBuscar: { texto: "", fecha_inicial: "", fecha_final: "" },
-            strPorPagina: "25",
-            isBuscado: false,
-            arrData: [],
-            intTotal: 0,
-            intPagina: 1,
-            intPaginas: 1,
-
-            // Ver
-            objReversion: null,
-            objVecinos: { previous: null, next: null },
-            strNumero: "",
-            strError: "",
+            arrModal: [],
+            isBuscandoModal: false,
+            intEspera: null,
+            intPeticion: 0,
         };
     },
     computed: {
-        /** Create only: something was chosen or typed. Ver and buscar have nothing to lose. */
+        /** La fecha viene puesta: no cuenta como cambio. */
         hayCambios() {
-            return this.intTipoPagina === 1 && (this.strFecha !== "" || this.objLiquidacion !== null || this.strConcepto.trim() !== "");
+            return this.objLiquidacion !== null || this.strConcepto.trim() !== "";
         },
-    },
-    mounted() {
-        const pageType = Number(this.$refs.pageType.value);
-        this.intTipoPagina = pageType;
-        this.strUrlBase = this.$refs.urlBase.value;
-        protegerSalida(() => this.hayCambios);
-        if (pageType === 1) {
-            this.getDatosIniciales();
-        } else if (pageType === 2) {
-            this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3) {
-            this.getBusqueda(1);
-        }
-    },
-    methods: {
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(this.strUrlBase + metodo, { method: "POST", body: formData });
-                const objData = await response.json();
-                if (!response.ok && objData.status === undefined) {
-                    return { status: false, msg: objData.message ?? "Datos no válidos." };
+        isFechaAnterior() {
+            return this.objLiquidacion !== null && this.strFecha !== "" && this.strFecha < this.objLiquidacion.date;
+        },
+        /** Lo que hace falta para guardar; ReversionRecorder lo revisa otra vez. */
+        requisitos() {
+            const lista = [
+                { nombre: "Liquidación", listo: this.objLiquidacion !== null },
+                { nombre: "Fecha", listo: this.strFecha !== "" },
+                { nombre: "Motivo de la reversión", listo: this.strConcepto.trim() !== "" },
+            ];
+            if (this.objLiquidacion) {
+                lista.push({ nombre: "Fecha igual o posterior a la de la liquidación", listo: !this.isFechaAnterior });
+                if (!this.isRevisando && !this.isPeriodoAbierto) {
+                    lista.push({ nombre: "Periodo contable abierto en esa fecha", listo: false });
                 }
-                return objData;
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
-
-        alerta(texto, icono = "error") {
-            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
-        },
-
-        /** Y-m-d → d/m/Y. */
-        fechaCorta(fecha) {
-            const partes = String(fecha ?? "").split("-");
-            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
-        },
-
-        /** At most five page buttons around the current page. */
-        botones(pagina, paginas) {
-            const inicio = Math.max(1, Math.min(pagina - 2, paginas - 4));
-            const fin = Math.min(paginas, inicio + 4);
-            const lista = [];
-            for (let i = inicio; i <= fin; i++) {
-                lista.push(i);
+                lista.push({ nombre: "Asiento contable cuadrado", listo: !this.isRevisando && this.arrComprobante.length > 0 && this.isCuadrado });
             }
             return lista;
         },
+        /** De lo que depende el asiento. */
+        paraRevisar() {
+            return [this.objLiquidacion?.number ?? "", this.strFecha].join("|");
+        },
+        isCuadrado() {
+            return this.$formatNumber(this.suma(this.arrComprobante, "debit")) === this.$formatNumber(this.suma(this.arrComprobante, "credit"));
+        },
+        textoSinComprobante() {
+            if (this.objLiquidacion === null) {
+                return "Elija la liquidación para ver las cuentas que se van a afectar.";
+            }
+            return this.isRevisando ? "Calculando…" : this.strErrorRevision;
+        },
+        /** Ver: qué le pasa al comprobante de la reversión, o "" si está bien. */
+        strFallaContable() {
+            const documento = this.objDocumento;
+            if (!documento.has_active_voucher) {
+                return "no está activo";
+            }
+            if (!documento.accounting_entries.length) {
+                return "no tiene líneas";
+            }
+            return documento.debit_total === documento.credit_total ? "" : "no cuadra";
+        },
+    },
+    watch: {
+        paraRevisar() {
+            this.revisar();
+        },
+    },
+    methods: {
+        claseEstado: claseLiquidacion,
 
-        // ---------- Crear ----------
+        alBuscar(objData) {
+            this.fltTotal = objData.valor;
+        },
 
-        async getDatosIniciales() {
-            this.isLoading = true;
-            const objData = await this.post("datos-iniciales");
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
+        suma(lineas, campo) {
+            return lineas.reduce((total, linea) => total + Number(linea[campo]), 0);
+        },
+
+        /** Pide el asiento que quedaría con la liquidación y la fecha elegidas. */
+        async revisar() {
+            const revision = ++this.intRevision;
+            const fecha = this.strFecha;
+            if (this.objLiquidacion === null) {
                 return;
             }
-            this.strFechaBloqueo = objData.fecha_bloqueo;
+            this.isRevisando = true;
+            const objData = fecha === "" ? { status: false, msg: "Escriba la fecha." } : await this.post("previsualizar", { liquidacion: this.objLiquidacion.number, fecha });
+            // Una respuesta que llega tarde no reemplaza la de la última revisión.
+            if (revision !== this.intRevision) {
+                return;
+            }
+            this.isRevisando = false;
+            this.arrComprobante = objData.status ? objData.comprobante : [];
+            this.strCuentaDeficit = objData.status ? objData.cuenta_deficit : "";
+            this.strErrorRevision = objData.status ? "" : objData.msg;
+            this.isPeriodoAbierto = objData.status ? objData.periodo_abierto : true;
+            this.strFechaRevisada = objData.status ? fecha : "";
         },
 
         abrirModal() {
             this.isModal = true;
             this.strBuscarModal = "";
-            this.getLiquidaciones(1);
+            this.arrModal = [];
+            this.buscarModal();
         },
 
-        async getLiquidaciones(pagina) {
-            this.isLoading = true;
-            const objData = await this.post("liquidaciones", { texto: this.strBuscarModal, pagina, por_pagina: this.strPorPaginaModal });
-            this.isLoading = false;
+        buscarModalAlEscribir() {
+            clearTimeout(this.intEspera);
+            this.intEspera = setTimeout(() => this.buscarModal(), 300);
+        },
+
+        async buscarModal() {
+            const peticion = ++this.intPeticion;
+            this.isBuscandoModal = true;
+            const objData = await this.post("liquidaciones", { buscar: this.strBuscarModal });
+            // Una respuesta que llega tarde no reemplaza la de la última búsqueda.
+            if (peticion !== this.intPeticion) {
+                return;
+            }
+            this.isBuscandoModal = false;
+            this.arrModal = objData.status ? objData.data : [];
+            if (!objData.status) {
+                this.alerta(objData.msg);
+            }
+        },
+
+        /** Trae la liquidación con su detalle; la fecha y el motivo digitados se quedan. */
+        async elegirLiquidacion(item) {
+            const objData = await this.post("liquidacion", { liquidacion: item.number });
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.arrLiquidaciones = objData.data;
-            this.intPaginaModal = pagina;
-            this.intPaginasModal = objData.paginas;
-        },
-
-        async elegirLiquidacion(liquidacion) {
+            this.objLiquidacion = objData.liquidacion;
+            this.strLetras = objData.letras;
             this.isModal = false;
-            this.isLoading = true;
-            const objData = await this.post("lineas", { liquidacion: liquidacion.number });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.objLiquidacion = liquidacion;
-            this.arrLineas = objData.lineas;
         },
 
-        async save() {
-            if (this.strFecha === "") {
-                this.alerta("La fecha de reversión es requerida", "warning");
-                return;
-            }
-            if (!this.objLiquidacion) {
-                this.alerta("El documento de liquidación es requerido", "warning");
-                return;
-            }
-            if (this.strConcepto.trim() === "") {
-                this.alerta("El concepto de reversión es requerido", "warning");
-                return;
-            }
-            if (this.strFechaBloqueo && this.strFecha < this.strFechaBloqueo) {
-                this.alerta(`La fecha de reversión no puede ser menor a ${this.fechaCorta(this.strFechaBloqueo)}`, "warning");
-                return;
-            }
+        /** La reversión anulada ya no existe para esta pantalla: vuelve a Buscar. */
+        async anularReversion() {
+            const numero = this.objDocumento.number;
             const result = await Swal.fire({
                 icon: "warning",
-                title: "¿Estás segur@ de reversar la liquidación?",
-                text: "Liquidación " + this.objLiquidacion.number + ": queda reversada y se crea su comprobante de reversión.",
+                title: `¿Está seguro de anular la reversión de la liquidación ${numero}?`,
+                text: "La liquidación vuelve a quedar pendiente de recaudo y se anula el comprobante de la reversión.",
                 showCancelButton: true,
-                confirmButtonText: "Sí, reversar",
-                cancelButtonText: "No, cancelar",
+                confirmButtonText: "Sí, anular",
+                cancelButtonText: "Cancelar",
             });
-            if (!result.isConfirmed) {
+            if (!result.isConfirmed || this.isLoading) {
                 return;
             }
-
             this.isLoading = true;
-            const objData = await this.post("guardar", {
-                liquidacion: this.objLiquidacion.number,
-                fecha: this.strFecha,
-                concepto: this.strConcepto,
-            });
+            const objData = await this.post("anular", { liquidacion: numero });
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            permitirSalida();
-            window.location.href = this.strUrlBase + "ver/" + objData.consecutivo;
+            await Swal.fire({ icon: "success", title: objData.msg, confirmButtonText: "Continuar" });
+            window.location.href = rutas.base + "buscar";
         },
 
-        // ---------- Buscar ----------
-
-        async getBusqueda(pagina) {
-            this.isLoading = true;
-            const objData = await this.post("busqueda", { ...this.objBuscar, pagina, por_pagina: this.strPorPagina });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.isBuscado = true;
-            this.arrData = objData.data;
-            this.intTotal = objData.total;
-            this.intPagina = pagina;
-            this.intPaginas = objData.paginas;
-        },
-
-        verReversion(numero) {
-            window.location.href = this.strUrlBase + "ver/" + numero;
-        },
-
-        // ---------- Ver ----------
-
-        async getDatos(liquidacion) {
-            this.isLoading = true;
-            const objData = await this.post("datos", { liquidacion });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.strError = objData.msg;
-                return;
-            }
-            this.objReversion = objData.reversion;
-            this.objVecinos = objData.vecinos;
-            this.strNumero = String(objData.reversion.number);
-        },
-
-        /** Opens another reversal: the arrows go to the one before or after, Enter to the number typed. */
-        irA(liquidacion) {
-            const numero = String(liquidacion ?? "").trim();
-            if (numero === "" || numero === String(this.objReversion.number)) {
-                this.strNumero = String(this.objReversion.number);
-                return;
-            }
-            window.location.href = this.strUrlBase + "ver/" + encodeURIComponent(numero);
+        save() {
+            this.guardarDocumento(
+                { liquidacion: this.objLiquidacion?.number ?? "", fecha: this.strFecha, concepto: this.strConcepto },
+                `La liquidación ${this.objLiquidacion?.number ?? ""} queda reversada y ya no se puede recaudar. Se crea su comprobante de reversión.`,
+            );
         },
     },
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.component("estado-formulario", EstadoFormulario);
-App.mount("#myapp");
+});

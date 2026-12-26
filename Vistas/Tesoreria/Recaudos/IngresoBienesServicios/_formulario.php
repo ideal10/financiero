@@ -43,7 +43,7 @@ $esCrear = $data['tipo_pagina'] === 1;
                             <span class="selector-catalogo__etiqueta">Caja</span>
                             <span class="selector-catalogo__valor">{{ textoCuenta(objCuenta) }}</span>
                         </div>
-                        <div v-else class="selector-catalogo" :class="{ 'selector-catalogo--doble': hayCaja, 'selector-catalogo--ancho': !hayCaja, 'selector-catalogo--elegido': objCuenta }" role="button" tabindex="0" @click="abrirModal('cuentas')" @keyup.enter="abrirModal('cuentas')">
+                        <div v-else class="selector-catalogo" :class="{ 'selector-catalogo--doble': hayCaja, 'selector-catalogo--ancho': !hayCaja, 'selector-catalogo--elegido': objCuenta }" role="button" tabindex="0" @click="abrirCuentas()" @keyup.enter="abrirCuentas()">
                             <span class="selector-catalogo__etiqueta">Cuenta bancaria<span class="text-danger">*</span></span>
                             <span v-if="objCuenta" class="selector-catalogo__valor" :title="textoCuenta(objCuenta)"><strong>{{ objCuenta.number || objCuenta.account }}</strong>{{ objCuenta.name }} · {{ objCuenta.account }}</span>
                             <span v-else class="selector-catalogo__vacio">Clic para buscar</span>

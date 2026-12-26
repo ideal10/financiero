@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReversionLiquidacion;
 
+use Modules\Tesoreria\DocumentoFirmado;
+
 /**
  * The three liquidations the treasury reverses with the same screen: their
  * tables, the voucher they post (and the reversal voucher, the type plus
@@ -59,12 +61,39 @@ enum TipoLiquidacion: string
     }
 
     /**
-     * Whether a liquidation with a collection (`tesorecaudotransferencia.idcomp`)
-     * is no longer pending: the legacy list left those out for transfers only.
+     * La consulta de los cobros vigentes de una liquidación (alias `c`): su
+     * tabla, la columna con el número de la liquidación y la condición. Con uno
+     * de ellos la liquidación no se puede reversar, diga lo que diga su estado.
+     *
+     * @return array{table: string, column: string, condition: string}
      */
-    public function excludesCollected(): bool
+    public function collections(): array
     {
-        return $this === self::RecaudoTransferencia;
+        return match ($this) {
+            self::IngresosInternos => ['table' => 'tesosinreciboscaja', 'column' => 'id_recaudo', 'condition' => "c.tipo = '3' AND c.estado = 'S'"],
+            self::OtrosTributos => ['table' => 'tesoreciboscaja', 'column' => 'id_recaudo', 'condition' => "c.tipo = '3' AND c.estado = 'S'"],
+            self::RecaudoTransferencia => ['table' => 'tesorecaudotransferencia', 'column' => 'idcomp', 'condition' => "c.estado NOT IN ('N', 'R')"],
+        };
+    }
+
+    /** La reversión en "Firmas pdf". */
+    public function signedDocument(): DocumentoFirmado
+    {
+        return match ($this) {
+            self::IngresosInternos => DocumentoFirmado::ReversionIngresosInternos,
+            self::OtrosTributos => DocumentoFirmado::ReversionOtrosTributos,
+            self::RecaudoTransferencia => DocumentoFirmado::ReversionTransferencia,
+        };
+    }
+
+    /** El Ver de la liquidación, sin su número. */
+    public function liquidationUrl(): string
+    {
+        return match ($this) {
+            self::IngresosInternos => 'tesoreria/liquidaciones/ingresos-internos/ver/',
+            self::OtrosTributos => 'tesoreria/ingresos/otros-recaudos/ver/',
+            self::RecaudoTransferencia => 'tesoreria/liquidaciones/transferencia/ver/',
+        };
     }
 
     /** What the screen calls the liquidation, after "liquidación". */

@@ -8,7 +8,7 @@ use App\Query;
 use mysqli;
 
 /**
- * El orden de las fechas de un documento de recaudo: el número siguiente no
+ * El orden de las fechas de un documento de Tesorería: el número siguiente no
  * puede llevar una fecha anterior a las que ya se usaron en su año. Solo se
  * exige si la entidad tiene `configbasica.restriccion_fechas` en 'S', como en
  * el CDP y el RP, y no cuenta los documentos anulados ni reversados.
@@ -77,6 +77,12 @@ final readonly class OrdenCronologico
     public static function reservas(mysqli $connection): self
     {
         return new self($connection, 'la reserva', 'tesoreservas', 'id', ['S'], '');
+    }
+
+    /** El número es el mismo de la reversión (401), que va en otra fila. */
+    public static function obligaciones(mysqli $connection): self
+    {
+        return new self($connection, 'la obligación', 'tesoordenpago', 'id_orden', ['S', 'P'], '201');
     }
 
     /**

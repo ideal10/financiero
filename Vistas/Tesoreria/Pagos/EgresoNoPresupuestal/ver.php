@@ -27,7 +27,7 @@ if ($data['editable']) {
     <template v-if="objDocumento">
         <div class="d-flex align-items-center barra-estado">
 <?php if ($data['editable']) { ?>
-            <p class="nota-ayuda nota-ayuda--en-linea">Puede cambiar todo menos el número. Al guardar se vuelve a escribir su comprobante contable.</p>
+            <p class="nota-ayuda nota-ayuda--en-linea">Puede cambiar todo menos el número. Al guardar se vuelven a escribir su afectación presupuestal y su comprobante contable.</p>
             <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
 <?php } else { ?>
             <p class="nota-ayuda nota-ayuda--en-linea">Solo consulta{{ objDocumento.status !== 'S' ? ': está anulado' : '<?= $data['periodo_abierto'] ? '' : ': su fecha está en un periodo cerrado' ?>' }}.</p>
@@ -36,6 +36,7 @@ if ($data['editable']) {
         <div class="page-scroll-body">
             <div class="pantalla-paneles">
                 <p v-if="objDocumento.lines_total !== objDocumento.value" class="nota-ayuda nota-ayuda--alerta">El egreso es por ${{ $formatNumber(objDocumento.value) }}, pero su detalle suma ${{ $formatNumber(objDocumento.lines_total) }}: la pantalla anterior no guardaba dos veces el mismo concepto. El comprobante contable sí está completo.<?= $data['editable'] ? ' Si lo va a cambiar, agregue primero lo que falta.' : '' ?></p>
+                <p v-if="objDocumento.budget_pending" class="nota-ayuda nota-ayuda--alerta">Practicó retenciones propias y no afectó el presupuesto de ingresos: antes esta pantalla no lo hacía.<?= $data['editable'] ? ' Guárdelo otra vez para que lo afecte.' : '' ?></p>
 <?php if ($data['editable']) {
     require __DIR__.'/_formulario.php';
 } else { ?>
@@ -96,25 +97,29 @@ if ($data['editable']) {
                             <thead>
                                 <tr class="text-center">
                                     <th>Retención</th>
+                                    <th style="width: 1%">Presupuesto</th>
                                     <th style="width: 1%">Valor</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="(retencion, index) in objDocumento.withholdings" :key="index">
                                     <td>{{ conNombre(retencion.code, retencion.name) }}</td>
+                                    <td class="text-center text-nowrap">{{ textoAfecta(retencion) }}</td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(retencion.value) }}</td>
                                 </tr>
                             </tbody>
                             <tfoot>
                                 <tr class="fw-bold">
-                                    <td class="text-right">Total:</td>
+                                    <td colspan="2" class="text-right">Total:</td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(objDocumento.withheld) }}</td>
                                 </tr>
                             </tfoot>
                         </table>
                     </div>
                 </section>
-<?php } ?>
+<?php
+    require __DIR__.'/_presupuesto.php';
+} ?>
                 <template v-if="!isVistaPrevia">
 <?php require dirname(__DIR__, 2).'/_documento/contabilidad.php'; ?>
                 </template>

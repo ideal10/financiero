@@ -7,114 +7,144 @@ namespace Modules\Tesoreria\NotaBancaria;
 use App\Pdf\Signatory;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Contabilidad\LegacyNames;
+use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
 
 /**
- * Reads the bank notes as teso-buscanotasbancarias_new.php,
- * teso-editanotasbancarias_new.php and teso-notasbancariaspdf_new.php did.
+ * Lee las notas bancarias (`tesonotasbancarias_cab`) con sus líneas
+ * (`tesonotasbancarias_det`), su presupuesto y su comprobante.
  *
- * Kept on purpose, each with a test: the search lists every note whatever
- * its state, newest first, with the sum of all its lines; a number repeated
- * in the header table (old data) is listed once per row, and Ver shows its
- * latest row.
+ * Hay números repetidos en la cabecera (datos de 2019 a 2022) y sus líneas no
+ * dicen de cuál son: Buscar y Ver toman la última fila de cada número. Una nota
+ * sin estado se trata como anulada, como la mostraba la pantalla anterior.
  */
 final class NotaBancariaRepository
 {
-    /** The document the PDF's signers are set up under in `pptofirmas`. */
+    /** El documento con que `pptofirmas` guardaba quién firma el PDF. */
     private const string SIGNATURE_DOCUMENT = '20';
 
-    private const string THIRD_PARTY_NAME = "COALESCE(NULLIF(t.razonsocial, ''), CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, '')), '')";
+    private const string STATUS = "CASE WHEN c.estado IN ('S', 'R') THEN c.estado ELSE 'N' END";
 
-    public function __construct(private readonly Connection $db)
-    {
+    /**
+     * @param  LegacyNames  $names  sigue en mysqli, como las transacciones de los comprobantes
+     */
+    public function __construct(
+        private readonly Connection $db,
+        private readonly LegacyNames $names,
+    ) {
     }
 
     /**
-     * @return array{rows: list<array{number: int, date: string, concept: string, value: float, status: string, status_label: string}>, total: int}
+     * Una página, de la más nueva a la más vieja, y cuántas son.
+     *
+     * @return array{rows: list<array{number: int, date: string, concept: string, documents: string, accounts: string, charges: string, value: float, status: string, status_label: string}>, total: int}
      */
     public function search(NotaBancariaSearch $search): array
     {
-        $total = (int) $this->filtered($search)->count();
-        $query = $this->filtered($search)
-            ->select('c.id_comp', 'c.fecha', 'c.concepto', 'c.estado')
-            ->selectSub(fn (Builder $sum): Builder => $sum->from('tesonotasbancarias_det as d')->selectRaw('COALESCE(SUM(d.valor), 0)')->whereColumn('d.id_notabancab', 'c.id_comp'), 'valor')
-            ->orderByDesc('c.id_comp')->orderByDesc('c.id_notaban');
+        $query = $this->matching($search);
+        if ($search->number === null && $search->status !== '') {
+            $query->whereRaw(self::STATUS.' = ?', [$search->status]);
+        }
+        $total = (clone $query)->count();
+
+        $query->select('c.id_comp', 'c.fecha', 'c.concepto', 'd.valor', 'd.documentos', 'd.cuentas', 'd.gastos')->selectRaw(self::STATUS.' AS estado')->orderByDesc('c.id_comp');
         if ($search->perPage !== null) {
-            $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
+            $query->forPage($search->page, $search->perPage);
         }
 
         return [
-            'rows' => array_map(fn (object $row): array => [
+            'rows' => array_map(static fn (object $row): array => [
                 'number' => (int) $row->id_comp,
                 'date' => (string) $row->fecha,
                 'concept' => (string) $row->concepto,
-                'value' => (float) $row->valor,
+                'documents' => (string) $row->documentos,
+                'accounts' => (string) $row->cuentas,
+                'charges' => (string) $row->gastos,
+                'value' => round((float) $row->valor, 2),
                 'status' => (string) $row->estado,
-                'status_label' => NotaBancariaDetail::STATUSES[(string) $row->estado] ?? 'Anulada',
+                'status_label' => NotaBancariaDetail::STATUSES[$row->estado],
             ], $query->get()->all()),
             'total' => $total,
         ];
     }
 
+    /**
+     * Cuántas hay en cada estado y cuánto suman, con los demás filtros de la
+     * búsqueda.
+     *
+     * @return array<string, array{count: int, amount: float}> por estado
+     */
+    public function statusTotals(NotaBancariaSearch $search): array
+    {
+        $totals = array_fill_keys(array_keys(NotaBancariaDetail::STATUSES), ['count' => 0, 'amount' => 0.0]);
+        foreach ($this->matching($search)->selectRaw(self::STATUS.' AS estado, COUNT(*) AS total, SUM(d.valor) AS amount')->groupByRaw(self::STATUS)->get() as $row) {
+            $totals[(string) $row->estado] = ['count' => (int) $row->total, 'amount' => round((float) $row->amount, 2)];
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Las cuentas bancarias que tienen notas, con el nombre del banco, para el filtro.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function accounts(): array
+    {
+        return $this->db->table('tesonotasbancarias_det')
+            ->selectRaw('ncuentaban, MAX(tercero) AS tercero')->where('ncuentaban', '<>', '')
+            ->groupBy('ncuentaban')->orderBy('ncuentaban')->get()
+            ->map(fn (object $row): array => ['code' => (string) $row->ncuentaban, 'name' => $this->names->thirdParty((string) $row->tercero)])
+            ->all();
+    }
+
+    /**
+     * Todos los gastos e ingresos bancarios, para el filtro.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function charges(): array
+    {
+        return $this->db->table('tesogastosbancarios')->orderBy('codigo')->get(['codigo', 'nombre'])
+            ->map(static fn (object $row): array => ['code' => (string) $row->codigo, 'name' => (string) $row->nombre])->all();
+    }
+
     public function find(int $number): ?NotaBancariaDetail
     {
-        $header = $this->db->table('tesonotasbancarias_cab')->where('id_comp', $number)->orderByDesc('id_notaban')->first();
+        $header = $this->db->table('tesonotasbancarias_cab as c')->where('c.id_comp', $number)->orderByDesc('c.id_notaban')
+            ->select('c.fecha', 'c.vigencia', 'c.concepto', 'c.user')->selectRaw(self::STATUS.' AS estado')->first();
         if ($header === null) {
             return null;
         }
 
-        $lines = $this->db->table('tesonotasbancarias_det as d')
-            ->leftJoin('centrocosto as cc', 'cc.id_cc', '=', 'd.cc')
-            ->leftJoin('tesogastosbancarios as g', 'g.codigo', '=', 'd.gastoban')
-            ->leftJoin('terceros as t', 't.cedulanit', '=', 'd.tercero')
-            ->select('d.cc', 'd.docban', 'd.ncuentaban', 'd.tercero', 'd.gastoban', 'd.valor')
-            ->selectRaw("COALESCE(cc.nombre, '') AS nombre_cc, COALESCE(g.nombre, '') AS nombre_gasto, COALESCE(g.tipo, '') AS tipo_gasto")
-            ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre_banco')
-            ->where('d.id_notabancab', $number)->orderBy('d.id_notabandet')->get()->all();
-
         $annulment = $this->db->table('tesonotasbancarias_anu')->select('fecha', 'detalle', 'usuario')->where('id_comp', $number)->orderByDesc('id')->first();
-        $entries = $this->db->table('comprobante_det as d')
-            ->leftJoin('cuentasnicsp as n', 'n.cuenta', '=', 'd.cuenta')
-            ->select('d.cuenta', 'd.tercero', 'd.centrocosto', 'd.detalle', 'd.valdebito', 'd.valcredito')
-            ->selectRaw("COALESCE(n.nombre, '') AS nombre")
-            ->where('d.tipo_comp', NotaBancariaRecorder::VOUCHER_TYPE)->where('d.numerotipo', $number)->orderBy('d.id_det')->get()->all();
 
         return new NotaBancariaDetail(
             $number,
             (string) $header->fecha,
             (string) $header->vigencia,
             (string) $header->concepto,
-            (string) $header->tipo_mov,
             (string) $header->estado,
-            (string) ($header->user ?? ''),
-            array_map(fn (object $line): array => [
-                'cost_center' => (string) $line->cc,
-                'cost_center_name' => (string) $line->nombre_cc,
-                'document' => (string) $line->docban,
-                'bank_account' => (string) $line->ncuentaban,
-                'bank' => (string) $line->tercero,
-                'bank_name' => (string) $line->nombre_banco,
-                'charge' => (string) $line->gastoban,
-                'charge_type' => (string) $line->tipo_gasto,
-                'charge_name' => (string) $line->nombre_gasto,
-                'value' => (float) $line->valor,
-            ], $lines),
-            $annulment === null ? null : ['date' => (string) $annulment->fecha, 'reason' => (string) $annulment->detalle, 'user' => (string) $annulment->usuario],
-            array_map(fn (object $entry): array => [
-                'account' => (string) $entry->cuenta,
-                'name' => (string) $entry->nombre,
-                'third_party' => (string) $entry->tercero,
-                'cost_center' => (string) $entry->centrocosto,
-                'detail' => (string) $entry->detalle,
-                'debit' => (float) $entry->valdebito,
-                'credit' => (float) $entry->valcredito,
-            ], $entries),
+            (string) $header->user === '' ? '' : $this->userName((string) $header->user),
+            $this->lines($number),
+            $annulment === null ? null : ['date' => (string) $annulment->fecha, 'reason' => (string) $annulment->detalle, 'user' => $this->userName((string) $annulment->usuario)],
+            (new LiquidacionRepository($this->db))->accountingEntries(NotaBancariaRecorder::VOUCHER_TYPE, $number),
+            $this->db->table('pptonotasbanppto')->where('idrecibo', $number)->orderBy('id')->get()
+                ->map(static fn (object $row): array => [
+                    'account' => (string) $row->cuenta,
+                    'source' => (string) $row->fuente,
+                    'section' => (string) $row->seccion_presupuestal,
+                    'medium' => (string) $row->medio_pago,
+                    'expenseValidity' => (string) $row->vigencia_gasto,
+                    'value' => (float) $row->valor,
+                ])->all(),
         );
     }
 
     /**
-     * The closest existing numbers before and after.
+     * Los números más cercanos, antes y después.
      *
-     * @return array{previous: int|null, next: int|null}
+     * @return array{previous: ?int, next: ?int}
      */
     public function neighbors(int $number): array
     {
@@ -124,20 +154,15 @@ final class NotaBancariaRepository
         return ['previous' => $previous === null ? null : (int) $previous, 'next' => $next === null ? null : (int) $next];
     }
 
-    public function userName(string $login): string
-    {
-        return (string) ($this->db->table('usuarios')->where('usu_usu', $login)->value('nom_usu') ?? $login);
-    }
-
     /**
-     * The PDF's signers in the fiscal year, as teso-notasbancariaspdf_new.php
-     * read them: position 0 is the beneficiary (the legacy page had none to
-     * name, so the card carries only the title), any other the employee
-     * holding it.
+     * Los firmantes que la entidad tenía en `pptofirmas` para el año de la
+     * nota. Solo se usan mientras "Firmas pdf" no tenga a nadie para esa fecha.
+     *
+     * El cargo 0 es el beneficiario, sin nombre; los demás, quien lo ocupa.
      *
      * @return list<Signatory>
      */
-    public function signatories(string $fiscalYear): array
+    public function formerSignatories(string $fiscalYear): array
     {
         $signatories = [];
         foreach ($this->db->table('pptofirmas')->where('id_comprobante', self::SIGNATURE_DOCUMENT)->where('vigencia', $fiscalYear)->pluck('id_cargo')->all() as $position) {
@@ -147,29 +172,84 @@ final class NotaBancariaRepository
 
                 continue;
             }
-            $holder = $this->db->table('planestructura_terceros')->where('codcargo', $position)->where('estado', 'S')->value('cedulanit');
-            $title = (string) $this->db->table('planaccargos')->where('codcargo', $position)->value('nombrecargo');
-            $name = $holder === null ? '' : (string) ($this->db->table('terceros as t')->where('t.cedulanit', $holder)->selectRaw(self::THIRD_PARTY_NAME.' AS nombre')->first()->nombre ?? '');
-            $signatories[] = new Signatory($name, $title);
+            $holder = (string) $this->db->table('planestructura_terceros')->where('codcargo', $position)->where('estado', 'S')->value('cedulanit');
+            $signatories[] = new Signatory(
+                $holder === '' ? '' : $this->names->thirdParty($holder),
+                (string) $this->db->table('planaccargos')->where('codcargo', $position)->value('nombrecargo'),
+            );
         }
 
         return $signatories;
     }
 
-    private function filtered(NotaBancariaSearch $search): Builder
+    /**
+     * @return list<array{cost_center: string, cost_center_name: string, document: string, bank_account: string, account: string, bank: string, bank_name: string, charge: string, charge_type: string, charge_name: string, value: float}>
+     */
+    private function lines(int $number): array
     {
-        $query = $this->db->table('tesonotasbancarias_cab as c');
-        if ($search->number !== '') {
-            $query->where('c.id_comp', $search->number);
+        $rows = $this->db->table('tesonotasbancarias_det')->where('id_notabancab', $number)->orderBy('id_notabandet')->get();
+        $costCenters = $this->db->table('centrocosto')->pluck('nombre', 'id_cc')->all();
+        $charges = $this->db->table('tesogastosbancarios')->whereIn('codigo', $rows->pluck('gastoban')->unique()->all())->get(['codigo', 'nombre', 'tipo'])->keyBy('codigo');
+        // La activa queda de última, que es la que conserva pluck().
+        $accounts = $this->db->table('tesobancosctas')->whereIn('ncuentaban', $rows->pluck('ncuentaban')->unique()->all())->orderByRaw("estado = 'S'")->pluck('cuenta', 'ncuentaban')->all();
+
+        return $rows->map(fn (object $row): array => [
+            'cost_center' => (string) $row->cc,
+            'cost_center_name' => (string) ($costCenters[$row->cc] ?? ''),
+            'document' => (string) $row->docban,
+            'bank_account' => (string) $row->ncuentaban,
+            'account' => (string) ($accounts[$row->ncuentaban] ?? ''),
+            'bank' => (string) $row->tercero,
+            'bank_name' => $this->names->thirdParty((string) $row->tercero),
+            'charge' => (string) $row->gastoban,
+            'charge_type' => (string) ($charges[$row->gastoban]->tipo ?? ''),
+            'charge_name' => (string) ($charges[$row->gastoban]->nombre ?? ''),
+            'value' => (float) $row->valor,
+        ])->all();
+    }
+
+    private function userName(string $login): string
+    {
+        return (string) ($this->db->table('usuarios')->where('usu_usu', $login)->value('nom_usu') ?? $login);
+    }
+
+    /**
+     * Las que cumplen los filtros, sin mirar el estado, con lo que suman sus
+     * líneas.
+     */
+    private function matching(NotaBancariaSearch $search): Builder
+    {
+        $latest = $this->db->table('tesonotasbancarias_cab')->selectRaw('MAX(id_notaban) AS id_notaban')->groupBy('id_comp');
+        $lines = $this->db->table('tesonotasbancarias_det as l')->leftJoin('tesogastosbancarios as g', 'g.codigo', '=', 'l.gastoban')
+            ->selectRaw("id_notabancab, SUM(valor) AS valor, GROUP_CONCAT(DISTINCT docban ORDER BY id_notabandet SEPARATOR ', ') AS documentos, GROUP_CONCAT(DISTINCT ncuentaban ORDER BY id_notabandet SEPARATOR ', ') AS cuentas, GROUP_CONCAT(DISTINCT CONCAT_WS(' - ', gastoban, g.nombre) ORDER BY gastoban SEPARATOR ', ') AS gastos")
+            ->groupBy('id_notabancab');
+        $query = $this->db->table('tesonotasbancarias_cab as c')
+            ->joinSub($latest, 'u', 'u.id_notaban', '=', 'c.id_notaban')
+            ->leftJoinSub($lines, 'd', 'd.id_notabancab', '=', 'c.id_comp');
+        if ($search->number !== null) {
+            return $query->where('c.id_comp', $search->number);
+        }
+
+        if ($search->isDateRangeApplied()) {
+            $query->when($search->dateFrom !== '', static fn (Builder $q): Builder => $q->where('c.fecha', '>=', $search->dateFrom))
+                ->when($search->dateTo !== '', static fn (Builder $q): Builder => $q->where('c.fecha', '<=', $search->dateTo));
+        }
+        if ($search->value !== null) {
+            $query->whereRaw('ROUND(d.valor, 2) = ROUND(?, 2)', [$search->value]);
+        }
+        foreach (['ncuentaban' => $search->account, 'gastoban' => $search->charge] as $column => $value) {
+            if ($value !== '') {
+                $query->whereIn('c.id_comp', static fn (Builder $q): Builder => $q->from('tesonotasbancarias_det')->select('id_notabancab')->where($column, $value));
+            }
         }
         if ($search->text !== '') {
-            $query->where('c.concepto', 'like', '%'.$search->text.'%');
-        }
-        if ($search->filtersByDate()) {
-            $query->whereBetween('c.fecha', [$search->from, $search->to]);
-        }
-        if ($search->status !== '') {
-            $query->where('c.estado', $search->status);
+            $like = '%'.addcslashes($search->text, '%_\\').'%';
+            $query->where(static fn (Builder $any): Builder => $any
+                ->where('c.concepto', 'like', $like)
+                ->orWhereIn('c.id_comp', static fn (Builder $q): Builder => $q->from('tesonotasbancarias_det as x')
+                    ->leftJoin('terceros as t', 't.cedulanit', '=', 'x.tercero')
+                    ->select('x.id_notabancab')
+                    ->where('x.docban', 'like', $like)->orWhere('x.ncuentaban', 'like', $like)->orWhere('t.razonsocial', 'like', $like)));
         }
 
         return $query;

@@ -17,9 +17,9 @@ final class TipoLiquidacionTest extends TestCase
     {
         $this->assertSame(
             [
-                ['tesosinrecaudos', 'tesosinrecaudos_det', 26, 2026, true, false, 'tesoreria/liquidaciones/reversion-liquidacion-ingresos-internos/crear'],
-                ['tesorecaudos', 'tesorecaudos_det', 2, 2002, false, false, 'tesoreria/recaudos/reversion-otros-tributos/crear'],
-                ['tesorecaudotransferencialiquidar', 'tesorecaudotransferencialiquidar_det', 28, 2028, true, true, 'tesoreria/liquidaciones/reversion-liquidacion-recaudo-transferencia/crear'],
+                ['tesosinrecaudos', 'tesosinrecaudos_det', 26, 2026, true, 'tesosinreciboscaja', 'tesoreria/liquidaciones/reversion-liquidacion-ingresos-internos/crear'],
+                ['tesorecaudos', 'tesorecaudos_det', 2, 2002, false, 'tesoreciboscaja', 'tesoreria/recaudos/reversion-otros-tributos/crear'],
+                ['tesorecaudotransferencialiquidar', 'tesorecaudotransferencialiquidar_det', 28, 2028, true, 'tesorecaudotransferencia', 'tesoreria/liquidaciones/reversion-liquidacion-recaudo-transferencia/crear'],
             ],
             array_map(fn (TipoLiquidacion $type): array => [
                 $type->table(),
@@ -27,10 +27,19 @@ final class TipoLiquidacionTest extends TestCase
                 $type->voucherType(),
                 $type->reversalVoucherType(),
                 $type->hasMovementType(),
-                $type->excludesCollected(),
+                $type->collections()['table'],
                 $type->menuOption(),
             ], TipoLiquidacion::cases()),
         );
+    }
+
+    public function test_the_liquidation_it_opens_has_a_route(): void
+    {
+        $routes = (string) file_get_contents(dirname(__DIR__, 5).'/routes/tesoreria.php');
+
+        foreach (TipoLiquidacion::cases() as $type) {
+            $this->assertStringContainsString("'".$type->liquidationUrl().'{', $routes);
+        }
     }
 
     public function test_the_menu_points_at_each_option(): void

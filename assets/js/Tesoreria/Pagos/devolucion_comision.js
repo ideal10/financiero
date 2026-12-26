@@ -6,16 +6,17 @@
  */
 import { enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { documentoComun, montar, ymd } from "../documento_comun.js";
+import { ventanaCuentas } from "../cuentas_bancarias.js";
 
 const hoy = new Date();
 
 montar({
-    mixins: [documentoComun({
+    mixins: [ventanaCuentas, documentoComun({
         urlBase: base_url + "/tesoreria/pagos/devolucion-comision/",
         parametro: "devolucion",
         articulo: "la devolución",
         desde: `${hoy.getFullYear()}-01-01`,
-        alAnular: "También se anula su comprobante contable, y la obligación queda disponible para otra devolución.",
+        alAnular: "También se anula su comprobante contable, y ese valor vuelve a quedar por devolver en la obligación.",
         plural: "devoluciones",
         filtros: { obligacion: "", cuenta: "" },
         sinFechas: ["obligacion"],
@@ -28,10 +29,9 @@ montar({
             objCuenta: null,
             strValor: "",
             strDetalle: "",
-            arrCuentas: [],
 
-            // Ventana de búsqueda: "obligaciones" se busca en el servidor; "cuentas", en la lista cargada.
-            strModal: "",
+            // Ventana de obligaciones: se buscan en el servidor.
+            isModalObligaciones: false,
             strBuscarModal: "",
             arrObligaciones: [],
             isBuscandoModal: false,
@@ -48,14 +48,10 @@ montar({
             return parseNumber(this.strValor);
         },
         saldo() {
-            return this.objObligacion ? this.objObligacion.value - this.valorNumerico : 0;
+            return this.objObligacion ? this.objObligacion.balance - this.valorNumerico : 0;
         },
         isValorExcedido() {
             return this.objObligacion !== null && this.saldo < -0.004;
-        },
-        cuentasFiltradas() {
-            const buscar = this.strBuscarModal.trim().toLowerCase();
-            return this.arrCuentas.filter((e) => [e.number, e.bank, e.type, e.account].some((valor) => String(valor).toLowerCase().includes(buscar)));
         },
         /** Lo que hace falta para guardar; DevolucionComisionRecorder lo revisa otra vez. */
         requisitos() {
@@ -63,7 +59,7 @@ montar({
                 { nombre: "Fecha", listo: this.strFecha !== "" },
                 { nombre: "Obligación", listo: this.objObligacion !== null },
                 { nombre: "Cuenta bancaria", listo: this.objCuenta !== null },
-                { nombre: "Valor mayor que cero y hasta el de la obligación", listo: this.valorNumerico > 0 && !this.isValorExcedido },
+                { nombre: "Valor mayor que cero, sin pasar de lo que queda por devolver", listo: this.valorNumerico > 0 && !this.isValorExcedido },
                 { nombre: "Detalle", listo: this.strDetalle.trim() !== "" },
             ];
         },
@@ -80,20 +76,16 @@ montar({
             this.arrCuentas = objData.cuentas;
         },
 
-        abrirModal(tipo) {
-            this.strModal = tipo;
+        abrirObligaciones() {
+            this.isModalObligaciones = true;
             this.strBuscarModal = "";
-            if (tipo === "obligaciones") {
-                this.arrObligaciones = [];
-                this.buscarObligaciones();
-            }
+            this.arrObligaciones = [];
+            this.buscarObligaciones();
         },
 
         buscarModalAlEscribir() {
-            if (this.strModal === "obligaciones") {
-                clearTimeout(this.intEspera);
-                this.intEspera = setTimeout(() => this.buscarObligaciones(), 300);
-            }
+            clearTimeout(this.intEspera);
+            this.intEspera = setTimeout(() => this.buscarObligaciones(), 300);
         },
 
         async buscarObligaciones() {
@@ -130,12 +122,15 @@ montar({
         elegirObligacion(obligacion) {
             this.objObligacion = obligacion;
             this.strObligacion = obligacion.number;
-            this.strModal = "";
+            this.isModalObligaciones = false;
         },
 
         elegirCuenta(cuenta) {
+            if (!this.tieneNumero(cuenta)) {
+                return;
+            }
             this.objCuenta = cuenta;
-            this.strModal = "";
+            this.isModalCuentas = false;
         },
 
         save() {

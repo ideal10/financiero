@@ -112,7 +112,7 @@ final class EgresoCatalog
      * only those banks.
      *
      * @param  list<string>  $sources
-     * @return list<array{account: string, name: string, bank: string, number: string, type: string, balance: float}>
+     * @return list<array{holder: string, holder_name: string, account: string, account_name: string, number: string, type: string, balance: float}>
      */
     public function bankAccounts(string $paymentType, array $sources = []): array
     {
@@ -126,9 +126,10 @@ final class EgresoCatalog
         $balances = $this->balances(array_map(fn (object $row): string => (string) $row->cuenta, $rows));
 
         return array_map(fn (object $row): array => [
+            'holder' => (string) $row->cedulanit,
+            'holder_name' => (string) $row->razonsocial,
             'account' => (string) $row->cuenta,
-            'name' => (string) $row->nombre,
-            'bank' => (string) $row->razonsocial,
+            'account_name' => (string) $row->nombre,
             'number' => (string) $row->ncuentaban,
             'type' => (string) $row->tipo,
             'balance' => $balances[(string) $row->cuenta] ?? 0.0,

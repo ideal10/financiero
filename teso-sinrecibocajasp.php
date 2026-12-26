@@ -114,7 +114,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				switch (_num) {
 					case '1':
-						document.getElementById('ventana2').src = "cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+						document.getElementById('ventana2').src = "tesoreria/cuentas-bancarias/ventana?tipo=D&enviar=1&campos[banco]=account&campos[nbanco]=account_name&campos[cb]=number&campos[ter]=holder";
 						break;
 					case '2':
 						document.getElementById('ventana2').src = "ventana-liquidacionserviciopublico.php";

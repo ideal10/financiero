@@ -1,7 +1,7 @@
 <?php
     headerAdmin($data);
     getModal("modalNominasAprobadas",$data);
-    getModal("modalCuentasBancarias",$data);
+    require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
     getModal("modalTerceros",$data);
 ?>
 <input type="hidden" ref="tipoEgreso" value="2">

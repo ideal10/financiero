@@ -27,7 +27,9 @@ Tiene tres pantallas y un PDF:
   ventana por número, concepto o contribuyente; después la fecha (hoy, con
   **Ayer** y **Hoy** a un clic; se admite desde la del recaudo) y el concepto (hasta
   200 caracteres). El resumen muestra el contribuyente, el
-  banco, el centro de costo, el valor y sus letras, y abajo las líneas. **Solo la
+  banco, el centro de costo, el valor y sus letras, y abajo las líneas y el **asiento
+  contable que quedará** con ese recaudo y esa fecha, o por qué no se puede armar
+  (`IdentificacionRecorder::preview()`, las mismas reglas con que guarda). **Solo la
   fecha y el concepto se digitan**; lo demás sale del recaudo elegido.
 - **Buscar** (`/tesoreria/recaudos/identificar/buscar`): por número
   exacto del ingreso, que trae solo ese, sin los demás filtros; por número del
@@ -113,7 +115,7 @@ Todos bajo `tesoreria/recaudos/identificar/`, por `POST`. Responden JSON, salvo
 
 | Ruta | Permiso | Recibe | Responde |
 |---|---|---|---|
-| `datos-iniciales` | w | — | vigencia |
+| `previsualizar` | w | `recaudo`, `fecha` | el asiento que quedaría (`comprobante`) y `periodo_abierto`, o el motivo; no guarda |
 | `recaudos` | w | `buscar` | hasta 200 recaudos por identificar, los más nuevos primero |
 | `recaudo` | w | `recaudo` | el recaudo elegido y el valor en letras |
 | `guardar` | w | `recaudo`, `fecha`, `concepto` | `consecutivo` (el número del ingreso) |
@@ -228,7 +230,7 @@ prueba en `IdentificacionRecorderTest` salvo que se indique otra.
     (`test_the_fiscal_year_is_the_users_and_the_total_is_the_sum_of_the_lines`,
     `test_each_row_of_the_latest_income_version_books_its_own_percentage`).
 11. **La vigencia que se guarda es la del usuario**, no la de la fecha (misma
-    prueba del punto 10).
+    prueba del punto 10). Desde el 2026-12-25 la pantalla no la muestra.
 12. **El concepto se pasa a mayúsculas con `strtoupper`**, que no toca las
     tildes ni la eñe: "niño" queda "NIñO"
     (`test_the_concept_is_upper_cased_without_touching_accents`).

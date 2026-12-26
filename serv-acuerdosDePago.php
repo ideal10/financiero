@@ -46,7 +46,7 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 					parent.despliegamodal2("hidden");
 				}
 			} else if (_table == 'cuentasBancarias') {
-				document.getElementById('ventana2').src = "cuentasBancarias-ventana.php";
+				document.getElementById('ventana2').src = "tesoreria/cuentas-bancarias/ventana?todas=1&campos[banco]=number&campos[nbanco]=holder_name&campos[cuentaBancaria]=account";
 			}
 		}
 

@@ -9,20 +9,26 @@ use AMS\PropertyTax;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\TerceroSearch;
 use Modules\Contabilidad\VigenciaUsuario;
 use App\Audit\AuditContext;
 use App\Database;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use Modules\Tesoreria\ReciboCaja\ReciboCaja;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAvisoFecha;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaDatos;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaDetail;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaFecha;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaNota;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaPdf;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRecorder;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRepository;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaSearch;
@@ -34,9 +40,9 @@ use Modules\Tesoreria\Parametros\CajaRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Recibo de caja: crear, buscar y ver (con Anular, la fecha y la
- * nota para revelaciones). La lógica está en Modules\Tesoreria\ReciboCaja; aquí solo se
- * lee la petición y se responde. El PDF sigue siendo teso-pdfrecaja01.php.
+ * Tesorería > Recibo de caja: crear, buscar y ver (con Anular, el
+ * contribuyente, el concepto, la fecha y la nota para revelaciones). La lógica
+ * está en Modules\Tesoreria\ReciboCaja; aquí solo se lee la petición y se responde.
  */
 class ReciboCajaController extends Controller
 {
@@ -54,6 +60,9 @@ class ReciboCajaController extends Controller
     private const string SCRIPT = 'Tesoreria/Recaudos/recibo_caja.js';
 
     private const string CREATE_SCRIPT = 'Tesoreria/Recaudos/recibo_caja_crear.js';
+
+    /** Estado del recibo => la marca de agua de su PDF. */
+    private const array WATERMARKS = ['N' => 'assets/img/anulado.png', 'R' => 'assets/img/reversado.png'];
 
     public function __construct()
     {
@@ -111,6 +120,7 @@ class ReciboCajaController extends Controller
     }
 
     /**
+     * Guardar guarda junto todo lo que se haya cambiado: los datos, la fecha y la nota.
      * Anular sale solo mientras el recibo se puede anular
      * (ReciboCajaAnnulment::refusal(), que llega con los datos).
      *
@@ -123,6 +133,7 @@ class ReciboCajaController extends Controller
         $number = (int) $id;
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => true, 'evento' => 'v-if="objDocumento" :disabled="isLoading" @click', 'funcion' => 'guardar()'],
             'anular' => ['mostrar' => checkPermiso('d', self::OPTION), 'evento' => "v-if=\"objDocumento?.refusal === ''\" @click", 'funcion' => 'anular(objDocumento)'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
@@ -134,7 +145,7 @@ class ReciboCajaController extends Controller
         $data['nombre_tipo_pagina'] = 'Ver';
         $data['tipo_pagina'] = 2;
         $data['consecutivo'] = $number;
-        $data['cambia_fecha'] = (bool) checkPermiso('u', self::OPTION);
+        $data['puede_editar'] = (bool) checkPermiso('u', self::OPTION);
         $data['vue'] = true;
         $data['js'] = self::SCRIPT;
         $data['cargando'] = true;
@@ -156,6 +167,17 @@ class ReciboCajaController extends Controller
             'cajas' => array_map(fn (Caja $cashBox): array => $cashBox->toArray(), $catalog->cashBoxes()),
             'cuentas' => $catalog->bankAccounts(),
         ]);
+    }
+
+    /**
+     * POST keyword y person (1 jurídica, 2 natural, vacío todas): los terceros
+     * activos, para escoger el contribuyente en Crear y en Ver.
+     */
+    public function getTerceros(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->input('keyword'), $this->input('person'))]);
     }
 
     /**
@@ -281,17 +303,15 @@ class ReciboCajaController extends Controller
 
     /**
      * POST recibo: el recibo, sus vecinos, por qué no se puede anular ('' si
-     * se puede) y los límites de su fecha (ReciboCajaFecha::limits()). Los ingresos de predial y el cobro por recibo son los de la
-     * vigencia del usuario, como en la pantalla legacy.
+     * se puede), por qué no se le puede cambiar el contribuyente ni el concepto
+     * y los límites de su fecha (ReciboCajaFecha::limits()).
      */
     public function getDatos(): void
     {
         $this->requirePermission('r', json: true);
 
         $number = $this->number();
-        $userYear = (new VigenciaUsuario(Database::mysqli()))->of($this->userDocument());
-        $repository = $this->repository();
-        $receipt = $repository->find((string) $number, $userYear, $this->catalog()->receiptFee($userYear));
+        $receipt = $this->receipt($number);
         if ($receipt === null) {
             $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe."]);
         }
@@ -300,10 +320,39 @@ class ReciboCajaController extends Controller
         $this->respond([
             'status' => true,
             'documento' => $receipt->toArray() + ['refusal' => $this->annulment()->refusal($number, $this->userDocument())],
+            'rechazo_datos' => $this->receiptData()->refusal($number, $this->userDocument()),
             'fecha' => $this->receiptDate()->limits($number, $this->userDocument()),
             'letras' => $total != 0 ? $this->inWords($total) : '',
-            'vecinos' => $repository->neighbors($receipt->number),
+            'vecinos' => $this->repository()->neighbors($receipt->number),
         ]);
+    }
+
+    /**
+     * POST recibo: el recibo oficial de caja, con lo guardado y los firmantes de
+     * "Firmas pdf" en su fecha.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $receipt = $this->receipt($this->number());
+        if ($receipt === null) {
+            http_response_code(404);
+            die();
+        }
+
+        date_default_timezone_set('America/Bogota');
+        (new ReciboCajaPdf(
+            Issuer::current(Database::mysqli()),
+            $receipt,
+            $this->inWords($receipt->total()),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            self::WATERMARKS,
+            (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::ReciboCaja, $receipt->number, $receipt->date),
+        ))->render()->Output('recibo_caja_'.$receipt->number.'.pdf', 'I');
+        die();
     }
 
     /**
@@ -322,6 +371,30 @@ class ReciboCajaController extends Controller
         }
 
         $this->respond(['status' => true, 'msg' => "El recibo de caja {$number} se anuló con éxito."]);
+    }
+
+    /**
+     * POST recibo y lo que cambie: tercero (el documento del contribuyente) y
+     * concepto. También cambian en su comprobante (ver ReciboCajaDatos).
+     */
+    public function guardarDatos(): void
+    {
+        $this->requirePermission('u', json: true);
+
+        $number = $this->number();
+        try {
+            $this->receiptData()->change(
+                $number,
+                isset($_POST['tercero']) ? $this->input('tercero') : null,
+                isset($_POST['concepto']) ? $this->input('concepto') : null,
+                $this->userDocument(),
+                $this->auditContext(),
+            );
+        } catch (InvalidReciboCaja $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => "Los datos del recibo de caja {$number} se cambiaron con éxito."]);
     }
 
     /**
@@ -397,6 +470,24 @@ class ReciboCajaController extends Controller
         $connection = Database::mysqli();
 
         return new ReciboCajaAnnulment($connection, new PeriodoCerrado($connection), new ReciboPredialAnnulment($connection));
+    }
+
+    /**
+     * El recibo, o null si no existe. Los ingresos de predial y el cobro por
+     * recibo son los de la vigencia del usuario, como en la pantalla legacy.
+     */
+    private function receipt(int $number): ?ReciboCajaDetail
+    {
+        $userYear = (new VigenciaUsuario(Database::mysqli()))->of($this->userDocument());
+
+        return $this->repository()->find((string) $number, $userYear, $this->catalog()->receiptFee($userYear));
+    }
+
+    private function receiptData(): ReciboCajaDatos
+    {
+        $connection = Database::mysqli();
+
+        return new ReciboCajaDatos($connection, new PeriodoCerrado($connection));
     }
 
     private function receiptDate(): ReciboCajaFecha

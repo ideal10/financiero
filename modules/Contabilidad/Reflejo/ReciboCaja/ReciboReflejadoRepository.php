@@ -6,6 +6,7 @@ namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Tesoreria\ReciboCaja\ConceptoRecibo;
 
 /**
  * Reads a cash receipt as cont-recibocaja-reflejar.php did when it was
@@ -25,6 +26,10 @@ use Illuminate\Database\Query\Builder;
  *   collected through the treasury bridge account;
  * - the taxpayer's name falls back to the first property without a
  *   cadastral code when an agreement's property has no active owner.
+ *
+ * The taxpayer and the concept are the receipt's, which its Ver screen can
+ * change (Modules\Tesoreria\ReciboCaja\ReciboCajaDatos); the legacy page took
+ * the settlement's and reflecting would have undone the change.
  */
 final class ReciboReflejadoRepository
 {
@@ -108,6 +113,14 @@ final class ReciboReflejadoRepository
             ReciboReflejado::OTHER_COLLECTIONS => $this->otherCollection($number, $state),
             default => $state,
         };
+        if ($state['found']) {
+            $state['concept'] = ConceptoRecibo::of((string) ($receipt['descripcion'] ?? ''), '', $state['concept']);
+            $taxpayer = (string) ($receipt['contribuyente'] ?? '');
+            if ($taxpayer !== '') {
+                $state['third_party'] = $taxpayer;
+                $state['third_party_name'] = $this->thirdPartyName($taxpayer);
+            }
+        }
 
         $hasSettlementPayments = $collectionType === ReciboReflejado::PROPERTY_TAX
             && $state['kind'] === ReciboReflejado::BY_SETTLEMENT

@@ -10,7 +10,7 @@ namespace Modules\Tesoreria\RecaudoTransferencia;
  *
  * - bank: `number` is the account's number at the bank (`ncuentaban`), `holder`
  *   the bank's document (`tercero`), `account` the accounting account and
- *   `name` the bank's name;
+ *   `name` the bank's name and `type` whether it is a current or savings account;
  * - medium: `number` is the medium's `tercero` column (what the collection keeps
  *   as its account number), `holder` is empty (SSF collections keep no bank),
  *   `account` its accounting account, `name` its name and `mediumId` its id.
@@ -28,12 +28,13 @@ final readonly class CuentaRecaudo
         public string $account,
         public string $name,
         public ?int $mediumId = null,
+        public string $type = '',
     ) {
     }
 
     /**
      * From a row of `tesobancosctas` joined with its holder and its
-     * accounting account: `ncuentaban`, `tercero`, `cuenta` and `razonsocial`.
+     * accounting account: `ncuentaban`, `tercero`, `cuenta`, `razonsocial` and, optionally, `tipo`.
      *
      * @param  array<string, mixed>|object  $row
      */
@@ -41,7 +42,7 @@ final readonly class CuentaRecaudo
     {
         $row = (array) $row;
 
-        return new self(self::BANK, (string) $row['ncuentaban'], (string) $row['tercero'], (string) $row['cuenta'], (string) $row['razonsocial']);
+        return new self(self::BANK, (string) $row['ncuentaban'], (string) $row['tercero'], (string) $row['cuenta'], (string) $row['razonsocial'], type: (string) ($row['tipo'] ?? ''));
     }
 
     /**

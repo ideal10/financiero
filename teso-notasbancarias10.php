@@ -909,7 +909,7 @@ date_default_timezone_set("America/Bogota");
             switch (_num) {
                 case '1':
                     document.getElementById('ventana2').src =
-                        "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca&cobjeto=ccuenta_banca&tcobjeto=tccuenta_banca";
+                        "tesoreria/cuentas-bancarias/ventana?campos[cuenta_banca]=number&campos[ncuenta_banca]=holder_name&campos[ccuenta_banca]=account&campos[tccuenta_banca]=holder";
                     break;
                 case '2':
                     fecha = new Date();

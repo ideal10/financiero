@@ -403,6 +403,45 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([['P', '2']], $this->rows($con, 'SELECT estado, pagos FROM tesoindustria'));
     }
 
+    public function test_another_taxpayer_goes_on_the_receipt_and_its_voucher_but_not_on_the_settlement(): void
+    {
+        foreach (['otherCollection' => ['3', '40', 'tesorecaudos'], 'propertyTax' => ['1', '31', 'tesoliquidapredial'], 'industryAndCommerce' => ['2', '50', 'tesoindustria']] as $seed => [$type, $settlement, $table]) {
+            $con = $this->database();
+            $this->{$seed}($con);
+            $this->insert($con, 'terceros', ['cedulanit' => '700', 'razonsocial' => 'LUIS GIL', 'estado' => 'S']);
+            $receipt = ReciboCaja::fromInput($this->input($type, $settlement) + ['tercero' => ' 700 ']);
+
+            $number = $this->record($con, $receipt, audit: new AuditContext(4, 63, 7, '10.0.0.1', '2026-03-10 09:00:00'));
+
+            $this->assertSame([['700']], $this->rows($con, "SELECT contribuyente FROM tesoreciboscaja WHERE id_recibos = {$number}"), $seed);
+            $this->assertSame([['700']], $this->rows($con, 'SELECT DISTINCT tercero FROM comprobante_det'), $seed);
+            $this->assertSame([['900']], $this->rows($con, "SELECT tercero FROM {$table}"), $seed);
+            $header = json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true)['cabecera'];
+            $this->assertContains('Contribuyente|700 - LUIS GIL', $header, $seed);
+            $this->assertNotEmpty(preg_grep('/^Contribuyente de la liquidación\|900/', $header), $seed);
+        }
+    }
+
+    public function test_the_settlements_taxpayer_is_not_stored_and_an_unknown_one_is_refused(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $unknown = ReciboCaja::fromInput($this->input('3', '40') + ['tercero' => '701']);
+
+        $this->assertStringContainsString('701 no existe', $this->recorder($con)->preview($unknown, CobroRecibo::none())['error']);
+        $before = $this->snapshot($con);
+        try {
+            $this->record($con, $unknown);
+            $this->fail('It was saved with an unknown taxpayer.');
+        } catch (InvalidReciboCaja $e) {
+            $this->assertStringContainsString('701 no existe', $e->getMessage());
+        }
+        $this->assertSame($before, $this->snapshot($con));
+
+        $this->record($con, ReciboCaja::fromInput($this->input('3', '40') + ['tercero' => '900']));
+        $this->assertSame([['']], $this->rows($con, 'SELECT contribuyente FROM tesoreciboscaja WHERE id_recibos = 8'));
+    }
+
     public function test_the_creation_is_audited(): void
     {
         $con = $this->database();
@@ -555,10 +594,18 @@ final class ReciboCajaRecorderTest extends TestCase
 
     private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8', string $cashBox = '1', string $acceptedNotice = ''): ReciboCaja
     {
-        return ReciboCaja::fromInput([
+        return ReciboCaja::fromInput($this->input($type, $settlement, $mode, $bankAccount, $note, $date, $screenNumber, $cashBox, $acceptedNotice));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function input(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8', string $cashBox = '1', string $acceptedNotice = ''): array
+    {
+        return [
             'tipo' => $type, 'liquidacion' => $settlement, 'fecha' => $date, 'vigencia' => '2026', 'numero' => $screenNumber,
             'modo' => $mode, 'cuenta' => $bankAccount, 'cash_box' => $cashBox, 'concepto' => '', 'nota' => $note, 'acepta_aviso' => $acceptedNotice,
-        ]);
+        ];
     }
 
     private function record(mysqli $con, ReciboCaja $receipt, ?CobroRecibo $fee = null, ?AuditContext $audit = null): int

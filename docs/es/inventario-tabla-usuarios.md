@@ -28,8 +28,8 @@ marca un `SELECT *`.
 | `delete` | elimina usuarios | 2 | 2 |
 | `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 10 | 8 |
 | `join` | lee `usuarios` junto con otras tablas | 27 | 19 |
-| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 63 | 50 |
-| **Total** | | **116** | **75** |
+| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 61 | 48 |
+| **Total** | | **114** | **73** |
 
 ## Por módulo
 
@@ -130,7 +130,6 @@ marca un `SELECT *`.
 | `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
 | `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
-| `Modelos/Tesoreria/Pagos/Obligaciones/Traits/ObligacionesPdfTrait.php` | lookup | `nom_usu`, `usu_usu` |
 
 ### `modules/`
 
@@ -181,7 +180,6 @@ marca un `SELECT *`.
 | `teso-historicoPredialPdf.php` | lookup | `*`, `cc_usu` |
 | `teso-inscripcionIndustriaCertificadoPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `teso-inscripcionIndustriaPdf.php` | lookup | `*`, `cc_usu` |
-| `teso-pdfrecaja01.php` | lookup | `nom_usu`, `usu_usu` |
 
 ### `tools/`
 

@@ -1,11 +1,12 @@
 <?php
 /**
  * Recibo de caja > Ver: lo que se recaudó, en qué rubros y cuentas, y la nota
- * para revelaciones. Aquí se cambian la fecha y la nota, y se anula. Datos y
- * métodos: assets/js/Tesoreria/Recaudos/recibo_caja.js.
+ * para revelaciones. Aquí se cambian el contribuyente, el concepto, la fecha y la
+ * nota, y se anula. Datos y métodos: assets/js/Tesoreria/Recaudos/recibo_caja.js.
  *
  * @var array<string, mixed> $data
  */
+use Modules\Tesoreria\ReciboCaja\ConceptoRecibo;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaNota;
 
 headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
@@ -17,7 +18,7 @@ require dirname(__DIR__, 2).'/_documento/identidad.php';
 ?>
     <template v-if="objDocumento">
         <div class="d-flex align-items-center barra-estado">
-            <p class="nota-ayuda nota-ayuda--en-linea">{{ objDocumento.refusal || 'De un recibo se puede cambiar <?= $data['cambia_fecha'] ? 'la fecha y la nota' : 'solo la nota' ?>: si tiene otro error, anúlelo y haga otro. Al anularlo, la liquidación queda otra vez pendiente de recaudo.' }}</p>
+            <p class="nota-ayuda nota-ayuda--en-linea">{{ objDocumento.refusal || 'De un recibo se puede cambiar <?= $data['puede_editar'] ? 'el contribuyente, el concepto, la fecha y la nota' : 'solo la nota' ?>: si tiene otro error, anúlelo y haga otro. Al anularlo, la liquidación queda otra vez pendiente de recaudo.' }}</p>
             <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
         </div>
         <div class="page-scroll-body">
@@ -30,13 +31,30 @@ require dirname(__DIR__, 2).'/_documento/identidad.php';
                                 <div><dt>{{ objDocumento.is_agreement ? 'Acuerdo de pago' : 'Liquidación' }}</dt><dd><a v-if="urlLiquidacion" :href="urlLiquidacion" target="_blank" rel="noopener" title="Abrir la liquidación en otra pestaña">{{ objDocumento.settlement }}</a><template v-else>{{ objDocumento.settlement }}</template></dd></div>
                                 <div v-if="textoCuota"><dt>Cuota</dt><dd>{{ textoCuota }}</dd></div>
                                 <div><dt>Elaborado por</dt><dd>{{ objDocumento.created_by || '—' }}</dd></div>
-                                <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd>{{ conNombre(objDocumento.third_party, objDocumento.third_party_name) }}</dd></div>
-                                <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+                                <template v-if="!isDatosEditables">
+                                    <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd>{{ conNombre(objDocumento.third_party, objDocumento.third_party_name) }}</dd></div>
+                                    <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+                                </template>
+                                <div v-if="objDocumento.settled_third_party" class="datos-rubro__completo"><dt>Contribuyente de la liquidación</dt><dd>{{ objDocumento.settled_third_party }}</dd></div>
                                 <div class="datos-rubro__completo"><dt>Recaudado en</dt><dd>{{ textoRecaudadoEn }}</dd></div>
                                 <div v-if="strLetras" class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
                             </dl>
                         </div>
-<?php if ($data['cambia_fecha']) { ?>
+<?php if ($data['puede_editar']) { ?>
+                        <template v-if="isDatosEditables">
+                            <div class="panel-formulario__rejilla">
+                                <selector-tercero class="selector-catalogo--ancho" etiqueta="Contribuyente" requerido :documento="objContribuyente.document" :nombre="objContribuyente.name" :url="urlTerceros" @elegir="objContribuyente = $event"></selector-tercero>
+                                <div class="form-control campo-ancho">
+                                    <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
+                                    <textarea id="concepto" class="formulario-textarea" rows="3" maxlength="<?= ConceptoRecibo::LENGTH ?>" v-model="strConcepto"></textarea>
+                                </div>
+                                <p class="nota-ayuda campo-ancho">También cambian en el comprobante contable. La liquidación no cambia.</p>
+                            </div>
+                            <div class="panel-formulario__pie">
+                                <span></span>
+                                <button type="button" class="btn btn-primary" :disabled="isLoading || !isDatosCambiados || strConcepto.trim() === ''" @click="guardarDatos()">Guardar contribuyente y concepto</button>
+                            </div>
+                        </template>
                         <template v-if="objFecha.refusal === ''">
                             <div class="panel-formulario__rejilla">
                                 <elegir-fecha v-model="strFecha" etiqueta="Fecha del recibo" :minima="objFecha.min" :maxima="objFecha.max"></elegir-fecha>

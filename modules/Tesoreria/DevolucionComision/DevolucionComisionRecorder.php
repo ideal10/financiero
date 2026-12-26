@@ -30,15 +30,20 @@ use Throwable;
  *   has none), described "Devolucion de comision";
  * - the audit entries "Crear" (AuditoriaDevolucionLog).
  *
- * Kept from the legacy screen: the obligation must have no active refund
- * and the value may not exceed the obligation's. Unlike it, these are
+ * Kept from the legacy screen: the value may not exceed the obligation's.
+ * Unlike it, this is
  * checked on the server too, the obligation's value, beneficiary and the
  * bank's accounting account are read here instead of trusting the form,
  * and the refund, its voucher and its audit are saved in one transaction
  * (the legacy refund and voucher went through two connections).
  *
- * Al guardar se bloquea la obligación, para que dos personas no la devuelvan
- * a la vez, y se rechaza una sin cuenta contable débito: su comprobante
+ * Desde diciembre de 2026 la obligación debe ser de una comisión y puede tener
+ * varias devoluciones activas, cada una con su fecha, su banco y su comprobante;
+ * entre todas y lo legalizado (Modules\Tesoreria\LegalizacionComision) no se
+ * supera lo pagado.
+ *
+ * Al guardar se bloquea la obligación, para que dos personas a la vez
+ * no devuelvan más de lo que queda, y se rechaza una sin cuenta contable débito: su comprobante
  * quedaba con la cuenta del crédito vacía.
  */
 final class DevolucionComisionRecorder
@@ -47,7 +52,7 @@ final class DevolucionComisionRecorder
 
     public const string VOUCHER_LINE_DETAIL = 'Devolucion de comision';
 
-    public const string NOT_AVAILABLE = 'La obligación no existe o ya tiene una devolución activa.';
+    public const string NOT_AVAILABLE = 'La obligación no existe, no es de una comisión o ya no tiene nada por devolver.';
 
     public const string BANK_NOT_FOUND = 'La cuenta bancaria no existe o no está activa.';
 
@@ -71,9 +76,6 @@ final class DevolucionComisionRecorder
         if ($obligation === null) {
             throw new InvalidDevolucionComision(self::NOT_AVAILABLE);
         }
-        if ($refund->value > $obligation->value) {
-            throw new InvalidDevolucionComision(DevolucionComision::TOO_HIGH);
-        }
         $bank = $this->catalog->bankAccount($refund->bankAccountNumber);
         if ($bank === null) {
             throw new InvalidDevolucionComision(self::BANK_NOT_FOUND);
@@ -87,6 +89,10 @@ final class DevolucionComisionRecorder
         $this->connection->begin_transaction();
         try {
             $this->lockObligation($obligation->number);
+            ['settled' => $settled, 'refunded' => $refunded] = $this->used($obligation->number);
+            if (round($refund->value - $obligation->value + $settled + $refunded, 2) > 0) {
+                throw new InvalidDevolucionComision(DevolucionComision::TOO_HIGH);
+            }
             Query::execute(
                 $this->connection,
                 "INSERT INTO teso_devolucion_comision (fecha, cod_obligacion, valor_obligacion, valor_devolucion, cuenta_bancaria, cuenta_contable, detalle, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'S')",
@@ -113,6 +119,8 @@ final class DevolucionComisionRecorder
                 'Obligación' => $obligation->number,
                 'Beneficiario' => trim($obligation->thirdParty.' - '.$obligation->thirdPartyName, ' -'),
                 'Valor obligación' => AuditDetail::amount($obligation->value),
+                'Ya legalizado' => AuditDetail::amount($settled),
+                'Ya devuelto' => AuditDetail::amount($refunded),
                 'Valor devolución' => AuditDetail::amount($refund->value),
                 'Cuenta bancaria' => trim($bank->number.' - '.$bank->bank, ' -'),
                 'Detalle' => $refund->detail,
@@ -130,15 +138,27 @@ final class DevolucionComisionRecorder
         return $number;
     }
 
-    /**
-     * @throws InvalidDevolucionComision si otra persona devolvió la obligación entre la consulta y el guardado
-     */
     private function lockObligation(string $obligation): void
     {
         Query::select($this->connection, "SELECT id_orden FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = '201' FOR UPDATE", [$obligation]);
-        if (Query::select($this->connection, "SELECT id FROM teso_devolucion_comision WHERE cod_obligacion = ? AND estado <> 'N' LIMIT 1 FOR UPDATE", [$obligation]) !== []) {
-            throw new InvalidDevolucionComision(self::NOT_AVAILABLE);
-        }
+    }
+
+    /**
+     * Lo legalizado y lo devuelto hoy. Se lee con la obligación bloqueada: la
+     * legalización también la bloquea para guardar.
+     *
+     * @return array{settled: float, refunded: float}
+     */
+    private function used(string $obligation): array
+    {
+        $row = Query::select(
+            $this->connection,
+            "SELECT (SELECT COALESCE(SUM(valor_legalizacion), 0) FROM teso_legalizacion WHERE cod_obligacion = ? AND estado <> 'N') AS legalizado,
+                    (SELECT COALESCE(SUM(valor_devolucion), 0) FROM teso_devolucion_comision WHERE cod_obligacion = ? AND estado <> 'N') AS devuelto",
+            [$obligation, $obligation],
+        )[0];
+
+        return ['settled' => (float) $row['legalizado'], 'refunded' => (float) $row['devuelto']];
     }
 
     /**

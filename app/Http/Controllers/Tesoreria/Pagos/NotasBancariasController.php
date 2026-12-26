@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Tesoreria\Pagos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\DocumentoFirmado;
+use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use Modules\Tesoreria\NotaBancaria\CuentaBancaria;
 use Modules\Tesoreria\NotaBancaria\GastoBancario;
 use Modules\Tesoreria\NotaBancaria\InvalidNotaBancaria;
@@ -25,36 +30,20 @@ use Modules\Tesoreria\NotaBancaria\NuevaNotaBancaria;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Pago > Notas DB y CR Bancos: crear, buscar (with the Excel)
- * and ver, which also edits an active note and holds Anular and the PDF.
- * Replaces
- * teso-notasbancarias_new.php, teso-buscanotasbancarias_new.php,
- * teso-editanotasbancarias_new.php, teso-notasbancariaspdf_new.php,
- * teso-buscanotasbancariasexcel.php and their backend under
- * vue/tesoreria/, which were deleted. The logic lives in
- * Modules\Tesoreria\NotaBancaria; this controller only reads the request
- * and answers.
+ * Tesorería > Pago > Notas DB y CR Bancos: crear, buscar (con el Excel) y ver,
+ * que también cambia una nota activa, la anula y saca el PDF. La lógica está en
+ * Modules\Tesoreria\NotaBancaria; aquí solo se lee la petición y se responde.
+ * Ver docs/es/tesoreria/notas-bancarias.md.
  */
 class NotasBancariasController extends Controller
 {
-    /** The menu option the screen hangs from, which carries its permissions. */
+    /** La opción de menú de la que toma los permisos. */
     private const string OPTION = 'tesoreria/pagos/notas-bancarias/crear';
 
-    /**
-     * The option's former path, which databases whose menu has not been
-     * synced yet still carry the permissions under.
-     */
+    /** Su ruta anterior, para las bases que no han sincronizado el menú. */
     private const string LEGACY_OPTION = 'teso-notasbancarias_new';
 
-    private const string CREATE_URL = '/tesoreria/pagos/notas-bancarias/crear';
-
-    private const string SEARCH_URL = '/tesoreria/pagos/notas-bancarias/buscar';
-
-    private const string VIEW_URL = '/tesoreria/pagos/notas-bancarias/ver/';
-
-    private const string TITLE = 'Notas DB y CR Bancos';
-
-    private const string SCRIPT = 'Tesoreria/Pagos/notas_bancarias.js';
+    private const string BASE_URL = '/tesoreria/pagos/notas-bancarias/';
 
     public function __construct()
     {
@@ -62,7 +51,7 @@ class NotasBancariasController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:'.self::OPTION);
+        $this->middleware('menu:tesoreria/pagos/notas-bancarias/crear');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();
@@ -71,36 +60,35 @@ class NotasBancariasController extends Controller
 
     public function crear(): void
     {
+        if (! checkPermiso('w', $this->option()) && checkPermiso('r', $this->option())) {
+            header('location: '.URL.self::BASE_URL.'buscar');
+            die();
+        }
         $this->requirePermission('w');
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
+        $this->render('crear', 'Crear', 1, ['botones' => [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
-        ];
-        $this->render('crear', 'Crear', 1, $data);
+            'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::BASE_URL.'buscar'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
+        ]]);
     }
 
     public function buscar(): void
     {
         $this->requirePermission('r');
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+        $repository = $this->repository();
+        $this->render('buscar', 'Buscar', 3, ['cuentas' => $repository->accounts(), 'gastos' => $repository->charges(), 'botones' => [
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::BASE_URL.'crear'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-        ];
-        $this->render('buscar', 'Buscar', 3, $data);
+        ]]);
     }
 
     /**
-     * The note, editable (date, concept and lines) while it is active, its
-     * date is open and the user may write; read-only otherwise.
-     *
-     * @param  string  $numero  the note's number
+     * La nota: se puede cambiar o anular mientras esté activa, su fecha esté
+     * abierta y no haya entrado en una conciliación cerrada.
      */
     public function ver(string $numero): void
     {
@@ -108,70 +96,93 @@ class NotasBancariasController extends Controller
 
         $number = (int) $numero;
         $note = $this->repository()->find($number);
-        $canWrite = (bool) checkPermiso('w', $this->option());
-        $isEditable = $canWrite && $note !== null && $this->recorder()->canChange($note->status, $note->date, $this->userDocument());
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::CREATE_URL],
-            'guardar' => ['mostrar' => $isEditable, 'funcion' => 'saveEdit()'],
-            'anular' => ['mostrar' => $isEditable, 'funcion' => 'anular()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
+        $lockReason = $note === null ? '' : $this->recorder()->lockReason($note, $this->guard());
+        $canChange = $note !== null && $lockReason === '';
+        $canSave = $canChange && checkPermiso('u', $this->option());
+        $this->render('ver', 'Ver', 2, ['consecutivo' => $number, 'editable' => $canSave, 'motivo_consulta' => $lockReason, 'botones' => [
+            'guardar' => ['mostrar' => $canSave, 'funcion' => 'save()'],
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::BASE_URL.'crear'],
+            'anular' => ['mostrar' => $canChange && checkPermiso('d', $this->option()), 'funcion' => 'anularNota()'],
+            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'ver/'.$number],
             'pdf' => ['mostrar' => $note !== null, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-        ];
-        $data['consecutivo'] = $number;
-        $data['editable'] = $isEditable;
-        $this->render('ver', 'Ver', 2, $data);
+            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL."buscar?documento={$number}"],
+        ]]);
     }
 
     /**
-     * Today, the movement types, the cost centers and the bank accounts.
+     * Los centros de costo y las cuentas bancarias.
      */
     public function getDatosIniciales(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
         $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'fecha' => $this->today(),
-            'tipos' => $catalog->movementTypes(),
             'centros' => $catalog->costCenters(),
-            'cuentas' => array_map(fn (CuentaBancaria $account): array => $account->toArray(), $catalog->bankAccounts()),
+            'cuentas' => array_map(static fn (CuentaBancaria $account): array => $account->toArray(), $catalog->bankAccounts()),
         ]);
     }
 
     /**
-     * POST fecha, centro_costo: the active charges with their account.
+     * POST fecha, centro_costo: los gastos e ingresos activos con su cuenta.
      */
     public function getGastos(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
         $input = $this->validate($_POST, ['fecha' => 'required|date_format:Y-m-d', 'centro_costo' => 'required|string|max:4']);
 
         $this->respond([
             'status' => true,
-            'gastos' => array_map(fn (GastoBancario $charge): array => $charge->toArray(), $this->catalog()->bankCharges((string) $input['fecha'], (string) $input['centro_costo'])),
+            'gastos' => array_map(static fn (GastoBancario $charge): array => $charge->toArray(), $this->catalog()->bankCharges((string) $input['fecha'], (string) $input['centro_costo'])),
         ]);
     }
 
     /**
-     * POST cuenta_bancaria: the account typed by its number.
+     * POST fecha, concepto, lineas (JSON) y nota (la que se edita): lo que
+     * quedaría al guardar. No guarda nada.
      */
-    public function getCuenta(): void
+    public function previsualizar(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('r', json: true);
 
-        $account = $this->catalog()->bankAccount($this->text('cuenta_bancaria'));
-        if ($account === null) {
-            $this->respond(['status' => false, 'msg' => 'Número de cuenta bancaria equivocado.']);
+        $connection = Database::mysqli();
+        try {
+            $draft = NuevaNotaBancaria::draft($_POST);
+        } catch (InvalidNotaBancaria $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
-        $this->respond(['status' => true, 'cuenta' => $account->toArray()]);
+        $error = '';
+        $preview = ['entries' => [], 'budget' => [], 'without_budget' => [], 'repeated' => []];
+        try {
+            $preview = $this->recorder()->preview($draft, ((int) $this->text('nota')) ?: null);
+        } catch (InvalidNotaBancaria $e) {
+            $error = $e->getMessage();
+        }
+        $names = new LegacyNames($connection);
+
+        $this->respond([
+            'status' => true,
+            'error' => $error,
+            'letras' => $this->inWords($draft->total()),
+            'periodo_abierto' => (new PeriodoCerrado($connection))->isOpenFor($this->userDocument(), $draft->date),
+            'comprobante' => array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $preview['entries']),
+            'presupuesto' => (new RubroLiquidacion(Database::connection()))->budget($preview['budget']),
+            'sin_rubro' => $preview['without_budget'],
+            'repetidas' => $preview['repeated'],
+        ]);
     }
 
     /**
-     * POST fecha, concepto, tipo_mov, lineas (JSON).
+     * POST fecha, concepto, lineas (JSON).
      */
     public function guardar(): void
     {
@@ -183,7 +194,7 @@ class NotasBancariasController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Guardada la nota bancaria {$number}.", 'consecutivo' => $number]);
+        $this->respond(['status' => true, 'msg' => "Se guardó la nota bancaria {$number}.", 'consecutivo' => $number]);
     }
 
     /**
@@ -191,61 +202,63 @@ class NotasBancariasController extends Controller
      */
     public function actualizar(): void
     {
-        $this->requirePermission('w', json: true);
-        $input = $this->validate($_POST, ['nota' => 'required|integer|min:1']);
+        $this->requirePermission('u', json: true);
 
-        $number = (int) $input['nota'];
+        $number = $this->number();
         try {
             $this->recorder()->update($number, NuevaNotaBancaria::fromInput($_POST), $this->guard(), $this->audit());
         } catch (InvalidNotaBancaria|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Actualizada la nota bancaria {$number}.", 'consecutivo' => $number]);
+        $this->respond(['status' => true, 'msg' => "Se actualizó la nota bancaria {$number}."]);
     }
 
     /**
-     * POST the filters (see NotaBancariaSearch::fromInput()): one page of notes.
+     * POST nota, razon.
+     */
+    public function anular(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        $number = $this->number();
+        $today = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
+        try {
+            $this->recorder()->annul($number, $this->text('razon'), $today, $this->guard(), $this->audit(), $this->login());
+        } catch (InvalidNotaBancaria|InvalidComprobanteWrite $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => "Se anuló la nota bancaria {$number}."]);
+    }
+
+    /**
+     * POST los filtros (ver NotaBancariaSearch::fromInput()): una página.
      */
     public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
 
         $search = NotaBancariaSearch::fromInput($_POST);
-        $result = $this->repository()->search($search);
+        $repository = $this->repository();
+        $found = $repository->search($search);
         $this->respond([
             'status' => true,
-            'data' => $result['rows'],
-            'total' => $result['total'],
-            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
+            'data' => $found['rows'],
+            'total' => $found['total'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($found['total'] / $search->perPage)),
         ]);
     }
 
     /**
-     * POST nota, razon: annuls an active note.
-     */
-    public function anular(): void
-    {
-        $this->requirePermission('w', json: true);
-        $input = $this->validate($_POST, ['nota' => 'required|integer|min:1']);
-
-        try {
-            $this->recorder()->annul((int) $input['nota'], $this->text('razon'), $this->today(), $this->guard(), $this->audit(), $this->login());
-        } catch (InvalidNotaBancaria|InvalidComprobanteWrite $e) {
-            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
-        }
-
-        $this->respond(['status' => true, 'msg' => "Anulada la nota bancaria {$input['nota']}."]);
-    }
-
-    /**
-     * POST the filters of the last search: every note found, as an Excel file.
+     * POST los filtros de la última búsqueda: todas las notas, en Excel.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
-        $search = NotaBancariaSearch::fromInput($_POST)->all();
+        $search = NotaBancariaSearch::fromInput([...$_POST, 'por_pagina' => '']);
         $spreadsheet = (new NotaBancariaSpreadsheet(
             Issuer::current(Database::mysqli()),
             $search,
@@ -262,35 +275,25 @@ class NotasBancariasController extends Controller
     }
 
     /**
-     * POST nota: the note as Ver shows it, its neighbors and whether it may
-     * be changed; when it may, also the cost centers and bank accounts the
-     * lines are edited with.
+     * POST nota.
      */
     public function getDatos(): void
     {
         $this->requirePermission('r', json: true);
-        $input = $this->validate($_POST, ['nota' => 'required|integer|min:0']);
 
-        $number = (int) $input['nota'];
+        $number = $this->number();
         $repository = $this->repository();
         $note = $repository->find($number);
         if ($note === null) {
-            $this->respond(['status' => false, 'msg' => "La nota bancaria {$number} no existe.", 'vecinos' => $repository->neighbors($number)]);
+            $this->respond(['status' => false, 'msg' => "La nota bancaria {$number} no existe."]);
         }
 
-        $canChange = checkPermiso('w', $this->option()) && $this->recorder()->canChange($note->status, $note->date, $this->userDocument());
-        $response = [
+        $this->respond([
             'status' => true,
-            'nota' => $note->toArray(),
+            'documento' => [...$note->toArray(), 'created_by' => $note->createdBy, 'budget' => (new RubroLiquidacion(Database::connection()))->budget($note->budget)],
+            'letras' => $this->inWords($note->total()),
             'vecinos' => $repository->neighbors($number),
-            'puede_cambiar' => $canChange,
-        ];
-        if ($canChange) {
-            $catalog = $this->catalog();
-            $response['centros'] = $catalog->costCenters();
-            $response['cuentas'] = array_map(fn (CuentaBancaria $account): array => $account->toArray(), $catalog->bankAccounts());
-        }
-        $this->respond($response);
+        ]);
     }
 
     /**
@@ -300,24 +303,25 @@ class NotasBancariasController extends Controller
     {
         $this->requirePermission('r');
 
-        $number = (int) ($_POST['nota'] ?? 0);
         $repository = $this->repository();
-        $note = $repository->find($number);
+        $note = $repository->find($this->number());
         if ($note === null) {
             http_response_code(404);
             die();
         }
 
         date_default_timezone_set('America/Bogota');
+        $signatories = (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::NotaBancaria, $note->number, $note->date);
         (new NotaBancariaPdf(
             Issuer::current(Database::mysqli()),
             $note,
-            $repository->signatories($note->fiscalYear),
-            $note->createdBy === '' ? '' : $repository->userName($note->createdBy),
+            $this->inWords($note->total()),
+            (new RubroLiquidacion(Database::connection()))->budget($note->budget),
+            $signatories === [] ? $repository->formerSignatories($note->fiscalYear) : $signatories,
             Branding::logoPath(),
-            (string) ($_SESSION['nickusu'] ?? ''),
+            $this->login(),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
-            [$note->status === 'R' ? 'imagenes/reversado02.png' : 'assets/img/anulado.png'],
+            $note->status === 'R' ? 'imagenes/reversado02.png' : 'assets/img/anulado.png',
         ))->render()->Output('nota_bancaria_'.$note->number.'.pdf', 'I');
         die();
     }
@@ -327,16 +331,27 @@ class NotasBancariasController extends Controller
      */
     private function render(string $view, string $pageName, int $pageType, array $data): void
     {
-        $data['titulo_pagina'] = self::TITLE;
+        $data['titulo_pagina'] = 'Notas DB y CR Bancos';
         $data['nombre_tipo_pagina'] = $pageName;
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
-        $data['js'] = self::SCRIPT;
+        $data['cargando'] = true;
+        $data['js'] = 'Tesoreria/Pagos/notas_bancarias.js';
         $this->view->getView($this, 'Tesoreria/Pagos/NotasBancarias/'.$view, $data, true);
     }
 
+    private function number(): int
+    {
+        return (int) $this->validate($_POST, ['nota' => 'required|integer|min:1'])['nota'];
+    }
+
+    private function inWords(float $amount): string
+    {
+        return convertir($amount).' PESOS M/CTE';
+    }
+
     /**
-     * Who acts, from where and when, under this screen's menu option.
+     * Quién hace el cambio, desde dónde y cuándo, bajo la opción de esta pantalla.
      */
     private function audit(): AuditContext
     {
@@ -354,11 +369,6 @@ class NotasBancariasController extends Controller
     private function guard(): WriteGuard
     {
         return WriteGuard::forUser(new PeriodoCerrado(Database::mysqli()), $this->userDocument());
-    }
-
-    private function today(): string
-    {
-        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
     }
 
     private function login(): string
@@ -388,11 +398,11 @@ class NotasBancariasController extends Controller
 
     private function repository(): NotaBancariaRepository
     {
-        return new NotaBancariaRepository(Database::connection());
+        return new NotaBancariaRepository(Database::connection(), new LegacyNames(Database::mysqli()));
     }
 
     /**
-     * The path the session's permissions for this screen are kept under.
+     * La ruta con que la sesión guarda los permisos de esta pantalla.
      */
     private function option(): string
     {

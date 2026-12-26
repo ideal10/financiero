@@ -75,6 +75,8 @@ final class EgresoCatalogTest extends TestCase
 
         $this->assertSame(['123-45'], array_column($this->catalog()->bankAccounts(FormaPago::CHEQUE), 'number'));
         $this->assertSame(['123-45', '678'], array_column($this->catalog()->bankAccounts(FormaPago::TRANSFER), 'number'));
+        // Lo que muestra la ventana compartida de cuentas bancarias, más el saldo.
+        $this->assertSame(['holder', 'holder_name', 'account', 'account_name', 'number', 'type', 'balance'], array_keys($this->catalog()->bankAccounts(FormaPago::CHEQUE)[0]));
         $this->assertNull($this->catalog()->bankAccount('678', FormaPago::CHEQUE));
         $this->assertSame('111006', $this->catalog()->bankAccount('678', FormaPago::TRANSFER)['account']);
     }

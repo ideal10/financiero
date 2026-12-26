@@ -86,11 +86,11 @@ final readonly class OrdenPagoGuardada
      */
     private function withholdings(int $number): array
     {
-        $names = $this->db->table('tesoretenciones')->pluck('nombre', 'id');
+        $withholdings = $this->db->table('tesoretenciones')->get(['id', 'codigo', 'nombre'])->keyBy('id');
 
         return $this->db->table('tesoordenpago_retenciones')->where('id_orden', $number)->get()
             ->map(fn (object $row): array => [
-                'name' => $row->id_retencion.' - '.($names[(string) $row->id_retencion] ?? ''),
+                'name' => ($withholdings[(string) $row->id_retencion]->codigo ?? $row->id_retencion).' - '.($withholdings[(string) $row->id_retencion]->nombre ?? ''),
                 'base' => (float) $row->base,
                 'percentage' => (string) $row->porcentaje,
                 'value' => (float) $row->valor,

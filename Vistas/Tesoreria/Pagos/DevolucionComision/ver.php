@@ -20,6 +20,9 @@ require dirname(__DIR__, 2).'/_documento/identidad.php';
                             <div class="datos-rubro__completo"><dt>Beneficiario</dt><dd>{{ conNombre(objDocumento.third_party, objDocumento.third_party_name) }}</dd></div>
                             <div class="datos-rubro__completo"><dt>Objeto</dt><dd>{{ objDocumento.purpose || '—' }}</dd></div>
                             <div><dt>Valor obligación</dt><dd>${{ $formatNumber(objDocumento.obligation_value) }}</dd></div>
+                            <div><dt>Legalizado a hoy</dt><dd>${{ $formatNumber(objDocumento.settled) }}</dd></div>
+                            <div><dt>Devuelto a hoy</dt><dd>${{ $formatNumber(objDocumento.refunded) }}</dd></div>
+                            <div><dt>{{ objDocumento.pending < 0 ? 'Se pasa por' : 'Pendiente' }}</dt><dd :class="{ 'text-danger': objDocumento.pending < 0 }">${{ $formatNumber(Math.abs(objDocumento.pending)) }}</dd></div>
                         </dl>
                     </section>
                     <section class="panel-formulario">
