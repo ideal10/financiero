@@ -18,8 +18,8 @@ use Modules\Planeacion\RadiografiaProyecto\RadiografiaQuery;
  * certificado, de los certificados vigentes; el presupuesto y la ejecución, de
  * la radiografía de cada proyecto, solo de la vigencia actual del gasto.
  *
- * Reemplaza la lectura de Modelos/Planeacion/Reportes/SeguimientoPdtModel.php
- * (ver sus errores en docs/es/planeacion/seguimiento-pdt.md).
+ * La usan los dos seguimientos. Los errores de la lectura anterior están en
+ * docs/es/planeacion/seguimiento-pdt.md y seguimiento-pdt-fuentes.md.
  */
 final readonly class SeguimientoPdtQuery
 {
@@ -90,15 +90,45 @@ final readonly class SeguimientoPdtQuery
         $bpin = $ultimo->proyecto->bpin;
         $certificado = $vigencia === '' ? array_map(static fn (array $delAno): float => $delAno[$bpin] ?? 0.0, $meta->certificado) : [$meta->certificado[$vigencia][$bpin] ?? 0.0];
 
+        $cantidad = round(array_sum($certificado), 2);
+
         return new ProyectoDeMeta(
             $bpin,
             trim($ultimo->proyecto->nombre),
             $ultimo->responsable,
             $ultimo->proyecto->vigencia,
-            round(array_sum($certificado), 2),
+            $cantidad,
             array_any($recursos, static fn (RecursoDeMeta $recurso): bool => $recurso->repartido),
             RecursoDeMeta::sumar(array_column($recursos, 'valores')),
+            self::fuentes($cantidad, $recursos),
         );
+    }
+
+    /**
+     * Lo que pone cada fuente. El certificado guarda una sola cantidad para
+     * todas: se reparte según el valor certificado de cada una.
+     *
+     * @param  non-empty-list<RecursoDeMeta>  $recursos
+     * @return list<FuenteDeMeta>
+     */
+    private static function fuentes(float $cantidad, array $recursos): array
+    {
+        $porFuente = [];
+        foreach ($recursos as $recurso) {
+            $porFuente["{$recurso->rubro->fuente}|{$recurso->rubro->medioPago}"][] = $recurso;
+        }
+        uksort($porFuente, strnatcmp(...));
+        $porFuente = array_values($porFuente);
+        $valores = array_map(static fn (array $suyos): array => RecursoDeMeta::sumar(array_column($suyos, 'valores')), $porFuente);
+
+        return array_map(static fn (array $suyos, array $suma, float $parte): FuenteDeMeta => new FuenteDeMeta(
+            $suyos[0]->rubro->fuente,
+            $suyos[0]->rubro->nombreFuente,
+            $suyos[0]->rubro->medioPago,
+            $parte,
+            array_any($suyos, static fn (RecursoDeMeta $recurso): bool => $recurso->repartido),
+            $suma,
+        ), $porFuente, $valores, RecursosPorMetaQuery::repartir($cantidad, array_column($valores, 'certificado')));
     }
 
     /**

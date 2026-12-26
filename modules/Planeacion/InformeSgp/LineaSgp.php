@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\InformeSgp;
 
+use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use Modules\Planeacion\MetasPlan\MetaPlan;
 use Modules\Planeacion\MetasPlan\RecursoDeMeta;
 
@@ -53,9 +54,9 @@ final readonly class LineaSgp
         return ParticipacionSgp::deFuente($this->fuente);
     }
 
-    public function estado(): EstadoSgp
+    public function estado(): EstadoEjecucion
     {
-        return EstadoSgp::de($this->valores['definitivo'], $this->valores['rp'], $this->valores['egreso']);
+        return EstadoEjecucion::de($this->valores['definitivo'], $this->valores['rp'], $this->valores['egreso']);
     }
 
     public function diferencia(): float

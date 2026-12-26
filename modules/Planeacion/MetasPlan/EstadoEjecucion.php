@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\Planeacion\InformeSgp;
+namespace Modules\Planeacion\MetasPlan;
 
 /** Hasta dónde va la ejecución de un recurso. */
-enum EstadoSgp: string
+enum EstadoEjecucion: string
 {
     case SinComprometer = 'N';
     case EnEjecucion = 'E';

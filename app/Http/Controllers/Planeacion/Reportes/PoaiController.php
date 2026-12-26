@@ -5,11 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Planeacion\Reportes;
 
 use App\Database;
-use App\Http\Controllers\Controller;
-use App\Pdf\Issuer;
 use App\Storage\Branding;
-use DateTimeImmutable;
-use DateTimeZone;
 use Modules\Planeacion\Poai\FiltrosPoai;
 use Modules\Planeacion\Poai\InvalidPoai;
 use Modules\Planeacion\Poai\Poai;
@@ -25,22 +21,9 @@ use Throwable;
  * Planeación > Reportes > POAI, en pantalla, PDF y Excel. La lógica está en
  * Modules\Planeacion\Poai (ver docs/es/planeacion/poai.md).
  */
-final class PoaiController extends Controller
+final class PoaiController extends ReporteController
 {
-    private const string OPCION = 'planeacion/reportes/poai/buscar';
-
-    public function __construct()
-    {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:planeacion/reportes/poai/buscar');
-        if (! isset($_SESSION['login'])) {
-            header('location: '.URL);
-            die();
-        }
-    }
+    protected const string OPCION = 'planeacion/reportes/poai/buscar';
 
     public function buscar(): void
     {
@@ -188,29 +171,6 @@ final class PoaiController extends Controller
         return new PoaiQuery(Database::connection());
     }
 
-    /** La entidad, con el correo del módulo de Planeación. */
-    private function entidad(): Issuer
-    {
-        return Issuer::current(Database::mysqli())->withEmail((string) (getEntidadModulo(9)['correo'] ?? ''));
-    }
-
-    private function ahora(string $formato): string
-    {
-        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format($formato);
-    }
-
-    private function exigir(bool $json = false): void
-    {
-        if (checkPermiso('r', self::OPCION)) {
-            return;
-        }
-        if ($json) {
-            $this->responder(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
-        }
-        header('location: '.URL);
-        die();
-    }
-
     /**
      * @param  callable(): array<string, mixed>  $leer
      */
@@ -225,15 +185,5 @@ final class PoaiController extends Controller
             $respuesta = ['status' => false, 'msg' => 'No se pudo leer el POAI, inténtelo de nuevo.'];
         }
         $this->responder($respuesta);
-    }
-
-    /**
-     * @param  array<string, mixed>  $respuesta
-     */
-    private function responder(array $respuesta): never
-    {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        die();
     }
 }

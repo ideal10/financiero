@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\InformeSgp;
 
+use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use App\Search\SearchInput;
 use App\Search\TextMatch;
 
@@ -41,7 +42,7 @@ final readonly class SgpSearch
             $filtros->text('linea'),
             $filtros->text('sector'),
             $filtros->text('responsable'),
-            $filtros->choice('estado', EstadoSgp::nombres()),
+            $filtros->choice('estado', EstadoEjecucion::nombres()),
         );
     }
 

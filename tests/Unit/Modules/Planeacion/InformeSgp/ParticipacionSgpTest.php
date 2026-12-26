@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Planeacion\InformeSgp;
 
-use Modules\Planeacion\InformeSgp\EstadoSgp;
+use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use Modules\Planeacion\InformeSgp\ParticipacionSgp;
 use Modules\Planeacion\InformeSgp\RecursoSgp;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,6 +40,6 @@ final class ParticipacionSgpTest extends TestCase
 
     public function test_el_estado_de_un_recurso(): void
     {
-        $this->assertSame([EstadoSgp::SinComprometer, EstadoSgp::EnEjecucion, EstadoSgp::Pagado, EstadoSgp::EnEjecucion], [EstadoSgp::de(100, 0, 0), EstadoSgp::de(100, 100, 99.99), EstadoSgp::de(100, 100, 100), EstadoSgp::de(0, 10, 10)]);
+        $this->assertSame([EstadoEjecucion::SinComprometer, EstadoEjecucion::EnEjecucion, EstadoEjecucion::Pagado, EstadoEjecucion::EnEjecucion], [EstadoEjecucion::de(100, 0, 0), EstadoEjecucion::de(100, 100, 99.99), EstadoEjecucion::de(100, 100, 100), EstadoEjecucion::de(0, 10, 10)]);
     }
 }

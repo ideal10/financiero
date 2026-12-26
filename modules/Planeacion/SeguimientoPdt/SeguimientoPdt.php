@@ -28,7 +28,7 @@ final readonly class SeguimientoPdt
     public function __construct(
         public SeguimientoSearch $search,
         public array $plan,
-        private array $todas,
+        public array $todas,
         private float $sinMeta = 0.0,
     ) {
     }
@@ -91,11 +91,16 @@ final readonly class SeguimientoPdt
                 $avisos[] = "{$titulo}: ".count($codigos).' ('.implode(', ', array_map(static fn (string $codigo): string => rtrim($codigo, '.'), array_slice($codigos, 0, self::CODIGOS_POR_AVISO))).($resto > 0 ? " y {$resto} más" : '').').';
             }
         }
-        if ($this->sinMeta > 0.0) {
-            $avisos[] = 'Presupuesto de inversión que no está en ninguna meta de este plan: $'.number_format($this->sinMeta, 2).'.';
-        }
 
-        return $avisos;
+        return [...$avisos, ...$this->avisoSinMeta()];
+    }
+
+    /**
+     * @return list<string>  el aviso, o vacío si todo está en alguna meta
+     */
+    public function avisoSinMeta(): array
+    {
+        return $this->sinMeta > 0.0 ? ['Presupuesto de inversión que no está en ninguna meta de este plan: $'.number_format($this->sinMeta, 2).'.'] : [];
     }
 
     /**
@@ -134,18 +139,29 @@ final readonly class SeguimientoPdt
     /** Los filtros en palabras. */
     public function descripcion(): string
     {
+        return FilterLabel::of($this->filtros() + [
+            'Metas' => SeguimientoSearch::recursos()[$this->search->recursos] ?? '',
+            'Estado' => EstadoMeta::nombres()[$this->search->estado] ?? '',
+        ]);
+    }
+
+    /**
+     * Los del plan, que también tiene el seguimiento por fuentes.
+     *
+     * @return array<string, string>  nombre => valor
+     */
+    public function filtros(): array
+    {
         $nombre = fn (string $lista, string $codigo): string => $codigo === '' ? '' : (array_column($this->opciones()[$lista], 'nombre', 'codigo')[$codigo] ?? $codigo);
 
-        return FilterLabel::of([
+        return [
             'Vigencia' => $this->periodo(),
             'Buscar' => $this->search->texto,
             'Línea' => $nombre('lineas', $this->search->linea),
             'Sector' => $nombre('sectores', $this->search->sector),
             'Programa' => $nombre('programas', $this->search->programa),
             'Responsable' => $this->search->responsable,
-            'Metas' => SeguimientoSearch::recursos()[$this->search->recursos] ?? '',
-            'Estado' => EstadoMeta::nombres()[$this->search->estado] ?? '',
-        ]);
+        ];
     }
 
     public function nombreArchivo(?GrupoSeguimiento $grupo, string $extension): string

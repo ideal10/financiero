@@ -13,8 +13,7 @@ use Modules\Planeacion\SeguimientoPdt\SeguimientoSearch;
 headerAdmin(['seccion' => 'Planeación › Reportes'] + $data);
 $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 ?>
-    <input type="hidden" ref="planes" value="<?= $html((string) json_encode($data['planes'], JSON_UNESCAPED_UNICODE)) ?>">
-    <input type="hidden" ref="radiografia" value="<?= $html($data['radiografia']) ?>">
+<?php require __DIR__.'/_datos.php'; ?>
     <div v-show="!isFiltrosOcultos">
         <p v-if="strModo === 'metas'" class="nota-ayuda">Todas las metas del plan, con lo programado, lo certificado y la ejecución de los proyectos que aportan a cada una. El avance es lo certificado de lo programado.</p>
         <p v-else class="nota-ayuda">Cuántas metas hay en cada estado y cómo va su presupuesto. El avance es el promedio de las metas programadas; una que pasa del 100 % cuenta como 100 %.</p>
@@ -25,19 +24,7 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                     <button v-for="(nombre, clave) in modos" :key="clave" type="button" role="radio" :aria-checked="String(strModo === clave)" :class="{ 'segmentado--activo': strModo === clave }" @click="strModo = clave">{{ nombre }}</button>
                 </div>
             </div>
-            <div class="form-control campo-lg">
-                <label class="form-label" for="pdt-plan">Plan de desarrollo</label>
-                <select id="pdt-plan" v-model="objFiltros.plan" @change="cambiarPlan()">
-                    <option v-for="plan in arrPlanes" :key="plan.id" :value="plan.id">{{ plan.nombre }}</option>
-                </select>
-            </div>
-            <div class="form-control campo-sm">
-                <label class="form-label" for="pdt-vigencia">Vigencia</label>
-                <select id="pdt-vigencia" v-model="objFiltros.vigencia" @change="generar()">
-                    <option v-for="vigencia in arrVigencias" :key="vigencia" :value="vigencia">{{ vigencia }}</option>
-                    <option value="<?= SeguimientoSearch::CUATRIENIO ?>">Todo el cuatrienio</option>
-                </select>
-            </div>
+<?php require __DIR__.'/_plan.php'; ?>
             <div v-if="strModo === 'resumen'" class="form-control campo-md">
                 <label class="form-label" for="pdt-grupo">Agrupar por</label>
                 <select id="pdt-grupo" v-model="strGrupo">
@@ -51,17 +38,7 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
             </div>
         </div>
         <div class="formulario-fila">
-            <div class="form-control campo-lg">
-                <label class="form-label" for="pdt-texto">Buscar</label>
-                <input type="search" id="pdt-texto" placeholder="Meta, indicador, producto, BPIN o proyecto" v-model="objFiltros.texto" @change="generar()">
-            </div>
-            <div v-for="lista in listas" :key="lista.campo" class="form-control campo-md">
-                <label class="form-label" :for="'pdt-' + lista.campo">{{ lista.nombre }}</label>
-                <select :id="'pdt-' + lista.campo" v-model="objFiltros[lista.campo]" @change="lista.campo === 'sector' ? cambiarSector() : generar()">
-                    <option value="">{{ lista.todos }}</option>
-                    <option v-for="opcion in opcionesDe(lista)" :key="opcion.codigo" :value="opcion.codigo">{{ opcion.nombre }}</option>
-                </select>
-            </div>
+<?php require __DIR__.'/_busqueda.php'; ?>
             <div class="form-control campo-sm">
                 <label class="form-label" for="pdt-recursos">Proyectos</label>
                 <select id="pdt-recursos" v-model="objFiltros.recursos" @change="generar()">
@@ -83,16 +60,7 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                 </div>
             </div>
         </div>
-        <div v-if="arrAvisos.length" class="nota-ayuda nota-ayuda--alerta">
-            <strong>Por revisar en todo el plan</strong>
-            <div v-for="aviso in arrAvisos" :key="aviso">{{ aviso }}</div>
-        </div>
-    </div>
-    <div class="filters-edge" :class="{ 'filters-edge-folded': isFiltrosOcultos }">
-        <button type="button" class="filters-handle" @click="isFiltrosOcultos = !isFiltrosOcultos" :title="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-label="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-expanded="String(!isFiltrosOcultos)">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
-        </button>
-    </div>
+<?php require __DIR__.'/_avisos.php'; ?>
     <h2 class="titulos m-0">Metas <span class="panel-formulario__contador">{{ arrMetas.length }}</span><template v-if="arrMetas.length"> · Avance {{ porcentaje(objTotal.avance) }} · {{ objTotal.cumplidas }} cumplidas</template></h2>
     <div class="table-responsive">
         <table v-if="strModo === 'metas'" class="table table-hover fw-normal">

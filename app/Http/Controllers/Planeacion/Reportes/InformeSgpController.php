@@ -5,11 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Planeacion\Reportes;
 
 use App\Database;
-use App\Http\Controllers\Controller;
-use App\Pdf\Issuer;
 use App\Storage\Branding;
-use DateTimeImmutable;
-use DateTimeZone;
 use Modules\Planeacion\InformeSgp\FuenteSgp;
 use Modules\Planeacion\InformeSgp\InformeSgp;
 use Modules\Planeacion\InformeSgp\InformeSgpPdf;
@@ -28,24 +24,11 @@ use Throwable;
  * Planeación > Reportes > Informe SGP, en pantalla, PDF y Excel. La lógica está
  * en Modules\Planeacion\InformeSgp (ver docs/es/planeacion/informe-sgp.md).
  */
-final class InformeSgpController extends Controller
+final class InformeSgpController extends ReporteController
 {
-    private const string OPCION = 'planeacion/reportes/informe-sgp/buscar';
+    protected const string OPCION = 'planeacion/reportes/informe-sgp/buscar';
 
     private const string RADIOGRAFIA = 'planeacion/reportes/radiografia-proyecto';
-
-    public function __construct()
-    {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:planeacion/reportes/informe-sgp/buscar');
-        if (! isset($_SESSION['login'])) {
-            header('location: '.URL);
-            die();
-        }
-    }
 
     public function buscar(): void
     {
@@ -182,38 +165,5 @@ final class InformeSgpController extends Controller
     private function informe(array $filtros): InformeSgp
     {
         return (new InformeSgpQuery(Database::connection()))->informe(SgpSearch::fromInput($filtros, $this->ahora('Y')), $this->ahora('Y-m-d'));
-    }
-
-    /** La entidad, con el correo del módulo de Planeación. */
-    private function entidad(): Issuer
-    {
-        return Issuer::current(Database::mysqli())->withEmail((string) (getEntidadModulo(9)['correo'] ?? ''));
-    }
-
-    private function ahora(string $formato): string
-    {
-        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format($formato);
-    }
-
-    private function exigir(bool $json = false): void
-    {
-        if (checkPermiso('r', self::OPCION)) {
-            return;
-        }
-        if ($json) {
-            $this->responder(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
-        }
-        header('location: '.URL);
-        die();
-    }
-
-    /**
-     * @param  array<string, mixed>  $respuesta
-     */
-    private function responder(array $respuesta): never
-    {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        die();
     }
 }

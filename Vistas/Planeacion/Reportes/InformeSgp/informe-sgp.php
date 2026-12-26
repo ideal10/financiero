@@ -6,7 +6,7 @@
  *
  * @var array<string, mixed> $data  vigencias; vigencia: con la que abre; radiografia: URL base, vacía sin permiso
  */
-use Modules\Planeacion\InformeSgp\EstadoSgp;
+use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use Modules\Planeacion\InformeSgp\ParticipacionSgp;
 use Modules\Planeacion\InformeSgp\RecursoSgp;
 
@@ -74,7 +74,7 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                     <span class="form-label">Estado</span>
                     <div class="segmentado" role="radiogroup" aria-label="Estado">
                         <button type="button" role="radio" :aria-checked="String(objFiltros.estado === '')" :class="{ 'segmentado--activo': objFiltros.estado === '' }" @click="elegirEstado('')">Todos ({{ intTodos }})</button>
-<?php foreach (EstadoSgp::nombres() as $estado => $nombre) { ?>
+<?php foreach (EstadoEjecucion::nombres() as $estado => $nombre) { ?>
                         <button type="button" role="radio" :aria-checked="String(objFiltros.estado === '<?= $estado ?>')" :class="{ 'segmentado--activo': objFiltros.estado === '<?= $estado ?>' }" @click="elegirEstado('<?= $estado ?>')"><?= $html($nombre) ?> ({{ objEstados.<?= $estado ?> ?? 0 }})</button>
 <?php } ?>
                     </div>
