@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pagination;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -57,11 +58,11 @@ final class ComprobantePickerSearch
 
     /**
      * Third parties, whatever their status, whose document starts with $term
-     * or whose name contains it, in table order. The name is the company
-     * name, else the four name parts.
+     * or whose name contains it, in table order, named by
+     * TerceroRecord::name().
      *
      * @param  int|null  $perPage  null lists every match on one page
-     * @return array{rows: list<array{document: string, name: string|null}>, pagination: Pagination}
+     * @return array{rows: list<array{document: string, name: string}>, pagination: Pagination}
      */
     public function thirdParties(string $term, ?int $perPage, int $page): array
     {
@@ -73,9 +74,7 @@ final class ComprobantePickerSearch
         $pagination = new Pagination($total, $page, $perPage);
 
         $rows = $this->limit(
-            $matches()->select('cedulanit')->selectRaw("CASE WHEN razonsocial IS NULL OR razonsocial = ''
-                    THEN CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)
-                    ELSE razonsocial END AS nombre"),
+            $matches()->select(['cedulanit', ...TerceroRecord::NAME_COLUMNS]),
             $pagination,
         )
             ->get()
@@ -84,7 +83,7 @@ final class ComprobantePickerSearch
 
         return [
             'rows' => array_map(
-                fn (array $row): array => ['document' => (string) $row['cedulanit'], 'name' => $row['nombre'] === null ? null : (string) $row['nombre']],
+                fn (array $row): array => ['document' => (string) $row['cedulanit'], 'name' => TerceroRecord::name($row)],
                 $rows,
             ),
             'pagination' => $pagination,

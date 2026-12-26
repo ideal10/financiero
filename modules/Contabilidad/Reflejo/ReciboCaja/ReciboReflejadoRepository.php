@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Tesoreria\ReciboCaja\ConceptoRecibo;
@@ -416,15 +417,10 @@ final class ReciboReflejadoRepository
         return (string) ($this->last($this->db->table('tesoingresos')->select('nombre')->where('codigo', $code)->where('estado', 'S'))['nombre'] ?? '');
     }
 
-    /**
-     * buscatercero() (funciones.inc): the third party's names and company
-     * name, the empty ones left out.
-     */
+    /** TerceroRecord::name(), empty for a missing third party. */
     private function thirdPartyName(string $document): string
     {
-        $row = $this->first($this->db->table('terceros')->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')->where('cedulanit', $document)) ?? [];
-
-        return implode(' ', array_filter([$row['nombre1'] ?? null, $row['nombre2'] ?? null, $row['apellido1'] ?? null, $row['apellido2'] ?? null, $row['razonsocial'] ?? null]));
+        return TerceroRecord::name($this->first($this->db->table('terceros')->select(TerceroRecord::NAME_COLUMNS)->where('cedulanit', $document)) ?? []);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\DestinoCompra;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Audit\AuditLog;
 use App\Pagination;
 use App\Query;
@@ -20,15 +21,6 @@ use Throwable;
  */
 final class DestinoCompraRepository
 {
-    /**
-     * The third party's company name, or the parts of their name when they
-     * have none.
-     */
-    private const string THIRD_PARTY_NAME = "CASE
-            WHEN t.razonsocial IS NOT NULL AND TRIM(t.razonsocial) <> '' THEN TRIM(t.razonsocial)
-            ELSE TRIM(CONCAT_WS(' ', NULLIF(TRIM(t.nombre1), ''), NULLIF(TRIM(t.nombre2), ''), NULLIF(TRIM(t.apellido1), ''), NULLIF(TRIM(t.apellido2), '')))
-        END";
-
     public function __construct(private readonly mysqli $connection)
     {
     }
@@ -56,7 +48,7 @@ final class DestinoCompraRepository
         $rows = Query::select(
             $this->connection,
             'SELECT CAST(dc.id AS CHAR) AS id, dc.fecha, CAST(dc.consvigencia AS CHAR) AS rp, dc.vigencia, dc.contrato,
-                    dc.tercero, '.self::THIRD_PARTY_NAME." AS nombre_tercero, dc.detalle,
+                    dc.tercero, '.TerceroRecord::nameSql('t')." AS nombre_tercero, dc.detalle,
                     CAST(dc.valor AS CHAR) AS valor, dc.estado
                FROM ccpetdc AS dc{$join}
               WHERE 1 = 1{$conditions}
@@ -109,7 +101,7 @@ final class DestinoCompraRepository
         $header = Query::select(
             $this->connection,
             'SELECT CAST(dc.id AS CHAR) AS id, CAST(dc.consvigencia AS CHAR) AS rp, dc.vigencia, dc.estado, dc.fecha, dc.contrato, dc.idcdp,
-                    dc.tercero, '.self::THIRD_PARTY_NAME." AS nombre_tercero,
+                    dc.tercero, '.TerceroRecord::nameSql('t')." AS nombre_tercero,
                     COALESCE(NULLIF(TRIM(cdp.objeto), ''), dc.detalle) AS objeto, CAST(dc.valor AS CHAR) AS valor,
                     CAST(COALESCE(rc.id, '') AS CHAR) AS id_registro_contrato, COALESCE(rc.secop_url, '') AS secop_url
                FROM ccpetdc AS dc

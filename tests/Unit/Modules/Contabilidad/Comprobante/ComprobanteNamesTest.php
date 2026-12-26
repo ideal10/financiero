@@ -35,11 +35,11 @@ final class ComprobanteNamesTest extends TestCase
         $this->assertNull($names->account('9999'));
     }
 
-    public function test_a_third_party_is_named_by_its_company_name_else_its_name_parts_with_spaces_collapsed(): void
+    public function test_a_third_party_is_named_by_the_shared_rule(): void
     {
         $con = $this->voucherDatabase();
-        $con->query("INSERT INTO terceros (nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) VALUES
-            ('ANA', '', 'PEREZ', '', '', '1001'), ('X', '', '', '', 'MUNICIPIO  DE CUBARRAL ', '892000812')");
+        $con->query("INSERT INTO terceros (nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit, persona) VALUES
+            ('ANA', '', 'PEREZ', '', '', '1001', 2), ('X', '', '', '', 'MUNICIPIO  DE CUBARRAL ', '892000812', 1)");
         $names = new ComprobanteNames($this->throwawayConnection());
 
         $this->assertSame('ANA PEREZ', $names->thirdParty('1001'));

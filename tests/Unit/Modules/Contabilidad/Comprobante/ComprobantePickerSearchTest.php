@@ -46,7 +46,7 @@ final class ComprobantePickerSearchTest extends TestCase
         $search = new ComprobantePickerSearch($this->throwawayConnection());
 
         $this->assertSame([['document' => '9001', 'name' => 'EMPRESA 892'], ['document' => '892000812', 'name' => 'MUNICIPIO']], $search->thirdParties('892', 25, 1)['rows']);
-        $this->assertSame([['document' => '1001', 'name' => 'ANA  PEREZ ']], $search->thirdParties('perez', 25, 1)['rows']);
+        $this->assertSame([['document' => '1001', 'name' => 'ANA PEREZ']], $search->thirdParties('perez', 25, 1)['rows']);
         $this->assertSame([], $search->thirdParties('001', 25, 1)['rows']);
 
         $page = $search->thirdParties('', 2, 2);
