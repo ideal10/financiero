@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Planeacion\Procesos;
 use App\Database;
 use App\Storage\Branding;
 use Modules\Planeacion\BancoProyectos\ProyectosInscritosQuery;
+use Modules\Planeacion\Documentos\ActividadesBancoQuery;
 use Modules\Planeacion\Documentos\Renglon;
 use Modules\Planeacion\Documentos\RenglonesQuery;
 use Modules\Planeacion\SolicitudProyecto\DisponibleQuery;
@@ -101,7 +102,7 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         }
         $proyectos = [];
         foreach ($solicitud['detalle'] as $proyecto) {
-            $proyectos[$proyecto['id']] = $solicitud['estado'] === EstadoSolicitud::Pendiente->value ? $this->recursos($proyecto['id'], substr((string) $solicitud['fecha_solicitud'], 0, 4)) : [];
+            $proyectos[$proyecto['id']] = $solicitud['estado'] === EstadoSolicitud::Pendiente->value ? $this->recursos($proyecto['id'], substr((string) $solicitud['fecha_solicitud'], 0, 4)) : null;
         }
         $solicitud['renglones'] = array_map(static fn (Renglon $renglon): array => $renglon->toArray(), $solicitud['renglones']);
 
@@ -115,7 +116,7 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         $this->responder(['status' => true, 'data' => (new ProyectosInscritosQuery(Database::connection()))->deVigencia(substr($this->texto('fecha'), 0, 4))]);
     }
 
-    /** POST proyecto y fecha: lo que el proyecto tiene en el banco ese año, con su disponible. */
+    /** POST proyecto y fecha: lo que el proyecto tiene en el banco ese año, con su disponible, y sus actividades. */
     public function getRecursos(): void
     {
         $this->exigir('r');
@@ -173,14 +174,17 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{renglones: list<array<string, mixed>>, actividades: list<array{indicador: string, descripcion: string}>}
      */
     private function recursos(int $proyecto, string $vigencia): array
     {
         $renglones = (new RenglonesQuery(Database::connection()))->delBanco($proyecto, $vigencia);
         $disponibles = (new DisponibleQuery(Database::connection()))->deRenglones($renglones, $vigencia);
 
-        return array_map(static fn (Renglon $renglon): array => $disponibles[$renglon->llave()]->toArray() + $renglon->toArray(), $renglones);
+        return [
+            'renglones' => array_map(static fn (Renglon $renglon): array => $disponibles[$renglon->llave()]->toArray() + $renglon->toArray(), $renglones),
+            'actividades' => (new ActividadesBancoQuery(Database::connection()))->deProyecto($proyecto),
+        ];
     }
 
     private function repository(): SolicitudProyectoRepository
