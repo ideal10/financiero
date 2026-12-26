@@ -261,8 +261,8 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
             cuentabanco_ant VARCHAR(30) NOT NULL, cuentabanco_nu VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL,
             recaudo_ant INT DEFAULT NULL, recaudo_nu INT DEFAULT NULL) ENGINE=InnoDB");
 
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200))');
-        $con->query("INSERT INTO terceros VALUES
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES
             ('10203040', 'JUAN', '', 'PEREZ', '', ''),
             ('900123', '', '', '', '', 'SUMINISTROS SAS'),
             ('901037916', '', '', '', '', 'ADRES'),

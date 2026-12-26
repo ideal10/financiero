@@ -82,8 +82,8 @@ final class DestinoCompraRepositoryTest extends TestCase
     {
         $con = $this->throwawayDatabase();
         $con->query('CREATE TABLE ccpetdc (id INT(5) NOT NULL, vigencia VARCHAR(4) NOT NULL, consvigencia SMALLINT(6) NOT NULL, estado VARCHAR(1) NOT NULL, fecha DATE NOT NULL, tercero VARCHAR(30) NOT NULL, valor DOUBLE NOT NULL, saldo DOUBLE NOT NULL, contrato VARCHAR(10) NOT NULL, idcdp VARCHAR(4) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, detalle VARCHAR(400) NOT NULL, editable INT(1) NOT NULL, PRIMARY KEY (id, tipo_mov, consvigencia)) DEFAULT CHARSET=latin1');
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(50) NOT NULL UNIQUE, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL)');
-        $con->query("INSERT INTO terceros VALUES
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(50) NOT NULL UNIQUE, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL, persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES
             ('900123', '', '', '', '', 'SUMINISTROS SAS'),
             ('52111', ' ANA ', 'MARIA', 'PEREZ', '', '  ')");
         $con->query("INSERT INTO ccpetdc VALUES

@@ -51,7 +51,7 @@ trait DisbursementTables
             'CREATE TABLE dominios (valor_inicial VARCHAR(20) DEFAULT NULL, valor_final VARCHAR(20) DEFAULT NULL, descripcion_valor VARCHAR(100) DEFAULT NULL, nombre_dominio VARCHAR(100) NOT NULL, tipo VARCHAR(10) DEFAULT NULL)',
             'CREATE TABLE usuarios (cc_usu VARCHAR(20) NOT NULL)',
             'CREATE TABLE centrocosto (id_cc VARCHAR(4) NOT NULL, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL, entidad VARCHAR(1) NOT NULL)',
-            "CREATE TABLE terceros (cedulanit VARCHAR(30) NOT NULL PRIMARY KEY, razonsocial VARCHAR(200) NOT NULL DEFAULT '', nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '')",
+            "CREATE TABLE terceros (cedulanit VARCHAR(30) NOT NULL PRIMARY KEY, razonsocial VARCHAR(200) NOT NULL DEFAULT '', nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', persona INT NOT NULL DEFAULT 2)",
             'CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(200), tipo VARCHAR(20))',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(100) NOT NULL, tipo VARCHAR(20) NOT NULL)',
             'CREATE TABLE tesobancosctas (cuenta VARCHAR(20) NOT NULL, tercero VARCHAR(30) NOT NULL, ncuentaban VARCHAR(40) NOT NULL, tipo VARCHAR(20) NOT NULL, estado VARCHAR(1) NOT NULL, codigo VARCHAR(20) NOT NULL)',

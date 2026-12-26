@@ -369,8 +369,8 @@ final class CierreCostosCalculatorTest extends TestCase
         $con->query("INSERT INTO contparametroscierrecostos VALUES ('7502', '".self::CLOSING."', '".self::TRANSFER."')");
         $con->query('CREATE TABLE configbasica (nit VARCHAR(30) NOT NULL PRIMARY KEY)');
         $con->query("INSERT INTO configbasica VALUES ('".self::NIT."')");
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200))');
-        $con->query("INSERT INTO terceros VALUES ('1001', 'Ana', '', 'Gómez', '', ''), ('".self::NIT."', '', '', '', '', 'Empresa de servicios')");
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('1001', 'Ana', '', 'Gómez', '', ''), ('".self::NIT."', '', '', '', '', 'Empresa de servicios')");
         $con->query('CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(200), tipo VARCHAR(20))');
         $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(200), tipo VARCHAR(20))');
         $con->query("INSERT INTO cuentasnicsp VALUES ('".self::SALARIES."', 'Sueldos', 'Auxiliar'), ('".self::MATERIALS."', 'Materiales', 'Auxiliar'), ('".self::CLOSING."', 'Cierre', 'Auxiliar')");

@@ -179,7 +179,7 @@ trait AuxiliarPresupuestalDatabase
             seccion_presupuestal VARCHAR(45), medio_pago VARCHAR(3), vigencia_gasto VARCHAR(5), vigencia VARCHAR(4), valor DOUBLE, tipo VARCHAR(10) NOT NULL DEFAULT ''{$mas})";
         foreach ([
             "CREATE TABLE terceros (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cedulanit VARCHAR(20), razonsocial VARCHAR(200), nombre1 VARCHAR(50), nombre2 VARCHAR(50),
-                apellido1 VARCHAR(50), apellido2 VARCHAR(50))",
+                apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)",
             'CREATE TABLE ccpetacuerdos (id_acuerdo INT PRIMARY KEY, consecutivo VARCHAR(20), tipo_acto_adm INT, estado VARCHAR(1))',
             "CREATE TABLE ccpetinicialgastosfun (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(45) NOT NULL, fuente VARCHAR(45) NOT NULL, seccion_presupuestal VARCHAR(45) NOT NULL,
                 vigencia_gasto VARCHAR(5) NOT NULL, medio_pago VARCHAR(3) NOT NULL, vigencia VARCHAR(4) NOT NULL, valor DOUBLE NOT NULL)",

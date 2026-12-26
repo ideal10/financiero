@@ -28,8 +28,8 @@ final class LegacyNamesTest extends TestCase
     public function test_a_third_party_joins_its_non_empty_name_parts(): void
     {
         $con = $this->throwawayDatabase();
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
-        $con->query("INSERT INTO terceros VALUES ('1001', 'ANA', '', 'PEREZ', NULL, ''), ('2002', '', '', '', '', 'EMPRESA SAS')");
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('1001', 'ANA', '', 'PEREZ', NULL, ''), ('2002', '', '', '', '', 'EMPRESA SAS')");
 
         $names = new LegacyNames($con);
 

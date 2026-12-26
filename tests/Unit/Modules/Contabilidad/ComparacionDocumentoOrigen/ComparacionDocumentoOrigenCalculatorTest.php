@@ -481,7 +481,7 @@ final class ComparacionDocumentoOrigenCalculatorTest extends TestCase
         foreach ([1, 2, 3, 4, 5, 6, 7, 9, 11, 14, 17, 25, 26, 28] as $code) {
             $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES ('TIPO {$code}', 'S', '{$code}', 'S', '1', 0)");
         }
-        $con->query('CREATE TABLE terceros (id_tercero INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre1 VARCHAR(50) DEFAULT NULL, nombre2 VARCHAR(50) DEFAULT NULL, apellido1 VARCHAR(50) DEFAULT NULL, apellido2 VARCHAR(50) DEFAULT NULL, razonsocial VARCHAR(200) DEFAULT NULL, cedulanit VARCHAR(50) NOT NULL)');
+        $con->query('CREATE TABLE terceros (id_tercero INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre1 VARCHAR(50) DEFAULT NULL, nombre2 VARCHAR(50) DEFAULT NULL, apellido1 VARCHAR(50) DEFAULT NULL, apellido2 VARCHAR(50) DEFAULT NULL, razonsocial VARCHAR(200) DEFAULT NULL, cedulanit VARCHAR(50) NOT NULL, persona INT NOT NULL DEFAULT 2)');
         $con->query("INSERT INTO terceros (nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) VALUES (NULL, NULL, NULL, NULL, 'ACME SAS', '800'), ('', '', '', '', 'OTRO SAS', '900')");
         $con->query('CREATE TABLE tesorecaudotransferencia (id_recaudo FLOAT NOT NULL, idcomp FLOAT NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query('CREATE TABLE tesosinreciboscaja (id_recibos FLOAT NOT NULL, id_recaudo DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)');

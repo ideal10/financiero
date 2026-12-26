@@ -15,8 +15,8 @@ final class TerceroSearchTest extends TestCase
     public function test_it_finds_active_third_parties_by_document_or_name_ordered_by_surname(): void
     {
         $con = $this->throwawayDatabase();
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), estado VARCHAR(1))');
-        $con->query("INSERT INTO terceros VALUES ('1001', 'ANA', '', 'ZAPATA', '', '', 'S'), ('1002', 'LUIS', '', 'ARIAS', '', '', 'S'),
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), estado VARCHAR(1), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial, estado) VALUES ('1001', 'ANA', '', 'ZAPATA', '', '', 'S'), ('1002', 'LUIS', '', 'ARIAS', '', '', 'S'),
             ('2001', '', '', '', '', 'EMPRESA SAS', 'S'), ('1003', 'ANA', '', 'VIEJA', '', '', 'N')");
 
         $search = new TerceroSearch($this->throwawayConnection());

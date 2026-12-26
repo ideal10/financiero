@@ -164,7 +164,7 @@ final class OrdenPagoRepositoryTest extends TestCase
         $con->query('INSERT INTO pptofirmas VALUES (8, 0, 2026), (8, 5, 2026), (8, 7, 2026), (8, 9, 2025), (11, 8, 2026)');
         $con->query("INSERT INTO planaccargos VALUES ('5', 'ALCALDE MUNICIPAL'), ('7', 'SECRETARIA DE HACIENDA')");
         $con->query("INSERT INTO planestructura_terceros VALUES ('5', '111', 'S'), ('7', '222', 'S')");
-        $con->query("INSERT INTO terceros VALUES ('111', 'BRAYHANN', 'CAMILO', 'VELASQUEZ', 'SUAREZ', ''), ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('111', 'BRAYHANN', 'CAMILO', 'VELASQUEZ', 'SUAREZ', ''), ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
 
         $signatories = (new OrdenPagoRepository($this->throwawayConnection()))->signatories('2026', '900', '/firmas/alcalde.png');
 
@@ -263,7 +263,7 @@ final class OrdenPagoRepositoryTest extends TestCase
             'CREATE TABLE tesoordenpago_cuenta (id_orden INT, cuenta_deb VARCHAR(20), cuenta_cred VARCHAR(20))',
             'CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(20), detalle VARCHAR(200), valdebito DOUBLE, valcredito DOUBLE, tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL)',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(200))',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)',
             'CREATE TABLE usuarios (usu_usu VARCHAR(50), nom_usu VARCHAR(100))',
             'CREATE TABLE pptofirmas (id_comprobante INT, id_cargo INT, vigencia INT)',
             'CREATE TABLE planaccargos (codcargo VARCHAR(10), nombrecargo VARCHAR(100))',

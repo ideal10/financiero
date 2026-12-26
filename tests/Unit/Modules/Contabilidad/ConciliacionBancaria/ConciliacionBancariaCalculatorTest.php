@@ -250,7 +250,7 @@ final class ConciliacionBancariaCalculatorTest extends TestCase
         $con->query('CREATE TABLE conciliacion_cab (cuenta VARCHAR(10) NOT NULL, extractobanc DOUBLE NOT NULL, extractocalc DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, id_conc DOUBLE NOT NULL AUTO_INCREMENT, PRIMARY KEY (id_conc))');
         $con->query('CREATE TABLE conciliacion (id_comp VARCHAR(20) NOT NULL, cuenta VARCHAR(10) NOT NULL, id_det DOUBLE NOT NULL, valordeb DOUBLE NOT NULL, valorcred DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, PRIMARY KEY (id_comp, cuenta, id_det))');
         $con->query('CREATE TABLE tipo_comprobante (id_tipo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(300) NOT NULL, codigo VARCHAR(4) NOT NULL, id_cat INT NULL)');
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)');
         $con->query("CREATE TABLE cont_extractos_conciliacion (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(12) NOT NULL, archivo VARCHAR(100) NOT NULL, saldo DOUBLE NOT NULL, fechaini DATE NOT NULL, fechafin DATE NOT NULL, usuario VARCHAR(20) NOT NULL, creado DATE NOT NULL, estado ENUM('S','N') NOT NULL)");
 
         $this->account($con, self::BANK_B, 'Banco B', 'AUXILIAR');

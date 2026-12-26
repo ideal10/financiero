@@ -280,8 +280,8 @@ final class CierrePredialCalculatorTest extends TestCase
             ('CUENTA_EMISORA_PREDIAL', '".self::URBAN_ISSUING."'), ('CUENTA_RECEPTORA_PREDIAL', '".self::URBAN_RECEIVING."'),
             ('CUENTA_EMISORA_PREDIAL_RURAL', '".self::RURAL_ISSUING."'), ('CUENTA_RECEPTORA_PREDIAL_RURAL', '".self::RURAL_RECEIVING."'),
             ('CUENTA_EMISORA_BOMBERIL', '".self::FIRE_ISSUING."'), ('CUENTA_RECEPTORA_BOMBERIL', '".self::FIRE_RECEIVING."')");
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(40), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200))');
-        $con->query("INSERT INTO terceros VALUES ('1001', 'Ana', '', 'Gómez', '', '')");
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(40), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('1001', 'Ana', '', 'Gómez', '', '')");
         $con->query('CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(200), tipo VARCHAR(20))');
         $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(200), tipo VARCHAR(20))');
         $con->query("INSERT INTO cuentasnicsp VALUES ('".self::URBAN_ISSUING."', 'Predial urbano', 'Auxiliar'), ('".self::RURAL_ISSUING."', 'Predial rural', 'Auxiliar'), ('".self::FIRE_ISSUING."', 'Sobretasa bomberil', 'Auxiliar')");

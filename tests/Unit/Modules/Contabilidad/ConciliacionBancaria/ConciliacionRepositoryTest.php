@@ -153,7 +153,7 @@ final class ConciliacionRepositoryTest extends TestCase
         $con->query('CREATE TABLE conciliacion_cab (cuenta VARCHAR(10) NOT NULL, extractobanc DOUBLE NOT NULL, extractocalc DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, id_conc DOUBLE NOT NULL AUTO_INCREMENT, PRIMARY KEY (id_conc))');
         $con->query("CREATE TABLE firmaspdf_det (iddet INT NOT NULL AUTO_INCREMENT PRIMARY KEY, idfirmas DOUBLE NOT NULL, funcionario VARCHAR(150) NOT NULL, nomcargo VARCHAR(100) NOT NULL, estado ENUM('S','N') NOT NULL)");
         $con->query('CREATE TABLE usuarios (cc_usu VARCHAR(20) NOT NULL, nom_usu VARCHAR(100) NOT NULL)');
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)');
 
         $con->query("INSERT INTO cuentasnicsp VALUES ('".self::BANK."', 'BANCO DE BOGOTA', 'Auxiliar', 'S'), ('111005002', 'INACTIVA', 'Auxiliar', 'N'), ('111005003', 'SIN BANCO', 'Auxiliar', 'S'), ('1110', 'MAYOR', 'Mayor', 'S')");
         $con->query("INSERT INTO tesobancosctas VALUES ('".self::BANK."', '800', '123-456', 'Corriente', 'S', ''), ('111005002', '800', '9', 'Ahorros', 'S', ''), ('1110', '800', '8', 'Ahorros', 'S', '')");
@@ -168,7 +168,7 @@ final class ConciliacionRepositoryTest extends TestCase
         $con->query("INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) VALUES ('".self::BANK."', 1, 1, 0, '2026-11-01', '2026', '2026-10-01', '2026-10-31')");
         $con->query("INSERT INTO firmaspdf_det (idfirmas, funcionario, nomcargo, estado) VALUES (14, 'ANA PEREZ', 'CONTADORA', 'S'), (14, 'LUIS', 'TESORERO', 'N'), (15, 'EVA', 'ALCALDESA', 'S')");
         $con->query("INSERT INTO usuarios VALUES ('1001', 'Ana Pérez')");
-        $con->query("INSERT INTO terceros VALUES ('10011', 'ANA', '', 'PEREZ', '', '')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('10011', 'ANA', '', 'PEREZ', '', '')");
 
         return $con;
     }
