@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\Tercero;
 
+use Modules\Tesoreria\Tercero\TerceroBridge;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The HTTP contract of the third-party endpoints AMS calls: the names of
- * api/terceros.php and api/terceros-search.php, run in PHP's built-in
- * server against the throwaway database.
+ * api/terceros.php and api/terceros-search.php, and AMS's parties through
+ * api/terceros-save.php, api/terceros-records.php and
+ * api/terceros-fingerprints.php, run in PHP's built-in server against the
+ * throwaway database.
  */
 final class TercerosEndpointsTest extends TestCase
 {
@@ -31,6 +34,45 @@ final class TercerosEndpointsTest extends TestCase
             proc_close($this->server);
             $this->server = null;
         }
+    }
+
+    public function test_a_third_party_is_created_then_updated_and_read_back(): void
+    {
+        $this->serve();
+
+        [$status, $body] = $this->post('terceros-save', $this->input());
+        $this->assertSame(201, $status);
+        $this->assertTrue($body['created']);
+        $this->assertSame(['1006', 'ANA PEREZ', 1], [$body['tercero']['identification_number'], $body['tercero']['name'], $body['tercero']['financiero_id']]);
+
+        [$status, $body] = $this->post('terceros-save', ['identification_number' => '1006', 'mobile_phone' => '300', 'expected_fingerprint' => $body['tercero']['fingerprint']]);
+        $this->assertSame(200, $status);
+        $this->assertFalse($body['created']);
+        $this->assertSame('300', $body['tercero']['mobile_phone']);
+
+        [$status, $records] = $this->get('terceros-records', 'identification_numbers[]=1006&identification_numbers[]=404');
+        $this->assertSame(200, $status);
+        $this->assertSame([$body['tercero']], $records['items']);
+
+        [$status, $page] = $this->get('terceros-fingerprints', 'limit=1');
+        $this->assertSame([200, ['items' => [['identification_number' => '1006', 'fingerprint' => $body['tercero']['fingerprint']]], 'next_after' => '1006']], [$status, $page]);
+        $this->assertSame([200, ['items' => [], 'next_after' => null]], $this->get('terceros-fingerprints', 'after=1006'));
+    }
+
+    public function test_conflicts_and_invalid_requests_are_refused(): void
+    {
+        $this->serve();
+        $this->storedThirdParty(5, '1006', ['nombre1' => 'ANA', 'apellido1' => 'PEREZ', 'email' => 'a@x.co']);
+
+        [$status, $body] = $this->post('terceros-save', ['identification_number' => '1006', 'email' => 'b@x.co', 'expected_fingerprint' => str_repeat('0', 64)]);
+        $this->assertSame([409, TerceroBridge::CHANGED, 'a@x.co'], [$status, $body['error'], $body['tercero']['email']]);
+
+        $this->assertSame([422, ['error' => 'Missing field: identification_number']], $this->post('terceros-save', ['email' => 'b@x.co']));
+        $this->assertSame([422, ['error' => 'The request body must be a JSON object.']], $this->post('terceros-save', 'x'));
+        $this->assertSame([422, ['error' => 'after must be a document and limit a positive integer.']], $this->get('terceros-fingerprints', 'limit=-1'));
+        $this->assertSame([403, ['error' => 'Invalid token']], $this->post('terceros-save', $this->input(), 'wrong'));
+        $this->assertSame([403, ['error' => 'Invalid token']], $this->get('terceros-records', 'identification_numbers[]=1006', 'wrong'));
+        $this->assertSame('a@x.co', $this->db->table('terceros')->value('email'));
     }
 
     /**
@@ -68,6 +110,26 @@ final class TercerosEndpointsTest extends TestCase
         ];
         $this->assertSame([200, $expected], $this->get('terceros', 'cedulanit=900'));
         $this->assertSame([200, [$expected]], $this->get('terceros-search', 'q=900'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function input(): array
+    {
+        return [
+            'identification_number' => '1006', 'document_type' => '13', 'person_type' => 'natural', 'tax_regime' => '2',
+            'first_name' => 'Ana', 'first_surname' => 'Perez', 'address' => 'Calle 1', 'department_code' => '41',
+            'municipality_code' => '001', 'email' => 'ana@x.co', 'is_taxpayer' => true,
+        ];
+    }
+
+    /**
+     * @return array{0: int, 1: array<string, mixed>}
+     */
+    private function post(string $endpoint, mixed $body, string $token = self::TOKEN): array
+    {
+        return $this->request('POST', "/api/{$endpoint}.php", $token, json_encode($body, JSON_THROW_ON_ERROR));
     }
 
     /**
