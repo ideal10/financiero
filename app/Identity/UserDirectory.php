@@ -8,7 +8,7 @@ namespace App\Identity;
  * Reads financiero's staff users. The only way code outside App\Identity may
  * read them: the legacy `usuarios` table is being retired (see
  * docs/user-table-inventory.md and tests/Unit/Identity/UserTableGuardTest.php),
- * and its store can change behind this interface.
+ * and IdentityMode picks the store behind this interface.
  *
  * Every lookup also returns inactive users, so documents signed or audited
  * by a since-deactivated user still show who it was; check User::$active
@@ -26,6 +26,11 @@ interface UserDirectory
     public function byDocument(string $document): ?User;
 
     public function byUsername(string $username): ?User;
+
+    /**
+     * The user linked to this AMS subject, null when none is.
+     */
+    public function bySub(string $sub): ?User;
 
     /**
      * Batch form of byLocalId(), for lists that used to join `usuarios`.

@@ -52,6 +52,11 @@ final class InMemoryUserDirectory implements UserDirectory
         return $this->first(static fn (User $user): bool => $user->username === $username);
     }
 
+    public function bySub(string $sub): ?User
+    {
+        return $this->first(static fn (User $user): bool => $user->sub === $sub);
+    }
+
     public function manyByLocalIds(array $localIds): array
     {
         return array_intersect_key($this->users, array_flip($localIds));
