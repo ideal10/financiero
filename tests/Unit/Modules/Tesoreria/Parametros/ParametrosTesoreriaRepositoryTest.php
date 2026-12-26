@@ -209,7 +209,7 @@ final class ParametrosTesoreriaRepositoryTest extends TestCase
         $row = Query::select($con, 'SELECT modulo_id, opcion_id, accion, nombre_funcion, consecutivo, detalle FROM auditoria')[0];
         $this->assertSame(['13', '215', 'editar', 'Parámetros de tesorería', '1'], [(string) $row['modulo_id'], (string) $row['opcion_id'], $row['accion'], $row['nombre_funcion'], $row['consecutivo']]);
         $detail = json_decode((string) $row['detalle'], true);
-        $this->assertContains('Tesorero|40341725 - ROJAS CANTOR BLEIDY', $detail['cabecera']);
+        $this->assertContains('Tesorero|40341725 - BLEIDY ROJAS CANTOR', $detail['cabecera']);
         $this->assertContains('Contabiliza retenciones|Cuentas por pagar', $detail['cabecera']);
         $this->assertSame(['Caja principal|110505001 - CAJA GENERAL|Sí|Activa', 'Caja antigua|110505009|No|Inactiva'], $detail['detalle']['contenido']);
     }

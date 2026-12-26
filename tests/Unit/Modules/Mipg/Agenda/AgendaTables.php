@@ -21,7 +21,6 @@ trait AgendaTables
     {
         $con = $this->parameterDatabase();
         foreach ([
-            'ALTER TABLE terceros ADD COLUMN persona INT(11) NOT NULL DEFAULT 2',
             'CREATE TABLE agenda (usremitente VARCHAR(30) NOT NULL, usrecibe VARCHAR(30) NOT NULL, fechaevento DATE NOT NULL, horainicial TIME NOT NULL, horafinal TIME NOT NULL, evento VARCHAR(2) NOT NULL, descripcion VARCHAR(200) NOT NULL, prioridad VARCHAR(2) NOT NULL, tiempoalerta VARCHAR(7) NOT NULL, frecuencia VARCHAR(7) NOT NULL, fechaverificacion DATETIME NOT NULL, estado VARCHAR(3) NOT NULL) ENGINE=InnoDB CHARSET=latin1',
             'CREATE TABLE alertasdiarias (codigo INT(11) NOT NULL, usuario VARCHAR(30) NOT NULL, fechaevento DATE NOT NULL, fechainicio DATETIME NOT NULL, frecuencia VARCHAR(7) NOT NULL, descripcion VARCHAR(200) NOT NULL, fechaverificacion DATETIME NOT NULL, estado VARCHAR(3) NOT NULL) ENGINE=InnoDB CHARSET=latin1',
             'CREATE TABLE dominios (valor_inicial VARCHAR(50) NOT NULL, valor_final VARCHAR(50) NULL, descripcion_valor VARCHAR(200) NOT NULL, nombre_dominio VARCHAR(50) NOT NULL, tipo VARCHAR(2) NULL, descripcion_dominio VARCHAR(200) NOT NULL) CHARSET=latin1',

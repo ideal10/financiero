@@ -85,11 +85,11 @@ final class InversionInicialQueryTest extends TestCase
         $this->db->table('ccpet_adiciones')->insert([
             $rubro + ['programatico' => '459903100'],
             $rubro + ['programatico' => '4599031'],
-            ['programatico' => '459903100', 'tipo_cuenta' => 'I'] + $rubro,
             ['programatico' => '459903100', 'medio_pago' => 'SSF'] + $rubro,
             ['programatico' => '459903100', 'fuente' => '1.3.2'] + $rubro,
             ['programatico' => '459903100', 'vigencia' => '2025'] + $rubro,
         ]);
+        $this->db->table('ccpet_adiciones')->insert(['programatico' => '459903100', 'tipo_cuenta' => 'I'] + $rubro);
         $this->db->table('ccpet_traslados')->insert(['programatico' => '459903100', 'seccion_presupuestal' => '21'] + $rubro);
         $this->db->table('ccpetcdp')->insert([['consvigencia' => 1, 'vigencia' => '2026', 'tipo_mov' => '201'], ['consvigencia' => 2, 'vigencia' => '2026', 'tipo_mov' => '401']]);
         $this->db->table('ccpetcdp_detalle')->insert([
