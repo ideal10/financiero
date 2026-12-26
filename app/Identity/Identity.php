@@ -6,7 +6,6 @@ namespace App\Identity;
 
 use App\Database;
 use App\Identity\Legacy\LegacyUserDirectory;
-use LogicException;
 
 /**
  * Entry point for legacy pages: `Identity::users()->byDocument($cc)` instead
@@ -20,13 +19,17 @@ final class Identity
     private static ?UserDirectory $users = null;
 
     /**
-     * @throws LogicException in idp mode, which has no user store yet
+     * In idp mode users are still read from `usuarios` until `user_access`
+     * replaces it (phase 5); AMS subjects resolve through `identity_subjects`.
      */
     public static function users(): UserDirectory
     {
         return self::$users ??= match (IdentityConfig::mode()) {
             IdentityMode::Legacy => new LegacyUserDirectory(Database::mysqli()),
-            IdentityMode::Idp => throw new LogicException('IDENTITY_MODE=idp is not available yet.'),
+            IdentityMode::Idp => new SubjectLinkedUserDirectory(
+                new LegacyUserDirectory(Database::mysqli()),
+                new DatabaseSubjectLinks(Database::mysqli()),
+            ),
         };
     }
 

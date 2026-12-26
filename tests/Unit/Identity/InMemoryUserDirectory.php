@@ -26,6 +26,7 @@ final class InMemoryUserDirectory implements UserDirectory
     {
         return new User(
             localId: $localId,
+            sub: null,
             document: (string) (1000 + $localId),
             username: $username !== '' ? $username : 'user'.$localId,
             displayName: 'User '.$localId,
@@ -50,6 +51,16 @@ final class InMemoryUserDirectory implements UserDirectory
     public function byUsername(string $username): ?User
     {
         return $this->first(static fn (User $user): bool => $user->username === $username);
+    }
+
+    public function byEmail(string $email): ?User
+    {
+        $matches = array_values(array_filter(
+            $this->users,
+            static fn (User $user): bool => $user->active && $user->email !== null && strcasecmp($user->email, trim($email)) === 0,
+        ));
+
+        return count($matches) === 1 ? $matches[0] : null;
     }
 
     public function bySub(string $sub): ?User
