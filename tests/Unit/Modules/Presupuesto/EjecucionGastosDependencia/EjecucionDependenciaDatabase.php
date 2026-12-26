@@ -196,10 +196,10 @@ trait EjecucionDependenciaDatabase
             'CREATE TABLE tesoegresosnomina (id_egreso INT PRIMARY KEY, fecha DATE, estado VARCHAR(1))',
             "CREATE TABLE tesoegresosnomina_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_egreso INT, cuentap VARCHAR(45), fuente VARCHAR(45), seccion_presupuestal VARCHAR(45),
                 vigencia_gasto VARCHAR(5), medio_pago VARCHAR(3), valordevengado DOUBLE, tipo VARCHAR(3), bpin VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(200) NOT NULL DEFAULT '')",
-            'CREATE TABLE ccpproyectospresupuesto (id INT PRIMARY KEY, idunidadej VARCHAR(2), codigo VARCHAR(50), vigencia INT, nombre VARCHAR(200))',
+            "CREATE TABLE ccpproyectospresupuesto (id INT PRIMARY KEY, idunidadej VARCHAR(2), codigo VARCHAR(50), vigencia INT, nombre VARCHAR(200), estado VARCHAR(1) NOT NULL DEFAULT 'S')",
             'CREATE TABLE ccpproyectospresupuesto_productos (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codproyecto INT, subprograma VARCHAR(5), indicador VARCHAR(11))',
             "CREATE TABLE ccpproyectospresupuesto_presupuesto (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codproyecto INT, id_fuente VARCHAR(20), medio_pago VARCHAR(3),
-                indicador_producto VARCHAR(11), vigencia_gasto VARCHAR(5), metas VARCHAR(20) NOT NULL DEFAULT '', valorcsf DOUBLE, valorssf DOUBLE)",
+                indicador_producto VARCHAR(11), vigencia_gasto VARCHAR(5), metas VARCHAR(20) NOT NULL DEFAULT '', valorcsf DOUBLE, valorssf DOUBLE, estado VARCHAR(1) NOT NULL DEFAULT 'S')",
         ] as $sql) {
             $db->statement($sql);
         }

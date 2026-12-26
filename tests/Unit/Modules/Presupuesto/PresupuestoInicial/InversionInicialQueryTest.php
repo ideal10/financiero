@@ -63,6 +63,56 @@ final class InversionInicialQueryTest extends TestCase
         $this->assertSame([250.0, 30.0, '1'], [$rubros[1]['valor_csf'], $rubros[1]['valor_ssf'], $rubros[1]['vigencia_gasto']]);
     }
 
+    public function test_el_presupuesto_no_cuenta_las_filas_inactivas(): void
+    {
+        $fila = (array) $this->db->table('ccpproyectospresupuesto_presupuesto')->where('codproyecto', 1)->where('medio_pago', 'CSF')->where('metas', '0')->first();
+        unset($fila['id']);
+        $this->db->table('ccpproyectospresupuesto_presupuesto')->insert(['valorcsf' => 600, 'estado' => 'N'] + $fila);
+        $query = $this->query();
+
+        $this->assertSame(280.0, $query->rubros(new FiltroInversionInicial(1, '2026'))[1]['valor_presupuesto']);
+        $this->assertSame(250.0, $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'CSF')['valor'] ?? null);
+    }
+
+    /**
+     * Las dos situaciones de 1.2.1 de B2 (dependencia 16) por el indicador
+     * o su producto; lo de otra fuente, situación, vigencia, BPIN o
+     * dependencia, lo anulado y lo que no es 201 no cuenta.
+     */
+    public function test_la_ejecucion_de_un_rubro_lista_cada_documento_con_su_cantidad(): void
+    {
+        $rubro = ['vigencia' => '2026', 'seccion_presupuestal' => '16', 'bpim' => 'B2', 'fuente' => '1.2.1', 'medio_pago' => 'CSF'];
+        $this->db->table('ccpet_adiciones')->insert([
+            $rubro + ['programatico' => '459903100'],
+            $rubro + ['programatico' => '4599031'],
+            ['programatico' => '459903100', 'tipo_cuenta' => 'I'] + $rubro,
+            ['programatico' => '459903100', 'medio_pago' => 'SSF'] + $rubro,
+            ['programatico' => '459903100', 'fuente' => '1.3.2'] + $rubro,
+            ['programatico' => '459903100', 'vigencia' => '2025'] + $rubro,
+        ]);
+        $this->db->table('ccpet_traslados')->insert(['programatico' => '459903100', 'seccion_presupuestal' => '21'] + $rubro);
+        $this->db->table('ccpetcdp')->insert([['consvigencia' => 1, 'vigencia' => '2026', 'tipo_mov' => '201'], ['consvigencia' => 2, 'vigencia' => '2026', 'tipo_mov' => '401']]);
+        $this->db->table('ccpetcdp_detalle')->insert([
+            ['consvigencia' => 1, 'tipo_mov' => '201', 'indicador_producto' => '459903100'] + $rubro,
+            ['consvigencia' => 2, 'tipo_mov' => '401', 'indicador_producto' => '459903100'] + $rubro,
+        ]);
+        $this->db->table('tesoordenpago')->insert([['id_orden' => 1, 'estado' => 'N'], ['id_orden' => 2, 'estado' => 'S']]);
+        $this->db->table('tesoordenpago_det')->insert([
+            ['id_orden' => 1, 'indicador_producto' => '459903100'] + $rubro,
+            ['id_orden' => 2, 'indicador_producto' => '459903100', 'bpim' => 'B5'] + $rubro,
+        ]);
+        $this->db->table('tesoegresosnomina')->insert([['id_egreso' => 1, 'fecha' => '2026-03-01', 'estado' => 'S']]);
+        $this->db->table('tesoegresosnomina_det')->insert(['id_egreso' => 1, 'seccion_presupuestal' => '16', 'bpin' => 'B2', 'fuente' => '1.2.1', 'indicador_producto' => '459903100', 'medio_pago' => 'CSF']);
+        $query = $this->query();
+
+        $this->assertSame(
+            ['Adiciones (2)', 'Disponibilidades / CDP (1)', 'Egresos de nómina (1)'],
+            $query->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'CSF'),
+        );
+        $this->assertSame(['Adiciones (1)'], $query->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'SSF'));
+        $this->assertSame([], $query->ejecucion('2026', '16', 'B1', '190500100', '1905001', '', '1.2.1', 'CSF'));
+    }
+
     public function test_los_rubros_se_filtran_por_seccion_y_dependencia(): void
     {
         $this->assertSame(['B1', 'B1'], array_column($this->query()->rubros(new FiltroInversionInicial(1, '2026', '16', '21')), 'bpin'));

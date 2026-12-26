@@ -27,8 +27,9 @@ use Modules\Presupuesto\Modificaciones\LineaModificacion;
  * - las fuentes son las de `plan_banco_proyectos_det` del proyecto, la
  *   vigencia y el indicador (y la meta), con su valor de planeación;
  * - el valor de presupuesto suma con y sin situación de fondos de los
- *   proyectos con ese BPIN en la vigencia, de cualquier dependencia; sin
- *   metas, solo las filas con meta vacía o 0;
+ *   proyectos activos con ese BPIN en la vigencia, de cualquier
+ *   dependencia, y solo sus filas activas (`estado` S); sin metas, solo
+ *   las filas con meta vacía o 0;
  * - el código del rubro en la pantalla es
  *   sector.programa.subprograma.producto.indicador-bpin[-meta]-fuente.
  *
@@ -386,6 +387,56 @@ final class InversionInicialQuery
     }
 
     /**
+     * La ejecución presupuestal que ya tiene un rubro de inversión en la
+     * vigencia, como InversionInicialModel::getMovimientosPresupuestales():
+     * adiciones y reducciones de gasto, traslados, disponibilidades y
+     * compromisos (201), órdenes de pago no anuladas ni reversadas y
+     * egresos de nómina activos del año, de la dependencia, el BPIN, la
+     * fuente y la situación de fondos, por el indicador o su producto (y la
+     * meta, si la entidad maneja metas).
+     *
+     * @return list<string> cada clase de documento con su cantidad, p. ej. "Disponibilidades / CDP (2)"
+     */
+    public function ejecucion(string $vigencia, string $dependencia, string $bpin, string $indicador, string $producto, string $meta, string $fuente, string $medioPago): array
+    {
+        $indicadores = array_values(array_unique(array_filter([$indicador, $producto], fn (string $codigo): bool => $codigo !== '')));
+        $meta = $this->usaMeta() ? $meta : '';
+        $rubro = function (Builder $query, string $columnaBpin, string $columnaIndicador) use ($dependencia, $bpin, $indicadores, $meta, $fuente, $medioPago): Builder {
+            $query->where('det.seccion_presupuestal', $dependencia)->where("det.{$columnaBpin}", $bpin)->where('det.fuente', $fuente)
+                ->whereIn("det.{$columnaIndicador}", $indicadores)->where('det.medio_pago', $medioPago);
+            if ($meta !== '') {
+                $query->where('det.meta', $meta);
+            }
+
+            return $query;
+        };
+        $documento = fn (string $tabla): Builder => $rubro($this->db->table("{$tabla}_detalle AS det")
+            ->join("{$tabla} AS cab", fn ($join) => $join->on('cab.consvigencia', '=', 'det.consvigencia')->on('cab.vigencia', '=', 'det.vigencia'))
+            ->where('det.vigencia', $vigencia)->where('cab.tipo_mov', '201')->where('det.tipo_mov', '201'), 'bpim', 'indicador_producto');
+
+        $consultas = [
+            'Adiciones' => $rubro($this->db->table('ccpet_adiciones AS det')->where('det.vigencia', $vigencia)->where('det.tipo_cuenta', 'G'), 'bpim', 'programatico'),
+            'Reducciones' => $rubro($this->db->table('ccpet_reducciones AS det')->where('det.vigencia', $vigencia)->where('det.tipo_cuenta', 'G'), 'bpim', 'programatico'),
+            'Traslados' => $rubro($this->db->table('ccpet_traslados AS det')->where('det.vigencia', $vigencia), 'bpim', 'programatico'),
+            'Disponibilidades / CDP' => $documento('ccpetcdp'),
+            'Compromisos / RP' => $documento('ccpetrp'),
+            'Órdenes de pago' => $rubro($this->db->table('tesoordenpago_det AS det')->join('tesoordenpago AS cab', 'cab.id_orden', '=', 'det.id_orden')
+                ->where('det.vigencia', $vigencia)->whereNotIn('cab.estado', ['R', 'N']), 'bpim', 'indicador_producto'),
+            'Egresos de nómina' => $rubro($this->db->table('tesoegresosnomina_det AS det')->join('tesoegresosnomina AS cab', 'cab.id_egreso', '=', 'det.id_egreso')
+                ->whereYear('cab.fecha', $vigencia)->where('cab.estado', 'S'), 'bpin', 'indicador_producto'),
+        ];
+        $ejecucion = [];
+        foreach ($consultas as $nombre => $consulta) {
+            $cantidad = $consulta->count();
+            if ($cantidad > 0) {
+                $ejecucion[] = "{$nombre} ({$cantidad})";
+            }
+        }
+
+        return $ejecucion;
+    }
+
+    /**
      * El código del rubro como lo armaba el JS de la pantalla legacy:
      * "12.06.0800.005.00-202500000039941-1.2.4.3.03".
      */
@@ -483,7 +534,7 @@ final class InversionInicialQuery
         $usaMeta = $this->usaMeta();
         $filas = $this->db->table('ccpproyectospresupuesto AS cab')
             ->join('ccpproyectospresupuesto_presupuesto AS det', 'cab.id', '=', 'det.codproyecto')
-            ->where('cab.vigencia', $vigencia)->where('cab.estado', 'S')
+            ->where('cab.vigencia', $vigencia)->where('cab.estado', 'S')->where('det.estado', 'S')
             ->when(! $usaMeta, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereIn('det.metas', ['0', ''])->orWhereNull('det.metas')))
             ->groupBy('cab.codigo', 'det.indicador_producto', 'det.id_fuente', 'det.metas')
             ->selectRaw('cab.codigo, det.indicador_producto, det.id_fuente, det.metas, SUM(det.valorcsf) AS csf, SUM(det.valorssf) AS ssf, MAX(det.vigencia_gasto) AS vigencia_gasto')
@@ -515,7 +566,7 @@ final class InversionInicialQuery
     {
         return $this->db->table('ccpproyectospresupuesto AS cab')
             ->join('ccpproyectospresupuesto_presupuesto AS det', 'cab.id', '=', 'det.codproyecto')
-            ->where('cab.codigo', $bpin)->where('cab.vigencia', $vigencia)->where('cab.estado', 'S')->where('det.id_fuente', $fuente)
+            ->where('cab.codigo', $bpin)->where('cab.vigencia', $vigencia)->where('cab.estado', 'S')->where('det.estado', 'S')->where('det.id_fuente', $fuente)
             ->where(fn (Builder $q) => $this->usaMeta()
                 ? $q->where('det.metas', $meta)
                 : $q->whereIn('det.metas', ['0', ''])->orWhereNull('det.metas'));

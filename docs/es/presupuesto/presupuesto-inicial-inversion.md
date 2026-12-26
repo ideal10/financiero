@@ -59,7 +59,8 @@ Se conservan de la pantalla legacy (cada una con su prueba):
   y el indicador (y la meta). Sin metas, la planeación se suma por fuente.
 - El valor de presupuesto suma con y sin situación de fondos de los proyectos
   de presupuesto activos con ese BPIN en la vigencia, de cualquier
-  dependencia. Sin metas, solo cuentan las filas con meta vacía o `0`. Lo
+  dependencia, y solo sus filas activas (`estado` S). Sin metas, solo
+  cuentan las filas con meta vacía o `0`. Lo
   guardado que no corresponde a un rubro del plan no aparece: en la base
   local, la pantalla suma 11.417.856.139 y la captura de presupuesto inicial
   12.185.646.366, que incluye todo lo guardado.
@@ -79,7 +80,12 @@ Se conservan de la pantalla legacy (cada una con su prueba):
     `valorcsf` o `valorssf`;
   - agrega el indicador a `ccpproyectospresupuesto_productos` si el proyecto
     no lo tiene;
-  - un valor cero también se guarda.
+  - un valor cero también se guarda, salvo que el rubro ya tenga ejecución
+    en esa situación de fondos: adiciones o reducciones de gasto,
+    traslados, disponibilidades o compromisos (201), órdenes de pago no
+    anuladas ni reversadas o egresos de nómina activos del año, de la
+    dependencia del proyecto, el BPIN, la fuente y el indicador o su
+    producto (y la meta, con metas). El mensaje lista lo que encontró.
 - La política pública por defecto es `1` (*Sin definir*), aunque ese código
   no está en `ccpet_politicapublica`.
 
