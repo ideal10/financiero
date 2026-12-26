@@ -8,6 +8,12 @@ namespace Modules\Tesoreria\Tercero;
  * A third party (`terceros`) as the AMS endpoints share it: its fields, with
  * English keys, and the name to show for it. The one place that decides
  * whether a third party is a company and what its name is (see fromRow()).
+ *
+ * AMS mirrors these fields in its `parties` table, with a fingerprint of
+ * them, and compares it with api/terceros-fingerprints.php to find the third
+ * parties changed here. The fingerprint covers every shared field except the
+ * id and the display name (built from the others), and is only ever computed
+ * here, so AMS never has to reproduce it.
  */
 final readonly class TerceroRecord
 {
@@ -21,7 +27,7 @@ final readonly class TerceroRecord
     public const array NAME_COLUMNS = ['persona', 'nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial'];
 
     /**
-     * @param  array<string, string|bool>  $fields  the shared fields, in a fixed order
+     * @param  array<string, string|bool>  $fields  the shared fields, in the fingerprint's order
      */
     private function __construct(public int $id, public string $name, public array $fields)
     {
@@ -94,6 +100,29 @@ final readonly class TerceroRecord
         $names = implode(', ', array_map($part, ['nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial']));
 
         return "TRIM(REGEXP_REPLACE(IF({$column('persona')} = ".TerceroForm::LEGAL." AND {$part('razonsocial')} IS NOT NULL, {$column('razonsocial')}, CONCAT_WS(' ', {$names})), '[[:space:]]+', ' '))";
+    }
+
+    /**
+     * sha256 of the shared fields as JSON, in a fixed order.
+     */
+    public function fingerprint(): string
+    {
+        return hash('sha256', json_encode($this->fields, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * What api/terceros-records.php and api/terceros-save.php give AMS.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'financiero_id' => $this->id,
+            ...$this->fields,
+            'name' => $this->name,
+            'fingerprint' => $this->fingerprint(),
+        ];
     }
 
     /**

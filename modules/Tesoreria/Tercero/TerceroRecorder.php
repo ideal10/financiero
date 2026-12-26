@@ -110,11 +110,13 @@ final readonly class TerceroRecorder
     }
 
     /**
+     * @param  bool  $replaceAccounts  false keeps the stored bank accounts (AMS, see TerceroBridge, does not manage them)
+     *
      * @throws InvalidTercero
      */
-    public function update(int $id, TerceroForm $form, AuditoriaTercero $audit): void
+    public function update(int $id, TerceroForm $form, AuditoriaTercero $audit, bool $replaceAccounts = true): void
     {
-        $this->db->transaction(function () use ($id, $form, $audit): void {
+        $this->db->transaction(function () use ($id, $form, $audit, $replaceAccounts): void {
             if (! $this->db->table('terceros')->where('id_tercero', $id)->lockForUpdate()->exists()) {
                 throw new InvalidTercero('El tercero no existe.');
             }
@@ -129,8 +131,10 @@ final readonly class TerceroRecorder
                 'razonsocial' => self::clean($form->companyName),
                 ...$this->contact($form),
             ]);
-            $this->db->table('teso_cuentas_terceros')->where('id_tercero', $id)->delete();
-            $this->insertAccounts($id, $form);
+            if ($replaceAccounts) {
+                $this->db->table('teso_cuentas_terceros')->where('id_tercero', $id)->delete();
+                $this->insertAccounts($id, $form);
+            }
             $after = $this->snapshot($id);
             $this->log($audit, AuditAction::Edit, 'Editar', $id, AuditDetail::changes(
                 ['Tercero' => (string) $id, 'Documento' => $after['fields']['Documento']],
