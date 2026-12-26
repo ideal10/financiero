@@ -93,6 +93,17 @@ object, a report and its test.
     always comes from `Modules\Tesoreria\Tercero\TerceroRecord` (`name()` in PHP,
     `nameSql()` in SQL); never concatenate `nombre1`…`razonsocial` yourself. The
     rule is in [es/tesoreria/terceros.md](es/tesoreria/terceros.md#nombre-de-un-tercero).
+11. **Staff users come from `App\Identity\Identity::users()`**, never from a
+    query on `usuarios` (the guard test fails if a file gains one; see the
+    [inventory](user-table-inventory.md)). For a "Hecho por" line use
+    `byDocument($document)?->displayName ?? ''`; for many rows,
+    `manyByDocuments()` once, not a subquery per row; to keep only employees with
+    an active user, `App\Identity\ActiveUsers`. Behaviour this fixes on purpose:
+    - When several users share one document, the active one with the lowest id
+      wins (old queries took the first row, often an inactive user).
+    - Documents compare as text: `052001` no longer matches `52001`.
+    - Names are shown as stored, not trimmed or reformatted; a document with no
+      user gives `''` (or the document itself where a list showed it before).
 
 ## A class, end to end (illustrative)
 

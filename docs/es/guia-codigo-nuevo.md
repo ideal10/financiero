@@ -94,6 +94,19 @@ un informe y su prueba.
     El nombre de un tercero sale siempre de `Modules\Tesoreria\Tercero\TerceroRecord`
     (`name()` en PHP, `nameSql()` en SQL); no concatene `nombre1`…`razonsocial` por su
     cuenta. La regla está en [tesoreria/terceros.md](tesoreria/terceros.md#nombre-de-un-tercero).
+11. **Los usuarios del personal salen de `App\Identity\Identity::users()`**, nunca
+    de una consulta a `usuarios` (la prueba de guarda falla si un archivo gana una;
+    vea el [inventario](inventario-tabla-usuarios.md)). Para una línea "Hecho por"
+    use `byDocument($documento)?->displayName ?? ''`; para muchas filas,
+    `manyByDocuments()` una vez, no una subconsulta por fila; para dejar solo a los
+    empleados con usuario activo, `App\Identity\ActiveUsers`. Lo que esto corrige a
+    propósito:
+    - Si varios usuarios comparten un documento, gana el activo de menor id (las
+      consultas viejas tomaban la primera fila, a menudo un usuario inactivo).
+    - Los documentos se comparan como texto: `052001` ya no coincide con `52001`.
+    - Los nombres se muestran como están guardados, sin recortar ni reformatear; un
+      documento sin usuario da `''` (o el propio documento donde una lista ya lo
+      mostraba).
 
 ## Una clase de punta a punta (ilustrativa)
 
