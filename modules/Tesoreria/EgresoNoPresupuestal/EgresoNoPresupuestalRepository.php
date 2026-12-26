@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\EgresoNoPresupuestal;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
-use Modules\Tesoreria\Egreso\EgresoCatalog;
 use Modules\Tesoreria\Egreso\FormaPago;
 use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
 use Modules\Tesoreria\RetencionPago\CuentasConcepto;
@@ -47,7 +47,7 @@ final class EgresoNoPresupuestalRepository
         $total = (clone $query)->count();
 
         $query->select('e.*')
-            ->selectSub(fn (Builder $q): Builder => $q->from('terceros as t')->whereColumn('t.cedulanit', 'e.tercero')->selectRaw(EgresoCatalog::THIRD_PARTY_NAME)->limit(1), 'nombre_tercero')
+            ->selectSub(fn (Builder $q): Builder => $q->from('terceros as t')->whereColumn('t.cedulanit', 'e.tercero')->selectRaw(TerceroRecord::nameSql('t'))->limit(1), 'nombre_tercero')
             ->selectSub(fn (Builder $q): Builder => $q->from('tesopagotercerosvigant_retenciones as r')->whereColumn('r.id_egreso', 'e.id_pago')->selectRaw('COALESCE(SUM(r.valor), 0)'), 'retenido')
             ->orderByDesc('e.id_pago');
         if ($search->perPage !== null) {
@@ -333,7 +333,7 @@ final class EgresoNoPresupuestalRepository
                 ->orWhere('e.cheque', 'like', $like)
                 ->orWhere('e.transferencia', 'like', $like)
                 ->orWhere('e.numero_resolucion', 'like', $like)
-                ->orWhereExists(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw('1')->whereColumn('t.cedulanit', 'e.tercero')->whereRaw(EgresoCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like])));
+                ->orWhereExists(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw('1')->whereColumn('t.cedulanit', 'e.tercero')->whereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like])));
         }
 
         return $query;

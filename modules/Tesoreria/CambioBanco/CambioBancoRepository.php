@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\CambioBanco;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
@@ -26,10 +27,6 @@ final class CambioBancoRepository
 {
     /** The `tipo_mov` of a disbursement (401 is its reversal). */
     private const string MOVEMENT = '201';
-
-    /** The third party's full name, as buscatercero() builds it. */
-    private const string THIRD_PARTY_NAME = "(SELECT CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))
-           FROM terceros AS t WHERE t.cedulanit = e.tercero LIMIT 1)";
 
     public function __construct(
         private readonly mysqli $connection,
@@ -56,7 +53,7 @@ final class CambioBancoRepository
         $pagination = new Pagination($this->count("FROM {$this->book->table()} AS e WHERE {$where}", $parameters), $search->page, $search->perPage);
         $rows = Query::select(
             $this->connection,
-            'SELECT e.id_egreso, e.id_orden, e.fecha, e.tercero, e.valorpago, e.concepto, e.estado, '.self::THIRD_PARTY_NAME." AS nombre_tercero
+            'SELECT e.id_egreso, e.id_orden, e.fecha, e.tercero, e.valorpago, e.concepto, e.estado, '.self::thirdPartyNameSql()." AS nombre_tercero
                FROM {$this->book->table()} AS e
               WHERE {$where}
               ORDER BY e.id_egreso DESC".$this->limit($pagination),
@@ -80,7 +77,7 @@ final class CambioBancoRepository
         $pagination = new Pagination($this->count("{$from} WHERE 1 = 1{$where}", $parameters), $search->page, $search->perPage);
         $rows = Query::select(
             $this->connection,
-            'SELECT b.*, e.id_orden, e.fecha, '.self::THIRD_PARTY_NAME." AS nombre_tercero
+            'SELECT b.*, e.id_orden, e.fecha, '.self::thirdPartyNameSql()." AS nombre_tercero
                {$from}
               WHERE 1 = 1{$where}
               ORDER BY e.id_egreso DESC, b.id DESC".$this->limit($pagination),
@@ -98,7 +95,7 @@ final class CambioBancoRepository
     {
         $row = Query::select(
             $this->connection,
-            'SELECT e.*, '.self::THIRD_PARTY_NAME." AS nombre_tercero FROM {$this->book->table()} AS e WHERE e.id_egreso = ? AND e.tipo_mov = ?",
+            'SELECT e.*, '.self::thirdPartyNameSql()." AS nombre_tercero FROM {$this->book->table()} AS e WHERE e.id_egreso = ? AND e.tipo_mov = ?",
             [$number, self::MOVEMENT],
         )[0] ?? null;
         if ($row === null) {
@@ -265,7 +262,7 @@ final class CambioBancoRepository
         $lines = Query::select(
             $this->connection,
             "SELECT d.tipo, d.tercero, d.ntercero_det, d.cuentap, d.cc, d.valor,
-                    (SELECT CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))
+                    (SELECT ".TerceroRecord::nameSql('t')."
                        FROM terceros AS t WHERE t.cedulanit = d.tercero LIMIT 1) AS nombre_tercero
                FROM tesoegresosnomina_det AS d
               WHERE d.id_egreso = ? AND d.tipo_mov = ? AND d.estado = 'S'
@@ -347,11 +344,16 @@ final class CambioBancoRepository
         return $row === null ? null : CambioBancoRecord::fromRow($row);
     }
 
+    /** TerceroRecord::name() of the disbursement's (`e`) third party. */
+    private static function thirdPartyNameSql(): string
+    {
+        return '(SELECT '.TerceroRecord::nameSql('t').' FROM terceros AS t WHERE t.cedulanit = e.tercero LIMIT 1)';
+    }
+
     private function thirdPartyName(string $document): string
     {
         return $this->firstValue(
-            "SELECT CONCAT_WS(' ', NULLIF(nombre1, ''), NULLIF(nombre2, ''), NULLIF(apellido1, ''), NULLIF(apellido2, ''), NULLIF(razonsocial, ''))
-               FROM terceros WHERE cedulanit = ?",
+            'SELECT '.TerceroRecord::nameSql().' FROM terceros WHERE cedulanit = ?',
             [$document],
         );
     }

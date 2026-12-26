@@ -10,6 +10,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
+use App\Identity\UserDirectory;
 use App\Pagination;
 use App\Query;
 use Modules\Tesoreria\ReciboCaja\ContribuyenteRecibo;
@@ -32,7 +33,7 @@ final class CambioBancoReciboRepository
     /** The receipt's third party: its own or its settlement's. */
     private const string THIRD_PARTY = ContribuyenteRecibo::SQL;
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly mysqli $connection, private readonly UserDirectory $users)
     {
     }
 
@@ -75,15 +76,14 @@ final class CambioBancoReciboRepository
         $rows = Query::select(
             $this->connection,
             'SELECT p.*, '.$this->thirdPartyName('p.tercero')." AS nombre_tercero
-               FROM (SELECT b.*, r.fecha, ".self::THIRD_PARTY." AS tercero,
-                            (SELECT u.nom_usu FROM usuarios AS u WHERE u.cc_usu = b.usuario LIMIT 1) AS nom_usu
+               FROM (SELECT b.*, r.fecha, ".self::THIRD_PARTY." AS tercero
                        {$from}
                       ORDER BY b.id DESC".$this->limit($pagination).') AS p
               ORDER BY p.id DESC',
             $parameters,
         );
 
-        return ['rows' => array_map(CambioBancoReciboRecord::fromRow(...), $rows), 'pagination' => $pagination];
+        return ['rows' => array_map(CambioBancoReciboRecord::fromRow(...), $this->withUserNames($rows)), 'pagination' => $pagination];
     }
 
     /**
@@ -264,13 +264,13 @@ final class CambioBancoReciboRepository
     {
         $rows = Query::select(
             $this->connection,
-            'SELECT b.*, (SELECT u.nom_usu FROM usuarios AS u WHERE u.cc_usu = b.usuario LIMIT 1) AS nom_usu
+            'SELECT b.*
                FROM tesoreciboscaja_banco AS b
               WHERE b.id_recibos = ?
               ORDER BY b.id',
             [$number],
         );
 
-        return array_map(CambioBancoReciboRecord::fromRow(...), $rows);
+        return array_map(CambioBancoReciboRecord::fromRow(...), $this->withUserNames($rows));
     }
 }

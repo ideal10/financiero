@@ -91,6 +91,9 @@ antes, el inicio muestra la agenda vacía hasta volver a entrar.
   mes cuenta como 30 días y «el mismo día» queda en una hora antes.
 - El aviso de `alertas.php` solo estaba en tres páginas de nómina y usaba funciones de
   MySQL que PHP ya no tiene.
+- Los invitados se nombran con nombres primero
+  ([Nombre de un tercero](../tesoreria/terceros.md#nombre-de-un-tercero)); antes,
+  apellidos primero.
 
 ## Cómo se verificó
 

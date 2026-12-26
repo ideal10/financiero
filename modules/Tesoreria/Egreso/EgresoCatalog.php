@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Egreso;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
@@ -19,9 +20,6 @@ use Illuminate\Database\Query\JoinClause;
 final class EgresoCatalog
 {
     public const int SEARCH_LIMIT = 200;
-
-    /** buscatercero(): the non-empty name parts joined with spaces. */
-    public const string THIRD_PARTY_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
 
     public function __construct(private readonly Connection $db)
     {
@@ -42,7 +40,7 @@ final class EgresoCatalog
             ->where('o.tipo_mov', '201')
             ->where('o.vigencia', '!=', '2017')
             ->whereNotExists(fn (Builder $q) => $q->from('tesoegresos as e')->whereColumn('e.id_orden', 'o.id_orden')->where('e.estado', 'S'))
-            ->selectRaw('o.id_orden, o.vigencia, o.tercero, o.conceptorden, o.valorpagar, '.self::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw('o.id_orden, o.vigencia, o.tercero, o.conceptorden, o.valorpagar, '.TerceroRecord::nameSql('t').' AS nombre')
             ->orderByDesc('o.id_orden')
             ->limit(self::SEARCH_LIMIT);
         if ($search !== '') {
@@ -50,7 +48,7 @@ final class EgresoCatalog
             $query->where(fn (Builder $q) => $q->where('o.id_orden', 'like', $like)
                 ->orWhere('o.conceptorden', 'like', $like)
                 ->orWhere('o.tercero', 'like', $like)
-                ->orWhereRaw(self::THIRD_PARTY_NAME.' LIKE ?', [$like]));
+                ->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like]));
         }
 
         return array_map(fn (object $row): array => [
@@ -80,7 +78,7 @@ final class EgresoCatalog
             ->where('o.id_orden', $number)
             ->when($payableOnly, fn (Builder $q) => $q->where('o.estado', 'S'))
             ->where('o.tipo_mov', '201')
-            ->selectRaw('o.*, '.self::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw('o.*, '.TerceroRecord::nameSql('t').' AS nombre')
             ->first();
         if ($row === null) {
             return null;

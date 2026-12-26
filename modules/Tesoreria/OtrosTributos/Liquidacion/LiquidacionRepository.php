@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\OtrosTributos\Liquidacion;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -17,10 +18,6 @@ use Illuminate\Database\Query\Builder;
  */
 final readonly class LiquidacionRepository
 {
-    private const string THIRD_PARTY_NAME = '(SELECT '.self::FULL_NAME.' FROM terceros t WHERE t.cedulanit = tr.tercero ORDER BY t.id_tercero LIMIT 1)';
-
-    private const string FULL_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
-
     /** El último recibo de caja activo de cada liquidación. */
     private const string RECEIPTS = "(SELECT c.id_recaudo AS liquidacion, MAX(c.id_recibos) AS recibo FROM tesoreciboscaja c WHERE c.estado = 'S' AND c.tipo = '".LiquidacionRecorder::RECEIPT_TYPE."' GROUP BY c.id_recaudo) AS rec";
 
@@ -42,7 +39,7 @@ final readonly class LiquidacionRepository
         $totals = $this->filtered($search)->selectRaw("COUNT(*) AS total, SUM(IF(tr.estado IN ('S', 'P'), tr.valortotal, 0)) AS amount")->first();
         $query = $this->filtered($search)
             ->select('tr.id_recaudo', 'tr.fecha', 'tr.concepto', 'tr.tercero', 'tr.valortotal', 'tr.estado', 'rec.recibo')
-            ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre, '.self::INVOICE.' AS factura')
+            ->selectRaw(self::thirdPartyName().' AS nombre, '.self::INVOICE.' AS factura')
             ->orderByDesc('tr.id_recaudo');
         if ($search->perPage !== null) {
             $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
@@ -75,7 +72,7 @@ final readonly class LiquidacionRepository
         $row = $this->settlements()
             ->where('tr.id_recaudo', $number)
             ->select('tr.id_recaudo', 'tr.fecha', 'tr.vigencia', 'tr.concepto', 'tr.tercero', 'tr.estado', 'tr.fecha_reversion', 'tr.concepto_reversion', 'rec.recibo')
-            ->selectRaw('CAST(tr.valortotal AS CHAR) AS total, '.self::THIRD_PARTY_NAME.' AS nombre, '.self::INVOICE.' AS factura')
+            ->selectRaw('CAST(tr.valortotal AS CHAR) AS total, '.self::thirdPartyName().' AS nombre, '.self::INVOICE.' AS factura')
             ->first();
 
         return $row === null ? null : Liquidacion::fromRow($row, $this->lines($number), $this->accountingEntries($number));
@@ -265,7 +262,7 @@ final readonly class LiquidacionRepository
         if ($search->text !== '') {
             $text = addcslashes($search->text, '%_\\');
             // Unidos una vez y no buscados por fila: `terceros` y las facturas no tienen índice por esas columnas.
-            $people = $this->db->table('terceros as t')->selectRaw('DISTINCT t.cedulanit AS documento')->whereRaw(self::FULL_NAME.' LIKE ?', ["%{$text}%"]);
+            $people = $this->db->table('terceros as t')->selectRaw('DISTINCT t.cedulanit AS documento')->whereRaw(TerceroRecord::nameSql('t').' LIKE ?', ["%{$text}%"]);
             $invoices = $this->db->table('tesorecaudo_factura_elec as f')->selectRaw('DISTINCT f.id_tesorecaudo AS liquidacion')->where('f.factura_electronica', 'like', "{$text}%");
             $query->leftJoinSub($people, 'persona', 'persona.documento', '=', 'tr.tercero')
                 ->leftJoinSub($invoices, 'facturada', 'facturada.liquidacion', '=', 'tr.id_recaudo')
@@ -287,5 +284,11 @@ final readonly class LiquidacionRepository
     private function settlements(): Builder
     {
         return $this->db->table('tesorecaudos as tr')->leftJoin($this->db->raw(self::RECEIPTS), 'rec.liquidacion', '=', 'tr.id_recaudo');
+    }
+
+    /** TerceroRecord::name() of the settlement's (`tr`) third party, one even when its document is repeated. */
+    private static function thirdPartyName(): string
+    {
+        return '(SELECT '.TerceroRecord::nameSql('t').' FROM terceros t WHERE t.cedulanit = tr.tercero ORDER BY t.id_tercero LIMIT 1)';
     }
 }

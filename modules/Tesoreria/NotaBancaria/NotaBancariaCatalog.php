@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\NotaBancaria;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -20,8 +21,6 @@ use Illuminate\Database\Query\Builder;
  */
 final class NotaBancariaCatalog
 {
-    private const string THIRD_PARTY_NAME = "COALESCE(NULLIF(t.razonsocial, ''), CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, '')), '')";
-
     public function __construct(private readonly Connection $db)
     {
     }
@@ -167,7 +166,7 @@ final class NotaBancariaCatalog
             ->leftJoin('cuentasnicsp as n', 'n.cuenta', '=', 'b.cuenta')
             ->select('b.ncuentaban', 'b.cuenta', 'b.tercero', 'b.tipo')
             ->selectRaw("COALESCE(n.nombre, '') AS nombre_cuenta")
-            ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre_banco');
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre_banco');
     }
 
     private static function bankAccountFrom(object $row): CuentaBancaria

@@ -91,6 +91,9 @@ un informe y su prueba.
 10. **Reutilice antes de escribir**: `App\Pdf\Issuer`, `ListingPdf`,
     `ListingSpreadsheet`, `App\Storage\Branding`, `Modules\Contabilidad\LegacyNames`,
     `App\Pagination`, `App\Html`, `App\Request`. Haga `ls app/` y busque primero.
+    El nombre de un tercero sale siempre de `Modules\Tesoreria\Tercero\TerceroRecord`
+    (`name()` en PHP, `nameSql()` en SQL); no concatene `nombre1`…`razonsocial` por su
+    cuenta. La regla está en [tesoreria/terceros.md](tesoreria/terceros.md#nombre-de-un-tercero).
 
 ## Una clase de punta a punta (ilustrativa)
 

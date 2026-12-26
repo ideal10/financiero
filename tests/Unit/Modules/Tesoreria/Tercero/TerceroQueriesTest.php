@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\Tercero;
 
 use App\Pdf\Issuer;
+use Illuminate\Database\SQLiteConnection;
 use Modules\Tesoreria\Tercero\BusquedaTerceroQuery;
 use Modules\Tesoreria\Tercero\BusquedaTerceroSpreadsheet;
 use Modules\Tesoreria\Tercero\TerceroCatalog;
 use Modules\Tesoreria\Tercero\TerceroEncontrado;
 use Modules\Tesoreria\Tercero\TerceroQuery;
+use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class TerceroQueriesTest extends TestCase
@@ -78,6 +80,23 @@ final class TerceroQueriesTest extends TestCase
         $this->assertSame(['previous' => 2, 'next' => 9], $query->neighbours(5));
         $this->assertSame(['previous' => 0, 'next' => 5], $query->neighbours(2));
         $this->assertSame(['previous' => 5, 'next' => 0], $query->neighbours(9));
+    }
+
+    /**
+     * The legacy check of the module screens wrote the document into the
+     * SQL, so a quote in it changed the query: this one matched every row.
+     * SQLite, so that it runs without the test database server.
+     */
+    public function test_a_document_is_taken_only_by_the_same_document_with_the_quote_kept_as_text(): void
+    {
+        $db = new SQLiteConnection(new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]));
+        $db->statement('CREATE TABLE terceros (id_tercero INTEGER PRIMARY KEY, cedulanit VARCHAR(50) NOT NULL)');
+        $db->table('terceros')->insert(['id_tercero' => 1, 'cedulanit' => '900123']);
+        $query = new TerceroQuery($db);
+
+        $this->assertTrue($query->isDocumentTaken('900123'));
+        $this->assertFalse($query->isDocumentTaken('900'));
+        $this->assertFalse($query->isDocumentTaken("x' OR '1'='1"));
     }
 
     public function test_the_edit_reads_the_third_party_with_its_accounts(): void

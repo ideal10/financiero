@@ -132,6 +132,9 @@ Rutas, bajo `mipg/procesos/tareas/`: `buscar`, `crear`; JSON `listado`, `detalle
 - La fecha límite no puede ser anterior al día en que se asigna.
 - Al asignar ya no se piden medio de respuesta, medio de recepción ni hora límite:
   eran campos de las radicaciones.
+- Los funcionarios se nombran con nombres primero
+  ([Nombre de un tercero](../tesoreria/terceros.md#nombre-de-un-tercero)); antes,
+  apellidos primero.
 
 ## Cómo se verificó
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\IngresosInternos;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\Dependencias\CatalogoDependencias;
@@ -20,8 +21,6 @@ use Modules\Presupuesto\Dependencias\CatalogoDependencias;
 final readonly class LiquidacionRepository
 {
     public const string MOVEMENT = '101';
-
-    private const string THIRD_PARTY_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
 
     public function __construct(private Connection $db, private OrigenIngreso $origin = OrigenIngreso::Internos)
     {
@@ -216,6 +215,6 @@ final readonly class LiquidacionRepository
      */
     public static function thirdPartyName(): string
     {
-        return '(SELECT '.self::THIRD_PARTY_NAME.' FROM terceros t WHERE t.cedulanit = tr.tercero ORDER BY t.id_tercero LIMIT 1)';
+        return '(SELECT '.TerceroRecord::nameSql('t').' FROM terceros t WHERE t.cedulanit = tr.tercero ORDER BY t.id_tercero LIMIT 1)';
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\OrdenPago;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use DateTimeImmutable;
 use Illuminate\Database\Connection;
 
@@ -115,8 +116,6 @@ final readonly class OrdenPagoGuardada
 
     private function personName(string $document): string
     {
-        $row = $this->db->table('terceros')->where('cedulanit', $document)->first(['nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial']);
-
-        return $row === null ? '' : implode(' ', array_filter((array) $row));
+        return TerceroRecord::name($this->db->table('terceros')->where('cedulanit', $document)->first(TerceroRecord::NAME_COLUMNS) ?? []);
     }
 }

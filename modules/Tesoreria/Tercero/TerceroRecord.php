@@ -17,6 +17,9 @@ final readonly class TerceroRecord
         'direccion', 'telefono', 'celular', 'email', 'web', 'depto', 'mnpio', 'regimen', 'contribuyente', 'estado',
     ];
 
+    /** The columns name() and nameSql() read. */
+    public const array NAME_COLUMNS = ['persona', 'nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial'];
+
     /**
      * @param  array<string, string|bool>  $fields  the shared fields, in a fixed order
      */
@@ -24,11 +27,7 @@ final readonly class TerceroRecord
     {
     }
 
-    /**
-     * A legal entity (`persona` 1, whatever its `tipodoc`) is named by its
-     * company name when it has one; anyone else by their names, then the
-     * company name, skipping the blank parts.
-     */
+    /** A `terceros` row (COLUMNS) as its shared fields and name(). */
     public static function fromRow(object $row): self
     {
         $text = static fn (string $column): string => trim((string) ($row->{$column} ?? ''));
@@ -57,11 +56,44 @@ final readonly class TerceroRecord
             'is_active' => $text('estado') === 'S',
         ];
 
-        $names = $legal && $fields['business_name'] !== ''
-            ? $fields['business_name']
-            : implode(' ', array_filter([$fields['first_name'], $fields['middle_name'], $fields['first_surname'], $fields['second_surname'], $fields['business_name']], static fn (string $part): bool => $part !== ''));
+        return new self((int) $row->id_tercero, self::name($row), $fields);
+    }
 
-        return new self((int) $row->id_tercero, preg_replace('/\s+/', ' ', $names) ?? $names, $fields);
+    /**
+     * The name to show for a third party: a legal entity (`persona` 1,
+     * whatever its `tipodoc`) by its company name when it has one; anyone
+     * else by their names, then the company name, skipping the blank parts;
+     * runs of spaces collapsed. Reads only NAME_COLUMNS.
+     *
+     * @param  object|array<string, mixed>  $row  a `terceros` row, or a row that carries its NAME_COLUMNS
+     */
+    public static function name(object|array $row): string
+    {
+        $row = (object) $row;
+        $text = static fn (string $column): string => trim((string) ($row->{$column} ?? ''));
+        $company = $text('razonsocial');
+
+        $name = (int) $text('persona') === TerceroForm::LEGAL && $company !== ''
+            ? $company
+            : implode(' ', array_filter([$text('nombre1'), $text('nombre2'), $text('apellido1'), $text('apellido2'), $company], static fn (string $part): bool => $part !== ''));
+
+        return preg_replace('/\s+/', ' ', $name) ?? $name;
+    }
+
+    /**
+     * name() as an SQL expression, for the lists that select, filter or
+     * sort by the name in the query. Empty, not NULL, when the third party
+     * is missing from a LEFT JOIN.
+     *
+     * @param  string  $alias  the `terceros` alias; empty for bare columns
+     */
+    public static function nameSql(string $alias = ''): string
+    {
+        $column = static fn (string $name): string => ($alias === '' ? '' : $alias.'.').$name;
+        $part = static fn (string $name): string => "NULLIF(TRIM({$column($name)}), '')";
+        $names = implode(', ', array_map($part, ['nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial']));
+
+        return "TRIM(REGEXP_REPLACE(IF({$column('persona')} = ".TerceroForm::LEGAL." AND {$part('razonsocial')} IS NOT NULL, {$column('razonsocial')}, CONCAT_WS(' ', {$names})), '[[:space:]]+', ' '))";
     }
 
     /**

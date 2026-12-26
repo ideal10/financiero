@@ -26,9 +26,14 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Parametrización > Tesorería > Tercero contribuyente: searches the third
  * parties and exports them to Excel (replaces teso-buscaterceros.php),
  * creates one (replaces teso-terceros.php) and edits one (replaces
- * teso-editaterceros.php). The legacy backend vue/terceros/ and
- * tercerosExcel.php stay: the copies of the screen in other modules
- * (cont-, ccp-, acti-, inve-, trans-, serv-terceros*.php) still use them.
+ * teso-editaterceros.php).
+ *
+ * The copies of the screen in other modules (cont-, ccp-, acti-, inve-,
+ * trans-, serv-terceros*.php, through vue/terceros/js/terceros.js) read and
+ * save through these same JSON endpoints. They post `opcion`, their search
+ * option (one of SCREEN_OPTIONS), and the endpoint then checks that option's
+ * permissions and names it in the audit, as their own pages check it.
+ *
  * The logic lives in Modules\Tesoreria\Tercero; this controller only reads
  * the request and answers.
  */
@@ -44,6 +49,12 @@ class TercerosController extends Controller
     private const string LEGACY_OPTION = 'teso-buscaterceros';
 
     private const string ROUTE = '/parametrizacion/tesoreria/terceros/';
+
+    /**
+     * The search options of the module copies of the screen, which their
+     * create and edit pages hang from.
+     */
+    private const array SCREEN_OPTIONS = ['cont-buscaterceros', 'ccp-buscaterceros', 'acti-buscaterceros', 'inve-buscaterceros', 'trans-buscaterceros', 'serv-tercerosBuscar'];
 
     public function __construct()
     {
@@ -121,7 +132,7 @@ class TercerosController extends Controller
     {
         $this->requirePermission('r', json: true);
         $document = self::text('document');
-        if ($this->db()->table('terceros')->where('cedulanit', $document)->exists()) {
+        if ((new TerceroQuery($this->db()))->isDocumentTaken($document)) {
             $this->respond(['status' => false, 'msg' => 'El documento digitado ya existe.']);
         }
 
@@ -290,7 +301,23 @@ class TercerosController extends Controller
      */
     private function option(): string
     {
-        return isset($_SESSION['opciones_permisos'][self::OPTION]) ? self::OPTION : self::LEGACY_OPTION;
+        return self::optionFor(self::text('opcion'), is_array($_SESSION['opciones_permisos'] ?? null) ? $_SESSION['opciones_permisos'] : []);
+    }
+
+    /**
+     * The module copy's option it posts, when it is one of SCREEN_OPTIONS
+     * and the user's menu has it; otherwise this screen's option, under its
+     * former path while the menu is not synced.
+     *
+     * @param  array<string, mixed>  $optionPermissions  $_SESSION['opciones_permisos']
+     */
+    public static function optionFor(string $screen, array $optionPermissions): string
+    {
+        if (in_array($screen, self::SCREEN_OPTIONS, true) && isset($optionPermissions[$screen])) {
+            return $screen;
+        }
+
+        return isset($optionPermissions[self::OPTION]) ? self::OPTION : self::LEGACY_OPTION;
     }
 
     private function requirePermission(string $permission, bool $json = false): void

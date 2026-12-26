@@ -7,6 +7,7 @@ namespace Modules\Tesoreria\Parametros;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Query;
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use mysqli;
 use Throwable;
 
@@ -92,10 +93,8 @@ final class ParametrosTesoreriaRepository
     }
 
     /**
-     * The name the legacy third party picker gave (tercerosgral-ventana01.php):
-     * the company name of a NIT (document type 31), otherwise the surnames
-     * and then the names. A document that is not in `terceros` keeps the
-     * stored name only when it did not change.
+     * The third party's name (TerceroRecord::name()). A document that is not
+     * in `terceros` keeps the stored name only when it did not change.
      *
      * @throws InvalidParametrosTesoreria
      */
@@ -106,7 +105,7 @@ final class ParametrosTesoreriaRepository
         }
         $row = Query::select(
             $this->connection,
-            "SELECT tipodoc, nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ? AND estado = 'S' LIMIT 1",
+            'SELECT '.implode(', ', TerceroRecord::NAME_COLUMNS)." FROM terceros WHERE cedulanit = ? AND estado = 'S' LIMIT 1",
             [$document],
         )[0] ?? null;
         if ($row === null) {
@@ -115,14 +114,8 @@ final class ParametrosTesoreriaRepository
             }
             throw new InvalidParametrosTesoreria("El tesorero {$document} no es un tercero activo.");
         }
-        if ((string) $row['tipodoc'] === '31') {
-            return trim((string) $row['razonsocial']);
-        }
 
-        return implode(' ', array_filter(
-            array_map(fn (mixed $part): string => trim((string) $part), [$row['apellido1'], $row['apellido2'], $row['nombre1'], $row['nombre2']]),
-            fn (string $part): bool => $part !== '',
-        ));
+        return TerceroRecord::name($row);
     }
 
     /**

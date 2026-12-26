@@ -333,7 +333,7 @@ if (!checkPermisoLegacy("u", "acti-buscaterceros.php")) {
     <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
     <script src="node_modules/vue/dist/vue.min.js"></script>
     <script src="node_modules/axios/dist/axios.min.js"></script>
-    <script type="module" src="vue/terceros/js/terceros.js"></script>
+    <script type="module" src="vue/terceros/js/terceros.js?<?= filemtime('vue/terceros/js/terceros.js'); ?>"></script>
 
     </div>
     </div>

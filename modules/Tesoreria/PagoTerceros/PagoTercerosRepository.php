@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\PagoTerceros;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
-use Modules\Tesoreria\Egreso\EgresoCatalog;
 use Modules\Tesoreria\Egreso\FormaPago;
 use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
 
@@ -51,7 +51,7 @@ final class PagoTercerosRepository
 
         $query->select('p.*')
             ->selectRaw(self::PAID.' AS pagado')
-            ->selectSub(fn (Builder $q): Builder => $q->from('terceros as t')->whereColumn('t.cedulanit', 'p.tercero')->selectRaw(EgresoCatalog::THIRD_PARTY_NAME)->limit(1), 'nombre_tercero')
+            ->selectSub(fn (Builder $q): Builder => $q->from('terceros as t')->whereColumn('t.cedulanit', 'p.tercero')->selectRaw(TerceroRecord::nameSql('t'))->limit(1), 'nombre_tercero')
             ->orderByDesc('p.id_pago');
         if ($search->perPage !== null) {
             $query->forPage($search->page, $search->perPage);
@@ -250,7 +250,7 @@ final class PagoTercerosRepository
                 ->orWhere('p.tercero', 'like', $like)
                 ->orWhere('p.cheque', 'like', $like)
                 ->orWhere('p.transferencia', 'like', $like)
-                ->orWhereExists(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw('1')->whereColumn('t.cedulanit', 'p.tercero')->whereRaw(EgresoCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like])));
+                ->orWhereExists(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw('1')->whereColumn('t.cedulanit', 'p.tercero')->whereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like])));
         }
 
         return $query;

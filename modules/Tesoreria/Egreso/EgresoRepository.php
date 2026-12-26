@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Egreso;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pdf\Signatory;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -301,21 +302,10 @@ final class EgresoRepository
         return $version === null ? null : (string) $version;
     }
 
-    /**
-     * A third party's name parts that are not empty, joined by spaces (as
-     * the legacy buscatercero()).
-     */
+    /** TerceroRecord::name(), empty for a missing third party. */
     private function thirdPartyName(string $document): string
     {
-        $row = $this->first($this->db->table('terceros')->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')->where('cedulanit', $document));
-
-        return implode(' ', array_filter([
-            $row['nombre1'] ?? null,
-            $row['nombre2'] ?? null,
-            $row['apellido1'] ?? null,
-            $row['apellido2'] ?? null,
-            $row['razonsocial'] ?? null,
-        ]));
+        return TerceroRecord::name($this->first($this->db->table('terceros')->select(TerceroRecord::NAME_COLUMNS)->where('cedulanit', $document)));
     }
 
     /**
@@ -337,7 +327,7 @@ final class EgresoRepository
     {
         $rows = $this->rows(
             $this->db->table('terceros as t')
-                ->selectRaw("CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) AS nombre")
+                ->select(array_map(static fn (string $column): string => 't.'.$column, TerceroRecord::NAME_COLUMNS))
                 ->join('planestructura_terceros as pt', 'pt.cedulanit', '=', 't.cedulanit')
                 ->join('planaccargos as pl', 'pl.codcargo', '=', 'pt.codcargo')
                 ->where('pt.estado', 'S')
@@ -348,7 +338,7 @@ final class EgresoRepository
                 ->orderBy('t.nombre2'),
         );
 
-        return $rows === [] ? '' : (string) $rows[array_key_last($rows)]['nombre'];
+        return $rows === [] ? '' : TerceroRecord::name($rows[array_key_last($rows)]);
     }
 
     private function firstValue(Builder $query): mixed

@@ -8,6 +8,7 @@ use DateTimeZone;
 use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use App\Database;
+use App\Identity\Identity;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\CambioBanco\CuentaBancariaDirectory;
@@ -149,7 +150,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
 
         $number = (int) ($_POST['recaudo'] ?? 0);
         $connection = Database::mysqli();
-        $repository = new CambioBancoRecaudoTransferenciaRepository($connection);
+        $repository = new CambioBancoRecaudoTransferenciaRepository($connection, Identity::users());
         $collection = $repository->collection($number);
         if ($collection === null) {
             $this->respond(['status' => false, 'msg' => "El recaudo {$number} no existe."]);
@@ -172,7 +173,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new CambioBancoRecaudoTransferenciaRecorder(new CambioBancoRecaudoTransferenciaRepository($connection), new PeriodoCerrado($connection), new CuentaBancariaDirectory($connection));
+        $recorder = new CambioBancoRecaudoTransferenciaRecorder(new CambioBancoRecaudoTransferenciaRepository($connection, Identity::users()), new PeriodoCerrado($connection), new CuentaBancariaDirectory($connection));
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         $audit = new AuditContext(
             (int) ($option['modulo'] ?? 0),
@@ -197,7 +198,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
 
     private function repository(): CambioBancoRecaudoTransferenciaRepository
     {
-        return new CambioBancoRecaudoTransferenciaRepository(Database::mysqli());
+        return new CambioBancoRecaudoTransferenciaRepository(Database::mysqli(), Identity::users());
     }
 
     private function requirePermission(string $permission, bool $json = false): void

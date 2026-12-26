@@ -95,6 +95,13 @@ el menú de una base no se sincronice, los permisos se leen de la opción anteri
 - Los archivos se pueden descargar, y dos con el mismo nombre no se pisan.
 - Los folios de texto se rechazan donde la columna es numérica.
 - «Revisados» y «Pendientes», como estado, dicen «Revisada» y «Pendiente».
+- Remitente y responsables se nombran con nombres primero, como en el resto del
+  sistema ([Nombre de un tercero](../tesoreria/terceros.md#nombre-de-un-tercero));
+  antes, apellidos primero. Las listas siguen ordenadas por apellido. El nombre
+  se arma al leer desde `terceros`, así que las radicaciones viejas también lo
+  muestran así. Solo se guarda el nombre de un remitente sin documento
+  (`planradicacionsindoc.nombre`), tal como se digitó, y no cambia. El detalle de
+  auditoría ya escrito conserva el orden de entonces.
 
 ## Cómo se verificó
 

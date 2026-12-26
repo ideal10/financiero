@@ -12,8 +12,9 @@ use Illuminate\Database\Connection;
 
 /**
  * Creates and edits third parties (`terceros`) and their bank accounts
- * (`teso_cuentas_terceros`), as vue/terceros/model/terceros.php did, each
- * in one transaction with its audit entries.
+ * (`teso_cuentas_terceros`), as the deleted vue/terceros/model/terceros.php
+ * did, each in one transaction with its audit entries, for Parametrización >
+ * Tesorería > Terceros and its copies in other modules.
  *
  * Kept quirks, each with a test:
  * - a new third party takes the highest id plus one, and is active;
@@ -75,7 +76,7 @@ final readonly class TerceroRecorder
             if (! $this->catalog->takesDocumentType($form->personType, $form->documentType)) {
                 throw new InvalidTercero('El tipo de documento no corresponde al tipo de persona.');
             }
-            if ($this->db->table('terceros')->where('cedulanit', $form->document)->exists()) {
+            if ((new TerceroQuery($this->db))->isDocumentTaken($form->document)) {
                 throw new InvalidTercero('El documento digitado ya existe.');
             }
             $this->checkReferences($form);

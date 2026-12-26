@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\LegalizacionComision;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Query;
-use Modules\Tesoreria\DevolucionComision\DevolucionComisionCatalog;
 use mysqli;
 
 /**
@@ -46,7 +46,7 @@ final readonly class LegalizacionComisionCatalog
         $text = addcslashes($term, '%_\\');
 
         return $this->find(
-            'AND (o.id_orden LIKE ? OR o.conceptorden LIKE ? OR o.tercero LIKE ? OR '.DevolucionComisionCatalog::THIRD_PARTY_NAME.' LIKE ?)',
+            'AND (o.id_orden LIKE ? OR o.conceptorden LIKE ? OR o.tercero LIKE ? OR '.TerceroRecord::nameSql('t').' LIKE ?)',
             ["{$text}%", "%{$text}%", "%{$text}%", "%{$text}%"],
         );
     }
@@ -113,7 +113,7 @@ final readonly class LegalizacionComisionCatalog
      */
     public function thirdPartyName(string $document): string
     {
-        $row = Query::select($this->connection, 'SELECT '.DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre FROM terceros t WHERE t.cedulanit = ? LIMIT 1', [$document])[0] ?? null;
+        $row = Query::select($this->connection, 'SELECT '.TerceroRecord::nameSql('t').' AS nombre FROM terceros t WHERE t.cedulanit = ? LIMIT 1', [$document])[0] ?? null;
 
         return $row === null ? '' : ((string) $row['nombre'] ?: $document);
     }
@@ -126,7 +126,7 @@ final readonly class LegalizacionComisionCatalog
     {
         $rows = Query::select(
             $this->connection,
-            'SELECT o.id_orden, o.fecha, o.conceptorden, o.tercero, '.DevolucionComisionCatalog::THIRD_PARTY_NAME." AS nombre,
+            'SELECT o.id_orden, o.fecha, o.conceptorden, o.tercero, '.TerceroRecord::nameSql('t')." AS nombre,
                     ROUND(o.valorpagar - o.valorretenciones, 2) AS neto,
                     ROUND(COALESCE((SELECT SUM(d.valor_devolucion) FROM teso_devolucion_comision d WHERE d.cod_obligacion = o.id_orden AND d.estado <> 'N'), 0), 2) AS devuelto
                FROM tesoordenpago o

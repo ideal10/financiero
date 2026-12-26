@@ -10,6 +10,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
+use App\Identity\UserDirectory;
 use App\Pagination;
 use App\Query;
 use mysqli;
@@ -34,7 +35,7 @@ final class CambioBancoRecaudoTransferenciaRepository
     /** The accounts of the bank side of a voucher. */
     private const string BANK_ACCOUNTS = '1110%';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly mysqli $connection, private readonly UserDirectory $users)
     {
     }
 
@@ -78,14 +79,13 @@ final class CambioBancoRecaudoTransferenciaRepository
         $pagination = new Pagination($this->count($from, $parameters), $search->page, $search->perPage);
         $rows = Query::select(
             $this->connection,
-            'SELECT b.*, r.fecha AS fecha_recaudo, '.$this->thirdPartyName('r.tercero').' AS nombre_tercero,
-                    (SELECT u.nom_usu FROM usuarios AS u WHERE u.cc_usu = b.usuario LIMIT 1) AS nom_usu
+            'SELECT b.*, r.fecha AS fecha_recaudo, '.$this->thirdPartyName('r.tercero').' AS nombre_tercero
                '.$from.'
               ORDER BY b.id DESC'.$this->limit($pagination),
             $parameters,
         );
 
-        return ['rows' => array_map(CambioBancoRecaudoTransferenciaRecord::fromRow(...), $rows), 'pagination' => $pagination];
+        return ['rows' => array_map(CambioBancoRecaudoTransferenciaRecord::fromRow(...), $this->withUserNames($rows)), 'pagination' => $pagination];
     }
 
     /**
@@ -245,13 +245,13 @@ final class CambioBancoRecaudoTransferenciaRepository
     {
         $rows = Query::select(
             $this->connection,
-            'SELECT b.*, (SELECT u.nom_usu FROM usuarios AS u WHERE u.cc_usu = b.usuario LIMIT 1) AS nom_usu
+            'SELECT b.*
                FROM tesorecaudotransferencia_banco AS b
               WHERE b.id_recaudo = ?
               ORDER BY b.id',
             [$number],
         );
 
-        return array_map(CambioBancoRecaudoTransferenciaRecord::fromRow(...), $rows);
+        return array_map(CambioBancoRecaudoTransferenciaRecord::fromRow(...), $this->withUserNames($rows));
     }
 }

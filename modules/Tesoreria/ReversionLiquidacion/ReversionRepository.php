@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReversionLiquidacion;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -19,9 +20,6 @@ final class ReversionRepository
 {
     /** Cuántas liquidaciones muestra como máximo la ventana de Crear. */
     public const int PENDING_LIMIT = 100;
-
-    /** La razón social o, si no tiene, sus nombres y apellidos. */
-    private const string THIRD_PARTY_NAME = "IF(COALESCE(t.razonsocial, '') = '', TRIM(REGEXP_REPLACE(CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2), ' +', ' ')), t.razonsocial)";
 
     public function __construct(private readonly Connection $db)
     {
@@ -233,7 +231,7 @@ final class ReversionRepository
     {
         return $query->select('l.id_recaudo', 'l.fecha', 'l.tercero', 'l.valortotal', 'l.concepto')
             ->selectSub(
-                fn (Builder $name): Builder => $name->from('terceros as t')->selectRaw(self::THIRD_PARTY_NAME)->whereColumn('t.cedulanit', 'l.tercero')->limit(1),
+                fn (Builder $name): Builder => $name->from('terceros as t')->selectRaw(TerceroRecord::nameSql('t'))->whereColumn('t.cedulanit', 'l.tercero')->limit(1),
                 'nombre_tercero',
             );
     }
@@ -271,7 +269,7 @@ final class ReversionRepository
                 $where->orWhere('l.id_recaudo', (int) $text);
             }
             $where->orWhere('l.tercero', 'like', $escaped.'%')
-                ->orWhereExists(fn (Builder $thirdParty): Builder => $thirdParty->from('terceros as t')->whereColumn('t.cedulanit', 'l.tercero')->whereRaw(self::THIRD_PARTY_NAME.' LIKE ?', ["%{$escaped}%"]));
+                ->orWhereExists(fn (Builder $thirdParty): Builder => $thirdParty->from('terceros as t')->whereColumn('t.cedulanit', 'l.tercero')->whereRaw(TerceroRecord::nameSql('t').' LIKE ?', ["%{$escaped}%"]));
             foreach ($concepts as $concept) {
                 $where->orWhereRaw($concept.' LIKE ?', ["%{$escaped}%"]);
             }
