@@ -6,7 +6,7 @@ namespace Modules\Presupuesto\Cdp;
 
 /**
  * What the CDP request view (presupuesto/procesos/solicitud-cdp/ver,
- * solicitud_cdp_ver.js; before it plan-visualizarSolicitudCdp.php) posts to
+ * solicitud_cdp.js; before it plan-visualizarSolicitudCdp.php) posts to
  * print a request: which request it is and its saved header fields.
  */
 final readonly class SolicitudCdpPrintRequest
@@ -76,7 +76,7 @@ final readonly class SolicitudCdpPrintRequest
     }
 
     /**
-     * What solicitud_cdp_ver.js posts of a saved request.
+     * What solicitud_cdp.js posts of a saved request.
      *
      * @param  array<string, mixed>  $request  SolicitudCdpQuery::find()
      */

@@ -24,6 +24,7 @@ final readonly class LineaSolicitud
      * @param  string  $sectoralDetail  `ppto_codigos_sectoriales.codigo`
      * @param  string  $sectoralExpense  `cuipo_sec_prog_gastos.codigo`
      * @param  array<string, string>  $names  what the screen shows next to the codes
+     * @param  int  $certificate  el certificado de proyecto del que sale (`contrasolicitudproyecto.codigo`), 0 si de ninguno
      */
     public function __construct(
         public string $budgetSection,
@@ -41,6 +42,7 @@ final readonly class LineaSolicitud
         public string $sectoralExpense = '0',
         public string $publicPolicy = '1',
         public array $names = [],
+        public int $certificate = 0,
     ) {
     }
 
@@ -50,7 +52,7 @@ final readonly class LineaSolicitud
      * @param  array<string, mixed>  $input  budget_section, payment_method, expense_validity,
      *                                       account, source, cpc, value, program, project,
      *                                       project_id, goal, sectoral_detail, sectoral_expense,
-     *                                       public_policy
+     *                                       public_policy, certificate
      */
     public static function fromInput(array $input): self
     {
@@ -73,6 +75,7 @@ final readonly class LineaSolicitud
             sectoralDetail: $text('sectoral_detail', '0'),
             sectoralExpense: $text('sectoral_expense', '0'),
             publicPolicy: $text('public_policy', '1'),
+            certificate: $isInvestment ? max(0, (int) $text('certificate', '0')) : 0,
         );
     }
 
@@ -101,6 +104,7 @@ final readonly class LineaSolicitud
             sectoralExpense: (string) $row['id_sectorial_gasto'],
             publicPolicy: (string) $row['id_politica_publica'],
             names: $names,
+            certificate: (int) ($row['certificado_id'] ?? 0),
         );
     }
 
@@ -156,6 +160,7 @@ final readonly class LineaSolicitud
             $this->sectoralExpense,
             $this->publicPolicy,
             $this->names,
+            $this->certificate,
         );
     }
 
@@ -177,6 +182,7 @@ final readonly class LineaSolicitud
             $this->sectoralExpense,
             $this->publicPolicy,
             $this->names,
+            $this->certificate,
         );
     }
 
@@ -193,6 +199,7 @@ final readonly class LineaSolicitud
             'fuente' => $this->source, 'cpc' => $this->cpc, 'indicador' => $this->program, 'id_bpin' => $this->projectId,
             'id_detalle_sectorial' => $this->sectoralDetail, 'id_politica_publica' => (int) $this->publicPolicy,
             'valor' => $this->value, 'id_sectorial_gasto' => $this->sectoralExpense, 'meta' => $this->goal,
+            'certificado_id' => $this->certificate,
         ];
     }
 

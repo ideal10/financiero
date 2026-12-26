@@ -23,7 +23,7 @@ final class BusquedaRubroSolicitudTest extends TestCase
     {
         $this->solicitudDatabase();
         $this->db->statement('ALTER TABLE configbasica ADD meta INT NOT NULL DEFAULT 0');
-        $this->db->statement('CREATE TABLE plan_banco_proyectos (id INT, bpin VARCHAR(50), objeto VARCHAR(300))');
+        $this->db->statement('ALTER TABLE plan_banco_proyectos ADD objeto VARCHAR(300)');
         $this->db->statement('CREATE TABLE cuentasingresosccpet LIKE cuentasccpet');
     }
 

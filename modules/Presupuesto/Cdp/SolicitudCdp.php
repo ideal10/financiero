@@ -22,6 +22,8 @@ final readonly class SolicitudCdp
      * @param  list<array{code: string, description: string, value: float}>  $items
      * @param  list<array{code: string, name: string}>  $sectoralDetails
      * @param  list<array{code: string, name: string}>  $sectoralExpenses
+     * @param  string  $certificates  los números de los certificados de proyecto de los que sale, "12, 15"
+     * @param  string  $procurementCertificate  el certificado del plan de adquisiciones, "328 del 09/12/2026"
      * @param  array{agreementNumber: string, purpose: string, total: float, rows: list<array{year: string, sector: string, source: string, project: string, value: float}>}|null  $futureYears
      */
     public function __construct(
@@ -52,6 +54,8 @@ final readonly class SolicitudCdp
         public array $sectoralExpenses = [],
         public ?array $futureYears = null,
         public string $madeBy = '',
+        public string $certificates = '',
+        public string $procurementCertificate = '',
     ) {
     }
 

@@ -15,6 +15,7 @@ use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoSearch;
 use Modules\Planeacion\CertificadoProyecto\CertificadoProyectoSpreadsheet;
 use Modules\Planeacion\CertificadoProyecto\NuevoCertificado;
 use Modules\Planeacion\SolicitudProyecto\SolicitudProyectoRepository;
+use Modules\Presupuesto\SolicitudCdp\CertificadosProyectoQuery;
 
 /**
  * Planeación > Procesos > Ciclo de proyecto > Certificado de proyecto: crear,
@@ -54,7 +55,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
             $this->redirigir($this->base().($ultimo === null ? '/buscar' : "/ver/{$ultimo['consecutivo']}/{$ultimo['vigencia']}"));
         }
         $vigente = $certificado['estado'] === CertificadoProyecto::VIGENTE;
-        $this->paginaVer((int) $consecutivo.'/'.$vigencia, $vigente, $vigente, ['consecutivo' => (int) $consecutivo, 'vigencia' => $vigencia, 'vigente' => $vigente]);
+        $this->paginaVer((int) $consecutivo.'/'.$vigencia, $vigente, $vigente, ['consecutivo' => (int) $consecutivo, 'vigencia' => $vigencia, 'vigente' => $vigente, 'solicitaCdp' => $vigente && checkPermiso('w', 'presupuesto/procesos/solicitud-cdp/crear')]);
     }
 
     public function pdf(string $id = '', string $vigencia = ''): void
@@ -79,7 +80,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
         die();
     }
 
-    /** POST consecutivo y vigencia: el certificado con su solicitud y los demás de su vigencia. */
+    /** POST consecutivo y vigencia: el certificado con su solicitud, las solicitudes de CDP que salieron de él y los demás de su vigencia. */
     public function getDatos(): void
     {
         $this->exigir('r');
@@ -89,6 +90,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
             $this->responder(['status' => false, 'msg' => 'El certificado no existe.']);
         }
         unset($certificado['solicitud']['renglones']);
+        $certificado['solicitudes_cdp'] = (new CertificadosProyectoQuery(Database::connection()))->solicitudesDe((int) $certificado['codigo']);
         $this->responder(['status' => true, 'data' => $certificado, 'consecutivos' => $this->repository()->consecutivos($vigencia)]);
     }
 

@@ -16,27 +16,102 @@ anular.
 
 ## Qué hace
 
-Las tres pantallas están armadas en paneles, como el RP básico y el CDP. En
-crear, el **Resumen** de la derecha muestra el valor de la solicitud y lista lo
-que falta para guardar; el servidor lo vuelve a revisar.
+Crear y Ver son un solo formulario de cuatro pasos, como la
+[solicitud de proyecto](../planeacion/solicitud-proyecto.md): atrás siempre se puede y
+adelante solo hasta el primer paso incompleto, que dice qué falta. El servidor lo
+vuelve a revisar todo al guardar.
+
+1. **Soporte.** Contrato o acto administrativo, con sus datos; fecha, tipo de
+   presupuesto, tipo de gasto (en funcionamiento, deuda y gastos de operación) y los
+   certificados de proyecto. Cambiar el tipo de presupuesto quita los rubros, y antes lo
+   pregunta.
+2. **Rubros.** Los rubros con su valor y, plegadas, las vigencias futuras.
+3. **Solicitante.** Área solicitante y objeto, que se copian de los certificados.
+4. **Revisar y guardar.** Todo lo anterior, para leer, con los avisos.
 
 **La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
 límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
 Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
 que no dice si está abierto; las demás reglas de la fecha se revisan al guardar.
 
-**Crear.** Encabezado: fecha de solicitud (el vencimiento se calcula a 120
-días, sin pasar del 31 de diciembre del año de la solicitud), área solicitante, código del plan anual de adquisiciones (o "NO
-APLICA"), tipo de presupuesto (funcionamiento, inversión, mixto, servicio
+### Los requisitos para contratar
+
+Un contrato necesita tres cosas para empezar, y la solicitud las reúne:
+
+| Requisito | Quién lo certifica | En la solicitud |
+|---|---|---|
+| Está en el plan anual de adquisiciones | Almacén | **Certificado del PAA**, obligatorio |
+| Si es de inversión, está en el banco de proyectos | Planeación | **Certificado de proyecto**, obligatorio en cada rubro de inversión de la vigencia actual |
+| Tiene disponibilidad | Presupuesto | El CDP que se expide con esta solicitud |
+
+Un **acto administrativo** no exige ninguno de los dos certificados: no pide el del PAA
+(queda "No aplica") y el de proyecto es opcional.
+
+En Revisar y en Ver, el cuadro **Requisitos para contratar** dice cuáles están y pasa a
+**Listo para contratar** cuando la solicitud ya tiene CDP. No sale en las que tienen CDP y
+son anteriores a los certificados.
+
+### Certificado del plan de adquisiciones
+
+Se escoge uno de los [certificados del PAA](../almacen/solicitudes-paa.md) vigentes del año,
+no el código del plan. De él salen el código (`id_paa`) y, si está vacío, el objeto.
+
+- La solicitud no pide más de lo que le queda: su valor menos lo pedido en solicitudes de CDP
+  sin anular. Un certificado se puede pedir por partes en varias solicitudes.
+- Se guarda en `plan_solicitud_cdp.certificado_paa_id` (`inve_certificado_paa.id`; migración
+  `…000129`). Las anteriores al 2026-12-26 solo tienen el código, y no se adivinó de qué
+  certificado salieron: la ventana separa los que **parecen ya solicitados** (otra solicitud
+  por contrato, sin certificado, pide el mismo valor del mismo código). Es un aviso.
+- Una solicitud anterior, pendiente, pide su certificado al editarla; la ventana abre con los
+  de su código del plan. Expedir el CDP de una que no lo tiene no se impide.
+- Mientras una solicitud lo use, Almacén no lo anula ni le pone una fecha posterior a la de ella.
+- Desde Ver del certificado en Almacén se llega a sus solicitudes y a **Solicitar CDP**
+  (`crear?certificado_paa=ID`).
+
+En 2026, 261 de las 271 solicitudes por contrato sin anular tenían certificado de su mismo
+código, 234 por el mismo valor; de las 57 por acto, solo una tenía código del plan.
+
+### Certificados de proyecto
+
+En inversión y en mixta se pueden agregar **uno o varios**
+[certificados de proyecto](../planeacion/certificado-proyecto.md) vigentes del año. Cada uno
+trae sus rubros presupuestales (BPIN, indicador, fuente, dependencia, medio de pago), su
+área, su objeto y sus vigencias futuras; el área, el objeto y las vigencias solo se copian
+si están vacíos. Si no se ha escogido el tipo de presupuesto, queda en Inversión.
+
+- El valor propuesto de cada rubro es lo menor entre lo que le falta por solicitar al
+  certificado y el saldo de Presupuesto. Si el saldo no alcanza, avisa; sin saldo, el
+  rubro no se agrega.
+- El certificado **no trae la cuenta CCPET ni el CPC**: el botón **Completar** de cada rubro
+  los pide y sigue con el próximo que falte. Sin ellos no se pasa del paso 2.
+- Un rubro del certificado se puede repartir en varias cuentas: se le baja el valor y se
+  agrega otra vez con **Agregar rubro**. Mientras al certificado le quede, el rubro nuevo
+  también sale de él.
+- Un certificado se puede pedir por partes en varias solicitudes. "Por solicitar" es lo
+  certificado menos lo pedido en solicitudes sin anular.
+- Las solicitudes anteriores al 2026-12-26 no dicen de qué certificado salieron, y no se
+  adivinó. En su lugar, la ventana separa los que **parecen ya solicitados**: otra solicitud,
+  sin certificado, pide todos sus rubros por el mismo valor. Es un aviso, no lo impide.
+- En un **contrato** es obligatorio para los rubros de inversión de la vigencia actual. En un
+  acto administrativo no: al revisar, avisa cuántos no salen de un certificado.
+- Los rubros que ya estaban sin certificado y caben en el que se agrega quedan amarrados a él,
+  con su cuenta y su valor, en vez de repetirse.
+
+El enlace se guarda en cada rubro (`plan_solicitud_cdp_det.certificado_id`, el
+`contrasolicitudproyecto.codigo`; migración `…000128`). Desde Ver del certificado se llega a
+sus solicitudes y a **Solicitar CDP** (`crear?certificado=ID`).
+
+### Los datos
+
+Encabezado: fecha de solicitud (el vencimiento se calcula a 120
+días, sin pasar del 31 de diciembre del año de la solicitud), área solicitante, certificado del plan anual de adquisiciones (en un contrato), tipo de presupuesto (funcionamiento, inversión, mixto, servicio
 a la deuda, gastos de operación), tipo de gasto (en funcionamiento, deuda y
 gastos de operación), sector (lo toma del rubro de inversión escogido),
 contrato o acto administrativo y objeto. El valor de la solicitud no se
 digita: es la suma de los rubros y cambia al agregarlos, quitarlos o
-cambiarles el valor. Al
-escoger un código del PAA, si el objeto está vacío, toma la descripción del
-plan, como la pantalla vieja.
+cambiarles el valor.
 
-Rubros (pestaña "Vigencia actual"). El botón **Agregar rubro** abre un panel
+Rubros. El botón **Agregar rubro** abre un panel
 con los mismos pasos del [CDP básico](cdp-basico.md) y de las modificaciones
 presupuestales:
 
@@ -54,7 +129,9 @@ presupuestales:
    caso, la cuenta CCPET (inversión), el CPC (si la cuenta lleva), el detalle
    sectorial, el sectorial de gasto y la política pública (inversión). Cada
    código se escribe o se busca con doble clic. "Agregar a la lista" lo pasa
-   a la tabla y "Quitar" lo descarta.
+   a la tabla y "Quitar" lo descarta. **Editar**, en la tabla, vuelve a abrir un
+   rubro para cambiarle la cuenta, los clasificadores o el valor; para otro rubro,
+   se quita y se agrega.
 
 Los valores (valor del rubro, valores de la tabla y
 de las vigencias futuras) se escriben con **separador de miles** mientras se
@@ -62,28 +139,27 @@ digitan, con hasta dos decimales.
 
 El formulario muestra el **saldo disponible** del rubro: el del servidor
 menos lo que los otros rubros de la tabla ya toman del mismo rubro
-presupuestal. Vigencias futuras (pestaña "Vigencias futuras"): número y
+presupuestal y, si sale de un certificado, sin pasar de lo que a este le
+queda. Vigencias futuras: número y
 objeto del acuerdo y las vigencias (año, sector, fuente, proyecto, valor).
 
-**Buscar.** Lista las solicitudes de la vigencia del usuario, de la más
-nueva a la más vieja, con filtros por objeto, número, rango de fechas y
-estado (pendiente, aprobado, anulado), y paginación. Cada fila trae su
-valor (la suma de sus rubros), su vencimiento y, si tiene, el número de su CDP con enlace a
-`/presupuesto/procesos/cdp/ver/{cdp}`. Un clic en el número o doble clic en la fila abre la solicitud. El
-botón Excel exporta **todas** las solicitudes que encuentran los filtros,
-no solo la página.
+**Buscar.** Es la búsqueda estándar, siempre en la vigencia del usuario, de la más nueva
+a la más vieja. El número busca solo esa solicitud; el texto (objeto, BPIN o nombre del
+proyecto), el CDP y los certificados del PAA y de proyecto buscan en todas las fechas; el valor, el
+área y el tipo de presupuesto se suman a los demás. Los estados se leen **Pendiente de CDP**,
+**Con CDP** y **Anulada**. El Excel lleva todas las páginas.
 
-**Ver.** Arriba, la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar.
-Muestra la solicitud con los nombres de sus códigos, flechas a la
-solicitud anterior y siguiente de la vigencia, el estado y el CDP. Quien
-tiene el permiso `u` puede cambiar, en una solicitud no anulada:
+**Ver.** Arriba, la ficha del documento (`Vistas/Templates/identidad.php`), con las flechas a
+la solicitud anterior y siguiente de la vigencia. Con el permiso `u`:
 
-- la fecha de solicitud (y con ella el vencimiento), el objeto y las
-  vigencias futuras;
-- **los rubros**, si la solicitud está pendiente y no tiene CDP: agregar
-  rubros nuevos, eliminar rubros y cambiar el valor de cada uno en la
-  tabla. Si la solicitud ya tiene CDP o está aprobada, la pantalla dice por
-  qué los rubros no se pueden cambiar.
+- **pendiente y sin CDP**: se puede cambiar **toda**, en los mismos pasos de Crear y con sus
+  mismas reglas. Abre en Revisar;
+- **con CDP**: solo la fecha (y con ella el vencimiento), el objeto y las vigencias futuras.
+  La pantalla dice por qué lo demás no.
+
+Hasta el 2026-12-26, en una pendiente solo cambiaban esos tres datos y los rubros. Ahora
+también el área, el plan de adquisiciones, el tipo de presupuesto y el soporte, así que una
+solicitud vieja incompleta pide llenar lo que le falte antes de guardar.
 
 La etiqueta "En edición" se pone ámbar mientras hay cambios sin guardar, y
 el navegador pregunta antes de salir de la página o de pasar a otra
@@ -98,8 +174,9 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
 - "Todos los campos con (*) son obligatorios" si falta fecha, objeto, tipo
   de presupuesto, tipo de gasto (cuando aplica), sector (en inversión),
   tipo de contrato, o número y fecha del acto administrativo.
-- Con PAA "NO APLICA" y algún rubro de la vigencia actual (vigencia del
-  gasto 1) hay que escoger acto administrativo.
+- **Contrato** (`RequisitosContrato`): el certificado del PAA existe, está vigente, es del año
+  de la solicitud, su fecha no es posterior a la de ella y le queda valor; cada rubro de inversión
+  de la vigencia actual sale de un certificado de proyecto. Se lee con bloqueo.
 - "Debes agregar minimo un detalle para guardar".
 - El valor de la solicitud debe ser igual al total de los rubros.
 - Un rubro igual a otro en todos sus códigos se rechaza ("Este detalle ya
@@ -123,6 +200,10 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
   cuentan). Al lado de la fecha se lee ese rango («Se admite fecha desde el… hasta el…») y, si
   la escogida no cabe, se avisa antes de guardar. Sale de `SolicitudCdpRecorder::dateRange()`,
   con la misma regla del guardado.
+- **Certificado de proyecto**: está vigente, es del año de la solicitud, tiene ese rubro y no
+  se le pide más de lo que le queda. La fecha de la solicitud no puede ser anterior a la suya,
+  tampoco al editar una con CDP. Se lee con bloqueo, para que dos usuarios no pidan a la vez lo mismo.
+- El mismo rubro con la misma cuenta y CPC no puede salir de dos certificados en una solicitud.
 - La solicitud toma la vigencia del usuario y el consecutivo siguiente de
   esa vigencia, leído con bloqueo (`FOR UPDATE`): dos usuarios que guardan a
   la vez nunca reciben el mismo número.
@@ -132,7 +213,7 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
 En **ver**, con el permiso `d`. Solo se anula una solicitud **pendiente
 sin CDP**; en otro caso el botón muestra el motivo ("La solicitud N ya
 tiene el CDP M.", "ya está anulada"). Anular deja el estado en `N`, con lo
-que su valor deja de restar del saldo, y escribe la auditoría.
+que su valor deja de restar del saldo y de sus certificados, y escribe la auditoría.
 
 ## Dónde vive el código
 
@@ -143,14 +224,18 @@ que su valor deja de restar del saldo, y escribe la auditoría.
   `BusquedaRubroQuery` de las modificaciones), `RubroInversionQuery` (los
   filtros de sector, programa y producto), `SolicitudCdpCatalog`
   (listas), `SolicitudCdpQuery` (ver), `BusquedaSolicitudCdpQuery`,
-  `BusquedaSolicitudCdpFilters`, `SolicitudCdpEncontrada` y
-  `BusquedaSolicitudCdpSpreadsheet` (buscar y Excel).
+  `SolicitudCdpSearch`, `SolicitudCdpEncontrada` y
+  `BusquedaSolicitudCdpSpreadsheet` (buscar y Excel); `CertificadosProyectoQuery`,
+  `CertificadoParaSolicitud`, `RubroCertificado` y `RevisionCertificados`
+  (los certificados de proyecto); `CertificadosPaaQuery`, `CertificadoPaaParaSolicitud`
+  y `RequisitosContrato` (el del PAA y lo que exige un contrato).
 - `app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php`.
-- Vistas: `Vistas/Presupuesto/Procesos/SolicitudCdp/{crear,buscar,ver}.php`.
+- Vistas: `Vistas/Presupuesto/Procesos/SolicitudCdp/{crear,ver,buscar}.php`; Crear y Ver
+  comparten `_formulario`, `_resumen`, `_futuras` y `_certificados`.
 - Vue: `assets/js/Presupuesto/Procesos/SolicitudCdp/`:
   `solicitud_cdp_comun.js` (editor y buscador de rubros,
-  vigencias futuras y listas, compartidos por crear y ver),
-  `solicitud_cdp_crear.js`, `solicitud_cdp_buscar.js`, `solicitud_cdp_ver.js`.
+  vigencias futuras y listas), `solicitud_cdp.js` (Crear y Ver) y
+  `solicitud_cdp_buscar.js`. Los pasos: `assets/js/utils/pasos_formulario.js`.
 - Auditoría: `ccpet_auditoria` con la función "Solicitud Cdp" (id 2,
   `AuditoriaCdpLog::SOLICITUD`) y `auditoria`.
 - Pruebas: `tests/Unit/Modules/Presupuesto/SolicitudCdp/`.
@@ -161,17 +246,20 @@ Todos bajo `/presupuesto/procesos/solicitud-cdp/`, por POST salvo las páginas.
 
 | Endpoint | Recibe | Devuelve |
 |---|---|---|
-| `crear`, `buscar`, `ver/{consecutivo}` (GET) | `?vigencia=` en ver | la página |
-| `datos-iniciales` | — | vigencia del usuario, fecha mínima, áreas, dependencias, vigencias del gasto, fuentes, detalles sectoriales, sectoriales de gasto, políticas públicas, entidad, PAA |
+| `crear`, `buscar`, `ver/{consecutivo}` (GET) | `?vigencia=` en ver; `?certificado=` y `?certificado_paa=` en crear | la página |
+| `datos-iniciales` | — | vigencia del usuario, fecha mínima, áreas, dependencias, vigencias del gasto, fuentes, detalles sectoriales, sectoriales de gasto, políticas públicas, entidad |
 | `tipos-gasto` | `budget_type` | tipos de gasto (cuentas de nivel 3) |
 | `cuentas` | `line_type` (1 funcionamiento, 2 inversión), `expense_type` | cuentas CCPET |
 | `cpc` | `account` | códigos CPC del último nivel de la cuenta (vacío si no lleva) |
 | `rubros` | `budget_type` (1, 2, 4 o 5), `expense_type` (2.1.2), `texto`, `rubro` (código completo), `dependencia`, `vigencia_gasto`, `medio_pago`, `sector`, `programa`, `producto`, `per_page`, `page`, `con_filtros` y `request_id` al editar | una página de rubros con el saldo que valida la solicitud y, si se piden, las opciones de los filtros |
+| `certificados` | `request_id` al editar | los certificados vigentes de la vigencia, con sus rubros, lo que queda por solicitar y las solicitudes que piden lo mismo |
+| `certificados-paa` | `request_id` al editar | los certificados del PAA vigentes de la vigencia, con lo que queda por solicitar y las solicitudes que piden lo mismo |
+| `rubros-certificados` | `ids` (JSON) y `request_id` al editar | esos certificados, con el saldo de cada rubro |
 | `guardar` | encabezado, `lines` (JSON), `future_years` (JSON) | número y vigencia |
-| `busqueda` | `text`, `number`, `date_from`, `date_to`, `status`, `per_page`, `page` | una página de solicitudes |
+| `busqueda` | `numero`, `texto`, `cdp`, `certificado_paa`, `certificado`, `valor`, `estado`, `area`, `tipo`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | una página, el total y cuántas hay en cada estado |
 | `excel` | los mismos filtros | `solicitudes_cdp.xlsx` |
 | `datos` | `fiscal_year`, `number` | la solicitud, `puede_guardar`, `puede_editar_rubros`, `motivo_rubros`, `anulacion` |
-| `actualizar` | `id`, `request_date`, `purpose`, `future_years`, y `lines` solo si cambiaron | — |
+| `actualizar` | `id`, `request_date`, `purpose`, `future_years` y, si se puede cambiar toda, lo mismo que `guardar` | — |
 | `anular` | `id` | — |
 
 ## Enlaces viejos
@@ -229,7 +317,6 @@ Cada uno tiene su prueba.
   modificaciones, la meta exacta; no se filtra por área; cada componente se
   redondea a 2 decimales.
 - Restan del saldo las solicitudes pendientes sin CDP activo.
-- El PAA lista las entradas activas de la vigencia después de "NO APLICA".
 - Las cuentas de funcionamiento son las del tipo de gasto con apropiación,
   adición o traslado (con su código auxiliar); las de inversión, todas las
   2.3.
@@ -299,3 +386,5 @@ Cada uno tiene su prueba.
     revisando que sean iguales.
 19. **CPC del último nivel**: la pantalla vieja dejaba escoger el código de 5
     dígitos aunque tuviera códigos de 7.
+20. **Un contrato exige el certificado del PAA**, y los de proyecto si es de inversión. La
+    pantalla vieja pedía solo el código del plan, o "NO APLICA" con acto administrativo.

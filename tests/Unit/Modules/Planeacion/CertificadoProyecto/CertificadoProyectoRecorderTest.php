@@ -42,6 +42,20 @@ final class CertificadoProyectoRecorderTest extends TestCase
         $this->assertEquals($antes, $this->db->table('contrasolicitudproyecto')->get()->all());
     }
 
+    public function test_no_se_anula_si_de_el_salio_una_solicitud_de_cdp(): void
+    {
+        $this->proyecto();
+        $this->certificar($this->solicitar());
+        $this->db->table('plan_solicitud_cdp')->insert(['vigencia' => '2026', 'consecutivo' => 38, 'estado' => 'S']);
+        $this->db->table('plan_solicitud_cdp_det')->insert(['id_solicitud_cdp' => 1, 'certificado_id' => 1]);
+
+        $this->noCertifica(fn () => $this->certificados()->anular(1, '2026', self::auditoria(), 'prueba'), '', 'salió la solicitud de CDP 38. Anúlela primero');
+
+        $this->db->table('plan_solicitud_cdp')->update(['estado' => 'N']);
+        $this->certificados()->anular(1, '2026', self::auditoria(), 'prueba');
+        $this->assertSame('N', $this->db->table('contrasolicitudproyecto')->value('estado'));
+    }
+
     public function test_expide_con_su_consecutivo_y_deja_la_solicitud_certificada(): void
     {
         $this->proyecto();

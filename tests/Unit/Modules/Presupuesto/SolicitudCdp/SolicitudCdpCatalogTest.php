@@ -16,20 +16,15 @@ final class SolicitudCdpCatalogTest extends TestCase
         $this->solicitudDatabase();
     }
 
-    public function test_the_procurement_plan_lists_not_applicable_first_then_the_year_active_entries(): void
+    public function test_a_request_shows_its_procurement_plan_entry_or_not_applicable(): void
     {
         $this->seed('plan_modalidad_seleccion', ['codigo' => 1, 'nombre' => 'Mínima cuantía']);
-        $this->seed('plan_fuentes_paa', ['codigo' => 2, 'nombre' => 'Propios']);
         $this->seedPlanEntry(['id' => 7, 'codplan' => '15', 'descripcion' => 'Papelería', 'contacto_respon' => 'ANA']);
         $this->seedPlanEntry(['id' => 8, 'vigencia' => '2025', 'contacto_respon' => 'LUIS']);
-        $this->seedPlanEntry(['id' => 9, 'estado' => 'N']);
 
-        $plan = $this->catalog()->procurementPlan('2026');
-
-        $this->assertSame([[0, 'NO APLICA'], [7, 'Papelería']], array_map(fn (array $entry): array => [$entry['id'], $entry['description']], $plan));
-        $this->assertSame(['Mínima cuantía', 'Propios', 'ANA'], [$plan[1]['method'], $plan[1]['source'], $plan[1]['inCharge']]);
-        $this->assertSame(['ANA', 'LUIS', 'X'], $this->catalog()->procurementPeopleInCharge());
+        $this->assertSame(['ANA', 'LUIS'], $this->catalog()->procurementPeopleInCharge());
         $this->assertSame(['id' => 7, 'code' => '15', 'description' => 'Papelería', 'method' => 'Mínima cuantía'], $this->catalog()->procurementEntry(7));
+        $this->assertSame([0, 'NO APLICA'], [$this->catalog()->procurementEntry(0)['id'], $this->catalog()->procurementEntry(0)['description']]);
     }
 
     public function test_an_operating_line_lists_the_budgeted_accounts_under_its_expense_type_with_their_auxiliary_code(): void

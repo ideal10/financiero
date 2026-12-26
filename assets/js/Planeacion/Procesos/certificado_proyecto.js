@@ -28,6 +28,9 @@ Vue.createApp({
             strNombreEstado: "",
             strObjeto: "",
             objSolicitud: null,
+            /** El id interno, con el que la solicitud de CDP lo busca. */
+            intCodigo: 0,
+            arrSolicitudesCdp: [],
 
             // La bandeja de Crear.
             strBuscar: "",
@@ -100,6 +103,9 @@ Vue.createApp({
             }
             return requisitos;
         },
+        urlSolicitudCdp() {
+            return `${base_url}/presupuesto/procesos/solicitud-cdp/`;
+        },
         urlSolicitud() {
             return `${base_url}/planeacion/procesos/solicitud-proyecto/ver/${this.objSolicitud?.id}`;
         },
@@ -133,6 +139,8 @@ Vue.createApp({
             this.strEstado = certificado.estado;
             this.strNombreEstado = certificado.nombre_estado;
             this.objSolicitud = certificado.solicitud;
+            this.intCodigo = Number(certificado.codigo);
+            this.arrSolicitudesCdp = certificado.solicitudes_cdp;
             this.marcarGuardado();
         },
 

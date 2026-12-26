@@ -6,26 +6,26 @@ namespace Modules\Presupuesto\SolicitudCdp;
 
 /**
  * An edit of a CDP request from its screen: the date (the expiry follows
- * it), the purpose and the future years, and, for a pending request, its
- * budget lines (added, removed or with other values).
+ * it), the purpose and the future years, and, for a pending request, all
+ * the rest too, under the rules of a new one.
  */
 final readonly class EdicionSolicitudCdp
 {
     /**
-     * @param  list<LineaSolicitud>|null  $lines  null leaves the lines as they are
+     * @param  NuevaSolicitudCdp|null  $request  the whole request; null leaves its other fields and lines as they are
      */
     public function __construct(
         public int $id,
         public string $requestDate,
         public string $purpose,
         public VigenciasFuturasSolicitud $futureYears,
-        public ?array $lines = null,
+        public ?NuevaSolicitudCdp $request = null,
     ) {
     }
 
     /**
      * @param  array<string, mixed>  $input  id, request_date (Y-m-d), purpose, future_years (JSON),
-     *                                       lines (JSON list; absent to leave them)
+     *                                       and, with `lines`, every field of NuevaSolicitudCdp::fromInput()
      *
      * @throws InvalidSolicitudCdp
      */
@@ -44,12 +44,7 @@ final readonly class EdicionSolicitudCdp
             $date,
             $purpose,
             VigenciasFuturasSolicitud::fromInput($input['future_years'] ?? null),
-            array_key_exists('lines', $input) ? NuevaSolicitudCdp::lines($input['lines']) : null,
+            array_key_exists('lines', $input) ? NuevaSolicitudCdp::fromInput($input) : null,
         );
-    }
-
-    public function total(): float
-    {
-        return round(array_sum(array_map(static fn (LineaSolicitud $line): float => $line->value, $this->lines ?? [])), 2);
     }
 }

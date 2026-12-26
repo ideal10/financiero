@@ -49,6 +49,14 @@
         </div>
     </div>
 
+    <p class="m-0 mt-2"><strong>Solicitudes de CDP:</strong>
+        <?php foreach ($data['solicitudes_cdp'] as $k => $solicitud) { ?><?= $k > 0 ? ', ' : '' ?><a href="<?= URL ?>/presupuesto/procesos/solicitud-cdp/ver/<?= $solicitud['number'] ?>?vigencia=<?= htmlspecialchars($solicitud['year'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><?= $solicitud['number'] ?></a><?php } ?>
+        <?= $data['solicitudes_cdp'] === [] ? 'Ninguna amarrada' : '' ?>
+<?php if ($data['solicita_cdp']) { ?>
+        · <a href="<?= URL ?>/presupuesto/procesos/solicitud-cdp/crear?certificado_paa=<?= (int) $data['consecutivo'] ?>">Solicitar CDP</a>
+<?php } ?>
+    </p>
+
     <div v-if="informacion" class="form-control">
         <label class="form-label m-0" for="certificado-informacion">Información complementaria</label>
         <textarea id="certificado-informacion" class="form-textarea" rows="2" readonly>{{ informacion }}</textarea>

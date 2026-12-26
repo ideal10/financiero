@@ -29,6 +29,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $this->assertSame(['19', 'SALUD Y PROTECCIÓN SOCIAL', ''], [$request->sectorCode, $request->sectorName, $request->expenseType]);
         $this->assertSame(['ALCALDÍA', 'SECRETARÍA DE SALUD'], [$request->sectionComponent, $request->dependency]);
         $this->assertSame('Luz omaira murillo hernan', $request->madeBy);
+        $this->assertSame('', $request->certificates);
 
         $this->assertSame([[
             'budgetType' => '2.1 - Funcionamiento',
@@ -80,6 +81,17 @@ final class SolicitudCdpRepositoryTest extends TestCase
             'rows' => [['year' => '2027', 'sector' => '19', 'source' => 'SGP', 'project' => 'Vacunación', 'value' => 2000.0]],
         ], $request->futureYears);
         $this->assertSame(1700.0 + 2000.0, $request->amount());
+    }
+
+    public function test_dice_de_que_certificados_de_proyecto_sale(): void
+    {
+        $con = $this->database();
+        $this->seedCatalogs($con, itemFormat: 1, order: 'Mnpal');
+        $this->seedRequest($con);
+        $con->query('INSERT INTO contrasolicitudproyecto VALUES (8, 15), (9, 12)');
+        $con->query('UPDATE plan_solicitud_cdp_det SET certificado_id = IF(id % 2 = 0, 8, 9)');
+
+        $this->assertSame('12, 15', (new SolicitudCdpRepository($this->throwawayConnection()))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT))->certificates);
     }
 
     public function test_item_format_2_codes_carry_the_section_validity_and_payment_means(): void
@@ -220,7 +232,8 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $con = $this->throwawayDatabase();
         foreach ([
             'CREATE TABLE plan_solicitud_cdp (id INT, numero_vigencia_futura TEXT, objeto_vigencia_futura TEXT, total_vigencia_futura DOUBLE)',
-            'CREATE TABLE plan_solicitud_cdp_det (id INT AUTO_INCREMENT PRIMARY KEY, id_solicitud_cdp INT, dependencia VARCHAR(2), medio_pago VARCHAR(3), id_vig_gasto INT, cuenta VARCHAR(30), fuente VARCHAR(30), cpc VARCHAR(10), indicador VARCHAR(10), id_bpin INT, meta VARCHAR(200), valor DOUBLE, id_detalle_sectorial VARCHAR(10), id_sectorial_gasto VARCHAR(10))',
+            'CREATE TABLE contrasolicitudproyecto (codigo INT PRIMARY KEY, consecutivo INT)',
+            'CREATE TABLE plan_solicitud_cdp_det (id INT AUTO_INCREMENT PRIMARY KEY, certificado_id INT NOT NULL DEFAULT 0, id_solicitud_cdp INT, dependencia VARCHAR(2), medio_pago VARCHAR(3), id_vig_gasto INT, cuenta VARCHAR(30), fuente VARCHAR(30), cpc VARCHAR(10), indicador VARCHAR(10), id_bpin INT, meta VARCHAR(200), valor DOUBLE, id_detalle_sectorial VARCHAR(10), id_sectorial_gasto VARCHAR(10))',
             'CREATE TABLE plan_solicitud_cdp_vigencias_futuras (id INT AUTO_INCREMENT PRIMARY KEY, solicitud_id INT, vigencia VARCHAR(4), sector TEXT, proyecto TEXT, fuente TEXT, valor DOUBLE)',
             'CREATE TABLE ccpet_funciones (id INT, nombre VARCHAR(100))',
             'CREATE TABLE ccpet_auditoria (id INT AUTO_INCREMENT PRIMARY KEY, ccpet_funciones_id INT, usuario VARCHAR(25), consecutivo VARCHAR(30))',

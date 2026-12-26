@@ -21,8 +21,6 @@ final readonly class BusquedaSolicitudCdpSpreadsheet
 {
     public const string FILE_NAME = 'solicitudes_cdp.xlsx';
 
-    public const array STATUS_NAMES = ['S' => 'Pendiente', 'A' => 'Aprobado', 'N' => 'Anulado'];
-
     private const array COLUMNS = [
         ['title' => 'Vigencia', 'width' => 9, 'type' => ListingSpreadsheet::CODE],
         ['title' => 'Número', 'width' => 9, 'type' => ListingSpreadsheet::CODE],
@@ -31,8 +29,10 @@ final readonly class BusquedaSolicitudCdpSpreadsheet
         ['title' => 'Área solicitante', 'width' => 28],
         ['title' => 'Objeto', 'width' => 55],
         ['title' => 'Valor', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+        ['title' => 'Certificado PAA', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Certificado proyecto', 'width' => 13, 'type' => ListingSpreadsheet::CODE],
         ['title' => 'CDP', 'width' => 8, 'type' => ListingSpreadsheet::CODE],
-        ['title' => 'Estado', 'width' => 11, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Estado', 'width' => 18, 'type' => ListingSpreadsheet::CODE],
     ];
 
     /**
@@ -40,7 +40,7 @@ final readonly class BusquedaSolicitudCdpSpreadsheet
      */
     public function __construct(
         private Issuer $issuer,
-        private BusquedaSolicitudCdpFilters $filters,
+        private SolicitudCdpSearch $search,
         private array $rows,
         private string $generatedAt,
         private string $logoPath = '',
@@ -57,8 +57,10 @@ final readonly class BusquedaSolicitudCdpSpreadsheet
             $request->areaName,
             $request->purpose,
             $request->value,
+            $request->procurementCertificate ?? '',
+            $request->certificates,
             $request->cdp ?? '',
-            self::STATUS_NAMES[$request->status] ?? $request->status,
+            $request->statusName(),
         ], $request->status === 'N' ? ListingSpreadsheet::MUTED : ''), $this->rows);
 
         return (new ListingSpreadsheet(
@@ -77,23 +79,8 @@ final readonly class BusquedaSolicitudCdpSpreadsheet
 
     private function subtitle(): string
     {
-        $filters = $this->filters;
         $count = count($this->rows);
-        $dmy = static fn (string $date): string => date('d/m/Y', (int) strtotime($date));
-        $dates = match (true) {
-            $filters->dateFrom !== null && $filters->dateTo !== null => 'Del '.$dmy($filters->dateFrom).' al '.$dmy($filters->dateTo),
-            $filters->dateFrom !== null => 'Desde el '.$dmy($filters->dateFrom),
-            $filters->dateTo !== null => 'Hasta el '.$dmy($filters->dateTo),
-            default => 'Todas las fechas',
-        };
 
-        return implode(' · ', array_filter([
-            'Vigencia '.$filters->fiscalYear,
-            $dates,
-            $filters->text !== '' ? 'Objeto: '.$filters->text : '',
-            $filters->number !== '' ? 'Número: '.$filters->number : '',
-            $filters->status !== '' ? 'Estado: '.self::STATUS_NAMES[$filters->status] : '',
-            $count === 1 ? '1 solicitud' : number_format($count, 0, ',', '.').' solicitudes',
-        ]));
+        return $this->search->label().'   ·   '.($count === 1 ? '1 solicitud' : number_format($count, 0, ',', '.').' solicitudes');
     }
 }

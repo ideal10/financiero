@@ -128,6 +128,7 @@ final readonly class CertificadoPaaRecorder
             $row = $this->active($id);
             $year = (string) $row['vigencia'];
             DatosSolicitudCertificado::assertDate($date, $year);
+            (new SolicitudesCdpCertificado($this->connection))->assertDate($id, $date);
             if (! in_array($year, $this->catalog->fiscalYears(), true)) {
                 throw new InvalidPaa("La vigencia {$year} está bloqueada.");
             }
@@ -151,7 +152,8 @@ final readonly class CertificadoPaaRecorder
     }
 
     /**
-     * Its value goes back to the entry's balance.
+     * Its value goes back to the entry's balance. One that a CDP request uses
+     * is not annulled.
      *
      * @return string its number
      *
@@ -161,6 +163,7 @@ final readonly class CertificadoPaaRecorder
     {
         return $this->transaction(function () use ($id, $audit): string {
             $row = $this->active($id);
+            (new SolicitudesCdpCertificado($this->connection))->assertNone($id, (string) $row['codigo']);
             Query::execute($this->connection, 'UPDATE inve_certificado_paa SET estado = ? WHERE id = ?', [CertificadoPaa::VOIDED, $id]);
             $this->record($audit, AuditAction::Annul, (string) $row['codigo'], new AuditDetail([
                 ...self::context($row),

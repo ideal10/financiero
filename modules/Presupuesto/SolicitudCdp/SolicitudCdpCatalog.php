@@ -126,29 +126,6 @@ final readonly class SolicitudCdpCatalog
     }
 
     /**
-     * @return list<array{id: int, code: string, description: string, method: string, source: string, total: float, yearValue: float, inCharge: string}>
-     */
-    public function procurementPlan(string $fiscalYear): array
-    {
-        $entries = $this->db->table('contraplancompras as p')
-            ->join('plan_modalidad_seleccion as m', 'p.modalidad', '=', 'm.codigo')
-            ->join('plan_fuentes_paa as f', 'p.fuente', '=', 'f.codigo')
-            ->select('p.id', 'p.codplan', 'p.descripcion', 'm.nombre as modalidad', 'f.nombre as fuente', 'p.valortotalest', 'p.valorestvigactual', 'p.contacto_respon')
-            ->where('p.estado', 'S')
-            ->where('p.vigencia', $fiscalYear)
-            ->orderBy('p.id')
-            ->get()
-            ->map(fn ($row): array => [
-                'id' => (int) $row->id, 'code' => (string) $row->codplan, 'description' => (string) $row->descripcion,
-                'method' => (string) $row->modalidad, 'source' => (string) $row->fuente, 'total' => (float) $row->valortotalest,
-                'yearValue' => (float) $row->valorestvigactual, 'inCharge' => (string) $row->contacto_respon,
-            ])
-            ->values()->all();
-
-        return [self::notApplicable(), ...$entries];
-    }
-
-    /**
      * @return list<string>
      */
     public function procurementPeopleInCharge(): array

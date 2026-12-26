@@ -11,6 +11,7 @@ use Modules\Planeacion\Auditoria\RegistrosAuditados;
 use Modules\Planeacion\Documentos\Renglon;
 use Modules\Planeacion\Documentos\RenglonesQuery;
 use Modules\Planeacion\SolicitudProyecto\EstadoSolicitud;
+use Modules\Presupuesto\SolicitudCdp\CertificadosProyectoQuery;
 
 /**
  * Expide, edita y anula certificados de proyecto, cada acción en una
@@ -21,6 +22,7 @@ use Modules\Planeacion\SolicitudProyecto\EstadoSolicitud;
  * - De uno expedido solo cambian la fecha, en su misma vigencia, y el objeto.
  * - No se anula si lo que quedaría certificado no respalda los CDP expedidos;
  *   al anular, la solicitud vuelve a quedar pendiente.
+ * - No se anula si una solicitud de CDP sin anular salió de él.
  */
 final readonly class CertificadoProyectoRecorder
 {
@@ -109,6 +111,11 @@ final readonly class CertificadoProyectoRecorder
             // El mismo bloqueo de crear(): lo certificado no cambia mientras se revisa.
             $this->db->table(self::TABLA)->where('vigencia', $vigencia)->lockForUpdate()->max('consecutivo');
             $actual = $this->vigente($consecutivo, $vigencia);
+            $solicitudes = (new CertificadosProyectoQuery($this->db))->solicitudesDe((int) $actual->codigo);
+            if ($solicitudes !== []) {
+                throw new InvalidCertificadoProyecto('No se puede anular: de él '.(count($solicitudes) === 1 ? 'salió la solicitud de CDP ' : 'salieron las solicitudes de CDP ')
+                    .implode(', ', array_column($solicitudes, 'number')).'. Anúle'.(count($solicitudes) === 1 ? 'la' : 'las').' primero en Presupuesto.');
+            }
             $renglones = (new RenglonesQuery($this->db))->deSolicitud((int) $actual->solicitud_id, $vigencia);
             $cupos = (new CupoQuery($this->db))->deRenglones($renglones, $vigencia);
             $quita = [];
