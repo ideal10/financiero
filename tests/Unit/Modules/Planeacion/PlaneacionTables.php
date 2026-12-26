@@ -65,7 +65,7 @@ trait PlaneacionTables
                 indicador_producto VARCHAR(20) NOT NULL, meta VARCHAR(50) NOT NULL, fuente VARCHAR(50) NOT NULL, medio_pago VARCHAR(5) NOT NULL, valor DOUBLE NOT NULL, tipo_mov VARCHAR(5) NOT NULL)',
             'CREATE TABLE planaccargos (codcargo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codpadre INT NOT NULL, nombrecargo VARCHAR(100) NOT NULL, dependencia INT NOT NULL, estado VARCHAR(2) NOT NULL)',
             'CREATE TABLE planestructura_terceros (codestter INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codcargo VARCHAR(20) NOT NULL, cedulanit VARCHAR(20) NOT NULL, estado VARCHAR(3) NOT NULL)',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)',
             'CREATE TABLE ccpetsectores (codigo VARCHAR(3) NOT NULL, nombre VARCHAR(100) NOT NULL)',
             'CREATE TABLE ccpetprogramas (codigo VARCHAR(5) NOT NULL, nombre VARCHAR(100) NOT NULL)',
             'CREATE TABLE configbasica (representante VARCHAR(100) NOT NULL)',
