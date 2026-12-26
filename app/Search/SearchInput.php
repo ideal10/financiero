@@ -29,6 +29,19 @@ final readonly class SearchInput
     }
 
     /**
+     * Los valores escogidos en un filtro de selección múltiple ("clave[]"), sin
+     * vacíos ni repetidos. Un solo valor suelto también vale.
+     *
+     * @return list<string>
+     */
+    public function texts(string $key): array
+    {
+        $values = array_map(static fn (mixed $value): string => is_scalar($value) ? trim((string) $value) : '', (array) ($this->input[$key] ?? []));
+
+        return array_values(array_unique(array_filter($values, static fn (string $value): bool => $value !== '')));
+    }
+
+    /**
      * Una fecha Y-m-d, o ''.
      */
     public function date(string $key): string

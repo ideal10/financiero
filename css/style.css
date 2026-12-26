@@ -2776,6 +2776,8 @@ header.top-bar .top-bar-panel-more:hover{
     min-width: 0;
     padding: 0;
 }
+/* El <multiselect> trae su rótulo sin margen: en la fila queda a la altura de los demás. */
+.formulario-fila > .form-control > .form-label.mb-0{ margin-bottom: 0.3rem !important; }
 .formulario-fila > .campo-xs{ flex: 0.5 1 5%; }
 .formulario-fila > .campo-sm{ flex: 0.8 1 8%; }
 .formulario-fila > .campo-md{ flex: 1 1 11%; }
@@ -3451,6 +3453,10 @@ tr.fila-error > td{
     align-items: center;
     width: 100%;
     gap: 20px;
+}
+/* Un nombre largo no encoge la casilla. */
+.select-multiple-content label > input[type="checkbox"]{
+    flex: 0 0 1rem;
 }
 
 .form-control input, .form-control select, .form-control .select-multiple, .form-control .multiselect{
@@ -6307,6 +6313,32 @@ tr.fila-error > td{
 @media (max-width: 800px){
     .pasos-proceso--en-linea{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pasos-proceso--en-linea .pasos-proceso__resumen{ display: none; }
+}
+/* Las pestañas de Planeación > Radiografía de un proyecto: la misma tarjeta en línea, con un icono en vez del número. */
+.pasos-proceso--pestanas{
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+/* El color sale de la clase badge-… del estado, si la tiene. */
+.pasos-proceso--pestanas .pasos-proceso__numero{
+    background-color: var(--bs-badge-bg, var(--color-secondary));
+    color: var(--bs-badge-color, var(--color-success));
+}
+.pasos-proceso--pestanas .pasos-proceso__numero svg{
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+}
+.pasos-proceso--pestanas .pasos-proceso__paso--actual{
+    background-color: var(--color-green-cyan);
+    box-shadow: inset 0 -3px 0 var(--color-primary);
+}
+@media (max-width: 1150px){
+    .pasos-proceso--pestanas{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px){
+    /* Una sola línea que se desliza, para no quitarle alto al contenido. */
+    .pasos-proceso--pestanas{ display: flex; flex-shrink: 0; overflow-x: auto; }
+    .pasos-proceso--pestanas .pasos-proceso__paso{ flex: 0 0 auto; width: auto; }
 }
 .pasos-proceso__acceso.btn{
     flex: 0 0 auto;

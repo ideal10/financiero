@@ -18,6 +18,13 @@ final class SearchInputTest extends TestCase
         ]);
     }
 
+    public function test_a_multiple_choice_is_a_list_without_blanks_or_repeats(): void
+    {
+        $input = new SearchInput(['fuente' => ['1.1', ' 1.2 ', '', '1.1', ['x']], 'programa' => '2409']);
+
+        $this->assertSame([['1.1', '1.2'], ['2409'], []], [$input->texts('fuente'), $input->texts('programa'), $input->texts('no_viene')]);
+    }
+
     public function test_what_is_not_valid_does_not_filter(): void
     {
         $input = new SearchInput(['texto' => ['a'], 'fecha' => "2026-03-01' OR 1", 'numero' => '14a', 'valor' => '-5', 'estado' => 'X', 'pagina' => '-2', 'por_pagina' => '5000']);

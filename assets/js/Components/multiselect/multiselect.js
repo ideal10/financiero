@@ -191,6 +191,10 @@ export default{
         },
     },
     watch:{
+        //Avisa al cerrar la lista, para que la pantalla busque una sola vez y no en cada casilla
+        isShow(isShow){
+            if(!isShow){ this.$emit("cerrar"); }
+        },
         //Se observa una vez la propiedad para monitorear cualquier cambio en la misma 
         //con el propósito de asignar los valores por defecto
         modelValue:{

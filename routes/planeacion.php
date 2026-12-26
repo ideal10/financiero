@@ -100,6 +100,7 @@ Route::post('planeacion/reportes/radiografia-proyecto/busqueda', [RadiografiaPro
 Route::post('planeacion/reportes/radiografia-proyecto/datos', [RadiografiaProyectoController::class, 'getDatos']);
 Route::post('planeacion/reportes/radiografia-proyecto/documentos', [RadiografiaProyectoController::class, 'getDocumentos']);
 Route::get('planeacion/reportes/radiografia-proyecto/excel/{bpin?}', [RadiografiaProyectoController::class, 'excel']);
+Route::get('planeacion/reportes/radiografia-proyecto/pdf/{bpin?}', [RadiografiaProyectoController::class, 'pdf']);
 
 //Seguimiento al plan de desarrollo territorial
 Route::any('planeacion/reportes/seguimiento-pdt/buscar', [SeguimientoPdtController::class, 'buscar']);

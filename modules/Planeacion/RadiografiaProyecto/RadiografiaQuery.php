@@ -29,7 +29,8 @@ use Modules\Presupuesto\Modificaciones\TipoModificacion;
  */
 final readonly class RadiografiaQuery
 {
-    private const string VIGENCIA_GASTO = '1';
+    /** La actual; las reservas y las cuentas por pagar tienen otra. */
+    public const string VIGENCIA_GASTO = '1';
 
     private const string INVERSION = '2.3';
 
