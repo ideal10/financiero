@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Identity;
+
+use App\Identity\Identity;
+use PHPUnit\Framework\TestCase;
+
+final class IdentityTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        Identity::useUsers(null);
+    }
+
+    public function test_it_returns_the_directory_set_for_the_request(): void
+    {
+        $users = new InMemoryUserDirectory();
+
+        Identity::useUsers($users);
+
+        $this->assertSame($users, Identity::users());
+    }
+}

@@ -6,7 +6,7 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\Nomina\EgresoNomina;
 use Modules\Tesoreria\Nomina\EgresoNominaPdf;
-use App\Users\UserRepository;
+use App\Identity\Identity;
 
 $arrData = $data['data'];
 $intTipoEgreso = (int) $data['tipo_egreso'];
@@ -65,7 +65,7 @@ if (! empty($arrData)) {
         checkNumber: (string) $arrData['cheque'],
         lines: $lines,
         signatories: array_values($signatories),
-        madeBy: (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? '')),
+        madeBy: Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '',
         status: (string) $arrData['estado'],
     );
 

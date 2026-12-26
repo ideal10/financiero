@@ -40,7 +40,7 @@ Dos cosas que hay que tener claras:
   Los seis dominios que tenía (`App\Accounting`, `App\Treasury`, `App\Budget`,
   `App\Planning`, `App\Contracting`, `App\Inventory`) pasaron a `modules/`; vea
   [Antiguo código `App\<Modulo>`](#antiguo-código-appmodulo). `App\Home`,
-  `App\Users`, `App\Audit`… se quedan como núcleo.
+  `App\Identity`, `App\Audit`… se quedan como núcleo.
 
 ## Flujo de una pantalla nueva (meta)
 

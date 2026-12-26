@@ -71,7 +71,7 @@ salieron en diciembre de 2026 (vea
 | — | `Mipg` | Nuevo en diciembre de 2026: atención al ciudadano (`Mipg\AtencionCiudadano`) y sus parámetros (`Mipg\ArchivoAnexo`, `Mipg\Areas`, `Mipg\Dependencias`, `Mipg\Entidad`, `Mipg\CargosAdministrativos`, `Mipg\AsignacionCargos`) |
 | — | `Planeacion` | Reabierto en diciembre de 2026 con los parámetros: `Planeacion\PeriodosGobierno`, `Planeacion\PlanDesarrollo` y `Planeacion\LineasEstrategicas` |
 | `Home` | sigue en `App\Home` | Núcleo, en inglés: página de inicio y publicaciones |
-| `Users` | sigue en `App\Users` | Núcleo, en inglés |
+| `Users` | `App\Identity` | Núcleo, en inglés: usuarios del personal, leídos con `Identity::users()` |
 | `Help` | sigue en `App\Help` | Núcleo, en inglés: lee Ayuda de ideal-10.com |
 | `Audit` | sigue en `App\Audit` | Núcleo, en inglés |
 | `Navigation` | sigue en `App\Navigation` | Núcleo, en inglés: menú y permisos |
