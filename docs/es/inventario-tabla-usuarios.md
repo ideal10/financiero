@@ -28,8 +28,8 @@ marca un `SELECT *`.
 | `delete` | elimina usuarios | 2 | 2 |
 | `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 10 | 8 |
 | `join` | lee `usuarios` junto con otras tablas | 24 | 17 |
-| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 21 | 13 |
-| **Total** | | **71** | **37** |
+| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 17 | 10 |
+| **Total** | | **67** | **34** |
 
 ## Por módulo
 
@@ -131,11 +131,3 @@ marca un `SELECT *`.
 | Archivo | Acceso | Columnas |
 |---|---|---|
 | `trans-principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
-
-### `vue/`
-
-| Archivo | Acceso | Columnas |
-|---|---|---|
-| `vue/herramientas_mipg/ventanilla_unica/crear/mipg-ventanillaUnicaCrear.php` | lookup | `id_usu`, `cc_usu`, `est_usu` |
-| `vue/herramientas_mipg/ventanilla_unica/editar/mipg-ventanillaUnicaEditar.php` | lookup ×2 | `id_usu`, `cc_usu`, `est_usu` |
-| `vue/herramientas_mipg/ventanilla_unica/visualizar/mipg-ventanillaUnicaVisualizar.php` | lookup | `id_usu`, `cc_usu`, `est_usu` |

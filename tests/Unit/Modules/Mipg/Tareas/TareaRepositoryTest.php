@@ -38,7 +38,7 @@ final class TareaRepositoryTest extends TestCase
         $this->assertSame(['5 vencidas', '2 vencidas', '3 pronto', '1 pendientes', '6 pendientes', '4 leer'], array_map(fn (array $row): string => $row['number'].' '.$row['group'], $result['rows']));
         $this->assertSame(6, $result['total']);
         $this->assertSame(6, $this->tasks()->pendingCount('100'));
-        $this->assertSame([false, 'DIAZ LUIS'], [$result['rows'][0]['external'], $result['rows'][0]['person']]);
+        $this->assertSame([false, 'LUIS DIAZ'], [$result['rows'][0]['external'], $result['rows'][0]['person']]);
         $this->assertSame([8, 7], array_column($this->tasks()->search('100', new TareaSearch(finished: true))['rows'], 'number'));
     }
 
@@ -92,14 +92,14 @@ final class TareaRepositoryTest extends TestCase
 
         $task = $this->tasks()->find('300', 3);
 
-        $this->assertSame(['Le toca a Eva', 'Redirigida', 'PEREZ ANA'], [$task['own']['query'], $task['status']->expects, $task['own']['assigned_by']]);
+        $this->assertSame(['Le toca a Eva', 'Redirigida', 'ANA PEREZ'], [$task['own']['query'], $task['status']->expects, $task['own']['assigned_by']]);
         $byId = array_column($task['history'], null, 'id');
-        $this->assertSame('Redirigida a RUIZ EVA', $byId[1]['status_label']);
+        $this->assertSame('Redirigida a EVA RUIZ', $byId[1]['status_label']);
         $this->assertSame("Uno\nDos", $byId[2]['answer']);
 
         $this->taskRecorder($con)->respond(3, self::response('contestar'), [], '300', self::NOW, self::auditContext());
         $byId = array_column($this->tasks()->find('300', 3)['history'], null, 'id');
-        $this->assertSame(['Redirigida a RUIZ EVA', 'Contestada'], [$byId[1]['status_label'], $byId[3]['status_label']]);
+        $this->assertSame(['Redirigida a EVA RUIZ', 'Contestada'], [$byId[1]['status_label'], $byId[3]['status_label']]);
         $this->assertSame($number, $this->tasks()->find('300', 3)['filing']->number);
     }
 
@@ -123,7 +123,7 @@ final class TareaRepositoryTest extends TestCase
         $list = fn (bool $finished): array => $this->tasks()->search('300', new TareaSearch(TareaSearch::ASSIGNED, $finished))['rows'];
 
         $this->assertSame([[$first, '1 de 2 contestaron'], [$second, 'Sin contestar']], array_map(fn (array $row): array => [$row['number'], $row['progress']], $list(false)));
-        $this->assertSame('PEREZ ANA, DIAZ LUIS', $list(false)[0]['person']);
+        $this->assertSame('ANA PEREZ, LUIS DIAZ', $list(false)[0]['person']);
         $this->assertSame([], $list(true));
 
         $this->taskRecorder($con)->respond(2, self::response('contestar'), [], '200', self::NOW, self::auditContext());
@@ -137,11 +137,11 @@ final class TareaRepositoryTest extends TestCase
         $con = $this->taskDatabase();
         $this->assign($con, 1, '2026-03-20', user: '200');
 
-        $this->assertSame([[1, 'DIAZ LUIS']], $this->seenBy('300'));
+        $this->assertSame([[1, 'LUIS DIAZ']], $this->seenBy('300'));
         $this->assertSame([[1, '']], $this->seenBy('200'));
         $this->assertSame([], $this->seenBy('100'));
         $this->assertSame(1, $this->tasks()->pendingCount('300'));
-        $this->assertSame('DIAZ LUIS', $this->tasks()->find('300', 1)['own']['name'] ?? null);
+        $this->assertSame('LUIS DIAZ', $this->tasks()->find('300', 1)['own']['name'] ?? null);
         $this->assertNull($this->tasks()->find('100', 1));
         $this->assertSame(['2026-03-20'], array_column($this->tasks()->deadlines('300', '2026-03-01', '2026-03-31'), 'date'));
     }
@@ -156,8 +156,8 @@ final class TareaRepositoryTest extends TestCase
         $this->assertSame([], $this->seenBy('200'));
         $this->assertNull($this->tasks()->find('200', 1));
         $this->assertSame([[2, '']], $this->seenBy('200', finished: true));
-        $this->assertSame([[1, 'DIAZ LUIS']], $this->seenBy('300'));
-        $this->assertSame([[2, 'DIAZ LUIS']], $this->seenBy('300', finished: true));
+        $this->assertSame([[1, 'LUIS DIAZ']], $this->seenBy('300'));
+        $this->assertSame([[2, 'LUIS DIAZ']], $this->seenBy('300', finished: true));
     }
 
     public function test_a_task_of_a_position_nobody_holds_stays_with_its_employee(): void

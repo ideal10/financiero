@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\Organizacion;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 
 /**
@@ -12,9 +13,6 @@ use Illuminate\Database\Connection;
  */
 final readonly class OrganizacionRepository
 {
-    /** Names first, then the legal name, as AsignacionRepository shows them. */
-    private const string PERSON_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
-
     public function __construct(private Connection $db)
     {
     }
@@ -42,7 +40,7 @@ final readonly class OrganizacionRepository
         return $this->db->table('planestructura_terceros as p')
             ->join('terceros as t', 't.cedulanit', '=', 'p.cedulanit')
             ->join('planaccargos as c', 'c.codcargo', '=', 'p.codcargo')
-            ->select('t.cedulanit', 'c.nombrecargo', 'c.dependencia')->selectRaw(self::PERSON_NAME.' AS nombre')
+            ->select('t.cedulanit', 'c.nombrecargo', 'c.dependencia')->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('p.estado', 'S')->where('t.estado', 'S')
             ->orderBy('nombre')->orderBy('c.codcargo')
             ->get()

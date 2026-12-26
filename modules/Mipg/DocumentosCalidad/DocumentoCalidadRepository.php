@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Mipg\DocumentosCalidad;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Storage\Disk;
 use Illuminate\Database\Connection;
 
@@ -74,7 +75,7 @@ final readonly class DocumentoCalidadRepository
             ->select('g.id', 'g.proceso', 'g.documento', 'g.politicas', 'g.codigospid', 'g.codigoalt', 'g.titulo', 'g.estado', 'l.version', 'l.idresponsable', 'l.nomarchivo', 'l.estado as estado_archivo', 'l.mejocam')
             // As text: an empty date of the legacy is 0000-00-00.
             ->selectRaw('CAST(l.fechaprov AS CHAR) AS aprobado, CAST(l.fechamejora AS CHAR) AS mejora')
-            ->selectRaw("CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, '')) AS responsable")
+            ->selectRaw(TerceroRecord::nameSql('t').' AS responsable')
             ->orderByRaw('CAST(g.proceso AS UNSIGNED), g.documento, g.id, g.codigospid')
             ->get()
             ->unique('codigospid')

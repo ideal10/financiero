@@ -46,7 +46,4 @@ return [
     'trans-principal.php' => 1,
     'usuarios.php' => 1,
     'verusuario.php' => 2,
-    'vue/herramientas_mipg/ventanilla_unica/crear/mipg-ventanillaUnicaCrear.php' => 1,
-    'vue/herramientas_mipg/ventanilla_unica/editar/mipg-ventanillaUnicaEditar.php' => 2,
-    'vue/herramientas_mipg/ventanilla_unica/visualizar/mipg-ventanillaUnicaVisualizar.php' => 1,
 ];

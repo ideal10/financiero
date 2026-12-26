@@ -109,8 +109,8 @@ final class RadicacionRepositoryTest extends TestCase
         $filing = $this->repository()->find(2026000001);
 
         $this->assertNotNull($filing);
-        $this->assertSame(['Queja (Queja)', 'MARIA LOPEZ', 'PEREZ ANA', 'Escrita, Correo electrónico', '555', '100'], [$filing->typeLabel(), $filing->name, $filing->filedBy, $filing->answerLabel(), $filing->phone, $filing->original]);
-        $this->assertSame([['PEREZ ANA', 'Tarea', 'Contestada', "Uno\nDos", '14:05', ['respuesta.pdf']], ['DIAZ LUIS', 'Redirigida', 'Sin contestar', '', '', []]], array_map(
+        $this->assertSame(['Queja (Queja)', 'MARIA LOPEZ', 'ANA PEREZ', 'Escrita, Correo electrónico', '555', '100'], [$filing->typeLabel(), $filing->name, $filing->filedBy, $filing->answerLabel(), $filing->phone, $filing->original]);
+        $this->assertSame([['ANA PEREZ', 'Tarea', 'Contestada', "Uno\nDos", '14:05', ['respuesta.pdf']], ['LUIS DIAZ', 'Redirigida', 'Sin contestar', '', '', []]], array_map(
             fn (array $row): array => [$row['name'], $row['kind'], $row['status_label'], $row['answer'], $row['answered_time'], $row['files']],
             $filing->responsibles,
         ));
@@ -149,7 +149,7 @@ final class RadicacionRepositoryTest extends TestCase
         $this->assertSame(['Anterior', 'Informativo', 'Petición', 'Queja'], array_column($catalog->types(4), 'name'));
         $this->assertSame([1, 2], array_column($catalog->dependencies(), 'code'));
         $this->assertSame(['200', '100'], array_column($catalog->employees(), 'document'));
-        $this->assertSame(['document' => '900', 'name' => 'LOPEZ MARIA', 'address' => 'CALLE 1', 'phone' => 'Sin Numero Telefónico', 'mobile' => 'Sin Numero Celular', 'email' => 'Sin Correo Electrónico'], $catalog->sender('900'));
+        $this->assertSame(['document' => '900', 'name' => 'MARIA LOPEZ', 'address' => 'CALLE 1', 'phone' => 'Sin Numero Telefónico', 'mobile' => 'Sin Numero Celular', 'email' => 'Sin Correo Electrónico'], $catalog->sender('900'));
         $this->assertSame('ACME SAS', $catalog->sender('800')['name'] ?? null);
         $this->assertNull($catalog->sender('1'));
     }
