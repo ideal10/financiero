@@ -1,86 +1,178 @@
-<?php headerAdmin($data);?>
-<div>
-    <div class="d-flex">
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Plan desarrollo territorial <span class="text-danger fw-bolder">*</span></label>
-            <select v-model="pdtId" @change="getLineasEstrategicas">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrPdts" :value="item.id">{{ item.nombre_pdt }}</option>
-            </select>
-        </div>
+<?php
+/**
+ * Planeación > Reportes > Informe SGP: los recursos del Sistema General de
+ * Participaciones por proyecto y meta, y por fuente. Datos y métodos:
+ * assets/js/Planeacion/Reportes/informe_sgp.js.
+ *
+ * @var array<string, mixed> $data  vigencias; vigencia: con la que abre; radiografia: URL base, vacía sin permiso
+ */
+use Modules\Planeacion\InformeSgp\EstadoSgp;
+use Modules\Planeacion\InformeSgp\ParticipacionSgp;
+use Modules\Planeacion\InformeSgp\RecursoSgp;
 
-        <div class="form-control w-15">
-            <label class="form-label m-0" for="">Vigencia <span class="text-danger fw-bolder">*</span></label>
-            <select v-model="vigencia">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrVigencias" :value="item">{{ item }}</option>
-            </select>
-        </div>
-
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Linea estrategicas</label>
-            <select v-model="lineaEstrategicaId">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrLineasEstrategicas" :value="item.id">{{ item.nombre }}</option>
-            </select>
-        </div>
-
-        <div class="form-control justify-between text-center w-15">
-            <label class="form-label m-0" for=""></label>
-                <button type="button" class="btn btn-primary" @click="getInformeSgp">Generar informe</button>
+headerAdmin(['seccion' => 'Planeación › Reportes'] + $data);
+$html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+?>
+    <input type="hidden" ref="vigencia" value="<?= $html($data['vigencia']) ?>">
+    <input type="hidden" ref="radiografia" value="<?= $html($data['radiografia']) ?>">
+    <div v-show="!isFiltrosOcultos">
+        <p v-if="strModo === 'metas'" class="nota-ayuda">Los recursos del SGP de cada proyecto, por meta y fuente, con su presupuesto y su ejecución. El cumplimiento es lo certificado de lo programado para la meta.<template v-if="strRadiografia"> Doble clic en un proyecto abre su radiografía.</template></p>
+        <p v-else class="nota-ayuda">Lo que entró y lo que se gastó de cada fuente del SGP, en inversión y funcionamiento. En rojo, lo comprometido que todavía no se ha recaudado.</p>
+        <div class="formulario-fila">
+            <div class="form-control campo-md">
+                <span class="form-label">Ver</span>
+                <div class="segmentado" role="radiogroup" aria-label="Modo del informe">
+                    <button v-for="(nombre, clave) in modos" :key="clave" type="button" role="radio" :aria-checked="String(strModo === clave)" :class="{ 'segmentado--activo': strModo === clave }" @click="strModo = clave">{{ nombre }}</button>
+                </div>
             </div>
-        </div>  
+            <div class="form-control campo-xs">
+                <label class="form-label" for="sgp-vigencia">Vigencia</label>
+                <select id="sgp-vigencia" v-model="objFiltros.vigencia" @change="limpiar()">
+<?php foreach ($data['vigencias'] as $vigencia) { ?>
+                    <option value="<?= $html($vigencia) ?>"><?= $html($vigencia) ?></option>
+<?php } ?>
+                </select>
+            </div>
+            <div class="form-control campo-md">
+                <label class="form-label" for="sgp-participacion">Participación</label>
+                <select id="sgp-participacion" v-model="objFiltros.participacion" @change="generar()">
+                    <option value="">Todas</option>
+<?php foreach (ParticipacionSgp::nombres() as $valor => $nombre) { ?>
+                    <option value="<?= $valor ?>"><?= $html($nombre) ?></option>
+<?php } ?>
+                </select>
+            </div>
+            <div class="form-control campo-md">
+                <label class="form-label" for="sgp-recurso">Recursos</label>
+                <select id="sgp-recurso" v-model="objFiltros.recurso" @change="generar()">
+                    <option value="">Todos</option>
+<?php foreach (RecursoSgp::nombres() as $valor => $nombre) { ?>
+                    <option value="<?= $valor ?>"><?= $html($nombre) ?></option>
+<?php } ?>
+                </select>
+            </div>
+            <div class="form-control campo-accion">
+                <button type="button" class="btn btn-white" title="Volver a los filtros iniciales" @click="limpiar()">Limpiar</button>
+            </div>
+        </div>
+        <template v-if="strModo === 'metas'">
+            <div class="formulario-fila">
+                <div class="form-control campo-lg">
+                    <label class="form-label" for="sgp-texto">Buscar</label>
+                    <input type="search" id="sgp-texto" placeholder="BPIN, proyecto, meta, indicador o fuente" v-model="objFiltros.texto" @change="generar()">
+                </div>
+                <div v-for="lista in listas" :key="lista.campo" class="form-control campo-md">
+                    <label class="form-label" :for="'sgp-' + lista.campo">{{ lista.nombre }}</label>
+                    <select :id="'sgp-' + lista.campo" v-model="objFiltros[lista.campo]" @change="generar()">
+                        <option value="">{{ lista.todos }}</option>
+                        <option v-for="opcion in objOpciones[lista.opciones]" :key="opcion.codigo" :value="opcion.codigo">{{ opcion.nombre }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="formulario-fila">
+                <div class="form-control campo-xl">
+                    <span class="form-label">Estado</span>
+                    <div class="segmentado" role="radiogroup" aria-label="Estado">
+                        <button type="button" role="radio" :aria-checked="String(objFiltros.estado === '')" :class="{ 'segmentado--activo': objFiltros.estado === '' }" @click="elegirEstado('')">Todos ({{ intTodos }})</button>
+<?php foreach (EstadoSgp::nombres() as $estado => $nombre) { ?>
+                        <button type="button" role="radio" :aria-checked="String(objFiltros.estado === '<?= $estado ?>')" :class="{ 'segmentado--activo': objFiltros.estado === '<?= $estado ?>' }" @click="elegirEstado('<?= $estado ?>')"><?= $html($nombre) ?> ({{ objEstados.<?= $estado ?> ?? 0 }})</button>
+<?php } ?>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <div v-if="arrAvisos.length" class="nota-ayuda nota-ayuda--alerta">
+            <strong>Por revisar en toda la vigencia</strong>
+            <div v-for="aviso in arrAvisos" :key="aviso">{{ aviso }}</div>
+        </div>
     </div>
-
-    <div class="overflow-auto">
-        <table class="table table-hover fw-normal">
+    <div class="filters-edge" :class="{ 'filters-edge-folded': isFiltrosOcultos }">
+        <button type="button" class="filters-handle" @click="isFiltrosOcultos = !isFiltrosOcultos" :title="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-label="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-expanded="String(!isFiltrosOcultos)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
+        </button>
+    </div>
+    <h2 v-if="strModo === 'metas'" class="titulos m-0">Proyectos <span class="panel-formulario__contador">{{ arrProyectos.length }}</span></h2>
+    <h2 v-else class="titulos m-0">Fuentes <span class="panel-formulario__contador">{{ intFuentes }}</span></h2>
+    <div class="table-responsive">
+        <table v-if="strModo === 'metas'" class="table fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Linea estrategica</th>
-                    <th>Código sector</th>
-                    <th>Sector</th>
-                    <th>Código programa</th>
-                    <th>Programa</th>
-                    <th>Código meta</th>
-                    <th>Descripción de la meta de producto</th>
-                    <th>BPIM proyecto</th>
-                    <th>Nombre del proyecto</th>
-                    <th>Nombre del programa de catalogo</th>
-                    <th>Producto</th>
-                    <th>Código de indicador producto</th>
-                    <th>Indicador de producto</th>
-                    <th>Unidad de medida</th>
-                    <th>Linea base</th>
-                    <th>Meta producto</th>
-                    <th>Porcentaje de cumplimiento</th>
-                    <th>Reponsable</th>
-                    <th>Total presupuesto</th>
+                    <th>Meta</th>
+                    <th style="width: 1%" title="Cantidad de la meta para la vigencia">Programado</th>
+                    <th style="width: 1%" title="Cantidad certificada de lo programado, de todos los proyectos y fuentes de la meta">Cumplimiento</th>
+                    <th>Fuente</th>
+                    <th v-for="columna in columnasMetas" :key="columna.campo" style="width: 1%" :title="columna.ayuda">{{ columna.nombre }}</th>
+                    <th style="width: 1%" title="Lo obligado del presupuesto">Ejecución</th>
+                    <th style="width: 1%">Estado</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(item,index) in arrDatosInforme" :key="index">
-                    <td>{{ item.nombre_linea_estrategica }}</td>
-                    <td class="text-center">{{ item.sector }}</td>
-                    <td>{{ item.nombre_sector }}</td>
-                    <td class="text-center">{{ item.programa }}</td>
-                    <td>{{ item.nombre_programa }}</td>
-                    <td class="text-center">{{ item.codigo_meta }}</td>
-                    <td>{{ item.nombre_meta }}</td>
-                    <td class="text-center">{{ item.bpin_proyecto }}</td>
-                    <td>{{ item.nombre_proyecto }}</td>
-                    <td>{{ item.nombre_programa }}</td>
-                    <td>{{ item.nombre_producto }}</td>
-                    <td class="text-center">{{ item.indicador_producto }}</td>
-                    <td>{{ item.nombre_indicador_producto }}</td>
-                    <td class="text-center">{{ item.unidad_medida }}</td>
-                    <td class="text-center">{{ item.linea_base }}</td>
-                    <td class="text-center">{{ item.meta }}</td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                <template v-for="proyecto in arrProyectos" :key="proyecto.bpin">
+                    <tr class="bg-secondary" :class="{ 'cursor-pointer': strRadiografia }" @dblclick="abrir(proyecto.bpin)">
+                        <td colspan="4">
+                            <a v-if="strRadiografia" class="fw-bold" :href="urlProyecto(proyecto.bpin)" target="_blank" rel="noopener" title="Abrir la radiografía del proyecto">{{ proyecto.bpin }} - {{ proyecto.nombre }}</a>
+                            <strong v-else>{{ proyecto.bpin }} - {{ proyecto.nombre }}</strong>
+                            <div class="celda-secundaria"><template v-if="proyecto.responsable">{{ proyecto.responsable }} · </template><template v-if="proyecto.linea">Línea: {{ proyecto.linea }} · </template>Sector: {{ proyecto.sector }} · Programa: {{ proyecto.programa }}</div>
+                        </td>
+                        <td v-for="columna in columnasMetas" :key="columna.campo" class="text-right text-nowrap fw-bold">{{ dinero(proyecto.totales[columna.campo]) }}</td>
+                        <td class="text-right text-nowrap fw-bold">{{ porcentaje(proyecto.totales.ejecucion) }}</td>
+                        <td></td>
+                    </tr>
+                    <tr v-for="(recurso, indice) in proyecto.recursos" :key="proyecto.bpin + '-' + indice">
+                        <td>
+                            <template v-if="recurso.meta">{{ recurso.meta }}<div class="celda-secundaria">{{ recurso.nombre_meta || 'Meta fuera del plan indicativo' }}</div></template>
+                            <span v-else class="text-danger">No está en el banco de proyectos</span>
+                            <div class="celda-secundaria">{{ recurso.indicador }} - {{ recurso.nombre_indicador }}</div>
+                        </td>
+                        <td class="text-right">{{ recurso.programado }}<div class="celda-secundaria">{{ recurso.unidad }}</div></td>
+                        <td class="text-right text-nowrap">{{ porcentaje(recurso.avance) }}<div v-if="recurso.meta" class="celda-secundaria">{{ recurso.certificada }}</div></td>
+                        <td>{{ recurso.fuente }} ({{ recurso.medio_pago }})<div class="celda-secundaria">{{ recurso.nombre_fuente }}</div><div v-if="recurso.repartido" class="celda-secundaria" title="Presupuesto no separa por meta: este recurso es de varias metas y se repartió según lo que cada una tiene en el banco">Repartido entre metas</div></td>
+                        <td v-for="columna in columnasMetas" :key="columna.campo" class="text-right text-nowrap" :class="{ 'text-danger': columna.campo === 'definitivo' && recurso.diferencia !== 0 }" :title="columna.campo === 'definitivo' && recurso.diferencia !== 0 ? 'El banco menos el presupuesto: ' + dinero(recurso.diferencia) : ''">{{ dinero(recurso[columna.campo]) }}</td>
+                        <td class="text-right text-nowrap">{{ porcentaje(recurso.ejecucion) }}</td>
+                        <td class="text-center"><span class="badge" :class="clases[recurso.estado]">{{ recurso.nombre_estado }}</span></td>
+                    </tr>
+                </template>
+                <tr v-if="!arrProyectos.length">
+                    <td :colspan="columnasMetas.length + 6" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
                 </tr>
             </tbody>
+            <tfoot v-if="arrProyectos.length" class="position-sticky" style="bottom: 0; z-index: 2;">
+                <tr class="bg-secondary fw-bold">
+                    <td colspan="4" class="text-right">Total</td>
+                    <td v-for="columna in columnasMetas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(objTotales[columna.campo]) }}</td>
+                    <td class="text-right text-nowrap">{{ porcentaje(objTotales.ejecucion) }}</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+        <table v-else class="table fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>Fuente</th>
+                    <th v-for="columna in columnasFuentes" :key="columna.campo" style="width: 1%" :title="columna.ayuda">{{ columna.nombre }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template v-for="participacion in arrParticipaciones" :key="participacion.nombre">
+                    <tr class="bg-secondary fw-bold">
+                        <td>{{ participacion.nombre }}</td>
+                        <td v-for="columna in columnasFuentes" :key="columna.campo" class="text-right text-nowrap">{{ dinero(participacion.totales[columna.campo]) }}</td>
+                    </tr>
+                    <tr v-for="fuente in participacion.fuentes" :key="fuente.codigo">
+                        <td>{{ fuente.codigo }}<div class="celda-secundaria">{{ fuente.nombre }}</div></td>
+                        <td v-for="columna in columnasFuentes" :key="columna.campo" class="text-right text-nowrap" :class="{ 'text-danger': fuente[columna.campo] < 0 }">{{ dinero(fuente[columna.campo]) }}</td>
+                    </tr>
+                </template>
+                <tr v-if="!arrParticipaciones.length">
+                    <td :colspan="columnasFuentes.length + 1" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
+                </tr>
+            </tbody>
+            <tfoot v-if="arrParticipaciones.length" class="position-sticky" style="bottom: 0; z-index: 2;">
+                <tr class="bg-secondary fw-bold">
+                    <td class="text-right">Total</td>
+                    <td v-for="columna in columnasFuentes" :key="columna.campo" class="text-right text-nowrap">{{ dinero(objTotalesFuentes[columna.campo]) }}</td>
+                </tr>
+            </tfoot>
         </table>
     </div>
-</div>
-<?php footerAdmin($data);?>
+<?php footerAdmin($data); ?>
