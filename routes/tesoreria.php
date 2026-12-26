@@ -27,6 +27,7 @@ use App\Http\Controllers\Tesoreria\Predial\ReconocimientoLiquidacionController;
 use App\Http\Controllers\Tesoreria\Recaudos\CambioBancoIngresoInternoController;
 use App\Http\Controllers\Tesoreria\Recaudos\CambioBancoRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\CambioBancoReciboController;
+use App\Http\Controllers\Tesoreria\Recaudos\CierreCajaController;
 use App\Http\Controllers\Tesoreria\Recaudos\IdentificarRecaudoController;
 use App\Http\Controllers\Tesoreria\Recaudos\IngresoBienesServiciosController;
 use App\Http\Controllers\Tesoreria\Recaudos\LiquidacionBienesServiciosController;
@@ -101,6 +102,19 @@ Route::post('tesoreria/pagos/legalizacion-comision/busqueda', [LegalizacionComis
 Route::post('tesoreria/pagos/legalizacion-comision/excel', [LegalizacionComisionController::class, 'excel']);
 Route::post('tesoreria/pagos/legalizacion-comision/datos', [LegalizacionComisionController::class, 'getDatos']);
 Route::post('tesoreria/pagos/legalizacion-comision/pdf', [LegalizacionComisionController::class, 'pdf']);
+
+//Cierre de caja
+Route::get('tesoreria/recaudos/cierre-caja/crear', [CierreCajaController::class, 'crear']);
+Route::get('tesoreria/recaudos/cierre-caja/buscar', [CierreCajaController::class, 'buscar']);
+Route::get('tesoreria/recaudos/cierre-caja/ver/{consecutivo}', [CierreCajaController::class, 'ver']);
+Route::post('tesoreria/recaudos/cierre-caja/dia', [CierreCajaController::class, 'getDia']);
+Route::post('tesoreria/recaudos/cierre-caja/guardar', [CierreCajaController::class, 'guardar']);
+Route::post('tesoreria/recaudos/cierre-caja/anular', [CierreCajaController::class, 'anular']);
+Route::post('tesoreria/recaudos/cierre-caja/busqueda', [CierreCajaController::class, 'getBusqueda']);
+Route::post('tesoreria/recaudos/cierre-caja/excel', [CierreCajaController::class, 'excel']);
+Route::post('tesoreria/recaudos/cierre-caja/excel-cierre', [CierreCajaController::class, 'excelCierre']);
+Route::post('tesoreria/recaudos/cierre-caja/datos', [CierreCajaController::class, 'getDatos']);
+Route::post('tesoreria/recaudos/cierre-caja/pdf', [CierreCajaController::class, 'pdf']);
 
 //Egreso no presupuestal
 Route::get('tesoreria/pagos/egreso-no-presupuestal/crear', [EgresoNoPresupuestalController::class, 'crear']);
