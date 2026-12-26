@@ -1,290 +1,162 @@
-import Button from "../../Components/button.js";
-import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
-import Multiselect from "../../../Components/multiselect/multiselect.js";
-import { formatNumber,cleanFormatNumber,openWindow } from "../../utils/generales.js";
-const app = {
-    components:{
-        "multiselect":Multiselect,
-        "multiselect-option":MultiselectOption,
-        "app-button":Button
-    },
+/**
+ * Planeación > Reportes > Seguimiento PDT. Los datos, el PDF y el Excel vienen de
+ * app/Http/Controllers/Planeacion/Reportes/SeguimientoPdtController.php
+ * (ver docs/es/planeacion/seguimiento-pdt.md).
+ */
+import { dinero } from "../Procesos/ciclo_comun.js";
 
+const URL_REPORTE = base_url + "/planeacion/reportes/seguimiento-pdt/";
+/** SeguimientoSearch::CUATRIENIO. */
+const CUATRIENIO = "todas";
+const LISTAS = [
+    { campo: "linea", nombre: "Línea estratégica", opciones: "lineas", todos: "Todas" },
+    { campo: "sector", nombre: "Sector", opciones: "sectores", todos: "Todos" },
+    { campo: "programa", nombre: "Programa", opciones: "programas", todos: "Todos" },
+    { campo: "responsable", nombre: "Responsable", opciones: "responsables", todos: "Todos" },
+];
+const COLUMNAS = [
+    { campo: "definitivo", nombre: "Presupuesto", ayuda: "El presupuesto definitivo de los proyectos en la meta" },
+    { campo: "rp", nombre: "Comprometido", ayuda: "RP, sin lo reversado" },
+    { campo: "cxp", nombre: "Obligado", ayuda: "Obligaciones y nóminas" },
+    { campo: "egreso", nombre: "Pagado", ayuda: "Egresos" },
+];
+
+const filtrosIniciales = (plan, vigencia) => ({ plan, vigencia, texto: "", linea: "", sector: "", programa: "", responsable: "", recursos: "", estado: "" });
+const alerta = (texto) => Swal.fire({ icon: "warning", title: "Atención!", text: texto, confirmButtonText: "Continuar" });
+
+Vue.createApp({
     data() {
         return {
-            isLoading:false,
-
-            //Variables
-            selectSectores:[],
-            selectProgramas:[],
-            selectProductos:[],
-            selectIndicadores:[],
-            selectMetas:[],
-            arrSectores:[],
-            arrProgramas:[],
-            arrProductos:[],
-            arrIndicadores:[],
-            arrMetas:[],
-            arrPdts:[],
-            arrVigencias:[],
-            arrLineas:[],
-            arrDetalle:[],
-            intPdt:"",
-            intLinea:"",
-            intVigencia:new Date().getFullYear(),
-        }
+            modos: { metas: "Por meta", resumen: "Resumen" },
+            grupos: { linea: "Línea estratégica", sector: "Sector", programa: "Programa", responsable: "Responsable" },
+            listas: LISTAS,
+            columnas: COLUMNAS,
+            clases: { N: "badge-danger", A: "badge-warning", C: "badge-success", S: "badge-info", X: "badge-warning" },
+            strModo: "metas",
+            strGrupo: "linea",
+            isLoading: true,
+            isFiltrosOcultos: false,
+            strRadiografia: "",
+            arrPlanes: [],
+            objFiltros: filtrosIniciales("", ""),
+            /** Los de lo que está en la tabla. */
+            objBuscado: null,
+            objOpciones: {},
+            objEstados: {},
+            arrMetas: [],
+            objResumenes: {},
+            objTotal: {},
+            arrAvisos: [],
+            strVacio: "No hay metas con estos filtros.",
+            /** La última consulta: la respuesta de una anterior no la reemplaza. */
+            intConsulta: 0,
+        };
     },
-
-    async mounted() {
-        this.getDatosIniciales();
+    computed: {
+        arrVigencias() {
+            return this.arrPlanes.find((plan) => plan.id === this.objFiltros.plan)?.vigencias ?? [];
+        },
+        /** Lo que está en la tabla es de todo el cuatrienio. */
+        isCuatrienio() {
+            return this.objBuscado?.vigencia === CUATRIENIO;
+        },
+        intTodas() {
+            return Object.values(this.objEstados).reduce((total, cantidad) => total + cantidad, 0);
+        },
+        arrResumen() {
+            return this.objResumenes[this.strGrupo] ?? [];
+        },
     },
-
+    mounted() {
+        this.strRadiografia = this.$refs.radiografia.value;
+        this.arrPlanes = JSON.parse(this.$refs.planes.value);
+        // Sin plan ni vigencia, el servidor elige los del año actual.
+        this.generar();
+    },
     methods: {
+        dinero,
 
-        getDatosIniciales:async function(){
+        porcentaje(fraccion) {
+            return fraccion === null || fraccion === undefined ? "—" : (fraccion * 100).toFixed(2) + " %";
+        },
+
+        /** Con un sector elegido, solo sus programas. */
+        opcionesDe(lista) {
+            const opciones = this.objOpciones[lista.opciones] ?? [];
+
+            return lista.campo === "programa" ? opciones.filter((opcion) => opcion.codigo.startsWith(this.objFiltros.sector)) : opciones;
+        },
+
+        /** Quita los filtros; el plan y la vigencia quedan. */
+        limpiar() {
+            this.objFiltros = filtrosIniciales(this.objFiltros.plan, this.objFiltros.vigencia);
+            this.generar();
+        },
+
+        /** Las vigencias y las opciones son de cada plan. */
+        cambiarPlan() {
+            this.objFiltros = filtrosIniciales(this.objFiltros.plan, "");
+            this.generar();
+        },
+
+        cambiarSector() {
+            if (!this.objFiltros.programa.startsWith(this.objFiltros.sector)) {
+                this.objFiltros.programa = "";
+            }
+            this.generar();
+        },
+
+        elegirEstado(estado) {
+            this.objFiltros.estado = estado;
+            this.generar();
+        },
+
+        async generar() {
+            const consulta = ++this.intConsulta;
+            const buscado = { ...this.objFiltros };
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Reportes/SeguimientoPdt/getDatosIniciales");
-            const objData = await response.json();
+            const respuesta = await this.pedir(buscado);
+            if (consulta !== this.intConsulta) {
+                return;
+            }
             this.isLoading = false;
-            this.arrPdts = objData.pdts;
-            this.arrSectores = objData.sectores;
-            this.arrProgramas = objData.programas;
-            this.arrProductos = objData.productos;
-            this.arrIndicadores = objData.indicadores;
-            this.arrMetas = objData.metas;
-        },
-
-        getVigencias: async function() {
-            let indice = this.arrPdts.findIndex(item => item.id === this.intPdt);
-            let vigenciaInicial = parseInt(this.arrPdts[indice].vigencia_inicial);
-            this.arrVigencias = [
-                {
-                    periodo:vigenciaInicial,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-                {
-                    periodo:vigenciaInicial + 1,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-                {
-                    periodo:vigenciaInicial + 2,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-                {
-                    periodo:vigenciaInicial + 3,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-            ];
-        },
-
-        generar: async function(){
-            if(this.intPdt == ""){
-                Swal.fire("Atención!","debe seleccionar el plan de desarrollo territorial.","warning");
-                return false;
+            if (!respuesta.status) {
+                alerta(respuesta.msg);
+                return;
             }
-
-            let arrSectoresOpciones = this.selectSectores.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrProgramasOpciones = this.selectProgramas.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrProductosOpciones = this.selectProductos.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrIndicadoresOpciones = this.selectIndicadores.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrMetasOpciones = this.selectMetas.map(function(e){return `'${e.split("-")[0]}'`})
-
-            const obj = {
-                "pdt":this.intPdt,
-                "vigencia":this.intVigencia,
-                "sectores":arrSectoresOpciones,
-                "programas":arrProgramasOpciones,
-                "productos":arrProductosOpciones,
-                "indicadores":arrIndicadoresOpciones,
-                "metas":arrMetasOpciones,
-            }
-
-            const formData = new FormData();
-            formData.append("data",JSON.stringify(obj));
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Reportes/SeguimientoPdt/generar",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrDetalle = objData;
+            this.objFiltros.plan = buscado.plan = respuesta.plan;
+            this.objFiltros.vigencia = buscado.vigencia = respuesta.vigencia || CUATRIENIO;
+            this.objBuscado = buscado;
+            this.arrMetas = respuesta.metas;
+            this.objTotal = respuesta.total;
+            this.objEstados = respuesta.estados;
+            this.objResumenes = respuesta.resumenes;
+            this.arrAvisos = respuesta.avisos;
+            this.objOpciones = respuesta.opciones;
         },
 
-        showTab:function(tab){
-            let tabs = this.$refs.rTabs.children;
-            let tabsContent = this.$refs.rTabsContent.children;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
-            }
-            tabs[tab-1].classList.add("active");
-            tabsContent[tab-1].classList.add("active")
-        },
-
-        cleanFiltroInversion:function(tipo="sector"){
-            if(tipo=="sector"){
-                this.selectProgramas = [];
-                this.selectProductos = [];
-                this.selectIndicadores = [];
-                this.selectMetas=[];
-            }else if(tipo=="programas"){
-                this.selectProductos = [];
-                this.selectIndicadores = [];
-                this.selectMetas=[];
-            }else if(tipo=="productos"){
-                this.selectIndicadores = [];
-                this.selectMetas=[];
-            }else if(tipo=="indicadores"){
-                this.selectMetas=[];
+        async pedir(filtros) {
+            const formulario = new FormData();
+            Object.entries(filtros).forEach(([campo, valor]) => formulario.append(campo, valor));
+            try {
+                return await (await fetch(URL_REPORTE + "datos", { method: "POST", body: formulario })).json();
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
             }
         },
 
-        exportData:function(){
-            if(this.intPdt == ""){
-                Swal.fire("Atención!","debe seleccionar el plan de desarrollo territorial.","warning");
-                return false;
+        urlProyecto(proyecto) {
+            return this.strRadiografia + encodeURIComponent(proyecto.bpin) + "?vigencia=" + proyecto.vigencia;
+        },
+
+        /** Lo que está en la tabla, en el modo de la pantalla. */
+        exportar(formato) {
+            if (this.isLoading || !this.arrMetas.length) {
+                alerta("No puede exportar sin datos.");
+                return;
             }
-
-            let arrSectoresOpciones = this.selectSectores.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrProgramasOpciones = this.selectProgramas.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrProductosOpciones = this.selectProductos.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrIndicadoresOpciones = this.selectIndicadores.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrMetasOpciones = this.selectMetas.map(function(e){return `'${e.split("-")[0]}'`})
-
-            const obj = {
-                "pdt":this.intPdt,
-                "vigencia":this.intVigencia,
-                "sectores":arrSectoresOpciones,
-                "programas":arrProgramasOpciones,
-                "productos":arrProductosOpciones,
-                "indicadores":arrIndicadoresOpciones,
-                "metas":arrMetasOpciones,
-                "vigencias":this.arrVigencias,
-            }
-
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action = base_url+"/Planeacion/Reportes/SeguimientoPdt/excel";
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
-            }
-
-            addField("data",JSON.stringify(obj));
-
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+            const grupo = this.strModo === "resumen" ? { grupo: this.strGrupo } : {};
+            window.open(URL_REPORTE + formato + "?" + new URLSearchParams({ ...this.objBuscado, ...grupo }).toString(), "_blank");
         },
     },
-    computed:{
-        vigenciasSeleccionadas:function(){
-            const vigencias = this.arrVigencias;
-            const detalle = this.arrDetalle;
-            const periodos = detalle.length > 0 ? detalle[0].meta.periodos : [];
-            const resultado = [];
-            periodos.forEach(e => {
-                resultado.push(vigencias.filter(function(v){return e == v.periodo})[0]);
-            });
-            return resultado;
-        },
-
-        filterProgramas:function(){
-            const selected = this.selectSectores;
-            const arrData = this.arrProgramas;
-            const filtro = [];
-            selected.forEach(function(data){
-                arrData.forEach(function(det){
-                    if(data == det.sector){ filtro.push(det); }
-                })
-            });
-            return filtro;
-        },
-
-        filterProductos:function(){
-            const selected = this.selectProgramas;
-            const arrData = this.arrProductos;
-            const filtro = [];
-            selected.forEach(function(data){
-                arrData.forEach(function(det){
-                    if(data == det.programa){ filtro.push(det); }
-                })
-            });
-            return filtro;
-        },
-
-        filterIndicadores:function(){
-            const selected = this.selectProductos;
-            const arrData = this.arrIndicadores;
-            const filtro = [];
-            selected.forEach(function(data){
-                arrData.forEach(function(det){
-                    if(data == det.producto){ filtro.push(det); }
-                })
-            });
-            return filtro;
-        },
-
-        filterMetas:function(){
-            const selected = this.selectIndicadores;
-            const arrData = this.arrMetas;
-            const filtro = [];
-            selected.forEach(function(data){
-                arrData.forEach(function(det){
-                    if(data == det.indicador){ filtro.push(det); }
-                })
-            });
-            return filtro;
-        },
-    }
-}
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
-App.mount("#myapp");
+}).mount("#myapp");

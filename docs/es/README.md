@@ -110,7 +110,8 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [pdf-proyectos.md](planeacion/pdf-proyectos.md) (inscripción, solicitud y certificado impresos),
 [poai.md](planeacion/poai.md),
 [radiografia-proyecto.md](planeacion/radiografia-proyecto.md),
-[informe-sgp.md](planeacion/informe-sgp.md).
+[informe-sgp.md](planeacion/informe-sgp.md),
+[seguimiento-pdt.md](planeacion/seguimiento-pdt.md).
 
 ### Tesorería
 

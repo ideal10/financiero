@@ -104,6 +104,9 @@ Route::get('planeacion/reportes/radiografia-proyecto/pdf/{bpin?}', [RadiografiaP
 
 //Seguimiento al plan de desarrollo territorial
 Route::any('planeacion/reportes/seguimiento-pdt/buscar', [SeguimientoPdtController::class, 'buscar']);
+Route::post('planeacion/reportes/seguimiento-pdt/datos', [SeguimientoPdtController::class, 'getDatos']);
+Route::get('planeacion/reportes/seguimiento-pdt/pdf', [SeguimientoPdtController::class, 'pdf']);
+Route::get('planeacion/reportes/seguimiento-pdt/excel', [SeguimientoPdtController::class, 'excel']);
 Route::any('planeacion/reportes/seguimiento-pdt-fuentes/buscar', [SeguimientoPdtFuentesController::class, 'buscar']);
 
 //Informe SGP
