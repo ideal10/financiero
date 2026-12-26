@@ -121,6 +121,22 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 - PHPDoc on public methods, with array shapes (`array{total: int}`, `list<Event>`).
   Document *why* and which legacy quirk is kept, not what the code says.
 
+## One job, one piece of code
+
+- Before writing new code, search for code that already does the same job
+  (`git grep` the table, column or rule) and reuse or extend it. For example,
+  staff users are read through `App\Identity\Identity::users()` and a third
+  party's fields and name through `Modules\Tesoreria\Tercero\TerceroRecord`.
+- Two code paths that do the same thing share one abstraction. A copy drifts:
+  one copy gets a fix and the other keeps the bug. When you find copies that
+  already disagree, merge them into one, keep the correct behavior and say in
+  the commit which one won and why.
+- KISS: write the simplest thing that works. No abstraction for a case that
+  does not exist yet.
+- DRY: one source of truth for each rule, format or list (a name, a status
+  code, a column list), referenced everywhere it is needed.
+- Single responsibility: each class and function has one reason to change.
+
 ## Language and naming
 
 - **Spanish domain, English roles.** Business concepts are Spanish (modules
