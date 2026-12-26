@@ -25,7 +25,8 @@ use Modules\Presupuesto\Modificaciones\LineaModificacion;
  *   (no del plan), filtrados por sección y dependencia, en el orden de su
  *   inscripción;
  * - las fuentes son las de `plan_banco_proyectos_det` del proyecto, la
- *   vigencia y el indicador (y la meta), con su valor de planeación;
+ *   vigencia y el indicador (y la meta), con su valor inicial de planeación,
+ *   sin las adiciones ni los traslados;
  * - el valor de presupuesto suma con y sin situación de fondos de los
  *   proyectos activos con ese BPIN en la vigencia, de cualquier
  *   dependencia, y solo sus filas activas (`estado` S); sin metas, solo
@@ -502,7 +503,7 @@ final class InversionInicialQuery
         }
         $usaMeta = $this->usaMeta();
         $filas = $this->db->table('plan_banco_proyectos_det')->whereIn('banco_proyecto_id', $proyectos)->where('vigencia', $vigencia)
-            ->orderBy('fuente')->orderBy('id')->get(['banco_proyecto_id', 'indicador', 'fuente', 'meta', 'valor']);
+            ->orderBy('fuente')->orderBy('id')->get(['banco_proyecto_id', 'indicador', 'fuente', 'meta', 'inicial as valor']);
         $fuentes = [];
         foreach ($filas as $fila) {
             $lista = &$fuentes[(int) $fila->banco_proyecto_id][(string) $fila->indicador];

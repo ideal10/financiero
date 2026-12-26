@@ -9,6 +9,7 @@ use App\Audit\AuditContext;
 use App\Audit\AuditDetail;
 use Illuminate\Database\Connection;
 use Modules\Planeacion\Auditoria\RegistrosAuditados;
+use Modules\Planeacion\BancoProyectos\RecursosBanco;
 use Modules\Presupuesto\Modificaciones\ActoModificable;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 use Modules\Presupuesto\Modificaciones\LineaModificacion;
@@ -27,6 +28,7 @@ use Modules\Presupuesto\Modificaciones\TipoModificacion;
  *   acto ya tenía se conservan aunque ya no estén);
  * - una reducción o un contracrédito que sube no supera el saldo;
  * - cada rubro conserva su meta (antes se borraba al guardar);
+ * - el banco de proyectos queda con lo guardado (RecursosBanco);
  * - todo en una transacción, con su auditoría.
  *
  * Se conserva que un traslado guarda el tipo de gasto como código (3) y los
@@ -43,11 +45,13 @@ final readonly class ModificacionProyectoRecorder
     }
 
     /**
+     * @return int  los rubros que no se llevaron al banco porque ya no están en él
+     *
      * @throws InvalidModificacion
      */
-    public function guardar(NuevaModificacionProyecto $modificacion, AuditContext $auditoria, string $funcion): void
+    public function guardar(NuevaModificacionProyecto $modificacion, AuditContext $auditoria, string $funcion): int
     {
-        $this->db->transaction(function () use ($modificacion, $auditoria, $funcion): void {
+        return $this->db->transaction(function () use ($modificacion, $auditoria, $funcion): int {
             $tipo = $modificacion->tipo;
             $acto = $this->bloquear($modificacion->acto);
             if ($acto->estado !== ActoModificable::ACTIVO) {
@@ -62,17 +66,23 @@ final readonly class ModificacionProyectoRecorder
                 throw new InvalidModificacion('Agregue al menos un rubro.');
             }
             $this->revisarValor($acto, $tipo, $modificacion->lineas);
+            // Primero sale lo que tenía el acto: así el saldo del banco no lo descuenta dos veces.
+            $banco = new RecursosBanco($this->db);
+            $banco->aplicar($tipo, $antes, $acto->vigencia, -1);
             $this->revisarRubros($acto, $tipo, $modificacion->lineas, $antes);
 
             $this->db->table($tipo->tablaPlaneacion())->where('id_acuerdo', $acto->id)->delete();
             foreach ($modificacion->lineas as $linea) {
                 $this->db->table($tipo->tablaPlaneacion())->insert(self::fila($acto, $tipo, $linea));
             }
+            $sinBanco = $banco->aplicar($tipo, $modificacion->lineas, $acto->vigencia);
             if ($modificacion->finalizar) {
                 $this->finalizar($acto, $repository);
             }
 
             $this->auditar($acto, $tipo, $antes, $modificacion->lineas, $modificacion->finalizar, $auditoria, $funcion);
+
+            return $sinBanco;
         });
     }
 

@@ -308,7 +308,7 @@ final readonly class Diagnostico
                 $rubro->nombre(),
                 abs($rubro->porIncorporar),
                 'Planeación '.($rubro->porIncorporar > 0 ? 'le agregó ' : 'le quitó ').self::dinero(abs($rubro->porIncorporar)).'. El disponible para solicitar ya lo cuenta, pero no se puede certificar hasta que esté en Presupuesto.',
-                'En Presupuesto, abra la modificación del acto y enlácelo con el de Planeación: trae los rubros. Después actualice el valor en el banco.',
+                'En Presupuesto, abra la modificación del acto y enlácelo con el de Planeación: trae los rubros. El banco ya la tiene; si su valor no cuadra, revíselo allí.',
                 [Enlace::modificacion(false, 0, 0, 'Registrar en Presupuesto'), Enlace::banco($this->proyecto->id)],
             );
         }

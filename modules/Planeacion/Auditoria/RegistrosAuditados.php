@@ -9,6 +9,7 @@ use App\Audit\AuditContext;
 use App\Audit\AuditDetail;
 use App\Audit\AuditSnapshot;
 use Illuminate\Database\Connection;
+use Modules\Planeacion\BancoProyectos\RecursosBanco;
 use Modules\Planeacion\CertificadoProyecto\CertificadoProyecto;
 use Modules\Planeacion\SolicitudProyecto\EstadoSolicitud;
 
@@ -80,10 +81,10 @@ final readonly class RegistrosAuditados
 
         $filas = [];
         foreach ($fuentes as $fuente) {
-            $filas[] = ['Fuente', (string) $fuente->indicador, (string) $fuente->meta, (string) $fuente->vigencia, (string) $fuente->fuente, (string) $fuente->medio_pago, AuditDetail::amount((float) $fuente->valor)];
+            $filas[] = ['Fuente', (string) $fuente->indicador, (string) $fuente->meta, (string) $fuente->vigencia, (string) $fuente->fuente, (string) $fuente->medio_pago, ...array_map(static fn (float $valor): string => AuditDetail::amount($valor), array_values(RecursosBanco::partes(RecursosBanco::valores($fuente)))), AuditDetail::amount((float) $fuente->valor)];
         }
         foreach ($actividades as $actividad) {
-            $filas[] = ['Actividad', (string) $actividad->indicador, (string) $actividad->descripcion, '', '', '', ''];
+            $filas[] = ['Actividad', (string) $actividad->indicador, (string) $actividad->descripcion, '', '', '', '', '', '', '', '', ''];
         }
 
         return new RegistroAuditado(
@@ -103,7 +104,7 @@ final readonly class RegistrosAuditados
                 'Última actualización' => AuditSnapshot::text($proyecto?->fecha_actualizacion),
                 'Valor del proyecto' => AuditDetail::amount((float) $fuentes->sum('valor')),
             ],
-            ['Tipo', 'Indicador', 'Meta o actividad', 'Año', 'Fuente', 'Medio de pago', 'Valor'],
+            ['Tipo', 'Indicador', 'Meta o actividad', 'Año', 'Fuente', 'Medio de pago', 'Inicial', 'Adición', 'Reducción', 'Crédito', 'Contracrédito', 'Valor vigente'],
             $filas,
         );
     }

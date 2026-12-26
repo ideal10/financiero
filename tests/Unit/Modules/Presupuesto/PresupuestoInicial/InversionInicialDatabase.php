@@ -81,7 +81,7 @@ trait InversionInicialDatabase
             'CREATE TABLE ccpetproductos (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cod_producto VARCHAR(10), producto VARCHAR(300), codigo_indicador VARCHAR(20), indicador_producto VARCHAR(300))',
             'CREATE TABLE plan_banco_proyectos (id INT NOT NULL PRIMARY KEY, bpin VARCHAR(50), objeto VARCHAR(1000), programa VARCHAR(5), dependencia VARCHAR(5), seccion VARCHAR(5), estado VARCHAR(1), pdt_id INT)',
             "CREATE TABLE plan_inscripcion_proyectos (id INT NOT NULL PRIMARY KEY, banco_proyecto_id INT, estado VARCHAR(1) DEFAULT 'S')",
-            "CREATE TABLE plan_banco_proyectos_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, banco_proyecto_id INT, indicador VARCHAR(20), fuente VARCHAR(100), valor DOUBLE, meta VARCHAR(200), medio_pago VARCHAR(3) DEFAULT 'CSF', vigencia VARCHAR(4))",
+            "CREATE TABLE plan_banco_proyectos_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, banco_proyecto_id INT, indicador VARCHAR(20), fuente VARCHAR(100), inicial DOUBLE, valor DOUBLE, meta VARCHAR(200), medio_pago VARCHAR(3) DEFAULT 'CSF', vigencia VARCHAR(4))",
             'CREATE TABLE ccpet_fuentes_cuipo (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo_fuente VARCHAR(50), nombre VARCHAR(200))',
             'CREATE TABLE ppto_codigos_sectoriales (codigo VARCHAR(25), concepto VARCHAR(300), sector VARCHAR(20))',
             'CREATE TABLE cuipo_sec_prog_gastos (codigo VARCHAR(25), concepto VARCHAR(300))',
@@ -163,7 +163,7 @@ trait InversionInicialDatabase
             ['id' => 5, 'banco_proyecto_id' => 4, 'estado' => 'N'], ['id' => 6, 'banco_proyecto_id' => 2, 'estado' => 'S'],
         ]);
         $planeacion = fn (int $proyecto, string $indicador, string $fuente, float $valor, string $meta = '', string $vigencia = '2026'): array => [
-            'banco_proyecto_id' => $proyecto, 'indicador' => $indicador, 'fuente' => $fuente, 'valor' => $valor, 'meta' => $meta, 'vigencia' => $vigencia,
+            'banco_proyecto_id' => $proyecto, 'indicador' => $indicador, 'fuente' => $fuente, 'inicial' => $valor, 'valor' => $valor + 999, 'meta' => $meta, 'vigencia' => $vigencia,
         ];
         $this->db->table('plan_banco_proyectos_det')->insert([
             $planeacion(1, '190500100', '1.2.1', 100),

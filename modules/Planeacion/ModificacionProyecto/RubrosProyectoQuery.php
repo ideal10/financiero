@@ -86,14 +86,16 @@ final readonly class RubrosProyectoQuery
     /**
      * El saldo en Presupuesto, el mismo que revisa su modificación; lo que
      * tiene en el banco, si el rubro aún no está en el presupuesto.
+     *
+     * @param  float  $registrado  lo que esta modificación ya le quitó en el banco
      */
-    public function saldo(LineaModificacion $linea, string $vigencia): float
+    public function saldo(LineaModificacion $linea, string $vigencia, float $registrado = 0.0): float
     {
         if ($this->presupuestado($linea, $vigencia)) {
             return (new SaldoRubroModificacion($this->db))->saldo($linea, $vigencia);
         }
 
-        return round((float) $this->rubro($linea, $vigencia)->sum('d.valor'), 2);
+        return round((float) $this->rubro($linea, $vigencia)->sum('d.valor') + $registrado, 2);
     }
 
     public function estaEnElBanco(LineaModificacion $linea, string $vigencia): bool

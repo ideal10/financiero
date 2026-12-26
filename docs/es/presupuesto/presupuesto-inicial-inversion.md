@@ -57,6 +57,7 @@ Se conservan de la pantalla legacy (cada una con su prueba):
   sección y dependencia.
 - Las fuentes son las de `plan_banco_proyectos_det` del proyecto, la vigencia
   y el indicador (y la meta). Sin metas, la planeación se suma por fuente.
+  El valor de planeación es el **inicial** del banco, sin adiciones ni traslados.
 - El valor de presupuesto suma con y sin situación de fondos de los proyectos
   de presupuesto activos con ese BPIN en la vigencia, de cualquier
   dependencia, y solo sus filas activas (`estado` S). Sin metas, solo
