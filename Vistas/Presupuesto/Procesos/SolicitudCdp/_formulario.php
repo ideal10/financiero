@@ -112,6 +112,7 @@
         </div>
 
         <div v-show="intPaso === 2" class="pantalla-paneles paso-formulario">
+<?php require __DIR__.'/_menor_valor.php'; ?>
             <section class="panel-formulario">
                 <header class="panel-formulario__encabezado">
                     <h2>¿Cuánto necesita y de qué rubros? <span class="panel-formulario__contador">{{ arrLineas.length }}</span></h2>
@@ -143,6 +144,7 @@
         </div>
 
         <div v-if="isUltimoPaso" class="pantalla-paneles paso-formulario">
+<?php require __DIR__.'/_menor_valor.php'; ?>
             <p v-for="aviso in avisos" :key="aviso" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ aviso }}</p>
 <?php
 require __DIR__.'/_resumen.php';

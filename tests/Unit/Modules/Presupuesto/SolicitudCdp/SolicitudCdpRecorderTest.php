@@ -268,7 +268,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $guardada = $this->db->table('plan_solicitud_cdp')->where('id', $creada['id'])->first();
         $this->assertSame([7, 1, '0000-00-00'], [(int) $guardada->id_paa, (int) $guardada->certificado_paa_id, $guardada->fecha_acto]);
         $this->assertContains('Certificado del PAA (id)|1', $this->auditDetail()['cabecera']);
-        $this->assertSame('Al certificado del plan de adquisiciones 301 le quedan $200.00 por solicitar y se piden $250.00.', $this->refusalOf([$this->operatingLine(250)], 1));
+        $this->assertSame('Al certificado del plan de adquisiciones 301 le quedan $200.00 por solicitar y se piden $250.00. Modifique primero el plan anual de adquisiciones, o acepte continuar por menor valor.', $this->refusalOf([$this->operatingLine(250)], 1));
 
         // Al editarla, lo suyo no cuenta como pedido; al anularla, queda libre.
         $edicion = fn (NuevaSolicitudCdp $pedido): EdicionSolicitudCdp => new EdicionSolicitudCdp($creada['id'], '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $pedido);
@@ -280,6 +280,26 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->recorder()->update(new EdicionSolicitudCdp($otra['id'], '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $this->request([$this->operatingLine(500)])), $this->audit());
         $guardada = $this->db->table('plan_solicitud_cdp')->where('id', $otra['id'])->first();
         $this->assertSame([0, 0], [(int) $guardada->id_paa, (int) $guardada->certificado_paa_id]);
+    }
+
+    public function test_por_menor_valor_del_plan_solo_sigue_si_se_acepta_justo_lo_que_falta_y_queda_en_la_auditoria(): void
+    {
+        $this->certificadoPaa(1, 500);
+        $contrato = fn (float $valor, float $aceptado = 0): NuevaSolicitudCdp => $this->request([$this->operatingLine($valor)], procurementCertificate: 1, acceptedShortfall: $aceptado);
+        $edicion = fn (int $id, NuevaSolicitudCdp $pedido): EdicionSolicitudCdp => new EdicionSolicitudCdp($id, '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $pedido);
+        $aceptado = static fn (string $quedaban, string $piden, string $faltan): string => "PAA por menor valor|El usuario aceptó continuar: al certificado 301 le quedaban {$quedaban}, se piden {$piden} y faltan {$faltan}";
+
+        $primera = $this->recorder()->create($contrato(300), '2026', $this->audit());
+        $this->assertStringNotContainsString('PAA por menor valor', implode("\n", $this->auditDetail()['cabecera']));
+
+        $this->assertStringContainsString('le quedan $200.00 por solicitar', $this->refusalOf([$this->operatingLine(250)], 1, 40));
+        $this->recorder()->create($contrato(250, 50), '2026', $this->audit());
+        $this->assertContains($aceptado('200.00', '250.00', '50.00'), $this->auditDetail()['cabecera']);
+
+        // Ya no le queda nada: otra no lo puede escoger, pero la que lo tiene se puede editar.
+        $this->assertSame('El certificado del plan de adquisiciones 301 ya se solicitó completo. Escoja otro.', $this->refusalOf([$this->operatingLine(10)], 1, 10));
+        $this->recorder()->update($edicion($primera['id'], $contrato(260, 10)), $this->audit());
+        $this->assertContains($aceptado('250.00', '260.00', '10.00'), $this->auditDetail()['cabecera']);
     }
 
     public function test_rechaza_un_certificado_del_plan_que_no_respalda_el_contrato(): void
@@ -325,10 +345,10 @@ final class SolicitudCdpRecorderTest extends TestCase
      *
      * @param  list<LineaSolicitud>  $lines
      */
-    private function refusalOf(array $lines, int $procurementCertificate = 0): string
+    private function refusalOf(array $lines, int $procurementCertificate = 0, float $acceptedShortfall = 0): string
     {
         try {
-            $this->recorder()->create($this->request($lines, procurementCertificate: $procurementCertificate), '2026', $this->audit());
+            $this->recorder()->create($this->request($lines, procurementCertificate: $procurementCertificate, acceptedShortfall: $acceptedShortfall), '2026', $this->audit());
         } catch (InvalidSolicitudCdp $e) {
             return $e->getMessage();
         }
@@ -351,11 +371,11 @@ final class SolicitudCdpRecorderTest extends TestCase
      *
      * @param  list<LineaSolicitud>  $lines
      */
-    private function request(array $lines, ?VigenciasFuturasSolicitud $futureYears = null, string $date = '2026-12-18', string $purpose = 'Apertura', int $procurementCertificate = 0): NuevaSolicitudCdp
+    private function request(array $lines, ?VigenciasFuturasSolicitud $futureYears = null, string $date = '2026-12-18', string $purpose = 'Apertura', int $procurementCertificate = 0, float $acceptedShortfall = 0): NuevaSolicitudCdp
     {
         $isContract = $procurementCertificate !== 0;
 
-        return new NuevaSolicitudCdp($date, 4, $procurementCertificate, '3', '', '33', $isContract ? NuevaSolicitudCdp::CONTRACT : NuevaSolicitudCdp::ADMINISTRATIVE_ACT, $isContract ? 4 : 0, $isContract ? '' : '45', $isContract ? null : '2026-12-01', $purpose, $lines, $futureYears ?? new VigenciasFuturasSolicitud());
+        return new NuevaSolicitudCdp($date, 4, $procurementCertificate, '3', '', '33', $isContract ? NuevaSolicitudCdp::CONTRACT : NuevaSolicitudCdp::ADMINISTRATIVE_ACT, $isContract ? 4 : 0, $isContract ? '' : '45', $isContract ? null : '2026-12-01', $purpose, $lines, $futureYears ?? new VigenciasFuturasSolicitud(), $acceptedShortfall);
     }
 
     private function recorder(): SolicitudCdpRecorder

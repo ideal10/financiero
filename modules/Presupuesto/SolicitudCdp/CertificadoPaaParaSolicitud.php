@@ -39,6 +39,12 @@ final readonly class CertificadoPaaParaSolicitud
         return max(0.0, round($this->valor - $this->solicitado, 2));
     }
 
+    /** Lo que le falta para cubrir ese valor; 0 si alcanza. */
+    public function faltante(float $total): float
+    {
+        return max(0.0, round($total - $this->porSolicitar(), 2));
+    }
+
     /**
      * @return array<string, mixed>
      */

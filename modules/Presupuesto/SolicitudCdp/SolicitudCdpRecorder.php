@@ -98,10 +98,10 @@ final readonly class SolicitudCdpRecorder
             }
             $lines = $this->checkedLines($request->lines, $fiscalYear, null);
             $this->certificates()->revisar($lines, $request->requestDate, $fiscalYear);
-            $procurementId = $this->contractRequirements()->revisar($request, $fiscalYear);
+            $procurement = $this->contractRequirements()->revisar($request, $fiscalYear);
 
             $id = (int) $this->db->table('plan_solicitud_cdp')->insertGetId([
-                'vigencia' => $fiscalYear, 'consecutivo' => $number, ...self::headerRow($request, $procurementId),
+                'vigencia' => $fiscalYear, 'consecutivo' => $number, ...self::headerRow($request, $procurement->paaId ?? 0),
                 'estado' => self::PENDING, 'tipo_cdp' => 0,
                 'numero_vigencia_futura' => '', 'objeto_vigencia_futura' => '', 'total_vigencia_futura' => 0,
             ]);
@@ -113,7 +113,7 @@ final readonly class SolicitudCdpRecorder
                 AuditAction::Create,
                 'Crear',
                 $number,
-                new AuditDetail(['Solicitud' => "{$number} de {$fiscalYear}", ...$saved['fields']], array_values(self::AUDIT_LINES), $saved['lines'])
+                new AuditDetail(['Solicitud' => "{$number} de {$fiscalYear}", ...self::acceptedShortfall($request, $procurement), ...$saved['fields']], array_values(self::AUDIT_LINES), $saved['lines'])
             );
 
             return ['id' => $id, 'number' => $number];
@@ -145,6 +145,7 @@ final readonly class SolicitudCdpRecorder
             }
             $this->checkNeighbours((string) $request->vigencia, (int) $request->consecutivo, $edit->requestDate);
             $before = $this->snapshot((int) $request->id);
+            $accepted = [];
 
             if ($edit->request !== null) {
                 if ($this->lockReason($request) !== null) {
@@ -152,10 +153,11 @@ final readonly class SolicitudCdpRecorder
                 }
                 $lines = $this->checkedLines($edit->request->lines, (string) $request->vigencia, (int) $request->id, $this->storedTotals((int) $request->id));
                 $this->certificates()->revisar($lines, $edit->requestDate, (string) $request->vigencia, (int) $request->id);
-                $procurementId = $this->contractRequirements()->revisar($edit->request, (string) $request->vigencia, (int) $request->id);
+                $procurement = $this->contractRequirements()->revisar($edit->request, (string) $request->vigencia, (int) $request->id, (int) $request->certificado_paa_id);
+                $accepted = self::acceptedShortfall($edit->request, $procurement);
                 $this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $request->id)->delete();
                 $this->writeLines((int) $request->id, (int) $edit->request->budgetType, $lines);
-                $this->header()->where('id', $request->id)->update(self::headerRow($edit->request, $procurementId));
+                $this->header()->where('id', $request->id)->update(self::headerRow($edit->request, $procurement->paaId ?? 0));
             } else {
                 $this->certificates()->revisarFecha($this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $request->id)->pluck('certificado_id')->all(), $edit->requestDate);
                 $this->contractRequirements()->revisarFecha((int) $request->certificado_paa_id, $edit->requestDate);
@@ -172,7 +174,7 @@ final readonly class SolicitudCdpRecorder
                 AuditAction::Edit,
                 'Update',
                 (int) $request->consecutivo,
-                AuditDetail::changes(['Solicitud' => "{$request->consecutivo} de {$request->vigencia}"], $before['fields'], $after['fields'], array_values(self::AUDIT_LINES), $before['lines'], $after['lines'])
+                AuditDetail::changes(['Solicitud' => "{$request->consecutivo} de {$request->vigencia}", ...$accepted], $before['fields'], $after['fields'], array_values(self::AUDIT_LINES), $before['lines'], $after['lines'])
             );
         });
     }
@@ -449,6 +451,19 @@ final readonly class SolicitudCdpRecorder
             'sector' => $request->sector, 'tipo_contrato_o_acto' => $request->documentType, 'tipo_contrato' => $request->contractType,
             'numero_acto' => (int) $request->actNumber, 'fecha_acto' => $request->actDate ?? '0000-00-00', 'objeto' => $request->purpose,
         ];
+    }
+
+    /**
+     * What the audit says when the user went on with a procurement plan
+     * certificate that does not cover the request.
+     *
+     * @return array<string, string>
+     */
+    private static function acceptedShortfall(NuevaSolicitudCdp $request, ?CertificadoPaaParaSolicitud $certificate): array
+    {
+        $shortfall = $certificate?->faltante($request->total()) ?? 0.0;
+
+        return $shortfall > 0 ? ['PAA por menor valor' => "El usuario aceptó continuar: al certificado {$certificate->consecutivo} le quedaban ".AuditDetail::amount($certificate->porSolicitar()).', se piden '.AuditDetail::amount($request->total()).' y faltan '.AuditDetail::amount($shortfall)] : [];
     }
 
     private function certificates(): RevisionCertificados
