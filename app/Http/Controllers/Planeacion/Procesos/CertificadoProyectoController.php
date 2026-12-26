@@ -34,7 +34,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
     public function __construct()
     {
         parent::__construct();
-        $this->middleware('menu:planeacion/procesos/certificado-proyecto/buscar');
+        $this->middleware('menu:planeacion/procesos/certificado-proyecto/crear');
     }
 
     public function buscar(): void
@@ -92,7 +92,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
         $this->responder(['status' => true, 'data' => $certificado, 'consecutivos' => $this->repository()->consecutivos($vigencia)]);
     }
 
-    /** POST texto y pagina: las solicitudes pendientes y sin vencer. */
+    /** POST texto y pagina: las solicitudes pendientes y sin vencer, y si a cada una le alcanza el presupuesto. */
     public function getSolicitudes(): void
     {
         $this->exigir('r');
@@ -118,7 +118,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
         $consecutivo = (int) ($datos['consecutivo'] ?? 0);
         $this->exigir($consecutivo > 0 ? 'u' : 'w');
         $this->escribir(function () use ($datos, $consecutivo): array {
-            $auditoria = $this->auditoria(self::RUTA.'/buscar');
+            $auditoria = $this->auditoria($this->opcion());
             if ($consecutivo > 0) {
                 $vigencia = $this->vigencia((string) ($datos['vigencia'] ?? ''));
                 $this->recorder()->actualizar($consecutivo, $vigencia, trim((string) ($datos['fecha'] ?? '')), trim((string) ($datos['objeto'] ?? '')), $auditoria, $this->funcion());
@@ -138,7 +138,7 @@ class CertificadoProyectoController extends DocumentoPlaneacionController
         $this->exigir('d');
         $consecutivo = (int) $this->texto('consecutivo');
         $this->escribir(function () use ($consecutivo): array {
-            $this->recorder()->anular($consecutivo, $this->vigencia($this->texto('vigencia')), $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+            $this->recorder()->anular($consecutivo, $this->vigencia($this->texto('vigencia')), $this->auditoria($this->opcion()), $this->funcion());
 
             return ['msg' => "El certificado {$consecutivo} se anuló y su solicitud quedó pendiente."];
         });

@@ -5881,7 +5881,8 @@ tr.fila-error > td{
 }
 
 /*
- * Tareas (Herramientas MIPG): la bandeja. A diferencia de las demás pantallas,
+ * Tareas (Herramientas MIPG): la bandeja. Su lista y su detalle los usa también
+ * Planeación > Certificado de proyecto > Crear. A diferencia de las demás pantallas,
  * dos zonas se desplazan por separado: la lista a la izquierda y la tarea
  * abierta a la derecha. En pantallas angostas se ve una o la otra.
  */

@@ -22,6 +22,12 @@ final class CertificadoProyectoRecorderTest extends TestCase
         return new CertificadoProyectoRepository($this->db);
     }
 
+    /** @return list<array<string, mixed>> */
+    private function pendientes(string $texto = ''): array
+    {
+        return $this->repository()->solicitudesPendientes($texto, 1, 25, '2026-12-23')['rows'];
+    }
+
     /** Se rechaza por ese campo y no deja certificado. */
     private function noCertifica(callable $accion, string $campo, string $mensaje = ''): void
     {
@@ -117,6 +123,29 @@ final class CertificadoProyectoRecorderTest extends TestCase
         $id = $this->solicitudes()->crear(self::nueva(cambios: ['renglones' => [['meta' => '24.1'] + $recurso, ['meta' => '24.2'] + $recurso]]), self::auditoria(), 'p');
 
         $this->noCertifica(fn () => $this->certificar($id), 'cupo', 'se piden $1,200.00 y quedan $1,000.00');
+        // La pantalla avisa lo mismo antes de expedir, aunque cada meta por separado sí quepa.
+        foreach ($this->repository()->porCertificar($id)['detalle'][0]['indicadores_seleccionados'][0]['metas_seleccionadas'] as $meta) {
+            $fuente = $meta['fuentes_seleccionadas'][0];
+            $this->assertSame([1000.0, -200.0, false], [$fuente['disponible'], $fuente['quedaria'], $fuente['alcanza']]);
+        }
+        $this->assertSame([false], array_column($this->pendientes(), 'covered'));
+    }
+
+    public function test_las_pendientes_van_por_vencimiento_y_dicen_si_les_alcanza(): void
+    {
+        $this->proyecto();
+        $this->certificar($this->solicitar(['1.1' => 700]));
+        $sobrepasada = $this->solicitar(['1.1' => 400]);
+        $cabe = $this->solicitar(['1.1' => 300]);
+        $sinRecursos = $this->solicitar(['1.2' => 100]);
+        $this->db->table('plan_solicitud_proyectos_det')->where('solicitud_id', $sinRecursos)->delete();
+        $vencida = $this->solicitar(['1.2' => 100]);
+        foreach ([$cabe => '2026-12-28', $vencida => '2026-12-22'] as $id => $vencimiento) {
+            $this->db->table('plan_solicitud_proyectos_cab')->where('id', $id)->update(['fecha_vencimiento' => $vencimiento]);
+        }
+
+        $this->assertSame([$cabe => true, $sobrepasada => false, $sinRecursos => false], array_column($this->pendientes(), 'covered', 'number'));
+        $this->assertSame([], $this->pendientes('no existe'));
     }
 
     public function test_el_cupo_resta_el_mayor_entre_lo_certificado_y_los_cdp(): void
@@ -220,7 +249,7 @@ final class CertificadoProyectoRecorderTest extends TestCase
         $this->assertSame([1], $numeros(['numero' => '1', 'estado' => 'CE']));
         $this->assertSame([2], $numeros(['valor' => '200', 'texto' => self::BPIN]));
         $this->assertSame(['count' => 1, 'amount' => 200.0], $this->repository()->statusTotals(CertificadoProyectoSearch::fromInput([]))['CE']);
-        $this->assertSame([1], array_column($this->repository()->solicitudesPendientes('', 1, 25, '2026-12-23')['rows'], 'number'));
+        $this->assertSame([1], array_column($this->pendientes(), 'number'));
     }
 
     public function test_el_objeto_cabe_en_la_tabla(): void

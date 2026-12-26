@@ -32,7 +32,7 @@ abstract class DocumentoPlaneacionController extends Controller
     protected const string RUTA = '';
 
     /** Lo que sigue a la ruta en su opción del menú, que lleva los permisos. */
-    protected const string OPCION = 'buscar';
+    protected const string OPCION = 'crear';
 
     protected const string TITULO = '';
 
@@ -55,8 +55,12 @@ abstract class DocumentoPlaneacionController extends Controller
         }
     }
 
+    /** La abre el menú: quien solo puede consultar pasa a Buscar. */
     public function crear(): void
     {
+        if (! $this->puede('w') && $this->puede('r')) {
+            $this->redirigir($this->base().'/buscar');
+        }
         $this->exigirPagina('w');
         $this->pagina('Crear', 1, 'crear', static::SCRIPT, [
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
@@ -119,9 +123,12 @@ abstract class DocumentoPlaneacionController extends Controller
         return URL.'/'.static::RUTA;
     }
 
+    /** Con el menú sin sincronizar, los permisos siguen en su ruta anterior: Buscar. */
     protected function opcion(): string
     {
-        return static::RUTA.'/'.static::OPCION;
+        $opcion = static::RUTA.'/'.static::OPCION;
+
+        return isset($_SESSION['opciones_permisos'][$opcion]) ? $opcion : static::RUTA.'/buscar';
     }
 
     /** La función de la auditoría: el nombre de la opción, tal como está en el menú. */

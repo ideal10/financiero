@@ -3199,7 +3199,7 @@
 								"comando"=>"PSBC",
 								"orden"=>2,
 								"estado"=>1,
-								"ruta"=>"planeacion/procesos/certificado-proyecto/buscar",
+								"ruta"=>"planeacion/procesos/certificado-proyecto/crear",
 							],
 						]
 					],
