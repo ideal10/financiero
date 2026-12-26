@@ -342,10 +342,15 @@ function decena($numdero){
 		$texto = convertirEntero($entero);
 		
 		if ($decimal != '00') {
-			$texto .= ' con ' . convertirEntero($decimal) . ' centavos';
+			$texto .= ' con ' . acortarUno(convertirEntero($decimal)) . ($decimal == '01' ? ' centavo' : ' centavos');
 		}
 		
 		return trim($texto);
+	}
+
+	// "Uno" se acorta delante de lo que cuenta: un millón, veintiún mil, treinta y un pesos.
+	function acortarUno($texto) {
+		return preg_replace(['/veintiuno$/', '/uno$/'], ['veintiún', 'un'], $texto);
 	}
 
 	function convertirEntero($numero) {
@@ -367,7 +372,7 @@ function decena($numdero){
 			$resto = substr($numero, -9);
 			
 			if ($parteMilesMillones != '0') {
-				$texto .= convertirGrupo($parteMilesMillones) . ' mil';
+				$texto .= $parteMilesMillones == '1' ? 'mil' : acortarUno(convertirGrupo($parteMilesMillones)) . ' mil';
 			}
 			
 			$numero = $resto;
@@ -379,9 +384,11 @@ function decena($numdero){
 			$resto = substr($numero, -6);
 			
 			if ($parteMillones != '0') {
+				// "un millón", pero "mil un millones".
+				$esUnMillon = $texto == '' && $parteMillones == '1';
 				if ($texto != '') $texto .= ' ';
-				$texto .= convertirGrupo($parteMillones);
-				if ($parteMillones == '1') {
+				$texto .= acortarUno(convertirGrupo($parteMillones));
+				if ($esUnMillon) {
 					$texto .= ' millón';
 				} else {
 					$texto .= ' millones';
@@ -404,7 +411,7 @@ function decena($numdero){
 				if ($parteMiles == '1') {
 					$texto .= 'mil';
 				} else {
-					$texto .= convertirGrupo($parteMiles) . ' mil';
+					$texto .= acortarUno(convertirGrupo($parteMiles)) . ' mil';
 				}
 			}
 			
