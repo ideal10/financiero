@@ -72,6 +72,12 @@ final readonly class MetaSeguida
         return trim("{$this->clasificacion->programa} - {$this->clasificacion->nombrePrograma}", ' -');
     }
 
+    /** Donde busca el texto de los filtros, sin los proyectos. */
+    public function texto(): string
+    {
+        return "{$this->meta->codigo} {$this->meta->nombre} {$this->meta->indicador} {$this->clasificacion->nombreIndicador} {$this->clasificacion->nombreProducto}";
+    }
+
     /** La unidad que escribió el plan; si no, la del catálogo. */
     public function unidad(): string
     {

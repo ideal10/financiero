@@ -108,6 +108,9 @@ Route::post('planeacion/reportes/seguimiento-pdt/datos', [SeguimientoPdtControll
 Route::get('planeacion/reportes/seguimiento-pdt/pdf', [SeguimientoPdtController::class, 'pdf']);
 Route::get('planeacion/reportes/seguimiento-pdt/excel', [SeguimientoPdtController::class, 'excel']);
 Route::any('planeacion/reportes/seguimiento-pdt-fuentes/buscar', [SeguimientoPdtFuentesController::class, 'buscar']);
+Route::post('planeacion/reportes/seguimiento-pdt-fuentes/datos', [SeguimientoPdtFuentesController::class, 'getDatos']);
+Route::get('planeacion/reportes/seguimiento-pdt-fuentes/pdf', [SeguimientoPdtFuentesController::class, 'pdf']);
+Route::get('planeacion/reportes/seguimiento-pdt-fuentes/excel', [SeguimientoPdtFuentesController::class, 'excel']);
 
 //Informe SGP
 Route::any('planeacion/reportes/informe-sgp/buscar', [InformeSgpController::class, 'buscar']);

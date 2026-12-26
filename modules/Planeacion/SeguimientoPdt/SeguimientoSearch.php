@@ -77,14 +77,17 @@ final readonly class SeguimientoSearch
     /** Si cumple todos los filtros menos el estado. */
     public function incluye(MetaSeguida $meta): bool
     {
-        return ($this->linea === '' || isset($meta->meta->lineas[$this->linea]))
-            && ($this->sector === '' || $meta->clasificacion->sector === $this->sector)
-            && ($this->programa === '' || $meta->clasificacion->programa === $this->programa)
+        return $this->incluyeMeta($meta)
             && ($this->responsable === '' || in_array($this->responsable, array_column($meta->proyectos, 'responsable'), true))
             && ($this->recursos === '' || $meta->tieneRecursos() === ($this->recursos === self::CON_RECURSOS))
-            && TextMatch::allWords($this->texto, implode(' ', [
-                $meta->meta->codigo, $meta->meta->nombre, $meta->meta->indicador, $meta->clasificacion->nombreIndicador, $meta->clasificacion->nombreProducto,
-                ...array_map(static fn (ProyectoDeMeta $proyecto): string => "{$proyecto->bpin} {$proyecto->nombre}", $meta->proyectos),
-            ]));
+            && TextMatch::allWords($this->texto, implode(' ', [$meta->texto(), ...array_map(static fn (ProyectoDeMeta $proyecto): string => "{$proyecto->bpin} {$proyecto->nombre}", $meta->proyectos)]));
+    }
+
+    /** La línea, el sector y el programa: lo que no depende de los proyectos. */
+    public function incluyeMeta(MetaSeguida $meta): bool
+    {
+        return ($this->linea === '' || isset($meta->meta->lineas[$this->linea]))
+            && ($this->sector === '' || $meta->clasificacion->sector === $this->sector)
+            && ($this->programa === '' || $meta->clasificacion->programa === $this->programa);
     }
 }

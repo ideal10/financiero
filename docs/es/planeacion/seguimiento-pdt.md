@@ -9,7 +9,7 @@ cantidades y en recursos, en una vigencia o en todo el cuatrienio. Solo consulta
 | Datos | `POST /planeacion/reportes/seguimiento-pdt/datos` | `r` |
 | PDF y Excel | `…/pdf` y `…/excel`, con los filtros en la URL; `grupo` para el resumen | `r` |
 
-Seguimiento PDT por fuentes es otra pantalla y no cambió.
+Para ver de qué fuentes salen los recursos: [Seguimiento PDT por fuentes](seguimiento-pdt-fuentes.md).
 
 ## Modos
 
@@ -71,8 +71,9 @@ plan. En el cuatrienio ese valor incluye los años sin recursos registrados en e
 - `app/Http/Controllers/Planeacion/Reportes/SeguimientoPdtController.php`,
   `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-buscar.php` y
   `assets/js/Planeacion/Reportes/seguimiento_pdt.js`.
-- `Modelos/Planeacion/Reportes/SeguimientoPdtModel.php` queda solo con lo que usa el reporte por
-  fuentes.
+- Lo que comparte con el reporte por fuentes: `SeguimientoPdtQuery`, las vistas `_*.php` de su carpeta
+  y `assets/js/Planeacion/Reportes/seguimiento_pdt_comun.js`.
+- `ReporteController`: la sesión, el permiso y las respuestas de los reportes de Planeación.
 
 ## Cómo se verificó
 

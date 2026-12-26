@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\InformeSgp;
 
+use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use App\Search\FilterLabel;
 
 /**
@@ -43,7 +44,7 @@ final readonly class InformeSgp
      */
     public function estados(): array
     {
-        $estados = array_fill_keys(array_keys(EstadoSgp::nombres()), 0);
+        $estados = array_fill_keys(array_keys(EstadoEjecucion::nombres()), 0);
         foreach (array_filter($this->todas, $this->search->incluye(...)) as $linea) {
             $estados[$linea->estado()->value]++;
         }
@@ -169,7 +170,7 @@ final readonly class InformeSgp
             'Línea' => $linea,
             'Sector' => $this->search->sector,
             'Responsable' => $this->search->responsable,
-            'Estado' => EstadoSgp::nombres()[$this->search->estado] ?? '',
+            'Estado' => EstadoEjecucion::nombres()[$this->search->estado] ?? '',
         ]));
     }
 
