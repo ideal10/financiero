@@ -43,11 +43,12 @@ require __DIR__.'/Basico/_modales.php';
                 <h2>Datos del CDP</h2>
             </header>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
+                <elegir-fecha v-if="blnEditable" v-model="objCdp.date" campo="cdp-fecha" :minima="strFechaMinima" :maxima="strFechaMaxima"></elegir-fecha>
+                <div v-else class="form-control">
                     <label class="form-label" for="cdp-fecha">Fecha<span class="text-danger">*</span></label>
-                    <input id="cdp-fecha" type="date" v-model="objCdp.date" :disabled="!blnEditable">
+                    <input id="cdp-fecha" type="date" v-model="objCdp.date" disabled>
                 </div>
-                <div class="form-control campo-doble">
+                <div class="form-control" :class="blnEditable ? 'campo-ancho' : 'campo-doble'">
                     <label class="form-label" for="cdp-solicita">Solicita<span class="text-danger">*</span></label>
                     <input id="cdp-solicita" type="text" v-model="objCdp.requestedBy" :disabled="!blnEditable">
                 </div>

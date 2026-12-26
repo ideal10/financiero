@@ -15,20 +15,19 @@
     <!-- Crear (201) -->
     <div v-show="strTipoMovimiento == '201'">
         <h2 class="titulos m-0 mt-2">Certificado de disponibilidad presupuestal</h2>
+        <div class="panel-formulario__rejilla mt-2 mb-2">
+            <elegir-fecha v-model="strFecha" campo="cdp-fecha" etiqueta="Fecha del CDP" :minima-vigencia="strFechaMinima" @change="cambiarFecha()"></elegir-fecha>
+        </div>
         <div class="d-flex flex-wrap">
             <div class="form-control w-10">
                 <label class="form-label">Consecutivo:</label>
                 <input type="text" class="text-center" :value="intConsecutivo" disabled>
             </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFecha" @change="cambiarFecha()">
-            </div>
             <div class="form-control w-10">
                 <label class="form-label">Vigencia:</label>
                 <input type="text" class="text-center" :value="vigencia" disabled>
             </div>
-            <div class="form-control w-65">
+            <div class="form-control w-75">
                 <label class="form-label">Solicita:</label>
                 <input type="text" v-model="strSolicita">
             </div>
@@ -96,11 +95,10 @@
     <!-- Reversar (401 total, 402 parcial) -->
     <div v-show="strTipoMovimiento != '201'">
         <h2 class="titulos m-0 mt-2">Reversión</h2>
+        <div class="panel-formulario__rejilla mt-2 mb-2">
+            <elegir-fecha v-model="strFechaReversion" campo="reversion-fecha" etiqueta="Fecha de la reversión" @change="limpiarReversion()"></elegir-fecha>
+        </div>
         <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFechaReversion" @change="limpiarReversion()">
-            </div>
             <div class="form-control w-10">
                 <label class="form-label">Vigencia:</label>
                 <input type="text" class="text-center" :value="vigenciaReversion" disabled>

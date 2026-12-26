@@ -127,6 +127,26 @@ final readonly class ArbolDependencia
      * reconoce como inversión) lleva su código completo y el nombre del
      * proyecto con la fuente.
      */
+    public function describir(RubroDependencia $rubro): FilaDependencia
+    {
+        return $rubro->clase === RubroDependencia::FUNCIONAMIENTO
+            ? $this->rubro($rubro, ValoresDependencia::vacios(), self::profundidadCuenta($rubro->cuenta), FilaDependencia::CUENTA)
+            : $this->rubro($rubro, ValoresDependencia::vacios(), count($this->niveles->niveles($rubro->programatico)), FilaDependencia::PROYECTO);
+    }
+
+    /**
+     * Las cuentas mayores o los niveles del programático que un rubro tiene
+     * encima, del más general al más específico: el código y el nombre.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    public function mayores(RubroDependencia $rubro): array
+    {
+        return $rubro->clase === RubroDependencia::FUNCIONAMIENTO
+            ? array_map(fn (string $mayor): array => [$mayor, $this->catalogo->nombreCuenta($mayor)], $this->catalogo->mayoresDe($rubro->cuenta))
+            : $this->niveles->niveles($rubro->programatico);
+    }
+
     private function rubro(RubroDependencia $rubro, ValoresDependencia $valores, int $profundidad, string $nivel): FilaDependencia
     {
         $nombreFuente = $this->catalogo->nombreFuente($rubro->fuente);

@@ -31,6 +31,7 @@ const filtrosVacios = () => ({
     seccion: "",
     medio_pago: "",
     vigencia_gasto: "",
+    clasificador: "",
     solo_bienes_servicios: false,
     fuentes: [],
 });
@@ -69,6 +70,7 @@ const app = {
             objErrores: {},
             arrUnidades: [],
             arrVigenciasGasto: [],
+            arrClasificadores: [],
             arrFuentes: [],
             strVigencia: "",
             strBuscarFuente: "",
@@ -128,6 +130,7 @@ const app = {
         }
         this.arrUnidades = respuesta.unidades;
         this.arrVigenciasGasto = respuesta.vigencias_gasto;
+        this.arrClasificadores = respuesta.clasificadores;
         this.arrFuentes = respuesta.fuentes;
         this.strVigencia = respuesta.vigencia;
         this.objPorDefecto = { ...filtrosVacios(), unidad: respuesta.unidad, fecha_inicial: respuesta.fecha_inicial, fecha_final: respuesta.fecha_final };
@@ -237,6 +240,7 @@ const app = {
                 unidad: this.arrUnidades.find((unidad) => unidad.codigo == this.objGenerado.unidad)?.nombre,
                 seccion: this.arrSecciones.find((seccion) => seccion.codigo == this.objGenerado.seccion)?.nombre,
                 vigencia_gasto: this.arrVigenciasGasto.find((vigencia) => vigencia.codigo == this.objGenerado.vigencia_gasto)?.nombre,
+                clasificador: this.arrClasificadores.find((clasificador) => clasificador.codigo == this.objGenerado.clasificador)?.nombre,
             };
             Object.entries(nombres).forEach(([clave, nombre]) => {
                 if (nombre) {

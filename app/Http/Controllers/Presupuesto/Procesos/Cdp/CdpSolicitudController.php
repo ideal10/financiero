@@ -9,6 +9,7 @@ use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\CdpBasicoRecorder;
 use Modules\Presupuesto\Cdp\CdpDesdeSolicitud;
 use Modules\Presupuesto\Cdp\CdpDesdeSolicitudRecorder;
+use Modules\Presupuesto\Cdp\FechaMinimaCdp;
 use Modules\Presupuesto\Cdp\InvalidCdpBasico;
 use Modules\Presupuesto\Cdp\InvalidCdpDesdeSolicitud;
 use Modules\Presupuesto\Cdp\LineaSolicitudCdp;
@@ -81,13 +82,20 @@ class CdpSolicitudController extends Controller
     }
 
     /**
-     * The movements the screen offers.
+     * POST fiscal_year: the movements the screen offers and the first date the
+     * year's CDPs allow.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'tipos_movimiento' => self::MOVEMENTS]);
+        $input = $this->validate($_POST, ['fiscal_year' => 'required|digits:4']);
+
+        $this->respond([
+            'status' => true,
+            'tipos_movimiento' => self::MOVEMENTS,
+            'fecha_minima' => (new FechaMinimaCdp($this->connection()))->forRequest($input['fiscal_year']),
+        ]);
     }
 
     /**

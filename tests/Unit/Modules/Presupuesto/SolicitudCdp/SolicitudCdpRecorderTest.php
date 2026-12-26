@@ -185,6 +185,8 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->seedRequest(['id' => 2, 'consecutivo' => 11, 'fecha_solicitud' => '2026-12-10', 'estado' => 'N']);
         $this->seedRequest(['id' => 3, 'consecutivo' => 12, 'fecha_solicitud' => '2026-12-12']);
 
+        $this->assertSame(['fecha_minima' => null, 'fecha_maxima' => '2026-12-12'], $this->recorder()->dateRange('2026', 10));
+        $this->assertSame(['fecha_minima' => '2026-12-05', 'fecha_maxima' => null], $this->recorder()->dateRange('2026', 12));
         $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-12-11', 'Apertura', new VigenciasFuturasSolicitud()), $this->audit());
         $this->expectExceptionMessage('La fecha de solicitud no puede ser posterior a la de la solicitud Nº 12 (2026-12-12)');
         $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-12-13', 'Apertura', new VigenciasFuturasSolicitud()), $this->audit());

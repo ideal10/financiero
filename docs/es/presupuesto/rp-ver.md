@@ -56,7 +56,9 @@ básico después de guardar.
 - en un 201, la fecha no puede ser anterior a la del RP 201 anterior ni
   posterior a la del siguiente. Los RP anulados (`N`) y reversados (`R`) no
   cuentan;
-- en una reversión (401/402), la fecha no puede ser anterior a la del RP;
+- en una reversión (401/402), la fecha no puede ser anterior a la del RP. Al lado de la fecha se lee ese rango («Se admite fecha desde el… hasta el…») y, si
+  la escogida no cabe, se avisa antes de guardar. Sale de `EdicionRpRecorder::dateRange()`,
+  con la misma regla del guardado;
 - el tercero tiene que existir. Si se cambia el tercero o la cuenta bancaria,
   la cuenta tiene que ser del tercero;
 - se actualiza solo la fila del movimiento que se ve, en `ccpetrp`. El contrato

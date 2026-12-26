@@ -7,6 +7,7 @@
  * printed by cdpPdf.php or ccp-cdpPdf.php, which get the fields the legacy
  * form posted: the saved CDP, not what is on screen.
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import { INVERSION, rubroMixin } from "./cdp_rubro.js";
 
@@ -41,6 +42,9 @@ const app = {
             objCdp: cdpVacio(),
             objGuardado: guardadoVacio(),
             blnPuedeGuardar: false,
+            /** El rango que admite la fecha al editar; vacías si no hay límite. */
+            strFechaMinima: "",
+            strFechaMaxima: "",
             objAnulacion: null,
             strLetras: "",
             strPdf: "",
@@ -177,6 +181,8 @@ const app = {
             this.arrVigenciasFuturas = futuras?.lines ?? [];
             this.objGuardado = JSON.parse(JSON.stringify(this.enPantalla));
             this.blnPuedeGuardar = Boolean(objData.puede_guardar);
+            this.strFechaMinima = objData.fecha_minima ?? "";
+            this.strFechaMaxima = objData.fecha_maxima ?? "";
             this.objAnulacion = objData.anulacion ?? null;
             this.objRubros = objData.rubros ?? null;
             this.objSolicitud = objData.solicitud ?? null;
@@ -596,4 +602,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("elegir-fecha", ElegirFecha);
 App.mount("#myapp");

@@ -278,6 +278,7 @@ class SolicitudCdpController extends Controller
             'status' => true,
             'solicitud' => $request,
             'puede_guardar' => $canEdit,
+            ...$this->recorder()->dateRange($input['fiscal_year'], (int) $input['number']),
             'puede_editar_rubros' => $canEdit && $refusal === null,
             'motivo_rubros' => $refusal ?? '',
             'anulacion' => checkPermiso('d', self::OPTION) ? ['posible' => $refusal === null, 'motivo' => $refusal ?? ''] : null,

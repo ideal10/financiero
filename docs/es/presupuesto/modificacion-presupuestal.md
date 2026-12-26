@@ -54,6 +54,8 @@ pantallas angostas se apilan.
   El buscador de rubros tiene los mismos filtros que el de la solicitud de
   CDP: busca mientras se escribe y filtra por dependencia, vigencia del
   gasto y medio de pago y, en inversión, por sector, programa y producto.
+  En ingresos, el texto también encuentra el rubro completo o una parte, como
+  se muestra en la ejecución (`1.2.03.02-1.3.1.1.03-16-1-CSF`).
   Un clic en la fila escoge el rubro; el elegido queda resaltado en el
   buscador y en el paso 3. Los rubros que ya están en el detalle se ven
   atenuados y marcados "Ya agregado".

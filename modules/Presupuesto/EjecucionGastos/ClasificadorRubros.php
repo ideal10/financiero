@@ -13,8 +13,8 @@ namespace Modules\Presupuesto\EjecucionGastos;
  *   en funcionamiento (la cuenta puede tener auxiliar, `2.1.1.01-01-…`) y
  *   `programatico-bpin-[meta-]fuente-dependencia-vigencia-medio` en inversión;
  * - el viejo que comparaba la legacy: `cuenta-fuente` y `programatico-bpin-fuente`.
- * Un rubro solo compara las partes que tiene (la meta no se compara: la
- * ejecución no la lleva). La legacy comparaba siempre como el formato viejo,
+ * Un rubro solo compara las partes que tiene (la meta, que puede llevar
+ * guiones, no se compara: la ejecución no la lleva). La legacy comparaba siempre como el formato viejo,
  * así que con el nuevo dejaba por fuera toda la inversión.
  */
 final readonly class ClasificadorRubros
@@ -88,7 +88,7 @@ final readonly class ClasificadorRubros
                 ? ['clase' => Movimiento::FUNCIONAMIENTO, 'cuenta' => implode('-', array_slice($partes, 0, -1)), 'fuente' => $partes[count($partes) - 1]]
                 : ['clase' => Movimiento::FUNCIONAMIENTO, 'cuenta' => $partes[0]];
         }
-        if (count($partes) === 6 || count($partes) === 7) {
+        if (count($partes) >= 6) {
             $fin = array_slice($partes, -4);
 
             return [

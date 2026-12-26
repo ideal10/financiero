@@ -10,6 +10,7 @@ use Modules\Presupuesto\Cdp\CdpBasico;
 use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\CdpBasicoRecorder;
 use Modules\Presupuesto\Cdp\CdpReversibleQuery;
+use Modules\Presupuesto\Cdp\FechaMinimaCdp;
 use Modules\Presupuesto\Cdp\InvalidCdpBasico;
 use Modules\Presupuesto\Cdp\ReversionCdp;
 use Modules\Presupuesto\Cdp\SaldoCdpQuery;
@@ -88,18 +89,23 @@ class CdpBasicoController extends Controller
             'secciones' => $catalog->budgetSections(),
             'vigencias_gasto' => $catalog->expenseValidities(),
             'consecutivo' => $catalog->nextNumber($input['fiscal_year']),
+            'fecha_minima' => (new FechaMinimaCdp($this->connection()))->restricted($input['fiscal_year']),
         ]);
     }
 
     /**
-     * POST fiscal_year: the number shown when the date changes year.
+     * POST fiscal_year: the number and the first date shown when the date changes year.
      */
     public function getConsecutivo(): void
     {
         $this->requirePermission('r', json: true);
         $input = $this->validate($_POST, ['fiscal_year' => self::FISCAL_YEAR]);
 
-        $this->respond(['status' => true, 'consecutivo' => $this->catalog()->nextNumber($input['fiscal_year'])]);
+        $this->respond([
+            'status' => true,
+            'consecutivo' => $this->catalog()->nextNumber($input['fiscal_year']),
+            'fecha_minima' => (new FechaMinimaCdp($this->connection()))->restricted($input['fiscal_year']),
+        ]);
     }
 
     /**

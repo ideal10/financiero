@@ -135,7 +135,7 @@ headerAdmin($data);
                     <div class="formulario-fila">
                         <div class="form-control campo-xl">
                             <label class="form-label">Buscar:</label>
-                            <input ref="buscarRubro" type="search" :placeholder="strClase == 'inversion' ? 'Inicio del BPIN, del proyecto o de la fuente' : (strClase == 'ingreso' ? 'Código, nombre de la cuenta o fuente' : 'Inicio del código, del nombre o de la fuente')" v-model="strBuscarModal" @input="buscarConPausa()" @keyup.enter="buscarRubros(1)" @search="buscarRubros(1)">
+                            <input ref="buscarRubro" type="search" :placeholder="strClase == 'inversion' ? 'Inicio del BPIN, del proyecto o de la fuente' : (strClase == 'ingreso' ? 'Rubro completo o una parte, nombre o fuente' : 'Inicio del código, del nombre o de la fuente')" v-model="strBuscarModal" @input="buscarConPausa()" @keyup.enter="buscarRubros(1)" @search="buscarRubros(1)">
                         </div>
                         <div class="form-control campo-lg">
                             <label class="form-label">Dependencia:</label>

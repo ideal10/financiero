@@ -34,7 +34,7 @@ use Throwable;
 abstract class SeleccionCuentasController extends Controller
 {
     /** La opción del menú (Clasificadores presupuestales), que lleva los permisos. */
-    private const string OPTION = 'ccp-visualizarclasificadorpresupuestal';
+    private const string OPTION = 'presupuesto/herramientas/clasificadores/menu';
 
     public function __construct()
     {
@@ -42,7 +42,7 @@ abstract class SeleccionCuentasController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:ccp-visualizarclasificadorpresupuestal');
+        $this->middleware('menu:presupuesto/herramientas/clasificadores/menu');
         if (! isset($_SESSION['login'])) {
             header('location: '.URL);
             die();
@@ -63,7 +63,7 @@ abstract class SeleccionCuentasController extends Controller
             'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.$this->baseUrl().'buscar'],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/ccp-visualizarclasificadorpresupuestal.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/presupuesto/herramientas/clasificadores/menu'],
         ];
         $data['titulo_pagina'] = 'Catálogo de cuentas de '.$catalogo->nombre().' para uso de la entidad';
         $data['nombre_tipo_pagina'] = 'Buscar';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\EjecucionGastosCpc;
 
+use Modules\Presupuesto\EjecucionGastos\Movimiento;
 use Modules\Presupuesto\EjecucionGastos\ValoresEjecucion;
 
 /**
@@ -29,6 +30,12 @@ final readonly class MovimientoGastoCpc
     public function valores(): ValoresEjecucion
     {
         return (new ValoresEjecucion())->con($this->columna, $this->valor);
+    }
+
+    /** El movimiento de la ejecución general, con que comparan los clasificadores de gastos. */
+    public function sinCpc(): Movimiento
+    {
+        return Movimiento::funcionamiento($this->columna, $this->valor, $this->cuenta, $this->fuente, $this->seccion, $this->vigenciaGasto, $this->medioPago, $this->unidad);
     }
 
     /**

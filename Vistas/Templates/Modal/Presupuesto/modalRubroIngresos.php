@@ -9,7 +9,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por nombre o codigo" v-model="strBuscar" @keyup="getSearch(1,'rubro_ingreso')">
+                        <input type="search" placeholder="Rubro completo o una parte, nombre o fuente" v-model="strBuscar" @keyup="getSearch(1,'rubro_ingreso')">
                     </div>
                     <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>

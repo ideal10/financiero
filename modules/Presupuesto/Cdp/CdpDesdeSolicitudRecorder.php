@@ -102,12 +102,8 @@ final readonly class CdpDesdeSolicitudRecorder
      */
     private function assertDateAllowed(string $date, string $fiscalYear): void
     {
-        $latest = $this->db->table('ccpetcdp')
-            ->where('vigencia', $fiscalYear)
-            ->where('tipo_mov', '201')
-            ->where('estado', '!=', 'N')
-            ->max('fecha');
-        if ($latest !== null && $date < (string) $latest) {
+        $latest = (new FechaMinimaCdp($this->db))->forRequest($fiscalYear);
+        if ($latest !== null && $date < $latest) {
             throw new InvalidCdpDesdeSolicitud("La fecha del nuevo CDP no puede ser anterior a la del último CDP creado ({$latest}).");
         }
     }

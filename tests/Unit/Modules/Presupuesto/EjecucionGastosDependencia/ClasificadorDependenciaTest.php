@@ -46,4 +46,26 @@ final class ClasificadorDependenciaTest extends TestCase
         $this->assertSame('45.99.031.00', $inversion->codigoRango());
         $this->assertSame('2.1.1.01', RubroDependencia::funcionamiento('2.1.1.01', '1.2.1', '16', '1', 'CSF')->codigoRango());
     }
+
+    /**
+     * Los códigos sin dependencia, vigencia ni medio, que la ejecución general ya leía.
+     */
+    public function test_los_codigos_viejos_valen_para_toda_dependencia_vigencia_y_medio(): void
+    {
+        $clasificador = ClasificadorDependencia::desde(['2.1.1.01-1.2.1', '459903100-B1-1.3.2']);
+
+        $this->assertTrue($clasificador->incluye(RubroDependencia::funcionamiento('2.1.1.01', '1.2.1', '21', '2', 'SSF')));
+        $this->assertFalse($clasificador->incluye(RubroDependencia::funcionamiento('2.1.1.01', '1.3.2', '21', '2', 'SSF')));
+        $this->assertTrue($clasificador->incluye(RubroDependencia::inversion('459903100', 'B1', 'M9', '1.3.2', '16', '1', 'CSF')));
+        $this->assertFalse($clasificador->incluye(RubroDependencia::inversion('459903100', 'B2', '', '1.3.2', '16', '1', 'CSF')));
+    }
+
+    public function test_un_codigo_se_lee_como_se_escribe(): void
+    {
+        foreach (['2.1.1.02-01-1.2.1-16-1-CSF', '459903100-B1-1.2.1-16-1-CSF', '459903100-B1-17-2-1.2.1-16-1-CSF'] as $codigo) {
+            $this->assertSame($codigo, RubroDependencia::desdeCodigo($codigo)?->original());
+        }
+        $this->assertSame('17-2', RubroDependencia::desdeCodigo('459903100-B1-17-2-1.2.1-16-1-CSF')?->meta);
+        $this->assertNull(RubroDependencia::desdeCodigo('2.1.1.01-1.2.1'));
+    }
 }

@@ -10,7 +10,7 @@ use Modules\Presupuesto\EjecucionGastos\InvalidEjecucionGastos;
 /**
  * Los filtros de la ejecución de gastos por CPC: el rango de fechas, la
  * sección presupuestal de la red, la dependencia, el medio de pago, la
- * vigencia del gasto, las fuentes y la casilla "solo bienes y servicios
+ * vigencia del gasto, las fuentes, el clasificador de gastos y la casilla "solo bienes y servicios
  * diferentes de activos" (las cuentas 2.1.2.02).
  */
 final readonly class FiltrosGastosCpc
@@ -30,6 +30,7 @@ final readonly class FiltrosGastosCpc
         public string $vigenciaGasto = '',
         public array $fuentes = [],
         public bool $soloBienesYServicios = false,
+        public string $clasificador = '',
     ) {
     }
 
@@ -59,6 +60,10 @@ final readonly class FiltrosGastosCpc
         $medioPago = strtoupper($texto('medio_pago'));
         if (! in_array($medioPago, ['', 'CSF', 'SSF'], true)) {
             $errores['medio_pago'][] = 'El medio de pago es CSF o SSF.';
+        }
+        $clasificador = $texto('clasificador');
+        if ($clasificador !== '' && ! ctype_digit($clasificador)) {
+            $errores['clasificador'][] = 'El clasificador no es válido.';
         }
         $codigos = ['unidad' => $texto('unidad'), 'seccion' => $texto('seccion'), 'vigencia_gasto' => $texto('vigencia_gasto')];
         foreach ($codigos as $campo => $valor) {
@@ -92,6 +97,7 @@ final readonly class FiltrosGastosCpc
             $codigos['vigencia_gasto'],
             array_values(array_unique($fuentes)),
             in_array($texto('solo_bienes_servicios'), ['1', 'true', 'on'], true),
+            $clasificador,
         );
     }
 
@@ -107,7 +113,7 @@ final readonly class FiltrosGastosCpc
     }
 
     /**
-     * @return array{fecha_inicial: string, fecha_final: string, unidad: string, seccion: string, medio_pago: string, vigencia_gasto: string, fuentes: list<string>, solo_bienes_servicios: bool}
+     * @return array{fecha_inicial: string, fecha_final: string, unidad: string, seccion: string, medio_pago: string, vigencia_gasto: string, fuentes: list<string>, solo_bienes_servicios: bool, clasificador: string}
      */
     public function toArray(): array
     {
@@ -120,6 +126,7 @@ final readonly class FiltrosGastosCpc
             'vigencia_gasto' => $this->vigenciaGasto,
             'fuentes' => $this->fuentes,
             'solo_bienes_servicios' => $this->soloBienesYServicios,
+            'clasificador' => $this->clasificador,
         ];
     }
 

@@ -46,11 +46,8 @@ final readonly class EjecucionGastosQuery
     public function ejecucion(FiltrosEjecucion $filtros): EjecucionGastos
     {
         $lectura = $this->leer($filtros);
-        $movimientos = $lectura->movimientos;
-        if ($filtros->clasificador !== '') {
-            $clasificador = ClasificadorRubros::desde($this->rubrosDelClasificador($filtros->clasificador));
-            $movimientos = array_values(array_filter($movimientos, $clasificador->incluye(...)));
-        }
+        $clasificador = $this->clasificador($filtros->clasificador);
+        $movimientos = $clasificador === null ? $lectura->movimientos : array_values(array_filter($lectura->movimientos, $clasificador->incluye(...)));
 
         $filas = (new ArbolEjecucionGastos($lectura->catalogo, $lectura->unidades))->construir($movimientos);
 
@@ -166,7 +163,7 @@ final readonly class EjecucionGastosQuery
                 ->whereRaw('version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)')->orderBy('codigo')->get(['codigo', 'nombre'])),
             'tipos_gasto' => $lista($this->propia->table('ccpettipo_gasto')->where('estado', 'S')->orderBy('inicio_cuenta')
                 ->get(['inicio_cuenta AS codigo', 'nombre'])),
-            'clasificadores' => $lista($this->propia->table('ccpet_clasificadorgastos_cab')->orderBy('id')->get(['id AS codigo', 'nombre'])),
+            'clasificadores' => $this->clasificadores(),
             'vigencias' => $this->propia->table('admbloqueoanio')->where('bloqueado', 'N')->orderByDesc('anio')->pluck('anio')
                 ->map(fn (mixed $anio): string => (string) $anio)->values()->all(),
         ];
@@ -268,12 +265,27 @@ final readonly class EjecucionGastosQuery
     }
 
     /**
-     * @return list<string>
+     * Los rubros de un clasificador de gastos, para filtrar cualquiera de las
+     * ejecuciones de gastos. Vacío es sin clasificador.
      */
-    private function rubrosDelClasificador(string $clasificador): array
+    public function clasificador(string $numero): ?ClasificadorRubros
     {
-        return $this->propia->table('ccpet_clasificadorgastos_det')->where('id_clasificador', $clasificador)->where('tipo', 'C')
-            ->orderBy('rubros')->pluck('rubros')->map(fn (mixed $rubro): string => (string) $rubro)->all();
+        return $numero === '' ? null : ClasificadorRubros::desde(
+            $this->propia->table('ccpet_clasificadorgastos_det')->where('id_clasificador', $numero)->where('tipo', 'C')
+                ->orderBy('rubros')->pluck('rubros')->map(fn (mixed $rubro): string => (string) $rubro)->values()->all(),
+        );
+    }
+
+    /**
+     * Los clasificadores de gastos que se pueden elegir en las ejecuciones:
+     * los activos. La legacy ofrecía también los anulados.
+     *
+     * @return list<array{codigo: string, nombre: string}>
+     */
+    public function clasificadores(): array
+    {
+        return $this->propia->table('ccpet_clasificadorgastos_cab')->where('estado', '1')->orderBy('id')->get(['id', 'nombre'])
+            ->map(fn (object $fila): array => ['codigo' => (string) $fila->id, 'nombre' => (string) $fila->nombre])->values()->all();
     }
 
     /**

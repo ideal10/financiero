@@ -45,7 +45,9 @@ toma la del usuario, como antes.
 
 - La fecha de un 201 no puede ser anterior a la del 201 anterior del año ni
   posterior a la del siguiente. Los CDP anulados (`N`) no cuentan. La fecha de
-  una reversión no se revisa.
+  una reversión no se revisa. Al lado de la fecha se lee ese rango («Se admite fecha desde el… hasta el…») y, si
+  la escogida no cabe, se avisa antes de guardar. Sale de `EdicionCdpRecorder::dateRange()`,
+  con la misma regla del guardado.
 - Solicita y fecha son obligatorios. Cada vigencia futura necesita sus cinco
   campos. El valor puede traer comas de miles, que se quitan antes de guardar.
 

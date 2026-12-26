@@ -6,6 +6,7 @@ namespace Modules\Presupuesto\Cdp;
 
 use App\Audit\AuditAction;
 use Illuminate\Database\Connection;
+use Modules\Presupuesto\DocumentosVecinos;
 
 /**
  * Saves what the CDP screen (ccp-cdpVisualizar.php) lets users change, in
@@ -25,6 +26,18 @@ final readonly class EdicionCdpRecorder
 {
     public function __construct(private Connection $db)
     {
+    }
+
+    /**
+     * Las fechas que admite el movimiento al editarlo; la de una reversión no se revisa.
+     *
+     * @return array{fecha_minima: string|null, fecha_maxima: string|null} Y-m-d
+     */
+    public function dateRange(string $fiscalYear, int $number, string $movementType): array
+    {
+        return $movementType === '201'
+            ? $this->neighbors($fiscalYear, $number)->range()
+            : ['fecha_minima' => null, 'fecha_maxima' => null];
     }
 
     /**
@@ -63,21 +76,24 @@ final readonly class EdicionCdpRecorder
      */
     private function assertDateBetweenNeighbors(EdicionCdp $edit): void
     {
-        $neighbors = fn () => $this->db->table('ccpetcdp')
-            ->select('consvigencia', 'fecha')
-            ->where('vigencia', $edit->fiscalYear)
-            ->where('tipo_mov', '201')
-            ->where('estado', '!=', 'N');
-
-        $previous = $neighbors()->where('consvigencia', '<', $edit->number)->orderByDesc('consvigencia')->first();
-        if ($previous !== null && $edit->date < (string) $previous->fecha) {
-            throw new InvalidCdpBasico("La fecha del CDP no puede ser anterior a la del CDP Nº {$previous->consvigencia} ({$previous->fecha})");
+        $neighbors = $this->neighbors($edit->fiscalYear, $edit->number);
+        [$previous, $next] = [$neighbors->previous, $neighbors->next];
+        if ($previous !== null && $edit->date < $previous['date']) {
+            throw new InvalidCdpBasico("La fecha del CDP no puede ser anterior a la del CDP Nº {$previous['number']} ({$previous['date']})");
         }
-
-        $next = $neighbors()->where('consvigencia', '>', $edit->number)->orderBy('consvigencia')->first();
-        if ($next !== null && $edit->date > (string) $next->fecha) {
-            throw new InvalidCdpBasico("La fecha del CDP no puede ser posterior a la del CDP Nº {$next->consvigencia} ({$next->fecha})");
+        if ($next !== null && $edit->date > $next['date']) {
+            throw new InvalidCdpBasico("La fecha del CDP no puede ser posterior a la del CDP Nº {$next['number']} ({$next['date']})");
         }
+    }
+
+    private function neighbors(string $fiscalYear, int $number): DocumentosVecinos
+    {
+        return DocumentosVecinos::of(
+            $this->db->table('ccpetcdp')->where('vigencia', $fiscalYear)->where('tipo_mov', '201')->where('estado', '!=', 'N'),
+            'consvigencia',
+            'fecha',
+            $number,
+        );
     }
 
     /**

@@ -245,6 +245,15 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             $con = $filtro['con'] ?? getConexion();
+            // También por el rubro completo o una parte (1.2.03.02-1.3.1.1.03-16-1-CSF).
+            $porRubro = "";
+            $strRubro = preg_replace('/[^\w.\-]/u', '', $strBuscar);
+            if ($strRubro != "") {
+                $catalogo = new \Modules\Presupuesto\Modificaciones\CatalogoRubros(\App\Database::connection());
+                foreach ($catalogo->codigosIngresoSql('det') as $codigo) {
+                    $porRubro .= " OR $codigo LIKE '%$strRubro%'";
+                }
+            }
             $sql = "SELECT
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -273,7 +282,7 @@
                 INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = det.seccion_presupuestal
                 INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = det.vigencia_gasto
                 WHERE det.vigencia = $vigencia AND (cab.nombre LIKE '%$strBuscar%' OR cab.codigo LIKE '%$strBuscar%' 
-                OR det.fuente LIKE '%$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
+                OR det.fuente LIKE '%$strBuscar%' $porRubro) $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
                 GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago 
                 ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion') $limit";
                
@@ -293,7 +302,7 @@
                 FROM ccpet_reducciones
                 ) det ON det.cuenta = cab.codigo OR CONCAT(cab.codigo, '-', cab.codigo_auxiliar) = det.cuenta
                 WHERE det.vigencia = $vigencia AND (cab.nombre LIKE '%$strBuscar%' OR cab.codigo LIKE '%$strBuscar%' 
-                OR det.fuente LIKE '%$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
+                OR det.fuente LIKE '%$strBuscar%' $porRubro) $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
                 GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago
                 ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')";
                 

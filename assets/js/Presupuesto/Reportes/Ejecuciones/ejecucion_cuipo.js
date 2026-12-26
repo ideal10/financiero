@@ -34,6 +34,7 @@ const filtrosVacios = () => ({
     seccion: "",
     medio_pago: "",
     vigencia_gasto: "",
+    clasificador: "",
     fuentes: [],
     agrupar: "proyecto",
 });
@@ -66,6 +67,7 @@ const app = {
             objAgrupaciones: {},
             arrUnidades: [],
             arrVigenciasGasto: [],
+            arrClasificadores: [],
             arrFuentes: [],
             strVigencia: "",
             arrFilas: [],
@@ -120,6 +122,7 @@ const app = {
         }
         this.arrUnidades = respuesta.unidades;
         this.arrVigenciasGasto = respuesta.vigencias_gasto;
+        this.arrClasificadores = respuesta.clasificadores;
         this.arrFuentes = respuesta.fuentes;
         this.objAgrupaciones = respuesta.agrupaciones;
         this.strVigencia = respuesta.vigencia;
@@ -243,6 +246,7 @@ const app = {
                 unidad: this.nombreUnidad(this.objGenerado.unidad),
                 seccion: secciones.find((seccion) => seccion.codigo == this.objGenerado.seccion)?.nombre,
                 vigencia_gasto: this.arrVigenciasGasto.find((vigencia) => vigencia.codigo == this.objGenerado.vigencia_gasto)?.nombre,
+                clasificador: this.arrClasificadores.find((clasificador) => clasificador.codigo == this.objGenerado.clasificador)?.nombre,
             };
             Object.entries(nombres).forEach(([clave, nombre]) => {
                 if (nombre) {

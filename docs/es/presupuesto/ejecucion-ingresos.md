@@ -109,7 +109,9 @@ Reglas que se mantienen (cada una con su test):
 - **Nivel.** Cuenta las partes del código separadas por punto. El total no
   cambia con el nivel.
 - **Clasificador.** Filtra por los pares cuenta-fuente de sus rubros de
-  captura (`ccpet_clasificadoringresos_det.rubros`, tipo C).
+  captura (`ccpet_clasificadoringresos_det.rubros`, tipo C), también los de una
+  cuenta con auxiliar, que la legacy partía mal. Ver
+  [clasificadores-ingresos.md](clasificadores-ingresos.md).
 - **Líneas sin cuenta.** No cuentan: 15.400.629 de ingresos sin recibo de 2025
   tienen la cuenta vacía y la legacy no los mostraba. Tampoco cuentan las
   líneas con fuente, dependencia, medio o vigencia del gasto en NULL.

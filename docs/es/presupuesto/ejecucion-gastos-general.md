@@ -33,7 +33,7 @@ gráficas y predicciones, está en
    - dependencia (las activas de la base, o de todas);
    - medio de pago (Todos, CSF, SSF);
    - tipo de gasto (`ccpettipo_gasto`: 2.1, 2.2, 2.3…);
-   - clasificador de gastos;
+   - [clasificador de gastos](clasificadores-gastos.md), solo los activos;
    - fuentes: una lista con buscador. Son las fuentes usadas en gastos en la
      vigencia de la fecha inicial. Si no se elige ninguna, entran todas.
 

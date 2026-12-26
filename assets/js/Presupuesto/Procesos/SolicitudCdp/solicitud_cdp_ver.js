@@ -8,6 +8,7 @@
  * solicitudCdpPdf.php with the fields the legacy form posted: the saved
  * request, not what is on screen. Replaces plan-visualizarSolicitudCdp.php.
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import {
     EditorLineas, TIPOS_CONTRATO, TIPOS_PRESUPUESTO, VigenciasFuturas, alerta, dmy, formatNumber, lineaDesdeServidor, lineaParaServidor, post, round2, vencimiento,
@@ -28,7 +29,7 @@ const edicionDesde = (solicitud) => ({
 });
 
 const app = {
-    components: { EditorLineas, VigenciasFuturas, EstadoFormulario },
+    components: { EditorLineas, VigenciasFuturas, EstadoFormulario, ElegirFecha },
     data() {
         return {
             isLoading: true,
@@ -41,6 +42,9 @@ const app = {
             strGuardado: huella(edicionVacia()),
             objCatalogos: { areas: [], dependencias: [], vigencias_gasto: [], fuentes: [], detalles_sectoriales: [], sectoriales_gasto: [], politicas_publicas: [], entidad: {} },
             blnPuedeGuardar: false,
+            /** El rango que admite la fecha al editar; vacías si no hay límite. */
+            strFechaMinima: "",
+            strFechaMaxima: "",
             blnPuedeEditarRubros: false,
             strMotivoRubros: "",
             objAnulacion: null,
@@ -102,6 +106,8 @@ const app = {
             this.objEdicion = edicionDesde(respuesta.solicitud);
             this.strGuardado = huella(this.objEdicion);
             this.blnPuedeGuardar = respuesta.puede_guardar;
+            this.strFechaMinima = respuesta.fecha_minima ?? "";
+            this.strFechaMaxima = respuesta.fecha_maxima ?? "";
             this.blnPuedeEditarRubros = respuesta.puede_editar_rubros;
             this.strMotivoRubros = respuesta.motivo_rubros;
             this.objAnulacion = respuesta.anulacion;

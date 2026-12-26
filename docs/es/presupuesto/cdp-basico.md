@@ -14,7 +14,14 @@ diferencias deliberadas están en su propia sección.
 ## Qué hace
 
 Ruta: `/presupuesto/procesos/cdp/basico/crear`. El tipo de movimiento elige el
-formulario:
+formulario.
+
+**La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
+límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
+Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
+que no dice si está abierto. **Se admite fecha desde…** muestra la del último
+CDP activo o completo del año, si la entidad restringe las fechas: es la misma
+regla del guardado (`FechaMinimaCdp`).
 
 - **201 · Crear documento movimiento.** Se escriben fecha, solicita y objeto, y
   se agregan líneas. Cada línea tiene tipo de gasto, dependencia (sección

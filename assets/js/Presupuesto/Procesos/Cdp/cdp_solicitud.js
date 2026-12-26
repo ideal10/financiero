@@ -7,6 +7,7 @@
  * screen reads it. The lines of the CDP are the request's: the server reads
  * them again when it saves and checks every rule (see docs/es/presupuesto/cdp-solicitud.md).
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/cdp/solicitud/";
 const urlBasico = base_url + "/presupuesto/procesos/cdp/basico/";
@@ -49,6 +50,8 @@ const app = {
             objSolicitud: null,
             arrLineas: [],
             strFecha: ymd(new Date()),
+            /** La del último documento de la vigencia; vacía si no limita. */
+            strFechaMinima: "",
             strSolicita: "",
             strObjeto: "",
 
@@ -90,7 +93,7 @@ const app = {
             }
             return [
                 { nombre: "Solicitud de CDP con sus rubros", listo: this.objSolicitud !== null && this.arrLineas.length > 0 },
-                { nombre: "Fecha igual o posterior a la de la solicitud", listo: this.strFecha !== "" && this.objSolicitud !== null && this.strFecha >= this.objSolicitud.requestDate },
+                { nombre: "Fecha que no sea anterior a la solicitud ni al último CDP", listo: this.strFecha !== "" && this.objSolicitud !== null && this.strFecha >= this.objSolicitud.requestDate && (this.strFechaMinima.slice(0, 4) !== this.vigencia || this.strFecha >= this.strFechaMinima) },
                 { nombre: "Objeto", listo: this.strObjeto.trim() !== "" },
             ];
         },
@@ -184,7 +187,7 @@ const app = {
 
         async getDatosIniciales() {
             this.isLoading = true;
-            const objData = await this.post(urlBase + "datos-iniciales");
+            const objData = await this.post(urlBase + "datos-iniciales", { fiscal_year: this.vigencia });
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
@@ -192,6 +195,19 @@ const app = {
             }
             this.arrTiposMovimiento = objData.tipos_movimiento;
             this.strTipoMovimiento = this.arrTiposMovimiento[0]?.code ?? "";
+            this.strFechaMinima = objData.fecha_minima ?? "";
+        },
+
+        /** La primera fecha depende de la vigencia: se vuelve a pedir al cambiar de año. */
+        async cambiarFecha() {
+            const vigencia = this.vigencia;
+            if (vigencia === "" || vigencia === this.strFechaMinima.slice(0, 4)) {
+                return;
+            }
+            const objData = await this.post(urlBase + "datos-iniciales", { fiscal_year: vigencia });
+            if (objData.status && vigencia === this.vigencia) {
+                this.strFechaMinima = objData.fecha_minima ?? "";
+            }
         },
 
         // ---------- Crear ----------
@@ -359,4 +375,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("elegir-fecha", ElegirFecha);
 App.mount("#myapp");

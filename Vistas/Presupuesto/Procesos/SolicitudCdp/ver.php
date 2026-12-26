@@ -37,14 +37,15 @@ $identidad = [
         <section class="panel-formulario">
             <header class="panel-formulario__encabezado">
                 <h2>Datos de la solicitud</h2>
+                <span v-if="strVencimiento" class="panel-formulario__etiqueta" title="120 días después de la fecha, sin pasar del 31 de diciembre">Vence el {{ dmy(strVencimiento) }}</span>
             </header>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
+                <elegir-fecha v-if="blnPuedeGuardar" v-model="objEdicion.request_date" campo="solicitud-fecha" etiqueta="Fecha de la solicitud" :minima="strFechaMinima" :maxima="strFechaMaxima"></elegir-fecha>
+                <div v-else class="form-control">
                     <label class="form-label" for="solicitud-fecha">Fecha de la solicitud<span class="text-danger">*</span></label>
-                    <input id="solicitud-fecha" type="date" v-model="objEdicion.request_date" :disabled="!blnPuedeGuardar">
-                    <span class="celda-secundaria">Vence el {{ dmy(strVencimiento) }}</span>
+                    <input id="solicitud-fecha" type="date" v-model="objEdicion.request_date" disabled>
                 </div>
-                <div class="form-control campo-doble">
+                <div class="form-control" :class="blnPuedeGuardar ? 'campo-ancho' : 'campo-doble'">
                     <label class="form-label" for="solicitud-objeto">Objeto<span class="text-danger">*</span></label>
                     <textarea id="solicitud-objeto" class="form-textarea" rows="4" v-model="objEdicion.purpose" :disabled="!blnPuedeGuardar"></textarea>
                 </div>

@@ -17,6 +17,11 @@ de un [CDP de nómina](cdp-nomina.md): **uno por funcionario**, con números seg
    **Ver** se abren sus rubros. Los valores **no se editan**. La cuenta bancaria se
    propone cuando el tercero tiene una sola; si tiene varias, se escoge.
 
+**La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
+límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
+Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
+que no dice si está abierto; las demás reglas de la fecha se revisan al guardar.
+
 El **resumen** muestra el valor, lo que queda en el CDP y lo que falta para guardar.
 Al guardar se abre el último RP en [`registro-presupuestal/ver`](rp-ver.md).
 

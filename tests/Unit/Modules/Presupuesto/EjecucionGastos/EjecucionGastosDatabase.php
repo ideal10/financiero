@@ -66,7 +66,7 @@ trait EjecucionGastosDatabase
             ['nombre' => 'Inversion', 'inicio_cuenta' => '2.3', 'estado' => 'S'],
             ['nombre' => 'Inactivo', 'inicio_cuenta' => '2.9', 'estado' => 'N'],
         ]);
-        $db->table('ccpet_clasificadorgastos_cab')->insert([['id' => 4, 'nombre' => 'Nómina']]);
+        $db->table('ccpet_clasificadorgastos_cab')->insert([['id' => 4, 'nombre' => 'Nómina', 'estado' => '1'], ['id' => 5, 'nombre' => 'Anulado', 'estado' => '2']]);
         $db->table('ccpet_clasificadorgastos_det')->insert([
             ['id_clasificador' => 4, 'rubros' => '2.1.1.01-1.2.1-16-1-CSF', 'tipo' => 'C'],
             ['id_clasificador' => 4, 'rubros' => '2.1.1.02-1.2.1-16-1-CSF', 'tipo' => 'A'],
@@ -181,7 +181,7 @@ trait EjecucionGastosDatabase
             'CREATE TABLE ccpet_fuentes_cuipo (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo_fuente VARCHAR(50), nombre VARCHAR(200), version VARCHAR(5))',
             'CREATE TABLE ccpet_vigenciadelgasto (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(5), nombre VARCHAR(200), version VARCHAR(5))',
             'CREATE TABLE ccpettipo_gasto (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100), inicio_cuenta VARCHAR(10), estado VARCHAR(1))',
-            'CREATE TABLE ccpet_clasificadorgastos_cab (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(200))',
+            "CREATE TABLE ccpet_clasificadorgastos_cab (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(200), estado VARCHAR(1) NOT NULL DEFAULT '1')",
             'CREATE TABLE ccpet_clasificadorgastos_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_clasificador INT, rubros VARCHAR(200), tipo VARCHAR(1))',
             "CREATE TABLE ccpetinicialgastosfun (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(45) NOT NULL, fuente VARCHAR(45) NOT NULL, seccion_presupuestal VARCHAR(45) NOT NULL,
                 vigencia_gasto VARCHAR(5) NOT NULL, medio_pago VARCHAR(3) NOT NULL, vigencia VARCHAR(4) NOT NULL, valor DOUBLE NOT NULL)",

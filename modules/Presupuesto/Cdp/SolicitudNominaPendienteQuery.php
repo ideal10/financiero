@@ -70,16 +70,7 @@ final readonly class SolicitudNominaPendienteQuery
      */
     public function minimumDate(SolicitudNominaPendiente $request): string
     {
-        if ($this->db->table('configbasica')->value('restriccion_fechas') !== 'S') {
-            return $request->requestDate;
-        }
-        $latest = $this->db->table('ccpetcdp')
-            ->where('vigencia', $request->fiscalYear)
-            ->where('tipo_mov', '201')
-            ->whereIn('estado', ['S', 'C'])
-            ->max('fecha');
-
-        return max($request->requestDate, (string) $latest);
+        return max($request->requestDate, (string) (new FechaMinimaCdp($this->db))->restricted($request->fiscalYear));
     }
 
     private function query(): Builder

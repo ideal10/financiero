@@ -267,10 +267,45 @@ final class CatalogoRubros
      */
     public static function coincideCon(LineaModificacion $rubro, string $codigo): bool
     {
-        $normal = static fn (string $texto): string => mb_strtoupper(preg_replace('/\s+/u', '', $texto) ?? '');
+        $normal = static fn (string $texto): string => mb_strtoupper(self::sinEspacios($texto));
         $codigo = $normal($codigo);
 
         return $codigo !== '' && in_array($codigo, [$normal($rubro->nombre('rubro')), $normal($rubro->nombre('rubro_sin_formato'))], true);
+    }
+
+    /**
+     * Si un código de rubro tiene lo escrito en cualquier parte, sin importar
+     * mayúsculas ni espacios.
+     */
+    public static function contiene(string $rubro, string $texto): bool
+    {
+        $texto = self::sinEspacios($texto);
+
+        return $texto !== '' && mb_stripos(self::sinEspacios($rubro), $texto) !== false;
+    }
+
+    /** Un código copiado de un reporte puede traer espacios o saltos de línea. */
+    public static function sinEspacios(string $texto): string
+    {
+        return preg_replace('/\s+/u', '', $texto) ?? $texto;
+    }
+
+    /**
+     * El código de un rubro de ingresos como expresiones de SQL, para buscar
+     * por una parte: con todas sus partes y, si la entidad apagó alguna, también
+     * como se muestra.
+     *
+     * @param  string  $tabla  el alias que tiene cuenta, fuente, seccion_presupuestal, vigencia_gasto y medio_pago
+     * @return list<string>
+     */
+    public function codigosIngresoSql(string $tabla): array
+    {
+        $columnas = ['cuenta' => 'cuenta', 'fuente' => 'fuente', 'dependencia' => 'seccion_presupuestal', 'vigencia' => 'vigencia_gasto', 'medio_pago' => 'medio_pago'];
+        $parametros = $this->parametrosDe(new LineaModificacion('', LineaModificacion::INGRESO, '', '', '', '', '', '', '', '', '', 0.0));
+        $visibles = array_filter($columnas, static fn (string $parte): bool => (bool) ($parametros[$parte] ?? false), ARRAY_FILTER_USE_KEY);
+        $codigo = static fn (array $partes): string => "CONCAT_WS('-', ".implode(', ', array_map(static fn (string $columna): string => "{$tabla}.{$columna}", $partes)).')';
+
+        return array_values(array_unique([$codigo($columnas), ...($visibles === [] ? [] : [$codigo($visibles)])]));
     }
 
     /**

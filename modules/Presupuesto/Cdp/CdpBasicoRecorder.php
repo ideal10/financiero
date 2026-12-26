@@ -165,16 +165,8 @@ final readonly class CdpBasicoRecorder
      */
     private function assertDateAllowed(CdpBasico $cdp): void
     {
-        if ($this->db->table('configbasica')->value('restriccion_fechas') !== 'S') {
-            return;
-        }
-
-        $latest = $this->db->table('ccpetcdp')
-            ->where('vigencia', $cdp->fiscalYear())
-            ->whereIn('estado', ['S', 'C'])
-            ->where('tipo_mov', '201')
-            ->max('fecha');
-        if ($latest !== null && $cdp->date < (string) $latest) {
+        $latest = (new FechaMinimaCdp($this->db))->restricted($cdp->fiscalYear());
+        if ($latest !== null && $cdp->date < $latest) {
             throw new InvalidCdpBasico("La fecha del nuevo CDP basico no puede ser anterior a la del último CDP basico creado ({$latest})");
         }
     }

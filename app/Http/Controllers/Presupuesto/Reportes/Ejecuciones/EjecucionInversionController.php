@@ -200,7 +200,7 @@ final class EjecucionInversionController extends Controller
     private function nombresFiltros(): array
     {
         $nombres = [];
-        foreach (['unidad', 'seccion', 'vigencia_gasto'] as $campo) {
+        foreach (['unidad', 'seccion', 'vigencia_gasto', 'clasificador'] as $campo) {
             $valor = $_GET['nombre_'.$campo] ?? '';
             if (is_scalar($valor) && trim((string) $valor) !== '') {
                 $nombres[$campo] = mb_substr(trim((string) $valor), 0, 120);

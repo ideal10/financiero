@@ -20,6 +20,11 @@ Las tres pantallas están armadas en paneles, como el RP básico y el CDP. En
 crear, el **Resumen** de la derecha muestra el valor de la solicitud y lista lo
 que falta para guardar; el servidor lo vuelve a revisar.
 
+**La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
+límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
+Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
+que no dice si está abierto; las demás reglas de la fecha se revisan al guardar.
+
 **Crear.** Encabezado: fecha de solicitud (el vencimiento se calcula a 120
 días, sin pasar del 31 de diciembre del año de la solicitud), área solicitante, código del plan anual de adquisiciones (o "NO
 APLICA"), tipo de presupuesto (funcionamiento, inversión, mixto, servicio
@@ -115,7 +120,9 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
 - Una solicitud nueva no puede tener fecha anterior a la última solicitud
   **pendiente**. Al editar, la fecha no puede quedar antes de la solicitud
   anterior de la vigencia ni después de la siguiente (las anuladas no
-  cuentan).
+  cuentan). Al lado de la fecha se lee ese rango («Se admite fecha desde el… hasta el…») y, si
+  la escogida no cabe, se avisa antes de guardar. Sale de `SolicitudCdpRecorder::dateRange()`,
+  con la misma regla del guardado.
 - La solicitud toma la vigencia del usuario y el consecutivo siguiente de
   esa vigencia, leído con bloqueo (`FOR UPDATE`): dos usuarios que guardan a
   la vez nunca reciben el mismo número.

@@ -16,7 +16,14 @@ de presupuesto.
 
 Ruta: `/presupuesto/procesos/cdp/solicitud/crear`. El tipo de movimiento se
 escoge en tarjetas y elige el formulario; los tres movimientos se ofrecen a todo usuario con el permiso de
-la opción del menú (ver [Reglas](#reglas)):
+la opción del menú (ver [Reglas](#reglas)).
+
+**La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
+límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
+Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
+que no dice si está abierto. **Se admite fecha desde…** muestra la del último
+CDP del año no anulado, o de la solicitud si es posterior: es la misma
+regla del guardado (`FechaMinimaCdp`).
 
 - **201 · Crear documento movimiento.** Con un clic en **Solicitud de CDP** se
   escoge una solicitud de CDP pendiente (de cualquier vigencia, la más reciente

@@ -12,12 +12,12 @@ use Modules\Presupuesto\EjecucionGastos\Movimiento;
 /**
  * Los filtros de la ejecución de inversión, como los de
  * ccp-ejecucionpresupuestal-inv: los de la ejecución general sin el tipo de
- * gasto (siempre 2.3) ni el clasificador, más los sectores, programas,
+ * gasto (siempre 2.3), más los sectores, programas,
  * subprogramas y productos elegidos y el nivel hasta el que se muestra el
  * árbol.
  *
- * Los clasificadores filtran por el inicio del programático: dentro de un
- * mismo clasificador basta con uno (sector 12 o 22), entre clasificadores
+ * Los sectores, programas, subprogramas y productos filtran por el inicio del programático: dentro de un
+ * mismo nivel basta con uno (sector 12 o 22), entre niveles
  * deben cumplirse todos (sector 12 y programa 1206), como la legacy. El
  * subprograma va como programa más subprograma (`12060800`) y se compara con
  * el del proyecto; la legacy no lo aplicaba (solo acotaba la lista de
@@ -66,7 +66,7 @@ final readonly class FiltrosInversion
     {
         $errores = [];
         try {
-            $ejecucion = FiltrosEjecucion::desde(['tipo_gasto' => '2.3', 'clasificador' => ''] + $entrada);
+            $ejecucion = FiltrosEjecucion::desde(['tipo_gasto' => '2.3'] + $entrada);
         } catch (InvalidEjecucionGastos $error) {
             $ejecucion = null;
             $errores = $error->errors;

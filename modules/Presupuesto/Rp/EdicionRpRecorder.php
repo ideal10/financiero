@@ -9,6 +9,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
+use Modules\Presupuesto\DocumentosVecinos;
 
 /**
  * Saves what the RP screen (ccp-rpVisualizar.php) lets users change, in
@@ -42,6 +43,24 @@ final readonly class EdicionRpRecorder
 {
     public function __construct(private Connection $db, private RpBasicoQuery $rps)
     {
+    }
+
+    /**
+     * Las fechas que admite el movimiento al editarlo: siempre de su vigencia;
+     * un 201, entre sus vecinos, y una reversión, desde la fecha de su RP.
+     *
+     * @return array{fecha_minima: string, fecha_maxima: string} Y-m-d
+     */
+    public function dateRange(string $fiscalYear, int $number, string $movementType): array
+    {
+        $range = $movementType === '201'
+            ? $this->neighbors($fiscalYear, $number)->range()
+            : ['fecha_minima' => $this->rpDate($fiscalYear, $number), 'fecha_maxima' => null];
+
+        return [
+            'fecha_minima' => max("{$fiscalYear}-01-01", (string) $range['fecha_minima']),
+            'fecha_maxima' => min("{$fiscalYear}-12-31", $range['fecha_maxima'] ?? "{$fiscalYear}-12-31"),
+        ];
     }
 
     /**
@@ -99,21 +118,24 @@ final readonly class EdicionRpRecorder
      */
     private function assertDateBetweenNeighbors(EdicionRp $edit): void
     {
-        $neighbors = fn () => $this->db->table('ccpetrp')
-            ->select('consvigencia', 'fecha')
-            ->where('vigencia', $edit->fiscalYear)
-            ->where('tipo_mov', '201')
-            ->whereNotIn('estado', ['N', 'R']);
-
-        $previous = $neighbors()->where('consvigencia', '<', $edit->number)->orderByDesc('consvigencia')->first();
-        if ($previous !== null && $edit->date < (string) $previous->fecha) {
-            throw new InvalidRpBasico("La fecha del RP no puede ser anterior a la del RP Nº {$previous->consvigencia} (".self::dmy((string) $previous->fecha).').');
+        $neighbors = $this->neighbors($edit->fiscalYear, $edit->number);
+        [$previous, $next] = [$neighbors->previous, $neighbors->next];
+        if ($previous !== null && $edit->date < $previous['date']) {
+            throw new InvalidRpBasico("La fecha del RP no puede ser anterior a la del RP Nº {$previous['number']} (".self::dmy($previous['date']).').');
         }
-
-        $next = $neighbors()->where('consvigencia', '>', $edit->number)->orderBy('consvigencia')->first();
-        if ($next !== null && $edit->date > (string) $next->fecha) {
-            throw new InvalidRpBasico("La fecha del RP no puede ser posterior a la del RP Nº {$next->consvigencia} (".self::dmy((string) $next->fecha).').');
+        if ($next !== null && $edit->date > $next['date']) {
+            throw new InvalidRpBasico("La fecha del RP no puede ser posterior a la del RP Nº {$next['number']} (".self::dmy($next['date']).').');
         }
+    }
+
+    private function neighbors(string $fiscalYear, int $number): DocumentosVecinos
+    {
+        return DocumentosVecinos::of(
+            $this->db->table('ccpetrp')->where('vigencia', $fiscalYear)->where('tipo_mov', '201')->whereNotIn('estado', ['N', 'R']),
+            'consvigencia',
+            'fecha',
+            $number,
+        );
     }
 
     /**
@@ -121,14 +143,19 @@ final readonly class EdicionRpRecorder
      */
     private function assertReversalDate(EdicionRp $edit): void
     {
-        $rpDate = (string) $this->db->table('ccpetrp')
-            ->where('vigencia', $edit->fiscalYear)
-            ->where('consvigencia', $edit->number)
-            ->where('tipo_mov', '201')
-            ->value('fecha');
+        $rpDate = $this->rpDate($edit->fiscalYear, $edit->number);
         if ($rpDate !== '' && $edit->date < $rpDate) {
             throw new InvalidRpBasico('La fecha de la reversión no puede ser anterior a la del rp ('.self::dmy($rpDate).').');
         }
+    }
+
+    private function rpDate(string $fiscalYear, int $number): string
+    {
+        return (string) $this->db->table('ccpetrp')
+            ->where('vigencia', $fiscalYear)
+            ->where('consvigencia', $number)
+            ->where('tipo_mov', '201')
+            ->value('fecha');
     }
 
     /**

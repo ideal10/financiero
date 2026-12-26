@@ -171,12 +171,9 @@ headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 
             <p class="panel-formulario__paso"><span>1</span>{{ strOrigen == 'contract' ? 'Fecha y contrato registrado' : 'Fecha y CDP' }}</p>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
-                    <label class="form-label" for="rp-fecha">Fecha del RP<span class="text-danger">*</span></label>
-                    <input id="rp-fecha" type="date" v-model="strFecha" @change="cambiarFecha()">
-                </div>
+                <elegir-fecha v-model="strFecha" campo="rp-fecha" etiqueta="Fecha del RP" :minima-vigencia="strFechaMinima" @change="cambiarFecha()"></elegir-fecha>
                 <template v-if="strOrigen == 'contract'">
-                <div class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': objRegistro }"
+                <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objRegistro }"
                     role="button" tabindex="0" @click="abrirModal('contrato')" @keydown.enter.prevent="abrirModal('contrato')" @keydown.space.prevent="abrirModal('contrato')">
                     <span class="selector-catalogo__etiqueta">Contrato registrado<span class="text-danger">*</span></span>
                     <span v-if="objRegistro" class="selector-catalogo__valor"><strong>Registro {{ objRegistro.code }}</strong>{{ objRegistro.contract }} · CDP {{ objRegistro.cdp }}</span>
@@ -331,10 +328,7 @@ headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 
             <p class="panel-formulario__paso"><span>1</span>Fecha y RP que se reversa</p>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
-                    <label class="form-label" for="reversion-fecha">Fecha de la reversión<span class="text-danger">*</span></label>
-                    <input id="reversion-fecha" type="date" v-model="strFechaReversion" @change="cambiarFechaReversion()">
-                </div>
+                <elegir-fecha v-model="strFechaReversion" campo="reversion-fecha" etiqueta="Fecha de la reversión" :minima="objRp?.date" @change="cambiarFechaReversion()"></elegir-fecha>
                 <div class="form-control">
                     <label class="form-label" for="reversion-rp">Número de RP<span class="text-danger">*</span></label>
                     <div class="campo-con-boton">

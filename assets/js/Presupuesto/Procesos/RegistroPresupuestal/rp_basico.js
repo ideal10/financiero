@@ -6,6 +6,7 @@
  * which reads the CDP lines again when it saves and checks every rule (see
  * docs/es/presupuesto/rp-basico.md).
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { SelectorTercero } from "../../../Components/selector_tercero.js";
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/basico/";
@@ -48,6 +49,8 @@ const app = {
 
             // Crear
             strFecha: ymd(new Date()),
+            /** La del último documento de la vigencia; vacía si no limita. */
+            strFechaMinima: "",
             intConsecutivo: "",
             objRegistro: null,
             strCdp: "",
@@ -242,6 +245,7 @@ const app = {
             this.arrTiposMovimiento = objData.tipos_movimiento;
             this.strOrigen = objData.origen;
             this.intConsecutivo = objData.consecutivo;
+            this.strFechaMinima = objData.fecha_minima ?? "";
         },
 
         // ---------- Pickers ----------
@@ -640,5 +644,6 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("elegir-fecha", ElegirFecha);
 App.component("selector-tercero", SelectorTercero);
 App.mount("#myapp");

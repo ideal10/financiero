@@ -88,13 +88,13 @@ final readonly class EjecucionInversion implements ReporteEjecucion
     /**
      * Los filtros elegidos, para los encabezados; "Sin filtros" si no hay.
      *
-     * @param  array<string, string>  $nombres  el texto de `unidad`, `seccion` y `vigencia_gasto`
+     * @param  array<string, string>  $nombres  el texto de `unidad`, `seccion`, `vigencia_gasto` y `clasificador`
      */
     public function descripcionFiltros(array $nombres = []): string
     {
         $ejecucion = $this->filtros->ejecucion;
         $partes = [];
-        foreach (['unidad' => 'Sección presupuestal', 'seccion' => 'Dependencia', 'vigencia_gasto' => 'Vigencia del gasto'] as $campo => $etiqueta) {
+        foreach (['unidad' => 'Sección presupuestal', 'seccion' => 'Dependencia', 'vigencia_gasto' => 'Vigencia del gasto', 'clasificador' => 'Clasificador'] as $campo => $etiqueta) {
             $valor = $ejecucion->toArray()[$campo];
             if ($valor !== '') {
                 $partes[] = $etiqueta.' '.($nombres[$campo] ?? $valor);

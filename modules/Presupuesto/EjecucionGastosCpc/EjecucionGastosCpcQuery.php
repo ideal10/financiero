@@ -64,6 +64,11 @@ final readonly class EjecucionGastosCpcQuery
             $secciones[$base->codigo] = $this->nombresSecciones($db);
         }
 
+        $clasificador = $this->general()->clasificador($filtros->clasificador);
+        if ($clasificador !== null) {
+            $movimientos = array_values(array_filter($movimientos, static fn (MovimientoGastoCpc $movimiento): bool => $clasificador->incluye($movimiento->sinCpc())));
+        }
+
         $arbol = (new ArbolGastosCpc($this->catalogo($movimientos, $secciones)))->construir($movimientos, $filtros->soloBienesYServicios);
 
         return new EjecucionGastosCpc($filtros, $arbol['filas'], $arbol['total'], $sinLeer);
@@ -132,9 +137,9 @@ final readonly class EjecucionGastosCpcQuery
     /**
      * Las listas de los filtros: las de la ejecución general de gastos
      * (secciones de la red con sus dependencias y la de por defecto,
-     * vigencias del gasto y vigencias sin bloquear).
+     * vigencias del gasto, clasificadores de gastos y vigencias sin bloquear).
      *
-     * @return array{unidades: list<array{codigo: string, nombre: string, secciones: list<array{codigo: string, nombre: string}>}>, unidad: string, vigencias_gasto: list<array{codigo: string, nombre: string}>, vigencias: list<string>}
+     * @return array{unidades: list<array{codigo: string, nombre: string, secciones: list<array{codigo: string, nombre: string}>}>, unidad: string, vigencias_gasto: list<array{codigo: string, nombre: string}>, clasificadores: list<array{codigo: string, nombre: string}>, vigencias: list<string>}
      */
     public function opciones(): array
     {
@@ -144,6 +149,7 @@ final readonly class EjecucionGastosCpcQuery
             'unidades' => $opciones['unidades'],
             'unidad' => $opciones['unidad'],
             'vigencias_gasto' => $opciones['vigencias_gasto'],
+            'clasificadores' => $opciones['clasificadores'],
             'vigencias' => $opciones['vigencias'],
         ];
     }

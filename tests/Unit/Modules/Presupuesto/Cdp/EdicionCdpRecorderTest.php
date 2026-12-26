@@ -41,6 +41,8 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 6, 'fecha' => '2026-03-01', 'estado' => 'N']);
         $this->seedCdpHeader(['consvigencia' => 7, 'fecha' => '2026-03-15']);
 
+        $this->assertSame(['fecha_minima' => '2026-02-10', 'fecha_maxima' => '2026-03-15'], $this->recorder()->dateRange('2026', 5, '201'));
+        $this->assertSame(['fecha_minima' => null, 'fecha_maxima' => '2026-03-01'], $this->recorder()->dateRange('2026', 3, '201'));
         $this->assertInvalid('La fecha del CDP no puede ser anterior a la del CDP Nº 3 (2026-02-10)', fn () => $this->save($this->edit(['date' => '09/02/2026'])));
         $this->assertInvalid('La fecha del CDP no puede ser posterior a la del CDP Nº 7 (2026-03-15)', fn () => $this->save($this->edit(['date' => '16/03/2026'])));
 
@@ -56,6 +58,7 @@ final class EdicionCdpRecorderTest extends TestCase
         $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-06-01']);
         $this->seedCdpHeader(['consvigencia' => 5, 'fecha' => '2026-06-01', 'tipo_mov' => '401']);
 
+        $this->assertSame(['fecha_minima' => null, 'fecha_maxima' => null], $this->recorder()->dateRange('2026', 5, '401'));
         $this->save($this->edit(['movement_type' => '401', 'date' => '01/01/2026']));
 
         $this->assertSame('2026-01-01', $this->db->table('ccpetcdp')->where('tipo_mov', '401')->value('fecha'));

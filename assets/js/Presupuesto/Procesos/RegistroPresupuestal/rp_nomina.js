@@ -6,6 +6,7 @@
  * bancarias: el servidor vuelve a leer el CDP al guardar y revisa todas las
  * reglas (ver docs/es/presupuesto/rp-nomina.md).
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 const urlBase = base_url + "/presupuesto/procesos/registro-presupuestal/nomina/";
 const urlVer = base_url + "/presupuesto/procesos/registro-presupuestal/ver/";
@@ -216,4 +217,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("elegir-fecha", ElegirFecha);
 App.mount("#myapp");

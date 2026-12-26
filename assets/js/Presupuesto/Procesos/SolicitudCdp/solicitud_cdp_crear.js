@@ -5,6 +5,7 @@
  * into Modules\Presupuesto\SolicitudCdp\SolicitudCdpRecorder (see
  * docs/es/presupuesto/solicitud-cdp.md). Replaces plan-creaSolicitudCdp.php.
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 import {
     EditorLineas, ModalLista, TIPOS_CONTRATO, TIPOS_PRESUPUESTO, VigenciasFuturas, alerta, conTipoGasto, dmy, formatNumber, vencimiento, lineaParaServidor,
@@ -22,7 +23,7 @@ const solicitudVacia = () => ({
 const vigenciasVacias = () => ({ agreement_number: "", agreement_purpose: "", lines: [] });
 
 const app = {
-    components: { EditorLineas, ModalLista, VigenciasFuturas, EstadoFormulario },
+    components: { EditorLineas, ModalLista, VigenciasFuturas, EstadoFormulario, ElegirFecha },
     data() {
         return {
             objSolicitud: solicitudVacia(),

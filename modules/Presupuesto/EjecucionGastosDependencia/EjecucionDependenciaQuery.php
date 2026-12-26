@@ -194,7 +194,7 @@ final readonly class EjecucionDependenciaQuery
             'tipos' => $lista($db->table('ccpettipo_gasto')->where('estado', 'S')->orderBy('inicio_cuenta')->get(['inicio_cuenta AS codigo', 'nombre'])),
             'vigencias_gasto' => $lista($db->table('ccpet_vigenciadelgasto')
                 ->whereRaw('version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)')->orderBy('codigo')->get(['codigo', 'nombre'])),
-            'clasificadores' => $lista($db->table('ccpet_clasificadorgastos_cab')->where('estado', 1)->orderBy('id')->get(['id AS codigo', 'nombre'])),
+            'clasificadores' => (new EjecucionGastosQuery($db, $this->bases))->clasificadores(),
             'vigencias' => $db->table('admbloqueoanio')->where('bloqueado', 'N')->orderByDesc('anio')->pluck('anio')
                 ->map(fn (mixed $anio): string => (string) $anio)->values()->all(),
             ...$this->planeacion(),

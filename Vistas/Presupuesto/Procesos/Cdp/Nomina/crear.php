@@ -129,11 +129,8 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
 
                     <p class="panel-formulario__paso"><span>2</span>Datos del CDP</p>
                     <div class="panel-formulario__rejilla">
-                        <div class="form-control">
-                            <label class="form-label" for="cdp-fecha">Fecha del CDP<span class="text-danger">*</span></label>
-                            <input id="cdp-fecha" type="date" v-model="strFecha" :min="strFechaMinima || null" :max="strFechaMaxima || null">
-                        </div>
-                        <div class="form-control campo-doble">
+                        <elegir-fecha v-model="strFecha" campo="cdp-fecha" etiqueta="Fecha del CDP" :minima="strFechaMinima" :maxima="strFechaMaxima"></elegir-fecha>
+                        <div class="form-control campo-ancho">
                             <label class="form-label" for="cdp-solicita">Solicita<span class="text-danger">*</span></label>
                             <input id="cdp-solicita" type="text" maxlength="200" v-model="strSolicita" placeholder="Quién solicita el CDP">
                         </div>
