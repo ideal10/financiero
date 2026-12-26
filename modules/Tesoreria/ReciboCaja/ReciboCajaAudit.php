@@ -8,6 +8,7 @@ use App\Audit\AuditAction;
 use App\Audit\AuditContext;
 use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
+use Modules\Tesoreria\CambioBanco\TipoRecibo;
 
 /**
  * The audit entry of a cash receipt: its header, with the settlement it
@@ -22,8 +23,9 @@ final class ReciboCajaAudit
     /**
      * @param  list<ReciboCajaLine>  $lines  the detail lines as saved
      * @param  string  $cashBoxName  the cash box a cash receipt went into, '' for a bank one
+     * @param  string  $dateNotice  ver ReciboCajaAvisoFecha::answer()
      */
-    public static function created(AuditContext $context, int $number, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $concept, string $account, array $lines, string $cashBoxName = ''): AuditEntry
+    public static function created(AuditContext $context, int $number, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $concept, string $account, array $lines, string $cashBoxName = '', string $dateNotice = ''): AuditEntry
     {
         return new AuditEntry(
             $context,
@@ -42,11 +44,73 @@ final class ReciboCajaAudit
                     'Contribuyente' => trim($settlement->thirdParty.' - '.$settlement->thirdPartyName, ' -'),
                     'Concepto' => $concept,
                     'Total' => self::money((float) $settlement->total()),
-                ],
+                ] + self::notice($dateNotice),
                 ['Código', 'Ingreso', 'Valor'],
                 array_map(fn (ReciboCajaLine $line): array => [$line->code, $line->name, self::money((float) $line->value)], $lines),
             ),
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $row  la fila de `tesoreciboscaja` antes de anularla
+     * @param  bool  $hasVoucher  si tenía comprobante activo
+     */
+    public static function annulled(AuditContext $context, int $number, array $row, string $thirdParty, bool $hasVoucher): AuditEntry
+    {
+        return new AuditEntry(
+            $context,
+            AuditAction::Annul,
+            self::FUNCTION_NAME,
+            (string) $number,
+            new AuditDetail([
+                'Recibo' => (string) $number,
+                'Fecha' => self::displayDate((string) $row['fecha']),
+                'Recaudo' => TipoRecibo::labelOf((string) $row['tipo']),
+                'Liquidación' => (string) (int) $row['id_recaudo'],
+                'Contribuyente' => $thirdParty,
+                'Concepto' => (string) $row['descripcion'],
+                'Valor' => self::money((float) $row['valor']),
+                'Estado' => 'Activo → Anulado',
+                'Comprobante contable' => $hasVoucher ? 'Activo → Anulado' : 'No tiene',
+            ]),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $row  la fila de `tesoreciboscaja` antes del cambio
+     * @param  string|null  $voucherDate  la que tenía su comprobante; null si no tiene uno activo
+     * @param  string  $dateNotice  ver ReciboCajaAvisoFecha::answer()
+     */
+    public static function dateChanged(AuditContext $context, int $number, array $row, string $date, ?string $voucherDate, string $dateNotice = ''): AuditEntry
+    {
+        $before = ['Fecha' => self::displayDate((string) $row['fecha'])];
+        $after = ['Fecha' => self::displayDate($date)];
+        if ($voucherDate !== null) {
+            $before['Fecha del comprobante contable'] = self::displayDate($voucherDate);
+            $after['Fecha del comprobante contable'] = self::displayDate($date);
+        }
+
+        return new AuditEntry(
+            $context,
+            AuditAction::Edit,
+            self::FUNCTION_NAME,
+            (string) $number,
+            AuditDetail::changes([
+                'Recibo' => (string) $number,
+                'Recaudo' => TipoRecibo::labelOf((string) $row['tipo']),
+                'Liquidación' => (string) (int) $row['id_recaudo'],
+                'Concepto' => (string) $row['descripcion'],
+                'Valor' => self::money((float) $row['valor']),
+            ] + self::notice($dateNotice), $before, $after),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function notice(string $dateNotice): array
+    {
+        return $dateNotice === '' ? [] : ['Aviso de la fecha' => $dateNotice];
     }
 
     private static function money(float $value): string

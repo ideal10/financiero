@@ -19,7 +19,7 @@ $enlaceParametros = static fn (string $ingreso, string $texto): string => '<a cl
                     <div class="formulario-fila">
                         <div class="form-control campo-xl">
                             <label class="form-label" for="ingresoTexto">Buscar</label>
-                            <input type="search" id="ingresoTexto" ref="buscarModal" placeholder="Código, nombre, rubro o fuente" v-model="strBuscarModal" @keyup.enter="ingresosFiltrados.length === 1 && elegirIngreso(ingresosFiltrados[0])">
+                            <input type="search" id="ingresoTexto" ref="buscarModal" placeholder="Código, nombre, fuente o rubro (completo o una parte)" v-model="strBuscarModal" @keyup.enter="ingresosFiltrados.length === 1 && elegirIngreso(ingresosFiltrados[0])">
                         </div>
                         <div class="form-control campo-md">
                             <label class="form-label" for="ingresoTipo">Tipo</label>

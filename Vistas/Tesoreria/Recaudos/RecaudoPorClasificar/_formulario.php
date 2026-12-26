@@ -18,15 +18,12 @@ $enlaceParametros = $data['parametriza']
                     <p class="panel-formulario__paso"><span>1</span>De dónde llegó el dinero</p>
                     <div class="panel-formulario__rejilla">
                         <selector-tercero class="selector-catalogo--ancho" etiqueta="Contribuyente" quitable :documento="objTercero?.document" :nombre="objTercero?.name" :url="urlTerceros" @elegir="objTercero = $event" @quitar="objTercero = null"></selector-tercero>
-                        <div class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': objCuenta }" role="button" tabindex="0" @click="abrirCuentas()" @keyup.enter="abrirCuentas()">
+                        <div class="selector-catalogo selector-catalogo--ancho" :class="{ 'selector-catalogo--elegido': objCuenta }" role="button" tabindex="0" @click="abrirCuentas()" @keyup.enter="abrirCuentas()">
                             <span class="selector-catalogo__etiqueta">Cuenta bancaria<span class="text-danger">*</span></span>
                             <span v-if="objCuenta" class="selector-catalogo__valor" :title="textoCuenta(objCuenta)"><strong>{{ objCuenta.number }}</strong>{{ objCuenta.account_name }} · {{ objCuenta.account }}</span>
                             <span v-else class="selector-catalogo__vacio">Clic para buscar la cuenta en que entró</span>
                         </div>
-                        <label class="selector-catalogo" :class="{ 'selector-catalogo--elegido': strFecha }" for="fecha" @click="$refs.fecha.showPicker?.()">
-                            <span class="selector-catalogo__etiqueta">Fecha<span class="text-danger">*</span></span>
-                            <input type="date" id="fecha" ref="fecha" class="selector-catalogo__campo" v-model="strFecha">
-                        </label>
+                        <elegir-fecha v-model="strFecha" :abierto="isPeriodoAbierto" :revisada="strFechaRevisada" :revisando="isRevisando"></elegir-fecha>
                         <div class="form-control campo-ancho">
                             <label class="form-label" for="concepto">Concepto</label>
                             <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="<?= \Modules\Tesoreria\RecaudoPorClasificar\Recaudo::CONCEPT_LENGTH ?>" placeholder="Lo que dice el extracto" v-model="strConcepto"></textarea>

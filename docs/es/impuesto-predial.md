@@ -225,9 +225,9 @@ desde ese módulo.
   presupuesto con `tesoingresos_predial_det` y `conceptoscontables_det`.
 - **Ver / imprimir** (`teso-recibocajaver.php`, `teso-pdfrecaja01.php`): leen el
   recibo, el espejo y las tablas de acuerdos gen-1.
-- **Anular** (`tesoreria/recaudos/anular-recibos-caja`,
-  `Modules\Tesoreria\ReciboCaja\Anulacion`, que reemplazó a
-  `teso-anularecibocaja.php`; ver [anular-recibo-caja.md](tesoreria/anular-recibo-caja.md)),
+- **Anular** (desde Ver, en `tesoreria/recaudos/recibos-caja`,
+  `Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment`, que reemplazó a
+  `teso-anularecibocaja.php`; ver [recibo-caja.md](tesoreria/recibo-caja.md#al-anular)),
   **Buscar** (`teso-buscarecibocaja.php`) y **búsqueda para reflejar**
   (`cont-buscarecibocaja-reflejar.php`): anulan con `ReciboPredialAnnulment`, primero
   en AMS y después comprobantes, presupuesto, espejo y recibo. Anular rechaza
@@ -436,8 +436,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | Archivo | Estado | Tablas | Escribe |
 |---|---|---|---|
 | `Modelos/Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCajaModel.php` | sin menú activo | `tesoliquidapredial` | — |
-| `teso-anularecibocaja.php` (ahora `Modules\Tesoreria\ReciboCaja\Anulacion`) | activo | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
-| `teso-anularrecibover.php` (ahora `Modules\Tesoreria\ReciboCaja\Anulacion`) | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
+| `teso-anularecibocaja.php` (ahora en Ver, `Modules\Tesoreria\ReciboCaja`) | activo | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
+| `teso-anularrecibover.php` (ahora en Ver, `Modules\Tesoreria\ReciboCaja`) | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `teso-bancopredial.php` | eliminado | `bancopredial` | `bancopredial` |
 | `teso-buscarecibocaja-rg.php` | retirado | `tesoliquidapredial` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoreciboscaja` |
 | `teso-buscarecibocaja.php` | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

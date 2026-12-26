@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
@@ -16,6 +17,7 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\TerceroSearch;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\OrdenCronologico;
 use Modules\Tesoreria\OtrosTributos\Liquidacion\CodigoBarras;
 use Modules\Tesoreria\OtrosTributos\Liquidacion\FacturaPdf;
@@ -359,6 +361,7 @@ class LiquidacionOtrosTributosController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             self::WATERMARKS,
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::LiquidacionOtrosTributos, $settlement->number, $settlement->date),
         ))->render()->Output('liquidacion_otros_tributos_'.$settlement->number.'.pdf', 'I');
         die();
     }
@@ -383,6 +386,7 @@ class LiquidacionOtrosTributosController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             self::WATERMARKS,
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::LiquidacionOtrosTributos, $settlement->number, $settlement->date),
         ))->render()->Output('factura_venta_'.$settlement->number.'.pdf', 'I');
         die();
     }

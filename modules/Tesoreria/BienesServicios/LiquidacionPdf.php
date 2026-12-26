@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\BienesServicios;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The goods and services settlement PDF, with the data of the legacy
@@ -21,6 +22,9 @@ final class LiquidacionPdf extends DocumentPdf
 {
     private const float AMOUNT_WIDTH = 32.0;
 
+    /**
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
+     */
     public function __construct(
         Issuer $issuer,
         private readonly LiquidacionDetail $settlement,
@@ -28,6 +32,7 @@ final class LiquidacionPdf extends DocumentPdf
         ?string $logoPath = null,
         string $printedBy = '',
         string $ipAddress = '',
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -92,6 +97,8 @@ final class LiquidacionPdf extends DocumentPdf
                 ['label' => 'TOTAL', 'values' => [$this->money($this->withholdingsTotal())]],
             );
         }
+
+        $this->signatures($this->signatories);
 
         return $this;
     }

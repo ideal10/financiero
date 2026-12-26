@@ -54,8 +54,9 @@
                 $d["cuenta_bancaria_entidad"] = $this->search_banco_entidad($d["numContableBanco"]);
                 $d["valorAPagar"] = $d["valorPago"] - $d["valorRetenciones"];
 
-                $sql_det = "SELECT det.tipo, det.movimiento, det.valor, ret.nombre FROM tesopagotercerosvigant_det AS det INNER JOIN tesoretenciones AS ret ON det.movimiento = ret.codigo WHERE det.id_pago = $d[consecutivo]";
-                $row_det = $this->select_all($sql_det);
+                $sql_det = "SELECT det.tipo, det.movimiento, det.valor, ret.nombre FROM tesopagotercerosvigant_det AS det INNER JOIN tesoretenciones AS ret ON det.movimiento = IF(? >= '2025-12-04', ret.codigo, ret.id) AND det.tipo = 'R' WHERE det.id_pago = ?";
+                /* Hasta esa fecha se guardaba el id de la retención (Modules\Tesoreria\EgresoNoPresupuestal\RetencionGuardada). */
+                $row_det = $this->select_all($sql_det, [$d["fecha"], $d["consecutivo"]]);
 
                 foreach ($row_det as $det) {
                     $arrTemp = [

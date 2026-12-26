@@ -4,11 +4,14 @@ Esta guía describe la pantalla **Tesorería › Recibo de caja**: qué hace,
 dónde vive su código, cómo se comparó con las páginas legacy que reemplaza
 (`teso-recibocaja.php`, `teso-buscarecibocaja.php` y
 `teso-recibocajaver.php`, con su ventana de notas
-`notaspararevelacioneditar.php`) y qué errores de lógica de esas páginas se
+`notaspararevelacioneditar.php`, y las de anular, `teso-anularecibocaja.php` y
+`teso-anularrecibover.php`) y qué errores de lógica de esas páginas se
 conservan a propósito.
 
-La migración **no cambia la funcionalidad**: la pantalla escribe y muestra lo
-mismo que las páginas legacy, incluidos sus errores. Cada error conservado
+La migración **no cambia lo que se guarda**, incluidos los errores de las
+páginas legacy. Buscar y Ver se rehicieron el 2026-12-25 con las pantallas
+nuevas de Tesorería, y desde entonces **se anula desde Ver**: la opción "Anular
+Recibo de Caja" del menú ya no existe. Cada error conservado
 que toca lo que se guarda tiene su propia prueba, para que corregirlo sea una
 decisión explícita de tesorería y contabilidad.
 
@@ -28,33 +31,48 @@ agrega como primera línea.
 
 Tiene tres pantallas:
 
-- **Crear** (`/tesoreria/recaudos/recibos-caja/crear`): fecha, vigencia,
-  tipo de recaudo, número de liquidación (doble clic o el botón `...` lista
-  las liquidaciones pendientes del tipo elegido), forma de recaudo (caja,
-  con el selector de cajas activas que propone la principal, o banco, con
-  el selector de cuentas bancarias), concepto con su nota para revelaciones,
-  cuota, contribuyente, valor y el detalle de ingresos con el total en
-  letras. Al guardar abre el recibo en Ver.
-- **Buscar** (`/tesoreria/recaudos/recibos-caja/buscar`): por número de
-  recibo, rango de fechas y tipo de recaudo, paginado. Propone las fechas
-  del primer día del mes a hoy y busca al abrir (al volver de Ver
-  repite la búsqueda anterior); doble clic abre el
-  recibo. Tiene Excel (todos los resultados) y CSV (la página en pantalla).
-- **Ver** (`/tesoreria/recaudos/recibos-caja/ver/{número}`): el recibo, sus
-  pestañas *Recibo caja* (ingresos y valor en letras) y *Afectación
-  presupuestal* (`pptorecibocajappto`), la caja de un recibo en efectivo
-  (la que tiene su cuenta), la nota para revelaciones (se puede
-  editar) y el PDF, que sigue siendo `teso-pdfrecaja01.php`. Doble clic en la
-  liquidación o en un ingreso abre su pantalla legacy. Las flechas van al
-  recibo anterior o siguiente que exista (no aparecen cuando no hay más
-  hacia ese lado) y digitar un número y dar Enter abre ese.
+- **Crear** (`/tesoreria/recaudos/recibos-caja/crear`), en tres pasos:
+  1. Qué se recauda: el tipo y el número de la liquidación, que se escribe o se
+     escoge con **Buscar pendientes**. Muestra su valor, el contribuyente y, en
+     industria y comercio, la cuota que se paga.
+  2. Dónde y cuándo entró el dinero: se escoge caja o banco en dos
+     tarjetas y debajo van la caja (propone la principal) o la cuenta bancaria,
+     y la fecha: **Ayer** y **Hoy** a un clic, la fecha en palabras, si el
+     periodo está abierto y desde cuándo se admite (la de la liquidación). Con una fecha de otro año aparece, bajo la fecha, la
+     vigencia que hay que elegir.
+  3. El concepto, que propone el de la liquidación, y la nota para revelaciones.
+
+  A la derecha, el resumen dice el total, el recibo siguiente y lo que falta
+  para guardar. Abajo se ven los ingresos, los rubros de la ejecución de
+  ingresos y el comprobante que quedarían (ver "La vista previa"). Al guardar
+  abre el recibo en Ver.
+- **Buscar** (`/tesoreria/recaudos/recibos-caja/buscar`): la búsqueda estándar.
+  Número exacto (busca solo ese recibo), número de la liquidación, texto
+  (documento o nombre del contribuyente, concepto o código catastral), valor
+  exacto, fechas, estado, tipo de recaudo y cuenta donde se recaudó. El texto y
+  la liquidación buscan en todas las fechas. Abre con el mes actual, y al volver
+  de Ver repite la búsqueda y resalta el recibo. Doble clic lo abre. Tiene Excel
+  (todas las páginas) y CSV (la página en pantalla).
+- **Ver** (`/tesoreria/recaudos/recibos-caja/ver/{número}`): la ficha con el
+  número entre sus flechas, el estado, la fecha y el valor; los datos del recibo;
+  la nota para revelaciones, que se puede cambiar; la ejecución presupuestal
+  (`pptorecibocajappto`), con el rubro completo como en la ejecución de ingresos
+  (cuenta, fuente, dependencia, vigencia del gasto y medio de pago, según
+  `ccpet_parametros_rubro`); los ingresos; y la discriminación contable del
+  comprobante tipo 5. La liquidación y cada ingreso abren su pantalla en otra
+  pestaña. El PDF sigue siendo `teso-pdfrecaja01.php`; firman los
+  de "Firmas pdf" (Administración > Recursos), documento "Recibo de caja", vigentes en la fecha del
+  recibo (antes, los de `firmaspdf_det` 15: hay que registrarlos de nuevo); si no hay,
+  sale el renglón "FIRMA" en blanco. Con el permiso de
+  eliminar tiene **Anular**, y con el de editar se cambia la fecha.
 
 ### Al guardar
 
 Comunes a los tres tipos:
 
-1. Revisa el periodo cerrado (`dominios` `PERMISO_MODIFICA_DOC`) y que el
-   número de la pantalla siga libre.
+1. Revisa el periodo cerrado (`dominios` `PERMISO_MODIFICA_DOC`), que el
+   número de la pantalla siga libre y que la fecha no sea anterior a la de la
+   liquidación (el mismo día sí).
 2. Si el concepto está vacío toma el de la liquidación. La cuenta débito es
    la de la caja elegida (`teso_cajas`, que debe seguir activa) o la del
    banco elegido. Esa cuenta queda en `tesoreciboscaja.cuentacaja`. Las cajas
@@ -101,43 +119,129 @@ débitos y créditos del encabezado son la suma de sus líneas, y se rechaza
 cuyas líneas no cuadran, o un número que ya tiene un comprobante tipo 5
 activo.
 
-Los permisos son los de la opción del menú (`teso-recibocaja`): `r` para
-abrir, buscar, ver, el Excel y la nota, `w` para guardar.
+Los permisos son los de la opción del menú Recibo de Caja: `r` para abrir,
+buscar, ver, el Excel y la nota, `w` para guardar, `u` para cambiar la
+fecha y `d` para anular.
+
+### Al cambiar la fecha
+
+Desde Ver, en los datos del recibo (`ReciboCajaFecha`), con **Ayer** y **Hoy** a un clic
+y las fechas entre las que se admite. La fecha nueva:
+
+- no puede ser anterior a la de la liquidación (`tesoliquidapredial`,
+  `tesoindustria` o `tesorecaudos`);
+- tiene que ser del mismo año: los rubros y el comprobante son de esa vigencia.
+  Para pasarlo a otro año se anula y se hace otro;
+- tiene que estar, como la que tenía, en un periodo abierto para el usuario.
+
+No se cambia la de un recibo anulado o reversado, la de uno de un acuerdo de
+pago (`tesoabono` o `tesoacuerdopredial`) ni la de uno cuyo comprobante está en
+una conciliación bancaria cerrada.
+
+En una transacción cambian el recibo, el encabezado de su comprobante tipo 5 y
+la nota, si tenía la fecha del recibo. **Las cuentas del comprobante y los rubros
+no se recalculan**: si el concepto contable tiene otra parametrización en la
+fecha nueva, siguen las del día en que se hizo. AMS no guarda esta fecha.
+
+### Una fecha anterior a la del último recibo
+
+No se impide (a diferencia de los otros recaudos, aquí no se usa
+`Modules\Tesoreria\OrdenCronologico`), pero se avisa y hay que marcar "He leído
+el aviso y acepto" para guardar (`ReciboCajaAvisoFecha`):
+
+- **al crear** se compara con el recibo activo de número más alto;
+- **al cambiar la fecha**, con el recibo activo anterior a ese.
+
+El servidor también lo exige: recibe en `acepta_aviso` el número del recibo del
+aviso. Si entre tanto se guardó otro recibo y el aviso ya es otro, no guarda y lo
+muestra de nuevo. Cambiar la fecha desmarca la casilla. La respuesta queda en la
+auditoría, en "Aviso de la fecha", con el recibo y la fecha que se le mostraron;
+el usuario y la hora son los del registro.
+
+### Al anular
+
+El botón sale solo si el recibo se puede anular; si no, la nota de Ver dice por
+qué (`ReciboCajaAnnulment::refusal()`, que se revisa otra vez al anular). No se
+puede si:
+
+- ya está anulado o reversado;
+- su fecha está en un periodo cerrado para el usuario (`PeriodoCerrado`);
+- es de un abono a un acuerdo de pago (`tesoabono.recibo`, movimiento `201`). Su
+  `id_recaudo` es el número del abono, no el de una factura: AMS reversaría el
+  pago de otra. Se anula reversando el abono.
+
+En una transacción:
+
+1. anula el comprobante tipo 5 con `ComprobanteStore`: estado `0` en el
+   encabezado y las líneas, **conservando los valores**. Si no tiene comprobante
+   activo, sigue sin él;
+2. reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1
+   (`ReciboPredialAnnulment::reopenLocally()`), la declaración de ICA
+   (`tesoindustria.estado = 'S'`) o el otro recaudo (`tesorecaudos.estado = 'S'`);
+3. marca el recibo `N` y escribe la auditoría;
+4. en predial, de último, pide a AMS reversar el pago
+   (`DELETE /property-tax/invoices/{id_recaudo}/payment-receipt`). Un 404 deja
+   seguir; otro error deshace todo. Los acuerdos gen-1, ICA y otros recaudos no
+   pasan por AMS.
+
+AMS lee `tesoreciboscaja` en `api/cash-receipt.php` (paz y salvo, exige
+`estado = 'S'`): anular cambia lo que ve.
+
+**Quién puede anular.** En la opción eliminada bastaba el permiso de lectura. La
+migración `2026_12_25_000113_move_anular_recibo_caja_to_ver` da `d` en Recibo de
+Caja a quien podía abrirla, y se lo quita a quien lo tenía sin poder abrirla,
+porque en esta pantalla no servía para nada
+(`App\Navigation\RetiredOptions::moveActionToDelete()`). Quien solo tenía la
+opción de anular recibe también `r`. De ahí en adelante se da o se quita con el
+permiso de eliminar.
+
+### La vista previa
+
+Con cada cambio, Crear pide `previsualizar`: `ReciboCajaRecorder::preview()`
+contabiliza con el mismo código con que guarda, pero reúne las líneas sin
+escribir nada (`ReciboCajaQueries` con `isDraft`) y sin registrar el pago en
+AMS. Dice de una vez por qué no se podría guardar: la liquidación ya tiene un
+recibo activo, el ingreso está mal parametrizado, no hay cuentas contables para
+la fecha, el comprobante no cuadra, la caja está inactiva o el periodo está
+cerrado. Sin caja ni cuenta se ven los rubros, pero no el comprobante. Al
+guardar todo se revisa otra vez.
 
 ### Auditoría
 
 Guardar queda en **Administración › Reportes › Auditoría** con la función
 "Recibo de caja", el número del recibo, el usuario, la IP y la hora. El
 detalle trae fecha, vigencia, tipo, liquidación, forma de recaudo y cuenta,
-contribuyente, concepto, valor y cada ingreso. Las páginas legacy no
-auditaban.
+contribuyente, concepto, valor y cada ingreso. Anular guarda esos mismos datos
+del recibo, el cambio de estado y qué pasó con su comprobante; la nota y la
+fecha, lo que tenían antes y después. Las páginas legacy no auditaban.
 
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `ReciboCajaRecorder` (guardar), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar, ver, nota), `ReciboCajaSearch`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
+| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
-| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/crear`, `.../buscar` y `.../ver` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/…` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |
-| Vue | `assets/js/Tesoreria/Recaudos/recibo_caja.js` |
+| Vue | `assets/js/Tesoreria/Recaudos/recibo_caja_crear.js` (Crear) y `recibo_caja.js` (Buscar y Ver) |
 | Pruebas | `tests/Unit/Modules/Tesoreria/ReciboCaja/` |
 
 ## Endpoints
 
-Todos son `POST` a `/Tesoreria/Recaudos/ReciboCaja/<método>` y responden
-JSON, salvo `excel`.
+Todos son `POST` a `/tesoreria/recaudos/recibos-caja/<ruta>`:
 
-| Método | Recibe | Responde |
+| Ruta | Recibe | Responde |
 |---|---|---|
-| `getDatosIniciales` | — | `consecutivo`, `cajas` (las activas, la principal primero), `puede_guardar` |
-| `getLiquidacion` | `tipo`, `liquidacion`, `vigencia` | la liquidación: concepto, contribuyente, valor, cuotas, líneas, total y letras |
-| `getCuentasBancarias` | `buscar` | las cuentas del selector |
-| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `concepto`, `nota` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
-| `getBuscar` | `numero`, `fecha_inicial`, `fecha_final`, `tipo`, `pagina`, `por_pagina` | `data` y la paginación |
+| `datos-iniciales` | — | `consecutivo`, `cajas` (las activas, la principal primero), `cuentas` (las bancarias activas) |
+| `liquidaciones` | `tipo`, `buscar`, `pagina` | las liquidaciones pendientes, `total` y `paginas` |
+| `previsualizar` | lo mismo que `guardar`; puede faltar en dónde se recaudó | `liquidacion`, `letras`, `periodo_abierto`, `aviso_fecha` (`number` y `date`, o nulo), `presupuesto`, `comprobante` y `error` (por qué no se puede guardar) |
+| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `concepto`, `nota`, `acepta_aviso` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
+| `busqueda` | `numero`, `liquidacion`, `texto`, `valor`, `tipo`, `cuenta`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | `data`, `total`, `paginas` y `estados` (cuántos y cuánto suman) |
 | `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
-| `getDatos` | `recibo` | `recibo`, `letras`, `vecinos` |
-| `guardarNota` | `recibo`, `nota`, `valor` | — |
+| `datos` | `recibo` | `documento` (con `refusal`: por qué no se puede anular), `fecha` (`refusal`, `min`, `max`, `last`), `letras`, `vecinos` |
+| `anular` | `recibo` | el mensaje de éxito o el motivo del rechazo |
+| `fecha` | `recibo`, `fecha`, `acepta_aviso` | el mensaje de éxito o el motivo del rechazo |
+| `nota` | `recibo`, `nota` | el mensaje |
 
 ## El Excel
 
@@ -149,7 +253,7 @@ Antes era la página de resultados en pantalla con estilos básicos. Ahora:
 - fechas y valores son fechas y números de Excel (antes el formato de número
   caía en otra columna);
 - tiene tipo, documento, contribuyente, dirección, concepto, valor,
-  liquidación y estado (Activo, Pago, Anulado, Reversado);
+  liquidación y estado (Activo, Anulado, Reversado);
 - los anulados y reversados van en gris y fuera del total, con una nota de
   cuántos quedan fuera;
 - el encabezado queda fijo y con filtros, y se imprime horizontal, a una
@@ -181,15 +285,8 @@ Sobre copias locales de tres bases de tenants:
 
 ## Enlaces viejos
 
-Las páginas legacy quedan como redirecciones (marcadas `RETIRED`, con su
-código como registro):
-
-- `teso-recibocaja.php` lleva a Crear; el menú sigue apuntando ahí.
-- `teso-buscarecibocaja.php` lleva a Buscar y conserva `?idcta=` como el
-  recibo a resaltar.
-- `teso-recibocajaver.php?idrecibo=N` lleva a Ver; sin número, a Buscar.
-  Así siguen funcionando los auxiliares de ingresos de presupuesto y las
-  pantallas de reflejar ICA.
+Las páginas legacy y las rutas `tesoreria/recaudos/anular-recibos-caja/…` se
+borraron: git es su registro. Recibo de Caja, en el menú, abre Crear.
 
 ## Errores de lógica conservados
 
@@ -258,18 +355,16 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Crear
 
-21. **Cambiar de liquidación no cambia el concepto** si ya tenía texto.
+21. **Corregido en parte:** cambiar de liquidación cambia el concepto que se
+    había propuesto. Si el usuario escribió otro, se conserva.
 22. **La opción de acuerdo de pago y la cuenta puente no se pueden usar:**
     el tipo "Por acuerdo" nunca se activa en Crear.
 
 ### Buscar
 
-23. **El tipo solo no busca:** pide "Utilice el filtro de busqueda".
-24. **El número se busca con `LIKE` sin comodines:** "48" no encuentra el
-    480, pero "4%" trae todos los que empiezan por 4.
-25. **Una sola fecha no filtra.**
-26. **Los recibos en estado `P` no muestran estado.**
-27. La búsqueda tenía una anulación sin botón (código muerto). No se migró.
+23 a 27. **Corregidos** al rehacer Buscar: el tipo y una sola fecha filtran, el
+    número es exacto, y los recibos viejos en estado `P` salen como Activos.
+    Se siguen excluyendo los documentos de reversión (movimiento `301`).
 
 ### Ver
 
@@ -277,15 +372,28 @@ que tesorería y contabilidad decidan cuáles corregir.
     usuario**, no con la del recibo: un recibo de otro año puede mostrar
     otros códigos.
 29. **Con acuerdo de pago:** el acuerdo se encuentra por el número de recibo
-    en cualquier acuerdo; el nombre del contribuyente queda vacío; la fecha y
-    el estado se buscan por el número del acuerdo y pueden no salir; las
+    en cualquier acuerdo; el nombre del contribuyente queda vacío; las
     líneas son las del acuerdo con el número de la liquidación del recibo.
 30. **Editar la nota la guarda con fecha `0000-00-00`** y con el valor del
     recibo.
+31. **Corregido:** la fecha, el estado y la cuenta son siempre los del recibo.
+    La legacy los buscaba por la liquidación o el acuerdo: uno de un acuerdo
+    podía salir sin fecha y ACTIVO estando anulado, y uno cuya liquidación ya
+    no existe, ANULADO.
+
+### Al anular
+
+32. **No se tocan las filas de presupuesto** (`pptorecibocajappto`). La
+    ejecución de ingresos no cuenta las de un recibo anulado
+    (`EjecucionIngresosQuery`).
+33. **ICA reabre todas las filas de la declaración**, también la de su
+    reversión (movimiento `401`), y **no devuelve la cuota** a
+    `tesoindustria.pagos`.
+34. Las líneas del recibo (`tesoreciboscaja_det`) no cambian.
 
 ## Qué cambió respecto a las páginas legacy
 
-No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
+No cambia lo que se guarda. Cambia:
 
 - **Seguridad:** todo el SQL usa sentencias preparadas.
 - **Errores de SQL:** antes se ignoraban y la pantalla seguía; ahora un
@@ -315,11 +423,25 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   `tesoparametros.cuentacaja`, que podía estar vacía. Ver muestra la caja y
   la auditoría la registra en "Recaudado en".
 - **Aviso de cambios sin guardar.** En Crear, una etiqueta a la derecha de
-  los datos del recibo dice "En creación" y se vuelve ámbar ("cambios sin
+  la nota de ayuda dice "En creación" y se vuelve ámbar ("cambios sin
   guardar") en cuanto se elige o escribe algo que se perdería (recaudo,
-  liquidación, modo, cuenta, concepto o nota; la fecha y la vigencia que
-  vienen por defecto no cuentan). Mientras tanto, el navegador pide
+  liquidación, modo, cuenta, concepto o nota; la fecha que viene puesta no
+  cuenta). Mientras tanto, el navegador pide
   confirmar antes de salir de la página. El legacy no avisaba.
+- **Buscar y Ver, rehechas el 2026-12-25.** Buscar suma los filtros y los
+  totales por estado; Ver muestra a la vez lo que estaba en pestañas y agrega la
+  discriminación contable. La nota se edita en la página, no en una ventana.
+- **La fecha no puede ser anterior a la de la liquidación**, y se cambia desde Ver
+  (2026-12-25). La legacy no comparaba las fechas ni dejaba cambiarla: quedan
+  unos pocos recibos viejos con fecha anterior, que no se tocan.
+- **Se anula desde Ver.** La pantalla Anular recibo de caja se eliminó, con su
+  Excel: el de Buscar trae lo mismo. Antes también se podían anular los
+  documentos de reversión.
+- **Crear, rehecha el 2026-12-24** con los paneles de las pantallas nuevas. Lo
+  que se guarda no cambió. Cambia: la vista previa; un número que no existe o
+  ya se recaudó lo dice (antes solo se vaciaba el formulario); la nota va en el
+  formulario y no en una ventana; y con fecha de otro año la vigencia se elige
+  en un botón, en vez de la pregunta que se podía cancelar.
 - **Un ingreso mal parametrizado se rechaza** (otros recaudos): antes de
   guardar se revisa cada ingreso de la liquidación contra `tesoingresos` /
   `tesoingresos_det` ([reglas](ingresos-otros-tributos.md#alertas-de-mala-parametrización)):

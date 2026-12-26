@@ -141,7 +141,7 @@ final class ReciboCajaCatalog
      * The bank accounts of the picker (cuentasbancarias-ventana02.php), the
      * same the goods and services receipt lists.
      *
-     * @return list<array{holder_name: string, account_name: string, account: string, number: string, type: string}>
+     * @return list<array{holder: string, holder_name: string, account_name: string, account: string, number: string, type: string}>
      */
     public function bankAccounts(string $term = ''): array
     {
@@ -243,7 +243,7 @@ final class ReciboCajaCatalog
     {
         $rows = Query::select(
             $this->connection,
-            "SELECT codigocatastral, tercero, CAST(totaliquida AS CHAR) AS totaliquida, concepto, ord, tot FROM tesoliquidapredial WHERE idpredial = ? AND estado = 'S'",
+            "SELECT fecha, codigocatastral, tercero, CAST(totaliquida AS CHAR) AS totaliquida, concepto, ord, tot FROM tesoliquidapredial WHERE idpredial = ? AND estado = 'S'",
             [$number],
         );
         if ($rows === []) {
@@ -270,6 +270,7 @@ final class ReciboCajaCatalog
             '1',
             '',
             $lines,
+            (string) $row['fecha'],
         );
     }
 
@@ -277,7 +278,7 @@ final class ReciboCajaCatalog
     {
         $rows = Query::select(
             $this->connection,
-            "SELECT ageliquidado, tercero, CAST(valortotal AS CHAR) AS valortotal, ncuotas, pagos, tipoingreso FROM tesoindustria WHERE id_industria = ? AND estado = 'S'",
+            "SELECT fecha, ageliquidado, tercero, CAST(valortotal AS CHAR) AS valortotal, ncuotas, pagos, tipoingreso FROM tesoindustria WHERE id_industria = ? AND estado = 'S'",
             [$number],
         );
         if ($rows === []) {
@@ -308,6 +309,7 @@ final class ReciboCajaCatalog
             $installments,
             $taxType,
             $lines,
+            (string) $row['fecha'],
         );
     }
 
@@ -315,7 +317,7 @@ final class ReciboCajaCatalog
     {
         $rows = Query::select(
             $this->connection,
-            "SELECT tercero, CAST(valortotal AS CHAR) AS valortotal, concepto FROM tesorecaudos WHERE id_recaudo = ? AND estado = 'S'",
+            "SELECT fecha, tercero, CAST(valortotal AS CHAR) AS valortotal, concepto FROM tesorecaudos WHERE id_recaudo = ? AND estado = 'S'",
             [$number],
         );
         if ($rows === []) {
@@ -339,6 +341,7 @@ final class ReciboCajaCatalog
             (string) $row['tercero'],
             $this->names->thirdParty((string) $row['tercero']),
             lines: $lines,
+            date: (string) $row['fecha'],
         );
     }
 

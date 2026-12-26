@@ -131,6 +131,67 @@ final class RetiredOptions
     }
 
     /**
+     * Elimina una opción cuya única acción pasó a la pantalla de otra, donde
+     * la da el permiso `d` (Anular recibo de caja, que ahora se hace desde Ver).
+     * Quien podía abrir la eliminada recibe `r` y `d` en la que queda, y nadie
+     * más: `d` se le quita a quien lo tenía sin poder abrir la eliminada, porque
+     * en esa pantalla no servía para nada. `w` y `u` no cambian.
+     *
+     * Se compara lo que cada quien puede de verdad: la fila de un usuario manda
+     * sobre la de su rol. Si falta alguna de las dos no se toca
+     * nada. Ejecutarla otra vez no cambia nada.
+     *
+     * @param  array{llave: string, path: string}  $kept  la opción que queda; path sin .php, para las filas sin llave
+     * @param  array{llave: string, path: string}  $retired
+     */
+    public function moveActionToDelete(array $kept, array $retired): void
+    {
+        [$keptId, $retiredId] = [$this->keyedOption($kept), $this->keyedOption($retired)];
+        if ($keptId === null || $retiredId === null) {
+            return;
+        }
+
+        [$old, $new] = [$this->grants($retiredId), $this->grants($keptId)];
+        foreach (array_keys($old + $new) as $owner) {
+            [$role, $user] = array_map(intval(...), explode(':', $owner));
+            $could = $old[$owner] ?? $old["{$role}:0"] ?? null;
+            $canDo = (int) ($could['r'] ?? 0);
+            if (isset($new[$owner])) {
+                $this->con->update(
+                    'UPDATE rol_priv SET r = ?, d = ? WHERE id_rolpriv = ?',
+                    [max((int) $new[$owner]['r'], $canDo), $canDo, $new[$owner]['id_rolpriv']],
+                );
+
+                continue;
+            }
+            // Un usuario sin fila propia hereda la de su rol: se copia para no quitarle lo demás.
+            $inherited = $new["{$role}:0"] ?? [];
+            $this->con->insert(
+                'INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [$role, $keptId, $could['est_rolpriv'] ?? '', $user, max((int) ($inherited['r'] ?? 0), $canDo), (int) ($inherited['w'] ?? 0), (int) ($inherited['u'] ?? 0), $canDo],
+            );
+        }
+
+        $this->delete([['llave' => $retired['llave']]]);
+    }
+
+    /**
+     * Los permisos de una opción, por "rol:usuario" (usuario 0, los del rol).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function grants(int $optionId): array
+    {
+        $rows = $this->con->select_all('SELECT id_rolpriv, id_rol, usuario_id, est_rolpriv, r, w, u, d FROM rol_priv WHERE id_opcion = ? ORDER BY id_rolpriv', [$optionId]);
+        $grants = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            $grants[$row['id_rol'].':'.(int) $row['usuario_id']] ??= $row;
+        }
+
+        return $grants;
+    }
+
+    /**
      * The tables holding rows of an option; an older database may lack one.
      *
      * @return list<string>

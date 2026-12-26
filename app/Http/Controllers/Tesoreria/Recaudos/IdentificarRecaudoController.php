@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Audit\AuditContext;
-use App\Http\Controllers\Controller;
-use DateTimeImmutable;
-use DateTimeZone;
-use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\VigenciaUsuario;
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
-use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
+use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identificacion;
 use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionAnnulment;
 use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionPdf;
@@ -278,6 +280,7 @@ class IdentificarRecaudoController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             ['assets/img/anulado.png'],
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::IngresoIdentificado, $identification->number, $identification->date),
         );
         $pdf->render()->Output('ingreso_identificado_'.$identification->number.'.pdf', 'I');
         die();

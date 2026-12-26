@@ -11,18 +11,27 @@ final class ReservaSearchTest extends TestCase
 {
     public function test_it_reads_the_filters(): void
     {
-        $search = ReservaSearch::fromInput(['numero' => ' 7 ', 'acuerdo' => '5', 'fecha_inicial' => '2026-01-01', 'fecha_final' => '2026-01-31', 'pagina' => '3', 'por_pagina' => '20']);
+        $search = ReservaSearch::fromInput(['numero' => ' 7 ', 'acto' => '44', 'fuente' => '1.2.1', 'texto' => 'x', 'valor' => '1,000.50', 'estado' => 'N', 'fecha_inicial' => '2026-01-01', 'fecha_final' => '2026-01-31', 'pagina' => '3', 'por_pagina' => '20']);
 
-        $this->assertEquals(new ReservaSearch('7', '5', '2026-01-01', '2026-01-31', 3, 20), $search);
-        $this->assertTrue($search->filtersByDate());
+        $this->assertSame([7, 44, '1.2.1', 'x', 'N', '2026-01-01', '2026-01-31', 3, 20], [$search->number, $search->agreement, $search->source, $search->text, $search->status, $search->dateFrom, $search->dateTo, $search->page, $search->perPage]);
+        $this->assertSame(1000.5, (float) $search->value);
+        $this->assertSame('', ReservaSearch::fromInput(['estado' => 'X'])->status);
+        $this->assertNull(ReservaSearch::fromInput(['pagina' => '3'], allPages: true)->perPage);
     }
 
-    public function test_bad_values_fall_back_and_an_empty_page_size_lists_everything(): void
+    public function test_dates_do_not_apply_to_a_number_a_text_or_an_agreement(): void
     {
-        $search = ReservaSearch::fromInput(['fecha_inicial' => '01/01/2026', 'pagina' => '-2', 'por_pagina' => '7']);
+        $this->assertTrue((new ReservaSearch(value: '5', source: '1.2.1'))->isDateRangeApplied());
+        foreach ([new ReservaSearch(number: 1), new ReservaSearch(text: 'x'), new ReservaSearch(agreement: 4)] as $search) {
+            $this->assertFalse($search->isDateRangeApplied());
+        }
+    }
 
-        $this->assertSame(['', 1, 10], [$search->dateFrom, $search->page, $search->perPage]);
-        $this->assertFalse($search->filtersByDate());
-        $this->assertNull(ReservaSearch::fromInput(['por_pagina' => ''])->perPage);
+    public function test_the_filters_in_words_leave_out_what_was_not_applied(): void
+    {
+        $byNumber = (new ReservaSearch(status: 'N', dateFrom: '2026-01-01', number: 7))->label();
+        $this->assertStringContainsString('7', $byNumber);
+        $this->assertStringNotContainsString('Anulada', $byNumber);
+        $this->assertStringNotContainsString('2026', (new ReservaSearch(dateFrom: '2026-01-01', agreement: 4))->label());
     }
 }

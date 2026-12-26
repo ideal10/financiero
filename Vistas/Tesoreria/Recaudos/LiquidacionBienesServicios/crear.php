@@ -26,15 +26,12 @@ require __DIR__.'/_modales.php';
                             <span v-if="objTercero" class="selector-catalogo__valor"><strong>{{ objTercero.document }}</strong>{{ objTercero.name }}</span>
                             <span v-else class="selector-catalogo__vacio">Clic para buscar el contribuyente</span>
                         </div>
-                        <div class="form-control">
-                            <label class="form-label" for="fecha">Fecha<span class="text-danger">*</span></label>
-                            <input type="date" id="fecha" v-model="strFecha">
-                        </div>
+                        <elegir-fecha v-model="strFecha" :abierto="isPeriodoAbierto" :revisada="strFechaRevisada" :revisando="isRevisando"></elegir-fecha>
                         <div class="form-control">
                             <label class="form-label" for="vigencia">Vigencia</label>
                             <input type="text" id="vigencia" :value="strFecha.split('-')[0]" disabled>
                         </div>
-                        <div class="form-control">
+                        <div class="form-control campo-doble">
                             <span class="form-label">Causación contable</span>
                             <div class="segmentado" role="radiogroup" aria-label="Causación contable">
                                 <button v-for="(nombre, codigo) in { 1: 'Sí', 2: 'No' }" :key="codigo" type="button" role="radio" :aria-checked="strCausacion == codigo" :class="{ 'segmentado--activo': strCausacion == codigo }" @click="elegirCausacion(codigo)">{{ nombre }}</button>

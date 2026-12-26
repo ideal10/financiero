@@ -4,88 +4,87 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\Reservas;
 
+use Modules\Tesoreria\Reservas\FechaReserva;
 use Modules\Tesoreria\Reservas\InvalidReserva;
 use Modules\Tesoreria\Reservas\Reserva;
-use Modules\Tesoreria\Reservas\ReservaCatalog;
 use Modules\Tesoreria\Reservas\ReservaRecorder;
-use mysqli;
 use PHPUnit\Framework\TestCase;
+use mysqli;
 
 final class ReservaRecorderTest extends TestCase
 {
     use ReserveTables;
 
-    public function test_it_saves_the_header_one_line_per_income_addition_and_the_audit(): void
+    public function test_it_saves_the_header_one_line_per_income_and_the_audit(): void
     {
         $con = $this->reserveDatabase();
-        $this->savedReserve($con);
 
-        $number = $this->record($con, new Reserva('2026-03-10', '2026', 5, 'Recaudo, acuerdo "3"', [1 => 250.7]));
+        $number = $this->record($con, new Reserva('2026-03-10', 5, 'Recaudo, acuerdo "3"', [1 => 250.7]));
 
-        $this->assertSame(2, $number);
-        // The total adds the whole parts, as parseInt() did: 250 + 400.
-        $this->assertSame([['2', '5', 'Recaudo, acuerdo "3"', '2026-03-10', '2026', '650', 'S']], $this->rows($con, 'SELECT * FROM tesoreservas WHERE id = 2'));
+        $this->assertSame(1, $number);
+        // Con centavos: la legacy sumaba solo las partes enteras.
+        $this->assertSame([['1', '5', 'Recaudo, acuerdo "3"', '2026-03-10', '2026', '650.7', 'S']], $this->rows($con, 'SELECT * FROM tesoreservas'));
         $this->assertSame(
             [
                 ['1.1.01', '1.2.1', '1', '16', 'CSF', '250.7'],
-                ['1.1.02', '1.2.3', '1', '16', 'SSF', '400'],
+                // La legacy guardaba siempre la sección 16.
+                ['1.2.10.01', '1.2.3', '1', '21', 'SSF', '400'],
             ],
-            $this->rows($con, 'SELECT rubro, fuente, vigencia_gasto, clasificacion, clasificador, valor FROM tesoreservas_det WHERE id_reserva = 2 ORDER BY id'),
+            $this->rows($con, 'SELECT rubro, fuente, vigencia_gasto, clasificacion, clasificador, valor FROM tesoreservas_det ORDER BY id'),
         );
-        $this->assertSame([['4', '77', '3', 'crear', 'Reservas', '2']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, nombre_funcion, consecutivo FROM auditoria'));
+        $this->assertSame([['4', '77', '3', 'crear', 'Reservas', '1']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, nombre_funcion, consecutivo FROM auditoria'));
         $detail = json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true);
-        $this->assertContains('Valor|650.00', $detail['cabecera']);
-        $this->assertSame(['1.1.01|1.2.1|250.70', '1.1.02|1.2.3|400.00'], $detail['detalle']['contenido']);
+        $this->assertContains('Acto administrativo|Acuerdo 3 de 2026', $detail['cabecera']);
+        $this->assertContains('Valor|650.70', $detail['cabecera']);
+        $this->assertSame(['1.1.01|1.2.1|250.70', '1.2.10.01|1.2.3|400.00'], $detail['detalle']['contenido']);
     }
 
-    public function test_every_line_gets_budget_section_16_as_the_legacy_screen_wrote(): void
+    public function test_an_agreement_is_collected_in_parts_but_never_twice(): void
     {
         $con = $this->reserveDatabase();
+        $this->record($con, new Reserva('2026-03-10', 5, 'Primero', [1 => 250.7, 3 => 0.0]));
+        $this->record($con, new Reserva('2026-03-10', 5, 'Lo que falta'));
 
-        $this->record($con, new Reserva('2026-03-10', '2026', 5, 'X'));
-
-        // Addition 3 belongs to section 17, but the legacy screen wrote 16 for every line.
-        $this->assertSame([['16'], ['16']], $this->rows($con, 'SELECT clasificacion FROM tesoreservas_det ORDER BY id'));
+        $this->assertSame([['1', '250.7'], ['2', '749.3']], $this->rows($con, 'SELECT id, valor FROM tesoreservas ORDER BY id'));
+        $this->assertRefused($con, new Reserva('2026-03-10', 5, 'Otra vez'), ReservaRecorder::NOTHING_PENDING);
+        $this->assertRefused($con, new Reserva('2026-03-10', 5, 'Otra vez', [1 => 1.0]), Reserva::ABOVE_ADDITION);
+        $this->assertCount(2, $this->rows($con, 'SELECT id FROM tesoreservas'));
     }
 
-    public function test_an_agreement_may_be_collected_again_and_one_without_income_lines_saves_zero(): void
+    public function test_an_invalid_reserve_saves_nothing(): void
     {
         $con = $this->reserveDatabase();
-        $con->query("INSERT INTO ccpetacuerdos (id_acuerdo, consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, estado) VALUES (8, 5, 'SOLO GASTOS', '2026-02-01', '2026', 10, 'S')");
-
-        $this->record($con, new Reserva('2026-03-10', '2026', 5, 'Primero'));
-        $this->record($con, new Reserva('2026-03-10', '2026', 5, 'Segundo'));
-        $this->record($con, new Reserva('2026-03-10', '2026', 8, 'Sin ingresos'));
-
-        $this->assertSame([['1', '1000'], ['2', '1000'], ['3', '0']], $this->rows($con, 'SELECT id, valor FROM tesoreservas ORDER BY id'));
-        $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreservas_det WHERE id_reserva = 3'));
-    }
-
-    public function test_a_value_out_of_range_or_an_agreement_not_offered_saves_nothing(): void
-    {
-        $con = $this->reserveDatabase();
+        $con->query("INSERT INTO ccpetacuerdos (id_acuerdo, consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, estado) VALUES (7, 5, 'ANULADA', '2026-02-01', '2026', 1, 'N')");
+        $date = '2026-03-10';
 
         foreach ([
-            [new Reserva('2026-03-10', '2026', 5, 'X', [1 => 601.0]), Reserva::ABOVE_ADDITION],
-            [new Reserva('2026-03-10', '2026', 5, 'X', [3 => -1.0]), Reserva::NEGATIVE],
-            [new Reserva('2026-03-10', '2026', 6, 'X'), ReservaRecorder::NO_AGREEMENT],
-            [new Reserva('2026-03-10', '2025', 5, 'X'), ReservaRecorder::NO_AGREEMENT],
-            [new Reserva('2026-03-10', '2026', 99, 'X'), ReservaRecorder::NO_AGREEMENT],
+            [new Reserva($date, 5, 'X', [1 => 600.01]), Reserva::ABOVE_ADDITION],
+            [new Reserva($date, 5, 'X', [3 => -1.0]), Reserva::NEGATIVE],
+            [new Reserva($date, 5, 'X', [1 => 0.0, 3 => 0.0]), ReservaRecorder::NO_VALUE],
+            [new Reserva($date, 6, 'X'), ReservaRecorder::NOTHING_PENDING],
+            [new Reserva($date, 7, 'X'), ReservaRecorder::NO_AGREEMENT],
+            [new Reserva($date, 99, 'X'), ReservaRecorder::NO_AGREEMENT],
+            [new Reserva('2025-12-31', 5, 'X'), FechaReserva::CLOSED],
         ] as [$reserve, $message]) {
-            try {
-                $this->record($con, $reserve);
-                $this->fail('Se guardó una reserva inválida');
-            } catch (InvalidReserva $e) {
-                $this->assertSame($message, $e->getMessage());
-            }
+            $this->assertRefused($con, $reserve, $message);
         }
-
         $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreservas'));
+        $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreservas_det'));
         $this->assertSame([], $this->rows($con, 'SELECT * FROM auditoria'));
+    }
+
+    private function assertRefused(mysqli $con, Reserva $reserve, string $message): void
+    {
+        try {
+            $this->record($con, $reserve);
+            $this->fail("Se guardó: {$message}");
+        } catch (InvalidReserva $e) {
+            $this->assertSame($message, $e->getMessage());
+        }
     }
 
     private function record(mysqli $con, Reserva $reserve): int
     {
-        return (new ReservaRecorder($con, new ReservaCatalog($this->throwawayConnection())))->record($reserve, $this->audit());
+        return (new ReservaRecorder($con, $this->catalog(), $this->dates($con)))->record($reserve, $this->audit());
     }
 }

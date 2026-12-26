@@ -6,14 +6,15 @@ namespace Modules\Tesoreria\RecaudoPorClasificar\Identificacion;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 use App\Pdf\TitleCase;
 
 /**
  * The identified income receipt PDF, with the data of the legacy
  * teso-pdfidentificar.php (which printed ten lines at most): the taxpayer,
  * the bank account, the concept, every line, the total and the amount in
- * words, the entries of its voucher (type 35), and room to sign and stamp
- * as received (the document is not in the Firmas pdf catalog). An identification that is
+ * words, the entries of its voucher (type 35), and the signers of the
+ * Firmas pdf catalog, or room to sign and stamp as received. An identification that is
  * not active carries a watermark.
  *
  *     $pdf = new IdentificacionPdf($issuer, $detail, 'MIL PESOS M/CTE', Branding::logoPath(), 'jdoe', '10.0.0.1', ['assets/img/anulado.png']);
@@ -29,6 +30,7 @@ final class IdentificacionPdf extends DocumentPdf
 
     /**
      * @param  list<string>  $watermarks  images laid faintly over every page of an identification that is not active
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -38,6 +40,7 @@ final class IdentificacionPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -72,7 +75,7 @@ final class IdentificacionPdf extends DocumentPdf
         ]);
         $this->fieldRow([
             ['label' => 'Son', 'value' => mb_strtoupper($this->amountInWords), 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
-        ], $this->signaturesHeight(1));
+        ], $this->signaturesHeight(count($this->signatories)));
         $this->Ln(2);
 
         $this->sectionTitle('Detalle del ingreso identificado');
@@ -84,7 +87,7 @@ final class IdentificacionPdf extends DocumentPdf
             ],
             array_map(fn (array $line): array => [$line['code'], $line['name'], $this->money((float) $line['value'])], $identification->lines),
             ['label' => 'Total', 'values' => [$this->money($total)]],
-            keepAfter: $identification->accountingEntries === [] ? $this->signaturesHeight(1) : 0.0,
+            keepAfter: $identification->accountingEntries === [] ? $this->signaturesHeight(count($this->signatories)) : 0.0,
         );
         if ($identification->accountingEntries !== []) {
             $this->sectionTitle('Discriminación contable');
@@ -104,10 +107,10 @@ final class IdentificacionPdf extends DocumentPdf
                     $this->money($entry['credit']),
                 ], $identification->accountingEntries),
                 ['label' => 'TOTALES', 'values' => [$this->money($identification->debitTotal()), $this->money($identification->creditTotal())]],
-                keepAfter: $this->signaturesHeight(1),
+                keepAfter: $this->signaturesHeight(count($this->signatories)),
             );
         }
-        $this->signatures([], 'RECIBIDO Y SELLO');
+        $this->signatures($this->signatories, $this->signatories === [] ? 'RECIBIDO Y SELLO' : 'FIRMA');
 
         return $this;
     }

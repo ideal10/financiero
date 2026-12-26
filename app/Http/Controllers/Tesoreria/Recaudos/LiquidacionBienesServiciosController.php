@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
+use App\Audit\AuditContext;
+use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\CentroCostoRepository;
-use Modules\Contabilidad\LegacyNames;
-use Modules\Contabilidad\TerceroSearch;
 use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use App\Audit\AuditContext;
-use App\Database;
-use App\Pdf\Issuer;
-use App\Storage\Branding;
-use Modules\Tesoreria\BienesServicios\IngresoLiquidable;
+use Modules\Contabilidad\LegacyNames;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\TerceroSearch;
 use Modules\Tesoreria\BienesServicios\InvalidLiquidacion;
 use Modules\Tesoreria\BienesServicios\LiquidacionAnnulment;
 use Modules\Tesoreria\BienesServicios\LiquidacionCatalog;
@@ -29,6 +29,8 @@ use Modules\Tesoreria\BienesServicios\LiquidacionRepository;
 use Modules\Tesoreria\BienesServicios\LiquidacionSearch;
 use Modules\Tesoreria\BienesServicios\LiquidacionSpreadsheet;
 use Modules\Tesoreria\BienesServicios\RetencionLiquidacion;
+use Modules\Tesoreria\BienesServicios\RubrosVenta;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -158,7 +160,8 @@ class LiquidacionBienesServiciosController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => array_map(static fn (IngresoLiquidable $income): array => $income->toArray(), $this->catalog()->incomes($this->input('buscar')))]);
+        $term = $this->input('buscar');
+        $this->respond(['status' => true, 'data' => (new RubrosVenta(Database::connection()))->search($this->catalog()->incomes(), $this->catalog()->incomes($term), $term)]);
     }
 
     /**
@@ -363,6 +366,7 @@ class LiquidacionBienesServiciosController extends Controller
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::LiquidacionBienesServicios, $settlement->number, $settlement->date),
         );
         $pdf->render()->Output('liquidacion_bienes_servicios_'.$settlement->number.'.pdf', 'I');
         die();

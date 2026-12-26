@@ -17,7 +17,7 @@ $textoGuardar = 'Guardar cambios';
 <?php require dirname(__DIR__, 2).'/_documento/identidad.php'; ?>
 <?php
 if ($data['editable']) {
-    require __DIR__.'/_modales.php';
+    require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
 }
 ?>
     <template v-if="objDocumento">

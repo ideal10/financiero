@@ -27,14 +27,16 @@ Ver sin `{id}` abre la última liquidación.
   causación contable, medio de pago y concepto), y los ingresos. El resumen dice
   qué falta para guardar, y abajo se ve el comprobante que quedaría. El medio
   de pago se elige siempre: no trae un valor puesto.
+- **La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado dice la fecha en palabras y
+  si el periodo está abierto para el usuario (`assets/js/Components/elegir_fecha.js`).
 - **La causación** la proponen los ingresos según su parametrización ("Contabilizar
   liquidación"): Sí si alguno se contabiliza, No si ninguno. Se puede cambiar: el
   formulario avisa en qué se aparta de la parametrización y qué pasa al guardar así,
   con un botón para volver a lo parametrizado, y el aviso se repite al confirmar.
   Una vez elegida a mano, agregar ingresos ya no la cambia. El aviso no impide
   guardar. Poner Sí no le crea cuentas a un ingreso parametrizado en No.
-- **El buscador de ingresos** filtra por texto (código, nombre, rubro o fuente), tipo y
-  causación, muestra el rubro en que se recauda, y marca el elegido, los ya agregados y los de parametrización
+- **El buscador de ingresos** filtra por texto (código, nombre, fuente o rubro, completo o en
+  parte, aunque todavía no se hayan escogido la sección y el medio de pago), tipo y causación, muestra el rubro en que se recauda, y marca el elegido, los ya agregados y los de parametrización
   incompleta, que no se pueden escoger.
 - **El buscador de terceros** encuentra las palabras en cualquier orden, filtra por
   tipo de persona, pone primero el documento exacto (Enter lo escoge) y dice cuántos hay en total
@@ -163,7 +165,7 @@ Bajo `tesoreria/liquidaciones/ingresos-internos/`:
 | Ruta | Método | Salida |
 |---|---|---|
 | `crear`, `buscar`, `ver/{id?}` | GET | la pantalla |
-| `pdf/{id?}/{tipo?}` | GET | el PDF; `{tipo}` lo traen enlaces viejos y no se usa |
+| `pdf/{id?}/{tipo?}` | GET | el PDF, con los firmantes de "Firmas pdf" (documento "Liquidación de ingresos internos") o "Recibido y sello" en blanco; `{tipo}` lo traen enlaces viejos y no se usa |
 | `excel` | POST (los filtros) | el Excel |
 | `busqueda` | POST `numero`, `texto`, `valor`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | JSON |
 | `datos-iniciales`, `terceros`, `datos` | POST | JSON |

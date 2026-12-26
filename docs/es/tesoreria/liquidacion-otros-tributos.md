@@ -26,6 +26,8 @@ número abre la última liquidación.
   y los ingresos. El resumen dice qué falta para guardar. Abajo se ven los rubros que
   se afectarán y el comprobante que quedaría, calculados en el servidor con las
   mismas reglas con que se guarda.
+- **La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado dice la fecha en palabras y
+  si el periodo está abierto para el usuario (`assets/js/Components/elegir_fecha.js`).
 - **El valor**: un ingreso con precio fijo vale el precio por la cantidad (1 o más);
   uno sin precio pide el valor. La cantidad no se guarda: en Ver solo está el valor.
 - **El buscador de ingresos** filtra por texto (código, nombre, rubro o fuente), tipo
@@ -61,8 +63,10 @@ tributos" y su detalle.
 El PDF trae los desprendibles "Copia Banco" y "Copia Tesorería" con el código de
 barras que leen el banco y AMS (`api/other-collections-pending.php`):
 `(8020)` 03 + número en 7 cifras + nueve ceros, `(3900)` valor y `(96)` fecha. La
-factura muestra aparte el IVA (ingreso P08 o con la palabra IVA en el nombre). Ninguno
-de los dos está en el catálogo "Firmas pdf": la firma queda en blanco.
+factura muestra aparte el IVA (ingreso P08 o con la palabra IVA en el nombre). Los
+dos llevan los firmantes de "Firmas pdf" (Administración > Recursos), documento "Liquidación de
+otros tributos y su factura", vigentes en la fecha de la liquidación; si no hay, la
+firma queda en blanco.
 
 ### Particularidades que se mantienen
 

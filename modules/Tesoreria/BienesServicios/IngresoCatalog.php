@@ -76,12 +76,13 @@ final class IngresoCatalog
      * Las cuentas activas cuyo documento o nombre del titular, nombre contable
      * o número tienen $term. La usa el Recibo de Caja (ReciboCajaCatalog).
      *
-     * @return list<array{holder_name: string, account_name: string, account: string, number: string, type: string}>
+     * @return list<array{holder: string, holder_name: string, account_name: string, account: string, number: string, type: string}>
      */
     public function bankAccounts(string $term = ''): array
     {
         return array_map(
             fn (array $row): array => [
+                'holder' => (string) $row['tercero'],
                 'holder_name' => (string) $row['razonsocial'],
                 'account_name' => (string) $row['nombre'],
                 'account' => (string) $row['cuenta'],
@@ -90,7 +91,7 @@ final class IngresoCatalog
             ],
             Query::select(
                 $this->connection,
-                "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo
+                "SELECT TB2.tercero, TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo
                    FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3
                   WHERE TB2.tercero = TB1.cedulanit AND TB2.estado = 'S' AND TB3.cuenta = TB2.cuenta
                     AND CONCAT_WS(' ', TB2.tercero, TB1.razonsocial, TB3.nombre, TB2.ncuentaban) LIKE ?

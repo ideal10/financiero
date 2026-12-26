@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\Superavit;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The surplus PDF (new: the legacy screens had none), on the shared
@@ -25,6 +26,7 @@ final class SuperavitPdf extends DocumentPdf
     /**
      * @param  string  $madeBy  who made it, as the footer shows it
      * @param  list<string>  $watermarks  images laid faintly over every page of an annulled surplus
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -34,6 +36,7 @@ final class SuperavitPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -81,6 +84,8 @@ final class SuperavitPdf extends DocumentPdf
                 ['label' => 'TOTAL', 'values' => [$this->money($surplus->linesTotal())]],
             );
         }
+
+        $this->signatures($this->signatories);
 
         return $this;
     }

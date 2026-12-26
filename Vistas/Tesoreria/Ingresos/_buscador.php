@@ -16,7 +16,7 @@
                     <div class="formulario-fila">
                         <div class="form-control campo-xl">
                             <label class="form-label" for="buscarRubro">Buscar:</label>
-                            <input ref="buscarRubro" id="buscarRubro" type="search" placeholder="Código, nombre de la cuenta o fuente" v-model="strBuscarRubro" @input="buscarRubrosAlEscribir()">
+                            <input ref="buscarRubro" id="buscarRubro" type="search" placeholder="Rubro completo o una parte, nombre o fuente" v-model="strBuscarRubro" @input="buscarRubrosAlEscribir()">
                         </div>
                         <div class="form-control campo-lg">
                             <label class="form-label" for="rubroDependencia">Dependencia:</label>

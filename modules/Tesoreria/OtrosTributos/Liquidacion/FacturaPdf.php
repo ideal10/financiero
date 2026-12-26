@@ -7,6 +7,7 @@ namespace Modules\Tesoreria\OtrosTributos\Liquidacion;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
+use App\Pdf\Signatory;
 
 /**
  * La factura de venta de la liquidación con lo que imprimía
@@ -15,7 +16,7 @@ use App\Pdf\Palette;
  * el ingreso P08 o el que tenga la palabra IVA en el nombre (antes, esas tres
  * letras en cualquier parte).
  *
- * El documento no está en "Firmas pdf": la firma sale en blanco.
+ * Firman los de "Firmas pdf"; si no hay, la firma sale en blanco.
  */
 final class FacturaPdf extends DocumentPdf
 {
@@ -33,6 +34,7 @@ final class FacturaPdf extends DocumentPdf
     /**
      * @param  string  $inWords  el total en letras
      * @param  array<string, string>  $watermarks  estado => imagen que cruza todas las páginas
+     * @param  list<Signatory>  $signatories  de "Firmas pdf"; sin ellos queda el espacio para firmar a mano
      */
     public function __construct(
         Issuer $issuer,
@@ -44,6 +46,7 @@ final class FacturaPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -99,11 +102,11 @@ final class FacturaPdf extends DocumentPdf
 
         $this->SetTextColor(...Palette::MUTED);
         $this->SetFont('helvetica', 'I', 6.5);
-        $this->keepSpace(12 + $this->signaturesHeight(1));
+        $this->keepSpace(12 + $this->signaturesHeight(count($this->signatories)));
         foreach ([self::DIAN_NOTE, 'Liquidación de recaudo asociado No. '.$settlement->number, self::LEGAL_NOTE] as $note) {
             $this->MultiCell($width, 3.5, $note, 0, 'L');
         }
-        $this->signatures([]);
+        $this->signatures($this->signatories);
 
         return $this;
     }

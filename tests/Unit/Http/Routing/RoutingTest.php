@@ -42,6 +42,7 @@ final class RoutingTest extends TestCase
      */
     private const array RENAMED_OPTIONS = [
         'ccp-gestioncdp' => 'presupuesto/procesos/cdp/menu',
+        'ccp-visualizarclasificadorpresupuestal' => 'presupuesto/herramientas/clasificadores/menu',
         'cont-auxiliarescontabilidad' => 'contabilidad/reportes/auxiliares/menu',
         'cont-balancepruebanicsp' => 'contabilidad/reportes/balance-prueba',
         'cont-buscaconciliacion' => 'contabilidad/reportes/informe-conciliacion',
@@ -56,7 +57,6 @@ final class RoutingTest extends TestCase
         'plan-acradicacionbuscar' => 'mipg/procesos/atencion-ciudadano/buscar',
         'plan-creaSolicitudCdp' => 'presupuesto/procesos/solicitud-cdp/crear',
         'plan-informacionbuscar' => 'mipg/procesos/publicaciones/buscar',
-        'teso-anularecibocaja' => 'tesoreria/recaudos/anular-recibos-caja/buscar',
         'teso-ingresoBienesServicios' => 'tesoreria/recaudos/bienes-servicios/crear',
         'teso-liquidabienesservicios' => 'tesoreria/liquidaciones/bienes-servicios/crear',
         'teso-menuIngresos' => 'tesoreria/ingresos/menu',
@@ -64,11 +64,13 @@ final class RoutingTest extends TestCase
         'teso-parametrosteso' => 'parametrizacion/tesoreria/parametros',
         'teso-recibocaja' => 'tesoreria/recaudos/recibos-caja/crear',
         'teso-sinidentificar' => 'tesoreria/recaudos/por-clasificar/crear',
+        'teso-traslados' => 'tesoreria/traslados/bancos/crear',
         'tesoreria/ingresos/otros-recaudos/buscar' => 'tesoreria/ingresos/otros-recaudos/crear',
         'tesoreria/liquidaciones/ingresos-internos/buscar' => 'tesoreria/liquidaciones/ingresos-internos/crear',
         'tesoreria/liquidaciones/transferencia/buscar' => 'tesoreria/liquidaciones/transferencia/crear',
         'tesoreria/recaudos/ingresos-internos/buscar' => 'tesoreria/recaudos/ingresos-internos/crear',
         'tesoreria/recaudos/transferencia/buscar' => 'tesoreria/recaudos/transferencia/crear',
+        'tesoreria/traslados/consignaciones/buscar' => 'tesoreria/traslados/consignaciones/crear',
     ];
 
     private const array NOT_CONTROLLERS = [
@@ -169,6 +171,10 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\LiquidacionesController::vertransferenciareflejar' => 'App\\Http\\Controllers\\Contabilidad\\Herramientas\\Reflejar\\ReflejarLiquidacionTransferenciaController::ver',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte',
+        // El mismo controlador: antes sin ruta propia (URL automática), ahora en routes/tesoreria.php.
+        'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::crear',
+        'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::ver',
     ];
 
     /**

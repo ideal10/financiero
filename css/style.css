@@ -5826,6 +5826,57 @@ tr.fila-error > td{
 }
 
 /*
+ * Dos listas lado a lado que se desplazan por separado: de la izquierda se
+ * elige y a la derecha se arma (clasificadores presupuestales). Es el último
+ * bloque de la caja; cada lista es un .panel-formulario que termina en su tabla.
+ */
+.content-display:has(> .page-content > .doble-lista){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .doble-lista){
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.doble-lista{
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-height: min(18rem, 30vh);
+}
+.doble-lista--una{
+    grid-template-columns: minmax(0, 1fr);
+}
+.doble-lista > .panel-formulario{
+    min-height: 0;
+    overflow: hidden;
+}
+.doble-lista > .panel-formulario > .table-responsive{
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+}
+.doble-lista th:first-child{
+    width: 42%;
+}
+.doble-lista--una th:first-child{
+    width: 25%;
+}
+.doble-lista .table td:first-child{
+    padding-left: 0.6rem;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 900px){
+    .doble-lista{
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: minmax(0, 1fr);
+    }
+}
+
+/*
  * Tareas (Herramientas MIPG): la bandeja. A diferencia de las demás pantallas,
  * dos zonas se desplazan por separado: la lista a la izquierda y la tarea
  * abierta a la derecha. En pantallas angostas se ve una o la otra.
@@ -6452,19 +6503,13 @@ tr.fila-error > td{
     }
 }
 
-/* Ejecución presupuestal de inversión (presupuesto/reportes/ejecuciones/inversion): usa los estilos de la general; aquí, las fuentes en cuatro columnas y la barra de la tabla sin el selector de clase. */
-.ejecucion-gastos__filtros > .ejecucion-inversion__filtro-cuadruple{
-    grid-column: span 4;
-}
+/* Ejecución presupuestal de inversión (presupuesto/reportes/ejecuciones/inversion): usa los estilos de la general; aquí, el aviso de que hay más opciones y la barra de la tabla sin el selector de clase. */
 .ejecucion-gastos__lista .ejecucion-inversion__mas{
     font-size: 0.8rem;
     color: #666;
 }
 .ejecucion-inversion__herramientas{
     grid-template-columns: minmax(0, 1fr) auto;
-}
-@media (max-width: 1100px){
-    .ejecucion-gastos__filtros > .ejecucion-inversion__filtro-cuadruple{ grid-column: 1 / -1; }
 }
 @media (max-width: 700px){
     .ejecucion-inversion__herramientas{ grid-template-columns: 1fr; }

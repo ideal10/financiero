@@ -9,7 +9,7 @@ use mysqli;
 /**
  * Annulment of property tax cash receipts (tesoreciboscaja tipo '1'), shared by
  * every screen that annuls one (Anular recibo de caja through
- * Modules\Tesoreria\ReciboCaja\Anulacion\ReciboCajaAnnulment,
+ * Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment,
  * teso-buscarecibocaja.php, cont-buscarecibocaja-reflejar.php).
  *
  * AMS is the authority for whether an invoice is paid, so it is told first;

@@ -78,6 +78,8 @@ montar({
             arrComprobante: [],
             strErrorRevision: "",
             isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
             isRevisando: false,
             intRevision: 0,
             intEsperaRevision: null,
@@ -315,6 +317,7 @@ montar({
         /** Trae el comprobante y los avisos de lo que hay en pantalla. */
         async revisar() {
             const revision = ++this.intRevision;
+            const fecha = this.strFecha;
             this.isRevisando = true;
             const objData = this.strFecha === ""
                 ? { status: false, msg: "Escriba la fecha." }
@@ -329,6 +332,7 @@ montar({
             if (objData.status) {
                 this.strLetras = objData.letras;
                 this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
             }
         },
 

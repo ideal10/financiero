@@ -28,6 +28,15 @@ final class NuevoRecaudoSgrTest extends TestCase
         $this->assertSame('DESCUENTOS MARZO ñ', NuevoRecaudoSgr::fromInput($this->input(['concepto' => 'Descuentos marzo ñ']))->storedConcept());
     }
 
+    public function test_a_draft_may_be_incomplete_but_not_unreadable(): void
+    {
+        $draft = NuevoRecaudoSgr::draft(['fecha' => '2026-02-30', 'destino' => 'M']);
+        $this->assertSame(['', '', 'M', [], [], 0.0], [$draft->date, $draft->bankAccount, $draft->destination, $draft->lines, $draft->discounts, $draft->total()]);
+
+        $this->expectException(InvalidRecaudoSgr::class);
+        NuevoRecaudoSgr::draft(['ingresos' => 'nope']);
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
@@ -36,7 +45,7 @@ final class NuevoRecaudoSgrTest extends TestCase
         yield 'no date' => [['fecha' => ''], NuevoRecaudoSgr::MISSING_DATA];
         yield 'impossible date' => [['fecha' => '2026-02-30'], NuevoRecaudoSgr::MISSING_DATA];
         yield 'no concept' => [['concepto' => ' '], NuevoRecaudoSgr::MISSING_DATA];
-        yield 'no bank' => [['cuenta_bancaria' => ''], NuevoRecaudoSgr::MISSING_DATA];
+        yield 'no bank' => [['cuenta' => ''], NuevoRecaudoSgr::MISSING_DATA];
         yield 'no contributor' => [['tercero' => ''], NuevoRecaudoSgr::MISSING_DATA];
         yield 'no destination' => [['destino' => ''], NuevoRecaudoSgr::MISSING_DATA];
         yield 'unknown destination' => [['destino' => 'X'], NuevoRecaudoSgr::MISSING_DATA];
@@ -87,7 +96,7 @@ final class NuevoRecaudoSgrTest extends TestCase
             'fecha' => '2026-03-10',
             'concepto' => 'Descuentos marzo',
             'destino' => 'D',
-            'cuenta_bancaria' => '45050',
+            'cuenta' => '111005',
             'centro_costo' => '01',
             'tercero' => '892',
             'ingresos' => json_encode([['fuente' => '1', 'valor' => '600'], ['fuente' => '2', 'valor' => '400.50']]),

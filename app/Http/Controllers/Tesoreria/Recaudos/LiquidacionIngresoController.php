@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
@@ -335,6 +336,7 @@ abstract class LiquidacionIngresoController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             [LiquidacionDetail::ANNULLED => 'assets/img/anulado.png', LiquidacionDetail::REVERSED => 'assets/img/reversado.png'],
+            signatories: (new DocumentSigners(Database::connection()))->of(static::ORIGIN->settlementSigners(), $settlement->number, $settlement->date),
         ))->render()->Output('liquidacion_'.static::ORIGIN->fileSuffix().'_'.$settlement->number.'.pdf', 'I');
         die();
     }

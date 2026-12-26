@@ -806,88 +806,28 @@
 						if ($bloq >= 1) {
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							$n_comprovante = $_POST['idcomp'];
-							$v_concepto = $_POST['concepto'];
-							if ($_POST['estado'] == 'S' || $_POST['estado'] == 'P')
-								$estado = 1;
-							else
-								$estado = 0;
-
-							/* The voucher (type 15) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(15, (int) $n_comprovante);
-							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $v_concepto, replaces: true);
-
-							$cuentaDebRete = '';
-							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
-
-								$valorEgreso = (\App\LegacyNumber::of($_POST['totalDescuentos']) > 0) ? round(\App\LegacyNumber::of($_POST['dvalores'][$x]) - ((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['totalpago2'])) * \App\LegacyNumber::of($_POST['totalDescuentos'])), 2) : round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2);
-
-								$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['dcon'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", (float) $valorEgreso, 0.0, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
-
-								//*** Cuenta BANCO **
-								$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", 0.0, (float) $valorEgreso, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
-								$cuentaDebRete = $_POST['dcon'][$x];	
-							}
-
-							//Retenciones
-							$cc = $_POST['cc'];
-							$cantDescuentos = count((array) $_POST['ddescuentosRet']);
-							for ($x = 0; $x < $cantDescuentos; $x++) {
-								$dd = $_POST['ddescuentosRet'][$x];
-								$sqlr = "SELECT * FROM tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd' ORDER BY porcentaje DESC";
-
-								$resdes = mysqli_query($linkbd, $sqlr);
-								$valordes = 0;
-								$valorProcentaje = 0;
-								$idRetencion = '';
-
-								while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_assoc($resdes) : null) {
-									$valordes = 0;
-									$rest = '';
-									if ($idRetencion == $rowdes['codigo']) {
-										$valorProcentaje = $val2 + $rowdes['porcentaje'];
-									} else {
-										$valorProcentaje = $rowdes['porcentaje'];
-										$idRetencion = $rowdes['codigo'];
-									}
-									$nomDescuento = $_POST['dndescuentosRet'][$x];
-
-									$codigoIngreso = $rowdes['conceptoingreso'];
-									if ($codigoIngreso != "-1") {
-										$codigoRetencion = $rowdes['conceptoingreso'];
-										$rest = substr($rowdes['tipoconce'], -2);
-										$val2 = $rowdes['porcentaje'];
-									}
-
-									$val2 = 0;
-									$val2 = $rowdes['porcentaje'];
-
-									$val3 = $_POST['ddesvaloresRet'][$x];
-									$valordes = round((doubleVal($val2) / 100) * doubleVal($val3), 0);
-
-
-									$sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-									$re = mysqli_query($linkbd, $sq);
-									while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
-										$_POST['fechacausa'] = $ro["fechainicial"];
-									}
-
-									$sqlr = "select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'";
-									//echo $sqlr."<br>";
-									$rst = mysqli_query($linkbd, $sqlr);
-									$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
-
-									if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
-										if ($valorProcentaje <= 100) {
-											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
-
-											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
-										}
-									}
+							/* El comprobante (tipo 15) sale del egreso guardado, con las reglas con que se guarda (EgresoNoPresupuestalReflejo), y se escribe por ComprobanteStore: periodo cerrado, cuadre, conciliación cerrada. */
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(15, (int) $_POST['idcomp']);
+							$egreso = (new \Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalRepository(\App\Database::connection(), new \Modules\Contabilidad\LegacyNames($linkbd)))->find($voucherKey->number);
+							$estado = $egreso !== null && $egreso->isActive() ? 1 : 0;
+							$resultado = null;
+							$voucherDraft = null;
+							try {
+								if ($egreso === null) {
+									throw new \Modules\Tesoreria\EgresoNoPresupuestal\InvalidEgresoNoPresupuestal("El egreso {$voucherKey->number} no existe.");
 								}
+								$lineasEgreso = (new \Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalReflejo(new \Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestalCatalog($linkbd)))->lines($egreso);
+								$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $egreso->date, $egreso->concept, replaces: true);
+								foreach ($lineasEgreso as $lineaEgreso) {
+									$voucherDraft->add($lineaEgreso);
+								}
+							} catch (\Modules\Tesoreria\EgresoNoPresupuestal\InvalidEgresoNoPresupuestal $e) {
+								$resultado = ['status' => false, 'msg' => $e->getMessage()];
 							}
 
-							if ($voucherDraft->lines() === []) {
+							if ($resultado !== null) {
+								/* No se puede armar: se avisa abajo y el comprobante queda como estaba. */
+							} elseif ($voucherDraft->lines() === []) {
 								/* Without lines there is no voucher to keep (the store writes no empty voucher): the stored one is removed. */
 								\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 								$resultado = ['status' => true, 'msg' => ''];

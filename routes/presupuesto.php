@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresIngresosController;
+use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresMenuController;
+use App\Http\Controllers\Presupuesto\Herramientas\ClasificadorCpcController;
 use App\Http\Controllers\Presupuesto\Herramientas\DistribucionConpesController;
 use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasGastosController;
@@ -316,15 +318,34 @@ Route::any('presupuesto/herramientas/reversion-rubros/crear', [ReversionRubrosCo
 Route::any('presupuesto/herramientas/reversion-rubros/buscar', [ReversionRubrosController::class, 'buscar']);
 Route::any('presupuesto/herramientas/reversion-rubros/ver/{identificador?}', [ReversionRubrosController::class, 'ver']);
 
-//Clasificacion Ingresos
-Route::any('presupuesto/herramientas/clasificadores-ingresos/crear', [ClasificadoresIngresosController::class, 'crear']);
-Route::any('presupuesto/herramientas/clasificadores-ingresos/buscar', [ClasificadoresIngresosController::class, 'buscar']);
-Route::any('presupuesto/herramientas/clasificadores-ingresos/ver/{identificador?}', [ClasificadoresIngresosController::class, 'ver']);
+//Clasificadores presupuestales: el menú
+Route::any('presupuesto/herramientas/clasificadores/menu', [ClasificadoresMenuController::class, 'menu']);
 
-//Clasificacion Gastos
-Route::any('presupuesto/herramientas/clasificadores-gastos/crear', [ClasificadoresGastosController::class, 'crear']);
-Route::any('presupuesto/herramientas/clasificadores-gastos/buscar', [ClasificadoresGastosController::class, 'buscar']);
-Route::any('presupuesto/herramientas/clasificadores-gastos/ver/{identificador?}', [ClasificadoresGastosController::class, 'ver']);
+//Bienes transportables y servicios: consulta de los catálogos del CPC
+Route::get('presupuesto/herramientas/{catalogo}/buscar', [ClasificadorCpcController::class, 'buscar'])->whereIn('catalogo', ['bienes-transportables', 'servicios']);
+Route::post('presupuesto/herramientas/{catalogo}/busqueda', [ClasificadorCpcController::class, 'getBusqueda'])->whereIn('catalogo', ['bienes-transportables', 'servicios']);
+
+//Clasificadores de ingresos
+Route::get('presupuesto/herramientas/clasificadores-ingresos/crear', [ClasificadoresIngresosController::class, 'crear']);
+Route::get('presupuesto/herramientas/clasificadores-ingresos/buscar', [ClasificadoresIngresosController::class, 'buscar']);
+Route::get('presupuesto/herramientas/clasificadores-ingresos/ver/{identificador}', [ClasificadoresIngresosController::class, 'ver']);
+Route::post('presupuesto/herramientas/clasificadores-ingresos/rubros', [ClasificadoresIngresosController::class, 'getRubros']);
+Route::post('presupuesto/herramientas/clasificadores-ingresos/guardar', [ClasificadoresIngresosController::class, 'guardar']);
+Route::post('presupuesto/herramientas/clasificadores-ingresos/actualizar', [ClasificadoresIngresosController::class, 'actualizar']);
+Route::post('presupuesto/herramientas/clasificadores-ingresos/anular', [ClasificadoresIngresosController::class, 'anular']);
+Route::post('presupuesto/herramientas/clasificadores-ingresos/busqueda', [ClasificadoresIngresosController::class, 'getBusqueda']);
+Route::post('presupuesto/herramientas/clasificadores-ingresos/datos', [ClasificadoresIngresosController::class, 'getDatos']);
+
+//Clasificadores de gastos
+Route::get('presupuesto/herramientas/clasificadores-gastos/crear', [ClasificadoresGastosController::class, 'crear']);
+Route::get('presupuesto/herramientas/clasificadores-gastos/buscar', [ClasificadoresGastosController::class, 'buscar']);
+Route::get('presupuesto/herramientas/clasificadores-gastos/ver/{identificador}', [ClasificadoresGastosController::class, 'ver']);
+Route::post('presupuesto/herramientas/clasificadores-gastos/rubros', [ClasificadoresGastosController::class, 'getRubros']);
+Route::post('presupuesto/herramientas/clasificadores-gastos/guardar', [ClasificadoresGastosController::class, 'guardar']);
+Route::post('presupuesto/herramientas/clasificadores-gastos/actualizar', [ClasificadoresGastosController::class, 'actualizar']);
+Route::post('presupuesto/herramientas/clasificadores-gastos/anular', [ClasificadoresGastosController::class, 'anular']);
+Route::post('presupuesto/herramientas/clasificadores-gastos/busqueda', [ClasificadoresGastosController::class, 'getBusqueda']);
+Route::post('presupuesto/herramientas/clasificadores-gastos/datos', [ClasificadoresGastosController::class, 'getDatos']);
 
 /* Reportes */
 

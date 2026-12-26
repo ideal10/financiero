@@ -141,7 +141,8 @@ Cada una tiene prueba en `LiquidacionTransferenciaRecorderTest`, `…RepositoryT
 | Rutas | `routes/tesoreria.php`, `routes/contabilidad.php` |
 | Pruebas | `tests/Unit/Modules/Tesoreria/LiquidacionTransferencia/` |
 
-El **PDF** es `LiquidacionPdf`, el mismo de ingresos internos.
+El **PDF** es `LiquidacionPdf`, el mismo de ingresos internos. Sus firmantes salen de
+"Firmas pdf" (Administración > Recursos), documento "Liquidación de recaudo por transferencia".
 
 ## Endpoints
 

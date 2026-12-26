@@ -143,7 +143,7 @@ La funcionalidad es la misma. Estos cambios son correcciones:
 
   La pantalla advierte que esto solo se usa cuando el dinero se consignó
   directamente en el banco. Si ya se registró una consignación de caja a banco
-  (`teso-consignaciones.php`, comprobante tipo `8`), el valor queda dos veces en
+  ([consignaciones](consignaciones.md), comprobante tipo `8`), el valor queda dos veces en
   el banco y la caja queda descargada sin ese ingreso. El sistema no lo puede
   revisar, porque la consignación no dice qué recibos incluye.
 - **Periodo cerrado:** la página legacy no lo revisaba.

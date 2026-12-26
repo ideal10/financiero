@@ -1,170 +1,140 @@
-<?php headerAdmin($data); ?>
-    <div v-show="strModal == 'nota'" class="modal">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Notas para revelaciones</h5>
-                    <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
+<?php
+/**
+ * Recibo de caja > Ver: lo que se recaudó, en qué rubros y cuentas, y la nota
+ * para revelaciones. Aquí se cambian la fecha y la nota, y se anula. Datos y
+ * métodos: assets/js/Tesoreria/Recaudos/recibo_caja.js.
+ *
+ * @var array<string, mixed> $data
+ */
+use Modules\Tesoreria\ReciboCaja\ReciboCajaNota;
+
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$nombreDocumento = 'Recibo';
+$campoValor = 'value';
+$datosPropios = ['Vigencia' => 'objDocumento.fiscal_year', 'Recaudo' => "objDocumento.type_label || '—'"];
+$seccion = 'Tesorería › Recaudo';
+require dirname(__DIR__, 2).'/_documento/identidad.php';
+?>
+    <template v-if="objDocumento">
+        <div class="d-flex align-items-center barra-estado">
+            <p class="nota-ayuda nota-ayuda--en-linea">{{ objDocumento.refusal || 'De un recibo se puede cambiar <?= $data['cambia_fecha'] ? 'la fecha y la nota' : 'solo la nota' ?>: si tiene otro error, anúlelo y haga otro. Al anularlo, la liquidación queda otra vez pendiente de recaudo.' }}</p>
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+        </div>
+        <div class="page-scroll-body">
+            <div class="pantalla-paneles">
+                <div class="paneles-formulario">
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado"><h2>Datos del recibo</h2></header>
+                        <div class="datos-rubro--fondo">
+                            <dl class="datos-rubro">
+                                <div><dt>{{ objDocumento.is_agreement ? 'Acuerdo de pago' : 'Liquidación' }}</dt><dd><a v-if="urlLiquidacion" :href="urlLiquidacion" target="_blank" rel="noopener" title="Abrir la liquidación en otra pestaña">{{ objDocumento.settlement }}</a><template v-else>{{ objDocumento.settlement }}</template></dd></div>
+                                <div v-if="textoCuota"><dt>Cuota</dt><dd>{{ textoCuota }}</dd></div>
+                                <div><dt>Elaborado por</dt><dd>{{ objDocumento.created_by || '—' }}</dd></div>
+                                <div class="datos-rubro__completo"><dt>Contribuyente</dt><dd>{{ conNombre(objDocumento.third_party, objDocumento.third_party_name) }}</dd></div>
+                                <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+                                <div class="datos-rubro__completo"><dt>Recaudado en</dt><dd>{{ textoRecaudadoEn }}</dd></div>
+                                <div v-if="strLetras" class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                            </dl>
+                        </div>
+<?php if ($data['cambia_fecha']) { ?>
+                        <template v-if="objFecha.refusal === ''">
+                            <div class="panel-formulario__rejilla">
+                                <elegir-fecha v-model="strFecha" etiqueta="Fecha del recibo" :minima="objFecha.min" :maxima="objFecha.max"></elegir-fecha>
+                                <p v-if="strErrorFecha" class="nota-ayuda nota-ayuda--alerta campo-ancho" role="alert">{{ strErrorFecha }}</p>
+                                <p v-else class="nota-ayuda campo-ancho">No puede ser anterior a la liquidación ni de otro año. También cambia la del comprobante contable.</p>
+<?php $reciboAviso = 'recibo anterior';
+require __DIR__.'/_aviso_fecha.php'; ?>
+                            </div>
+                            <div class="panel-formulario__pie">
+                                <span></span>
+                                <button type="button" class="btn btn-primary" :disabled="isLoading || !isFechaCambiada || strErrorFecha !== '' || (objAviso !== null && !isAvisoAceptado)" @click="guardarFecha()">Guardar fecha</button>
+                            </div>
+                        </template>
+<?php } ?>
+                    </section>
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado">
+                            <h2>Nota para revelaciones</h2>
+                        </header>
+                        <div class="panel-formulario__rejilla">
+                            <div class="form-control campo-ancho">
+                                <label class="form-label" for="nota">Nota</label>
+                                <textarea id="nota" class="formulario-textarea" rows="5" maxlength="<?= ReciboCajaNota::LENGTH ?>" placeholder="Sin nota" v-model="strNota"></textarea>
+                            </div>
+                        </div>
+                        <div class="panel-formulario__pie">
+                            <span class="celda-secundaria">{{ strNota.length }} de <?= ReciboCajaNota::LENGTH ?> caracteres</span>
+                            <button type="button" class="btn btn-primary" :disabled="isLoading || !isNotaCambiada" @click="guardarNota()">Guardar nota</button>
+                        </div>
+                    </section>
                 </div>
-                <div class="modal-body">
-                    <div class="form-control">
-                        <textarea rows="6" v-model="strNotaModal"></textarea>
-                    </div>
-                    <div class="d-flex justify-end">
-                        <button type="button" class="btn btn-primary" @click="guardarNota()">Guardar</button>
-                    </div>
+
+                <div class="paneles-formulario">
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado">
+                            <h2>Ejecución presupuestal de ingresos <span class="panel-formulario__contador">{{ objDocumento.budget.length }}</span></h2>
+                        </header>
+                        <p v-if="!objDocumento.budget.length" class="panel-formulario__vacio">Este recibo no afecta el presupuesto.</p>
+                        <div v-else class="overflow-auto">
+                            <table class="table fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Rubro presupuestal</th>
+                                        <th>Fuente</th>
+                                        <th>Sección presupuestal</th>
+                                        <th style="width: 1%">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(linea, index) in objDocumento.budget" :key="index">
+                                        <td><span class="text-nowrap">{{ linea.rubro }}</span><div class="celda-secundaria">{{ linea.name }}</div></td>
+                                        <td>{{ linea.source || '—' }}<div class="celda-secundaria">{{ linea.source_name }}</div></td>
+                                        <td>{{ linea.section || '—' }}<div class="celda-secundaria">{{ linea.section_name }}</div></td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td colspan="3" class="text-right">Total:</td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(objDocumento.budget_total) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado">
+                            <h2>Ingresos recaudados <span class="panel-formulario__contador">{{ objDocumento.lines.length }}</span></h2>
+                        </header>
+                        <p v-if="!objDocumento.lines.length" class="panel-formulario__vacio">No se encontraron los ingresos de este recibo.</p>
+                        <div v-else class="overflow-auto">
+                            <table class="table fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Ingreso</th>
+                                        <th style="width: 1%">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(linea, index) in objDocumento.lines" :key="index">
+                                        <td><a v-if="linea.code" :href="urlIngreso(linea.code)" target="_blank" rel="noopener" title="Abrir la parametrización del ingreso en otra pestaña">{{ linea.code }}</a><template v-else>—</template><div class="celda-secundaria">{{ linea.name }}</div></td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right">Total:</td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(objDocumento.total) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </section>
                 </div>
+<?php require dirname(__DIR__, 2).'/_documento/contabilidad.php'; ?>
             </div>
         </div>
-    </div>
-    <div v-if="objRecibo">
-        <div class="d-flex">
-            <div class="form-control w-25">
-                <label class="form-label text-nowrap">No recibo:</label>
-                <div class="d-flex">
-                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Anterior">&lt;</button>
-                    <input type="text" class="text-center" style="min-width: 0;" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" style="flex: 0 0 auto;" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Siguiente">&gt;</button>
-                </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="objRecibo.date" disabled>
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="objRecibo.fiscal_year" disabled>
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label">Estado:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <span class="badge" :class="objRecibo.status == 'ACTIVO' ? 'badge-success' : 'badge-danger'">{{ objRecibo.status }}</span>
-                </div>
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">Recaudo:</label>
-                <input type="text" :value="tipos[objRecibo.type] ?? ''" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-15">
-                <label class="form-label text-nowrap">{{ objRecibo.is_agreement ? 'No. acuerdo' : 'No liquidación' }}:</label>
-                <div class="cursor-pointer" title="Doble clic para ver la liquidación" @dblclick="verLiquidacion()">
-                    <input type="text" class="text-center colordobleclik" style="pointer-events: none;" :value="objRecibo.settlement" disabled>
-                </div>
-            </div>
-            <div v-if="objRecibo.type == '1'" class="form-control w-15">
-                <label class="form-label">Tipo:</label>
-                <input type="text" :value="objRecibo.is_agreement ? 'Por Acuerdo' : 'Por Liquidacion'" disabled>
-            </div>
-            <div v-if="objRecibo.type == '1' || objRecibo.type == '2'" class="form-control w-10">
-                <label class="form-label">No cuota:</label>
-                <input type="text" class="text-center" :value="objRecibo.installment + ' / ' + objRecibo.installments" disabled>
-            </div>
-            <div class="form-control w-fill">
-                <label class="form-label">Contribuyente:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-25 me-1" :value="objRecibo.third_party" title="Documento" disabled>
-                    <input type="text" :value="objRecibo.third_party_name" :title="objRecibo.third_party_name" disabled>
-                </div>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control w-15">
-                <label class="form-label text-nowrap">Recaudado en:</label>
-                <input type="text" class="text-center" :value="objRecibo.mode == 'banco' ? 'Banco' : 'Caja'" disabled>
-            </div>
-            <div v-if="objRecibo.mode == 'banco'" class="form-control w-fill">
-                <label class="form-label">Cuenta bancaria:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-40 me-1" :value="objRecibo.bank_account_label" :title="'Cuenta contable ' + objRecibo.bank_account" disabled>
-                    <input type="text" :value="objRecibo.bank_name" :title="objRecibo.bank_name" disabled>
-                </div>
-            </div>
-            <div v-else class="form-control w-fill">
-                <label class="form-label">Caja:</label>
-                <input type="text" :value="objRecibo.cash_box_name" :title="objRecibo.cash_box_name" disabled>
-            </div>
-            <div class="form-control w-25">
-                <label class="form-label">Valor:</label>
-                <input type="text" class="text-right fw-bold" :value="objRecibo.value !== '' ? '$' + $formatNumber(objRecibo.value) : ''" disabled>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Concepto:</label>
-                <div class="d-flex">
-                    <input type="text" :value="objRecibo.concept" :title="objRecibo.concept" disabled>
-                    <button type="button" class="btn ms-1 text-nowrap" :class="objRecibo.note ? 'btn-success' : 'btn-primary'" :title="objRecibo.note ? 'Editar la nota para revelaciones' : 'Agregar una nota para revelaciones'" @click="abrirNotaRecibo()">Notas</button>
-                </div>
-            </div>
-        </div>
-        <div class="nav-tabs p-1 mt-2">
-            <div class="nav-item" :class="{ active: strTab == 'recibo' }" @click="strTab = 'recibo'">Recibo caja ({{ objRecibo.lines.length }})</div>
-            <div class="nav-item" :class="{ active: strTab == 'presupuesto' }" @click="strTab = 'presupuesto'">Afectación presupuestal ({{ objRecibo.budget.length }})</div>
-        </div>
-        <div v-show="strTab == 'recibo'">
-            <div class="table-responsive" style="height: auto">
-                <table class="table table-hover fw-normal">
-                    <thead>
-                        <tr class="text-center">
-                            <th class="text-nowrap" style="width: 10%;">Código</th>
-                            <th>Ingreso</th>
-                            <th class="text-nowrap" style="width: 20%;">Valor</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(linea, index) in objRecibo.lines" :key="index" class="cursor-pointer" title="Doble clic para ver el ingreso" @dblclick="verIngreso(linea.code)">
-                            <td class="text-center">{{ linea.code }}</td>
-                            <td>{{ linea.name }}</td>
-                            <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                        </tr>
-                        <tr v-if="!objRecibo.lines.length">
-                            <td colspan="3" class="text-center">Sin registros.</td>
-                        </tr>
-                        <tr class="fw-bold bg-gray">
-                            <td colspan="2" class="text-right">Total:</td>
-                            <td class="text-right text-nowrap">${{ $formatNumber(objRecibo.total) }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label">Son:</label>
-                    <input type="text" :value="strLetras" :title="strLetras" disabled>
-                </div>
-            </div>
-        </div>
-        <div v-show="strTab == 'presupuesto'" class="table-responsive" style="height: auto">
-            <table class="table fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th class="text-nowrap" style="width: 10%;">Cuenta</th>
-                        <th>Nombre cuenta</th>
-                        <th style="width: 30%;">Fuente</th>
-                        <th style="width: 15%;">Sección presupuestal</th>
-                        <th class="text-nowrap" style="width: 15%;">Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in objRecibo.budget" :key="index">
-                        <td>{{ linea.account }}</td>
-                        <td>{{ linea.name }}</td>
-                        <td>{{ linea.source }} - {{ linea.source_name }}</td>
-                        <td>{{ linea.section }} - {{ linea.section_name }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                    </tr>
-                    <tr v-if="!objRecibo.budget.length">
-                        <td colspan="5" class="text-center">Sin afectación presupuestal.</td>
-                    </tr>
-                    <tr class="fw-bold bg-gray">
-                        <td colspan="4" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objRecibo.budget_total) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <p v-else-if="strError" class="text-danger fw-bold">{{ strError }}</p>
+    </template>
+    <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
 <?php footerAdmin($data); ?>

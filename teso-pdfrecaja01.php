@@ -2,6 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
+	require_once 'Librerias/core/Helpers.php';
 	if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
@@ -269,11 +270,12 @@
 	$pdf->Cell(46,7,'$'.($_POST['totalcf'] ?? ''),1,1,'R',true);
 
 	//Firmas
-	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . mysqli_real_escape_string($linkbd, (string) ($_POST['fecha'] ?? '')) . "' ORDER BY orden";
-	$res = mysqli_query($linkbd, $sqlr);
-	$firmas = [];
-	while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
-		$firmas[] = ['nombre' => $row[0], 'cargo' => $row[1]];
+	$firmas = array_map(
+		static fn (App\Pdf\Signatory $firmante): array => ['nombre' => $firmante->name, 'cargo' => $firmante->position],
+		(new App\Pdf\DocumentSigners(App\Database::connection()))->of(Modules\Tesoreria\DocumentoFirmado::ReciboCaja, (int) ($_POST['idcomp'] ?? 0), (string) ($_POST['fecha'] ?? ''))
+	);
+	if ($firmas === []) {
+		$firmas[] = ['nombre' => '', 'cargo' => 'FIRMA'];
 	}
 	$pdf->SetDrawColor(0,0,0);
 	$pdf->Ln(6);

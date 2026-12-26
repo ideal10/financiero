@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
@@ -16,6 +17,7 @@ use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\IngresosInternos\IngresoFingerprint;
 use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use Modules\Tesoreria\LiquidacionTransferencia\LiquidacionTransferenciaCatalog;
@@ -348,6 +350,7 @@ class RecaudoPorClasificarController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             ['assets/img/anulado.png'],
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::RecaudoPorClasificar, $collection->number, $collection->date),
         );
         $pdf->render()->Output('recaudo_por_clasificar_'.$collection->number.'.pdf', 'I');
         die();

@@ -73,6 +73,12 @@ final readonly class OrdenCronologico
         return new self($connection, 'el superávit', 'tesosuperavit', 'id', ['S'], '');
     }
 
+    /** `tesoreservas` no tiene movimiento: solo se anula. */
+    public static function reservas(mysqli $connection): self
+    {
+        return new self($connection, 'la reserva', 'tesoreservas', 'id', ['S'], '');
+    }
+
     /**
      * Por qué la fecha no sirve, o vacío si sirve.
      *

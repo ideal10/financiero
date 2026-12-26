@@ -25,10 +25,13 @@ Tiene tres pantallas:
 
 - **Crear** (`/tesoreria/liquidaciones/bienes-servicios/crear`), en una sola
   página:
-  1. *A quién y por qué se le cobra*: contribuyente (por buscador), fecha,
+  1. *A quién y por qué se le cobra*: contribuyente (por buscador), fecha
+     (con **Ayer** y **Hoy** a un clic y si el periodo está abierto),
      causación contable y concepto.
-  2. *Ingresos que se liquidan*: ingreso (por buscador, que dice si es gravado
-     y si su parametrización está completa), centro de costo, fuente y valor.
+  2. *Ingresos que se liquidan*: ingreso (por buscador: código, nombre o rubro
+     completo o en parte, con cualquiera de las secciones de los centros de
+     costo; muestra el rubro y dice si es gravado y si su parametrización está
+     completa), centro de costo, fuente y valor.
      Si el ingreso tiene una sola fuente, queda escogida. El centro de costo
      se conserva para el siguiente ingreso.
   - *Retenciones*: al escogerla, su valor se calcula con el porcentaje sobre el
@@ -274,8 +277,8 @@ marcados **Corregido**. Se listan para que tesorería y contabilidad decidan cu�
 
 ### Valor en letras
 
-25. **`convertir()` lee mal los centavos**: 0,50 sale "cinco centavos" y un
-    total con residuos de redondeo sale "con cero centavos".
+25. **Corregido.** `convertir()` leía mal los centavos: 0,50 salía "cinco
+    centavos" y un total con residuos de redondeo, "con cero centavos".
 
 ## Qué cambió respecto a las páginas legacy
 
@@ -287,7 +290,9 @@ Lo que se guarda solo cambia en los puntos marcados **Corregido** arriba. Ademá
   cualquiera que abriera la página podía guardar y anular.
 - **Valor de la retención:** solo acepta números. Antes se aceptaba
   cualquier texto, que rompía la consulta.
-- **PDF:** usa el diseño común (`App\Pdf\DocumentPdf`). El legacy imprimía
+- **PDF:** usa el diseño común (`App\Pdf\DocumentPdf`) y lleva los firmantes de
+  "Firmas pdf" (Administración > Recursos), documento "Liquidación de bienes y servicios"; si
+  no hay, la firma en blanco. El legacy imprimía
   todas las líneas del detalle una encima de otra.
 - **Botones que no hacían nada no aparecen:** Exportar Excel de Buscar
   (llamaba a una función que no existía) y Guardar de Ver (siempre decía

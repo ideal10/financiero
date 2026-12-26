@@ -65,6 +65,26 @@ final class BusquedaRubroIngresoTest extends TestCase
         $this->assertSame(['1.1.01|1.2.1|17|40'], self::llaves($rubros, ['dependencia' => '17']));
     }
 
+    public function test_busca_por_el_rubro_completo_o_una_parte(): void
+    {
+        $rubros = $this->rubros();
+
+        $this->assertSame(['1.1.01|1.2.1|17|40'], self::llaves($rubros, ['texto' => '1.1.01-1.2.1-17-1-CSF']));
+        $this->assertSame(['1.1.02|1.3.1|16|100'], self::llaves($rubros, ['texto' => '02-1.3.1']));
+        $this->assertSame(['1.1.01|1.2.1|17|40'], self::llaves($rubros, ['texto' => " 1.1.01-1.2.1-\n17-1-csf "]));
+        $this->assertSame([], self::llaves($rubros, ['texto' => '1.1.01-1.2.1-17-1-SSF']));
+        $this->assertSame([], self::llaves($rubros, ['texto' => '1.1.03-1.2.1']));
+    }
+
+    public function test_busca_como_se_muestra_aunque_la_entidad_apague_partes(): void
+    {
+        $rubros = $this->rubros();
+        $this->db->table('ccpet_parametros_rubro')->insert(['tipo' => 'ingreso', 'cuenta' => 1, 'fuente' => 1, 'dependencia' => 0, 'vigencia' => 0, 'medio_pago' => 1, 'indicador' => 0, 'bpin' => 0, 'meta' => 0, 'subprograma' => 0]);
+
+        $this->assertSame(['1.1.02|1.3.1|16|100'], self::llaves($rubros, ['texto' => '1.1.02-1.3.1-CSF']));
+        $this->assertSame(['1.1.02|1.3.1|16|100'], self::llaves($rubros, ['texto' => '1.1.02-1.3.1-16-1-CSF']));
+    }
+
     public function test_las_opciones_de_los_filtros_solo_van_si_se_piden(): void
     {
         $rubros = $this->rubros();

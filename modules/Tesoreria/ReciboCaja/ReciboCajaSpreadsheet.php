@@ -9,40 +9,26 @@ use App\Spreadsheet\ListingSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 /**
- * The Excel of the screens that list cash receipts, Recibo de caja › Buscar
- * (teso-buscarecibocaja.php) and Anular recibo de caja
- * (teso-anularecibocaja.php), on the shared listing layout: the entity (with
- * its logo), the title and the filters on top, then one row per receipt with
- * its taxpayer, address, value and status (the annulled and reversed ones in
- * grey), and the total of the others at the bottom. Every receipt of the
- * search is listed, not only the page on screen.
+ * El Excel de Buscar recibos de caja: todos los encontrados, no solo la
+ * página, con el total de los activos. Los demás salen en gris y no suman.
  *
- *     $spreadsheet = (new ReciboCajaSpreadsheet($issuer, $search, $rows, '11/12/2026 10:30'))->build();
- *     $spreadsheet = (new ReciboCajaSpreadsheet($issuer, $annulmentSearch, $rows, $now, title: 'Anular recibos de caja'))->build();
+ *     (new ReciboCajaSpreadsheet($issuer, $search, $repository->search($search->allPages(), withAddress: true)['rows'], '11/12/2026 10:30'))->build();
  */
 final readonly class ReciboCajaSpreadsheet
 {
     public const string FILE_NAME = 'recibos_caja.xlsx';
 
-    /** Status => label; any other status is shown as it is stored. */
-    private const array STATUSES = ['S' => 'Activo', 'P' => 'Pago', 'N' => 'Anulado', 'R' => 'Reversado'];
-
-    /** The statuses left out of the totals. */
-    private const array VOID_STATUSES = ['N', 'R'];
-
     /**
-     * @param  list<array{number: string, concept: string, date: string, third_party: string, third_party_name: string, address: string, value: float, settlement: string, type: string, type_label: string, status: string}>  $rows  as CashReceiptRepository::search() returns them
+     * @param  list<array{number: string, concept: string, date: string, third_party: string, third_party_name: string, address: string, value: float, settlement: string, type: string, type_label: string, account: string, status: string, status_label: string}>  $rows  as ReciboCajaRepository::search() returns them
      * @param  string  $generatedAt  when the file was made, as shown under the title
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
-     * @param  string  $title  the title under the entity, printed in capitals
      */
     public function __construct(
         private Issuer $issuer,
-        private ReciboCajaFilters $search,
+        private ReciboCajaSearch $search,
         private array $rows,
         private string $generatedAt,
         private string $logoPath = '',
-        private string $title = 'Recibos de caja',
     ) {
     }
 
@@ -65,7 +51,7 @@ final readonly class ReciboCajaSpreadsheet
         $total = 0.0;
         $counted = 0;
         foreach ($this->rows as $receipt) {
-            $isVoid = in_array($receipt['status'], self::VOID_STATUSES, true);
+            $isVoid = $receipt['status'] !== ReciboCajaDetail::ACTIVE;
             if (! $isVoid) {
                 $total += $receipt['value'];
                 $counted++;
@@ -80,7 +66,7 @@ final readonly class ReciboCajaSpreadsheet
                 $receipt['concept'],
                 $receipt['value'],
                 $receipt['settlement'],
-                self::statusLabel($receipt['status']),
+                $receipt['status_label'],
             ], $isVoid ? ListingSpreadsheet::MUTED : '');
         }
 
@@ -93,8 +79,8 @@ final readonly class ReciboCajaSpreadsheet
 
         return (new ListingSpreadsheet(
             $this->issuer,
-            $this->title,
-            $this->filterLabel(),
+            'Recibos de caja',
+            $this->search->label(),
             $columns,
             $rows,
             $this->generatedAt,
@@ -104,18 +90,5 @@ final readonly class ReciboCajaSpreadsheet
             sheetName: 'Recibos de caja',
             subject: 'Tesorería',
         ))->build();
-    }
-
-    /**
-     * What the rows were searched by, as the filters describe it.
-     */
-    public function filterLabel(): string
-    {
-        return $this->search->filterLabel();
-    }
-
-    public static function statusLabel(string $status): string
-    {
-        return self::STATUSES[$status] ?? $status;
     }
 }

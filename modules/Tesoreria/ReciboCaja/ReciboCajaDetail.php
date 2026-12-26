@@ -4,16 +4,27 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReciboCaja;
 
+use Modules\Tesoreria\CambioBanco\TipoRecibo;
+
 /**
  * A cash receipt as the Ver screen (teso-recibocajaver.php) showed it: the
  * header read from its settlement, its lines and its budget execution.
  */
 final readonly class ReciboCajaDetail
 {
+    public const string ACTIVE = 'S';
+
+    /** Los que filtra Buscar. */
+    public const array STATUSES = [self::ACTIVE => 'Activo', 'N' => 'Anulado', 'R' => 'Reversado'];
+
+    /** Los que ya no cuentan ni se pueden anular, como se dicen en una frase. */
+    public const array VOID_STATUSES = ['N' => 'anulado', 'R' => 'reversado'];
+
     /**
-     * @param  string  $status  S, N, R…; empty when the screen found no row to read it from
+     * @param  string  $status  S, N, R… as stored
      * @param  list<ReciboCajaLine>  $lines
-     * @param  list<array{account: string, name: string, source: string, source_name: string, section: string, section_name: string, value: float}>  $budget
+     * @param  list<array{rubro: string, account: string, name: string, source: string, source_name: string, section: string, section_name: string, value: float}>  $budget
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries  the lines of its voucher (type 5)
      * @param  string  $cashBoxName  the cash box (`teso_cajas`) whose account a cash receipt debited, '' when none has it
      */
     public function __construct(
@@ -35,30 +46,27 @@ final readonly class ReciboCajaDetail
         public string $installment,
         public string $installments,
         public string $status,
-        public bool $statusFound,
         public string $note,
         public string $createdBy,
         public array $lines,
         public array $budget,
         public string $cashBoxName = '',
+        public array $accountingEntries = [],
     ) {
     }
 
     /**
-     * The status as the screen labelled it: annulled (N), reversed (R) or
-     * active for anything else, and annulled when no row was found.
+     * Cualquier estado que no sea anulado ni reversado es activo (los
+     * recibos viejos en 'P', pagados, también), como en Ver de siempre.
      */
-    public function statusLabel(): string
+    public static function statusOf(string $status): string
     {
-        if (! $this->statusFound) {
-            return 'ANULADO';
-        }
+        return isset(self::VOID_STATUSES[$status]) ? $status : self::ACTIVE;
+    }
 
-        return match ($this->status) {
-            'N' => 'ANULADO',
-            'R' => 'REVERSADO',
-            default => 'ACTIVO',
-        };
+    public static function statusLabel(string $status): string
+    {
+        return self::STATUSES[self::statusOf($status)];
     }
 
     /**
@@ -77,6 +85,7 @@ final readonly class ReciboCajaDetail
         return [
             'number' => $this->number,
             'type' => $this->type,
+            'type_label' => TipoRecibo::labelOf($this->type),
             'is_agreement' => $this->isAgreement,
             'settlement' => $this->settlement,
             'date' => $this->date,
@@ -93,13 +102,17 @@ final readonly class ReciboCajaDetail
             'value' => $this->value,
             'installment' => $this->installment,
             'installments' => $this->installments,
-            'status' => $this->statusLabel(),
+            'status' => self::statusOf($this->status),
+            'status_label' => self::statusLabel($this->status),
             'note' => $this->note,
             'created_by' => $this->createdBy,
             'lines' => array_map(fn (ReciboCajaLine $line): array => $line->toArray(), $this->lines),
             'total' => $this->total(),
             'budget' => $this->budget,
             'budget_total' => array_sum(array_column($this->budget, 'value')),
+            'accounting_entries' => $this->accountingEntries,
+            'debit_total' => array_sum(array_column($this->accountingEntries, 'debit')),
+            'credit_total' => array_sum(array_column($this->accountingEntries, 'credit')),
         ];
     }
 }

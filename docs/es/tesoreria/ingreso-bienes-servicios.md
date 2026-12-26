@@ -36,6 +36,8 @@ Los permisos son los de la opción `tesoreria/recaudos/bienes-servicios/crear`. 
   concepto) y el número de la liquidación buscan en todas las fechas; el valor (sin
   IVA) o el neto exactos, la cuenta, el estado y las fechas se combinan. El Excel
   lleva todas las páginas de la última búsqueda.
+- **La fecha** tiene **Ayer** y **Hoy** a un clic y la fecha en palabras, desde cuándo se admite
+  (la de la liquidación) y, con la liquidación elegida, si el periodo está abierto.
 - **Ver**: si está activo, tiene liquidación y su fecha está en un periodo abierto para
   el usuario, se pueden cambiar la fecha, la cuenta y el concepto; si no, es una ficha
   de solo consulta. Las retenciones y la liquidación no se cambian: para eso se anula y
@@ -118,7 +120,6 @@ Cada una tiene su prueba:
 - El estado de la liquidación no cambia: está recaudada si tiene un recaudo activo.
 - `teso_ingreso_bienes_servicios_det.codigo` guarda dos caracteres: el código de un
   ingreso más largo queda cortado.
-- `convertir()` lee mal los centavos del valor en letras.
 
 ## Diferencias con la pantalla vieja
 
@@ -139,7 +140,9 @@ Cada una tiene su prueba:
 
 Un recaudo viejo guardado sin liquidación se puede ver y anular, no editar.
 
-El **PDF** usa el diseño común (`App\Pdf\DocumentPdf`). Conserva los rótulos viejos:
+El **PDF** usa el diseño común (`App\Pdf\DocumentPdf`) y lleva los firmantes de
+"Firmas pdf" (Administración > Recursos), documento "Ingreso de bienes y servicios"; si no hay,
+la firma en blanco. Conserva los rótulos viejos:
 "Cuenta" es la cuenta contable y "Banco", el número de cuenta.
 
 ## Dónde vive el código

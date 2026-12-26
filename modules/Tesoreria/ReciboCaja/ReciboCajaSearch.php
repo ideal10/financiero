@@ -4,136 +4,103 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReciboCaja;
 
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 
 /**
- * The filters of the cash receipt search (teso-buscarecibocaja.php): numero,
- * fecha_inicial and fecha_final (Y-m-d), tipo, pagina and por_pagina.
+ * Los filtros de Buscar recibos de caja y su página: número exacto, número de
+ * la liquidación, texto (contribuyente, concepto o código catastral), valor
+ * exacto, tipo de recaudo, cuenta donde se recaudó, estado y fechas.
  *
- * As on the legacy screen, the number is a LIKE pattern without wildcards,
- * the dates only filter when both are given, nothing is listed until the
- * number or a date is given (the type alone is not enough), and reversal
- * documents (movement 301) are left out.
+ * El número exacto busca solo ese recibo: los demás filtros no se aplican.
  */
-final readonly class ReciboCajaSearch implements ReciboCajaFilters
+final readonly class ReciboCajaSearch
 {
-    /**
-     * @param  int|null  $perPage  null shows every receipt
-     */
     public function __construct(
-        public string $number = '',
+        public string $text = '',
+        public string $status = '',
         public string $dateFrom = '',
         public string $dateTo = '',
-        public string $type = '',
         public int $page = 1,
-        public ?int $perPage = self::DEFAULT_PAGE_SIZE,
+        public ?int $perPage = SearchInput::PER_PAGE,
+        public ?int $number = null,
+        public ?string $value = null,
+        public ?int $settlement = null,
+        public string $account = '',
+        public string $type = '',
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input
+     * @param  array<array-key, mixed>  $input  numero, liquidacion, tipo, cuenta, texto, valor, estado, fecha_inicial, fecha_final, pagina y por_pagina (vacío para todas)
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        $perPage = (int) ($input['por_pagina'] ?? self::DEFAULT_PAGE_SIZE);
-        $type = $text('tipo');
+        $filters = new SearchInput($input);
 
         return new self(
-            $text('numero'),
-            self::isDate($text('fecha_inicial')) ? $text('fecha_inicial') : '',
-            self::isDate($text('fecha_final')) ? $text('fecha_final') : '',
-            in_array($type, ['1', '2', '3'], true) ? $type : '',
-            max(1, (int) ($input['pagina'] ?? 1)),
-            in_array($perPage, self::PAGE_SIZES, true) ? $perPage : null,
+            text: $filters->text('texto'),
+            status: $filters->choice('estado', ReciboCajaDetail::STATUSES),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            page: $filters->page(),
+            perPage: $filters->perPage(),
+            number: $filters->number('numero'),
+            value: $filters->amount('valor'),
+            settlement: $filters->number('liquidacion'),
+            account: $filters->text('cuenta'),
+            type: TipoRecibo::tryFrom($filters->text('tipo'))->value ?? '',
         );
     }
 
     /**
-     * Whether the screen searches at all: it asked to use the filter while
-     * the number and both dates were empty.
+     * Los mismos filtros con todas las páginas.
      */
-    public function isFiltered(): bool
+    public function allPages(): self
     {
-        return $this->number !== '' || $this->dateFrom !== '' || $this->dateTo !== '';
+        return new self(
+            text: $this->text,
+            status: $this->status,
+            dateFrom: $this->dateFrom,
+            dateTo: $this->dateTo,
+            perPage: null,
+            number: $this->number,
+            value: $this->value,
+            settlement: $this->settlement,
+            account: $this->account,
+            type: $this->type,
+        );
     }
 
     /**
-     * Whether the dates filter: only when both are given.
+     * Las fechas no se aplican al buscar por texto, por número o por liquidación: así se encuentra de cualquier año.
      */
-    public function hasDateRange(): bool
+    public function isDateRangeApplied(): bool
     {
-        return $this->dateFrom !== '' && $this->dateTo !== '';
-    }
-
-    public function conditions(): array
-    {
-        $sql = " AND r.tipo_mov != '301'";
-        $parameters = [];
-        if ($this->number !== '') {
-            $sql .= ' AND r.id_recibos LIKE ?';
-            $parameters[] = $this->number;
-        }
-        if ($this->type !== '') {
-            $sql .= ' AND r.tipo = ?';
-            $parameters[] = $this->type;
-        }
-        if ($this->hasDateRange()) {
-            $sql .= ' AND r.fecha BETWEEN ? AND ?';
-            $parameters[] = $this->dateFrom;
-            $parameters[] = $this->dateTo;
-        }
-
-        return ['sql' => $sql, 'parameters' => $parameters];
+        return $this->text === '' && $this->number === null && $this->settlement === null;
     }
 
     /**
-     * The number, the dates (only when both were given, as they only filter
-     * then) and the type.
+     * Los filtros en palabras, para el encabezado del Excel.
      */
-    public function filterLabel(): string
+    public function label(): string
     {
-        $filters = [];
-        if ($this->number !== '') {
-            $filters[] = 'Recibo: '.$this->number;
-        }
-        if ($this->hasDateRange()) {
-            $filters[] = 'Del '.self::displayDate($this->dateFrom).' al '.self::displayDate($this->dateTo);
-        }
-        if ($this->type !== '') {
-            $filters[] = 'Tipo: '.TipoRecibo::labelOf($this->type);
+        if ($this->number !== null) {
+            return FilterLabel::of(['Recibo' => $this->number]);
         }
 
-        return $filters === [] ? 'Sin filtros' : implode('   ·   ', $filters);
-    }
-
-    public function page(): int
-    {
-        return $this->page;
-    }
-
-    public function perPage(): ?int
-    {
-        return $this->perPage;
-    }
-
-    public function allRows(): static
-    {
-        return new self($this->number, $this->dateFrom, $this->dateTo, $this->type, 1, null);
-    }
-
-    /**
-     * A Y-m-d date as d/m/Y, or as it is when it is not one.
-     */
-    public static function displayDate(string $date): string
-    {
-        $parts = explode('-', $date);
-
-        return count($parts) === 3 ? "{$parts[2]}/{$parts[1]}/{$parts[0]}" : $date;
-    }
-
-    public static function isDate(string $date): bool
-    {
-        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+        return FilterLabel::of(
+            [
+                'Buscar' => $this->text,
+                'Liquidación' => $this->settlement,
+                'Tipo' => TipoRecibo::labelOf($this->type),
+                'Cuenta' => $this->account,
+                'Valor' => FilterLabel::amount($this->value),
+                'Estado' => ReciboCajaDetail::STATUSES[$this->status] ?? '',
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
+        );
     }
 }

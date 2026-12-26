@@ -20,6 +20,7 @@ final readonly class LiquidacionReciboCaja
      * @param  string  $installments  how many installments the settlement has
      * @param  string  $taxType  the industry and commerce income (`tesoindustria.tipoingreso`)
      * @param  list<ReciboCajaLine>  $lines
+     * @param  string  $date  Y-m-d, la de la liquidación: el recibo no puede ser anterior
      */
     public function __construct(
         public TipoRecibo $type,
@@ -33,6 +34,7 @@ final readonly class LiquidacionReciboCaja
         public string $installments = '',
         public string $taxType = '',
         public array $lines = [],
+        public string $date = '',
     ) {
     }
 
@@ -64,6 +66,7 @@ final readonly class LiquidacionReciboCaja
             'type' => $this->type->value,
             'number' => $this->number,
             'found' => $this->found,
+            'date' => $this->date,
             'concept' => $this->concept,
             'value' => $this->value,
             'third_party' => $this->thirdParty,

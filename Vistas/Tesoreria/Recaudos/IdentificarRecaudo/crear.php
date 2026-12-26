@@ -27,16 +27,13 @@ require __DIR__.'/_modales.php';
 
                     <p class="panel-formulario__paso"><span>2</span>Identificación</p>
                     <div class="panel-formulario__rejilla">
-                        <div class="form-control">
-                            <label class="form-label" for="fecha">Fecha<span class="text-danger">*</span></label>
-                            <input type="date" id="fecha" v-model="strFecha" :min="objRecaudo ? objRecaudo.date : null">
-                            <span v-if="isFechaAnterior" class="text-danger small">No puede ser anterior a la del recaudo ({{ fechaCorta(objRecaudo.date) }}).</span>
-                        </div>
+                        <elegir-fecha v-model="strFecha" :minima="objRecaudo?.date"></elegir-fecha>
+                        <p v-if="isFechaAnterior" class="nota-ayuda nota-ayuda--alerta campo-ancho" role="alert">La fecha no puede ser anterior a la del recaudo ({{ fechaCorta(objRecaudo.date) }}).</p>
                         <div class="form-control">
                             <label class="form-label" for="vigencia">Vigencia</label>
                             <input type="text" id="vigencia" :value="strVigencia" disabled>
                         </div>
-                        <div class="form-control campo-ancho">
+                        <div class="form-control campo-doble">
                             <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
                             <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="200" v-model="strConcepto"></textarea>
                         </div>

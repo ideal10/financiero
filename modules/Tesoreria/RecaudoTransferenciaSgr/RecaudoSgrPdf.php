@@ -6,13 +6,14 @@ namespace Modules\Tesoreria\RecaudoTransferenciaSgr;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The SGR transfer collection receipt, on the shared document layout. The
  * legacy teso-pdfrecaudostrans.php printed what the screen posted; this one
  * prints the saved collection: who paid it, its value in words, the income
- * lines, the discounts and the budget rows Ver shows, with a "Recibido y
- * sello" line. An annulled collection carries a watermark.
+ * lines, the discounts and the budget rows Ver shows, with the signers
+ * of the Firmas pdf catalog or, without them, a "Recibido y sello" box. An annulled collection carries a watermark.
  *
  *     $pdf = new RecaudoSgrPdf($issuer, $collection, 'VEINTE MIL PESOS', Branding::logoPath(), 'jdoe', '10.0.0.1', ['assets/img/anulado.png']);
  *     $pdf->render()->Output('recaudo_sgr_7.pdf', 'I');
@@ -28,6 +29,7 @@ final class RecaudoSgrPdf extends DocumentPdf
     /**
      * @param  string  $amountInWords  the total in words (conversor.php's convertir() and "Pesos")
      * @param  list<string>  $watermarks  images laid faintly over every page of an annulled collection
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -37,6 +39,7 @@ final class RecaudoSgrPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -112,12 +115,7 @@ final class RecaudoSgrPdf extends DocumentPdf
             );
         }
 
-        $this->keepSpace(24.0);
-        $this->Ln(18);
-        $this->SetDrawColor(120, 120, 120);
-        $this->SetFont('helvetica', 'B', 7);
-        $this->SetX(self::MARGIN + ($width - 80) / 2);
-        $this->Cell(80, 5, 'RECIBIDO Y SELLO', 'T', 1, 'C');
+        $this->signatures($this->signatories, $this->signatories === [] ? 'RECIBIDO Y SELLO' : 'FIRMA');
 
         return $this;
     }

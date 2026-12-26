@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\IngresosInternos;
 
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\OrdenCronologico;
 use Modules\Tesoreria\RecaudoTransferencia\CuentaRecaudo;
 use mysqli;
@@ -74,6 +75,12 @@ enum OrigenIngreso: string
     public function settlementReflectAudit(): string
     {
         return $this === self::Internos ? 'Liquidacion de ingresos' : 'Liquidacion transferencia';
+    }
+
+    /** Con qué documento de "Firmas pdf" se firma la liquidación. */
+    public function settlementSigners(): DocumentoFirmado
+    {
+        return $this === self::Internos ? DocumentoFirmado::LiquidacionIngresosInternos : DocumentoFirmado::LiquidacionTransferencia;
     }
 
     public function settlementTitle(): string
@@ -201,6 +208,12 @@ enum OrigenIngreso: string
     }
 
     /** El título del PDF, como el de la página vieja. */
+    /** Con qué documento de "Firmas pdf" se firma el recaudo. */
+    public function collectionSigners(): DocumentoFirmado
+    {
+        return $this === self::Internos ? DocumentoFirmado::RecaudoIngresosInternos : DocumentoFirmado::RecaudoTransferencia;
+    }
+
     public function collectionPdfTitle(): string
     {
         return $this === self::Internos ? 'Comprobante de ingresos internos' : 'Comprobante de transferencia';

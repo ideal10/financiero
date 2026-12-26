@@ -228,8 +228,8 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
   `tesoingresos_predial_det` and `conceptoscontables_det`.
 - **Ver / imprimir** (`teso-recibocajaver.php`, `teso-pdfrecaja01.php`): read
   the receipt, the mirror and the gen-1 agreement tables.
-- **Anular** (`tesoreria/recaudos/anular-recibos-caja`,
-  `Modules\Tesoreria\ReciboCaja\Anulacion`, which replaced
+- **Anular** (from Ver, in `tesoreria/recaudos/recibos-caja`,
+  `Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment`, which replaced
   `teso-anularecibocaja.php`), **Buscar** (`teso-buscarecibocaja.php`) and
   **re-post search** (`cont-buscarecibocaja-reflejar.php`): annul through
   `ReciboPredialAnnulment`, AMS first, then the vouchers, budget, mirror and
@@ -446,8 +446,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | File | Status | Tables | Writes |
 |---|---|---|---|
 | `Modelos/Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCajaModel.php` | no active menu | `tesoliquidapredial` | — |
-| `teso-anularecibocaja.php` (now `Modules\Tesoreria\ReciboCaja\Anulacion`) | live | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
-| `teso-anularrecibover.php` (now `Modules\Tesoreria\ReciboCaja\Anulacion`) | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
+| `teso-anularecibocaja.php` (now in Ver, `Modules\Tesoreria\ReciboCaja`) | live | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
+| `teso-anularrecibover.php` (now in Ver, `Modules\Tesoreria\ReciboCaja`) | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `teso-bancopredial.php` | deleted | `bancopredial` | `bancopredial` |
 | `teso-buscarecibocaja-rg.php` | retired | `tesoliquidapredial` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoreciboscaja` |
 | `teso-buscarecibocaja.php` | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

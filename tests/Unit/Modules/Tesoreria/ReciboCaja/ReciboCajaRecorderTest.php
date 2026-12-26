@@ -7,8 +7,10 @@ namespace Tests\Unit\Modules\Tesoreria\ReciboCaja;
 use AMS\ApiException;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use App\Audit\AuditContext;
 use Modules\Tesoreria\ReciboCaja\ReciboCaja;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaAvisoFecha;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRecorder;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
@@ -218,6 +220,71 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->record($con, $this->receipt('3', '40', date: '2019-12-31'));
     }
 
+    public function test_a_date_before_the_settlement_is_refused_for_each_type_and_nothing_is_saved(): void
+    {
+        $types = ['otherCollection' => ['3', '40', 'tesorecaudos'], 'propertyTax' => ['1', '31', 'tesoliquidapredial'], 'industryAndCommerce' => ['2', '50', 'tesoindustria']];
+        foreach ($types as $seed => [$type, $settlement, $table]) {
+            $con = $this->database();
+            $this->{$seed}($con);
+            $con->query("UPDATE {$table} SET fecha = '2026-03-10'");
+            $before = $this->snapshot($con);
+
+            try {
+                $this->record($con, $this->receipt($type, $settlement, date: '2026-03-09'));
+                $this->fail("{$seed}: it was saved before its settlement.");
+            } catch (InvalidReciboCaja $e) {
+                $this->assertSame("La fecha del recibo no puede ser anterior a la de la liquidación {$settlement} (10/03/2026).", $e->getMessage());
+            }
+            $this->assertSame([$before, []], [$this->snapshot($con), $this->amsPayments], $seed);
+            $this->assertSame('2026-03-10', $this->recorder($con)->preview($this->receipt($type, $settlement), CobroRecibo::none())['settlement']->toArray()['date']);
+
+            // El mismo día sí.
+            $this->record($con, $this->receipt($type, $settlement, date: '2026-03-10'));
+            $this->amsPayments = [];
+        }
+    }
+
+    public function test_a_date_before_the_last_receipt_needs_the_notice_accepted_and_the_answer_is_audited(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $con->query("UPDATE tesoreciboscaja SET fecha = '2026-03-15' WHERE id_recibos = 7");
+        $audit = new AuditContext(4, 63, 7, '10.0.0.1', '2026-03-16 09:00:00');
+        $before = $this->snapshot($con);
+
+        foreach (['', '6', 'on'] as $accepted) {
+            try {
+                $this->record($con, $this->receipt('3', '40', acceptedNotice: $accepted), audit: $audit);
+                $this->fail('It was saved without accepting the notice.');
+            } catch (InvalidReciboCaja $e) {
+                $this->assertSame('Falta aceptar el aviso: la fecha es anterior a la del recibo 7 (15/03/2026).', $e->getMessage());
+            }
+        }
+        $this->assertSame($before, $this->snapshot($con));
+
+        $this->record($con, $this->receipt('3', '40', acceptedNotice: '7'), audit: $audit);
+        $this->assertContains(
+            'Aviso de la fecha|Leído y aceptado por el usuario: la fecha es anterior a la del recibo 7 (15/03/2026)',
+            json_decode($this->rows($con, 'SELECT detalle FROM auditoria')[0][0], true)['cabecera'],
+        );
+    }
+
+    public function test_the_notice_is_only_for_an_earlier_date_and_skips_voided_receipts_and_reversals(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tesoreciboscaja SET fecha = '2026-03-10' WHERE id_recibos = 7");
+        foreach ([8 => ['N', '101'], 9 => ['R', '101'], 10 => ['S', '301']] as $number => [$status, $movement]) {
+            $this->insert($con, 'tesoreciboscaja', ['id_recibos' => $number, 'fecha' => '2026-12-31', 'estado' => $status, 'tipo_mov' => $movement]);
+        }
+        $notice = new ReciboCajaAvisoFecha($con);
+
+        $this->assertNull($notice->notice('2026-03-10'));
+        $this->assertSame(['number' => 7, 'date' => '2026-03-10'], $notice->notice('2026-03-09'));
+        $this->assertSame('', $notice->answer('2026-03-10', 7));
+        $con->query('DELETE FROM tesoreciboscaja');
+        $this->assertNull($notice->notice('2026-03-09'));
+    }
+
     public function test_a_taken_number_is_refused_so_the_screen_can_show_the_next_one(): void
     {
         $con = $this->database();
@@ -346,6 +413,72 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([['4', '63', '7', 'Recibo de caja', '8']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, nombre_funcion, consecutivo FROM auditoria'));
     }
 
+    public function test_the_preview_shows_what_saving_writes_for_each_type_and_writes_nothing(): void
+    {
+        foreach (['otherCollection' => ['3', '40'], 'propertyTax' => ['1', '31'], 'industryAndCommerce' => ['2', '50']] as $seed => [$type, $settlement]) {
+            $con = $this->database();
+            $this->{$seed}($con);
+            $before = $this->snapshot($con);
+
+            $preview = $this->recorder($con)->preview($this->receipt($type, $settlement), CobroRecibo::none());
+
+            $this->assertSame('', $preview['error'], $seed);
+            $this->assertSame($before, $this->snapshot($con), $seed);
+            $this->assertSame([], $this->amsPayments);
+
+            $this->record($con, $this->receipt($type, $settlement));
+            $this->assertNotSame([], $preview['voucher'], $seed);
+            $this->assertSame(
+                $this->rows($con, 'SELECT cuenta, centrocosto, detalle, valdebito, valcredito FROM comprobante_det ORDER BY id_det'),
+                array_map(static fn (ComprobanteLine $line): array => [$line->account, $line->costCenter, $line->detail, (string) (float) $line->debit, (string) (float) $line->credit], $preview['voucher']),
+                $seed,
+            );
+            $this->assertSame(
+                $this->rows($con, 'SELECT cuenta, fuente, seccion_presupuestal, medio_pago, vigencia_gasto, valor FROM pptorecibocajappto ORDER BY id'),
+                array_map(array_values(...), $preview['budget']),
+                $seed,
+            );
+            $this->amsPayments = [];
+        }
+    }
+
+    public function test_the_preview_without_a_cash_box_or_account_has_the_budget_but_not_the_voucher(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $draft = ReciboCaja::draft(['tipo' => '3', 'liquidacion' => '40', 'fecha' => '2026-03-10', 'vigencia' => '2026']);
+
+        $preview = $this->recorder($con)->preview($draft, CobroRecibo::none());
+
+        $this->assertSame(['1.1.02'], array_column($preview['budget'], 'account'));
+        $this->assertSame([[], ''], [$preview['voucher'], $preview['error']]);
+        $this->assertSame('Arriendo', $preview['settlement']->concept);
+    }
+
+    public function test_the_preview_says_why_the_receipt_cannot_be_saved(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $con->query("UPDATE tesoingresos_det SET porcentaje = '70' WHERE codigo = '07'");
+        $this->propertyTax($con);
+        $con->query("DELETE FROM conceptoscontables_det WHERE tipo = 'PR'");
+        $recorder = $this->recorder($con);
+
+        $this->assertStringContainsString('Los porcentajes suman 70', $recorder->preview($this->receipt('3', '40'), CobroRecibo::none())['error']);
+        $this->assertStringContainsString('no tienen cuentas contables', $recorder->preview($this->receipt('1', '31'), CobroRecibo::none())['error']);
+
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 3, 'id_recaudo' => 31, 'tipo' => '1', 'estado' => 'S']);
+        $this->assertSame('Ya Existe un Recibo de Caja para esta Liquidacion Predial', $recorder->preview($this->receipt('1', '31'), CobroRecibo::none())['error']);
+        $this->assertSame('La caja elegida no existe o está inactiva; elija otra.', $recorder->preview($this->receipt('1', '31', cashBox: '9'), CobroRecibo::none())['error']);
+    }
+
+    public function test_the_preview_of_a_settlement_that_is_not_active_is_refused(): void
+    {
+        $this->expectExceptionMessage('No hay una liquidación activa número 99.');
+
+        $this->recorder($this->database())->preview($this->receipt('3', '99'), CobroRecibo::none());
+    }
+
     private function database(): mysqli
     {
         $con = $this->cashReceiptDatabase();
@@ -420,22 +553,38 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM pptorecibocajappto)'));
     }
 
-    private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8', string $cashBox = '1'): ReciboCaja
+    private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8', string $cashBox = '1', string $acceptedNotice = ''): ReciboCaja
     {
         return ReciboCaja::fromInput([
             'tipo' => $type, 'liquidacion' => $settlement, 'fecha' => $date, 'vigencia' => '2026', 'numero' => $screenNumber,
-            'modo' => $mode, 'cuenta' => $bankAccount, 'cash_box' => $cashBox, 'concepto' => '', 'nota' => $note,
+            'modo' => $mode, 'cuenta' => $bankAccount, 'cash_box' => $cashBox, 'concepto' => '', 'nota' => $note, 'acepta_aviso' => $acceptedNotice,
         ]);
     }
 
     private function record(mysqli $con, ReciboCaja $receipt, ?CobroRecibo $fee = null, ?AuditContext $audit = null): int
     {
-        $recorder = new ReciboCajaRecorder($con, new ReciboCajaCatalog($con), new PeriodoCerrado($con), function (string $amount, int $settlement): array {
+        return $this->recorder($con)->record($receipt, 'zz', 'ANA', 'x', $fee ?? CobroRecibo::none(), $audit);
+    }
+
+    private function recorder(mysqli $con): ReciboCajaRecorder
+    {
+        return new ReciboCajaRecorder($con, new ReciboCajaCatalog($con), new PeriodoCerrado($con), function (string $amount, int $settlement): array {
             $this->amsPayments[] = [$amount, $settlement];
 
             return [];
         });
+    }
 
-        return $recorder->record($receipt, 'zz', 'ANA', 'x', $fee ?? CobroRecibo::none(), $audit);
+    /**
+     * Las tablas que escribe un recibo, para ver que la vista previa no las toca.
+     *
+     * @return list<list<list<string|null>>>
+     */
+    private function snapshot(mysqli $con): array
+    {
+        return array_map(
+            fn (string $table): array => $this->rows($con, "SELECT * FROM {$table}"),
+            ['tesoreciboscaja', 'tesoreciboscaja_det', 'comprobante_cab', 'comprobante_det', 'pptorecibocajappto', 'tesorecaudos', 'tesoliquidapredial', 'tesoprediosavaluos', 'tesoindustria', 'pptocuentaspptoinicial', 'auditoria'],
+        );
     }
 }

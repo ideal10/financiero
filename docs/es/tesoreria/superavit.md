@@ -34,9 +34,13 @@ el controlador usa la clave vieja).
   solo consulta. El acto no se cambia: otro acto es otro superávit. Avisa cuando
   el total guardado no es la suma de los ingresos.
 
+**La fecha** tiene **Ayer** y **Hoy** a un clic y la fecha en palabras, y con el acto elegido dice entre
+cuáles se admite: la vigencia del acto, desde la fecha del acto.
+
 No hace comprobante contable, pero sus líneas entran en la ejecución
-presupuestal de ingresos con la fecha del superávit. El PDF deja las firmas en
-blanco: el documento no está en el catálogo Firmas pdf.
+presupuestal de ingresos con la fecha del superávit. El PDF lo firman
+los de "Firmas pdf" (Administración > Recursos), documento "Superávit", vigentes en su fecha;
+si no hay, la firma sale en blanco.
 
 ## Reglas
 
@@ -45,7 +49,7 @@ blanco: el documento no está en el catálogo Firmas pdf.
 | Se ofrecen los actos no anulados, de una vigencia abierta (`admbloqueoanio`), con ingresos por recaudar | nuevo |
 | Los ingresos son las filas de `ccpet_adiciones` del acto, en su vigencia, con cuenta que empieza por 1, de cualquier estado | legacy |
 | La vigencia del superávit es la del acto | nuevo |
-| Lo recaudado de un ingreso es lo que suman los superávit activos del acto con la misma cuenta, fuente, sección, medio de pago y vigencia del gasto; si el acto lo adicionó dos veces, se descuenta primero del primero | nuevo |
+| Lo recaudado de un ingreso es lo que suman los superávit y las [reservas](reservas.md) activos del acto con la misma cuenta, fuente, sección, medio de pago y vigencia del gasto; si el acto lo adicionó dos veces, se descuenta primero del primero | nuevo |
 | Un valor va de 0 a lo que falta por recaudar, con centavos; al editar, una línea que ya tenía más puede quedar como está | nuevo |
 | El total es la suma exacta de las líneas y no puede ser 0. Al editar solo se vuelve a sumar si cambia un valor | nuevo |
 | La fecha está en un periodo abierto para el usuario, en la vigencia del acto, desde la fecha del acto y, con `configbasica.restriccion_fechas = 'S'`, en el orden de los demás superávit activos del año. Al editar, la fecha que ya tenía se acepta | nuevo |
@@ -56,6 +60,7 @@ blanco: el documento no está en el catálogo Firmas pdf.
 
 ## Dónde vive el código
 
+- Lo ya recaudado, común con Reservas: `modules/Tesoreria/RecaudoAdiciones/IngresosRecaudados.php`.
 - Dominio: `modules/Tesoreria/Superavit/` (`SuperavitCatalog`,
   `ActoAdicion`, `AdicionIngreso`, `FechaSuperavit`, `Superavit`,
   `SuperavitRecorder`, `SuperavitEdicion`, `SuperavitEditor`,
