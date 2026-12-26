@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\ReporteContratos;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Modules\Contratacion\RegistroContrato\TipoContrato;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRpQuery;
@@ -40,7 +41,7 @@ final readonly class ReporteContratosQuery
         $porNombre = static fn (array $casos): array => array_map(static fn (string $nombre): array => ['codigo' => $nombre, 'nombre' => $nombre], array_column($casos, 'value'));
         $supervisores = $this->db->table('ccp_registro_contrato as cab')->leftJoin('terceros as t', 't.cedulanit', '=', $this->db->raw('CAST(cab.supervisor AS CHAR)'))
             ->where('cab.estado', '!=', 'N')->where('cab.supervisor', '!=', 0)->distinct()
-            ->selectRaw('cab.supervisor AS codigo, '.ConsolidadoRpQuery::TERCERO.' AS nombre')->get()
+            ->selectRaw('cab.supervisor AS codigo, '.TerceroRecord::nameSql('t').' AS nombre')->get()
             ->map(static fn (object $fila): array => ['codigo' => (string) $fila->codigo, 'nombre' => LineaRubro::texto((string) $fila->nombre)])
             ->sortBy('nombre')->values()->all();
 
@@ -133,14 +134,13 @@ final readonly class ReporteContratosQuery
     {
         $principales = $this->db->table('ccp_registro_contrato_adiciones')->where('estado', 'S')->pluck('registro_id_principal', 'registro_id');
         $modalidades = $this->modalidades();
-        $supervisor = str_replace('t.', 's.', ConsolidadoRpQuery::TERCERO);
         $fecha = static fn (?string $valor): string => $valor === null || str_starts_with($valor, '0000') ? '' : $valor;
 
         return $this->db->table('ccp_registro_contrato as cab')
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero')
             ->leftJoin('terceros as s', 's.cedulanit', '=', $this->db->raw('CAST(cab.supervisor AS CHAR)'))
             ->where('cab.estado', '!=', 'N')->where('cab.fecha', '<=', $corte)
-            ->select('cab.*')->selectRaw(ConsolidadoRpQuery::TERCERO.' AS contratista, '.$supervisor.' AS nombre_supervisor')
+            ->select('cab.*')->selectRaw(TerceroRecord::nameSql('t').' AS contratista, '.TerceroRecord::nameSql('s').' AS nombre_supervisor')
             ->get()->unique('id')->map(static function (object $fila) use ($principales, $modalidades, $fecha): RegistroLeido {
                 $modalidad = $modalidades[$fila->vigencia.'|'.$fila->cdp] ?? ['codigo' => '', 'nombre' => ''];
 

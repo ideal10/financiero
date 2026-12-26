@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Rp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\LineaCdp;
@@ -273,20 +274,16 @@ final readonly class RpBasicoQuery
     }
 
     /**
-     * The third party's name as buscatercero() built it, or null when no
-     * third party has the document.
+     * TerceroRecord::name(), or null when no third party has the document.
      */
     public function thirdPartyName(string $document): ?string
     {
         $row = $this->db->table('terceros')
-            ->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')
+            ->select(TerceroRecord::NAME_COLUMNS)
             ->where('cedulanit', $document)
             ->first();
-        if ($row === null) {
-            return null;
-        }
 
-        return implode(' ', array_filter([$row->nombre1, $row->nombre2, $row->apellido1, $row->apellido2, $row->razonsocial]));
+        return $row === null ? null : TerceroRecord::name($row);
     }
 
     /**

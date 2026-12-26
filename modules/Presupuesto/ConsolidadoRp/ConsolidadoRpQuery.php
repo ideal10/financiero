@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\ConsolidadoRp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
@@ -44,10 +45,6 @@ use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 final readonly class ConsolidadoRpQuery
 {
     private const array DESCUENTOS_NOMINA = ['SE', 'PE', 'DS', 'RE', 'FS'];
-
-    /** El nombre del tercero `t` de un RP. */
-    public const string TERCERO = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-            THEN CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2) ELSE t.razonsocial END";
 
     public function __construct(private Connection $db)
     {
@@ -154,7 +151,7 @@ final readonly class ConsolidadoRpQuery
     {
         $filas = $this->db->table('ccpetrp as cab')->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero')
             ->where('cab.tipo_mov', '201')->whereBetween('cab.fecha', self::rango($filtros))
-            ->selectRaw('cab.vigencia, cab.consvigencia AS rp, cab.idcdp AS cdp, cab.fecha, cab.tercero AS documento, cab.detalle AS objeto, cab.contrato, '.self::TERCERO.' AS tercero')
+            ->selectRaw('cab.vigencia, cab.consvigencia AS rp, cab.idcdp AS cdp, cab.fecha, cab.tercero AS documento, cab.detalle AS objeto, cab.contrato, '.TerceroRecord::nameSql('t').' AS tercero')
             ->get();
         $rps = [];
         foreach ($filas as $fila) {

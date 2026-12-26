@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Cdp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pdf\Signatory;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -190,9 +191,9 @@ final class CertificadoCdpRepository
         ) ?? 0;
         $position = (string) $this->value($this->db->table('planaccargos')->select('nombrecargo')->where('codpadre', 1)->where('codcargo', $positionId));
         $document = (string) $this->value($this->db->table('planestructura_terceros')->select('cedulanit')->where('codcargo', $positionId)->where('estado', 'S'));
-        $name = (string) $this->value($this->db->table('terceros')->selectRaw("CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)")->where('cedulanit', $document));
+        $name = TerceroRecord::name($this->first($this->db->table('terceros')->select(TerceroRecord::NAME_COLUMNS)->where('cedulanit', $document)));
 
-        return new Signatory(mb_strtoupper((string) preg_replace('/\s+/', ' ', trim($name))), $position);
+        return new Signatory(mb_strtoupper($name), $position);
     }
 
     /**

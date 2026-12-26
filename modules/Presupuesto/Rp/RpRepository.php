@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Rp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -157,17 +158,16 @@ final readonly class RpRepository
     }
 
     /**
-     * buscatercero(): the names and company name of a third party, joined by
-     * spaces, empty when it does not exist.
+     * TerceroRecord::name(), empty when the third party does not exist.
      */
     public function personName(string $document): string
     {
         $row = $this->db->table('terceros')
-            ->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')
+            ->select(TerceroRecord::NAME_COLUMNS)
             ->where('cedulanit', $document)
             ->first();
 
-        return $row === null ? '' : implode(' ', array_filter([$row->nombre1, $row->nombre2, $row->apellido1, $row->apellido2, $row->razonsocial]));
+        return $row === null ? '' : TerceroRecord::name($row);
     }
 
     /**

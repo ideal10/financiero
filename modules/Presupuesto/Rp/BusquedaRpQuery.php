@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Rp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -28,11 +29,6 @@ use Illuminate\Database\Query\Builder;
  */
 final readonly class BusquedaRpQuery
 {
-    /** The legacy name: the company name, else CONCAT of the names (NULL when one is NULL). */
-    private const string NAME = "CASE WHEN tr.razonsocial IS NULL OR tr.razonsocial = ''
-            THEN CONCAT(tr.nombre1, ' ', tr.nombre2, ' ', tr.apellido1, ' ', tr.apellido2)
-            ELSE tr.razonsocial END";
-
     public function __construct(private Connection $db)
     {
     }
@@ -45,7 +41,7 @@ final readonly class BusquedaRpQuery
         $total = $this->filtered($filters)->count();
         $query = $this->filtered($filters)
             ->select(['cp.vigencia', 'cp.consvigencia', 'cp.idcdp', 'cp.fecha', 'cp.tercero', 'cp.valor', 'cp.estado', 'cp.detalle'])
-            ->selectRaw(self::NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('tr').' AS nombre')
             ->orderByDesc('cp.consvigencia')
             ->orderByDesc('cp.vigencia');
         if ($filters->perPage !== null) {

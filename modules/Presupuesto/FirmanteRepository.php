@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pdf\Signatory;
 use Illuminate\Database\Connection;
 
@@ -73,17 +74,10 @@ final class FirmanteRepository
             return '';
         }
 
-        $row = (array) $this->db->table('terceros')
-            ->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')
+        return TerceroRecord::name($this->db->table('terceros')
+            ->select(TerceroRecord::NAME_COLUMNS)
             ->where('cedulanit', $documentId)
             ->limit(1)
-            ->first();
-
-        $parts = array_filter(
-            array_map(fn (mixed $part): string => trim((string) $part), $row),
-            fn (string $part): bool => $part !== '',
-        );
-
-        return implode(' ', $parts);
+            ->first() ?? []);
     }
 }

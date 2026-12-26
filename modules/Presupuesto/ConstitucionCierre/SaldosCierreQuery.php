@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\ConstitucionCierre;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRp;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRpQuery;
@@ -150,7 +151,7 @@ final readonly class SaldosCierreQuery
     {
         $filas = $this->db->table('ccpetrp as cab')->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero')
             ->where('cab.tipo_mov', '201')->whereBetween('cab.fecha', [$vigencia.'-01-01', $vigencia.'-12-31'])
-            ->selectRaw('cab.vigencia, cab.consvigencia AS rp, cab.idcdp AS cdp, cab.fecha, cab.tercero AS documento, cab.detalle AS objeto, cab.contrato, '.ConsolidadoRpQuery::TERCERO.' AS tercero')
+            ->selectRaw('cab.vigencia, cab.consvigencia AS rp, cab.idcdp AS cdp, cab.fecha, cab.tercero AS documento, cab.detalle AS objeto, cab.contrato, '.TerceroRecord::nameSql('t').' AS tercero')
             ->get();
         $rps = [];
         foreach ($filas as $fila) {

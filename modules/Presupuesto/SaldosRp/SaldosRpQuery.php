@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\SaldosRp;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRpQuery;
@@ -143,7 +144,7 @@ final readonly class SaldosRpQuery
             trim((string) $rp->detalle),
             (string) $rp->fecha,
             trim((string) $rp->tercero),
-            implode(' ', array_filter([$rp->nombre1, $rp->nombre2, $rp->apellido1, $rp->apellido2, $rp->razonsocial])),
+            TerceroRecord::name($rp),
             $valor,
             $obligado,
             $rubro,
@@ -164,7 +165,7 @@ final readonly class SaldosRpQuery
             ->when($filtros->contrato !== '', fn (Builder $query) => $query->where('cab.contrato', 'like', '%'.addcslashes($filtros->contrato, '\\%_').'%'))
             ->orderByDesc('cab.vigencia')->orderByDesc('cab.consvigencia');
         $rps = [];
-        foreach ($query->get(['cab.vigencia', 'cab.consvigencia', 'cab.idcdp', 'cab.fecha', 'cab.tercero', 'cab.contrato', 'cab.detalle', 't.nombre1', 't.nombre2', 't.apellido1', 't.apellido2', 't.razonsocial']) as $rp) {
+        foreach ($query->get(['cab.vigencia', 'cab.consvigencia', 'cab.idcdp', 'cab.fecha', 'cab.tercero', 'cab.contrato', 'cab.detalle', 't.persona', 't.nombre1', 't.nombre2', 't.apellido1', 't.apellido2', 't.razonsocial']) as $rp) {
             $rps[$rp->vigencia.'|'.$rp->consvigencia] ??= $rp;
         }
 
