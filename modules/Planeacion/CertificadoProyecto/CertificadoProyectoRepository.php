@@ -201,7 +201,7 @@ final readonly class CertificadoProyectoRepository
     {
         $cantidades = [];
         foreach ($this->db->table('plan_certificado_metas')->where('cab_id', $codigo)->get() as $fila) {
-            $cantidades["{$fila->banco_proyecto_id}|{$fila->indicador}|{$fila->codigo}"] = (float) $fila->cantidad;
+            $cantidades[Renglon::llaveDeMeta((int) $fila->banco_proyecto_id, (string) $fila->indicador, (string) $fila->codigo)] = (float) $fila->cantidad;
         }
 
         return $cantidades;

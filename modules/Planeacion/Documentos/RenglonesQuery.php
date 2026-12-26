@@ -32,8 +32,19 @@ final readonly class RenglonesQuery
      */
     public function delBanco(int $proyecto, string $vigencia): array
     {
+        return $this->deProyectos([$proyecto], $vigencia);
+    }
+
+    /**
+     * Los de varios proyectos, en una sola lectura.
+     *
+     * @param  list<int>  $proyectos
+     * @return list<Renglon>  su valor es el asignado en el banco
+     */
+    public function deProyectos(array $proyectos, string $vigencia): array
+    {
         return $this->conNombres(
-            $this->db->table('plan_banco_proyectos_det')->where('banco_proyecto_id', $proyecto)->where('vigencia', $vigencia)
+            $this->db->table('plan_banco_proyectos_det')->whereIn('banco_proyecto_id', $proyectos)->where('vigencia', $vigencia)
                 ->orderBy('indicador')->orderBy('meta')->orderBy('fuente')->orderBy('medio_pago')->get(),
             $vigencia,
         );
@@ -54,12 +65,12 @@ final readonly class RenglonesQuery
             ->whereIn('b.id', $filas->pluck('banco_proyecto_id')->unique())->whereIn('m.indicador', $filas->pluck('indicador')->unique())
             ->orderBy('m.id')->get(['b.id as proyecto', 'm.indicador', 'm.codigo', 'm.nombre', 'm.cuatrenio']) as $meta) {
             // Si el plan repite la meta vale la primera, como siempre.
-            $metas["{$meta->proyecto}|{$meta->indicador}|{$meta->codigo}"] ??= $meta;
+            $metas[Renglon::llaveDeMeta((int) $meta->proyecto, (string) $meta->indicador, (string) $meta->codigo)] ??= $meta;
         }
 
         return $filas->map(static function (\stdClass $fila) use ($indicadores, $fuentes, $metas, $vigencia): Renglon {
             $indicador = $indicadores->get($fila->indicador);
-            $meta = $metas["{$fila->banco_proyecto_id}|{$fila->indicador}|{$fila->meta}"] ?? null;
+            $meta = $metas[Renglon::llaveDeMeta((int) $fila->banco_proyecto_id, (string) $fila->indicador, (string) $fila->meta)] ?? null;
 
             return new Renglon(
                 (int) $fila->banco_proyecto_id,

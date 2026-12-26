@@ -111,11 +111,13 @@ final readonly class CertificadoProyectoRecorder
             $actual = $this->vigente($consecutivo, $vigencia);
             $renglones = (new RenglonesQuery($this->db))->deSolicitud((int) $actual->solicitud_id, $vigencia);
             $cupos = (new CupoQuery($this->db))->deRenglones($renglones, $vigencia);
+            $quita = [];
             foreach ($renglones as $renglon) {
                 $cupo = $cupos[$renglon->llave()];
-                if ($cupo->cdp > 0 && ! $cupo->permiteQuitar($renglon->valor)) {
+                $quita[$cupo->rubro] = ($quita[$cupo->rubro] ?? 0.0) + $renglon->valor;
+                if ($cupo->cdp > 0 && ! $cupo->permiteQuitar($quita[$cupo->rubro])) {
                     throw new InvalidCertificadoProyecto('No se puede anular: '.$renglon->describir().', tiene CDP por '.self::dinero($cupo->cdp)
-                        .' y sin este certificado quedarían certificados '.self::dinero(max(0, $cupo->certificado - $renglon->valor)).'. Anule o reverse primero los CDP.');
+                        .' y sin este certificado quedarían certificados '.self::dinero(max(0, $cupo->certificado - $quita[$cupo->rubro])).'. Anule o reverse primero los CDP.');
                 }
             }
 
@@ -183,10 +185,10 @@ final readonly class CertificadoProyectoRecorder
             if ($proyecto === null) {
                 throw new InvalidCertificadoProyecto('La solicitud tiene un recurso sin proyecto. Corríjala antes de certificarla.', 'solicitud');
             }
-            // Dos registros del mismo BPIN gastan el mismo rubro.
-            $rubro = "{$proyecto->bpin}|{$proyecto->dependencia}|{$renglon->rubro()}";
-            $pedido[$rubro] = ($pedido[$rubro] ?? 0.0) + $renglon->valor;
+            // Dos registros del mismo BPIN, o dos metas presupuestadas juntas, gastan el mismo rubro.
             $cupo = $cupos[$renglon->llave()];
+            $rubro = $cupo->rubro;
+            $pedido[$rubro] = ($pedido[$rubro] ?? 0.0) + $renglon->valor;
             if (! $cupo->alcanza($pedido[$rubro])) {
                 $faltas[$rubro] = "{$proyecto->bpin}, ".$renglon->describir().': se piden '.self::dinero($pedido[$rubro]).' y quedan '.self::dinero(max(0, $cupo->disponible()));
             }

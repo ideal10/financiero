@@ -107,6 +107,18 @@ final class CertificadoProyectoRecorderTest extends TestCase
         $this->noCertifica(fn () => $this->certificar($id), 'cupo', 'se piden $1,200.00');
     }
 
+    public function test_dos_metas_presupuestadas_juntas_gastan_el_mismo_rubro(): void
+    {
+        $this->proyecto();
+        $this->db->table('ccpproyectospresupuesto_presupuesto')->update(['metas' => '0']);
+        $this->db->table('plan_indicativo_det_metas')->insert(['plan_id' => 1, 'indicador' => '240900100', 'codigo' => '24.2', 'nombre' => 'Otra', 'cuatrenio' => '[{"periodo":"2026","cantidad":"30"}]']);
+        $this->db->table('plan_banco_proyectos_det')->insert(['banco_proyecto_id' => 1, 'indicador' => '240900100', 'meta' => '24.2', 'fuente' => '1.1', 'medio_pago' => 'CSF', 'vigencia' => '2026', 'valor' => 1000]);
+        $recurso = ['proyecto' => 1, 'indicador' => '240900100', 'fuente' => '1.1', 'medio_pago' => 'CSF', 'valor' => '600'];
+        $id = $this->solicitudes()->crear(self::nueva(cambios: ['renglones' => [['meta' => '24.1'] + $recurso, ['meta' => '24.2'] + $recurso]]), self::auditoria(), 'p');
+
+        $this->noCertifica(fn () => $this->certificar($id), 'cupo', 'se piden $1,200.00 y quedan $1,000.00');
+    }
+
     public function test_el_cupo_resta_el_mayor_entre_lo_certificado_y_los_cdp(): void
     {
         $this->assertSame(300.0, (new Cupo(1000, 700, 500))->disponible());
