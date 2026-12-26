@@ -42,7 +42,7 @@ final class RadicacionRecorderTest extends TestCase
 
         $audit = $this->lastAudit($con);
         $this->assertSame('crear', $audit['accion']);
-        $this->assertContains('Tercero|LOPEZ MARIA', $audit['detalle']['cabecera']);
+        $this->assertContains('Tercero|MARIA LOPEZ', $audit['detalle']['cabecera']);
         $this->assertSame(['100|TESORERO|Responder', '200|SECRETARIO|Solo lectura'], $audit['detalle']['detalle']['contenido']);
     }
 

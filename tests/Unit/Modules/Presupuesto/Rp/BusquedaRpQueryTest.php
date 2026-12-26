@@ -55,7 +55,7 @@ final class BusquedaRpQueryTest extends TestCase
 
         $this->assertSame([1], $this->numbers(new BusquedaRpFilters(thirdParty: 'juan perez', perPage: null)));
         $this->assertSame([2], $this->numbers(new BusquedaRpFilters(thirdParty: '9001', perPage: null)));
-        $this->assertSame('JUAN  PEREZ ', $this->search(new BusquedaRpFilters(thirdParty: '1006', perPage: null))[0]->thirdPartyName);
+        $this->assertSame('JUAN PEREZ', $this->search(new BusquedaRpFilters(thirdParty: '1006', perPage: null))[0]->thirdPartyName);
     }
 
     public function test_an_rp_whose_third_party_is_not_registered_is_listed_without_a_name(): void
