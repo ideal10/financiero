@@ -34,7 +34,13 @@ De cada rubro (BPIN, dependencia, indicador, meta, fuente y medio de pago) queda
 
 El definitivo es el inicial más adiciones, menos reducciones, más créditos y menos
 contracréditos. Se resta el mayor de los dos porque hay rubros con más CDP que certificados.
-Si no alcanza, no se expide y el mensaje dice cuánto queda. Lo ya expedido no cambia.
+Si no alcanza, no se expide y el mensaje dice cuánto queda. Las modificaciones de Planeación que
+Presupuesto no tiene no cuentan aquí, aunque sí en el disponible de la
+[solicitud](solicitud-proyecto.md#reglas). Lo ya expedido no cambia.
+
+Si Presupuesto no separó el rubro por meta (la escribe en `0` o vacía), todas las metas del
+indicador que no tengan presupuesto propio **comparten un solo cupo**: se les restan los
+certificados y los CDP de todas, y dos metas pedidas en la misma solicitud se suman.
 
 ## Editar y anular
 
@@ -55,6 +61,10 @@ Si no alcanza, no se expide y el mensaje dice cuánto queda. Lo ya expedido no c
 ## Diferencias con la pantalla anterior
 
 - El cupo descuenta los demás certificados aunque no tengan CDP, y no tolera ni un peso.
+- Hasta el 2026-12-26 el `0` no se leía como "sin meta": el presupuesto inicial con `0` no entraba
+  al cupo y los CDP, que no llevan meta, no se restaban. En la base local cambió el cupo de 76 de
+  los 146 recursos; los negativos pasaron de 65 a 17, que son sobrecertificaciones reales. Se ven en
+  la [radiografía](radiografia-proyecto.md).
 - La meta se compara completa; antes bastaba con que empezara igual.
 - Consultar pide `r`, no `w`. Buscar por número usa el que se ve, no el interno.
 - Los PDF, Ver y anular usan la vigencia del certificado y no el año actual.

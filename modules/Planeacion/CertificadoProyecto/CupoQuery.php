@@ -14,8 +14,11 @@ use Modules\Planeacion\Documentos\Renglon;
  * CDP. Solo la vigencia del gasto actual (1), como se certificaba.
  *
  * El rubro es el BPIN y la dependencia, no el registro del banco: dos
- * registros con el mismo BPIN gastan el mismo presupuesto. Lo presupuestado sin
- * meta cuenta para todas las metas del indicador.
+ * registros con el mismo BPIN gastan el mismo presupuesto.
+ *
+ * Muchas entidades presupuestan sin meta. Un rubro cuya meta no tiene
+ * presupuesto propio gasta el del indicador, que es de todas sus metas: se le
+ * descuentan los certificados y los CDP de todas ellas, y no solo los suyos.
  */
 final readonly class CupoQuery
 {
@@ -48,11 +51,19 @@ final readonly class CupoQuery
             [$definitivo, $certificado, $cdp] = $sumas["{$proyecto->bpin}|{$proyecto->dependencia}"]
                 ??= $this->sumas((string) $proyecto->bpin, (string) $proyecto->dependencia, $vigencia);
             $rubro = $renglon->rubro();
-            $sinMeta = Renglon::llaveRubro($renglon->indicador, '', $renglon->fuente, $renglon->medioPago);
+            $sinMeta = Renglon::sinMeta($rubro);
+            $propio = $definitivo[$rubro] ?? 0.0;
+            $compartido = $rubro === $sinMeta || $propio == 0.0;
+            // De las otras metas, solo las que tampoco tienen presupuesto propio gastan el del indicador.
+            $gastan = static fn (string $otro): bool => $compartido
+                ? Renglon::sinMeta($otro) === $sinMeta && ($otro === $sinMeta || ($definitivo[$otro] ?? 0.0) == 0.0)
+                : $otro === $rubro;
             $cupos[$renglon->llave()] = new Cupo(
-                round(($definitivo[$rubro] ?? 0) + ($definitivo[$sinMeta] ?? 0), 2),
-                round($certificado[$rubro] ?? 0, 2),
-                round($cdp[$rubro] ?? 0, 2),
+                round(($compartido ? 0.0 : $propio) + ($definitivo[$sinMeta] ?? 0), 2),
+                round(array_sum(array_filter($certificado, $gastan, ARRAY_FILTER_USE_KEY)), 2),
+                round(array_sum(array_filter($cdp, $gastan, ARRAY_FILTER_USE_KEY)), 2),
+                "{$proyecto->bpin}|{$proyecto->dependencia}|".($compartido ? $sinMeta : $rubro),
+                $compartido,
             );
         }
 

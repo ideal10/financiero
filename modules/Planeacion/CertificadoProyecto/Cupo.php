@@ -15,11 +15,15 @@ final readonly class Cupo
     /**
      * @param  float  $certificado  en certificados vigentes
      * @param  float  $cdp  en CDP, sin lo reversado
+     * @param  string  $rubro  el que gasta: "bpin|dependencia|llaveRubro()". Dos recursos con el mismo comparten el cupo
+     * @param  bool  $sinMeta  si Presupuesto tiene el rubro sin meta, y lo comparten todas las del indicador
      */
     public function __construct(
         public float $definitivo = 0.0,
         public float $certificado = 0.0,
         public float $cdp = 0.0,
+        public string $rubro = '',
+        public bool $sinMeta = false,
     ) {
     }
 
