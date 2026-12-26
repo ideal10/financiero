@@ -10,35 +10,26 @@ final class RecaudoSgrCatalogTest extends TestCase
 {
     use SgrCollectionTables;
 
-    public function test_the_next_number_follows_every_movement(): void
-    {
-        $con = $this->sgrDatabase();
-        $this->assertSame(1, $this->catalog()->nextNumber());
-
-        $con->query("INSERT INTO tesorecaudotransferenciasgr VALUES (5, '2026-01-02', 2026, '800', '45050', 'R', '', '892', '01', 5, 'R', '301', '')");
-
-        $this->assertSame(6, $this->catalog()->nextNumber());
-    }
-
     public function test_only_active_cost_centers_bank_accounts_and_sources_are_offered(): void
     {
-        $this->sgrDatabase();
+        // Un titular repetido en terceros no repite la cuenta.
+        $this->sgrDatabase()->query("INSERT INTO terceros (cedulanit, razonsocial) VALUES ('800', 'BANCO AGRARIO')");
         $catalog = $this->catalog();
 
         $this->assertSame(['01', '02'], array_column($catalog->costCenters(), 'code'));
         $this->assertSame([['number' => '45050', 'account' => '111005', 'account_name' => 'AGRARIO AHORROS', 'holder' => '800', 'holder_name' => 'BANCO AGRARIO', 'type' => 'Ahorros']], $catalog->bankAccounts());
-        $this->assertNull($catalog->bankAccount('999'));
+        $this->assertNull($catalog->bankAccount('111007'));
         $this->assertSame(['1', '2'], array_column($catalog->sources(), 'code'));
-        $this->assertSame(['2'], array_column($catalog->sources('adr'), 'code'));
+        $this->assertSame('ADRES', $catalog->source('2')['name'] ?? '');
         $this->assertNull($catalog->source('3'));
     }
 
-    public function test_withholdings_are_the_active_ones_paid_to_third_parties_for_the_destination_once_each(): void
+    public function test_withholdings_are_the_active_ones_for_the_destination_once_each_own_ones_included(): void
     {
         $this->sgrDatabase();
         $catalog = $this->catalog();
 
-        $this->assertSame([['id' => '13', 'code' => '01', 'name' => 'TURISMO'], ['id' => '20', 'code' => '03', 'name' => 'ADULTO MAYOR']], $catalog->withholdings('M'));
+        $this->assertSame([['id' => '13', 'code' => '01', 'name' => 'TURISMO'], ['id' => '20', 'code' => '03', 'name' => 'ADULTO MAYOR'], ['id' => '21', 'code' => '07', 'name' => 'FONDO SEGURIDAD']], $catalog->withholdings('M'));
         $this->assertSame(['13'], array_column($catalog->withholdings('D'), 'id'));
         $this->assertSame([], $catalog->withholdings('N'));
     }

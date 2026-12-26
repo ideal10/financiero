@@ -6,7 +6,7 @@
  */
 headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data);
 $textoGuardar = 'Guardar recaudo';
-require __DIR__.'/_modales.php';
+require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
 ?>
     <div class="d-flex align-items-center barra-estado">
         <p class="nota-ayuda nota-ayuda--en-linea">Registre el dinero que entró al banco y todavía no se sabe de qué es. Abajo ve el comprobante antes de guardar. Los campos con (*) son obligatorios.</p>

@@ -1,461 +1,303 @@
 /**
- * Tesorería > Recaudo > Recaudo Transferencia SGR: crear (tipo_pagina 1),
- * ver (2) and buscar (3). The data comes from
- * app/Http/Controllers/Tesoreria/Recaudos/RecaudoTransferenciaSgrController.php,
- * which reads and saves it through Modules\Tesoreria\RecaudoTransferenciaSgr
- * as the legacy teso-*recaudotransferenciasgr.php pages did (see
- * docs/es/tesoreria/recaudo-transferencia-sgr.md).
+ * Tesorería > Recaudo transferencia SGR: Crear, Buscar y Ver. Los datos vienen
+ * de app/Http/Controllers/Tesoreria/Recaudos/RecaudoTransferenciaSgrController.php
+ * (ver docs/es/tesoreria/recaudo-transferencia-sgr.md).
+ *
+ * El comprobante, los avisos y el total en letras los calcula el servidor en
+ * `previsualizar`, con las mismas reglas con que guarda.
  */
-import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { enMiles, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { huella, permitirSalida } from "../../utils/cambios_sin_guardar.js";
+import { CREAR, documentoComun, montar, ymd } from "../documento_comun.js";
 
 const urlBase = base_url + "/tesoreria/recaudos/transferencia-sgr/";
-
-/** Two decimals and comma thousands, as number_format() showed the amounts. */
-/** Y-m-d of a local date. */
-const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const suma = (lista, campo) => round2(lista.reduce((total, item) => total + Number(item[campo]), 0));
+const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const hoy = new Date();
 
-const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const app = {
+montar({
+    mixins: [documentoComun({
+        urlBase,
+        parametro: "recaudo",
+        articulo: "el recaudo",
+        plural: "recaudos",
+        desde: ymd(new Date(hoy.getFullYear(), 0, 1)),
+        alAnular: "También se anulan sus retenciones y su comprobante contable, si lo tiene.",
+        filtros: { destino: "", cuenta: "" },
+    })],
     data() {
         return {
-            isLoading: false,
-            intTipoPagina: 0,
-            isCabeceraOculta: false,
-            strTab: "ingresos",
-
-            // Crear
-            intConsecutivo: "",
-            strFecha: "",
-            strVigencia: "",
-            strDestino: "",
-            strCentroCosto: "",
-            strConcepto: "",
             arrCentros: [],
+            arrCuentas: [],
+            arrFuentes: [],
+            /** Las retenciones del destino; `issue` dice por qué no se puede contabilizar. */
+            arrOpciones: [],
+            strVigencia: "",
+
+            objTercero: null,
             objCuenta: null,
-            objTercero: { documento: "", nombre: "" },
-            objFuente: null,
+            strFecha: ymd(hoy),
+            strConcepto: "",
+            strDestino: "",
+            strCentro: "",
+            strFuente: "",
             strValorIngreso: "",
-            arrIngresos: [],
-            arrOpcionesRetencion: [],
             strRetencion: "",
             strValorRetencion: "",
+            arrIngresos: [],
             arrRetenciones: [],
-            strLetras: "",
-            strModal: "",
-            strBuscarModal: "",
-            arrModal: [],
-            objModales: {
-                cuentas: { titulo: "Cuentas bancarias", placeholder: "Banco, cuenta contable o número de cuenta", metodo: "cuentas-bancarias" },
-                fuentes: { titulo: "Fuentes de recurso", placeholder: "Código o nombre", metodo: "fuentes" },
-                terceros: { titulo: "Contribuyentes", placeholder: "Documento o nombre", metodo: "terceros" },
-            },
 
-            // Buscar
-            isFiltrosOcultos: false,
-            objBuscar: { numero: "", concepto: "", fecha_inicial: `${hoy.getFullYear()}-01-01`, fecha_final: fechaLocal(hoy) },
-            strPorPagina: "25",
-            isBuscado: false,
-            arrData: [],
-            intTotal: 0,
-            intPagina: 1,
-            intPaginas: 1,
+            // Lo que respondió `previsualizar`
+            arrComprobante: [],
+            strErrorRevision: "",
+            strErrorFecha: "",
+            isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
+            isRevisando: false,
+            intRevision: 0,
+            intEsperaRevision: null,
 
-            // Ver
-            objRecaudo: null,
-            objVecinos: { previous: null, next: null },
-            strNumero: "",
-            strError: "",
+            isModalCuentas: false,
+            strBuscarCuenta: "",
+            urlTerceros: urlBase + "terceros",
         };
     },
     computed: {
-        /**
-         * Something would be lost: the user chose a destination, an account or
-         * a contributor, wrote a concept, filled the line being added or added
-         * lines (the default date and cost center do not count).
-         */
+        /** La fecha y el centro de costo que vienen puestos no cuentan: no son trabajo que se pierda. */
         hayCambios() {
-            if (this.intTipoPagina !== 1) {
-                return false;
-            }
-            return this.strDestino !== "" || this.objCuenta !== null || this.objTercero.documento.trim() !== "" || this.strConcepto.trim() !== ""
-                || this.objFuente !== null || this.strValorIngreso !== "" || this.arrIngresos.length > 0
-                || this.strRetencion !== "" || this.strValorRetencion !== "" || this.arrRetenciones.length > 0;
+            return [this.strConcepto.trim(), this.strDestino, this.strFuente, this.strValorIngreso, this.strRetencion, this.strValorRetencion].some((valor) => valor !== "")
+                || this.objTercero !== null || this.objCuenta !== null || this.arrIngresos.length > 0 || this.arrRetenciones.length > 0;
         },
-        totalIngresos() {
-            return Math.round(this.arrIngresos.reduce((suma, ingreso) => suma + Number(ingreso.valor), 0) * 100) / 100;
+        total() {
+            return suma(this.arrIngresos, "value");
         },
         totalRetenciones() {
-            return Math.round(this.arrRetenciones.reduce((suma, retencion) => suma + Number(retencion.valor), 0) * 100) / 100;
+            return suma(this.arrRetenciones, "value");
         },
-        /** A municipal collection's totals, compared without their decimals as parseInt() did. */
-        isTotalesIguales() {
-            return Math.trunc(this.totalIngresos) === Math.trunc(this.totalRetenciones);
+        diferencia() {
+            return round2(this.total - this.totalRetenciones);
         },
-        botonesPagina() {
-            const inicio = Math.max(1, Math.min(this.intPagina - 2, this.intPaginas - 4));
-            const fin = Math.min(this.intPaginas, inicio + 4);
-            const botones = [];
-            for (let pagina = inicio; pagina <= fin; pagina++) {
-                botones.push(pagina);
+        objRetencion() {
+            return this.arrOpciones.find((retencion) => retencion.id === this.strRetencion) ?? null;
+        },
+        cuentasFiltradas() {
+            const texto = sinTildes(this.strBuscarCuenta.trim());
+            return this.arrCuentas.filter((cuenta) => sinTildes([cuenta.number, cuenta.holder, cuenta.holder_name, cuenta.account, cuenta.account_name].join(" ")).includes(texto));
+        },
+        /** Lo que hace falta para guardar; el servidor lo revisa otra vez. */
+        requisitos() {
+            const lista = [
+                { nombre: "Contribuyente", listo: this.objTercero !== null },
+                { nombre: "Cuenta bancaria", listo: this.objCuenta !== null },
+                { nombre: "Fecha", listo: this.strFecha !== "" && this.strErrorFecha === "" },
+                { nombre: "Concepto", listo: this.strConcepto.trim() !== "" },
+                { nombre: "Destino", listo: this.strDestino !== "" },
+                { nombre: "Centro de costo", listo: this.strCentro !== "" },
+                { nombre: "Al menos un ingreso", listo: this.arrIngresos.length > 0 },
+            ];
+            if (this.strDestino === "M") {
+                // Como la página vieja, se comparan sin decimales.
+                lista.push({ nombre: "Retenciones por el mismo valor del recaudo", listo: this.arrRetenciones.length > 0 && Math.trunc(this.total) === Math.trunc(this.totalRetenciones) });
             }
-            return botones;
+            if (this.strFecha !== "" && !this.isPeriodoAbierto) {
+                lista.push({ nombre: "Fecha en un periodo que usted tenga abierto", listo: false });
+            }
+            if (this.strErrorRevision !== "") {
+                lista.push({ nombre: "Corregir lo que dice el aviso", listo: false });
+            }
+            return lista;
+        },
+        /** El comprobante solo lleva las retenciones: lo demás del recaudo no queda en la contabilidad. */
+        strAvisoContable() {
+            if (!this.arrIngresos.length) {
+                return "";
+            }
+            if (!this.arrRetenciones.length) {
+                return "Sin retenciones, el recaudo se guarda sin comprobante contable: la entrada al banco no queda registrada en la contabilidad.";
+            }
+            const avisos = [];
+            if (this.diferencia !== 0) {
+                avisos.push(`El comprobante se hace por las retenciones ($${this.$formatNumber(this.totalRetenciones)}), no por el valor del recaudo ($${this.$formatNumber(this.total)}).`);
+            }
+            if (new Set(this.arrIngresos.map((linea) => linea.code)).size > 1) {
+                avisos.push(`Todo se acredita a la cuenta de la última fuente agregada: ${this.arrIngresos.at(-1).name}.`);
+            }
+            return avisos.join(" ");
+        },
+        textoSinComprobante() {
+            if (this.isRevisando) {
+                return "Calculando…";
+            }
+            if (this.strErrorRevision) {
+                return "No se puede armar el comprobante: el motivo está en el resumen.";
+            }
+            if (this.arrIngresos.length && !this.arrRetenciones.length) {
+                return "Sin retenciones no se genera comprobante contable.";
+            }
+            return this.arrIngresos.length && !this.objCuenta ? "Elija la cuenta bancaria para ver el comprobante." : "Aquí verá las cuentas que se van a afectar.";
+        },
+        /** Todo lo que cambia el comprobante o los avisos. */
+        paraRevisar() {
+            return huella([this.strFecha, this.objCuenta?.account ?? "", this.strCentro, this.strDestino, this.arrIngresos, this.arrRetenciones]);
+        },
+        /** De lo que dependen las retenciones que se ofrecen y si se pueden contabilizar. */
+        paraRetenciones() {
+            return huella([this.strDestino, this.strCentro, this.strFecha]);
         },
     },
     watch: {
-        totalIngresos() {
-            this.actualizarLetras();
+        paraRevisar() {
+            clearTimeout(this.intEsperaRevision);
+            this.isRevisando = true;
+            this.intEsperaRevision = setTimeout(() => this.revisar(), 350);
+        },
+        paraRetenciones() {
+            this.cargarRetenciones();
+        },
+        /** Al anularlo cambian los botones: se carga la página otra vez. */
+        objDocumento(nuevo, anterior) {
+            if (anterior !== null && nuevo.status !== anterior.status) {
+                permitirSalida();
+                setTimeout(() => window.location.reload(), 1500);
+            }
         },
     },
     mounted() {
-        const pageType = Number(this.$refs.pageType.value);
-        this.intTipoPagina = pageType;
-        if (pageType === 1) {
-            protegerSalida(() => this.hayCambios);
-            this.getDatosIniciales();
-        } else if (pageType === 2) {
-            this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3) {
-            this.getBusqueda(1);
+        // Al volver de modificar los parámetros de una retención en otra pestaña.
+        if (Number(this.$refs.pageType.value) === CREAR) {
+            window.addEventListener("focus", () => {
+                if (this.arrOpciones.some((retencion) => retencion.issue)) {
+                    this.cargarRetenciones();
+                }
+            });
         }
     },
     methods: {
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
-                const objData = await response.json();
-                if (!response.ok && objData.status === undefined) {
-                    return { status: false, msg: objData.message ?? "Datos no válidos." };
-                }
-                return objData;
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
+        enMiles,
+        suma,
 
-        alerta(texto, icono = "error") {
-            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
-        },
-
-        async confirmar(titulo, texto = "") {
-            const result = await Swal.fire({
-                icon: "question",
-                title: titulo,
-                text: texto,
-                showCancelButton: true,
-                confirmButtonText: "Sí",
-                cancelButtonText: "No, cancelar",
-            });
-            return result.isConfirmed;
-        },
-
-        /** Y-m-d → d/m/Y. */
-        fechaCorta(fecha) {
-            const partes = String(fecha ?? "").split("-");
-            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
-        },
-
-        soloDecimal(valor) {
-            const limpio = String(valor ?? "").replace(/[^0-9.]/g, "");
-            const [entero, ...decimales] = limpio.split(".");
-            return decimales.length ? entero + "." + decimales.join("") : entero;
-        },
-
-        enviarFormulario(metodo, datos) {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlBase + metodo;
-            Object.entries(datos).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
-
-        // ---------- Crear ----------
-
-        async getDatosIniciales() {
-            this.isLoading = true;
+        async iniciarCrear() {
             const objData = await this.post("datos-iniciales");
-            this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.strFecha = objData.fecha;
-            this.intConsecutivo = objData.consecutivo;
-            this.strVigencia = objData.vigencia;
             this.arrCentros = objData.centros;
-            this.strCentroCosto = this.arrCentros.length ? this.arrCentros[0].code : "";
-            this.actualizarLetras();
+            this.arrCuentas = objData.cuentas;
+            this.arrFuentes = objData.fuentes;
+            this.strVigencia = objData.vigencia;
+            this.strCentro = this.arrCentros[0]?.code ?? "";
         },
 
-        async actualizarLetras() {
-            if (this.intTipoPagina !== 1) {
-                return;
-            }
-            const objData = await this.post("letras", { total: this.totalIngresos });
-            if (objData.status) {
-                this.strLetras = objData.letras;
-            }
-        },
-
-        /**
-         * The withholdings depend on the destination; those already added
-         * stay only if the new destination offers them too.
-         */
-        async cambiarDestino() {
-            this.strRetencion = "";
-            this.arrOpcionesRetencion = [];
+        async cargarRetenciones() {
+            const pedido = this.paraRetenciones;
             if (this.strDestino === "") {
                 return;
             }
-            const objData = await this.post("retenciones", { destino: this.strDestino });
+            const objData = await this.post("retenciones", { destino: this.strDestino, centro_costo: this.strCentro, fecha: this.strFecha });
+            // Una respuesta que llega tarde no reemplaza la del último destino.
+            if (pedido !== this.paraRetenciones) {
+                return;
+            }
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.arrOpcionesRetencion = objData.retenciones;
-            const ofrecidas = objData.retenciones.map((retencion) => retencion.id);
-            const antes = this.arrRetenciones.length;
-            this.arrRetenciones = this.arrRetenciones.filter((retencion) => ofrecidas.includes(retencion.retencion));
-            if (this.arrRetenciones.length < antes) {
+            this.arrOpciones = objData.retenciones;
+            if (this.objRetencion === null) {
+                this.strRetencion = "";
+            }
+            const ofrecidas = new Set(this.arrOpciones.map((retencion) => retencion.id));
+            const quedan = this.arrRetenciones.filter((linea) => ofrecidas.has(linea.id));
+            if (quedan.length < this.arrRetenciones.length) {
+                this.arrRetenciones = quedan;
                 this.alerta("Se quitaron las retenciones que no aplican para el nuevo destino.", "warning");
             }
         },
 
-        abrirModal(tipo) {
-            this.strModal = tipo;
-            this.strBuscarModal = "";
-            this.arrModal = [];
-            this.buscarModal();
-        },
-
-        async buscarModal() {
-            const modal = this.objModales[this.strModal];
-            if (!modal) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post(modal.metodo, { buscar: this.strBuscarModal });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.arrModal = objData.data;
+        abrirCuentas() {
+            this.strBuscarCuenta = "";
+            this.isModalCuentas = true;
+            this.$nextTick(() => this.$refs.buscarCuenta?.focus());
         },
 
         elegirCuenta(cuenta) {
             this.objCuenta = cuenta;
-            this.strModal = "";
+            this.isModalCuentas = false;
         },
 
-        elegirFuente(fuente) {
-            this.objFuente = fuente;
-            this.strModal = "";
+        textoCuenta(cuenta) {
+            return [cuenta.number, cuenta.holder_name, cuenta.account_name, "cuenta contable " + cuenta.account].filter((parte) => parte).join(" · ");
         },
 
-        elegirTercero(tercero) {
-            this.objTercero = { documento: tercero.document, nombre: tercero.name };
-            this.strModal = "";
-        },
-
-        async buscarTercero() {
-            this.objTercero.nombre = "";
-            this.objTercero.documento = this.objTercero.documento.trim();
-            if (this.objTercero.documento === "") {
-                return;
-            }
-            const objData = await this.post("tercero", { documento: this.objTercero.documento });
-            if (!objData.status) {
-                this.objTercero.documento = "";
-                this.alerta(objData.msg);
-                return;
-            }
-            this.objTercero.nombre = objData.nombre;
+        urlRetencion(codigo) {
+            return base_url + "/tesoreria/recursos/retenciones-pagos/editar/" + encodeURIComponent(codigo);
         },
 
         agregarIngreso() {
-            if (!this.objFuente || !(Number(this.strValorIngreso) > 0) || this.strDestino === "") {
-                this.alerta(this.strDestino === "" ? "Seleccione el destino antes de agregar." : "Falta informacion para poder Agregar");
+            const fuente = this.arrFuentes.find((opcion) => opcion.code === this.strFuente);
+            const valor = parseNumber(this.strValorIngreso);
+            if (!fuente || !(valor > 0)) {
+                this.alerta(fuente ? "Escriba un valor mayor que cero." : "Escoja la fuente de recurso.", "warning");
                 return;
             }
-            this.arrIngresos.push({ fuente: this.objFuente.code, nombre: this.objFuente.name, valor: Number(this.strValorIngreso) });
-            this.objFuente = null;
+            this.arrIngresos.push({ code: fuente.code, name: fuente.name, value: valor });
+            this.strFuente = "";
             this.strValorIngreso = "";
         },
 
         agregarRetencion() {
-            const retencion = this.arrOpcionesRetencion.find((opcion) => opcion.id === this.strRetencion);
-            if (!retencion || !(Number(this.strValorRetencion) > 0)) {
-                this.alerta("Falta informacion para poder Agregar");
+            const valor = parseNumber(this.strValorRetencion);
+            if (this.objRetencion === null || this.objRetencion.issue || !(valor > 0)) {
+                this.alerta(this.objRetencion?.issue || (this.objRetencion ? "Escriba un valor mayor que cero." : "Escoja la retención."), "warning");
                 return;
             }
-            this.arrRetenciones.push({ retencion: retencion.id, nombre: `${retencion.code} - ${retencion.name}`, valor: Number(this.strValorRetencion) });
+            this.arrRetenciones.push({ id: this.objRetencion.id, code: this.objRetencion.code, name: this.objRetencion.name, value: valor });
             this.strRetencion = "";
             this.strValorRetencion = "";
         },
 
-        async eliminar(lista, index) {
-            if (await this.confirmar("¿Esta Seguro de Eliminar?")) {
-                lista.splice(index, 1);
-            }
-        },
-
-        /** The legacy checks, in its order, before asking to save. */
-        validar() {
-            if (this.strFecha === "" || this.strConcepto.trim() === "" || !this.objCuenta || this.objTercero.documento === "" || this.strDestino === "" || this.strCentroCosto === "") {
-                this.isCabeceraOculta = false;
-                return "Faltan datos para completar el registro.";
-            }
-            if (!this.arrIngresos.length) {
-                this.strTab = "ingresos";
-                return "Agregue por lo menos un ingreso al recaudo.";
-            }
-            if (this.strDestino === "M") {
-                if (!this.arrRetenciones.length) {
-                    this.strTab = "retenciones";
-                    return "Faltan agregar retencion ingresos propios";
-                }
-                if (!this.isTotalesIguales) {
-                    this.strTab = "retenciones";
-                    return "El valor del recaudo y el total de retenciones ingresos no coinciden.";
-                }
-            }
-            return "";
-        },
-
-        async save() {
-            if (this.isLoading) {
-                return;
-            }
-            const error = this.validar();
-            if (error !== "") {
-                this.alerta(error);
-                return;
-            }
-            if (!(await this.confirmar("¿Esta Seguro de Guardar?"))) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("guardar", {
+        datos() {
+            return {
                 fecha: this.strFecha,
                 concepto: this.strConcepto,
                 destino: this.strDestino,
-                cuenta_bancaria: this.objCuenta.number,
-                centro_costo: this.strCentroCosto,
-                tercero: this.objTercero.documento,
-                ingresos: JSON.stringify(this.arrIngresos.map((ingreso) => ({ fuente: ingreso.fuente, valor: ingreso.valor }))),
-                retenciones: JSON.stringify(this.arrRetenciones.map((retencion) => ({ retencion: retencion.retencion, valor: retencion.valor }))),
-            });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            permitirSalida();
-            window.location.href = urlBase + "ver/" + objData.consecutivo;
+                cuenta: this.objCuenta?.account ?? "",
+                centro_costo: this.strCentro,
+                tercero: this.objTercero?.document ?? "",
+                ingresos: JSON.stringify(this.arrIngresos.map((linea) => ({ fuente: linea.code, valor: linea.value }))),
+                retenciones: JSON.stringify(this.arrRetenciones.map((linea) => ({ retencion: linea.id, valor: linea.value }))),
+            };
         },
 
-        // ---------- Buscar ----------
-
-        async getBusqueda(pagina) {
-            if (this.isLoading) {
+        /** Trae el comprobante y los avisos de lo que hay en pantalla. */
+        async revisar() {
+            const revision = ++this.intRevision;
+            const fecha = this.strFecha;
+            this.isRevisando = true;
+            const objData = await this.post("previsualizar", this.datos());
+            // Una respuesta que llega tarde no reemplaza la de la última revisión.
+            if (revision !== this.intRevision) {
                 return;
             }
-            if ((this.objBuscar.fecha_inicial === "") !== (this.objBuscar.fecha_final === "")) {
-                this.alerta("Seleccione las dos fechas o ninguna.");
-                return;
-            }
-            if (this.objBuscar.fecha_inicial !== "" && this.objBuscar.fecha_inicial > this.objBuscar.fecha_final) {
-                this.alerta("La fecha inicial no puede ser mayor a la fecha final.");
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("busqueda", { ...this.objBuscar, pagina, por_pagina: this.strPorPagina });
-            this.isLoading = false;
-            this.isBuscado = true;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.arrData = objData.data;
-            this.intTotal = objData.total;
-            this.intPagina = pagina;
-            this.intPaginas = objData.paginas;
-        },
-
-        ver(numero) {
-            window.location.href = urlBase + "ver/" + numero;
-        },
-
-        // ---------- Ver ----------
-
-        async getDatos(numero) {
-            this.isLoading = true;
-            const objData = await this.post("datos", { recaudo: numero });
-            this.isLoading = false;
-            this.objVecinos = objData.vecinos ?? { previous: null, next: null };
-            if (!objData.status) {
-                this.objRecaudo = null;
-                this.strError = objData.msg;
-                return;
-            }
-            this.objRecaudo = objData.recaudo;
-            this.strLetras = objData.letras;
-            this.strNumero = String(objData.recaudo.number);
-        },
-
-        /**
-         * The toolbar's Anular, which the controller shows only for an active
-         * collection the user may still change.
-         */
-        async anular() {
-            if (!this.objRecaudo) {
-                return;
-            }
-            const numero = this.objRecaudo.number;
-            if (!(await this.confirmar(`¿Esta Seguro de Anular el Recaudo Transferencia ${numero}?`))) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("anular", { recaudo: numero });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            await Swal.fire({ icon: "success", title: "Anulado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            window.location.reload();
-        },
-
-        irA(numero) {
-            // A full load, so the toolbar (Anular) matches the collection shown.
-            if (numero !== null && String(numero).trim() !== "") {
-                window.location.href = urlBase + "ver/" + numero;
+            this.isRevisando = false;
+            this.arrComprobante = objData.status ? objData.comprobante : [];
+            this.strErrorRevision = objData.status ? objData.error : objData.msg;
+            if (objData.status) {
+                this.strLetras = objData.letras;
+                this.strErrorFecha = objData.error_fecha;
+                this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
             }
         },
 
-        pdf() {
-            if (this.objRecaudo) {
-                this.enviarFormulario("pdf", { recaudo: this.objRecaudo.number });
+        save() {
+            if (this.strFuente !== "" || this.strValorIngreso !== "" || this.strRetencion !== "" || this.strValorRetencion !== "") {
+                this.alerta("Tiene un ingreso o una retención sin agregar: agréguelo a la lista, o bórrelo, antes de guardar.", "warning");
+                return;
             }
+            this.guardarDocumento(this.datos(), this.strAvisoContable);
         },
     },
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.component("estado-formulario", EstadoFormulario);
-App.mount("#myapp");
+});

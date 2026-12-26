@@ -12,17 +12,14 @@
                     <p class="panel-formulario__paso"><span>1</span>A quién y por qué se liquida</p>
                     <div class="panel-formulario__rejilla">
                         <selector-tercero class="selector-catalogo--ancho" requerido :documento="objTercero?.document" :nombre="objTercero?.name" :url="urlTerceros" @elegir="objTercero = $event"></selector-tercero>
-                        <div class="form-control">
-                            <label class="form-label" for="fecha">Fecha<span class="text-danger">*</span></label>
-                            <input type="date" id="fecha" v-model="strFecha">
-                        </div>
+                        <elegir-fecha v-model="strFecha" :abierto="isPeriodoAbierto" :revisada="strFechaRevisada" :revisando="isRevisando"></elegir-fecha>
                         <div class="form-control">
                             <span class="form-label">Causación contable<span class="text-danger">*</span></span>
                             <div class="segmentado" role="radiogroup" aria-label="Causación contable">
                                 <button v-for="(nombre, codigo) in { 1: 'Sí', 2: 'No' }" :key="codigo" type="button" role="radio" :aria-checked="strCausacion == codigo" :class="{ 'segmentado--activo': strCausacion == codigo }" @click="elegirCausacion(String(codigo))">{{ nombre }}</button>
                             </div>
                         </div>
-                        <div class="form-control">
+                        <div class="form-control campo-doble">
                             <span class="form-label">Medio de pago<span class="text-danger">*</span></span>
                             <div class="segmentado" role="radiogroup" aria-label="Medio de pago">
                                 <button v-for="(nombre, codigo) in { CSF: 'Con situación de fondos', SSF: 'Sin situación de fondos' }" :key="codigo" type="button" role="radio" :title="nombre" :aria-checked="strMedioPago === codigo" :class="{ 'segmentado--activo': strMedioPago === codigo }" @click="strMedioPago = codigo">{{ codigo }}</button>

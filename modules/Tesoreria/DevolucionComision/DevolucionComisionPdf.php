@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\DevolucionComision;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 use App\Pdf\TitleCase;
 
 /**
@@ -13,8 +14,8 @@ use App\Pdf\TitleCase;
  * DevolucionComisionExportController.php on the shared document layout:
  * the obligation, its beneficiary and purpose, the bank, the values, the
  * detail and the accounting entries of its voucher (type 49), with who made
- * it in the footer, the value in words and a card to sign by hand (the
- * document is not in the Firmas pdf catalog). A refund that is not active
+ * it in the footer, the value in words and the signers of the
+ * Firmas pdf catalog, or a card to sign by hand. A refund that is not active
  * carries a watermark.
  *
  * The legacy PDF printed a value field it was never sent ($0.00 always);
@@ -33,6 +34,7 @@ final class DevolucionComisionPdf extends DocumentPdf
      * @param  string  $madeBy  who made it, as the footer shows it
      * @param  list<string>  $watermarks  images laid faintly over every page of a refund that is not active
      * @param  string  $amountInWords  the refund's value in words; left out when empty
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -43,6 +45,7 @@ final class DevolucionComisionPdf extends DocumentPdf
         string $ipAddress = '',
         private readonly array $watermarks = [],
         private readonly string $amountInWords = '',
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -101,10 +104,10 @@ final class DevolucionComisionPdf extends DocumentPdf
                     $this->money($entry['credit']),
                 ], $refund->accountingEntries),
                 ['label' => 'TOTALES', 'values' => [$this->money($refund->debitTotal()), $this->money($refund->creditTotal())]],
-                keepAfter: $this->signaturesHeight(1),
+                keepAfter: $this->signaturesHeight(count($this->signatories)),
             );
         }
-        $this->signatures([]);
+        $this->signatures($this->signatories);
 
         return $this;
     }

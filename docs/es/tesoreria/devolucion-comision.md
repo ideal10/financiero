@@ -40,9 +40,9 @@ el menú, el controlador usa la clave vieja).
   se puede digitar y el PDF. **Anular** está en la barra de botones, junto a
   Nuevo y Buscar, y solo sale si la devolución está activa y el usuario puede
   modificar documentos de esa fecha.
-- **PDF**: los mismos datos, con marca de agua si no está activa. El documento no
-  está en el catálogo Firmas pdf (`adm_firma`): la firma sale en blanco para
-  firmar a mano.
+- **PDF**: los mismos datos, con marca de agua si no está activa. Firman los
+  de "Firmas pdf" (Administración > Recursos), documento "Devolución de comisión", vigentes en
+  su fecha; si no hay, la firma sale en blanco.
 
 ## Reglas
 

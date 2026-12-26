@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Tesoreria\DocumentoFirmado;
+use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
+use Modules\Tesoreria\Reservas\ActoAdicion;
 use Modules\Tesoreria\Reservas\AdicionIngreso;
+use Modules\Tesoreria\Reservas\FechaReserva;
 use Modules\Tesoreria\Reservas\InvalidReserva;
 use Modules\Tesoreria\Reservas\Reserva;
 use Modules\Tesoreria\Reservas\ReservaAnnulment;
@@ -24,21 +29,18 @@ use Modules\Tesoreria\Reservas\ReservaSpreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Recaudo > Reservas: crear, buscar and ver, which also edits
- * an active collection and holds Anular and the PDF, with the search's Excel. Replaces teso-reservas-ccpet.php,
- * teso-buscaReservas-ccpet.php, teso-verReservas-ccpet.php,
- * teso-buscareservasexcel.php and their backends under vue/, which were
- * deleted. The logic lives in Modules\Tesoreria\Reservas; this controller
- * only reads the request and answers.
+ * Tesorería > Recaudo > Reservas: crear, buscar y ver (con Guardar,
+ * Anular, el PDF y el Excel). La lógica está en Modules\Tesoreria\Reservas;
+ * aquí solo se lee la petición y se responde.
  */
 class ReservasController extends Controller
 {
-    /** The menu option the screen hangs from, which carries its permissions. */
+    /** La opción del menú, que da los permisos. */
     private const string OPTION = 'tesoreria/recaudos/reservas/crear';
 
     /**
-     * The option's former path, which databases whose menu has not been
-     * synced yet still carry the permissions under.
+     * La ruta anterior de la opción: una base sin el menú sincronizado todavía
+     * guarda los permisos con ella.
      */
     private const string LEGACY_OPTION = 'teso-reservas-ccpet';
 
@@ -89,14 +91,15 @@ class ReservasController extends Controller
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
+        $data['fuentes'] = $this->repository()->sources();
         $this->render('buscar', 'Buscar', 3, $data);
     }
 
     /**
-     * The collection, editable (date, concept and line values) while it is
-     * active and the user may write; read-only otherwise.
+     * Guardar y Anular salen solo si está activa y con su fecha en un periodo
+     * que el usuario tenga abierto.
      *
-     * @param  string  $consecutivo  the collection's number
+     * @param  string  $consecutivo  el número de la reserva
      */
     public function ver(string $consecutivo): void
     {
@@ -104,142 +107,149 @@ class ReservasController extends Controller
 
         $number = (int) $consecutivo;
         $reserve = $this->repository()->find($number);
-        $canWrite = (bool) checkPermiso('w', $this->option());
-        $isEditable = $canWrite && $reserve?->isActive() === true;
+        $isOpen = $reserve !== null && $this->dates()->isOpen($reserve->date);
+        $canChange = $isOpen && $reserve->isActive();
+        $canSave = $canChange && checkPermiso('u', $this->option());
         $data['botones'] = [
-            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::CREATE_URL],
-            'guardar' => ['mostrar' => $isEditable, 'funcion' => 'saveEdit()'],
-            'anular' => ['mostrar' => $isEditable, 'funcion' => 'anular()'],
+            'guardar' => ['mostrar' => $canSave, 'funcion' => 'save()'],
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
+            'anular' => ['mostrar' => $canChange && checkPermiso('d', $this->option()), 'funcion' => 'anular(objDocumento)'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
             'pdf' => ['mostrar' => $reserve !== null, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?documento={$number}"],
         ];
         $data['consecutivo'] = $number;
-        $data['editable'] = $isEditable;
+        $data['editable'] = $canSave;
+        $data['periodo_abierto'] = $isOpen;
         $this->render('ver', 'Ver', 2, $data);
     }
 
     /**
-     * Today, the next number and the open fiscal years.
+     * POST: los actos administrativos con ingresos por recaudar.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('w', json: true);
 
-        $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'fecha' => (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d'),
-            'consecutivo' => $catalog->nextNumber(),
-            'vigencias' => $catalog->fiscalYears(),
+            'actos' => array_map(static fn (ActoAdicion $agreement): array => $agreement->toArray(), $this->catalog()->pendingAgreements()),
         ]);
     }
 
     /**
-     * POST vigencia: the agreements with an addition that year.
-     */
-    public function getAcuerdos(): void
-    {
-        $this->requirePermission('w', json: true);
-        $input = $this->validate($_POST, ['vigencia' => 'required|digits:4']);
-
-        $this->respond(['status' => true, 'acuerdos' => $this->catalog()->agreements((string) $input['vigencia'])]);
-    }
-
-    /**
-     * POST acuerdo, vigencia: the income lines the agreement added that year.
+     * POST acuerdo: los ingresos que adicionó, con su rubro y lo que falta por recaudar.
      */
     public function getIngresos(): void
     {
         $this->requirePermission('w', json: true);
-        $input = $this->validate($_POST, ['acuerdo' => 'required|integer|min:1', 'vigencia' => 'required|digits:4']);
+        $input = $this->validate($_POST, ['acuerdo' => 'required|integer|min:1']);
+
+        $agreement = $this->catalog()->agreement((int) $input['acuerdo']);
+        if ($agreement === null) {
+            $this->respond(['status' => false, 'msg' => ReservaRecorder::NO_AGREEMENT]);
+        }
 
         $this->respond([
             'status' => true,
-            'ingresos' => array_map(
-                fn (AdicionIngreso $line): array => $line->toArray(),
-                $this->catalog()->incomeLines((int) $input['acuerdo'], (string) $input['vigencia']),
-            ),
+            'ingresos' => $this->withRubro(array_map(static fn (AdicionIngreso $line): array => $line->toArray(), $this->catalog()->incomeLines($agreement)), 'budget_section'),
         ]);
     }
 
     /**
-     * POST fecha, vigencia, acuerdo, concepto, valores (JSON id_adicion => valor).
+     * POST fecha, acuerdo y, al editar, reserva: por qué la fecha no sirve, o vacío.
+     */
+    public function revisarFecha(): void
+    {
+        $this->requirePermission('r', json: true);
+        $input = $this->validate($_POST, ['fecha' => 'required|date_format:Y-m-d', 'acuerdo' => 'required|integer|min:1', 'reserva' => 'nullable|integer|min:0']);
+
+        $number = (int) ($input['reserva'] ?? 0);
+        $stored = $number === 0 ? null : $this->repository()->find($number);
+        $this->respond([
+            'status' => true,
+            'error' => $this->dates()->refusal((string) $input['fecha'], $this->catalog()->agreement((int) $input['acuerdo']), $number, $stored->date ?? ''),
+        ]);
+    }
+
+    /**
+     * POST fecha, acuerdo, concepto y valores (ver Reserva::fromInput()).
      */
     public function guardar(): void
     {
         $this->requirePermission('w', json: true);
 
         try {
-            $number = (new ReservaRecorder(Database::mysqli(), $this->catalog()))->record(Reserva::fromInput($_POST), $this->audit());
+            $number = (new ReservaRecorder(Database::mysqli(), $this->catalog(), $this->dates()))->record(Reserva::fromInput($_POST), $this->audit());
         } catch (InvalidReserva $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Guardada la reserva {$number}.", 'consecutivo' => $number]);
+        $this->respond(['status' => true, 'msg' => "La reserva {$number} se guardó con éxito.", 'consecutivo' => $number]);
     }
 
     /**
-     * POST reserva, fecha, concepto, valores (JSON line id => valor).
+     * POST reserva, fecha, concepto y valores (ver ReservaEdicion::fromInput()).
      */
     public function actualizar(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('u', json: true);
 
         try {
             $edit = ReservaEdicion::fromInput($_POST);
-            (new ReservaEditor(Database::mysqli()))->edit($edit, $this->audit());
+            $this->editor()->edit($edit, $this->audit());
         } catch (InvalidReserva $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Actualizada la reserva {$edit->number}.", 'consecutivo' => $edit->number]);
+        $this->respond(['status' => true, 'msg' => "La reserva {$edit->number} se actualizó con éxito."]);
     }
 
     /**
-     * POST the filters (see ReservaSearch::fromInput()): one page of active collections.
+     * POST reserva: la anula; sus ingresos quedan otra vez por recaudar.
+     */
+    public function anular(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        try {
+            (new ReservaAnnulment(Database::mysqli(), $this->dates()))->annul($this->number(), $this->audit());
+        } catch (InvalidReserva $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'La reserva se anuló con éxito.']);
+    }
+
+    /**
+     * POST los filtros (ver ReservaSearch::fromInput()): una página.
      */
     public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
 
         $search = ReservaSearch::fromInput($_POST);
-        $result = $this->repository()->search($search);
+        $repository = $this->repository();
+        $found = $repository->search($search);
         $this->respond([
             'status' => true,
-            'data' => $result['rows'],
-            'total' => $result['total'],
-            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
+            'data' => $found['rows'],
+            'total' => $found['total'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($found['total'] / $search->perPage)),
         ]);
     }
 
     /**
-     * POST reserva: annuls an active collection.
-     */
-    public function anular(): void
-    {
-        $this->requirePermission('w', json: true);
-        $input = $this->validate($_POST, ['reserva' => 'required|integer|min:1']);
-
-        try {
-            (new ReservaAnnulment(Database::mysqli()))->annul((int) $input['reserva'], $this->audit());
-        } catch (InvalidReserva $e) {
-            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
-        }
-
-        $this->respond(['status' => true, 'msg' => "Anulada la reserva {$input['reserva']}."]);
-    }
-
-    /**
-     * POST the filters of the last search: every collection found, as an Excel file.
+     * POST los filtros de la última búsqueda: todas las encontradas, en Excel.
      */
     public function excel(): void
     {
         $this->requirePermission('r');
 
-        $search = ReservaSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $search = ReservaSearch::fromInput($_POST, allPages: true);
         $spreadsheet = (new ReservaSpreadsheet(
             Issuer::current(Database::mysqli()),
             $search,
@@ -256,26 +266,27 @@ class ReservasController extends Controller
     }
 
     /**
-     * POST reserva: the collection as Ver shows it, its neighbors and the
-     * ceiling each line can be edited up to.
+     * POST reserva: la reserva, hasta dónde puede subir cada línea y sus vecinos, para Ver.
      */
     public function getDatos(): void
     {
         $this->requirePermission('r', json: true);
-        $input = $this->validate($_POST, ['reserva' => 'required|integer|min:0']);
 
-        $number = (int) $input['reserva'];
+        $number = $this->number();
         $repository = $this->repository();
         $reserve = $repository->find($number);
         if ($reserve === null) {
-            $this->respond(['status' => false, 'msg' => "La reserva {$number} no existe.", 'vecinos' => $repository->neighbors($number)]);
+            $this->respond(['status' => false, 'msg' => "La reserva {$number} no existe."]);
         }
+        $document = $reserve->toArray();
+        $ceilings = $this->editor()->ceilings($number);
+        $document['lines'] = array_map(static fn (array $line): array => $line + ['ceiling' => $ceilings[$line['id']] ?? $line['value']], $this->withRubro($document['lines'], 'section'));
 
         $this->respond([
             'status' => true,
-            'reserva' => $reserve->toArray(),
+            'documento' => $document,
             'vecinos' => $repository->neighbors($number),
-            'topes' => (new ReservaEditor(Database::mysqli()))->ceilings($number),
+            'letras' => convertir($reserve->total).' PESOS M/CTE',
         ]);
     }
 
@@ -303,8 +314,26 @@ class ReservasController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             ['assets/img/anulado.png'],
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::Reserva, $reserve->number, $reserve->date),
         ))->render()->Output('reserva_'.$reserve->number.'.pdf', 'I');
         die();
+    }
+
+    /**
+     * Las líneas con el código y el nombre de su rubro, como los arma
+     * Parametrización > Presupuesto > Parámetros, y el nombre de su fuente.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     * @param  string  $section  el campo de la sección presupuestal
+     * @return list<array<string, mixed>>
+     */
+    private function withRubro(array $lines, string $section): array
+    {
+        $rubros = (new RubroLiquidacion(Database::connection()))->budget(array_map(static fn (array $line): array => [
+            'account' => $line['account'], 'source' => $line['source'], 'section' => $line[$section], 'medium' => $line['payment_method'], 'expenseValidity' => $line['expense_validity'], 'value' => $line['value'],
+        ], $lines));
+
+        return array_map(static fn (array $line, array $rubro): array => $line + $rubro, $lines, $rubros);
     }
 
     /**
@@ -317,11 +346,12 @@ class ReservasController extends Controller
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
         $data['js'] = self::SCRIPT;
+        $data['cargando'] = true;
         $this->view->getView($this, 'Tesoreria/Recaudos/Reservas/'.$view, $data, true);
     }
 
     /**
-     * Who acts, from where and when, under this screen's menu option.
+     * Quién actúa, desde dónde y cuándo, para la auditoría.
      */
     private function audit(): AuditContext
     {
@@ -341,13 +371,28 @@ class ReservasController extends Controller
         return new ReservaCatalog(Database::connection());
     }
 
+    private function dates(): FechaReserva
+    {
+        return new FechaReserva(Database::mysqli(), (string) ($_SESSION['cedulausu'] ?? ''));
+    }
+
+    private function editor(): ReservaEditor
+    {
+        return new ReservaEditor(Database::mysqli(), $this->catalog(), $this->dates());
+    }
+
+    private function number(): int
+    {
+        return (int) $this->validate($_POST, ['reserva' => 'required|integer|min:1'])['reserva'];
+    }
+
     private function repository(): ReservaRepository
     {
         return new ReservaRepository(Database::connection());
     }
 
     /**
-     * The path the session's permissions for this screen are kept under.
+     * La ruta con que la sesión guarda los permisos de esta pantalla.
      */
     private function option(): string
     {

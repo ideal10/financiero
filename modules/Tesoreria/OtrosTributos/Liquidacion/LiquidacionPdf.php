@@ -7,6 +7,7 @@ namespace Modules\Tesoreria\OtrosTributos\Liquidacion;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
+use App\Pdf\Signatory;
 
 /**
  * El PDF de la liquidación con lo que imprimía otros-recaudos-pdf.php: el
@@ -15,7 +16,7 @@ use App\Pdf\Palette;
  * tesorería. Los desprendibles van juntos al pie; si no caben, en otra página.
  * Una anulada o reversada lleva su marca de agua.
  *
- * El documento no está en "Firmas pdf": la firma sale en blanco.
+ * Firman los de "Firmas pdf"; si no hay, la firma sale en blanco.
  */
 final class LiquidacionPdf extends DocumentPdf
 {
@@ -29,6 +30,7 @@ final class LiquidacionPdf extends DocumentPdf
 
     /**
      * @param  array<string, string>  $watermarks  estado => imagen que cruza todas las páginas
+     * @param  list<Signatory>  $signatories  de "Firmas pdf"; sin ellos queda el espacio para firmar a mano
      */
     public function __construct(
         private readonly Issuer $entity,
@@ -39,6 +41,7 @@ final class LiquidacionPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($entity, $logoPath, $printedBy, $ipAddress);
 
@@ -69,12 +72,12 @@ final class LiquidacionPdf extends DocumentPdf
             ],
             array_map(fn (LiquidacionLine $line): array => [$line->income, $line->incomeName, $this->money((float) $line->value)], $settlement->lines),
             ['label' => 'TOTAL', 'values' => [$this->money(array_sum(array_map(static fn (LiquidacionLine $line): float => (float) $line->value, $settlement->lines)))]],
-            keepAfter: $this->signaturesHeight(1) + 5,
+            keepAfter: $this->signaturesHeight(count($this->signatories)) + 5,
         );
         $this->note(self::APPEAL_NOTE);
         $top = $this->GetY();
-        $this->signatures([]);
-        $this->SetY($top + $this->signaturesHeight(1));
+        $this->signatures($this->signatories);
+        $this->SetY($top + $this->signaturesHeight(count($this->signatories)));
 
         $slips = 2 * self::SLIP_HEIGHT;
         $this->keepSpace($slips);

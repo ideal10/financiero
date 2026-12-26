@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
@@ -194,6 +195,7 @@ abstract class ReflejarRecaudoIngresoController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             [$collection->status === Recaudo::REVERSED ? 'assets/img/reversado.png' : 'assets/img/anulado.png'],
             static::ORIGIN->collectionPdfTitle(),
+            signatories: (new DocumentSigners(Database::connection()))->of(static::ORIGIN->collectionSigners(), $collection->number, $collection->date),
         ))->render()->Output('recaudo_'.static::ORIGIN->fileSuffix().'_'.$collection->number.'.pdf', 'I');
         die();
     }

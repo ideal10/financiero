@@ -117,8 +117,9 @@ Cada una tiene prueba:
 | Rutas | `routes/tesoreria.php`, `routes/contabilidad.php` |
 | Pruebas | `tests/Unit/Modules/Tesoreria/RecaudoTransferencia/` |
 
-El **PDF** (`RecaudoTransferenciaPdf`) no está en el catálogo "Firmas pdf": lleva el
-espacio "Recibido y sello" en blanco.
+El **PDF** (`RecaudoTransferenciaPdf`) lleva los firmantes de "Firmas pdf" (Administración > Recursos),
+documento "Recaudo por transferencia", vigentes en su fecha; si no hay, el espacio
+"Recibido y sello" en blanco. También cuando se imprime desde Reflejar.
 
 ## Endpoints
 

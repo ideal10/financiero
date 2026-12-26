@@ -12,20 +12,19 @@ use Modules\Tesoreria\RetencionPago\RetencionDefinicionLinea;
 use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
 
 /**
- * What the SGR transfer collection screen reads to be filled in, as
- * teso-recaudotransferenciasgr.php and its pickers read it
- * (cuentasbancarias-ventana02.php with tipoc=D, ingresosgral-ventana02.php,
- * tercerosgral-ventana01.php and the withholding list of the second tab).
+ * Lo que se ofrece para llenar un recaudo por transferencia SGR.
  *
- * Kept on purpose, each with a test: the "Fuente de recurso" is a payment
- * source of `tesomediodepago`, not an income; the withholdings offered are
- * the active ones paid to third parties (`terceros` = 1) with a detail row
- * of the collection's destination.
+ * Se conserva a propósito, con su prueba: la "Fuente de recurso" es una fuente
+ * de `tesomediodepago`, no un ingreso.
  *
- * Los conceptos de una retención son los de sus líneas de ese destino y su
- * cuenta la vigente en la fecha y el centro de costo del recaudo. La página
- * legacy tomaba la primera línea, de cualquier destino, y la cuenta más vieja
- * de cualquier centro de costo.
+ * Cambia a propósito (docs/es/tesoreria/recaudo-transferencia-sgr.md):
+ * - se ofrecen todas las retenciones activas con una línea para el destino. La
+ *   página vieja solo dejaba las que se pagan a terceros, que ya no guardan
+ *   concepto de causación ni SGR: ninguna se podía contabilizar;
+ * - los conceptos de una retención son los de sus líneas de ese destino y su
+ *   cuenta, la vigente en la fecha y el centro de costo del recaudo. Antes, la
+ *   primera línea, de cualquier destino, y la cuenta más vieja de cualquier
+ *   centro de costo.
  */
 final class RecaudoSgrCatalog
 {
@@ -36,17 +35,7 @@ final class RecaudoSgrCatalog
     }
 
     /**
-     * The number the next collection would take (the legacy screen showed it
-     * when it opened); the saved one is taken when it is saved.
-     */
-    public function nextNumber(): int
-    {
-        return (int) $this->db->table('tesorecaudotransferenciasgr')->max('id_recaudo') + 1;
-    }
-
-    /**
-     * The active cost centers; the first one is the screen's default, as the
-     * legacy select had no empty option.
+     * Los centros de costo activos; el primero es el que se propone.
      *
      * @return list<array{code: string, name: string}>
      */
@@ -59,71 +48,54 @@ final class RecaudoSgrCatalog
     }
 
     /**
-     * The bank account picker: the active accounts whose holder and
-     * accounting account exist, by accounting account and holder.
+     * Las cuentas bancarias activas cuyo titular y cuenta contable existen, por
+     * cuenta contable.
      *
      * @return list<array{number: string, account: string, account_name: string, holder: string, holder_name: string, type: string}>
      */
-    public function bankAccounts(string $term = ''): array
+    public function bankAccounts(): array
     {
-        $query = $this->bankAccountQuery()->orderBy('n.cuenta')->orderBy('t.cedulanit');
-        if (trim($term) !== '') {
-            $query->whereRaw("CONCAT_WS(' ', b.tercero, t.razonsocial, n.nombre, b.ncuentaban) LIKE ?", ['%'.trim($term).'%']);
-        }
-
-        return array_map(fn (object $row): array => self::bankAccountFrom($row), $query->get()->all());
+        return array_map(self::bankAccountFrom(...), $this->bankAccountQuery()->orderBy('b.cuenta')->get()->all());
     }
 
     /**
-     * The picker's account with that number at the bank.
+     * La cuenta bancaria activa con esa cuenta contable.
      *
      * @return array{number: string, account: string, account_name: string, holder: string, holder_name: string, type: string}|null
      */
-    public function bankAccount(string $number): ?array
+    public function bankAccount(string $account): ?array
     {
-        $row = $this->bankAccountQuery()->where('b.ncuentaban', $number)->orderBy('n.cuenta')->orderBy('t.cedulanit')->first();
+        $row = $this->bankAccountQuery()->where('b.cuenta', $account)->first();
 
         return $row === null ? null : self::bankAccountFrom($row);
     }
 
     /**
-     * The "Fuente de recurso" picker: the active payment sources whose name
-     * or code holds the term.
+     * Las fuentes de recurso activas.
      *
      * @return list<array{code: string, name: string, account: string}>
      */
-    public function sources(string $term = ''): array
+    public function sources(): array
     {
-        $query = $this->db->table('tesomediodepago')->select('id', 'nombre', 'cuentacontable')->where('estado', 'S')->orderBy('id');
-        if (trim($term) !== '') {
-            $query->whereRaw("CONCAT_WS(' ', nombre, id) LIKE ?", ['%'.trim($term).'%']);
-        }
-
-        return array_map(fn (object $row): array => [
+        return array_map(static fn (object $row): array => [
             'code' => (string) $row->id,
             'name' => (string) $row->nombre,
             'account' => (string) $row->cuentacontable,
-        ], $query->get()->all());
+        ], $this->db->table('tesomediodepago')->select('id', 'nombre', 'cuentacontable')->where('estado', 'S')->orderBy('id')->get()->all());
     }
 
     /**
-     * An active payment source.
+     * Una fuente de recurso activa.
      *
      * @return array{code: string, name: string, account: string}|null
      */
     public function source(string $code): ?array
     {
-        foreach ($this->sources() as $source) {
-            if ($source['code'] === $code) {
-                return $source;
-            }
-        }
-
-        return null;
+        return array_column($this->sources(), null, 'code')[$code] ?? null;
     }
 
     /**
-     * The withholdings the second tab offers for a destination, by code.
+     * Las retenciones activas con una línea para el destino, por código.
      *
      * @return list<array{id: string, code: string, name: string}>
      */
@@ -136,12 +108,12 @@ final class RecaudoSgrCatalog
         ], $this->db->table('tesoretenciones as cab')
             ->join('tesoretenciones_det as det', 'det.codigo', '=', 'cab.codigo')
             ->select('cab.id', 'cab.codigo', 'cab.nombre')->distinct()
-            ->where('cab.estado', 'S')->where('det.destino', $destination)->where('cab.terceros', '1')
+            ->where('cab.estado', 'S')->where('det.destino', $destination)
             ->orderBy('cab.codigo')->orderBy('cab.id')->get()->all());
     }
 
     /**
-     * La parametrización de una retención que la pestaña ofrece para el
+     * La parametrización de una retención que se ofrece para el
      * destino, solo con las líneas de ese destino; null si no la ofrece.
      */
     public function withholding(string $id, string $destination): ?RetencionDefinicion
@@ -172,7 +144,7 @@ final class RecaudoSgrCatalog
     }
 
     /**
-     * The contributor's name ('' when the document is not a third party).
+     * El nombre del contribuyente; '' si el documento no es de un tercero.
      */
     public function thirdPartyName(string $document): string
     {
@@ -182,9 +154,10 @@ final class RecaudoSgrCatalog
     private function bankAccountQuery(): Builder
     {
         return $this->db->table('tesobancosctas as b')
-            ->join('terceros as t', 't.cedulanit', '=', 'b.tercero')
             ->join('cuentasnicsp as n', 'n.cuenta', '=', 'b.cuenta')
-            ->select('b.ncuentaban', 'b.cuenta', 'b.tercero', 'b.tipo', 'n.nombre', 't.razonsocial')
+            ->join('terceros as t', 't.cedulanit', '=', 'b.tercero')
+            ->selectRaw('b.ncuentaban, b.cuenta, b.tercero, b.tipo, n.nombre, MAX(t.razonsocial) AS razonsocial')
+            ->groupBy('b.cuenta', 'b.ncuentaban', 'b.tercero', 'b.tipo', 'n.nombre')
             ->where('b.estado', 'S');
     }
 

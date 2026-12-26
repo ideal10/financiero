@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\IngresosInternos;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The internal income (and transfer) settlement PDF, with the data of the
@@ -28,6 +29,7 @@ final class LiquidacionPdf extends DocumentPdf
 
     /**
      * @param  array<string, string>  $watermarks  status => image laid faintly over every page
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -37,6 +39,7 @@ final class LiquidacionPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -58,7 +61,7 @@ final class LiquidacionPdf extends DocumentPdf
         ]);
         $this->fieldRow([
             ['label' => 'Concepto', 'value' => $settlement->concept, 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
-        ], $this->signaturesHeight(1));
+        ], $this->signaturesHeight(count($this->signatories)));
         $this->Ln(2);
 
         $this->sectionTitle('Detalle');
@@ -70,9 +73,9 @@ final class LiquidacionPdf extends DocumentPdf
             ],
             array_map(fn (array $line): array => [$line['code'], mb_strtoupper($line['name']), $this->money($line['value'])], $settlement->lines),
             ['label' => 'TOTAL', 'values' => [$this->money($settlement->total)]],
-            keepAfter: $this->signaturesHeight(1),
+            keepAfter: $this->signaturesHeight(count($this->signatories)),
         );
-        $this->signatures([], 'RECIBIDO Y SELLO');
+        $this->signatures($this->signatories, $this->signatories === [] ? 'RECIBIDO Y SELLO' : 'FIRMA');
 
         return $this;
     }

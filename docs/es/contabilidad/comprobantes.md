@@ -114,14 +114,15 @@ En Tesorería también pasan por la interfaz:
 
 | Archivo | Comprobante |
 |---|---|
-| `teso-editaconsignaciones.php` | Consignaciones (8) |
+| `Modules\Tesoreria\Consignacion\ConsignacionRecorder` | Consignaciones (8) (ver [consignaciones](../tesoreria/consignaciones.md)) |
+| `Modules\Tesoreria\TrasladoBancario\TrasladoRecorder` | Traslados bancarios (10) y su reversión (2010) (ver [traslados bancarios](../tesoreria/traslados-bancos.md)) |
 | `teso-editaidentificar.php` (eliminado) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificacionAnnulment` (ver [identificar recaudo](../tesoreria/identificar-recaudo.md)) |
 | `teso-editasinidentificar.php` (eliminado) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `RecaudoAnnulment` (ver [recaudo por clasificar](../tesoreria/recaudo-por-clasificar.md)) |
 | `teso-editarecaudotransferencia.php` (eliminado) | Recaudo por transferencia (14); el comprobante lo escribe `Modules\Tesoreria\IngresosInternos\RecaudoRecorder` (crear, editar, reflejar) y lo anula el mismo escritor (ver [recaudo transferencia](../tesoreria/recaudo-transferencia.md)) |
 | `teso-editarecaudotransferencialiquidar.php` (eliminado) | Liquidación recaudo transferencia (28); el comprobante lo escribe `Modules\Tesoreria\IngresosInternos\LiquidacionRecorder` (crear, editar, anular, reflejar; ver [liquidación recaudo transferencia](../tesoreria/liquidacion-transferencia.md)) |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |
-| `teso-editapagoterceros.php`, `teso-editapagotercerosvigant.php`, `teso-pagoterceros-editar.php` | Pago a terceros (12 y 15) |
+| `teso-editapagoterceros.php` | Pago a terceros (12). El egreso no presupuestal (15) ya usa [su pantalla nueva](../tesoreria/egreso-no-presupuestal.md) |
 | `teso-recibocajabancover.php` (eliminado) | Recibo de caja (5) |
 | `Modules\Tesoreria\NotaBancaria\NotaBancariaRecorder` | Notas bancarias (9) (ver [notas bancarias](../tesoreria/notas-bancarias.md)) |
 | `Modelos/Tesoreria/Ica/RetencionesModel.php` | Retenciones ICA (43) |
@@ -167,13 +168,10 @@ Cambios de comportamiento comunes a esa migración:
 ## Escritores legacy que quedan
 
 Ninguna página, modelo o controlador vivo escribe ya en `comprobante_*` con
-SQL propio. Lo que queda son 149 archivos que no se tocan:
+SQL propio. Lo que queda son 148 archivos que no se tocan:
 
-- **118** usan `conectar_bd()` o `mysql_*`: fallan en PHP 8.
+- **117** usan `conectar_bd()` o `mysql_*`: fallan en PHP 8.
 - **31** están marcados `RETIRED`.
-
-`teso-trasladosver.php` es uno de los primeros: su guardado falla en PHP 8 y
-conserva sus INSERT a `comprobante_*`.
 
 `comprobante_rev` (el vínculo entre un comprobante y su reversa en servicios
 públicos) no es parte de la interfaz; se escribe en la misma transacción que

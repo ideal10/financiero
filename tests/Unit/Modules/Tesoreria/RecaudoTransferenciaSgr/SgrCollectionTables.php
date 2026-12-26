@@ -30,7 +30,8 @@ use Tests\Unit\ThrowawayDatabase;
  * - the withholdings 13 (code 01, TURISMO, departmental and municipal
  *   detail rows; its first row has the cause concept 01 and the SGR
  *   concept 11), 20 (code 03, ADULTO MAYOR, municipal, concepts 03 / 13),
- *   21 (code 07, not paid to third parties) and 22 (code 09, inactive);
+ *   21 (code 07, municipal, own: not paid to third parties) and 22 (code
+ *   09, inactive);
  * - the RE concept 01: 2401 from 2020-01-01 and 2402 from 2025-01-01; RE
  *   03: 2403 from 2026-06-01 only; SR 11: 1904; SR 13: 1905.
  */
@@ -131,7 +132,7 @@ trait SgrCollectionTables
             'fecha' => '2026-03-10',
             'concepto' => 'Descuentos marzo, egreso 61',
             'destino' => 'D',
-            'cuenta_bancaria' => '45050',
+            'cuenta' => '111005',
             'centro_costo' => '01',
             'tercero' => '892',
             'ingresos' => json_encode([['fuente' => '1', 'valor' => '1000']]),

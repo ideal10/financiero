@@ -6,13 +6,15 @@ namespace Modules\Tesoreria\RecaudoPorClasificar;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The unclassified collection receipt PDF, with the data of the legacy
  * teso-pdfsinidentificar.php and teso-sinidentificarpdf.php (which printed
  * the lines on the screen at the time, the first ten at most in one of
  * them): the taxpayer, the bank account, the concept, every line, the total
- * and the amount in words, with room to sign and stamp as received. A
+ * and the amount in words, with the signers of the Firmas
+ * pdf catalog, or room to sign and stamp as received. A
  * collection that is not active carries a watermark.
  *
  *     $pdf = new RecaudoPdf($issuer, $detail, 'MIL PESOS M/CTE', Branding::logoPath(), 'jdoe', '10.0.0.1', ['assets/img/anulado.png']);
@@ -26,6 +28,7 @@ final class RecaudoPdf extends DocumentPdf
 
     /**
      * @param  list<string>  $watermarks  images laid faintly over every page of a collection that is not active
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -35,6 +38,7 @@ final class RecaudoPdf extends DocumentPdf
         string $printedBy = '',
         string $ipAddress = '',
         private readonly array $watermarks = [],
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -65,7 +69,7 @@ final class RecaudoPdf extends DocumentPdf
         ]);
         $this->fieldRow([
             ['label' => 'Son', 'value' => mb_strtoupper($this->amountInWords), 'labelWidth' => self::LABEL_WIDTH, 'valueWidth' => $width - self::LABEL_WIDTH],
-        ], $this->signaturesHeight(1));
+        ], $this->signaturesHeight(count($this->signatories)));
         $this->Ln(2);
 
         $this->sectionTitle('Detalle del recaudo');
@@ -77,9 +81,9 @@ final class RecaudoPdf extends DocumentPdf
             ],
             array_map(fn (array $line): array => [$line['code'], $line['name'], $this->money((float) $line['value'])], $collection->lines),
             ['label' => 'Total', 'values' => [$this->money($total)]],
-            keepAfter: $this->signaturesHeight(1),
+            keepAfter: $this->signaturesHeight(count($this->signatories)),
         );
-        $this->signatures([], 'RECIBIDO Y SELLO');
+        $this->signatures($this->signatories, $this->signatories === [] ? 'RECIBIDO Y SELLO' : 'FIRMA');
 
         return $this;
     }

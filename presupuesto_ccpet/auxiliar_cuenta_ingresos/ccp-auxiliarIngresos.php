@@ -366,7 +366,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = (($__r = mysqli_query($this->linkbd, $sql)) ? ($__r->fetch_assoc() ?? []) : []);
                     $estado = "";
-                    $url = "teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
+                    $url = "tesoreria/pagos/egreso-no-presupuestal/ver/".$e['idrecibo'];
                     array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",

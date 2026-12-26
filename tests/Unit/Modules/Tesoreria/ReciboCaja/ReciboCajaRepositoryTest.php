@@ -24,41 +24,92 @@ final class ReciboCajaRepositoryTest extends TestCase
 
     public function test_the_search_lists_the_receipts_newest_first_with_their_taxpayer_but_reversals(): void
     {
-        $con = $this->database();
-
-        $result = $this->repositoryOver($con)->search(new ReciboCajaSearch('', '2026-01-01', '2026-12-31'), withAddress: true);
+        $result = $this->repositoryOver($this->database())->search(new ReciboCajaSearch(dateFrom: '2026-01-01', dateTo: '2026-12-31'), withAddress: true);
 
         $this->assertSame(['12', '11', '10'], array_column($result['rows'], 'number'));
         $this->assertSame(
-            ['number' => '12', 'concept' => 'Arriendo', 'date' => '2026-03-12', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'address' => 'CALLE 1', 'value' => 1000.0, 'settlement' => '40', 'type' => '3', 'type_label' => 'Otros Recaudos', 'status' => 'N'],
+            ['number' => '12', 'concept' => 'Arriendo', 'date' => '2026-03-12', 'third_party' => '900', 'third_party_name' => 'ANA PEREZ', 'address' => 'CALLE 1', 'value' => 1000.0, 'settlement' => '40', 'type' => '3', 'type_label' => 'Otros Recaudos', 'account' => '111005', 'status' => 'N', 'status_label' => 'Anulado'],
             $result['rows'][0],
         );
         $this->assertSame(['800', '900'], [$result['rows'][1]['third_party'], $result['rows'][2]['third_party']]);
-        $this->assertSame(3, $result['pagination']->toArray()['total_records']);
+        $this->assertSame(3, $result['total']);
     }
 
-    public function test_nothing_is_listed_without_a_number_or_a_date(): void
-    {
-        $result = $this->repositoryOver($this->database())->search(new ReciboCajaSearch(type: '1'));
-
-        $this->assertSame([], $result['rows']);
-    }
-
-    public function test_the_number_is_matched_without_wildcards_and_a_single_date_does_not_filter(): void
+    public function test_the_exact_number_ignores_the_other_filters(): void
     {
         $repository = $this->repositoryOver($this->database());
 
-        $this->assertSame(['11'], array_column($repository->search(new ReciboCajaSearch('11', '2027-01-01'))['rows'], 'number'));
-        $this->assertSame([], $repository->search(new ReciboCajaSearch('1'))['rows']);
-        $this->assertSame(['10'], array_column($repository->search(new ReciboCajaSearch('', '2026-01-01', '2026-12-31', '1'))['rows'], 'number'));
+        $this->assertSame(['11'], $this->found($repository, new ReciboCajaSearch(text: 'nada', status: 'N', dateFrom: '2027-01-01', number: 11, type: '1')));
+        $this->assertSame([], $this->found($repository, new ReciboCajaSearch(number: 1)));
+        $this->assertSame([], $this->found($repository, new ReciboCajaSearch(number: 13)), 'A reversal is not listed.');
+    }
+
+    public function test_the_text_finds_the_concept_the_taxpayer_or_the_cadastral_code_in_any_date(): void
+    {
+        $repository = $this->repositoryOver($this->database());
+        $byText = fn (string $text): array => $this->found($repository, new ReciboCajaSearch(text: $text, dateFrom: '2027-01-01'));
+
+        $this->assertSame(['12', '11', '10'], $byText('arrien'));
+        $this->assertSame(['12', '10'], $byText('ana per'));
+        $this->assertSame(['11'], $byText('800'));
+        $this->assertSame(['10'], $byText('0102000'));
+        $this->assertSame([], $byText('%'));
+    }
+
+    public function test_the_settlement_the_type_the_account_the_value_and_the_dates_filter(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tesoreciboscaja SET cuentacaja = '110510', valor = 1000.5 WHERE id_recibos = 10");
+        $repository = $this->repositoryOver($con);
+
+        $this->assertSame(['11'], $this->found($repository, new ReciboCajaSearch(dateFrom: '2027-01-01', settlement: 50)));
+        $this->assertSame(['10'], $this->found($repository, new ReciboCajaSearch(type: '1')));
+        $this->assertSame(['10'], $this->found($repository, new ReciboCajaSearch(account: '110510')));
+        $this->assertSame(['12'], $this->found($repository, new ReciboCajaSearch(account: '111005')));
+        $this->assertSame(['10'], $this->found($repository, new ReciboCajaSearch(value: '1000.50')));
+        $this->assertSame(['12', '11'], $this->found($repository, new ReciboCajaSearch(dateFrom: '2026-03-11')));
+    }
+
+    public function test_the_statuses_count_the_old_paid_receipts_as_active(): void
+    {
+        $repository = $this->repositoryOver($this->database());
+
+        $this->assertSame(['11', '10'], $this->found($repository, new ReciboCajaSearch(status: 'S')));
+        $this->assertSame(['12'], $this->found($repository, new ReciboCajaSearch(status: 'N')));
+        $this->assertSame(
+            ['S' => ['count' => 2, 'amount' => 2000.0], 'N' => ['count' => 1, 'amount' => 1000.0], 'R' => ['count' => 0, 'amount' => 0.0]],
+            $repository->statusTotals(new ReciboCajaSearch(status: 'N')),
+        );
     }
 
     public function test_the_search_is_paginated(): void
     {
-        $result = $this->repositoryOver($this->database())->search(new ReciboCajaSearch('', '2026-01-01', '2026-12-31', '', 2, 2));
+        $result = $this->repositoryOver($this->database())->search(new ReciboCajaSearch(page: 2, perPage: 2));
 
         $this->assertSame(['10'], array_column($result['rows'], 'number'));
-        $this->assertSame(2, $result['pagination']->toArray()['total_pages']);
+        $this->assertSame(3, $result['total']);
+    }
+
+    public function test_it_lists_the_accounts_money_was_collected_into(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tesoreciboscaja SET cuentacaja = '110510' WHERE id_recibos = 10");
+        $this->insert($con, 'cuentasnicsp', ['cuenta' => '110510', 'nombre' => 'Caja principal']);
+
+        $this->assertSame([['code' => '110510', 'name' => 'Caja principal'], ['code' => '111005', 'name' => '']], $this->repositoryOver($con)->accounts());
+    }
+
+    public function test_a_receipt_shows_the_lines_of_its_voucher(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'cuentasnicsp', ['cuenta' => '111005', 'nombre' => 'Bancos']);
+        $this->insert($con, 'comprobante_det', ['id_comp' => '5 12', 'tipo_comp' => 5, 'numerotipo' => 12, 'cuenta' => '111005', 'detalle' => 'Arriendo', 'valdebito' => 1000]);
+        $this->insert($con, 'comprobante_det', ['id_comp' => '6 12', 'tipo_comp' => 6, 'numerotipo' => 12, 'cuenta' => '111005', 'detalle' => 'Otro', 'valdebito' => 9]);
+
+        $this->assertSame(
+            [['account' => '111005', 'name' => 'Bancos', 'detail' => 'Arriendo', 'debit' => 1000.0, 'credit' => 0.0]],
+            $this->repositoryOver($con)->find('12', '2026', CobroRecibo::none())?->accountingEntries,
+        );
     }
 
     public function test_the_arrows_skip_the_numbers_without_a_receipt(): void
@@ -77,13 +128,16 @@ final class ReciboCajaRepositoryTest extends TestCase
     {
         $con = $this->database();
 
+        $con->query('CREATE TABLE ccpet_parametros_rubro (tipo VARCHAR(20), cuenta INT, fuente INT, dependencia INT, vigencia INT, medio_pago INT)');
+        $con->query("INSERT INTO ccpet_parametros_rubro VALUES ('ingreso', 1, 1, 1, 1, 1)");
+
         $receipt = $this->repositoryOver($con)->find('12', '2026', CobroRecibo::none());
 
         $this->assertNotNull($receipt);
-        $this->assertSame(['Arriendo', '900', 'ANA PEREZ', '1000', 'ANULADO', 'Nota vieja'], [$receipt->concept, $receipt->thirdParty, $receipt->thirdPartyName, $receipt->value, $receipt->statusLabel(), $receipt->note]);
+        $this->assertSame(['Arriendo', '900', 'ANA PEREZ', '1000', 'N', 'Nota vieja'], [$receipt->concept, $receipt->thirdParty, $receipt->thirdPartyName, $receipt->value, $receipt->status, $receipt->note]);
         $this->assertSame([['07', 'Arriendos', '1000']], $this->lines($receipt->lines));
         $this->assertSame(
-            [['account' => '1.1.02', 'name' => 'Arrendamientos', 'source' => '1.2.1', 'source_name' => 'ICLD', 'section' => '16', 'section_name' => 'Central', 'value' => 1000.0]],
+            [['rubro' => '1.1.02-1.2.1-16-1-CSF', 'account' => '1.1.02', 'name' => 'Arrendamientos', 'source' => '1.2.1', 'source_name' => 'ICLD', 'section' => '16', 'section_name' => 'Central', 'value' => 1000.0]],
             $receipt->budget,
         );
         $this->assertSame(['123-45', '123-45 - Cuenta Ahorros', 'BANCO UNO'], [$receipt->bankAccountNumber, $receipt->bankAccountLabel, $receipt->bankName]);
@@ -101,7 +155,7 @@ final class ReciboCajaRepositoryTest extends TestCase
         $this->assertSame([['01', 'Predial vigente 2026', '1500']], $this->lines($current->lines));
         // The screen read the incomes and the charge per receipt by the user's year, not the receipt's.
         $this->assertSame([['99', 'Estampilla 2027', '2000'], ['02', 'Predial anterior 2026', '1500']], $this->lines($later?->lines ?? []));
-        $this->assertSame(['2026-03-10', 'ACTIVO'], [$current->date, $current->statusLabel()]);
+        $this->assertSame(['2026-03-10', 'S'], [$current->date, $current->status]);
     }
 
     public function test_an_agreement_receipt_keeps_the_legacy_screen_lookups(): void
@@ -115,10 +169,28 @@ final class ReciboCajaRepositoryTest extends TestCase
 
         $this->assertTrue($receipt?->isAgreement);
         $this->assertSame(['Años liquidados: 2024-2025 Cod Catastral No 01020003', '300', '2', '4'], [$receipt->concept, $receipt->value, $receipt->installment, $receipt->installments]);
-        // The owner was looked up with an empty code, and the status and date by the agreement number.
-        $this->assertSame(['', '', 'ACTIVO'], [$receipt->thirdPartyName, $receipt->date, $receipt->statusLabel()]);
+        // The owner was looked up with an empty code.
+        $this->assertSame('', $receipt->thirdPartyName);
         // The lines are those of the agreement numbered as the receipt's settlement: there is none.
         $this->assertSame([], $receipt->lines);
+    }
+
+    /**
+     * La legacy los buscaba por la liquidación o el acuerdo: uno anulado de un
+     * acuerdo salía ACTIVO y sin fecha, y uno sin liquidación, ANULADO.
+     */
+    public function test_the_date_and_the_status_are_always_those_of_the_receipt(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'tesoacuerdopredial', ['idacuerdo' => 5, 'recibo' => '3,10', 'estado' => 'S']);
+        $con->query("UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = 10");
+        $con->query('DELETE FROM tesoindustria');
+        $repository = $this->repositoryOver($con);
+
+        $agreement = $repository->find('10', '2026', CobroRecibo::none());
+        $orphan = $repository->find('11', '2026', CobroRecibo::none());
+
+        $this->assertSame(['2026-03-10', 'N', '2026-03-11', 'P'], [$agreement?->date, $agreement?->status, $orphan?->date, $orphan?->status]);
     }
 
     public function test_a_cash_receipt_shows_the_cash_box_of_its_account(): void
@@ -138,13 +210,12 @@ final class ReciboCajaRepositoryTest extends TestCase
         $this->assertNull($this->repositoryOver($this->database())->find('99', '2026', CobroRecibo::none()));
     }
 
-    public function test_the_note_is_replaced_with_the_receipt_value_and_an_empty_date(): void
+    /**
+     * @return list<string>
+     */
+    private function found(ReciboCajaRepository $repository, ReciboCajaSearch $search): array
     {
-        $con = $this->database();
-
-        $this->repositoryOver($con)->saveNote('12', 'Nota nueva', '1000', 'x', '9:5');
-
-        $this->assertSame([['9:5', '0000-00-00', 'x', 'teso', '5', '12', '1000', 'Nota nueva']], $this->rows($con, 'SELECT hora, fecha, usuario, modulo, tipo_documento, numero_documento, valor_total_transaccion, nota FROM teso_notasrevelaciones'));
+        return array_column($repository->search($search)['rows'], 'number');
     }
 
     /**
@@ -188,7 +259,7 @@ final class ReciboCajaRepositoryTest extends TestCase
         $receipt(13, 40, '3', '2026-03-13', 'S', '301');
 
         $this->insert($con, 'teso_notasrevelaciones', ['modulo' => 'teso', 'tipo_documento' => '5', 'numero_documento' => '12', 'nota' => 'Nota vieja']);
-        $this->insert($con, 'pptorecibocajappto', ['cuenta' => '1.1.02', 'idrecibo' => 12, 'valor' => 1000, 'vigencia' => '2026', 'fuente' => '1.2.1', 'seccion_presupuestal' => '16']);
+        $this->insert($con, 'pptorecibocajappto', ['cuenta' => '1.1.02', 'idrecibo' => 12, 'valor' => 1000, 'vigencia' => '2026', 'fuente' => '1.2.1', 'seccion_presupuestal' => '16', 'medio_pago' => 'CSF', 'vigencia_gasto' => '1']);
         $this->insert($con, 'pptorecibocajappto', ['cuenta' => '1.1.02', 'idrecibo' => 12, 'valor' => 50, 'vigencia' => '2025', 'fuente' => '1.2.1', 'seccion_presupuestal' => '16']);
         $this->insert($con, 'cuentasingresosccpet', ['codigo' => '1.1.02', 'nombre' => 'Arrendamientos', 'version' => 2]);
         $this->insert($con, 'cuentasingresosccpet', ['codigo' => '1.1.02', 'nombre' => 'Viejo', 'version' => 1]);

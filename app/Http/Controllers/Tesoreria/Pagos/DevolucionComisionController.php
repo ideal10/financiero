@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Pagos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
@@ -24,6 +25,7 @@ use Modules\Tesoreria\DevolucionComision\DevolucionComisionSearch;
 use Modules\Tesoreria\DevolucionComision\DevolucionComisionSpreadsheet;
 use Modules\Tesoreria\DevolucionComision\InvalidDevolucionComision;
 use Modules\Tesoreria\DevolucionComision\ObligacionDisponible;
+use Modules\Tesoreria\DocumentoFirmado;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -313,6 +315,7 @@ class DevolucionComisionController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             ['assets/img/anulado.png'],
             $this->inWords($refund->value),
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::DevolucionComision, $refund->number, $refund->date),
         ))->render()->Output('devolucion_comision_'.$refund->number.'.pdf', 'I');
         die();
     }

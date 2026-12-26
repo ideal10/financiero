@@ -26,7 +26,13 @@ final class ReciboCajaQueries
     /** @var list<ComprobanteLine> */
     private array $voucherLines = [];
 
-    public function __construct(private readonly mysqli $connection)
+    /** @var list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string}> */
+    private array $budgetLines = [];
+
+    /**
+     * @param  bool  $isDraft  para la vista previa de Crear: reúne las líneas del comprobante y del presupuesto, y no escribe nada
+     */
+    public function __construct(private readonly mysqli $connection, private readonly bool $isDraft = false)
     {
     }
 
@@ -45,6 +51,9 @@ final class ReciboCajaQueries
      */
     public function insert(string $sql, array $parameters): int
     {
+        if ($this->isDraft) {
+            return 0;
+        }
         Query::execute($this->connection, $sql, $parameters);
 
         return (int) $this->connection->insert_id;
@@ -55,6 +64,9 @@ final class ReciboCajaQueries
      */
     public function update(string $sql, array $parameters): void
     {
+        if ($this->isDraft) {
+            return;
+        }
         Query::execute($this->connection, $sql, $parameters);
     }
 
@@ -118,11 +130,23 @@ final class ReciboCajaQueries
      */
     public function budgetLine(ContabilizacionContext $context, string $account, int|float|string|null $value, string $budgetType, string $income, string $source, string $section, string $productOrService = ''): void
     {
+        $this->budgetLines[] = ['account' => $account, 'source' => $source, 'section' => $section, 'medium' => 'CSF', 'expenseValidity' => '1', 'value' => self::text($value)];
         $this->insert(
             "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'CSF', '1')",
             [$account, $context->number, self::text($value), $context->fiscalYear, $budgetType, $income, $source, $productOrService, $section],
         );
+    }
+
+    /**
+     * Las filas del presupuesto que se han agregado, como las lee
+     * Modules\Tesoreria\IngresosInternos\RubroLiquidacion::budget().
+     *
+     * @return list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string}>
+     */
+    public function budgetLines(): array
+    {
+        return $this->budgetLines;
     }
 
     /**

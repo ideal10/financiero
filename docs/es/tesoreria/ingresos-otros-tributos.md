@@ -146,7 +146,8 @@ Lo comparten Venta de bienes y servicios y Retenciones pagos
 (`BusquedaRubroIngreso`, `_rubro.php`, `_buscador.php`, `ingreso_comun.js`):
 
 - Salen los rubros con presupuesto inicial o modificaciones en el año actual, con
-  su saldo; se filtran por texto, dependencia, vigencia del gasto y medio de
+  su saldo; se filtran por texto (nombre, fuente o rubro, completo o en parte:
+  `1.2.03.02-1.3.1.1.03-16-1-CSF`), dependencia, vigencia del gasto y medio de
   pago. «Crear rubro» abre Creación de rubros
   en otra pestaña.
 - En una línea se llenan la cuenta, la fuente y la sección (la dependencia del

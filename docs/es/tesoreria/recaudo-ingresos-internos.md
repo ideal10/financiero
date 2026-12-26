@@ -39,6 +39,9 @@ Ver sin `{id}` abre el último recaudo.
   valor exacto, cuenta donde se recaudó, estado y fechas, que se combinan. Muestra
   cuántos hay en cada estado. El
   Excel lleva todas las páginas de la última búsqueda.
+- **La fecha**, en Crear y en Ver, tiene **Ayer** y **Hoy** a un clic, la fecha en palabras,
+  desde cuándo se admite (la de la liquidación) y, con la liquidación elegida, si el
+  periodo está abierto (`assets/js/Components/elegir_fecha.js`).
 - **Ver**: si está activo y su fecha está en un periodo abierto para el usuario, se
   pueden cambiar la fecha, la cuenta y el concepto; si no, es una ficha de solo
   consulta que dice por qué. Arriba, una ficha dice en qué formulario se está, con
@@ -118,7 +121,8 @@ Cada una tiene su prueba:
 
 El **PDF** es el mismo formato del [recaudo transferencia](recaudo-transferencia.md),
 con el título "Comprobante de ingresos internos" y el comprobante sumado por cuenta.
-No está en el catálogo "Firmas pdf": lleva el espacio "Recibido y sello" en blanco.
+Lleva los firmantes de "Firmas pdf" (Administración > Recursos), documento "Recaudo de ingresos
+internos", vigentes en su fecha; si no hay, el espacio "Recibido y sello" en blanco.
 
 ## Dónde vive el código
 

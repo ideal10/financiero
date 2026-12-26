@@ -103,4 +103,17 @@ final class ReciboCajaTest extends TestCase
             ...$change,
         ];
     }
+
+    public function test_a_draft_may_lack_where_the_money_went_but_not_the_type_the_date_or_the_year(): void
+    {
+        $input = ['tipo' => '3', 'liquidacion' => ' 40 ', 'fecha' => '2026-03-10', 'vigencia' => '2026', 'modo' => 'banco', 'cuenta' => ''];
+
+        $draft = ReciboCaja::draft($input);
+        $this->assertSame(['40', '', ''], [$draft->settlement, $draft->mode, $draft->bankAccountNumber]);
+        $this->assertSame('banco', ReciboCaja::draft(['cuenta' => '123-45'] + $input)->mode);
+        $this->assertSame(2, ReciboCaja::draft(['modo' => 'caja', 'cash_box' => '2'] + $input)->cashBox);
+
+        $this->expectExceptionMessage('Elija el tipo de recaudo, la fecha y la vigencia.');
+        ReciboCaja::draft(['vigencia' => ''] + $input);
+    }
 }

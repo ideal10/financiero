@@ -1031,14 +1031,6 @@
 				"estado"=>1,
 				"opciones"=>[
 					[
-						"llave"=>"opciones.legacy.105",
-						"nombre"=>"Anular Recibo de Caja",
-						"comando"=>"TBC",
-						"orden"=>1,
-						"estado"=>1,
-						"ruta"=>"tesoreria/recaudos/anular-recibos-caja/buscar",
-					],
-					[
 						"llave"=>"opciones.legacy.118",
 						"nombre"=>"Cierre Diario",
 						"comando"=>"TBM",
@@ -1426,7 +1418,7 @@
 						"comando"=>"TPF",
 						"orden"=>6,
 						"estado"=>1,
-						"ruta"=>"teso-pagoterceros-vigant",
+						"ruta"=>"tesoreria/pagos/egreso-no-presupuestal/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.145",
@@ -1562,7 +1554,7 @@
 						"comando"=>"TTA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"tesoreria/traslados/consignaciones/buscar",
+						"ruta"=>"tesoreria/traslados/consignaciones/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.161",
@@ -1570,7 +1562,7 @@
 						"comando"=>"TTB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-traslados",
+						"ruta"=>"tesoreria/traslados/bancos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.162",
@@ -1578,7 +1570,7 @@
 						"comando"=>"TTB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"teso-traslados",
+						"ruta"=>"tesoreria/traslados/bancos/crear",
 					]
 				]
 			],
@@ -4240,7 +4232,7 @@
 						"comando"=>"PHD",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"ccp-visualizarclasificadorpresupuestal",
+						"ruta"=>"presupuesto/herramientas/clasificadores/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.383",

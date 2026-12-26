@@ -74,6 +74,8 @@ montar({
             arrComprobante: [],
             strErrorRevision: "",
             isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
             /** Por qué la fecha no sigue el orden de los demás documentos. */
             strErrorFecha: "",
             isRevisando: false,
@@ -214,7 +216,7 @@ montar({
             const { tipo, causacion } = this.objFiltroIngreso;
             return this.arrCatalogo.filter((ingreso) => (tipo === "" || (ingreso.type === "C") === (tipo === "C"))
                 && (causacion === "" || ingreso.accounted === (causacion === "1"))
-                && sinTildes([ingreso.code, ingreso.name, ...ingreso.sources.flatMap((fuente) => [this.codigoRubro(fuente.rubro, fuente.section || this.strSeccion, this.strMedioPago), fuente.rubro_name, fuente.code, fuente.name])].join(" ")).includes(texto));
+                && sinTildes([ingreso.code, ingreso.name, ...ingreso.sources.flatMap((fuente) => [...this.codigosPosibles(fuente), fuente.rubro_name, fuente.code, fuente.name])].join(" ")).includes(texto));
         },
         hayFiltrosIngreso() {
             return this.strBuscarModal !== "" || this.objFiltroIngreso.tipo !== "" || this.objFiltroIngreso.causacion !== "";
@@ -268,6 +270,8 @@ montar({
 
         iniciarCrear() {
             this.cargarCatalogos();
+            // Para decir desde el comienzo si la fecha de hoy sirve.
+            this.revisar();
         },
 
         async cargarCatalogos() {
@@ -312,6 +316,7 @@ montar({
         /** Trae el comprobante y los avisos de lo que hay en pantalla. */
         async revisar() {
             const revision = ++this.intRevision;
+            const fecha = this.strFecha;
             this.isRevisando = true;
             // Sin elegir la causación se revisa como si no la llevara; el medio de pago no cambia el comprobante.
             const objData = this.strFecha === ""
@@ -327,6 +332,7 @@ montar({
             if (objData.status) {
                 this.strLetras = objData.letras;
                 this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
                 this.strErrorFecha = objData.fecha_error;
             }
         },
@@ -448,6 +454,12 @@ montar({
         /** Pone la sección y el medio de pago en el código que armó RubroLiquidacion; lo que falta por elegir se dice. */
         codigoRubro(rubro, seccion, medio) {
             return rubro.replace("{seccion}", seccion || "Sección").replace("{medio}", medio || "CSF/SSF");
+        },
+
+        /** El rubro con cada sección y medio de pago, para encontrarlo completo aunque todavía no se hayan escogido. */
+        codigosPosibles(fuente) {
+            const secciones = fuente.section ? [fuente.section] : this.arrSecciones.map((seccion) => seccion.code);
+            return ["CSF", "SSF"].flatMap((medio) => (secciones.length ? secciones : [""]).map((seccion) => this.codigoRubro(fuente.rubro, seccion, medio)));
         },
 
         rubrosDe(ingreso) {

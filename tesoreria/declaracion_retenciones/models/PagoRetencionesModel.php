@@ -64,11 +64,12 @@
             tesopagotercerosvigant
             WHERE tesopagotercerosvigant.id_pago=tesopagotercerosvigant_det.id_pago
             AND tesopagotercerosvigant.estado='S'
-            AND tesopagotercerosvigant_det.tipo='$sigla'
-            AND tesopagotercerosvigant.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND tesopagotercerosvigant_det.movimiento='$data[id]'
+            AND tesopagotercerosvigant_det.tipo=?
+            AND tesopagotercerosvigant.fecha BETWEEN ? AND ?
+            AND tesopagotercerosvigant_det.movimiento=IF(tesopagotercerosvigant_det.tipo='R' AND tesopagotercerosvigant.fecha >= '2025-12-04', ?, ?)
             ORDER BY tesopagotercerosvigant.id_pago";
-            $request = $this->select_all($sql);
+            /* Desde esa fecha se guarda el código de la retención, no su id (Modules\Tesoreria\EgresoNoPresupuestal\RetencionGuardada). */
+            $request = $this->select_all($sql, [$sigla, $strFechaInicial, $strFechaFinal, $data['codigo'] ?? '', $data['id'] ?? '']);
             $total = count(is_countable($request) ? $request : (array) $request);
 
             for ($i=0; $i < $total ; $i++) {

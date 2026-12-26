@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Search\SearchInput;
 use App\Storage\Branding;
@@ -34,6 +35,7 @@ use Modules\Tesoreria\BienesServicios\LiquidacionSearch;
 use Modules\Tesoreria\BienesServicios\NuevoIngreso;
 use Modules\Tesoreria\BienesServicios\RetencionIngreso;
 use Modules\Tesoreria\BienesServicios\RubrosIngreso;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\OrdenCronologico;
 use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -385,6 +387,7 @@ class IngresoBienesServiciosController extends Controller
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::IngresoBienesServicios, $receipt->number, $receipt->date),
         );
         $pdf->render()->Output('ingreso_bienes_servicios_'.$receipt->number.'.pdf', 'I');
         die();

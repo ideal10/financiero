@@ -11,6 +11,7 @@ use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Audit\AuditSnapshot;
 use App\Query;
+use Modules\Tesoreria\RecaudoAdiciones\IngresosRecaudados;
 use mysqli;
 use Throwable;
 
@@ -144,12 +145,12 @@ final class SuperavitEditor
         $available = $this->catalog->available((int) $header['id_acuerdo'], (string) $header['vigencia'], $number);
         $own = [];
         foreach ($lines as $line) {
-            $key = AdicionIngreso::keyOf($line, 'rubro', 'vigencia_gasto');
+            $key = IngresosRecaudados::keyOf($line, 'rubro', 'vigencia_gasto');
             $own[$key] = ($own[$key] ?? 0.0) + (float) $line['valor'];
         }
         $ceilings = [];
         foreach ($lines as $line) {
-            $key = AdicionIngreso::keyOf($line, 'rubro', 'vigencia_gasto');
+            $key = IngresosRecaudados::keyOf($line, 'rubro', 'vigencia_gasto');
             $value = (float) $line['valor'];
             $ceilings[(int) $line['id']] = max($value, round(($available[$key] ?? 0.0) - ($own[$key] - $value), 2));
         }

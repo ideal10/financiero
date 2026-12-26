@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReciboCaja;
 
-use App\Pagination;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
+use Modules\Presupuesto\Modificaciones\LineaModificacion;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
+use Modules\Tesoreria\IngresosInternos\LiquidacionRepository as AsientosRecibo;
 use Modules\Tesoreria\Parametros\CajaRepository;
 
 /**
- * Reads cash receipts (`tesoreciboscaja`) as teso-buscarecibocaja.php and
- * teso-recibocajaver.php did, and edits a receipt's note as
- * notaspararevelacioneditar.php did.
+ * Lee los recibos de caja (`tesoreciboscaja`): la búsqueda y Ver, que saca el
+ * encabezado, las líneas y el presupuesto como teso-recibocajaver.php.
  */
 final class ReciboCajaRepository
 {
@@ -24,6 +25,11 @@ final class ReciboCajaRepository
             WHEN '2' THEN (SELECT i.tercero FROM tesoindustria AS i WHERE i.id_industria = r.id_recaudo LIMIT 1)
             WHEN '3' THEN (SELECT c.tercero FROM tesorecaudos AS c WHERE c.id_recaudo = r.id_recaudo LIMIT 1)
         END)";
+
+    private const int VOUCHER_TYPE = 5;
+
+    /** La cuenta contable en que entró el dinero. */
+    private const string ACCOUNT = "IF(r.recaudado = 'banco', r.cuentabanco, r.cuentacaja)";
 
     /** @var array<string, string> */
     private array $nameCache = [];
@@ -40,56 +46,133 @@ final class ReciboCajaRepository
     }
 
     /**
-     * The receipts the filters match, newest first. Nothing when the
-     * filters ask to use the filter.
+     * Una página de los encontrados, del más nuevo al más viejo, y cuántos son.
      *
-     * @return array{rows: list<array{number: string, concept: string, date: string, third_party: string, third_party_name: string, address: string, value: float, settlement: string, type: string, type_label: string, status: string}>, pagination: Pagination}
+     * @return array{rows: list<array{number: string, concept: string, date: string, third_party: string, third_party_name: string, address: string, value: float, settlement: string, type: string, type_label: string, account: string, status: string, status_label: string}>, total: int}
      */
-    public function search(ReciboCajaFilters $search, bool $withAddress = false): array
+    public function search(ReciboCajaSearch $search, bool $withAddress = false): array
     {
-        if (! $search->isFiltered()) {
-            return ['rows' => [], 'pagination' => new Pagination(0, 1, $search->perPage())];
-        }
-
-        ['sql' => $conditions, 'parameters' => $parameters] = $search->conditions();
-        // The filters hand their conditions over as SQL on `r`, each starting with AND.
-        $filtered = fn (): Builder => $this->db->table('tesoreciboscaja as r')
-            ->where('r.estado', '<>', '')
-            ->when($conditions !== '', fn (Builder $query): Builder => $query->whereRaw(substr($conditions, strlen(' AND ')), $parameters));
-
-        $total = $filtered()->count();
-        $pagination = new Pagination($total, $search->page(), $search->perPage());
-        $query = $filtered()
+        $query = $this->filtered($search)
             ->select('r.id_recibos', 'r.descripcion', 'r.fecha')
             ->selectRaw('CAST(r.valor AS CHAR) AS valor')
             ->addSelect('r.id_recaudo', 'r.tipo', 'r.estado')
+            ->selectRaw(self::ACCOUNT.' AS cuenta')
             ->selectRaw(self::THIRD_PARTY.' AS tercero')
             ->orderByDesc('r.id_recibos');
-        if ($search->perPage() !== null) {
-            $query->offset($pagination->offset())->limit($search->perPage());
+        if ($search->perPage !== null) {
+            $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
         }
-        $rows = $this->rows($query);
 
-        return [
-            'rows' => array_map(function (array $row) use ($withAddress): array {
-                $thirdParty = (string) ($row['tercero'] ?? '');
+        return ['rows' => array_map(function (array $row) use ($withAddress): array {
+            $thirdParty = (string) ($row['tercero'] ?? '');
 
-                return [
-                    'number' => self::number($row['id_recibos']),
-                    'concept' => (string) $row['descripcion'],
-                    'date' => (string) $row['fecha'],
-                    'third_party' => $thirdParty,
-                    'third_party_name' => $this->names->thirdParty($thirdParty),
-                    'address' => $withAddress ? $this->address($thirdParty) : '',
-                    'value' => (float) $row['valor'],
-                    'settlement' => self::number($row['id_recaudo']),
-                    'type' => (string) $row['tipo'],
-                    'type_label' => TipoRecibo::labelOf((string) $row['tipo']),
-                    'status' => (string) $row['estado'],
-                ];
-            }, $rows),
-            'pagination' => $pagination,
-        ];
+            return [
+                'number' => self::number($row['id_recibos']),
+                'concept' => (string) $row['descripcion'],
+                'date' => (string) $row['fecha'],
+                'third_party' => $thirdParty,
+                'third_party_name' => $this->cached('third_party', $thirdParty, $this->names->thirdParty(...)),
+                'address' => $withAddress ? $this->address($thirdParty) : '',
+                'value' => (float) $row['valor'],
+                'settlement' => self::number($row['id_recaudo']),
+                'type' => (string) $row['tipo'],
+                'type_label' => TipoRecibo::labelOf((string) $row['tipo']),
+                'account' => (string) $row['cuenta'],
+                'status' => ReciboCajaDetail::statusOf((string) $row['estado']),
+                'status_label' => ReciboCajaDetail::statusLabel((string) $row['estado']),
+            ];
+        }, $this->rows($query)), 'total' => $this->filtered($search)->count()];
+    }
+
+    /**
+     * Cuántos hay en cada estado y cuánto suman, con los demás filtros de la
+     * búsqueda.
+     *
+     * @return array<string, array{count: int, amount: float}> por estado
+     */
+    public function statusTotals(ReciboCajaSearch $search): array
+    {
+        $totals = array_fill_keys(array_keys(ReciboCajaDetail::STATUSES), ['count' => 0, 'amount' => 0.0]);
+        foreach ($this->rows($this->matching($search)->selectRaw('r.estado, COUNT(*) AS total, SUM(r.valor) AS amount')->groupBy('r.estado')) as $row) {
+            $status = ReciboCajaDetail::statusOf((string) $row['estado']);
+            $totals[$status]['count'] += (int) $row['total'];
+            $totals[$status]['amount'] += (float) $row['amount'];
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Las cuentas en que se ha recaudado, de caja y de banco, con su nombre en
+     * el plan de cuentas, para el filtro.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function accounts(): array
+    {
+        $accounts = $this->db->table('tesoreciboscaja as r')->selectRaw('DISTINCT '.self::ACCOUNT.' AS cuenta');
+
+        return array_map(
+            static fn (array $row): array => ['code' => (string) $row['cuenta'], 'name' => (string) $row['nombre']],
+            $this->rows($this->db->query()->fromSub($accounts, 'a')
+                ->select('a.cuenta')
+                ->selectRaw('(SELECT n.nombre FROM cuentasnicsp n WHERE n.cuenta = a.cuenta LIMIT 1) AS nombre')
+                ->where('a.cuenta', '!=', '')
+                ->orderBy('a.cuenta')),
+        );
+    }
+
+    private function filtered(ReciboCajaSearch $search): Builder
+    {
+        $query = $this->matching($search);
+
+        return match ($search->number === null ? $search->status : '') {
+            '' => $query,
+            ReciboCajaDetail::ACTIVE => $query->whereNotIn('r.estado', array_keys(ReciboCajaDetail::VOID_STATUSES)),
+            default => $query->where('r.estado', $search->status),
+        };
+    }
+
+    /**
+     * Los que cumplen los filtros, sin mirar el estado. Los documentos de
+     * reversión (movimiento 301) no salen.
+     */
+    private function matching(ReciboCajaSearch $search): Builder
+    {
+        $query = $this->db->table('tesoreciboscaja as r')->where('r.estado', '<>', '')->where('r.tipo_mov', '!=', '301');
+        if ($search->number !== null) {
+            return $query->where('r.id_recibos', $search->number);
+        }
+        if ($search->isDateRangeApplied()) {
+            $query->when($search->dateFrom !== '', fn (Builder $dates): Builder => $dates->where('r.fecha', '>=', $search->dateFrom))
+                ->when($search->dateTo !== '', fn (Builder $dates): Builder => $dates->where('r.fecha', '<=', $search->dateTo));
+        }
+        if ($search->text !== '') {
+            $like = '%'.addcslashes($search->text, '%_\\').'%';
+            $query->where(fn (Builder $match): Builder => $match
+                ->where('r.descripcion', 'like', $like)
+                ->orWhereRaw(self::taxpayerMatches('1', 'tesoliquidapredial', 'idpredial', 's.codigocatastral LIKE ? OR '), [$like, $like, $like])
+                ->orWhereRaw(self::taxpayerMatches('2', 'tesoindustria', 'id_industria'), [$like, $like])
+                ->orWhereRaw(self::taxpayerMatches('3', 'tesorecaudos', 'id_recaudo'), [$like, $like]));
+        }
+
+        return $query->when($search->settlement !== null, fn (Builder $by): Builder => $by->where('r.id_recaudo', $search->settlement))
+            ->when($search->type !== '', fn (Builder $by): Builder => $by->where('r.tipo', $search->type))
+            ->when($search->value !== null, fn (Builder $by): Builder => $by->whereRaw('ROUND(r.valor, 2) = ROUND(?, 2)', [$search->value]))
+            ->when($search->account !== '', fn (Builder $by): Builder => $by->whereRaw(self::ACCOUNT.' = ?', [$search->account]));
+    }
+
+    /**
+     * Si la liquidación del recibo, de este tipo, es de un contribuyente cuyo
+     * documento o nombre contiene el texto.
+     *
+     * @param  string  $also  otra condición sobre la liquidación (`s`), terminada en OR
+     */
+    private static function taxpayerMatches(string $type, string $table, string $key, string $also = ''): string
+    {
+        return "(r.tipo = '{$type}' AND EXISTS (SELECT 1 FROM {$table} s LEFT JOIN terceros t ON t.cedulanit = s.tercero
+            WHERE s.{$key} = r.id_recaudo AND ({$also}s.tercero LIKE ?
+                OR CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, '')) LIKE ?)))";
     }
 
     /**
@@ -135,7 +218,7 @@ final class ReciboCajaRepository
         $number = self::number($receipt['id_recibos']);
         $settlement = self::number($receipt['id_recaudo']);
         $header = match ((string) $receipt['tipo']) {
-            '1' => $this->propertyTaxHeader($number, $settlement),
+            '1' => $this->propertyTaxHeader($number, $receipt),
             '2' => $this->industryAndCommerceHeader($number, $receipt),
             '3' => $this->otherCollectionHeader($number, $receipt),
             default => self::emptyHeader(),
@@ -161,7 +244,7 @@ final class ReciboCajaRepository
             (string) $receipt['tipo'],
             $header['agreement'],
             $settlement,
-            $header['date'],
+            (string) $receipt['fecha'],
             (string) $receipt['vigencia'],
             (string) $receipt['recaudado'],
             $header['bank_account'],
@@ -174,58 +257,35 @@ final class ReciboCajaRepository
             $header['value'],
             $header['installment'],
             $header['installments'],
-            $header['status'],
-            $header['status_found'],
+            (string) $receipt['estado'],
             (string) $note,
             (string) $receipt['usuario'],
             $lines,
-            $this->budget($number, substr($header['date'], 0, 4)),
+            $this->budget($number, substr((string) $receipt['fecha'], 0, 4)),
             (string) $receipt['recaudado'] === ReciboCaja::CASH ? $this->cashBoxes->nameByAccount((string) $receipt['cuentacaja']) : '',
+            (new AsientosRecibo($this->db))->accountingEntries(self::VOUCHER_TYPE, (int) $number),
         );
-    }
-
-    /**
-     * Replaces the receipt's note, as the notes window of the Ver screen did:
-     * the note is deleted and inserted again with the receipt's value, and
-     * its date is written empty (0000-00-00).
-     *
-     * @param  string  $hour  H:M without leading zeros
-     */
-    public function saveNote(string $number, string $note, string $value, string $userName, string $hour): void
-    {
-        $this->db->table('teso_notasrevelaciones')->where('modulo', 'teso')->where('numero_documento', $number)->where('tipo_documento', '5')->delete();
-        $this->db->table('teso_notasrevelaciones')->insert([
-            'hora' => $hour,
-            'fecha' => '0000-00-00',
-            'usuario' => $userName,
-            'modulo' => 'teso',
-            'tipo_documento' => '5',
-            'numero_documento' => $number,
-            'valor_total_transaccion' => $value,
-            'nota' => $note,
-        ]);
     }
 
     /**
      * A property tax receipt: by its agreement when an agreement lists the
      * receipt among its receipts, otherwise by its settlement.
      *
+     * @param  array<string, mixed>  $receipt
      * @return array<string, mixed>
      */
-    private function propertyTaxHeader(string $number, string $settlement): array
+    private function propertyTaxHeader(string $number, array $receipt): array
     {
         $header = self::emptyHeader();
         $agreement = $this->first($this->db->table('tesoacuerdopredial')->select('idacuerdo')->whereRaw('FIND_IN_SET(?, recibo) != 0', [$number])->limit(1))['idacuerdo'] ?? null;
-        $statusSettlement = '';
         if ($agreement !== null) {
             $header['agreement'] = true;
-            $statusSettlement = (string) $agreement;
-            $years = array_column($this->rows($this->db->table('tesoacuerdopredial_det')->select('vigencia')->where('idacuerdo', $statusSettlement)), 'vigencia');
+            $years = array_column($this->rows($this->db->table('tesoacuerdopredial_det')->select('vigencia')->where('idacuerdo', (string) $agreement)), 'vigencia');
             $rows = $this->rows($this->db->table('tesoacuerdopredial')
                 ->select('codcatastral', 'cuotas')
                 ->selectRaw('CAST(valor_pago AS CHAR) AS valor_pago')
                 ->addSelect('cuota_pagada', 'tercero')
-                ->where('idacuerdo', $statusSettlement)
+                ->where('idacuerdo', (string) $agreement)
                 ->where('estado', '<>', 'N'));
             if ($rows !== []) {
                 $row = $rows[array_key_last($rows)];
@@ -253,7 +313,6 @@ final class ReciboCajaRepository
                 $row = $rows[array_key_last($rows)];
                 $thirdParty = (string) $row['tercero'];
                 $name = $this->names->thirdParty($thirdParty);
-                $statusSettlement = $settlement;
                 $header = [
                     ...$header,
                     'found' => true,
@@ -265,15 +324,7 @@ final class ReciboCajaRepository
             }
         }
 
-        $status = $this->first($this->db->table('tesoreciboscaja')->select('estado', 'fecha', 'cuentabanco')->where('tipo', '1')->where('id_recaudo', $statusSettlement)->where('id_recibos', $number));
-
-        return [
-            ...$header,
-            'status' => (string) ($status['estado'] ?? ''),
-            'status_found' => true,
-            'date' => (string) ($status['fecha'] ?? ''),
-            'bank_account' => (string) ($status['cuentabanco'] ?? ''),
-        ];
+        return [...$header, 'bank_account' => (string) $receipt['cuentabanco']];
     }
 
     /**
@@ -294,14 +345,11 @@ final class ReciboCajaRepository
         return [
             ...self::emptyHeader(),
             'found' => true,
-            'date' => (string) $receipt['fecha'],
             'concept' => 'Liquidacion Industria y Comercio avisos y tableros - '.$row['ageliquidado'],
             'value' => (string) $receipt['valor'],
             'third_party' => (string) $row['tercero'],
             'third_party_name' => $this->names->thirdParty((string) $row['tercero']),
             'bank_account' => (string) $receipt['cuentabanco'],
-            'status' => (string) $receipt['estado'],
-            'status_found' => true,
             'installments' => (string) $row['ncuotas'],
         ];
     }
@@ -324,15 +372,12 @@ final class ReciboCajaRepository
         return [
             ...self::emptyHeader(),
             'found' => true,
-            'date' => (string) $receipt['fecha'],
             'concept' => (string) $receipt['descripcion'],
             'value' => (string) $receipt['valor'],
             'third_party' => $thirdParty,
             'third_party_name' => $this->names->thirdParty($thirdParty),
             'bank_account' => (string) $receipt['cuentabanco'],
             'bank_account_number' => (string) $receipt['cuentacaja'],
-            'status' => (string) $receipt['estado'],
-            'status_found' => true,
         ];
     }
 
@@ -344,7 +389,6 @@ final class ReciboCajaRepository
         return [
             'found' => false,
             'agreement' => false,
-            'date' => '',
             'concept' => '',
             'value' => '',
             'third_party' => '',
@@ -353,8 +397,6 @@ final class ReciboCajaRepository
             'installments' => '',
             'bank_account' => '',
             'bank_account_number' => '',
-            'status' => '',
-            'status_found' => false,
         ];
     }
 
@@ -443,13 +485,18 @@ final class ReciboCajaRepository
 
     /**
      * The budget execution of the Afectación Presupuestal tab: the receipt's
-     * budget lines of the year of its date, with an account.
+     * budget lines of the year of its date, with an account. `rubro` es el
+     * código completo, con las partes que la entidad muestra en la ejecución
+     * de ingresos (CatalogoRubros).
      *
-     * @return list<array{account: string, name: string, source: string, source_name: string, section: string, section_name: string, value: float}>
+     * @return list<array{rubro: string, account: string, name: string, source: string, source_name: string, section: string, section_name: string, value: float}>
      */
     private function budget(string $number, string $year): array
     {
+        $rubros = new CatalogoRubros($this->db);
+
         return array_map(fn (array $row): array => [
+            'rubro' => $rubros->codigoCuenta(new LineaModificacion('', LineaModificacion::INGRESO, '', (string) $row['seccion_presupuestal'], (string) $row['vigencia_gasto'], (string) $row['medio_pago'], (string) $row['cuenta'], (string) $row['fuente'], '', '', '', 0.0)),
             'account' => (string) $row['cuenta'],
             'name' => $this->cached('account', (string) $row['cuenta'], fn (string $code): string => $this->lastName(
                 $this->db->table('cuentasingresosccpet')
@@ -471,7 +518,7 @@ final class ReciboCajaRepository
         ], $this->rows($this->db->table('pptorecibocajappto')
             ->select('cuenta')
             ->selectRaw('CAST(valor AS CHAR) AS valor')
-            ->addSelect('fuente', 'seccion_presupuestal')
+            ->addSelect('fuente', 'seccion_presupuestal', 'medio_pago', 'vigencia_gasto')
             ->where('vigencia', $year)
             ->where('cuenta', '!=', '')
             ->where('idrecibo', $number)));

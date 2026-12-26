@@ -49,7 +49,7 @@ final class IngresoCatalogTest extends TestCase
     {
         $catalog = new IngresoCatalog($this->collectionDatabase());
 
-        $this->assertSame([['holder_name' => 'BANCO AGRARIO', 'account_name' => 'AGRARIO CORRIENTE', 'account' => '111005', 'number' => '123-45', 'type' => 'Corriente']], $catalog->bankAccounts('123'));
+        $this->assertSame([['holder' => '800', 'holder_name' => 'BANCO AGRARIO', 'account_name' => 'AGRARIO CORRIENTE', 'account' => '111005', 'number' => '123-45', 'type' => 'Corriente']], $catalog->bankAccounts('123'));
         $this->assertSame('111006', $catalog->bankAccount('222'));
         // Por número, también las inactivas.
         $this->assertSame('111007', $catalog->bankAccount('333'));

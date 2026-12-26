@@ -7,6 +7,8 @@ namespace Modules\Tesoreria\ReciboCaja;
 use AMS\ApiException;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
@@ -39,7 +41,9 @@ use Throwable;
  * - the note is saved with an empty value and an hour without leading
  *   zeros.
  *
- * What changed: a receipt is only saved with an active settlement, and the
+ * What changed: a receipt is only saved with an active settlement, never with
+ * a date before the settlement's (ReciboCajaFecha) and, when it is before the
+ * last receipt's, only if the user accepted the notice (ReciboCajaAvisoFecha); the
  * number shown on the screen must still be free (the legacy screen silently
  * refused to save until it was reloaded); a failed insert stops the save
  * instead of being skipped. Everything is saved in one transaction, and the
@@ -102,49 +106,68 @@ final class ReciboCajaRecorder
         return $number;
     }
 
+    /**
+     * Lo que quedaría al guardar, con las mismas reglas y sin escribir nada:
+     * la liquidación, el presupuesto, el comprobante y, si no se puede guardar,
+     * por qué. Sin caja ni cuenta el comprobante queda vacío, porque solo se
+     * sabría la mitad.
+     *
+     * @param  ReciboCaja  $receipt  ver ReciboCaja::draft()
+     * @return array{settlement: LiquidacionReciboCaja, budget: list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string}>, voucher: list<ComprobanteLine>, error: string}
+     *
+     * @throws InvalidReciboCaja si no hay una liquidación activa con ese número
+     */
+    public function preview(ReciboCaja $receipt, ?CobroRecibo $fee = null): array
+    {
+        $fee ??= $this->catalog->receiptFee(date('Y'));
+        $settlement = $this->activeSettlement($receipt, $fee);
+        $ledger = new ReciboCajaQueries($this->connection, isDraft: true);
+        $error = '';
+        try {
+            $account = $receipt->mode === '' ? '' : $this->destination($receipt)['account'];
+            $this->refuseUnsavable($ledger, $settlement, $fee, $receipt->date);
+            $this->post($ledger, $this->context($receipt, $settlement, $account, '0'), $receipt, $settlement, $fee);
+            $lines = $ledger->voucherLines();
+            if ($lines === [] || ! ComprobanteChangeRules::isBalanced($lines)) {
+                $error = $lines === [] ? 'Estos ingresos no tienen cuentas contables para la fecha: revise su concepto en la programación contable.' : ComprobanteChangeRules::UNBALANCED;
+            }
+        } catch (InvalidReciboCaja $e) {
+            $error = $e->getMessage();
+        }
+
+        return [
+            'settlement' => $settlement,
+            'budget' => $ledger->budgetLines(),
+            'voucher' => $receipt->mode === '' ? [] : $ledger->voucherLines(),
+            'error' => $error,
+        ];
+    }
+
     private function save(ReciboCaja $receipt, string $userId, string $userNick, string $userName, ?CobroRecibo $fee, ?AuditContext $audit): int
     {
         $fee ??= $this->catalog->receiptFee(date('Y'));
-        $settlement = $this->catalog->settlement($receipt->type, $receipt->settlement, $receipt->fiscalYear, $fee);
-        if (! $settlement->found) {
-            throw new InvalidReciboCaja("No hay una liquidación activa número {$receipt->settlement}.");
-        }
+        $settlement = $this->activeSettlement($receipt, $fee);
+        ReciboCajaFecha::assertNotBefore($settlement->number, $settlement->date, $receipt->date);
+        $dateNotice = (new ReciboCajaAvisoFecha($this->connection))->answer($receipt->date, $receipt->acceptedNotice);
 
         $concept = $receipt->concept !== '' ? $receipt->concept : $settlement->concept;
-        if ($receipt->mode === ReciboCaja::BANK) {
-            $cashBoxName = '';
-            $cashAccount = '';
-            $bankAccount = $this->catalog->bankAccount($receipt->bankAccountNumber);
-            $debitAccount = $bankAccount;
-        } else {
-            $cashBox = $this->catalog->cashBox($receipt->cashBox);
-            $cashBoxName = $cashBox->name;
-            $cashAccount = $cashBox->account;
-            $bankAccount = '';
-            $debitAccount = $cashAccount;
-        }
+        ['account' => $debitAccount, 'cash_box' => $cashBoxName] = $this->destination($receipt);
+        $isBank = $receipt->mode === ReciboCaja::BANK;
+        $cashAccount = $isBank ? '' : $debitAccount;
+        $bankAccount = $isBank ? $debitAccount : '';
 
         $ledger = new ReciboCajaQueries($this->connection);
         $total = $settlement->total();
-        $header = fn (string $number): ContabilizacionContext => new ContabilizacionContext(
-            $number,
-            $receipt->date,
-            $receipt->fiscalYear,
-            $settlement->thirdParty,
-            $debitAccount,
-            $receipt->mode,
-            $this->catalog->defaultBudgetSection(),
-        );
+        $header = fn (string $number): ContabilizacionContext => $this->context($receipt, $settlement, $debitAccount, $number);
         $receiptRow = fn (int|string $voucherId, string $movement): array => [
             $voucherId, $receipt->date, $receipt->fiscalYear, $settlement->number, $receipt->mode, $cashAccount, $bankAccount,
             ReciboCajaQueries::text($total), $receipt->type->value, $concept, $userNick, $movement,
         ];
-        $lines = $settlement->lines;
         $guard = WriteGuard::forUser($this->closedPeriod, $userId);
 
+        $this->refuseUnsavable($ledger, $settlement, $fee, $receipt->date);
         switch ($receipt->type) {
             case TipoRecibo::PropertyTax:
-                $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidacion Predial');
                 try {
                     $number = (string) $this->insertReceipt($ledger, $receiptRow('0', ''));
                 } catch (RuntimeException $e) {
@@ -153,8 +176,7 @@ final class ReciboCajaRecorder
                 $ledger->update("UPDATE tesoliquidapredial SET estado = 'P' WHERE idpredial = ?", [$settlement->number]);
                 $this->markYearsPaid($ledger, $settlement->number);
                 $context = $header($number);
-                $posting = new ContabilizacionPredial($ledger, $this->catalog, $this->catalog->chargesEnvironmentalSurcharge());
-                $lines = [...$lines, ...$posting->post($context, $settlement->number, $fee, $settlement->lines)];
+                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee);
                 $this->markYearsPaid($ledger, $settlement->number);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 $ledger->update('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$voucherId, $number]);
@@ -174,17 +196,15 @@ final class ReciboCajaRecorder
                         : 'UPDATE tesoindustria SET pagos = ? WHERE id_industria = ?',
                     [$settlement->installment, $settlement->number],
                 );
-                (new ContabilizacionIndustriaComercio($ledger))->post($context, $settlement->number, $lines, $settlement->value, $receipt->bankAccountNumber);
+                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 $ledger->update("UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '2'", [$voucherId, $settlement->number]);
                 break;
 
             case TipoRecibo::Other:
-                $this->refuseUnparametrized($lines, $fee, $receipt->date);
-                $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidación');
                 $number = $this->nextNumber($ledger);
                 $context = $header($number);
-                (new ContabilizacionOtrosRecaudos($ledger))->post($context, $lines, $fee);
+                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 try {
                     $this->insertReceipt($ledger, $receiptRow($voucherId, '101'), $number);
@@ -207,7 +227,7 @@ final class ReciboCajaRecorder
         }
 
         if ($audit !== null) {
-            (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName));
+            (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName, $dateNotice));
         }
 
         if ($receipt->type === TipoRecibo::PropertyTax) {
@@ -219,6 +239,91 @@ final class ReciboCajaRecorder
         }
 
         return (int) $number;
+    }
+
+    /**
+     * @throws InvalidReciboCaja
+     */
+    private function activeSettlement(ReciboCaja $receipt, CobroRecibo $fee): LiquidacionReciboCaja
+    {
+        $settlement = $this->catalog->settlement($receipt->type, $receipt->settlement, $receipt->fiscalYear, $fee);
+        if (! $settlement->found) {
+            throw new InvalidReciboCaja("No hay una liquidación activa número {$receipt->settlement}.");
+        }
+
+        return $settlement;
+    }
+
+    /**
+     * La cuenta contable en que entra el dinero, y el nombre de la caja si fue
+     * en efectivo.
+     *
+     * @return array{account: string, cash_box: string}
+     *
+     * @throws InvalidReciboCaja si la caja no existe o está inactiva
+     */
+    private function destination(ReciboCaja $receipt): array
+    {
+        if ($receipt->mode === ReciboCaja::BANK) {
+            return ['account' => $this->catalog->bankAccount($receipt->bankAccountNumber), 'cash_box' => ''];
+        }
+        $cashBox = $this->catalog->cashBox($receipt->cashBox);
+
+        return ['account' => $cashBox->account, 'cash_box' => $cashBox->name];
+    }
+
+    private function context(ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $debitAccount, string $number): ContabilizacionContext
+    {
+        return new ContabilizacionContext(
+            $number,
+            $receipt->date,
+            $receipt->fiscalYear,
+            $settlement->thirdParty,
+            $debitAccount,
+            $receipt->mode,
+            $this->catalog->defaultBudgetSection(),
+        );
+    }
+
+    /**
+     * Pasa al libro las líneas del comprobante y del presupuesto del tipo de
+     * recaudo.
+     *
+     * @return list<ReciboCajaLine> el detalle con que se guarda el recibo
+     */
+    private function post(ReciboCajaQueries $ledger, ContabilizacionContext $context, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, CobroRecibo $fee): array
+    {
+        $lines = $settlement->lines;
+        switch ($receipt->type) {
+            case TipoRecibo::PropertyTax:
+                $posting = new ContabilizacionPredial($ledger, $this->catalog, $this->catalog->chargesEnvironmentalSurcharge());
+
+                return [...$lines, ...$posting->post($context, $settlement->number, $fee, $lines)];
+            case TipoRecibo::IndustryAndCommerce:
+                (new ContabilizacionIndustriaComercio($ledger))->post($context, $settlement->number, $lines, $settlement->value, $receipt->bankAccountNumber);
+
+                return $lines;
+            case TipoRecibo::Other:
+                (new ContabilizacionOtrosRecaudos($ledger))->post($context, $lines, $fee);
+
+                return $lines;
+        }
+    }
+
+    /**
+     * Lo que impide guardar el recibo de una liquidación activa. Industria y
+     * comercio no revisa nada: se recauda por cuotas, con un recibo cada una.
+     *
+     * @throws InvalidReciboCaja
+     */
+    private function refuseUnsavable(ReciboCajaQueries $ledger, LiquidacionReciboCaja $settlement, CobroRecibo $fee, string $date): void
+    {
+        if ($settlement->type === TipoRecibo::PropertyTax) {
+            $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidacion Predial');
+        } elseif ($settlement->type === TipoRecibo::Other) {
+            $this->refuseUnparametrized($settlement->lines, $fee, $date);
+            $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidación');
+        }
     }
 
     /**

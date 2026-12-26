@@ -110,7 +110,7 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 
 ### Tesorería
 
-[recibo-caja.md](tesoreria/recibo-caja.md), [anular-recibo-caja.md](tesoreria/anular-recibo-caja.md),
+[recibo-caja.md](tesoreria/recibo-caja.md),
 [recaudo-por-clasificar.md](tesoreria/recaudo-por-clasificar.md),
 [identificar-recaudo.md](tesoreria/identificar-recaudo.md),
 [reporte-recaudos-por-clasificar.md](tesoreria/reporte-recaudos-por-clasificar.md),
@@ -131,6 +131,9 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [liquidacion-transferencia.md](tesoreria/liquidacion-transferencia.md),
 [liquidacion-otros-tributos.md](tesoreria/liquidacion-otros-tributos.md),
 [devolucion-comision.md](tesoreria/devolucion-comision.md),
+[consignaciones.md](tesoreria/consignaciones.md),
+[egreso-no-presupuestal.md](tesoreria/egreso-no-presupuestal.md),
+[traslados-bancos.md](tesoreria/traslados-bancos.md),
 [superavit.md](tesoreria/superavit.md),
 [retenciones-pago.md](tesoreria/retenciones-pago.md),
 [egresos.md](tesoreria/egresos.md),
@@ -149,6 +152,9 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [rp-buscar.md](presupuesto/rp-buscar.md), [solicitud-cdp.md](presupuesto/solicitud-cdp.md),
 [registro-contrato.md](presupuesto/registro-contrato.md), [acto-administrativo.md](presupuesto/acto-administrativo.md),
 [modificacion-presupuestal.md](presupuesto/modificacion-presupuestal.md), [creacion-rubros.md](presupuesto/creacion-rubros.md),
+[menu-clasificadores.md](presupuesto/menu-clasificadores.md), [clasificador-cpc.md](presupuesto/clasificador-cpc.md),
+[clasificadores-ingresos.md](presupuesto/clasificadores-ingresos.md),
+[clasificadores-gastos.md](presupuesto/clasificadores-gastos.md),
 [seleccion-cuentas.md](presupuesto/seleccion-cuentas.md), [presupuesto-inicial.md](presupuesto/presupuesto-inicial.md),
 [presupuesto-inicial-captura.md](presupuesto/presupuesto-inicial-captura.md),
 [presupuesto-inicial-inversion.md](presupuesto/presupuesto-inicial-inversion.md),

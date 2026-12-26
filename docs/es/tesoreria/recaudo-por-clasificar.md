@@ -27,7 +27,8 @@ Tiene tres pantallas:
 - **Crear** (`/tesoreria/recaudos/por-clasificar/crear`), en dos pasos con el
   resumen al lado:
   1. *De dónde llegó el dinero*: el contribuyente, la cuenta bancaria, la fecha
-     y el concepto (hasta 200 caracteres). El contribuyente y el concepto no son
+     (**Ayer** y **Hoy** a un clic, la fecha en palabras y si el periodo está abierto) y el
+     concepto (hasta 200 caracteres). El contribuyente y el concepto no son
      obligatorios; el resumen avisa si van vacíos.
   2. *Ingresos que quedan por clasificar*: el centro de costo y cada valor, con
      **Agregar ingreso**. El ingreso no se escoge: es el del dominio
@@ -343,6 +344,8 @@ De la primera migración; lo que el rediseño volvió a cambiar está arriba:
   recaudo en estado `S` (el botón ya se ofrecía solo para ellos). El
   ingreso se toma del servidor (`INGRESOS_IDENTIFICAR`), no del formulario.
 - **Estado real:** Buscar y el Excel muestran el estado guardado en lugar del semáforo del legacy.
+- **Firmas del PDF:** las de "Firmas pdf" (Administración > Recursos), documento "Recaudo por
+  clasificar", vigentes en su fecha; si no hay, "Recibido y sello" en blanco.
 - **PDF:** uno solo, desde Ver, con **todas** las líneas (el legacy imprimía
   una), el valor en letras, el diseño común (`App\Pdf\DocumentPdf`) y marca
   de agua cuando no está activo.

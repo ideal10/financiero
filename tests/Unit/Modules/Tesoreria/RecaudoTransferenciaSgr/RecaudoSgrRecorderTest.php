@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\RecaudoTransferenciaSgr;
 
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\InvalidRecaudoSgr;
+use Modules\Tesoreria\RecaudoTransferenciaSgr\NuevoRecaudoSgr;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrRecorder;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -109,7 +111,8 @@ final class RecaudoSgrRecorderTest extends TestCase
         $con = $this->sgrDatabase();
         $con->query("INSERT INTO tesorecaudotransferenciasgr VALUES (1, '2026-03-11', 2026, '800', '45050', 'A', '', '892', '01', 5, 'S', '101', 'D'), (2, '2026-04-01', 2026, '800', '45050', 'B', '', '892', '01', 5, 'N', '101', 'D')");
 
-        $this->assertRefused($con, $this->newCollection(), RecaudoSgrRecorder::BEFORE_LATEST);
+        $this->assertRefused($con, $this->newCollection(), 'La fecha no puede ser anterior a la del recaudo 1 (11/03/2026).');
+        $this->assertSame('', $this->recorder($con)->dateRefusal('2026-03-11'));
         $this->assertSame(2, $this->recorder($con)->create($this->newCollection(['fecha' => '2026-03-11']), '2026', $this->guard($con), $this->audit()) - 1);
     }
 
@@ -128,16 +131,56 @@ final class RecaudoSgrRecorderTest extends TestCase
         $con = $this->sgrDatabase();
 
         foreach ([
-            [['cuenta_bancaria' => '999'], sprintf(RecaudoSgrRecorder::BANK_NOT_FOUND, '999')],
+            [['cuenta' => '111007'], sprintf(RecaudoSgrRecorder::BANK_NOT_FOUND, '111007')],
+            [['tercero' => '1'], sprintf(RecaudoSgrRecorder::THIRD_PARTY_NOT_FOUND, '1')],
             [['ingresos' => json_encode([['fuente' => '3', 'valor' => '1000']])], sprintf(RecaudoSgrRecorder::SOURCE_NOT_FOUND, '3')],
             [['retenciones' => json_encode([['retencion' => '20', 'valor' => '300']])], sprintf(RecaudoSgrRecorder::WITHHOLDING_NOT_FOUND, '20')],
-            [['retenciones' => json_encode([['retencion' => '21', 'valor' => '300']])], sprintf(RecaudoSgrRecorder::WITHHOLDING_NOT_FOUND, '21')],
+            [['retenciones' => json_encode([['retencion' => '22', 'valor' => '300']])], sprintf(RecaudoSgrRecorder::WITHHOLDING_NOT_FOUND, '22')],
             [['destino' => 'M', 'retenciones' => json_encode([['retencion' => '20', 'valor' => '1000']])], 'La retención 03 - ADULTO MAYOR no se puede contabilizar: el concepto de causación 03 no tiene cuenta contable vigente al 10/03/2026 en el centro de costo 01. Corríjalo en Contabilidad (conceptos contables) o en Tesorería › Recursos › Retenciones Pagos.'],
         ] as [$input, $message]) {
             $this->assertRefused($con, $this->newCollection($input), $message);
         }
 
         $this->assertSame([['0', '0', '0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesorecaudotransferenciasgr), (SELECT COUNT(*) FROM tesorecaudotransferenciasgr_det), (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM auditoria)'));
+    }
+
+    public function test_each_withholding_offered_says_why_it_cannot_be_recorded(): void
+    {
+        $con = $this->sgrDatabase();
+        $con->query("UPDATE tesoretenciones_det SET conceptosgr = '-1' WHERE codigo = '07'");
+
+        $issues = fn (string $date): array => array_column($this->recorder($con)->withholdings('M', '01', $date), 'issue', 'id');
+
+        $march = $issues('2026-03-10');
+        $this->assertStringContainsString('concepto de causación 99 no tiene cuenta contable', $march[13]);
+        $this->assertStringContainsString('concepto de causación 03 no tiene cuenta contable vigente al 10/03/2026', $march[20]);
+        // La cuenta del concepto 03 empieza el 1 de junio.
+        $this->assertSame('', $issues('2026-06-01')[20]);
+        $this->assertNotSame('', $issues('2026-06-01')[21]);
+    }
+
+    public function test_the_preview_is_the_voucher_that_is_saved_and_writes_nothing(): void
+    {
+        $con = $this->sgrDatabase();
+        $recorder = $this->recorder($con);
+        $collection = $this->newCollection();
+
+        $preview = array_map(static fn (ComprobanteLine $line): array => [$line->account, (string) (float) $line->debit, (string) (float) $line->credit], $recorder->voucherLines($collection));
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+
+        $recorder->create($collection, '2026', $this->guard($con), $this->audit());
+        $this->assertSame($preview, $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
+    }
+
+    public function test_the_preview_is_empty_while_something_is_missing(): void
+    {
+        $con = $this->sgrDatabase();
+        $complete = ['fecha' => '2026-03-10', 'destino' => 'D', 'cuenta' => '111005', 'centro_costo' => '01', 'ingresos' => '[{"fuente":"1","valor":1000}]', 'retenciones' => '[{"retencion":"13","valor":300}]'];
+
+        $this->assertCount(4, $this->recorder($con)->voucherLines(NuevoRecaudoSgr::draft($complete)));
+        foreach (array_keys($complete) as $missing) {
+            $this->assertSame([], $this->recorder($con)->voucherLines(NuevoRecaudoSgr::draft([$missing => ''] + $complete)), $missing);
+        }
     }
 
     public function test_annulling_annuls_the_voucher_the_rows_and_the_discounts(): void
@@ -188,7 +231,7 @@ final class RecaudoSgrRecorderTest extends TestCase
         $this->assertFalse($recorder->canAnnul('S', '2025-12-31', 'jdoe'));
     }
 
-    private function assertRefused(mysqli $con, \Modules\Tesoreria\RecaudoTransferenciaSgr\NuevoRecaudoSgr $collection, string $message): void
+    private function assertRefused(mysqli $con, NuevoRecaudoSgr $collection, string $message): void
     {
         try {
             $this->recorder($con)->create($collection, '2026', $this->guard($con), $this->audit());

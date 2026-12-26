@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\InvalidRecaudoSgr;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\NuevoRecaudoSgr;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrCatalog;
@@ -21,22 +25,23 @@ use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrPdf;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrRecorder;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrRepository;
 use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrSearch;
+use Modules\Tesoreria\RecaudoTransferenciaSgr\RecaudoSgrSpreadsheet;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Tesorería > Recaudo > Recaudo Transferencia SGR: crear, buscar and ver
- * (with Anular and the PDF). Replaces teso-recaudotransferenciasgr.php,
- * teso-buscarecaudotransferenciasgr.php and teso-editarecaudotransferenciasgr.php,
- * which were deleted. The logic lives in Modules\Tesoreria\RecaudoTransferenciaSgr;
- * this controller only reads the request and answers.
+ * Tesorería > Recaudo > Recaudo transferencia SGR: crear, buscar y ver (con
+ * Anular, el PDF y el Excel). La lógica está en
+ * Modules\Tesoreria\RecaudoTransferenciaSgr; aquí solo se lee la petición y se
+ * responde.
  */
 class RecaudoTransferenciaSgrController extends Controller
 {
-    /** The menu option the screen hangs from, which carries its permissions. */
+    /** La opción del menú, que da los permisos. */
     private const string OPTION = 'tesoreria/recaudos/transferencia-sgr/crear';
 
     /**
-     * The option's former path, which databases whose menu has not been
-     * synced yet still carry the permissions under.
+     * La ruta anterior de la opción: una base sin el menú sincronizado todavía
+     * guarda los permisos con ella.
      */
     private const string LEGACY_OPTION = 'teso-recaudotransferenciasgr';
 
@@ -46,7 +51,7 @@ class RecaudoTransferenciaSgrController extends Controller
 
     private const string VIEW_URL = '/tesoreria/recaudos/transferencia-sgr/ver/';
 
-    private const string TITLE = 'Recaudo Transferencia SGR';
+    private const string TITLE = 'Recaudo transferencia SGR';
 
     private const string SCRIPT = 'Tesoreria/Recaudos/recaudo_transferencia_sgr.js';
 
@@ -71,7 +76,6 @@ class RecaudoTransferenciaSgrController extends Controller
             'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
             'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
         ];
         $this->render('crear', 'Crear', 1, $data);
@@ -83,38 +87,41 @@ class RecaudoTransferenciaSgrController extends Controller
 
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
+        $data['cuentas'] = $this->repository()->accounts();
         $this->render('buscar', 'Buscar', 3, $data);
     }
 
     /**
-     * @param  string  $consecutivo  the collection's number
+     * De solo consulta. Anular sale si está activo y su fecha en un periodo que
+     * el usuario tenga abierto.
+     *
+     * @param  string  $consecutivo  el número del recaudo
      */
     public function ver(string $consecutivo): void
     {
         $this->requirePermission('r');
 
         $number = (int) $consecutivo;
-        $collection = $this->repository()->find($number, $this->userFiscalYear());
-        $canAnnul = $collection !== null && checkPermiso('w', $this->option())
-            && $this->recorder()->canAnnul($collection->status, $collection->date, (string) ($_SESSION['cedulausu'] ?? ''));
+        $collection = $this->repository()->find($number);
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
-            'anular' => ['mostrar' => $canAnnul, 'funcion' => 'anular()'],
+            'anular' => ['mostrar' => $collection !== null && checkPermiso('d', $this->option()) && $this->recorder()->canAnnul($collection->status, $collection->date, $this->userDocument()), 'funcion' => 'anular(objDocumento)'],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'pdf' => ['mostrar' => $collection !== null, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?documento={$number}"],
         ];
         $data['consecutivo'] = $number;
+        $data['periodo_abierto'] = $collection !== null && $this->isOpen($collection->date);
         $this->render('ver', 'Ver', 2, $data);
     }
 
     /**
-     * Today, the next number, the user's fiscal year and the cost centers.
+     * POST: los centros de costo, las cuentas bancarias, las fuentes de recurso
+     * y la vigencia del usuario.
      */
     public function getDatosIniciales(): void
     {
@@ -123,80 +130,78 @@ class RecaudoTransferenciaSgrController extends Controller
         $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'fecha' => $this->today(),
-            'consecutivo' => $catalog->nextNumber(),
-            'vigencia' => $this->userFiscalYear(),
             'centros' => $catalog->costCenters(),
+            'cuentas' => $catalog->bankAccounts(),
+            'fuentes' => $catalog->sources(),
+            'vigencia' => $this->userFiscalYear(),
         ]);
     }
 
     /**
-     * POST destino: the withholdings the second tab offers.
+     * POST destino, centro_costo y fecha: las retenciones que se ofrecen, cada
+     * una con el motivo por el que no se podría contabilizar.
      */
     public function getRetenciones(): void
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'retenciones' => $this->catalog()->withholdings($this->text('destino'))]);
+        $this->respond(['status' => true, 'retenciones' => $this->recorder()->withholdings($this->text('destino'), $this->text('centro_costo'), $this->text('fecha'))]);
     }
 
     /**
-     * POST buscar: the bank accounts of the picker.
-     */
-    public function getCuentasBancarias(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'data' => $this->catalog()->bankAccounts($this->text('buscar'))]);
-    }
-
-    /**
-     * POST buscar: the payment sources of the "Fuente de recurso" picker.
-     */
-    public function getFuentes(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'data' => $this->catalog()->sources($this->text('buscar'))]);
-    }
-
-    /**
-     * POST buscar: the third parties of the picker.
+     * POST keyword y person (1 jurídica, 2 natural, vacío todas): los terceros
+     * activos con esas palabras en el documento o el nombre.
      */
     public function getTerceros(): void
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search($this->text('buscar'))]);
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->text('keyword'), $this->text('person'))]);
     }
 
     /**
-     * POST documento: the name of the contributor typed on the screen.
+     * POST lo que se lleva escrito (ver NuevoRecaudoSgr::draft()): el total en
+     * letras, por qué la fecha no sirve y el comprobante que quedaría, o por qué
+     * no se puede armar. No guarda nada.
      */
-    public function getTercero(): void
+    public function previsualizar(): void
     {
         $this->requirePermission('w', json: true);
 
-        $name = $this->catalog()->thirdPartyName($this->text('documento'));
-        if ($name === '') {
-            $this->respond(['status' => false, 'msg' => 'Tercero Incorrecto o no Existe']);
+        $voucherLines = [];
+        $error = '';
+        try {
+            $draft = NuevoRecaudoSgr::draft($_POST);
+        } catch (InvalidRecaudoSgr $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
+        try {
+            $voucherLines = $this->recorder()->voucherLines($draft);
+        } catch (InvalidRecaudoSgr $e) {
+            $error = $e->getMessage();
+        }
+        $names = new LegacyNames(Database::mysqli());
 
-        $this->respond(['status' => true, 'nombre' => $name]);
+        $this->respond([
+            'status' => true,
+            'letras' => $this->inWords($draft->total()),
+            'periodo_abierto' => $draft->date === '' || $this->isOpen($draft->date),
+            'error_fecha' => $draft->date === '' ? '' : $this->recorder()->dateRefusal($draft->date),
+            'comprobante' => array_map(static fn (ComprobanteLine $line): array => [
+                'account' => $line->account,
+                'name' => $names->account($line->account),
+                'cost_center' => $line->costCenter,
+                'detail' => $line->detail,
+                'debit' => (float) $line->debit,
+                'credit' => (float) $line->credit,
+            ], $voucherLines),
+            'error' => $error,
+        ]);
     }
 
     /**
-     * POST total: the value in words, as the "Son" of the screen.
-     */
-    public function getLetras(): void
-    {
-        $this->requirePermission('w', json: true);
-
-        $this->respond(['status' => true, 'letras' => $this->inWords((float) $this->text('total'))]);
-    }
-
-    /**
-     * POST the collection (see NuevoRecaudoSgr::fromInput()).
+     * POST fecha, concepto, destino, cuenta, centro_costo, tercero, ingresos y
+     * retenciones (ver NuevoRecaudoSgr::fromInput()).
      */
     public function guardar(): void
     {
@@ -208,32 +213,57 @@ class RecaudoTransferenciaSgrController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Guardado el recaudo transferencia SGR {$number}.", 'consecutivo' => $number]);
+        $this->respond(['status' => true, 'msg' => "El recaudo {$number} se guardó con éxito.", 'consecutivo' => $number]);
     }
 
     /**
-     * POST the filters (see RecaudoSgrSearch::fromInput()): one page of collections.
+     * POST los filtros (ver RecaudoSgrSearch::fromInput()): una página.
      */
     public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
 
         $search = RecaudoSgrSearch::fromInput($_POST);
-        $result = $this->repository()->search($search);
+        $repository = $this->repository();
+        $found = $repository->search($search);
         $this->respond([
             'status' => true,
-            'data' => $result['rows'],
-            'total' => $result['total'],
-            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
+            'data' => $found['rows'],
+            'total' => $found['total'],
+            'estados' => $repository->statusTotals($search),
+            'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($found['total'] / $search->perPage)),
         ]);
     }
 
     /**
-     * POST recaudo: annuls an active collection.
+     * POST los filtros de la última búsqueda: todos los encontrados, en Excel.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $search = RecaudoSgrSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $spreadsheet = (new RecaudoSgrSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $search,
+            $this->repository()->search($search)['rows'],
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.RecaudoSgrSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * POST recaudo: lo anula con sus retenciones y su comprobante.
      */
     public function anular(): void
     {
-        $this->requirePermission('w', json: true);
+        $this->requirePermission('d', json: true);
         $input = $this->validate($_POST, ['recaudo' => 'required|integer|min:1']);
 
         try {
@@ -242,11 +272,11 @@ class RecaudoTransferenciaSgrController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "Anulado el recaudo transferencia SGR {$input['recaudo']}."]);
+        $this->respond(['status' => true, 'msg' => 'El recaudo se anuló con éxito.']);
     }
 
     /**
-     * POST recaudo: the collection as Ver shows it, its value in words and its neighbors.
+     * POST recaudo: el recaudo, su valor en letras y sus vecinos, para Ver.
      */
     public function getDatos(): void
     {
@@ -255,14 +285,14 @@ class RecaudoTransferenciaSgrController extends Controller
 
         $number = (int) $input['recaudo'];
         $repository = $this->repository();
-        $collection = $repository->find($number, $this->userFiscalYear());
+        $collection = $repository->find($number);
         if ($collection === null) {
-            $this->respond(['status' => false, 'msg' => "El recaudo transferencia SGR {$number} no existe.", 'vecinos' => $repository->neighbors($number)]);
+            $this->respond(['status' => false, 'msg' => "El recaudo {$number} no existe."]);
         }
 
         $this->respond([
             'status' => true,
-            'recaudo' => $collection->toArray(),
+            'documento' => $collection->toArray(),
             'letras' => $this->inWords($collection->total()),
             'vecinos' => $repository->neighbors($number),
         ]);
@@ -275,7 +305,7 @@ class RecaudoTransferenciaSgrController extends Controller
     {
         $this->requirePermission('r');
 
-        $collection = $this->repository()->find((int) ($_POST['recaudo'] ?? 0), $this->userFiscalYear());
+        $collection = $this->repository()->find((int) $this->text('recaudo'));
         if ($collection === null) {
             http_response_code(404);
             die();
@@ -290,6 +320,7 @@ class RecaudoTransferenciaSgrController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             [$collection->status === 'R' ? 'imagenes/reversado02.png' : 'assets/img/anulado.png'],
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::RecaudoTransferenciaSgr, $collection->number, $collection->date),
         ))->render()->Output('recaudo_transferencia_sgr_'.$collection->number.'.pdf', 'I');
         die();
     }
@@ -303,21 +334,23 @@ class RecaudoTransferenciaSgrController extends Controller
         $data['nombre_tipo_pagina'] = $pageName;
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
+        $data['cargando'] = true;
         $data['js'] = self::SCRIPT;
+        // El enlace para modificar los conceptos de una retención.
+        $data['parametriza'] = (bool) ($_SESSION['opciones_permisos']['tesoreria/recursos/retenciones-pagos/buscar']['u'] ?? false);
         $this->view->getView($this, 'Tesoreria/Recaudos/RecaudoTransferenciaSgr/'.$view, $data, true);
     }
 
     /**
-     * The legacy convertir() (conversor.php) followed by "Pesos", as the
-     * screen's "Son" showed it.
+     * convertir() (conversor.php) seguido de "PESOS M/CTE".
      */
     private function inWords(float $total): string
     {
-        return trim(convertir($total)).' Pesos';
+        return trim(convertir($total)).' PESOS M/CTE';
     }
 
     /**
-     * Who acts, from where and when, under this screen's menu option.
+     * Quién actúa, desde dónde y cuándo, para la auditoría.
      */
     private function audit(): AuditContext
     {
@@ -334,17 +367,22 @@ class RecaudoTransferenciaSgrController extends Controller
 
     private function guard(): WriteGuard
     {
-        return WriteGuard::forUser(new PeriodoCerrado(Database::mysqli()), (string) ($_SESSION['cedulausu'] ?? ''));
+        return WriteGuard::forUser(new PeriodoCerrado(Database::mysqli()), $this->userDocument());
     }
 
     private function userFiscalYear(): string
     {
-        return (new VigenciaUsuario(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
+        return (new VigenciaUsuario(Database::mysqli()))->of($this->userDocument());
     }
 
-    private function today(): string
+    private function userDocument(): string
     {
-        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
+        return (string) ($_SESSION['cedulausu'] ?? '');
+    }
+
+    private function isOpen(string $date): bool
+    {
+        return (new PeriodoCerrado(Database::mysqli()))->isOpenFor($this->userDocument(), $date);
     }
 
     private function text(string $key): string
@@ -368,7 +406,7 @@ class RecaudoTransferenciaSgrController extends Controller
     }
 
     /**
-     * The path the session's permissions for this screen are kept under.
+     * La ruta con que la sesión guarda los permisos de esta pantalla.
      */
     private function option(): string
     {

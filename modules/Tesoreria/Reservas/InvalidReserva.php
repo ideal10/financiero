@@ -7,8 +7,8 @@ namespace Modules\Tesoreria\Reservas;
 use RuntimeException;
 
 /**
- * A reserve collection (recaudo de reservas) that cannot be saved, edited or
- * annulled; the message is shown to the user as it is.
+ * Una reserva que no se puede guardar ni anular; el mensaje se le muestra al
+ * usuario como está.
  */
 final class InvalidReserva extends RuntimeException
 {

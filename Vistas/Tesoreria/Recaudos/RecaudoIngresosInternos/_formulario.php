@@ -26,26 +26,23 @@ $esCrear = $data['tipo_pagina'] === 1;
 
                     <p class="panel-formulario__paso"><span>2</span>Dónde, cuándo y por qué entró el dinero</p>
                     <div class="panel-formulario__rejilla">
-                        <div v-if="strForma === 'caja'" class="selector-catalogo selector-catalogo--doble selector-catalogo--elegido selector-catalogo--bloqueado">
-                            <span class="selector-catalogo__etiqueta">Caja</span>
-                            <span class="selector-catalogo__valor">{{ textoCuenta(objCuenta) }}</span>
-                        </div>
-                        <div v-else class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': objCuenta, 'selector-catalogo--bloqueado': !isLiquidacionLista }" role="button" tabindex="0" @click="abrirCuentas()" @keyup.enter="abrirCuentas()">
-                            <span class="selector-catalogo__etiqueta">{{ nombreCuenta }}<span class="text-danger">*</span></span>
-                            <span v-if="objCuenta" class="selector-catalogo__valor" :title="textoCuenta(objCuenta)"><strong>{{ objCuenta.number || objCuenta.account }}</strong>{{ objCuenta.name }} · {{ objCuenta.account }}</span>
-                            <span v-else class="selector-catalogo__vacio">{{ isLiquidacionLista ? 'Clic para buscar' : 'Elija primero la liquidación' }}</span>
-                        </div>
-                        <label class="selector-catalogo" :class="{ 'selector-catalogo--elegido': strFecha }" for="fecha" @click="$refs.fecha.showPicker?.()">
-                            <span class="selector-catalogo__etiqueta">Fecha<span class="text-danger">*</span></span>
-                            <input type="date" id="fecha" ref="fecha" class="selector-catalogo__campo" v-model="strFecha">
-                        </label>
                         <div v-if="hayCaja" class="form-control">
                             <span class="form-label">Forma de recaudo<span class="text-danger">*</span></span>
                             <div class="segmentado" role="radiogroup" aria-label="Forma de recaudo">
                                 <button v-for="(nombre, codigo) in { banco: 'Banco', caja: 'Caja' }" :key="codigo" type="button" role="radio" :aria-checked="strForma === codigo" :class="{ 'segmentado--activo': strForma === codigo }" @click="elegirForma(codigo)">{{ nombre }}</button>
                             </div>
                         </div>
-                        <div class="form-control" :class="hayCaja ? 'campo-doble' : 'campo-ancho'">
+                        <div v-if="strForma === 'caja'" class="selector-catalogo selector-catalogo--doble selector-catalogo--elegido selector-catalogo--bloqueado">
+                            <span class="selector-catalogo__etiqueta">Caja</span>
+                            <span class="selector-catalogo__valor">{{ textoCuenta(objCuenta) }}</span>
+                        </div>
+                        <div v-else class="selector-catalogo" :class="{ 'selector-catalogo--doble': hayCaja, 'selector-catalogo--ancho': !hayCaja, 'selector-catalogo--elegido': objCuenta, 'selector-catalogo--bloqueado': !isLiquidacionLista }" role="button" tabindex="0" @click="abrirCuentas()" @keyup.enter="abrirCuentas()">
+                            <span class="selector-catalogo__etiqueta">{{ nombreCuenta }}<span class="text-danger">*</span></span>
+                            <span v-if="objCuenta" class="selector-catalogo__valor" :title="textoCuenta(objCuenta)"><strong>{{ objCuenta.number || objCuenta.account }}</strong>{{ objCuenta.name }} · {{ objCuenta.account }}</span>
+                            <span v-else class="selector-catalogo__vacio">{{ isLiquidacionLista ? 'Clic para buscar' : 'Elija primero la liquidación' }}</span>
+                        </div>
+                        <elegir-fecha v-model="strFecha" :abierto="objLiquidacion && isVistaPrevia ? isPeriodoAbierto : null" :revisada="strFechaRevisada" :revisando="isRevisando" :minima="strFecha === objDocumento?.date ? '' : objLiquidacion?.date"></elegir-fecha>
+                        <div class="form-control campo-ancho">
                             <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
                             <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="<?= $data['concepto_maximo'] ?>" v-model="strConcepto" :disabled="!objLiquidacion" :placeholder="objLiquidacion ? 'Por qué entró el dinero' : 'Se propone el de la liquidación'"></textarea>
                             <p v-if="isConceptoCambiado" class="celda-secundaria m-0">Queda solo en el recaudo. El de la liquidación no cambia: «{{ objLiquidacion.concept }}».</p>

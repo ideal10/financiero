@@ -64,6 +64,8 @@ montar({
             arrPresupuesto: [],
             strErrorRevision: "",
             isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
             /** Por qué la fecha no sigue el orden de los demás documentos. */
             strErrorFecha: "",
             isRevisando: false,
@@ -224,6 +226,8 @@ montar({
 
         iniciarCrear() {
             this.cargarCatalogos();
+            // Para decir desde el comienzo si la fecha de hoy sirve.
+            this.revisar();
         },
 
         async cargarCatalogos() {
@@ -259,6 +263,7 @@ montar({
         /** Trae el comprobante, los rubros y los avisos de lo que hay en pantalla. */
         async revisar() {
             const revision = ++this.intRevision;
+            const fecha = this.strFecha;
             this.isRevisando = true;
             const objData = this.strFecha === ""
                 ? { status: false, msg: "Escriba la fecha." }
@@ -274,6 +279,7 @@ montar({
             if (objData.status) {
                 this.strLetras = objData.letras;
                 this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
                 this.strErrorFecha = objData.fecha_error;
             }
         },

@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\BienesServicios;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The goods and services receipt PDF, with the data of the legacy
@@ -23,6 +24,9 @@ final class IngresoPdf extends DocumentPdf
 
     private const float LABEL_WIDTH = 28.0;
 
+    /**
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
+     */
     public function __construct(
         Issuer $issuer,
         private readonly IngresoDetail $receipt,
@@ -30,6 +34,7 @@ final class IngresoPdf extends DocumentPdf
         ?string $logoPath = null,
         string $printedBy = '',
         string $ipAddress = '',
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -89,6 +94,8 @@ final class IngresoPdf extends DocumentPdf
                 $this->money($withholding['value']),
             ], $receipt->withholdings),
         );
+
+        $this->signatures($this->signatories);
 
         return $this;
     }

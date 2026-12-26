@@ -13,7 +13,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-control">
-                        <input type="search" ref="buscarModal" aria-label="Buscar" :placeholder="strModal == 'terceros' ? 'Documento o nombre' : 'Código o nombre'" v-model="strBuscarModal" @input="buscarModalAlEscribir()">
+                        <input type="search" ref="buscarModal" aria-label="Buscar" :placeholder="strModal == 'terceros' ? 'Documento o nombre' : 'Código, nombre o rubro (completo o una parte)'" v-model="strBuscarModal" @input="buscarModalAlEscribir()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table class="table table-hover fw-normal">
@@ -28,7 +28,10 @@
                             <tbody>
                                 <tr v-for="item in arrModal" :key="item.code ?? item.document" class="cursor-pointer" title="Clic para escoger" @click="elegirModal(item)">
                                     <td class="text-center text-nowrap">{{ item.code ?? item.document }}</td>
-                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.name }}
+                                        <div v-for="rubro in (item.rubros ?? []).slice(0, 2)" :key="rubro.rubro" class="celda-secundaria" :title="rubro.rubro_name">Rubro: {{ rubro.rubro.replace('{seccion}', 'Sección') }}</div>
+                                        <div v-if="(item.rubros ?? []).length > 2" class="celda-secundaria">y {{ item.rubros.length - 2 }} rubros más</div>
+                                    </td>
                                     <td v-if="strModal == 'ingresos'" class="text-center text-nowrap">{{ item.taxed ? 'Gravado' : 'No gravado' }}</td>
                                     <td v-if="strModal == 'ingresos'" class="text-center">
                                         <span class="badge" :class="item.parametrized ? 'badge-success' : 'badge-danger'">{{ item.parametrized ? 'Completa' : 'Incompleta' }}</span>

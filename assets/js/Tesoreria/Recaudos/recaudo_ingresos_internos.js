@@ -48,6 +48,8 @@ montar({
             arrComprobante: [],
             strErrorRevision: "",
             isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
             /** Por qué la fecha no sigue el orden de los demás documentos. */
             strErrorFecha: "",
             isRevisando: false,
@@ -219,6 +221,7 @@ montar({
         /** Trae la liquidación, los rubros y el comprobante de lo que hay en pantalla. */
         async revisar() {
             const revision = ++this.intRevision;
+            const fecha = this.strFecha;
             this.isRevisando = true;
             const objData = this.strFecha === ""
                 ? { status: false, msg: "Escriba la fecha." }
@@ -235,6 +238,7 @@ montar({
                 this.objLiquidacion = objData.liquidacion;
                 this.strLetras = objData.letras;
                 this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
                 this.strErrorFecha = objData.fecha_error;
             }
         },

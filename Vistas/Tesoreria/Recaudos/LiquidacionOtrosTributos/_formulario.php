@@ -11,11 +11,8 @@
                     <header class="panel-formulario__encabezado"><h2>Datos de la liquidación</h2></header>
                     <p class="panel-formulario__paso"><span>1</span>A quién y por qué se liquida</p>
                     <div class="panel-formulario__rejilla">
-                        <selector-tercero class="selector-catalogo--doble" requerido :documento="objTercero?.document" :nombre="objTercero?.name" :url="urlTerceros" @elegir="objTercero = $event"></selector-tercero>
-                        <label class="selector-catalogo" :class="{ 'selector-catalogo--elegido': strFecha }" for="fecha" @click="$refs.fecha.showPicker?.()">
-                            <span class="selector-catalogo__etiqueta">Fecha<span class="text-danger">*</span></span>
-                            <input type="date" id="fecha" ref="fecha" class="selector-catalogo__campo" v-model="strFecha">
-                        </label>
+                        <selector-tercero class="selector-catalogo--ancho" requerido :documento="objTercero?.document" :nombre="objTercero?.name" :url="urlTerceros" @elegir="objTercero = $event"></selector-tercero>
+                        <elegir-fecha v-model="strFecha" :abierto="isPeriodoAbierto" :revisada="strFechaRevisada" :revisando="isRevisando"></elegir-fecha>
                         <p v-if="strErrorFecha" class="nota-ayuda nota-ayuda--alerta campo-ancho" role="alert">{{ strErrorFecha }}</p>
                         <div class="form-control campo-ancho">
                             <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>

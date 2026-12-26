@@ -4,50 +4,80 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Reservas;
 
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
+
 /**
- * The filters of the Buscar screen, as teso-buscaReservas-ccpet.php posted
- * them: the collection's number (the legacy field was labelled "ID
- * acuerdo"), the agreement id (labelled "Numero acuerdo"), the date range
- * (used only when both dates are given) and the page.
+ * Los filtros de Buscar reservas y su página: número exacto, número del acto
+ * administrativo, texto (concepto o acto), valor exacto, fuente, estado y
+ * fechas.
+ *
+ * El número exacto busca solo ese documento: los demás filtros no se aplican.
  */
 final readonly class ReservaSearch
 {
-    /** The page sizes the legacy screen offered; null lists every collection. */
-    public const array PAGE_SIZES = [10, 20, 30, 50, 100];
-
-    public const int DEFAULT_PAGE_SIZE = 10;
-
     public function __construct(
-        public string $number = '',
-        public string $agreement = '',
+        public string $text = '',
+        public string $status = '',
         public string $dateFrom = '',
         public string $dateTo = '',
         public int $page = 1,
-        public ?int $perPage = self::DEFAULT_PAGE_SIZE,
+        public ?int $perPage = SearchInput::PER_PAGE,
+        public ?int $number = null,
+        public ?string $value = null,
+        public ?int $agreement = null,
+        public string $source = '',
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input  numero, acuerdo, fecha_inicial, fecha_final, pagina, por_pagina ('' for all)
+     * @param  array<array-key, mixed>  $input  numero, acto, fuente, texto, valor, estado, fecha_inicial, fecha_final, pagina y por_pagina (vacío para todas)
      */
-    public static function fromInput(array $input): self
+    public static function fromInput(array $input, bool $allPages = false): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        $date = fn (string $key): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $text($key)) === 1 ? $text($key) : '';
-        $perPage = $text('por_pagina');
+        $filters = new SearchInput($input);
 
         return new self(
-            $text('numero'),
-            $text('acuerdo'),
-            $date('fecha_inicial'),
-            $date('fecha_final'),
-            max(1, (int) $text('pagina')),
-            $perPage === '' ? null : (in_array((int) $perPage, self::PAGE_SIZES, true) ? (int) $perPage : self::DEFAULT_PAGE_SIZE),
+            text: $filters->text('texto'),
+            status: $filters->choice('estado', ReservaDetail::STATUSES),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            page: $allPages ? 1 : $filters->page(),
+            perPage: $allPages ? null : $filters->perPage(),
+            number: $filters->number('numero'),
+            value: $filters->amount('valor'),
+            agreement: $filters->number('acto'),
+            source: $filters->text('fuente'),
         );
     }
 
-    public function filtersByDate(): bool
+    /**
+     * Las fechas no se aplican al buscar por texto, por número o por acto: así se encuentra de cualquier año.
+     */
+    public function isDateRangeApplied(): bool
     {
-        return $this->dateFrom !== '' && $this->dateTo !== '';
+        return $this->text === '' && $this->number === null && $this->agreement === null;
+    }
+
+    /**
+     * Los filtros en palabras, para el encabezado del Excel.
+     */
+    public function label(): string
+    {
+        if ($this->number !== null) {
+            return FilterLabel::of(['Reserva' => $this->number]);
+        }
+
+        return FilterLabel::of(
+            [
+                'Buscar' => $this->text,
+                'Acto administrativo' => $this->agreement,
+                'Fuente' => $this->source,
+                'Valor' => FilterLabel::amount($this->value),
+                'Estado' => ReservaDetail::STATUSES[$this->status] ?? '',
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
+        );
     }
 }

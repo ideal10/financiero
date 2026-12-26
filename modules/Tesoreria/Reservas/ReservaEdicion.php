@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\Reservas;
 
 /**
- * The changes Ver posts for a stored, active reserve collection: the
- * date, the concept and the value of each line (by `tesoreservas_det.id`;
- * a line not posted keeps its value). The agreement and the fiscal year are
- * not edited: another agreement is another collection.
+ * Lo que Ver cambia de una reserva guardada: la fecha, el concepto y el valor
+ * de cada línea (por `tesoreservas_det.id`; la que no se envía queda igual).
+ * El acto no se cambia: otro acto es otra reserva.
  */
 final readonly class ReservaEdicion
 {
     /**
-     * @param  array<int, float>  $values  value by line id
+     * @param  array<int, float>  $values  el valor por id de la línea
      */
     public function __construct(
         public int $number,
@@ -24,17 +23,17 @@ final readonly class ReservaEdicion
     }
 
     /**
-     * @param  array<string, mixed>  $input  reserva, fecha (Y-m-d), concepto, valores (JSON object line id => valor)
+     * @param  array<string, mixed>  $input  reserva, fecha (Y-m-d), concepto, valores (JSON id de la línea => valor)
      *
-     * @throws InvalidReserva when a field is missing or a value is not a number
+     * @throws InvalidReserva si falta un dato o un valor no es un número
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
-        if (preg_match('/^\d+$/', $text('reserva')) !== 1 || preg_match('/^\d{4}-\d{2}-\d{2}$/', $text('fecha')) !== 1 || $text('concepto') === '') {
+        $number = Reserva::text($input, 'reserva');
+        if (! ctype_digit($number)) {
             throw new InvalidReserva(Reserva::MISSING_DATA);
         }
 
-        return new self((int) $text('reserva'), $text('fecha'), (string) $input['concepto'], Reserva::postedValues($input));
+        return new self((int) $number, Reserva::date($input), Reserva::concept($input), Reserva::values($input));
     }
 }

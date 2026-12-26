@@ -177,7 +177,7 @@ var app = new Vue({
                     break;
 
                     case 'Otros Egresos':
-                        var x = "teso-editapagotercerosvigant.php?idpago="+auxiliar[2];
+                        var x = "tesoreria/pagos/egreso-no-presupuestal/ver/"+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;

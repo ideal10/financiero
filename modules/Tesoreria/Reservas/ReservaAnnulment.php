@@ -14,36 +14,35 @@ use mysqli;
 use Throwable;
 
 /**
- * Annuls a reserve collection as the switch of teso-buscaReservas-ccpet.php
- * did: the header gets estado N and its lines stay as they are. The legacy
- * switch could also turn it back on, but the search only listed active
- * ones, so that was never reachable and is not ported. New: Anular is on
- * Ver, only an active collection is annulled, and an audit entry "anular"
- * is written.
+ * Anula una reserva activa: la cabecera queda en N y sus líneas no se tocan.
+ * Deja de sumar en la ejecución de ingresos y sus ingresos quedan otra vez por
+ * recaudar.
  */
 final class ReservaAnnulment
 {
     public const string NOT_ACTIVE = 'Solo se pueden anular las reservas activas.';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly mysqli $connection, private readonly FechaReserva $dates)
     {
     }
 
     /**
-     * @throws InvalidReserva when it does not exist or is not active
+     * @throws InvalidReserva si no existe, no está activa o su fecha está en un periodo cerrado
      */
     public function annul(int $number, AuditContext $audit): void
     {
-        $row = Query::select($this->connection, 'SELECT id_acuerdo, concepto, valor, estado FROM tesoreservas WHERE id = ?', [(string) $number])[0] ?? null;
-        if ($row === null) {
-            throw new InvalidReserva("La reserva {$number} no existe.");
-        }
-        if ($row['estado'] !== 'S') {
-            throw new InvalidReserva(self::NOT_ACTIVE);
-        }
-
         $this->connection->begin_transaction();
         try {
+            $row = Query::select($this->connection, 'SELECT fecha, concepto, valor, estado FROM tesoreservas WHERE id = ? FOR UPDATE', [(string) $number])[0] ?? null;
+            if ($row === null) {
+                throw new InvalidReserva("La reserva {$number} no existe.");
+            }
+            if ($row['estado'] !== ReservaDetail::ACTIVE) {
+                throw new InvalidReserva(self::NOT_ACTIVE);
+            }
+            if (! $this->dates->isOpen((string) $row['fecha'])) {
+                throw new InvalidReserva(FechaReserva::CLOSED);
+            }
             Query::execute($this->connection, "UPDATE tesoreservas SET estado = 'N' WHERE id = ?", [(string) $number]);
             (new AuditLog($this->connection))->record(new AuditEntry(
                 $audit,
@@ -52,10 +51,10 @@ final class ReservaAnnulment
                 (string) $number,
                 new AuditDetail([
                     'Reserva' => (string) $number,
-                    'Acuerdo' => (string) $row['id_acuerdo'],
+                    'Fecha' => (string) $row['fecha'],
                     'Concepto' => (string) $row['concepto'],
                     'Valor' => number_format((float) $row['valor'], 2),
-                    'Estado' => 'Activo → Anulado',
+                    'Estado' => 'Activa → Anulada',
                 ]),
             ));
             $this->connection->commit();

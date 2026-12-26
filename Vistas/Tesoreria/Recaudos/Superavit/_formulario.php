@@ -26,10 +26,7 @@ $esCrear = $data['tipo_pagina'] === 1;
 
                     <p class="panel-formulario__paso"><span>2</span>Cuándo y por qué se recauda</p>
                     <div class="panel-formulario__rejilla">
-                        <label class="selector-catalogo" :class="{ 'selector-catalogo--elegido': strFecha }" for="fecha" @click="$refs.fecha.showPicker?.()">
-                            <span class="selector-catalogo__etiqueta">Fecha<span class="text-danger">*</span></span>
-                            <input type="date" id="fecha" ref="fecha" class="selector-catalogo__campo" v-model="strFecha">
-                        </label>
+                        <elegir-fecha v-model="strFecha" :minima="objLimites.minima" :maxima="objLimites.maxima"></elegir-fecha>
                         <div class="form-control campo-ancho">
                             <label class="form-label" for="concepto">Concepto<span class="text-danger">*</span></label>
                             <textarea id="concepto" class="formulario-textarea" rows="2" maxlength="<?= \Modules\Tesoreria\Superavit\Superavit::CONCEPT_LENGTH ?>" v-model="strConcepto" :disabled="!objActo" :placeholder="objActo ? 'Por qué se recauda' : 'Se propone el nombre del acto'"></textarea>

@@ -8,7 +8,7 @@ use Modules\Presupuesto\AuxiliarPresupuestal\ModificacionesAuxiliar;
 
 /**
  * El acto administrativo (`ccpetacuerdos`) que adicionó los ingresos de un
- * superávit: cuánto adicionó y cuánto han recaudado los superávit activos.
+ * superávit: cuánto adicionó y cuánto han recaudado los superávit y las reservas activos.
  */
 final readonly class ActoAdicion
 {

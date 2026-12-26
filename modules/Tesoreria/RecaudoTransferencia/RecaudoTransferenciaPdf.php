@@ -6,13 +6,15 @@ namespace Modules\Tesoreria\RecaudoTransferencia;
 
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 
 /**
  * The "Comprobante de transferencia" of a transfer collection, on the shared
  * document layout. The legacy RecaudosController::pdf() printed it with the
  * same sections, and so does this one: the settlement, who paid it, the total,
  * how it was collected, the objective, the income lines, the budget breakdown
- * and the accounting breakdown, with a "Recibido y sello" box. An annulled
+ * and the accounting breakdown, with the signers of the Firmas pdf
+ * catalog or, without them, a "Recibido y sello" box. An annulled
  * (N) or reversed (R) collection carries its watermark.
  *
  * Kept from the legacy PDF: the budget breakdown's total line is the
@@ -35,6 +37,7 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
     /**
      * @param  list<string>  $watermarks  images laid faintly over every page of an annulled or reversed collection
      * @param  string  $documentName  the title; the internal income collection (Modules\Tesoreria\IngresosInternos\Recaudo) prints here too, with its own
+     * @param  list<Signatory>  $signatories  from "Firmas pdf"; without them the space to sign is left blank
      */
     public function __construct(
         Issuer $issuer,
@@ -44,6 +47,7 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
         string $ipAddress = '',
         private readonly array $watermarks = [],
         private readonly string $documentName = 'Comprobante de transferencia',
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -125,12 +129,7 @@ final class RecaudoTransferenciaPdf extends DocumentPdf
             );
         }
 
-        $this->keepSpace(24.0);
-        $this->Ln(18);
-        $this->SetDrawColor(120, 120, 120);
-        $this->SetFont('helvetica', 'B', 7);
-        $this->SetX(self::MARGIN + ($width - 80) / 2);
-        $this->Cell(80, 5, 'RECIBIDO Y SELLO', 'T', 1, 'C');
+        $this->signatures($this->signatories, $this->signatories === [] ? 'RECIBIDO Y SELLO' : 'FIRMA');
 
         return $this;
     }

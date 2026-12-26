@@ -24,8 +24,9 @@ Tiene tres pantallas y un PDF:
 
 - **Crear** (`/tesoreria/recaudos/identificar/crear`): en dos pasos, con el
   resumen de lo que falta para guardar. Primero el recaudo, que se busca en una
-  ventana por número, concepto o contribuyente; después la fecha (hoy) y el
-  concepto (hasta 200 caracteres). El resumen muestra el contribuyente, el
+  ventana por número, concepto o contribuyente; después la fecha (hoy, con
+  **Ayer** y **Hoy** a un clic; se admite desde la del recaudo) y el concepto (hasta
+  200 caracteres). El resumen muestra el contribuyente, el
   banco, el centro de costo, el valor y sus letras, y abajo las líneas. **Solo la
   fecha y el concepto se digitan**; lo demás sale del recaudo elegido.
 - **Buscar** (`/tesoreria/recaudos/identificar/buscar`): por número
@@ -48,8 +49,9 @@ Tiene tres pantallas y un PDF:
   el ingreso está activo y el usuario puede modificar documentos de esa fecha. Las flechas abren el anterior o el
   siguiente, y se puede digitar otro número. En el Ver del recaudo hay el enlace
   contrario, al ingreso identificado (el activo, o el más reciente).
-- **PDF**: los mismos datos, con marca de agua si no está activo. El documento no
-  está en el catálogo Firmas pdf (`adm_firma`): "Recibido y sello" sale en blanco.
+- **PDF**: los mismos datos, con marca de agua si no está activo. Firman los
+  de "Firmas pdf" (Administración > Recursos), documento "Ingreso identificado", vigentes en su
+  fecha; si no hay, sale "Recibido y sello" en blanco.
 
 Estados que muestra: `S` y `P` Activo, `R` Reversado, `N` Anulado.
 

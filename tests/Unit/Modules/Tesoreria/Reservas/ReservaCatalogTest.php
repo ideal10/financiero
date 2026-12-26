@@ -4,58 +4,82 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\Reservas;
 
+use Modules\Tesoreria\Reservas\ActoAdicion;
 use Modules\Tesoreria\Reservas\AdicionIngreso;
-use Modules\Tesoreria\Reservas\ReservaCatalog;
 use PHPUnit\Framework\TestCase;
 
 final class ReservaCatalogTest extends TestCase
 {
     use ReserveTables;
 
-    public function test_only_the_year_s_agreements_with_an_addition_are_offered_whatever_their_state(): void
-    {
-        $this->reserveDatabase();
-
-        $this->assertSame([['id' => 5, 'number' => '3', 'name' => 'ACUERDO 003 DE 2026']], $this->catalog()->agreements('2026'));
-        $this->assertSame([['id' => 7, 'number' => '1', 'name' => 'ACUERDO 001 DE 2025']], $this->catalog()->agreements('2025'));
-        $this->assertTrue($this->catalog()->offersAgreement(5, '2026'));
-        $this->assertFalse($this->catalog()->offersAgreement(5, '2025'));
-        $this->assertFalse($this->catalog()->offersAgreement(6, '2026'));
-    }
-
-    public function test_only_open_years_are_offered(): void
-    {
-        $this->reserveDatabase();
-
-        $this->assertSame(['2025', '2026'], $this->catalog()->fiscalYears());
-    }
-
-    public function test_the_next_number_follows_the_highest(): void
+    public function test_only_agreements_with_something_pending_are_offered(): void
     {
         $con = $this->reserveDatabase();
 
-        $this->assertSame(1, $this->catalog()->nextNumber());
+        $this->assertSame(
+            [['id' => 5, 'label' => 'Acuerdo 3 de 2026', 'name' => 'ADICION DE RESERVAS', 'date' => '2026-02-01', 'fiscal_year' => '2026', 'is_finished' => true, 'added' => 1000.0, 'collected' => 0.0, 'pending' => 1000.0, 'has_reserves' => true]],
+            array_map(static fn (ActoAdicion $agreement): array => $agreement->toArray(), $this->catalog()->pendingAgreements()),
+        );
+
+        $this->savedReserve($con, status: 'N');
         $this->savedReserve($con);
-        $this->savedReserve($con);
-        $this->assertSame(3, $this->catalog()->nextNumber());
+        $this->assertSame(400.0, $this->catalog()->pendingAgreements()[0]->pending());
+
+        $this->savedReserve($con, lines: [['1.2.10.01', '1.2.3', 400.0]]);
+        $this->assertSame([], $this->catalog()->pendingAgreements());
     }
 
-    public function test_the_income_lines_are_the_income_additions_of_the_year_even_annulled(): void
+    public function test_agreements_with_reserves_come_first(): void
+    {
+        $con = $this->reserveDatabase();
+        $con->query("INSERT INTO ccpetacuerdos (id_acuerdo, consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, estado) VALUES (7, 5, 'MAYOR RECAUDO', '2026-06-01', '2026', 50, 'F')");
+        $con->query("INSERT INTO ccpet_adiciones (id_acuerdo, fecha, vigencia, seccion_presupuestal, medio_pago, codigo_vigenciag, cuenta, fuente, valor, estado, clasificador, tipo_cuenta) VALUES (7, '2026-06-01', '2026', '16', 'CSF', '1', '1.1.01', '1.2.1', 50, 'S', '', 'I')");
+
+        $this->assertSame([[5, true], [7, false]], array_map(static fn (ActoAdicion $agreement): array => [$agreement->id, $agreement->hasReserves], $this->catalog()->pendingAgreements()));
+    }
+
+    public function test_annulled_agreements_and_those_of_a_locked_year_are_not_offered(): void
+    {
+        $con = $this->reserveDatabase();
+        $con->query("UPDATE admbloqueoanio SET bloqueado = 'S' WHERE anio = '2026'");
+        $this->assertSame([], $this->catalog()->pendingAgreements());
+
+        $con->query("UPDATE admbloqueoanio SET bloqueado = 'N' WHERE anio = '2026'");
+        $con->query("UPDATE ccpetacuerdos SET estado = 'N' WHERE id_acuerdo = 5");
+        $this->assertSame([], $this->catalog()->pendingAgreements());
+        $this->assertSame('N', $this->catalog()->agreement(5)?->status);
+        $this->assertNull($this->catalog()->agreement(99));
+    }
+
+    public function test_the_income_lines_are_the_additions_of_the_year_with_account_type_I_even_annulled(): void
     {
         $this->reserveDatabase();
 
-        $lines = $this->catalog()->incomeLines(5, '2026');
-
-        $this->assertSame([1, 3], array_map(fn (AdicionIngreso $line): int => $line->id, $lines));
+        $lines = $this->lines();
+        $this->assertSame([1, 3], array_column($lines, 'id'));
         $this->assertSame(
-            ['id' => 1, 'account' => '1.1.01', 'source' => '1.2.1', 'expense_validity' => '1', 'payment_method' => 'CSF', 'value' => 600.0],
-            $lines[0]->toArray(),
+            ['id' => 1, 'account' => '1.1.01', 'source' => '1.2.1', 'expense_validity' => '1', 'payment_method' => 'CSF', 'budget_section' => '16', 'value' => 600.0, 'collected' => 0.0, 'pending' => 600.0, 'is_reserve' => false],
+            $lines[0],
         );
-        $this->assertSame([4], array_map(fn (AdicionIngreso $line): int => $line->id, $this->catalog()->incomeLines(5, '2025')));
+        $this->assertTrue($lines[1]['is_reserve']);
     }
 
-    private function catalog(): ReservaCatalog
+    public function test_what_was_collected_is_taken_from_equal_additions_in_order(): void
     {
-        return new ReservaCatalog($this->throwawayConnection());
+        $con = $this->reserveDatabase();
+        $con->query("UPDATE ccpet_adiciones SET cuenta = '1.1.01', fuente = '1.2.1', medio_pago = 'CSF', seccion_presupuestal = '16' WHERE id_adicion = 3");
+        $this->savedReserve($con, lines: [['1.1.01', '1.2.1', 700.5]]);
+
+        $this->assertSame([[600.0, 0.0], [100.5, 299.5]], array_map(static fn (array $line): array => [$line['collected'], $line['pending']], $this->lines()));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function lines(): array
+    {
+        $agreement = $this->catalog()->agreement(5) ?? $this->fail('Falta el acto 5.');
+
+        return array_map(static fn (AdicionIngreso $line): array => $line->toArray(), $this->catalog()->incomeLines($agreement));
     }
 }

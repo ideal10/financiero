@@ -12,7 +12,8 @@ use Modules\Tesoreria\CambioBanco\TipoRecibo;
  * fecha (Y-m-d), vigencia (the year on the screen), numero (the number the
  * screen shows), modo (caja or banco), cuenta (the bank account number),
  * cash_box (the id of the cash box, `teso_cajas`), concepto and nota.
- * cuenta is only read for banco and cash_box only for caja.
+ * acepta_aviso is the receipt of the date notice the user accepted
+ * (ReciboCajaAvisoFecha). cuenta is only read for banco and cash_box only for caja.
  *
  * As on the legacy screen, the settlement's lines, value, taxpayer and
  * installments are read again when it is saved; only the concept the user
@@ -35,6 +36,7 @@ final readonly class ReciboCaja
         public string $concept,
         public string $note,
         public ?int $cashBox = null,
+        public ?int $acceptedNotice = null,
     ) {
     }
 
@@ -75,10 +77,47 @@ final readonly class ReciboCaja
             $raw('concepto'),
             $raw('nota'),
             $cashBox,
+            self::acceptedNotice($text('acepta_aviso')),
         );
     }
 
-    private static function isDate(string $date): bool
+    /**
+     * Lo que se lleva escrito en Crear, para la vista previa: puede faltar en
+     * dónde se recaudó (modo, cuenta o caja).
+     *
+     * @param  array<string, mixed>  $input
+     *
+     * @throws InvalidReciboCaja si falta el tipo de recaudo, la fecha o la vigencia
+     */
+    public static function draft(array $input): self
+    {
+        $text = fn (string $key): string => is_scalar($input[$key] ?? null) ? trim((string) $input[$key]) : '';
+        $hasDestination = match ($text('modo')) {
+            self::BANK => $text('cuenta') !== '',
+            self::CASH => preg_match('/^[1-9]\d*$/', $text('cash_box')) === 1,
+            default => false,
+        };
+        if ($hasDestination) {
+            return self::fromInput($input);
+        }
+
+        $type = TipoRecibo::tryFrom($text('tipo'));
+        if ($type === null || ! self::isDate($text('fecha')) || preg_match('/^\d{4}$/', $text('vigencia')) !== 1) {
+            throw new InvalidReciboCaja('Elija el tipo de recaudo, la fecha y la vigencia.');
+        }
+
+        return new self($type, $text('liquidacion'), $text('fecha'), $text('vigencia'), '', '', '', '', '');
+    }
+
+    /**
+     * El recibo del aviso de la fecha que aceptó el usuario, o null.
+     */
+    public static function acceptedNotice(string $input): ?int
+    {
+        return preg_match('/^[1-9]\d*$/', $input) === 1 ? (int) $input : null;
+    }
+
+    public static function isDate(string $date): bool
     {
         return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }

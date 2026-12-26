@@ -48,8 +48,7 @@ El botón **PDF** abre el traslado en el formato de documentos del sistema
 movimiento, estado y total, concepto, total en letras y el detalle con origen,
 destino, centros de costo, cuentas y valor. Un traslado anulado o reversado
 lleva su marca de agua. La página legacy no tenía PDF ni Excel propios (el de
-Tesorería, `teso-pdftraslados.php`, se arma con el POST de su pantalla y no
-cambió).
+Tesorería es el de [Traslados bancarios](../tesoreria/traslados-bancos.md)).
 
 ## Permisos y enlaces
 

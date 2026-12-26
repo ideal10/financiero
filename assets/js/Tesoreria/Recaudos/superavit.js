@@ -109,6 +109,15 @@ montar({
             }
             return lista;
         },
+        /** Entre cuáles tiene que estar: la vigencia del acto, desde la fecha del acto. En Ver se acepta la que ya tenía. */
+        objLimites() {
+            if (this.objActo === null || this.strFecha === this.objDocumento?.date) {
+                return { minima: "", maxima: "" };
+            }
+            const { date, fiscal_year: vigencia } = this.objActo;
+            const inicio = vigencia + "-01-01";
+            return { minima: date > inicio ? date : inicio, maxima: vigencia + "-12-31" };
+        },
         paraRevisar() {
             return huella([this.objActo?.id ?? "", this.strFecha]);
         },

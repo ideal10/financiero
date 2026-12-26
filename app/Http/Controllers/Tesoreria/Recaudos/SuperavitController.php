@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use Modules\Tesoreria\Superavit\ActoAdicion;
 use Modules\Tesoreria\Superavit\AdicionIngreso;
@@ -312,6 +314,7 @@ class SuperavitController extends Controller
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             ['assets/img/anulado.png'],
+            signatories: (new DocumentSigners(Database::connection()))->of(DocumentoFirmado::Superavit, $surplus->number, $surplus->date),
         ))->render()->Output('superavit_'.$surplus->number.'.pdf', 'I');
         die();
     }

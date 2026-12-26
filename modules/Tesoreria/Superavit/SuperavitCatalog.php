@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\Superavit;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Tesoreria\RecaudoAdiciones\IngresosRecaudados;
 
 /**
  * Los actos que adicionaron ingresos y lo que falta por recaudar de cada uno.
@@ -28,11 +29,9 @@ final class SuperavitCatalog
      */
     public function pendingAgreements(): array
     {
-        $collected = $this->db->table('tesosuperavit_det as d')->join('tesosuperavit as s', 's.id', '=', 'd.id_tesosuperavit')
-            ->where('s.estado', SuperavitDetail::ACTIVE)->groupBy('s.id_acuerdo')->selectRaw('s.id_acuerdo, SUM(d.valor) AS recaudado');
         $rows = $this->agreements()
             ->join('ccpet_adiciones as i', fn ($join) => $join->on('i.id_acuerdo', '=', 'a.id_acuerdo')->on('i.vigencia', '=', 'a.vigencia'))
-            ->leftJoinSub($collected, 'r', 'r.id_acuerdo', '=', 'a.id_acuerdo')
+            ->leftJoinSub((new IngresosRecaudados($this->db))->byAgreement(), 'r', 'r.id_acuerdo', '=', 'a.id_acuerdo')
             ->where('i.cuenta', 'like', '1%')
             ->where('a.estado', '!=', 'N')
             ->whereIn('a.vigencia', $this->db->table('admbloqueoanio')->where('bloqueado', 'N')->pluck('anio')->map(strval(...))->all())
@@ -58,17 +57,17 @@ final class SuperavitCatalog
 
     /**
      * Los ingresos que adicionó el acto, con lo recaudado por los superávit
-     * activos. Si el acto adicionó dos veces el mismo ingreso, lo recaudado se
+     * y las reservas activos. Si el acto adicionó dos veces el mismo ingreso, lo recaudado se
      * descuenta primero del primero.
      *
      * @return list<AdicionIngreso>
      */
     public function incomeLines(ActoAdicion $agreement): array
     {
-        $collected = $this->collected($agreement->id);
+        $collected = (new IngresosRecaudados($this->db))->of($agreement->id);
         $lines = [];
         foreach ($this->additions($agreement->id, $agreement->fiscalYear) as $row) {
-            $key = AdicionIngreso::keyOf($row, 'cuenta', 'codigo_vigenciag');
+            $key = IngresosRecaudados::keyOf($row, 'cuenta', 'codigo_vigenciag');
             $used = min((float) $row->valor, $collected[$key] ?? 0.0);
             $collected[$key] = ($collected[$key] ?? 0.0) - $used;
             $lines[] = AdicionIngreso::fromRow((array) $row, round($used, 2));
@@ -78,8 +77,8 @@ final class SuperavitCatalog
     }
 
     /**
-     * Lo que el acto adicionó y los demás superávit activos no han recaudado,
-     * por ingreso (ver AdicionIngreso::keyOf()).
+     * Lo que el acto adicionó y los demás superávit y las reservas no han recaudado,
+     * por ingreso (ver IngresosRecaudados::keyOf()).
      *
      * @return array<string, float>
      */
@@ -87,31 +86,14 @@ final class SuperavitCatalog
     {
         $available = [];
         foreach ($this->additions($agreement, $fiscalYear) as $row) {
-            $key = AdicionIngreso::keyOf($row, 'cuenta', 'codigo_vigenciag');
+            $key = IngresosRecaudados::keyOf($row, 'cuenta', 'codigo_vigenciag');
             $available[$key] = ($available[$key] ?? 0.0) + (float) $row->valor;
         }
-        foreach ($this->collected($agreement, $exceptSurplus) as $key => $value) {
+        foreach ((new IngresosRecaudados($this->db))->of($agreement, IngresosRecaudados::SURPLUS, $exceptSurplus) as $key => $value) {
             $available[$key] = round(($available[$key] ?? 0.0) - $value, 2);
         }
 
         return $available;
-    }
-
-    /**
-     * @return array<string, float> por ingreso
-     */
-    private function collected(int $agreement, int $exceptSurplus = 0): array
-    {
-        $collected = [];
-        $rows = $this->db->table('tesosuperavit_det as d')->join('tesosuperavit as s', 's.id', '=', 'd.id_tesosuperavit')
-            ->where('s.id_acuerdo', $agreement)->where('s.estado', SuperavitDetail::ACTIVE)->where('s.id', '!=', $exceptSurplus)
-            ->get(['d.rubro', 'd.fuente', 'd.seccion_presupuestal', 'd.medio_pago', 'd.vigencia_gasto', 'd.valor']);
-        foreach ($rows as $row) {
-            $key = AdicionIngreso::keyOf($row, 'rubro', 'vigencia_gasto');
-            $collected[$key] = ($collected[$key] ?? 0.0) + (float) $row->valor;
-        }
-
-        return $collected;
     }
 
     /**

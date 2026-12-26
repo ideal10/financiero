@@ -12,6 +12,7 @@ use App\Audit\AuditLog;
 use App\Query;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
@@ -22,30 +23,26 @@ use mysqli;
 use Throwable;
 
 /**
- * Saves and annuls SGR transfer collections as teso-recaudotransferenciasgr.php
- * (movement 101) and teso-buscarecaudotransferenciasgr.php (Anular) did:
- * - the header in `tesorecaudotransferenciasgr` (estado S, tipo_mov 101, the
- *   user's fiscal year, the bank as `banco` and its account number as
- *   `ncuentaban`, the concept in strtoupper(), an empty `detalleretencion`);
- * - one `tesorecaudotransferenciasgr_det` row per income line (its `estado`
- *   column is a number: the legacy 'S' was stored as 0);
- * - one `tesorecaudotransferenciaretencionsgr` row per discount (estado S);
- * - the type 46 voucher with the collection's number (RecaudoSgrAsiento),
- *   through the voucher store, when there are discounts;
- * - annulling: the voucher annulled and every row of the number and its
- *   discounts set to N.
+ * Guarda y anula los recaudos por transferencia SGR como lo hacían
+ * teso-recaudotransferenciasgr.php (movimiento 101) y su buscador:
+ * - la cabecera en `tesorecaudotransferenciasgr`: estado S, la vigencia del
+ *   usuario, el titular en `banco` y su número en `ncuentaban`, el concepto en
+ *   strtoupper() y `detalleretencion` vacío;
+ * - una fila de `tesorecaudotransferenciasgr_det` por ingreso (su `estado` es
+ *   un número: la 'S' que mandaba la página quedaba en 0);
+ * - una fila de `tesorecaudotransferenciaretencionsgr` por retención;
+ * - si hay retenciones, el comprobante 46 con el número del recaudo
+ *   (RecaudoSgrAsiento). Sin ellas no hay comprobante;
+ * - al anular, el comprobante anulado y todo en N.
  *
- * Kept on purpose, each with a test: a collection may not be dated before
- * the latest active one; the payment source credited is the one of the
- * last income line (the legacy page used the last one picked).
+ * Se conserva a propósito, cada cosa con su prueba: la fecha no puede ser
+ * anterior a la del último recaudo activo; y se acredita la cuenta de la fuente
+ * del último ingreso, aunque haya varias.
  *
- * Fixed on purpose (docs/es/tesoreria/recaudo-transferencia-sgr.md): the number was
- * taken when the page opened, so a second user saving at the same time got
- * "Ya Existe un Recibo con este numero"; the server trusted the accounts the
- * browser sent and wrote voucher lines without an account when a concept
- * had none; annulling checked the closed period only when there was a
- * voucher, and annulled collections that were not active. New: an audit
- * entry for each action.
+ * Cambia a propósito (docs/es/tesoreria/recaudo-transferencia-sgr.md): el
+ * número se toma al guardar; las cuentas las lee el servidor y no se guarda si
+ * falta alguna; el contribuyente tiene que existir; solo se anulan los activos
+ * de un periodo abierto; y todo queda en la auditoría.
  */
 final class RecaudoSgrRecorder
 {
@@ -55,9 +52,11 @@ final class RecaudoSgrRecorder
 
     public const string AUDIT_FUNCTION = 'Recaudo transferencia SGR';
 
-    public const string BEFORE_LATEST = 'La fecha del recaudo es menor a la fecha del recaudo transferencia anterior.';
+    public const string BEFORE_LATEST = 'La fecha no puede ser anterior a la del recaudo %s (%s).';
 
-    public const string BANK_NOT_FOUND = 'La cuenta bancaria %s no existe o no está activa.';
+    public const string BANK_NOT_FOUND = 'La cuenta bancaria con la cuenta contable %s no existe o no está activa.';
+
+    public const string THIRD_PARTY_NOT_FOUND = 'El contribuyente %s no existe en terceros.';
 
     public const string SOURCE_NOT_FOUND = 'La fuente de recurso %s no existe o no está activa.';
 
@@ -88,9 +87,12 @@ final class RecaudoSgrRecorder
     {
         $collection->assertValid();
         $guard->assertOpen([$collection->date]);
-        $latest = Query::select($this->connection, "SELECT fecha FROM tesorecaudotransferenciasgr WHERE tipo_mov = '101' AND estado = 'S' ORDER BY id_recaudo DESC LIMIT 1")[0]['fecha'] ?? null;
-        if ($latest !== null && $collection->date < substr((string) $latest, 0, 10)) {
-            throw new InvalidRecaudoSgr(self::BEFORE_LATEST);
+        $refusal = $this->dateRefusal($collection->date);
+        if ($refusal !== '') {
+            throw new InvalidRecaudoSgr($refusal);
+        }
+        if ($this->catalog->thirdPartyName($collection->thirdParty) === '') {
+            throw new InvalidRecaudoSgr(sprintf(self::THIRD_PARTY_NOT_FOUND, $collection->thirdParty));
         }
         $resolved = $this->resolve($collection);
         $fiscalYear = preg_match('/^\d{4}$/', $fiscalYear) === 1 ? $fiscalYear : substr($collection->date, 0, 4);
@@ -120,7 +122,7 @@ final class RecaudoSgrRecorder
                     [(string) $number, $line['source'], self::amount($line['value']), self::MOVEMENT],
                 );
             }
-            $lines = RecaudoSgrAsiento::lines($resolved['bank']['account'], $resolved['source']['account'], $collection->thirdParty, $collection->costCenter, $resolved['discounts']);
+            $lines = self::entries($collection, $resolved);
             if ($lines !== []) {
                 (new ComprobanteStore($this->connection))->create(self::VOUCHER_TYPE, $number, $collection->date, $collection->storedConcept(), $lines, CabeceraTotals::DebitCredit, $guard);
             }
@@ -131,8 +133,61 @@ final class RecaudoSgrRecorder
     }
 
     /**
-     * Whether Ver offers Anular: an active collection whose date the user may
-     * still change (annul() checks the same again before writing).
+     * Por qué la fecha no sirve, o vacío: no puede ser anterior a la del último
+     * recaudo activo, sea del año que sea.
+     */
+    public function dateRefusal(string $date): string
+    {
+        $latest = Query::select($this->connection, "SELECT id_recaudo, fecha FROM tesorecaudotransferenciasgr WHERE tipo_mov = '101' AND estado = 'S' ORDER BY id_recaudo DESC LIMIT 1")[0] ?? null;
+
+        return $latest !== null && $date < (string) $latest['fecha']
+            ? sprintf(self::BEFORE_LATEST, $latest['id_recaudo'], implode('/', array_reverse(explode('-', (string) $latest['fecha']))))
+            : '';
+    }
+
+    /**
+     * Las retenciones que se ofrecen para el destino, cada una con el motivo
+     * por el que no se podría contabilizar en ese centro de costo y fecha.
+     *
+     * @return list<array{id: string, code: string, name: string, issue: string}>
+     */
+    public function withholdings(string $destination, string $costCenter, string $date): array
+    {
+        $accounts = $this->catalog->conceptAccounts();
+
+        return array_map(function (array $withholding) use ($destination, $costCenter, $date, $accounts): array {
+            try {
+                // El valor no importa: con cualquiera se leen todas sus cuentas.
+                $this->discount(['withholding' => $withholding['id'], 'value' => 1000000.0], $destination, $costCenter, $date, $accounts);
+            } catch (InvalidRecaudoSgr $e) {
+                return $withholding + ['issue' => $e->getMessage()];
+            }
+
+            return $withholding + ['issue' => ''];
+        }, $this->catalog->withholdings($destination));
+    }
+
+    /**
+     * Las líneas del comprobante que quedaría; ninguna mientras falte la
+     * cuenta, un ingreso, una retención, la fecha o el centro de costo. No
+     * escribe nada.
+     *
+     * @return list<ComprobanteLine>
+     *
+     * @throws InvalidRecaudoSgr si algo no se puede contabilizar
+     */
+    public function voucherLines(NuevoRecaudoSgr $collection): array
+    {
+        if (in_array('', [$collection->date, $collection->bankAccount, $collection->costCenter, $collection->destination], true) || $collection->lines === [] || $collection->discounts === []) {
+            return [];
+        }
+
+        return self::entries($collection, $this->resolve($collection));
+    }
+
+    /**
+     * Si Ver ofrece Anular: está activo y su fecha en un periodo que el
+     * usuario tenga abierto (annul() lo revisa otra vez).
      */
     public function canAnnul(string $status, string $date, string $userDocument): bool
     {
@@ -184,8 +239,7 @@ final class RecaudoSgrRecorder
     }
 
     /**
-     * Reads every account the collection needs from its codes; nothing the
-     * browser sent but the codes and the values is used.
+     * Lee de sus códigos todas las cuentas que necesita el recaudo.
      *
      * @return array{
      *     bank: array{number: string, account: string, account_name: string, holder: string, holder_name: string, type: string},
@@ -195,7 +249,7 @@ final class RecaudoSgrRecorder
      *
      * @throws InvalidRecaudoSgr
      */
-    public function resolve(NuevoRecaudoSgr $collection): array
+    private function resolve(NuevoRecaudoSgr $collection): array
     {
         $bank = $this->catalog->bankAccount($collection->bankAccount) ?? throw new InvalidRecaudoSgr(sprintf(self::BANK_NOT_FOUND, $collection->bankAccount));
         $source = null;
@@ -209,34 +263,58 @@ final class RecaudoSgrRecorder
         $discounts = [];
         $accounts = $this->catalog->conceptAccounts();
         foreach ($collection->discounts as $discount) {
-            $withholding = $this->catalog->withholding($discount['withholding'], $collection->destination)
-                ?? throw new InvalidRecaudoSgr(sprintf(self::WITHHOLDING_NOT_FOUND, $discount['withholding']));
-            $parts = [];
-            try {
-                // Las líneas del destino se reparten el descuento completo, que es solo de ese destino.
-                foreach (Reparto::of($discount['value'], $withholding->percentages()) as $index => $value) {
-                    if ($value > 0) {
-                        $line = $withholding->lines[$index];
-                        $parts[] = [
-                            'value' => $value,
-                            'cause_account' => $accounts->require($withholding, CuentasConcepto::CAUSATION, $line->causationConcept, $collection->costCenter, $collection->date, debit: false),
-                            'sgr_account' => $accounts->require($withholding, CuentasConcepto::SGR, $line->sgrConcept, $collection->costCenter, $collection->date, debit: true),
-                        ];
-                    }
-                }
-            } catch (InvalidRetencionPago $e) {
-                throw new InvalidRecaudoSgr($e->getMessage(), previous: $e);
-            }
-            if ($parts === []) {
-                throw new InvalidRecaudoSgr(sprintf(self::NO_PERCENTAGE, $withholding->label()));
-            }
-            $discounts[] = ['id' => $withholding->id, 'label' => $withholding->label(), 'value' => $discount['value'], 'parts' => $parts];
+            $discounts[] = $this->discount($discount, $collection->destination, $collection->costCenter, $collection->date, $accounts);
         }
         if ($discounts !== [] && $source['account'] === '') {
             throw new InvalidRecaudoSgr(sprintf(self::SOURCE_WITHOUT_ACCOUNT, $source['code'].' - '.$source['name']));
         }
 
         return ['bank' => $bank, 'source' => $source, 'discounts' => $discounts];
+    }
+
+    /**
+     * Una retención con las cuentas de cada una de sus líneas del destino y la
+     * parte del valor que le toca.
+     *
+     * @param  array{withholding: string, value: float}  $discount
+     * @return array{id: string, label: string, value: float, parts: list<array{value: float, cause_account: string, sgr_account: string}>}
+     *
+     * @throws InvalidRecaudoSgr
+     */
+    private function discount(array $discount, string $destination, string $costCenter, string $date, CuentasConcepto $accounts): array
+    {
+        $withholding = $this->catalog->withholding($discount['withholding'], $destination)
+            ?? throw new InvalidRecaudoSgr(sprintf(self::WITHHOLDING_NOT_FOUND, $discount['withholding']));
+        $parts = [];
+        try {
+            // Las líneas del destino se reparten el descuento completo, que es solo de ese destino.
+            foreach (Reparto::of($discount['value'], $withholding->percentages()) as $index => $value) {
+                if ($value > 0) {
+                    $line = $withholding->lines[$index];
+                    $parts[] = [
+                        'value' => $value,
+                        'cause_account' => $accounts->require($withholding, CuentasConcepto::CAUSATION, $line->causationConcept, $costCenter, $date, debit: false),
+                        'sgr_account' => $accounts->require($withholding, CuentasConcepto::SGR, $line->sgrConcept, $costCenter, $date, debit: true),
+                    ];
+                }
+            }
+        } catch (InvalidRetencionPago $e) {
+            throw new InvalidRecaudoSgr($e->getMessage(), previous: $e);
+        }
+        if ($parts === []) {
+            throw new InvalidRecaudoSgr(sprintf(self::NO_PERCENTAGE, $withholding->label()));
+        }
+
+        return ['id' => $withholding->id, 'label' => $withholding->label(), 'value' => $discount['value'], 'parts' => $parts];
+    }
+
+    /**
+     * @param  array{bank: array{account: string}, source: array{account: string}, discounts: list<array{label: string, parts: list<array{value: float, cause_account: string, sgr_account: string}>}>}  $resolved
+     * @return list<ComprobanteLine>
+     */
+    private static function entries(NuevoRecaudoSgr $collection, array $resolved): array
+    {
+        return RecaudoSgrAsiento::lines($resolved['bank']['account'], $resolved['source']['account'], $collection->thirdParty, $collection->costCenter, $resolved['discounts']);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\IngresosInternos;
 
 use App\Pdf\Issuer;
+use App\Pdf\Signatory;
 use Modules\Tesoreria\IngresosInternos\Liquidacion;
 use Modules\Tesoreria\IngresosInternos\LiquidacionDetail;
 use Modules\Tesoreria\IngresosInternos\LiquidacionLine;
@@ -46,6 +47,23 @@ final class LiquidacionPdfTest extends TestCase
         $this->assertSame('SSF', $this->stored('')->paymentMethod);
     }
 
+    public function test_the_signers_replace_the_box_to_stamp(): void
+    {
+        $this->assertSame(['RECIBIDO Y SELLO'], $this->bands($this->pdf(2)));
+        $this->assertSame(['FIRMA', 'FIRMA', 'FIRMA'], $this->bands($this->pdf(2, array_fill(0, 3, new Signatory('ANA', 'TESORERA')))));
+        // Muchas líneas y dos filas de firmas: la firma no queda sola ni se sale de la hoja.
+        $this->assertGreaterThan(1, $this->pdf(60, array_fill(0, 4, new Signatory('ANA', 'TESORERA')))->render()->getNumPages());
+    }
+
+    /** @return list<string> */
+    private function bands(LiquidacionPdf $pdf): array
+    {
+        $pdf->setCompression(false);
+        preg_match_all('/RECIBIDO Y SELLO|FIRMA/', str_replace("\0", '', $pdf->render()->Output('', 'S')), $found);
+
+        return $found[0];
+    }
+
     private function stored(string $paymentMedium): LiquidacionDetail
     {
         return Liquidacion::fromRow([
@@ -54,12 +72,13 @@ final class LiquidacionPdfTest extends TestCase
         ], [new LiquidacionLine('01', 'ARRIENDOS', '16', 'ADMINISTRACION CENTRAL', '1.2.3', 'RECURSOS PROPIOS', '53000')], [])->toPdfDetail();
     }
 
-    private function pdf(int $lines): LiquidacionPdf
+    /** @param list<Signatory> $signatories */
+    private function pdf(int $lines, array $signatories = []): LiquidacionPdf
     {
         $settlement = new LiquidacionDetail('2', '05/03/2026', '2026', 'S', 'ARRIENDO LOCAL', '900', 'ANA PEREZ', 'CSF', 1000.0 * $lines, array_fill(0, $lines, [
             'code' => '01', 'name' => 'ARRIENDOS', 'value' => 1000.0,
         ]));
 
-        return new LiquidacionPdf(new Issuer('Municipio', '1'), $settlement, 'Liquidación de ingresos internos', null, 'jdoe', '10.0.0.1');
+        return new LiquidacionPdf(new Issuer('Municipio', '1'), $settlement, 'Liquidación de ingresos internos', null, 'jdoe', '10.0.0.1', signatories: $signatories);
     }
 }

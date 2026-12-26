@@ -259,7 +259,8 @@ final class RetiredOptionsTest extends TestCase
         }
 
         $this->assertNotEmpty([...$matches[1], ...$hiddenOnly[1]], 'the migration retires at least one page');
-        foreach (array_unique($matches[2]) as $llave) {
+        // Una migración posterior (000113) movió sus permisos a Recibo de caja y la borró.
+        foreach (array_diff(array_unique($matches[2]), ['opciones.legacy.105']) as $llave) {
             $this->assertArrayHasKey($llave, $llaves);
         }
         foreach ([...$matches[1], ...$hiddenOnly[1]] as $page) {
@@ -364,6 +365,44 @@ final class RetiredOptionsTest extends TestCase
         foreach (['ccp-informeCDP', 'ccp-informeRP', 'ccp-excelInformeCDP', 'ccp-excelInformeRP', 'ccp-librosppto'] as $page) {
             $this->assertFileDoesNotExist(__DIR__ . "/../../../$page.php");
         }
+    }
+
+    /** Anular recibo de caja se hace ahora desde Ver, con el permiso `d` de Recibo de caja. */
+    public function test_moving_an_action_gives_delete_only_to_who_could_open_the_retired_option(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Recibo de Caja', 'tesoreria/recaudos/recibos-caja/crear', 1, 1, 'opciones.legacy.104'),
+            (2, 'Anular Recibo de Caja', 'tesoreria/recaudos/anular-recibos-caja/buscar', 1, 1, 'opciones.legacy.105')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r, w, u, d) VALUES
+            (5, 1, '', 0, 1, 1, 1, 0), (5, 2, '', 0, 0, 0, 0, 0),
+            (20, 1, '', 0, 1, 1, 1, 1),
+            (23, 1, '', 0, 1, 1, 0, 0), (23, 2, '', 0, 1, 1, 1, 0),
+            (24, 2, '', 0, 1, 1, 1, 1),
+            (25, 1, '', 0, 1, 1, 0, 0), (25, 2, '', 8, 1, 0, 0, 0),
+            (26, 1, '', 9, 1, 0, 0, 0), (26, 2, '', 0, 1, 0, 0, 0)");
+        $retired = new RetiredOptions($this->legacyConnection($con));
+
+        for ($run = 0; $run < 2; $run++) {
+            $retired->moveActionToDelete(
+                ['llave' => 'opciones.legacy.104', 'path' => 'teso-recibocaja'],
+                ['llave' => 'opciones.legacy.105', 'path' => 'teso-anularecibocaja'],
+            );
+        }
+
+        $this->assertSame('1', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM opciones'));
+        $this->assertSame(
+            '5:0 1110, 20:0 1110, 23:0 1101, 24:0 1001, 25:0 1100, 25:8 1101, 26:0 1001, 26:9 1001',
+            $this->value($con, "SELECT GROUP_CONCAT(CONCAT(id_rol, ':', usuario_id, ' ', r, w, u, d) ORDER BY id_rol, usuario_id SEPARATOR ', ') FROM rol_priv"),
+        );
+    }
+
+    public function test_anular_recibo_caja_left_the_menu(): void
+    {
+        $menu = (string) file_get_contents(__DIR__.'/../../../Librerias/services/Navegacion/Utiles/Variables.php');
+
+        $this->assertStringNotContainsString('"opciones.legacy.105"', $menu);
+        $this->assertStringNotContainsString('anular-recibos-caja', $menu);
     }
 
     private function menu(): mysqli

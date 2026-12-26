@@ -272,7 +272,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `tesoreria/ingresos/controllers/LiquidacionescxpExportController.php`
 - [x] `tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php`
 - [x] `tesoreria/ingresos/controllers/PagoTercerosExportController.php`
-- [x] `tesoreria/ingresos/controllers/PagoTercerosVigantExportController.php`
 - [x] `tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php`
 - [x] `tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php`
 - [x] `tesoreria/reportes/controllers/ReporteEgresoExportController.php`
@@ -305,7 +304,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `teso-buscaindustriaexcel.php`
 - [x] `teso-buscaingresosexcel.php`
 - [x] `teso-buscanotasbancariasexcel.php`
-- [x] `teso-buscapagoterceros-vigante-excel.php`
 - [x] `teso-buscapredialexcel.php`
 - [x] `teso-buscarecaudosexcel.php` (eliminado: el Excel de `tesoreria/ingresos/otros-recaudos/buscar` lo arma `LiquidacionSpreadsheet`)
 - [x] `teso-buscarecibocajaexcel1.php`

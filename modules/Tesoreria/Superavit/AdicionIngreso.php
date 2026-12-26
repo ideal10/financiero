@@ -6,7 +6,7 @@ namespace Modules\Tesoreria\Superavit;
 
 /**
  * Un ingreso que adicionó un acto (`ccpet_adiciones`, cuenta que empieza por
- * 1), con lo que de él ya recaudaron otros superávit activos.
+ * 1), con lo que de él ya recaudaron los superávit y las reservas activos.
  */
 final readonly class AdicionIngreso
 {
@@ -42,21 +42,6 @@ final readonly class AdicionIngreso
             (float) $row['valor'],
             $collected,
         );
-    }
-
-    /**
-     * Lo que identifica el ingreso: la línea de un superávit no guarda el id de
-     * la adición, así que se emparejan por estos datos.
-     *
-     * @param  array<string, mixed>|object  $row
-     * @param  string  $account  la columna de la cuenta
-     * @param  string  $validity  la columna de la vigencia del gasto
-     */
-    public static function keyOf(array|object $row, string $account, string $validity): string
-    {
-        $row = (array) $row;
-
-        return implode('|', array_map(static fn (string $column): string => mb_strtoupper(trim((string) $row[$column])), [$account, 'fuente', 'seccion_presupuestal', 'medio_pago', $validity]));
     }
 
     public static function isBalanceResource(string $account): bool

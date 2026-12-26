@@ -106,12 +106,12 @@ final readonly class AuxiliarIngresosQuery
         [
             'comprobante' => 'Otros Egresos', 'linea' => 'pptoretencionotrosegresos', 'cabecera' => 'tesopagotercerosvigant', 'union' => 'C.id_pago = D.idrecibo',
             'condiciones' => ["NOT(C.estado = 'N')", "D.tipo = 'egreso'"], 'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo',
-            'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'teso-editapagotercerosvigant.php?idpago={id}',
+            'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'tesoreria/pagos/egreso-no-presupuestal/ver/{id}',
         ],
         [
             'comprobante' => 'Otros Egresos', 'linea' => 'tesopagotercerosvigant_retencionpago', 'cabecera' => 'tesopagotercerosvigant', 'union' => 'C.id_pago = D.idrecibo',
             'condiciones' => ["NOT(C.estado = 'N')", "D.tipo = 'egreso'"], 'fecha' => 'C.fecha', 'vigencia' => true, 'id' => 'D.idrecibo',
-            'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'teso-editapagotercerosvigant.php?idpago={id}',
+            'tercero' => 'C.tercero', 'objeto' => 'C.concepto', 'enlace' => 'tesoreria/pagos/egreso-no-presupuestal/ver/{id}',
         ],
         [
             'comprobante' => 'Orden Pago', 'linea' => 'pptoretencionpago', 'cabecera' => 'tesoordenpago', 'union' => 'C.id_orden = D.idrecibo',

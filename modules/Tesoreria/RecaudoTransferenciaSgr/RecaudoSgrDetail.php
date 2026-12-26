@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\RecaudoTransferenciaSgr;
 
 /**
- * An SGR transfer collection as Ver and the PDF show it.
+ * Un recaudo por transferencia SGR, como lo muestran Ver y el PDF.
  */
 final readonly class RecaudoSgrDetail
 {
@@ -16,6 +16,7 @@ final readonly class RecaudoSgrDetail
      * @param  list<array{code: string, name: string, value: float}>  $lines
      * @param  list<array{code: string, name: string, value: float}>  $discounts
      * @param  list<array{account: string, name: string, value: float}>  $budget
+     * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries
      */
     public function __construct(
         public int $number,
@@ -32,6 +33,7 @@ final readonly class RecaudoSgrDetail
         public array $lines,
         public array $discounts,
         public array $budget,
+        public array $accountingEntries = [],
     ) {
     }
 
@@ -51,8 +53,8 @@ final readonly class RecaudoSgrDetail
     }
 
     /**
-     * The sum of the income lines, as the legacy page's Total (not the
-     * header's `valortotal`).
+     * La suma de los ingresos, como el Total de la página vieja (no el
+     * `valortotal` de la cabecera).
      */
     public function total(): float
     {
@@ -94,6 +96,9 @@ final readonly class RecaudoSgrDetail
             'discounts_total' => $this->discountsTotal(),
             'budget' => $this->budget,
             'budget_total' => $this->budgetTotal(),
+            'accounting_entries' => $this->accountingEntries,
+            'debit_total' => round(array_sum(array_column($this->accountingEntries, 'debit')), 2),
+            'credit_total' => round(array_sum(array_column($this->accountingEntries, 'credit')), 2),
         ];
     }
 }

@@ -9,38 +9,34 @@ use PHPUnit\Framework\TestCase;
 
 final class ReciboCajaSearchTest extends TestCase
 {
-    public function test_it_reads_the_filters(): void
+    public function test_it_reads_the_filters_and_drops_the_bad_ones(): void
     {
-        $search = ReciboCajaSearch::fromInput(['numero' => ' 12 ', 'fecha_inicial' => '2026-01-01', 'fecha_final' => '2026-01-31', 'tipo' => '3', 'pagina' => '2', 'por_pagina' => '50']);
+        $search = ReciboCajaSearch::fromInput(['liquidacion' => ' 31 ', 'tipo' => '3', 'cuenta' => '111005', 'valor' => '1,000.50', 'estado' => 'N', 'fecha_inicial' => '2026-01-01', 'pagina' => '2', 'por_pagina' => '50']);
 
-        $this->assertSame(['12', '2026-01-01', '2026-01-31', '3', 2, 50], [$search->number, $search->dateFrom, $search->dateTo, $search->type, $search->page, $search->perPage]);
+        $this->assertSame([31, '3', '111005', '1000.50', 'N', '2026-01-01', 2, 50], [$search->settlement, $search->type, $search->account, $search->value, $search->status, $search->dateFrom, $search->page, $search->perPage]);
+        $bad = ReciboCajaSearch::fromInput(['numero' => 'x', 'tipo' => '7', 'estado' => 'Z', 'fecha_inicial' => '01/01/2026']);
+        $this->assertSame([null, '', '', ''], [$bad->number, $bad->type, $bad->status, $bad->dateFrom]);
     }
 
-    public function test_bad_values_fall_back_to_the_defaults_and_other_page_sizes_show_everything(): void
+    public function test_the_number_the_text_and_the_settlement_search_in_every_date(): void
     {
-        $search = ReciboCajaSearch::fromInput(['fecha_inicial' => '2026-13-01', 'tipo' => '7', 'pagina' => '-3', 'por_pagina' => '-1']);
-
-        $this->assertSame(['', '', 1, null], [$search->dateFrom, $search->type, $search->page, $search->perPage]);
-        $this->assertSame(10, ReciboCajaSearch::fromInput([])->perPage);
+        $this->assertTrue((new ReciboCajaSearch(type: '1'))->isDateRangeApplied());
+        $this->assertFalse((new ReciboCajaSearch(number: 1))->isDateRangeApplied());
+        $this->assertFalse((new ReciboCajaSearch(text: 'ana'))->isDateRangeApplied());
+        $this->assertFalse((new ReciboCajaSearch(settlement: 31))->isDateRangeApplied());
     }
 
-    public function test_the_type_alone_does_not_search_as_on_the_legacy_screen(): void
+    public function test_all_pages_keeps_every_filter(): void
     {
-        $this->assertFalse(ReciboCajaSearch::fromInput(['tipo' => '1'])->isFiltered());
-        $this->assertTrue(ReciboCajaSearch::fromInput(['numero' => '5'])->isFiltered());
-        $this->assertTrue(ReciboCajaSearch::fromInput(['fecha_final' => '2026-01-31'])->isFiltered());
+        $search = new ReciboCajaSearch('ana', 'S', '2026-01-01', '2026-01-31', 3, 25, 9, '10', 31, '111005', '2');
+
+        $this->assertEquals(new ReciboCajaSearch('ana', 'S', '2026-01-01', '2026-01-31', 1, null, 9, '10', 31, '111005', '2'), $search->allPages());
     }
 
-    public function test_the_dates_only_filter_when_both_are_given(): void
+    public function test_the_label_names_only_what_filtered(): void
     {
-        $this->assertFalse(ReciboCajaSearch::fromInput(['fecha_inicial' => '2026-01-01'])->hasDateRange());
-        $this->assertTrue(ReciboCajaSearch::fromInput(['fecha_inicial' => '2026-01-01', 'fecha_final' => '2026-01-31'])->hasDateRange());
-    }
-
-    public function test_all_rows_keeps_the_filters_on_a_single_page(): void
-    {
-        $search = (new ReciboCajaSearch('5', '2026-01-01', '2026-01-31', '2', 3, 20))->allRows();
-
-        $this->assertSame(['5', '2026-01-01', '2026-01-31', '2', 1, null], [$search->number, $search->dateFrom, $search->dateTo, $search->type, $search->page, $search->perPage]);
+        $this->assertSame('Recibo: 12', (new ReciboCajaSearch(text: 'ana', number: 12))->label());
+        $this->assertSame('Sin filtros', (new ReciboCajaSearch())->label());
+        $this->assertSame('Buscar: ana   ·   Tipo: Predial   ·   Estado: Activo', (new ReciboCajaSearch(text: 'ana', status: 'S', dateFrom: '2026-01-01', type: '1'))->label());
     }
 }
