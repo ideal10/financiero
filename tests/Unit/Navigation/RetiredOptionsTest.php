@@ -210,6 +210,28 @@ final class RetiredOptionsTest extends TestCase
         }
     }
 
+    /** Se borran las de Planeación > Procesos, con llave o sin ella; las de Almacén quedan. */
+    public function test_the_planeacion_procesos_options_are_deleted_and_almacen_keeps_its_own(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Expedir Certificado BPIM', 'plan-expedirbppim', 1, 1, 'opciones.legacy.261'),
+            (2, 'Radicación de Proyectos', 'plan-bancoproyctos.php', 1, 1, ''),
+            (3, 'Plan anual de adquisiciones', 'plan-planAnualCompras', 1, 1, ''),
+            (4, 'Plan anual de adquisiciones', NULL, 1, 1, 'opciones.plan-anual-adquisiciones'),
+            (5, 'Menú de plan anual de adquisiciones', 'plan-menuPlanAnualAdquisiciones', 1, 1, 'opciones.legacy.215')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r) VALUES (7, 1, '', 0, 1), (7, 3, '', 0, 1), (7, 5, '', 0, 1)");
+        $source = (string) file_get_contents(__DIR__ . '/../../../Database/Migraciones/2026_12_26_000126_delete_planeacion_procesos_options.php');
+        preg_match_all("/\['(llave|path)' => '([^']+)'\]/", $source, $matches, PREG_SET_ORDER);
+
+        (new RetiredOptions($this->legacyConnection($con)))->delete(array_map(static fn (array $match): array => [$match[1] => $match[2]], $matches));
+
+        $this->assertSame('4,5', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion ORDER BY id_opcion) FROM opciones'));
+        $this->assertSame('5', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM rol_priv'));
+        $menu = (string) file_get_contents(__DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php');
+        $this->assertDoesNotMatchRegularExpression('/"opciones\.legacy\.(261|285)"/', $menu);
+    }
+
     /** Presupuesto > Reportes > Graficos tiene una sola opción visible: el tablero presupuestal. */
     public function test_graficos_has_only_the_budget_dashboard(): void
     {

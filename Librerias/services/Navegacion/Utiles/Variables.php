@@ -2982,15 +2982,6 @@
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
-					//Desactivar
-					[
-						"llave"=>"opciones.legacy.261",
-						"nombre"=>"Expedir Certificado BPIM",
-						"comando"=>"",
-						"orden"=>1,
-						"estado"=>1,
-						"ruta"=>"plan-expedirbppim",
-					],
 					[
 						"llave"=>"opciones.legacy.262",
 						"nombre"=>"Menú de plan estrategico",
@@ -3160,14 +3151,6 @@
 						"orden"=>6,
 						"estado"=>0,
 						"ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
-					],
-					[
-						"llave"=>"opciones.legacy.285",
-						"nombre"=>"Radicación de Proyectos",
-						"comando"=>"",
-						"orden"=>6,
-						"estado"=>1,
-						"ruta"=>"plan-bancoproyctos",
 					],
 					[
 						"llave"=>"opciones.legacy.286",
