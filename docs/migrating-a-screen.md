@@ -96,7 +96,8 @@ PDF and Excel: the controller sets headers and writes `php://output`; the builde
 
 Signatures: check whether the document is in the "Firmas pdf" catalog (`adm_firma`). If
 it is, print the signers `getFirmaPdf()` returns; if it is not, or nobody signs on that
-date, leave the signature card blank (`signatures([])`). See "PDF signatures" in
+date, leave the signature card blank (`signatures([])`). A new document is registered by key and
+read with `App\Pdf\DocumentSigners`. See "PDF signatures" in
 [CLAUDE.md](../CLAUDE.md).
 
 `./sail php artisan make:feature` and `make:controller` generate the classes of steps 2

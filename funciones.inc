@@ -4105,6 +4105,8 @@
 		return $liquidacion;
 	}
 	function convertirdecimal($numero,$div){
+		// Siempre con dos decimales: 1000.5 son cincuenta centavos, no cinco.
+		if(is_numeric($numero)){$numero=number_format((float)$numero,2,$div,'');}
 		$numeros = explode($div, $numero);
 		$pesos=convertir((int)$numeros[0]);
 		$centa=convertir((int)$numeros[1]);

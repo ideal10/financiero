@@ -13,9 +13,10 @@
  *     valor?: string,
  *     todos: string,
  *     estados: array<string, string>,
- *     filtros?: list<array{campo: string, nombre: string, opciones?: list<array{code: string, name: string}>}>,
+ *     filtros?: list<array{campo: string, nombre: string, opciones?: list<array{code: string, name: string}>, codigos?: bool}>,
  * } $busqueda  numero, valor: su rótulo; texto: rótulo y ayuda; todos: "Todos" o "Todas";
- *     filtros: los propios de la pantalla, un número exacto (en la primera fila) o, si trae opciones, una lista (en la segunda)
+ *     filtros: los propios de la pantalla, un número exacto (en la primera fila) o, si trae opciones, una lista (en la segunda); codigos en false
+ *     muestra solo los nombres, si los códigos son internos
  */
 $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 $filtrosNumero = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => ! isset($filtro['opciones']));
@@ -72,7 +73,7 @@ $filtrosLista = array_filter($busqueda['filtros'] ?? [], static fn (array $filtr
             <select id="<?= $filtro['campo'] ?>" v-model="objBuscar.<?= $filtro['campo'] ?>" :disabled="isNumeroExacto" @change="getBusqueda(1)">
                 <option value="">Todas</option>
 <?php foreach ($filtro['opciones'] as $opcion) { ?>
-                <option value="<?= $html($opcion['code']) ?>"><?= $html(implode(' - ', array_filter([$opcion['code'], $opcion['name']]))) ?></option>
+                <option value="<?= $html($opcion['code']) ?>"><?= $html(($filtro['codigos'] ?? true) ? implode(' - ', array_filter([$opcion['code'], $opcion['name']])) : $opcion['name']) ?></option>
 <?php } ?>
             </select>
         </div>

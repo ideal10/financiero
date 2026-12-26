@@ -98,7 +98,8 @@ generador en `modules/` solo devuelve el objeto.
 
 Firmas: revise si el documento está en el catálogo "Firmas pdf" (`adm_firma`). Si está,
 imprima los firmantes que devuelve `getFirmaPdf()`; si no está, o nadie firma en esa
-fecha, deje en blanco el recuadro de la firma (`signatures([])`). Vea "PDF signatures"
+fecha, deje en blanco el recuadro de la firma (`signatures([])`). Un documento nuevo se registra
+con una llave y se lee con `App\Pdf\DocumentSigners`. Vea "PDF signatures"
 en [CLAUDE.md](../../CLAUDE.md).
 
 `./sail php artisan make:feature` y `make:controller` generan las clases de los pasos 2

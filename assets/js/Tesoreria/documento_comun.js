@@ -8,6 +8,7 @@
  *
  * Las dos responden en las mismas rutas: busqueda, anular, excel, datos y pdf.
  */
+import { ElegirFecha } from "../Components/elegir_fecha.js";
 import { SelectorTercero } from "../Components/selector_tercero.js";
 import { formatNumber } from "../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { buscador, ymd } from "../utils/buscador.js";
@@ -84,7 +85,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
 
             // ---------- Crear ----------
 
-            /** Avisa lo que falta, confirma (con `aviso`, si lo hay), guarda y abre Ver. La pantalla pone requisitos y los datos. */
+            /** Avisa lo que falta, confirma (con `aviso`, si lo hay), guarda y abre Ver. La pantalla pone requisitos y los datos. Si el servidor lo rechaza, devuelve su respuesta. */
             async guardarDocumento(datos, aviso = "") {
                 if (this.isLoading) {
                     return;
@@ -103,7 +104,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
                 this.isLoading = false;
                 if (!objData.status) {
                     this.alerta(objData.msg);
-                    return;
+                    return objData;
                 }
                 await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
                 permitirSalida();
@@ -112,11 +113,12 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
 
             // ---------- Anular, desde Ver ----------
 
-            async anular(documento) {
+            /** aviso cambia el texto de alAnular, si depende del documento. */
+            async anular(documento, aviso = alAnular) {
                 const result = await Swal.fire({
                     icon: "warning",
                     title: `¿Está seguro de anular ${articulo} ${documento.number}?`,
-                    text: alAnular,
+                    text: aviso,
                     showCancelButton: true,
                     confirmButtonText: "Sí, anular",
                     cancelButtonText: "Cancelar",
@@ -137,6 +139,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
 
             // ---------- Ver ----------
 
+            /** Si la pantalla pone alCargarDocumento(respuesta), la llama con lo demás que trajo el servidor. */
             async getDatos(numero) {
                 this.isLoading = true;
                 const objData = await this.post("datos", { [parametro]: numero });
@@ -146,6 +149,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
                     return;
                 }
                 this.objDocumento = objData.documento;
+                this.alCargarDocumento?.(objData);
                 this.objVecinos = objData.vecinos;
                 this.objRecaudo = objData.recaudo ?? null;
                 this.strLetras = objData.letras;
@@ -177,5 +181,6 @@ export const montar = (app) => {
     App.config.globalProperties.$formatNumber = formatNumber;
     App.component("estado-formulario", EstadoFormulario);
     App.component("selector-tercero", SelectorTercero);
+    App.component("elegir-fecha", ElegirFecha);
     App.mount("#myapp");
 };

@@ -2005,7 +2005,8 @@
 
     // Grupo de funciones para convertir numeros en texto
     function valorEnLetrasDecimal(float $numero, string $div){
-		$numeros = explode($div, $numero);
+		// Siempre con dos decimales: 1000.5 son cincuenta centavos, no cinco.
+		$numeros = explode($div, number_format($numero, 2, $div, ''));
 		$pesos= valorEnLetras((int)$numeros[0]);
 		$centa= valorEnLetras((int)$numeros[1]);
 		if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}

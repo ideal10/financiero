@@ -175,8 +175,12 @@ wrapper `<div>`. Pick one:
   stretches to the height left. Nothing goes below it, and modals go above.
 - **A list and what is open from it** (only the task inbox,
   `Vistas/Mipg/Procesos/Tareas/buscar.php`): `.tareas-bandeja`, the last block,
-  whose two zones scroll on their own. The one exception to a single scroll;
+  whose two zones scroll on their own. An exception to a single scroll;
   ask before using it in another screen.
+- **Pick from one list to build another** (only the budget classifiers,
+  `Vistas/Presupuesto/Herramientas/Clasificadores/_rubros.php`): `.doble-lista`,
+  the last block, two `.panel-formulario` that scroll on their own. The other
+  exception; ask too.
 - **Several main tables**: `nav-tabs` / `nav-tabs-content`, each tab ending in
   its table; never stacked.
 
@@ -208,7 +212,9 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
 - A few options: `.segmentado`, or `.opciones-tarjeta` for the choice that changes
   the form. A value picked from a catalog: `.selector-catalogo`. A third party:
   `<selector-tercero>` (`assets/js/Components/selector_tercero.js`), field and
-  search window in one. Read-only data:
+  search window in one. The date of a document: `<elegir-fecha>`
+  (`assets/js/Components/elegir_fecha.js`), with yesterday, today and, only where
+  the server checks it (Tesorería), whether the period is open. Read-only data:
   `<dl class="datos-rubro">`, not disabled inputs.
 - A money input formats itself **while the user types** (thousands commas, up to
   two decimals), never only on blur or save: `type="text"`, `inputmode="decimal"`,
@@ -278,6 +284,12 @@ date range, are in `adm_firma_det`):
   which prints them with `DocumentPdf::signatures()`. Keep the id in a named
   constant. Copy from `Vistas/Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf.php`
   and `CertificadoPaaPdf`.
+- **It is not there and must be signed from it** (every Tesorería PDF): register it
+  in a migration under a key (`adm_firma.llave`), never a fixed id: staff create
+  documents there, so new ids differ per entity. Add the key to the module's enum
+  (`Modules\Tesoreria\DocumentoFirmado`) and read the signers with
+  `App\Pdf\DocumentSigners::of()`. Copy from `…000115_add_llave_adm_firma` and
+  `ConsignacionesController::pdf()`.
 - **It is not there, or nobody signs on that date**: leave the signature blank.
   `signatures([])` prints the empty card to sign by hand; never invent a signer
   or fall back to the logged-in user.
