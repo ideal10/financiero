@@ -6,6 +6,7 @@ namespace Modules\Planeacion\RadiografiaProyecto;
 
 use App\Search\FilterLabel;
 use App\Search\SearchInput;
+use App\Search\TextMatch;
 
 /**
  * Los filtros del listado. No usa las fechas de los demás Buscar: un proyecto
@@ -13,17 +14,21 @@ use App\Search\SearchInput;
  */
 final readonly class RadiografiaSearch
 {
+    /**
+     * @param  list<string>  $programs  códigos; vacío, todos. Con varios, basta con uno
+     * @param  list<string>  $sources  igual, los de las fuentes
+     */
     public function __construct(
         public string $vigencia,
         public string $text = '',
         public string $status = '',
-        public string $program = '',
-        public string $source = '',
+        public array $programs = [],
+        public array $sources = [],
     ) {
     }
 
     /**
-     * @param  array<array-key, mixed>  $input  vigencia, texto, estado, programa y fuente
+     * @param  array<array-key, mixed>  $input  vigencia, texto, estado, y programa y fuente, que admiten varios
      * @param  string  $actual  la vigencia si no viene una válida
      */
     public static function fromInput(array $input, string $actual): self
@@ -34,26 +39,25 @@ final readonly class RadiografiaSearch
             preg_match('/^20\d{2}$/', $filters->text('vigencia')) === 1 ? $filters->text('vigencia') : $actual,
             $filters->text('texto'),
             $filters->choice('estado', EstadoCuadre::nombres()),
-            $filters->text('programa'),
-            $filters->text('fuente'),
+            $filters->texts('programa'),
+            $filters->texts('fuente'),
         );
     }
 
     /** Si cumple todos los filtros menos el estado. */
     public function matches(Radiografia $proyecto): bool
     {
-        if ($this->program !== '' && $proyecto->programa !== $this->program) {
+        if ($this->programs !== [] && ! in_array($proyecto->codigoPrograma(), $this->programs, true)) {
             return false;
         }
-        if ($this->source !== '' && ! array_any($proyecto->rubros, fn (RubroProyecto $rubro): bool => $rubro->fuente === $this->source)) {
+        if ($this->sources !== [] && ! array_any($proyecto->rubros, fn (RubroProyecto $rubro): bool => in_array($rubro->fuente, $this->sources, true))) {
             return false;
         }
-        $donde = self::normalizar(implode(' ', [
+
+        return TextMatch::allWords($this->text, implode(' ', [
             $proyecto->bpin, $proyecto->nombre, $proyecto->programa,
             ...array_map(static fn (RubroProyecto $rubro): string => "{$rubro->indicador} {$rubro->nombreIndicador} {$rubro->fuente} {$rubro->nombreFuente}", $proyecto->rubros),
         ]));
-
-        return array_all(preg_split('/\s+/', self::normalizar($this->text), -1, PREG_SPLIT_NO_EMPTY) ?: [], static fn (string $palabra): bool => str_contains($donde, $palabra));
     }
 
     /** Los filtros en palabras, para el encabezado del Excel. */
@@ -63,13 +67,8 @@ final readonly class RadiografiaSearch
             'Vigencia' => $this->vigencia,
             'Buscar' => $this->text,
             'Estado' => EstadoCuadre::nombres()[$this->status] ?? '',
-            'Programa' => $this->program,
-            'Fuente' => $this->source,
+            'Programa' => implode(', ', $this->programs),
+            'Fuente' => implode(', ', $this->sources),
         ]);
-    }
-
-    private static function normalizar(string $texto): string
-    {
-        return strtr(mb_strtolower($texto), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u']);
     }
 }

@@ -18,9 +18,11 @@ use Modules\Planeacion\RadiografiaProyecto\FichaQuery;
 use Modules\Planeacion\RadiografiaProyecto\Hallazgo;
 use Modules\Planeacion\RadiografiaProyecto\ModificacionRubro;
 use Modules\Planeacion\RadiografiaProyecto\Radiografia;
+use Modules\Planeacion\RadiografiaProyecto\RadiografiaPdf;
 use Modules\Planeacion\RadiografiaProyecto\RadiografiaQuery;
 use Modules\Planeacion\RadiografiaProyecto\RadiografiaSearch;
 use Modules\Planeacion\RadiografiaProyecto\RadiografiaSpreadsheet;
+use Modules\Planeacion\RadiografiaProyecto\RadiografiasPdf;
 use Modules\Planeacion\RadiografiaProyecto\RadiografiasSpreadsheet;
 use Modules\Planeacion\RadiografiaProyecto\RubroProyecto;
 use Modules\Planeacion\RadiografiaProyecto\SolicitudDelProyecto;
@@ -72,7 +74,11 @@ final class RadiografiaProyectoController extends Controller
         $this->exigir();
         $vigencia = $this->vigencia($_GET);
         $this->view->getView($this, 'Planeacion/Reportes/RadiografiaProyecto/ver', [
-            'botones' => ['buscar' => ['mostrar' => true, 'url' => URL.'/'.self::OPCION.'?vigencia='.$vigencia]] + $this->botones(self::RUTA.'/ver/'.rawurlencode($bpin).'?vigencia='.$vigencia),
+            'botones' => [
+                'buscar' => ['mostrar' => true, 'url' => URL.'/'.self::OPCION],
+                // Con la vigencia, el listado repite la última búsqueda.
+                'atras' => ['mostrar' => true, 'url' => URL.'/'.self::OPCION.'?vigencia='.$vigencia],
+            ] + $this->botones(self::RUTA.'/ver/'.rawurlencode($bpin).'?vigencia='.$vigencia),
             'nombre_tipo_pagina' => 'Ver',
             'tipo_pagina' => 2,
             'js' => 'Planeacion/Reportes/radiografia_proyecto_ver.js',
@@ -134,13 +140,14 @@ final class RadiografiaProyectoController extends Controller
                     'vigencia' => $proyecto->vigencia,
                     'estado' => $estado->value,
                     'nombre_estado' => $estado->nombre(),
-                    'ficha' => $proyecto->id > 0 ? (new FichaQuery(Database::connection()))->deProyecto($proyecto->id, $proyecto->vigencia) : null,
+                    'ficha' => $this->ficha($proyecto),
                     'enlace' => $proyecto->id > 0 ? self::enlace(new Enlace('Abrir en el banco de proyectos', Enlace::banco($proyecto->id)->ruta, Enlace::banco($proyecto->id)->opcion)) : null,
                 ],
                 'totales' => $proyecto->totales(),
                 'rubros' => array_map(static fn (RubroProyecto $rubro): array => $rubro->toArray(), $proyecto->rubros),
                 'hallazgos' => array_map(static fn (Hallazgo $hallazgo): array => [
                     'nivel' => $hallazgo->nivel,
+                    'nombre_nivel' => $hallazgo->nombreNivel(),
                     'titulo' => $hallazgo->titulo,
                     'rubro' => $hallazgo->rubro,
                     'valor' => $hallazgo->valor,
@@ -201,20 +208,57 @@ final class RadiografiaProyectoController extends Controller
     {
         $this->exigir();
         if ($bpin !== '') {
-            $proyecto = $this->pedido(['bpin' => $bpin] + $_GET);
-            if ($proyecto === null) {
-                http_response_code(404);
-                die('El proyecto no tiene datos en esa vigencia.');
-            }
-            $excel = new RadiografiaSpreadsheet($this->entidad(), $proyecto, $this->ahora('d/m/Y H:i'), Branding::logoPath());
+            $excel = new RadiografiaSpreadsheet($this->entidad(), $this->pedidoOError($bpin), $this->ahora('d/m/Y H:i'), Branding::logoPath());
             $this->descargar($excel->build(), $excel->fileName());
         }
         $search = RadiografiaSearch::fromInput($_GET, $this->ahora('Y'));
-        $proyectos = array_values(array_filter(
+        $this->descargar((new RadiografiasSpreadsheet($this->entidad(), $search, $this->encontrados($search), $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(), RadiografiasSpreadsheet::FILE_NAME);
+    }
+
+    /** GET: como excel(). El de un proyecto trae también su ejecución y lo de Planeación. */
+    public function pdf(string $bpin = ''): void
+    {
+        $this->exigir();
+        $impreso = [Branding::logoPath(), (string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $this->ahora('d/m/Y H:i')];
+        if ($bpin !== '') {
+            $proyecto = $this->pedidoOError($bpin);
+            $pdf = new RadiografiaPdf($this->entidad(), $proyecto, $this->ficha($proyecto), (new DocumentosEjecucionQuery(Database::connection()))->deProyecto($proyecto), ...$impreso);
+            $pdf->render()->Output($pdf->fileName(), 'I');
+            die();
+        }
+        $search = RadiografiaSearch::fromInput($_GET, $this->ahora('Y'));
+        (new RadiografiasPdf($this->entidad(), $search, $this->encontrados($search), ...$impreso))->build()->render()->Output(RadiografiasPdf::FILE_NAME, 'I');
+        die();
+    }
+
+    /**
+     * Los del listado, también con el filtro de estado.
+     *
+     * @return list<Radiografia>
+     */
+    private function encontrados(RadiografiaSearch $search): array
+    {
+        return array_values(array_filter(
             $this->query()->deVigencia($search->vigencia, $this->ahora('Y-m-d')),
             static fn (Radiografia $proyecto): bool => $search->matches($proyecto) && ($search->status === '' || EstadoCuadre::de($proyecto->hallazgos())->value === $search->status),
         ));
-        $this->descargar((new RadiografiasSpreadsheet($this->entidad(), $search, $proyectos, $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(), RadiografiasSpreadsheet::FILE_NAME);
+    }
+
+    private function pedidoOError(string $bpin): Radiografia
+    {
+        $proyecto = $this->pedido(['bpin' => $bpin] + $_GET);
+        if ($proyecto === null) {
+            http_response_code(404);
+            die('El proyecto no tiene datos en esa vigencia.');
+        }
+
+        return $proyecto;
+    }
+
+    /** @return array<string, mixed>|null  lo que Planeación registró; null si no está en el banco */
+    private function ficha(Radiografia $proyecto): ?array
+    {
+        return $proyecto->id > 0 ? (new FichaQuery(Database::connection()))->deProyecto($proyecto->id, $proyecto->vigencia) : null;
     }
 
     private function descargar(Spreadsheet $libro, string $nombre): never
@@ -240,21 +284,24 @@ final class RadiografiaProyectoController extends Controller
      * Los programas y las fuentes de los proyectos de la vigencia, para los filtros.
      *
      * @param  list<Radiografia>  $proyectos
-     * @return array{programas: list<string>, fuentes: list<array{codigo: string, nombre: string}>}
+     * @return array{programas: list<array{codigo: string, nombre: string}>, fuentes: list<array{codigo: string, nombre: string}>}
      */
     private static function opciones(array $proyectos): array
     {
-        $programas = array_values(array_unique(array_filter(array_map(static fn (Radiografia $proyecto): string => $proyecto->programa, $proyectos))));
-        sort($programas, SORT_STRING);
-        $fuentes = [];
+        $programas = $fuentes = [];
         foreach ($proyectos as $proyecto) {
+            $codigo = $proyecto->codigoPrograma();
+            if ($codigo !== '') {
+                $programas['p'.$codigo] = ['codigo' => $codigo, 'nombre' => explode(' - ', $proyecto->programa, 2)[1] ?? ''];
+            }
             foreach ($proyecto->rubros as $rubro) {
                 $fuentes['f'.$rubro->fuente] = ['codigo' => $rubro->fuente, 'nombre' => $rubro->nombreFuente];
             }
         }
+        ksort($programas, SORT_STRING);
         ksort($fuentes, SORT_STRING);
 
-        return ['programas' => $programas, 'fuentes' => array_values($fuentes)];
+        return ['programas' => array_values($programas), 'fuentes' => array_values($fuentes)];
     }
 
     /** @param  array<array-key, mixed>  $entrada  bpin y vigencia */
@@ -279,6 +326,7 @@ final class RadiografiaProyectoController extends Controller
         return [
             'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/planeacion'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/'.$duplicar],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
     }

@@ -10,6 +10,7 @@ Solo consulta: no cambia ningún dato.
 | Un proyecto | `/planeacion/reportes/radiografia-proyecto/ver/{bpin}?vigencia=AAAA` | `r` |
 | Datos | `POST …/busqueda`, `…/datos`, `…/documentos` | `r` |
 | Excel | `…/excel` (listado, con sus filtros) y `…/excel/{bpin}?vigencia=AAAA` | `r` |
+| PDF | `…/pdf` (listado, con sus filtros) y `…/pdf/{bpin}?vigencia=AAAA` | `r` |
 
 Es una opción nueva: hay que darle el permiso a cada rol.
 
@@ -17,7 +18,8 @@ Es una opción nueva: hay que darle el permiso a cada rol.
 
 Un proyecto por fila, con el total de la vigencia: banco, presupuesto definitivo, diferencia,
 certificado, CDP, pagado y disponible. Se filtra por vigencia, texto (BPIN, nombre, programa,
-indicador o fuente), programa, fuente y estado. No usa las fechas del Buscar estándar porque un
+indicador o fuente), programa, fuente y estado. De programa y de fuente se pueden marcar varios, con
+un buscador en la lista: sale el proyecto que tenga alguno de los marcados en cada una. No usa las fechas del Buscar estándar porque un
 proyecto se mira por vigencia completa.
 
 | Estado | Cuándo |
@@ -37,6 +39,9 @@ proyecto se mira por vigencia completa.
 - **Planeación**: el banco, las inscripciones, las metas y las actividades.
 
 Los enlaces solo salen si el usuario puede abrir esa pantalla.
+
+El PDF de un proyecto trae todas esas secciones seguidas, menos cómo debería funcionar el proceso.
+Es un reporte de consulta, no un documento de Firmas pdf: no lleva firmas.
 
 ## Reglas
 
@@ -73,7 +78,8 @@ lo actualiza.
 
 - `modules/Planeacion/RadiografiaProyecto/`: `RadiografiaQuery` (reúne los datos), `Diagnostico`
   (qué no cuadra y por qué), `Enlace` (las pantallas y su permiso), `FichaQuery`,
-  `DocumentosEjecucionQuery` y los dos Excel.
+  `DocumentosEjecucionQuery`, los dos Excel (`…Spreadsheet`) y los dos PDF (`RadiografiaPdf` y
+  `RadiografiasPdf`).
 - `app/Http/Controllers/Planeacion/Reportes/RadiografiaProyectoController.php`,
   `Vistas/Planeacion/Reportes/RadiografiaProyecto/` y
   `assets/js/Planeacion/Reportes/radiografia_proyecto_*.js`.

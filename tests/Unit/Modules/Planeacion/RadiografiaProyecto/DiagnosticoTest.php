@@ -130,9 +130,12 @@ final class DiagnosticoTest extends TestCase
         $cumple = static fn (array $filtros): bool => RadiografiaSearch::fromInput($filtros, '2026')->matches($proyecto);
 
         $this->assertTrue($cumple(['texto' => 'SEGURAS vias']));
-        $this->assertTrue($cumple(['fuente' => '1.1', 'programa' => '2409 - Vial']));
+        $this->assertTrue($cumple(['fuente' => '1.1', 'programa' => '2409']));
+        $this->assertTrue($cumple(['fuente' => ['1.2', '1.1'], 'programa' => ['3301', '2409']]));
         $this->assertFalse($cumple(['texto' => 'vias acueducto']));
         $this->assertFalse($cumple(['fuente' => '1.2']));
+        $this->assertFalse($cumple(['fuente' => ['1.1'], 'programa' => ['3301', '4001']]));
+        $this->assertSame('Vigencia: 2026   ·   Programa: 2409, 3301   ·   Fuente: 1.1', RadiografiaSearch::fromInput(['programa' => ['2409', '3301'], 'fuente' => ['1.1']], '2026')->label());
         $this->assertSame('2026', RadiografiaSearch::fromInput(['vigencia' => "2025' OR 1"], '2026')->vigencia);
     }
 

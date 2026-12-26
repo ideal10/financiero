@@ -13,7 +13,7 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
 ?>
     <input type="hidden" ref="vigencia" value="<?= $html($data['vigencia']) ?>">
     <div v-show="!isFiltrosOcultos">
-        <p class="nota-ayuda">Compara lo que cada proyecto tiene en el banco con su presupuesto y su ejecución. Ábralo con doble clic para ver qué no cuadra, por qué y dónde se arregla. Solo cuenta la vigencia actual del gasto, sin reservas ni cuentas por pagar.</p>
+        <p class="nota-ayuda">Compara lo que cada proyecto tiene en el banco con su presupuesto y su ejecución. Ábralo con doble clic para ver qué no cuadra, por qué y dónde se arregla. Solo cuenta la vigencia actual del gasto, sin reservas ni cuentas por pagar. En Programa y Fuente puede marcar varios: busca al cerrar la lista.</p>
         <div class="formulario-fila">
             <div class="form-control campo-xs">
                 <label class="form-label" for="vigencia">Vigencia</label>
@@ -27,20 +27,16 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                 <label class="form-label" for="texto">Proyecto</label>
                 <input type="search" id="texto" placeholder="BPIN, nombre, indicador o fuente" v-model="objFiltros.texto" @keyup.enter="getBusqueda()">
             </div>
-            <div class="form-control campo-md">
-                <label class="form-label" for="programa">Programa</label>
-                <select id="programa" v-model="objFiltros.programa" @change="getBusqueda()">
-                    <option value="">Todos</option>
-                    <option v-for="programa in objOpciones.programas" :key="programa" :value="programa">{{ programa }}</option>
-                </select>
-            </div>
-            <div class="form-control campo-md">
-                <label class="form-label" for="fuente">Fuente</label>
-                <select id="fuente" v-model="objFiltros.fuente" @change="getBusqueda()">
-                    <option value="">Todas</option>
-                    <option v-for="fuente in objOpciones.fuentes" :key="fuente.codigo" :value="fuente.codigo">{{ fuente.codigo }} - {{ fuente.nombre }}</option>
-                </select>
-            </div>
+            <multiselect class="campo-md" :key="'programa' + intListas" tag="programa" title="Programa" placeholder="Todos" search="true" format=" - " :values="['codigo']" :showup="['codigo']" :options="objOpciones.programas" v-model="objFiltros.programa" @cerrar="alCerrarLista('programa')">
+                <template v-slot="{ options }">
+                    <multiselect-option v-for="opcion in options" :key="opcion.codigo" :tag="'programa' + opcion.codigo" :data="opcion" :checked="opcion.is_checked ?? false">{{ opcion.codigo }} - {{ opcion.nombre }}</multiselect-option>
+                </template>
+            </multiselect>
+            <multiselect class="campo-md" :key="'fuente' + intListas" tag="fuente" title="Fuente" placeholder="Todas" search="true" format=" - " :values="['codigo']" :showup="['codigo']" :options="objOpciones.fuentes" v-model="objFiltros.fuente" @cerrar="alCerrarLista('fuente')">
+                <template v-slot="{ options }">
+                    <multiselect-option v-for="opcion in options" :key="opcion.codigo" :tag="'fuente' + opcion.codigo" :data="opcion" :checked="opcion.is_checked ?? false">{{ opcion.codigo }} - {{ opcion.nombre }}</multiselect-option>
+                </template>
+            </multiselect>
             <div class="form-control campo-accion">
                 <button type="button" class="btn btn-primary" @click="getBusqueda()">Buscar</button>
             </div>

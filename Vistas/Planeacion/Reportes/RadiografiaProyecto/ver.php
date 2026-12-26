@@ -23,13 +23,16 @@ $rubro = '<td>{{ fila.indicador }}<div class="celda-secundaria">{{ nombresIndica
 
     <template v-if="objProyecto">
         <div class="barra-estado"><p class="nota-ayuda nota-ayuda--en-linea"><strong>{{ objProyecto.nombre || 'Sin nombre' }}</strong>. Solo consulta: los botones de Diagnóstico abren, en otra pestaña, la pantalla donde se corrige.</p></div>
-        <div class="nav-tabs" role="tablist">
-            <button v-for="pestana in pestanas" :key="pestana.clave" type="button" role="tab" class="nav-item border-0" :class="{ active: strPestana === pestana.clave }" :aria-selected="String(strPestana === pestana.clave)" @click="elegirPestana(pestana.clave)">{{ pestana.nombre }}<template v-if="pestana.cantidad !== null"> ({{ pestana.cantidad }})</template></button>
+        <div class="pasos-proceso pasos-proceso--en-linea pasos-proceso--pestanas" role="tablist" aria-label="Secciones de la radiografía" @keydown="moverPestana($event)">
+            <button v-for="pestana in pestanas" :id="'pestana-' + pestana.clave" :key="pestana.clave" type="button" role="tab" class="pasos-proceso__paso" :class="{ 'pasos-proceso__paso--actual': strPestana === pestana.clave }" :aria-selected="String(strPestana === pestana.clave)" aria-controls="seccion" :tabindex="strPestana === pestana.clave ? 0 : -1" @click="elegirPestana(pestana.clave)">
+                <span class="pasos-proceso__numero" :class="pestana.color" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path :d="pestana.icono" /></svg></span>
+                <span class="pasos-proceso__texto"><strong>{{ pestana.nombre }}</strong><span class="pasos-proceso__resumen" :title="pestana.resumen">{{ pestana.resumen }}</span></span>
+            </button>
         </div>
     </template>
     <div v-else class="panel-formulario__vacio"><strong>{{ isLoading ? 'Cargando…' : strError }}</strong></div>
 
-<div v-if="objProyecto" class="page-scroll-body">
+<div v-if="objProyecto" id="seccion" ref="seccion" class="page-scroll-body" role="tabpanel" :aria-labelledby="'pestana-' + strPestana">
 <div class="pantalla-paneles">
     <template v-if="strPestana === 'diagnostico'">
         <section class="panel-formulario">
@@ -50,7 +53,7 @@ $rubro = '<td>{{ fila.indicador }}<div class="celda-secundaria">{{ nombresIndica
                     </thead>
                     <tbody>
                         <tr v-for="(hallazgo, indice) in arrHallazgos" :key="indice">
-                            <td><span class="badge" :class="niveles[hallazgo.nivel].clase">{{ niveles[hallazgo.nivel].nombre }}</span><div class="fw-bold">{{ hallazgo.titulo }}</div><div class="celda-secundaria">{{ hallazgo.rubro }}</div></td>
+                            <td><span class="badge" :class="niveles[hallazgo.nivel]">{{ hallazgo.nombre_nivel }}</span><div class="fw-bold">{{ hallazgo.titulo }}</div><div class="celda-secundaria">{{ hallazgo.rubro }}</div></td>
                             <td class="text-right text-nowrap">{{ hallazgo.valor ? dinero(hallazgo.valor) : '—' }}</td>
                             <td>{{ hallazgo.porque }}</td>
                             <td>

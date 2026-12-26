@@ -32,6 +32,12 @@ final readonly class Radiografia
     ) {
     }
 
+    /** El código de "2409 - Seguridad vial"; vacío si no tiene programa. */
+    public function codigoPrograma(): string
+    {
+        return explode(' - ', $this->programa, 2)[0];
+    }
+
     public function presupuesto(): ValoresEjecucion
     {
         return array_reduce($this->rubros, static fn (ValoresEjecucion $suma, RubroProyecto $rubro): ValoresEjecucion => $suma->mas($rubro->presupuesto), new ValoresEjecucion());

@@ -33,4 +33,13 @@ final readonly class Hallazgo
         public array $enlaces = [],
     ) {
     }
+
+    public function nombreNivel(): string
+    {
+        return match ($this->nivel) {
+            self::ERROR => 'Problema',
+            self::AVISO => 'Diferencia',
+            default => 'Pendiente',
+        };
+    }
 }
