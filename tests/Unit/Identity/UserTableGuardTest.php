@@ -21,7 +21,7 @@ final class UserTableGuardTest extends TestCase
 {
     private const string ROOT = __DIR__.'/../../..';
 
-    private const string REGENERATE = 'php tools/identity/user-table-inventory.php --allowlist --docs';
+    private const string REGENERATE = 'php tools/identity/user-table-inventory.php --allowlist && php tools/identity/user-table-inventory.php --docs';
 
     /** @var array<string, int> */
     private static array $counts;
