@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Obligacion;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Presupuesto\Rp\LineaRp;
-use Modules\Tesoreria\Egreso\EgresoCatalog;
 use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
 
 /**
@@ -42,7 +42,7 @@ final readonly class ObligacionRepository
         $total = (clone $query)->count();
         $query->select('o.id_orden', 'o.fecha', 'o.id_rp', 'o.tercero', 'o.conceptorden', 'o.valorpagar', 'o.valorretenciones')
             ->selectRaw(self::STATUS.' AS estado')
-            ->selectSub(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw(EgresoCatalog::THIRD_PARTY_NAME)->whereColumn('t.cedulanit', 'o.tercero')->limit(1), 'nombre')
+            ->selectSub(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw(TerceroRecord::nameSql('t'))->whereColumn('t.cedulanit', 'o.tercero')->limit(1), 'nombre')
             ->selectSub(self::payments(...), 'egreso')
             ->orderByDesc('o.id_orden');
         if ($search->perPage !== null) {
@@ -259,7 +259,7 @@ final readonly class ObligacionRepository
             $query->where(static fn (Builder $any): Builder => $any
                 ->where('o.conceptorden', 'like', $like)
                 ->orWhere('o.tercero', 'like', $like)
-                ->orWhereIn('o.tercero', static fn (Builder $q): Builder => $q->from('terceros as t')->select('t.cedulanit')->whereRaw(EgresoCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like])));
+                ->orWhereIn('o.tercero', static fn (Builder $q): Builder => $q->from('terceros as t')->select('t.cedulanit')->whereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like])));
         }
 
         return $query;

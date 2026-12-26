@@ -116,6 +116,11 @@ also registers the route in `routes/<modulo>.php`.
    them. Point the legacy pages that linked to it at the new URL. Git history
    is the record of what the legacy screen did; the guide of step 7 names the
    deleted files.
+   Copies of the screen in other modules (`cont-`, `ccp-`, … pages) do not
+   keep a backend of their own: they call the new endpoints and post their
+   own menu option, which the controller accepts from a fixed list for
+   permissions and audit. Example: Terceros
+   ([es/tesoreria/terceros.md](es/tesoreria/terceros.md)).
 3. The root pages retired before December 2026 with a `RETIRED` docblock
    (forwarding, answering 410 or dead) were deleted on 2026-12-20, except the
    guarded property tax screens the menu still opens read-only (see

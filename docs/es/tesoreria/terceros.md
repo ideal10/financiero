@@ -17,8 +17,9 @@ leen bajo el nombre viejo): `r` para buscar, exportar y abrir Editar, `w`
 para abrir Crear y crear, `u` para guardar cambios.
 
 Las copias de esta pantalla en otros módulos (`cont-`, `ccp-`, `acti-`,
-`inve-`, `trans-` y `serv-terceros*.php`) siguen siendo legacy y usan
-`vue/terceros/` y `tercerosExcel.php`, que por eso no se borraron.
+`inve-`, `trans-` y `serv-terceros*.php`) siguen siendo páginas legacy, pero
+leen y guardan con los endpoints de abajo: ver
+[Copias en otros módulos](#copias-en-otros-módulos).
 
 ## Qué hace
 
@@ -68,6 +69,8 @@ guardar.
 | Municipio de otro departamento | El municipio no pertenece al departamento. |
 | Banco inexistente o inactivo | El banco … no existe o está inactivo. |
 | Cuenta sin tipo, banco o con número que no es solo dígitos | Cada cuenta bancaria necesita tipo de cuenta, banco y un número de cuenta de hasta 20 dígitos. |
+| Texto más largo que su columna | El campo … no puede tener más de … caracteres. |
+| Editar un id que no existe | El tercero no existe. |
 
 Crear toma el id máximo más uno y deja el tercero activo (`S`). Una persona
 jurídica guarda la razón social (sin nombres); una natural, los nombres (sin
@@ -76,6 +79,31 @@ departamento, municipio y tipos, y reemplaza las cuentas bancarias. Cada
 acción se audita en `gen_auditoria` (función "Terceros") y en `auditoria`
 (con el nombre de la opción de menú).
 
+## Nombre de un tercero
+
+Todos los módulos nombran a un tercero con `TerceroRecord::name()` (PHP) o
+`TerceroRecord::nameSql()` (SQL). Antes cada pantalla lo armaba a su manera y
+el mismo tercero salía distinto en cada una. El código nuevo los llama; no
+arma el nombre por su cuenta.
+
+- **Persona jurídica** (`persona` 1, sea cual sea su `tipodoc`): la razón
+  social sin espacios sobrantes. Los nombres del representante no se
+  imprimen: `LUIS ROA ACME SAS` → `ACME SAS`.
+- **Cualquier otro**: `nombre1 nombre2 apellido1 apellido2` y luego la razón
+  social, nombres primero, sin partes vacías y con un solo espacio entre
+  ellas. Una persona natural con razón social muestra las dos:
+  `MARIA LOPEZ PANADERIA MARIA`.
+- **Lo decide `persona`, no el tipo de documento 31**: una persona natural
+  con NIT se nombra por sus nombres.
+- **Un segundo nombre o apellido NULL o vacío** ya no deja el nombre en
+  blanco ni con dos espacios.
+- **Nombres primero en todas partes**, también el tesorero de
+  [Parámetros de Tesorería](parametros-tesoreria.md) (cambia cuando se
+  vuelven a guardar) y las radicaciones, tareas y agenda de MIPG (el nombre se
+  arma al leer, así que también cambia en lo ya registrado).
+- **Los buscadores siguen filtrando por cada parte** (nombres, apellidos y
+  razón social), a propósito: encuentran más de lo que muestra el nombre.
+
 ## Dónde vive el código
 
 - Dominio: `modules/Tesoreria/Tercero/` — `TerceroForm` (lo que se publica
@@ -83,13 +111,18 @@ acción se audita en `gen_auditoria` (función "Terceros") y en `auditoria`
   `TerceroRecorder` (crear, editar), `TerceroCatalog` (listas),
   `BusquedaTerceroQuery` / `TerceroEncontrado` / `BusquedaTerceroSpreadsheet`,
   `TerceroQuery` (Editar), `AuditoriaTercero`.
+- Nombre a mostrar: `TerceroRecord::name()` (PHP) y `TerceroRecord::nameSql()`
+  (SQL); ver [Nombre de un tercero](#nombre-de-un-tercero).
 - Controlador: `app/Http/Controllers/Parametrizacion/Tesoreria/TercerosController.php`.
 - Rutas: `routes/parametrizacion.php`.
 - Vistas: `Vistas/Parametrizacion/Tesoreria/Terceros/` (`buscar.php`,
   `crear.php`, `editar.php`, `_formulario.php`).
 - Vue: `assets/js/Parametrizacion/Tesoreria/Terceros/` (`terceros_buscar.js`,
   `terceros_formulario.js`).
-- Pruebas: `tests/Unit/Modules/Tesoreria/Tercero/`.
+- Copias en otros módulos: `vue/terceros/js/terceros.js`.
+- Pruebas: `tests/Unit/Modules/Tesoreria/Tercero/` y
+  `tests/Unit/Http/Controllers/Parametrizacion/Tesoreria/TercerosControllerTest.php`
+  (qué opción da los permisos).
 
 ## Endpoints
 
@@ -105,10 +138,79 @@ Todos `POST` bajo `/parametrizacion/tesoreria/terceros/`; responden JSON
 | `datos` | `id` | el tercero con sus cuentas, los ids vecinos y si puede guardar |
 | `guardar` / `actualizar` | el formulario (ver `TerceroForm::fromInput()`), `id` al actualizar | `id` al crear |
 
+Todos aceptan además `opcion`: la opción de búsqueda de una copia en otro
+módulo (`TercerosController::SCREEN_OPTIONS`). Si el menú del usuario la
+tiene, el endpoint revisa los permisos de esa opción y la nombra en la
+auditoría; si no, usa los de esta pantalla.
+
+## Copias en otros módulos
+
+Buscar, Crear y Editar de Contabilidad, Presupuesto, Activos, Almacén,
+Tránsito y Servicios públicos:
+
+| Módulo | Buscar | Crear | Editar | `opcion` |
+|---|---|---|---|---|
+| cont | `cont-buscaterceros.php` | `cont-terceros.php` | `cont-editaterceros.php` | `cont-buscaterceros` |
+| ccp | `ccp-buscaterceros.php` | `ccp-terceros.php` | `ccp-editaterceros.php` | `ccp-buscaterceros` |
+| acti | `acti-buscaterceros.php` | `acti-terceros.php` | `acti-editaterceros.php` | `acti-buscaterceros` |
+| inve | `inve-buscaterceros.php` | `inve-terceros.php` | `inve-editaterceros.php` | `inve-buscaterceros` |
+| trans | `trans-buscaterceros.php` | `trans-terceros.php` | `trans-editaterceros.php` | `trans-buscaterceros` |
+| serv | `serv-tercerosBuscar.php` | `serv-tercerosCrear.php` | `serv-tercerosEditar.php` | `serv-tercerosBuscar` |
+
+Las páginas no cambiaron. Su script, `vue/terceros/js/terceros.js`, llama a
+`datos-iniciales`, `documento`, `busqueda` (sin paginar; filtra en el
+navegador como antes), `datos`, `guardar` y `actualizar` con la `opcion` del
+módulo, y convierte las respuestas a los campos que las páginas usan. El
+Excel de Buscar sigue en `tercerosExcel.php`. Se borró su backend propio,
+`vue/terceros/model/terceros.php`, que insertaba y actualizaba por su cuenta
+y armaba con el documento escrito la SQL de "¿ya existe?".
+
+### Decisiones al guardar
+
+Una sola regla para todas las pantallas que guardan terceros: guardan con
+`TerceroForm` y `TerceroRecorder`, igual que Parametrización > Terceros. Lo
+que antes estas copias guardaban mal ahora se rechaza con el mensaje de la
+tabla de [Reglas al guardar](#reglas-al-guardar), en la misma ventana de error
+(Swal):
+
+- **Jurídica sin razón social** y **natural con NIT sin nombres.** La
+  validación del navegador comparaba el objeto persona con 1 y nunca se
+  cumplía, y con NIT no pedía nombres; quedaban terceros sin nombre. Ahora el
+  navegador y el servidor lo piden según el tipo de persona.
+- **Texto más largo que su columna.** Antes se cortaba sin aviso (la base
+  corre sin modo estricto); ahora dice qué campo y cuántos caracteres admite.
+  Estas páginas no tienen `maxlength`.
+- **Cuenta en un banco inactivo**, también al editar un tercero que ya la
+  tenía: no se guarda hasta quitar esa cuenta. Es lo que ya hacía
+  Parametrización > Terceros; guardar una cuenta que no se puede pagar no
+  sirve.
+- **Municipio de otro departamento**, **ningún tipo de tercero** y
+  **documento con puntos**: el navegador no los dejaba pasar, pero un POST
+  directo sí.
+- **Documento repetido**: responde "El documento digitado ya existe." Antes
+  era un error de base de datos sin respuesta (la pantalla quedaba cargando).
+
+Y lo que se guarda distinto, a favor del dato correcto:
+
+- **Una persona natural con NIT guarda su dígito de verificación** (antes
+  quedaba vacío); lo calcula el servidor.
+- **Quitar la última cuenta bancaria la borra** (antes una lista vacía no se
+  guardaba y la cuenta seguía).
+- **La auditoría** lleva la función "Terceros" (antes siempre 1), el id del
+  tercero al editar (antes siempre 1) y el detalle en JSON de lo guardado o
+  cambiado (antes vacío).
+
+**Permisos.** Antes este backend solo pedía sesión. Ahora leer pide `r`,
+crear `w` y editar `u` sobre la opción de búsqueda del módulo, lo mismo que
+`acti-` y `serv-` ya pedían para abrir Crear y Editar y que Parametrización >
+Terceros pide sobre la suya. Un rol que abría Crear en `cont-`, `ccp-`,
+`inve-` o `trans-` sin `w` ya no puede guardar ahí.
+
 ## Enlaces viejos
 
 Borrados: `teso-buscaterceros.php`, `teso-terceros.php`,
-`teso-editaterceros.php`. El menú apunta a Buscar. Los botones "Crear
+`teso-editaterceros.php` y, cuando sus copias en otros módulos pasaron a
+estos endpoints, `vue/terceros/model/terceros.php`. El menú apunta a Buscar. Los botones "Crear
 tercero" y "Editar tercero" de `teso-industria.php`,
 `teso-industria_historial.php`, `teso-baseindustria.php` y
 `teso-editarbaseindustria.php` abren las rutas nuevas (los de editar pasaban

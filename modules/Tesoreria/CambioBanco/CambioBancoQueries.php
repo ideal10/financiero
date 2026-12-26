@@ -4,26 +4,45 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\CambioBanco;
 
+use App\Identity\UserDirectory;
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use App\Pagination;
 use App\Query;
 use mysqli;
 
 /**
  * The SQL pieces the bank change repositories of collections share: the
- * search filters, the count, the page and the third party's name. The
- * class using it holds the connection.
+ * search filters, the count, the page, the third party's name and the
+ * name of the user who made a change. The class using it holds the
+ * connection and the user directory.
  *
  * @property-read mysqli $connection
+ * @property-read UserDirectory $users
  */
 trait CambioBancoQueries
 {
     /**
-     * The full name of the third party in $column, as buscatercero() builds it.
+     * TerceroRecord::name() of the third party in $column.
      */
     private function thirdPartyName(string $column): string
     {
-        return "(SELECT CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))
+        return "(SELECT ".TerceroRecord::nameSql('t')."
                    FROM terceros AS t WHERE t.cedulanit = {$column} LIMIT 1)";
+    }
+
+    /**
+     * The change rows with `nom_usu`, the name of the user whose document
+     * is in `usuario` (null when there is none), read from the user
+     * directory in one batch.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function withUserNames(array $rows): array
+    {
+        $users = $this->users->manyByDocuments(array_map(strval(...), array_column($rows, 'usuario')));
+
+        return array_map(static fn (array $row): array => [...$row, 'nom_usu' => ($users[(string) $row['usuario']] ?? null)?->displayName], $rows);
     }
 
     /**

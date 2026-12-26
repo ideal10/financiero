@@ -54,8 +54,8 @@ date_default_timezone_set("America/Bogota");
                 "ventana" => ["mostrar" => true],
                 "excel" => ["mostrar" => true, "evento" => "@click", "funcion" => "downloadFormat()"],
             ];
-            getTemplateLegacy('navButtons', $data);
-            ?>
+getTemplateLegacy('navButtons', $data);
+?>
         </nav>
         <article>
             <div class="bg-white">
@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
     <script src="node_modules/vue/dist/vue.min.js"></script>
     <script src="node_modules/axios/dist/axios.min.js"></script>
-    <script type="module" src="vue/terceros/js/terceros.js"></script>
+    <script type="module" src="vue/terceros/js/terceros.js?<?= filemtime('vue/terceros/js/terceros.js'); ?>"></script>
 
     </div>
     </div>

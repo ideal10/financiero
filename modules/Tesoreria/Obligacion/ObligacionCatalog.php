@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Obligacion;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
-use Modules\Tesoreria\Egreso\EgresoCatalog;
 
 /**
  * Lo que se escoge en el formulario: los RP con saldo, las retenciones y las
@@ -56,7 +56,7 @@ final readonly class ObligacionCatalog
 
         return [
             'data' => $query->select('r.consvigencia', 'r.fecha', 'r.idcdp', 'r.contrato', 'r.tercero', 'r.detalle', 'v.valor')
-                ->selectRaw(EgresoCatalog::THIRD_PARTY_NAME.' AS nombre')->selectRaw($balance.' AS saldo')
+                ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')->selectRaw($balance.' AS saldo')
                 ->orderByRaw('r.consvigencia = ? DESC', [$number])->orderByDesc('r.consvigencia')
                 ->limit(self::LIMIT)->get()
                 ->map(static fn (object $row): array => [

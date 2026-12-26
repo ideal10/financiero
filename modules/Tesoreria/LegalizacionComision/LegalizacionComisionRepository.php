@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\LegalizacionComision;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
-use Modules\Tesoreria\DevolucionComision\DevolucionComisionCatalog;
 
 /**
  * Lee las legalizaciones de comisión para Buscar, Ver, el PDF y el Excel. Cada
@@ -29,7 +29,7 @@ final readonly class LegalizacionComisionRepository
         $query = $this->filtered($search);
         $total = $query->clone()->count();
         $query->select('l.consecutivo', 'l.fecha', 'l.cod_obligacion', 'orden.tercero', 'l.valor_obligacion', 'l.valor_legalizacion', 'l.detalle', 'l.estado')
-            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->selectSub(static fn (Builder $q): Builder => $q->from('teso_legalizacion_anexos as a')->selectRaw('COUNT(*)')->whereColumn('a.consec_legalizacion', 'l.consecutivo'), 'anexos')
             ->orderByDesc('l.consecutivo');
         if ($search->perPage !== null) {
@@ -90,7 +90,7 @@ final readonly class LegalizacionComisionRepository
         $row = $this->joined()
             ->select('l.*', 'orden.tercero', 'orden.conceptorden')
             ->selectRaw("COALESCE(orden.fecha, '') AS fecha_obligacion, COALESCE(orden.valorpagar - orden.valorretenciones, 0) AS neto")
-            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('l.consecutivo', $number)
             ->first();
         if ($row === null) {
@@ -154,7 +154,7 @@ final readonly class LegalizacionComisionRepository
             // En las viejas `tercero` era un número: se compara como texto.
             ->leftJoin('terceros as t', static fn ($join) => $join->on('t.cedulanit', '=', $join->raw('CAST(d.tercero AS CHAR)')))
             ->select('d.tercero', 'd.concepto', 'c.nombre as nombre_concepto', 'd.cuenta_contable', 'd.valor')
-            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('d.consec_legalizacion', $number)
             ->orderBy('d.id')
             ->get()
@@ -217,12 +217,12 @@ final readonly class LegalizacionComisionRepository
             $query->where(static fn (Builder $any): Builder => $any
                 ->where('l.detalle', 'like', $like)
                 ->orWhere('orden.tercero', 'like', $like)
-                ->orWhereRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like])
+                ->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like])
                 ->orWhereExists(static fn (Builder $q): Builder => $q->from('teso_legalizacion_det as g')
                     ->leftJoin('terceros as t', static fn ($join) => $join->on('t.cedulanit', '=', $join->raw('CAST(g.tercero AS CHAR)')))
                     ->selectRaw('1')
                     ->whereColumn('g.consec_legalizacion', 'l.consecutivo')
-                    ->where(static fn (Builder $who): Builder => $who->where('g.tercero', 'like', $like)->orWhereRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like]))));
+                    ->where(static fn (Builder $who): Builder => $who->where('g.tercero', 'like', $like)->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like]))));
         }
 
         return $query->when($search->obligation !== null, static fn (Builder $q): Builder => $q->where('l.cod_obligacion', $search->obligation))

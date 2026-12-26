@@ -8,6 +8,8 @@ use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
+use App\Identity\User;
+use App\Identity\UserDirectory;
 use Modules\Tesoreria\CambioBanco\CuentaBancariaDirectory;
 use Modules\Tesoreria\CambioBanco\CambioBancoSearch;
 use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
@@ -16,6 +18,7 @@ use Modules\Tesoreria\CambioBanco\CambioBancoReciboRepository;
 use Modules\Tesoreria\CambioBanco\CambioBancoReciboRequest;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Identity\InMemoryUserDirectory;
 use Tests\Unit\ThrowawayDatabase;
 
 final class CambioBancoReciboRepositoryTest extends TestCase
@@ -24,7 +27,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_it_lists_every_receipt_newest_first_with_its_third_party(): void
     {
-        $result = (new CambioBancoReciboRepository($this->database()))->receipts(new CambioBancoSearch());
+        $result = (new CambioBancoReciboRepository($this->database(), $this->users()))->receipts(new CambioBancoSearch());
 
         $this->assertSame([703, 702, 701, 700], array_map(fn ($row) => $row->number, $result['rows']));
         $this->assertSame(
@@ -38,7 +41,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_it_filters_by_number_or_concept_and_by_third_party(): void
     {
-        $repository = new CambioBancoReciboRepository($this->database());
+        $repository = new CambioBancoReciboRepository($this->database(), $this->users());
 
         $byConcept = $repository->receipts(new CambioBancoSearch(term: 'predial'));
         $byNumber = $repository->receipts(new CambioBancoSearch(term: '701'));
@@ -53,7 +56,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_quotes_and_wildcards_in_the_search_are_plain_text(): void
     {
-        $repository = new CambioBancoReciboRepository($this->database());
+        $repository = new CambioBancoReciboRepository($this->database(), $this->users());
 
         $this->assertSame([], $repository->receipts(new CambioBancoSearch(term: "' OR '1'='1"))['rows']);
         $this->assertSame([], $repository->receipts(new CambioBancoSearch(thirdParty: '%'))['rows']);
@@ -61,7 +64,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_it_pages_the_results(): void
     {
-        $result = (new CambioBancoReciboRepository($this->database()))->receipts(new CambioBancoSearch(page: 2, perPage: 3));
+        $result = (new CambioBancoReciboRepository($this->database(), $this->users()))->receipts(new CambioBancoSearch(page: 2, perPage: 3));
 
         $this->assertSame([700], array_map(fn ($row) => $row->number, $result['rows']));
         $this->assertSame(2, $result['pagination']->totalPages());
@@ -69,7 +72,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_no_page_size_returns_every_row_for_the_excel(): void
     {
-        $repository = new CambioBancoReciboRepository($this->database());
+        $repository = new CambioBancoReciboRepository($this->database(), $this->users());
 
         $this->assertSame([703, 702, 701, 700], array_map(fn ($row) => $row->number, $repository->receipts(new CambioBancoSearch(perPage: null))['rows']));
         $this->assertSame(1, $repository->receipts(new CambioBancoSearch(perPage: null))['pagination']->totalPages());
@@ -77,7 +80,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_it_reads_a_property_tax_receipt_with_its_income_lines_and_bank_account(): void
     {
-        $receipt = (new CambioBancoReciboRepository($this->database()))->receipt(700);
+        $receipt = (new CambioBancoReciboRepository($this->database(), $this->users()))->receipt(700);
 
         $this->assertNotNull($receipt);
         $this->assertSame(['2026', '2026-03-10', 'S', 'banco', 50, '1', '111001', '0011-22', '10203040', 'JUAN PEREZ', 1000.0], [
@@ -94,7 +97,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_an_industry_and_commerce_receipt_shows_one_installment_of_its_settlement(): void
     {
-        $receipt = (new CambioBancoReciboRepository($this->database()))->receipt(701);
+        $receipt = (new CambioBancoReciboRepository($this->database(), $this->users()))->receipt(701);
 
         $this->assertSame([['code' => '02', 'name' => 'IMPUESTO INDUSTRIA Y COMERCIO', 'value' => 300.0]], $receipt?->items);
         $this->assertSame('SUMINISTROS SAS', $receipt->thirdPartyName);
@@ -102,7 +105,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_another_collection_receipt_shows_the_lines_of_its_collection(): void
     {
-        $receipt = (new CambioBancoReciboRepository($this->database()))->receipt(702);
+        $receipt = (new CambioBancoReciboRepository($this->database(), $this->users()))->receipt(702);
 
         $this->assertSame([['code' => '15', 'name' => 'CERTIFICACIONES', 'value' => 500.0]], $receipt?->items);
         $this->assertSame('Solo se puede cambiar el banco de un recibo activo.', $receipt->changeBlocker());
@@ -110,12 +113,12 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     public function test_there_is_no_receipt_with_an_unknown_number(): void
     {
-        $this->assertNull((new CambioBancoReciboRepository($this->database()))->receipt(9999));
+        $this->assertNull((new CambioBancoReciboRepository($this->database(), $this->users()))->receipt(9999));
     }
 
     public function test_it_steps_to_the_neighbouring_receipts(): void
     {
-        $repository = new CambioBancoReciboRepository($this->database());
+        $repository = new CambioBancoReciboRepository($this->database(), $this->users());
 
         $this->assertSame(['previous' => 700, 'next' => 702], $repository->neighbours(701));
         $this->assertSame(['previous' => 702, 'next' => null], $repository->neighbours(703));
@@ -146,7 +149,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
             $con->query('SELECT id_recibos, fecha_mod, usuario, cuentabanco_ant, cuentabanco_nu, concepto, recaudo_ant, recaudo_nu FROM tesoreciboscaja_banco')->fetch_all(MYSQLI_ASSOC),
         );
 
-        $changes = (new CambioBancoReciboRepository($con))->receipt(700)?->changes;
+        $changes = (new CambioBancoReciboRepository($con, $this->users()))->receipt(700)?->changes;
         $this->assertCount(1, $changes);
         $this->assertSame('Tesorero Uno', $changes[0]->user);
     }
@@ -172,7 +175,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
         $this->recorder($con)->record($this->form(), '1098', $this->audit());
         $this->recorder($con)->record($this->form(['recibo' => '701', 'cuenta' => '111001']), '4444', $this->audit());
 
-        $repository = new CambioBancoReciboRepository($con);
+        $repository = new CambioBancoReciboRepository($con, $this->users());
         $all = $repository->changes(new CambioBancoSearch());
         $bySettlement = $repository->changes(new CambioBancoSearch(term: '60'));
         $byThirdParty = $repository->changes(new CambioBancoSearch(thirdParty: 'perez'));
@@ -251,13 +254,13 @@ final class CambioBancoReciboRepositoryTest extends TestCase
             $con->query('SELECT detalle FROM auditoria')->fetch_row()[0],
         );
 
-        $receipt = (new CambioBancoReciboRepository($con))->receipt(703);
+        $receipt = (new CambioBancoReciboRepository($con, $this->users()))->receipt(703);
         $this->assertSame(['banco', '7788-99', null], [$receipt?->collectedBy, $receipt->bankAccountNumber, $receipt->changeBlocker()]);
     }
 
     public function test_a_cash_receipt_shows_its_cash_account_and_no_bank(): void
     {
-        $receipt = (new CambioBancoReciboRepository($this->database()))->receipt(703);
+        $receipt = (new CambioBancoReciboRepository($this->database(), $this->users()))->receipt(703);
 
         $this->assertSame(['caja', '110505', '', '', '110505'], [
             $receipt?->collectedBy, $receipt->cashAccount, $receipt->account, $receipt->bankAccountNumber, $receipt->voucherAccount(),
@@ -268,7 +271,7 @@ final class CambioBancoReciboRepositoryTest extends TestCase
     public function test_a_receipt_whose_bank_changed_meanwhile_is_refused(): void
     {
         $con = $this->database();
-        $repository = new CambioBancoReciboRepository($con);
+        $repository = new CambioBancoReciboRepository($con, $this->users());
         $current = $repository->receipt(700);
         $request = CambioBancoReciboRequest::fromInput($this->form(), $repository->bankAccounts());
         $con->query("UPDATE tesoreciboscaja SET cuentabanco = '111005' WHERE id_recibos = 700");
@@ -336,7 +339,25 @@ final class CambioBancoReciboRepositoryTest extends TestCase
 
     private function recorder(mysqli $con): CambioBancoReciboRecorder
     {
-        return new CambioBancoReciboRecorder(new CambioBancoReciboRepository($con), new PeriodoCerrado($con), new CuentaBancariaDirectory($con));
+        return new CambioBancoReciboRecorder(new CambioBancoReciboRepository($con, $this->users()), new PeriodoCerrado($con), new CuentaBancariaDirectory($con));
+    }
+
+    /**
+     * The directory the change history names its users from: only document 1098 has a user.
+     */
+    private function users(): UserDirectory
+    {
+        return new InMemoryUserDirectory(new User(
+            localId: 1,
+            document: '1098',
+            username: 'tesorero',
+            displayName: 'Tesorero Uno',
+            email: null,
+            photo: null,
+            roleId: 1,
+            roleName: 'Tesorero',
+            active: true,
+        ));
     }
 
     private function audit(): AuditContext
@@ -387,8 +408,6 @@ final class CambioBancoReciboRepositoryTest extends TestCase
             ('900123', '', '', '', '', 'SUMINISTROS SAS'),
             ('800100', '', '', '', '', 'BANCO DE BOGOTA'),
             ('800200', '', '', '', '', 'BANCOLOMBIA')");
-        $con->query('CREATE TABLE usuarios (cc_usu VARCHAR(20), nom_usu VARCHAR(100))');
-        $con->query("INSERT INTO usuarios VALUES ('1098', 'Tesorero Uno')");
 
         $con->query('CREATE TABLE tesobancosctas (cuenta VARCHAR(20) PRIMARY KEY, tercero VARCHAR(30), ncuentaban VARCHAR(50), tipo VARCHAR(15), estado VARCHAR(1))');
         $con->query("INSERT INTO tesobancosctas VALUES

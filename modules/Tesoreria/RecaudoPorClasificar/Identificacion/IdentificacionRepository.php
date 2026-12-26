@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoPorClasificar\Identificacion;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Modules\Contabilidad\LegacyNames;
 use App\Query;
 use Modules\Tesoreria\RecaudoPorClasificar\RecaudoCatalog;
@@ -19,9 +20,6 @@ final class IdentificacionRepository
 {
     /** Cuántos recaudos trae la ventana de búsqueda como máximo. */
     public const int SEARCH_LIMIT = 200;
-
-    /** El nombre de `terceros` (alias t), con sus partes en el orden de LegacyNames. */
-    private const string THIRD_PARTY_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
 
     private readonly LegacyNames $names;
 
@@ -46,7 +44,7 @@ final class IdentificacionRepository
         $parameters = [];
         if ($term !== '') {
             $like = addcslashes($term, '%_\\').'%';
-            $condition = " AND (id_recaudo LIKE ? OR concepto LIKE ? OR tercero LIKE ? OR EXISTS (SELECT 1 FROM terceros t WHERE t.cedulanit = tercero AND ".self::THIRD_PARTY_NAME.' LIKE ?))';
+            $condition = " AND (id_recaudo LIKE ? OR concepto LIKE ? OR tercero LIKE ? OR EXISTS (SELECT 1 FROM terceros t WHERE t.cedulanit = tercero AND ".TerceroRecord::nameSql('t').' LIKE ?))';
             $parameters = [$like, '%'.$like, '%'.$like, '%'.$like];
         }
 
@@ -200,7 +198,7 @@ final class IdentificacionRepository
     {
         return array_map(static fn (array $row): array => ['code' => (string) $row['ncuentaban'], 'name' => (string) ($row['nombre'] ?? '')], Query::select(
             $this->connection,
-            "SELECT DISTINCT i.ncuentaban, (SELECT ".self::THIRD_PARTY_NAME." FROM tesobancosctas b JOIN terceros t ON t.cedulanit = b.tercero WHERE b.ncuentaban = i.ncuentaban LIMIT 1) AS nombre
+            "SELECT DISTINCT i.ncuentaban, (SELECT ".TerceroRecord::nameSql('t')." FROM tesobancosctas b JOIN terceros t ON t.cedulanit = b.tercero WHERE b.ncuentaban = i.ncuentaban LIMIT 1) AS nombre
                FROM tesoidentificar i WHERE i.tipo_mov = '201' AND i.ncuentaban <> '' ORDER BY i.ncuentaban",
         ));
     }
@@ -246,7 +244,7 @@ final class IdentificacionRepository
         }
         if ($search->text !== '') {
             $like = '%'.addcslashes($search->text, '%_\\').'%';
-            $matches = ['i.concepto LIKE ?', 'i.tercero LIKE ?', 'EXISTS (SELECT 1 FROM terceros t WHERE t.cedulanit = i.tercero AND '.self::THIRD_PARTY_NAME.' LIKE ?)'];
+            $matches = ['i.concepto LIKE ?', 'i.tercero LIKE ?', 'EXISTS (SELECT 1 FROM terceros t WHERE t.cedulanit = i.tercero AND '.TerceroRecord::nameSql('t').' LIKE ?)'];
             array_push($parameters, $like, $like, $like);
             if (ctype_digit($search->text)) {
                 array_push($matches, 'i.id = ?', 'i.idcomp = ?');

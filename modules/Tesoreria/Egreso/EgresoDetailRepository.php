@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Egreso;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -37,7 +38,7 @@ final class EgresoDetailRepository
         }
         if ($search->thirdParty !== '') {
             $query->where(fn (Builder $q) => $q->where('e.tercero', 'like', '%'.$search->thirdParty.'%')
-                ->orWhereRaw(EgresoCatalog::THIRD_PARTY_NAME.' LIKE ?', ['%'.$search->thirdParty.'%']));
+                ->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', ['%'.$search->thirdParty.'%']));
         }
         if ($search->order !== '') {
             $query->where('e.id_orden', 'like', '%'.$search->order.'%');
@@ -46,7 +47,7 @@ final class EgresoDetailRepository
             $query->where('e.estado', $search->status);
         }
         $total = (clone $query)->count();
-        $query->selectRaw('e.id_egreso, e.id_orden, e.fecha, e.valorpago, e.concepto, e.pago, e.tipo_propa, e.estado, '.EgresoCatalog::THIRD_PARTY_NAME.' AS nombre')
+        $query->selectRaw('e.id_egreso, e.id_orden, e.fecha, e.valorpago, e.concepto, e.pago, e.tipo_propa, e.estado, '.TerceroRecord::nameSql('t').' AS nombre')
             ->orderByDesc('e.id_egreso');
         if ($search->perPage !== null) {
             $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
@@ -73,7 +74,7 @@ final class EgresoDetailRepository
         $row = $this->db->table('tesoegresos as e')
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'e.tercero')
             ->where('e.id_egreso', $number)->where('e.tipo_mov', '201')
-            ->selectRaw('e.*, '.EgresoCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw('e.*, '.TerceroRecord::nameSql('t').' AS nombre')
             ->first();
         if ($row === null) {
             return null;

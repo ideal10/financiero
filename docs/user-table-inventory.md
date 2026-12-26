@@ -27,8 +27,8 @@ joined table also show up; `*` marks a `SELECT *`.
 | `delete` | removes users | 2 | 2 |
 | `credentials` | reads `pass_usu`: a login or password check | 10 | 8 |
 | `join` | reads `usuarios` together with other tables | 14 | 7 |
-| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 17 | 10 |
-| **Total** | | **57** | **24** |
+| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 11 | 7 |
+| **Total** | | **51** | **21** |
 
 ## By module
 
@@ -78,14 +78,6 @@ joined table also show up; `*` marks a `SELECT *`.
 | `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
 | `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
-
-### `modules/`
-
-| File | Access | Columns |
-|---|---|---|
-| `modules/Tesoreria/CambioBanco/CambioBancoIngresoInternoRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
-| `modules/Tesoreria/CambioBanco/CambioBancoRecaudoTransferenciaRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
-| `modules/Tesoreria/CambioBanco/CambioBancoReciboRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
 
 ### `nuevo-*`
 

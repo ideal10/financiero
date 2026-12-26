@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoTransferenciaSgr;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
@@ -17,8 +18,6 @@ use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
  */
 final class RecaudoSgrRepository
 {
-    private const string THIRD_PARTY_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
-
     public function __construct(private readonly Connection $db)
     {
     }
@@ -213,6 +212,6 @@ final class RecaudoSgrRepository
      */
     private static function thirdPartyName(string $column): string
     {
-        return 'COALESCE((SELECT '.self::THIRD_PARTY_NAME." FROM terceros t WHERE t.cedulanit = {$column} LIMIT 1), '')";
+        return 'COALESCE((SELECT '.TerceroRecord::nameSql('t')." FROM terceros t WHERE t.cedulanit = {$column} LIMIT 1), '')";
     }
 }

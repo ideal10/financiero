@@ -1,24 +1,24 @@
 <?php
 
-    header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=utf8");
-    require 'comun.inc';
-    require 'funciones.inc';
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-    if (empty($_SESSION)) {
-        header("location: index.php");
-    }
-    $linkbd = conectar_v7();
-    $linkbd->set_charset("utf8");
-    cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
-    date_default_timezone_set("America/Bogota");
-    if (!checkPermisoLegacy("w", "acti-buscaterceros.php")) {
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (empty($_SESSION)) {
+    header("location: index.php");
+}
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
+date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("w", "acti-buscaterceros.php")) {
     header("location: index2");
     die();
 }
-    ?>
+?>
     <!DOCTYPE>
     <html lang=es>
 
@@ -339,7 +339,7 @@
         <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="node_modules/vue/dist/vue.min.js"></script>
         <script src="node_modules/axios/dist/axios.min.js"></script>
-        <script type="module" src="vue/terceros/js/terceros.js"></script>
+        <script type="module" src="vue/terceros/js/terceros.js?<?= filemtime('vue/terceros/js/terceros.js'); ?>"></script>
 
         </div>
         </div>

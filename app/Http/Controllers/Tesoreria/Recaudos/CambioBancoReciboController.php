@@ -8,6 +8,7 @@ use DateTimeZone;
 use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use App\Database;
+use App\Identity\Identity;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\CambioBanco\CuentaBancariaDirectory;
@@ -171,7 +172,7 @@ class CambioBancoReciboController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new CambioBancoReciboRecorder(new CambioBancoReciboRepository($connection), new PeriodoCerrado($connection), new CuentaBancariaDirectory($connection));
+        $recorder = new CambioBancoReciboRecorder(new CambioBancoReciboRepository($connection, Identity::users()), new PeriodoCerrado($connection), new CuentaBancariaDirectory($connection));
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         $audit = new AuditContext(
             (int) ($option['modulo'] ?? 0),
@@ -196,7 +197,7 @@ class CambioBancoReciboController extends Controller
 
     private function repository(): CambioBancoReciboRepository
     {
-        return new CambioBancoReciboRepository(Database::mysqli());
+        return new CambioBancoReciboRepository(Database::mysqli(), Identity::users());
     }
 
     private function requirePermission(string $permission, bool $json = false): void

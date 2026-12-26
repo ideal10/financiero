@@ -8,8 +8,9 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * The search of teso-buscaterceros.php (get_data_search() of
- * vue/terceros/model/terceros.php, filtered in the browser).
+ * The search of teso-buscaterceros.php (get_data_search() of the deleted
+ * vue/terceros/model/terceros.php, filtered in the browser), also for the
+ * module copies of the screen.
  *
  * Kept, each with a test: every third party, active or not, newest id
  * first; the company name and the four names in capitals, the names joined

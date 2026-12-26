@@ -28,8 +28,8 @@ marca un `SELECT *`.
 | `delete` | elimina usuarios | 2 | 2 |
 | `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 10 | 8 |
 | `join` | lee `usuarios` junto con otras tablas | 14 | 7 |
-| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 17 | 10 |
-| **Total** | | **57** | **24** |
+| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 11 | 7 |
+| **Total** | | **51** | **21** |
 
 ## Por módulo
 
@@ -79,14 +79,6 @@ marca un `SELECT *`.
 | `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
 | `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
-
-### `modules/`
-
-| Archivo | Acceso | Columnas |
-|---|---|---|
-| `modules/Tesoreria/CambioBanco/CambioBancoIngresoInternoRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
-| `modules/Tesoreria/CambioBanco/CambioBancoRecaudoTransferenciaRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
-| `modules/Tesoreria/CambioBanco/CambioBancoReciboRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
 
 ### `nuevo-*`
 

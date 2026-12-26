@@ -1,5 +1,48 @@
-const URL = "vue/terceros/model/terceros.php";
+/**
+ * The cont-, ccp-, acti-, inve-, trans- and serv- copies of the third-party
+ * screen (search, create, edit). They read and save through the endpoints of
+ * Parametrización > Tesorería > Terceros
+ * (app/Http/Controllers/Parametrizacion/Tesoreria/TercerosController.php),
+ * under their own search option, and turn its answers into the fields these
+ * pages bind to. See docs/es/tesoreria/terceros.md.
+ */
+const URL_TERCEROS = "parametrizacion/tesoreria/terceros/";
 const URLEXCEL = "tercerosExcel.php";
+
+/** The search option of each module copy (TercerosController::SCREEN_OPTIONS), by the prefix of the page. */
+const OPCIONES = {
+    cont: "cont-buscaterceros",
+    ccp: "ccp-buscaterceros",
+    acti: "acti-buscaterceros",
+    inve: "inve-buscaterceros",
+    trans: "trans-buscaterceros",
+    serv: "serv-tercerosBuscar",
+};
+const OPCION = OPCIONES[window.location.pathname.split("/").pop().split("-")[0]] ?? "";
+
+async function post(ruta, datos = {}) {
+    const formData = new FormData();
+    formData.append("opcion", OPCION);
+    Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor ?? ""));
+    try {
+        const response = await fetch(URL_TERCEROS + ruta, { method: "POST", body: formData });
+        return await response.json();
+    } catch (error) {
+        return { status: false, msg: "No se pudo comunicar con el servidor." };
+    }
+}
+
+/** The lists of datos-iniciales, with the field names these pages bind to. */
+const catalogo = (objData) => ({
+    personas: objData.tipos_persona.map((tipo) => ({ personaId: tipo.id, nombre: tipo.name })),
+    regimenes: objData.regimenes.map((regimen) => ({ regimenId: regimen.id, nombre: regimen.name })),
+    documentos: objData.tipos_documento.map((tipo) => ({ documentoId: tipo.id, nombre: tipo.name, personaId: tipo.personType })),
+    departamentos: objData.departamentos.map((departamento) => ({ departamentoId: departamento.code, nombre: departamento.name })),
+    municipios: objData.municipios.map((municipio) => ({ departamentoId: municipio.department, municipioId: municipio.code, nombre: municipio.name })),
+    bancos: objData.bancos.map((banco) => ({ codigo: banco.code, nombre: banco.name })),
+});
+
+const texto = (valor) => (valor === null || valor === undefined ? "" : String(valor));
 
 var app = new Vue({
     el:"#myapp",
@@ -63,33 +106,30 @@ var app = new Vue({
     },
     methods: {
         getDataCreate: async function(){
-            const formData = new FormData();
-            formData.append("action","getDataCreate");
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
+            const objData = await post("datos-iniciales");
+            if (!objData.status) {
+                Swal.fire("Error",objData.msg,"error");
+                return;
+            }
+            const lista = catalogo(objData);
 
-            this.personas = objData.personas;
-            this.regimenes = objData.regimenes;
-            this.documentos = objData.tipoDocumentos;
-            this.departamentos = objData.departamentos;
-            this.municipios = objData.municipios;
-            this.bancos_copy = objData.bancos;
-            this.bancos = objData.bancos;
+            this.personas = lista.personas;
+            this.regimenes = lista.regimenes;
+            this.documentos = lista.documentos;
+            this.departamentos = lista.departamentos;
+            this.municipios = lista.municipios;
+            this.bancos_copy = lista.bancos;
+            this.bancos = lista.bancos;
         },
 
         validateDocument: async function(document) {
             if (document != "") {
                 if (this.tipoDocumento != "") {
-                    const formData = new FormData();
-                    formData.append("action","validateDocument");
-                    formData.append("documento",document);
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-    
+                    const objData = await post("documento", { document: document, document_type: this.tipoDocumento.documentoId });
+
                     if (objData.status) {
                         if (this.tipoDocumento.documentoId == 31) {
-                            this.digitoVerificacion = this.calcularDigitoVerificacion(document);
-                            console.log(this.digitoVerificacion);
+                            this.digitoVerificacion = objData.digito;
                         }
                     }
                     else {
@@ -102,61 +142,6 @@ var app = new Vue({
                     this.documento = "";
                 }
             }
-        },
-
-        calcularDigitoVerificacion (myNit)  {
-            var vpri,
-                x,
-                y,
-                z;
-            
-            // Se limpia el Nit
-            myNit = myNit.replace ( /\s/g, "" ) ; // Espacios
-            myNit = myNit.replace ( /,/g,  "" ) ; // Comas
-            myNit = myNit.replace ( /\./g, "" ) ; // Puntos
-            myNit = myNit.replace ( /-/g,  "" ) ; // Guiones
-            
-            // Se valida el nit
-            if  ( isNaN ( myNit ) )  {
-                console.log ("El nit/cédula '" + myNit + "' no es válido(a).") ;
-                return "" ;
-            };
-            
-            // Procedimiento
-            vpri = new Array(16) ; 
-            z = myNit.length ;
-            
-            vpri[1]  =  3 ;
-            vpri[2]  =  7 ;
-            vpri[3]  = 13 ; 
-            vpri[4]  = 17 ;
-            vpri[5]  = 19 ;
-            vpri[6]  = 23 ;
-            vpri[7]  = 29 ;
-            vpri[8]  = 37 ;
-            vpri[9]  = 41 ;
-            vpri[10] = 43 ;
-            vpri[11] = 47 ;  
-            vpri[12] = 53 ;  
-            vpri[13] = 59 ; 
-            vpri[14] = 67 ; 
-            vpri[15] = 71 ;
-            
-            x = 0 ;
-            y = 0 ;
-            for  ( var i = 0; i < z; i++ )  { 
-                y = ( myNit.substr (i, 1 ) ) ;
-                // console.log ( y + "x" + vpri[z-i] + ":" ) ;
-            
-                x += ( y * vpri [z-i] ) ;
-                // console.log ( x ) ;    
-            }
-            
-            y = x % 11 ;
-            // console.log ( y ) ;
-            
-            let result = ( y > 1 ) ? 11 - y : y;
-            return result;
         },
 
         searchDataBancos: function() {
@@ -199,6 +184,50 @@ var app = new Vue({
             this.listaBancos.splice(index, 1);
         },
 
+        /**
+         * A legal person needs its company name; a natural one, its first name
+         * and surname (TerceroForm checks it again).
+         */
+        tieneNombre: function() {
+            if (this.persona.personaId == 1) {
+                if (texto(this.datos.razonsocial).trim() == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
+                    return false;
+                }
+            } else if (texto(this.datos.primerNombre).trim() == "" || texto(this.datos.primerApellido).trim() == "") {
+                Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
+                return false;
+            }
+            return true;
+        },
+
+        /** What TerceroForm::fromInput() reads; an edit keeps the stored person type, document type and document. */
+        formulario: function() {
+            const datos = this.datos;
+            return {
+                person_type: this.persona.personaId,
+                regime: this.regimen.regimenId,
+                document_type: this.tipoDocumento.documentoId,
+                document: this.documento,
+                first_name: texto(datos.primerNombre),
+                middle_name: texto(datos.segundoNombre),
+                surname: texto(datos.primerApellido),
+                second_surname: texto(datos.segundoApellido),
+                company_name: texto(datos.razonsocial),
+                address: texto(datos.direccion),
+                phone: texto(datos.telefono),
+                mobile: texto(datos.celular),
+                email: texto(datos.email),
+                website: texto(datos.paginaWeb),
+                department: this.departamento.departamentoId,
+                municipality: this.municipio.municipioId,
+                is_taxpayer: datos.contribuyente ? "1" : "0",
+                is_supplier: datos.proveedor ? "1" : "0",
+                is_employee: datos.empleado ? "1" : "0",
+                accounts: JSON.stringify(this.listaBancos.map((cuenta) => ({ type: cuenta.tipoCuenta, bank_code: cuenta.codigoBanco, number: texto(cuenta.numeroCuenta) }))),
+            };
+        },
+
         saveCreate: async function() {
             // console.log("informacion:", this.digitoVerificacion, "tipo:", typeof this.digitoVerificacion);
             if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "" || this.documento == "") {
@@ -206,16 +235,8 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.digitoVerificacion !== "") {
-                if ((this.datos.razonsocial == "" && this.persona == 1)) {
-                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
-                    return false;
-                }
-            } else {
-                if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
-                    Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
-                    return false;
-                }
+            if (!this.tieneNombre()) {
+                return false;
             }
 
             if (!this.datos.direccion|| this.datos.direccion == "" || !this.departamento.departamentoId || this.departamento.departamentoId == "" || !this.municipio.municipioId || this.municipio.municipioId == "") {
@@ -244,21 +265,8 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","saveCreate");
-                    formData.append("persona", app.persona.personaId);
-                    formData.append("regimen",app.regimen.regimenId);
-                    formData.append("tipoDocumento",app.tipoDocumento.documentoId);
-                    formData.append("documento",app.documento);
-                    formData.append("digitoVerificacion",app.digitoVerificacion);
-                    formData.append("departamento",app.departamento.departamentoId);
-                    formData.append("municipio",app.municipio.municipioId);
-                    formData.append("datos", JSON.stringify(app.datos));
-                    formData.append("bancos", JSON.stringify(app.listaBancos));
-
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
+                    const objData = await post("guardar", app.formulario());
                     app.isLoading = false;
 
                     if(objData.status){
@@ -274,16 +282,23 @@ var app = new Vue({
         },
 
         getDataSearch: async function() {
-            const formData = new FormData();
-            formData.append("action","getDataSearch");
-            
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
+            const objData = await post("busqueda", { per_page: "" });
             this.isLoading = false;
+            if (!objData.status) {
+                Swal.fire("Error",objData.msg,"error");
+                return;
+            }
 
-            this.terceros = objData.terceros;
-            this.terceros_copy = objData.terceros;
+            const terceros = objData.data.map((tercero) => ({
+                nombre: tercero.name,
+                razonsocial: tercero.companyName,
+                cedulanit: tercero.document,
+                id_tercero: tercero.id,
+                estado: tercero.status,
+            }));
+            this.terceros = terceros;
+            this.terceros_copy = terceros;
             this.txtResultados = this.terceros_copy.length;
         },
 
@@ -318,27 +333,45 @@ var app = new Vue({
 
         getDataEdit: async function () {
             let id = new URLSearchParams(window.location.search).get('id');
-            
-            const formData = new FormData();
-            formData.append("action", "getDataEdit");
-            formData.append("id", id);
-            this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
 
-            this.datos = objData.datos;
-            this.regimenes = objData.regimenes;
-            this.departamentos = objData.departamentos;
-            this.municipios = objData.municipios;
-            this.departamento = objData.departamento;
-            this.municipio = objData.municipio;
-            this.persona = objData.persona;
-            this.regimen = objData.regimen;
-            this.tipoDocumento = objData.tipoDocumento;
-            this.bancos = objData.bancos;
-            this.bancos_copy = objData.bancos;
-            this.listaBancos = objData.listaBancos;
+            this.isLoading = true;
+            const [objCatalogo, objData] = await Promise.all([post("datos-iniciales"), post("datos", { id: id })]);
+            this.isLoading = false;
+            if (!objCatalogo.status || !objData.status) {
+                Swal.fire("Error",objCatalogo.status ? objData.msg : objCatalogo.msg,"error");
+                return;
+            }
+            const lista = catalogo(objCatalogo);
+            const t = objData.tercero;
+
+            this.datos = {
+                primerNombre: t.firstName,
+                segundoNombre: t.middleName,
+                primerApellido: t.surname,
+                segundoApellido: t.secondSurname,
+                razonsocial: t.companyName,
+                direccion: t.address,
+                telefono: t.phone,
+                celular: t.mobile,
+                email: t.email,
+                paginaWeb: t.website,
+                contribuyente: t.isTaxpayer,
+                proveedor: t.isSupplier,
+                empleado: t.isEmployee,
+                documento: t.document,
+                codVerificacion: t.checkDigit,
+            };
+            this.regimenes = lista.regimenes;
+            this.departamentos = lista.departamentos;
+            this.municipios = lista.municipios;
+            this.departamento = lista.departamentos.find((departamento) => departamento.departamentoId === t.department) ?? "";
+            this.municipio = lista.municipios.find((municipio) => municipio.departamentoId === t.department && municipio.municipioId === t.municipality) ?? "";
+            this.persona = { personaId: t.personType, nombre: t.personTypeName };
+            this.regimen = lista.regimenes.find((regimen) => regimen.regimenId === t.regime) ?? "";
+            this.tipoDocumento = { documentoId: t.documentType, nombre: t.documentTypeName, personaId: t.personType };
+            this.bancos = lista.bancos;
+            this.bancos_copy = lista.bancos;
+            this.listaBancos = t.accounts.map((cuenta) => ({ tipoCuenta: cuenta.type, codigoBanco: cuenta.bank_code, nombreBanco: cuenta.bank_name, numeroCuenta: cuenta.number }));
         },
 
         saveEdit: async function() {
@@ -349,16 +382,8 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.datos.codVerificacion == "") {
-                if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
-                    Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
-                    return false;
-                }
-            } else {
-                if ((this.datos.razonsocial == "" && this.persona == 1)) {
-                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
-                    return false;
-                }
+            if (!this.tieneNombre()) {
+                return false;
             }
 
             if (!this.datos.direccion|| this.datos.direccion == "" || !this.departamento.departamentoId || this.departamento.departamentoId == "" || !this.municipio.municipioId || this.municipio.municipioId == "") {
@@ -387,18 +412,8 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","saveEdit");
-                    formData.append("id",id);
-                    formData.append("regimen",app.regimen.regimenId);
-                    formData.append("departamento",app.departamento.departamentoId);
-                    formData.append("municipio",app.municipio.municipioId);
-                    formData.append("datos", JSON.stringify(app.datos));
-                    formData.append("bancos", JSON.stringify(app.listaBancos));
-
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
+                    const objData = await post("actualizar", { ...app.formulario(), id: id });
                     app.isLoading = false;
 
                     if(objData.status){

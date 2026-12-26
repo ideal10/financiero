@@ -28,7 +28,7 @@ final class ParametrosTesoreriaRepositoryTest extends TestCase
         'CREATE TABLE auditoria (id bigint(20) NOT NULL AUTO_INCREMENT, modulo_id int(11) NOT NULL, opcion_id int(11) NOT NULL, usuario_id int(11) NOT NULL, accion enum(\'crear\',\'editar\',\'anular\',\'eliminar\',\'reversar\',\'reflejar\',\'exportar\') DEFAULT NULL, ip varchar(100) NOT NULL, nombre_funcion varchar(300) DEFAULT NULL, fecha datetime NOT NULL DEFAULT current_timestamp(), consecutivo text NOT NULL, detalle text NOT NULL, PRIMARY KEY (id)) DEFAULT CHARSET=utf8mb4',
         'CREATE TABLE cuentasnicsp (cuenta varchar(20) NOT NULL, nombre varchar(400) NOT NULL, naturaleza varchar(10) NOT NULL, centrocosto varchar(1) NOT NULL, tercero varchar(1) NOT NULL, tipo varchar(10) NOT NULL, estado varchar(1) NOT NULL, PRIMARY KEY (cuenta)) DEFAULT CHARSET=latin1',
         'CREATE TABLE dominios (valor_inicial varchar(20) DEFAULT NULL, valor_final varchar(20) DEFAULT NULL, descripcion_valor varchar(100) DEFAULT NULL, nombre_dominio varchar(100) NOT NULL, tipo varchar(10) DEFAULT NULL, descripcion_dominio varchar(200) DEFAULT NULL) DEFAULT CHARSET=latin1',
-        'CREATE TABLE terceros (id_tercero int(11) NOT NULL AUTO_INCREMENT, nombre1 varchar(50) NOT NULL, nombre2 varchar(50) NOT NULL, apellido1 varchar(50) NOT NULL, apellido2 varchar(50) NOT NULL, razonsocial varchar(200) NOT NULL, tipodoc int(11) NOT NULL, cedulanit varchar(50) NOT NULL, estado varchar(1) NOT NULL, PRIMARY KEY (id_tercero)) DEFAULT CHARSET=utf8',
+        'CREATE TABLE terceros (id_tercero int(11) NOT NULL AUTO_INCREMENT, nombre1 varchar(50) NOT NULL, nombre2 varchar(50) NOT NULL, apellido1 varchar(50) NOT NULL, apellido2 varchar(50) NOT NULL, razonsocial varchar(200) NOT NULL, tipodoc int(11) NOT NULL, persona int(11) NOT NULL DEFAULT 2, cedulanit varchar(50) NOT NULL, estado varchar(1) NOT NULL, PRIMARY KEY (id_tercero)) DEFAULT CHARSET=utf8',
         'CREATE TABLE teso_cajas (id int(11) NOT NULL AUTO_INCREMENT, nombre varchar(100) NOT NULL, cuenta varchar(30) NOT NULL, principal tinyint(1) NOT NULL DEFAULT 0, estado enum(\'S\',\'N\') NOT NULL DEFAULT \'S\', PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=latin1',
         'CREATE TABLE tesoparametros (id int(20) NOT NULL AUTO_INCREMENT, cc_terorero varchar(20) NOT NULL, age_prespred varchar(2) NOT NULL, estado varchar(1) NOT NULL, nombreteso varchar(200) NOT NULL, cuentatraslado varchar(30) NOT NULL, tmindustria double NOT NULL, bomberil varchar(60) NOT NULL, impbeneficiario varchar(60) NOT NULL, interespredial varchar(60) NOT NULL, cuentacaja varchar(30) NOT NULL, conta_pago varchar(10) NOT NULL, imptesorero varchar(10) NOT NULL, impalcalde varchar(10) NOT NULL, cuotas varchar(20) DEFAULT NULL, desindustria enum(\'S\',\'N\') NOT NULL, desavisos enum(\'S\',\'N\') NOT NULL, desbomberil enum(\'S\',\'N\') NOT NULL, intindustria enum(\'S\',\'N\') NOT NULL, intavisos enum(\'S\',\'N\') NOT NULL, intbomberil enum(\'S\',\'N\') NOT NULL, cuentapuente varchar(10) NOT NULL, cuentacajamenor varchar(10) NOT NULL, notabancariarp varchar(10) NOT NULL, cobro_ambiental varchar(10) NOT NULL, cobro_bomberil int(4) NOT NULL, actreondeoica enum(\'S\',\'N\') NOT NULL, PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=latin1',
     ];
@@ -66,9 +66,9 @@ final class ParametrosTesoreriaRepositoryTest extends TestCase
             ),
         ])));
 
-        $this->assertSame('PEREZ GOMEZ ANA MARIA', $saved->treasurerName);
+        $this->assertSame('ANA MARIA PEREZ GOMEZ', $saved->treasurerName);
         $this->assertSame(
-            [['1', '52000111', 'PEREZ GOMEZ ANA MARIA', '2', '570508002', '240720004', '110505002', '12345', 'S', 'finalincentivo', 'S', '120505', 'S']],
+            [['1', '52000111', 'ANA MARIA PEREZ GOMEZ', '2', '570508002', '240720004', '110505002', '12345', 'S', 'finalincentivo', 'S', '120505', 'S']],
             $this->rows($con, 'SELECT id, cc_terorero, nombreteso, conta_pago, cuentatraslado, cuentapuente, cuentacaja, tmindustria, bomberil, interespredial, desindustria, cuentacajamenor, notabancariarp FROM tesoparametros'),
         );
         $this->assertSame(
@@ -117,7 +117,7 @@ final class ParametrosTesoreriaRepositoryTest extends TestCase
     public function test_a_company_treasurer_takes_the_company_name(): void
     {
         $con = $this->database();
-        $this->insert($con, 'terceros', ['nombre1' => '', 'nombre2' => '', 'apellido1' => '', 'apellido2' => '', 'razonsocial' => 'TESORERIA SAS', 'tipodoc' => 31, 'cedulanit' => '900100', 'estado' => 'S']);
+        $this->insert($con, 'terceros', ['nombre1' => '', 'nombre2' => '', 'apellido1' => '', 'apellido2' => '', 'razonsocial' => 'TESORERIA SAS', 'tipodoc' => 31, 'persona' => 1, 'cedulanit' => '900100', 'estado' => 'S']);
 
         $saved = (new ParametrosTesoreriaRepository($con))->save(ParametrosTesoreria::fromInput($this->input(['treasurer' => '900100'])));
 

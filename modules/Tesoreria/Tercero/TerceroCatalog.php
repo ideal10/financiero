@@ -7,8 +7,8 @@ namespace Modules\Tesoreria\Tercero;
 use Illuminate\Database\Connection;
 
 /**
- * The lists the third-party form picks from, as vue/terceros/model/terceros.php
- * read them: person types, regimes (the placeholder 0 left out), document
+ * The lists the third-party form picks from, as the deleted
+ * vue/terceros/model/terceros.php read them: person types, regimes (the placeholder 0 left out), document
  * types with the person types that take them (`documentopersona`),
  * departments by name, municipalities by code and active banks by code.
  */

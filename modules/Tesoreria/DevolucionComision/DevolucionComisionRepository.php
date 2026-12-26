@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\DevolucionComision;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -32,7 +33,7 @@ final class DevolucionComisionRepository
 
         $query = $this->filtered($search)
             ->select('d.id', 'd.fecha', 'd.cod_obligacion', 'orden.tercero', 'd.cuenta_bancaria', 'd.valor_obligacion', 'd.valor_devolucion', 'd.detalle', 'd.estado')
-            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->orderByDesc('d.id');
         if ($search->perPage !== null) {
             $query->offset(($search->page - 1) * $search->perPage)->limit($search->perPage);
@@ -87,7 +88,7 @@ final class DevolucionComisionRepository
     {
         $row = $this->joined()
             ->select('d.id', 'd.fecha', 'd.cod_obligacion', 'orden.tercero', 'orden.conceptorden', 'd.valor_obligacion', 'd.valor_devolucion', 'd.detalle', 'd.estado', 'd.cuenta_bancaria')
-            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('d.id', $number)
             ->first();
         if ($row === null) {
@@ -204,7 +205,7 @@ final class DevolucionComisionRepository
             $query->where(fn (Builder $match): Builder => $match
                 ->where('d.detalle', 'like', $like)
                 ->orWhere('orden.tercero', 'like', $like)
-                ->orWhereRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' LIKE ?', [$like])
+                ->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like])
                 ->when($isNumber, fn (Builder $number): Builder => $number->orWhere('d.id', $search->text)->orWhere('d.cod_obligacion', $search->text)));
         }
 
@@ -228,7 +229,7 @@ final class DevolucionComisionRepository
         return (string) ($this->db->table('tesobancosctas as b')
             ->join('terceros as t', 'b.tercero', '=', 't.cedulanit')
             ->where('b.ncuentaban', $accountNumber)
-            ->selectRaw(DevolucionComisionCatalog::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->value('nombre') ?? '');
     }
 }

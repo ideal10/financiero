@@ -20,9 +20,12 @@ Esta guía describe la pantalla **Parametrización › Parámetros Tesorería**
 - **Guardar actualiza solo las columnas de la pantalla.** La página legacy
   borraba la fila de `tesoparametros` y la volvía a insertar con todo lo que
   mostraba.
-- El tesorero toma su nombre de `terceros` al guardar, como lo armaba el
-  buscador legacy: razón social si es NIT (tipo 31); si no, apellidos y
-  nombres.
+- El tesorero toma su nombre de `terceros` al guardar, con
+  `TerceroRecord::name()` como cualquier tercero (ver
+  [Nombre de un tercero](terceros.md#nombre-de-un-tercero)): lo decide
+  `persona`, no el tipo de documento 31, y van los nombres antes de los
+  apellidos. El buscador legacy ponía los apellidos primero; un
+  `nombreteso` ya guardado cambia al volver a guardar los parámetros.
 - La pantalla está en dos bloques (responsable y cuentas) más la tabla de
   cajas. Cada cuenta dice para qué se usa, los buscadores filtran mientras
   se escribe, avisa si hay cambios sin guardar y marca en rojo la caja con

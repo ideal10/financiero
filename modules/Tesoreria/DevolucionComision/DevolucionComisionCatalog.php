@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\DevolucionComision;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Tesoreria\CambioBanco\CuentaBancaria;
@@ -22,9 +23,6 @@ use Modules\Tesoreria\CambioBanco\CuentaBancaria;
  */
 final class DevolucionComisionCatalog
 {
-    /** El nombre de `terceros` (alias t): la razón social o los nombres y apellidos. */
-    public const string THIRD_PARTY_NAME = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = '' THEN TRIM(CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''))) ELSE t.razonsocial END";
-
     /** Lo legalizado de la obligación (alias orden) que no está anulado. */
     private const string SETTLED = "(SELECT COALESCE(SUM(l.valor_legalizacion), 0) FROM teso_legalizacion l WHERE l.cod_obligacion = orden.id_orden AND l.estado <> 'N')";
 
@@ -57,7 +55,7 @@ final class DevolucionComisionCatalog
                 ->where('orden.id_orden', 'like', addcslashes($term, '%_\\').'%')
                 ->orWhere('orden.conceptorden', 'like', $like)
                 ->orWhere('orden.tercero', 'like', $like)
-                ->orWhereRaw(self::THIRD_PARTY_NAME.' LIKE ?', [$like]));
+                ->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like]));
         }
 
         return array_map(
@@ -94,7 +92,7 @@ final class DevolucionComisionCatalog
             ->selectRaw(self::SETTLED.' AS legalizado')
             ->selectRaw(self::REFUNDED.' AS devuelto')
             ->selectRaw(self::REFUNDS.' AS devoluciones')
-            ->selectRaw(self::THIRD_PARTY_NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->join('terceros as t', 'orden.tercero', '=', 't.cedulanit')
             ->where('orden.tipo_mov', '201')
             ->where('orden.estado', '!=', 'R')

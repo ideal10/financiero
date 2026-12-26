@@ -89,7 +89,10 @@ object, a report and its test.
    namespace it belongs to.
 10. **Reuse before writing**: `App\Pdf\Issuer`, `ListingPdf`, `ListingSpreadsheet`,
     `App\Storage\Branding`, `Modules\Contabilidad\LegacyNames`, `App\Pagination`,
-    `App\Html`, `App\Request`. `ls app/` and grep first.
+    `App\Html`, `App\Request`. `ls app/` and grep first. A third party's name
+    always comes from `Modules\Tesoreria\Tercero\TerceroRecord` (`name()` in PHP,
+    `nameSql()` in SQL); never concatenate `nombre1`…`razonsocial` yourself. The
+    rule is in [es/tesoreria/terceros.md](es/tesoreria/terceros.md#nombre-de-un-tercero).
 
 ## A class, end to end (illustrative)
 

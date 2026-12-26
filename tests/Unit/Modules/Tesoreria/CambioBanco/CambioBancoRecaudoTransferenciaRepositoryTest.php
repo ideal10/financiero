@@ -7,6 +7,8 @@ namespace Tests\Unit\Modules\Tesoreria\CambioBanco;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
+use App\Identity\User;
+use App\Identity\UserDirectory;
 use Modules\Tesoreria\CambioBanco\CuentaBancariaDirectory;
 use Modules\Tesoreria\CambioBanco\CambioBancoSearch;
 use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
@@ -15,6 +17,7 @@ use Modules\Tesoreria\CambioBanco\CambioBancoRecaudoTransferenciaRepository;
 use Modules\Tesoreria\CambioBanco\CambioBancoRecaudoTransferenciaRequest;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Identity\InMemoryUserDirectory;
 use Tests\Unit\ThrowawayDatabase;
 
 final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
@@ -23,7 +26,7 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
 
     public function test_it_lists_every_collection_once_newest_first_with_its_third_party(): void
     {
-        $result = (new CambioBancoRecaudoTransferenciaRepository($this->database()))->collections(new CambioBancoSearch());
+        $result = (new CambioBancoRecaudoTransferenciaRepository($this->database(), $this->users()))->collections(new CambioBancoSearch());
 
         $this->assertSame([904, 903, 902, 901, 900], array_map(fn ($row) => $row->number, $result['rows']));
         $this->assertSame(
@@ -36,7 +39,7 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
 
     public function test_it_filters_by_number_or_concept_and_by_third_party(): void
     {
-        $repository = new CambioBancoRecaudoTransferenciaRepository($this->database());
+        $repository = new CambioBancoRecaudoTransferenciaRepository($this->database(), $this->users());
 
         $this->assertSame([900], array_map(fn ($row) => $row->number, $repository->collections(new CambioBancoSearch(term: 'educación'))['rows']));
         $this->assertSame([901], array_map(fn ($row) => $row->number, $repository->collections(new CambioBancoSearch(term: '901'))['rows']));
@@ -46,7 +49,7 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
 
     public function test_it_reads_a_collection_with_its_bank_voucher_account_and_income_lines(): void
     {
-        $collection = (new CambioBancoRecaudoTransferenciaRepository($this->database()))->collection(900);
+        $collection = (new CambioBancoRecaudoTransferenciaRepository($this->database(), $this->users()))->collection(900);
 
         $this->assertNotNull($collection);
         $this->assertSame(['2026', '2026-03-10', 'S', 40, '1', '800100', '0011-22', '111001', 'BANCO DE BOGOTA', ['111001'], '111001'], [
@@ -62,7 +65,7 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
 
     public function test_only_an_active_collection_with_funds_can_be_changed(): void
     {
-        $repository = new CambioBancoRecaudoTransferenciaRepository($this->database());
+        $repository = new CambioBancoRecaudoTransferenciaRepository($this->database(), $this->users());
 
         $this->assertStringContainsString('sin situación de fondos', (string) $repository->collection(901)?->changeBlocker());
         $this->assertSame('Solo se puede cambiar el banco de un recaudo activo.', $repository->collection(902)?->changeBlocker());
@@ -72,14 +75,14 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
 
     public function test_an_old_collection_with_an_unregistered_bank_account_uses_its_voucher_account(): void
     {
-        $collection = (new CambioBancoRecaudoTransferenciaRepository($this->database()))->collection(904);
+        $collection = (new CambioBancoRecaudoTransferenciaRepository($this->database(), $this->users()))->collection(904);
 
         $this->assertSame([null, '111005', null, ''], [$collection?->bankAccount, $collection->voucherAccount(), $collection->changeBlocker(), $collection->paymentMedium]);
     }
 
     public function test_it_steps_to_the_neighbouring_collections(): void
     {
-        $this->assertSame(['previous' => 902, 'next' => 904], (new CambioBancoRecaudoTransferenciaRepository($this->database()))->neighbours(903));
+        $this->assertSame(['previous' => 902, 'next' => 904], (new CambioBancoRecaudoTransferenciaRepository($this->database(), $this->users()))->neighbours(903));
     }
 
     public function test_it_moves_the_collection_and_its_voucher_bank_lines_and_logs_the_change(): void
@@ -102,7 +105,7 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
             $con->query('SELECT id_recaudo, fecha, usuario, cuentabanco_ant, cuentabanco_nu, concepto FROM tesorecaudotransferencia_banco')->fetch_all(MYSQLI_ASSOC),
         );
 
-        $collection = (new CambioBancoRecaudoTransferenciaRepository($con))->collection(900);
+        $collection = (new CambioBancoRecaudoTransferenciaRepository($con, $this->users()))->collection(900);
         $this->assertSame(['111005', 'Tesorero Uno'], [$collection?->voucherAccount(), $collection->changes[0]->user]);
     }
 
@@ -124,8 +127,8 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
         $this->recorder($con)->record($this->form(['cuenta' => '111001', 'causa' => 'Se devuelve']), '1098', $this->audit());
         $this->recorder($con)->record($this->form(['recaudo' => '904']), '1098', $this->audit());
 
-        $history = (new CambioBancoRecaudoTransferenciaRepository($con))->changes(new CambioBancoSearch());
-        $byThirdParty = (new CambioBancoRecaudoTransferenciaRepository($con))->changes(new CambioBancoSearch(thirdParty: 'perez'));
+        $history = (new CambioBancoRecaudoTransferenciaRepository($con, $this->users()))->changes(new CambioBancoSearch());
+        $byThirdParty = (new CambioBancoRecaudoTransferenciaRepository($con, $this->users()))->changes(new CambioBancoSearch(thirdParty: 'perez'));
 
         $this->assertSame([904, 900, 900], array_map(fn ($row) => $row->collection, $history['rows']));
         $this->assertSame(['7788-99', '0011-22'], [$history['rows'][1]->previousBankAccountNumber, $history['rows'][1]->newBankAccountNumber]);
@@ -166,7 +169,7 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
     public function test_a_collection_whose_bank_changed_meanwhile_is_refused(): void
     {
         $con = $this->database();
-        $repository = new CambioBancoRecaudoTransferenciaRepository($con);
+        $repository = new CambioBancoRecaudoTransferenciaRepository($con, $this->users());
         $current = $repository->collection(900);
         $request = CambioBancoRecaudoTransferenciaRequest::fromInput($this->form(), (new CuentaBancariaDirectory($con))->active());
         $con->query("UPDATE comprobante_det SET cuenta = '111009' WHERE tipo_comp = 14 AND numerotipo = 900 AND cuenta = '111001' LIMIT 1");
@@ -225,7 +228,25 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
 
     private function recorder(mysqli $con): CambioBancoRecaudoTransferenciaRecorder
     {
-        return new CambioBancoRecaudoTransferenciaRecorder(new CambioBancoRecaudoTransferenciaRepository($con), new PeriodoCerrado($con), new CuentaBancariaDirectory($con));
+        return new CambioBancoRecaudoTransferenciaRecorder(new CambioBancoRecaudoTransferenciaRepository($con, $this->users()), new PeriodoCerrado($con), new CuentaBancariaDirectory($con));
+    }
+
+    /**
+     * The directory the change history names its users from: only document 1098 has a user.
+     */
+    private function users(): UserDirectory
+    {
+        return new InMemoryUserDirectory(new User(
+            localId: 1,
+            document: '1098',
+            username: 'tesorero',
+            displayName: 'Tesorero Uno',
+            email: null,
+            photo: null,
+            roleId: 1,
+            roleName: 'Tesorero',
+            active: true,
+        ));
     }
 
     private function audit(): AuditContext
@@ -268,8 +289,6 @@ final class CambioBancoRecaudoTransferenciaRepositoryTest extends TestCase
             ('901037916', '', '', '', '', 'ADRES'),
             ('800100', '', '', '', '', 'BANCO DE BOGOTA'),
             ('800200', '', '', '', '', 'BANCOLOMBIA')");
-        $con->query('CREATE TABLE usuarios (cc_usu VARCHAR(20), nom_usu VARCHAR(100))');
-        $con->query("INSERT INTO usuarios VALUES ('1098', 'Tesorero Uno')");
 
         $con->query('CREATE TABLE tesobancosctas (cuenta VARCHAR(20) PRIMARY KEY, tercero VARCHAR(30), ncuentaban VARCHAR(50), tipo VARCHAR(15), estado VARCHAR(1))');
         $con->query("INSERT INTO tesobancosctas VALUES

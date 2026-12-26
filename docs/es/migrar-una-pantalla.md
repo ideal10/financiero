@@ -118,6 +118,11 @@ también registra la ruta en `routes/<modulo>.php`.
    incluye ni enlaza. Apunte a la URL nueva las páginas legacy que enlazaban a
    ella. El historial de git es el registro de lo que hacía la pantalla legacy;
    la guía del paso 7 nombra los archivos eliminados.
+   Las copias de la pantalla en otros módulos (páginas `cont-`, `ccp-`, …) no
+   conservan un backend propio: llaman a los endpoints nuevos y envían su
+   propia opción de menú, que el controlador acepta de una lista fija para
+   permisos y auditoría. Ejemplo: Terceros
+   ([tesoreria/terceros.md](tesoreria/terceros.md)).
 3. Las páginas raíz retiradas antes de diciembre de 2026 con un docblock
    `RETIRED` (que reenviaban, respondían 410 o estaban muertas) se eliminaron el
    2026-12-20, salvo las pantallas bloqueadas de predial que el menú todavía

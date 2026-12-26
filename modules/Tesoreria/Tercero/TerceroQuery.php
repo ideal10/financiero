@@ -8,7 +8,7 @@ use Illuminate\Database\Connection;
 
 /**
  * A third party as the edit screen shows it, with its bank accounts
- * (get_data_edit() of vue/terceros/model/terceros.php).
+ * (get_data_edit() of the deleted vue/terceros/model/terceros.php).
  *
  * Deliberate difference, with a test: a person type, document type,
  * department or municipality that is no longer in its table still shows its
@@ -87,6 +87,17 @@ final readonly class TerceroQuery
             'previous' => (int) $this->db->table('terceros')->where('id_tercero', '<', $id)->max('id_tercero'),
             'next' => (int) $this->db->table('terceros')->where('id_tercero', '>', $id)->min('id_tercero'),
         ];
+    }
+
+    /**
+     * Whether a third party already has the document. The document is a
+     * bound value: the legacy check of the module screens
+     * (validate_document() of the deleted vue/terceros/model/terceros.php)
+     * wrote it into the SQL.
+     */
+    public function isDocumentTaken(string $document): bool
+    {
+        return $this->db->table('terceros')->where('cedulanit', $document)->exists();
     }
 
     /**

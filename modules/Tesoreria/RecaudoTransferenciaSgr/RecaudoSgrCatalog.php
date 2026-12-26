@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\RecaudoTransferenciaSgr;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Tesoreria\RetencionPago\CuentasConcepto;
@@ -28,8 +29,6 @@ use Modules\Tesoreria\RetencionPago\RetencionDefiniciones;
  */
 final class RecaudoSgrCatalog
 {
-    private const string THIRD_PARTY_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
-
     public function __construct(private readonly Connection $db)
     {
     }
@@ -148,7 +147,7 @@ final class RecaudoSgrCatalog
      */
     public function thirdPartyName(string $document): string
     {
-        return (string) ($this->db->table('terceros as t')->where('t.cedulanit', $document)->selectRaw(self::THIRD_PARTY_NAME.' AS nombre')->value('nombre') ?? '');
+        return (string) ($this->db->table('terceros as t')->where('t.cedulanit', $document)->selectRaw(TerceroRecord::nameSql('t').' AS nombre')->value('nombre') ?? '');
     }
 
     private function bankAccountQuery(): Builder
