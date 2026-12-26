@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\RegistroContrato;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -28,11 +29,6 @@ use Illuminate\Database\Query\Builder;
  */
 final readonly class BusquedaRegistroContratoQuery
 {
-    /** The legacy name: the company name, else the four names. */
-    private const string NAME = "CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-            THEN CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2)
-            ELSE t.razonsocial END";
-
     public function __construct(private Connection $db)
     {
     }
@@ -67,7 +63,7 @@ final readonly class BusquedaRegistroContratoQuery
                 'prin.codigo as codigo_principal',
                 'psol.numero_acto'
             )
-            ->selectRaw(self::NAME.' AS nombre')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->orderByDesc('cab.id');
         if ($filters->perPage !== null) {
             $query->forPage($filters->page, $filters->perPage);

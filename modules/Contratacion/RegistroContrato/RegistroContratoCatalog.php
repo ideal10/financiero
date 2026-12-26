@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\RegistroContrato;
 
+use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
@@ -42,11 +43,6 @@ use Illuminate\Database\Query\Builder;
  */
 final readonly class RegistroContratoCatalog
 {
-    /** The legacy name: the company name, else the four names. */
-    private const string NAME = "CASE WHEN %1\$s.razonsocial IS NULL OR %1\$s.razonsocial = ''
-            THEN CONCAT_WS(' ', %1\$s.nombre1, %1\$s.nombre2, %1\$s.apellido1, %1\$s.apellido2)
-            ELSE %1\$s.razonsocial END";
-
     public function __construct(private Connection $db)
     {
     }
@@ -206,7 +202,7 @@ final readonly class RegistroContratoCatalog
             'cab.forma_pago',
             'cab.tipo_secop'
         )
-            ->selectRaw(sprintf(self::NAME, 't').' AS nombre_tercero, '.sprintf(self::NAME, 's').' AS nombre_supervisor')
+            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre_tercero, '.TerceroRecord::nameSql('s').' AS nombre_supervisor')
             ->orderByDesc('cab.codigo');
         if ($perPage !== null) {
             $query->forPage($page, $perPage);
@@ -221,9 +217,9 @@ final readonly class RegistroContratoCatalog
             'contractNumber' => (string) $row->contrato,
             'secopCode' => (string) ($row->secop_codigo ?? ''),
             'thirdParty' => (string) $row->tercero,
-            'thirdPartyName' => self::collapse((string) ($row->nombre_tercero ?? '')),
+            'thirdPartyName' => (string) ($row->nombre_tercero ?? ''),
             'supervisor' => (int) $row->supervisor === 0 ? '' : (string) $row->supervisor,
-            'supervisorName' => self::collapse((string) ($row->nombre_supervisor ?? '')),
+            'supervisorName' => (string) ($row->nombre_supervisor ?? ''),
             'governmentType' => (int) $row->tipo_contrato_gobernacion,
             'documentType' => (int) $row->tipo_documento,
             'contractType' => (int) $row->tipo_contrato,
@@ -323,9 +319,9 @@ final readonly class RegistroContratoCatalog
         if ($document === '') {
             return null;
         }
-        $name = $this->db->table('terceros as t')->where('t.cedulanit', $document)->selectRaw(sprintf(self::NAME, 't').' AS nombre')->value('nombre');
+        $name = $this->db->table('terceros as t')->where('t.cedulanit', $document)->selectRaw(TerceroRecord::nameSql('t').' AS nombre')->value('nombre');
 
-        return $name === null ? null : self::collapse((string) $name);
+        return $name === null ? null : (string) $name;
     }
 
     /**
@@ -396,11 +392,6 @@ final readonly class RegistroContratoCatalog
     private static function articleName(string $name): string
     {
         return ucfirst(mb_strtolower($name, 'UTF-8'));
-    }
-
-    private static function collapse(string $name): string
-    {
-        return (string) preg_replace('/\s+/', ' ', trim($name));
     }
 
     private static function isDate(string $value): bool
