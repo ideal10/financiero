@@ -112,8 +112,8 @@ final class DocumentSignersTest extends TestCase
             }
         };
 
-        foreach (['000115_add_llave_adm_firma', '000117_add_firma_egreso_no_presupuestal', '000118_add_origen_tesopagoterceros_det', '000120_rewrite_legalizacion_comision', '000122_add_firmas_reversion_liquidacion', '000123_add_firma_nota_bancaria'] as $migration) {
-            $source = (string) file_get_contents($root.'/Database/Migraciones/2026_12_25_'.$migration.'.php');
+        foreach (['2026_12_25_000115_add_llave_adm_firma', '2026_12_25_000117_add_firma_egreso_no_presupuestal', '2026_12_25_000118_add_origen_tesopagoterceros_det', '2026_12_25_000120_rewrite_legalizacion_comision', '2026_12_25_000122_add_firmas_reversion_liquidacion', '2026_12_25_000123_add_firma_nota_bancaria', '2026_12_26_000125_add_firma_cierre_caja'] as $migration) {
+            $source = (string) file_get_contents($root.'/Database/Migraciones/'.$migration.'.php');
             $source = str_replace('new class($con) extends Migration {', 'new class($con, $schema) { public function __construct(private $con, private $schema) {}', substr($source, 5), $count);
             $this->assertSame(1, $count);
 

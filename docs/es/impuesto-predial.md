@@ -233,9 +233,11 @@ desde ese módulo.
   en AMS y después comprobantes, presupuesto, espejo y recibo. Anular rechaza
   los recibos de abonos a acuerdos (`tesoabono`), cuyo número de liquidación
   no es una factura.
-- **Cierre diario** (`teso-cierrecaja.php`, `teso-cierrecajaver.php`): leen
-  recibos, el detalle por vigencia del espejo y `tesoabono`; escriben
-  `tesocierrecaja`.
+- **Cierre diario** (`tesoreria/recaudos/cierre-caja`,
+  `Modules\Tesoreria\CierreCaja`; ver [cierre-caja.md](tesoreria/cierre-caja.md)): lee
+  recibos, el detalle por vigencia del espejo y `tesoabono`; escribe
+  `tesocierrecaja`. Reemplazó a `teso-cierrecaja.php` y `teso-cierrecajaver.php`,
+  eliminadas el 2026-12-26.
 - **Cambio de banco** (`tesoreria/cambio-banco/*`; `teso-modificabancos.php`
   y `tesoreria/modificarbanco_*` se eliminaron el 2026-12-20).
 - **Archivo plano del banco** (`teso-planos.php`, eliminado el 2026-12-20, y
@@ -444,8 +446,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-buscarecibocajabanco.php` | eliminado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
 | `teso-buscarecibocajaexcel.php` | sin menú activo | `tesoliquidapredial` | — |
 | `teso-buscarecibocajaexcel1.php` | activo | `tesoliquidapredial_det` | — |
-| `teso-cierrecaja.php` | activo | `tesoabono`, `tesoliquidapredial_det` | — |
-| `teso-cierrecajaver.php` | activo | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
+| `teso-cierrecaja.php` | eliminado | `tesoabono`, `tesoliquidapredial_det` | — |
+| `teso-cierrecajaver.php` | eliminado | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
 | `teso-modificabancos.php` | retirado | `tesoliquidapredial` | — |
 | `teso-planos.php` | eliminado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-planosmasivo.php` | retirado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |

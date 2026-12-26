@@ -1036,7 +1036,7 @@
 						"comando"=>"TBM",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-cierrecaja",
+						"ruta"=>"tesoreria/recaudos/cierre-caja/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.117",

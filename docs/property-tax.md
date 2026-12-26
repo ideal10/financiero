@@ -235,8 +235,10 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
   `ReciboPredialAnnulment`, AMS first, then the vouchers, budget, mirror and
   receipt. Anular refuses the receipts of agreement payments (`tesoabono`),
   whose settlement number is not an invoice.
-- **Cierre diario** (`teso-cierrecaja.php`, `teso-cierrecajaver.php`): read
-  receipts, the mirror's year detail and `tesoabono`; write `tesocierrecaja`.
+- **Cierre diario** (`tesoreria/recaudos/cierre-caja`,
+  `Modules\Tesoreria\CierreCaja`): reads receipts, the mirror's year detail and
+  `tesoabono`; writes `tesocierrecaja`. It replaced `teso-cierrecaja.php` and
+  `teso-cierrecajaver.php`, deleted on 2026-12-26.
 - **Cambio de banco** (`tesoreria/cambio-banco/*`; the legacy
   `teso-modificabancos.php` and `tesoreria/modificarbanco_*` were deleted on
   2026-12-20).
@@ -454,8 +456,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-buscarecibocajabanco.php` | deleted | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
 | `teso-buscarecibocajaexcel.php` | no active menu | `tesoliquidapredial` | — |
 | `teso-buscarecibocajaexcel1.php` | live | `tesoliquidapredial_det` | — |
-| `teso-cierrecaja.php` | live | `tesoabono`, `tesoliquidapredial_det` | — |
-| `teso-cierrecajaver.php` | live | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
+| `teso-cierrecaja.php` | deleted | `tesoabono`, `tesoliquidapredial_det` | — |
+| `teso-cierrecajaver.php` | deleted | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
 | `teso-modificabancos.php` | retired | `tesoliquidapredial` | — |
 | `teso-planos.php` | deleted | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-planosmasivo.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
