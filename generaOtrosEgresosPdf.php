@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -93,9 +96,7 @@
 			$row_auditoria = ($legacyQueryResult = mysqli_query($linkbd, $sql_auditoria)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 		
 			$documento = $row_auditoria["cedula"];
-			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			$row_nombre = ($legacyQueryResult = mysqli_query($linkbd, $sql_nombre)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-			$nombre = strtoupper($row_nombre["nom_usu"]);
+			$nombre = strtoupper(Identity::users()->byDocument((string) $documento)?->displayName ?? '');
 
 			$this->setY(240);
             $this->setX(70);
@@ -263,9 +264,7 @@
 			$row_auditoria = ($legacyQueryResult = mysqli_query($linkbd, $sql_auditoria)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 		
 			$documento = $row_auditoria["cedula"];
-			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			$row_nombre = ($legacyQueryResult = mysqli_query($linkbd, $sql_nombre)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-			$nombre = strtoupper($row_nombre["nom_usu"]);
+			$nombre = strtoupper(Identity::users()->byDocument((string) $documento)?->displayName ?? '');
 
 			$pdf->setY(240);
             $pdf->setX(70);

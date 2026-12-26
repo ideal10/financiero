@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     class MYPDF extends TCPDF {
         private $intConsecutivo;
         private $strFecha;
@@ -142,7 +145,7 @@
         if ($row_auditoria["usuario"] != "") {
             $strUsuario = $row_auditoria["usuario"];
         } else {
-            $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
+            $strUsuario = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '';
         }
 
         $pdf->hechoPor = $strUsuario;

@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -145,11 +148,8 @@
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
 
-            $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
-            $request=($legacyQueryResult = mysqli_query($linkbd, $sqlrcc)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
-            //echo $rowcc[1];
-
-			$this->Cell(50, 10, 'Hecho por: '.$request['nom_usu'], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+            $hechoPor = Identity::users()->byDocument((string) $cedula)?->displayName ?? '';
+			$this->Cell(50, 10, 'Hecho por: '.$hechoPor, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$_SESSION['nickusu'], 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.getRealIP(), 0, false, 'C',0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');

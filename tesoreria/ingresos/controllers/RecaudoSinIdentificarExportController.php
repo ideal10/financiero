@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
 /**
  * RETIRED: the backend of an unfinished Vue search that nothing linked to,
  * replaced by Modules\Tesoreria\RecaudoPorClasificar (see docs/es/tesoreria/recaudo-por-clasificar.md). It built its SQL from the
@@ -314,7 +317,7 @@ exit;
             $strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
             $strEmail = $request['email'] !="" ? "Email: ".strtoupper($request['email']) :"";
             $strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
-            $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
+            $strUsuario = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '';
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];

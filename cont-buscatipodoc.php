@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -317,9 +320,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $ocultoRev = $_POST['ocultoRev'];
                         $cedula = $_SESSION['cedulausu'];
-                        $sql = "SELECT usu_usu FROM usuarios WHERE cc_usu = $cedula";
-                        $result = mysqli_query($linkbd, $sql);
-                        $user = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
+                        $username = Identity::users()->byDocument((string) $cedula)?->username;
 
                         //if($_POST[oculto])
                         {
@@ -474,7 +475,7 @@ date_default_timezone_set("America/Bogota");
 												<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 												<td><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"" . $_POST['lswitch1'][$row[0]] . "\")' $acti /></td>";
                                 $opt = "N";
-                                if ($user[0] == 'spid') {
+                                if ($username === 'spid') {
                                     $opt = "S";
                                 }
 
@@ -588,9 +589,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $oculto = $_POST['ocultoRev'];
                         $cedula = $_SESSION['cedulausu'];
-                        $sql = "SELECT usu_usu FROM usuarios WHERE cc_usu = $cedula";
-                        $result = mysqli_query($linkbd, $sql);
-                        $user = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
+                        $username = Identity::users()->byDocument((string) $cedula)?->username;
 
                         //if($_POST[oculto])
                         {
@@ -746,7 +745,7 @@ date_default_timezone_set("America/Bogota");
 												<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 												<td><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"" . $_POST['lswitch1'][$row[0]] . "\")' $acti /></td>";
                                 $opt = "N";
-                                if ($user[0] == 'spid') {
+                                if ($username === 'spid') {
                                     $opt = "S";
                                 }
 

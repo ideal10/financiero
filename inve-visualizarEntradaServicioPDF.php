@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -197,10 +200,7 @@
             if ($row_auditoria["usuario"] != "") {
                 $strUsuario = $row_auditoria["usuario"];
             } else {
-                $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
-                $respcc=mysqli_query($linkbd, $sqlrcc);
-                $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
-                $strUsuario = $rowcc[1];
+                $strUsuario = Identity::users()->byDocument((string) $cedula)?->displayName ?? '';
             }
 
 			$this->Cell(50, 10, 'Hecho por: '.$strUsuario, 00, false, 'C', 0, '', 0, false, 'T', 'M');

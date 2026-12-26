@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
 /**
  * RETIRED: nothing calls this anymore. cont-conciliacionNuevo.php forwards to
  * contabilidad/procesos/conciliacion-bancaria
@@ -852,7 +855,7 @@
 			$strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
 			$strEmail = $request['email'] !="" ? "Email: ".strtoupper($request['email']) :"";
 			$strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
-			$strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
+			$strUsuario = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '';
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];

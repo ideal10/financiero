@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -119,14 +122,11 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
             $sqlInventario = "SELECT consec, fecha, nombre, usuario, vigenciadoc, tipomov, tiporeg FROM almginventario WHERE consec = $consecutivo AND tipomov = '$tipomov' AND tiporeg = '06' AND estado = 'S' ";
             $rowInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
-            $sqlUsuarios = "SELECT usu_usu FROM usuarios WHERE cc_usu = '$rowInventario[3]'";
-            $rowUsuarios = ($legacyQueryResult = mysqli_query($linkbd, $sqlUsuarios)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
-
             $_POST['tipoMov'] = $rowInventario[5] . $rowInventario[6];
             $_POST['consec'] = $rowInventario[0];
             $_POST['fecha'] = date('d-m-Y', strtotime($rowInventario[1]));
             $_POST['vigencia'] = $rowInventario[4];
-            $_POST['realiza'] = $rowUsuarios[0];
+            $_POST['realiza'] = Identity::users()->byDocument((string) ($rowInventario[3] ?? ''))?->username ?? '';
             $_POST['descripcion'] = $rowInventario[2];
 
 

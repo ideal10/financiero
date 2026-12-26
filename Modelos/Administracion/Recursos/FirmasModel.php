@@ -49,15 +49,12 @@
             if(!empty($request)){
                 $sql = "SELECT det.usuario as id, 
                 det.cargo,
-                u.nom_usu as nombre,
-                u.cc_usu as documento,
                 det.fecha_inicial,
                 det.fecha_final,
                 det.orden
                 FROM adm_firma_det det 
-                INNER JOIN usuarios u ON det.usuario = u.id_usu
                 WHERE det.firma_id = $this->intConsecutivo";
-                $request['detalle'] = $this->select_all($sql);
+                $request['detalle'] = withFirmanteUsuario($this->select_all($sql));
             }
             return $request;
         }
