@@ -138,8 +138,8 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                                         </div>
                                     </div>
                                     <div class="form-control">
-                                        <label class="form-label" :for="'valor' + i + '_' + j">Valor</label>
-                                        <input type="text" inputmode="decimal" class="text-right" :id="'valor' + i + '_' + j" :value="meta.fuente.valor_formato" placeholder="0" @input="escribirValor(meta.fuente, $event)" @keyup.enter="addItem('fuente', meta)">
+                                        <label class="form-label" :for="'valor' + i + '_' + j">Valor inicial</label>
+                                        <input type="text" inputmode="decimal" class="text-right" :id="'valor' + i + '_' + j" :value="meta.fuente.valor_formato" placeholder="0" @input="escribirInicial(meta.fuente, $event)" @keyup.enter="addItem('fuente', meta)">
                                     </div>
                                     <div class="selector-catalogo selector-catalogo--doble" :class="{ 'selector-catalogo--elegido': meta.fuente.codigo }" role="button" tabindex="0" @click="abrirFuentes(i, j)" @keyup.enter="abrirFuentes(i, j)">
                                         <span class="selector-catalogo__etiqueta">Fuente</span>
@@ -156,14 +156,15 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                                                 <th style="width: 6.5rem">Año</th>
                                                 <th>Fuente</th>
                                                 <th style="width: 6rem">Medio de pago</th>
-                                                <th style="width: 9rem">Valor</th>
+                                                <th style="width: 9rem">Valor vigente</th>
 <?php if ($editable) { ?>
                                                 <th style="width: 3.5rem"></th>
 <?php } ?>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(fuente, k) in meta.fuentes" :key="k">
+                                            <template v-for="(fuente, k) in meta.fuentes" :key="k">
+                                            <tr>
 <?php if ($editable) { ?>
                                                 <td><div class="form-control"><select v-model="fuente.vigencia" aria-label="Año" @change="setRubros()">
                                                     <option v-for="periodo in arrCuatrenio" :key="periodo" :value="periodo">{{ periodo }}</option>
@@ -177,7 +178,7 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                                                     <option value="CSF">CSF</option>
                                                     <option value="SSF">SSF</option>
                                                 </select></div></td>
-                                                <td><div class="form-control"><input type="text" inputmode="decimal" class="text-right" :value="fuente.valor_formato" aria-label="Valor" @input="escribirValor(fuente, $event)"></div></td>
+                                                <td class="text-right text-nowrap fw-bold" :class="{ 'text-danger': fuente.valor < 0 }">{{ dinero(fuente.valor) }}</td>
                                                 <td><app-button btn="eliminar" size="sm" title="Quitar la fuente" aria-label="Quitar la fuente" @click="delItem('fuente', fuente)"></app-button></td>
 <?php } else { ?>
                                                 <td class="text-center">{{ fuente.vigencia }}</td>
@@ -186,6 +187,25 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                                                 <td class="text-right text-nowrap">{{ dinero(fuente.valor) }}</td>
 <?php } ?>
                                             </tr>
+                                            <tr>
+                                                <td colspan="<?= $editable ? 5 : 4 ?>">
+<?php if ($editable) { ?>
+                                                    <div class="panel-formulario__rejilla">
+                                                        <div v-for="parte in arrPartes" :key="parte.campo" class="form-control">
+                                                            <label class="form-label" :for="parte.campo + i + '_' + j + '_' + k">{{ parte.nombre }}</label>
+                                                            <input type="text" inputmode="decimal" class="text-right" :id="parte.campo + i + '_' + j + '_' + k" :value="fuente.textos[parte.campo]" placeholder="0" @input="escribirParte(fuente, parte.campo, $event)">
+                                                        </div>
+                                                    </div>
+                                                    <span v-if="fuente.valor < 0" class="text-danger">Las reducciones y los contracréditos suman más que lo que tiene.</span>
+<?php } else { ?>
+                                                    <span class="celda-secundaria">{{ textoPartes(fuente) }}</span>
+<?php } ?>
+                                                    <div v-for="(modificacion, n) in modificacionesDe(fuente)" :key="n" class="celda-secundaria">
+                                                        <a :href="'<?= URL ?>/planeacion/procesos/modificacion-proyecto/ver/' + modificacion.tipo + '/' + modificacion.acto">{{ modificacion.nombre }}</a>: {{ nombreParte(modificacion.columna).toLowerCase() }} de {{ dinero(modificacion.valor) }}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            </template>
                                             <tr v-if="meta.fuentes.length === 0">
                                                 <td colspan="<?= $editable ? 5 : 4 ?>" class="text-center">La meta no tiene fuentes.</td>
                                             </tr>
@@ -237,7 +257,8 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                         <div v-if="objPrograma.codigo_subprograma" class="datos-rubro__completo"><dt>Subprograma</dt><dd>{{ formatCodigo(objPrograma.codigo_subprograma, [2, 2, 4]) }} - {{ objPrograma.nombre_subprograma }}</dd></div>
                         <div v-if="intConsecutivo"><dt>Última actualización</dt><dd>{{ strFechaActualizacion.split('-').reverse().join('/') }}</dd></div>
                         <div><dt>Fuentes</dt><dd>{{ arrRubros.length }}</dd></div>
-                        <div><dt>Valor del proyecto</dt><dd><strong>{{ dinero(totalValor) }}</strong></dd></div>
+                        <div v-for="parte in arrPartes" :key="parte.campo"><dt>{{ parte.nombre }}</dt><dd>{{ dinero(totalParte(parte.campo)) }}</dd></div>
+                        <div><dt>Valor vigente</dt><dd><strong>{{ dinero(totalValor) }}</strong></dd></div>
                     </dl>
                     <p v-if="arrRubros.some((rubro) => !(Number(rubro.valor) > 0))" class="nota-ayuda">Hay fuentes con valor cero.</p>
 <?php if ($editable) { ?>
@@ -267,7 +288,8 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                                 <th>Meta</th>
                                 <th>Fuente</th>
                                 <th>Medio de pago</th>
-                                <th>Valor</th>
+                                <th v-for="parte in arrPartes" :key="parte.campo">{{ parte.nombre }}</th>
+                                <th>Valor vigente</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -279,15 +301,17 @@ $errorDe = fn (string $campo): string => '<span v-for="(mensaje, i) in errores.'
                                 <td>{{ data.codigo_meta }}<div class="celda-secundaria">{{ data.nombre_meta }}</div></td>
                                 <td>{{ data.codigo }}<div class="celda-secundaria">{{ data.nombre }}</div></td>
                                 <td class="text-center">{{ data.medio_pago }}</td>
+                                <td v-for="parte in arrPartes" :key="parte.campo" class="text-right text-nowrap">{{ dinero(data[parte.campo]) }}</td>
                                 <td class="text-right text-nowrap">{{ dinero(data.valor) }}</td>
                             </tr>
                             <tr v-if="arrRubros.length === 0">
-                                <td colspan="8" class="text-center">Agregue fuentes a las metas para ver sus rubros.</td>
+                                <td colspan="13" class="text-center">Agregue fuentes a las metas para ver sus rubros.</td>
                             </tr>
                         </tbody>
                         <tfoot v-if="arrRubros.length">
                             <tr>
                                 <td colspan="7" class="text-right fw-bold">Total</td>
+                                <td v-for="parte in arrPartes" :key="parte.campo" class="text-right text-nowrap fw-bold">{{ dinero(totalParte(parte.campo)) }}</td>
                                 <td class="text-right text-nowrap fw-bold">{{ dinero(totalValor) }}</td>
                             </tr>
                         </tfoot>

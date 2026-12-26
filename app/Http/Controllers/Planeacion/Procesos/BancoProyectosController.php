@@ -10,6 +10,8 @@ use HelperVarios;
 use Modules\Planeacion\Auditoria\RegistrosAuditados;
 use Modules\Planeacion\BancoProyectos\BancoProyectosRecorder;
 use Modules\Planeacion\BancoProyectos\InvalidProyecto;
+use Modules\Planeacion\BancoProyectos\NuevosRecursos;
+use Modules\Planeacion\BancoProyectos\RecursosBanco;
 use Throwable;
 
 class BancoProyectosController extends Controller
@@ -149,6 +151,7 @@ class BancoProyectosController extends Controller
                     $autorizado = false;
                     $registros = new RegistrosAuditados(Database::connection());
                     try {
+                        $arrData['rubros'] = NuevosRecursos::fromInput($arrData['rubros']);
                         if ($intConsecutivo == 0) {
                             if (checkPermiso("w")) {
                                 $autorizado = true;
@@ -163,6 +166,7 @@ class BancoProyectosController extends Controller
                                     echo json_encode(["status" => false,"msg" => "El proyecto está anulado: no se puede modificar."], JSON_UNESCAPED_UNICODE);
                                     die();
                                 }
+                                (new RecursosBanco(Database::connection()))->revisar($intConsecutivo, (string) $arrData['bpin'], (string) $arrData['dependencia'], $arrData['rubros'], (string) ($arrData['huella'] ?? ''));
                                 $antes = $registros->proyecto($intConsecutivo);
                                 $request = $this->model->updateDatos($intConsecutivo, $arrData);
                             }
@@ -178,11 +182,13 @@ class BancoProyectosController extends Controller
                                 $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                             } else {
                                 HelperVarios::auditoria($intConsecutivo, 'editar', '', $this->detalle($registros->proyecto($intConsecutivo)->cambiosDesde($antes)));
-                                $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
+                                $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente.","huella" => (new RecursosBanco(Database::connection()))->huella($intConsecutivo)];
                             }
                         } else {
                             $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
                         }
+                    } catch (InvalidProyecto $e) {
+                        $arrResponse = ["status" => false,"msg" => $e->getMessage()];
                     } catch (Exception $e) {
                         error_log("BancoProyectos::guardar error: " . $e->getMessage());
                         $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar el proyecto. Intente nuevamente."];
@@ -228,6 +234,7 @@ class BancoProyectosController extends Controller
                         : $request['fecha_registro'];
                     $intVigencia = intval(explode("-", $fechaBase)[0]);
                     $arrDependencias = getSeccionesPresupuestales($request['seccion'], $intVigencia);
+                    $recursos = new RecursosBanco(Database::connection());
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -236,6 +243,8 @@ class BancoProyectosController extends Controller
                         "secciones" => getUnidadesPresupuestales(),
                         "dependencias" => $arrDependencias,
                         "areas" => getAreasPlaneacion(),
+                        "huella" => $recursos->huella($intId),
+                        "modificaciones" => $recursos->modificaciones($intId),
                     ];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

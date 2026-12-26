@@ -133,7 +133,7 @@ class ModificacionProyectoController extends DocumentoPlaneacionController
             'status' => true,
             'data' => [...$acto->toArray(), 'valor' => $acto->valor($tipo)],
             'lineas' => array_map(static fn (LineaModificacion $linea): array => [
-                'saldo' => $conSaldo && $tipo->signo($linea->tipo) < 0 ? $rubros->saldo($linea, $acto->vigencia) : null,
+                'saldo' => $conSaldo && $tipo->signo($linea->tipo) < 0 ? $rubros->saldo($linea, $acto->vigencia, $linea->valor) : null,
             ] + $rubros->detalle($linea), $this->repository()->lineas($tipo, $acto->id)),
             'consecutivos' => $this->repository()->ids($tipo),
         ]);
@@ -165,9 +165,10 @@ class ModificacionProyectoController extends DocumentoPlaneacionController
             // Los primeros rubros de un acto se pueden registrar con cualquiera de los dos permisos.
             $esNueva = $this->repository()->lineas($modificacion->tipo, $modificacion->acto) === [];
             $this->exigir($esNueva && $this->puede('w') ? 'w' : 'u');
-            (new ModificacionProyectoRecorder(Database::connection(), $this->rubros()))->guardar($modificacion, $this->auditoria(self::MENU), $this->funcion());
+            $sinBanco = (new ModificacionProyectoRecorder(Database::connection(), $this->rubros()))->guardar($modificacion, $this->auditoria(self::MENU), $this->funcion());
+            $banco = $sinBanco === 0 ? ' El banco de proyectos ya los tiene.' : " En el banco de proyectos faltan {$sinBanco}: sus recursos ya no están allí.";
 
-            return ['msg' => $modificacion->finalizar ? 'Los rubros se guardaron y el acto quedó finalizado.' : 'Los rubros se guardaron.', 'id' => $modificacion->tipo->value.'/'.$modificacion->acto];
+            return ['msg' => ($modificacion->finalizar ? 'Los rubros se guardaron y el acto quedó finalizado.' : 'Los rubros se guardaron.').$banco, 'id' => $modificacion->tipo->value.'/'.$modificacion->acto];
         });
     }
 

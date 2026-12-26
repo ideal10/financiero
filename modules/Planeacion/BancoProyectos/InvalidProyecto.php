@@ -7,7 +7,7 @@ namespace Modules\Planeacion\BancoProyectos;
 use RuntimeException;
 
 /**
- * Un proyecto del banco que no se puede anular; el mensaje dice por qué.
+ * Un proyecto del banco que no se puede guardar o anular; el mensaje dice por qué.
  */
 final class InvalidProyecto extends RuntimeException
 {

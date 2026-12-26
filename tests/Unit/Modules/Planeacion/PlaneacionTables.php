@@ -39,7 +39,7 @@ trait PlaneacionTables
             "CREATE TABLE plan_banco_proyectos (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, pdt_id INT NOT NULL, bpin VARCHAR(200) NOT NULL, objeto TEXT NOT NULL, estado_proyecto VARCHAR(20) NOT NULL,
                 estado VARCHAR(1) NOT NULL DEFAULT 'S', inscrito TINYINT(1) NOT NULL DEFAULT 1, sector VARCHAR(2) NOT NULL DEFAULT '', programa VARCHAR(5) NOT NULL DEFAULT '', subprograma VARCHAR(8) NOT NULL DEFAULT '',
                 seccion VARCHAR(5) NOT NULL DEFAULT '', dependencia VARCHAR(2) NOT NULL DEFAULT '', fecha_registro DATE, fecha_actualizacion DATE, responsable INT NOT NULL DEFAULT 0)",
-            "CREATE TABLE plan_banco_proyectos_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, banco_proyecto_id INT NOT NULL, valor DOUBLE NOT NULL, indicador VARCHAR(20) NOT NULL DEFAULT '', meta VARCHAR(200) NOT NULL DEFAULT '',
+            "CREATE TABLE plan_banco_proyectos_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, banco_proyecto_id INT NOT NULL, valor DOUBLE NOT NULL, inicial DOUBLE NOT NULL DEFAULT 0, adicion DOUBLE NOT NULL DEFAULT 0, reduccion DOUBLE NOT NULL DEFAULT 0, credito DOUBLE NOT NULL DEFAULT 0, contracredito DOUBLE NOT NULL DEFAULT 0, indicador VARCHAR(20) NOT NULL DEFAULT '', meta VARCHAR(200) NOT NULL DEFAULT '',
                 fuente VARCHAR(100) NOT NULL DEFAULT '', medio_pago VARCHAR(3) NOT NULL DEFAULT '', vigencia VARCHAR(4) NOT NULL DEFAULT '')",
             'CREATE TABLE plan_banco_proyectos_det_actividades (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, banco_proyecto_id INT NOT NULL, indicador VARCHAR(20) NOT NULL, descripcion TEXT NOT NULL)',
             'CREATE TABLE pptouniejecu (id_cc VARCHAR(5) NOT NULL, nombre VARCHAR(100) NOT NULL)',

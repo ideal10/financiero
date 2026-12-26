@@ -36,6 +36,9 @@ autorizado.
 - Los rubros no suman más que lo autorizado. En un traslado se revisa cada lado.
 - Una reducción o un contracrédito no supera el **saldo**: el de Presupuesto si el rubro ya está
   allí, o lo asignado en el banco si no. Solo se revisa cuando el valor sube.
+- Al guardar, los rubros pasan al [banco de proyectos](banco-proyectos.md#valor-inicial-adiciones-y-traslados)
+  como adición, reducción, crédito o contracrédito. Si el recurso ya no está en el banco, o el rubro
+  no tiene meta y hay varias posibles, no se lleva y el mensaje dice cuántos faltan.
 - Para finalizar, **todas** las modificaciones del acto deben sumar lo suyo.
 - Finalizado, el acto y sus rubros quedan de consulta. «Quitar el finalizado» pide un motivo, y
   no se permite si un acto de Presupuesto finalizado ya está enlazado a él.

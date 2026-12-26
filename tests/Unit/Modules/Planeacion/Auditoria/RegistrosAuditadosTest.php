@@ -42,7 +42,7 @@ final class RegistrosAuditadosTest extends TestCase
             'pdt_id' => 1, 'bpin' => '2024506830001', 'objeto' => 'VÍAS', 'estado_proyecto' => 'viabilizado', 'sector' => '24', 'programa' => '2409', 'subprograma' => '24090600',
             'seccion' => '16', 'dependencia' => '01', 'fecha_registro' => '2026-01-05', 'responsable' => 1,
         ]);
-        $this->db->table('plan_banco_proyectos_det')->insert(['banco_proyecto_id' => $id, 'valor' => 1500.5, 'indicador' => '240900100', 'meta' => '24.1', 'fuente' => '1.2.4', 'medio_pago' => 'CSF', 'vigencia' => '2026']);
+        $this->db->table('plan_banco_proyectos_det')->insert(['banco_proyecto_id' => $id, 'inicial' => 1000, 'adicion' => 500.5, 'valor' => 1500.5, 'indicador' => '240900100', 'meta' => '24.1', 'fuente' => '1.2.4', 'medio_pago' => 'CSF', 'vigencia' => '2026']);
         $this->db->table('plan_banco_proyectos_det_actividades')->insert(['banco_proyecto_id' => $id, 'indicador' => '240900100', 'descripcion' => 'Señalizar']);
 
         return $id;
@@ -99,8 +99,8 @@ final class RegistrosAuditadosTest extends TestCase
         $this->assertSame('24', $detalle->header['Sector'], 'sin nombre en el catálogo queda el código');
         $this->assertSame('1,500.50', $detalle->header['Valor del proyecto']);
         $this->assertSame([
-            ['Fuente', '240900100', '24.1', '2026', '1.2.4', 'CSF', '1,500.50'],
-            ['Actividad', '240900100', 'Señalizar', '', '', '', ''],
+            ['Fuente', '240900100', '24.1', '2026', '1.2.4', 'CSF', '1,000.00', '500.50', '0.00', '0.00', '0.00', '1,500.50'],
+            ['Actividad', '240900100', 'Señalizar', '', '', '', '', '', '', '', '', ''],
         ], $detalle->rows);
     }
 
@@ -115,8 +115,8 @@ final class RegistrosAuditadosTest extends TestCase
 
         $this->assertSame(['Proyecto' => '2024506830001 - VÍAS', 'Código BPIN' => '2024506830001 → 2024506830002'], $detalle->header);
         $this->assertSame([
-            ['Eliminada', 'Fuente', '240900100', '24.1', '2026', '1.2.4', 'CSF', '1,500.50'],
-            ['Agregada', 'Fuente', '240900100', '24.1', '2027', '1.2.4', 'CSF', '1,500.50'],
+            ['Eliminada', 'Fuente', '240900100', '24.1', '2026', '1.2.4', 'CSF', '1,000.00', '500.50', '0.00', '0.00', '0.00', '1,500.50'],
+            ['Agregada', 'Fuente', '240900100', '24.1', '2027', '1.2.4', 'CSF', '1,000.00', '500.50', '0.00', '0.00', '0.00', '1,500.50'],
         ], $detalle->rows);
     }
 

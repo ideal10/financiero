@@ -10,7 +10,7 @@ getModal('modalProgramas');
 ?>
     <template v-if="isCargado">
         <div class="d-flex align-items-center barra-estado">
-            <p class="nota-ayuda nota-ayuda--en-linea"><?= $data['editable'] ? 'Al guardar, la fecha de actualización pasa a ser la de hoy.' : 'Solo puede consultar el proyecto.' ?></p>
+            <p class="nota-ayuda nota-ayuda--en-linea"><?= $data['editable'] ? 'Las modificaciones al proyecto cambian solas la adición, la reducción, el crédito y el contracrédito. Aquí puede corregirlos a mano.' : 'Solo puede consultar el proyecto.' ?></p>
 <?php if ($data['editable']) { ?>
             <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
 <?php } ?>

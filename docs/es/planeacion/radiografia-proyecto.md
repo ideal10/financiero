@@ -71,8 +71,8 @@ Es un reporte de consulta, no un documento de Firmas pdf: no lleva firmas.
 | Más RP que CDP, obligaciones que RP o pagos que obligaciones | El documento, en Ejecución |
 | Solicitud por certificar o vencida | Certificar o abrir la solicitud |
 
-La causa más común es que el valor del banco se escribe a mano: una modificación en Presupuesto no
-lo actualiza.
+La causa más común es una modificación hecha solo en Presupuesto: el banco se actualiza con las de
+Planeación, y las demás se escriben allí a mano.
 
 ## Código
 

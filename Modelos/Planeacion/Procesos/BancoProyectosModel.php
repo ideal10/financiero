@@ -84,11 +84,16 @@
                 banco_proyecto_id,
                 indicador,
                 fuente,
+                inicial,
+                adicion,
+                reduccion,
+                credito,
+                contracredito,
                 valor,
                 meta,
                 medio_pago,
                 vigencia
-            ) VALUES(?,?,?,?,?,?,?)";
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
 
             $rubros = isset($this->arrData['rubros']) && is_array($this->arrData['rubros']) ? $this->arrData['rubros'] : [];
             foreach ($rubros as $rubro) {
@@ -96,6 +101,11 @@
                     $this->intConsecutivo,
                     $rubro['indicador'],
                     $rubro['codigo'],
+                    $rubro['inicial'],
+                    $rubro['adicion'],
+                    $rubro['reduccion'],
+                    $rubro['credito'],
+                    $rubro['contracredito'],
                     $rubro['valor'],
                     $rubro['codigo_meta'],
                     $rubro['medio_pago'],
@@ -320,6 +330,11 @@
                         $sql = "SELECT
                             det.fuente AS codigo,
                             f.nombre,
+                            det.inicial,
+                            det.adicion,
+                            det.reduccion,
+                            det.credito,
+                            det.contracredito,
                             det.valor,
                             det.indicador,
                             det.meta,

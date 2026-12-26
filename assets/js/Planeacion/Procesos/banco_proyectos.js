@@ -4,6 +4,16 @@ import Multiselect from "../../Components/multiselect/multiselect.js";
 import { formatNumber } from "../../utils/generales.js";
 import { formularioPlaneacion } from "./formulario_comun.js";
 import { enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+/** De qué se compone el valor vigente de una fuente (RecursosBanco::COLUMNAS); los traslados son el crédito y el contracrédito. */
+const PARTES = [
+    {campo:"inicial",nombre:"Inicial",signo:1},
+    {campo:"adicion",nombre:"Adición",signo:1},
+    {campo:"reduccion",nombre:"Reducción",signo:-1},
+    {campo:"credito",nombre:"Traslado crédito",signo:1},
+    {campo:"contracredito",nombre:"Traslado contracrédito",signo:-1},
+];
+const alCentavo = valor => Math.round((Number(valor) || 0) * 100) / 100;
+const enTexto = valor => Number(valor) > 0 ? Number(valor).toLocaleString("en-US",{maximumFractionDigits:2}) : "";
 const app = {
     mixins:[formularioPlaneacion],
     components:{
@@ -70,6 +80,10 @@ const app = {
             arrRubros:[],
             arrAreas:[],
             arrCuatrenio:[],
+            arrPartes:PARTES,
+            arrModificaciones:[],
+            /** Lo que había al abrir: el servidor rechaza guardar encima de otro cambio. */
+            strHuella:"",
 
             objFuente:{},
             objSector:{codigo:"",nombre:"",plan:""},
@@ -140,6 +154,7 @@ const app = {
                         "estado_proyecto":vueObj.strEstadoProyecto,
                         "estado":vueObj.strEstado,
                         "rubros":vueObj.arrRubros,
+                        "huella":vueObj.strHuella,
                         "indicadores":vueObj.arrIndicadores,
                         "inscrito":vueObj.isInscrito == true ? 1 : 0,
                         "responsable":vueObj.intResponsable,
@@ -155,6 +170,7 @@ const app = {
 
                         if(objData.status){
                             vueObj.errores = [];
+                            vueObj.strHuella = objData.huella || "";
                             vueObj.marcarGuardado();
                             Swal.fire("Guardado",objData.msg,"success");
                             if(objData.id && vueObj.intConsecutivo == 0){
@@ -344,7 +360,8 @@ const app = {
                 this.arrSecciones = objData.secciones;
                 this.arrDependencias = objData.dependencias;
                 this.arrIndicadores = data.indicadores;
-                this.arrRubros = data.rubros;
+                this.arrModificaciones = objData.modificaciones;
+                this.strHuella = objData.huella;
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrCuatrenio = data.cuatrenio;
                 this.arrAreas = objData.areas;
@@ -361,6 +378,7 @@ const app = {
                     nombre_subprograma:data.nombre_subprograma
                 };
                 this.prepararValores();
+                this.setRubros();
                 const conRecursos = this.arrIndicadores.filter(e => this.totalIndicador(e) > 0);
                 this.arrAbiertos = (conRecursos.length > 0 ? conRecursos : this.arrIndicadores).slice(0,1).map(e => e.codigo);
                 this.marcarGuardado();
@@ -495,11 +513,10 @@ const app = {
                     return false;
                 }
     
-                fuente['indicador'] = indicador.codigo;
-                fuente['meta'] = meta.codigo;
-                fuente["vigencia"] = vigencia;
-
-                fuentes.push(JSON.parse(JSON.stringify(fuente)));
+                const agregada = {codigo:fuente.codigo,nombre:fuente.nombre,medio_pago:fuente.medio_pago,indicador:indicador.codigo,meta:meta.codigo,vigencia,valor:Number(fuente.valor) || 0};
+                PARTES.forEach(({campo}) => { agregada[campo] = campo === "inicial" ? agregada.valor : 0; });
+                agregada.textos = this.textosDe(agregada);
+                fuentes.push(agregada);
                 fuentes.forEach(e => { total+= parseFloat(e.valor); });
     
                 this.arrIndicadores[index].metas[indexMeta].fuentes = fuentes;
@@ -575,17 +592,50 @@ const app = {
         },
 
         /** El valor con comas de miles mientras se escribe; el número va en valor. */
-        escribirValor:function(fuente,evento){
+        escribirInicial:function(fuente,evento){
             fuente.valor_formato = enMiles(evento);
             fuente.valor = parseNumber(fuente.valor_formato);
+        },
+
+        /** Igual, en una parte del valor de una fuente ya agregada. */
+        escribirParte:function(fuente,campo,evento){
+            fuente.textos[campo] = enMiles(evento);
+            fuente[campo] = parseNumber(fuente.textos[campo]);
+            fuente.valor = alCentavo(PARTES.reduce((total,parte) => total + parte.signo * fuente[parte.campo],0));
             this.setRubros();
+        },
+
+        textosDe:function(fuente){
+            return Object.fromEntries(PARTES.map(({campo}) => [campo,enTexto(fuente[campo])]));
+        },
+
+        nombreParte:function(campo){
+            return PARTES.find(parte => parte.campo === campo).nombre;
+        },
+
+        /** Solo las que tiene, para consulta. */
+        textoPartes:function(fuente){
+            return PARTES.filter(({campo}) => campo === "inicial" || fuente[campo] > 0).map(({campo,nombre}) => `${nombre}: ${this.dinero(fuente[campo])}`).join(" · ");
+        },
+
+        /** Los rubros de Modificación al proyecto que mueven la fuente. */
+        modificacionesDe:function(fuente){
+            const igual = (uno,otro) => String(uno).trim() === String(otro).trim();
+            return this.arrModificaciones.filter(e => ["indicador","meta","medio_pago","vigencia"].every(campo => igual(e[campo],fuente[campo])) && igual(e.fuente,fuente.codigo));
+        },
+
+        totalParte:function(campo){
+            return this.arrRubros.reduce((total,rubro) => total + (Number(rubro[campo]) || 0),0);
         },
 
         /** Los valores que llegan del servidor, con el formato en que se escriben. */
         prepararValores:function(){
-            const formato = valor => Number(valor) > 0 ? Number(valor).toLocaleString("en-US",{maximumFractionDigits:2}) : "";
             this.arrIndicadores.forEach(indicador => indicador.metas.forEach(meta => {
-                [meta.fuente,...meta.fuentes].forEach(fuente => { fuente.valor_formato = formato(fuente.valor); });
+                meta.fuente.valor_formato = enTexto(meta.fuente.valor);
+                meta.fuentes.forEach(fuente => {
+                    PARTES.forEach(({campo}) => { fuente[campo] = Number(fuente[campo]) || 0; });
+                    fuente.textos = this.textosDe(fuente);
+                });
             }));
         },
 
@@ -618,7 +668,7 @@ const app = {
             return [String(this.intPlan),this.objSector.codigo,this.objPrograma.codigo,this.strBpin,this.strObjeto,this.strFechaRegistro,
                 String(this.intSeccion),String(this.intDependencia),String(this.intResponsable),this.strEstadoProyecto,
                 this.arrIndicadores.map(e => [e.codigo,e.actividad,e.actividades.map(a => a.descripcion),
-                    e.metas.map(m => m.fuentes.map(f => [f.codigo,f.medio_pago,String(f.vigencia),Number(f.valor)]))])];
+                    e.metas.map(m => m.fuentes.map(f => [f.codigo,f.medio_pago,String(f.vigencia),...PARTES.map(({campo}) => Number(f[campo]))]))])];
         },
         requisitos:function(){
             return [
@@ -629,6 +679,7 @@ const app = {
                 {nombre:"Sección y dependencia",listo:!!this.intSeccion && !!this.intDependencia},
                 {nombre:"Estado del proyecto",listo:this.strEstadoProyecto != ""},
                 {nombre:"Al menos una fuente en una meta",listo:this.arrRubros.length > 0},
+                {nombre:"Ninguna fuente con valor negativo",listo:!this.arrRubros.some(rubro => rubro.valor < 0)},
             ];
         },
         /** Lo escrito en las líneas de agregar que no está en la lista. */
