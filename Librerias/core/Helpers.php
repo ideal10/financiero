@@ -2007,8 +2007,8 @@
     function valorEnLetrasDecimal(float $numero, string $div){
 		// Siempre con dos decimales: 1000.5 son cincuenta centavos, no cinco.
 		$numeros = explode($div, number_format($numero, 2, $div, ''));
-		$pesos= valorEnLetras((int)$numeros[0]);
-		$centa= valorEnLetras((int)$numeros[1]);
+		$pesos= valorEnLetrasAcortarUno(valorEnLetras((int)$numeros[0]));
+		$centa= valorEnLetrasAcortarUno(valorEnLetras((int)$numeros[1]));
 		if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}
 		else{$total="$pesos PESOS M/CTE";}
 		return $total;
@@ -2037,6 +2037,11 @@
 		return trim($texto);
 	}
 
+    // "Uno" se acorta delante de lo que cuenta: un millón, veintiún mil, treinta y un pesos.
+	function valorEnLetrasAcortarUno($texto) {
+		return preg_replace(['/veintiuno$/', '/uno$/'], ['veintiún', 'un'], $texto);
+	}
+
     function valorEnLetrasEntero(int $numero) {
 		$numero = ltrim($numero, '0');
 		
@@ -2056,7 +2061,7 @@
 			$resto = substr($numero, -9);
 			
 			if ($parteMilesMillones != '0') {
-				$texto .= valorEnLetrasGrupo($parteMilesMillones) . ' mil';
+				$texto .= $parteMilesMillones == '1' ? 'mil' : valorEnLetrasAcortarUno(valorEnLetrasGrupo($parteMilesMillones)) . ' mil';
 			}
 			
 			$numero = $resto;
@@ -2068,9 +2073,11 @@
 			$resto = substr($numero, -6);
 			
 			if ($parteMillones != '0') {
+				// "un millón", pero "mil un millones".
+				$esUnMillon = $texto == '' && $parteMillones == '1';
 				if ($texto != '') $texto .= ' ';
-				$texto .= valorEnLetrasGrupo($parteMillones);
-				if ($parteMillones == '1') {
+				$texto .= valorEnLetrasAcortarUno(valorEnLetrasGrupo($parteMillones));
+				if ($esUnMillon) {
 					$texto .= ' millón';
 				} else {
 					$texto .= ' millones';
@@ -2093,7 +2100,7 @@
 				if ($parteMiles == '1') {
 					$texto .= 'mil';
 				} else {
-					$texto .= valorEnLetrasGrupo($parteMiles) . ' mil';
+					$texto .= valorEnLetrasAcortarUno(valorEnLetrasGrupo($parteMiles)) . ' mil';
 				}
 			}
 			

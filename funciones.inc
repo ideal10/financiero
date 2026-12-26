@@ -4108,8 +4108,8 @@
 		// Siempre con dos decimales: 1000.5 son cincuenta centavos, no cinco.
 		if(is_numeric($numero)){$numero=number_format((float)$numero,2,$div,'');}
 		$numeros = explode($div, $numero);
-		$pesos=convertir((int)$numeros[0]);
-		$centa=convertir((int)$numeros[1]);
+		$pesos=acortarUno(convertir((int)$numeros[0]));
+		$centa=acortarUno(convertir((int)$numeros[1]));
 		if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}
 		else{$total="$pesos PESOS M/CTE";}
 		return $total;
