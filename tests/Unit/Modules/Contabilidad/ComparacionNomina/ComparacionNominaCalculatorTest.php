@@ -421,7 +421,7 @@ final class ComparacionNominaCalculatorTest extends TestCase
         $con->query('CREATE TABLE humnomina_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_nom INT NOT NULL, cedulanit VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL, totaldev DOUBLE NOT NULL, netopagar DOUBLE NOT NULL, cajacf DOUBLE NOT NULL, sena DOUBLE NOT NULL, icbf DOUBLE NOT NULL, instecnicos DOUBLE NOT NULL, esap DOUBLE NOT NULL, arp DOUBLE NOT NULL, salud DOUBLE NOT NULL, saludemp DOUBLE NOT NULL, pension DOUBLE NOT NULL, pensionemp DOUBLE NOT NULL, fondosolid DOUBLE NOT NULL, retefte DOUBLE NOT NULL, otrasdeduc DOUBLE NOT NULL)');
         $con->query('CREATE TABLE tesoegresosnomina (id_egreso DOUBLE NOT NULL PRIMARY KEY, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, tercero VARCHAR(40) NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query('CREATE TABLE tesoegresosnomina_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_egreso INT NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)');
-        $con->query('CREATE TABLE terceros (id_tercero INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cedulanit VARCHAR(50) NOT NULL, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL, estado VARCHAR(1) NOT NULL)');
+        $con->query('CREATE TABLE terceros (id_tercero INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cedulanit VARCHAR(50) NOT NULL, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL, estado VARCHAR(1) NOT NULL, persona INT NOT NULL DEFAULT 2)');
 
         return $con;
     }

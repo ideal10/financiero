@@ -43,7 +43,7 @@ final class TableroQueryTest extends TestCase
             'CREATE TABLE ccpet_parametros_rubro (tipo VARCHAR(20))',
             'CREATE TABLE plan_banco_proyectos (id INT, bpin VARCHAR(50), objeto VARCHAR(300))',
             "CREATE TABLE cuentasingresosccpet (id INT AUTO_INCREMENT PRIMARY KEY, version INT DEFAULT 1, codigo VARCHAR(50), codigo_auxiliar VARCHAR(20) DEFAULT '', nombre VARCHAR(200), nombre_auxiliar VARCHAR(200) DEFAULT '', dependencia VARCHAR(5) DEFAULT '', tipo VARCHAR(1))",
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), razonsocial VARCHAR(200), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), razonsocial VARCHAR(200), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)',
             "ALTER TABLE ccpetcdp ADD COLUMN estado VARCHAR(1) DEFAULT 'S', ADD COLUMN solicita VARCHAR(50) DEFAULT 'Secretaría', ADD COLUMN objeto VARCHAR(200) DEFAULT 'Objeto'",
             "ALTER TABLE ccpetrp ADD COLUMN idcdp INT DEFAULT 0, ADD COLUMN tercero VARCHAR(30) DEFAULT '123', ADD COLUMN detalle VARCHAR(200) DEFAULT 'Objeto', ADD COLUMN contrato VARCHAR(10) DEFAULT ''",
             "ALTER TABLE ccpetcdp_detalle RENAME COLUMN id TO id_cdpdetalle, {$det}",

@@ -196,7 +196,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
         $con->query('INSERT INTO pptofirmas VALUES (6, 5, 2026), (6, 9, 2026), (6, 99, 2025), (11, 98, 2026)');
         $con->query("INSERT INTO planaccargos VALUES (9, 1, 'SECRETARIA DE HACIENDA'), (5, 1, 'TESORERO')");
         $con->query("INSERT INTO planestructura_terceros VALUES ('9', '222', 'S')");
-        $con->query("INSERT INTO terceros VALUES ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2) VALUES ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ')");
         $con->query("INSERT INTO usuarios VALUES ('cvega', 'Carlos Vega')");
     }
 
@@ -234,7 +234,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
             'CREATE TABLE pptofirmas (id_comprobante INT, id_cargo INT, vigencia INT)',
             'CREATE TABLE planaccargos (codcargo INT, codpadre INT, nombrecargo VARCHAR(100))',
             'CREATE TABLE planestructura_terceros (codcargo VARCHAR(10), cedulanit VARCHAR(20), estado CHAR(1))',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)',
             'CREATE TABLE usuarios (usu_usu VARCHAR(50), nom_usu VARCHAR(100))',
         ] as $sql) {
             $con->query($sql);

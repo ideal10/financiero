@@ -35,7 +35,7 @@ trait PurchaseDestinationTables
             'CREATE TABLE ccpetcdp (vigencia SMALLINT NOT NULL, consvigencia SMALLINT NOT NULL, objeto VARCHAR(800) NOT NULL, tipo_mov VARCHAR(3) NOT NULL)',
             "CREATE TABLE ccp_registro_contrato (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, vigencia VARCHAR(5) NOT NULL, cdp SMALLINT NOT NULL, estado ENUM('S','N','A') NOT NULL, secop_url VARCHAR(255) DEFAULT NULL)",
             'CREATE TABLE hum_nom_cdp_rp (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, rp INT NOT NULL, vigencia INT NOT NULL)',
-            'CREATE TABLE terceros (cedulanit VARCHAR(50) NOT NULL UNIQUE, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL)',
+            'CREATE TABLE terceros (cedulanit VARCHAR(50) NOT NULL UNIQUE, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL, persona INT NOT NULL DEFAULT 2)',
             'CREATE TABLE tesoordenpago (id_orden INT NOT NULL AUTO_INCREMENT PRIMARY KEY, vigencia VARCHAR(4) NOT NULL, id_rp INT NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE cuentasccpet (codigo VARCHAR(100) NOT NULL, nombre VARCHAR(600) NOT NULL, version INT NOT NULL, codigo_auxiliar VARCHAR(100) DEFAULT NULL)',
             'CREATE TABLE ccpet_vigenciadelgasto (codigo VARCHAR(50) NOT NULL, nombre VARCHAR(300) NOT NULL)',
@@ -64,7 +64,7 @@ trait PurchaseDestinationTables
     {
         $con = $this->purchaseDestinationTables();
         foreach ([
-            "INSERT INTO terceros VALUES ('900123', '', '', '', '', 'SUMINISTROS SAS'), ('52111', 'ANA', 'MARIA', 'PEREZ', '', '')",
+            "INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('900123', '', '', '', '', 'SUMINISTROS SAS'), ('52111', 'ANA', 'MARIA', 'PEREZ', '', '')",
             "INSERT INTO ccpetrp VALUES
                 ('2026', 15, 7, 'S', '2026-03-02', '900123', 1000000, 1000000, ' CT-15 ', '2026', '201', 'COMPRA PAPELERÍA'),
                 ('2026', 16, 8, 'S', '2026-03-03', '52111', 500000, 500000, '', '2026', '201', 'NÓMINA MARZO'),

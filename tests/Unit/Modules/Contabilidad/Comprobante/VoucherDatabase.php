@@ -27,7 +27,7 @@ trait VoucherDatabase
         $con->query('CREATE TABLE tipo_comprobante (id_tipo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(300) NOT NULL, estado VARCHAR(1) NOT NULL, codigo VARCHAR(4) NOT NULL, fijo VARCHAR(1) NOT NULL, id_cat VARCHAR(5) NOT NULL, tipo_movimiento INT NOT NULL)');
         $con->query('CREATE TABLE categoria_compro (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(400) NOT NULL, estado VARCHAR(10) NOT NULL)');
         $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL, naturaleza VARCHAR(10) NOT NULL, centrocosto VARCHAR(1) NOT NULL, tercero VARCHAR(1) NOT NULL, tipo VARCHAR(10) NOT NULL, estado VARCHAR(1) NOT NULL)');
-        $con->query('CREATE TABLE terceros (id_tercero INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL, cedulanit VARCHAR(50) NOT NULL UNIQUE)');
+        $con->query('CREATE TABLE terceros (id_tercero INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre1 VARCHAR(50) NOT NULL, nombre2 VARCHAR(50) NOT NULL, apellido1 VARCHAR(50) NOT NULL, apellido2 VARCHAR(50) NOT NULL, razonsocial VARCHAR(200) NOT NULL, cedulanit VARCHAR(50) NOT NULL UNIQUE, persona INT NOT NULL DEFAULT 2)');
         $con->query('CREATE TABLE centrocosto (id_cc VARCHAR(2) NOT NULL PRIMARY KEY, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL)');
 
         return $con;

@@ -53,7 +53,7 @@ trait RegistroContratoDatabase
                 apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '',
                 direccion VARCHAR(100) NOT NULL DEFAULT '', celular VARCHAR(50) NOT NULL DEFAULT '', email VARCHAR(80) NOT NULL DEFAULT '',
                 tipodoc INT NOT NULL DEFAULT 0, cedulanit VARCHAR(50) NOT NULL, depto VARCHAR(10) NOT NULL DEFAULT '', mnpio VARCHAR(10) NOT NULL DEFAULT '',
-                estado VARCHAR(1) NOT NULL DEFAULT 'S', UNIQUE KEY cedulanit (cedulanit)
+                estado VARCHAR(1) NOT NULL DEFAULT 'S', UNIQUE KEY cedulanit (cedulanit), persona INT NOT NULL DEFAULT 2
             )",
             'CREATE TABLE teso_cuentas_terceros (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_tercero INT NOT NULL, tipo_cuenta VARCHAR(9) NOT NULL, codigo_banco VARCHAR(3) NOT NULL, numero_cuenta VARCHAR(20) NOT NULL)',
             'CREATE TABLE hum_bancosfun (codigo VARCHAR(2) NOT NULL, nombre VARCHAR(100) NOT NULL)',

@@ -106,7 +106,7 @@ final class EgresoRepositoryTest extends TestCase
     {
         $con = $this->database();
         $con->query("INSERT INTO tesoegresos_multicuentas (id_egreso, tercero, cuentabanco, banco, valor) VALUES (13884, '52030162', '45053000608', '11100501', 1500.5), (1, '900', '1', '1', 1)");
-        $con->query("INSERT INTO terceros VALUES ('52030162', 'NURY', '', 'ROMERO', '', '')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('52030162', 'NURY', '', 'ROMERO', '', '')");
         $con->query("INSERT INTO cuentas VALUES ('11100501', 'BANCO AGRARIO', 'Auxiliar')");
 
         $accounts = (new EgresoRepository($this->throwawayConnection()))->thirdPartyAccounts('13884');
@@ -122,7 +122,7 @@ final class EgresoRepositoryTest extends TestCase
         $con->query("INSERT INTO pptofirmas VALUES (11, 0, 2026), (11, 40, 2026), (11, 5, 2026), (11, 7, 2026), (11, 9, 2025), (6, 8, 2026)");
         $con->query("INSERT INTO planaccargos VALUES ('5', 'ALCALDE MUNICIPAL'), ('7', 'SECRETARIA DE HACIENDA')");
         $con->query("INSERT INTO planestructura_terceros VALUES ('5', '111', 'S'), ('7', '222', 'S')");
-        $con->query("INSERT INTO terceros VALUES ('111', 'BRAYHANN', 'CAMILO', 'VELASQUEZ', 'SUAREZ', ''), ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('111', 'BRAYHANN', 'CAMILO', 'VELASQUEZ', 'SUAREZ', ''), ('222', 'LUZ', 'OMAIRA', 'MURILLO', 'HERNANDEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
 
         $signatories = (new EgresoRepository($this->throwawayConnection()))->signatories('2026', '900', 'Carlos Vega', '/firmas/alcalde.png');
 
@@ -217,7 +217,7 @@ final class EgresoRepositoryTest extends TestCase
             'CREATE TABLE comprobante_det (cuenta VARCHAR(20), detalle VARCHAR(200), valdebito DOUBLE, valcredito DOUBLE, tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL)',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(200))',
             'CREATE TABLE tesoegresos_multicuentas (id_egreso INT, tercero VARCHAR(20), cuentabanco VARCHAR(30), banco VARCHAR(20), valor DOUBLE)',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)',
             'CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(200), tipo VARCHAR(20))',
             'CREATE TABLE usuarios (usu_usu VARCHAR(50), nom_usu VARCHAR(100))',
             'CREATE TABLE pptofirmas (id_comprobante INT, id_cargo INT, vigencia INT)',

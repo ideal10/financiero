@@ -381,8 +381,8 @@ final class CambioBancoReciboRepositoryTest extends TestCase
         $con->query('CREATE TABLE tesoingresos (codigo VARCHAR(10), nombre VARCHAR(200))');
         $con->query("INSERT INTO tesoingresos VALUES ('02', 'IMPUESTO INDUSTRIA Y COMERCIO'), ('15', 'CERTIFICACIONES')");
 
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200))');
-        $con->query("INSERT INTO terceros VALUES
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES
             ('10203040', 'JUAN', '', 'PEREZ', '', ''),
             ('900123', '', '', '', '', 'SUMINISTROS SAS'),
             ('800100', '', '', '', '', 'BANCO DE BOGOTA'),

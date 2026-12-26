@@ -374,8 +374,8 @@ final class CambioBancoRepositoryTest extends TestCase
             (1520, '05', '777', 'FONDO 777', '2.1.1.05', '02', 300, 'S', '201'),
             (1520, '01', '10203040', '10203040', '2.1.2.02', '02', 999, 'N', '201')");
 
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200))');
-        $con->query("INSERT INTO terceros VALUES
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES
             ('10203040', 'JUAN', '', 'PEREZ', '', ''),
             ('900123', '', '', '', '', 'SUMINISTROS SAS'),
             ('800100', '', '', '', '', 'BANCO DE BOGOTA'),

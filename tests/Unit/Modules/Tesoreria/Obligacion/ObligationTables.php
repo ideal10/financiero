@@ -66,7 +66,7 @@ trait ObligationTables
             'CREATE TABLE tesopagoterceros_det (id_pago INT NOT NULL, consecutivo INT NOT NULL, origen VARCHAR(20) NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE cuentasccpet (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(100) NOT NULL, codigo_auxiliar VARCHAR(10) NOT NULL DEFAULT '', nombre VARCHAR(600) NOT NULL, version INT NOT NULL)",
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL, tipo VARCHAR(10) NOT NULL)',
-            "CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '', estado VARCHAR(1) NOT NULL DEFAULT 'S')",
+            "CREATE TABLE terceros (cedulanit VARCHAR(20) NOT NULL, nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '', estado VARCHAR(1) NOT NULL DEFAULT 'S', persona INT NOT NULL DEFAULT 2)",
             'CREATE TABLE usuarios (usu_usu VARCHAR(50) NOT NULL, nom_usu VARCHAR(100) NOT NULL)',
             'CREATE TABLE configbasica (redondeo_miles VARCHAR(1) NOT NULL, restriccion_fechas VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesoparametros (conta_pago VARCHAR(10) NOT NULL)',

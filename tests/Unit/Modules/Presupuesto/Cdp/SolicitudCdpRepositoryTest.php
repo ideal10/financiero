@@ -209,7 +209,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $con->query("INSERT INTO cuipo_sec_prog_gastos VALUES ('190101', 'Gasto en salud')");
         $con->query("INSERT INTO planaccargos VALUES (1, 0, 'ALCALDE MUNICIPAL', 0, 'S'), (9, 1, 'SECRETARIA DE SALUD', 4, 'S'), (10, 1, 'ALCALDE ENCARGADO', 0, 'N')");
         $con->query("INSERT INTO planestructura_terceros VALUES ('1', '111', 'S'), ('9', '999', 'S')");
-        $con->query("INSERT INTO terceros VALUES ('111', 'ESNEIDER', 'FABIAN', 'MARULANDA', 'LOPEZ'), ('999', 'ANA', 'MARIA', 'ROJAS', '')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2) VALUES ('111', 'ESNEIDER', 'FABIAN', 'MARULANDA', 'LOPEZ'), ('999', 'ANA', 'MARIA', 'ROJAS', '')");
     }
 
     /**
@@ -243,7 +243,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
             'CREATE TABLE cuipo_sec_prog_gastos (codigo VARCHAR(10), concepto VARCHAR(100))',
             'CREATE TABLE planaccargos (codcargo INT, codpadre INT, nombrecargo VARCHAR(100), dependencia INT, estado VARCHAR(2))',
             'CREATE TABLE planestructura_terceros (codcargo VARCHAR(10), cedulanit VARCHAR(20), estado CHAR(1))',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)',
         ] as $sql) {
             $con->query($sql);
         }

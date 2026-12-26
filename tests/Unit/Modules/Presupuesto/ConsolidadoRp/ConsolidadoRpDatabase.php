@@ -131,7 +131,7 @@ trait ConsolidadoRpDatabase
             'CREATE TABLE plan_banco_proyectos (id INT, bpin VARCHAR(50), objeto VARCHAR(300))',
             'CREATE TABLE ccpetprogramas (codigo VARCHAR(4), codigo_subprograma VARCHAR(4))',
             'CREATE TABLE ccpetproductos (codigo_indicador VARCHAR(11), indicador_producto VARCHAR(300))',
-            'CREATE TABLE terceros (cedulanit VARCHAR(20), razonsocial VARCHAR(200), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), razonsocial VARCHAR(200), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), persona INT NOT NULL DEFAULT 2)',
             'CREATE TABLE ccpetrp (consvigencia SMALLINT, vigencia VARCHAR(4), fecha DATE, tipo_mov VARCHAR(3), idcdp SMALLINT, tercero VARCHAR(30), detalle VARCHAR(400), contrato VARCHAR(10))',
             "CREATE TABLE ccpetrp_detalle (id_cdpdetalle INT NOT NULL AUTO_INCREMENT PRIMARY KEY, consvigencia SMALLINT, vigencia VARCHAR(4), cuenta VARCHAR(30), valor DOUBLE, tipo_mov VARCHAR(3),
                 codigo_vigenciag VARCHAR(50) NOT NULL, {$rubro})",

@@ -257,7 +257,7 @@ final class CertificadoRpRepositoryTest extends TestCase
             'CREATE TABLE pptofirmas (id_comprobante INT, id_cargo INT, vigencia INT)',
             'CREATE TABLE planaccargos (codcargo INT, codpadre INT, nombrecargo VARCHAR(100))',
             'CREATE TABLE planestructura_terceros (codcargo VARCHAR(10), cedulanit VARCHAR(20), estado CHAR(1))',
-            "CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50) DEFAULT '', nombre2 VARCHAR(50) DEFAULT '', apellido1 VARCHAR(50) DEFAULT '', apellido2 VARCHAR(50) DEFAULT '', razonsocial VARCHAR(200) DEFAULT '')",
+            "CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50) DEFAULT '', nombre2 VARCHAR(50) DEFAULT '', apellido1 VARCHAR(50) DEFAULT '', apellido2 VARCHAR(50) DEFAULT '', razonsocial VARCHAR(200) DEFAULT '', persona INT NOT NULL DEFAULT 2)",
             'CREATE TABLE usuarios (usu_usu VARCHAR(50), nom_usu VARCHAR(100))',
         ] as $sql) {
             $con->query($sql);

@@ -231,8 +231,8 @@ final class BalancePruebaTercerosCalculatorTest extends TestCase
         $con->query("INSERT INTO tipo_comprobante VALUES (5, 'Recibo'), (13, 'Cierre'), (102, 'Saldo inicial')");
         $con->query('CREATE TABLE centrocosto (id_cc VARCHAR(2), nombre VARCHAR(50), estado VARCHAR(1), entidad VARCHAR(1))');
         $con->query("INSERT INTO centrocosto VALUES ('01', 'Central', 'S', 'S'), ('02', 'Salud', 'S', 'S'), ('05', 'Concejo', 'S', 'N')");
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
-        $con->query("INSERT INTO terceros VALUES ('1001', 'ANA', 'MARIA', 'PEREZ', '', ''), ('2002', '', '', '', '', 'EMPRESA SAS')");
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('1001', 'ANA', 'MARIA', 'PEREZ', '', ''), ('2002', '', '', '', '', 'EMPRESA SAS')");
 
         $this->voucher($con, 102, 1, '2018-01-01', [[self::BANK, '', 1000, 0], [self::TAX, '', 0, 1000]]);
         $this->voucher($con, 5, 1, '2026-02-10', [[self::BANK, '1001', 300, 0], [self::TAX, '1001', 0, 300]]);

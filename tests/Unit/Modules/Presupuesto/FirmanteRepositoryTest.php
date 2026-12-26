@@ -20,7 +20,7 @@ final class FirmanteRepositoryTest extends TestCase
         $con->query("INSERT INTO pptofirmas VALUES (6, 5, 2026), (6, 0, 2026), (6, 9, 2025), (7, 5, 2026)");
         $con->query("INSERT INTO planaccargos VALUES ('5', 'SECRETARIO DE HACIENDA')");
         $con->query("INSERT INTO planestructura_terceros VALUES ('5', '111', 'N'), ('5', '222', 'S')");
-        $con->query("INSERT INTO terceros VALUES ('222', 'ANA', '', 'PÉREZ', 'GÓMEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, nombre2, apellido1, apellido2, razonsocial) VALUES ('222', 'ANA', '', 'PÉREZ', 'GÓMEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
 
         $signatories = (new FirmanteRepository($this->throwawayConnection()))->forDocument(FirmanteRepository::TRANSFER, '2026', '900');
 
@@ -46,7 +46,7 @@ final class FirmanteRepositoryTest extends TestCase
         $con->query('CREATE TABLE pptofirmas (id_comprobante INT NOT NULL, id_cargo INT NOT NULL, vigencia INT(4) NOT NULL, PRIMARY KEY (id_comprobante, id_cargo, vigencia))');
         $con->query('CREATE TABLE planaccargos (codcargo VARCHAR(10), nombrecargo VARCHAR(100))');
         $con->query('CREATE TABLE planestructura_terceros (codcargo VARCHAR(10), cedulanit VARCHAR(20), estado CHAR(1))');
-        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)');
 
         return $con;
     }
