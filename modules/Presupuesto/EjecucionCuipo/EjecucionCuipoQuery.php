@@ -30,8 +30,11 @@ final readonly class EjecucionCuipoQuery
 
     public function ejecucion(FiltrosCuipo $filtros): EjecucionCuipo
     {
-        $lectura = (new EjecucionGastosQuery($this->propia, $this->bases))->leer($filtros->ejecucion, porCuenta: true);
-        $movimientos = array_values(array_filter($lectura->movimientos, static fn (Movimiento $movimiento): bool => $movimiento->clase === Movimiento::INVERSION));
+        $gastos = new EjecucionGastosQuery($this->propia, $this->bases);
+        $lectura = $gastos->leer($filtros->ejecucion, porCuenta: true);
+        $clasificador = $gastos->clasificador($filtros->ejecucion->clasificador);
+        $movimientos = array_values(array_filter($lectura->movimientos, static fn (Movimiento $movimiento): bool => $movimiento->clase === Movimiento::INVERSION
+            && ($clasificador === null || $clasificador->incluye($movimiento))));
         $codigos = array_values(array_unique(array_filter(array_map(static fn (Movimiento $movimiento): string => $movimiento->cpc, $movimientos))));
         $nombresCpc = (new EjecucionGastosCpcQuery($this->propia, $this->bases))->nombresCpc($codigos);
         $arbol = (new ArbolCuipo($lectura->catalogo, $nombresCpc))->construir($movimientos, $filtros->agrupar);
@@ -41,9 +44,10 @@ final readonly class EjecucionCuipoQuery
 
     /**
      * Las listas de los filtros: las secciones de la red con sus dependencias
-     * y la de por defecto, las vigencias del gasto y las vigencias sin bloquear.
+     * y la de por defecto, las vigencias del gasto, los clasificadores de gastos
+     * y las vigencias sin bloquear.
      *
-     * @return array{unidades: list<array{codigo: string, nombre: string, secciones: list<array{codigo: string, nombre: string}>}>, unidad: string, vigencias_gasto: list<array{codigo: string, nombre: string}>, vigencias: list<string>}
+     * @return array{unidades: list<array{codigo: string, nombre: string, secciones: list<array{codigo: string, nombre: string}>}>, unidad: string, vigencias_gasto: list<array{codigo: string, nombre: string}>, clasificadores: list<array{codigo: string, nombre: string}>, vigencias: list<string>}
      */
     public function opciones(): array
     {

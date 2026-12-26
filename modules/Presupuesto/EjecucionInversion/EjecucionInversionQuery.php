@@ -17,7 +17,8 @@ use Modules\Presupuesto\Modificaciones\SeccionRed;
  * reducciones, traslados con BPIN, CDP y RP por documento, órdenes, RP de
  * nómina, egresos y egresos de nómina de la cuenta 2.3): por eso lee con
  * EjecucionGastosQuery y el tipo de gasto 2.3, y después filtra por los
- * clasificadores de inversión.
+ * clasificadores de inversión y por el clasificador de gastos elegido (la
+ * legacy no lo tenía).
  *
  * Diferencias deliberadas con la legacy: lee la base de la red elegida (la
  * legacy, solo la propia); un movimiento cuyo proyecto no está en el banco
@@ -35,11 +36,14 @@ final readonly class EjecucionInversionQuery
 
     public function ejecucion(FiltrosInversion $filtros): EjecucionInversion
     {
-        $lectura = $this->gastos()->leer($filtros->ejecucion);
+        $gastos = $this->gastos();
+        $lectura = $gastos->leer($filtros->ejecucion);
+        $clasificador = $gastos->clasificador($filtros->ejecucion->clasificador);
         $catalogo = $lectura->catalogo;
         $movimientos = array_values(array_filter(
             $lectura->movimientos,
             static fn (Movimiento $movimiento): bool => $movimiento->clase === Movimiento::INVERSION
+                && ($clasificador === null || $clasificador->incluye($movimiento))
                 && $filtros->incluye($movimiento, $catalogo->subprogramaDe($movimiento->bpim, $movimiento->programatico)),
         ));
         $arbol = (new ArbolEjecucionGastos($catalogo, $lectura->unidades, conSinSubprograma: true))->construir($movimientos);
@@ -53,7 +57,7 @@ final readonly class EjecucionInversionQuery
      * la versión vigente, como `action=clasificadoresDeInversion`. Cada
      * subprograma va con su programa (`codigo` es programa más subprograma).
      *
-     * @return array{unidades: list<array{codigo: string, nombre: string, secciones: list<array{codigo: string, nombre: string}>}>, unidad: string, vigencias_gasto: list<array{codigo: string, nombre: string}>, vigencias: list<string>, sectores: list<array{codigo: string, nombre: string}>, programas: list<array{codigo: string, nombre: string}>, subprogramas: list<array{codigo: string, nombre: string, programa: string}>, productos: list<array{codigo: string, nombre: string}>}
+     * @return array{unidades: list<array{codigo: string, nombre: string, secciones: list<array{codigo: string, nombre: string}>}>, unidad: string, vigencias_gasto: list<array{codigo: string, nombre: string}>, clasificadores: list<array{codigo: string, nombre: string}>, vigencias: list<string>, sectores: list<array{codigo: string, nombre: string}>, programas: list<array{codigo: string, nombre: string}>, subprogramas: list<array{codigo: string, nombre: string, programa: string}>, productos: list<array{codigo: string, nombre: string}>}
      */
     public function opciones(): array
     {
@@ -69,6 +73,7 @@ final readonly class EjecucionInversionQuery
             'unidades' => $generales['unidades'],
             'unidad' => $generales['unidad'],
             'vigencias_gasto' => $generales['vigencias_gasto'],
+            'clasificadores' => $generales['clasificadores'],
             'vigencias' => $generales['vigencias'],
             'sectores' => $lista('ccpetsectores', 'codigo', 'nombre'),
             'programas' => $lista('ccpetprogramas', 'codigo', 'nombre'),

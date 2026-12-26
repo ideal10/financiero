@@ -78,6 +78,8 @@ final class EdicionRpRecorderTest extends TestCase
         $this->db->table('ccpetrp')->where('consvigencia', 3)->update(['estado' => 'R']);
         $this->db->table('ccpetrp')->where('consvigencia', 5)->update(['estado' => 'N']);
 
+        $this->assertSame(['fecha_minima' => '2026-03-01', 'fecha_maxima' => '2026-03-20'], $this->recorder()->dateRange('2026', 4, '201'));
+        $this->assertSame(['fecha_minima' => '2026-01-01', 'fecha_maxima' => '2026-03-05'], $this->recorder()->dateRange('2026', 2, '201'));
         $this->assertRefused($this->edit(['date' => '28/02/2026']), 'La fecha del RP no puede ser anterior a la del RP Nº 2 (01/03/2026).');
         $this->assertRefused($this->edit(['date' => '21/03/2026']), 'La fecha del RP no puede ser posterior a la del RP Nº 6 (20/03/2026).');
 
@@ -91,6 +93,7 @@ final class EdicionRpRecorderTest extends TestCase
         $this->seedRp(4, 10, '402', '2026-04-01', 100);
         $this->seedRp(5, 10, '201', '2026-04-02', 1);
 
+        $this->assertSame(['fecha_minima' => '2026-03-05', 'fecha_maxima' => '2026-12-31'], $this->recorder()->dateRange('2026', 4, '402'));
         $this->assertRefused($this->edit(['movement_type' => '402', 'date' => '04/03/2026']), 'La fecha de la reversión no puede ser anterior a la del rp (05/03/2026).');
 
         $this->recorder()->update($this->edit(['movement_type' => '402', 'date' => '30/04/2026']), $this->audit());

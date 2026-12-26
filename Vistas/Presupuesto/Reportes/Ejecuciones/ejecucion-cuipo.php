@@ -57,7 +57,7 @@ headerAdmin($data);
                         :class="{ 'segmentado--activo': objFiltros.medio_pago == codigo }" @click="objFiltros.medio_pago = codigo">{{ nombre }}</button>
                 </div>
             </div>
-            <!-- Segunda fila: la vigencia del gasto, las fuentes y los botones. -->
+            <!-- Segunda fila: la vigencia del gasto, el clasificador de gastos, las fuentes y los botones. -->
             <div class="form-control">
                 <label class="form-label" for="cuipo-vigencia-gasto">Vigencia del gasto</label>
                 <select id="cuipo-vigencia-gasto" v-model="objFiltros.vigencia_gasto">
@@ -65,7 +65,15 @@ headerAdmin($data);
                     <option v-for="vigencia in arrVigenciasGasto" :key="vigencia.codigo" :value="vigencia.codigo">{{ vigencia.codigo }} - {{ vigencia.nombre }}</option>
                 </select>
             </div>
-            <div class="form-control ejecucion-gastos__filtro-fuentes">
+            <div class="form-control">
+                <label class="form-label" for="cuipo-clasificador">Clasificador</label>
+                <select id="cuipo-clasificador" v-model="objFiltros.clasificador">
+                    <option value="">Ninguno</option>
+                    <option v-for="clasificador in arrClasificadores" :key="clasificador.codigo" :value="clasificador.codigo">{{ clasificador.nombre }}</option>
+                </select>
+                <span v-if="objErrores.clasificador" class="text-danger celda-secundaria">{{ objErrores.clasificador[0] }}</span>
+            </div>
+            <div class="form-control ejecucion-gastos__filtro-doble">
                 <span class="form-label">Fuentes <span class="celda-secundaria">(ninguna elegida: todas las de {{ strVigencia }})</span></span>
                 <selector-multiple v-model="objFiltros.fuentes" :opciones="arrFuentes" vacio="Todas las fuentes"></selector-multiple>
             </div>

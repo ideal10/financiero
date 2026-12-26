@@ -111,11 +111,8 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
 
                         <p class="panel-formulario__paso"><span>2</span>Datos del CDP</p>
                         <div class="panel-formulario__rejilla">
-                            <div class="form-control">
-                                <label class="form-label" for="cdp-fecha">Fecha del CDP<span class="text-danger">*</span></label>
-                                <input id="cdp-fecha" type="date" v-model="strFecha" :min="objSolicitud ? objSolicitud.requestDate : null">
-                            </div>
-                            <div class="form-control campo-doble">
+                            <elegir-fecha v-model="strFecha" campo="cdp-fecha" etiqueta="Fecha del CDP" :minima="objSolicitud?.requestDate" :minima-vigencia="strFechaMinima" @change="cambiarFecha()"></elegir-fecha>
+                            <div class="form-control campo-ancho">
                                 <label class="form-label" for="cdp-solicita">Solicita</label>
                                 <input id="cdp-solicita" type="text" v-model="strSolicita" placeholder="Se copia del área solicitante y se puede cambiar">
                             </div>
@@ -219,10 +216,7 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
 
                         <p class="panel-formulario__paso"><span>1</span>Fecha y CDP que se reversa</p>
                         <div class="panel-formulario__rejilla">
-                            <div class="form-control">
-                                <label class="form-label" for="reversion-fecha">Fecha de la reversión<span class="text-danger">*</span></label>
-                                <input id="reversion-fecha" type="date" v-model="strFechaReversion" @change="limpiarReversion()">
-                            </div>
+                            <elegir-fecha v-model="strFechaReversion" campo="reversion-fecha" etiqueta="Fecha de la reversión" @change="limpiarReversion()"></elegir-fecha>
                             <div class="form-control">
                                 <label class="form-label" for="reversion-cdp">Número de CDP<span class="text-danger">*</span></label>
                                 <div class="campo-con-boton">

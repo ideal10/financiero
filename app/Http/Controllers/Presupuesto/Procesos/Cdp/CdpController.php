@@ -236,6 +236,7 @@ class CdpController extends Controller
             'letras' => convertir($cdp['total']),
             'pdf' => $repository->printsCertificate() ? 'cdpPdf.php' : 'ccp-cdpPdf.php',
             'puede_guardar' => (bool) checkPermiso('w', self::OPTION),
+            ...(new EdicionCdpRecorder(Database::connection()))->dateRange($input['fiscal_year'], $number, $movementType),
             'anulacion' => $this->annulment($input['fiscal_year'], $number),
             'rubros' => $this->lineEdit($input['fiscal_year'], $number, $movementType),
             'solicitud' => self::requestLink($repository->request($input['fiscal_year'], $number)),

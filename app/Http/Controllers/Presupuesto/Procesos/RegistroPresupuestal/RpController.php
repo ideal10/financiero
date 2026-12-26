@@ -224,6 +224,7 @@ class RpController extends Controller
             'letras' => convertir($rp['total']),
             'pdf' => $repository->printsCertificate() ? 'rpPdf.php' : 'ccp-rpPdf.php',
             'puede_guardar' => (bool) checkPermiso('w', self::OPTION),
+            ...$this->editRecorder()->dateRange($input['fiscal_year'], $number, $movementType),
             'anulacion' => $this->annulment($input['fiscal_year'], $number),
         ]);
     }
@@ -237,14 +238,19 @@ class RpController extends Controller
 
         try {
             $edit = EdicionRp::fromInput($_POST);
-            $db = Database::connection();
-            $rps = new RpBasicoQuery($db, new SaldoCdpQuery($db), new SaldoRpQuery($db), new CdpBasicoCatalog($db));
-            (new EdicionRpRecorder($db, $rps))->update($edit, $this->auditFor(self::OPTION));
+            $this->editRecorder()->update($edit, $this->auditFor(self::OPTION));
         } catch (InvalidRpBasico $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $this->respond(['status' => true, 'msg' => "Se actualizó el Registro Presupuestal Nº {$edit->number} correctamente."]);
+    }
+
+    private function editRecorder(): EdicionRpRecorder
+    {
+        $db = Database::connection();
+
+        return new EdicionRpRecorder($db, new RpBasicoQuery($db, new SaldoCdpQuery($db), new SaldoRpQuery($db), new CdpBasicoCatalog($db)));
     }
 
     /**

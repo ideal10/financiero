@@ -11,9 +11,9 @@ inicial y en la [creación de rubros](creacion-rubros.md).
 | Ingresos | `/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar` | la misma |
 | Gastos | `/presupuesto/herramientas/seleccion-cuentas-gastos/buscar` | la misma |
 
-Se llega desde `ccp-visualizarclasificadorpresupuestal` (sin cambios) y desde
+Se llega desde el menú [Clasificadores presupuestales](menu-clasificadores.md) y desde
 el paso previo de Creación de rubros. Los permisos son los de la opción
-`ccp-visualizarclasificadorpresupuestal`: `w` para abrir la pantalla (como la
+`presupuesto/herramientas/clasificadores/menu`: `w` para abrir la pantalla (como la
 legacy) y para marcar o guardar auxiliares, `r` para leer y exportar.
 
 ## Qué hace

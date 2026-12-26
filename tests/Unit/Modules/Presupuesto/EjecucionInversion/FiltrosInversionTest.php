@@ -45,7 +45,7 @@ final class FiltrosInversionTest extends TestCase
 
         $this->assertSame('2025-01-01', $filtros->ejecucion->fechaInicial);
         $this->assertSame('2.3', $filtros->ejecucion->tipoGasto);
-        $this->assertSame('', $filtros->ejecucion->clasificador);
+        $this->assertSame('4', $filtros->ejecucion->clasificador);
         $this->assertSame('SSF', $filtros->ejecucion->medioPago);
         $this->assertSame(['sectores' => ['12'], 'programas' => ['1206'], 'subprogramas' => ['12060800'], 'productos' => ['1206005'], 'nivel' => 3], $filtros->clasificadores());
         $this->assertSame(0, self::filtros(['nivel' => ''])->nivel);

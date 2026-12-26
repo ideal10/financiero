@@ -160,7 +160,7 @@ trait EjecucionGastosCpcDatabase
             'CREATE TABLE ccpet_fuentes_cuipo (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo_fuente VARCHAR(50), nombre VARCHAR(200), version VARCHAR(5))',
             'CREATE TABLE ccpet_vigenciadelgasto (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(5), nombre VARCHAR(200), version VARCHAR(5))',
             'CREATE TABLE ccpettipo_gasto (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100), inicio_cuenta VARCHAR(10), estado VARCHAR(1))',
-            'CREATE TABLE ccpet_clasificadorgastos_cab (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(200))',
+            "CREATE TABLE ccpet_clasificadorgastos_cab (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(200), estado VARCHAR(1) NOT NULL DEFAULT '1')",
             'CREATE TABLE ccpetbienestransportables (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, grupo VARCHAR(30), titulo VARCHAR(200), version INT)',
             'CREATE TABLE ccpetservicios (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, grupo VARCHAR(30), titulo VARCHAR(200), version INT)',
             "CREATE TABLE ccpetinicialgastosfun (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(45) NOT NULL, fuente VARCHAR(45) NOT NULL, seccion_presupuestal VARCHAR(45) NOT NULL,

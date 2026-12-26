@@ -39,13 +39,13 @@ final readonly class EjecucionGastosCpc
     /**
      * Los filtros elegidos, para los encabezados; "Sin filtros" si no hay.
      *
-     * @param  array<string, string>  $nombres  el texto de cada filtro elegido (`unidad`, `seccion`, `vigencia_gasto`)
+     * @param  array<string, string>  $nombres  el texto de cada filtro elegido (`unidad`, `seccion`, `vigencia_gasto`, `clasificador`)
      */
     public function descripcionFiltros(array $nombres = []): string
     {
         $filtros = $this->filtros;
         $partes = [];
-        foreach (['unidad' => 'Sección presupuestal', 'seccion' => 'Dependencia', 'vigencia_gasto' => 'Vigencia del gasto'] as $campo => $etiqueta) {
+        foreach (['unidad' => 'Sección presupuestal', 'seccion' => 'Dependencia', 'vigencia_gasto' => 'Vigencia del gasto', 'clasificador' => 'Clasificador'] as $campo => $etiqueta) {
             $valor = $filtros->toArray()[$campo];
             if ($valor !== '') {
                 $partes[] = $etiqueta.' '.($nombres[$campo] ?? $valor);

@@ -44,6 +44,31 @@ final readonly class RubroDependencia
         return new self(self::INVERSION, '', trim($programatico), trim($bpim), $meta === '0' ? '' : $meta, trim($fuente), trim($dependencia), trim($vigenciaGasto), trim($medioPago));
     }
 
+    /**
+     * Un rubro completo como lo escribe original(). Las partes se leen desde
+     * los extremos: la cuenta con auxiliar y la meta pueden llevar guiones.
+     * Nulo si el código no tiene todas sus partes.
+     */
+    public static function desdeCodigo(string $codigo): ?self
+    {
+        $partes = explode('-', trim($codigo));
+        $enCuenta = str_contains($partes[0], '.');
+        if (count($partes) < ($enCuenta ? 5 : 6)) {
+            return null;
+        }
+        $fin = array_splice($partes, -4);
+
+        return $enCuenta
+            ? self::funcionamiento(implode('-', $partes), ...$fin)
+            : self::inversion($partes[0], $partes[1], implode('-', array_slice($partes, 2)), ...$fin);
+    }
+
+    /** El mismo rubro de inversión, con cualquier meta. */
+    public function sinMeta(): self
+    {
+        return new self($this->clase, $this->cuenta, $this->programatico, $this->bpim, '', $this->fuente, $this->dependencia, $this->vigenciaGasto, $this->medioPago);
+    }
+
     public function llave(): string
     {
         return implode('|', [$this->clase, $this->cuenta, $this->programatico, $this->bpim, $this->meta, $this->fuente, $this->dependencia, $this->vigenciaGasto, $this->medioPago]);

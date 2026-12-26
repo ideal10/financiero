@@ -35,6 +35,7 @@ final class FiltrosGastosCpcTest extends TestCase
             'vigencia_gasto' => '1',
             'fuentes' => ['1.2.1', '1.3.2'],
             'solo_bienes_servicios' => true,
+            'clasificador' => '',
         ], $filtros->toArray());
         $this->assertFalse(FiltrosGastosCpc::desde(['fecha_inicial' => '2025-01-01', 'fecha_final' => '2025-12-31', 'solo_bienes_servicios' => 'false'])->soloBienesYServicios);
     }
@@ -68,5 +69,18 @@ final class FiltrosGastosCpcTest extends TestCase
         $this->expectException(InvalidEjecucionGastos::class);
 
         FiltrosGastosCpc::desde(['fecha_inicial' => '2025-06-30', 'fecha_final' => '2025-01-01']);
+    }
+
+    public function test_el_clasificador_es_un_numero(): void
+    {
+        $rango = ['fecha_inicial' => '2025-01-01', 'fecha_final' => '2025-12-31'];
+        $this->assertSame('7', FiltrosGastosCpc::desde($rango + ['clasificador' => ' 7 '])->clasificador);
+
+        try {
+            FiltrosGastosCpc::desde($rango + ['clasificador' => '7 OR 1']);
+            $this->fail('Se aceptó un clasificador que no es un número.');
+        } catch (InvalidEjecucionGastos $error) {
+            $this->assertArrayHasKey('clasificador', $error->errors);
+        }
     }
 }

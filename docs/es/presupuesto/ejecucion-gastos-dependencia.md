@@ -154,7 +154,8 @@ Se conserva lo que leían `EjecucionGastosPttoModel::selectCuentas()` y
 - **Peculiaridades que se conservan**, cada una con su test:
   - los tipos de gasto eligen funcionamiento y/o inversión;
   - un rubro cuyo total sumado no es mayor que cero no sale;
-  - el clasificador se lee en sus tres formatos, y una línea del clasificador
+  - el [clasificador](clasificadores-gastos.md) se lee en sus tres formatos y en
+    los viejos (`cuenta-fuente`, `programatico-bpin-fuente`), y una línea del clasificador
     sin meta toma cualquier meta;
   - en las gráficas, cada mes lleva todo el inicial. El definitivo mensual
     acumula las modificaciones del mes, y vuelve a partir del inicial cuando

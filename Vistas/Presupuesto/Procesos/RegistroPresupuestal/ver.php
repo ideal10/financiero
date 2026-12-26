@@ -76,11 +76,12 @@ $identidad = [
                 <h2>Datos del RP</h2>
             </header>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
+                <elegir-fecha v-if="blnEditable" v-model="objRp.date" campo="rp-fecha" :minima="strFechaMinima" :maxima="strFechaMaxima"></elegir-fecha>
+                <div v-else class="form-control">
                     <label class="form-label" for="rp-fecha">Fecha<span class="text-danger">*</span></label>
-                    <input id="rp-fecha" type="date" v-model="objRp.date" :disabled="!blnEditable">
+                    <input id="rp-fecha" type="date" v-model="objRp.date" disabled>
                 </div>
-                <selector-tercero class="selector-catalogo--doble" requerido :bloqueado="!blnEditable" :documento="objRp.thirdParty" :nombre="objRp.thirdPartyName" :url="urlTerceros" @elegir="elegirTercero"></selector-tercero>
+                <selector-tercero :class="blnEditable ? 'selector-catalogo--ancho' : 'selector-catalogo--doble'" requerido :bloqueado="!blnEditable" :documento="objRp.thirdParty" :nombre="objRp.thirdPartyName" :url="urlTerceros" @elegir="elegirTercero"></selector-tercero>
                 <div class="form-control">
                     <label class="form-label" for="rp-contrato">Contrato</label>
                     <input id="rp-contrato" type="text" v-model="objRp.contract" maxlength="10" title="Hasta 10 caracteres" :disabled="!blnEditable">

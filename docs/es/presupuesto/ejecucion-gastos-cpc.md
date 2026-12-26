@@ -36,6 +36,8 @@ pantalla mandaba una sola cuenta al backend. La paridad se comprobó con el
      - sección presupuestal: las secciones de la red (`redglobal`, las que
        entran al CUIPO), por defecto Administración central;
      - dependencia;
+     - clasificador: un [clasificador de gastos](clasificadores-gastos.md), para
+       ver solo sus rubros (la legacy no lo tenía);
      - fuentes: las usadas en gastos en la vigencia de la fecha inicial. Si no
        se elige ninguna, entran todas.
 
@@ -183,7 +185,7 @@ Reglas que se mantienen (cada una con su test):
 | GET | `presupuesto/reportes/ejecuciones/gastos-cpc` | la pantalla |
 | POST | `presupuesto/reportes/ejecuciones/gastos-cpc/opciones` | bases y dependencias, vigencias del gasto, fechas por defecto y fuentes |
 | POST | `presupuesto/reportes/ejecuciones/gastos-cpc/fuentes` | `vigencia` → las fuentes usadas en gastos |
-| POST | `presupuesto/reportes/ejecuciones/gastos-cpc/datos` | los filtros (`fecha_inicial`, `fecha_final`, `unidad`, `seccion`, `medio_pago`, `vigencia_gasto`, `fuentes[]`, `solo_bienes_servicios`) → filas y total |
+| POST | `presupuesto/reportes/ejecuciones/gastos-cpc/datos` | los filtros (`fecha_inicial`, `fecha_final`, `unidad`, `seccion`, `medio_pago`, `vigencia_gasto`, `clasificador`, `fuentes[]`, `solo_bienes_servicios`) → filas y total |
 | GET | `presupuesto/reportes/ejecuciones/gastos-cpc/pdf?…` | el PDF, con los mismos filtros y sus nombres (`nombre_seccion`…) |
 | GET | `presupuesto/reportes/ejecuciones/gastos-cpc/excel?…` | el Excel |
 

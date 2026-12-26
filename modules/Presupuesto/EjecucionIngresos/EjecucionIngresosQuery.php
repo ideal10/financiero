@@ -7,6 +7,7 @@ namespace Modules\Presupuesto\EjecucionIngresos;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
+use Modules\Presupuesto\ClasificadorIngresos\RubroClasificador;
 use Modules\Presupuesto\EjecucionGastos\EjecucionGastosQuery;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
@@ -256,7 +257,7 @@ final readonly class EjecucionIngresosQuery
 
     /**
      * Las fuentes con ingresos en la vigencia, con su nombre, como las listaba
-     * la legacy (ccp-generarclasificadoringresos.php): las del inicial, las
+     * la legacy (ccp-generarclasificadoringresos.php, eliminada): las del inicial, las
      * adiciones de ingresos, las reservas, el superávit, los recibos, los
      * ingresos sin recibo, las notas bancarias, las transferencias, las
      * retenciones y los recaudos de servicios públicos de la base propia.
@@ -491,13 +492,14 @@ final readonly class EjecucionIngresosQuery
 
     /**
      * Los pares cuenta-fuente de un clasificador de ingresos, como los
-     * comparaba la legacy (`rubros` = "cuenta-fuente").
+     * comparaba la legacy (`rubros` = "cuenta-fuente"). Una cuenta con auxiliar
+     * lleva un guion: la legacy la partía mal y no la encontraba.
      *
      * @return list<string>
      */
     private function rubrosDelClasificador(string $clasificador): array
     {
         return $this->propia->table('ccpet_clasificadoringresos_det')->where('id_clasificador', $clasificador)->where('tipo', 'C')
-            ->pluck('rubros')->map(fn (mixed $rubro): string => implode('-', array_slice(explode('-', (string) $rubro), 0, 2)))->all();
+            ->pluck('rubros')->map(fn (mixed $rubro): string => RubroClasificador::desdeCodigo((string) $rubro)->cuentaFuente())->all();
     }
 }

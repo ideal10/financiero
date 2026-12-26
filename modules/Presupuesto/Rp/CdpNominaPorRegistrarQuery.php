@@ -132,17 +132,7 @@ final readonly class CdpNominaPorRegistrarQuery
      */
     public function minimumDate(CdpNominaPorRegistrar $cdp): string
     {
-        if ($this->db->table('configbasica')->value('restriccion_fechas') !== 'S') {
-            return $cdp->date;
-        }
-
-        $latest = $this->db->table('ccpetrp')
-            ->where('vigencia', $cdp->fiscalYear)
-            ->where('tipo_mov', '201')
-            ->whereNotIn('estado', ['N', 'R'])
-            ->max('fecha');
-
-        return max($cdp->date, (string) $latest);
+        return max($cdp->date, (string) (new FechaMinimaRp($this->db))->restricted($cdp->fiscalYear));
     }
 
     /**

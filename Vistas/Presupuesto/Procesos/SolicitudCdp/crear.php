@@ -24,11 +24,8 @@ headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 
             <p class="panel-formulario__paso"><span>1</span>Quién solicita</p>
             <div class="panel-formulario__rejilla">
-                <div class="form-control">
-                    <label class="form-label" for="solicitud-fecha">Fecha de la solicitud<span class="text-danger">*</span></label>
-                    <input id="solicitud-fecha" type="date" v-model="objSolicitud.request_date" :min="strFechaMinima">
-                </div>
-                <div class="form-control campo-doble">
+                <elegir-fecha v-model="objSolicitud.request_date" campo="solicitud-fecha" etiqueta="Fecha de la solicitud" :minima="strFechaMinima"></elegir-fecha>
+                <div class="form-control campo-ancho">
                     <label class="form-label" for="solicitud-area">Área solicitante<span class="text-danger">*</span></label>
                     <select id="solicitud-area" v-model="objSolicitud.area">
                         <option value="">Seleccione</option>

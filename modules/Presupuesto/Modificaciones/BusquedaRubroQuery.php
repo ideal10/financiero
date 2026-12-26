@@ -22,6 +22,9 @@ use Modules\Presupuesto\SolicitudCdp\SaldoSolicitudQuery;
  * por el comienzo de la cuenta según el tipo de gasto (2.1, 2.2 o 2.4).
  *
  * Diferencias deliberadas:
+ * - en ingresos el texto también se busca en el rubro completo
+ *   (1.2.03.02-1.3.1.1.03-16-1-CSF), entero o una parte, como se muestra en
+ *   la ejecución;
  * - el saldo se calcula siempre en la base de la sección (la de ingresos
  *   usaba la base propia);
  * - un rubro escrito completo se reconoce como se muestra según la
@@ -158,7 +161,9 @@ final readonly class BusquedaRubroQuery
      */
     private function ingresos(string $texto, string $rubro, FiltrosRubro $filtros): array
     {
-        $parametros = [$this->vigencia, '%'.$texto.'%', '%'.$texto.'%', '%'.$texto.'%'];
+        $codigos = $this->catalogo->codigosIngresoSql('det');
+        $parametros = [$this->vigencia, '%'.$texto.'%', '%'.$texto.'%', '%'.$texto.'%', ...array_fill(0, count($codigos), '%'.CatalogoRubros::sinEspacios($texto).'%')];
+        $porRubro = implode('', array_map(static fn (string $codigo): string => " OR {$codigo} LIKE ?", $codigos));
         $sql = "SELECT
                 IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS cuenta,
                 IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -173,7 +178,7 @@ final readonly class BusquedaRubroQuery
             ) det ON det.cuenta = cab.codigo OR CONCAT(cab.codigo, '-', cab.codigo_auxiliar) = det.cuenta
             JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = det.seccion_presupuestal
             JOIN ccpet_vigenciadelgasto vig ON vig.codigo = det.vigencia_gasto
-            WHERE det.vigencia = ? AND (cab.nombre LIKE ? OR cab.codigo LIKE ? OR det.fuente LIKE ?)";
+            WHERE det.vigencia = ? AND (cab.nombre LIKE ? OR cab.codigo LIKE ? OR det.fuente LIKE ?{$porRubro})";
         [$filtro, $parametrosFiltro] = $this->filtroCuenta($rubro, $filtros);
 
         return [$sql.$filtro.' GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago ORDER BY MIN(det.orden), cuenta, det.fuente', [...$parametros, ...$parametrosFiltro]];

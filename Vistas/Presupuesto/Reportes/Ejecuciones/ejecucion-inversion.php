@@ -57,7 +57,7 @@ headerAdmin($data);
                         :class="{ 'segmentado--activo': objFiltros.medio_pago == codigo }" @click="objFiltros.medio_pago = codigo">{{ nombre }}</button>
                 </div>
             </div>
-            <!-- Segunda fila: la sección presupuestal (de redglobal), la dependencia y las fuentes. -->
+            <!-- Segunda fila: la sección presupuestal (de redglobal), la dependencia, el clasificador de gastos y las fuentes. -->
             <div class="form-control">
                 <label class="form-label" for="inversion-unidad">Sección presupuestal</label>
                 <select id="inversion-unidad" v-model="objFiltros.unidad" @change="objFiltros.seccion = ''">
@@ -72,11 +72,19 @@ headerAdmin($data);
                     <option v-for="seccion in arrSecciones" :key="seccion.codigo" :value="seccion.codigo">{{ seccion.codigo }} - {{ seccion.nombre }}</option>
                 </select>
             </div>
-            <div class="form-control ejecucion-inversion__filtro-cuadruple">
+            <div class="form-control">
+                <label class="form-label" for="inversion-clasificador">Clasificador</label>
+                <select id="inversion-clasificador" v-model="objFiltros.clasificador">
+                    <option value="">Ninguno</option>
+                    <option v-for="clasificador in arrClasificadores" :key="clasificador.codigo" :value="clasificador.codigo">{{ clasificador.nombre }}</option>
+                </select>
+                <span v-if="objErrores.clasificador" class="text-danger celda-secundaria">{{ objErrores.clasificador[0] }}</span>
+            </div>
+            <div class="form-control ejecucion-gastos__filtro-fuentes">
                 <span class="form-label">Fuentes <span class="celda-secundaria">(ninguna elegida: todas)</span></span>
                 <selector-codigos v-model="objFiltros.fuentes" :opciones="arrFuentes" :vacio="'Todas las fuentes de ' + strVigencia"></selector-codigos>
             </div>
-            <!-- Tercera fila: los clasificadores de inversión, en cascada. -->
+            <!-- Tercera fila: los niveles del programático, en cascada. -->
             <div class="form-control">
                 <span class="form-label">Sectores</span>
                 <selector-codigos v-model="objFiltros.sectores" :opciones="arrSectores" vacio="Todos"></selector-codigos>

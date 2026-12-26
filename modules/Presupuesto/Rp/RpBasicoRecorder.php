@@ -350,17 +350,9 @@ final readonly class RpBasicoRecorder
      */
     private function assertDateAllowed(RpBasico $rp): void
     {
-        if ($this->db->table('configbasica')->value('restriccion_fechas') !== 'S') {
-            return;
-        }
-
-        $latest = $this->db->table('ccpetrp')
-            ->where('vigencia', $rp->fiscalYear())
-            ->where('tipo_mov', '201')
-            ->whereNotIn('estado', ['N', 'R'])
-            ->max('fecha');
-        if ($latest !== null && $rp->date < (string) $latest) {
-            throw new InvalidRpBasico('La fecha no puede ser menor a la fecha de la RP anterior ('.self::dmy((string) $latest).').');
+        $latest = (new FechaMinimaRp($this->db))->restricted($rp->fiscalYear());
+        if ($latest !== null && $rp->date < $latest) {
+            throw new InvalidRpBasico('La fecha no puede ser menor a la fecha de la RP anterior ('.self::dmy($latest).').');
         }
     }
 

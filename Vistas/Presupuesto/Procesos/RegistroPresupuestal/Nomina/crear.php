@@ -109,10 +109,7 @@ headerAdmin(['seccion' => 'Presupuesto › Procesos'] + $data);
 
                     <p class="panel-formulario__paso"><span>2</span>Datos de los RP</p>
                     <div class="panel-formulario__rejilla">
-                        <div class="form-control">
-                            <label class="form-label" for="rp-fecha">Fecha<span class="text-danger">*</span></label>
-                            <input id="rp-fecha" type="date" v-model="strFecha" :min="strFechaMinima || null" :max="strFechaMaxima || null">
-                        </div>
+                        <elegir-fecha v-model="strFecha" campo="rp-fecha" etiqueta="Fecha" :minima="strFechaMinima" :maxima="strFechaMaxima"></elegir-fecha>
                         <div class="form-control campo-doble">
                             <label class="form-label" for="rp-contrato">Contrato o liquidación<span class="text-danger">*</span></label>
                             <input id="rp-contrato" type="text" maxlength="10" v-model="strContrato" placeholder="LIQ- y el número de la nómina">

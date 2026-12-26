@@ -25,8 +25,8 @@ y el saldo van vacías.
 
 1. **Filtros**: fecha inicial y final (por defecto, del 1 de enero de la
    vigencia a hoy), sección presupuestal de la red, dependencia, situación de
-   fondos (CSF, SSF), vigencia del gasto y fuentes (las de inversión de la
-   vigencia). "Todas" las secciones es el "Agregado" de la legacy.
+   fondos (CSF, SSF), vigencia del gasto, [clasificador de gastos](clasificadores-gastos.md) (la
+   legacy no lo tenía) y fuentes (las de inversión de la vigencia). "Todas" las secciones es el "Agregado" de la legacy.
 2. **Resumen**: definitivo, disponibilidad, compromisos, obligaciones con los
    pagos, saldo por disponer y número de filas en amarillo.
 3. **Ejecución**, con dos formas de agrupar:
@@ -103,7 +103,7 @@ aunque su cuenta o su CPC no sean los de la línea que reversa.
 | GET | `presupuesto/reportes/ejecuciones/cuipo` | la pantalla |
 | POST | `…/cuipo/opciones` | las listas de los filtros, las agrupaciones y las fechas por defecto |
 | POST | `…/cuipo/fuentes` | `vigencia` → las fuentes de inversión |
-| POST | `…/cuipo/datos` | los filtros (`fecha_inicial`, `fecha_final`, `unidad`, `seccion`, `medio_pago`, `vigencia_gasto`, `fuentes[]`, `agrupar` = `proyecto` o `cuenta`) → filas y total |
+| POST | `…/cuipo/datos` | los filtros (`fecha_inicial`, `fecha_final`, `unidad`, `seccion`, `medio_pago`, `vigencia_gasto`, `clasificador`, `fuentes[]`, `agrupar` = `proyecto` o `cuenta`) → filas y total |
 | GET | `…/cuipo/pdf?…`, `…/cuipo/excel?…` | los archivos, con los mismos filtros |
 
 ## Enlaces viejos

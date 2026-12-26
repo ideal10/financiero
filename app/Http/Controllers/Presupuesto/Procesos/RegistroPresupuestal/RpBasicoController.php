@@ -11,6 +11,7 @@ use Modules\Presupuesto\Cdp\CdpBasico;
 use Modules\Presupuesto\Cdp\CdpBasicoCatalog;
 use Modules\Presupuesto\Cdp\SaldoCdpQuery;
 use Modules\Presupuesto\Rp\ComisionesPorLegalizarQuery;
+use Modules\Presupuesto\Rp\FechaMinimaRp;
 use Modules\Presupuesto\Rp\InvalidRpBasico;
 use Modules\Presupuesto\Rp\ReversionRp;
 use Modules\Presupuesto\Rp\RpBasico;
@@ -95,6 +96,7 @@ class RpBasicoController extends Controller
             'tipos_movimiento' => self::MOVEMENTS,
             'origen' => $query->origin(),
             'consecutivo' => $query->nextNumber($input['fiscal_year']),
+            'fecha_minima' => (new FechaMinimaRp($this->connection()))->restricted($input['fiscal_year']),
         ]);
     }
 

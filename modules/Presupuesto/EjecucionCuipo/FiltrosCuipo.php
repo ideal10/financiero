@@ -9,7 +9,7 @@ use Modules\Presupuesto\EjecucionGastos\InvalidEjecucionGastos;
 
 /**
  * Los filtros de la ejecución CUIPO: los de la ejecución general, siempre de
- * inversión (2.3) y sin clasificador, y cómo se agrupan las filas.
+ * inversión (2.3), y cómo se agrupan las filas.
  */
 final readonly class FiltrosCuipo
 {
@@ -42,6 +42,6 @@ final readonly class FiltrosCuipo
             throw new InvalidEjecucionGastos('Revise los filtros.', ['agrupar' => ['La agrupación no es válida.']]);
         }
 
-        return new self(FiltrosEjecucion::desde(['tipo_gasto' => '2.3', 'clasificador' => ''] + $entrada), $agrupar);
+        return new self(FiltrosEjecucion::desde(['tipo_gasto' => '2.3'] + $entrada), $agrupar);
     }
 }

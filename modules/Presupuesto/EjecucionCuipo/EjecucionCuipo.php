@@ -36,13 +36,13 @@ final readonly class EjecucionCuipo
     /**
      * La agrupación y los filtros elegidos, para los encabezados.
      *
-     * @param  array<string, string>  $nombres  el texto de `unidad`, `seccion` y `vigencia_gasto`
+     * @param  array<string, string>  $nombres  el texto de `unidad`, `seccion`, `vigencia_gasto` y `clasificador`
      */
     public function descripcionFiltros(array $nombres = []): string
     {
         $ejecucion = $this->filtros->ejecucion;
         $partes = [FiltrosCuipo::NOMBRES_AGRUPACION[$this->filtros->agrupar]];
-        foreach (['unidad' => 'Sección presupuestal', 'seccion' => 'Dependencia', 'vigencia_gasto' => 'Vigencia del gasto'] as $campo => $etiqueta) {
+        foreach (['unidad' => 'Sección presupuestal', 'seccion' => 'Dependencia', 'vigencia_gasto' => 'Vigencia del gasto', 'clasificador' => 'Clasificador'] as $campo => $etiqueta) {
             $valor = $ejecucion->toArray()[$campo];
             if ($valor !== '') {
                 $partes[] = $etiqueta.' '.($nombres[$campo] ?? $valor);

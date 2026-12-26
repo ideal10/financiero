@@ -49,6 +49,7 @@ Diferencias con la pantalla anterior:
 | Auxiliar de gastos y de ingresos (y su buscador de rubros) | Sí |
 | Ejecución de gastos por dependencia | Sí |
 | Ejecución de ingresos por dependencia | Sí, desde diciembre de 2026 |
+| Clasificadores de ingresos | Sí; guardan siempre el código completo |
 | Consolidado de CDP y de RP | Sí |
 | Saldos de RP | Sí, desde diciembre de 2026 |
 | Valor de RP por rubros | Sí, desde diciembre de 2026 |

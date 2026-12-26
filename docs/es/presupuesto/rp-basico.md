@@ -19,7 +19,14 @@ Ruta: `/presupuesto/procesos/registro-presupuestal/basico/crear`, desde el
 menú **Registro presupuestal › Básico**. El tipo de movimiento se escoge en tres
 tarjetas y cambia el formulario; se ofrecen a todos los usuarios, como antes. A la
 derecha, el **Resumen** muestra el valor, lo que queda en el CDP o en el RP y una
-lista de lo que falta para guardar:
+lista de lo que falta para guardar.
+
+**La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
+límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
+Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
+que no dice si está abierto. **Se admite fecha desde…** muestra la del último
+RP del año no anulado ni reversado, si la entidad restringe las fechas: es la misma
+regla del guardado (`FechaMinimaRp`).
 
 - **201 · Crear documento movimiento.** De dónde sale el CDP depende de
   `configbasica.version`:

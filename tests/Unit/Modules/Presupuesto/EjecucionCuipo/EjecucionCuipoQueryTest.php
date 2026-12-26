@@ -101,7 +101,7 @@ final class EjecucionCuipoQueryTest extends TestCase
     {
         $query = new EjecucionCuipoQuery($this->db, $this->bases());
 
-        $this->assertSame(['unidades', 'unidad', 'vigencias_gasto', 'vigencias'], array_keys($query->opciones()));
+        $this->assertSame(['unidades', 'unidad', 'vigencias_gasto', 'clasificadores', 'vigencias'], array_keys($query->opciones()));
         $this->assertSame(['1.2.1', '1.3.2'], array_column($query->fuentes('2025'), 'codigo'));
     }
 }

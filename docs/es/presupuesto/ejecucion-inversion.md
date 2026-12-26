@@ -30,6 +30,8 @@ Atrás vuelve al lanzador `ccp-ejecucionpresupuestal.php`.
        entran al CUIPO). Por defecto, Administración central, como en la
        ejecución general;
      - dependencia;
+     - clasificador: un [clasificador de gastos](clasificadores-gastos.md), para
+       ver solo sus rubros de inversión (la legacy no lo tenía);
      - fuentes: las usadas en inversión en la vigencia de la fecha inicial.
        Si no se elige ninguna, entran todas.
    - Tercera fila: sectores, programas, subprogramas y productos, cada uno
@@ -77,10 +79,10 @@ de cada columna están en [ejecucion-gastos-general.md](ejecucion-gastos-general
 - El árbol, el rubro (programático, BPIN, fuente, dependencia, vigencia y
   medio), los mayores, las filas en amarillo, definitivo y saldo son los de
   la ejecución general.
-- **Clasificadores.** Filtran por el inicio del programático, como
+- **Sectores, programas, subprogramas y productos.** Filtran por el inicio del programático, como
   `buscarCuentasClasificador()` de la legacy:
-  - dentro de un mismo clasificador basta con uno (sector 12 o 22);
-  - entre clasificadores deben cumplirse todos (sector 12 y programa 1206).
+  - dentro de un mismo nivel basta con uno (sector 12 o 22);
+  - entre niveles deben cumplirse todos (sector 12 y programa 1206).
 - **Nivel.** Con un nivel, las filas de ese nivel pasan a ser de detalle
   (tipo C, como la legacy) y lo que tienen debajo no sale. Una fila sin
   programático sale como detalle donde está. El total es la suma de los
@@ -159,7 +161,7 @@ de cada columna están en [ejecucion-gastos-general.md](ejecucion-gastos-general
 | GET | `presupuesto/reportes/ejecuciones/inversion` | la pantalla |
 | POST | `presupuesto/reportes/ejecuciones/inversion/opciones` | bases y dependencias, vigencias del gasto, niveles, sectores, programas, subprogramas, productos, fechas por defecto y fuentes |
 | POST | `presupuesto/reportes/ejecuciones/inversion/fuentes` | `vigencia` → las fuentes usadas en inversión |
-| POST | `presupuesto/reportes/ejecuciones/inversion/datos` | los filtros (`fecha_inicial`, `fecha_final`, `unidad`, `seccion`, `medio_pago`, `vigencia_gasto`, `fuentes[]`, `sectores[]`, `programas[]`, `subprogramas[]`, `productos[]`, `nivel`) → filas y total |
+| POST | `presupuesto/reportes/ejecuciones/inversion/datos` | los filtros (`fecha_inicial`, `fecha_final`, `unidad`, `seccion`, `medio_pago`, `vigencia_gasto`, `clasificador`, `fuentes[]`, `sectores[]`, `programas[]`, `subprogramas[]`, `productos[]`, `nivel`) → filas y total |
 | GET | `presupuesto/reportes/ejecuciones/inversion/pdf?…` | el PDF, con los mismos filtros y sus nombres (`nombre_unidad`, `nombre_seccion`, `nombre_vigencia_gasto`) |
 | GET | `presupuesto/reportes/ejecuciones/inversion/excel?…` | el Excel |
 

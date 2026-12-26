@@ -12,6 +12,7 @@ use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
 use Modules\Presupuesto\Cdp\VigenciaFutura;
+use Modules\Presupuesto\DocumentosVecinos;
 
 /**
  * Creates, edits and annuls CDP requests (`plan_solicitud_cdp`, its lines
@@ -121,6 +122,16 @@ final readonly class SolicitudCdpRecorder
     }
 
     /**
+     * Las fechas que admite la solicitud al editarla.
+     *
+     * @return array{fecha_minima: string|null, fecha_maxima: string|null} Y-m-d
+     */
+    public function dateRange(string $fiscalYear, int $number): array
+    {
+        return $this->neighbors($fiscalYear, $number)->range();
+    }
+
+    /**
      * @throws InvalidSolicitudCdp
      */
     public function update(EdicionSolicitudCdp $edit, AuditoriaCdp $audit): void
@@ -226,16 +237,24 @@ final readonly class SolicitudCdpRecorder
      */
     private function checkNeighbours(string $fiscalYear, int $number, string $date): void
     {
-        $previous = $this->header()->where('vigencia', $fiscalYear)->where('consecutivo', '<', $number)->where('estado', '!=', self::ANNULLED)
-            ->orderByDesc('consecutivo')->first();
-        if ($previous !== null && $date < (string) $previous->fecha_solicitud) {
-            throw new InvalidSolicitudCdp("La fecha de solicitud no puede ser anterior a la de la solicitud Nº {$previous->consecutivo} ({$previous->fecha_solicitud})");
+        $neighbors = $this->neighbors($fiscalYear, $number);
+        [$previous, $next] = [$neighbors->previous, $neighbors->next];
+        if ($previous !== null && $date < $previous['date']) {
+            throw new InvalidSolicitudCdp("La fecha de solicitud no puede ser anterior a la de la solicitud Nº {$previous['number']} ({$previous['date']})");
         }
-        $next = $this->header()->where('vigencia', $fiscalYear)->where('consecutivo', '>', $number)->where('estado', '!=', self::ANNULLED)
-            ->orderBy('consecutivo')->first();
-        if ($next !== null && $date > (string) $next->fecha_solicitud) {
-            throw new InvalidSolicitudCdp("La fecha de solicitud no puede ser posterior a la de la solicitud Nº {$next->consecutivo} ({$next->fecha_solicitud})");
+        if ($next !== null && $date > $next['date']) {
+            throw new InvalidSolicitudCdp("La fecha de solicitud no puede ser posterior a la de la solicitud Nº {$next['number']} ({$next['date']})");
         }
+    }
+
+    private function neighbors(string $fiscalYear, int $number): DocumentosVecinos
+    {
+        return DocumentosVecinos::of(
+            $this->header()->where('vigencia', $fiscalYear)->where('estado', '!=', self::ANNULLED),
+            'consecutivo',
+            'fecha_solicitud',
+            $number,
+        );
     }
 
     /**

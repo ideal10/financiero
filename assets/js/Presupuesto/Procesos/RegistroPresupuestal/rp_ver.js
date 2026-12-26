@@ -8,6 +8,7 @@
  * ccp-rpPdf.php, which get the fields the legacy form posted: the saved RP,
  * not what is on screen.
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { SelectorTercero } from "../../../Components/selector_tercero.js";
 import { EstadoFormulario, confirmarDescartar, huella, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
 
@@ -42,6 +43,9 @@ const app = {
             objRp: rpVacio(),
             objGuardado: rpVacio(),
             blnPuedeGuardar: false,
+            /** El rango que admite la fecha al editar; vacías si no hay límite. */
+            strFechaMinima: "",
+            strFechaMaxima: "",
             objAnulacion: null,
             strLetras: "",
             strPdf: "",
@@ -144,6 +148,8 @@ const app = {
             this.objRp = objData.rp;
             this.objGuardado = structuredClone(objData.rp);
             this.blnPuedeGuardar = Boolean(objData.puede_guardar);
+            this.strFechaMinima = objData.fecha_minima ?? "";
+            this.strFechaMaxima = objData.fecha_maxima ?? "";
             this.objAnulacion = objData.anulacion ?? null;
             this.arrMovimientos = objData.movimientos;
             this.strMovimiento = objData.rp.movementType;
@@ -372,5 +378,6 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.component("estado-formulario", EstadoFormulario);
+App.component("elegir-fecha", ElegirFecha);
 App.component("selector-tercero", SelectorTercero);
 App.mount("#myapp");
