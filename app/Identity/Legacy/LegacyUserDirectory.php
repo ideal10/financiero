@@ -11,7 +11,7 @@ use mysqli;
 
 /**
  * Reads users from the legacy `usuarios` table (with their role name from
- * `roles`), the store behind Identity::users(). The one class allowed to
+ * `roles`), the store of IdentityMode::Legacy. The one class allowed to
  * query `usuarios` (see tests/Unit/Identity/UserTableGuardTest.php).
  *
  * The table is latin1 with a case-insensitive collation, so usernames and
@@ -47,6 +47,14 @@ final class LegacyUserDirectory implements UserDirectory
     public function byUsername(string $username): ?User
     {
         return $this->manyByUsernames([$username])[$username] ?? null;
+    }
+
+    /**
+     * Always null: `usuarios` has no AMS subject.
+     */
+    public function bySub(string $sub): ?User
+    {
+        return null;
     }
 
     public function manyByLocalIds(array $localIds): array

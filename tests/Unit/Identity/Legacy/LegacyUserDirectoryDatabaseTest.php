@@ -82,6 +82,11 @@ final class LegacyUserDirectoryDatabaseTest extends TestCase
         $this->assertNull($users->byUsername('nadie'));
     }
 
+    public function test_the_legacy_table_has_no_ams_subject(): void
+    {
+        $this->assertNull((new LegacyUserDirectory($this->connection))->bySub('01JABCDEFGHJKMNPQRSTVWXYZ0'));
+    }
+
     public function test_a_shared_document_resolves_to_the_active_user_first(): void
     {
         $this->assertSame(9, (new LegacyUserDirectory($this->connection))->byDocument('52000')?->localId);
