@@ -169,7 +169,7 @@
                     <ul v-else class="lista-rubros">
                         <li v-for="(actividad, k) in indicador.actividades" :key="k">
                             <div class="lista-rubros__cuerpo">
-                                <div class="form-control"><input type="text" v-model="actividad.descripcion" :aria-label="'Actividad ' + (k + 1)" :aria-invalid="actividad.descripcion.trim() === ''"></div>
+                                <div class="form-control"><textarea rows="2" v-model="actividad.descripcion" :aria-label="'Actividad ' + (k + 1)" :aria-invalid="actividad.descripcion.trim() === ''"></textarea></div>
                             </div>
                             <app-button btn="eliminar" size="sm" title="Quitar la actividad" aria-label="Quitar la actividad" @click="quitarActividad(indicador, actividad)"></app-button>
                         </li>

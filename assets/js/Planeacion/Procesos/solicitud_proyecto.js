@@ -16,7 +16,7 @@ const urlBase = base_url + "/planeacion/procesos/solicitud-proyecto/";
 const PASOS = [
     { nombre: "Proyecto", ayuda: "Elija uno o varios proyectos y diga qué área solicita y para qué. La solicitud vence a los 120 días si no se certifica." },
     { nombre: "Recursos", ayuda: "Escriba el valor solo en los recursos que necesita. Disponible es lo que queda por certificar en el año, con las modificaciones al proyecto hechas en Planeación." },
-    { nombre: "Actividades", ayuda: "Agregue las actividades de cada indicador al que le pidió recursos." },
+    { nombre: "Actividades", ayuda: "Vienen las que el proyecto tiene en el banco para cada indicador al que le pidió recursos. Corríjalas, quite las que no apliquen o agregue otras; el banco no cambia." },
     { nombre: "Revisar y guardar", ayuda: "Revise los datos antes de guardar. Para corregir, haga clic en el paso." },
 ];
 /** El paso en que se corrige cada campo que rechaza el servidor. */
@@ -31,11 +31,13 @@ const llave = (recurso) => [recurso.indicador, recurso.meta, recurso.fuente, rec
 
 /**
  * Los recursos del banco agrupados por indicador, con lo pedido de cada uno.
- * Uno pedido que no está en el banco queda marcado, para quitarlo.
+ * Uno pedido que no está en el banco queda marcado, para quitarlo. Un indicador
+ * que ya está en la solicitud conserva sus actividades, aunque se hayan quitado
+ * las del banco; los demás empiezan con las del banco.
  */
-function porIndicador(recursos, pedidos, actividades) {
+function porIndicador(banco, pedidos, propias = new Map()) {
     const valores = new Map(pedidos.map((pedido) => [llave(pedido), pedido]));
-    const filas = recursos.map((recurso) => ({ ...recurso, valor: valores.get(llave(recurso))?.valor ?? "", enBanco: true }));
+    const filas = banco.renglones.map((recurso) => ({ ...recurso, valor: valores.get(llave(recurso))?.valor ?? "", enBanco: true }));
     const conocidas = new Set(filas.map(llave));
     filas.push(...pedidos.filter((pedido) => !conocidas.has(llave(pedido))).map((pedido) => ({ ...pedido, disponible: null, enBanco: false })));
 
@@ -47,13 +49,20 @@ function porIndicador(recursos, pedidos, actividades) {
                 nombre: fila.nombre_indicador,
                 unidad: fila.unidad,
                 renglones: [],
-                actividades: actividades.filter((actividad) => actividad.indicador === fila.indicador).map((actividad) => ({ descripcion: actividad.descripcion })),
+                actividades: (propias.get(fila.indicador) ?? banco.actividades.filter((actividad) => actividad.indicador === fila.indicador))
+                    .map(({ descripcion }) => ({ descripcion })),
                 nueva: "",
             });
         }
         indicadores.get(fila.indicador).renglones.push(fila);
     });
     return [...indicadores.values()];
+}
+
+/** Las actividades guardadas de cada indicador pedido del proyecto. */
+function actividadesPedidas(solicitud, proyecto) {
+    const pedidos = solicitud.renglones.filter((renglon) => renglon.proyecto === proyecto);
+    return new Map(pedidos.map(({ indicador }) => [indicador, solicitud.actividades.filter((actividad) => actividad.proyecto === proyecto && actividad.indicador === indicador)]));
 }
 
 Vue.createApp({
@@ -333,9 +342,9 @@ Vue.createApp({
                 objeto: proyecto.objeto,
                 programa: `${proyecto.programa.codigo} - ${proyecto.programa.nombre}`,
                 indicadores: porIndicador(
-                    this.isEditable ? objData.recursos[proyecto.id] ?? [] : [],
+                    (this.isEditable && objData.recursos[proyecto.id]) || { renglones: [], actividades: [] },
                     solicitud.renglones.filter((renglon) => renglon.proyecto === proyecto.id).map((renglon) => ({ ...renglon, valor: formatNumber(renglon.valor) })),
-                    solicitud.actividades.filter((actividad) => actividad.proyecto === proyecto.id),
+                    actividadesPedidas(solicitud, proyecto.id),
                 ),
             }));
             if (this.isEditable) {
@@ -410,7 +419,7 @@ Vue.createApp({
                     return;
                 }
                 const { bpin, objeto, programa } = this.arrModal.find((fila) => fila.id === id);
-                nuevos.push({ id, bpin, objeto, programa, indicadores: porIndicador(recursos, [], []) });
+                nuevos.push({ id, bpin, objeto, programa, indicadores: porIndicador(recursos, []) });
             }
             this.arrProyectos.push(...nuevos);
             this.arrMarcados = [];
@@ -435,7 +444,7 @@ Vue.createApp({
                     return;
                 }
                 const pedidos = proyecto.indicadores.flatMap((indicador) => indicador.renglones).filter((renglon) => parseNumber(renglon.valor) > 0);
-                const actividades = proyecto.indicadores.flatMap((indicador) => indicador.actividades.map((actividad) => ({ indicador: indicador.codigo, descripcion: actividad.descripcion })));
+                const actividades = new Map(proyecto.indicadores.map((indicador) => [indicador.codigo, indicador.actividades]));
                 proyecto.indicadores = porIndicador(recursos, pedidos, actividades);
             }
             this.strVigencia = vigencia;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Planeacion\RadiografiaProyecto;
 
 use Illuminate\Database\Connection;
+use Modules\Planeacion\Documentos\ActividadesBancoQuery;
 use Modules\Planeacion\Documentos\Renglon;
 use Modules\Planeacion\Documentos\RenglonesQuery;
 
@@ -43,8 +44,7 @@ final readonly class FichaQuery
             'fecha_actualizacion' => (string) $banco->fecha_actualizacion,
             'inscripciones' => $this->db->table('plan_inscripcion_proyectos')->where('banco_proyecto_id', $id)->orderByDesc('id')->get()
                 ->map(static fn (\stdClass $fila): array => ['numero' => (int) $fila->id, 'fecha' => (string) $fila->fecha, 'vigencia' => (string) $fila->vigencia, 'valor' => (float) $fila->valor, 'vigente' => $fila->estado === 'S'])->all(),
-            'actividades' => $this->db->table('plan_banco_proyectos_det_actividades')->where('banco_proyecto_id', $id)->orderBy('id')->get()
-                ->map(static fn (\stdClass $fila): array => ['indicador' => (string) $fila->indicador, 'descripcion' => (string) $fila->descripcion])->all(),
+            'actividades' => (new ActividadesBancoQuery($this->db))->deProyecto($id),
             'metas' => array_values($metas),
         ];
     }

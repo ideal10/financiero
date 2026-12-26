@@ -31,7 +31,10 @@ Funciona como la [obligación](../tesoreria/obligaciones.md): cuatro pasos, uno 
 2. **Recursos**: lo que el proyecto tiene en el banco ese año, por indicador. Se escribe el
    valor solo en los que se necesitan, o "Pedir todo lo disponible". Las vigencias futuras
    están plegadas: ninguna solicitud las ha usado.
-3. **Actividades**: las de cada indicador al que se le pidieron recursos. Una escrita y sin
+3. **Actividades**: las de cada indicador al que se le pidieron recursos. Vienen las que el
+   proyecto tiene en el [banco](banco-proyectos.md) para ese indicador, y se pueden corregir,
+   quitar o agregar otras sin cambiar el banco. En una solicitud guardada, un indicador ya pedido
+   conserva las suyas; uno que se pide por primera vez empieza con las del banco. Una escrita y sin
    agregar se agrega sola al avanzar.
 4. **Revisar y guardar**: el total, los datos, los recursos con sus actividades y el aviso si
    algo supera lo disponible.
