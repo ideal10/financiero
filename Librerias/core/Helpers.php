@@ -1,4 +1,5 @@
 <?php
+    use App\Identity\Identity;
     use PhpOffice\PhpSpreadsheet\IOFactory;
 
     define("ESTADOS", [
@@ -302,12 +303,6 @@
         $request['nombre_municipio'] = $con->select($sql)['nombre'] ?? '';
         return $request;
     }
-    function searchUser(?string $cedula){
-        $con = getConexion();
-        $sql = "SELECT * FROM usuarios WHERE cc_usu = '$cedula'";
-        $request = $con->select($sql);
-        return $request;
-    }
     function getNombreTercero(string $data){
         $con = getConexion();
         $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
@@ -422,12 +417,12 @@
         $request = $con->select($sql);
         $route = $request['ruta_opcion'] ?? '';
 
+        $intUserRol = Identity::users()->byLocalId($idUser)?->roleId;
         $sqlRoutes = "SELECT op.ruta_opcion,rol.id_rol as rol
-        FROM usuarios usu
-        INNER JOIN rol_priv rol ON usu.id_rol = rol.id_rol
+        FROM rol_priv rol
         INNER JOIN opciones op ON rol.id_opcion = op.id_opcion
-        WHERE usu.id_usu = $idUser";
-        $requestRoutes = $con->select_all($sqlRoutes);
+        WHERE rol.id_rol = $intUserRol";
+        $requestRoutes = $intUserRol === null ? [] : $con->select_all($sqlRoutes);
         if(!empty($requestRoutes) && $route != ""){
             $arrRoutes = array_column($requestRoutes,"ruta_opcion");
             if(!in_array($route,$arrRoutes)){
@@ -1843,6 +1838,27 @@
         return $request;
     }
 
+    /**
+     * The lines of a signature (`adm_firma_det` rows, the signer's
+     * `usuarios.id_usu` in `id`), each with its signer's `nombre` and
+     * `documento` from the user directory. Lines whose user no longer
+     * exists are left out, as the INNER JOIN on usuarios did.
+     *
+     * @param  list<array<string, mixed>>  $arrRows
+     * @return list<array<string, mixed>>
+     */
+    function withFirmanteUsuario(array $arrRows): array{
+        $arrUsers = Identity::users()->manyByLocalIds(array_map(intval(...), array_column($arrRows, 'id')));
+        $arrFirmas = [];
+        foreach($arrRows as $det){
+            $user = $arrUsers[(int) $det['id']] ?? null;
+            if($user !== null){
+                $arrFirmas[] = [...$det, 'nombre' => $user->displayName, 'documento' => $user->document];
+            }
+        }
+        return $arrFirmas;
+    }
+
     function setFirmaPdf($data){
         $firma = $data['firma']; // debe ser en formato Y-m-d
         $consecutivo = $data['consecutivo'];
@@ -1852,24 +1868,21 @@
         $con = getConexion();
         $sql = "SELECT det.usuario as id,
         det.cargo,
-        u.nom_usu as nombre_usuario,
-        u.cc_usu as cedula,
-        cab.nombre as documento,
+        cab.nombre as nombre_firma,
         det.fecha_inicial,
         det.fecha_final,
         det.orden
         FROM adm_firma_det det
         INNER JOIN adm_firma cab ON cab.id = det.firma_id
-        INNER JOIN usuarios u ON det.usuario = u.id_usu
         WHERE det.firma_id = $firma AND ('$fecha' BETWEEN det.fecha_inicial  AND det.fecha_final) AND estado = 1";
-        $arrFirmas = $con->select_all($sql);
+        $arrFirmas = withFirmanteUsuario($con->select_all($sql));
 
         if(!empty($arrFirmas)){
             $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
             $request = $con->select("SELECT id FROM adm_documentos_firmados WHERE token = '$token'");
             if(empty($request)){
                 $sql = "INSERT INTO adm_documentos_firmados(firma_id,modulo_id,token,fecha,consecutivo,documento) VALUES (?,?,?,?,?,?)";
-                $idFirmado = $con->insert($sql,[$firma,$modulo,$token,$fecha,$consecutivo,$arrFirmas[0]['documento']]);
+                $idFirmado = $con->insert($sql,[$firma,$modulo,$token,$fecha,$consecutivo,$arrFirmas[0]['nombre_firma']]);
             }else{
                 $idFirmado = $request['id'];
             }
@@ -1882,8 +1895,8 @@
                 $con->insert($sql,[
                     $idFirmado,
                     $det['id'],
-                    $det['cedula'],
-                    $det['nombre_usuario'],
+                    $det['documento'],
+                    $det['nombre'],
                     $det['cargo'],
                     $det['fecha_inicial'],
                     $det['fecha_final'],

@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -95,12 +98,8 @@
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
 
-            $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
-            $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
-            //echo $rowcc[1];
-
-			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+            $hechoPor = Identity::users()->byDocument((string) $cedula)?->displayName ?? '';
+			$this->Cell(50, 10, 'Hecho por: '.$hechoPor, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -207,10 +206,7 @@
         $pdf->ln();
 
         $user = $_SESSION['nickusu'];
-        $sqlrcc="SELECT nom_usu FROM `usuarios` WHERE `usu_usu` = '$user'";
-        $respcc=mysqli_query($linkbd, $sqlrcc);
-        $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
-        $pdf->cell(100,4,'Proyectó: '.$rowcc[0],'',0,'L',1);
+        $pdf->cell(100,4,'Proyectó: '.(Identity::users()->byUsername((string) $user)?->displayName ?? ''),'',0,'L',1);
 
         $pdf->Output('certificado_industria_y_comercio'.'.pdf', 'I');
     }

@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -111,10 +114,6 @@
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
 
-            $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
-            $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
-
 			$this->Cell(50, 10, 'Hecho por: '. $this->hechoPor, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
@@ -185,9 +184,7 @@
         $docBeneficiario = $d["docBeneficiario"];
         $nomBeneficiario = $d["nombre"];
         $estado = $d["estado"];
-        $sql_hecho = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$d[usuario]' LIMIT 1";
-        $row_hecho = ($legacyQueryResult = mysqli_query($linkbd, $sql_hecho)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-        $pdf->hechoPor  = $row_hecho["nom_usu"];
+        $pdf->hechoPor = Identity::users()->byUsername((string) $d['usuario'])?->displayName ?? '';
 
         $arrRetenciones = $d["retenciones"];
 

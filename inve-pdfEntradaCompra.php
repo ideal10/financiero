@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -154,11 +157,9 @@
             $sql_cab = "SELECT usuario FROM almginventario WHERE codigo = $id";
             $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
-            $sqlrcc="SELECT usu_usu FROM usuarios WHERE cc_usu = '$row_cab[usuario]'";
-            $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_assoc($respcc) : null;
+            $hechoPor = Identity::users()->byDocument((string) ($row_cab['usuario'] ?? ''))?->username ?? '';
 
-			$this->Cell(50, 10, 'Hecho por: '.$rowcc["usu_usu"], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 10, 'Hecho por: '.$hechoPor, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');

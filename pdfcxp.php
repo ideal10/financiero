@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -395,10 +398,7 @@
 	while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		if($row[2] == 'FEP'){
 			$useri = $_POST['user'];
-			$sqldocu = "SELECT cc_usu FROM usuarios WHERE usu_usu = '$useri'";
-			$resdocu = mysqli_query($linkbd, $sqldocu);
-			$rowdocu = $resdocu instanceof \mysqli_result ? mysqli_fetch_row($resdocu) : null;
-			$docelabora = $rowdocu[0];
+			$docelabora = Identity::users()->byUsername((string) $useri)?->document;
 			$_POST['ppto'][] = buscar_empleado($docelabora);
 			$_POST['nomcargo'][] = $row[1];
 			$_POST['firma'][] = $row[3] ?? '';

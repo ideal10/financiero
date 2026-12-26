@@ -1,4 +1,7 @@
 <?php
+
+use App\Identity\Identity;
+
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../tcpdf/tcpdf.php';
     if (session_status() === PHP_SESSION_NONE) {
@@ -215,7 +218,7 @@
             $strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
             $strEmail = $request['email'] !="" ? "Email: ".strtoupper($request['email']) :"";
             $strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
-            $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
+            $strUsuario = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '';
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];

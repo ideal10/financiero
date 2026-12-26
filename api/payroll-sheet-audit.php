@@ -1,5 +1,7 @@
 <?php
 
+use App\Identity\Identity;
+
 // JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
 ini_set('display_errors', '0');
 
@@ -52,17 +54,14 @@ try {
         }
     }
 
-    $stmt = $linkbd->prepare('SELECT cc_usu, usu_usu FROM usuarios WHERE usu_usu = ? LIMIT 1');
-    $stmt->bind_param('s', $input['username']);
-    $stmt->execute();
-    $usuario = $stmt->get_result()->fetch_assoc();
+    $usuario = Identity::users()->byUsername((string) $input['username']);
 
     $result = $linkbd->query('SELECT MAX(id) AS max_id FROM hum_auditoria FOR UPDATE');
     $maxId = ((int) ($result->fetch_assoc()['max_id'] ?? 0)) + 1;
 
     $fechaHora = new DateTime('now')->format('Y-m-d H:i:s.v');
-    $cedula = $usuario['cc_usu'] ?? null;
-    $usuarioNombre = $usuario['usu_usu'] ?? null;
+    $cedula = $usuario?->document;
+    $usuarioNombre = $usuario?->username;
 
     $stmt = $linkbd->prepare(
         'INSERT INTO hum_auditoria (id, hum_funciones_id, accion, cedula, usuario, ip, fecha_hora, consecutivo)
