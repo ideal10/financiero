@@ -126,6 +126,14 @@ const App = Vue.createApp({
         lineasPorCertificar() {
             return this.arrLineas.filter((l) => l.program !== "" && String(l.expense_validity) === "1");
         },
+        /** Lo que le falta al certificado del plan para cubrir la solicitud; se puede seguir si se acepta al guardar. */
+        faltantePaa() {
+            return this.isContrato && this.objCertificadoPaa ? Math.max(0, round2(this.totalLineas - this.objCertificadoPaa.available)) : 0;
+        },
+        strMenorValor() {
+            const paa = this.objCertificadoPaa;
+            return this.faltantePaa > 0 ? `El plan de adquisiciones está por menor valor: al certificado ${paa.number} le quedan $${formatNumber(paa.available)} y se piden $${formatNumber(this.totalLineas)}. Faltan $${formatNumber(this.faltantePaa)}.` : "";
+        },
         lineasSinCertificado() {
             return this.lineasPorCertificar.filter((l) => !l.certificate);
         },
@@ -138,7 +146,7 @@ const App = Vue.createApp({
             return [
                 {
                     nombre: "Está en el plan anual de adquisiciones", listo: paa !== null,
-                    detalle: paa ? `Certificado ${paa.number} del ${dmy(paa.date)}` : this.strPaaSinCertificado ? `Sin certificado amarrado. Código del plan: ${this.strPaaSinCertificado}` : "Falta el certificado del plan",
+                    detalle: paa ? `Certificado ${paa.number} del ${dmy(paa.date)}${this.faltantePaa > 0 ? `. Por menor valor: faltan $${formatNumber(this.faltantePaa)}` : ""}` : this.strPaaSinCertificado ? `Sin certificado amarrado. Código del plan: ${this.strPaaSinCertificado}` : "Falta el certificado del plan",
                 },
                 {
                     nombre: "Está en el banco de proyectos", listo: !sinProyecto,
@@ -196,7 +204,6 @@ const App = Vue.createApp({
                 [1, `una fecha desde el ${dmy(certificadoNuevo?.date)}, la del certificado de proyecto ${certificadoNuevo?.number}`, certificadoNuevo !== undefined],
                 [2, "completar la cuenta CCPET de cada rubro", this.arrLineas.some(estaIncompleta)],
                 [2, "valor en cada rubro", this.arrLineas.some((l) => !(l.value > 0))],
-                [2, `bajar el valor: al certificado ${paa?.number} del plan le quedan $${formatNumber(paa?.available)}`, paa !== null && this.totalLineas > paa.available],
                 [2, "agregar los rubros de inversión desde su certificado de proyecto", this.isContrato && this.lineasSinCertificado.length > 0],
                 [1, "tipo de contrato", this.isContrato && !Number(s.contract_type)],
                 [1, "número y fecha del acto", !this.isContrato && (String(s.act_number).trim() === "" || s.act_date === "")],
@@ -365,6 +372,18 @@ const App = Vue.createApp({
         elegirSector(sector, nombre) {
             this.objSolicitud.sector = sector;
             this.strNombreSector = nombre;
+        },
+
+        /** Con el certificado del plan por menor valor hay que marcar que se acepta; el servidor lo deja en la auditoría. */
+        async aceptarMenorValor() {
+            const respuesta = await Swal.fire({
+                title: "¿Continuar por menor valor?",
+                text: `${this.strMenorValor} Lo recomendado es modificar primero el plan en Almacén y pedir un certificado por el valor completo.`,
+                icon: "warning", input: "checkbox", inputPlaceholder: "Acepto continuar por menor valor. Quedará en la auditoría con mi usuario.",
+                inputValidator: (aceptado) => (aceptado ? undefined : "Marque la casilla para continuar, o vuelva y modifique primero el plan."),
+                showCancelButton: true, confirmButtonText: "Continuar y guardar", cancelButtonText: "Volver",
+            });
+            return respuesta.isConfirmed;
         },
 
         async confirmar(titulo, texto, boton) {
@@ -580,7 +599,8 @@ const App = Vue.createApp({
                 return;
             }
             const guardada = this.objGuardada;
-            const confirmacion = await Swal.fire({
+            const faltante = this.isEditable ? this.faltantePaa : 0;
+            const confirmacion = faltante > 0 ? { isConfirmed: await this.aceptarMenorValor() } : await Swal.fire({
                 title: guardada ? "¿Guardar los cambios?" : "¿Guardar la solicitud?",
                 text: guardada ? `Se actualizará la solicitud ${guardada.number}.` : `Se guardará la solicitud de CDP por $${formatNumber(this.totalLineas)}.`,
                 icon: "question", showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar",
@@ -588,7 +608,7 @@ const App = Vue.createApp({
             if (!confirmacion.isConfirmed) {
                 return;
             }
-            const datos = { ...this.objSolicitud, requested_value: this.totalLineas, future_years: JSON.stringify(this.objVigencias) };
+            const datos = { ...this.objSolicitud, requested_value: this.totalLineas, accepted_shortfall: faltante, future_years: JSON.stringify(this.objVigencias) };
             if (guardada) {
                 datos.id = guardada.id;
             }
@@ -599,7 +619,11 @@ const App = Vue.createApp({
             const respuesta = await post(guardada ? "actualizar" : "guardar", datos);
             this.isLoading = false;
             if (!respuesta.status) {
-                alerta(respuesta.msg, "error");
+                await alerta(respuesta.msg, "error");
+                // Otra solicitud pudo tomar valor del certificado: el aviso se calcula con lo que le queda ahora.
+                if (this.isEditable && this.objCertificadoPaa && (await this.leerCertificadosPaa())) {
+                    this.objCertificadoPaa = this.arrModal.find((fila) => fila.id === this.objCertificadoPaa.id) ?? this.objCertificadoPaa;
+                }
                 return;
             }
             await Swal.fire({ icon: "success", title: "Guardado", text: respuesta.msg, confirmButtonText: "Continuar" });

@@ -56,8 +56,15 @@ son anteriores a los certificados.
 Se escoge uno de los [certificados del PAA](../almacen/solicitudes-paa.md) vigentes del año,
 no el código del plan. De él salen el código (`id_paa`) y, si está vacío, el objeto.
 
-- La solicitud no pide más de lo que le queda: su valor menos lo pedido en solicitudes de CDP
-  sin anular. Un certificado se puede pedir por partes en varias solicitudes.
+- Lo que le queda es su valor menos lo pedido en solicitudes de CDP sin anular. Se puede pedir
+  por partes en varias solicitudes. Uno que ya se pidió completo no se puede escoger.
+- **Por menor valor**: si le queda menos de lo que pide la solicitud, avisa cuánto falta y
+  recomienda modificar primero el plan (Almacén › Solicitudes) y pedir un certificado por el
+  valor completo, porque uno expedido no se amplía. Se puede seguir: al guardar hay que marcar
+  que se acepta, y la auditoría lo guarda como **PAA por menor valor**, con lo que quedaba, lo
+  pedido y lo que falta. El servidor lo exige, y solo vale para el faltante que vio el usuario:
+  si otra solicitud tomó valor mientras tanto, se pide aceptar otra vez. También se pide cada
+  vez que se guarda una edición que sigue sin alcanzar.
 - Se guarda en `plan_solicitud_cdp.certificado_paa_id` (`inve_certificado_paa.id`; migración
   `…000129`). Las anteriores al 2026-12-26 solo tienen el código, y no se adivinó de qué
   certificado salieron: la ventana separa los que **parecen ya solicitados** (otra solicitud

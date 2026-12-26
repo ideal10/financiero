@@ -31,6 +31,7 @@ final readonly class NuevaSolicitudCdp
     /**
      * @param  int  $procurementCertificateId  `inve_certificado_paa.id`, 0 for an administrative act
      * @param  list<LineaSolicitud>  $lines
+     * @param  float  $acceptedShortfall  what the user accepted that the certificate lacks to cover the request, 0 if nothing
      */
     public function __construct(
         public string $requestDate,
@@ -46,13 +47,14 @@ final readonly class NuevaSolicitudCdp
         public string $purpose,
         public array $lines,
         public VigenciasFuturasSolicitud $futureYears,
+        public float $acceptedShortfall = 0.0,
     ) {
     }
 
     /**
      * @param  array<string, mixed>  $input  request_date (Y-m-d), area, procurement_certificate, budget_type,
      *                                       expense_type, sector, document_type, contract_type,
-     *                                       act_number, act_date, purpose, requested_value,
+     *                                       act_number, act_date, purpose, requested_value, accepted_shortfall,
      *                                       lines (JSON list, see LineaSolicitud::fromInput()),
      *                                       future_years (JSON, see VigenciasFuturasSolicitud::fromInput())
      *
@@ -105,6 +107,7 @@ final readonly class NuevaSolicitudCdp
             purpose: $purpose,
             lines: $lines,
             futureYears: VigenciasFuturasSolicitud::fromInput($input['future_years'] ?? null),
+            acceptedShortfall: $documentType === self::CONTRACT ? round((float) $text('accepted_shortfall'), 2) : 0.0,
         );
 
         $requested = round((float) str_replace(',', '', $text('requested_value')), 2);
