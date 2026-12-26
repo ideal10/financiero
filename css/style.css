@@ -6180,7 +6180,7 @@ tr.fila-error > td{
     background-color: var(--color-green-cyan);
     color: var(--color-success);
 }
-/* Los pasos de un formulario (Tesorería > Obligaciones): en una línea fija, y cada uno es un botón. */
+/* Los pasos de un formulario (Tesorería > Obligaciones, Planeación > Solicitud de proyecto): en una línea fija, y cada uno es un botón. */
 .pasos-proceso--en-linea{
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: 0.6rem;
@@ -6215,7 +6215,7 @@ tr.fila-error > td{
     max-width: 68rem;
     margin: 0 auto;
 }
-/* Lo que se va a pagar (Tesorería > Obligaciones > Revisar): el neto en grande y en letras, y al lado la cuenta de donde sale. */
+/* El valor del documento en el paso Revisar (Tesorería > Obligaciones, donde es lo que se va a pagar; Planeación > Solicitud de proyecto): el neto en grande y en letras, y al lado la cuenta de donde sale. */
 .neto-pagar{
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

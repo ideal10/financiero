@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Planeacion\Procesos;
 
 use App\Database;
-use App\Search\SearchInput;
 use App\Storage\Branding;
 use Modules\Planeacion\BancoProyectos\ProyectosInscritosQuery;
-use Modules\Planeacion\CertificadoProyecto\CupoQuery;
 use Modules\Planeacion\Documentos\Renglon;
 use Modules\Planeacion\Documentos\RenglonesQuery;
+use Modules\Planeacion\SolicitudProyecto\DisponibleQuery;
 use Modules\Planeacion\SolicitudProyecto\EstadoSolicitud;
 use Modules\Planeacion\SolicitudProyecto\FirmanteSolicitud;
 use Modules\Planeacion\SolicitudProyecto\NuevaSolicitud;
@@ -29,6 +28,11 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
 {
     protected const string RUTA = 'planeacion/procesos/solicitud-proyecto';
 
+    protected const string OPCION = 'crear';
+
+    /** Su ruta anterior en el menú, para las bases que no lo han sincronizado. */
+    private const string OPCION_ANTERIOR = self::RUTA.'/buscar';
+
     protected const string TITULO = 'Solicitud de proyecto';
 
     protected const string VISTAS = 'SolicitudProyecto';
@@ -38,7 +42,16 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
     public function __construct()
     {
         parent::__construct();
-        $this->middleware('menu:planeacion/procesos/solicitud-proyecto/buscar');
+        $this->middleware('menu:planeacion/procesos/solicitud-proyecto/crear');
+    }
+
+    /** La abre el menú: quien solo puede consultar pasa a Buscar. */
+    public function crear(): void
+    {
+        if (! $this->puede('w') && $this->puede('r')) {
+            $this->redirigir($this->base().'/buscar');
+        }
+        parent::crear();
     }
 
     public function buscar(): void
@@ -109,14 +122,14 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         $this->responder(['status' => true, 'data' => $solicitud, 'recursos' => (object) $proyectos, 'consecutivos' => $repository->consecutivos(), 'areas' => $repository->areas((int) $solicitud['solicita'])]);
     }
 
-    /** POST texto, fecha y pagina: los proyectos inscritos con recursos en el año de la fecha. */
+    /** POST fecha: todos los proyectos inscritos con recursos en ese año; la ventana los busca y filtra. */
     public function getProyectos(): void
     {
         $this->exigir('r');
-        $this->responderPagina((new ProyectosInscritosQuery(Database::connection()))->buscar($this->texto('texto'), substr($this->texto('fecha'), 0, 4), max(1, (int) $this->texto('pagina')), SearchInput::PER_PAGE));
+        $this->responder(['status' => true, 'data' => (new ProyectosInscritosQuery(Database::connection()))->deVigencia(substr($this->texto('fecha'), 0, 4))]);
     }
 
-    /** POST proyecto y fecha: lo que el proyecto tiene en el banco ese año y lo que queda por certificar. */
+    /** POST proyecto y fecha: lo que el proyecto tiene en el banco ese año, con su disponible. */
     public function getRecursos(): void
     {
         $this->exigir('r');
@@ -132,11 +145,11 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         $this->escribir(function () use ($datos, $id): array {
             $solicitud = NuevaSolicitud::fromInput($datos);
             if ($id > 0) {
-                $this->recorder()->actualizar($id, $solicitud, $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+                $this->recorder()->actualizar($id, $solicitud, $this->auditoria($this->opcion()), $this->funcion());
 
                 return ['msg' => "La solicitud {$id} se actualizó.", 'id' => $id];
             }
-            $nueva = $this->recorder()->crear($solicitud, $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+            $nueva = $this->recorder()->crear($solicitud, $this->auditoria($this->opcion()), $this->funcion());
 
             return ['msg' => "Se creó la solicitud {$nueva}.", 'id' => $nueva];
         });
@@ -148,7 +161,7 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         $this->exigir('d');
         $id = (int) $this->texto('consecutivo');
         $this->escribir(function () use ($id): array {
-            $this->recorder()->anular($id, $this->auditoria(self::RUTA.'/buscar'), $this->funcion());
+            $this->recorder()->anular($id, $this->auditoria($this->opcion()), $this->funcion());
 
             return ['msg' => "La solicitud {$id} se anuló."];
         });
@@ -173,15 +186,20 @@ class SolicitudProyectoController extends DocumentoPlaneacionController
         );
     }
 
+    protected function opcion(): string
+    {
+        return isset($_SESSION['opciones_permisos'][parent::opcion()]) ? parent::opcion() : self::OPCION_ANTERIOR;
+    }
+
     /**
      * @return list<array<string, mixed>>
      */
     private function recursos(int $proyecto, string $vigencia): array
     {
         $renglones = (new RenglonesQuery(Database::connection()))->delBanco($proyecto, $vigencia);
-        $cupos = (new CupoQuery(Database::connection()))->deRenglones($renglones, $vigencia);
+        $disponibles = (new DisponibleQuery(Database::connection()))->deRenglones($renglones, $vigencia);
 
-        return array_map(static fn (Renglon $renglon): array => ['disponible' => $cupos[$renglon->llave()]->disponible()] + $renglon->toArray(), $renglones);
+        return array_map(static fn (Renglon $renglon): array => $disponibles[$renglon->llave()]->toArray() + $renglon->toArray(), $renglones);
     }
 
     private function repository(): SolicitudProyectoRepository

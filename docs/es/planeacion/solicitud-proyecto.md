@@ -13,13 +13,36 @@ de uno o más proyectos [inscritos](inscripcion-proyectos.md). Con ella se expid
 
 En Ver, el número entre `<` y `>` se escribe. Se anula en la barra de Ver, no en Buscar.
 
+El menú abre Crear; quien solo puede consultar pasa a Buscar. El permiso es el de la opción
+`planeacion/procesos/solicitud-proyecto/crear` (antes `…/buscar`; mientras una base no haya
+sincronizado el menú, el controlador usa la ruta vieja).
+
 ## Pasos
 
-1. Fecha, área que solicita y objeto.
-2. Se agrega el proyecto y aparecen los recursos que tiene en el banco ese año, por
-   indicador. Se escribe el valor solo en los que se necesitan, y las actividades del
-   indicador.
-3. Vigencias futuras, si un acuerdo compromete años posteriores.
+Funciona como la [obligación](../tesoreria/obligaciones.md): cuatro pasos, uno a la vista.
+
+1. **Proyecto**: la fecha y uno o varios proyectos, entre los inscritos con recursos ese año;
+   la pantalla lo dice en el paso y en la ventana. Al agregarlos aparecen el área que solicita
+   y el objeto. Con varios, cada uno debe llevar valor, y se certifican juntos.
+   La **ventana** trae todos los del año con su disponible, primero los que tienen. Busca
+   mientras se escribe, sin importar tildes ni el orden de las palabras, en BPIN, nombre,
+   programa, indicador, meta y fuente; y filtra por disponible, programa, indicador y fuente. Se
+   marcan varios y se agregan de una vez; lo marcado se conserva al cambiar la búsqueda.
+2. **Recursos**: lo que el proyecto tiene en el banco ese año, por indicador. Se escribe el
+   valor solo en los que se necesitan, o "Pedir todo lo disponible". Las vigencias futuras
+   están plegadas: ninguna solicitud las ha usado.
+3. **Actividades**: las de cada indicador al que se le pidieron recursos. Una escrita y sin
+   agregar se agrega sola al avanzar.
+4. **Revisar y guardar**: el total, los datos, los recursos con sus actividades y el aviso si
+   algo supera lo disponible.
+
+Abajo siguen a la vista lo disponible, el total, lo que quedaría y el vencimiento. "Siguiente" y
+los pasos de arriba solo avanzan si lo anterior está completo, y dicen qué falta; volver siempre
+se puede. El botón Guardar de la barra lleva primero a lo que falta o a revisar. Si el servidor
+rechaza un dato, la pantalla vuelve al paso donde se corrige, con el motivo.
+
+Ver abre los mismos pasos, en Revisar, si la solicitud está pendiente o vencida y el usuario
+puede editar; si no, muestra esa misma ficha solo para consulta.
 
 ## Estados
 
@@ -37,8 +60,22 @@ En Ver, el número entre `<` y `>` se escribe. Se anula en la barra de Ver, no e
   con valor mayor que cero.
 - Cada indicador con valor lleva al menos una actividad.
 - Las vigencias futuras son de años posteriores, con valor y con el número del acuerdo.
-- **Disponible** es el presupuesto que queda por certificar. Superarlo aquí solo se avisa;
-  lo que no se deja es [certificarlo](certificado-proyecto.md#cupo).
+- **Disponible** es lo que queda por certificar según la ejecución presupuestal (el
+  [cupo](certificado-proyecto.md#cupo)), más las adiciones y créditos y menos las reducciones y
+  contracréditos de [Modificación al proyecto](modificacion-proyecto.md) que Presupuesto todavía
+  no tiene. Superarlo aquí solo se avisa.
+  - Un rubro deja de sumarse cuando el acto de Presupuesto enlazado lo tiene, o se finaliza:
+    desde ahí ya está en la ejecución. Si allá quedó con otro valor, vale el de Presupuesto.
+  - Cuentan los actos de Planeación activos y finalizados, no los anulados.
+  - **Certificar** usa solo el cupo. Lo que alcanza únicamente por esas modificaciones se puede
+    solicitar, con un aviso, pero no certificar hasta que Presupuesto las registre.
+- Cada recurso pedido debe estar en el banco del proyecto ese año, con el mismo indicador, meta,
+  fuente y medio de pago; si no, el guardado se rechaza. El banco guarda casi todas las metas con
+  un espacio al final (`4.2.3. `): se conserva, pero no cuenta al comparar. Hasta el 2026-12-26 sí
+  contaba y rechazaba recursos que existían.
+- El disponible de un proyecto suma el de sus recursos, sin restar los que ya se pasaron: es lo
+  que se puede pedir. Las metas que [comparten cupo](certificado-proyecto.md#cupo) cuentan una sola vez, y lo
+  pedido en ellas se suma para avisar si se pasa.
 - Al cambiar la fecha a otro año se leen los recursos de ese año y se conservan los valores.
 
 ## Diferencias con la pantalla anterior
@@ -65,7 +102,8 @@ que cambió. Al anular, el cambio de estado. Siempre con el número de la solici
 
 - Reglas: `modules/Planeacion/SolicitudProyecto/` (`NuevaSolicitud`, `SolicitudProyectoRecorder`,
   `SolicitudProyectoRepository`), `modules/Planeacion/Documentos/` y
-  `modules/Planeacion/BancoProyectos/ProyectosInscritosQuery.php`.
+  `modules/Planeacion/BancoProyectos/ProyectosInscritosQuery.php`. El disponible:
+  `SolicitudProyecto/DisponibleQuery` y `ModificacionProyecto/ModificacionesPorIncorporarQuery`.
 - Controlador: `app/Http/Controllers/Planeacion/Procesos/SolicitudProyectoController.php`, sobre
   `DocumentoPlaneacionController`.
 - Vistas: `Vistas/Planeacion/Procesos/SolicitudProyecto/`. JS:
@@ -80,3 +118,7 @@ Las 277 solicitudes y los 277 certificados de la base local se leyeron con el c�
 y con el nuevo: dan lo mismo, salvo ruido de decimales en dos sumas y la cantidad programada,
 que la solicitud antes no traía y su PDF no imprime. Pruebas en
 `tests/Unit/Modules/Planeacion/SolicitudProyecto/`; la pantalla, en el navegador.
+
+El formulario por pasos (2026-12-26) no cambió las reglas ni lo que se guarda. Se recorrió en
+Chrome con las vistas y el Vue del proyecto y datos reales, con el guardado simulado. Falta
+crear, editar y anular una en la aplicación.
