@@ -187,9 +187,13 @@ Se conserva lo que leían `EjecucionGastosPttoModel::selectCuentas()` y
    - En las gráficas, eligen funcionamiento y/o inversión como en la tabla.
      La legacy dejaba siempre la inversión y, con solo 2.3, también todo
      funcionamiento.
+   - En las gráficas, el sector, el programa, el producto, el indicador y
+     la meta filtran la inversión y dejan el funcionamiento, como en la tabla.
 5. **Nómina.** Una nómina aprobada dos veces con el mismo RP cuenta una vez.
    Sus reversiones se restan sea cual sea el área.
 6. **Inicial de un proyecto.** Va a CSF o SSF según cuál de sus valores es.
+   Solo cuentan los proyectos y las filas activos (`estado` S), como en
+   `vw_ejecucion_gastos`.
 7. **Cuentas.** Solo se leen cuentas de gastos (2…) para funcionamiento.
 8. **Rubros huérfanos.** Los rubros cuya cuenta o indicador no está en el
    catálogo vigente se listan. La legacy solo los sumaba en los totales. En

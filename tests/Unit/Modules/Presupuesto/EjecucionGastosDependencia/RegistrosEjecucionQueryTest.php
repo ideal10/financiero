@@ -128,6 +128,24 @@ final class RegistrosEjecucionQueryTest extends TestCase
         $this->assertCount(4, $this->leer(['tipos' => ['2.1']])['registros']);
     }
 
+    public function test_los_niveles_del_programatico_filtran_la_inversion_y_dejan_el_funcionamiento(): void
+    {
+        $this->db->table('vw_ejecucion_gastos')->insert([
+            'movimiento' => 'COMPROMISO', 'fecha' => '2025-04-01', 'vigencia' => '2025', 'cuenta' => '', 'bpim' => 'B2', 'indicador' => '120201700', 'fuente' => '1.2.1',
+            'seccion_presupuestal' => '16', 'vigencia_gasto' => '1', 'medio_pago' => 'CSF', 'area' => null, 'meta' => 'M7', 'valor' => 50,
+        ]);
+        $funcionamiento = 5;
+
+        foreach ([
+            'sectores' => ['45'], 'programas' => ['4599'], 'productos' => ['4599031'], 'indicadores' => ['459903100'],
+        ] as $filtro => $codigos) {
+            $registros = $this->leer([$filtro => $codigos])['registros'];
+            $this->assertCount($funcionamiento + 1, $registros, $filtro);
+            $this->assertContains('COMPROMISO 2025-03-01 2025 B1 300', self::resumen($registros), $filtro);
+        }
+        $this->assertSame(['COMPROMISO 2025-04-01 2025 B2 50'], self::resumen($this->leer(['metas' => ['M7'], 'tipos' => ['2.3']])['registros']));
+    }
+
     public function test_una_base_que_no_abre_queda_sin_leer(): void
     {
         $leido = (new RegistrosEjecucionQuery($this->db, [new SeccionRed('20', 'Hospital', fn (): Connection => throw new RuntimeException('sin base'))]))

@@ -27,7 +27,8 @@ use Modules\Presupuesto\LiquidacionPresupuesto\CierrePresupuestoInicial;
  *   `valorcsf` o `valorssf`;
  * - si el proyecto no tiene el indicador en `ccpproyectospresupuesto_productos`,
  *   se agrega con su sector, programa, subprograma y producto;
- * - un valor cero también se guarda.
+ * - un valor cero también se guarda, salvo que el rubro ya tenga ejecución
+ *   presupuestal en esa situación de fondos (InversionInicialQuery::ejecucion()).
  *
  * Diferencias deliberadas (en docs/es/presupuesto/presupuesto-inicial-inversion.md):
  * - el rubro se busca otra vez en el plan (la legacy guardaba lo que
@@ -70,6 +71,15 @@ final readonly class InversionInicialRecorder
 
             $usaMeta = $this->query->usaMeta();
             $meta = $usaMeta ? $nuevo->meta : '';
+            if ($nuevo->valor == 0.0) {
+                $ejecucion = $this->query->ejecucion($nuevo->vigencia, $rubro['dependencia'], $rubro['bpin'], $rubro['indicador'], $rubro['producto'], $meta, $rubro['fuente'], $nuevo->medioPago);
+                if ($ejecucion !== []) {
+                    throw new InvalidCapturaInicial(
+                        "No es posible dejar en \$0 el rubro en situación {$nuevo->medioPago} porque ya registra ejecución presupuestal: ".implode(', ', $ejecucion).'.',
+                        ['valor' => ['El rubro ya tiene ejecución presupuestal en esta situación de fondos.']],
+                    );
+                }
+            }
             $proyecto = $this->proyecto($rubro, $nuevo->vigencia);
             $filas = fn (): Builder => $this->db->table('ccpproyectospresupuesto_presupuesto')
                 ->where('codproyecto', $proyecto)->where('id_fuente', $nuevo->fuente)->where('medio_pago', $nuevo->medioPago)

@@ -299,16 +299,17 @@ final readonly class EjecucionDependenciaQuery
     }
 
     /**
-     * El inicial de los proyectos: por proyecto, programático, fuente,
-     * vigencia del gasto y meta, lo con situación de fondos va a CSF y lo
-     * sin situación a SSF.
+     * El inicial de los proyectos activos y de sus filas activas
+     * (`estado` S, como vw_ejecucion_gastos desde
+     * 2026_12_23_000072_alter_vw_ejecucion_gastos_estado): por proyecto, programático, fuente, vigencia del gasto y
+     * meta, lo con situación de fondos va a CSF y lo sin situación a SSF.
      *
      * @return list<object>
      */
     private function inicialInversion(Connection $db, FiltrosDependencia $filtros): array
     {
         $query = $db->table('ccpproyectospresupuesto as CP')->join('ccpproyectospresupuesto_presupuesto as CPD', 'CPD.codproyecto', '=', 'CP.id')
-            ->whereIn('CP.vigencia', $filtros->vigencias());
+            ->whereIn('CP.vigencia', $filtros->vigencias())->where('CP.estado', 'S')->where('CPD.estado', 'S');
         $this->filtrar($query, $filtros, true, 'CP.idunidadej', 'CPD.vigencia_gasto', 'CPD.id_fuente', null, 'CPD.indicador_producto', 'CPD.metas');
         $filas = $query->groupBy('CP.idunidadej', 'CP.codigo', 'CPD.id_fuente', 'CPD.indicador_producto', 'CPD.vigencia_gasto', 'CPD.metas')
             ->selectRaw('CPD.indicador_producto AS programatico, CP.codigo AS bpim, CPD.metas AS meta, CPD.id_fuente AS fuente, CP.idunidadej AS dependencia, CPD.vigencia_gasto, SUM(CPD.valorcsf) AS csf, SUM(CPD.valorssf) AS ssf')

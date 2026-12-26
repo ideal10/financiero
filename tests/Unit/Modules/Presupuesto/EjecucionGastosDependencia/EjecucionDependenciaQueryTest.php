@@ -220,6 +220,24 @@ final class EjecucionDependenciaQueryTest extends TestCase
         $this->assertArrayNotHasKey('16 2.1.1.03-1.2.1-16-1-CSF', self::rubros($this->ejecucion()));
     }
 
+    /**
+     * El inicial de un proyecto inactivo, o de una fila inactiva, no cuenta.
+     */
+    public function test_el_inicial_de_inversion_solo_cuenta_proyectos_y_filas_activas(): void
+    {
+        $this->db->table('ccpproyectospresupuesto')->insert(['id' => 2, 'idunidadej' => '16', 'codigo' => 'B1', 'vigencia' => 2025, 'nombre' => 'Archivo central', 'estado' => 'N']);
+        $this->db->table('ccpproyectospresupuesto_presupuesto')->insert([
+            ['codproyecto' => 2, 'id_fuente' => '1.2.1', 'medio_pago' => 'CSF', 'indicador_producto' => '459903100', 'vigencia_gasto' => '1', 'metas' => 'M1', 'valorcsf' => 999, 'valorssf' => 0, 'estado' => 'S'],
+            ['codproyecto' => 1, 'id_fuente' => '1.2.1', 'medio_pago' => 'CSF', 'indicador_producto' => '459903100', 'vigencia_gasto' => '1', 'metas' => 'M1', 'valorcsf' => 888, 'valorssf' => 0, 'estado' => 'N'],
+            ['codproyecto' => 1, 'id_fuente' => '1.3.2', 'medio_pago' => 'SSF', 'indicador_producto' => '459903100', 'vigencia_gasto' => '1', 'metas' => '', 'valorcsf' => 0, 'valorssf' => 777, 'estado' => 'N'],
+        ]);
+
+        $rubros = self::rubros($this->ejecucion());
+
+        $this->assertSame(1000.0, $rubros['16 459903100-B1-M1-1.2.1-16-1-CSF']['inicial']);
+        $this->assertSame(200.0, $rubros['16 459903100-B1-1.3.2-16-1-SSF']['inicial']);
+    }
+
     public function test_una_base_que_no_abre_queda_sin_leer(): void
     {
         $ejecucion = $this->query([

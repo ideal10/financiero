@@ -24,7 +24,9 @@ use Throwable;
  * Diferencias deliberadas: el recaudo es el de la vigencia de la fecha
  * final (la legacy leía siempre 2026); los tipos de gasto eligen
  * funcionamiento o inversión como en la tabla (la legacy dejaba siempre la
- * inversión y, con solo 2.3, también todo funcionamiento); los nombres de
+ * inversión y, con solo 2.3, también todo funcionamiento); el sector, el
+ * programa, el producto, el indicador y la meta filtran la inversión y
+ * dejan el funcionamiento, como en la tabla; los nombres de
  * fuentes y cuentas se leen aparte, no unidos a la vista.
  */
 final readonly class RegistrosEjecucionQuery
@@ -99,6 +101,18 @@ final readonly class RegistrosEjecucionQuery
         } elseif ($filtros->tiposFuncionamiento() !== []) {
             $tipos = $filtros->tiposFuncionamiento();
             $query->where(fn (Builder $q) => $q->where('V.bpim', '!=', '')->orWhereIn(new Expression('SUBSTRING(V.cuenta, 1, 3)'), $tipos));
+        }
+        $porPrograma = [2 => $filtros->sectores, 4 => $filtros->programas, 7 => $filtros->productos];
+        foreach ($porPrograma as $largo => $codigos) {
+            if ($codigos !== []) {
+                $query->where(fn (Builder $q) => $q->where('V.bpim', '')->orWhereIn(new Expression("SUBSTRING(V.indicador, 1, {$largo})"), $codigos));
+            }
+        }
+        if ($filtros->indicadores !== []) {
+            $query->where(fn (Builder $q) => $q->where('V.bpim', '')->orWhereIn('V.indicador', $filtros->indicadores));
+        }
+        if ($filtros->metas !== []) {
+            $query->where(fn (Builder $q) => $q->where('V.bpim', '')->orWhereIn('V.meta', $filtros->metas));
         }
 
         return $query->groupBy('V.movimiento', 'V.fecha', 'V.vigencia', 'V.cuenta', 'V.bpim', 'V.fuente')

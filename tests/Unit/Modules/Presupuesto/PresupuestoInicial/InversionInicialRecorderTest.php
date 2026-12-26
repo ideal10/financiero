@@ -164,6 +164,29 @@ final class InversionInicialRecorderTest extends TestCase
         $this->assertSame(0, $this->db->table('ccpproyectospresupuesto_productos')->count());
     }
 
+    public function test_no_deja_en_cero_un_rubro_con_ejecucion_en_esa_situacion(): void
+    {
+        $this->db->table('ccpetrp')->insert(['consvigencia' => 1, 'vigencia' => '2026', 'tipo_mov' => '201']);
+        $this->db->table('ccpetrp_detalle')->insert([
+            'consvigencia' => 1, 'vigencia' => '2026', 'tipo_mov' => '201', 'seccion_presupuestal' => '16', 'bpim' => 'B2', 'fuente' => '1.2.1',
+            'indicador_producto' => '459903100', 'medio_pago' => 'CSF',
+        ]);
+
+        try {
+            $this->recorder()->guardar(self::valor(['valor' => '0']), self::auditoria(), 'Inicial de inversión');
+            $this->fail('Dejó en cero un rubro con ejecución.');
+        } catch (InvalidCapturaInicial $error) {
+            $this->assertArrayHasKey('valor', $error->errors);
+            $this->assertStringContainsString('situación CSF porque ya registra ejecución presupuestal: Compromisos / RP (1).', $error->getMessage());
+        }
+        $this->assertCount(5, $this->filas(1));
+        $this->assertSame(0, $this->db->table('auditoria')->count());
+
+        $this->recorder()->guardar(self::valor(['valor' => '0', 'medio_pago' => 'SSF']), self::auditoria(), 'Inicial de inversión');
+        $this->recorder()->guardar(self::valor(['valor' => '10']), self::auditoria(), 'Inicial de inversión');
+        $this->assertSame(2, $this->db->table('auditoria')->count(), 'La otra situación y un valor distinto de cero sí se guardan.');
+    }
+
     public function test_no_guarda_en_una_vigencia_con_el_presupuesto_inicial_finalizado(): void
     {
         $this->finalizarVigencia($this->db, '2026');
