@@ -22,19 +22,21 @@
 $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 $filtrosNumero = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => ! isset($filtro['opciones']));
 $filtrosLista = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => isset($filtro['opciones']));
+// Con tres números propios o más, los campos se angostan para que la fila no se parta.
+[$anchoNumero, $anchoTexto] = count($filtrosNumero) > 2 ? ['campo-sm', 'campo-lg'] : ['campo-md', 'campo-xl'];
 ?>
     <div class="formulario-fila">
-        <div class="form-control campo-md">
+        <div class="form-control <?= $anchoNumero ?>">
             <label class="form-label" for="numero"><?= $html($busqueda['numero']) ?></label>
             <input type="search" id="numero" inputmode="numeric" maxlength="9" placeholder="Búsqueda exacta" :value="objBuscar.numero" @input="escribirNumero($event, 'numero')" @keyup.enter="getBusqueda(1)">
         </div>
 <?php foreach ($filtrosNumero as $filtro) { ?>
-        <div class="form-control campo-md">
+        <div class="form-control <?= $anchoNumero ?>">
             <label class="form-label" for="<?= $filtro['campo'] ?>"><?= $html($filtro['nombre']) ?></label>
             <input type="search" id="<?= $filtro['campo'] ?>" inputmode="numeric" maxlength="9" placeholder="Búsqueda exacta" :value="objBuscar.<?= $filtro['campo'] ?>" :disabled="isNumeroExacto" @input="escribirNumero($event, '<?= $filtro['campo'] ?>')" @keyup.enter="getBusqueda(1)">
         </div>
 <?php } ?>
-        <div class="form-control campo-xl">
+        <div class="form-control <?= $anchoTexto ?>">
             <label class="form-label" for="texto"><?= $html($busqueda['texto'][0]) ?></label>
             <input type="search" id="texto" placeholder="<?= $html($busqueda['texto'][1]) ?>" v-model="objBuscar.texto" :disabled="isNumeroExacto" @keyup.enter="getBusqueda(1)">
         </div>
