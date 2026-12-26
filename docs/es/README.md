@@ -37,7 +37,9 @@ cambiar la pantalla.
 ### Almacén
 
 [plan-adquisiciones.md](almacen/plan-adquisiciones.md) (buscar, crear y visualizar
-el plan anual de adquisiciones) y [cargue-paa.md](almacen/cargue-paa.md) (su cargue
+el plan anual de adquisiciones), [solicitudes-paa.md](almacen/solicitudes-paa.md)
+(solicitar y aprobar sus certificados y modificaciones) y
+[cargue-paa.md](almacen/cargue-paa.md) (su cargue
 masivo).
 
 ### Contabilidad: comprobantes

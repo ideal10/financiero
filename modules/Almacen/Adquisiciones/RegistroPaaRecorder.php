@@ -9,9 +9,7 @@ use App\Audit\AuditContext;
 use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
-use App\Audit\AuditSnapshot;
 use mysqli;
-use Throwable;
 
 /**
  * Creates, edits and annuls one entry of the procurement plan, as
@@ -23,29 +21,20 @@ use Throwable;
  */
 final readonly class RegistroPaaRecorder
 {
+    use TransaccionPaa;
+
     public const string AUDIT_FUNCTION = 'Plan anual de adquisiciones';
 
     public const int REASON_LENGTH = 300;
 
-    private const array FIELDS = [
-        'registeredOn' => 'Fecha de creación',
-        'startDate' => 'Fecha estimada de inicio',
-        'duration' => 'Duración estimada',
-        'description' => 'Descripción',
-        'method' => 'Modalidad',
-        'source' => 'Fuente',
-        'total' => 'Valor total estimado',
-        'currentYear' => 'Valor estimado en la vigencia',
-        'futureYears' => 'Requiere vigencias futuras',
-        'futureStatus' => 'Estado de vigencias futuras',
-        'responsible' => 'Responsable',
-    ];
-
     private PaaStore $store;
+
+    private CamposPaa $fields;
 
     public function __construct(private mysqli $connection, private PaaCatalog $catalog)
     {
         $this->store = new PaaStore($connection);
+        $this->fields = new CamposPaa($catalog);
     }
 
     /**
@@ -67,9 +56,9 @@ final readonly class RegistroPaaRecorder
             $id = $this->store->insert($number, $fiscalYear, $entry, $userDocument);
             $saved = $this->locked($id);
             $this->record($audit, AuditAction::Create, $saved, new AuditDetail(
-                [...$this->context($saved), ...$this->fields($saved)],
+                [...$this->context($saved), ...$this->fields->of($saved)],
                 ['Código UNSPSC'],
-                self::codes($saved),
+                CamposPaa::codes($saved),
             ));
 
             return ['id' => $id, 'number' => $number];
@@ -92,11 +81,11 @@ final readonly class RegistroPaaRecorder
             $after = $this->locked($id);
             $this->record($audit, AuditAction::Edit, $after, AuditDetail::changes(
                 [...$this->context($after), 'Motivo de la edición' => $reason],
-                $this->fields($before),
-                $this->fields($after),
+                $this->fields->of($before),
+                $this->fields->of($after),
                 ['Código UNSPSC'],
-                self::codes($before),
-                self::codes($after),
+                CamposPaa::codes($before),
+                CamposPaa::codes($after),
             ));
         });
     }
@@ -141,7 +130,7 @@ final readonly class RegistroPaaRecorder
     private function editable(int $id): Paa
     {
         $entry = $this->locked($id);
-        $reason = $entry->lockReason((new UsoPaa($this->connection))->of($entry->number, $entry->fiscalYear), $this->catalog->fiscalYears());
+        $reason = $entry->lockReason((new UsoPaa($this->connection))->of($entry), $this->catalog->fiscalYears());
         if ($reason !== '') {
             throw new InvalidPaa($reason);
         }
@@ -167,50 +156,8 @@ final readonly class RegistroPaaRecorder
         return ['PAA' => $entry->number, 'Vigencia' => $entry->fiscalYear];
     }
 
-    /**
-     * @return array<string, string>
-     */
-    private function fields(Paa $entry): array
-    {
-        return AuditSnapshot::fields([
-            ...get_object_vars($entry),
-            'duration' => $entry->duration(),
-            'method' => array_column($this->catalog->methods(), 'label', 'code')[$entry->method] ?? $entry->method,
-            'source' => array_column($this->catalog->sources(), 'label', 'code')[$entry->source] ?? $entry->source,
-        ], self::FIELDS);
-    }
-
-    /**
-     * @return list<list<string>>
-     */
-    private static function codes(Paa $entry): array
-    {
-        return array_map(static fn (string $code): array => [$code], $entry->codes);
-    }
-
     private function record(AuditContext $audit, AuditAction $action, Paa $entry, AuditDetail $detail): void
     {
         (new AuditLog($this->connection))->record(new AuditEntry($audit, $action, self::AUDIT_FUNCTION, $entry->number, $detail));
-    }
-
-    /**
-     * @template T
-     *
-     * @param  callable(): T  $work
-     * @return T
-     */
-    private function transaction(callable $work): mixed
-    {
-        $this->connection->begin_transaction();
-        try {
-            $result = $work();
-            $this->connection->commit();
-
-            return $result;
-        } catch (Throwable $e) {
-            $this->connection->rollback();
-
-            throw $e;
-        }
     }
 }

@@ -67,6 +67,37 @@ final readonly class Paa
         );
     }
 
+    /**
+     * The entry as it would be with that data. The method and the source
+     * have no name yet, only their code.
+     */
+    public function withData(DatosPaa $data): self
+    {
+        $line = $data->line;
+
+        return new self(
+            $this->id,
+            $this->number,
+            $this->fiscalYear,
+            $this->status,
+            $data->registeredOn,
+            $data->startDate,
+            $line->months,
+            $line->days,
+            $line->description,
+            $line->method,
+            $line->method,
+            $line->source,
+            $line->source,
+            (float) $line->total,
+            (float) $line->currentYear,
+            $line->futureYears,
+            $line->futureStatus,
+            $line->responsible,
+            $line->codes,
+        );
+    }
+
     public function isAnnulled(): bool
     {
         return $this->status === PaaStore::ANNULLED;
@@ -80,7 +111,7 @@ final readonly class Paa
     /**
      * Why it can be neither edited nor annulled, or ''.
      *
-     * @param  array{certificates: list<mixed>}  $usage  see UsoPaa::of()
+     * @param  array{certificates: list<mixed>, requests: list<mixed>}  $usage  see UsoPaa::of()
      * @param  list<string>  $openYears
      */
     public function lockReason(array $usage, array $openYears): string

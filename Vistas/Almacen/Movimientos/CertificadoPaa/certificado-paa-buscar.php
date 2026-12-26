@@ -72,7 +72,6 @@
                     <td>
                         <div class="d-flex justify-center gap-2">
                             <app-button btn="editar" @click="redireccionVer(item.id)"></app-button>
-                            <app-button v-if="item.estado == 'S'" btn="anular" @click="anularCertificado(item.id, index)"></app-button>
                         </div>
                     </td>
                 </tr>

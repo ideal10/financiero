@@ -12,7 +12,7 @@ headerAdmin($data);
         <div class="d-flex align-items-center barra-estado">
             <p class="nota-ayuda nota-ayuda--en-linea">
                 <template v-if="isEditable">Nada usa este PAA todavía: puede modificarlo, escribiendo el motivo, o anularlo.</template>
-                <template v-else>{{ strMotivo }} Solo puede consultarlo e imprimir su constancia.</template>
+                <template v-else>{{ strMotivo }} {{ objUso.certificates.length || objUso.requests.length ? 'Para modificarlo, haga una solicitud de modificación en Solicitudes.' : 'Solo puede consultarlo e imprimir su constancia.' }}</template>
             </p>
             <estado-formulario v-if="isEditable" modo="edicion" :cambios="hayCambios"></estado-formulario>
         </div>

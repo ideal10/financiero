@@ -42,6 +42,18 @@ final class CertificadoPaaPdfTest extends TestCase
         }
     }
 
+    public function test_it_prints_every_data_of_the_plan_entry(): void
+    {
+        $pdf = new CertificadoPaaPdf(new Issuer('Municipio', '1'), CertificadoPaaTest::certificate());
+        $pdf->setCompression(false);
+
+        $output = $pdf->render()->Output('', 'S');
+
+        foreach (['08/01/2026', '01/03/2026 \(MARZO\)', '$40,000,000.00', '$32,469,333.00', '$1,500,000.50', '80111600, 44121700', 'Recursos propios', 'Certificado inicial'] as $text) {
+            $this->assertStringContainsString($text, $output);
+        }
+    }
+
     public function test_it_renders_a_voided_certificate_without_products(): void
     {
         $pdf = new CertificadoPaaPdf(new Issuer('', ''), CertificadoPaaTest::certificate('N'), '/nonexistent/logo.jpg', voidedStamp: dirname(__DIR__, 5).'/assets/img/anulado.png');

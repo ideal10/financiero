@@ -27,7 +27,8 @@ final readonly class PaaRepository
     {
         $totals = $this->filtered($search)->selectRaw('COUNT(*) AS cantidad, SUM(p.valortotalest) AS estimado, SUM(p.valorestvigactual) AS vigente')->first();
         $query = $this->withNames($this->filtered($search))->orderBy('p.id')->selectRaw(
-            "EXISTS (SELECT 1 FROM inve_certificado_paa c WHERE c.codigo_paa = p.codplan AND c.vigencia = p.vigencia AND c.estado <> 'N') AS en_uso",
+            "EXISTS (SELECT 1 FROM inve_certificado_paa c WHERE c.codigo_paa = p.codplan AND c.vigencia = p.vigencia AND c.estado <> 'N')
+                OR EXISTS (SELECT 1 FROM inve_solicitud_paa s WHERE s.paa_id = p.id AND s.estado IN ('P', 'D')) AS en_uso",
         );
         if ($search->perPage !== null) {
             $query->forPage($search->page, $search->perPage);

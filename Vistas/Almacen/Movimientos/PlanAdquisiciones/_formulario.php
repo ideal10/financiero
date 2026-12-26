@@ -3,7 +3,7 @@
  * El formulario de Crear y de Ver mientras nada use el PAA: los datos y los
  * valores a la izquierda, los códigos UNSPSC y su buscador a la derecha.
  */
-$isNew = $data['tipo_pagina'] === 1;
+$isNew ??= $data['tipo_pagina'] === 1; // La solicitud de modificación también lo usa, sobre un PAA que ya existe.
 ?>
     <div class="paneles-formulario">
         <div class="pantalla-paneles">

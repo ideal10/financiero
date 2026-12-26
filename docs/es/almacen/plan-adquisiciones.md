@@ -32,8 +32,9 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
   vigencias futuras coherentes con su estado.
 - **PAA repetido** (misma descripción y mismo valor en la vigencia): se guarda
   solo si el usuario lo confirma.
-- **En uso**: tiene certificados sin anular. No se modifica ni se anula; los
-  cambios esperan a la solicitud de modificación. Vuelve a ser editable si se
+- **En uso**: tiene certificados sin anular o solicitudes en trámite. No se
+  modifica ni se anula aquí; se cambia con una
+  [solicitud de modificación](solicitudes-paa.md). Vuelve a ser editable si se
   anulan todos.
 - **Motivo de la edición**: obligatorio al modificar, hasta 300 caracteres. Sin él
   el servidor rechaza el cambio. Queda en la auditoría junto a lo que cambió; no se
@@ -73,7 +74,7 @@ las fechas de creación e inicio libres.
 | Documentos | `ConstanciaPaaPdf`, `ListadoPaaPdf`, `ListadoPaaSpreadsheet` |
 | Controlador | `app/Http/Controllers/Almacen/Movimientos/PlanAdquisicionesController.php` |
 | Rutas | `routes/almacen.php` |
-| Vistas y Vue | `Vistas/Almacen/Movimientos/PlanAdquisiciones/`, `assets/js/Almacen/Movimientos/plan_adquisiciones.js` |
+| Vistas y Vue | `Vistas/Almacen/Movimientos/PlanAdquisiciones/`, `plan_adquisiciones.js` y `paa_formulario.js` (el formulario, compartido con las solicitudes) en `assets/js/Almacen/Movimientos/` |
 | Pruebas | `tests/Unit/Modules/Almacen/Adquisiciones/` |
 
 Rutas, bajo `almacen/movimientos/plan-adquisiciones/`: `buscar`, `crear` y
