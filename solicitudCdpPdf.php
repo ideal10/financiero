@@ -5,7 +5,7 @@ use Modules\Presupuesto\Cdp\SolicitudCdpPrintRequest;
 use Modules\Presupuesto\Cdp\SolicitudCdpRepository;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Users\UserRepository;
+use App\Identity\Identity;
 
 require_once 'comun.inc';
 date_default_timezone_set('America/Bogota');
@@ -22,7 +22,7 @@ $pdf = new SolicitudCdpPdf(
     Issuer::current($linkbd),
     (new SolicitudCdpRepository(App\Database::connection()))->request(
         $print,
-        (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? '')),
+        Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '',
         Branding::path('imagenes/Firma_Fabian.png'),
     ),
     Branding::logoPath(),

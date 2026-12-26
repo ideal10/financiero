@@ -40,7 +40,7 @@ Two things to keep straight:
   `modules/`. The six domains it held (`App\Accounting`, `App\Treasury`,
   `App\Budget`, `App\Planning`, `App\Contracting`, `App\Inventory`) moved to
   `modules/`; see [Former `App\<Modulo>` code](#former-appmodulo-code).
-  `App\Home`, `App\Users`, `App\Audit`… stay as the kernel.
+  `App\Home`, `App\Identity`, `App\Audit`… stay as the kernel.
 
 ## Request flow of a new screen (target)
 

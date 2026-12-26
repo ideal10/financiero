@@ -5,7 +5,7 @@ use Modules\Almacen\Adquisiciones\CertificadoPaaPdf;
 use Modules\Almacen\Adquisiciones\CertificadoPaaRepository;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Users\UserRepository;
+use App\Identity\Identity;
 
 $linkbd = App\Database::mysqli();
 
@@ -24,7 +24,7 @@ $pdf = new CertificadoPaaPdf(
     Branding::logoPath(),
     (string) ($_SESSION['nickusu'] ?? ''),
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
-    (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? '')),
+    Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '',
     'assets/img/anulado.png',
     $signatories,
 );

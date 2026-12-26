@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Pdf\Issuer;
 use App\Storage;
 use App\Storage\Branding;
-use App\Users\UserRepository;
+use App\Identity\Identity;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Connection;
@@ -423,7 +423,7 @@ class RegistroContratoController extends Controller
 
         $linkbd = Database::mysqli();
         $print = RegistroContratoQuery::printRequest($registration);
-        $printedBy = (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? ''));
+        $printedBy = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))?->displayName ?? '';
         date_default_timezone_set('America/Bogota');
         (new RegistroContratoPdf(
             Issuer::current($linkbd),

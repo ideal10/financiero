@@ -71,7 +71,7 @@ December 2026 (see
 | — | `Mipg` | New in December 2026: citizen service (`Mipg\AtencionCiudadano`) and its settings (`Mipg\ArchivoAnexo`, `Mipg\Areas`, `Mipg\Dependencias`, `Mipg\Entidad`, `Mipg\CargosAdministrativos`, `Mipg\AsignacionCargos`) |
 | — | `Planeacion` | Reopened in December 2026 with its settings: `Planeacion\PeriodosGobierno`, `Planeacion\PlanDesarrollo` and `Planeacion\LineasEstrategicas` |
 | `Home` | stays `App\Home` | Kernel, English: home page and publications |
-| `Users` | stays `App\Users` | Kernel, English |
+| `Users` | `App\Identity` | Kernel, English: staff users, read through `Identity::users()` |
 | `Help` | stays `App\Help` | Kernel, English: reads Ayuda from ideal-10.com |
 | `Audit` | stays `App\Audit` | Kernel, English |
 | `Navigation` | stays `App\Navigation` | Kernel, English: menu and permissions |
