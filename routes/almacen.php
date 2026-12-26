@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Almacen\Informes\SeguimientoPaaController;
+use App\Http\Controllers\Almacen\Movimientos\AprobarSolicitudPaaController;
 use App\Http\Controllers\Almacen\Movimientos\CarguePaaController;
 use App\Http\Controllers\Almacen\Movimientos\CertificadoPaaController;
 use App\Http\Controllers\Almacen\Movimientos\EntradaNoContableController;
 use App\Http\Controllers\Almacen\Movimientos\PlanAdquisicionesController;
 use App\Http\Controllers\Almacen\Movimientos\SalidaNoContableController;
+use App\Http\Controllers\Almacen\Movimientos\SolicitudPaaController;
 use App\Http\Controllers\Almacen\Recursos\ArticuloController;
 use App\Http\Controllers\Almacen\Recursos\UnidadController;
 use Illuminate\Support\Facades\Route;
@@ -61,9 +63,35 @@ Route::post('almacen/movimientos/plan-adquisiciones/cargue/leer', [CarguePaaCont
 Route::post('almacen/movimientos/plan-adquisiciones/cargue/validar', [CarguePaaController::class, 'validar']);
 Route::post('almacen/movimientos/plan-adquisiciones/cargue/guardar', [CarguePaaController::class, 'guardar']);
 
+/* Solicitudes de certificado y de modificación del PAA */
+Route::get('almacen/movimientos/solicitud-paa/buscar', [SolicitudPaaController::class, 'buscar']);
+Route::get('almacen/movimientos/solicitud-paa/crear', [SolicitudPaaController::class, 'crear']);
+Route::get('almacen/movimientos/solicitud-paa/ver/{id}', [SolicitudPaaController::class, 'ver'])->whereNumber('id');
+Route::post('almacen/movimientos/solicitud-paa/filtros', [SolicitudPaaController::class, 'getFiltros']);
+Route::post('almacen/movimientos/solicitud-paa/busqueda', [SolicitudPaaController::class, 'getBusqueda']);
+Route::post('almacen/movimientos/solicitud-paa/datos-iniciales', [SolicitudPaaController::class, 'getDatosIniciales']);
+Route::post('almacen/movimientos/solicitud-paa/paas', [SolicitudPaaController::class, 'getPaas']);
+Route::post('almacen/movimientos/solicitud-paa/paa', [SolicitudPaaController::class, 'getPaa']);
+Route::post('almacen/movimientos/solicitud-paa/productos', [SolicitudPaaController::class, 'getProductos']);
+Route::post('almacen/movimientos/solicitud-paa/datos', [SolicitudPaaController::class, 'getDatos']);
+Route::post('almacen/movimientos/solicitud-paa/guardar', [SolicitudPaaController::class, 'guardar']);
+Route::post('almacen/movimientos/solicitud-paa/anular', [SolicitudPaaController::class, 'anular']);
+Route::post('almacen/movimientos/solicitud-paa/certificado', [SolicitudPaaController::class, 'certificado']);
+
+/* Aprobación de las solicitudes del PAA */
+Route::get('almacen/movimientos/aprobar-solicitud-paa/buscar', [AprobarSolicitudPaaController::class, 'buscar']);
+Route::get('almacen/movimientos/aprobar-solicitud-paa/ver/{id}', [AprobarSolicitudPaaController::class, 'ver'])->whereNumber('id');
+Route::post('almacen/movimientos/aprobar-solicitud-paa/filtros', [AprobarSolicitudPaaController::class, 'getFiltros']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/busqueda', [AprobarSolicitudPaaController::class, 'getBusqueda']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/datos', [AprobarSolicitudPaaController::class, 'getDatos']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/aprobar', [AprobarSolicitudPaaController::class, 'aprobar']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/devolver', [AprobarSolicitudPaaController::class, 'devolver']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/cambiar-certificado', [AprobarSolicitudPaaController::class, 'cambiarCertificado']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/anular', [AprobarSolicitudPaaController::class, 'anular']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/certificado', [AprobarSolicitudPaaController::class, 'certificado']);
+
 /* certificado de paa */
 Route::any('almacen/movimientos/certificado-paa/buscar', [CertificadoPaaController::class, 'buscar']);
-Route::any('almacen/movimientos/certificado-paa/crear', [CertificadoPaaController::class, 'crear']);
 Route::any('almacen/movimientos/certificado-paa/ver/{consecutivo?}', [CertificadoPaaController::class, 'ver']);
 
 /* INFORMES */

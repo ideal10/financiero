@@ -20,6 +20,10 @@ final readonly class CertificadoPaa
      * @param  string  $issuedOn  Y-m-d, as stored: the date its signers are
      *                            looked up and recorded for
      * @param  list<array{code: string, name: string, entersWarehouse: bool}>  $products
+     * @param  string  $complement  the additional information its request asked for
+     * @param  string  $planRegisteredOn  d/m/Y
+     * @param  string  $planStart  d/m/Y
+     * @param  list<string>  $planCodes  all the entry's UNSPSC codes, certified or not
      */
     public function __construct(
         public string $number,
@@ -37,6 +41,13 @@ final readonly class CertificadoPaa
         public string $duration,
         public string $responsible,
         public array $products,
+        public string $complement = '',
+        public string $planRegisteredOn = '',
+        public string $planStart = '',
+        public float $planTotal = 0.0,
+        public string $futureYears = '',
+        public string $futureStatus = '',
+        public array $planCodes = [],
     ) {
     }
 

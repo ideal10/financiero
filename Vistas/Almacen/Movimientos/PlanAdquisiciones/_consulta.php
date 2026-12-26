@@ -1,7 +1,7 @@
 <?php
 /**
- * Los datos de un PAA que no se edita, sus códigos y los certificados que lo
- * usan.
+ * Los datos de un PAA que no se edita, sus códigos y las solicitudes y los
+ * certificados que lo usan.
  */
 ?>
                 <div class="paneles-formulario">
@@ -54,6 +54,10 @@
                         <div v-else class="panel-formulario__vacio"><span>No tiene códigos registrados.</span></div>
                     </section>
                 </div>
+                <section v-if="objUso.requests.length" class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Solicitudes en trámite</h2><span class="panel-formulario__contador">{{ objUso.requests.length }}</span></header>
+                    <p class="m-0">Números {{ objUso.requests.map((solicitud) => solicitud.number).join(', ') }}.</p>
+                </section>
                 <section v-if="objUso.certificates.length" class="panel-formulario">
                     <header class="panel-formulario__encabezado"><h2>Certificados</h2><span class="panel-formulario__contador">{{ objUso.certificates.length }}</span></header>
                     <div class="overflow-auto">

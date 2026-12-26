@@ -10,8 +10,9 @@ use Illuminate\Database\QueryException;
 
 /**
  * Reads a procurement plan certificate (`inve_certificado_paa`) with its
- * plan entry (`contraplancompras`) and products, through the query builder.
- * A query that fails reads as no rows.
+ * products, through the query builder. The plan entry's data are those the
+ * certificate kept from when it was asked for; the entry (`contraplancompras`) is
+ * only read for one that has none. A query that fails reads as no rows.
  */
 final class CertificadoPaaRepository
 {
@@ -38,12 +39,31 @@ final class CertificadoPaaRepository
                     'c.estado',
                     'c.codigo_paa',
                     'c.valor_solicitado',
+                    'c.informacion',
+                    'c.paa_descripcion',
+                    'c.paa_valor',
+                    'c.paa_modalidad',
+                    'c.paa_fuente',
+                    'c.paa_inicio',
+                    'c.paa_meses',
+                    'c.paa_dias',
+                    'c.paa_responsable',
+                    'c.paa_registro',
+                    'c.paa_valor_total',
+                    'c.paa_vigencias_futuras',
+                    'c.paa_estado_futuras',
+                    'c.paa_codigos',
                     'p.descripcion',
                     'p.valorestvigactual',
                     'p.fechaestinicio',
                     'p.duracionest',
                     'p.dias',
                     'p.contacto_respon',
+                    'p.fecharegistro',
+                    'p.valortotalest',
+                    'p.requierevigfut',
+                    'p.estadovigfut',
+                    'p.codigosunspsc',
                     'm.nombre as modalidad',
                     'f.nombre as fuente',
                 )
@@ -63,15 +83,22 @@ final class CertificadoPaaRepository
             issuedOn: (string) $row['fecha'],
             status: (string) $row['estado'],
             planCode: (string) $row['codigo_paa'],
-            planDescription: (string) ($row['descripcion'] ?? ''),
-            planValue: (float) ($row['valorestvigactual'] ?? 0),
+            planDescription: (string) ($row['paa_descripcion'] ?? $row['descripcion'] ?? ''),
+            planValue: (float) ($row['paa_valor'] ?? $row['valorestvigactual'] ?? 0),
             requestedValue: (float) $row['valor_solicitado'],
-            procurementMethod: ModalidadSeleccion::label((string) ($row['modalidad'] ?? '')),
-            fundingSource: (string) ($row['fuente'] ?? ''),
-            contractingMonth: self::month((string) ($row['fechaestinicio'] ?? '')),
-            duration: ListadoPaa::duration((int) ($row['duracionest'] ?? 0), (int) ($row['dias'] ?? 0)),
-            responsible: trim((string) preg_replace('/\s+/u', ' ', (string) ($row['contacto_respon'] ?? ''))),
+            procurementMethod: ModalidadSeleccion::label((string) ($row['paa_modalidad'] ?? $row['modalidad'] ?? '')),
+            fundingSource: (string) ($row['paa_fuente'] ?? $row['fuente'] ?? ''),
+            contractingMonth: self::month((string) ($row['paa_inicio'] ?? $row['fechaestinicio'] ?? '')),
+            duration: ListadoPaa::duration((int) ($row['paa_meses'] ?? $row['duracionest'] ?? 0), (int) ($row['paa_dias'] ?? $row['dias'] ?? 0)),
+            responsible: trim((string) preg_replace('/\s+/u', ' ', (string) ($row['paa_responsable'] ?? $row['contacto_respon'] ?? ''))),
             products: $this->products($id),
+            complement: (string) $row['informacion'],
+            planRegisteredOn: self::date((string) ($row['paa_registro'] ?? $row['fecharegistro'] ?? '')),
+            planStart: self::date((string) ($row['paa_inicio'] ?? $row['fechaestinicio'] ?? '')),
+            planTotal: (float) ($row['paa_valor_total'] ?? $row['valortotalest'] ?? 0),
+            futureYears: (string) ($row['paa_vigencias_futuras'] ?? $row['requierevigfut'] ?? ''),
+            futureStatus: (string) ($row['paa_estado_futuras'] ?? $row['estadovigfut'] ?? ''),
+            planCodes: TextoPaa::codes((string) ($row['paa_codigos'] ?? $row['codigosunspsc'] ?? '')),
         );
     }
 

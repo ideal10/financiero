@@ -327,11 +327,11 @@ class PlanAdquisicionesController extends Controller
     }
 
     /**
-     * @return array{certificates: list<array<string, mixed>>}
+     * @return array{certificates: list<array<string, mixed>>, requests: list<array<string, mixed>>}
      */
     private function usage(Paa $entry): array
     {
-        return (new UsoPaa(Database::mysqli()))->of($entry->number, $entry->fiscalYear);
+        return (new UsoPaa(Database::mysqli()))->of($entry);
     }
 
     /**

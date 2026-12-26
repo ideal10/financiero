@@ -11,7 +11,10 @@ $linkbd = App\Database::mysqli();
 
 $certificate = (new CertificadoPaaRepository(App\Database::connection()))->certificate((int) ($data['id'] ?? 0));
 if ($certificate === null) {
-    die();
+    // Also when its query fails, e.g. with a migration still to run.
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    die('No se pudo leer el certificado. Cierre la sesión, vuelva a entrar e inténtelo de nuevo.');
 }
 
 $signature = ['firma' => $certificate::SIGNATURE, 'consecutivo' => $certificate->number, 'fecha' => $certificate->issuedOn];

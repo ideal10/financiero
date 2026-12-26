@@ -1,6 +1,7 @@
 <?php headerAdmin($data);?>
 
 <div>
+    <p class="nota-ayuda"><?= $data['fecha_editable'] ? 'Solo se puede cambiar la fecha.' : ($data['botones']['anular']['mostrar'] ? 'Su fecha se cambia en Aprobar solicitudes.' : 'Está anulado: solo puede consultarlo.') ?> Los certificados nuevos se piden en Solicitudes.</p>
     <div class="d-flex">
         <div class="form-control w-25">
             <label class="form-label m-0" for="">Código</label>
@@ -8,21 +9,18 @@
         </div> 
 
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">Fecha certificado<span class="text-danger fw-bolder">*</span></label>
-            <input type="date" class="text-center" v-model="fecha">
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
+            <label class="form-label m-0" for="">Fecha certificado</label>
+            <input type="date" class="text-center" v-model="fecha"<?= $data['fecha_editable'] ? '' : ' readonly' ?>>
         </div> 
 
         <div class="form-control w-25">
             <label class="form-label m-0" for="">Código de PAA</label>
             <input type="text" class="text-center" v-model="codigoPaa" readonly>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.codigo_paa" :key="index">{{data}}</li></ul>
         </div> 
 
         <div class="form-control">
             <label class="form-label m-0" for="">Objeto</label>
             <input type="text" v-model="objeto" readonly>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li></ul>
         </div> 
 
         <div class="form-control w-25">
@@ -43,12 +41,17 @@
         </div>
 
         <div class="form-control w-50">
-            <label class="form-label m-0" for="">Valor a solicitar</label>
+            <label class="form-label m-0" for="">Valor certificado</label>
             <div class="form-number number-primary">
                 <span></span>
-                <input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
+                <input type="text" class="text-right" v-model="valorFormat" readonly>
             </div>
         </div>
+    </div>
+
+    <div v-if="informacion" class="form-control">
+        <label class="form-label m-0" for="certificado-informacion">Información complementaria</label>
+        <textarea id="certificado-informacion" class="form-textarea" rows="2" readonly>{{ informacion }}</textarea>
     </div>
 
     <h2 class="titulos m-0 text-center">Detalle de productos</h2>

@@ -6,42 +6,27 @@
  * and the rules are the server's (see docs/es/almacen/plan-adquisiciones.md).
  */
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
-import { dmy, enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { dmy } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { comunPaa, formularioPaa } from "./paa_formulario.js";
 import Button from "../../Components/button.js";
 const urlBase = base_url + "/almacen/movimientos/plan-adquisiciones/";
 
-/** A stored amount as the money field shows it, with decimals only when it has them. */
-const enCampo = (valor) => Number(valor || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
-
-const formularioVacio = () => ({
-    registered_on: "", start_date: "", months: "", days: "", description: "", method: "", source: "", total: "", current_year: "",
-    future_years: "No", future_status: "NA", responsible_name: "", responsible_position: "",
-});
-
 const app = {
+    mixins: [comunPaa(urlBase), formularioPaa],
     data() {
         return {
             isLoading: false,
             intTipoPagina: 0,
             arrVigencias: [],
-            arrModalidades: [],
-            arrFuentes: [],
-            arrEstados: [],
 
             // Crear y ver
             strVigencia: "",
-            objForm: formularioVacio(),
-            arrCodigos: [],
             strGuardado: "",
-            blnModal: false,
-            strBuscar: "",
-            blnBuscando: false,
-            arrProductos: [],
 
             // Ver
             isEditable: false,
             objPaa: null,
-            objUso: { certificates: [] },
+            objUso: { certificates: [], requests: [] },
             objVecinos: { previous: null, next: null },
             strMotivo: "",
             strMotivoEdicion: "",
@@ -70,21 +55,7 @@ const app = {
         },
         /** What is still missing. The server checks it all again. */
         faltan() {
-            const form = this.objForm;
-            return Object.entries({
-                "la vigencia": this.intTipoPagina === 1 && !this.strVigencia,
-                "la fecha de creación": !form.registered_on,
-                "la fecha de inicio": !form.start_date,
-                "la duración": !Number(form.months) && !Number(form.days),
-                "la modalidad": !form.method,
-                "la fuente": !form.source,
-                "la descripción": !form.description.trim(),
-                "el valor total": !parseNumber(form.total),
-                "el valor en la vigencia": !parseNumber(form.current_year),
-                "el estado de las vigencias futuras": !form.future_status,
-                "el responsable": !form.responsible_name.trim(),
-                "un código UNSPSC": !this.arrCodigos.length,
-            }).filter(([, falta]) => falta).map(([nombre]) => nombre);
+            return [...(this.intTipoPagina === 1 && !this.strVigencia ? ["la vigencia"] : []), ...this.faltanFormulario];
         },
         botonesPagina() {
             const inicio = Math.max(1, Math.min(this.intPagina - 2, this.intPaginas - 4));
@@ -106,42 +77,7 @@ const app = {
     },
     methods: {
         dmy,
-        enMiles,
 
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
-                return await response.json();
-            } catch {
-                return { status: false, msg: "No fue posible comunicarse con el servidor. Intente de nuevo." };
-            }
-        },
-        alerta(texto) {
-            return Swal.fire({ icon: "warning", title: "Atención", text: texto, confirmButtonText: "Aceptar" });
-        },
-        async confirmar(titulo, texto = "", si = "Sí") {
-            const respuesta = await Swal.fire({ icon: "question", title: titulo, text: texto, showCancelButton: true, confirmButtonText: si, cancelButtonText: "Cancelar" });
-            return respuesta.isConfirmed;
-        },
-        /** Opens a PDF or downloads a file in another tab. */
-        enviarFormulario(metodo, datos) {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlBase + metodo;
-            Object.entries(datos).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
         /** A full load, so the toolbar shows only the actions that entry takes. */
         ver(id) {
             window.location.href = urlBase + "ver/" + id;
@@ -149,11 +85,6 @@ const app = {
 
         // Crear y ver
 
-        cargarOpciones(objData) {
-            this.arrModalidades = objData.modalidades;
-            this.arrFuentes = objData.fuentes;
-            this.arrEstados = objData.estados;
-        },
         async getDatosIniciales() {
             this.isLoading = true;
             const objData = await this.post("datos-iniciales");
@@ -186,53 +117,11 @@ const app = {
             this.arrCodigos = paa.codes;
             if (this.isEditable) {
                 this.cargarOpciones(objData);
-                Object.keys(this.objForm).forEach((campo) => { this.objForm[campo] = paa[campo]; });
-                this.objForm.total = enCampo(paa.total);
-                this.objForm.current_year = enCampo(paa.current_year);
+                this.cargarFormulario(paa);
                 this.strGuardado = this.huellaFormulario;
             }
             this.objPaa = paa;
         },
-        elegirFuturas(opcion) {
-            if (this.objForm.future_years !== opcion) {
-                this.objForm.future_years = opcion;
-                this.objForm.future_status = opcion === "Si" ? "" : "NA";
-            }
-        },
-
-        abrirProductos() {
-            this.strBuscar = "";
-            this.blnModal = true;
-            this.getProductos();
-            this.$nextTick(() => this.$refs.buscarModal.focus());
-        },
-        buscarConPausa() {
-            clearTimeout(this.intPausa);
-            this.intPausa = setTimeout(() => this.getProductos(), 300);
-        },
-        async getProductos() {
-            const buscar = this.strBuscar;
-            this.blnBuscando = true;
-            const objData = await this.post("productos", { buscar });
-            if (buscar !== this.strBuscar) {
-                return; // A newer search is on its way.
-            }
-            this.blnBuscando = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.arrProductos = objData.data;
-        },
-        tieneCodigo(codigo) {
-            return this.arrCodigos.some((producto) => producto.code === codigo);
-        },
-        agregarCodigo(producto) {
-            if (!this.tieneCodigo(producto.code)) {
-                this.arrCodigos.push(producto);
-            }
-        },
-
         async save() {
             const isEdicion = this.intTipoPagina === 2;
             if (this.isLoading || (isEdicion && (!this.objPaa || !this.isEditable))) {
@@ -259,11 +148,7 @@ const app = {
         async enviar(aceptaRepetido) {
             this.isLoading = true;
             const objData = await this.post("guardar", {
-                ...this.objForm,
-                total: parseNumber(this.objForm.total),
-                current_year: parseNumber(this.objForm.current_year),
-                codes: this.arrCodigos.map((producto) => producto.code).join(" "),
-                accepts_existing: aceptaRepetido ? 1 : 0,
+                ...this.envioFormulario(aceptaRepetido),
                 vigencia: this.strVigencia,
                 id: this.objPaa?.id ?? 0,
                 edit_reason: this.strMotivoEdicion,

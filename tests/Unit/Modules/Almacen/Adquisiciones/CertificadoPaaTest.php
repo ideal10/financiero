@@ -44,6 +44,13 @@ final class CertificadoPaaTest extends TestCase
             duration: '3 meses y 15 días',
             responsible: 'SECRETARÍA DE HACIENDA',
             products: $products,
+            complement: 'Certificado inicial',
+            planRegisteredOn: '08/01/2026',
+            planStart: '01/03/2026',
+            planTotal: 40000000.0,
+            futureYears: 'No',
+            futureStatus: 'NA',
+            planCodes: ['80111600', '44121700'],
         );
     }
 }

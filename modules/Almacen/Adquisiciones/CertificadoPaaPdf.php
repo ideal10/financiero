@@ -10,9 +10,9 @@ use App\Pdf\Issuer;
 use App\Pdf\Palette;
 
 /**
- * Lays out the procurement plan certificate in the order of the legacy one:
- * the authorizer's statement band, the plan entry's data, what is
- * certified, the products it includes and the signers' cards, taller than
+ * Lays out the procurement plan certificate: what the authorizer certifies
+ * and for how much, the products it includes, the additional information,
+ * every data of the plan entry and the signers' cards, taller than
  * the usual ones and at the foot of the last page (one blank card when
  * nobody is set up to sign). A voided certificate carries the voided stamp.
  *
@@ -48,9 +48,10 @@ final class CertificadoPaaPdf extends DocumentPdf
     {
         $this->AddPage();
         $this->statementBand();
-        $this->planData();
         $this->certifies();
         $this->products();
+        $this->complement();
+        $this->planData();
         $this->signatures($this->signatories, 'DATOS DE AUTORIZANTE');
 
         return $this;
@@ -64,7 +65,7 @@ final class CertificadoPaaPdf extends DocumentPdf
     protected function headerFields(): array
     {
         return [
-            'No.' => $this->certificate->number,
+            'Número' => $this->certificate->number,
             'Fecha' => $this->certificate->date,
             'Vigencia' => $this->certificate->fiscalYear,
         ];
@@ -102,47 +103,75 @@ final class CertificadoPaaPdf extends DocumentPdf
     private function planData(): void
     {
         $certificate = $this->certificate;
-        $width = $this->contentWidth();
-        $half = ($width - 2 * 35.0) / 2;
+        $label = 38.0;
+        $wide = $this->contentWidth() - $label;
+        $half = $this->contentWidth() / 2 - $label;
+        $start = $certificate->planStart.($certificate->contractingMonth === '' ? '' : " ({$certificate->contractingMonth})");
 
-        $this->sectionTitle('Plan anual de adquisición');
+        // Its first rows go with the title; the last one, with the signatures.
+        $this->sectionTitle('Datos del plan anual de adquisición', 30.0);
         $this->fieldRow([
-            ['label' => 'Código plan anual', 'value' => $certificate->planCode, 'labelWidth' => 30.0, 'valueWidth' => 20.0, 'align' => 'C'],
-            ['label' => 'Valor plan anual', 'value' => $this->money($certificate->planValue), 'labelWidth' => 32.0, 'valueWidth' => ($width - 114.0) / 2, 'align' => 'R'],
-            ['label' => 'Valor solicitado', 'value' => $this->money($certificate->requestedValue), 'labelWidth' => 32.0, 'valueWidth' => ($width - 114.0) / 2, 'align' => 'R'],
+            ['label' => 'Código del PAA', 'value' => $certificate->planCode, 'labelWidth' => $label, 'valueWidth' => $half],
+            ['label' => 'Fecha de creación', 'value' => $certificate->planRegisteredOn, 'labelWidth' => $label, 'valueWidth' => $half],
+        ]);
+        $this->fieldRow([['label' => 'Descripción', 'value' => trim($certificate->planDescription), 'labelWidth' => $label, 'valueWidth' => $wide]]);
+        $this->fieldRow([
+            ['label' => 'Modalidad selección', 'value' => $certificate->procurementMethod, 'labelWidth' => $label, 'valueWidth' => $half],
+            ['label' => 'Fuente', 'value' => $certificate->fundingSource, 'labelWidth' => $label, 'valueWidth' => $half],
         ]);
         $this->fieldRow([
-            ['label' => 'Modalidad selección', 'value' => $certificate->procurementMethod, 'labelWidth' => 35.0, 'valueWidth' => $half],
-            ['label' => 'Fuente', 'value' => $certificate->fundingSource, 'labelWidth' => 35.0, 'valueWidth' => $half],
+            ['label' => 'Fecha estimada de inicio', 'value' => $start, 'labelWidth' => $label, 'valueWidth' => $half],
+            ['label' => 'Duración estimada', 'value' => $certificate->duration, 'labelWidth' => $label, 'valueWidth' => $half],
         ]);
         $this->fieldRow([
-            ['label' => 'Mes a contratar', 'value' => $certificate->contractingMonth, 'labelWidth' => 35.0, 'valueWidth' => $half, 'align' => 'C'],
-            ['label' => 'Duración estimada', 'value' => $certificate->duration, 'labelWidth' => 35.0, 'valueWidth' => $half, 'align' => 'C'],
+            ['label' => 'Valor total estimado', 'value' => $this->money($certificate->planTotal), 'labelWidth' => $label, 'valueWidth' => $half, 'align' => 'R'],
+            ['label' => 'Valor en la vigencia', 'value' => $this->money($certificate->planValue), 'labelWidth' => $label, 'valueWidth' => $half, 'align' => 'R'],
         ]);
         $this->fieldRow([
-            ['label' => 'Responsable', 'value' => $certificate->responsible, 'labelWidth' => 35.0, 'valueWidth' => $width - 35.0],
+            ['label' => 'Vigencias futuras', 'value' => $certificate->futureYears, 'labelWidth' => $label, 'valueWidth' => $half],
+            ['label' => 'Estado vig. futuras', 'value' => $certificate->futureStatus, 'labelWidth' => $label, 'valueWidth' => $half],
         ]);
-        $this->Ln(2);
+        $this->fieldRow([['label' => 'Códigos UNSPSC', 'value' => implode(', ', $certificate->planCodes), 'labelWidth' => $label, 'valueWidth' => $wide]]);
+        $this->fieldRow(
+            [['label' => 'Responsable', 'value' => $certificate->responsible, 'labelWidth' => $label, 'valueWidth' => $wide]],
+            $this->signaturesHeight(count($this->signatories)),
+        );
+    }
+
+    /** Only when the request had it, so the other certificates stay as they were. */
+    private function complement(): void
+    {
+        if ($this->certificate->complement !== '') {
+            $this->textBox('Información complementaria', $this->certificate->complement);
+        }
     }
 
     private function certifies(): void
     {
-        $statement = $this->certificate->statement();
+        $this->textBox('Certifica', $this->certificate->statement());
+        $this->summaryBoxes([
+            ['label' => 'PAA', 'value' => "{$this->certificate->planCode} de {$this->certificate->fiscalYear}", 'align' => 'C'],
+            ['label' => 'Valor certificado', 'value' => $this->money($this->certificate->requestedValue), 'align' => 'C', 'emphasis' => true],
+        ]);
+    }
+
+    private function textBox(string $title, string $text): void
+    {
         $this->SetFont('helvetica', '', 7.5);
-        $height = max(6.0, $this->linesHeight($this->getNumLines($statement, $this->contentWidth()), 7.5));
-        $this->sectionTitle('Certifica', $height);
+        $height = max(6.0, $this->linesHeight($this->getNumLines($text, $this->contentWidth()), 7.5));
+        $this->sectionTitle($title, $height);
 
         $this->SetDrawColor(...Palette::BORDER);
         $this->SetFillColor(...Palette::STRIPE);
         $this->SetTextColor(...Palette::TEXT);
         $this->SetFont('helvetica', '', 7.5);
-        $this->MultiCell($this->contentWidth(), $height, $statement, 1, 'L', true, 1, null, null, true, 0, false, true, $height, 'M');
+        $this->MultiCell($this->contentWidth(), $height, $text, 1, 'L', true, 1, null, null, true, 0, false, true, $height, 'M');
         $this->Ln(2);
     }
 
     private function products(): void
     {
-        $this->sectionTitle('Productos incluidos en el plan anual de adquisición municipal');
+        $this->sectionTitle('Códigos UNSPSC certificados');
         $this->table(
             [
                 ['label' => 'Item', 'width' => 14.0, 'align' => 'C'],
@@ -156,7 +185,6 @@ final class CertificadoPaaPdf extends DocumentPdf
                 $product['name'],
                 $product['entersWarehouse'] ? 'Sí' : 'No',
             ], array_keys($this->certificate->products), $this->certificate->products),
-            keepAfter: $this->signaturesHeight(count($this->signatories)),
         );
     }
 }
