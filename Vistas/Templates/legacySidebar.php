@@ -56,7 +56,7 @@ $badges = \App\Navigation\OptionBadges::forModule($arrModulo, (string) ($_SESSIO
                         </button>
                         <div class="dropdown-content-submenu d-none w-100">
                             <ul class="border-none p-0 ps-2 text-black-light no-column">
-                                <?php foreach ($seccion['opciones']['data'] ?? [] as $opcion) { if (!$opcion['r']) { continue; } ?>
+                                <?php foreach (\App\Navigation\SidebarLevel::sectionOptions($seccion) as $opcion) { ?>
                                 <?php $optionUrl = $url.'/'.($opcion['ruta'] != "" ? $opcion['ruta'] : "inicio"); ?>
                                 <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span><?= $badges->option($opcion) ?></li>
                                 <?php } ?>

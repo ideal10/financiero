@@ -35,9 +35,10 @@ final class SidebarLevel
     }
 
     /**
-     * What a menu lists when it is opened: its readable options and sections
-     * together, in alphabetical order, so a section is found by its name and
-     * not after every option.
+     * Lo que lista un menú al abrirse: sus opciones y secciones legibles,
+     * juntas y en el orden del proceso (`orden` en Variables.php): la
+     * liquidación, luego su recaudo, luego su reversión. Las hojas de estilo
+     * las numeran por su posición (.menu-sidebar en css/style.css).
      *
      * @param  array{opciones?: array{data?: list<array<string, mixed>>}, secciones?: array{data?: list<array<string, mixed>>}}  $level
      * @return list<array{isSection: bool, item: array<string, mixed>}>
@@ -52,12 +53,41 @@ final class SidebarLevel
                 }
             }
         }
-        usort($entries, static fn (array $a, array $b): int => strcmp(
-            self::normalized($a['item']['nombre'] ?? ''),
-            self::normalized($b['item']['nombre'] ?? ''),
-        ));
+        usort($entries, static fn (array $a, array $b): int => self::compare($a['item'], $b['item']));
 
         return $entries;
+    }
+
+    /**
+     * Las opciones legibles de una sección, en el mismo orden del proceso.
+     *
+     * @param  array{opciones?: array{data?: list<array<string, mixed>>}}  $section
+     * @return list<array<string, mixed>>
+     */
+    public static function sectionOptions(array $section): array
+    {
+        return array_column(self::entries(['opciones' => $section['opciones'] ?? []]), 'item');
+    }
+
+    /**
+     * Por `orden` y, si empatan, por nombre. Lo que no tiene orden (opciones
+     * sin llave de una entidad, o una sesión abierta antes de que las
+     * secciones lo trajeran) va al final.
+     *
+     * @param  array<string, mixed>  $a
+     * @param  array<string, mixed>  $b
+     */
+    private static function compare(array $a, array $b): int
+    {
+        return [self::position($a), self::normalized($a['nombre'] ?? '')] <=> [self::position($b), self::normalized($b['nombre'] ?? '')];
+    }
+
+    /** @param  array<string, mixed>  $item */
+    private static function position(array $item): int
+    {
+        $order = (int) ($item['orden'] ?? 0);
+
+        return $order > 0 ? $order : PHP_INT_MAX;
     }
 
     private static function sameName(mixed $option, mixed $level): bool

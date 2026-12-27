@@ -112,7 +112,9 @@ también registra la ruta en `routes/<modulo>.php`.
    `Librerias/services/Navegacion/Utiles/Variables.php` (y toda página legacy que
    enlace a la vieja, como el índice `teso-informes*.php`). Conserve la misma clave
    de permiso para que los roles sigan funcionando. Una entrada obsoleta se retira
-   con `estado => 0`; la sincronización nunca borra filas.
+   con `estado => 0`; la sincronización nunca borra filas. Su `orden` es el lugar
+   en el proceso (liquidación, recaudo, reversión; solicitud, certificado), sin
+   repetirse en la misma lista: con él se ordena y se numera el menú.
 2. Elimine cada página reemplazada y los backends, modelos y scripts que solo
    ella usaba (`git rm`), después de comprobar con `grep -rn` que nada más los
    incluye ni enlaza. Apunte a la URL nueva las páginas legacy que enlazaban a

@@ -110,7 +110,9 @@ also registers the route in `routes/<modulo>.php`.
    `Librerias/services/Navegacion/Utiles/Variables.php` (and any legacy page that
    links to the old one, e.g. the `teso-informes*.php` index). Keep the same
    permission key so roles keep working. Retire an obsolete entry with
-   `estado => 0`; the sync never deletes rows.
+   `estado => 0`; the sync never deletes rows. Its `orden` is its step in the
+   process (settlement, collection, reversal; request, certificate), unique
+   within its list: the menu is sorted and numbered by it.
 2. Delete every replaced page and the backends, models and scripts only it
    used (`git rm`), after `grep -rn` shows nothing else includes or links to
    them. Point the legacy pages that linked to it at the new URL. Git history

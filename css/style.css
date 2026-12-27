@@ -720,6 +720,36 @@ li.is-selected > .menu-search-star svg,
     transform: rotate(180deg);
     fill: var(--color-success);
 }
+/*
+ * Numeración del menú: cada opción o sección lleva su posición en el orden
+ * del proceso (1, 2, 3…) y las opciones de una sección, la suya detrás de la
+ * de la sección (2.1, 2.2…). Se cuenta lo que el usuario puede ver, así que no
+ * quedan saltos. Va en CSS para que el nombre que lee la barra superior
+ * (Components/sidebarState.php) siga sin el número.
+ */
+.menu-sidebar .dropdown-content-submenu > ul{
+    counter-reset: opcion-menu;
+}
+.menu-sidebar .dropdown-content-submenu > ul > *{
+    counter-increment: opcion-menu;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-item::before,
+.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown::before{
+    content: counters(opcion-menu, ".") ".";
+    flex: 0 0 auto;
+    min-width: 1.4rem;
+    color: var(--color-success);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-item > span:first-of-type,
+.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown > span:first-of-type{
+    flex: 1 1 auto;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown{
+    gap: calc(0.5 * var(--spacer));
+}
 
 .content-display{
     width: 100%;
