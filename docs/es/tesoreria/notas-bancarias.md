@@ -119,6 +119,8 @@ primera por `credito`, y anular no borra las líneas ni el presupuesto.
 
 Cambió a propósito al rediseñarla (diciembre de 2026):
 
+- Avisa si la cuenta no tiene [saldo contable](egresos.md#saldo-contable-de-la-cuenta-bancaria) para un cobro, sin impedir
+  guardar: el banco ya lo hizo.
 - El concepto contable y el rubro son los del año de la nota.
 - Ya no se escoge el tipo de movimiento: queda siempre 101 (el que salía
   marcado). Ningún informe lo usa, y la lista ofrecía "Reversar documento", que

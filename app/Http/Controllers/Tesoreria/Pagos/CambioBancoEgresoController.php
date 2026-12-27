@@ -17,6 +17,7 @@ use Modules\Tesoreria\CambioBanco\CambioBancoSearch;
 use Modules\Tesoreria\CambioBanco\CambioBancoSpreadsheet;
 use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso: moves a
@@ -175,7 +176,7 @@ class CambioBancoEgresoController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new CambioBancoRecorder(new CambioBancoRepository($connection, static::BOOK), new PeriodoCerrado($connection));
+        $recorder = new CambioBancoRecorder(new CambioBancoRepository($connection, static::BOOK), new PeriodoCerrado($connection), new SaldoContable(Database::connection()));
         $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
         $option = $_SESSION['opciones_permisos'][static::OPTION] ?? [];
         $audit = new AuditContext(

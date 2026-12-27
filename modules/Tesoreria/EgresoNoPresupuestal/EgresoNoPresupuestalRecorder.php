@@ -13,9 +13,11 @@ use App\Audit\AuditSnapshot;
 use App\Query;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\Egreso\FormaPago;
 use mysqli;
 use Throwable;
@@ -69,7 +71,7 @@ final class EgresoNoPresupuestalRecorder
 
     private readonly EgresoNoPresupuestalAfectacion $budget;
 
-    public function __construct(private readonly mysqli $connection, EgresoNoPresupuestalCatalog $catalog)
+    public function __construct(private readonly mysqli $connection, EgresoNoPresupuestalCatalog $catalog, private readonly SaldoContable $funds)
     {
         $this->entry = new EgresoNoPresupuestalAsiento($catalog);
         $this->budget = new EgresoNoPresupuestalAfectacion($catalog);
@@ -91,6 +93,7 @@ final class EgresoNoPresupuestalRecorder
         $budgetRows = $this->budget->rows($egreso);
 
         return $this->atomically(function () use ($egreso, $payment, $accounts, $voucherLines, $budgetRows, $guard, $audit, $file): int {
+            $this->assertFunds($voucherLines, $egreso->date);
             $header = [...self::header($egreso, $payment), 'mes' => '', 'estado' => 'S', 'archivo' => $file];
             Query::execute(
                 $this->connection,
@@ -126,6 +129,7 @@ final class EgresoNoPresupuestalRecorder
             $accounts = $this->entry->accounts($egreso);
             $voucherLines = $this->entry->lines($egreso, $payment, $accounts);
             $budgetRows = $this->budget->rows($egreso);
+            $this->assertFunds($voucherLines, $egreso->date, new ComprobanteKey(self::VOUCHER_TYPE, $number));
 
             $before = $this->snapshot($number);
             $header = self::header($egreso, $payment) + ($file === null ? [] : ['archivo' => $file]);
@@ -175,6 +179,19 @@ final class EgresoNoPresupuestalRecorder
                 'Comprobante contable' => $hasVoucher ? 'Activo → Anulado' : 'No tenía uno activo',
             ]));
         });
+    }
+
+    /**
+     * @param  list<ComprobanteLine>  $voucherLines
+     *
+     * @throws InvalidEgresoNoPresupuestal si la cuenta bancaria no tiene saldo contable
+     */
+    private function assertFunds(array $voucherLines, string $date, ?ComprobanteKey $own = null): void
+    {
+        $refusal = $this->funds->refusalToSave($this->connection, SaldoContable::outgoing($voucherLines), $date, $own);
+        if ($refusal !== '') {
+            throw new InvalidEgresoNoPresupuestal($refusal);
+        }
     }
 
     /**

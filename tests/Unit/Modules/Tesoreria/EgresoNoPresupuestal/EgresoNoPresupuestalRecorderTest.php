@@ -29,13 +29,13 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
         // El valor es lo que se paga, y cc el centro de costo de la primera línea.
         $this->assertSame([['1', '900', '111006', '', 'TR-9', '1500.5', '', 'Pago de retenciones', '01', 'S', '2026-03-10', 'CSF', '', '045', '2026-03-01', 'abc.pdf']], $this->rows($con, 'SELECT * FROM tesopagotercerosvigant'));
         $this->assertSame([['1', '01', 'R', '1000', '243601', 'S', '01'], ['1', '80', 'I', '500.5', '290580', 'S', '02']], $this->rows($con, 'SELECT id_pago, movimiento, tipo, valor, cuenta, estado, cc FROM tesopagotercerosvigant_det'));
-        $this->assertSame([['15', '1', '2026-03-10', 'Pago de retenciones', '1500.5', '1500.5', '1']], $this->rows($con, 'SELECT tipo_comp, numerotipo, fecha, concepto, total_debito, total_credito, estado FROM comprobante_cab'));
+        $this->assertSame([['15', '1', '2026-03-10', 'Pago de retenciones', '1500.5', '1500.5', '1']], $this->rows($con, 'SELECT tipo_comp, numerotipo, fecha, concepto, total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp <> 102'));
         $this->assertSame([
             ['243601', '900', '01', 'Pago de retenciones - R - 01 - RETEFUENTE', 'TR-9', '1000', '0'],
             ['111006', '900', '01', 'Pago de retenciones - R - 01 - RETEFUENTE', 'TR-9', '0', '1000'],
             ['290580', '900', '02', 'Pago de retenciones - I - 80 - SOBRETASA AMBIENTAL', 'TR-9', '500.5', '0'],
             ['111006', '900', '02', 'Pago de retenciones - I - 80 - SOBRETASA AMBIENTAL', 'TR-9', '0', '500.5'],
-        ], $this->rows($con, 'SELECT cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
+        ], $this->rows($con, 'SELECT cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito FROM comprobante_det WHERE tipo_comp <> 102 ORDER BY id_det'));
     }
 
     public function test_the_same_concept_twice_keeps_both_lines(): void
@@ -67,7 +67,7 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
             ['243601', '01', '9.5', '0'],
             ['290580', '01', '1.05', '0'],
         ], $this->voucher($con));
-        $this->assertSame([['1000', '1000']], $this->rows($con, 'SELECT total_debito, total_credito FROM comprobante_cab'));
+        $this->assertSame([['1000', '1000']], $this->rows($con, 'SELECT total_debito, total_credito FROM comprobante_cab WHERE tipo_comp <> 102'));
     }
 
     public function test_a_withholding_goes_to_the_cost_center_of_each_concept(): void
@@ -76,8 +76,8 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
 
         $this->create($con, ['lineas' => self::TWO_LINES, 'retenciones' => [['id' => '20', 'valor' => 150.05]]]);
 
-        $this->assertSame([['01', '1000', '1000'], ['02', '500.5', '500.5']], $this->rows($con, 'SELECT centrocosto, ROUND(SUM(valdebito), 2), ROUND(SUM(valcredito), 2) FROM comprobante_det GROUP BY centrocosto ORDER BY centrocosto'));
-        $this->assertSame([['01', '100'], ['02', '50.05']], $this->rows($con, "SELECT centrocosto, valcredito FROM comprobante_det WHERE cuenta = '243613' ORDER BY id_det"));
+        $this->assertSame([['01', '1000', '1000'], ['02', '500.5', '500.5']], $this->rows($con, 'SELECT centrocosto, ROUND(SUM(valdebito), 2), ROUND(SUM(valcredito), 2) FROM comprobante_det WHERE tipo_comp <> 102 GROUP BY centrocosto ORDER BY centrocosto'));
+        $this->assertSame([['01', '100'], ['02', '50.05']], $this->rows($con, "SELECT centrocosto, valcredito FROM comprobante_det WHERE tipo_comp <> 102 AND cuenta = '243613' ORDER BY id_det"));
     }
 
     public function test_everything_withheld_leaves_nothing_for_the_bank(): void
@@ -102,7 +102,7 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
             ['110505', '', '', 'CSF', ''],
             ['480101', '', '', 'SSF', '1'],
         ], $this->rows($con, 'SELECT banco, cheque, transferencia, modopago, mediopago FROM tesopagotercerosvigant'));
-        $this->assertSame([['111005014'], ['110505'], ['480101']], $this->rows($con, 'SELECT cuenta FROM comprobante_det WHERE valcredito > 0 ORDER BY id_det'));
+        $this->assertSame([['111005014'], ['110505'], ['480101']], $this->rows($con, 'SELECT cuenta FROM comprobante_det WHERE tipo_comp <> 102 AND valcredito > 0 ORDER BY id_det'));
         $this->assertSame(['cheque', 'caja', 'medio'], array_map(fn (int $number): string => $this->repository($con)->find($number)->paymentType ?? '', [1, 2, 3]));
     }
 
@@ -114,7 +114,7 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
         $con->query("DELETE FROM conceptoscontables_det WHERE codigo = 'E2'");
         $this->assertRefused('ESTAMPILLA no se puede contabilizar', fn () => $this->create($con, ['retenciones' => [['id' => '7', 'valor' => 5]]]));
 
-        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagotercerosvigant), (SELECT COUNT(*) FROM comprobante_cab)'));
+        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagotercerosvigant), (SELECT COUNT(*) FROM comprobante_cab WHERE tipo_comp <> 102)'));
     }
 
     public function test_a_closed_date_is_refused(): void
@@ -137,7 +137,7 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
         $this->assertSame([['13', 'R', '70']], $this->rows($con, 'SELECT movimiento, tipo, valor FROM tesopagotercerosvigant_det'));
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM tesopagotercerosvigant_retenciones'));
         $this->assertSame([['243613', '02', '70', '0'], ['480101', '02', '0', '70']], $this->voucher($con));
-        $this->assertSame([['1', '2026-04-01', '1']], $this->rows($con, 'SELECT numerotipo, fecha, estado FROM comprobante_cab'));
+        $this->assertSame([['1', '2026-04-01', '1']], $this->rows($con, 'SELECT numerotipo, fecha, estado FROM comprobante_cab WHERE tipo_comp <> 102'));
         $audit = $this->lastAudit($con);
         $this->assertStringContainsString('045 → 046', $audit);
         $this->assertStringContainsString('1,500.50 → 70.00', $audit);
@@ -171,7 +171,7 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
 
         $this->recorder($con)->annul(1, $this->guard($con), $this->context());
 
-        $this->assertSame([['N', 'N', 'N', '0']], $this->rows($con, 'SELECT (SELECT estado FROM tesopagotercerosvigant), (SELECT estado FROM tesopagotercerosvigant_det), (SELECT estado FROM tesopagotercerosvigant_retenciones), (SELECT estado FROM comprobante_cab)'));
+        $this->assertSame([['N', 'N', 'N', '0']], $this->rows($con, 'SELECT (SELECT estado FROM tesopagotercerosvigant), (SELECT estado FROM tesopagotercerosvigant_det), (SELECT estado FROM tesopagotercerosvigant_retenciones), (SELECT estado FROM comprobante_cab WHERE tipo_comp <> 102)'));
         $this->assertStringContainsString('Activo → Anulado', $this->lastAudit($con));
     }
 
@@ -268,7 +268,7 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
         $con->query("UPDATE tesoretenciones_det_presu SET fuente = '' WHERE cuentapres = '1.1.02'");
         $this->assertRefused('Falta la fuente', fn () => $this->create($con, ['retenciones' => [['id' => '5', 'valor' => 5]]]));
 
-        $this->assertSame([['0', '0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagotercerosvigant), (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM pptoretencionotrosegresos)'));
+        $this->assertSame([['0', '0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagotercerosvigant), (SELECT COUNT(*) FROM comprobante_cab WHERE tipo_comp <> 102), (SELECT COUNT(*) FROM pptoretencionotrosegresos)'));
     }
 
     /**
@@ -302,5 +302,27 @@ final class EgresoNoPresupuestalRecorderTest extends TestCase
             return;
         }
         $this->fail('Se esperaba un rechazo: '.$message);
+    }
+
+    public function test_an_account_without_book_balance_does_not_pay(): void
+    {
+        $con = $this->disbursementDatabase();
+        $con->query('UPDATE comprobante_det SET valdebito = 1000 WHERE tipo_comp = 102');
+        $this->create($con);
+
+        // El mismo egreso se puede volver a guardar, pero no por más ni desde una cuenta vacía.
+        $this->recorder($con)->update(1, $this->disbursement($con, ['concepto' => 'Corregido']), $this->guard($con), $this->context());
+        foreach ([
+            fn () => $this->create($con),
+            fn () => $this->recorder($con)->update(1, $this->disbursement($con, ['lineas' => self::TWO_LINES]), $this->guard($con), $this->context()),
+        ] as $unfunded) {
+            try {
+                $unfunded();
+                $this->fail('Se pagó sin saldo.');
+            } catch (InvalidEgresoNoPresupuestal $e) {
+                $this->assertStringContainsString('La cuenta bancaria 678-90 (111006) no tiene saldo contable', $e->getMessage());
+            }
+        }
+        $this->assertSame([['1', '1000', 'Corregido']], $this->rows($con, 'SELECT id_pago, valor, concepto FROM tesopagotercerosvigant'));
     }
 }

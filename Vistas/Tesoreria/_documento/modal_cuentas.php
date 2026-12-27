@@ -6,7 +6,8 @@
  * objCuenta y elegirCuenta().
  *
  * Opcionales: $cuentaElegida, si la elegida no está en objCuenta, y $saldoMinimo,
- * que agrega la columna Saldo (cuenta.balance) y pone en rojo los menores que él.
+ * que agrega la columna Saldo (cuenta.balance, si la trae) y pone en rojo los
+ * menores que él.
  * Las dos son expresiones de Vue.
  */
 $cuentaElegida ??= 'objCuenta';
@@ -47,7 +48,7 @@ $saldoMinimo ??= '';
                                     <td>{{ cuenta.account }}<div class="celda-secundaria">{{ cuenta.account_name }}</div></td>
                                     <td class="text-center">{{ cuenta.type }}</td>
 <?php if ($saldoMinimo !== '') { ?>
-                                    <td class="text-right text-nowrap" :class="{ 'text-danger': cuenta.balance < <?= $saldoMinimo ?> }">${{ $formatNumber(cuenta.balance) }}</td>
+                                    <td class="text-right text-nowrap" :class="{ 'text-danger': cuenta.balance < <?= $saldoMinimo ?> }">{{ cuenta.balance === undefined ? '—' : '$' + $formatNumber(cuenta.balance) }}</td>
 <?php } ?>
                                 </tr>
                                 <tr v-if="!cuentasFiltradas.length">

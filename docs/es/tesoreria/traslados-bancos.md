@@ -32,6 +32,8 @@ quien puede consultar pero no crear pasa a Buscar.
 
 ## Reglas
 
+- **Saldo de la cuenta de origen**: si no tiene
+  [saldo contable](egresos.md#saldo-contable-de-la-cuenta-bancaria) no se guarda, tampoco hacia otra entidad.
 - **Número**: el mayor más uno. **Vigencia**: el año de la fecha.
 - **Comprobante interno**: crédito al banco de origen y débito al de destino. Si los
   centros de costo son distintos, también sus cuentas de patrimonio
@@ -87,6 +89,8 @@ prueba compara los dos resultados.
 
 ## Qué cambió frente a la pantalla anterior
 
+- No se puede trasladar de una cuenta bancaria sin saldo contable; antes no se
+  revisaba.
 - Se puede editar un traslado entre cuentas propias; antes, el guardado de Ver fallaba.
 - Anular y Reversar están en Ver; anular pide permiso, que antes no se revisaba, y
   deja anuladas también las líneas.

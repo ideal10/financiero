@@ -25,9 +25,9 @@ final class PagoTercerosRecorderTest extends TestCase
 
         $this->assertSame([['900', '111006', '', 'TR-9', '300', '03', 'Pago de marzo', '01', 'S', '2026-04-10', '', '2026', '2026-03-01', '2026-03-31', '0']], $this->rows($con, self::HEADERS));
         $this->assertSame([['1', '90', 'I', '300', '290579', 'S', '03', '2026', '01', '', '70', 'ingreso-interno']], $this->rows($con, 'SELECT id_pago, movimiento, tipo, valor, cuenta, estado, mes, anio, cc, destino, consecutivo, origen FROM tesopagoterceros_det'));
-        $this->assertSame([['12', '1', '2026-04-10', '300', '300', '1']], $this->rows($con, 'SELECT tipo_comp, numerotipo, fecha, total_debito, total_credito, estado FROM comprobante_cab'));
+        $this->assertSame([['12', '1', '2026-04-10', '300', '300', '1']], $this->rows($con, 'SELECT tipo_comp, numerotipo, fecha, total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp <> 102'));
         $detail = 'PAGO RECAUDO A TERCERO DESDE 2026-03-01 HASTA 2026-03-31 - I - 90 - TURISMO - Liquidación de ingresos internos 70';
-        $this->assertSame([['290579', '900', $detail, 'TR-9', '300', '0'], ['111006', '900', $detail, 'TR-9', '0', '300']], $this->rows($con, 'SELECT cuenta, tercero, detalle, cheque, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
+        $this->assertSame([['290579', '900', $detail, 'TR-9', '300', '0'], ['111006', '900', $detail, 'TR-9', '0', '300']], $this->rows($con, 'SELECT cuenta, tercero, detalle, cheque, valdebito, valcredito FROM comprobante_det WHERE tipo_comp <> 102 ORDER BY id_det'));
     }
 
     public function test_the_difference_of_rounding_goes_to_its_account_both_ways(): void
@@ -42,7 +42,7 @@ final class PagoTercerosRecorderTest extends TestCase
         $con->query('UPDATE tesosinrecaudos_det SET valor = 1700.25');
         $this->pay($con, ['ajuste' => '1', 'conceptos' => [['I', '90']]]);
         $this->assertSame([['580490', '01', '299.75', '0'], ['111006', '01', '0', '299.75']], array_slice($this->voucher($con), -2));
-        $this->assertSame([['2000', '2000']], $this->rows($con, "SELECT ROUND(SUM(valdebito), 2), ROUND(SUM(valcredito), 2) FROM comprobante_det"));
+        $this->assertSame([['2000', '2000']], $this->rows($con, "SELECT ROUND(SUM(valdebito), 2), ROUND(SUM(valcredito), 2) FROM comprobante_det WHERE tipo_comp <> 102"));
     }
 
     public function test_it_pays_by_cheque_or_in_cash(): void
@@ -68,7 +68,7 @@ final class PagoTercerosRecorderTest extends TestCase
         $con->query("DELETE FROM dominios WHERE nombre_dominio = 'CUENTA_MILES'");
         $this->assertRefused(PagoTercerosAsiento::NO_THOUSANDS_ACCOUNT, fn () => $this->pay($con, ['conceptos' => [['I', '90']], 'ajuste' => '1']));
 
-        $this->assertSame([['1', '1']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagoterceros), (SELECT COUNT(*) FROM comprobante_cab)'));
+        $this->assertSame([['1', '1']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesopagoterceros), (SELECT COUNT(*) FROM comprobante_cab WHERE tipo_comp <> 102)'));
     }
 
     public function test_editing_rewrites_everything_and_keeps_the_number(): void
@@ -82,7 +82,7 @@ final class PagoTercerosRecorderTest extends TestCase
 
         $this->assertSame([['3000', '-300.5', 'Otro', '2026-04-11']], $this->rows($con, 'SELECT valor, diferencia, concepto, fecha FROM tesopagoterceros'));
         $this->assertSame([['4', '3300.5']], $this->rows($con, 'SELECT COUNT(*), ROUND(SUM(valor), 2) FROM tesopagoterceros_det'));
-        $this->assertSame([['1', '2026-04-11']], $this->rows($con, 'SELECT COUNT(*), MAX(fecha) FROM comprobante_cab'));
+        $this->assertSame([['1', '2026-04-11']], $this->rows($con, 'SELECT COUNT(*), MAX(fecha) FROM comprobante_cab WHERE tipo_comp <> 102'));
         $audit = $this->rows($con, "SELECT nombre_funcion, detalle FROM auditoria WHERE accion = 'editar' ORDER BY id LIMIT 1")[0];
         $this->assertSame(PagoTercerosRecorder::AUDIT_FUNCTION, $audit[0]);
         $this->assertStringContainsString('Otro', $audit[1]);
@@ -95,7 +95,7 @@ final class PagoTercerosRecorderTest extends TestCase
         $number = $this->pay($con);
         $this->payments($con)->annul($number, $this->guard($con), $this->context());
 
-        $this->assertSame([['N', 'N', '0']], $this->rows($con, 'SELECT p.estado, MAX(d.estado), (SELECT estado FROM comprobante_cab) FROM tesopagoterceros p JOIN tesopagoterceros_det d ON d.id_pago = p.id_pago GROUP BY p.estado'));
+        $this->assertSame([['N', 'N', '0']], $this->rows($con, 'SELECT p.estado, MAX(d.estado), (SELECT estado FROM comprobante_cab WHERE tipo_comp <> 102) FROM tesopagoterceros p JOIN tesopagoterceros_det d ON d.id_pago = p.id_pago GROUP BY p.estado'));
         $this->assertStringContainsString('Activo → Anulado', $this->rows($con, "SELECT detalle FROM auditoria WHERE accion = 'anular'")[0][0]);
 
         $this->assertRefused(PagoTercerosRecorder::NOT_ACTIVE, fn () => $this->payments($con)->annul($number, $this->guard($con), $this->context()));
@@ -163,5 +163,30 @@ final class PagoTercerosRecorderTest extends TestCase
         } catch (InvalidPagoTerceros $e) {
             $this->assertStringContainsString($message, $e->getMessage());
         }
+    }
+
+    public function test_an_account_without_book_balance_does_not_pay(): void
+    {
+        $con = $this->paymentDatabase();
+        $con->query('UPDATE comprobante_det SET valdebito = 10 WHERE tipo_comp = 102');
+
+        try {
+            $this->pay($con);
+            $this->fail('Se pagó sin saldo.');
+        } catch (InvalidPagoTerceros $e) {
+            $this->assertStringContainsString('La cuenta bancaria 678-90 (111006) no tiene saldo contable', $e->getMessage());
+        }
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM tesopagoterceros'));
+    }
+
+    public function test_one_saved_without_balance_can_be_corrected(): void
+    {
+        $con = $this->paymentDatabase();
+        $number = $this->pay($con);
+        $con->query('UPDATE comprobante_det SET valdebito = 0 WHERE tipo_comp = 102');
+
+        $this->payments($con)->update($number, $this->payment($con, ['concepto' => 'Corregido']), $this->guard($con), $this->context());
+
+        $this->assertSame([['Corregido']], $this->rows($con, 'SELECT concepto FROM tesopagoterceros'));
     }
 }

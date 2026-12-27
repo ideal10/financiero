@@ -11,12 +11,14 @@ use App\Storage;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\TerceroSearch;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\EgresoNoPresupuestal\ArchivoResolucion;
 use Modules\Tesoreria\EgresoNoPresupuestal\EgresoNoPresupuestal;
@@ -127,7 +129,7 @@ class EgresoNoPresupuestalController extends Controller
             'conceptos' => $catalog->concepts(),
             'retenciones' => $catalog->withholdings(),
             'centros' => $catalog->costCenters(),
-            'cuentas' => $catalog->bankAccounts(),
+            'cuentas' => (new SaldoContable(Database::connection()))->withBalances($catalog->bankAccounts()),
             'medios' => $catalog->paymentMediums(),
             'hay_caja' => $catalog->cashAccount() !== '',
         ]);
@@ -171,6 +173,10 @@ class EgresoNoPresupuestalController extends Controller
                 $voucherLines = $entry->lines($draft, $draft->payment, $accounts);
             }
             $budgetRows = (new EgresoNoPresupuestalAfectacion($catalog))->rows($draft);
+            if ($error === '') {
+                $number = (int) $this->input('egreso');
+                $error = (new SaldoContable(Database::connection()))->refusal(SaldoContable::outgoing($voucherLines), $draft->date, $number > 0 ? new ComprobanteKey(EgresoNoPresupuestalRecorder::VOUCHER_TYPE, $number) : null);
+            }
         } catch (InvalidEgresoNoPresupuestal $e) {
             $error = $e->getMessage();
         }
@@ -435,7 +441,7 @@ class EgresoNoPresupuestalController extends Controller
 
     private function recorder(): EgresoNoPresupuestalRecorder
     {
-        return new EgresoNoPresupuestalRecorder(Database::mysqli(), $this->catalog());
+        return new EgresoNoPresupuestalRecorder(Database::mysqli(), $this->catalog(), new SaldoContable(Database::connection()));
     }
 
     private function repository(): EgresoNoPresupuestalRepository

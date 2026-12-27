@@ -63,6 +63,8 @@ pagar un valor escrito a mano está [Egreso no presupuestal](egreso-no-presupues
 
 ## Reglas
 
+- **Saldo de la cuenta**: si la cuenta bancaria no tiene
+  [saldo contable](egresos.md#saldo-contable-de-la-cuenta-bancaria) no se guarda. Reflejar no lo revisa.
 - **Ajuste a miles**, opcional: redondea al mil más cercano. La diferencia va contra la
   cuenta `CUENTA_MILES` (`dominios`), en el centro de costo de la primera línea.
 - **Comprobante** (12, con el número del pago): por cada línea, un débito a la cuenta por
@@ -121,6 +123,8 @@ mientras una base no haya sincronizado el menú) y, en Reflejar, los del menú d
 reflejar documentos.
 
 ## Qué cambió frente a la pantalla anterior
+
+- No se puede pagar de una cuenta bancaria sin saldo contable; antes no se revisaba.
 
 **Seguridad**
 

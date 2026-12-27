@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Tesoreria\EgresoNoPresupuestal;
 
 use App\Audit\AuditContext;
 use App\Query;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
@@ -69,6 +70,7 @@ trait DisbursementTables
         ] as $sql) {
             $con->query($sql);
         }
+        $this->seedBankFunds($con, ['111005014', '111006']);
         $this->defineWithholding($con, 13, '01', 'RETEFUENTE', [['income' => 'R1']]);
         $this->defineWithholding($con, 20, '13', 'HONORARIOS', [['income' => 'R13']]);
         $this->defineWithholding($con, 7, '07', 'ESTAMPILLA', [['income' => 'E1', 'percentage' => 60], ['income' => 'E2', 'percentage' => 40]]);
@@ -130,7 +132,7 @@ trait DisbursementTables
 
     private function recorder(mysqli $con): EgresoNoPresupuestalRecorder
     {
-        return new EgresoNoPresupuestalRecorder($con, new EgresoNoPresupuestalCatalog($con));
+        return new EgresoNoPresupuestalRecorder($con, new EgresoNoPresupuestalCatalog($con), new SaldoContable($this->throwawayConnection()));
     }
 
     private function repository(mysqli $con): EgresoNoPresupuestalRepository
@@ -155,7 +157,7 @@ trait DisbursementTables
      */
     private function voucher(mysqli $con): array
     {
-        return $this->rows($con, 'SELECT cuenta, centrocosto, valdebito, valcredito FROM comprobante_det ORDER BY id_det');
+        return $this->rows($con, 'SELECT cuenta, centrocosto, valdebito, valcredito FROM comprobante_det WHERE tipo_comp <> 102 ORDER BY id_det');
     }
 
     /**

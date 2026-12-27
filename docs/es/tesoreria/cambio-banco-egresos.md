@@ -11,6 +11,10 @@ y con la lógica en `app/`.
 Las dos pantallas son la misma con distintas tablas. Lo que sigue describe la
 de egresos; las diferencias de nómina están en [Egresos de nómina](#egresos-de-nómina).
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 Un egreso (`tesoegresos`, movimiento `201`) se paga desde una cuenta bancaria de
@@ -54,6 +58,7 @@ Son las de la página legacy, ahora en `Modules\Tesoreria\CambioBanco`:
 
 | Regla | Dónde |
 |---|---|
+| La cuenta nueva debe tener [saldo contable](egresos.md#saldo-contable-de-la-cuenta-bancaria) para el pago. No estaba en la página legacy. | `SaldoContable`, dentro de la transacción en `CambioBancoRepository::record()` |
 | Un egreso se cambia **una sola vez**. Si ya tiene un registro en `tesoegresos_banco`, la pantalla lo muestra en solo lectura. | `BancoEgresoDetails::changeBlocker()`, y otra vez dentro de la transacción en `CambioBancoRepository::record()` |
 | Solo se cambia un egreso **activo** (`estado = 'S'`). | `BancoEgresoDetails::changeBlocker()` |
 | La **causa** del cambio es obligatoria. | `CambioBancoRequest::fromInput()` |

@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Tesoreria\TrasladoBancario;
 
 use App\Audit\AuditContext;
 use App\Query;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
@@ -92,6 +93,7 @@ trait TransferTables
         ] as $sql) {
             $con->query($sql);
         }
+        $this->seedBankFunds($con, ['111005', '111006']);
     }
 
     private function network(): TrasladoNetwork
@@ -124,7 +126,7 @@ trait TransferTables
 
     private function recorder(mysqli $con): TrasladoRecorder
     {
-        return new TrasladoRecorder($con, new TrasladoCatalog($con), $this->network());
+        return new TrasladoRecorder($con, new TrasladoCatalog($con), $this->network(), new SaldoContable($this->throwawayConnection()));
     }
 
     private function create(mysqli $con, ?Traslado $transfer = null): int

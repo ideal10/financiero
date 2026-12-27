@@ -1,7 +1,10 @@
+import { formatNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { EstadoFormulario, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 import { cuentasPaginadas, ventanaCuentas } from "../cuentas_bancarias.js";
 // This screen runs on Vue 2: the badge is registered globally before the instance is created.
 Vue.component("estado-formulario", EstadoFormulario);
+// La ventana de cuentas (modal_cuentas.php) muestra el saldo con él, como en Vue 3.
+Vue.prototype.$formatNumber = formatNumber;
 var app = new Vue({
     el:"#myapp",
     mixins:[ventanaCuentas],

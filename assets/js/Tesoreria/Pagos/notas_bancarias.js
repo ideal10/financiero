@@ -55,6 +55,7 @@ montar({
             arrPresupuesto: [],
             arrSinRubro: [],
             arrRepetidas: [],
+            strSinSaldo: "",
             strErrorRevision: "",
             isPeriodoAbierto: true,
             /** La fecha a la que corresponde isPeriodoAbierto. */
@@ -123,6 +124,9 @@ montar({
         /** Lo que hay que revisar, pero no impide guardar. */
         avisos() {
             const avisos = [];
+            if (this.strSinSaldo !== "") {
+                avisos.push(this.strSinSaldo);
+            }
             if (this.arrRepetidas.length) {
                 avisos.push(`Ya hay un movimiento igual (cuenta, documento, gasto o ingreso, y valor) con esta fecha en la nota ${this.arrRepetidas.join(", ")}. Revise que no la esté digitando dos veces.`);
             }
@@ -333,6 +337,7 @@ montar({
             this.arrPresupuesto = objData.status ? objData.presupuesto : [];
             this.arrSinRubro = objData.status ? objData.sin_rubro : [];
             this.arrRepetidas = objData.status ? objData.repetidas : [];
+            this.strSinSaldo = objData.status ? objData.sin_saldo : "";
             this.strErrorRevision = objData.status ? objData.error : objData.msg;
             if (objData.status) {
                 this.strLetras = objData.letras;

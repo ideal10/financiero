@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\CambioBanco;
 
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use Modules\Tesoreria\CambioBanco\CambioBancoRecorder;
@@ -13,11 +14,13 @@ use Modules\Tesoreria\CambioBanco\TipoEgreso;
 use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Modules\Tesoreria\Egreso\PagoTables;
 use Tests\Unit\ThrowawayDatabase;
 
 final class CambioBancoRepositoryTest extends TestCase
 {
     use ThrowawayDatabase;
+    use PagoTables;
 
     public function test_it_lists_the_active_disbursements_newest_first_with_the_third_party_name(): void
     {
@@ -320,7 +323,7 @@ final class CambioBancoRepositoryTest extends TestCase
 
     private function recorder(mysqli $con): CambioBancoRecorder
     {
-        return new CambioBancoRecorder(new CambioBancoRepository($con), new PeriodoCerrado($con));
+        return new CambioBancoRecorder(new CambioBancoRepository($con), new PeriodoCerrado($con), new SaldoContable($this->throwawayConnection()));
     }
 
     private function audit(): AuditContext
@@ -335,7 +338,7 @@ final class CambioBancoRepositoryTest extends TestCase
 
     private function payrollRecorder(mysqli $con): CambioBancoRecorder
     {
-        return new CambioBancoRecorder($this->payroll($con), new PeriodoCerrado($con));
+        return new CambioBancoRecorder($this->payroll($con), new PeriodoCerrado($con), new SaldoContable($this->throwawayConnection()));
     }
 
     /**
@@ -344,6 +347,7 @@ final class CambioBancoRepositoryTest extends TestCase
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();
+        $this->createPagoTables($con);
 
         $con->query('CREATE TABLE tesoegresos (
             id_egreso DOUBLE NOT NULL, id_comp DOUBLE NOT NULL DEFAULT 0, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL,
@@ -401,7 +405,7 @@ final class CambioBancoRepositoryTest extends TestCase
             ('111005', '800200', '7788-99', 'Ahorros', 'S'),
             ('111009', '800200', '0000-00', 'Corriente', 'N')");
 
-        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), cheque VARCHAR(40), tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL) ENGINE=InnoDB');
+        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), cheque VARCHAR(40), valdebito DOUBLE NOT NULL DEFAULT 0, valcredito DOUBLE NOT NULL DEFAULT 0, tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL) ENGINE=InnoDB');
         $con->query("INSERT INTO comprobante_det (cuenta, detalle, cheque, tipo_comp, numerotipo) VALUES
             ('111001', 'Pago Banco egreso 1520', '554', 6, 1520),
             ('240101', 'Cuenta por pagar', '', 6, 1520),
@@ -412,6 +416,9 @@ final class CambioBancoRepositoryTest extends TestCase
         // The active header of every voucher, which VoucherStore checks before moving its lines.
         $con->query('CREATE TABLE comprobante_cab (id_comp INT AUTO_INCREMENT PRIMARY KEY, numerotipo DOUBLE, tipo_comp INT, fecha DATE, concepto VARCHAR(300), estado VARCHAR(1)) ENGINE=InnoDB');
         $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) SELECT DISTINCT numerotipo, tipo_comp, '2026-12-01', '', '1' FROM comprobante_det");
+        $con->query("UPDATE comprobante_det SET valcredito = 850 WHERE detalle = 'Pago Banco egreso 1520'");
+        $con->query("UPDATE comprobante_det SET valcredito = 1450 WHERE tipo_comp = 17 AND cuenta = '111005'");
+        $this->seedBankFunds($con, ['111001', '111005'], 5000);
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1098', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '5555', '2026-06-30', '2026')");
@@ -422,5 +429,25 @@ final class CambioBancoRepositoryTest extends TestCase
             fecha DATETIME NOT NULL, consecutivo TEXT NOT NULL, detalle TEXT NOT NULL) ENGINE=InnoDB");
 
         return $con;
+    }
+
+    public function test_the_new_account_needs_book_balance_for_the_payment(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE comprobante_det SET valdebito = 3749.99 WHERE tipo_comp = 102 AND cuenta = '111005'");
+
+        // De la 111005 ya salieron 2.900 de la nómina: quedan 849,99 y el egreso es de 850.
+        try {
+            $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
+            $this->fail('Se cambió a una cuenta sin saldo.');
+        } catch (InvalidCambioBanco $e) {
+            $this->assertStringContainsString('La cuenta bancaria 7788-99 (111005) no tiene saldo contable', $e->getMessage());
+        }
+        $this->assertSame('111001', $con->query("SELECT banco FROM tesoegresos WHERE id_egreso = 1520 AND tipo_mov = '201'")->fetch_row()[0]);
+
+        // Cambiar solo la referencia no mueve dinero.
+        $con->query('UPDATE comprobante_det SET valdebito = 0 WHERE tipo_comp = 102');
+        $this->recorder($con)->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '700']), '1098', 'tesorero', '2026-12-10', $this->audit());
+        $this->assertSame('700', $con->query("SELECT cheque FROM tesoegresos WHERE id_egreso = 1520 AND tipo_mov = '201'")->fetch_row()[0]);
     }
 }

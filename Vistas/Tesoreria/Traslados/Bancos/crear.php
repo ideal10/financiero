@@ -8,6 +8,7 @@
  */
 headerAdmin(['seccion' => 'Tesorería › Traslados'] + $data);
 $textoGuardar = 'Guardar traslado';
+$saldoMinimo = 'saldoMinimo';
 require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
 require __DIR__.'/_modal_pendientes.php';
 ?>

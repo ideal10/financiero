@@ -21,7 +21,7 @@ final class TrasladoRecorderTest extends TestCase
 {
     use TransferTables;
 
-    private const string VOUCHER_LINES = 'SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito FROM comprobante_det ORDER BY id_det';
+    private const string VOUCHER_LINES = 'SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito FROM comprobante_det WHERE tipo_comp <> 102 ORDER BY id_det';
 
     public function test_an_internal_one_moves_the_money_between_the_two_banks(): void
     {
@@ -36,7 +36,7 @@ final class TrasladoRecorderTest extends TestCase
             ['8', '2026-03-10', 'T-1', '01', '123-45', '800', '01', '678-90', '801', '1000.5', 'S', 'INT', '', '201', 'CSF', 'N', '0'],
             ['8', '2026-03-10', 'T-2', '01', '678-90', '801', '01', '123-45', '800', '500', 'S', 'INT', '', '201', 'CSF', 'N', '0'],
         ], $this->rows($con, 'SELECT id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF FROM tesotraslados'));
-        $this->assertSame([['10', '8', '2026-03-10', 'Para la nomina', '1500.5', '1500.5', '1']], $this->rows($con, 'SELECT tipo_comp, numerotipo, fecha, concepto, total_debito, total_credito, estado FROM comprobante_cab'));
+        $this->assertSame([['10', '8', '2026-03-10', 'Para la nomina', '1500.5', '1500.5', '1']], $this->rows($con, 'SELECT tipo_comp, numerotipo, fecha, concepto, total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp <> 102'));
         $this->assertSame([
             ['111005', '800', '01', 'Traslado T-1 BANCO AGRARIO', '0', '1000.5'],
             ['111006', '801', '01', 'Traslado T-1 BANCOLOMBIA', '1000.5', '0'],
@@ -127,7 +127,7 @@ final class TrasladoRecorderTest extends TestCase
         foreach ([$con, $other] as $connection) {
             $this->assertSame([['0', '0']], $this->rows($connection, 'SELECT (SELECT COUNT(*) FROM tesotraslados_cab), (SELECT COUNT(*) FROM tesotraslados)'));
         }
-        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab WHERE tipo_comp <> 102'));
     }
 
     public function test_both_entities_need_their_transfer_account(): void
@@ -205,8 +205,8 @@ final class TrasladoRecorderTest extends TestCase
 
         $this->assertSame([['1', '2025-12-30', '2025', 'S', 'Corregido', 'JDOE']], $this->rows($con, 'SELECT id_consignacion, fecha, vigencia, estado, concepto, user FROM tesotraslados_cab'));
         $this->assertSame([['T-9', '678-90', '70', '2025-12-30']], $this->rows($con, 'SELECT ntransaccion, ncuentaban1, valor, fecha FROM tesotraslados'));
-        $this->assertSame([['1', '2025-12-30', 'Corregido', '70', '1']], $this->rows($con, 'SELECT numerotipo, fecha, concepto, total_debito, estado FROM comprobante_cab'));
-        $this->assertSame([['111006', '0', '70'], ['111005', '70', '0']], $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
+        $this->assertSame([['1', '2025-12-30', 'Corregido', '70', '1']], $this->rows($con, 'SELECT numerotipo, fecha, concepto, total_debito, estado FROM comprobante_cab WHERE tipo_comp <> 102'));
+        $this->assertSame([['111006', '0', '70'], ['111005', '70', '0']], $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det WHERE tipo_comp <> 102 ORDER BY id_det'));
         $audit = (string) json_encode($this->lastAudit($con), JSON_UNESCAPED_UNICODE);
         $this->assertStringContainsString('Para la nomina → Corregido', $audit);
         $this->assertStringContainsString('T-9', $audit);
@@ -233,7 +233,7 @@ final class TrasladoRecorderTest extends TestCase
 
         $this->assertSame([['N']], $this->rows($con, 'SELECT estado FROM tesotraslados_cab'));
         $this->assertSame([['N', '1000']], $this->rows($con, 'SELECT estado, valor FROM tesotraslados'));
-        $this->assertSame([['0', '1000']], $this->rows($con, 'SELECT estado, total_debito FROM comprobante_cab'));
+        $this->assertSame([['0', '1000']], $this->rows($con, 'SELECT estado, total_debito FROM comprobante_cab WHERE tipo_comp <> 102'));
         $this->assertSame(
             ['Traslado|1', 'Fecha|2026-03-10', 'Concepto|Para la nomina', 'Valor|1,000.00', 'Estado|Activo → Anulado', 'Comprobante contable|Activo → Anulado'],
             $this->lastAudit($con)['cabecera'],
@@ -249,7 +249,7 @@ final class TrasladoRecorderTest extends TestCase
         $this->annul($con, 1);
 
         $this->assertSame([['N']], $this->rows($con, 'SELECT estado FROM tesotraslados_cab'));
-        $this->assertSame([['S', '1']], $this->rows($this->otherEntity(), 'SELECT c.estado, k.estado AS comprobante FROM tesotraslados_cab c, comprobante_cab k'));
+        $this->assertSame([['S', '1']], $this->rows($this->otherEntity(), 'SELECT c.estado, k.estado AS comprobante FROM tesotraslados_cab c, comprobante_cab k WHERE k.tipo_comp <> 102'));
     }
 
     public function test_reversing_adds_the_reversal_movement_and_voucher(): void
@@ -265,7 +265,7 @@ final class TrasladoRecorderTest extends TestCase
         ], $this->rows($con, 'SELECT id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, user FROM tesotraslados_cab ORDER BY medio_pago'));
         $this->assertSame([['R']], $this->rows($con, 'SELECT estado FROM tesotraslados'));
         // El original sigue activo: los informes suman los dos.
-        $this->assertSame([['10', '2026-03-10', '1'], ['2010', '2026-04-01', '1']], $this->rows($con, 'SELECT tipo_comp, fecha, estado FROM comprobante_cab ORDER BY tipo_comp'));
+        $this->assertSame([['10', '2026-03-10', '1'], ['2010', '2026-04-01', '1']], $this->rows($con, 'SELECT tipo_comp, fecha, estado FROM comprobante_cab WHERE tipo_comp <> 102 ORDER BY tipo_comp'));
         $this->assertSame([['111005', '1000', '0'], ['111006', '0', '1000']], $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = 2010 ORDER BY id_det'));
         $audit = $this->lastAudit($con)['cabecera'];
         $this->assertContains('Estado|Activo → Reversado', $audit);
@@ -393,5 +393,25 @@ final class TrasladoRecorderTest extends TestCase
             return;
         }
         $this->fail("No se rechazó: {$message}");
+    }
+
+    public function test_an_origin_account_without_book_balance_transfers_nothing(): void
+    {
+        $con = $this->transferDatabase();
+        $this->create($con);
+        $con->query('UPDATE comprobante_det SET valdebito = 0 WHERE tipo_comp = 102');
+
+        // El guardado se puede corregir sin sacar más.
+        $this->recorder($con)->update(1, $this->transfer($con, concept: 'Corregido'), $this->guard($con), $this->context());
+        foreach (['', '18'] as $destination) {
+            try {
+                $this->create($con, $this->transfer($con, destination: $destination));
+                $this->fail('Se trasladó sin saldo.');
+            } catch (InvalidTraslado $e) {
+                $this->assertStringContainsString('no tiene saldo contable', $e->getMessage());
+            }
+        }
+        $this->assertSame([['1', 'Corregido']], $this->rows($con, 'SELECT id_consignacion, concepto FROM tesotraslados_cab'));
+        $this->assertSame([['0']], $this->rows($this->otherEntity(), 'SELECT COUNT(*) FROM tesotraslados_cab'));
     }
 }

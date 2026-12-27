@@ -17,6 +17,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\Reflejo\TrasladoBancario\ContabilizacionTrasladoBancario;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use mysqli;
 use Throwable;
 
@@ -66,6 +67,7 @@ final class TrasladoRecorder
         private readonly mysqli $connection,
         private readonly TrasladoCatalog $catalog,
         private readonly TrasladoNetwork $network,
+        private readonly SaldoContable $funds,
     ) {
         $this->accounting = new ContabilizacionTraslado($catalog);
     }
@@ -103,6 +105,7 @@ final class TrasladoRecorder
             }
             $this->assertReturns($transfer, $number);
             $voucherLines = $this->accounting->lines($transfer);
+            self::assertFunds($this->funds->refusalToSave($this->connection, SaldoContable::outgoing($voucherLines), $transfer->date, self::voucher($number)));
 
             $before = $this->snapshot($number);
             Query::execute($this->connection, "UPDATE tesotraslados_cab SET fecha = ?, vigencia = ?, concepto = ? WHERE id_consignacion = ? AND medio_pago = '201'", [$transfer->date, substr($transfer->date, 0, 4), $transfer->concept, $number]);
@@ -234,6 +237,7 @@ final class TrasladoRecorder
         $number = self::nextNumber($this->connection);
         $this->assertReturns($transfer, null);
         $voucherLines = $this->accounting->lines($transfer);
+        self::assertFunds($this->funds->refusalToSave($this->connection, SaldoContable::outgoing($voucherLines), $transfer->date));
 
         $this->insertHeader($this->connection, $number, $transfer, $destinationNumber === 0 ? '' : (string) $destinationNumber, $userName);
         self::insertLines($this->connection, $number, $transfer);
@@ -383,6 +387,16 @@ final class TrasladoRecorder
     private static function voucher(int $number): ComprobanteKey
     {
         return new ComprobanteKey(ContabilizacionTrasladoBancario::VOUCHER_TYPE, $number);
+    }
+
+    /**
+     * @throws InvalidTraslado si la cuenta de la que sale no tiene saldo contable
+     */
+    private static function assertFunds(string $refusal): void
+    {
+        if ($refusal !== '') {
+            throw new InvalidTraslado($refusal);
+        }
     }
 
     /**

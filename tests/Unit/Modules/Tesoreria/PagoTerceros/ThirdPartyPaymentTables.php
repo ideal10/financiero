@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\PagoTerceros;
 
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\PagoTerceros\LiquidacionPago;
 use Modules\Tesoreria\PagoTerceros\PagoLinea;
@@ -131,7 +132,7 @@ trait ThirdPartyPaymentTables
 
     private function payments(mysqli $con): PagoTercerosRecorder
     {
-        return new PagoTercerosRecorder($con, new PagoTercerosCatalog($con));
+        return new PagoTercerosRecorder($con, new PagoTercerosCatalog($con), new SaldoContable($this->throwawayConnection()));
     }
 
     private function savedPayments(mysqli $con): PagoTercerosRepository

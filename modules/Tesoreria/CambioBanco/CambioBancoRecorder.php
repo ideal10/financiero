@@ -6,12 +6,14 @@ namespace Modules\Tesoreria\CambioBanco;
 
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use App\Audit\AuditContext;
 
 /**
  * Saves the bank change of a disbursement, with the rules of the legacy
  * teso-egresobancover.php: one change per disbursement, only in an open
- * period of the user, and only when something changes. The repository's
+ * period of the user, and only when something changes. The new account needs
+ * enough book balance for the payment (SaldoContable). The repository's
  * book says whether it is a disbursement or a payroll disbursement. Every
  * change is also written to the audit log, with the payment before and
  * after, in the same transaction.
@@ -21,6 +23,7 @@ final class CambioBancoRecorder
     public function __construct(
         private readonly CambioBancoRepository $repository,
         private readonly PeriodoCerrado $closedPeriod,
+        private readonly SaldoContable $funds,
     ) {
     }
 
@@ -57,6 +60,6 @@ final class CambioBancoRecorder
         }
 
         $entry = CambioBancoAudit::entry($audit, $this->repository->book(), $current, $request, $accounts);
-        $this->repository->record($request, $current, $userName, $today, WriteGuard::forUser($this->closedPeriod, $userId), $entry);
+        $this->repository->record($request, $current, $userName, $today, WriteGuard::forUser($this->closedPeriod, $userId), $this->funds, $entry);
     }
 }

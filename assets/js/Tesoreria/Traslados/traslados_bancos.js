@@ -107,6 +107,10 @@ montar({
         objCuenta() {
             return this.strLado === "origen" ? this.objOrigen : this.objDestino;
         },
+        /** El saldo que se le pide a la cuenta de la que sale; a la que recibe, ninguno. */
+        saldoMinimo() {
+            return this.strLado === "origen" ? parseNumber(this.strValor) : -Infinity;
+        },
         cuentasFiltradas() {
             return this.cuentasDelLado.filter((cuenta) => contiene([cuenta.number, cuenta.holder, cuenta.holder_name, cuenta.account, cuenta.account_name], this.strBuscarCuenta));
         },
