@@ -168,7 +168,7 @@ something seems to be missing, look for how another screen solved it first.
 | Screen | Copy from |
 |---|---|
 | Create / view in panels | `Vistas/Mipg/Procesos/AtencionCiudadano/{crear,ver}.php` |
-| Form with tabs over panels | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
+| Form in guided steps | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
 | Header + one long detail table | `Vistas/Contabilidad/Procesos/Comprobante/comprobante-crear.php` |
 | Several tables, in tabs | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-ver.php` |
 | Search (the standard, see [below](#search-screens)) | `Vistas/Tesoreria/Recaudos/RecaudoIngresosInternos/buscar.php` |

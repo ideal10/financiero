@@ -16,8 +16,8 @@ use Modules\Contabilidad\TerceroSearch;
 use Modules\Contabilidad\VigenciaUsuario;
 use Modules\Contratacion\PlantillaContrato;
 use Modules\Contratacion\PlantillaContratoLibrary;
-use Modules\Contratacion\RegistroContrato\BusquedaRegistroContratoFilters;
 use Modules\Contratacion\RegistroContrato\BusquedaRegistroContratoQuery;
+use Modules\Contratacion\RegistroContrato\BusquedaRegistroContratoSpreadsheet;
 use Modules\Contratacion\RegistroContrato\DocumentoContrato;
 use Modules\Contratacion\RegistroContrato\DocumentoContratoStore;
 use Modules\Contratacion\RegistroContrato\InvalidRegistroContrato;
@@ -31,6 +31,7 @@ use Modules\Contratacion\RegistroContrato\RegistroContratoPdf;
 use Modules\Contratacion\RegistroContrato\RegistroContratoQuery;
 use Modules\Contratacion\RegistroContrato\RegistroContratoRecorder;
 use Modules\Contratacion\RegistroContrato\RegistroContratoRepository;
+use Modules\Contratacion\RegistroContrato\RegistroContratoSearch;
 use Modules\Contratacion\RegistroContrato\TipoContrato;
 use Modules\Presupuesto\Cdp\AuditoriaCdp;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -101,6 +102,7 @@ class RegistroContratoController extends Controller
             'nuevo' => ['mostrar' => (bool) checkPermiso('w', $this->option()), 'url' => URL.self::ROUTE.'crear'],
             'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::ROUTE.'buscar'],
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
         $this->page('Buscar', 3, 'buscar', 'registro_contrato_buscar.js', $data);
     }
@@ -117,7 +119,8 @@ class RegistroContratoController extends Controller
             'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::ROUTE.'editar/'.$id],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::ROUTE.'buscar'],
+            'anular' => ['mostrar' => (bool) checkPermiso('d', $this->option()), 'funcion' => 'anular()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::ROUTE.'buscar?documento='.$id],
         ];
         $data['id'] = $id;
         $this->page('Editar', 2, 'editar', 'registro_contrato_formulario.js', $data);
@@ -312,21 +315,39 @@ class RegistroContratoController extends Controller
     }
 
     /**
-     * POST the filters (see BusquedaRegistroContratoFilters::fromInput()): one page of registrations.
+     * POST los filtros (ver RegistroContratoSearch::fromInput()): una página de registros y cuántos hay en cada estado.
      */
     public function getBusqueda(): void
     {
         $this->requirePermission('r', json: true);
-        $filters = BusquedaRegistroContratoFilters::fromInput($_POST);
-        $result = (new BusquedaRegistroContratoQuery($this->db()))->search($filters);
+        $search = RegistroContratoSearch::fromInput($_POST);
+        $query = new BusquedaRegistroContratoQuery($this->db());
+        $result = $query->search($search);
 
         $this->respond([
             'status' => true,
             'data' => array_map(static fn (RegistroContratoEncontrado $row): array => $row->toArray(), $result['rows']),
             'total' => $result['total'],
-            'paginas' => self::pages($result['total'], $filters->perPage),
-            'puede_anular' => (bool) checkPermiso('d', $this->option()),
+            'paginas' => self::pages($result['total'], $search->perPage),
+            'estados' => $query->statusTotals($search),
         ]);
+    }
+
+    /**
+     * POST los filtros: el Excel de todos los registros que encuentran.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+        $search = RegistroContratoSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $rows = (new BusquedaRegistroContratoQuery($this->db()))->search($search)['rows'];
+        $spreadsheet = (new BusquedaRegistroContratoSpreadsheet(Issuer::current(Database::mysqli()), $search, $rows, $this->now()->format('d/m/Y H:i'), Branding::logoPath()))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.BusquedaRegistroContratoSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /**

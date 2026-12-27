@@ -12,11 +12,14 @@ export const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US"
 /** d/m/Y of a Y-m-d date. */
 export const fechaDmy = (fecha) => (fecha ? String(fecha).split("-").reverse().join("/") : "");
 
-/** The states of `ccp_registro_contrato.estado`, as the legacy search named them. */
+/** Un valor en pesos como se ve en un campo: con comas de miles y hasta dos decimales. */
+export const enTexto = (valor) => (String(valor ?? "") === "" ? "" : Number(valor).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+
+/** Los estados de `ccp_registro_contrato.estado`: dicen qué paso sigue (RegistroContratoSearch::STATUS_NAMES). */
 export const estados = {
-    S: { nombre: "Pendiente respuesta", clase: "badge-warning" },
+    S: { nombre: "Pendiente de RP", clase: "badge-warning" },
+    A: { nombre: "Con RP", clase: "badge-success" },
     N: { nombre: "Anulado", clase: "badge-danger" },
-    A: { nombre: "Aprobado", clase: "badge-success" },
 };
 
 /** How many page buttons the pagers show. */

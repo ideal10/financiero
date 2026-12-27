@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\RegistroContrato;
 
-use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Tesoreria\Tercero\TerceroRecord;
 
 /**
- * The search of ccp-registroContratoBuscar.php (get_data_search() of
- * presupuesto_ccpet/registroContrato/models/registro_models.php).
+ * La búsqueda de registros de contratos (reemplaza la de
+ * ccp-registroContratoBuscar.php).
  *
- * Kept quirks, each with a test:
- * - registrations of every year and state, newest id first;
- * - the number and the contract match their start, the CDP its whole
- *   number;
- * - an addition shows the number of its principal registration;
- * - the act number is the one kept in the CDP's request.
+ * Se conserva, cada cosa con su prueba:
+ * - trae registros de todas las vigencias, del id más nuevo al más viejo;
+ * - una adición muestra el consecutivo de su registro principal;
+ * - el número del acto es el que guarda la solicitud del CDP.
  *
- * Deliberate differences, each with a test: a registration whose third
- * party is not in `terceros`, or has a NULL name, is listed (the legacy
- * CONCAT turned NULL and hid it) and the third party is matched on its
- * document and names joined by spaces (they were glued); the purpose and
- * the SECOP code match any part (the legacy LIKE had no wildcards, so only
- * the whole text found them); and the name is read by the exact document
- * (the legacy lookup took the first document starting with it).
+ * Diferencias deliberadas, cada una con su prueba:
+ * - un registro cuyo tercero no está en `terceros`, o tiene un nombre NULL, sale
+ *   en la lista (el CONCAT anterior lo ocultaba); el nombre se busca con sus
+ *   partes separadas por espacios y se lee por el documento exacto;
+ * - el consecutivo es exacto (antes, el inicio del número), y un solo texto
+ *   busca en el objeto, el contrato, el código SECOP y el contratista;
+ * - cada fila trae los RP vigentes de su CDP.
  */
 final readonly class BusquedaRegistroContratoQuery
 {
+    private const string THIRD_PARTY = "CONCAT_WS(' ', cab.tercero, NULLIF(TRIM(t.nombre1), ''), NULLIF(TRIM(t.nombre2), ''), NULLIF(TRIM(t.apellido1), ''), NULLIF(TRIM(t.apellido2), ''), NULLIF(TRIM(t.razonsocial), ''))";
+
     public function __construct(private Connection $db)
     {
     }
@@ -36,10 +36,14 @@ final readonly class BusquedaRegistroContratoQuery
     /**
      * @return array{rows: list<RegistroContratoEncontrado>, total: int}
      */
-    public function search(BusquedaRegistroContratoFilters $filters): array
+    public function search(RegistroContratoSearch $search): array
     {
-        $total = $this->filtered($filters)->count();
-        $query = $this->filtered($filters)
+        $query = $this->matching($search);
+        if ($search->number === null && $search->status !== '') {
+            $query->where('cab.estado', $search->status);
+        }
+        $total = (clone $query)->count();
+        $query
             ->leftJoin('ccp_registro_contrato_adiciones as ad', function ($join): void {
                 $join->on('ad.registro_id', '=', 'cab.id')->where('ad.estado', '=', 'S');
             })
@@ -64,63 +68,75 @@ final readonly class BusquedaRegistroContratoQuery
                 'psol.numero_acto'
             )
             ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
+            ->selectSub(fn (Builder $sub) => $this->activeRps($sub)->selectRaw("GROUP_CONCAT(DISTINCT r.consvigencia ORDER BY r.consvigencia SEPARATOR ', ')"), 'rps')
             ->orderByDesc('cab.id');
-        if ($filters->perPage !== null) {
-            $query->forPage($filters->page, $filters->perPage);
+        if ($search->perPage !== null) {
+            $query->forPage($search->page, $search->perPage);
         }
 
-        $rows = array_map(static fn (object $row): RegistroContratoEncontrado => new RegistroContratoEncontrado(
-            (int) $row->id,
-            (string) $row->vigencia,
-            (int) $row->codigo,
-            $row->codigo_principal === null ? '' : (string) $row->codigo_principal,
-            date('d/m/Y', (int) strtotime((string) $row->fecha)),
-            (int) $row->cdp,
-            (string) $row->contrato,
-            empty($row->numero_acto) ? '' : (string) $row->numero_acto,
-            (string) ($row->secop_codigo ?? ''),
-            (string) $row->tercero,
-            (string) preg_replace('/\s+/', ' ', trim((string) ($row->nombre ?? ''))),
-            (string) $row->objeto,
-            round((float) $row->valor, 2),
-            (string) $row->estado,
-        ), $query->get()->all());
-
-        return ['rows' => $rows, 'total' => $total];
+        return [
+            'rows' => $query->get()->map(static fn (object $row): RegistroContratoEncontrado => RegistroContratoEncontrado::fromRow((array) $row))->values()->all(),
+            'total' => $total,
+        ];
     }
 
-    private function filtered(BusquedaRegistroContratoFilters $filters): Builder
+    /**
+     * Cuántos hay en cada estado y cuánto suman, con los demás filtros.
+     *
+     * @return array<string, array{count: int, amount: float}>
+     */
+    public function statusTotals(RegistroContratoSearch $search): array
+    {
+        $totals = array_fill_keys(array_keys(RegistroContratoSearch::STATUS_NAMES), ['count' => 0, 'amount' => 0.0]);
+        $rows = $this->matching($search)->selectRaw('cab.estado, COUNT(*) AS total, SUM(cab.valor) AS valor')->groupBy('cab.estado')->get();
+        foreach ($rows as $row) {
+            $totals[(string) $row->estado] = ['count' => (int) $row->total, 'amount' => round((float) $row->valor, 2)];
+        }
+
+        return $totals;
+    }
+
+    /** Lo que encuentran los filtros, sin mirar el estado. */
+    private function matching(RegistroContratoSearch $search): Builder
     {
         $query = $this->db->table('ccp_registro_contrato as cab')
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero');
-        if ($filters->number !== '') {
-            $query->where('cab.codigo', 'like', $filters->number.'%');
+        if ($search->number !== null) {
+            return $query->where('cab.codigo', $search->number);
         }
-        if ($filters->contract !== '') {
-            $query->where('cab.contrato', 'like', $filters->contract.'%');
+        if ($search->text !== '') {
+            $like = '%'.$search->text.'%';
+            $query->where(static fn (Builder $text) => $text->where('cab.objeto', 'like', $like)
+                ->orWhere('cab.contrato', 'like', $like)
+                ->orWhere('cab.secop_codigo', 'like', $like)
+                ->orWhereRaw(self::THIRD_PARTY.' LIKE ?', [$like]));
         }
-        if ($filters->cdp !== 0) {
-            $query->where('cab.cdp', $filters->cdp);
+        if ($search->cdp !== null) {
+            $query->where('cab.cdp', $search->cdp);
         }
-        if ($filters->secopCode !== '') {
-            $query->where('cab.secop_codigo', 'like', '%'.$filters->secopCode.'%');
+        if ($search->rp !== null) {
+            $query->whereExists(fn (Builder $rp) => $this->activeRps($rp)->selectRaw('1')->where('r.consvigencia', $search->rp));
         }
-        if ($filters->purpose !== '') {
-            $query->where('cab.objeto', 'like', '%'.$filters->purpose.'%');
+        if ($search->value !== null) {
+            $query->whereRaw('ROUND(cab.valor, 2) = ROUND(?, 2)', [$search->value]);
         }
-        if ($filters->thirdParty !== '') {
-            $query->whereRaw(
-                "CONCAT_WS(' ', cab.tercero, NULLIF(TRIM(t.nombre1), ''), NULLIF(TRIM(t.nombre2), ''), NULLIF(TRIM(t.apellido1), ''), NULLIF(TRIM(t.apellido2), ''), NULLIF(TRIM(t.razonsocial), '')) LIKE ?",
-                ['%'.$filters->thirdParty.'%'],
-            );
+        if ($search->additions !== '') {
+            $query->where('cab.es_adicion', $search->additions === RegistroContratoSearch::ONLY_ADDITIONS ? 1 : 0);
         }
-        if ($filters->dateFrom !== null && $filters->dateTo !== null) {
-            $query->whereBetween('cab.fecha', [$filters->dateFrom, $filters->dateTo]);
-        }
-        if ($filters->isAddition !== null) {
-            $query->where('cab.es_adicion', $filters->isAddition ? 1 : 0);
+        if ($search->isDateRangeApplied()) {
+            $query->when($search->dateFrom !== '', static fn (Builder $dates) => $dates->where('cab.fecha', '>=', $search->dateFrom))
+                ->when($search->dateTo !== '', static fn (Builder $dates) => $dates->where('cab.fecha', '<=', $search->dateTo));
         }
 
         return $query;
+    }
+
+    /** Los RP de su CDP que no están anulados ni reversados, como los lee la minuta. */
+    private function activeRps(Builder $query): Builder
+    {
+        return $query->from('ccpetrp as r')
+            ->whereColumn('r.idcdp', 'cab.cdp')
+            ->whereColumn('r.vigencia', 'cab.vigencia')
+            ->whereNotIn('r.estado', ['N', 'R']);
     }
 }

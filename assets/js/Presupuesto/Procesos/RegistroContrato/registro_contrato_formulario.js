@@ -1,25 +1,37 @@
 /**
- * Presupuesto > Registro de contratos > Crear and Editar: the contract
- * registration form, its scope items or warehouse articles, its files by
- * stage and, when editing, its PDF, minuta, start record and additions.
- * The data comes from RegistroContratoController (see
- * docs/es/presupuesto/registro-contrato.md). Replaces ccp-registroContratoCrear.php,
- * ccp-registroContratoEditar.php and
- * presupuesto_ccpet/registroContrato/js/registro_functions.js.
+ * Presupuesto > Registro de contratos > Crear y Editar: el formulario en cinco
+ * pasos y, ya guardado, el PDF, la minuta, el acta de inicio, las adiciones y la
+ * anulación. Los datos vienen de RegistroContratoController (ver
+ * docs/es/presupuesto/registro-contrato.md). Lo que se busca en ventanas, los
+ * items y los anexos están en registro_contrato_ventanas.js, _items.js y _anexos.js.
  */
+import { ElegirFecha } from "../../../Components/elegir_fecha.js";
 import { SelectorTercero } from "../../../Components/selector_tercero.js";
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../../utils/cambios_sin_guardar.js";
-import { alerta, botones, enviarFormulario, estados, fechaDmy, formatNumber, post, urlBase } from "./registro_contrato_comun.js";
+import { pasosFormulario } from "../../../utils/pasos_formulario.js";
+import { enMiles } from "../SolicitudCdp/solicitud_cdp_comun.js";
+import { anexos } from "./registro_contrato_anexos.js";
+import { alerta, enTexto, enviarFormulario, estados, fechaDmy, formatNumber, post, urlBase } from "./registro_contrato_comun.js";
+import { items } from "./registro_contrato_items.js";
+import { NO_APLICA, ventanas } from "./registro_contrato_ventanas.js";
 
-const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const PASOS = [
+    { nombre: "Contrato", ayuda: "Escoja el CDP: trae el objeto, el valor y los datos de su solicitud. Complete el contrato o acto y el SECOP." },
+    { nombre: "Contratista y pago", ayuda: "Escoja el contratista, su cuenta y el supervisor; después, el valor, el plazo y la forma de pago." },
+    { nombre: "Items", ayuda: "Diga si lo contratado ingresa al almacén y agregue los items o artículos. Puede guardar sin ellos." },
+    { nombre: "Anexos", ayuda: "Adjunte los documentos que ya tenga, por etapa. Los demás se agregan después." },
+    { nombre: "Revisar", ayuda: "Revise el registro completo y guarde. El PDF, la minuta y el acta usan lo guardado." },
+];
+const [CONTRATO, CONTRATISTA, ITEMS] = [1, 2, 3];
 
-/** The page size of the search windows. */
-const POR_PAGINA = 25;
+const porPasos = pasosFormulario(PASOS);
+
+const ACTO = 2;
 
 /**
- * The end date of the term, as Modules\Contratacion\RegistroContrato\PlazoContrato
- * works it out: the whole months added (a missing day rolls over), the
- * fraction as round(fraction × 30.44) days, ending the day before.
+ * La fecha de terminación, como la calcula PlazoContrato en el servidor: suma los
+ * meses enteros (un día que no existe pasa al mes siguiente) y la fracción como
+ * round(fracción × 30,44) días, y termina el día anterior.
  */
 function fechaTerminacion(inicio, meses, dias) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio || "")) {
@@ -32,14 +44,6 @@ function fechaTerminacion(inicio, meses, dias) {
     const fecha = new Date(Date.UTC(anio, mes - 1 + enteros, dia));
     fecha.setUTCDate(fecha.getUTCDate() + extra);
     return fecha.toISOString().slice(0, 10);
-}
-
-/** Comma thousands for a value being typed, up to two decimals. */
-function miles(texto) {
-    const limpio = String(texto ?? "").replace(/[^0-9.]/g, "");
-    const [entero, ...resto] = limpio.split(".");
-    const conMiles = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return resto.length ? conMiles + "." + resto.join("").slice(0, 2) : conMiles;
 }
 
 const formVacio = (hoy) => ({
@@ -81,13 +85,10 @@ const formVacio = (hoy) => ({
     articles: [],
 });
 
-const itemVacio = () => ({ description: "", unit: "", quantity: "", unitValue: "" });
-const articuloVacio = () => ({ article_code: "", description: "", unit: "", quantity: "", unitValue: "" });
-
-/** The files picked and not yet saved, by document key (kept out of Vue's reactivity). */
-const archivosNuevos = new Map();
+const conTexto = (valor) => String(valor ?? "").trim() !== "";
 
 const app = {
+    mixins: [porPasos, ventanas, items, anexos],
     data() {
         return {
             isLoading: false,
@@ -97,108 +98,114 @@ const app = {
             intNumero: 0,
             strVigencia: "",
             strEstado: "",
-            strHoy: ymd(new Date()),
+            strHoy: "",
             objVecinos: { previous: null, next: null },
-            blnPuedeGuardar: true,
-            strTab: "general",
+            isEditable: true,
             estados,
             arrTiposGobernacion: [],
             arrTiposSecop: [],
             arrTiposContrato: [],
             arrAreas: [],
             arrDocumentos: [],
-            objForm: formVacio(ymd(new Date())),
+            objForm: formVacio(""),
             strGuardado: "",
             strValor: "",
-            strUrlGuardada: "",
-            objItem: itemVacio(),
-            objArticulo: articuloVacio(),
             arrAdiciones: [],
-            objArchivos: {},
-            arrHistorial: {},
-            objHistorial: null,
-            objPendientes: {},
-            objNombresNuevos: {},
-            intArchivos: 0,
-            intNuevosArchivos: 0,
-            strModal: "",
-            urlTerceros: urlBase + "terceros",
-            strBuscarModal: "",
-            strUnspsc: "",
-            arrModal: [],
-            intPaginaModal: 1,
-            intPaginasModal: 1,
-            intTotalModal: 0,
-            objFiltroCdp: { area: 0, dateFrom: "", dateTo: "", number: "" },
-            pausa: null,
         };
     },
     computed: {
-        blnBloqueado() {
-            return this.intId > 0 && !this.blnPuedeGuardar;
+        isActo() {
+            return Number(this.objForm.documentType) === ACTO;
+        },
+        /** Un contrato que no es reserva pide su número y su código SECOP. */
+        isContratoExigido() {
+            return !this.isActo && !this.objForm.isReserve;
+        },
+        /** Un registro guardado no cambia de vigencia. */
+        strFechaMinima() {
+            return this.intId ? this.strVigencia + "-01-01" : "";
+        },
+        strFechaMaxima() {
+            return this.intId ? this.strVigencia + "-12-31" : "";
         },
         strFechaTerminacion() {
             return fechaTerminacion(this.objForm.startDate, this.objForm.months, this.objForm.days);
         },
-        /** Whether the form differs from what was saved, or has files waiting. */
-        hayCambios() {
-            return !this.blnBloqueado && (huella(this.objForm) !== this.strGuardado || this.intNuevosArchivos > 0);
+        strDuracion() {
+            const { months, days } = this.objForm;
+            const partes = [Number(months) > 0 && months + (Number(months) === 1 ? " mes" : " meses"), Number(days) > 0 && days + (Number(days) === 1 ? " día" : " días")];
+            return partes.filter(Boolean).join(" y ") || "—";
         },
-        /** La lista que se guarda: los artículos si ingresa al almacén, si no los items. */
-        listaItems() {
-            return this.objForm.goesToWarehouse === "S" ? this.objForm.articles : this.objForm.items;
+        strPaa() {
+            const { procurementPlan: plan, procurementMethod: modalidad } = this.objForm;
+            if (!conTexto(plan)) {
+                return "";
+            }
+            return plan === NO_APLICA ? "Sin plan de adquisiciones" : ["PAA " + plan, modalidad].filter(conTexto).join(" · ");
+        },
+        /** El enlace de SECOP, solo si es una dirección web. */
+        strUrlSecop() {
+            return /^https?:\/\//i.test(this.objForm.secopUrl.trim()) ? this.objForm.secopUrl.trim() : "";
+        },
+        urlCdp() {
+            return base_url + "/presupuesto/procesos/cdp/ver/" + this.objForm.cdp + "?vigencia=" + this.objForm.cdpFiscalYear;
+        },
+        totalAdiciones() {
+            return this.arrAdiciones.reduce((suma, adicion) => suma + adicion.value, 0);
+        },
+        hayCambios() {
+            return this.isEditable && this.isCargado && (huella(this.objForm) !== this.strGuardado || this.intNuevosArchivos > 0);
         },
         /** Lo que hace falta para guardar (RegistroContratoForm::check()); el servidor lo vuelve a revisar. */
         requisitos() {
             const f = this.objForm;
-            const conTexto = (valor) => String(valor ?? "").trim() !== "";
-            const lista = [
-                { nombre: "CDP", listo: Number(f.cdp) > 0 },
-                { nombre: "Fecha de registro", listo: conTexto(f.date) },
-            ];
-            if (f.isAddition) {
-                lista.push({ nombre: "Registro principal de la adición", listo: Number(f.principalId) > 0 });
-            }
-            if (Number(f.documentType) !== 2 && !f.isReserve) {
-                lista.push({ nombre: "Número de contrato", listo: conTexto(f.contractNumber) }, { nombre: "Código SECOP", listo: conTexto(f.secopCode) });
-            }
-            lista.push({ nombre: "Objeto", listo: conTexto(f.purpose) }, { nombre: "Tercero", listo: conTexto(f.thirdParty) });
-            return lista;
+            return [
+                { paso: CONTRATO, nombre: "CDP", listo: Number(f.cdp) > 0 },
+                { paso: CONTRATO, nombre: "Fecha de registro", listo: conTexto(f.date) },
+                f.isAddition && { paso: CONTRATO, nombre: "Registro principal de la adición", listo: Number(f.principalId) > 0 },
+                this.isContratoExigido && { paso: CONTRATO, nombre: "Número de contrato", listo: conTexto(f.contractNumber) },
+                { paso: CONTRATO, nombre: "Objeto", listo: conTexto(f.purpose) },
+                this.isContratoExigido && { paso: CONTRATO, nombre: "Código SECOP", listo: conTexto(f.secopCode) },
+                { paso: CONTRATISTA, nombre: "Contratista", listo: conTexto(f.thirdParty) },
+            ].filter(Boolean);
         },
-        /** Los campos con (*) que están vacíos y que el servidor no exige. */
+        arrFaltantes() {
+            return this.requisitos.filter((requisito) => !requisito.listo);
+        },
+        /** Lo que conviene llenar y el servidor no exige. */
         strSinLlenar() {
             const f = this.objForm;
-            const vacios = [
-                [f.documentType == 2 && !String(f.actNumber ?? "").trim(), "número del acto"],
-                [f.documentType == 2 && !f.actDate, "fecha del acto"],
+            return [
+                [this.isActo && !conTexto(f.actNumber), "número del acto"],
+                [this.isActo && !f.actDate, "fecha del acto"],
                 [!f.bankAccount, "cuenta bancaria"],
+                [!f.supervisor, "supervisor"],
                 [!(Number(f.value) > 0), "valor"],
                 [!(Number(f.months) > 0 || Number(f.days) > 0), "duración"],
-                [!String(f.paymentTerms ?? "").trim(), "forma de pago"],
+                [!conTexto(f.paymentTerms), "forma de pago"],
+                [!this.listaItems.length, this.isAlmacen ? "artículos" : "items"],
+            ].filter(([vacio]) => vacio).map(([, nombre]) => nombre).join(", ");
+        },
+        /** Lo que dice cada paso debajo de su nombre. */
+        resumenes() {
+            const f = this.objForm;
+            const cuantos = this.listaItems.length;
+            const palabra = this.isAlmacen ? "artículo" : "item";
+            return [
+                f.cdp ? "CDP " + f.cdp + (!this.isActo && f.contractNumber ? " · " + f.contractNumber : "") : "Sin CDP",
+                f.thirdPartyName || "Sin contratista",
+                cuantos ? cuantos + " " + palabra + (cuantos === 1 ? "" : "s") : "Opcional",
+                this.intNuevosArchivos ? this.intNuevosArchivos + " sin guardar" : this.intConArchivo ? this.intConArchivo + " con archivo" : "Opcional",
+                this.hayCambios ? "Cambios sin guardar" : this.intId ? "Guardado" : "Sin guardar",
             ];
-            return vacios.filter(([vacio]) => vacio).map(([, nombre]) => nombre).join(", ");
-        },
-        tituloModal() {
-            return {
-                cdp: "Buscar certificados de disponibilidad presupuestal (CDP)",
-                principal: "Buscar registros de contratos (vigencia " + this.objForm.date.slice(0, 4) + ")",
-                articulo: "Listado de artículos de almacén",
-                banco: "Cuentas bancarias del tercero",
-            }[this.strModal] ?? "";
-        },
-        mensajeModalVacio() {
-            return {
-                cdp: "No hay CDP sin registro de contrato con esos filtros.",
-                principal: "No hay registros de contratos en la vigencia.",
-                articulo: "No hay artículos con esa búsqueda.",
-                banco: "El tercero no tiene cuentas bancarias registradas.",
-            }[this.strModal] ?? "";
         },
     },
     async mounted() {
         this.intId = Number(this.$refs.intId.value) || 0;
         protegerSalida(() => this.hayCambios);
-        await this.getDatosIniciales();
+        if (!(await this.getDatosIniciales())) {
+            return;
+        }
         if (this.intId) {
             await this.getDatos();
         } else {
@@ -207,24 +214,44 @@ const app = {
         }
     },
     methods: {
-        botones,
         fechaDmy,
 
-        /** " (n)" con los documentos de la etapa que ya tienen archivo guardado; nada si no hay. */
-        contarAnexos(etapa) {
-            const cuantos = this.arrDocumentos.filter((d) => d.stage === etapa && this.objArchivos[d.key]?.length).length;
-            return cuantos ? " (" + cuantos + ")" : "";
+        /** "documento - nombre" o una raya. */
+        persona(documento, nombre) {
+            return [documento, nombre].filter(conTexto).join(" - ") || "—";
+        },
+
+        nombreDe(lista, campo, valor, nombre) {
+            return lista.find((opcion) => String(opcion[campo]) === String(valor))?.[nombre] ?? "—";
         },
 
         marcarGuardado() {
             this.strGuardado = huella(this.objForm);
         },
 
+        /**
+         * Al crear se avanza en orden. Uno guardado se recorre libremente: a muchos
+         * de los anteriores les falta un dato, y Revisar tiene la minuta y el acta.
+         */
+        irPaso(paso) {
+            if (this.isLineaSinAgregar && this.intPaso <= ITEMS && paso > ITEMS) {
+                this.mostrarPaso(ITEMS);
+                alerta("Escribió " + (this.isAlmacen ? "un artículo" : "un item") + " y no lo ha agregado. Agréguelo o borre lo escrito.", "warning");
+                return;
+            }
+            if (this.intId) {
+                this.isFaltaVisible = false;
+                this.mostrarPaso(paso);
+                return;
+            }
+            porPasos.methods.irPaso.call(this, paso);
+        },
+
         async getDatosIniciales() {
             const objData = await post("datos-iniciales");
             if (!objData.status) {
                 this.strError = objData.msg;
-                return;
+                return false;
             }
             this.strHoy = objData.hoy;
             this.arrTiposGobernacion = objData.tipos_gobernacion;
@@ -232,9 +259,8 @@ const app = {
             this.arrTiposContrato = objData.tipos_contrato;
             this.arrAreas = objData.areas;
             this.arrDocumentos = objData.documentos;
-            if (!this.intId) {
-                this.objForm = formVacio(objData.hoy);
-            }
+            this.objForm = formVacio(objData.hoy);
+            return true;
         },
 
         async getDatos() {
@@ -251,494 +277,91 @@ const app = {
             this.strVigencia = r.fiscalYear;
             this.strEstado = r.status;
             this.objVecinos = objData.vecinos;
-            this.blnPuedeGuardar = Boolean(objData.puede_guardar);
+            this.isEditable = Boolean(objData.puede_guardar);
             this.arrAdiciones = r.additions;
             this.objArchivos = objData.documentos;
             this.arrHistorial = objData.historial ?? {};
-            this.strUrlGuardada = r.secopUrl;
-            const valor = (texto) => (texto === null || texto === undefined ? "" : String(texto));
+            // Solo los campos del formulario; los números que se escriben van como texto.
+            const guardado = Object.fromEntries(Object.keys(formVacio("")).filter((campo) => campo in r).map((campo) => [campo, r[campo]]));
             this.objForm = {
-                date: r.date,
-                startDate: r.startDate,
-                cdp: r.cdp,
+                ...formVacio(""),
+                ...guardado,
                 cdpFiscalYear: r.fiscalYear,
-                isAddition: r.isAddition,
-                principalId: r.principalId,
-                principalNumber: r.principalNumber,
-                isReserve: r.isReserve,
-                governmentType: r.governmentType,
-                secopType: r.secopType,
-                documentType: r.documentType,
-                contractType: r.contractType,
-                contractNumber: r.contractNumber,
-                actNumber: r.actNumber,
-                actDate: r.actDate,
-                purpose: r.purpose,
-                thirdParty: r.thirdParty,
-                thirdPartyName: r.thirdPartyName,
-                bankAccount: r.bankAccount,
-                supervisor: r.supervisor,
-                supervisorName: r.supervisorName,
-                supervisorPost: r.supervisorPost,
-                assignee: r.assignee,
-                assigneeName: r.assigneeName,
-                value: valor(r.value),
-                months: valor(r.months),
-                days: valor(r.days),
-                guarantees: r.guarantees,
-                paymentTerms: r.paymentTerms,
-                secopUrl: r.secopUrl,
-                secopCode: r.secopCode,
+                value: String(r.value ?? ""),
+                months: String(r.months ?? ""),
+                days: String(r.days ?? ""),
                 goesToWarehouse: r.goesToWarehouse ? "S" : "N",
-                procurementPlan: r.procurementPlan,
-                procurementMethod: r.procurementMethod,
-                items: r.items,
-                articles: r.articles,
             };
-            this.strValor = miles(this.objForm.value);
+            this.strValor = enTexto(this.objForm.value);
             this.limpiarArchivos();
             this.marcarGuardado();
-            if (this.strTab === "adiciones" && (r.isAddition || !r.additions.length)) {
-                this.strTab = "general";
-            }
+            this.abrirEnRevisar();
             this.isCargado = true;
         },
 
-        formatearValor() {
-            this.strValor = miles(this.strValor);
+        escribirValor(evento) {
+            this.strValor = enMiles(evento);
             this.objForm.value = this.strValor.replace(/,/g, "");
         },
 
-        /** A saved line's total (lines the legacy screen saved keep their cents), else quantity × unit value. */
-        subtotal(linea) {
-            if (typeof linea.total === "number") {
-                return linea.total;
-            }
-            return Math.round((Number(linea.quantity) || 0) * (Number(linea.unitValue ?? linea.unit_value) || 0) * 100) / 100;
-        },
+        // ---------- Guardar y anular ----------
 
-        total(lineas) {
-            return lineas.reduce((suma, linea) => suma + this.subtotal(linea), 0);
-        },
-
-        agregarItem(esArticulo) {
-            const linea = esArticulo ? this.objArticulo : this.objItem;
-            const completo = linea.description.trim() !== "" && linea.unit.trim() !== "" && (!esArticulo || linea.article_code !== "");
-            if (!completo || linea.quantity === "" || linea.unitValue === "" || isNaN(Number(linea.quantity)) || isNaN(Number(linea.unitValue))) {
-                alerta("Todos los campos con (*) son obligatorios" + (esArticulo ? ", para agregar un artículo" : ""), "warning");
+        /** Desde cualquier paso, primero lleva a revisar o a lo que falta. */
+        async save() {
+            if (this.isLoading || !this.isCargado || !this.isEditable) {
                 return;
             }
-            if (this.subtotal(linea) <= 0) {
-                alerta("El valor subtotal debe ser mayor a 0 para poder agregar el item", "warning");
+            if (!this.isUltimoPaso) {
+                this.irPaso(PASOS.length);
                 return;
             }
-            const nueva = {
-                description: linea.description.trim(),
-                unit: esArticulo ? linea.unit : linea.unit.trim().toUpperCase(),
-                quantity: Number(linea.quantity),
-                unit_value: Number(linea.unitValue),
-                article_code: esArticulo ? linea.article_code : null,
-            };
-            if (esArticulo) {
-                this.objForm.articles.push(nueva);
-                this.objArticulo = articuloVacio();
-            } else {
-                this.objForm.items.push(nueva);
-                this.objItem = itemVacio();
-            }
-        },
-
-        /* Search windows */
-
-        buscarConPausa(buscar) {
-            clearTimeout(this.pausa);
-            this.pausa = setTimeout(() => buscar(1), 300);
-        },
-
-        abrirModal(tipo) {
-            this.strModal = tipo;
-            this.strBuscarModal = "";
-            this.arrModal = [];
-            this.intPaginaModal = 1;
-            this.intPaginasModal = 1;
-            this.intTotalModal = 0;
-        },
-
-        paginaModal(pagina) {
-            ({ cdp: this.buscarCdps, principal: this.buscarPrincipales, articulo: this.buscarArticulos })[this.strModal]?.(pagina);
-        },
-
-        mostrarPagina(objData, pagina) {
-            this.isLoading = false;
-            if (!objData.status) {
-                this.arrModal = [];
-                alerta(objData.msg);
+            if (this.arrFaltantes.length) {
+                this.mostrarPaso(this.arrFaltantes[0].paso);
+                this.isFaltaVisible = true;
                 return;
             }
-            this.arrModal = objData.data;
-            this.intPaginaModal = pagina;
-            this.intPaginasModal = objData.paginas;
-            this.intTotalModal = objData.total;
-        },
-
-        abrirCdps() {
-            if (this.blnBloqueado || this.intId) {
+            if (!this.hayCambios) {
+                alerta("No hay cambios para guardar.", "info");
                 return;
             }
-            this.abrirModal("cdp");
-            if (!this.objFiltroCdp.dateFrom) {
-                this.objFiltroCdp.dateFrom = this.strHoy.slice(0, 4) + "-01-01";
-                this.objFiltroCdp.dateTo = this.strHoy;
-            }
-            this.buscarCdps(1);
-        },
-
-        async buscarCdps(pagina = 1) {
-            this.isLoading = true;
-            const f = this.objFiltroCdp;
-            this.mostrarPagina(await post("cdps", { date_from: f.dateFrom, date_to: f.dateTo, area: f.area, number: f.number, text: this.strBuscarModal, per_page: POR_PAGINA, page: pagina }), pagina);
-        },
-
-        async elegirCdp(cdp) {
-            this.strModal = "";
-            const form = this.objForm;
-            form.cdp = cdp.number;
-            form.cdpFiscalYear = cdp.fiscalYear;
-            form.purpose = cdp.purpose;
-            form.value = String(cdp.value);
-            this.strValor = miles(form.value);
-            const objData = await post("solicitud", { cdp: cdp.number, fiscal_year: cdp.fiscalYear });
-            if (!objData.status) {
-                alerta(objData.msg);
-                return;
-            }
-            const s = objData.solicitud;
-            form.documentType = s.documentType;
-            form.contractType = s.contractType;
-            form.actNumber = s.actNumber;
-            form.actDate = s.actDate;
-            form.procurementPlan = s.procurementPlan === "0" ? "NO APLICA" : s.procurementPlan;
-            form.procurementMethod = s.procurementMethod;
-            form.months = s.months;
-        },
-
-        cambiarAdicion() {
-            if (!this.objForm.isAddition) {
-                this.objForm.principalId = 0;
-                this.objForm.principalNumber = "";
-            }
-        },
-
-        abrirPrincipales() {
-            if (this.blnBloqueado) {
-                return;
-            }
-            if (!this.objForm.cdp) {
-                alerta("Por favor, selecciona primero el CDP antes de elegir el contrato principal.", "warning");
-                return;
-            }
-            this.abrirModal("principal");
-            this.buscarPrincipales(1);
-        },
-
-        async buscarPrincipales(pagina = 1) {
-            this.isLoading = true;
-            this.mostrarPagina(await post("principales", { fiscal_year: this.objForm.date.slice(0, 4), text: this.strBuscarModal, per_page: POR_PAGINA, page: pagina }), pagina);
-        },
-
-        /** Takes the principal's contract data, as the legacy screen did. */
-        elegirPrincipal(registro) {
-            if (this.intId && registro.id === this.intId) {
-                alerta("No puede seleccionar el mismo registro como consecutivo principal.", "warning");
-                return;
-            }
-            this.strModal = "";
-            Object.assign(this.objForm, {
-                principalId: registro.id,
-                principalNumber: String(registro.number),
-                governmentType: registro.governmentType,
-                documentType: registro.documentType,
-                contractType: registro.contractType,
-                contractNumber: registro.contractNumber,
-                thirdParty: registro.thirdParty,
-                thirdPartyName: registro.thirdPartyName,
-                bankAccount: registro.bankAccount,
-                supervisor: registro.supervisor,
-                supervisorName: registro.supervisorName,
-                supervisorPost: "",
-                secopCode: registro.secopCode,
-                paymentTerms: registro.paymentTerms,
-                secopType: registro.secopType,
-            });
-            if (registro.supervisor) {
-                this.getTercero("supervisor");
-            }
-        },
-
-        /** Takes the third party picked for destino (tercero, supervisor or cesion); null empties it. */
-        elegirTercero(destino, tercero) {
-            const campo = { tercero: "thirdParty", supervisor: "supervisor", cesion: "assignee" }[destino];
-            this.objForm[campo] = tercero?.document ?? "";
-            this.getTercero(destino);
-        },
-
-        /**
-         * Loads the name of the third party typed or picked; a new contractor
-         * needs its account picked again: it takes its only account, or the
-         * window of its accounts opens.
-         */
-        async getTercero(destino) {
-            const form = this.objForm;
-            const [campo, nombre] = { tercero: ["thirdParty", "thirdPartyName"], supervisor: ["supervisor", "supervisorName"], cesion: ["assignee", "assigneeName"] }[destino];
-            form[campo] = String(form[campo] ?? "").trim();
-            form[nombre] = "";
-            if (destino === "tercero") {
-                form.bankAccount = "";
-            }
-            if (destino === "supervisor") {
-                form.supervisorPost = "";
-            }
-            if (form[campo] === "") {
-                return;
-            }
-            const objData = await post("tercero", { document: form[campo] });
-            if (!objData.status) {
-                await alerta(objData.msg, "warning");
-                form[campo] = "";
-                return;
-            }
-            form[nombre] = objData.nombre;
-            if (destino === "supervisor") {
-                form.supervisorPost = objData.cargo;
-            }
-            if (destino === "tercero") {
-                if (objData.cuentas.length === 0) {
-                    this.avisarSinCuentas();
-                } else if (objData.cuentas.length === 1) {
-                    form.bankAccount = objData.cuentas[0].number;
-                } else {
-                    this.abrirModal("banco");
-                    this.arrModal = objData.cuentas;
-                }
-            }
-        },
-
-        /** Opens the contractor in Parametrización > Tesorería > Terceros, in another tab. */
-        async editarTercero() {
-            const documento = String(this.objForm.thirdParty ?? "").trim();
-            if (documento === "" || this.objForm.thirdPartyName === "") {
-                alerta("No hay tercero seleccionado.", "info");
-                return;
-            }
-            const pestana = window.open("", "_blank");
-            const objData = await post("tercero", { document: documento });
-            if (!objData.status || !objData.id) {
-                pestana?.close();
-                alerta(objData.msg || "El tercero no existe.", "warning");
-                return;
-            }
-            const url = base_url + "/parametrizacion/tesoreria/terceros/editar/" + objData.id;
-            if (pestana) {
-                pestana.location.href = url;
-            } else {
-                window.open(url, "_blank");
-            }
-        },
-
-        async abrirCuentas() {
-            if (this.blnBloqueado) {
-                return;
-            }
-            if (this.objForm.thirdParty === "" || this.objForm.thirdPartyName === "") {
-                alerta("Por favor, selecciona un tercero para visualizar los bancos disponibles.", "warning");
-                return;
-            }
-            this.isLoading = true;
-            const objData = await post("tercero", { document: this.objForm.thirdParty });
-            this.isLoading = false;
-            const cuentas = objData.status ? objData.cuentas : [];
-            if (!cuentas.length) {
-                this.avisarSinCuentas();
-                return;
-            }
-            this.abrirModal("banco");
-            this.arrModal = cuentas;
-        },
-
-        /** Tells that the contractor has no bank account and offers to edit it in Terceros. */
-        async avisarSinCuentas() {
-            const respuesta = await Swal.fire({
-                icon: "warning",
-                title: "El tercero no tiene cuenta bancaria",
-                text: "Debe editar el tercero para agregarle una cuenta bancaria y luego escogerla aquí.",
-                showCancelButton: true,
-                confirmButtonText: "Editar tercero",
-                cancelButtonText: "Cerrar",
-            });
-            if (respuesta.isConfirmed) {
-                this.editarTercero();
-            }
-        },
-
-        elegirCuenta(cuenta) {
-            this.objForm.bankAccount = cuenta.number;
-            this.strModal = "";
-        },
-
-        abrirArticulos() {
-            if (this.blnBloqueado) {
-                return;
-            }
-            this.abrirModal("articulo");
-            this.strUnspsc = "";
-            this.buscarArticulos(1);
-        },
-
-        async buscarArticulos(pagina = 1) {
-            this.isLoading = true;
-            this.mostrarPagina(await post("articulos", { text: this.strBuscarModal, unspsc: this.strUnspsc, per_page: POR_PAGINA, page: pagina }), pagina);
-        },
-
-        elegirArticulo(articulo) {
-            Object.assign(this.objArticulo, { article_code: articulo.code, description: articulo.name, unit: articulo.unit });
-            this.strModal = "";
-        },
-
-        crearArticulo() {
-            window.open(base_url + "/almacen/recursos/articulo/crear", "_blank")?.focus();
-        },
-
-        /* Inventory template */
-
-        descargarPlantilla() {
-            enviarFormulario("plantilla-inventario", {});
-        },
-
-        async cargarPlantilla() {
-            const archivo = this.$refs.plantilla?.files?.[0];
-            if (!archivo) {
-                alerta("Debe subir la plantilla.");
-                return;
-            }
-            if (!archivo.name.toLowerCase().endsWith(".xlsx")) {
-                alerta("El archivo es incorrecto; por favor, utiliza nuestra plantilla.");
-                return;
-            }
-            const formData = new FormData();
-            formData.append("file", archivo);
-            this.isLoading = true;
-            const objData = await post("cargar-inventario", formData);
-            this.isLoading = false;
-            if (!objData.status) {
-                const filas = (objData.errores ?? []).map((fila) => "Fila " + fila.row + ": " + fila.errors.join(" ")).join("\n");
-                Swal.fire({ icon: "error", title: objData.msg, text: filas, confirmButtonText: "Continuar", customClass: { htmlContainer: "text-left" } });
-                return;
-            }
-            this.objForm.articles = objData.data;
-            Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 2000 });
-        },
-
-        /* Files */
-
-        elegirArchivo(clave, evento) {
-            const archivo = evento.target.files?.[0];
-            if (archivo) {
-                archivosNuevos.set(clave, archivo);
-            } else {
-                archivosNuevos.delete(clave);
-            }
-            this.contarArchivos();
-        },
-
-        /** Queues the file picked for a document that takes many, with the name typed. */
-        agregarPendiente(clave) {
-            const referencia = this.$refs["archivo_" + clave];
-            const input = Array.isArray(referencia) ? referencia[0] : referencia;
-            const archivo = input?.files?.[0];
-            const nombre = String(this.objNombresNuevos[clave] ?? "").trim();
-            if (nombre === "" || !archivo) {
-                alerta("Escriba el nombre del documento y escoja el archivo PDF.", "warning");
-                return;
-            }
-            if (!archivo.name.toLowerCase().endsWith(".pdf")) {
-                alerta("El archivo debe ser un PDF.", "warning");
-                return;
-            }
-            this.objPendientes[clave] = [...(this.objPendientes[clave] ?? []), { name: nombre, file: Vue.markRaw(archivo) }];
-            this.objNombresNuevos[clave] = "";
-            input.value = "";
-            this.contarArchivos();
-        },
-
-        quitarPendiente(clave, index) {
-            this.objPendientes[clave].splice(index, 1);
-            this.contarArchivos();
-        },
-
-        /** d/m/Y H:i of a stored date or date and time. */
-        fechaHora(valor) {
-            if (!valor) {
-                return "—";
-            }
-            const [fecha, hora] = String(valor).split(" ");
-            return fechaDmy(fecha) + (hora ? " " + hora.slice(0, 5) : "");
-        },
-
-        /**
-         * Deletes (it can be restored from the history) or restores a stored
-         * file after confirming; it takes effect at once, not on save.
-         */
-        async cambiarArchivo(accion, documento, archivo) {
-            if (this.blnBloqueado || !this.intId) {
-                return;
-            }
-            const eliminar = accion === "eliminar";
             const confirmacion = await Swal.fire({
-                icon: eliminar ? "warning" : "question",
-                title: eliminar ? "¿Eliminar el archivo?" : "¿Restaurar el archivo?",
-                text: documento.label + ": " + archivo.name + (eliminar ? ". Podrá restaurarlo desde el historial." : "."),
+                icon: "question",
+                title: "¿Está seguro de guardar?",
                 showCancelButton: true,
-                confirmButtonColor: eliminar ? "#d33" : undefined,
-                confirmButtonText: eliminar ? "Sí, eliminar" : "Sí, restaurar",
+                confirmButtonText: "Sí, guardar",
                 cancelButtonText: "Cancelar",
             });
             if (!confirmacion.isConfirmed) {
                 return;
             }
             this.isLoading = true;
-            const objData = await post(eliminar ? "eliminar-archivo" : "restaurar-archivo", { id: this.intId, file: archivo.file });
+            const objData = await post(this.intId ? "actualizar" : "guardar", this.datosParaGuardar());
             this.isLoading = false;
             if (!objData.status) {
                 alerta(objData.msg);
                 return;
             }
-            this.objArchivos = objData.documentos;
-            this.arrHistorial = objData.historial;
-            Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1800 });
-        },
-
-        contarArchivos() {
-            this.intNuevosArchivos = archivosNuevos.size + Object.values(this.objPendientes).reduce((suma, lista) => suma + lista.length, 0);
-        },
-
-        limpiarArchivos() {
-            archivosNuevos.clear();
-            this.objPendientes = {};
-            this.objNombresNuevos = {};
-            this.intNuevosArchivos = 0;
-            this.intArchivos++;
-        },
-
-        /* Saving */
-
-        async save() {
-            if (this.blnBloqueado) {
+            const avisos = objData.avisos ?? [];
+            await Swal.fire({
+                icon: avisos.length ? "warning" : "success",
+                title: objData.msg,
+                text: avisos.length ? "No se guardaron estos archivos: " + avisos.join(" ") : "",
+                showConfirmButton: avisos.length > 0,
+                timer: avisos.length ? undefined : 1500,
+            });
+            if (!this.intId) {
+                permitirSalida();
+                window.location.href = urlBase + "editar/" + objData.id;
                 return;
             }
+            this.getDatos();
+        },
+
+        /** Lo que lee RegistroContratoForm::fromInput(), con los archivos nuevos. */
+        datosParaGuardar() {
             const form = this.objForm;
-            const conAlmacen = form.goesToWarehouse === "S";
             const formData = new FormData();
-            const campos = {
+            Object.entries({
                 id: this.intId,
                 date: form.date,
                 start_date: form.startDate,
@@ -766,46 +389,43 @@ const app = {
                 secop_url: form.secopUrl,
                 secop_code: form.secopCode,
                 goes_to_warehouse: form.goesToWarehouse,
-                /* Only the list of the chosen kind is saved. */
-                items: JSON.stringify(conAlmacen ? form.articles : form.items),
-            };
-            Object.entries(campos).forEach(([clave, valor]) => formData.append(clave, valor ?? ""));
-            archivosNuevos.forEach((archivo, clave) => formData.append(clave, archivo));
-            Object.entries(this.objPendientes).forEach(([clave, lista]) => lista.forEach((pendiente) => {
-                formData.append(clave + "[]", pendiente.file);
-                formData.append(clave + "_names[]", pendiente.name);
-            }));
+                items: JSON.stringify(this.listaItems),
+            }).forEach(([clave, valor]) => formData.append(clave, valor ?? ""));
+            this.adjuntarArchivos(formData);
+            return formData;
+        },
 
+        async anular() {
+            if (!this.isCargado || this.isLoading) {
+                return;
+            }
+            if (this.strEstado !== "S") {
+                alerta(this.strEstado === "N" ? "El registro ya está anulado." : "El registro ya tiene RP y no se puede anular.", "info");
+                return;
+            }
+            if (!(await confirmarDescartar(this.hayCambios))) {
+                return;
+            }
             const confirmacion = await Swal.fire({
-                icon: "question",
-                title: "¿Está seguro de guardar?",
+                icon: "warning",
+                title: `¿Anular el registro ${this.intNumero} de ${this.strVigencia}?`,
+                text: this.objForm.isAddition ? "También deja de ser una adición del registro " + this.objForm.principalNumber + "." : "Su CDP queda libre para otro registro.",
                 showCancelButton: true,
-                confirmButtonText: "Sí, guardar",
+                confirmButtonColor: "#d33",
+                confirmButtonText: "Sí, anular",
                 cancelButtonText: "Cancelar",
             });
             if (!confirmacion.isConfirmed) {
                 return;
             }
             this.isLoading = true;
-            const objData = await post(this.intId ? "actualizar" : "guardar", formData);
+            const objData = await post("anular", { id: this.intId });
             this.isLoading = false;
             if (!objData.status) {
                 alerta(objData.msg);
                 return;
             }
-            const avisos = objData.avisos ?? [];
-            await Swal.fire({
-                icon: avisos.length ? "warning" : "success",
-                title: objData.msg,
-                text: avisos.length ? "No se guardaron estos archivos: " + avisos.join(" ") : "",
-                showConfirmButton: avisos.length > 0,
-                timer: avisos.length ? undefined : 1500,
-            });
-            if (!this.intId) {
-                permitirSalida();
-                window.location.href = urlBase + "editar/" + objData.id;
-                return;
-            }
+            await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 2000 });
             this.getDatos();
         },
 
@@ -817,7 +437,9 @@ const app = {
             window.location.href = urlBase + "editar/" + id;
         },
 
-        /** Warns that printouts show the saved registration; false when the user cancels. */
+        // ---------- PDF, minuta y acta ----------
+
+        /** Avisa que los documentos muestran lo guardado; false si se cancela. */
         async avisarGuardado() {
             if (!this.hayCambios) {
                 return true;
@@ -840,8 +462,8 @@ const app = {
         },
 
         /**
-         * Downloads the minuta or the start record without opening a tab;
-         * when the server refuses (no template uploaded) shows why.
+         * Descarga la minuta o el acta de inicio sin abrir otra pestaña; si el
+         * servidor no puede (falta la plantilla), dice por qué.
          */
         async descargarDocumento(ruta) {
             if (!(await this.avisarGuardado())) {
@@ -858,7 +480,7 @@ const app = {
                     alerta(objData.msg || "No se pudo generar el documento, intente de nuevo.");
                     return;
                 }
-                /* Header values arrive byte by byte as Latin-1; the file name is UTF-8. */
+                // El encabezado llega byte a byte como Latin-1 y el nombre está en UTF-8.
                 const cabecera = (response.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1];
                 const nombre = cabecera ? new TextDecoder().decode(Uint8Array.from(cabecera, (c) => c.charCodeAt(0))) : "documento.docx";
                 const enlace = document.createElement("a");
@@ -879,6 +501,7 @@ const app = {
 
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
+App.component("elegir-fecha", ElegirFecha);
 App.component("estado-formulario", EstadoFormulario);
 App.component("selector-tercero", SelectorTercero);
 App.mount("#myapp");
