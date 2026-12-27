@@ -319,15 +319,36 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->assertSame(0, $this->db->table('plan_solicitud_cdp')->count());
     }
 
-    public function test_un_contrato_de_inversion_exige_certificado_de_proyecto_y_un_acto_no(): void
+    public function test_un_contrato_de_inversion_sin_certificado_de_proyecto_solo_sigue_si_se_acepta_y_un_acto_no_lo_pide(): void
     {
         $this->certificadoPaa(1);
         $this->certificado(1);
         $suelto = $this->investmentLineWith(100);
 
-        $this->assertSame('Un contrato de inversión necesita certificado de proyecto: el rubro '.self::PROJECT.' / '.self::PROGRAM.' - '.self::SOURCE.' no sale de ninguno.', $this->refusalOf([$suelto], 1));
+        $this->assertSame('El rubro '.self::PROJECT.' / '.self::PROGRAM.' - '.self::SOURCE.' no sale de un certificado de proyecto. Solicite primero el certificado del banco de proyectos en Planeación, o acepte continuar sin él.', $this->refusalOf([$suelto], 1));
+        $this->assertSame(0, $this->db->table('plan_solicitud_cdp')->count());
         $this->assertSame('', $this->refusalOf([$this->investmentLineWith(100, ['certificate' => '1'])], 1));
+        $this->assertStringNotContainsString('sin certificado de proyecto', implode("\n", $this->auditDetail()['cabecera']));
         $this->assertSame('', $this->refusalOf([$suelto]));
+        $this->assertStringNotContainsString('sin certificado de proyecto', implode("\n", $this->auditDetail()['cabecera']));
+    }
+
+    public function test_aceptar_un_contrato_sin_certificado_de_proyecto_queda_en_la_auditoria_al_crear_y_al_editar(): void
+    {
+        $this->certificadoPaa(1);
+        $contrato = fn (float $valor, bool $aceptado = true): NuevaSolicitudCdp => $this->request([$this->investmentLineWith($valor)], procurementCertificate: 1, acceptedUncertified: $aceptado);
+        $edicion = fn (int $id, NuevaSolicitudCdp $pedido): EdicionSolicitudCdp => new EdicionSolicitudCdp($id, '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $pedido);
+        $detalle = static fn (string $valor): string => "Inversión sin certificado de proyecto|El usuario aceptó continuar con 1 rubro(s) por {$valor}: ".self::PROJECT.' / '.self::PROGRAM.' - '.self::SOURCE." por {$valor}";
+
+        $creada = $this->recorder()->create($contrato(100), '2026', $this->audit());
+        $this->assertContains($detalle('100.00'), $this->auditDetail()['cabecera']);
+
+        $this->recorder()->update($edicion($creada['id'], $contrato(120)), $this->audit());
+        $this->assertContains($detalle('120.00'), $this->auditDetail()['cabecera']);
+
+        // Cada edición lo pide otra vez.
+        $this->expectExceptionMessage('o acepte continuar sin él');
+        $this->recorder()->update($edicion($creada['id'], $contrato(130, false)), $this->audit());
     }
 
     public function test_con_cdp_la_fecha_tampoco_queda_antes_del_certificado_del_plan(): void
@@ -371,11 +392,11 @@ final class SolicitudCdpRecorderTest extends TestCase
      *
      * @param  list<LineaSolicitud>  $lines
      */
-    private function request(array $lines, ?VigenciasFuturasSolicitud $futureYears = null, string $date = '2026-12-18', string $purpose = 'Apertura', int $procurementCertificate = 0, float $acceptedShortfall = 0): NuevaSolicitudCdp
+    private function request(array $lines, ?VigenciasFuturasSolicitud $futureYears = null, string $date = '2026-12-18', string $purpose = 'Apertura', int $procurementCertificate = 0, float $acceptedShortfall = 0, bool $acceptedUncertified = false): NuevaSolicitudCdp
     {
         $isContract = $procurementCertificate !== 0;
 
-        return new NuevaSolicitudCdp($date, 4, $procurementCertificate, '3', '', '33', $isContract ? NuevaSolicitudCdp::CONTRACT : NuevaSolicitudCdp::ADMINISTRATIVE_ACT, $isContract ? 4 : 0, $isContract ? '' : '45', $isContract ? null : '2026-12-01', $purpose, $lines, $futureYears ?? new VigenciasFuturasSolicitud(), $acceptedShortfall);
+        return new NuevaSolicitudCdp($date, 4, $procurementCertificate, '3', '', '33', $isContract ? NuevaSolicitudCdp::CONTRACT : NuevaSolicitudCdp::ADMINISTRATIVE_ACT, $isContract ? 4 : 0, $isContract ? '' : '45', $isContract ? null : '2026-12-01', $purpose, $lines, $futureYears ?? new VigenciasFuturasSolicitud(), $acceptedShortfall, $acceptedUncertified);
     }
 
     private function recorder(): SolicitudCdpRecorder

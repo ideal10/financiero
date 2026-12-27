@@ -8,8 +8,9 @@ namespace Modules\Presupuesto\SolicitudCdp;
  * Lo que un contrato necesita antes de pedir su CDP: el certificado del plan
  * anual de adquisiciones y, si es de inversión, los de proyecto. Un acto
  * administrativo no los exige. Si al certificado del plan no le alcanza el
- * valor, solo sigue cuando el usuario aceptó justo lo que falta. Se usa dentro de la transacción que guarda la
- * solicitud; los rubros de cada certificado de proyecto los revisa
+ * valor, solo sigue cuando el usuario aceptó justo lo que falta; si un rubro de
+ * inversión no sale de un certificado de proyecto, cuando aceptó seguir sin él.
+ * Se usa dentro de la transacción que guarda la solicitud; los rubros de cada certificado de proyecto los revisa
  * RevisionCertificados.
  */
 final readonly class RequisitosContrato
@@ -51,10 +52,9 @@ final readonly class RequisitosContrato
         if ($faltante > 0 && abs($faltante - $pedido->acceptedShortfall) > 0.001) {
             throw new InvalidSolicitudCdp("Al {$nombre} le quedan $".number_format($certificado->porSolicitar(), 2).' por solicitar y se piden $'.number_format($pedido->total(), 2).'. Modifique primero el plan anual de adquisiciones, o acepte continuar por menor valor.');
         }
-        foreach ($pedido->lines as $linea) {
-            if ($linea->certificate === 0 && $linea->isInvestment() && $linea->expenseValidity === CertificadosProyectoQuery::VIGENCIA_GASTO) {
-                throw new InvalidSolicitudCdp("Un contrato de inversión necesita certificado de proyecto: el rubro {$linea->project} / {$linea->program} - {$linea->source} no sale de ninguno.");
-            }
+        $suelto = $pedido->uncertifiedLines()[0] ?? null;
+        if ($suelto !== null && ! $pedido->acceptedUncertified) {
+            throw new InvalidSolicitudCdp("El rubro {$suelto->project} / {$suelto->program} - {$suelto->source} no sale de un certificado de proyecto. Solicite primero el certificado del banco de proyectos en Planeación, o acepte continuar sin él.");
         }
 
         return $certificado;

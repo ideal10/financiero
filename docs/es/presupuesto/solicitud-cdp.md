@@ -41,7 +41,7 @@ Un contrato necesita tres cosas para empezar, y la solicitud las reúne:
 | Requisito | Quién lo certifica | En la solicitud |
 |---|---|---|
 | Está en el plan anual de adquisiciones | Almacén | **Certificado del PAA**, obligatorio |
-| Si es de inversión, está en el banco de proyectos | Planeación | **Certificado de proyecto**, obligatorio en cada rubro de inversión de la vigencia actual |
+| Si es de inversión, está en el banco de proyectos | Planeación | **Certificado de proyecto**, recomendado en cada rubro de inversión de la vigencia actual; seguir sin él hay que aceptarlo |
 | Tiene disponibilidad | Presupuesto | El CDP que se expide con esta solicitud |
 
 Un **acto administrativo** no exige ninguno de los dos certificados: no pide el del PAA
@@ -86,6 +86,8 @@ trae sus rubros presupuestales (BPIN, indicador, fuente, dependencia, medio de p
 área, su objeto y sus vigencias futuras; el área, el objeto y las vigencias solo se copian
 si están vacíos. Si no se ha escogido el tipo de presupuesto, queda en Inversión.
 
+- En la ventana, un clic en el certificado lo agrega y la cierra. Para agregar varios se marcan
+  sus casillas y se oprime **Agregar**; si ya hay marcados, el clic en otro los agrega todos.
 - El valor propuesto de cada rubro es lo menor entre lo que le falta por solicitar al
   certificado y el saldo de Presupuesto. Si el saldo no alcanza, avisa; sin saldo, el
   rubro no se agrega.
@@ -99,8 +101,16 @@ si están vacíos. Si no se ha escogido el tipo de presupuesto, queda en Inversi
 - Las solicitudes anteriores al 2026-12-26 no dicen de qué certificado salieron, y no se
   adivinó. En su lugar, la ventana separa los que **parecen ya solicitados**: otra solicitud,
   sin certificado, pide todos sus rubros por el mismo valor. Es un aviso, no lo impide.
-- En un **contrato** es obligatorio para los rubros de inversión de la vigencia actual. En un
-  acto administrativo no: al revisar, avisa cuántos no salen de un certificado.
+- **Contrato sin certificado de proyecto**: si un rubro de inversión de la vigencia actual no
+  sale de un certificado, los pasos Rubros y Revisar avisan cuántos son y por cuánto, y
+  recomiendan el proceso: solicitar el certificado (Planeación › Solicitud de proyecto) y,
+  cuando se expida, agregarlo en el paso Soporte. Se puede seguir: al guardar hay que marcar
+  que se acepta, y la auditoría lo guarda como **Inversión sin certificado de proyecto**, con
+  los rubros y sus valores. El servidor lo exige, también cada vez que se guarda una edición
+  que sigue sin él. El cuadro de requisitos lo deja como pendiente. Hasta el 2026-12-27 era
+  obligatorio y no dejaba guardar.
+- En un **acto administrativo** no se pide aceptarlo: al revisar, avisa cuántos no salen de un
+  certificado.
 - Los rubros que ya estaban sin certificado y caben en el que se agrega quedan amarrados a él,
   con su cuenta y su valor, en vez de repetirse.
 
@@ -183,7 +193,8 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
   tipo de contrato, o número y fecha del acto administrativo.
 - **Contrato** (`RequisitosContrato`): el certificado del PAA existe, está vigente, es del año
   de la solicitud, su fecha no es posterior a la de ella y le queda valor; cada rubro de inversión
-  de la vigencia actual sale de un certificado de proyecto. Se lee con bloqueo.
+  de la vigencia actual sale de un certificado de proyecto, o el usuario aceptó seguir sin él. Se
+  lee con bloqueo.
 - "Debes agregar minimo un detalle para guardar".
 - El valor de la solicitud debe ser igual al total de los rubros.
 - Un rubro igual a otro en todos sus códigos se rechaza ("Este detalle ya
@@ -393,5 +404,6 @@ Cada uno tiene su prueba.
     revisando que sean iguales.
 19. **CPC del último nivel**: la pantalla vieja dejaba escoger el código de 5
     dígitos aunque tuviera códigos de 7.
-20. **Un contrato exige el certificado del PAA**, y los de proyecto si es de inversión. La
+20. **Un contrato exige el certificado del PAA**, y si es de inversión pide los de proyecto o
+    aceptar que se sigue sin ellos. La
     pantalla vieja pedía solo el código del plan, o "NO APLICA" con acto administrativo.

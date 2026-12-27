@@ -3,8 +3,9 @@
  * Ver muestra los mismos pasos de Crear, abiertos en Revisar, mientras la
  * solicitud esté pendiente y sin CDP; después solo cambia la fecha, el objeto y
  * las vigencias futuras. Un contrato necesita el certificado del plan de
- * adquisiciones (Almacén) y, si es de inversión, los de proyecto (Planeación),
- * que ya traen sus rubros; un acto administrativo no los exige. El PDF lo imprime solicitudCdpPdf.php con los
+ * adquisiciones (Almacén); si es de inversión se recomiendan los de proyecto
+ * (Planeación), que ya traen sus rubros, y seguir sin ellos hay que aceptarlo.
+ * Un acto administrativo no los exige. El PDF lo imprime solicitudCdpPdf.php con los
  * campos de la solicitud guardada, no con lo que hay en pantalla.
  */
 import Button from "../../../Components/button.js";
@@ -19,7 +20,7 @@ import {
 
 /** Los pasos del formulario, con lo que se hace en cada uno. */
 const PASOS = [
-    { nombre: "Soporte", ayuda: "Diga con qué se soporta y de qué presupuesto sale. Un contrato necesita el certificado del plan de adquisiciones y, si es de inversión, los de proyecto." },
+    { nombre: "Soporte", ayuda: "Diga con qué se soporta y de qué presupuesto sale. Un contrato necesita el certificado del plan de adquisiciones; si es de inversión, se recomiendan los de proyecto." },
     { nombre: "Rubros", ayuda: "El valor de la solicitud es la suma de sus rubros. En los que vienen de un certificado falta escoger la cuenta CCPET y el CPC." },
     { nombre: "Solicitante", ayuda: "Diga quién solicita y para qué. Se copian de los certificados y se pueden cambiar." },
     { nombre: "Revisar y guardar", ayuda: "Revise los datos antes de guardar. Para corregir, haga clic en el paso. El número se asigna al guardar." },
@@ -122,7 +123,7 @@ const App = Vue.createApp({
             const plan = this.objGuardada?.procurement;
             return plan?.id && !this.objGuardada.procurementCertificate ? `${plan.code} - ${plan.description}` : "";
         },
-        /** Los rubros de inversión de la vigencia actual, que en un contrato salen de un certificado de proyecto (RequisitosContrato). */
+        /** Los rubros de inversión de la vigencia actual, que en un contrato deberían salir de un certificado de proyecto (RequisitosContrato). */
         lineasPorCertificar() {
             return this.arrLineas.filter((l) => l.program !== "" && String(l.expense_validity) === "1");
         },
@@ -136,6 +137,11 @@ const App = Vue.createApp({
         },
         lineasSinCertificado() {
             return this.lineasPorCertificar.filter((l) => !l.certificate);
+        },
+        /** En un contrato se puede seguir sin el certificado de proyecto si se acepta al guardar. */
+        strSinCertificado() {
+            const sueltos = this.isContrato ? this.lineasSinCertificado : [];
+            return sueltos.length ? `${sueltos.length === 1 ? "Un rubro de inversión no sale" : sueltos.length + " rubros de inversión no salen"} de un certificado del banco de proyectos: $${formatNumber(sumaDe(sueltos))} sin certificar.` : "";
         },
         /** Lo que hace falta para empezar a contratar: los dos certificados y el CDP de esta solicitud. */
         requisitosContrato() {
@@ -204,7 +210,6 @@ const App = Vue.createApp({
                 [1, `una fecha desde el ${dmy(certificadoNuevo?.date)}, la del certificado de proyecto ${certificadoNuevo?.number}`, certificadoNuevo !== undefined],
                 [2, "completar la cuenta CCPET de cada rubro", this.arrLineas.some(estaIncompleta)],
                 [2, "valor en cada rubro", this.arrLineas.some((l) => !(l.value > 0))],
-                [2, "agregar los rubros de inversión desde su certificado de proyecto", this.isContrato && this.lineasSinCertificado.length > 0],
                 [1, "tipo de contrato", this.isContrato && !Number(s.contract_type)],
                 [1, "número y fecha del acto", !this.isContrato && (String(s.act_number).trim() === "" || s.act_date === "")],
             ];
@@ -374,16 +379,39 @@ const App = Vue.createApp({
             this.strNombreSector = nombre;
         },
 
-        /** Con el certificado del plan por menor valor hay que marcar que se acepta; el servidor lo deja en la auditoría. */
-        async aceptarMenorValor() {
+        /** Para seguir en contra de lo recomendado hay que marcar que se acepta; el servidor lo deja en la auditoría. */
+        async aceptar({ titulo, texto, casilla, falta }, boton) {
             const respuesta = await Swal.fire({
-                title: "¿Continuar por menor valor?",
-                text: `${this.strMenorValor} Lo recomendado es modificar primero el plan en Almacén y pedir un certificado por el valor completo.`,
-                icon: "warning", input: "checkbox", inputPlaceholder: "Acepto continuar por menor valor. Quedará en la auditoría con mi usuario.",
-                inputValidator: (aceptado) => (aceptado ? undefined : "Marque la casilla para continuar, o vuelva y modifique primero el plan."),
-                showCancelButton: true, confirmButtonText: "Continuar y guardar", cancelButtonText: "Volver",
+                title: titulo, text: texto, icon: "warning", input: "checkbox", inputPlaceholder: `${casilla} Quedará en la auditoría con mi usuario.`,
+                inputValidator: (aceptado) => (aceptado ? undefined : falta),
+                showCancelButton: true, confirmButtonText: boton, cancelButtonText: "Volver",
             });
             return respuesta.isConfirmed;
+        },
+
+        /** Lo que hay que aceptar para guardar, cada cosa en su ventana. */
+        porAceptar() {
+            return [
+                this.strMenorValor && {
+                    titulo: "¿Continuar por menor valor?",
+                    texto: `${this.strMenorValor} Lo recomendado es modificar primero el plan en Almacén y pedir un certificado por el valor completo.`,
+                    casilla: "Acepto continuar por menor valor.", falta: "Marque la casilla para continuar, o vuelva y modifique primero el plan.",
+                },
+                this.strSinCertificado && {
+                    titulo: "¿Continuar sin certificado de proyecto?",
+                    texto: `${this.strSinCertificado} Lo recomendado es solicitar primero el certificado a Planeación y agregarlo en el paso Soporte.`,
+                    casilla: "Acepto continuar sin el certificado de proyecto.", falta: "Marque la casilla para continuar, o vuelva y solicite primero el certificado.",
+                },
+            ].filter(Boolean);
+        },
+
+        async aceptarTodo(decisiones) {
+            for (const [i, decision] of decisiones.entries()) {
+                if (!(await this.aceptar(decision, i === decisiones.length - 1 ? "Continuar y guardar" : "Continuar"))) {
+                    return false;
+                }
+            }
+            return true;
         },
 
         async confirmar(titulo, texto, boton) {
@@ -444,6 +472,15 @@ const App = Vue.createApp({
             return true;
         },
 
+        /** Agrega el de la fila, con los que ya estén marcados, y cierra la ventana. */
+        elegirCertificado(fila) {
+            if (this.isLoading || this.estaAgregado(fila) || !(fila.available > 0)) {
+                return;
+            }
+            this.agregarCertificados([...new Set([...this.arrMarcados, fila.id])]);
+        },
+
+        /** La casilla, para agregar varios a la vez. */
         marcarCertificado(fila) {
             if (this.estaAgregado(fila) || !(fila.available > 0)) {
                 return;
@@ -600,7 +637,9 @@ const App = Vue.createApp({
             }
             const guardada = this.objGuardada;
             const faltante = this.isEditable ? this.faltantePaa : 0;
-            const confirmacion = faltante > 0 ? { isConfirmed: await this.aceptarMenorValor() } : await Swal.fire({
+            const sinCertificado = this.isEditable && this.strSinCertificado !== "";
+            const decisiones = this.isEditable ? this.porAceptar() : [];
+            const confirmacion = decisiones.length ? { isConfirmed: await this.aceptarTodo(decisiones) } : await Swal.fire({
                 title: guardada ? "¿Guardar los cambios?" : "¿Guardar la solicitud?",
                 text: guardada ? `Se actualizará la solicitud ${guardada.number}.` : `Se guardará la solicitud de CDP por $${formatNumber(this.totalLineas)}.`,
                 icon: "question", showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar",
@@ -608,7 +647,7 @@ const App = Vue.createApp({
             if (!confirmacion.isConfirmed) {
                 return;
             }
-            const datos = { ...this.objSolicitud, requested_value: this.totalLineas, accepted_shortfall: faltante, future_years: JSON.stringify(this.objVigencias) };
+            const datos = { ...this.objSolicitud, requested_value: this.totalLineas, accepted_shortfall: faltante, accepted_uncertified: sinCertificado ? 1 : 0, future_years: JSON.stringify(this.objVigencias) };
             if (guardada) {
                 datos.id = guardada.id;
             }

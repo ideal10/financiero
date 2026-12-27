@@ -84,6 +84,21 @@ final class NuevaSolicitudCdpTest extends TestCase
         $this->assertSame([0, '45', '2026-12-01'], [$request->procurementCertificateId, $request->actNumber, $request->actDate]);
     }
 
+    public function test_solo_los_rubros_de_inversion_de_la_vigencia_actual_de_un_contrato_deben_salir_de_un_certificado(): void
+    {
+        $inversion = ['budget_section' => '16', 'payment_method' => 'CSF', 'expense_validity' => '1', 'account' => '2.3.2', 'source' => 'F', 'value' => '100', 'program' => '3301', 'project' => '2025', 'project_id' => '9'];
+        $lineas = ['budget_type' => '2', 'sector' => '33', 'requested_value' => '400', 'accepted_uncertified' => '1', 'lines' => json_encode([
+            $inversion, ['certificate' => '5', ...$inversion], ['expense_validity' => '2'] + $inversion, ['program' => '', 'project' => ''] + $inversion,
+        ])];
+        $contrato = NuevaSolicitudCdp::fromInput($this->input($lineas));
+        $acto = NuevaSolicitudCdp::fromInput($this->input([...$lineas, 'document_type' => '2', 'act_number' => '45', 'act_date' => '2026-12-01']));
+
+        $this->assertSame([$contrato->lines[0]], $contrato->uncertifiedLines());
+        $this->assertTrue($contrato->acceptedUncertified);
+        $this->assertSame([[], false], [$acto->uncertifiedLines(), $acto->acceptedUncertified]);
+        $this->assertFalse(NuevaSolicitudCdp::fromInput($this->input())->acceptedUncertified);
+    }
+
     /**
      * @param  array<string, string>  $overrides
      * @return array<string, string>

@@ -25,7 +25,7 @@
                 <header class="panel-formulario__encabezado"><h2>¿Con qué se soporta?</h2></header>
                 <div class="opciones-tarjeta" role="radiogroup" aria-label="Con qué se soporta">
                     <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': isContrato }" :aria-checked="isContrato" @click="objSolicitud.document_type = '1'">
-                        <strong>Contrato</strong><span>Necesita el certificado del plan de adquisiciones y, si es de inversión, el de proyecto</span>
+                        <strong>Contrato</strong><span>Necesita el certificado del plan de adquisiciones; si es de inversión, se recomienda el de proyecto</span>
                     </button>
                     <button type="button" role="radio" class="opciones-tarjeta__opcion" :class="{ 'opciones-tarjeta__opcion--activa': !isContrato }" :aria-checked="!isContrato" @click="objSolicitud.document_type = '2'">
                         <strong>Acto administrativo</strong><span>No exige esos certificados</span>
@@ -90,7 +90,7 @@
             </section>
             <section v-if="admiteCertificados" class="panel-formulario">
                 <header class="panel-formulario__encabezado"><h2>{{ isContrato ? '¿De qué certificados de proyecto sale?' : '¿Sale de un certificado de proyecto?' }} <span v-if="arrCertificados.length" class="panel-formulario__contador">{{ arrCertificados.length }}</span></h2></header>
-                <p class="m-0">{{ isContrato ? 'Un contrato de inversión los necesita.' : '' }} Puede agregar <strong>uno o varios</strong>. Cada uno trae sus rubros de inversión con lo que le falta por solicitar, el área y el objeto.</p>
+                <p class="m-0">{{ isContrato ? 'Lo recomendado en un contrato de inversión es que salga de ellos.' : '' }} Puede agregar <strong>uno o varios</strong>. Cada uno trae sus rubros de inversión con lo que le falta por solicitar, el área y el objeto.</p>
                 <div class="panel-formulario__rejilla">
                     <div class="selector-catalogo campo-ancho" role="button" tabindex="0" @click="abrirCertificados()" @keyup.enter="abrirCertificados()">
                         <span class="selector-catalogo__etiqueta">{{ arrCertificados.length ? 'Agregar más certificados (opcional)' : 'Certificados de proyecto' }}</span>
@@ -113,6 +113,7 @@
 
         <div v-show="intPaso === 2" class="pantalla-paneles paso-formulario">
 <?php require __DIR__.'/_menor_valor.php'; ?>
+<?php require __DIR__.'/_sin_certificado.php'; ?>
             <section class="panel-formulario">
                 <header class="panel-formulario__encabezado">
                     <h2>¿Cuánto necesita y de qué rubros? <span class="panel-formulario__contador">{{ arrLineas.length }}</span></h2>
@@ -145,6 +146,7 @@
 
         <div v-if="isUltimoPaso" class="pantalla-paneles paso-formulario">
 <?php require __DIR__.'/_menor_valor.php'; ?>
+<?php require __DIR__.'/_sin_certificado.php'; ?>
             <p v-for="aviso in avisos" :key="aviso" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ aviso }}</p>
 <?php
 require __DIR__.'/_resumen.php';
