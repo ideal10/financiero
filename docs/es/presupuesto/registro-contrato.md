@@ -20,47 +20,43 @@ antes), `d` para anular.
 
 ## Qué hace
 
-**Diseño.** Crear y Editar comparten el formulario, en paneles como el RP
-básico y la solicitud de CDP. Arriba, las partes del registro (Información
-general, Precontractual, Contractual, Postcontractual y, en Editar, Minuta y
-Adiciones); las de anexos dicen cuántos documentos tienen archivo. En
-Editar, antes va la ficha del documento (`Vistas/Templates/identidad.php`), que no se mueve al bajar:
-el consecutivo con sus flechas, el estado, la fecha, la vigencia, el CDP y el valor.
+**Diseño.** Crear y Editar comparten el formulario, en cinco pasos como la
+solicitud de CDP (`assets/js/utils/pasos_formulario.js`): un paso a la vista,
+los pasos arriba con lo que lleva cada uno y, abajo, el valor, los items, la
+fecha de terminación y los botones. Al crear se avanza en orden: si falta algo
+obligatorio dice qué. Un registro guardado abre en **Revisar** y se recorre
+libremente, aunque le falte un dato. En Editar, antes va la ficha del documento
+(`Vistas/Templates/identidad.php`), que no se mueve al bajar: el consecutivo con
+sus flechas, el estado, la fecha, la vigencia, el CDP, el contrato y el valor.
 
-**Información general**, en cinco pasos:
-
-1. **CDP y fechas**: CDP (clic: buscador de CDP; en Editar no cambia), fecha
-   de registro (define la vigencia), fecha de inicio, ¿es adición? con su
-   registro principal, ¿es reserva? La fecha de terminación, calculada, sale
-   en el encabezado del panel.
-2. **Contrato o acto**: tipo de documento en botones; tipo y número de
-   contrato, o número y fecha del acto; contrato de gobernación y objeto.
-3. **Contratista y supervisor**: tercero (un clic abre el buscador: palabras en cualquier
-   orden, por persona natural o jurídica; Enter escoge el del documento exacto)
-   con su cuenta bancaria y el botón Editar; supervisor con su cargo (se
+1. **Contrato**: CDP (clic: buscador de CDP; en Editar no cambia), fecha de
+   registro (define la vigencia; en Editar no sale de ella), ¿es adición? con su
+   registro principal, ¿es reserva?; contrato (tipo y número) o acto (número y
+   fecha), objeto y clase para gobernación (con el aviso de que solo aplica para
+   las entidades del departamento del Meta); SECOP: tipo de contratación, código y
+   enlace.
+2. **Contratista y pago**: contratista (un clic abre el buscador: palabras en
+   cualquier orden, por persona natural o jurídica; Enter escoge el del documento
+   exacto) con su cuenta bancaria y el botón Editar; supervisor con su cargo (se
    muestra como "Área") y cesión de contrato, que se pueden dejar vacíos con
-   "Quitar el elegido". Es el componente `selector-tercero`
-   (`assets/js/Components/selector_tercero.js`).
-4. **Valor, plazo y pago**: valor, duración en meses y días, garantías y
-   forma de pago.
-5. **SECOP**: tipo de contratación, código y URL (con "Ver contrato" en
-   Editar).
+   "Quitar el elegido"; valor, garantías, fecha de inicio, duración en meses y
+   días y forma de pago.
+3. **Items**: se escoge si lo contratado ingresa al almacén.
+   - **No ingresa**: items libres (descripción, unidad, cantidad, valor unitario;
+     subtotal y total).
+   - **Ingresa**: artículos del almacén (clic: buscador de artículos, con "Crear
+     artículo"), o carga por plantilla de Excel ("Descargar plantilla" / "Cargar
+     plantilla"), que reemplaza la lista.
+   Una línea escrita y sin agregar no deja avanzar: se perdería.
+4. **Anexos**: los documentos, una etapa a la vez, con cuántos tienen archivo.
+5. **Revisar**: lo que falta para guardar (con enlace al paso), lo que está sin
+   llenar y el sistema no exige (cuenta, supervisor, valor, duración, forma de pago,
+   datos del acto, items), el registro completo, y, ya guardado, la minuta, el acta
+   de inicio y las adiciones con el valor del contrato sumándolas. El valor y el
+   total de los items son independientes: no se exige que coincidan.
 
-A la derecha, el **Resumen**: valor del contrato, total de los items o
-artículos (son independientes: el sistema no exige que coincidan), PAA y
-modalidad (de la solicitud del CDP, solo lectura), lo que hace falta para
-guardar y el botón de guardar. Los campos con (*) que el servidor no exige
-(cuenta, valor, duración, forma de pago, datos del acto) se listan aparte
-como "Sin llenar". Un registro que no se puede guardar no muestra la lista
-ni el botón.
-
-Debajo, los **items o artículos**, según se escoja si ingresa al almacén:
-
-- **No ingresa al almacén**: items libres (descripción, unidad, cantidad,
-  valor unitario; subtotal y total).
-- **Ingresa al almacén**: artículos del almacén (clic: buscador de
-  artículos, con "Crear artículo"), o carga por plantilla de Excel
-  ("Descargar plantilla" / "Cargar plantilla"), que reemplaza la lista.
+Un registro anulado, o sin permiso para guardar, muestra solo la ficha: el mismo
+contenido de Revisar y los anexos con su historial, sin campos.
 
 **Al escoger el CDP** toma su objeto y valor, y de su solicitud: tipo de
 documento y de contrato, número y fecha del acto, código del PAA y
@@ -73,7 +69,7 @@ contrato de gobernación, tipo de documento y de contrato, número de
 contrato, tercero, cuenta, supervisor, código SECOP, forma de pago y tipo
 SECOP.
 
-**Anexos** (partes Precontractual, Contractual y Postcontractual): un PDF
+**Anexos** (etapas Precontractual, Contractual y Postcontractual): un PDF
 por documento; se guardan al guardar el registro. En Editar se ve el último
 archivo de cada documento ("Ver archivo"). "Otro" (precontractual y
 contractual) e "Informes" (postcontractual) admiten varios archivos, cada
@@ -104,24 +100,21 @@ subió, el estado y quién eliminó, en `subido_por`, `subido_en`, `estado`,
 Las migraciones corren al iniciar sesión; mientras no corran, la pantalla
 lista los anexos pero no guarda archivos con nombre ni elimina o restaura.
 
-**Editar** añade: consecutivo con flechas anterior/siguiente (por id, de
-todas las vigencias), vigencia, estado, el PDF, la pestaña **Minuta**
-("Generar minuta" y "Descargar acta de inicio", con las plantillas Word que
-la entidad carga en Parametrización > Presupuesto > Plantillas de
-contratos) y, en un contrato principal con adiciones, la pestaña
-**Adiciones** (consecutivo, CDP, objeto, valor, fecha; doble clic la
-abre). Un registro anulado se ve pero no se guarda. El formulario avisa si
-hay cambios sin guardar; el PDF, la minuta y el acta usan lo guardado.
+**Editar** añade: consecutivo con flechas anterior/siguiente (por id, de todas
+las vigencias), el PDF, la **minuta** y el **acta de inicio** (con las plantillas
+Word que la entidad carga en Parametrización > Presupuesto > Plantillas de
+contratos), las **adiciones** (doble clic abre una) y **Anular**. El formulario
+avisa si hay cambios sin guardar; el PDF, la minuta y el acta usan lo guardado.
 
-**Buscar.** Filtros: consecutivo (inicio), CDP, contrato (inicio del
-número), código SECOP, beneficiario (documento o nombre), objeto, fechas
-(por defecto del 1 de enero a hoy), las adiciones en botones (Todos, Sin las
-adiciones, Solo adiciones) y por página. Columnas: consecutivo con su
-vigencia y, en una adición, su registro principal; fecha; CDP; contrato o
-acto con el código SECOP; beneficiario con su documento; objeto; valor;
-estado (Pendiente respuesta, Anulado, Aprobado) y el botón **Anular** en los
-pendientes. El clic en el consecutivo o el doble clic en la fila abre
-Editar.
+**Buscar** usa la búsqueda estándar (`Vistas/Templates/Buscar/`): el consecutivo
+exacto busca solo ese registro (uno por vigencia, porque empieza en 1 cada año); el
+texto busca en el contratista (documento o nombre), el contrato, el código SECOP y
+el objeto; el texto, el CDP y el RP buscan en todas las fechas; además, valor
+exacto, fechas (del 1 de enero a hoy), adiciones y los estados con cuántos hay en
+cada uno: **Pendiente de RP** (`S`), **Con RP** (`A`) y **Anulado** (`N`). La
+columna RP trae los RP de su CDP que no están anulados ni reversados. El Excel trae
+todos los que encuentran los filtros y el total sin los anulados. Al volver de un
+registro se repite la búsqueda y ese registro sale resaltado.
 
 ## Reglas al guardar
 
@@ -150,7 +143,7 @@ desmarcarla, el enlace pasa a `N`. Cada acción escribe la auditoría en
 `auditoria` ("Registro de contratos") y en `ccpet_auditoria` (función
 "Registro Contrato").
 
-**Anular** (desde Buscar, permiso `d`): solo un registro pendiente; uno
+**Anular** (desde el registro, permiso `d`): solo un registro pendiente; uno
 con RP queda aprobado (`A`) y no se anula. Anula también su enlace de
 adición.
 
@@ -160,8 +153,8 @@ adición.
   `RegistroContratoForm` (lo que se publica y sus reglas), `ItemContrato`,
   `PlazoContrato` (fecha de terminación), `RegistroContratoRecorder`
   (crear, editar, anular), `RegistroContratoCatalog` (listas y
-  buscadores), `BusquedaRegistroContratoQuery` / `…Filters` /
-  `RegistroContratoEncontrado`, `RegistroContratoQuery` (Editar, flechas,
+  buscadores), `RegistroContratoSearch` (los filtros de Buscar),
+  `BusquedaRegistroContratoQuery` / `…Spreadsheet` / `RegistroContratoEncontrado`, `RegistroContratoQuery` (Editar, flechas,
   datos del PDF y de la minuta), `DocumentoContrato` /
   `DocumentoContratoStore` (anexos), `PlantillaContratoFields` (minuta y
   acta), `PlantillaInventarioSpreadsheet` / `PlantillaInventarioReader`,
@@ -171,10 +164,13 @@ adición.
   `app/Http/Controllers/Presupuesto/Procesos/RegistroContrato/RegistroContratoController.php`.
 - Rutas: `routes/presupuesto.php`.
 - Vistas: `Vistas/Presupuesto/Procesos/RegistroContrato/` (`buscar.php`,
-  `crear.php`, `editar.php`, `_formulario.php`).
+  `crear.php`, `editar.php`, `_formulario.php` con los pasos, y sus partes:
+  `_items.php`, `_lista_items.php`, `_anexos.php`, `_historial.php`,
+  `_resumen.php` y `_ventanas.php`).
 - Vue: `assets/js/Presupuesto/Procesos/RegistroContrato/`
-  (`registro_contrato_buscar.js`, `registro_contrato_formulario.js`,
-  `registro_contrato_comun.js`).
+  (`registro_contrato_buscar.js`, `registro_contrato_formulario.js` y sus partes
+  `registro_contrato_ventanas.js`, `registro_contrato_items.js` y
+  `registro_contrato_anexos.js`, y `registro_contrato_comun.js`).
 - Pruebas: `tests/Unit/Modules/Contratacion/RegistroContrato/`.
 
 ## Endpoints
@@ -193,7 +189,8 @@ JSON `{status, msg, …}` salvo los archivos.
 | `plantilla-inventario` | — | Excel de la plantilla |
 | `cargar-inventario` | `file` (.xlsx) | artículos, o errores por fila |
 | `guardar` / `actualizar` | el formulario (ver `RegistroContratoForm::fromInput()`), `id` al actualizar, y los PDF bajo las claves de `DocumentoContrato` | `id` al crear; `avisos` de anexos no guardados |
-| `busqueda` | filtros (ver `BusquedaRegistroContratoFilters`) | filas, total, páginas, si puede anular |
+| `busqueda` | filtros (ver `RegistroContratoSearch::fromInput()`) | filas, total, páginas y cuántos hay en cada estado |
+| `excel` | los mismos filtros | Excel de todas las filas |
 | `anular` | `id` | — |
 | `datos` | `id` | el registro, sus anexos activos, su historial, vecinos y si puede guardar |
 | `eliminar-archivo` / `restaurar-archivo` | `id`, `file` (nombre guardado del archivo) | los anexos activos y el historial |
@@ -235,9 +232,14 @@ las consultas legacy copiadas del código borrado:
   4 repiten código SECOP. Son datos a corregir, no un cambio de la
   pantalla.
 
-Pruebas: 98 en `tests/Unit/Modules/Contratacion/` (bases desechables en
+Pruebas: 126 en `tests/Unit/Modules/Contratacion/` (bases desechables en
 modo estricto). El controlador, las vistas y el Vue se verifican en el
 navegador.
+
+**Rediseño por pasos (diciembre de 2026).** En el navegador, con datos inventados,
+el formulario anterior y el nuevo envían los mismos campos con los mismos valores al
+crear un contrato con items y anexos, al crear una adición con artículos y al
+editar. No se probó con una sesión real.
 
 ## Comportamientos conservados
 
@@ -245,7 +247,6 @@ Cada uno con su prueba:
 
 - El consecutivo es por vigencia; la búsqueda lista todas las vigencias,
   del id más nuevo al más viejo (`BusquedaRegistroContratoQueryTest`).
-- Número y contrato buscan por el inicio; el CDP, el número completo.
 - Los items se enlazan solo por el consecutivo (`codigo`, la tabla no tiene
   vigencia) y Editar reemplaza todos los de ese consecutivo
   (`RegistroContratoRecorderTest`, `RegistroContratoQueryTest`).
@@ -301,8 +302,14 @@ Cada una con su prueba:
   sino en el buscador, así que no se puede escoger un tercero inactivo; el que
   un registro ya tenga se conserva.
 - **Búsqueda**: lista registros cuyo tercero no está en `terceros`; el
-  beneficiario se busca con los nombres separados por espacios; objeto y
-  código SECOP buscan cualquier parte (antes solo el texto completo).
+  contratista se busca con los nombres separados por espacios; el consecutivo es
+  exacto (antes, el inicio del número) y un solo texto busca cualquier parte del
+  contratista, el contrato, el código SECOP y el objeto.
+- **Nombres de los estados**: "Pendiente de RP" y "Con RP" (antes "Pendiente
+  respuesta" y "Aprobado"), que dicen qué paso sigue.
+- **Se anula desde el registro**, no desde la lista, para verlo antes.
+- **Guardar sin cambios** ya no envía nada desde la pantalla: avisa que no los hay.
+- **Valor unitario** con comas mientras se escribe y hasta dos decimales.
 - **Buscadores**: el de CDP separa dos CDP del mismo número en vigencias
   distintas; el de principales busca nombres con un solo espacio; el de
   artículos no muestra inactivos al buscar por nombre y el UNSPSC busca por

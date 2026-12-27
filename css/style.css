@@ -6340,6 +6340,10 @@ tr.fila-error > td{
     padding: 0.5rem 1rem;
     font-weight: 600;
 }
+/* Cinco pasos (Presupuesto > Registro de contratos). */
+.pasos-proceso--cinco{
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 @media (max-width: 800px){
     .pasos-proceso--en-linea{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pasos-proceso--en-linea .pasos-proceso__resumen{ display: none; }
@@ -7480,21 +7484,7 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
     margin-top: 0;
 }
 
-/* Registro de contratos (presupuesto/procesos/registro-contrato): usa los estilos de "Buscar y ver CDP" y "RP básico"; aquí, la barra de partes con el consecutivo, los terceros, los items y los anexos. */
-.contrato-barra{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin: 0.5rem 0;
-}
-.contrato-campos{
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
+/* Registro de contratos (presupuesto/procesos/registro-contrato): va por pasos, con los estilos de "Pantallas en paneles"; aquí, las marcas, los terceros, los items y los anexos. */
 /* La caja que se desplaza ya empieza bajo las partes: el resumen queda a la altura del formulario. */
 .page-scroll-body .rp-basico__resumen{
     top: 0;
@@ -7575,12 +7565,6 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
     flex: 0 0 auto;
     width: auto;
 }
-@media (min-width: 701px){
-    .panel-formulario__rejilla.contrato-plazo{ grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr); }
-}
-.contrato-items__tipo{
-    flex: 0 1 24rem;
-}
 .contrato-items__nuevo{
     display: flex;
     flex-wrap: wrap;
@@ -7632,9 +7616,6 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 }
 .contrato-anexos .btn{
     width: auto;
-}
-@media (min-width: 1101px){
-    .panel-formulario__rejilla.contrato-buscar__filtros{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1101px){
     .panel-formulario__rejilla.rp-buscar__filtros{ grid-template-columns: repeat(2, minmax(0, 2fr)) repeat(3, minmax(0, 1fr)); }

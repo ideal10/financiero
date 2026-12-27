@@ -168,6 +168,7 @@ Route::post('presupuesto/procesos/registro-contrato/cargar-inventario', [Registr
 Route::post('presupuesto/procesos/registro-contrato/guardar', [RegistroContratoController::class, 'guardar']);
 Route::post('presupuesto/procesos/registro-contrato/actualizar', [RegistroContratoController::class, 'actualizar']);
 Route::post('presupuesto/procesos/registro-contrato/busqueda', [RegistroContratoController::class, 'getBusqueda']);
+Route::post('presupuesto/procesos/registro-contrato/excel', [RegistroContratoController::class, 'excel']);
 Route::post('presupuesto/procesos/registro-contrato/anular', [RegistroContratoController::class, 'anular']);
 Route::post('presupuesto/procesos/registro-contrato/datos', [RegistroContratoController::class, 'getDatos']);
 Route::post('presupuesto/procesos/registro-contrato/eliminar-archivo', [RegistroContratoController::class, 'eliminarArchivo']);

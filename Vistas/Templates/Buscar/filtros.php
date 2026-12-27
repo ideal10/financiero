@@ -22,8 +22,8 @@
 $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 $filtrosNumero = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => ! isset($filtro['opciones']));
 $filtrosLista = array_filter($busqueda['filtros'] ?? [], static fn (array $filtro): bool => isset($filtro['opciones']));
-// Con tres números propios o más, los campos se angostan para que la fila no se parta.
-[$anchoNumero, $anchoTexto] = count($filtrosNumero) > 2 ? ['campo-sm', 'campo-lg'] : ['campo-md', 'campo-xl'];
+// Con dos números propios o más, los campos se angostan para que la fila no se parta.
+[$anchoNumero, $anchoTexto] = count($filtrosNumero) > 1 ? ['campo-sm', 'campo-lg'] : ['campo-md', 'campo-xl'];
 ?>
     <div class="formulario-fila">
         <div class="form-control <?= $anchoNumero ?>">
