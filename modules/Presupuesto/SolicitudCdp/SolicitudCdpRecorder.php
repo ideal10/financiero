@@ -113,7 +113,7 @@ final readonly class SolicitudCdpRecorder
                 AuditAction::Create,
                 'Crear',
                 $number,
-                new AuditDetail(['Solicitud' => "{$number} de {$fiscalYear}", ...self::acceptedShortfall($request, $procurement), ...$saved['fields']], array_values(self::AUDIT_LINES), $saved['lines'])
+                new AuditDetail(['Solicitud' => "{$number} de {$fiscalYear}", ...self::accepted($request, $procurement), ...$saved['fields']], array_values(self::AUDIT_LINES), $saved['lines'])
             );
 
             return ['id' => $id, 'number' => $number];
@@ -154,7 +154,7 @@ final readonly class SolicitudCdpRecorder
                 $lines = $this->checkedLines($edit->request->lines, (string) $request->vigencia, (int) $request->id, $this->storedTotals((int) $request->id));
                 $this->certificates()->revisar($lines, $edit->requestDate, (string) $request->vigencia, (int) $request->id);
                 $procurement = $this->contractRequirements()->revisar($edit->request, (string) $request->vigencia, (int) $request->id, (int) $request->certificado_paa_id);
-                $accepted = self::acceptedShortfall($edit->request, $procurement);
+                $accepted = self::accepted($edit->request, $procurement);
                 $this->db->table('plan_solicitud_cdp_det')->where('id_solicitud_cdp', $request->id)->delete();
                 $this->writeLines((int) $request->id, (int) $edit->request->budgetType, $lines);
                 $this->header()->where('id', $request->id)->update(self::headerRow($edit->request, $procurement->paaId ?? 0));
@@ -454,16 +454,26 @@ final readonly class SolicitudCdpRecorder
     }
 
     /**
-     * What the audit says when the user went on with a procurement plan
-     * certificate that does not cover the request.
+     * What the audit says when the user went on against what is recommended:
+     * with a procurement plan certificate that does not cover the request, or
+     * with investment lines that come from no project certificate.
      *
      * @return array<string, string>
      */
-    private static function acceptedShortfall(NuevaSolicitudCdp $request, ?CertificadoPaaParaSolicitud $certificate): array
+    private static function accepted(NuevaSolicitudCdp $request, ?CertificadoPaaParaSolicitud $certificate): array
     {
+        $accepted = [];
         $shortfall = $certificate?->faltante($request->total()) ?? 0.0;
+        if ($shortfall > 0) {
+            $accepted['PAA por menor valor'] = "El usuario aceptó continuar: al certificado {$certificate->consecutivo} le quedaban ".AuditDetail::amount($certificate->porSolicitar()).', se piden '.AuditDetail::amount($request->total()).' y faltan '.AuditDetail::amount($shortfall);
+        }
+        $lines = $request->uncertifiedLines();
+        if ($lines !== []) {
+            $accepted['Inversión sin certificado de proyecto'] = 'El usuario aceptó continuar con '.count($lines).' rubro(s) por '.AuditDetail::amount(array_sum(array_map(static fn (LineaSolicitud $line): float => $line->value, $lines))).': '
+                .implode('; ', array_map(static fn (LineaSolicitud $line): string => "{$line->project} / {$line->program} - {$line->source} por ".AuditDetail::amount($line->value), $lines));
+        }
 
-        return $shortfall > 0 ? ['PAA por menor valor' => "El usuario aceptó continuar: al certificado {$certificate->consecutivo} le quedaban ".AuditDetail::amount($certificate->porSolicitar()).', se piden '.AuditDetail::amount($request->total()).' y faltan '.AuditDetail::amount($shortfall)] : [];
+        return $accepted;
     }
 
     private function certificates(): RevisionCertificados

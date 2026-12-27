@@ -64,7 +64,7 @@
                     <button type="button" aria-label="Cerrar" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
                 </div>
                 <div class="modal-body">
-                    <p class="nota-ayuda">Marque <strong>uno o varios certificados</strong> y oprima Agregar. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores.</p>
+                    <p class="nota-ayuda">Haga clic en el certificado para agregarlo. Si necesita <strong>varios</strong>, marque sus casillas y oprima Agregar. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores.</p>
                     <div class="formulario-fila">
                         <div class="form-control campo-xl">
                             <label class="form-label" for="textoModal">Buscar</label>
@@ -87,8 +87,8 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="fila in certificadosFiltrados" :key="fila.id" :class="{ 'cursor-pointer': !estaAgregado(fila) && fila.available > 0, 'fila-agregada': estaAgregado(fila), 'fila-seleccionada': arrMarcados.includes(fila.id) }" @click="marcarCertificado(fila)">
-                                    <td class="text-center"><input type="checkbox" :checked="estaAgregado(fila) || arrMarcados.includes(fila.id)" :disabled="estaAgregado(fila) || !(fila.available > 0)" :aria-label="'Marcar el certificado ' + fila.number" @click.stop @change="marcarCertificado(fila)"></td>
+                                <tr v-for="fila in certificadosFiltrados" :key="fila.id" :class="{ 'cursor-pointer': !estaAgregado(fila) && fila.available > 0, 'fila-agregada': estaAgregado(fila), 'fila-seleccionada': arrMarcados.includes(fila.id) }" :tabindex="!estaAgregado(fila) && fila.available > 0 ? 0 : null" @click="elegirCertificado(fila)" @keyup.enter.self="elegirCertificado(fila)">
+                                    <td class="text-center" @click.stop="marcarCertificado(fila)"><input type="checkbox" :checked="estaAgregado(fila) || arrMarcados.includes(fila.id)" :disabled="estaAgregado(fila) || !(fila.available > 0)" :aria-label="'Marcar el certificado ' + fila.number" @click.stop @change="marcarCertificado(fila)"></td>
                                     <td class="text-center"><strong>{{ fila.number }}</strong><div class="celda-secundaria text-nowrap">{{ dmy(fila.date) }}</div></td>
                                     <td>{{ fila.purpose }}<div class="celda-secundaria">{{ fila.area_name }}</div>
                                         <span v-if="estaAgregado(fila)" class="badge badge-info text-nowrap">Ya está en la solicitud</span>

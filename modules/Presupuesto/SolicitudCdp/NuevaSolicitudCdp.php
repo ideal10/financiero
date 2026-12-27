@@ -32,6 +32,7 @@ final readonly class NuevaSolicitudCdp
      * @param  int  $procurementCertificateId  `inve_certificado_paa.id`, 0 for an administrative act
      * @param  list<LineaSolicitud>  $lines
      * @param  float  $acceptedShortfall  what the user accepted that the certificate lacks to cover the request, 0 if nothing
+     * @param  bool  $acceptedUncertified  whether the user accepted to go on with investment lines without a project certificate
      */
     public function __construct(
         public string $requestDate,
@@ -48,6 +49,7 @@ final readonly class NuevaSolicitudCdp
         public array $lines,
         public VigenciasFuturasSolicitud $futureYears,
         public float $acceptedShortfall = 0.0,
+        public bool $acceptedUncertified = false,
     ) {
     }
 
@@ -55,6 +57,7 @@ final readonly class NuevaSolicitudCdp
      * @param  array<string, mixed>  $input  request_date (Y-m-d), area, procurement_certificate, budget_type,
      *                                       expense_type, sector, document_type, contract_type,
      *                                       act_number, act_date, purpose, requested_value, accepted_shortfall,
+     *                                       accepted_uncertified (1 if accepted),
      *                                       lines (JSON list, see LineaSolicitud::fromInput()),
      *                                       future_years (JSON, see VigenciasFuturasSolicitud::fromInput())
      *
@@ -108,6 +111,7 @@ final readonly class NuevaSolicitudCdp
             lines: $lines,
             futureYears: VigenciasFuturasSolicitud::fromInput($input['future_years'] ?? null),
             acceptedShortfall: $documentType === self::CONTRACT ? round((float) $text('accepted_shortfall'), 2) : 0.0,
+            acceptedUncertified: $documentType === self::CONTRACT && $text('accepted_uncertified') === '1',
         );
 
         $requested = round((float) str_replace(',', '', $text('requested_value')), 2);
@@ -155,6 +159,23 @@ final readonly class NuevaSolicitudCdp
     public function total(): float
     {
         return round(array_sum(array_map(static fn (LineaSolicitud $line): float => $line->value, $this->lines)), 2);
+    }
+
+    /**
+     * The investment lines of the current year that do not come from a project
+     * certificate, which a contract should have. An administrative act has no
+     * such duty.
+     *
+     * @return list<LineaSolicitud>
+     */
+    public function uncertifiedLines(): array
+    {
+        if ($this->documentType !== self::CONTRACT) {
+            return [];
+        }
+
+        return array_values(array_filter($this->lines, static fn (LineaSolicitud $line): bool => $line->certificate === 0
+            && $line->isInvestment() && $line->expenseValidity === CertificadosProyectoQuery::VIGENCIA_GASTO));
     }
 
     public static function parseDate(string $date): ?string
