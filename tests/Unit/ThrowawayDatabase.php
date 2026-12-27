@@ -114,6 +114,26 @@ trait ThrowawayDatabase
     }
 
     /**
+     * El tipo de comprobante inicial (102) y uno de 2018 que les da saldo
+     * contable a esas cuentas bancarias. Sus llaves son negativas para no correr
+     * los números que esperan las pruebas.
+     *
+     * @param  list<string>  $accounts
+     */
+    private function seedBankFunds(mysqli $con, array $accounts, float $balance = 1_000_000_000): void
+    {
+        $con->query("CREATE TABLE IF NOT EXISTS tipo_comprobante (codigo INT NOT NULL, nombre VARCHAR(200) NOT NULL DEFAULT '', estado VARCHAR(1) NOT NULL DEFAULT 'S')");
+        $con->query('INSERT INTO tipo_comprobante (codigo) VALUES (102)');
+        $con->query('CREATE TABLE IF NOT EXISTS centrocosto (id_cc VARCHAR(2) NOT NULL)');
+        $con->query("ALTER TABLE centrocosto ADD COLUMN IF NOT EXISTS entidad VARCHAR(1) NOT NULL DEFAULT 'S'");
+        $con->query("ALTER TABLE comprobante_det ADD COLUMN IF NOT EXISTS centrocosto VARCHAR(2) NOT NULL DEFAULT ''");
+        $con->query("INSERT IGNORE INTO comprobante_cab (id_comp, numerotipo, tipo_comp, fecha, concepto, estado) VALUES (-1, 1, 102, '2018-01-01', 'Saldos iniciales', '1')");
+        foreach ($accounts as $index => $account) {
+            $con->query('INSERT IGNORE INTO comprobante_det (id_det, cuenta, detalle, valdebito, valcredito, tipo_comp, numerotipo) VALUES ('.(-1 - $index).", '{$account}', 'Saldo inicial', {$balance}, 0, 102, 1)");
+        }
+    }
+
+    /**
      * Seeds one account row of a PR concept (modulo 4).
      */
     private function seedConceptAccount(mysqli $con, string $concept, string $account, bool $isDebit, string $startsOn = '2022-01-01', bool $isActive = true): void

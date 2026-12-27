@@ -49,7 +49,7 @@ final class BalancePruebaCalculator
     private const int NAME_LENGTH = 100;
 
     /** Voucher types that never count as movements. */
-    private const string EXCLUDED_TYPES = 'comprobante_det.tipo_comp NOT IN (7, 100, 101, 102, 103, 104)';
+    public const string EXCLUDED_TYPES = 'comprobante_det.tipo_comp NOT IN (7, 100, 101, 102, 103, 104)';
 
     public function __construct(private readonly mysqli $entity)
     {
