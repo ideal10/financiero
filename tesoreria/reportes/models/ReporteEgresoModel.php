@@ -39,7 +39,7 @@
             det.indicador_producto,
             det.medio_pago,
             det.codigo_vigenciag as vigencia,
-            det.valor,
+            ".\Modules\Tesoreria\Egreso\PagosSql::rubro('cab', 'det')." as valor,
             det.fuente,
             pro.nombre as nombre_proyecto,
             rp.consvigencia as rp,

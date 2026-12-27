@@ -16,6 +16,10 @@ Las URL son las mismas de antes y siguen siendo las opciones del menú
 La legacy marcaba en el menú la opción de gastos también en la pantalla de
 ingresos, y sus consultas aceptaban el permiso de cualquiera de las dos.
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 1. Una nota explica qué documentos salen y el doble clic.

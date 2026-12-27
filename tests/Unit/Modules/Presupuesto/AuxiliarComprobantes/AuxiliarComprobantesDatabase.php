@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Presupuesto\AuxiliarComprobantes;
 
 use Illuminate\Database\Connection;
+use Tests\Unit\Modules\Tesoreria\Egreso\PagoTables;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -27,12 +28,13 @@ use Tests\Unit\ThrowawayDatabase;
 trait AuxiliarComprobantesDatabase
 {
     use ThrowawayDatabase;
+    use PagoTables;
 
     private Connection $db;
 
     private function comprobantesDatabase(): void
     {
-        $this->throwawayDatabase();
+        $this->createPagoTables($this->throwawayDatabase());
         $this->db = $this->throwawayConnection();
         $this->crearTablas($this->db);
         $db = $this->db;

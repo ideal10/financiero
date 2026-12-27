@@ -1726,6 +1726,10 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								try {
+									$sinSaldo = (new \Modules\Tesoreria\CuentaBancaria\SaldoContable(\App\Database::connection()))->refusalToSave($linkbd, \Modules\Tesoreria\CuentaBancaria\SaldoContable::outgoing($draft->lines()), (string) $fechaf);
+									if ($sinSaldo !== '') {
+										throw new \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite($sinSaldo);
+									}
 									$storedVoucher = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 									$sqlr = "UPDATE tesoegresos SET id_comp = $storedVoucher->headerId WHERE id_egreso = $ideg AND tipo_mov = '201' ";
 									mysqli_query($linkbd, $sqlr);

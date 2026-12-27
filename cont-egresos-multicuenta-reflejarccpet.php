@@ -994,7 +994,9 @@ date_default_timezone_set("America/Bogota");
 			}
 			return $total;
 		}
-		if ($_POST['oculto'] == '2') {
+		if ($_POST['oculto'] == '2' && \Modules\Tesoreria\Egreso\EgresoParcial::is($linkbd_V7, (int) $_POST['egreso'])) {
+			echo "<script>alert('" . \Modules\Tesoreria\Egreso\EgresoParcial::NO_SE_REFLEJA . "');</script>";
+		} elseif ($_POST['oculto'] == '2') {
 			$query = "SELECT conta_pago FROM tesoparametros";
 			$resultado = mysqli_query($linkbd_V7, $query);
 			$arreglo = $resultado instanceof \mysqli_result ? mysqli_fetch_row($resultado) : null;

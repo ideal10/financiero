@@ -68,4 +68,18 @@ final class SaldosCierreQueryTest extends TestCase
     {
         $this->assertSame(['2026', '2025'], (new SaldosCierreQuery($this->db))->vigencias('2026-12-22'));
     }
+
+    /**
+     * La orden 10 se pagó en parte: lo que falta es una cuenta por pagar, con su soporte.
+     */
+    public function test_lo_que_falta_de_un_pago_parcial_queda_por_pagar(): void
+    {
+        $this->pagoParcial($this->db, 20, 10, 0.4);
+        $this->db->table('tesoegresos')->where('id_egreso', 20)->update(['valortotal' => 200]);
+
+        $lineas = (new SaldosCierreQuery($this->db))->saldos(TipoConstitucion::CuentasPorPagar, '2025')['lineas'];
+
+        $this->assertSame([['1', 300.0], ['2', 150.0], ['5', 200.0]], self::valores($lineas));
+        $this->assertSame('Orden 10', $lineas[0]->soporte);
+    }
 }

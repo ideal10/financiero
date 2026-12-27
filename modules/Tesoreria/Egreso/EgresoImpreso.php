@@ -33,8 +33,8 @@ final readonly class EgresoImpreso
             date: DateTimeImmutable::createFromFormat('!Y-m-d', $egreso->date)?->format('d/m/Y') ?: $egreso->date,
             fiscalYear: $egreso->orderFiscalYear !== '' ? $egreso->orderFiscalYear : $egreso->fiscalYear,
             paymentOrder: $egreso->order,
-            orderAmount: $egreso->orderValue,
-            withholdingsAmount: $egreso->withholdingsValue,
+            orderAmount: $egreso->grossValue,
+            withholdingsAmount: $egreso->withheldValue,
             amountToPay: $egreso->paidValue,
             procurementPlan: $procurement['procurementPlan'],
             procurementMethod: $procurement['procurementMethod'],
@@ -59,12 +59,13 @@ final readonly class EgresoImpreso
                 'percentage' => (string) $withholding['percentage'],
                 'value' => round($withholding['value'], 0),
             ], $egreso->withholdings),
-            items: $data->items($egreso->order, $egreso->orderFiscalYear),
+            items: $data->items($egreso->order, $egreso->orderFiscalYear, $egreso->number),
             accountingEntries: $egreso->entries,
             thirdPartyAccounts: $data->thirdPartyAccounts((string) $egreso->number),
             signatories: $data->signatories($egreso->orderFiscalYear, $egreso->thirdParty, $madeBy, $mayorSignature),
             madeBy: $madeBy,
             isActive: $egreso->status === 'S',
+            partialNote: $egreso->isPartial() ? 'Pago parcial de una obligación de $'.number_format($egreso->orderValue, 2) : '',
         );
     }
 }

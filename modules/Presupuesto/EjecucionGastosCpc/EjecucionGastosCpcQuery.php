@@ -9,6 +9,7 @@ use Illuminate\Database\Query\Builder;
 use Modules\Presupuesto\EjecucionGastos\EjecucionGastosQuery;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
+use Modules\Tesoreria\Egreso\PagosSql;
 
 /**
  * Lee la ejecución presupuestal de gastos de funcionamiento y servicio de la
@@ -124,7 +125,7 @@ final readonly class EjecucionGastosCpcQuery
 
         $egresos = $db->table('tesoordenpago_det as D')->join('tesoegresos as C', 'C.id_orden', '=', 'D.id_orden')
             ->whereBetween('C.fecha', $rango)->whereIn('D.vigencia', $vigencias)->whereNotIn('C.estado', ['N', 'R']);
-        $agregar('egreso', $this->sumar($egresos, $filtros, 'D.cuentap', 'D.codigo_vigenciag', 'D.productoservicio'));
+        $agregar('egreso', $this->sumar($egresos, $filtros, 'D.cuentap', 'D.codigo_vigenciag', 'D.productoservicio', PagosSql::rubro('C', 'D')));
 
         $egresosNomina = $db->table('tesoegresosnomina_det as D')->join('tesoegresosnomina as C', 'C.id_egreso', '=', 'D.id_egreso')
             ->whereBetween('C.fecha', $rango)->whereIn('C.vigencia', $vigencias)->where('C.estado', 'S')

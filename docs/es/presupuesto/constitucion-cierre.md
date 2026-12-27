@@ -13,6 +13,10 @@ el menú sin pantalla; no reemplazan ninguna página.
 Los permisos son los de cada opción (`…/crear`): `r` consulta e imprime, `w`
 constituye y `d` anula.
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Normas
 
 | Norma | Qué dice | Cómo se aplica |

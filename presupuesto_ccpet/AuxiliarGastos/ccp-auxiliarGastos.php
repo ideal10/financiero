@@ -408,7 +408,7 @@
 
         //Egreso
 
-        $sqlrEgreso = "SELECT SUM(TB3.valor), TB3.cuentap, TB3.bpim, TB3.indicador_producto, TB3.fuente, TB1.fecha, TB1.concepto, TB3.productoservicio, TB1.id_egreso FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB3.seccion_presupuestal = '$seccion_presupuestal' AND TB3.medio_pago = '$medio_pago' AND TB3.codigo_vigenciag = '$vigencia_gasto' AND TB3.cuentap LIKE '%$rubro%' AND TB3.bpim LIKE '%$bpim%' AND TB3.indicador_producto LIKE '%$programatico%' AND TB3.fuente LIKE '%$fuente%' AND TB2.tipo_mov='201' $critFechaEjecu GROUP BY TB3.seccion_presupuestal, TB3.medio_pago, TB3.codigo_vigenciag, TB3.cuentap, TB3.bpim, TB3.indicador_producto, TB3.fuente, TB3.productoservicio, TB1.id_egreso";
+        $sqlrEgreso = "SELECT SUM(".\Modules\Tesoreria\Egreso\PagosSql::rubro('TB1', 'TB3')."), TB3.cuentap, TB3.bpim, TB3.indicador_producto, TB3.fuente, TB1.fecha, TB1.concepto, TB3.productoservicio, TB1.id_egreso FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB3.seccion_presupuestal = '$seccion_presupuestal' AND TB3.medio_pago = '$medio_pago' AND TB3.codigo_vigenciag = '$vigencia_gasto' AND TB3.cuentap LIKE '%$rubro%' AND TB3.bpim LIKE '%$bpim%' AND TB3.indicador_producto LIKE '%$programatico%' AND TB3.fuente LIKE '%$fuente%' AND TB2.tipo_mov='201' $critFechaEjecu GROUP BY TB3.seccion_presupuestal, TB3.medio_pago, TB3.codigo_vigenciag, TB3.cuentap, TB3.bpim, TB3.indicador_producto, TB3.fuente, TB3.productoservicio, TB1.id_egreso";
         //echo $sqlrEgreso;
         $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
         while($rowEgreso = $resEgreso instanceof \mysqli_result ? mysqli_fetch_row($resEgreso) : null){
@@ -423,7 +423,7 @@
             $entrada =  $rowEgreso[0];
             $tipo_mov = '201';
 
-            $sqlrEgresoRev = "SELECT SUM(TB3.valor) FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE  TB1.id_egreso = '$rowEgreso[8]' AND TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB3.seccion_presupuestal = '$seccion_presupuestal' AND TB3.medio_pago = '$medio_pago' AND TB3.codigo_vigenciag = '$vigencia_gasto' AND TB3.cuentap = '$rowEgreso[1]' AND TB3.bpim = '$rowEgreso[2]' AND TB3.indicador_producto = '$rowEgreso[3]' AND TB3.fuente = '$rowEgreso[4]' AND TB1.tipo_mov LIKE '4%' GROUP BY TB1.id_egreso";
+            $sqlrEgresoRev = "SELECT SUM(".\Modules\Tesoreria\Egreso\PagosSql::rubro('TB1', 'TB3').") FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE  TB1.id_egreso = '$rowEgreso[8]' AND TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB3.seccion_presupuestal = '$seccion_presupuestal' AND TB3.medio_pago = '$medio_pago' AND TB3.codigo_vigenciag = '$vigencia_gasto' AND TB3.cuentap = '$rowEgreso[1]' AND TB3.bpim = '$rowEgreso[2]' AND TB3.indicador_producto = '$rowEgreso[3]' AND TB3.fuente = '$rowEgreso[4]' AND TB1.tipo_mov LIKE '4%' GROUP BY TB1.id_egreso";
 
             $resEgresoRev = mysqli_query($linkbd, $sqlrEgresoRev);
             $rowEgresoRev = $resEgresoRev instanceof \mysqli_result ? mysqli_fetch_row($resEgresoRev) : null;

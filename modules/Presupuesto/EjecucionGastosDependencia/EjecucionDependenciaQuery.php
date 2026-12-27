@@ -12,6 +12,7 @@ use Modules\Presupuesto\LiquidacionPresupuesto\ArbolInversion;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
+use Modules\Tesoreria\Egreso\PagosSql;
 use Throwable;
 
 /**
@@ -399,8 +400,8 @@ final readonly class EjecucionDependenciaQuery
     }
 
     /**
-     * Los egresos de órdenes de pago: el valor de la orden por cada egreso
-     * no anulado ni reversado, de las vigencias de las fechas del periodo.
+     * Los egresos de órdenes de pago no anulados ni reversados: lo que pagó cada
+     * uno de los rubros de la orden, de las vigencias de las fechas del periodo.
      *
      * @param  array{0: string, 1: string}  $rango
      */
@@ -411,7 +412,7 @@ final readonly class EjecucionDependenciaQuery
             ->whereBetween('CAB.fecha', $rango)
             ->whereNotIn('CAB.estado', ['N', 'R']);
 
-        return $this->porRubro($query, $filtros, $inversion, 'DET.cuentap', 'DET.codigo_vigenciag', 'DET.indicador_producto', 'DET.bpim', 'SUM(DET.valor) AS valor')->get();
+        return $this->porRubro($query, $filtros, $inversion, 'DET.cuentap', 'DET.codigo_vigenciag', 'DET.indicador_producto', 'DET.bpim', 'SUM('.PagosSql::rubro('CAB', 'DET').') AS valor')->get();
     }
 
     /**

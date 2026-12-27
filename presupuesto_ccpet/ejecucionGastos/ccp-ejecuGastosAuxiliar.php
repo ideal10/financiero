@@ -389,7 +389,7 @@
 
         $totalEgresos = 0;
 
-        $sqlEgreso = "SELECT TE.id_egreso, TE.fecha, TD.valor FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '$cuenta' AND TD.seccion_presupuestal LIKE '$secPresupuestal' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' AND TD.fuente LIKE '$fuente' AND TD.productoservicio LIKE '$cpc'";
+        $sqlEgreso = "SELECT TE.id_egreso, TE.fecha, ".\Modules\Tesoreria\Egreso\PagosSql::rubro('TE', 'TD')." AS valor FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '$cuenta' AND TD.seccion_presupuestal LIKE '$secPresupuestal' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' AND TD.fuente LIKE '$fuente' AND TD.productoservicio LIKE '$cpc'";
         $resEgreso = mysqli_query($linkbd, $sqlEgreso);
         while ($rowEgreso = $resEgreso instanceof \mysqli_result ? mysqli_fetch_row($resEgreso) : null) {
             

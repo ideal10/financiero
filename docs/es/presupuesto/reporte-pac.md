@@ -8,6 +8,10 @@ y Excel.
 |---|---|---|
 | Reportes > Reporte PAC | `/presupuesto/reportes/ejecuciones/pac` | `r` de `ccp-reportepac` (la opción de siempre) |
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 1. **Filtros**: fechas (del 1 de enero a hoy al abrir), vigencia del gasto (la

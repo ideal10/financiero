@@ -52,6 +52,16 @@ final readonly class OrdenPorPagar
         return array_sum(array_map(fn (OrdenPorPagarLinea $line): float => $line->value, $this->lines));
     }
 
+    /**
+     * Las fuentes de sus rubros, que pueden limitar los bancos.
+     *
+     * @return list<string>
+     */
+    public function sources(): array
+    {
+        return array_values(array_unique(array_map(static fn (OrdenPorPagarLinea $line): string => $line->source, $this->lines)));
+    }
+
     public function isPaidThroughMedium(): bool
     {
         return $this->paymentMedium === self::WITHOUT_FINANCIAL_SYSTEM;

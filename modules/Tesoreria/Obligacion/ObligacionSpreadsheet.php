@@ -22,7 +22,7 @@ final readonly class ObligacionSpreadsheet
     public const string TITLE = 'Obligaciones';
 
     /**
-     * @param  list<array{number: int, date: string, rp: int, third_party: string, third_party_name: string, concept: string, value: float, withheld: float, net: float, payment: string, status: string, status_label: string}>  $rows  las de ObligacionRepository::search()
+     * @param  list<array{number: int, date: string, rp: int, third_party: string, third_party_name: string, concept: string, value: float, withheld: float, net: float, balance: float, payment: string, status: string, status_label: string}>  $rows  las de ObligacionRepository::search()
      */
     public function __construct(
         private Issuer $issuer,
@@ -45,14 +45,15 @@ final readonly class ObligacionSpreadsheet
             ['title' => 'Valor', 'width' => 20, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Retenciones', 'width' => 18, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Neto a pagar', 'width' => 20, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Saldo por pagar', 'width' => 20, 'type' => ListingSpreadsheet::AMOUNT],
             ['title' => 'Egreso', 'width' => 10, 'type' => ListingSpreadsheet::CODE],
             ['title' => 'Estado', 'width' => 20, 'type' => ListingSpreadsheet::CODE],
         ];
-        $isCounted = static fn (array $row): bool => in_array($row['status'], ['S', 'P'], true);
+        $isCounted = static fn (array $row): bool => in_array($row['status'], ['S', 'A', 'P'], true);
         $rows = array_map(static fn (array $row): array => ListingSpreadsheet::row(
             [
                 $row['number'], $row['date'], $row['rp'], $row['third_party'], $row['third_party_name'], $row['concept'],
-                $row['value'], $row['withheld'], $row['net'], $row['payment'], mb_strtoupper($row['status_label']),
+                $row['value'], $row['withheld'], $row['net'], $row['balance'], $row['payment'], mb_strtoupper($row['status_label']),
             ],
             $isCounted($row) ? '' : ListingSpreadsheet::MUTED,
         ), $this->rows);
@@ -67,7 +68,7 @@ final readonly class ObligacionSpreadsheet
             $columns,
             $rows,
             $this->generatedAt,
-            totals: ['label' => $count === 1 ? 'TOTAL 1 OBLIGACIÓN VIGENTE' : "TOTAL {$count} OBLIGACIONES VIGENTES", 'values' => [6 => $sum('value'), 7 => $sum('withheld'), 8 => $sum('net')]],
+            totals: ['label' => $count === 1 ? 'TOTAL 1 OBLIGACIÓN VIGENTE' : "TOTAL {$count} OBLIGACIONES VIGENTES", 'values' => [6 => $sum('value'), 7 => $sum('withheld'), 8 => $sum('net'), 9 => $sum('balance')]],
             logoPath: $this->logoPath,
             sheetName: 'Obligaciones',
             subject: 'Tesorería',

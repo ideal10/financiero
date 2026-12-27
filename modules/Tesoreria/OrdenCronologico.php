@@ -85,6 +85,12 @@ final readonly class OrdenCronologico
         return new self($connection, 'la obligación', 'tesoordenpago', 'id_orden', ['S', 'P'], '201');
     }
 
+    /** El número es el mismo de la reversión (401), que va en otra fila. */
+    public static function egresos(mysqli $connection): self
+    {
+        return new self($connection, 'el egreso', 'tesoegresos', 'id_egreso', ['S'], '201');
+    }
+
     /**
      * Por qué la fecha no sirve, o vacío si sirve.
      *

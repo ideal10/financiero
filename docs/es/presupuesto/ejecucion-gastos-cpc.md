@@ -20,6 +20,10 @@ El commit `f27646e41` reescribió esa función para objetos, y desde entonces la
 pantalla mandaba una sola cuenta al backend. La paridad se comprobó con el
 `funciones.js` anterior (`b9c221f44`).
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 1. Una nota explica la pantalla, el desglose por CPC, las filas en azul, las

@@ -16,6 +16,10 @@ gráficas y predicciones, está en
 [ejecucion-gastos-dependencia.md](ejecucion-gastos-dependencia.md). Pide permiso `r` de esa opción (la legacy no pedía ninguno). El botón Atrás vuelve al lanzador
 `ccp-ejecucionpresupuestal.php`.
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 1. Una nota explica la pantalla, el doble clic y las filas en amarillo. Si

@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 					$arregloPos[$llavecxp]["402"] = 0;
 					$acumulacxp += $row[0];
 
-					$sql3 = "SELECT tesoegresos.id_egreso,SUM(IF(tesoegresos.tipo_mov=201,tesoordenpago_det.valor,0) ) AS valentrada,SUM(IF(tesoegresos.tipo_mov=401,tesoordenpago_det.valor,0) ) AS valentrada,SUM(IF(tesoegresos.tipo_mov=402,tesoordenpago_det.valor,0) ) AS valentrada FROM tesoegresos,tesoordenpago_det WHERE tesoegresos.id_orden='$rowcxp[0]' AND tesoordenpago_det.id_orden=tesoegresos.id_orden AND tesoegresos.vigencia='$vigencia' AND tesoordenpago_det.cuentap='$numcuenta' AND tesoegresos.fecha BETWEEN '$fechai' AND '$fechaf' GROUP BY tesoegresos.id_egreso";
+					$sql3 = "SELECT tesoegresos.id_egreso,SUM(IF(tesoegresos.tipo_mov=201,".\Modules\Tesoreria\Egreso\PagosSql::rubro('tesoegresos', 'tesoordenpago_det').",0) ) AS valentrada,SUM(IF(tesoegresos.tipo_mov=401,".\Modules\Tesoreria\Egreso\PagosSql::rubro('tesoegresos', 'tesoordenpago_det').",0) ) AS valentrada,SUM(IF(tesoegresos.tipo_mov=402,".\Modules\Tesoreria\Egreso\PagosSql::rubro('tesoegresos', 'tesoordenpago_det').",0) ) AS valentrada FROM tesoegresos,tesoordenpago_det WHERE tesoegresos.id_orden='$rowcxp[0]' AND tesoordenpago_det.id_orden=tesoegresos.id_orden AND tesoegresos.vigencia='$vigencia' AND tesoordenpago_det.cuentap='$numcuenta' AND tesoegresos.fecha BETWEEN '$fechai' AND '$fechaf' GROUP BY tesoegresos.id_egreso";
 					$res3 = mysqli_query($linkbd, $sql3);
 					$total += $res3 instanceof \mysqli_result ? mysqli_num_rows($res3) : null;
 					while ($rowegre = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {

@@ -5083,7 +5083,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								{
 									$cx = 0;
 									$sqlegreso = "
-										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, SUBSTRING_INDEX(T1.fuente, '_', 1), T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip, T1.detalle_sectorial
+										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, SUBSTRING_INDEX(T1.fuente, '_', 1), T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, ".\Modules\Tesoreria\Egreso\PagosSql::rubro('T2', 'T1').", T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip, T1.detalle_sectorial
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden

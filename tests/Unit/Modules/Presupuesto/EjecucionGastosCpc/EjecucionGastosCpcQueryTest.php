@@ -180,4 +180,11 @@ final class EjecucionGastosCpcQueryTest extends TestCase
         $this->assertSame(['20 - Hospital'], $ejecucion->sinLeer);
         $this->assertSame(1225.0, $ejecucion->total->cdp);
     }
+
+    public function test_un_pago_parcial_suma_solo_lo_que_pago(): void
+    {
+        $this->pagoParcial($this->db, 1, 1, 0.4);
+
+        $this->assertSame(100.0, self::filas($this->ejecucion())['P 2.1.2.02.02.006 1.2.1 62151']['egreso']);
+    }
 }

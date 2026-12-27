@@ -229,6 +229,7 @@ final class ObligacionRecorder
         if ($order->status !== 'S') {
             return match ($order->status) {
                 'P' => 'ya está pagada',
+                'A' => 'ya tiene pagos: '.$this->usedBy($order->number),
                 'R' => 'está reversada',
                 default => 'está anulada',
             };

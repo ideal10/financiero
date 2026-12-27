@@ -6,6 +6,7 @@ namespace Modules\Presupuesto\AuxiliarPresupuestal;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Tesoreria\Egreso\PagosSql;
 
 /**
  * El auxiliar de un rubro de gastos (funcionamiento, servicio de la deuda o
@@ -227,8 +228,8 @@ final readonly class AuxiliarGastosQuery
     }
 
     /**
-     * Los egresos del rango (no anulados ni reversados), con el valor de las
-     * líneas de su orden de pago.
+     * Los egresos del rango (no anulados ni reversados), con lo que pagaron de
+     * las líneas de su orden de pago.
      *
      * @return list<FilaAuxiliar>
      */
@@ -239,7 +240,7 @@ final readonly class AuxiliarGastosQuery
             ->whereNotIn('TE.estado', ['N', 'R']);
         self::filtrar($query, $filtros->rubro, ['cuenta' => 'TD.cuentap', 'seccion' => 'TD.seccion_presupuestal', 'medio' => 'TD.medio_pago', 'vigencia_gasto' => 'TD.codigo_vigenciag', 'fuente' => 'TD.fuente', 'bpin' => 'TD.bpim', 'indicador' => 'TD.indicador_producto', 'meta' => 'TD.meta']);
         $filas = $query->groupBy('TE.id_egreso')->orderBy('TE.fecha')->orderBy('TE.id_egreso')
-            ->selectRaw('TE.id_egreso, MIN(TE.fecha) AS fecha, MIN(TE.tercero) AS tercero, MIN(TE.concepto) AS objeto, SUM(TD.valor) AS valor')->get()->all();
+            ->selectRaw('TE.id_egreso, MIN(TE.fecha) AS fecha, MIN(TE.tercero) AS tercero, MIN(TE.concepto) AS objeto, SUM('.PagosSql::rubro('TE', 'TD').') AS valor')->get()->all();
         $terceros = $this->terceros->nombres(array_map(fn (object $fila): string => (string) $fila->tercero, $filas));
 
         return array_map(fn (object $fila): FilaAuxiliar => new FilaAuxiliar(

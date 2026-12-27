@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Presupuesto\EjecucionGastosDependencia;
 
 use Illuminate\Database\Connection;
+use Tests\Unit\Modules\Tesoreria\Egreso\PagoTables;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -30,12 +31,13 @@ use Tests\Unit\ThrowawayDatabase;
 trait EjecucionDependenciaDatabase
 {
     use ThrowawayDatabase;
+    use PagoTables;
 
     private Connection $db;
 
     private function dependenciaDatabase(): void
     {
-        $this->throwawayDatabase();
+        $this->createPagoTables($this->throwawayDatabase());
         $this->db = $this->throwawayConnection();
         $this->crearTablas($this->db);
         $db = $this->db;
@@ -190,7 +192,7 @@ trait EjecucionDependenciaDatabase
             ...$documento('ccpetrp'),
             'CREATE TABLE humnomina_aprobado (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_rp INT, vigencia VARCHAR(4), estado VARCHAR(1))',
             'CREATE TABLE tesoordenpago (id_orden INT PRIMARY KEY, fecha DATE, estado VARCHAR(1))',
-            "CREATE TABLE tesoordenpago_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT, cuentap VARCHAR(45), fuente VARCHAR(45), seccion_presupuestal VARCHAR(45),
+            "CREATE TABLE tesoordenpago_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT, cuentap VARCHAR(45), fuente VARCHAR(45), seccion_presupuestal VARCHAR(45),
                 codigo_vigenciag VARCHAR(5), medio_pago VARCHAR(3), valor DOUBLE, vigencia VARCHAR(4), bpim VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(200) NOT NULL DEFAULT '')",
             'CREATE TABLE tesoegresos (id_egreso INT PRIMARY KEY, id_orden INT, fecha DATE, estado VARCHAR(1))',
             'CREATE TABLE tesoegresosnomina (id_egreso INT PRIMARY KEY, fecha DATE, estado VARCHAR(1))',

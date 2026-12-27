@@ -134,12 +134,12 @@ Route::post('tesoreria/pagos/egreso-no-presupuestal/pdf', [EgresoNoPresupuestalC
 Route::get('tesoreria/pagos/egresos/crear', [EgresosController::class, 'crear']);
 Route::get('tesoreria/pagos/egresos/buscar', [EgresosController::class, 'buscar']);
 Route::get('tesoreria/pagos/egresos/ver/{numero}', [EgresosController::class, 'ver']);
-Route::get('tesoreria/pagos/egresos/editar/{numero}', [EgresosController::class, 'editar']);
 Route::post('tesoreria/pagos/egresos/datos-iniciales', [EgresosController::class, 'getDatosIniciales']);
 Route::post('tesoreria/pagos/egresos/ordenes', [EgresosController::class, 'getOrdenes']);
 Route::post('tesoreria/pagos/egresos/orden', [EgresosController::class, 'getOrden']);
 Route::post('tesoreria/pagos/egresos/cuentas', [EgresosController::class, 'getCuentas']);
 Route::post('tesoreria/pagos/egresos/cheque', [EgresosController::class, 'getCheque']);
+Route::post('tesoreria/pagos/egresos/previsualizar', [EgresosController::class, 'previsualizar']);
 Route::post('tesoreria/pagos/egresos/guardar', [EgresosController::class, 'guardar']);
 Route::post('tesoreria/pagos/egresos/busqueda', [EgresosController::class, 'getBusqueda']);
 Route::post('tesoreria/pagos/egresos/anular', [EgresosController::class, 'anular']);

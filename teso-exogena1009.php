@@ -405,6 +405,16 @@ ini_set('max_execution_time', 3600);
 					$respret = mysqli_query($linkbd, $sqlr);
 					$rowret = ($respret ? mysqli_fetch_row($respret) : null);
 					$valretiva = 0;
+					// Pagada en parte: queda por pagar lo que falta al cierre de la vigencia.
+					if ($rowret[0] != '') {
+						$sqlr = "SELECT " . \Modules\Tesoreria\Egreso\PagosSql::saldo('tesoordenpago', (int) $_POST['vigencias'] . '-12-31') . " FROM tesoordenpago WHERE tesoordenpago.id_orden = '$row[0]' AND tesoordenpago.tipo_mov = '201' AND " . \Modules\Tesoreria\Egreso\PagosSql::pagadaPorPartes('tesoordenpago');
+						$ressaldo = mysqli_query($linkbd, $sqlr);
+						$rowsaldo = ($ressaldo ? mysqli_fetch_row($ressaldo) : null);
+						if ((float) ($rowsaldo[0] ?? 0) > 0) {
+							$rowret = null;
+							$row[10] = $rowsaldo[0];
+						}
+					}
 					if ($rowret[0] == '') {
 						echo "
                             <tr class='$iter'>

@@ -33,7 +33,8 @@ trait ConstitucionDatabase
         preg_match_all('/CREATE TABLE.*?utf8mb4/s', $migracion, $tablas);
         foreach ([
             ...$tablas[0],
-            "ALTER TABLE tesoordenpago ADD COLUMN anticipo VARCHAR(1) NOT NULL DEFAULT ''",
+            "ALTER TABLE tesoordenpago ADD COLUMN anticipo VARCHAR(1) NOT NULL DEFAULT '', ADD COLUMN valorpagar DOUBLE NOT NULL DEFAULT 0",
+            'ALTER TABLE tesoegresos ADD COLUMN valortotal DOUBLE NOT NULL DEFAULT 0',
             'CREATE TABLE admbloqueoanio (anio VARCHAR(4), bloqueado VARCHAR(1)) ENGINE=InnoDB',
             'CREATE TABLE usuarios (id_usu INT, nom_usu VARCHAR(100))',
             "CREATE TABLE auditoria (id INT AUTO_INCREMENT PRIMARY KEY, modulo_id INT, opcion_id INT, usuario_id INT, accion ENUM('crear','editar','anular'), ip VARCHAR(100),
@@ -41,6 +42,7 @@ trait ConstitucionDatabase
         ] as $sql) {
             $this->db->statement($sql);
         }
+        $this->db->statement('UPDATE tesoordenpago SET valorpagar = (SELECT SUM(valor) FROM tesoordenpago_det WHERE tesoordenpago_det.id_orden = tesoordenpago.id_orden)');
         $this->db->table('admbloqueoanio')->insert([['anio' => '2025', 'bloqueado' => 'S'], ['anio' => '2026', 'bloqueado' => 'N'], ['anio' => '2027', 'bloqueado' => 'N']]);
         $this->db->table('usuarios')->insert(['id_usu' => 7, 'nom_usu' => 'ANA RUIZ']);
 
@@ -48,7 +50,7 @@ trait ConstitucionDatabase
             $rubro = ['vigencia' => '2025', 'fuente' => '1.2.1', 'seccion_presupuestal' => '16', 'codigo_vigenciag' => $vigenciaGasto, 'medio_pago' => 'CSF'];
             $this->db->table('ccpetrp')->insert(['consvigencia' => $rp, 'vigencia' => '2025', 'fecha' => '2025-08-01', 'tipo_mov' => '201', 'idcdp' => $rp + 10, 'tercero' => '123', 'detalle' => 'Objeto '.$rp, 'contrato' => 'C-'.$rp]);
             $this->db->table('ccpetrp_detalle')->insert($rubro + ['consvigencia' => $rp, 'cuenta' => '2.1.1.01', 'valor' => $valor, 'tipo_mov' => '201']);
-            $this->db->table('tesoordenpago')->insert(['id_orden' => $orden, 'vigencia' => '2025', 'fecha' => '2025-12-20', 'id_rp' => $rp, 'estado' => 'S', 'tipo_mov' => '201', 'anticipo' => $anticipo]);
+            $this->db->table('tesoordenpago')->insert(['id_orden' => $orden, 'vigencia' => '2025', 'fecha' => '2025-12-20', 'id_rp' => $rp, 'estado' => 'S', 'tipo_mov' => '201', 'anticipo' => $anticipo, 'valorpagar' => $obligado]);
             $this->db->table('tesoordenpago_det')->insert($rubro + ['id_orden' => $orden, 'cuentap' => '2.1.1.01', 'valor' => $obligado]);
         }
         $this->db->table('tesoegresos')->insert(['id_egreso' => 40, 'id_orden' => 15, 'vigencia' => '2026', 'fecha' => '2026-01-10', 'estado' => 'S', 'tipo_mov' => '201']);

@@ -7,6 +7,10 @@ con lo comprometido, lo obligado, lo pagado y los saldos. Tiene PDF y Excel.
 |---|---|---|
 | Reportes > Reporte compromisos | `/presupuesto/reportes/otros/consolidado-rp` (la misma de antes) | `r` de `presupuesto/reportes/otros/consolidado-rp` |
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 1. **Filtros**: fechas (del 1 de enero a hoy al abrir), dependencia, vigencia

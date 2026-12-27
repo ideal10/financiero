@@ -8,6 +8,7 @@ use Illuminate\Database\Connection;
 use Modules\Presupuesto\EjecucionGastosDependencia\MesesEjecucion;
 use Modules\Presupuesto\EjecucionIngresos\EjecucionIngresosQuery;
 use Modules\Presupuesto\EjecucionIngresos\FiltrosIngresos;
+use Modules\Tesoreria\Egreso\PagosSql;
 
 /**
  * Lee el reporte PAC: lo recaudado y lo pagado por fuente y mes. Reemplaza
@@ -115,7 +116,7 @@ final readonly class ReportePacQuery
             ->when($filtros->vigenciasGasto !== [], fn ($query) => $query->whereIn('det.codigo_vigenciag', $filtros->vigenciasGasto))
             ->when($filtros->fuentes !== [], fn ($query) => $query->whereIn('det.fuente', $filtros->fuentes))
             ->groupByRaw("det.fuente, DATE_FORMAT(cab.fecha, '%Y-%m')")
-            ->selectRaw("det.fuente, DATE_FORMAT(cab.fecha, '%Y-%m') AS mes, SUM(det.valor) AS valor")->get();
+            ->selectRaw("det.fuente, DATE_FORMAT(cab.fecha, '%Y-%m') AS mes, SUM(".PagosSql::rubro('cab', 'det').') AS valor')->get();
         $nomina = $this->db->table('tesoegresosnomina as cab')->join('tesoegresosnomina_det as det', 'det.id_egreso', '=', 'cab.id_egreso')
             ->whereBetween('cab.fecha', $rango)->where('cab.estado', 'S')
             ->whereRaw('cab.vigencia = YEAR(cab.fecha)')

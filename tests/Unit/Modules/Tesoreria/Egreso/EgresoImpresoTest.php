@@ -30,4 +30,21 @@ final class EgresoImpresoTest extends TestCase
         $this->assertSame([40.0, 20.0], array_column($printed->withholdings, 'value'));
         $this->assertTrue($printed->isActive);
     }
+
+    public function test_a_partial_payment_prints_only_what_it_pays(): void
+    {
+        $con = $this->disbursementDatabase();
+        $this->createPrintTables($con);
+        $this->pay($con, 600, 100, 1000);
+        $number = $this->pay($con, 0, 300, 300);
+        $db = $this->throwawayConnection();
+        $saved = (new EgresoDetailRepository($db, new EgresoRepository($db)))->find($number);
+
+        $printed = (new EgresoImpreso($db))->of($saved, null);
+
+        $this->assertSame([300.0, 18.0, 282.0], [$printed->orderAmount, $printed->withholdingsAmount, $printed->amountToPay]);
+        $this->assertSame([300.0], array_column($printed->items, 'value'));
+        $this->assertSame([12.0, 6.0], array_column($printed->withholdings, 'value'));
+        $this->assertSame('Pago parcial de una obligación de $1,000.00', $printed->partialNote);
+    }
 }

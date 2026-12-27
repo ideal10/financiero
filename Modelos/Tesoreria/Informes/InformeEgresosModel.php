@@ -46,10 +46,11 @@ class InformeEgresosModel extends Mysql {
             medio_pago,
             bpim,
             indicador_producto as indicador, 
-            valor,
+            ".\Modules\Tesoreria\Egreso\PagosSql::rubro('pago', 'tesoordenpago_det')." as valor,
             meta
             FROM tesoordenpago_det 
-            WHERE id_orden = $cab[id_orden]
+            INNER JOIN tesoegresos AS pago ON pago.id_egreso = $cab[id_egreso] AND pago.tipo_mov = '201'
+            WHERE tesoordenpago_det.id_orden = $cab[id_orden]
             GROUP BY cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago,
             bpim,indicador_producto,meta";
             $detalle = $this->select_all($sql);

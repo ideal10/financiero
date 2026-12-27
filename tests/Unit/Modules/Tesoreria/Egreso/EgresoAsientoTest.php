@@ -9,18 +9,19 @@ use Modules\Tesoreria\Egreso\EgresoAsiento;
 use Modules\Tesoreria\Egreso\FormaPago;
 use Modules\Tesoreria\Egreso\OrdenPorPagar;
 use Modules\Tesoreria\Egreso\OrdenPorPagarLinea;
+use Modules\Tesoreria\Egreso\PagoOrden;
+use Modules\Tesoreria\Egreso\PagosAnteriores;
 use Modules\Tesoreria\Egreso\RetencionOrden;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The voucher lines of a disbursement with conta_pago 1, with the withholdings
- * shared among the order's lines as the obligation did.
+ * Las líneas del comprobante de un egreso con conta_pago 1.
  */
 final class EgresoAsientoTest extends TestCase
 {
     public function test_each_line_debits_its_order_account_and_credits_the_bank_for_its_net_value(): void
     {
-        $lines = (new EgresoAsiento())->lines($this->order(), new FormaPago(FormaPago::TRANSFER, '111006', '678', '77'));
+        $lines = $this->lines($this->order(), new FormaPago(FormaPago::TRANSFER, '111006', '678', '77'));
 
         $this->assertSame([
             ['2401', '900', '02', 'Pago HONORARIOS', '564', '0', ''],
@@ -30,39 +31,27 @@ final class EgresoAsientoTest extends TestCase
         ], $this->table($lines));
     }
 
-    public function test_every_withholding_row_counts_whatever_its_state(): void
-    {
-        $order = $this->order([$this->withholding(40, status: 'N')]);
-
-        $this->assertSame([24.0, 16.0], (new EgresoAsiento())->withheldByLine($order));
-    }
-
-    public function test_the_shares_of_each_withholding_add_up_to_its_value(): void
-    {
-        $order = $this->order([$this->withholding(100), $this->withholding(10.01)], lineValues: [333, 333, 334]);
-
-        // 33 + 34 + 33 de la primera; 3 + 4 + 3.01 de la segunda.
-        $withheld = (new EgresoAsiento())->withheldByLine($order);
-
-        $this->assertSame([36.0, 38.0, 36.01], $withheld);
-        $this->assertSame(110.01, round(array_sum($withheld), 2));
-    }
-
-    public function test_what_is_paid_is_the_net_value_of_the_order(): void
-    {
-        $order = $this->order([$this->withholding(77), $this->withholding(13)], lineValues: [333, 333, 334]);
-
-        $lines = (new EgresoAsiento())->lines($order, new FormaPago(FormaPago::CASH, '110501'));
-
-        $this->assertSame(910.0, round(array_sum(array_map(static fn (ComprobanteLine $line): float => (float) $line->debit, $lines)), 2));
-        $this->assertSame(910.0, round(array_sum(array_map(static fn (ComprobanteLine $line): float => (float) $line->credit, $lines)), 2));
-    }
-
     public function test_a_line_whose_net_value_is_not_positive_gets_no_lines(): void
     {
         $order = $this->order([$this->withholding(600)], lineValues: [600, 0]);
 
-        $this->assertSame([], (new EgresoAsiento())->lines($order, new FormaPago(FormaPago::CASH, '110501')));
+        $this->assertSame([], $this->lines($order, new FormaPago(FormaPago::CASH, '110501')));
+    }
+
+    public function test_a_line_that_is_not_paid_gets_no_lines(): void
+    {
+        $order = $this->order([]);
+        $lines = (new EgresoAsiento())->lines('900', PagoOrden::of($order, new PagosAnteriores(), [2 => 100.0]), new FormaPago(FormaPago::CASH, '110501'));
+
+        $this->assertSame([['2402', '100', '0'], ['110501', '0', '100']], array_map(static fn (ComprobanteLine $line): array => [$line->account, $line->debit, $line->credit], $lines));
+    }
+
+    /**
+     * @return list<ComprobanteLine>
+     */
+    private function lines(OrdenPorPagar $order, FormaPago $payment): array
+    {
+        return (new EgresoAsiento())->lines($order->thirdParty, PagoOrden::of($order, new PagosAnteriores()), $payment);
     }
 
     /**
@@ -88,18 +77,19 @@ final class EgresoAsientoTest extends TestCase
                 (float) $value,
                 $index === 0 ? '2401' : '2402',
                 $index === 0 ? '02' : '03',
+                $index + 1,
             );
         }
 
         return new OrdenPorPagar('50', '2026', '2026-02-01', '7', '900', 'ANA PEREZ', '', 'HONORARIOS', 1000, 60, 0, 0, '1', $lines, $withholdings ?? [
             $this->withholding(40),
-            $this->withholding(20, forThirdParties: true),
+            $this->withholding(20, '2'),
         ]);
     }
 
-    private function withholding(float $value, bool $forThirdParties = false, string $status = 'S'): RetencionOrden
+    private function withholding(float $value, string $id = '1'): RetencionOrden
     {
-        return new RetencionOrden('01', 'ICA', 4, $value, $status, $forThirdParties, []);
+        return new RetencionOrden('0'.$id, 'ICA', 4, $value, 'S', $id === '2', [], $id);
     }
 
     /**

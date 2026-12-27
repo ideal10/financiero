@@ -228,7 +228,7 @@
                 te.banco
                 FROM tesoordenpago as tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden AND te.estado = 'S'
+                LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden AND te.estado = 'S' AND ".\Modules\Tesoreria\Egreso\PagosSql::unoPorOrden('te')."
                 LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
                 WHERE tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tr.id_retencion='$data[id]'
                 AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201'  ORDER BY tp.id_orden";

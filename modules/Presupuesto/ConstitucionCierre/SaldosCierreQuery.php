@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\ConstitucionCierre;
 
+use Modules\Tesoreria\Egreso\PagosSql;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRp;
@@ -162,8 +163,8 @@ final readonly class SaldosCierreQuery
     }
 
     /**
-     * Los documentos que obligan cada RP y siguen sin pagar a 31 de
-     * diciembre: sus órdenes de pago (y si alguna es de anticipo) y su nómina.
+     * Los documentos que obligan cada RP y a 31 de diciembre tienen saldo por
+     * pagar: sus órdenes de pago (y si alguna es de anticipo) y su nómina.
      *
      * @return array<string, array{texto: string, anticipo: bool}> por "vigencia|número"
      */
@@ -171,8 +172,7 @@ final readonly class SaldosCierreQuery
     {
         $ordenes = $this->db->table('tesoordenpago as ope')
             ->where('ope.tipo_mov', '201')->whereNotIn('ope.estado', ['R', 'N'])->whereBetween('ope.fecha', [$vigencia.'-01-01', $vigencia.'-12-31'])
-            ->whereNotExists(fn ($egreso) => $egreso->from('tesoegresos as egr')->whereColumn('egr.id_orden', 'ope.id_orden')
-                ->where('egr.tipo_mov', '201')->whereNotIn('egr.estado', ['R', 'N'])->where('egr.fecha', '<=', $vigencia.'-12-31'))
+            ->whereRaw(PagosSql::saldo('ope', $vigencia.'-12-31').' > 0')
             ->orderBy('ope.id_orden')->get(['ope.vigencia', 'ope.id_rp', 'ope.id_orden', 'ope.anticipo']);
         $partes = [];
         $anticipos = [];

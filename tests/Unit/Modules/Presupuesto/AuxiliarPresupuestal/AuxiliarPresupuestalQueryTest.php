@@ -208,4 +208,13 @@ final class AuxiliarPresupuestalQueryTest extends TestCase
         $recibo = array_values(array_filter($recaudos, fn (FilaAuxiliar $fila): bool => $fila->comprobante === 'Recibo de caja'))[0];
         $this->assertSame([100.0, '', 'Impuesto'], [$recibo->valor, $recibo->tercero, $recibo->objeto]);
     }
+
+    public function test_un_pago_parcial_sale_por_lo_que_pago(): void
+    {
+        $this->pagoParcial($this->db, 1, 1, 0.4);
+        $filas = self::filas($this->gastos(self::sueldo()));
+
+        $this->assertContains('Egresos | 1 | 456-TIENDA SAS | Activo | 120.00', $filas);
+        $this->assertContains('Total egresos |  |  |  | 770.00', $filas);
+    }
 }

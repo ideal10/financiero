@@ -155,4 +155,11 @@ final class AuxiliarComprobantesQueryTest extends TestCase
             $this->auxiliar(FiltrosComprobantes::DISPONIBILIDAD)->clasificadores(),
         );
     }
+
+    public function test_un_pago_parcial_sale_por_lo_que_pago(): void
+    {
+        $this->pagoParcial($this->db, 20, 10, 0.4);
+
+        $this->assertSame('20 201 2.1.1.01 62151 40/0', self::filas($this->auxiliar(FiltrosComprobantes::EGRESO))[0]);
+    }
 }

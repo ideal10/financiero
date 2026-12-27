@@ -41,7 +41,7 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.retenciones,
             det.codigo_vigenciag as vigencia,
-            sum(det.valor) as valor,
+            sum(".\Modules\Tesoreria\Egreso\PagosSql::rubro('cab', 'det').") as valor,
             cab.tercero as cedulanit,
             det.tipo_gasto,
             det.tipo_mov,
@@ -69,7 +69,7 @@
             ON cab.id_orden = det.id_orden
             WHERE (SUBSTRING(det.cuentap, 1, 3) = '2.1' OR SUBSTRING(det.cuentap, 1, 3) = '2.2' OR SUBSTRING(det.cuentap, 1, 3) = '2.3')
             AND cab.estado != 'R' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
-            GROUP BY det.id_orden,det.cuentap, det.codigo_vigenciag
+            GROUP BY det.id_orden,cab.id_egreso,det.cuentap, det.codigo_vigenciag
             ORDER BY det.id_orden DESC;";
             $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             for ($i=0; $i < count($request) ; $i++) {

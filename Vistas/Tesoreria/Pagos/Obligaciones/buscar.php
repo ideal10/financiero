@@ -28,7 +28,7 @@ $busqueda = [
 ?>
     <p class="nota-ayuda">Abra una obligación con doble clic en la fila. El número busca solo esa obligación, sin los demás filtros; el texto, el RP y el egreso buscan en todas las fechas. El Excel lleva todas las páginas de la última búsqueda.</p>
 <?php require dirname(__DIR__, 3).'/Templates/Buscar/filtros.php'; ?>
-    <h2 class="titulos m-0 mt-2">Obligaciones <span class="panel-formulario__contador">{{ intTotal }}</span> · Pendientes de pago: ${{ $formatNumber(objEstados.S?.amount ?? 0) }} · Pagadas: ${{ $formatNumber(objEstados.P?.amount ?? 0) }}</h2>
+    <h2 class="titulos m-0 mt-2">Obligaciones <span class="panel-formulario__contador">{{ intTotal }}</span> · Pendientes de pago: ${{ $formatNumber(objEstados.S?.amount ?? 0) }} · Con pago parcial: ${{ $formatNumber(objEstados.A?.amount ?? 0) }} · Pagadas: ${{ $formatNumber(objEstados.P?.amount ?? 0) }}</h2>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
@@ -52,7 +52,7 @@ $busqueda = [
                     <td>{{ data.third_party_name || 'El tercero ya no existe' }}<div class="celda-secundaria">{{ data.third_party }}</div></td>
                     <td>{{ data.concept }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
-                    <td class="text-right text-nowrap">${{ $formatNumber(data.net) }}</td>
+                    <td class="text-right text-nowrap">${{ $formatNumber(data.net) }}<div v-if="data.status === 'A'" class="celda-secundaria">Falta ${{ $formatNumber(data.balance) }}</div></td>
                     <td class="text-center">{{ data.payment }}</td>
                     <td class="text-center text-nowrap"><span class="badge" :class="claseEstado(data.status)">{{ data.status_label }}</span></td>
                 </tr>
