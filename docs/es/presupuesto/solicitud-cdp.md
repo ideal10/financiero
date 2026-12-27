@@ -34,6 +34,33 @@ límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), tambi�
 Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
 que no dice si está abierto; las demás reglas de la fecha se revisan al guardar.
 
+### Piloto del stylebook
+
+Las tres pantallas prueban la librería de estilos de Ideal 10
+(`@ideal10/stylebook`), común con AMS. Los datos, las reglas y lo que se envía al guardar no
+cambian.
+
+- **Se activa** con `$data['stylebook'] = true` en el controlador: `headerAdmin()` y
+  `footerAdmin()` cargan la librería solo en esa pantalla. Para volver al aspecto anterior no
+  basta con quitarlo, porque Crear y Ver ya usan componentes `ui-…`.
+- **Componentes de la librería**: paneles, tarjetas de opción, listas, campos, avisos, botones
+  y la ventana del certificado del PAA.
+- **`css/stylebook.css`** pasa los valores de la librería a las clases compartidas que siguen
+  igual: la ficha, los pasos, `<elegir-fecha>`, el editor de rubros, la ventana de certificados
+  de proyecto y Buscar.
+- **Verde**: donde hay texto blanco sigue el `#009966` de Financiero, que contrasta más que el
+  `#00bc7d` de la librería. Es un bloque al comienzo de `css/stylebook.css`.
+- **Letra y densidad**: Noto Sans de ancho normal y la densidad `compact`, con campos de 31 px.
+  La librería trae por defecto la letra condensada y `dense` (26 px), que se veía apretada.
+- **Versión**: `package.json` la fija a un commit. La excepción (`overrides`) existe porque
+  aquí el paquete `vue` es Vue 2 y la librería pide Vue 3, que está como `vue3`.
+- **Diferencia**: en las listas obligatorias, después de escoger no se puede volver a
+  «Seleccione».
+
+Falta en la librería, encontrado aquí: pasos en los que se haga clic, la fecha con Ayer y Hoy,
+incluir la fuente, y que `ui-select` vuelva al valor anterior si la pantalla rechaza el cambio
+(mientras tanto se vuelve a dibujar con `intPresupuesto`).
+
 ### Los requisitos para contratar
 
 Un contrato necesita tres cosas para empezar, y la solicitud las reúne:

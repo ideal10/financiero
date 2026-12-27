@@ -25,9 +25,9 @@ require __DIR__.'/_certificados.php';
 ?>
     <template v-if="isCargado">
         <div class="d-flex align-items-center barra-estado">
-            <p v-if="isEditable" class="nota-ayuda nota-ayuda--en-linea">{{ strAyuda }}</p>
-            <p v-else-if="isParcial" class="nota-ayuda nota-ayuda--en-linea">Puede cambiar la fecha, el objeto y las vigencias futuras. Lo demás ya no: {{ strMotivoRubros }}</p>
-            <p v-else class="nota-ayuda nota-ayuda--en-linea">Solo consulta: {{ objGuardada.status === 'N' ? 'está anulada.' : 'no tiene permiso para editar.' }}</p>
+            <ui-alert v-if="isEditable" class="nota-ayuda--en-linea" tone="warning">{{ strAyuda }}</ui-alert>
+            <ui-alert v-else-if="isParcial" class="nota-ayuda--en-linea" tone="warning">Puede cambiar la fecha, el objeto y las vigencias futuras. Lo demás ya no: {{ strMotivoRubros }}</ui-alert>
+            <ui-alert v-else class="nota-ayuda--en-linea" tone="info">Solo consulta: {{ objGuardada.status === 'N' ? 'está anulada.' : 'no tiene permiso para editar.' }}</ui-alert>
             <estado-formulario v-if="isEditable || isParcial" modo="edicion" :cambios="hayCambios"></estado-formulario>
         </div>
     </template>
@@ -38,16 +38,12 @@ require __DIR__.'/_certificados.php';
     <template v-else-if="isCargado">
         <div class="page-scroll-body">
             <div class="pantalla-paneles paso-formulario">
-                <section v-if="isParcial" class="panel-formulario">
-                    <header class="panel-formulario__encabezado"><h2>Lo que puede cambiar</h2></header>
+                <ui-panel v-if="isParcial" title="Lo que puede cambiar">
                     <div class="panel-formulario__rejilla">
                         <elegir-fecha v-model="objSolicitud.request_date" etiqueta="Fecha de la solicitud" :minima="strFechaMinima" :maxima="strFechaMaxima"></elegir-fecha>
-                        <div class="form-control campo-ancho">
-                            <label class="form-label" for="objeto">Objeto<span class="text-danger">*</span></label>
-                            <textarea id="objeto" class="formulario-textarea" rows="3" v-model="objSolicitud.purpose"></textarea>
-                        </div>
+                        <ui-textarea id="objeto" class="campo-ancho" label="Objeto" required v-model="objSolicitud.purpose"></ui-textarea>
                     </div>
-                </section>
+                </ui-panel>
 <?php
 require __DIR__.'/_resumen.php';
 require __DIR__.'/_futuras.php';

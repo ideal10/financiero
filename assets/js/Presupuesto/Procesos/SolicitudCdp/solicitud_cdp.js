@@ -83,6 +83,8 @@ const App = Vue.createApp({
             arrModal: [],
             strBuscarModal: "",
             strFiltroModal: "disponible",
+            /** Cambia para volver a dibujar la lista si el usuario no confirma el cambio: la de la librería se queda con lo que él marcó. */
+            intPresupuesto: 0,
             /** Los id marcados para agregar. */
             arrMarcados: [],
 
@@ -170,6 +172,36 @@ const App = Vue.createApp({
         isListaParaContratar() {
             return this.requisitosContrato.every((requisito) => requisito.listo);
         },
+        /** Las listas de los campos, como las reciben los componentes de la librería. */
+        opcionesSoporte() {
+            return [
+                { value: "1", label: "Contrato", description: "Necesita el certificado del plan de adquisiciones; si es de inversión, se recomienda el de proyecto" },
+                { value: "2", label: "Acto administrativo", description: "No exige esos certificados" },
+            ];
+        },
+        opcionesContrato() {
+            return Object.entries(this.tiposContrato).map(([value, label]) => ({ value, label }));
+        },
+        opcionesPresupuesto() {
+            return Object.entries(this.tiposPresupuesto).map(([value, label]) => ({ value, label }));
+        },
+        opcionesGasto() {
+            return this.arrTiposGasto.map((tipo) => ({ value: tipo.code, label: `${tipo.code} - ${tipo.name}` }));
+        },
+        opcionesArea() {
+            return this.arrAreas.map((area) => ({ value: String(area.code), label: area.name }));
+        },
+        columnasPaa() {
+            const pesos = (valor) => "$" + formatNumber(valor);
+            return [
+                { key: "number", label: "Certificado", align: "center", width: "1%" },
+                { key: "plan_code", label: "Código del plan", align: "center", width: "1%" },
+                { key: "purpose", label: "Objeto" },
+                { key: "in_charge", label: "Responsable" },
+                { key: "value", label: "Certificado por", align: "right", width: "1%", nowrap: true, format: pesos },
+                { key: "available", label: "Por solicitar", align: "right", width: "1%", nowrap: true, format: pesos },
+            ];
+        },
         /** Las activas y, al editar, la que ya tiene aunque no lo esté. */
         arrAreas() {
             const { areas } = this.objCatalogos;
@@ -254,10 +286,10 @@ const App = Vue.createApp({
         opcionesModal() {
             const contar = (grupo) => this.certificadosBuscados.filter((fila) => this.grupoDe(fila) === grupo).length;
             return [
-                { valor: "disponible", nombre: "Por solicitar", cantidad: contar("disponible") },
-                { valor: "parecido", nombre: "Parece ya solicitado", cantidad: contar("parecido") },
-                { valor: "solicitado", nombre: "Ya solicitado", cantidad: contar("solicitado") },
-                { valor: "", nombre: "Todos", cantidad: this.certificadosBuscados.length },
+                { valor: "disponible", nombre: "Por solicitar", count: contar("disponible") },
+                { valor: "parecido", nombre: "Parece ya solicitado", count: contar("parecido") },
+                { valor: "solicitado", nombre: "Ya solicitado", count: contar("solicitado") },
+                { valor: "", nombre: "Todos", count: this.certificadosBuscados.length },
             ];
         },
         /** Cuenta también los marcados que la búsqueda no deja ver. */
@@ -360,10 +392,9 @@ const App = Vue.createApp({
         },
 
         /** Los rubros son del tipo de presupuesto: al cambiarlo se quitan, con sus certificados. */
-        async cambiarTipoPresupuesto(evento) {
-            const tipo = evento.target.value;
+        async cambiarTipoPresupuesto(tipo) {
             if (this.arrLineas.length && !(await this.confirmar("¿Cambiar el tipo de presupuesto?", "Se quitan los rubros y los certificados agregados.", "Sí, cambiar"))) {
-                evento.target.value = this.objSolicitud.budget_type;
+                this.intPresupuesto++;
                 return;
             }
             Object.assign(this.objSolicitud, { budget_type: tipo, expense_type: "", sector: "" });
@@ -576,7 +607,6 @@ const App = Vue.createApp({
             this.strFiltroModal = codigo ? "" : "disponible";
             this.arrModal = [];
             this.strModal = "paa";
-            this.$nextTick(() => this.$refs.buscarModalPaa?.focus());
             this.leerCertificadosPaa();
         },
 
@@ -734,4 +764,5 @@ const App = Vue.createApp({
     },
 });
 App.config.globalProperties.$formatNumber = formatNumber;
+App.use(Stylebook);
 App.mount("#myapp");

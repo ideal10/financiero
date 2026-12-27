@@ -5,4 +5,4 @@
  * aceptarlo (porAceptar() de solicitud_cdp.js).
  */
 ?>
-            <p v-if="strMenorValor" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ strMenorValor }} Lo recomendado es <a href="<?= htmlspecialchars(URL, ENT_QUOTES, 'UTF-8') ?>/almacen/movimientos/solicitud-paa/crear" target="_blank" rel="noopener" class="fw-bold">modificar primero el plan</a> y pedir un certificado por el valor completo. Si continúa, al guardar debe aceptarlo y queda en la auditoría.</p>
+            <ui-alert v-if="strMenorValor" tone="danger">{{ strMenorValor }} Lo recomendado es <a href="<?= htmlspecialchars(URL, ENT_QUOTES, 'UTF-8') ?>/almacen/movimientos/solicitud-paa/crear" target="_blank" rel="noopener" class="fw-bold">modificar primero el plan</a> y pedir un certificado por el valor completo. Si continúa, al guardar debe aceptarlo y queda en la auditoría.</ui-alert>
