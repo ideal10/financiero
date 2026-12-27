@@ -1,8 +1,10 @@
 {
   "dependencies": {
+    "@fontsource-variable/noto-sans": "5.3.1",
     "@fontsource/open-sans": "5.2.6",
     "@fontsource/oswald": "5.2.6",
     "@fontsource/roboto": "5.2.6",
+    "@ideal10/stylebook": "https://github.com/ideal10/stylebook/archive/7d39ab37a59bdb3ec234d15976bab4b14a59a9a9.tar.gz",
     "autonumeric": "1.9.42",
     "axios": "1.21.1",
     "bootstrap": "4.5.0",
@@ -25,5 +27,10 @@
     "vue-resource": "1.5.3",
     "vue3": "npm:vue@3.5.42",
     "xlsx": "0.18.5"
+  },
+  "overrides": {
+    "@ideal10/stylebook": {
+      "vue": "$vue"
+    }
   }
 }

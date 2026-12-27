@@ -99,6 +99,32 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertStringContainsString('<h2 class="titulos m-0 text-center"><?=$strTitulo?></h2>', $source);
     }
 
+    public function test_only_a_screen_that_asks_for_the_stylebook_loads_it_after_the_shared_styles(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $header = (string) file_get_contents($root.'/Vistas/Templates/headerAdmin.php');
+        $footer = (string) file_get_contents($root.'/Vistas/Templates/footerAdmin.php');
+
+        $this->assertMatchesRegularExpression('~css/style\.css.*if\(!empty\(\$data\[\'stylebook\'\]\)\).*stylebook\.min\.css.*css/stylebook\.css.*<\?php } \?>~s', $header);
+        $this->assertStringContainsString("<html lang=es<?= empty(\$data['stylebook']) ? '' : ' data-ui-density=\"compact\"' ?>>", $header);
+        $this->assertMatchesRegularExpression('~vue\.global\.js"></script>\s*<\?php if\(!empty\(\$data\[\'stylebook\'\]\)\)\{ \?><script src="[^\n]*stylebook\.global\.js~', $footer);
+        $this->assertLessThan(strpos($footer, "\$data['js']"), strpos($footer, 'stylebook.global.js'));
+    }
+
+    public function test_the_stylebook_bridge_only_uses_variables_the_library_has(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $library = $root.'/node_modules/@ideal10/stylebook/src/css/tokens.css';
+        if (! is_file($library)) {
+            $this->markTestSkipped('node_modules is not installed.');
+        }
+        preg_match_all('~var\((--ui-[a-z-]+)~', (string) file_get_contents($root.'/css/stylebook.css'), $used);
+        preg_match_all('~(--ui-[a-z-]+):~', (string) file_get_contents($library), $defined);
+
+        $this->assertNotEmpty($used[1]);
+        $this->assertSame([], array_values(array_diff(array_unique($used[1]), $defined[1])));
+    }
+
     public function test_a_search_or_create_screen_opens_with_the_card_of_its_form(): void
     {
         $card = $this->card(['titulo_pagina' => 'Recaudo de <prueba>'], ['seccion' => 'Tesorería › Recaudo', 'accion' => 'Buscar']);
