@@ -457,7 +457,7 @@ montar({
             const revision = ++this.intRevision;
             const fecha = this.strFecha;
             this.isRevisando = true;
-            const objData = this.strFecha === "" ? { status: false, msg: "Escriba la fecha." } : await this.post("previsualizar", this.datos());
+            const objData = this.strFecha === "" ? { status: false, msg: "Escriba la fecha." } : await this.post("previsualizar", { ...this.datos(), ...(this.objDocumento ? { egreso: this.objDocumento.number } : {}) });
             // Una respuesta que llega tarde no reemplaza la de la última revisión.
             if (revision !== this.intRevision) {
                 return;

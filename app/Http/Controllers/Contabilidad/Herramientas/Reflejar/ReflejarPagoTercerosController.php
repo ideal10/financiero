@@ -14,6 +14,7 @@ use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\PagoTerceros\InvalidPagoTerceros;
 use Modules\Tesoreria\PagoTerceros\PagoTercerosCatalog;
@@ -170,7 +171,7 @@ class ReflejarPagoTercerosController extends Controller
 
         $connection = Database::mysqli();
         try {
-            (new PagoTercerosRecorder($connection, $this->catalog()))->reflect(
+            (new PagoTercerosRecorder($connection, $this->catalog(), new SaldoContable(Database::connection())))->reflect(
                 $payment,
                 WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')),
                 $this->audit(),

@@ -17,6 +17,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\Egreso\FormaPago;
 use mysqli;
 use Throwable;
@@ -63,7 +64,7 @@ final class PagoTercerosRecorder
 
     private readonly PagoTercerosAsiento $entry;
 
-    public function __construct(private readonly mysqli $connection, PagoTercerosCatalog $catalog)
+    public function __construct(private readonly mysqli $connection, PagoTercerosCatalog $catalog, private readonly SaldoContable $funds)
     {
         $this->settlement = new PagoTercerosLiquidacion($connection, $catalog);
         $this->entry = new PagoTercerosAsiento($catalog);
@@ -217,6 +218,11 @@ final class PagoTercerosRecorder
             throw new InvalidPagoTerceros(self::CHANGED);
         }
         $difference = round($paid - $total, 2);
+        $voucherLines = $this->entry->lines($payment->thirdParty, $method, $payment->from, $payment->to, $owed->lines, $difference);
+        $refusal = $this->funds->refusalToSave($this->connection, SaldoContable::outgoing($voucherLines), $payment->date, $number === null ? null : new ComprobanteKey(self::VOUCHER_TYPE, $number));
+        if ($refusal !== '') {
+            throw new InvalidPagoTerceros($refusal);
+        }
 
         return [
             [
@@ -236,7 +242,7 @@ final class PagoTercerosRecorder
                 'diferencia' => (string) $difference,
             ],
             $owed->lines,
-            $this->entry->lines($payment->thirdParty, $method, $payment->from, $payment->to, $owed->lines, $difference),
+            $voucherLines,
         ];
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\CambioBanco;
 
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
@@ -25,6 +26,9 @@ use Throwable;
  */
 final class CambioBancoRepository
 {
+    /** The voucher lines a change moves: those that take the money from the bank. */
+    private const string BANK_LINES = '%banco%';
+
     /** The `tipo_mov` of a disbursement (401 is its reversal). */
     private const string MOVEMENT = '201';
 
@@ -143,15 +147,21 @@ final class CambioBancoRepository
      * requested account, reference and method, and logs the change (and its
      * audit entry, when given), all or nothing.
      *
-     * @throws InvalidCambioBanco when the disbursement got a change meanwhile
+     * @throws InvalidCambioBanco when the disbursement got a change meanwhile or the new account has no book balance for it
      */
-    public function record(CambioBancoRequest $request, BancoEgresoDetails $current, string $user, string $changedOn, WriteGuard $guard, ?AuditEntry $audit = null): void
+    public function record(CambioBancoRequest $request, BancoEgresoDetails $current, string $user, string $changedOn, WriteGuard $guard, SaldoContable $funds, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
             $logged = Query::select($this->connection, "SELECT id FROM {$this->book->changeTable()} WHERE id_egreso = ? FOR UPDATE", [$current->number]);
             if ($logged !== []) {
                 throw new InvalidCambioBanco('Ya existe un comprobante de cambio para este egreso.');
+            }
+            if ($request->account->account !== $current->account) {
+                $refusal = $funds->refusalToSave($this->connection, [$request->account->account => $this->paidFromBank($current->number)], $current->date);
+                if ($refusal !== '') {
+                    throw new InvalidCambioBanco($refusal);
+                }
             }
 
             Query::execute(
@@ -160,7 +170,7 @@ final class CambioBancoRepository
                 [$request->account->account, $request->reference, $request->account->number, $request->method->value, $current->number, self::MOVEMENT],
             );
             try {
-                (new ComprobanteStore($this->connection))->reassignLines(new ComprobanteKey((int) $this->book->voucherType(), (int) $current->number), null, $request->account->account, $guard, cheque: $request->reference, detailLike: '%banco%');
+                (new ComprobanteStore($this->connection))->reassignLines(new ComprobanteKey((int) $this->book->voucherType(), (int) $current->number), null, $request->account->account, $guard, cheque: $request->reference, detailLike: self::BANK_LINES);
             } catch (InvalidComprobanteWrite $e) {
                 throw new InvalidCambioBanco($e->getMessage());
             }
@@ -186,6 +196,16 @@ final class CambioBancoRepository
         }
     }
 
+    /** What the disbursement's voucher takes from the bank. */
+    private function paidFromBank(int $number): float
+    {
+        return (float) Query::select(
+            $this->connection,
+            'SELECT COALESCE(SUM(valcredito) - SUM(valdebito), 0) AS valor FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? AND detalle LIKE ?',
+            [$this->book->voucherType(), $number, self::BANK_LINES],
+        )[0]['valor'];
+    }
+
     /**
      * A disbursement of a payment order: the third party, values and items
      * come from the order.
@@ -202,6 +222,8 @@ final class CambioBancoRepository
             [$paymentOrder, self::MOVEMENT],
         )[0] ?? [];
         $thirdParty = (string) ($order['tercero'] ?? $row['tercero']);
+        // Un pago parcial muestra lo que pagó; los anteriores, toda su orden.
+        $paid = array_column(Query::select($this->connection, 'SELECT id_orden_det, valor_bruto FROM tesoegresos_det WHERE id_egreso = ?', [$number]), 'valor_bruto', 'id_orden_det');
 
         return new BancoEgresoDetails(
             number: $number,
@@ -216,9 +238,9 @@ final class CambioBancoRepository
             thirdParty: $thirdParty,
             thirdPartyName: $thirdParty === (string) $row['tercero'] ? (string) $row['nombre_tercero'] : $this->thirdPartyName($thirdParty),
             thirdPartyBankAccount: $this->thirdPartyBankAccount($thirdParty),
-            orderValue: (float) ($order['valorpagar'] ?? 0),
-            withholdings: (float) ($order['valorretenciones'] ?? 0),
-            items: $this->items($paymentOrder),
+            orderValue: (float) ($paid === [] ? $order['valorpagar'] ?? 0 : $row['valortotal']),
+            withholdings: (float) ($paid === [] ? $order['valorretenciones'] ?? 0 : $row['retenciones']),
+            items: $this->items($paymentOrder, $paid),
             change: $this->change($number),
         );
     }
@@ -283,15 +305,20 @@ final class CambioBancoRepository
     }
 
     /**
+     * @param  array<int, mixed>  $paid  id de la línea => lo que pagó el egreso; vacío, la orden completa
      * @return list<array{account: string, name: string, source: string, source_name: string, value: float}>
      */
-    private function items(int $paymentOrder): array
+    private function items(int $paymentOrder, array $paid): array
     {
         $lines = Query::select(
             $this->connection,
-            'SELECT cuentap, fuente, valor FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = ? ORDER BY id_det',
+            'SELECT id_det, cuentap, fuente, valor FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = ? ORDER BY id_det',
             [$paymentOrder, self::MOVEMENT],
         );
+        if ($paid !== []) {
+            $lines = array_map(static fn (array $line): array => ['valor' => $paid[(int) $line['id_det']] ?? 0] + $line, $lines);
+            $lines = array_values(array_filter($lines, static fn (array $line): bool => (float) $line['valor'] > 0));
+        }
         if ($lines === []) {
             return [];
         }

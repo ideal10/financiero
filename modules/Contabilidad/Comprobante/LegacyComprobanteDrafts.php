@@ -68,6 +68,16 @@ final class LegacyComprobanteDrafts
     }
 
     /**
+     * The lines of every open voucher, to check them before writing.
+     *
+     * @return list<ComprobanteLine>
+     */
+    public static function lines(): array
+    {
+        return array_merge(...array_values(array_map(static fn (ComprobanteDraft $draft): array => $draft->lines(), self::$drafts)));
+    }
+
+    /**
      * Writes the voucher for the session's user (`$_SESSION['cedulausu']`),
      * answering as the legacy screens do.
      *

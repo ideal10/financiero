@@ -60,6 +60,6 @@ export async function cuentasPaginadas(url) {
     const response = await fetch(url, { method: "POST", body: formData });
     const objData = await response.json();
     return (objData.data || [])
-        .map((banco) => ({ number: banco.cuenta_banco, holder: banco.tercero, holder_name: banco.nombre, account: banco.cuenta, account_name: banco.nombre_cuenta, type: banco.tipo, banco }))
+        .map((banco) => ({ number: banco.cuenta_banco, holder: banco.tercero, holder_name: banco.nombre, account: banco.cuenta, account_name: banco.nombre_cuenta, type: banco.tipo, balance: Number(banco.balance ?? 0), banco }))
         .sort((a, b) => a.account.localeCompare(b.account));
 }

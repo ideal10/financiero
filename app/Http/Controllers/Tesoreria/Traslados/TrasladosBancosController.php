@@ -11,11 +11,14 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\ContabilizacionTrasladoBancario;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\TrasladoBancario\InvalidTraslado;
 use Modules\Tesoreria\TrasladoBancario\Traslado;
@@ -121,7 +124,7 @@ class TrasladosBancosController extends Controller
         $this->requirePermission('r', json: true);
 
         $catalog = $this->catalog();
-        $this->respond(['status' => true, 'centros' => $catalog->costCenters(), 'cuentas' => $catalog->bankAccounts(), 'entidades' => $this->network()->destinations()]);
+        $this->respond(['status' => true, 'centros' => $catalog->costCenters(), 'cuentas' => (new SaldoContable(Database::connection()))->withBalances($catalog->bankAccounts()), 'entidades' => $this->network()->destinations()]);
     }
 
     /**
@@ -169,7 +172,9 @@ class TrasladosBancosController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
         try {
-            $voucherLines = $this->recorder()->voucherLines($draft, $this->editedNumber());
+            $number = $this->editedNumber();
+            $voucherLines = $this->recorder()->voucherLines($draft, $number);
+            $error = (new SaldoContable(Database::connection()))->refusal(SaldoContable::outgoing($voucherLines), $draft->date, $number === null ? null : new ComprobanteKey(ContabilizacionTrasladoBancario::VOUCHER_TYPE, $number));
         } catch (InvalidTraslado $e) {
             $error = $e->getMessage();
         }
@@ -433,7 +438,7 @@ class TrasladosBancosController extends Controller
 
     private function recorder(): TrasladoRecorder
     {
-        return new TrasladoRecorder(Database::mysqli(), $this->catalog(), $this->network());
+        return new TrasladoRecorder(Database::mysqli(), $this->catalog(), $this->network(), new SaldoContable(Database::connection()));
     }
 
     private function repository(): TrasladoRepository

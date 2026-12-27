@@ -38,6 +38,8 @@ El menú abre **Crear**. Quien puede consultar pero no crear pasa a Buscar.
 
 ## Reglas
 
+- **Saldo de la cuenta**: si la cuenta bancaria no tiene
+  [saldo contable](egresos.md#saldo-contable-de-la-cuenta-bancaria) no se guarda.
 - **Qué se puede pagar**: las retenciones activas marcadas de terceros y los ingresos
   activos marcados de terceros.
 - **Cuenta de cada concepto**: la de **crédito** de su concepto contable (donde quedó
@@ -117,6 +119,8 @@ Los permisos son los de la opción `tesoreria/pagos/egreso-no-presupuestal/crear
 (`opciones.legacy.144`).
 
 ## Qué cambió frente a la pantalla anterior
+
+- No se puede pagar de una cuenta bancaria sin saldo contable; antes no se revisaba.
 
 **Seguridad**
 

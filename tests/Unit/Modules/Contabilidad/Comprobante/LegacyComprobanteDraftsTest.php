@@ -29,6 +29,18 @@ final class LegacyComprobanteDraftsTest extends TestCase
         LegacyComprobanteDrafts::reset();
     }
 
+    public function test_the_lines_of_every_open_voucher_can_be_checked_before_writing(): void
+    {
+        $this->assertSame([], LegacyComprobanteDrafts::lines());
+
+        foreach ([40, 41] as $number) {
+            LegacyComprobanteDrafts::open(new ComprobanteKey(17, $number), '2026-03-10', 'EGRESO NOMINA')
+                ->add(ComprobanteLine::of('111005', '900', '01', "Egreso {$number}", 0, $number));
+        }
+
+        $this->assertSame(['Egreso 40', 'Egreso 41'], array_column(LegacyComprobanteDrafts::lines(), 'detail'));
+    }
+
     public function test_the_lines_of_a_concept_go_to_the_debit_or_credit_side_and_the_voucher_is_written_once(): void
     {
         $con = $this->database();

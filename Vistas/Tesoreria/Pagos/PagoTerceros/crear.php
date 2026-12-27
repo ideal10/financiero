@@ -8,6 +8,7 @@
  */
 headerAdmin(['seccion' => 'Tesorería › Pagos'] + $data);
 $textoGuardar = 'Guardar pago';
+$saldoMinimo = 'numPagado';
 require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
 require __DIR__.'/_modal_conceptos.php';
 ?>

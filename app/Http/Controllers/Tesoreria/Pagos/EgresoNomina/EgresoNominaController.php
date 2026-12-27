@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Pagos\EgresoNomina;
 use App\Http\Controllers\Controller;
 use Exception;
 use HelperVarios;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use NominaModel;
 
 HelperVarios::getFile("/Modelos/Tesoreria/Pagos/EgresoNomina/NominaModel");
@@ -319,6 +320,8 @@ class EgresoNominaController extends Controller
                     $arrResponse = ["status" => false,"msg" => "Todos los campos con (*) son obligatorios"];
                 } elseif (empty($arrNomina['detalle']['liquidacion'])) {
                     $arrResponse = ["status" => false,"msg" => "Debe pagar al menos un tercero"];
+                } elseif ($data['forma_pago'] != "caja" && !$this->esCuentaActiva($arrBanco)) {
+                    $arrResponse = ["status" => false,"msg" => "La cuenta bancaria no existe o no está activa."];
                 } elseif ($data['tipo_egreso'] == 2 && empty($data['tercero'])) {
                     $arrResponse = ["status" => false,"msg" => "Debe seleccionar el tercero"];
                 } else {
@@ -342,6 +345,14 @@ class EgresoNominaController extends Controller
                         if (!($request > 0)) {
                             $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
                         } else {
+                            $sinSaldo = (new SaldoContable(\App\Database::connection()))->refusalToSave(
+                                $conComprobantes,
+                                SaldoContable::outgoing(\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::lines()),
+                                $strFecha
+                            );
+                            if ($sinSaldo !== '') {
+                                throw new \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite($sinSaldo);
+                            }
                             \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveAll(
                                 $conComprobantes,
                                 \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conComprobantes), (string) $_SESSION['cedulausu'])
@@ -371,6 +382,19 @@ class EgresoNominaController extends Controller
             }
         }
         die();
+    }
+
+    /**
+     * Si la cuenta que mandó la pantalla es una bancaria activa, con su cuenta
+     * contable: de ella sale el dinero y a ella se le revisa el saldo.
+     */
+    private function esCuentaActiva(array $arrBanco): bool
+    {
+        return \App\Database::connection()->table('tesobancosctas')
+            ->where('estado', 'S')
+            ->where('cuenta', (string) ($arrBanco['cuenta'] ?? ''))
+            ->where('ncuentaban', (string) ($arrBanco['cuenta_banco'] ?? ''))
+            ->exists();
     }
 
     public function getBuscar()
@@ -406,6 +430,8 @@ class EgresoNominaController extends Controller
                     ]);
                 } elseif ($strTipo == "bancos") {
                     $request = getPaginacionCuentasBancarias($intPaginas, $intPaginaNow, $strBuscar);
+                    $arrSaldos = (new SaldoContable(\App\Database::connection()))->of(array_column($request['data'], 'cuenta'));
+                    $request['data'] = array_map(fn ($cuenta) => $cuenta + ['balance' => $arrSaldos[$cuenta['cuenta']] ?? 0], $request['data']);
                 } elseif ($strTipo == "terceros") {
                     $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
                 }

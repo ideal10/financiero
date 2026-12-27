@@ -10,12 +10,14 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\TerceroSearch;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\PagoTerceros\InvalidPagoTerceros;
 use Modules\Tesoreria\PagoTerceros\PagoLinea;
@@ -126,7 +128,7 @@ class PagoTercerosController extends Controller
         $this->respond([
             'status' => true,
             'conceptos' => $catalog->concepts(),
-            'cuentas' => $catalog->bankAccounts(),
+            'cuentas' => (new SaldoContable(Database::connection()))->withBalances($catalog->bankAccounts()),
             'hay_caja' => $catalog->cashAccount() !== '',
         ]);
     }
@@ -168,6 +170,7 @@ class PagoTercerosController extends Controller
         } elseif ($error === '' && $draft->payment !== null && $settlement->lines !== []) {
             try {
                 $voucherLines = (new PagoTercerosAsiento($catalog))->lines($draft->thirdParty, $draft->payment, $draft->from, $draft->to, $settlement->lines, round($paid - $total, 2));
+                $error = (new SaldoContable(Database::connection()))->refusal(SaldoContable::outgoing($voucherLines), $draft->date, $number > 0 ? new ComprobanteKey(PagoTercerosRecorder::VOUCHER_TYPE, $number) : null);
             } catch (InvalidPagoTerceros $e) {
                 $error = $e->getMessage();
             }
@@ -403,7 +406,7 @@ class PagoTercerosController extends Controller
 
     private function recorder(): PagoTercerosRecorder
     {
-        return new PagoTercerosRecorder(Database::mysqli(), $this->catalog());
+        return new PagoTercerosRecorder(Database::mysqli(), $this->catalog(), new SaldoContable(Database::connection()));
     }
 
     private function repository(): PagoTercerosRepository

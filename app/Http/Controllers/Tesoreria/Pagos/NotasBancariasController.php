@@ -10,11 +10,13 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use Modules\Tesoreria\NotaBancaria\CuentaBancaria;
@@ -153,10 +155,11 @@ class NotasBancariasController extends Controller
         } catch (InvalidNotaBancaria $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
+        $number = (int) $this->text('nota');
         $error = '';
         $preview = ['entries' => [], 'budget' => [], 'without_budget' => [], 'repeated' => []];
         try {
-            $preview = $this->recorder()->preview($draft, ((int) $this->text('nota')) ?: null);
+            $preview = $this->recorder()->preview($draft, $number ?: null);
         } catch (InvalidNotaBancaria $e) {
             $error = $e->getMessage();
         }
@@ -178,6 +181,7 @@ class NotasBancariasController extends Controller
             'presupuesto' => (new RubroLiquidacion(Database::connection()))->budget($preview['budget']),
             'sin_rubro' => $preview['without_budget'],
             'repetidas' => $preview['repeated'],
+            'sin_saldo' => (new SaldoContable(Database::connection()))->refusal(SaldoContable::outgoing($preview['entries']), $draft->date, $number > 0 ? new ComprobanteKey(NotaBancariaRecorder::VOUCHER_TYPE, $number) : null),
         ]);
     }
 
