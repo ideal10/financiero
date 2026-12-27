@@ -276,4 +276,11 @@ final class EjecucionDependenciaQueryTest extends TestCase
             $this->query()->rubrosRango(true),
         );
     }
+
+    public function test_un_pago_parcial_suma_solo_lo_que_pago(): void
+    {
+        $this->pagoParcial($this->db, 1, 1, 0.4);
+
+        $this->assertSame(200.0, self::rubros($this->ejecucion())['16 2.1.1.01-1.2.1-16-1-CSF']['pagos']);
+    }
 }

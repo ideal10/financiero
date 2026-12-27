@@ -148,7 +148,7 @@
             $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp AND tipo_mov = 201";
             $arrRps = $this->select_all($sqlrRps);
             foreach ($arrRps as $key => $value) {
-                $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
+                $sql = "SELECT COALESCE(SUM(".\Modules\Tesoreria\Egreso\PagosSql::rubro('cab', 'det')."),0) as valor
                 FROM tesoegresos cab
                 INNER JOIN tesoordenpago orden ON orden.id_orden = cab.id_orden AND orden.vigencia = cab.vigencia
                 INNER JOIN tesoordenpago_det det ON orden.id_orden = det.id_orden AND orden.vigencia = det.vigencia

@@ -119,7 +119,9 @@ $linkbd->set_charset("utf8");
 
 
 
-            $sqlr = "SELECT * FROM tesoordenpago WHERE estado!='R' AND estado != 'N' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2') AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'  ";
+            // Sin fecha final no hay corte: el saldo cuenta todos los egresos.
+            $corte = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaf2) === 1 ? $fechaf2 : '';
+            $sqlr = "SELECT tesoordenpago.*, " . \Modules\Tesoreria\Egreso\PagosSql::saldo('tesoordenpago', $corte) . " AS saldo_por_pagar FROM tesoordenpago WHERE estado!='R' AND estado != 'N' AND (NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2') OR (" . \Modules\Tesoreria\Egreso\PagosSql::pagadaPorPartes('tesoordenpago') . " AND " . \Modules\Tesoreria\Egreso\PagosSql::saldo('tesoordenpago', $corte) . " > 0)) AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'  ";
 
             $resp = mysqli_query($linkbd, $sqlr);
             $ntr = ($resp ? mysqli_num_rows($resp) : 0);
@@ -152,7 +154,7 @@ $linkbd->set_charset("utf8");
                                 <td class='$iter'>" . $row[3] . "</td>
                                 <td class='$iter'>" . $nomter . "</td>
                                 <td class='$iter'>" . $row[7] . "</td>
-                                <td class='$iter'>$ " . number_format((float) ($row[10] ?? 0), 2) . "</td>
+                                <td class='$iter'>$ " . number_format((float) array_last($row), 2) . "</td>
                                 </tr>";
                 $con += 1;
                 $aux = $iter;

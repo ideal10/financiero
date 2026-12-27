@@ -532,7 +532,7 @@ date_default_timezone_set("America/Bogota");
 								$arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
 								$opcion = $arreglo[0];
 								if ($opcion == '1') {
-									$sqlr = "SELECT tesoordenpago_retenciones.id_retencion, SUM(tesoordenpago_retenciones.valor),tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden, tesoegresos.banco, tesoegresos.cuentabanco FROM tesoordenpago, tesoordenpago_retenciones,tesoegresos WHERE tesoegresos.id_orden=tesoordenpago.id_orden AND tesoordenpago.fecha BETWEEN '$f1' AND '$f2' AND tesoordenpago_retenciones.id_retencion='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201' AND tesoegresos.estado = 'S' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco order BY tesoordenpago.id_orden ";
+									$sqlr = "SELECT tesoordenpago_retenciones.id_retencion, SUM(tesoordenpago_retenciones.valor),tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden, tesoegresos.banco, tesoegresos.cuentabanco FROM tesoordenpago, tesoordenpago_retenciones,tesoegresos WHERE tesoegresos.id_orden=tesoordenpago.id_orden AND ".\Modules\Tesoreria\Egreso\PagosSql::unoPorOrden('tesoegresos')." AND tesoordenpago.fecha BETWEEN '$f1' AND '$f2' AND tesoordenpago_retenciones.id_retencion='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201' AND tesoegresos.estado = 'S' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco order BY tesoordenpago.id_orden ";
 
 									$res = mysqli_query($linkbd, $sqlr);
 									//	 echo "<br> ".$sqlr;

@@ -66,6 +66,7 @@ final class ObligacionRepositoryTest extends TestCase
 
         $this->assertSame([
             'S' => ['count' => 1, 'amount' => 100.0],
+            'A' => ['count' => 0, 'amount' => 0.0],
             'P' => ['count' => 1, 'amount' => 600.0],
             'N' => ['count' => 1, 'amount' => 50.0],
             'R' => ['count' => 1, 'amount' => 70.0],
@@ -77,7 +78,7 @@ final class ObligacionRepositoryTest extends TestCase
     {
         $con = $this->obligationDatabase();
         $this->create($con, ['pago_anterior' => '100', 'retenciones' => '[{"id":"5","base":"","valor":""},{"id":"6","base":"","valor":"1"}]']);
-        $con->query("INSERT INTO tesoegresos (id_egreso, id_orden, fecha, estado) VALUES (8, 1, '2026-03-11', 'N'), (9, 1, '2026-03-12', 'S')");
+        $con->query("INSERT INTO tesoegresos (id_egreso, id_orden, fecha, estado, valorpago) VALUES (8, 1, '2026-03-11', 'N', 5), (9, 1, '2026-03-12', 'S', 535)");
         // Como las guardaba la pantalla anterior.
         $con->query("UPDATE tesoordenpago_cuenta SET detalle_sectorial = ''");
 
@@ -87,8 +88,22 @@ final class ObligacionRepositoryTest extends TestCase
         $this->assertSame([640.0, 100.0, 'Jane Doe', 'Pendiente de pago'], [$order->base, $order->paidBefore(), $order->createdBy, $order->statusLabel()]);
         $this->assertSame([['INVERSION', '5101', '2401'], ['HONORARIOS', '5103', '2403']], array_map(static fn (array $line): array => [$line['account_name'], $line['debit'], $line['credit']], $order->lines));
         $this->assertSame([['05', 64.0, false, false], ['06', 1.0, true, true]], array_map(static fn (array $row): array => [$row['code'], $row['value'], $row['on_vat'], $row['written']], $order->withholdings));
-        $this->assertSame([['name' => 'Egreso', 'number' => 9, 'date' => '2026-03-12']], $order->documents);
+        $this->assertSame([['name' => 'Egreso', 'number' => 9, 'date' => '2026-03-12', 'value' => 535.0]], $order->documents);
         $this->assertNull($this->repository($con)->find(99));
+    }
+
+    public function test_una_pendiente_con_egresos_parciales_dice_cuanto_falta(): void
+    {
+        $con = $this->savedOrders();
+        $con->query("INSERT INTO tesoegresos (id_egreso, id_orden, fecha, estado, valortotal, valorpago) VALUES (11, 4, '2026-05-02', 'S', 30, 30)");
+        $con->query('INSERT INTO tesoegresos_det (id_egreso, id_orden_det, id_orden, valor_bruto, valor_neto) VALUES (11, 1, 4, 30, 30)');
+        $repository = $this->repository($con);
+
+        $rows = $repository->search(new ObligacionSearch(status: 'A'))['rows'];
+        $this->assertSame([[4, 'Pago parcial', 70.0]], array_map(static fn (array $row): array => [$row['number'], $row['status_label'], $row['balance']], $rows));
+        $this->assertSame([0, 1], [$repository->statusTotals(new ObligacionSearch())['S']['count'], $repository->statusTotals(new ObligacionSearch())['A']['count']]);
+        $this->assertSame(['A', 70.0], [$repository->find(4)->status, $repository->find(4)->balance]);
+        $this->assertSame('ya tiene pagos: tiene el egreso 11', $this->recorder($con)->lockReason($repository->find(4), $this->guard($con)));
     }
 
     public function test_avisa_de_los_embargos_del_tercero(): void

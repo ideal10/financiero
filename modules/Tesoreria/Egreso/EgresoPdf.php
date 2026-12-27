@@ -168,10 +168,15 @@ final class EgresoPdf extends DocumentPdf
             ['label' => 'Detalle', 'value' => $disbursement->detail, 'labelWidth' => 30.0, 'valueWidth' => $width - 30.0],
         ]);
         $this->fieldRow([
-            ['label' => 'Valor orden', 'value' => $this->money($disbursement->orderAmount), 'labelWidth' => 30.0, 'valueWidth' => $third, 'align' => 'R'],
+            ['label' => $disbursement->partialNote === '' ? 'Valor orden' : 'Valor bruto', 'value' => $this->money($disbursement->orderAmount), 'labelWidth' => 30.0, 'valueWidth' => $third, 'align' => 'R'],
             ['label' => 'Retenciones', 'value' => $this->money($disbursement->withholdingsAmount), 'labelWidth' => 30.0, 'valueWidth' => $third, 'align' => 'R'],
             ['label' => 'Valor a pagar', 'value' => $this->money($disbursement->amountToPay), 'labelWidth' => 30.0, 'valueWidth' => $third, 'align' => 'R'],
         ]);
+        if ($disbursement->partialNote !== '') {
+            $this->fieldRow([
+                ['label' => 'Tipo de pago', 'value' => $disbursement->partialNote, 'labelWidth' => 30.0, 'valueWidth' => $width - 30.0],
+            ]);
+        }
         $this->Ln(2);
     }
 

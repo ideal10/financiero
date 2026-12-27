@@ -17,6 +17,10 @@ permiso `r` de alguna de esas opciones; la legacy no pedía ninguno. La URL viej
 misma consulta, porque la abre también la ejecución legacy que sigue
 abierta (`ccp-ejecucionpresupuestal-vue-copy`).
 
+> Lo pagado sale de lo que cada egreso pagó de cada rubro (`PagosSql`), así que una
+> obligación pagada por partes no se cuenta dos veces: ver
+> [egresos](../tesoreria/egresos.md#tablas-nuevas-y-reportes).
+
 ## Qué hace
 
 1. **Filtros**:

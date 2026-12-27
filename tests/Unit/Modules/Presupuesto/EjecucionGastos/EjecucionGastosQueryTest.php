@@ -71,7 +71,7 @@ final class EjecucionGastosQueryTest extends TestCase
     }
 
     /**
-     * Como la legacy, cada egreso suma el valor de su orden: una orden pagada con dos egresos cuenta dos veces.
+     * Dos egresos sin su detalle son de antes de los pagos parciales: como la legacy, cada uno suma el valor de su orden.
      */
     public function test_una_orden_con_dos_egresos_suma_dos_veces(): void
     {
@@ -172,5 +172,15 @@ final class EjecucionGastosQueryTest extends TestCase
         $this->assertSame([['codigo' => '1.2.1', 'nombre' => 'ICLD'], ['codigo' => '1.3.2', 'nombre' => 'SGP']], $this->query()->fuentes('2025'));
         $this->assertSame([['codigo' => '1.2.1', 'nombre' => 'ICLD']], $this->query()->fuentes('2026'));
         $this->assertSame([], $this->query()->fuentes('2023'));
+    }
+
+    public function test_dos_pagos_parciales_suman_lo_que_pago_cada_uno(): void
+    {
+        $this->pagoParcial($this->db, 1, 1, 0.4);
+        $this->assertSame(200.0, self::rubros($this->ejecucion())['2.1.1.01 1.2.1 CSF']['egreso']);
+
+        $this->db->table('tesoegresos')->insert(['id_egreso' => 4, 'id_orden' => 1, 'fecha' => '2025-05-10', 'estado' => 'S']);
+        $this->pagoParcial($this->db, 4, 1, 0.6);
+        $this->assertSame(500.0, self::rubros($this->ejecucion())['2.1.1.01 1.2.1 CSF']['egreso']);
     }
 }

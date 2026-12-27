@@ -116,7 +116,8 @@ final class ComparacionRetencionesCalculator
         foreach ($orders as $order) {
             $disbursementId = (string) $order['id_egreso'];
             $orderId = (string) $order['id_orden'];
-            $treasuryTotal = $this->orderTotal($orderId);
+            $paid = $this->paidBy($disbursementId);
+            $treasuryTotal = $paid['gross'] ?? $this->orderTotal($orderId);
             $voucherTotal = $this->voucherDebit($mode, $orderId, 'cuenta_cred', $disbursementId);
 
             $bankCredit = $this->db->table('comprobante_det')
@@ -128,7 +129,7 @@ final class ComparacionRetencionesCalculator
                 ->first()
                 ?->credit;
             $voucherWithholdings = round((float) $order['valortotal'] - (float) $bankCredit, 2);
-            $treasuryWithholdings = (float) $order['valorretenciones'];
+            $treasuryWithholdings = $paid['withheld'] ?? (float) $order['valorretenciones'];
 
             /*
              * The legacy page compared the order's id, not its status, with R,
@@ -150,6 +151,19 @@ final class ComparacionRetencionesCalculator
         }
 
         return $entries;
+    }
+
+    /**
+     * Lo que pagó y retuvo un egreso, o null si es anterior a los pagos
+     * parciales y pagó la orden completa.
+     *
+     * @return array{gross: float, withheld: float}|null
+     */
+    private function paidBy(string $disbursementId): ?array
+    {
+        $paid = $this->db->table('tesoegresos_det')->where('id_egreso', $disbursementId)->selectRaw('SUM(valor_bruto) AS gross, SUM(valor_retencion) AS withheld')->first();
+
+        return $paid?->gross === null ? null : ['gross' => (float) $paid->gross, 'withheld' => (float) $paid->withheld];
     }
 
     /**

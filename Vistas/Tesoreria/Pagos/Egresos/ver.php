@@ -1,149 +1,224 @@
-<?php headerAdmin($data); ?>
-    <input type="hidden" ref="isEditable" value="<?= $data['puede_editar'] ? '1' : '0' ?>">
-    <p v-if="strError" class="text-center fw-normal">{{ strError }}</p>
-    <div v-if="objEgreso">
-        <h2 class="titulos m-0">Egreso</h2>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Egreso:</label>
-                <div class="d-flex">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Egreso anterior">&lt;</button>
-                    <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
-                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Egreso siguiente">&gt;</button>
-                </div>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="fechaCorta(objEgreso.date)" readonly>
-            </div>
-            <div class="form-control w-10">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="objEgreso.fiscal_year" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <span class="badge" :class="estado(objEgreso.status).clase">{{ objEgreso.status_label }}</span>
-                </div>
-            </div>
-            <div class="form-control justify-end" style="width: auto;" v-if="isCambiable">
-                <div class="d-flex">
-                    <button type="button" class="btn btn-primary me-1" @click="editar()">Editar</button>
-                    <button type="button" class="btn btn-danger" @click="abrirReversion()">Reversar</button>
-                </div>
-            </div>
-        </div>
-<?php require __DIR__.'/_encabezado.php'; ?>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Concepto:</label>
-                <textarea class="form-textarea" rows="2" :value="objEgreso.concept" readonly></textarea>
-            </div>
-        </div>
-        <div v-if="objEgreso.reversal" class="d-flex flex-wrap">
-            <div class="form-control w-15">
-                <label class="form-label">Reversado el:</label>
-                <input type="text" class="text-center" :value="fechaCorta(objEgreso.reversal.date)" readonly>
-            </div>
-            <div class="form-control w-85">
-                <label class="form-label">Motivo de la reversión:</label>
-                <input type="text" :value="objEgreso.reversal.concept" readonly>
-            </div>
-        </div>
+<?php
+/**
+ * Egresos > Ver: la ficha con su comprobante; mientras esté activo, la fecha y
+ * el concepto se pueden cambiar, y el egreso anular o reversar. Datos y
+ * métodos: assets/js/Tesoreria/Pagos/egresos.js.
+ *
+ * @var array<string, mixed> $data  editable, reversable y motivo_consulta, entre otros
+ */
+use Modules\Tesoreria\Egreso\NuevoEgreso;
 
-        <h2 class="titulos m-0 mt-2">Detalle de la orden de pago</h2>
-        <div class="table-responsive">
-            <table class="table table-hover fw-normal">
-                <thead>
-                    <tr class="text-center"><th>Rubro</th><th>Fuente</th><th>Valor</th></tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(linea, index) in objEgreso.lines" :key="index">
-                        <td>{{ linea.account }} - {{ linea.name }}</td>
-                        <td>{{ linea.source }} - {{ linea.source_name }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
-                    </tr>
-                    <tr class="fw-bold">
-                        <td colspan="2" class="text-right">Total:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objEgreso.lines_total) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="d-flex flex-wrap">
-            <div class="w-50 pe-1">
-                <h2 class="titulos m-0 mt-2">Retenciones</h2>
-                <table class="table table-hover fw-normal">
-                    <thead><tr class="text-center"><th>Retención</th><th>%</th><th>Valor</th></tr></thead>
-                    <tbody>
-                        <tr v-for="(retencion, index) in objEgreso.withholdings" :key="index">
-                            <td>{{ retencion.code }} - {{ retencion.name }}</td>
-                            <td class="text-center">{{ retencion.percentage }}</td>
-                            <td class="text-right text-nowrap">${{ $formatNumber(Math.round(retencion.value)) }}</td>
-                        </tr>
-                        <tr v-if="objEgreso.withholdings.length == 0"><td colspan="3" class="text-center">Sin retenciones.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="w-50 ps-1">
-                <h2 class="titulos m-0 mt-2">Afectación presupuestal de retenciones</h2>
-                <table class="table table-hover fw-normal">
-                    <thead><tr class="text-center"><th>Cuenta</th><th>Valor</th></tr></thead>
-                    <tbody>
-                        <tr v-for="(retencion, index) in objEgreso.budget_withholdings" :key="index">
-                            <td>{{ retencion.account }} - {{ retencion.name }}</td>
-                            <td class="text-right text-nowrap">${{ $formatNumber(retencion.value) }}</td>
-                        </tr>
-                        <tr v-if="objEgreso.budget_withholdings.length == 0"><td colspan="2" class="text-center">Sin afectación.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <h2 class="titulos m-0 mt-2">Comprobante contable</h2>
-        <div class="table-responsive">
-            <table class="table table-hover fw-normal">
-                <thead><tr class="text-center"><th>Cuenta</th><th>Detalle</th><th>Débito</th><th>Crédito</th></tr></thead>
-                <tbody>
-                    <tr v-for="(asiento, index) in objEgreso.entries" :key="index">
-                        <td>{{ asiento.account }} - {{ asiento.name }}</td>
-                        <td>{{ asiento.detail }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(asiento.debit) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(asiento.credit) }}</td>
-                    </tr>
-                    <tr class="fw-bold">
-                        <td colspan="2" class="text-right">Totales:</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objEgreso.debit_total) }}</td>
-                        <td class="text-right text-nowrap">${{ $formatNumber(objEgreso.credit_total) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div v-show="isReversion" class="modal">
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$nombreDocumento = 'Egreso';
+$campoValor = 'gross';
+$seccion = 'Tesorería › Pago';
+$datosPropios = [
+    'Obligación' => "objDocumento.order + (objDocumento.is_partial ? ' (pago parcial)' : '')",
+    'Beneficiario' => 'objDocumento.third_party_name || objDocumento.third_party',
+    'Forma de pago' => "[objDocumento.payment_label, objDocumento.document].filter((parte) => parte).join(' ')",
+    'Neto pagado' => "'$' + \$formatNumber(objDocumento.value)",
+];
+?>
+    <input type="hidden" value="<?= $data['editable'] ? '1' : '' ?>" ref="editable">
+<?php require dirname(__DIR__, 2).'/_documento/identidad.php'; ?>
+<?php if ($data['reversable']) { ?>
+    <div v-if="strDeshacer" class="modal" style="display: flex;" @keydown.esc="strDeshacer = ''">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Reversar egreso {{ objEgreso?.number }}</h5>
-                    <button type="button" @click="isReversion = false" class="btn btn-close"><div></div><div></div></button>
+                    <h5 class="modal-title">{{ isReversion ? 'Reversar' : 'Anular' }} el egreso {{ objDocumento.number }}</h5>
+                    <button type="button" aria-label="Cerrar" @click="strDeshacer = ''" class="btn btn-close"><div></div><div></div></button>
                 </div>
                 <div class="modal-body">
-                    <div class="d-flex flex-wrap">
-                        <div class="form-control w-25">
-                            <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="strFechaReversion">
-                        </div>
-                        <div class="form-control w-75">
-                            <label class="form-label">Descripción<span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="text" v-model="strDescripcion" maxlength="300">
+                    <p class="nota-ayuda">{{ isReversion ? 'El egreso queda reversado y se hace un comprobante contrario con la fecha que escoja.' : 'El egreso y su comprobante contable quedan anulados, con su misma fecha.' }} Los ${{ $formatNumber(objDocumento.gross) }} vuelven al saldo por pagar de la obligación {{ objDocumento.order }}.</p>
+                    <div class="panel-formulario__rejilla">
+                        <template v-if="isReversion">
+                            <elegir-fecha v-model="strFechaReversion" campo="fechaReversion" etiqueta="Fecha de la reversión" :minima="objDocumento.date"></elegir-fecha>
+                            <div class="form-control campo-ancho">
+                                <label class="form-label" for="motivo">Motivo de la reversión<span class="text-danger">*</span></label>
+                                <textarea id="motivo" class="formulario-textarea" rows="3" maxlength="<?= NuevoEgreso::CONCEPT_LENGTH ?>" placeholder="Más de 12 letras" v-model="strMotivo"></textarea>
+                            </div>
+                        </template>
+                        <div v-if="objDocumento.payment_type === 'cheque'" class="form-control campo-ancho">
+                            <span class="form-label">¿Qué pasa con el cheque {{ objDocumento.document }}?</span>
+                            <div class="segmentado" role="radiogroup" aria-label="Qué pasa con el cheque">
+                                <button v-for="[valor, nombre] in [[false, 'Queda anulado'], [true, 'No se entregó: se puede volver a usar']]" :key="nombre" type="button" role="radio" :aria-checked="isChequeLibre === valor" :class="{ 'segmentado--activo': isChequeLibre === valor }" @click="isChequeLibre = valor">{{ nombre }}</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="d-flex justify-end">
-                        <button type="button" class="btn btn-danger" @click="reversar()">Reversar</button>
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white me-1" @click="strDeshacer = ''">Cancelar</button>
+                    <button type="button" class="btn btn-danger" :disabled="isLoading" @click="deshacer()">{{ isReversion ? 'Reversar egreso' : 'Anular egreso' }}</button>
                 </div>
             </div>
         </div>
     </div>
+<?php } ?>
+    <template v-if="objDocumento">
+        <div class="d-flex align-items-center barra-estado">
+<?php if ($data['editable']) { ?>
+            <p class="nota-ayuda nota-ayuda--en-linea">Puede cambiar la fecha, en el mismo año, y el concepto. Para cambiar el valor o la forma de pago, anúlelo y haga otro.</p>
+<?php } else { ?>
+            <p class="nota-ayuda nota-ayuda--en-linea">Solo consulta<?= $data['motivo_consulta'] === '' ? '' : ': '.htmlspecialchars($data['motivo_consulta'], ENT_QUOTES, 'UTF-8') ?>.</p>
+<?php }
+if ($data['reversable']) { ?>
+            <button type="button" class="btn btn-sm btn-danger text-nowrap me-1" title="Deshacerlo con otra fecha, sin tocar el comprobante original" @click="abrirDeshacer('reversar')">Reversar</button>
+<?php }
+if ($data['editable']) { ?>
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+<?php } ?>
+        </div>
+        <div class="page-scroll-body">
+            <div class="pantalla-paneles">
+                <div class="paneles-formulario">
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado"><h2>Datos del egreso</h2></header>
+<?php if ($data['editable']) { ?>
+                        <div class="panel-formulario__rejilla">
+                            <elegir-fecha v-model="strFecha" :minima="strFechaMinima" :maxima="objDocumento.date.slice(0, 4) + '-12-31'"></elegir-fecha>
+                            <div class="form-control campo-ancho">
+                                <label class="form-label d-flex" for="concepto"><span>Concepto<span class="text-danger">*</span></span>
+                                    <span class="formulario-contador">{{ strConcepto.length }} / <?= NuevoEgreso::CONCEPT_LENGTH ?></span>
+                                </label>
+                                <textarea id="concepto" class="formulario-textarea" rows="3" maxlength="<?= NuevoEgreso::CONCEPT_LENGTH ?>" v-model="strConcepto"></textarea>
+                            </div>
+                        </div>
+<?php } ?>
+                        <dl class="datos-rubro">
+                            <div class="datos-rubro__completo"><dt>Beneficiario</dt><dd>{{ conNombre(objDocumento.third_party, objDocumento.third_party_name) }}</dd></div>
+<?php if (! $data['editable']) { ?>
+                            <div class="datos-rubro__completo"><dt>Concepto</dt><dd>{{ objDocumento.concept || '—' }}</dd></div>
+<?php } ?>
+                            <div v-if="objDocumento.bank.account" class="datos-rubro__completo"><dt>Sale de</dt><dd>{{ [objDocumento.bank.number, objDocumento.bank.name].filter((parte) => parte).join(' · ') }}<div class="celda-secundaria">{{ objDocumento.bank.account }}</div></dd></div>
+                            <div v-if="objDocumento.medium" class="datos-rubro__completo"><dt>Medio de pago</dt><dd>{{ objDocumento.medium }}</dd></div>
+                            <div><dt>RP</dt><dd>{{ objDocumento.rp || '—' }}</dd></div>
+                            <template v-if="objDocumento.reversal">
+                                <div><dt>Reversado el</dt><dd>{{ fechaCorta(objDocumento.reversal.date) }}</dd></div>
+                                <div class="datos-rubro__completo"><dt>Motivo de la reversión</dt><dd>{{ objDocumento.reversal.concept }}</dd></div>
+                            </template>
+                        </dl>
+                    </section>
+                    <section class="panel-formulario rp-basico__resumen">
+                        <header class="panel-formulario__encabezado"><h2>Resumen</h2></header>
+                        <dl class="datos-rubro datos-rubro--fondo">
+                            <div><dt>Valor que paga</dt><dd>${{ $formatNumber(objDocumento.gross) }}</dd></div>
+                            <div><dt>Retenciones</dt><dd>${{ $formatNumber(objDocumento.withheld) }}</dd></div>
+                            <div class="datos-rubro__completo"><dt>Neto pagado</dt><dd>${{ $formatNumber(objDocumento.value) }}</dd></div>
+                            <div class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
+                            <div><dt>Obligación {{ objDocumento.order }}</dt><dd>${{ $formatNumber(objDocumento.order_value) }}</dd></div>
+                            <div><dt>Le falta por pagar</dt><dd>${{ $formatNumber(objDocumento.order_balance) }}</dd></div>
+                        </dl>
+                    </section>
+                </div>
+                <section v-if="objDocumento.is_partial || objDocumento.order_payments.length > 1" class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Pagos vigentes de la obligación {{ objDocumento.order }} <span class="panel-formulario__contador">{{ objDocumento.order_payments.length }}</span></h2></header>
+                    <p v-if="!objDocumento.order_payments.length" class="panel-formulario__vacio">Hoy no tiene pagos vigentes.</p>
+                    <div v-else class="overflow-auto">
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Egreso</th>
+                                    <th style="width: 1%">Fecha</th>
+                                    <th style="width: 1%">Valor</th>
+                                    <th style="width: 1%">Neto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="pago in objDocumento.order_payments" :key="pago.number" class="cursor-pointer" title="Doble clic para abrir el egreso" @dblclick="irA(pago.number)">
+                                    <td>{{ pago.number }}{{ pago.number === objDocumento.number ? ' (este)' : '' }}</td>
+                                    <td class="text-center text-nowrap">{{ fechaCorta(pago.date) }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(pago.gross) }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(pago.net) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2" class="text-right">Total:</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(suma(objDocumento.order_payments, 'gross')) }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(suma(objDocumento.order_payments, 'net')) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Rubros que paga <span class="panel-formulario__contador">{{ objDocumento.lines.length }}</span></h2></header>
+                    <p v-if="!objDocumento.lines.length" class="panel-formulario__vacio">No tiene rubros.</p>
+                    <div v-else class="overflow-auto">
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Rubro</th>
+                                    <th>Fuente</th>
+                                    <th style="width: 1%">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(rubro, index) in objDocumento.lines" :key="index">
+                                    <td>{{ rubro.account }}<div class="celda-secundaria">{{ rubro.name }}</div></td>
+                                    <td>{{ rubro.source }}<div class="celda-secundaria">{{ rubro.source_name }}</div></td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(rubro.value) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2" class="text-right">Total:</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(suma(objDocumento.lines, 'value')) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+                <section v-if="objDocumento.withholdings.length" class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Retenciones <span class="panel-formulario__contador">{{ objDocumento.withholdings.length }}</span></h2></header>
+                    <div class="overflow-auto">
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Retención</th>
+                                    <th style="width: 1%">%</th>
+                                    <th style="width: 1%">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(retencion, index) in objDocumento.withholdings" :key="index">
+                                    <td>{{ conNombre(retencion.code, retencion.name) }}</td>
+                                    <td class="text-center">{{ retencion.percentage }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(retencion.value) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2" class="text-right">Total:</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(suma(objDocumento.withholdings, 'value')) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+                <section v-if="objDocumento.budget_withholdings.length" class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Ingresos presupuestales de las retenciones <span class="panel-formulario__contador">{{ objDocumento.budget_withholdings.length }}</span></h2></header>
+                    <div class="overflow-auto">
+                        <table class="table fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Rubro</th>
+                                    <th style="width: 1%">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(ingreso, index) in objDocumento.budget_withholdings" :key="index">
+                                    <td>{{ ingreso.account }}<div class="celda-secundaria">{{ ingreso.name }}</div></td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(ingreso.value) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+<?php require dirname(__DIR__, 2).'/_documento/contabilidad.php'; ?>
+            </div>
+        </div>
+    </template>
+    <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
 <?php footerAdmin($data); ?>

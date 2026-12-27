@@ -32,7 +32,8 @@ final class ReportePacQueryTest extends TestCase
         $this->ejecucionDatabase();
         foreach ([
             'ALTER TABLE tesoegresos ADD id_orden INT',
-            'CREATE TABLE tesoordenpago_det (id_orden INT, vigencia VARCHAR(4), fuente VARCHAR(45), codigo_vigenciag VARCHAR(5), valor DOUBLE)',
+            'CREATE TABLE tesoordenpago_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT, vigencia VARCHAR(4), fuente VARCHAR(45), codigo_vigenciag VARCHAR(5), valor DOUBLE)',
+            'CREATE TABLE tesoegresos_det (id_egreso INT, id_orden_det INT, valor_bruto DECIMAL(20,2))',
             'CREATE TABLE tesoegresosnomina (id_egreso INT, vigencia VARCHAR(4), fecha DATE, estado VARCHAR(1))',
             'CREATE TABLE tesoegresosnomina_det (id_egreso INT, tipo VARCHAR(5), cuentap VARCHAR(45), bpin VARCHAR(45) NULL, fuente VARCHAR(45) NULL, vigencia_gasto VARCHAR(5), valordevengado DOUBLE)',
         ] as $sql) {
@@ -149,5 +150,13 @@ final class ReportePacQueryTest extends TestCase
             'vigencias_gasto' => [['codigo' => '1', 'nombre' => 'Vigencia actual'], ['codigo' => '2', 'nombre' => 'Reservas']],
             'fuentes' => [['codigo' => '1.2.1', 'nombre' => 'ICLD'], ['codigo' => '1.3.2', 'nombre' => 'SGP']],
         ], (new ReportePacQuery($this->db))->opciones());
+    }
+
+    public function test_un_pago_parcial_suma_solo_lo_que_pago(): void
+    {
+        $linea = $this->db->table('tesoordenpago_det')->where('id_orden', 1)->where('valor', 200)->value('id_det');
+        $this->db->table('tesoegresos_det')->insert(['id_egreso' => 1, 'id_orden_det' => $linea, 'valor_bruto' => 80]);
+
+        $this->assertSame(['2025-05' => 110.0, '2025-06' => 100.0], self::por($this->reporte(), 'pagos')['1.2.1'], 'El otro rubro no tiene detalle en este egreso de prueba y suma sus 30.');
     }
 }

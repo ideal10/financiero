@@ -62,7 +62,8 @@ if ($data['editable']) {
                             <div><dt>Retenciones</dt><dd>${{ $formatNumber(objDocumento.withheld) }}</dd></div>
                             <div class="datos-rubro__completo"><dt>Neto a pagar</dt><dd>${{ $formatNumber(objDocumento.net) }}</dd></div>
                             <div class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
-                            <div v-for="documento in objDocumento.documents" :key="documento.name + documento.number"><dt>{{ documento.name }}</dt><dd>{{ documento.number }} · {{ fechaCorta(documento.date) }}</dd></div>
+                            <div v-for="documento in objDocumento.documents" class="datos-rubro__completo" :key="documento.name + documento.number"><dt>{{ documento.name }}</dt><dd>{{ documento.number }} · {{ fechaCorta(documento.date) }}<template v-if="documento.value !== null"> · ${{ $formatNumber(documento.value) }}</template></dd></div>
+                            <div v-if="objDocumento.status === 'A'" class="datos-rubro__completo"><dt>Falta por pagar</dt><dd>${{ $formatNumber(objDocumento.balance) }}</dd></div>
                         </dl>
                     </section>
                 </div>

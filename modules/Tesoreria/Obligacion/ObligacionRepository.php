@@ -9,6 +9,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Presupuesto\Rp\LineaRp;
+use Modules\Tesoreria\Egreso\PagosSql;
 use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
 
 /**
@@ -20,8 +21,6 @@ use Modules\Tesoreria\IngresosInternos\LiquidacionRepository;
  */
 final readonly class ObligacionRepository
 {
-    private const string STATUS = "CASE WHEN o.estado IN ('S', 'P', 'R') THEN o.estado ELSE 'N' END";
-
     public function __construct(
         private Connection $db,
         private LegacyNames $names,
@@ -29,21 +28,32 @@ final readonly class ObligacionRepository
     }
 
     /**
+     * El estado que se muestra: el guardado o, en una pendiente que ya tiene
+     * egresos y le queda saldo, A (pago parcial).
+     */
+    private static function status(): string
+    {
+        return "CASE WHEN o.estado = 'S' AND EXISTS (SELECT 1 FROM tesoegresos AS pago WHERE pago.id_orden = o.id_orden AND pago.tipo_mov = '201' AND pago.estado NOT IN ('N', 'R')) AND ".PagosSql::saldo('o')." > 0 THEN 'A'"
+            ." WHEN o.estado IN ('S', 'P', 'R') THEN o.estado ELSE 'N' END";
+    }
+
+    /**
      * Una página, de la más nueva a la más vieja, y cuántas son.
      *
-     * @return array{rows: list<array{number: int, date: string, rp: int, third_party: string, third_party_name: string, concept: string, value: float, withheld: float, net: float, payment: string, status: string, status_label: string}>, total: int}
+     * @return array{rows: list<array{number: int, date: string, rp: int, third_party: string, third_party_name: string, concept: string, value: float, withheld: float, net: float, payment: string, balance: float, status: string, status_label: string}>, total: int}
      */
     public function search(ObligacionSearch $search): array
     {
         $query = $this->matching($search);
         if ($search->number === null && $search->status !== '') {
-            $query->whereRaw(self::STATUS.' = ?', [$search->status]);
+            $query->whereRaw(self::status().' = ?', [$search->status]);
         }
         $total = (clone $query)->count();
         $query->select('o.id_orden', 'o.fecha', 'o.id_rp', 'o.tercero', 'o.conceptorden', 'o.valorpagar', 'o.valorretenciones')
-            ->selectRaw(self::STATUS.' AS estado')
+            ->selectRaw(self::status().' AS estado')
             ->selectSub(static fn (Builder $q): Builder => $q->from('terceros as t')->selectRaw(TerceroRecord::nameSql('t'))->whereColumn('t.cedulanit', 'o.tercero')->limit(1), 'nombre')
             ->selectSub(self::payments(...), 'egreso')
+            ->selectRaw(PagosSql::saldoNeto('o').' AS saldo')
             ->orderByDesc('o.id_orden');
         if ($search->perPage !== null) {
             $query->forPage($search->page, $search->perPage);
@@ -61,6 +71,7 @@ final readonly class ObligacionRepository
                 'withheld' => round((float) $row->valorretenciones, 2),
                 'net' => round((float) $row->valorpagar - (float) $row->valorretenciones, 2),
                 'payment' => $row->egreso === null ? '' : (string) (int) $row->egreso,
+                'balance' => in_array($row->estado, ['S', 'A'], true) ? max(0.0, (float) $row->saldo) : 0.0,
                 'status' => (string) $row->estado,
                 'status_label' => ObligacionDetail::STATUSES[$row->estado],
             ], $query->get()->all()),
@@ -77,8 +88,8 @@ final readonly class ObligacionRepository
     public function statusTotals(ObligacionSearch $search): array
     {
         $totals = array_fill_keys(array_keys(ObligacionDetail::STATUSES), ['count' => 0, 'amount' => 0.0]);
-        foreach ($this->matching($search)->selectRaw(self::STATUS.' AS estado, COUNT(*) AS total, SUM(o.valorpagar) AS amount')->groupByRaw(self::STATUS)->get() as $row) {
-            $totals[(string) $row->estado] = ['count' => (int) $row->total, 'amount' => round((float) $row->amount, 2)];
+        foreach ($this->matching($search)->selectRaw(self::status().' AS visible, COUNT(*) AS total, SUM(o.valorpagar) AS amount')->groupBy('visible')->get() as $row) {
+            $totals[(string) $row->visible] = ['count' => (int) $row->total, 'amount' => round((float) $row->amount, 2)];
         }
 
         return $totals;
@@ -86,7 +97,7 @@ final readonly class ObligacionRepository
 
     public function find(int $number): ?ObligacionDetail
     {
-        $row = $this->db->table('tesoordenpago as o')->where('o.id_orden', $number)->where('o.tipo_mov', '201')->select('o.*')->selectRaw(self::STATUS.' AS estado')->first();
+        $row = $this->db->table('tesoordenpago as o')->where('o.id_orden', $number)->where('o.tipo_mov', '201')->select('o.*')->selectRaw(self::status().' AS estado, '.PagosSql::saldoNeto('o').' AS saldo')->first();
         if ($row === null) {
             return null;
         }
@@ -118,6 +129,7 @@ final readonly class ObligacionRepository
                 ->map(static fn (object $base): array => ['order' => (int) $base->id_ordenbase, 'value' => (float) $base->valor])->all(),
             $entries,
             $this->documents($number),
+            in_array($row->estado, ['S', 'A'], true) ? max(0.0, (float) $row->saldo) : 0.0,
         );
     }
 
@@ -201,25 +213,25 @@ final readonly class ObligacionRepository
     }
 
     /**
-     * @return list<array{name: string, number: int, date: string}>
+     * @return list<array{name: string, number: int, date: string, value: float|null}>
      */
     private function documents(int $number): array
     {
         $documents = [];
         foreach ([
-            ['Egreso', $this->db->table('tesoegresos')->where('id_orden', $number)->where('tipo_mov', '201')->whereNotIn('estado', ['N', 'R'])->orderBy('id_egreso')->get(['id_egreso as numero', 'fecha'])],
+            ['Egreso', $this->db->table('tesoegresos')->where('id_orden', $number)->where('tipo_mov', '201')->whereNotIn('estado', ['N', 'R'])->orderBy('id_egreso')->get(['id_egreso as numero', 'fecha', 'valorpago as valor'])],
             ['Legalización de comisión', $this->db->table('teso_legalizacion')->where('cod_obligacion', $number)->where('estado', 'S')->orderBy('consecutivo')->get(['consecutivo as numero', 'fecha'])],
             ['Devolución de comisión', $this->db->table('teso_devolucion_comision')->where('cod_obligacion', $number)->where('estado', 'S')->orderBy('id')->get(['id as numero', 'fecha'])],
         ] as [$name, $rows]) {
             foreach ($rows as $row) {
-                $documents[] = ['name' => $name, 'number' => (int) $row->numero, 'date' => (string) $row->fecha];
+                $documents[] = ['name' => $name, 'number' => (int) $row->numero, 'date' => (string) $row->fecha, 'value' => isset($row->valor) ? round((float) $row->valor, 2) : null];
             }
         }
 
         return $documents;
     }
 
-    /** El egreso vigente que la pagó. */
+    /** El último egreso vigente que la pagó. */
     private static function payments(Builder $query): Builder
     {
         return $query->from('tesoegresos as e')->selectRaw('MAX(e.id_egreso)')->whereColumn('e.id_orden', 'o.id_orden')->where('e.tipo_mov', '201')->whereNotIn('e.estado', ['N', 'R']);

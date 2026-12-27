@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Presupuesto\ConsolidadoRp;
 
 use Illuminate\Database\Connection;
+use Tests\Unit\Modules\Tesoreria\Egreso\PagoTables;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -27,12 +28,13 @@ use Tests\Unit\ThrowawayDatabase;
 trait ConsolidadoRpDatabase
 {
     use ThrowawayDatabase;
+    use PagoTables;
 
     private Connection $db;
 
     private function consolidadoDatabase(): void
     {
-        $this->throwawayDatabase();
+        $this->createPagoTables($this->throwawayDatabase());
         $this->db = $this->throwawayConnection();
         $this->crearTablas();
         $insertar = function (string $tabla, array $filas): void {
@@ -136,7 +138,7 @@ trait ConsolidadoRpDatabase
             "CREATE TABLE ccpetrp_detalle (id_cdpdetalle INT NOT NULL AUTO_INCREMENT PRIMARY KEY, consvigencia SMALLINT, vigencia VARCHAR(4), cuenta VARCHAR(30), valor DOUBLE, tipo_mov VARCHAR(3),
                 codigo_vigenciag VARCHAR(50) NOT NULL, {$rubro})",
             'CREATE TABLE tesoordenpago (id_orden FLOAT, vigencia VARCHAR(4), fecha DATE, id_rp INT, estado VARCHAR(1), tipo_mov VARCHAR(3))',
-            "CREATE TABLE tesoordenpago_det (id_orden FLOAT, vigencia VARCHAR(4), cuentap VARCHAR(40), valor DOUBLE, codigo_vigenciag VARCHAR(50) NOT NULL, {$rubro})",
+            "CREATE TABLE tesoordenpago_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden FLOAT, vigencia VARCHAR(4), cuentap VARCHAR(40), valor DOUBLE, codigo_vigenciag VARCHAR(50) NOT NULL, {$rubro})",
             'CREATE TABLE tesoegresos (id_egreso DOUBLE, id_orden DOUBLE, vigencia VARCHAR(4), fecha DATE, estado VARCHAR(1), tipo_mov VARCHAR(3), concepto VARCHAR(300) DEFAULT \'\')',
             'CREATE TABLE humnomina_aprobado (id_aprob INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_nom INT, id_rp INT, vigencia VARCHAR(4), estado VARCHAR(1), id_solicitud INT)',
             'CREATE TABLE tesoegresosnomina (id_egreso INT, id_orden INT, fecha DATE, estado VARCHAR(1), version INT, concepto VARCHAR(500) DEFAULT \'\')',

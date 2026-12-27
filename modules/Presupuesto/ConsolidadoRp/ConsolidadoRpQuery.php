@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\ConsolidadoRp;
 
+use Modules\Tesoreria\Egreso\PagosSql;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -226,7 +227,7 @@ final readonly class ConsolidadoRpQuery
             ->join('tesoordenpago as ope', fn ($join) => $join->on('ope.id_orden', '=', 'cab.id_orden')->where('ope.tipo_mov', '201'))
             ->join('tesoordenpago_det as det', fn ($join) => $join->on('det.id_orden', '=', 'ope.id_orden')->on('det.vigencia', '=', 'ope.vigencia'))
             ->where('cab.tipo_mov', '201')->whereBetween('cab.fecha', self::rango($filtros))->whereNotIn('cab.estado', ['R', 'N'])
-            ->selectRaw('ope.vigencia, ope.id_rp AS rp, det.cuentap AS cuenta, det.valor, '.LineaRubro::CLASIFICADORES)->get();
+            ->selectRaw('ope.vigencia, ope.id_rp AS rp, det.cuentap AS cuenta, '.PagosSql::rubro('cab', 'det').' AS valor, '.LineaRubro::CLASIFICADORES)->get();
 
         $nomina = $this->db->table('tesoegresosnomina as cab')
             ->join('tesoegresosnomina_det as det', 'det.id_egreso', '=', 'cab.id_egreso')
@@ -265,7 +266,7 @@ final readonly class ConsolidadoRpQuery
             ->join('tesoordenpago_det as det', fn ($join) => $join->on('det.id_orden', '=', 'ope.id_orden')->on('det.vigencia', '=', 'ope.vigencia'))
             ->where('cab.tipo_mov', '201')->whereBetween('cab.fecha', self::rango($filtros))->whereNotIn('cab.estado', ['R', 'N'])
             ->groupBy('cab.id_egreso', 'cab.fecha', 'cab.concepto', 'ope.vigencia', 'ope.id_rp')->orderBy('cab.id_egreso')
-            ->selectRaw('0 AS nomina, cab.id_egreso, cab.fecha, cab.concepto, ope.vigencia, ope.id_rp AS rp, SUM(det.valor) AS valor')->get();
+            ->selectRaw('0 AS nomina, cab.id_egreso, cab.fecha, cab.concepto, ope.vigencia, ope.id_rp AS rp, SUM('.PagosSql::rubro('cab', 'det').') AS valor')->get();
         $nomina = $this->db->table('tesoegresosnomina as cab')
             ->join('tesoegresosnomina_det as det', 'det.id_egreso', '=', 'cab.id_egreso')
             ->leftJoinSub($this->aprobaciones(), 'nom', fn ($join) => $join->on('nom.id_orden', '=', 'det.id_orden')->whereRaw('nom.version = ABS(cab.version)'))

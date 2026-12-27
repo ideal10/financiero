@@ -16,17 +16,45 @@ final class EgresoCatalogTest extends TestCase
 {
     use DisbursementTables;
 
-    public function test_the_payable_orders_are_active_without_an_active_disbursement_and_not_of_2017(): void
+    public function test_the_payable_orders_are_active_with_a_balance_and_not_of_2017(): void
     {
         $con = $this->disbursementDatabase();
         $con->query("INSERT INTO tesoegresos (id_egreso, id_orden, fecha, vigencia, estado, tipo_mov) VALUES (1, 51, '2026-03-01', '2026', 'N', '201')");
 
-        $this->assertSame(['51', '50'], array_column($this->catalog()->availableOrders(), 'number'));
-        $this->assertSame(['50'], array_column($this->catalog()->availableOrders('honorarios'), 'number'));
-        $this->assertSame(['51', '50'], array_column($this->catalog()->availableOrders('ana perez'), 'number'));
+        $this->assertSame([['51', 300.0], ['50', 1000.0]], $this->payable());
+        $this->assertSame([['50', 1000.0]], $this->payable('honorarios'));
+        $this->assertSame([['51', 300.0], ['50', 1000.0]], $this->payable('ana perez'));
+        // Un % escrito busca ese signo, no cualquier cosa.
+        $this->assertSame([], $this->payable('%'));
 
+        // Un egreso sin detalle por rubro la pagó completa.
         $con->query("UPDATE tesoegresos SET estado = 'S'");
-        $this->assertSame(['50'], array_column($this->catalog()->availableOrders(), 'number'));
+        $this->assertSame([['50', 1000.0]], $this->payable());
+
+        // Uno parcial deja el resto.
+        $this->pay($con, 100, 0, 1000);
+        $this->assertSame([['50', 900.0]], $this->payable());
+    }
+
+    public function test_the_payments_of_an_order_by_line_and_withholding(): void
+    {
+        $con = $this->disbursementDatabase();
+        $number = $this->pay($con, 300, 0, 1000);
+
+        $payments = $this->catalog()->payments('50');
+
+        $this->assertSame([['number' => $number, 'date' => '2026-03-10', 'gross' => 300.0, 'withheld' => 18.0, 'net' => 282.0]], $payments->payments);
+        $this->assertSame([1 => 300.0, 2 => 0.0, 3 => 0.0], $payments->gross);
+        $this->assertSame([1 => ['1' => 12.0, '2' => 6.0]], $payments->withheld);
+        $this->assertSame([], $this->catalog()->payments('51')->payments);
+    }
+
+    /**
+     * @return list<array{string, float}>
+     */
+    private function payable(string $search = ''): array
+    {
+        return array_map(static fn (array $order): array => [$order['number'], $order['balance']], $this->catalog()->availableOrders($search));
     }
 
     public function test_an_order_carries_its_active_lines_with_the_account_it_credited_and_the_cost_center(): void
@@ -88,6 +116,9 @@ final class EgresoCatalogTest extends TestCase
 
         $this->assertSame(['678'], array_column($this->catalog()->bankAccounts(FormaPago::TRANSFER, ['1.2.1']), 'number'));
         $this->assertSame(['123-45', '678'], array_column($this->catalog()->bankAccounts(FormaPago::TRANSFER, ['9.9']), 'number'));
+        // La misma regla vale al guardar, no solo en la lista.
+        $this->assertNull($this->catalog()->bankAccount('123-45', FormaPago::TRANSFER, ['1.2.1']));
+        $this->assertNotNull($this->catalog()->bankAccount('678', FormaPago::TRANSFER, ['1.2.1']));
     }
 
     public function test_the_proposed_cheque_is_the_first_unused_in_text_order(): void

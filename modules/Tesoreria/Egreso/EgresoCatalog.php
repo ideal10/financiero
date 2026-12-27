@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Egreso;
 
-use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
+use Modules\Tesoreria\Tercero\TerceroRecord;
 
 /**
  * What the disbursement (egreso) screens read to pay a payment order: the
@@ -26,11 +27,11 @@ final class EgresoCatalog
     }
 
     /**
-     * The orders the picker offered: active (movement 201) without an active
-     * disbursement, of any year but 2017, newest first; filtered by number,
-     * beneficiary (document or name) or concept.
+     * Las obligaciones que se pueden pagar: activas (movimiento 201), con saldo
+     * por pagar, de cualquier vigencia menos 2017, de la más nueva a la más
+     * vieja; por número, beneficiario (documento o nombre) o concepto.
      *
-     * @return list<array{number: string, fiscal_year: string, third_party: string, name: string, concept: string, value: float}>
+     * @return list<array{number: string, fiscal_year: string, date: string, third_party: string, name: string, concept: string, value: float, balance: float}>
      */
     public function availableOrders(string $search = ''): array
     {
@@ -39,12 +40,12 @@ final class EgresoCatalog
             ->where('o.estado', 'S')
             ->where('o.tipo_mov', '201')
             ->where('o.vigencia', '!=', '2017')
-            ->whereNotExists(fn (Builder $q) => $q->from('tesoegresos as e')->whereColumn('e.id_orden', 'o.id_orden')->where('e.estado', 'S'))
-            ->selectRaw('o.id_orden, o.vigencia, o.tercero, o.conceptorden, o.valorpagar, '.TerceroRecord::nameSql('t').' AS nombre')
+            ->whereRaw(PagosSql::saldo('o').' > 0')
+            ->selectRaw('o.id_orden, o.vigencia, o.fecha, o.tercero, o.conceptorden, o.valorpagar, '.PagosSql::saldo('o').' AS saldo, '.TerceroRecord::nameSql('t').' AS nombre')
             ->orderByDesc('o.id_orden')
             ->limit(self::SEARCH_LIMIT);
         if ($search !== '') {
-            $like = '%'.$search.'%';
+            $like = '%'.addcslashes($search, '%_\\').'%';
             $query->where(fn (Builder $q) => $q->where('o.id_orden', 'like', $like)
                 ->orWhere('o.conceptorden', 'like', $like)
                 ->orWhere('o.tercero', 'like', $like)
@@ -54,16 +55,45 @@ final class EgresoCatalog
         return array_map(fn (object $row): array => [
             'number' => self::number($row->id_orden),
             'fiscal_year' => (string) $row->vigencia,
+            'date' => (string) $row->fecha,
             'third_party' => (string) $row->tercero,
             'name' => (string) $row->nombre,
             'concept' => (string) $row->conceptorden,
             'value' => (float) $row->valorpagar,
+            'balance' => (float) $row->saldo,
         ], $this->db->select($query->toSql(), $query->getBindings()));
     }
 
-    public function hasActiveDisbursement(string $order): bool
+    /**
+     * Lo que ya pagaron los egresos vigentes de una obligación. Uno sin detalle
+     * (anterior a los pagos parciales o multicuenta) la pagó completa.
+     */
+    public function payments(string $order): PagosAnteriores
     {
-        return $this->db->table('tesoegresos')->where('id_orden', $order)->where('estado', 'S')->exists();
+        $active = fn (): Builder => $this->db->table('tesoegresos as e')->where('e.id_orden', $order)->where('e.tipo_mov', '201')->whereNotIn('e.estado', ['N', 'R']);
+        $payments = array_map(static fn (object $row): array => [
+            'number' => (int) $row->id_egreso,
+            'date' => (string) $row->fecha,
+            'gross' => round((float) $row->valortotal, 2),
+            'withheld' => round((float) $row->retenciones, 2),
+            'net' => round((float) $row->valorpago, 2),
+        ], $active()->orderBy('e.id_egreso')->get(['e.id_egreso', 'e.fecha', 'e.valortotal', 'e.retenciones', 'e.valorpago'])->all());
+        if ($payments === []) {
+            return new PagosAnteriores();
+        }
+
+        $gross = [];
+        foreach ($active()->join('tesoordenpago_det as d', 'd.id_orden', '=', 'e.id_orden')->where('d.tipo_mov', '201')
+            ->groupBy('d.id_det')->selectRaw('d.id_det, SUM('.PagosSql::rubro('e', 'd').') AS pagado')->get() as $row) {
+            $gross[(int) $row->id_det] = round((float) $row->pagado, 2);
+        }
+        $withheld = [];
+        foreach ($active()->join('tesoegresos_retenciones as r', 'r.id_egreso', '=', 'e.id_egreso')
+            ->groupBy('r.id_orden_det', 'r.id_retencion')->selectRaw('r.id_orden_det, r.id_retencion, SUM(r.valor) AS retenido')->get() as $row) {
+            $withheld[(int) $row->id_orden_det][(string) $row->id_retencion] = round((float) $row->retenido, 2);
+        }
+
+        return new PagosAnteriores($payments, $gross, $withheld);
     }
 
     /**
@@ -114,14 +144,8 @@ final class EgresoCatalog
      */
     public function bankAccounts(string $paymentType, array $sources = []): array
     {
-        $query = $this->bankAccountQuery();
-        if ($paymentType === FormaPago::CHEQUE) {
-            $query->where('b.tipo', 'Corriente');
-        } elseif ($sources !== [] && $this->db->table('teso_banco_fuente')->whereIn('fuente', $sources)->exists()) {
-            $query->whereIn('b.cuenta', fn (Builder $q) => $q->from('teso_banco_fuente')->select('banco')->whereIn('fuente', $sources));
-        }
-        $rows = $query->orderBy('b.cuenta')->orderBy('t.cedulanit')->get()->all();
-        $balances = $this->balances(array_map(fn (object $row): string => (string) $row->cuenta, $rows));
+        $rows = $this->bankAccountQuery($paymentType, $sources)->orderBy('b.cuenta')->orderBy('t.cedulanit')->get()->all();
+        $balances = (new SaldoContable($this->db))->of(array_map(fn (object $row): string => (string) $row->cuenta, $rows));
 
         return array_map(fn (object $row): array => [
             'holder' => (string) $row->cedulanit,
@@ -135,19 +159,41 @@ final class EgresoCatalog
     }
 
     /**
-     * An active bank account by its number; a cheque only from a current account.
+     * Una de las cuentas de bankAccounts(), por su número.
      *
+     * @param  list<string>  $sources
      * @return array{account: string, name: string, number: string}|null
      */
-    public function bankAccount(string $number, string $paymentType): ?array
+    public function bankAccount(string $number, string $paymentType, array $sources = []): ?array
     {
-        $query = $this->bankAccountQuery()->where('b.ncuentaban', $number)->orderBy('b.cuenta');
-        if ($paymentType === FormaPago::CHEQUE) {
-            $query->where('b.tipo', 'Corriente');
-        }
-        $row = $query->first();
+        $row = $this->bankAccountQuery($paymentType, $sources)->where('b.ncuentaban', $number)->orderBy('b.cuenta')->first();
 
         return $row === null ? null : ['account' => (string) $row->cuenta, 'name' => (string) $row->nombre, 'number' => (string) $row->ncuentaban];
+    }
+
+    /** La obligación que pagó un egreso, o null si no existe. */
+    public function orderOf(int $number): ?string
+    {
+        $order = $this->db->table('tesoegresos')->where('id_egreso', $number)->where('tipo_mov', '201')->value('id_orden');
+
+        return $order === null ? null : self::number($order);
+    }
+
+    /**
+     * Los egresos vigentes que ya usan ese cheque o transferencia de la cuenta.
+     *
+     * @return list<array{number: int, third_party: string}>
+     */
+    public function paymentsWithDocument(FormaPago $payment): array
+    {
+        if ($payment->bankAccount === '' || $payment->document === '') {
+            return [];
+        }
+
+        return array_map(static fn (object $row): array => ['number' => (int) $row->id_egreso, 'third_party' => (string) $row->tercero], $this->db->table('tesoegresos')
+            ->where('tipo_mov', '201')->whereNotIn('estado', ['N', 'R'])->where('pago', $payment->storedType())
+            ->where('cuentabanco', $payment->bankAccount)->where('cheque', $payment->document)
+            ->orderBy('id_egreso')->get(['id_egreso', 'tercero'])->all());
     }
 
     /**
@@ -244,6 +290,7 @@ final class EgresoCatalog
                     'bpim' => (string) $row->bpim,
                 ])->orderBy('id')->value('cuenta_cred'),
                 $this->costCenter((string) $row->seccion_presupuestal),
+                (int) $row->id_det,
             );
         }, $rows);
     }
@@ -266,7 +313,7 @@ final class EgresoCatalog
         $rows = $this->db->table('tesoordenpago_retenciones as r')
             ->join('tesoretenciones as t', 't.id', '=', 'r.id_retencion')
             ->where('r.id_orden', $order)
-            ->select('r.porcentaje', 'r.valor', 'r.estado', 't.codigo', 't.nombre', 't.terceros')
+            ->select('r.id_retencion', 'r.porcentaje', 'r.valor', 'r.estado', 't.codigo', 't.nombre', 't.terceros')
             ->orderBy('t.id')->get()->all();
 
         return array_map(fn (object $row): RetencionOrden => new RetencionOrden(
@@ -286,6 +333,7 @@ final class EgresoCatalog
                 ->join('tesoretenciones_det_presu as p', fn (JoinClause $join) => $join->on('p.codigo', '=', 'd.codigo')->on('p.cod_presu', '=', 'd.cod_presu')->on('p.id_retencion', '=', 'd.id'))
                 ->where('d.codigo', $row->codigo)->where('p.cuentapres', '!=', '')
                 ->orderBy('d.id')->select('p.cuentapres', 'd.porcentaje', 'p.fuente', 'p.seccion', 'p.cuenta_clasificadora')->get()->all()),
+            (string) $row->id_retencion,
         ), $rows);
     }
 
@@ -317,38 +365,24 @@ final class EgresoCatalog
         return trim($bank.' CTA DE '.($row->tipo_cuenta ?? '').' '.$number);
     }
 
-    private function bankAccountQuery(): Builder
+    /**
+     * @param  list<string>  $sources
+     */
+    private function bankAccountQuery(string $paymentType, array $sources): Builder
     {
-        return $this->db->table('tesobancosctas as b')
+        $query = $this->db->table('tesobancosctas as b')
             ->join('terceros as t', 't.cedulanit', '=', 'b.tercero')
             ->join('cuentasnicsp as c', 'c.cuenta', '=', 'b.cuenta')
             ->where('b.estado', 'S')
             ->select('t.razonsocial', 'c.nombre', 'b.cuenta', 'b.ncuentaban', 'b.tipo', 't.cedulanit');
-    }
-
-    /**
-     * The book balance of each account: active vouchers dated after
-     * 2017-01-01, as the picker summed them.
-     *
-     * @param  list<string>  $accounts
-     * @return array<string, float>
-     */
-    private function balances(array $accounts): array
-    {
-        if ($accounts === []) {
-            return [];
+        if ($paymentType === FormaPago::CHEQUE) {
+            return $query->where('b.tipo', 'Corriente');
+        }
+        if ($sources !== [] && $this->db->table('teso_banco_fuente')->whereIn('fuente', $sources)->exists()) {
+            $query->whereIn('b.cuenta', fn (Builder $q) => $q->from('teso_banco_fuente')->select('banco')->whereIn('fuente', $sources));
         }
 
-        return $this->db->table('comprobante_det as d')
-            ->join('comprobante_cab as c', fn (JoinClause $join) => $join->on('c.numerotipo', '=', 'd.numerotipo')->on('c.tipo_comp', '=', 'd.tipo_comp'))
-            ->whereIn('d.cuenta', array_values(array_unique($accounts)))
-            ->where('c.estado', 1)
-            ->where('c.fecha', '>', '2017-01-01')
-            ->groupBy('d.cuenta')
-            ->selectRaw('d.cuenta, SUM(d.valdebito) - SUM(d.valcredito) AS saldo')
-            ->pluck('saldo', 'cuenta')
-            ->map(fn (mixed $balance): float => (float) $balance)
-            ->all();
+        return $query;
     }
 
     /** A `double` key read back as the integer text the screens show. */

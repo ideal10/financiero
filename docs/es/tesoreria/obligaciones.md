@@ -74,6 +74,7 @@ base no haya sincronizado el menú, el controlador usa la clave vieja).
 | El IVA se debe escribir, aunque sea 0: el campo empieza vacío, la pantalla avisa y el servidor no guarda sin él. Así quien obliga responde por decir que no lleva | `NuevaObligacion::fromInput()` |
 | Los rubros CSF y SSF van en obligaciones distintas | `ObligacionRecorder` |
 | La fecha no es anterior a la del RP y, con `configbasica.restriccion_fechas`, sigue el orden de los números | `OrdenCronologico::obligaciones()` |
+| Se puede pagar en varios egresos: mientras le falte, sale como "Pago parcial" con lo que falta, aunque en la tabla siga en `S` | `ObligacionDetail`, [`PagosSql`](egresos.md#tablas-nuevas-y-reportes) |
 | No se cambia ni anula si tiene egreso, legalización o devolución de comisión, si otra la amortiza, si sus retenciones ya se pagaron a terceros, si está en una conciliación cerrada o si su fecha está cerrada | `ObligacionRecorder::lockReason()` |
 
 **Firmas del PDF**: siguen saliendo de `pptofirmas` (documento 8), como antes.

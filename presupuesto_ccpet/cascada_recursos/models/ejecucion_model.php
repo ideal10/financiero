@@ -322,7 +322,7 @@
             }else if($tipo=="deuda"){
                 $sqlTipo = "det.cuentap like '2.2%'";
             }
-            $sql = "SELECT COALESCE(SUM(det.valor),0) as total
+            $sql = "SELECT COALESCE(SUM(".\Modules\Tesoreria\Egreso\PagosSql::rubro('cab', 'det')."),0) as total
             FROM tesoegresos cab
             INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
             WHERE cab.vigencia = $this->intVigencia AND det.vigencia = $this->intVigencia AND cab.estado NOT IN ('R','N')

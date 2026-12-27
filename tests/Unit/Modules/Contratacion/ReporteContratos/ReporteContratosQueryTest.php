@@ -125,4 +125,12 @@ final class ReporteContratosQueryTest extends TestCase
         $this->assertSame([['codigo' => '123', 'nombre' => 'JUAN PEREZ']], $opciones['supervisor']);
         $this->assertSame(['16', '160'], array_column($opciones['dependencia'], 'codigo'));
     }
+
+    public function test_un_pago_parcial_sale_por_lo_que_pago(): void
+    {
+        $this->pagoParcial($this->db, 20, 10, 0.4);
+        $movimientos = (new ReporteContratosQuery($this->db))->movimientos(['2025|1'], '2025-05-10');
+
+        $this->assertSame([500.0, 200.0], array_column($movimientos, 'valor'));
+    }
 }

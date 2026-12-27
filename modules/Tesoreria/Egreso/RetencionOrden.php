@@ -23,14 +23,16 @@ final readonly class RetencionOrden
         public string $status,
         public bool $isForThirdParties,
         public array $budgetLines,
+        /** `tesoretenciones.id`. */
+        public string $id = '',
     ) {
     }
 
     /**
-     * @return array{code: string, name: string, percentage: float, value: float}
+     * @return array{id: string, code: string, name: string, percentage: float, value: float}
      */
     public function toArray(): array
     {
-        return ['code' => $this->code, 'name' => $this->name, 'percentage' => $this->percentage, 'value' => $this->value];
+        return ['id' => $this->id, 'code' => $this->code, 'name' => $this->name, 'percentage' => $this->percentage, 'value' => $this->value];
     }
 }

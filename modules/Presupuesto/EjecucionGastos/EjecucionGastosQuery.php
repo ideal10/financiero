@@ -9,6 +9,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
+use Modules\Tesoreria\Egreso\PagosSql;
 
 /**
  * Lee la ejecución presupuestal de gastos de las bases de la red. Reemplaza
@@ -419,7 +420,7 @@ final readonly class EjecucionGastosQuery
     {
         return $this->egresos($db, $filtros)->whereIn(new Expression('SUBSTRING(TD.cuentap, 1, 3)'), self::FUNCIONAMIENTO)
             ->groupBy('TD.cuentap', 'TD.fuente', 'TD.seccion_presupuestal', 'TD.codigo_vigenciag', 'TD.medio_pago')
-            ->selectRaw('TD.cuentap AS cuenta, TD.fuente, TD.seccion_presupuestal AS seccion, TD.codigo_vigenciag AS vigencia_gasto, TD.medio_pago, SUM(TD.valor) AS valor')->get();
+            ->selectRaw('TD.cuentap AS cuenta, TD.fuente, TD.seccion_presupuestal AS seccion, TD.codigo_vigenciag AS vigencia_gasto, TD.medio_pago, SUM('.PagosSql::rubro('TE', 'TD').') AS valor')->get();
     }
 
     private function egresosInversion(Connection $db, FiltrosEjecucion $filtros, bool $porCuenta = false): iterable
@@ -430,12 +431,12 @@ final readonly class EjecucionGastosQuery
         }
 
         return $query->groupBy('TD.seccion_presupuestal', 'TD.bpim', 'TD.fuente', 'TD.medio_pago', 'TD.indicador_producto', 'TD.codigo_vigenciag')
-            ->selectRaw('TD.indicador_producto AS programatico, TD.bpim, TD.fuente, TD.seccion_presupuestal AS seccion, TD.codigo_vigenciag AS vigencia_gasto, TD.medio_pago, SUM(TD.valor) AS valor')->get();
+            ->selectRaw('TD.indicador_producto AS programatico, TD.bpim, TD.fuente, TD.seccion_presupuestal AS seccion, TD.codigo_vigenciag AS vigencia_gasto, TD.medio_pago, SUM('.PagosSql::rubro('TE', 'TD').') AS valor')->get();
     }
 
     /**
-     * Las órdenes pagadas: la orden entra con todo su valor por cada egreso
-     * del rango no anulado ni reversado, como la legacy.
+     * Las órdenes pagadas: por cada egreso del rango no anulado ni reversado,
+     * lo que pagó de cada rubro (PagosSql).
      */
     private function egresos(Connection $db, FiltrosEjecucion $filtros): Builder
     {

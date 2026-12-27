@@ -336,7 +336,7 @@ montar({
         },
 
         claseEstado(estado) {
-            return { S: "badge-warning", P: "badge-success" }[estado] ?? "badge-danger";
+            return { S: "badge-warning", A: "badge-warning", P: "badge-success" }[estado] ?? "badge-danger";
         },
 
         /** El formulario está dentro del v-if del documento: en Ver aparece después de cargarlo. */

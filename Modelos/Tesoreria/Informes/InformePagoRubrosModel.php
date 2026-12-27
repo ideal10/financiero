@@ -23,7 +23,7 @@ class InformePagoRubrosModel extends Mysql {
         det.medio_pago, 
         det.meta,
         det.productoservicio,
-        det.valor as valor,
+        ".\Modules\Tesoreria\Egreso\PagosSql::rubro('cab', 'det')." as valor,
         cta.tercero as banco_tercero,
         t.razonsocial as banco_nombre,
         cta.ncuentaban as banco_cuenta,

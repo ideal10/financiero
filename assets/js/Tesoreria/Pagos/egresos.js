@@ -1,231 +1,344 @@
 /**
- * Tesorería > Pago > Egresos CCPET: crear (tipo_pagina 1), ver (2), buscar
- * (3) and editar (4). The data comes from
- * app/Http/Controllers/Tesoreria/Pagos/EgresosController.php, which reads
- * and saves it through Modules\Tesoreria\Egreso (see docs/es/tesoreria/egresos.md).
+ * Tesorería > Pago > Egresos: Crear (toda la obligación o una parte), Buscar y
+ * Ver, que también cambia la fecha y el concepto, anula y reversa. Los datos
+ * vienen de app/Http/Controllers/Tesoreria/Pagos/EgresosController.php (ver
+ * docs/es/tesoreria/egresos.md).
+ *
+ * Las retenciones de cada parte, el neto y el comprobante los calcula el
+ * servidor en `previsualizar`, con las mismas reglas con que guarda.
  */
-import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { enMiles, formatNumber, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { pasosFormulario } from "../../utils/pasos_formulario.js";
 import { ventanaCuentas } from "../cuentas_bancarias.js";
+import { documentoComun, montar, VER, ymd } from "../documento_comun.js";
+
 const urlBase = base_url + "/tesoreria/pagos/egresos/";
-const urlVer = urlBase + "ver/";
-
-/** Two decimals and comma thousands, as number_format() showed the amounts. */
-const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const estados = {
-    S: { clase: "badge-success" },
-    N: { clase: "badge-danger" },
-    R: { clase: "badge-warning" },
-};
-
-/** Y-m-d of a date in the browser's local time (toISOString() would shift it to UTC). */
-const fechaLocal = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const suma = (lista, campo) => round2(lista.reduce((total, item) => total + Number(item[campo]), 0));
 const hoy = new Date();
+const sinCalculo = () => ({ retenido: 0, neto: 0, queda: 0 });
+/** Lo que se espera a que termine de escribir. */
+const ESPERA_ESCRIBIR = 300;
+const REVISAR = 4;
+const FORMAS = { transferencia: "Transferencia", cheque: "Cheque", caja: "Efectivo" };
 
-const app = {
-    mixins: [ventanaCuentas],
+montar({
+    mixins: [
+        documentoComun({
+            urlBase,
+            parametro: "egreso",
+            articulo: "el egreso",
+            plural: "egresos",
+            desde: ymd(new Date(hoy.getFullYear(), 0, 1)),
+            alAnular: "",
+            filtros: { orden: "", documento: "", forma: "", cuenta: "" },
+            sinFechas: ["orden", "documento"],
+        }),
+        pasosFormulario([
+            { nombre: "Obligación", ayuda: "Elija la obligación: trae el beneficiario, el concepto y el saldo por pagar." },
+            { nombre: "Valor", ayuda: "Pague todo el saldo o escriba cuánto paga de cada rubro." },
+            { nombre: "Forma de pago", ayuda: "Diga de dónde sale el dinero y el número del cheque o de la transferencia." },
+            { nombre: "Revisar y guardar", ayuda: "Revise los datos, los avisos y el comprobante antes de guardar." },
+        ]),
+        ventanaCuentas,
+    ],
     data() {
         return {
-            isLoading: false,
-            intTipoPagina: 0,
-
-            // Crear
-            strFecha: fechaLocal(hoy),
-            strOrden: "",
-            objOrden: null,
+            // Crear, y en Ver la fecha y el concepto
+            strFecha: ymd(hoy),
             strConcepto: "",
+            objOrden: null,
+            isParte: false,
+            /** Los rubros de la obligación, con `valor`: lo que se paga de cada uno. */
+            arrRubros: [],
+            strRepartir: "",
             strTipoPago: "",
             objCuenta: null,
             strDocumento: "",
+            strChequeSugerido: "",
             strMedio: "",
             arrMedios: [],
             objCaja: { account: "", name: "" },
-            arrOrdenes: [],
+
             isModalOrdenes: false,
-            strBuscarModal: "",
+            strBuscarOrden: "",
+            arrOrdenes: [],
+            intLimiteOrdenes: 0,
+            isBuscandoOrdenes: false,
+            intBusquedaOrdenes: 0,
+            intEsperaOrdenes: null,
 
-            // Buscar: on opening it lists the disbursements of this year (January 1 to today).
-            objBuscar: { texto: "", tercero: "", orden: "", estado: "", fecha_inicial: `${hoy.getFullYear()}-01-01`, fecha_final: fechaLocal(hoy) },
-            strPorPagina: "25",
-            objBuscado: null,
-            isBuscado: false,
-            arrData: [],
-            intTotal: 0,
-            intPagina: 1,
-            intPaginas: 1,
+            // Lo que respondió `previsualizar`
+            objCalculo: sinCalculo(),
+            /** Lo retenido y el neto de cada rubro, por id. */
+            objNetos: {},
+            arrRetenciones: [],
+            arrComprobante: [],
+            arrAvisos: [],
+            strErrorRevision: "",
+            isPeriodoAbierto: true,
+            /** La fecha a la que corresponde isPeriodoAbierto. */
+            strFechaRevisada: "",
+            isRevisando: false,
+            intRevision: 0,
+            intEsperaRevision: null,
+            isVistaPrevia: true,
 
-            // Ver / Editar
-            objEgreso: null,
-            objVecinos: { previous: null, next: null },
-            isCambiable: false,
-            strNumero: "",
-            strError: "",
-            isReversion: false,
+            // Ver
+            isEditable: false,
+            strOriginal: "",
+            /** "anular", "reversar" o vacío si la ventana está cerrada. */
+            strDeshacer: "",
             strFechaReversion: "",
-            strDescripcion: "",
-            strGuardado: "",
+            strMotivo: "",
+            isChequeLibre: false,
         };
     },
     computed: {
-        /** Editable values of the disbursement being edited (date and concept). */
-        huellaEgreso() {
-            return huella({ fecha: this.strFecha, concepto: this.strConcepto });
+        isConBanco() {
+            return ["cheque", "transferencia"].includes(this.strTipoPago);
         },
-        /**
-         * Create: the user chose an order or wrote something (the default date does not count).
-         * Edit: date or concept differ from the last load or save. Ver and buscar have nothing to lose.
-         */
+        /** Lo que se paga, sin descontar retenciones. */
+        total() {
+            if (this.objOrden === null) {
+                return 0;
+            }
+            return this.isParte ? round2(this.arrRubros.reduce((total, rubro) => total + parseNumber(rubro.valor), 0)) : this.objOrden.balance;
+        },
+        saldoFinal() {
+            return round2((this.objOrden?.balance ?? 0) - this.total);
+        },
+        strFormaPago() {
+            if (this.strTipoPago === "medio") {
+                return this.arrMedios.find((medio) => medio.id === this.strMedio)?.name ?? "";
+            }
+            return [FORMAS[this.strTipoPago], this.isConBanco ? this.strDocumento : ""].filter((parte) => parte).join(" ");
+        },
+        /** Todo lo que se guarda. */
+        formulario() {
+            return {
+                fecha: this.strFecha,
+                orden: this.objOrden?.number ?? "",
+                concepto: this.strConcepto.trim(),
+                saldo: this.objOrden?.balance ?? "",
+                rubros: this.isParte ? JSON.stringify(this.arrRubros.filter((rubro) => parseNumber(rubro.valor) > 0).map((rubro) => ({ linea: rubro.id, valor: parseNumber(rubro.valor) }))) : "",
+                tipo_pago: this.strTipoPago,
+                cuenta_bancaria: this.isConBanco ? this.objCuenta?.number ?? "" : "",
+                documento: this.isConBanco ? this.strDocumento.trim() : "",
+                medio: this.strTipoPago === "medio" ? this.strMedio : "",
+            };
+        },
+        /** Lo que cambia el cálculo: el concepto solo hace falta al llegar a revisar. */
+        huellaCalculo() {
+            return huella({ ...this.formulario, concepto: "" });
+        },
+        huellaEdicion() {
+            return huella([this.strFecha, this.strConcepto.trim()]);
+        },
         hayCambios() {
-            if (this.intTipoPagina === 1) {
-                return this.strOrden.trim() !== "" || this.objOrden !== null || this.strConcepto.trim() !== "" || this.strTipoPago !== "" || this.strDocumento.trim() !== "" || this.strMedio !== "" || this.objCuenta !== null;
-            }
-            return this.intTipoPagina === 4 && this.strGuardado !== "" && this.huellaEgreso !== this.strGuardado;
+            return this.objDocumento === null ? this.objOrden !== null : this.isEditable && this.huellaEdicion !== this.strOriginal;
         },
-        /** At most five page buttons around the current page. */
-        botonesPagina() {
-            const inicio = Math.max(1, Math.min(this.intPagina - 2, this.intPaginas - 4));
-            const fin = Math.min(this.intPaginas, inicio + 4);
-            const botones = [];
-            for (let pagina = inicio; pagina <= fin; pagina++) {
-                botones.push(pagina);
+        isReversion() {
+            return this.strDeshacer === "reversar";
+        },
+        /** En Ver la fecha se queda en su año y no puede ser anterior a la obligación. */
+        strFechaMinima() {
+            const enero = this.objDocumento.date.slice(0, 4) + "-01-01";
+            return this.objDocumento.order_date > enero ? this.objDocumento.order_date : enero;
+        },
+        textoSinComprobante() {
+            return this.isRevisando ? "Calculando…" : "No se puede armar el comprobante: el motivo está en el aviso.";
+        },
+        /** El motivo del servidor. Si es algo de un paso al que aún no llega, se le dice allá. */
+        strErrorVisible() {
+            const esDeAdelante = this.requisitos.some((requisito) => !requisito.listo && requisito.paso > this.intPaso && requisito.paso < REVISAR);
+            return this.objOrden === null || esDeAdelante ? "" : this.strErrorRevision;
+        },
+        resumenes() {
+            return [
+                this.objOrden ? `${this.objOrden.number} · ${this.objOrden.third_party_name || this.objOrden.third_party}` : "A quién y por qué",
+                this.objOrden && this.total > 0 ? (this.isParte ? "Parte: $" : "Todo: $") + formatNumber(this.total) : "Todo o una parte",
+                this.strFormaPago || "Banco, caja o medio",
+                "Comprobante contable",
+            ];
+        },
+        /** Lo que hace falta para guardar, con el paso en que se corrige; el servidor lo revisa otra vez. */
+        requisitos() {
+            const lista = [
+                { paso: 1, nombre: "obligación", listo: this.objOrden !== null },
+                { paso: 1, nombre: "fecha", listo: this.strFecha !== "" },
+            ];
+            // Sin obligación no se ven los demás campos.
+            if (this.objOrden === null) {
+                return lista;
             }
-            return botones;
+            lista.push(
+                { paso: 1, nombre: "concepto", listo: this.strConcepto.trim() !== "" },
+                { paso: 2, nombre: "valor de al menos un rubro", listo: this.total > 0 },
+            );
+            if (this.objOrden.paid_through_medium) {
+                lista.push({ paso: 3, nombre: "medio de pago", listo: this.strMedio !== "" });
+            } else {
+                lista.push({ paso: 3, nombre: "forma de pago", listo: this.strTipoPago !== "" });
+            }
+            if (this.isConBanco) {
+                lista.push(
+                    { paso: 3, nombre: "cuenta bancaria", listo: this.objCuenta !== null },
+                    { paso: 3, nombre: this.strTipoPago === "cheque" ? "número del cheque" : "número de la transferencia", listo: this.strDocumento.trim() !== "" },
+                );
+            }
+            const pendientes = [
+                [1, "una fecha en un periodo que usted tenga abierto", this.strFecha !== "" && !this.isPeriodoAbierto],
+                [1, "una fecha que no sea anterior a la obligación", this.strFecha !== "" && this.strFecha < this.objOrden.date],
+                [2, "no pasar del saldo de cada rubro", this.isParte && this.arrRubros.some((rubro) => this.excedeSaldo(rubro))],
+                [REVISAR, "corregir lo que dice el aviso", this.strErrorRevision !== ""],
+            ];
+            return [...lista, ...pendientes.filter(([, , falta]) => falta).map(([paso, nombre]) => ({ paso, nombre, listo: false }))];
+        },
+    },
+    watch: {
+        huellaCalculo() {
+            if (this.objDocumento !== null || this.objOrden === null) {
+                return;
+            }
+            clearTimeout(this.intEsperaRevision);
+            this.isRevisando = true;
+            this.intEsperaRevision = setTimeout(() => this.revisar(), ESPERA_ESCRIBIR);
+        },
+        /** Al pasar a "Una parte" se parte de cero, para que nadie pague todo sin querer. */
+        isParte() {
+            this.strRepartir = "";
+            this.arrRubros.forEach((rubro) => {
+                rubro.valor = "";
+            });
         },
     },
     mounted() {
-        const pageType = Number(this.$refs.pageType.value);
-        this.intTipoPagina = pageType;
-        protegerSalida(() => this.hayCambios);
-        if (pageType === 1) {
-            this.getDatosIniciales();
-        } else if (pageType === 2 || pageType === 4) {
-            this.getDatos(this.$refs.intConsecutivo.value, pageType === 4);
-        } else if (pageType === 3) {
-            this.getBusqueda(1);
+        this.isEditable = this.$refs.editable?.value === "1";
+        if (Number(this.$refs.pageType.value) === VER) {
+            protegerSalida(() => this.hayCambios);
         }
     },
     methods: {
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor ?? ""));
-            try {
-                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
-                const objData = await response.json();
-                if (!response.ok && objData.status === undefined) {
-                    return { status: false, msg: objData.message ?? "Datos no válidos." };
-                }
-                return objData;
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
-
-        alerta(texto, icono = "error") {
-            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
-        },
-
-        async confirmar(titulo, texto = "") {
-            const result = await Swal.fire({ icon: "warning", title: titulo, text: texto, showCancelButton: true, confirmButtonText: "Sí", cancelButtonText: "No, cancelar" });
-            return result.isConfirmed;
-        },
-
-        estado(estado) {
-            return estados[estado] ?? { clase: "badge-secondary" };
-        },
-
-        /** Y-m-d → d/m/Y. */
-        fechaCorta(fecha) {
-            const partes = String(fecha ?? "").split("-");
-            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
-        },
-
-        enviarFormulario(metodo, datos) {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlBase + metodo;
-            Object.entries(datos).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
+        enMiles,
+        suma,
 
         // ---------- Crear ----------
 
-        async getDatosIniciales() {
-            this.isLoading = true;
+        async iniciarCrear() {
+            const orden = new URLSearchParams(window.location.search).get("orden") ?? "";
+            if (/^\d+$/.test(orden)) {
+                this.elegirOrden(orden);
+            }
             const objData = await this.post("datos-iniciales");
-            this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            this.strFecha = objData.fecha;
             this.arrMedios = objData.medios;
             this.objCaja = objData.caja;
         },
 
         abrirOrdenes() {
             this.isModalOrdenes = true;
-            this.strBuscarModal = "";
+            this.strBuscarOrden = "";
+            this.arrOrdenes = [];
             this.getOrdenes();
+            this.$nextTick(() => this.$refs.textoOrden?.focus());
+        },
+
+        escribirOrden() {
+            clearTimeout(this.intEsperaOrdenes);
+            this.intEsperaOrdenes = setTimeout(() => this.getOrdenes(), ESPERA_ESCRIBIR);
         },
 
         async getOrdenes() {
-            this.isLoading = true;
-            const objData = await this.post("ordenes", { buscar: this.strBuscarModal });
-            this.isLoading = false;
-            this.arrOrdenes = objData.status ? objData.ordenes : [];
+            clearTimeout(this.intEsperaOrdenes);
+            const busqueda = ++this.intBusquedaOrdenes;
+            this.isBuscandoOrdenes = true;
+            const objData = await this.post("ordenes", { texto: this.strBuscarOrden });
+            // Una respuesta que llega tarde no reemplaza la de la última búsqueda.
+            if (busqueda !== this.intBusquedaOrdenes) {
+                return;
+            }
+            this.isBuscandoOrdenes = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrOrdenes = objData.data;
+            this.intLimiteOrdenes = objData.limite;
         },
 
         async elegirOrden(numero) {
-            this.isModalOrdenes = false;
-            const orden = String(numero ?? "").trim();
-            if (orden === "") {
-                this.objOrden = null;
-                return;
-            }
             this.isLoading = true;
-            const objData = await this.post("orden", { orden });
+            const objData = await this.post("orden", { orden: numero });
             this.isLoading = false;
             if (!objData.status) {
-                this.objOrden = null;
-                this.strOrden = "";
                 this.alerta(objData.msg, "warning");
                 return;
             }
-            this.objOrden = objData.orden;
-            this.strOrden = objData.orden.number;
-            this.strConcepto = objData.orden.concept;
-            this.objCuenta = null;
-            this.strDocumento = "";
+            const orden = objData.orden;
+            this.isModalOrdenes = false;
+            this.arrRubros = orden.lines.map((rubro) => ({ ...rubro, valor: "" }));
+            this.isParte = false;
+            this.strRepartir = "";
+            this.strConcepto = orden.concept.slice(0, 300);
+            // Las cuentas que pueden pagar dependen de las fuentes de la obligación.
+            this.elegirForma(orden.paid_through_medium ? "medio" : "");
             this.strMedio = "";
-            this.strTipoPago = objData.orden.paid_through_medium ? "medio" : "";
-            this.arrCuentas = [];
+            this.objCalculo = sinCalculo();
+            this.objNetos = {};
+            this.objOrden = orden;
+            this.intPasoMaximo = 1;
+            this.isFaltaVisible = false;
         },
 
-        cambiarTipoPago() {
+        excedeSaldo(rubro) {
+            return round2(parseNumber(rubro.valor) - rubro.balance) > 0;
+        },
+
+        /** Reparte el valor según el saldo de cada rubro; el último con saldo lleva los centavos que sobren. */
+        repartir() {
+            const valor = parseNumber(this.strRepartir);
+            if (!(valor > 0) || valor > this.objOrden.balance) {
+                this.alerta(valor > 0 ? `La obligación solo tiene $${formatNumber(this.objOrden.balance)} por pagar.` : "Escriba el valor que va a repartir.", "warning");
+                return;
+            }
+            let falta = valor;
+            let saldo = this.objOrden.balance;
+            this.arrRubros.forEach((rubro) => {
+                const parte = saldo > 0 ? Math.min(rubro.balance, round2((falta * rubro.balance) / saldo)) : 0;
+                saldo = round2(saldo - rubro.balance);
+                falta = round2(falta - parte);
+                rubro.valor = parte > 0 ? formatNumber(parte) : "";
+            });
+        },
+
+        elegirForma(forma) {
+            if (forma !== this.strTipoPago) {
+                this.strTipoPago = forma;
+                this.arrCuentas = [];
+            }
             this.objCuenta = null;
             this.strDocumento = "";
-            this.arrCuentas = [];
+            this.strChequeSugerido = "";
         },
 
         async abrirCuentas() {
             this.arrCuentas = [];
             this.mostrarCuentas();
             this.isLoading = true;
-            const objData = await this.post("cuentas", { tipo_pago: this.strTipoPago, orden: this.objOrden?.number ?? "" });
+            const objData = await this.post("cuentas", { tipo_pago: this.strTipoPago, orden: this.objOrden.number });
             this.isLoading = false;
-            this.arrCuentas = objData.status ? objData.cuentas : [];
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrCuentas = objData.cuentas;
         },
 
-        /** For a cheque, proposes the first unused cheque of the account, as the legacy screen did. */
+        /** Con cheque propone el primero sin usar de la cuenta. */
         async elegirCuenta(cuenta) {
             if (!this.tieneNumero(cuenta)) {
                 return;
@@ -234,196 +347,123 @@ const app = {
             this.isModalCuentas = false;
             if (this.strTipoPago === "cheque") {
                 const objData = await this.post("cheque", { cuenta_bancaria: cuenta.number });
-                this.strDocumento = objData.status ? objData.cheque : "";
+                this.strChequeSugerido = objData.status ? objData.cheque : "";
+                this.strDocumento = this.strChequeSugerido;
             }
         },
 
+        async revisar() {
+            const revision = ++this.intRevision;
+            const fecha = this.strFecha;
+            const pideValor = this.total <= 0;
+            this.isRevisando = true;
+            const objData = pideValor ? { status: false, msg: "" } : await this.post("previsualizar", this.formulario);
+            if (revision !== this.intRevision) {
+                return;
+            }
+            this.isRevisando = false;
+            this.arrComprobante = objData.status ? objData.comprobante : [];
+            this.arrRetenciones = objData.status ? objData.retenciones : [];
+            this.arrAvisos = objData.status ? objData.avisos : [];
+            this.strErrorRevision = objData.status ? objData.error : objData.msg;
+            this.objCalculo = objData.status ? { retenido: objData.retenido, neto: objData.neto, queda: objData.queda } : { ...sinCalculo(), queda: this.saldoFinal };
+            this.objNetos = objData.status ? Object.fromEntries(objData.rubros.map((rubro) => [rubro.id, rubro])) : {};
+            if (objData.status) {
+                this.strLetras = objData.letras;
+                this.isPeriodoAbierto = objData.periodo_abierto;
+                this.strFechaRevisada = fecha;
+            }
+        },
+
+        /** En Crear, desde cualquier paso, primero lleva a lo que falta o a revisar. */
         async save() {
-            if (!this.objOrden) {
-                this.alerta("Seleccione la orden de pago.", "warning");
+            if (this.objDocumento !== null) {
+                this.actualizar();
                 return;
             }
-            if (this.objOrden.lines_total <= 0) {
-                this.alerta("No hay saldo en dicha orden de pago", "warning");
+            if (!this.isUltimoPaso) {
+                this.irPaso(REVISAR);
                 return;
             }
-            const completo = {
-                cheque: this.objCuenta && this.strDocumento.trim() !== "",
-                transferencia: this.objCuenta && this.strDocumento.trim() !== "",
-                caja: true,
-                medio: this.strMedio !== "",
-            }[this.strTipoPago];
-            if (this.strFecha === "" || this.strConcepto.trim() === "" || !completo) {
-                this.alerta("Falta información para guardar el egreso.", "warning");
+            // Mientras revisa, los avisos y los valores son de antes del último cambio.
+            if (this.isRevisando) {
+                this.alerta("Espere a que termine de revisar los cambios.", "warning");
                 return;
             }
-            // Asks before saving (the legacy screen saved and then asked).
-            if (!(await this.confirmar("¿Esta seguro de guardar?", "Egreso de la orden " + this.objOrden.number + " por $" + formatNumber(this.objOrden.net_value)))) {
+            const texto = `Se pagan $${formatNumber(this.objCalculo.neto)} de la obligación ${this.objOrden.number}` + (this.objCalculo.queda > 0 ? ` y quedan $${formatNumber(this.objCalculo.queda)} por pagar.` : ", que queda pagada.");
+            await this.guardarDocumento(this.formulario, [texto, ...this.arrAvisos].join(" "));
+        },
+
+        // ---------- Ver ----------
+
+        alCargarDocumento({ documento }) {
+            this.strFecha = documento.date;
+            this.strConcepto = documento.concept;
+            this.strOriginal = this.huellaEdicion;
+        },
+
+        async actualizar() {
+            if (this.isLoading) {
+                return;
+            }
+            if (!this.hayCambios || this.strFecha === "" || this.strConcepto.trim() === "") {
+                this.alerta(this.hayCambios ? "Escriba la fecha y el concepto." : "No hay cambios para guardar.", "warning");
+                return;
+            }
+            const result = await Swal.fire({ icon: "question", title: "¿Está seguro de guardar los cambios?", text: "También cambian en el comprobante contable.", showCancelButton: true, confirmButtonText: "Sí, guardar", cancelButtonText: "Cancelar" });
+            if (!result.isConfirmed) {
                 return;
             }
             this.isLoading = true;
-            const objData = await this.post("guardar", {
-                fecha: this.strFecha,
-                orden: this.objOrden.number,
-                tipo_pago: this.strTipoPago,
-                cuenta_bancaria: this.objCuenta?.number ?? "",
-                documento: this.strDocumento,
-                medio: this.strMedio,
-                concepto: this.strConcepto,
+            const objData = await this.post("actualizar", { egreso: this.objDocumento.number, fecha: this.strFecha, concepto: this.strConcepto });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            await this.getDatos(this.objDocumento.number);
+        },
+
+        abrirDeshacer(accion) {
+            if (this.objDocumento === null) {
+                return;
+            }
+            this.strFechaReversion = ymd(hoy) < this.objDocumento.date ? this.objDocumento.date : ymd(hoy);
+            this.strMotivo = "";
+            this.isChequeLibre = false;
+            this.strDeshacer = accion;
+        },
+
+        async deshacer() {
+            if (this.isLoading) {
+                return;
+            }
+            if (this.isReversion && (this.strFechaReversion === "" || this.strFechaReversion < this.objDocumento.date)) {
+                this.alerta("La fecha de la reversión no puede ser anterior a la del egreso.", "warning");
+                return;
+            }
+            if (this.isReversion && this.strMotivo.trim().length <= 12) {
+                this.alerta("Escriba el motivo de la reversión, en más de 12 letras.", "warning");
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post(this.strDeshacer, {
+                egreso: this.objDocumento.number,
+                fecha: this.strFechaReversion,
+                descripcion: this.strMotivo,
+                cheque_libre: this.isChequeLibre ? "1" : "",
             });
             this.isLoading = false;
             if (!objData.status) {
                 this.alerta(objData.msg);
                 return;
             }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
+            this.strDeshacer = "";
+            await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+            // Cambian los botones y lo que se puede editar: se carga la página otra vez.
             permitirSalida();
-            window.location.href = urlVer + objData.consecutivo;
-        },
-
-        // ---------- Buscar ----------
-
-        async getBusqueda(pagina) {
-            this.isLoading = true;
-            const objData = await this.post("busqueda", { ...this.objBuscar, pagina, por_pagina: this.strPorPagina });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.isBuscado = true;
-            this.objBuscado = { ...this.objBuscar };
-            this.arrData = objData.data;
-            this.intTotal = objData.total;
-            this.intPagina = pagina;
-            this.intPaginas = objData.paginas;
-        },
-
-        verEgreso(numero) {
-            window.location.href = urlVer + numero;
-        },
-
-        async anular(egreso) {
-            if (!(await this.confirmar("¿Estás segur@ de anular?", "Egreso " + egreso.number + ": también se anula su comprobante contable y la orden de pago vuelve a quedar por pagar."))) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("anular", { egreso: egreso.number });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            Swal.fire({ icon: "success", title: "Anulado", text: objData.msg, confirmButtonText: "Continuar", timer: 2000 });
-            await this.getBusqueda(this.intPagina);
-        },
-
-        /** The Excel recomputes the last search on the server with every disbursement found, not only this page. */
-        excel() {
-            if (!this.objBuscado) {
-                this.alerta("Realice una búsqueda primero.", "warning");
-                return;
-            }
-            this.enviarFormulario("excel", this.objBuscado);
-        },
-
-        // ---------- Ver / Editar ----------
-
-        async getDatos(egreso, isEditar = false) {
-            this.isLoading = true;
-            const objData = await this.post("datos", { egreso });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.strError = objData.msg;
-                return;
-            }
-            if (isEditar && !objData.puede_cambiar) {
-                this.strError = "El egreso no se puede editar: no está activo o su fecha está bloqueada.";
-                return;
-            }
-            this.objEgreso = objData.egreso;
-            this.objVecinos = objData.vecinos;
-            this.isCambiable = objData.puede_cambiar && this.$refs.isEditable?.value === "1";
-            this.strNumero = String(objData.egreso.number);
-            this.strFecha = objData.egreso.date;
-            this.strConcepto = objData.egreso.concept;
-            this.strFechaReversion = objData.hoy;
-            this.strGuardado = this.huellaEgreso;
-        },
-
-        /** Opens another disbursement: the arrows go to the one before or after, Enter to the number typed. */
-        irA(egreso) {
-            const numero = String(egreso ?? "").trim();
-            if (numero === "" || numero === String(this.objEgreso.number)) {
-                this.strNumero = String(this.objEgreso.number);
-                return;
-            }
-            window.location.href = urlVer + encodeURIComponent(numero);
-        },
-
-        editar() {
-            window.location.href = urlBase + "editar/" + this.objEgreso.number;
-        },
-
-        abrirReversion() {
-            this.strDescripcion = "";
-            this.isReversion = true;
-        },
-
-        async reversar() {
-            if (this.strFechaReversion < this.objEgreso.date) {
-                this.alerta("La fecha de reversión no puede ser menor a la fecha de creación del documento.", "warning");
-                return;
-            }
-            if (this.strDescripcion.trim().length <= 12) {
-                this.alerta("Descripción insuficiente.", "warning");
-                return;
-            }
-            if (!(await this.confirmar("¿Esta seguro de reversar?", "La orden de pago " + this.objEgreso.order + " vuelve a quedar por pagar."))) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("reversar", { egreso: this.objEgreso.number, fecha: this.strFechaReversion, descripcion: this.strDescripcion });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.isReversion = false;
-            await Swal.fire({ icon: "success", title: "Reversado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
             window.location.reload();
         },
-
-        async update() {
-            if (!this.objEgreso) {
-                return;
-            }
-            if (this.strFecha === "" || this.strConcepto.trim() === "") {
-                this.alerta("Falta información para guardar el egreso.", "warning");
-                return;
-            }
-            if (!(await this.confirmar("¿Esta seguro de guardar los cambios?"))) {
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("actualizar", { egreso: this.objEgreso.number, fecha: this.strFecha, concepto: this.strConcepto });
-            this.isLoading = false;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            await Swal.fire({ icon: "success", title: "Guardado", text: objData.msg, confirmButtonText: "Continuar", timer: 1500 });
-            permitirSalida();
-            window.location.href = urlVer + objData.consecutivo;
-        },
-
-        pdf() {
-            this.enviarFormulario("pdf", { egreso: this.objEgreso.number });
-        },
     },
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.component("estado-formulario", EstadoFormulario);
-App.mount("#myapp");
+});

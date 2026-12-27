@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\ReporteContratos;
 
+use Modules\Tesoreria\Egreso\PagosSql;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Modules\Contratacion\RegistroContrato\TipoContrato;
@@ -111,7 +112,7 @@ final readonly class ReporteContratosQuery
             ->join('tesoordenpago_det as det', $lineas)
             ->where('cab.tipo_mov', '201')->where('cab.fecha', '<=', $corte)->whereNotIn('cab.estado', ['R', 'N'])->where($deLosRp)
             ->groupBy('cab.id_egreso', 'ope.id_orden', 'ope.id_rp', 'cab.fecha', 'cab.concepto')
-            ->selectRaw("'Egreso' AS clase, cab.id_egreso AS numero, ope.id_orden AS orden, ope.id_rp AS rp, cab.fecha, cab.concepto, SUM(det.valor) AS valor")->get();
+            ->selectRaw("'Egreso' AS clase, cab.id_egreso AS numero, ope.id_orden AS orden, ope.id_rp AS rp, cab.fecha, cab.concepto, SUM(".PagosSql::rubro('cab', 'det').') AS valor')->get();
 
         return $ordenes->concat($egresos)->sortBy([['fecha', 'asc'], ['clase', 'desc'], ['numero', 'asc']])->map(static fn (object $fila): array => [
             'clase' => $fila->clase,

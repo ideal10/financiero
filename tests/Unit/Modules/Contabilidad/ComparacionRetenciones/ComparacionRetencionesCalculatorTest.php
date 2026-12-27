@@ -10,6 +10,7 @@ use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesEntry;
 use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesMode;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Modules\Tesoreria\Egreso\PagoTables;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -20,6 +21,7 @@ use Tests\Unit\ThrowawayDatabase;
 final class ComparacionRetencionesCalculatorTest extends TestCase
 {
     use ThrowawayDatabase;
+    use PagoTables;
 
     public function test_an_obligation_that_matches_its_voucher(): void
     {
@@ -180,6 +182,20 @@ final class ComparacionRetencionesCalculatorTest extends TestCase
         ]], $this->arrays($this->calculate($con, ComparacionRetencionesMode::Disbursement)));
     }
 
+    public function test_un_pago_parcial_se_compara_con_lo_que_pago_y_retuvo(): void
+    {
+        $con = $this->database();
+        $this->order($con, 7, '2026-03-05', 'Obligación', withholdings: 200, lines: [1000, 500], accounts: [['2401', '2436']]);
+        $this->disbursement($con, 40, 7, '2026-03-06', 'Primer pago', total: 750);
+        $con->query('INSERT INTO tesoegresos_det (id_egreso, id_orden_det, id_orden, valor_bruto, valor_retencion, valor_neto) VALUES (40, 1, 7, 500, 100, 400), (40, 2, 7, 250, 0, 250)');
+        $this->voucherLine($con, '6', 40, '2401', debit: 750);
+        $this->voucherLine($con, '6', 40, '111005001', credit: 650);
+
+        $entry = $this->calculate($con, ComparacionRetencionesMode::Disbursement)[0]->toArray();
+
+        $this->assertSame([750.0, 100.0], [$entry['treasury_total'], $entry['treasury_withholdings']]);
+    }
+
     public function test_a_disbursement_that_differs_is_ssf_unless_it_is_paid_with_funds(): void
     {
         $con = $this->database();
@@ -325,6 +341,7 @@ final class ComparacionRetencionesCalculatorTest extends TestCase
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();
+        $this->createPagoTables($con);
         $this->createVoucherTables($con);
         $con->query('CREATE TABLE tesoordenpago (id_orden FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, conceptorden VARCHAR(300) NOT NULL, valorretenciones DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, medio_pago INT NOT NULL, PRIMARY KEY (id_orden, tipo_mov))');
         $con->query('CREATE TABLE tesoordenpago_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden FLOAT NOT NULL, valor DOUBLE NOT NULL, tipo_mov VARCHAR(3) NULL)');

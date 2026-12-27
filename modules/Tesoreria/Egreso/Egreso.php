@@ -58,6 +58,8 @@ final readonly class Egreso
         public array $signatories = [],
         public string $madeBy = '',
         public bool $isActive = true,
+        /** Dice que solo paga una parte de la obligación; vacío si la paga toda. */
+        public string $partialNote = '',
     ) {
     }
 

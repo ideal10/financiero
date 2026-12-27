@@ -104,9 +104,10 @@ final class EgresoRepository
      * The budget items the payment order pays, coded and described as the
      * entity's item format (`configbasica.formato_rubro`) asks.
      *
+     * @param  int|null  $payment  el egreso: solo los rubros que paga y cuánto; null, los de toda la obligación
      * @return list<array{code: string, description: string, value: float}>
      */
-    public function items(string $paymentOrder, string $fiscalYear): array
+    public function items(string $paymentOrder, string $fiscalYear, ?int $payment = null): array
     {
         if ($paymentOrder === '') {
             return [];
@@ -115,8 +116,16 @@ final class EgresoRepository
         $lines = $this->rows(
             $this->db->table('tesoordenpago_det')
                 ->select('cuentap', 'fuente', 'indicador_producto', 'bpim', 'meta', 'valor', 'seccion_presupuestal', 'codigo_vigenciag', 'medio_pago')
-                ->where('id_orden', $paymentOrder),
+                ->where('id_orden', $paymentOrder)
+                ->when($payment !== null, static fn (Builder $q): Builder => $q->addSelect('id_det')->orderBy('id_det')),
         );
+        $paid = $payment === null ? [] : $this->db->table('tesoegresos_det')->where('id_egreso', $payment)->pluck('valor_bruto', 'id_orden_det')->all();
+        if ($paid !== []) {
+            $lines = array_values(array_filter(
+                array_map(static fn (array $line): array => ['valor' => $paid[(int) $line['id_det']] ?? 0] + $line, $lines),
+                static fn (array $line): bool => (float) $line['valor'] > 0,
+            ));
+        }
         $version = $this->latestBudgetVersion();
         $names = $this->itemNames($lines, $fiscalYear, $version);
         $format = (string) $this->firstValue($this->db->table('configbasica')->select('formato_rubro')->where('estado', 'S'));

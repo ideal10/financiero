@@ -13,6 +13,7 @@ use Modules\Tesoreria\Obligacion\NuevaObligacion;
 use Modules\Tesoreria\Obligacion\ObligacionRecorder;
 use Modules\Tesoreria\Obligacion\ObligacionRepository;
 use mysqli;
+use Tests\Unit\Modules\Tesoreria\Egreso\PagoTables;
 use Tests\Unit\Modules\Tesoreria\RetencionPago\WithholdingDefinitionTables;
 use Tests\Unit\ThrowawayDatabase;
 
@@ -30,11 +31,13 @@ use Tests\Unit\ThrowawayDatabase;
 trait ObligationTables
 {
     use ThrowawayDatabase;
+    use PagoTables;
     use WithholdingDefinitionTables;
 
     private function obligationDatabase(): mysqli
     {
         $con = $this->throwawayDatabase();
+        $this->createPagoTables($con);
         $con->query("SET SESSION sql_mode=''");
         $this->createVoucherTables($con);
         $this->createConceptAccountsTable($con);
@@ -60,7 +63,7 @@ trait ObligationTables
             'CREATE TABLE teso_notificacion_embargo (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cedula VARCHAR(20) NOT NULL, concepto TEXT NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE ccp_registro_contrato (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, contrato VARCHAR(20) NOT NULL, vigencia VARCHAR(4) NOT NULL, cdp INT NOT NULL, estado VARCHAR(1) NOT NULL DEFAULT 'S', cesion_contrato VARCHAR(50) NOT NULL DEFAULT '')",
             'CREATE TABLE hum_nom_cdp_rp (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, rp INT NOT NULL, vigencia VARCHAR(4) NOT NULL, estado VARCHAR(1) NOT NULL)',
-            "CREATE TABLE tesoegresos (id_egreso DOUBLE NOT NULL, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT '201')",
+            "CREATE TABLE tesoegresos (id_egreso DOUBLE NOT NULL, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT '201', valortotal DOUBLE NOT NULL DEFAULT 0, valorpago DOUBLE NOT NULL DEFAULT 0)",
             'CREATE TABLE teso_legalizacion (consecutivo INT NOT NULL, cod_obligacion INT NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE teso_devolucion_comision (id INT NOT NULL, cod_obligacion INT NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesopagoterceros_det (id_pago INT NOT NULL, consecutivo INT NOT NULL, origen VARCHAR(20) NOT NULL, estado VARCHAR(1) NOT NULL)',

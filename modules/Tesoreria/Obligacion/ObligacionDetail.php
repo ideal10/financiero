@@ -11,7 +11,7 @@ use Modules\Presupuesto\Rp\LineaRp;
  */
 final readonly class ObligacionDetail
 {
-    public const array STATUSES = ['S' => 'Pendiente de pago', 'P' => 'Pagada', 'N' => 'Anulada', 'R' => 'Reversada'];
+    public const array STATUSES = ['S' => 'Pendiente de pago', 'A' => 'Pago parcial', 'P' => 'Pagada', 'N' => 'Anulada', 'R' => 'Reversada'];
 
     /**
      * @param  string  $status  una de STATUSES
@@ -20,7 +20,8 @@ final readonly class ObligacionDetail
      * @param  list<array{order: int, value: float}>  $amortizations
      * @param  string  $vatAccount  la del IVA descontable, o vacía
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries
-     * @param  list<array{name: string, number: int, date: string}>  $documents  lo que se hizo con ella: egreso, legalización…
+     * @param  list<array{name: string, number: int, date: string, value: float|null}>  $documents  lo que se hizo con ella: egreso (con lo que pagó), legalización…
+     * @param  float  $balance  lo que falta por girar, ya sin las retenciones
      */
     public function __construct(
         public int $number,
@@ -45,6 +46,7 @@ final readonly class ObligacionDetail
         public array $amortizations,
         public array $accountingEntries,
         public array $documents = [],
+        public float $balance = 0.0,
     ) {
     }
 
@@ -84,6 +86,7 @@ final readonly class ObligacionDetail
             'total' => $this->total,
             'withheld' => $this->withheld,
             'net' => $this->net(),
+            'balance' => $this->balance,
             'base' => $this->base,
             'vat' => $this->vat,
             'vat_account' => $this->vatAccount,

@@ -7,6 +7,7 @@ namespace Modules\Presupuesto\AuxiliarComprobantes;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
+use Modules\Tesoreria\Egreso\PagosSql;
 
 /**
  * Lee el auxiliar por comprobante: los documentos de un tipo que suman en
@@ -148,7 +149,7 @@ final readonly class AuxiliarComprobantesQuery
     }
 
     /**
-     * Los egresos del rango no anulados ni reversados, con el valor de las
+     * Los egresos del rango no anulados ni reversados, con lo que pagaron de las
      * líneas de su orden.
      *
      * @return list<Comprobante>
@@ -162,7 +163,7 @@ final readonly class AuxiliarComprobantesQuery
         $this->filtrar($query, $filtros, 'DET.seccion_presupuestal', 'DET.medio_pago', 'DET.codigo_vigenciag', 'DET.fuente', 'DET.cuentap', 'DET.bpim', 'DET.indicador_producto');
         $lineas = $query->groupBy('TE.id_egreso', 'TE.tipo_mov', 'DET.cuentap', 'DET.productoservicio')
             ->selectRaw('TE.id_egreso AS numero, MIN(DET.vigencia) AS vigencia, TE.tipo_mov, MIN(TE.fecha) AS fecha, MIN(TE.concepto) AS objeto, MIN(TE.id_orden) AS orden,
-                DET.cuentap AS cuenta, DET.productoservicio AS cpc, SUM(DET.valor) AS valor, MIN(DET.id_det) AS primera')->get();
+                DET.cuentap AS cuenta, DET.productoservicio AS cpc, SUM('.PagosSql::rubro('TE', 'DET').') AS valor, MIN(DET.id_det) AS primera')->get();
         $grupos = $this->agrupar($lineas, $filtros->porCuenta);
         $rps = [];
         $ordenes = $this->claves($grupos, fn (object $g): string => (string) $g->orden);

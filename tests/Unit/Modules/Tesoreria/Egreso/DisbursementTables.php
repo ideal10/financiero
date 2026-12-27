@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Tesoreria\Egreso;
 
 use App\Audit\AuditContext;
 use App\Query;
+use Modules\Tesoreria\CuentaBancaria\SaldoContable;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\Egreso\AuditoriaEgreso;
@@ -37,6 +38,7 @@ trait DisbursementTables
 {
     use ThrowawayDatabase;
     use WithholdingDefinitionTables;
+    use PagoTables;
 
     private function disbursementDatabase(string $withholdingAccounting = '1'): mysqli
     {
@@ -44,9 +46,10 @@ trait DisbursementTables
         $this->createWithholdingDefinitionTables($con);
         $con->query("SET SESSION sql_mode=''");
         $this->createVoucherTables($con);
+        $this->createPagoTables($con);
         foreach ([
             "CREATE TABLE tesoordenpago (id_orden FLOAT NOT NULL, id_comp FLOAT NOT NULL DEFAULT 0, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, id_rp INT(11) NOT NULL, cc VARCHAR(4) NOT NULL DEFAULT '', tercero VARCHAR(30) NOT NULL, conceptorden VARCHAR(300) NOT NULL, valorrp DOUBLE NOT NULL DEFAULT 0, saldo DOUBLE NOT NULL DEFAULT 0, valorpagar DOUBLE NOT NULL, cuentapagar VARCHAR(30) NOT NULL DEFAULT '', valorretenciones DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, base DOUBLE NOT NULL DEFAULT 0, iva DOUBLE NOT NULL DEFAULT 0, anticipo VARCHAR(1) NOT NULL DEFAULT '', tipo_mov VARCHAR(3) NOT NULL, user VARCHAR(100) DEFAULT NULL, medio_pago INT(1) DEFAULT NULL)",
-            "CREATE TABLE tesoordenpago_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden FLOAT NOT NULL, cuentap VARCHAR(40) NOT NULL, cc VARCHAR(4) NOT NULL DEFAULT '', valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, vigencia VARCHAR(4) NOT NULL DEFAULT '', fuente VARCHAR(100) NOT NULL, productoservicio VARCHAR(50) NOT NULL DEFAULT '', indicador_producto VARCHAR(50) NOT NULL DEFAULT '', medio_pago ENUM('CSF','SSF') NOT NULL DEFAULT 'CSF', codigo_vigenciag VARCHAR(50) NOT NULL DEFAULT '1', codigo_politicap VARCHAR(50) NOT NULL DEFAULT '', bpim VARCHAR(50) NOT NULL DEFAULT '', seccion_presupuestal VARCHAR(3) NOT NULL, tipo_gasto VARCHAR(15) NOT NULL DEFAULT '', divipola VARCHAR(30) NOT NULL DEFAULT '', chip VARCHAR(30) NOT NULL DEFAULT '')",
+            "CREATE TABLE tesoordenpago_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden FLOAT NOT NULL, cuentap VARCHAR(40) NOT NULL, cc VARCHAR(4) NOT NULL DEFAULT '', valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, vigencia VARCHAR(4) NOT NULL DEFAULT '', fuente VARCHAR(100) NOT NULL, productoservicio VARCHAR(50) NOT NULL DEFAULT '', indicador_producto VARCHAR(50) NOT NULL DEFAULT '', medio_pago ENUM('CSF','SSF') NOT NULL DEFAULT 'CSF', codigo_vigenciag VARCHAR(50) NOT NULL DEFAULT '1', codigo_politicap VARCHAR(50) NOT NULL DEFAULT '', bpim VARCHAR(50) NOT NULL DEFAULT '', meta VARCHAR(50) NOT NULL DEFAULT '', seccion_presupuestal VARCHAR(3) NOT NULL, tipo_gasto VARCHAR(15) NOT NULL DEFAULT '', divipola VARCHAR(30) NOT NULL DEFAULT '', chip VARCHAR(30) NOT NULL DEFAULT '')",
             "CREATE TABLE tesoordenpago_cuenta (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT(11) NOT NULL, cuenta_deb VARCHAR(20) NOT NULL, cuenta_cred VARCHAR(20) NOT NULL, rubro VARCHAR(50) NOT NULL, fuente VARCHAR(30) NOT NULL, productoservicio VARCHAR(50) NOT NULL DEFAULT '', indicador_producto VARCHAR(50) NOT NULL DEFAULT '', tipo_mov VARCHAR(3) NOT NULL DEFAULT '201', estado ENUM('S','N') NOT NULL DEFAULT 'S', bpim VARCHAR(20) NOT NULL DEFAULT '', seccion_presupuestal VARCHAR(3) NOT NULL, codigo_vigenciag VARCHAR(15) NOT NULL DEFAULT '1', medio_pago VARCHAR(15) NOT NULL DEFAULT 'CSF')",
             "CREATE TABLE tesoordenpago_retenciones (id_retencion VARCHAR(4) NOT NULL, id_orden INT(11) NOT NULL, porcentaje DECIMAL(4,2) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, causacion VARCHAR(20) NOT NULL DEFAULT 'orden', pasa_ppto VARCHAR(5) NOT NULL DEFAULT '', base DOUBLE DEFAULT NULL, PRIMARY KEY (id_retencion, id_orden))",
             "CREATE TABLE tesoegresos (id_egreso DOUBLE NOT NULL, id_comp DOUBLE NOT NULL, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, retenciones DOUBLE NOT NULL, valorpago DOUBLE NOT NULL, concepto VARCHAR(300) NOT NULL, banco VARCHAR(40) NOT NULL, cheque VARCHAR(40) NOT NULL, tercero VARCHAR(40) NOT NULL, cuentabanco VARCHAR(40) NOT NULL, estado VARCHAR(1) NOT NULL, pago VARCHAR(20) NOT NULL, tipo_propa VARCHAR(30) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, user VARCHAR(100) DEFAULT NULL, PRIMARY KEY (id_egreso, tipo_mov))",
@@ -72,7 +75,9 @@ trait DisbursementTables
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL, tipo VARCHAR(10) NOT NULL)',
             'CREATE TABLE teso_banco_fuente (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, banco VARCHAR(20) NOT NULL, fuente VARCHAR(50) NOT NULL)',
             'CREATE TABLE tesoparametros (id INT(20) NOT NULL, cuentacaja VARCHAR(30) NOT NULL, conta_pago VARCHAR(10) NOT NULL)',
-            'CREATE TABLE configbasica (redondeo_miles VARCHAR(1) NOT NULL)',
+            "CREATE TABLE configbasica (redondeo_miles VARCHAR(1) NOT NULL, restriccion_fechas VARCHAR(1) NOT NULL DEFAULT 'N')",
+            'CREATE TABLE teso_legalizacion (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, consecutivo INT(11) NOT NULL, cod_obligacion INT(11) NOT NULL, estado VARCHAR(1) NOT NULL)',
+            'CREATE TABLE teso_devolucion_comision (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, cod_obligacion INT(11) NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE tesomediodepago (id INT(11) NOT NULL PRIMARY KEY, nombre VARCHAR(150) NOT NULL, cuentacontable VARCHAR(50) NOT NULL, tercero VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL, tipo ENUM('O','N') NOT NULL)",
             'CREATE TABLE dominios (valor_inicial VARCHAR(20) DEFAULT NULL, valor_final VARCHAR(20) DEFAULT NULL, descripcion_valor VARCHAR(100) DEFAULT NULL, nombre_dominio VARCHAR(100) NOT NULL, tipo VARCHAR(10) DEFAULT NULL)',
             'CREATE TABLE teso_funciones (id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(50) NOT NULL)',
@@ -86,7 +91,7 @@ trait DisbursementTables
             "INSERT INTO dominios (nombre_dominio, valor_inicial, valor_final) VALUES ('PERMISO_MODIFICA_DOC', 'jdoe', '2026-01-01')",
             "INSERT INTO teso_funciones (id, nombre) VALUES (13, 'Pago Terceros'), (16, 'Egreso')",
             "INSERT INTO tesoparametros VALUES (1, '110501', '{$withholdingAccounting}')",
-            "INSERT INTO configbasica VALUES ('N')",
+            "INSERT INTO configbasica (redondeo_miles) VALUES ('N')",
             "INSERT INTO terceros (cedulanit, nombre1, apellido1) VALUES ('900', 'ANA', 'PEREZ')",
             "INSERT INTO terceros (cedulanit, razonsocial) VALUES ('800', 'BANCO AGRARIO')",
             "INSERT INTO terceros_cuentasban VALUES ('900', 'AHORROS 555')",
@@ -125,6 +130,7 @@ trait DisbursementTables
         ] as $sql) {
             $con->query($sql);
         }
+        $this->seedBankFunds($con, ['111005', '111006']);
 
         return $con;
     }
@@ -136,7 +142,7 @@ trait DisbursementTables
 
     private function recorder(mysqli $con): EgresoRecorder
     {
-        return new EgresoRecorder($con, $this->catalog());
+        return new EgresoRecorder($con, $this->catalog(), new SaldoContable($this->throwawayConnection()));
     }
 
     private function guard(mysqli $con): WriteGuard
@@ -162,6 +168,7 @@ trait DisbursementTables
             'documento' => '77',
             'medio' => '',
             'concepto' => 'PAGO HONORARIOS FEBRERO',
+            'saldo' => ($input['orden'] ?? '50') === '51' ? '300' : '1000',
             ...$input,
         ]);
     }
@@ -169,6 +176,16 @@ trait DisbursementTables
     private function create(mysqli $con, array $input = []): int
     {
         return $this->recorder($con)->create($this->newDisbursement($input), $this->guard($con), $this->audit());
+    }
+
+    /**
+     * Paga esa parte de los dos rubros de la obligación 50 (líneas 1 y 2).
+     *
+     * @param  array<string, string>  $input
+     */
+    private function pay(mysqli $con, float $first, float $second, float $balance, array $input = []): int
+    {
+        return $this->create($con, ['rubros' => (string) json_encode([['linea' => 1, 'valor' => $first], ['linea' => 2, 'valor' => $second]]), 'saldo' => (string) $balance, ...$input]);
     }
 
     /**

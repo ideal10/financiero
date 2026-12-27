@@ -189,4 +189,11 @@ final class ConsolidadoRpQueryTest extends TestCase
             $this->consolidado(['dependencia' => '16', 'vigencia' => '1', 'tipo' => '2.1'])->clasificadores(),
         );
     }
+
+    public function test_un_pago_parcial_suma_solo_lo_que_pago(): void
+    {
+        $this->pagoParcial($this->db, 20, 10, 0.4);
+
+        $this->assertSame('2025/1 950 500 200', $this->filas()[0]);
+    }
 }

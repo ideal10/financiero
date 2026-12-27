@@ -1,14 +1,11 @@
-# Egresos CCPET
+# Egresos
 
-Tesorería › Pago › Egresos CCPET. Paga una orden de pago (obligación): guarda el
-egreso (`tesoegresos`, movimiento 201), la afectación presupuestal del pago
-(`pptorecibopagoppto`) y de sus retenciones (`pptoretencionpago`) y su
-comprobante contable (tipo 6, con el número del egreso). Reemplaza
-`teso-girarcheques-ccpet.php`, `teso-girarcheques-buscar.php`,
-`teso-buscagirarcheques-ccpet.php`, `teso-girarchequesver-ccpet.php`,
-`ordenpago-ventana2.php` y el backend `tesoreria/ingresos/` de Girar cheques
-(`GirarChequesController`, `GirarChequesExportController`, `GirarChequesModel`,
-`functions_girar_cheques.js`), que se eliminaron.
+Tesorería › Pago › Egresos. Paga una [obligación](obligaciones.md), completa o por
+partes: guarda el egreso (`tesoegresos`, movimiento 201) con lo que paga de cada
+rubro, la afectación presupuestal del pago (`pptorecibopagoppto`) y de sus
+retenciones (`pptoretencionpago`) y su comprobante contable (tipo 6, con el número
+del egreso). Reemplazó a `teso-girarcheques-ccpet.php` y sus páginas, y se
+reescribió en diciembre de 2026 para admitir pagos parciales.
 
 Ver también [comprobantes](../contabilidad/comprobantes.md) y
 [migrar una pantalla](../migrar-una-pantalla.md).
@@ -17,63 +14,122 @@ Ver también [comprobantes](../contabilidad/comprobantes.md) y
 
 | Pantalla | URL | Permiso |
 |---|---|---|
-| Crear | `tesoreria/pagos/egresos/crear` | `w` |
-| Buscar | `tesoreria/pagos/egresos/buscar` | `r` (anular: `w`) |
-| Ver | `tesoreria/pagos/egresos/ver/{numero}` | `r` (editar y reversar: `w`) |
-| Editar | `tesoreria/pagos/egresos/editar/{numero}` | `w` |
+| Crear | `tesoreria/pagos/egresos/crear` (`?orden=N` abre con esa obligación) | `w` |
+| Buscar | `tesoreria/pagos/egresos/buscar` | `r` |
+| Ver | `tesoreria/pagos/egresos/ver/{numero}` | `r` (editar: `u`; anular y reversar: `d`) |
 
-El permiso es el de la opción de menú `tesoreria/pagos/egresos/crear` (antes
-`teso-girarcheques-ccpet`; mientras una base no haya sincronizado el menú, el
-controlador usa la clave vieja).
+El permiso es el de la opción `tesoreria/pagos/egresos/crear` (antes
+`teso-girarcheques-ccpet`, que se usa mientras una base no sincronice el menú).
 
-- **Crear**: fecha, orden de pago (doble clic abre las órdenes por pagar; también
-  se escribe el número), concepto (se propone el de la orden) y forma de pago:
-  cheque o transferencia (cuenta bancaria con doble clic, en la
-  [ventana compartida](recibo-caja.md#la-ventana-de-cuentas-bancarias) más el saldo; para cheque propone el
-  primer cheque libre), efectivo (cuenta de caja de los parámetros) o, si la
-  orden es sin situación de fondos (`medio_pago` 2), medio de pago. Muestra el
-  beneficiario, su cuenta, los valores, el detalle de la orden con la cuenta
-  débito de cada rubro y las retenciones. Al guardar abre Ver.
-- **Buscar**: al abrir lista los egresos del año (del 1 de enero a hoy), del más
-  nuevo al más viejo, de 25 en 25. Filtra por egreso o concepto, beneficiario,
-  orden, fechas y estado. Anula un egreso activo. Excel con todos los egresos
-  del filtro.
-- **Ver**: datos, forma de pago, la reversión si la tiene, detalle de la orden,
-  retenciones, afectación presupuestal de retenciones y el comprobante; flechas
-  al anterior y al siguiente; PDF; Editar y Reversar si está activo y la fecha
-  no está bloqueada.
-- **Editar** (nueva): fecha (dentro del mismo año) y concepto, también en el
-  comprobante.
+- **Crear**, en cuatro pasos:
+  1. *Obligación*: la fecha, la obligación (solo salen las que tienen saldo por
+     pagar) y el concepto. Muestra los pagos anteriores.
+  2. *Valor*: **todo el saldo** o **una parte**. La parte se escribe por rubro, o
+     se escribe un valor y se reparte según el saldo de cada uno.
+  3. *Forma de pago*: transferencia, cheque (propone el primero sin usar),
+     efectivo o, sin situación de fondos, un medio de pago.
+  4. *Revisar y guardar*: el neto, lo que queda por pagar, los avisos y el
+     comprobante que quedará.
+- **Buscar**: la búsqueda compartida, con obligación, cheque o transferencia, forma
+  de pago y cuenta de donde salió. El texto, la obligación y el cheque o
+  transferencia buscan en todas las fechas.
+- **Ver**: el egreso, los demás pagos de la obligación y el comprobante. Mientras
+  esté activo y nada lo impida, cambia la fecha (en el mismo año) y el concepto, y
+  se anula o se reversa.
+- **PDF**: dice que es un pago parcial y cuánto queda. Los firmantes salen de
+  `pptofirmas` (documento 11), como antes.
 
 ## Reglas
 
-| Regla | Origen |
+| Regla | Dónde |
 |---|---|
-| Órdenes por pagar: activas (S, movimiento 201), sin egreso activo, de cualquier vigencia salvo 2017 | `ordenpago-ventana2.php` |
-| Valor orden = `valorpagar`, retenciones = `valorretenciones`, valor a pagar = la resta | legacy |
-| Número: el mayor `id_egreso` más uno (201 y 401), tomado con bloqueo al guardar | legacy |
-| `tesoegresos.vigencia` y `pptorecibopagoppto.vigencia`: el año del egreso; `pptoretencionpago.vigencia`: el de la orden | legacy |
-| `pptorecibopagoppto`: una fila por línea de la orden (movimiento 201, de cualquier estado) | legacy |
-| `pptoretencionpago`: por cada retención de la orden que no es de terceros, una fila por línea de la retención con cuenta presupuestal: su parte según el porcentaje, en pesos, sumando exactamente la retención (`Reparto`), `tipo` egreso, `medio_pago` CSF, `vigencia_gasto` 1 | legacy |
-| Comprobante 6 (solo con `conta_pago` 1): por rubro, débito del valor neto a la `cuenta_cred` de la orden y crédito al banco, caja o medio de pago; detalle "Pago …" / "Pago Banco …" con el nombre del rubro; centro de costo de la sección presupuestal; tercero el beneficiario | legacy (`EgresoAsiento`) |
-| Neto de un rubro: su valor menos su parte de cada retención de la orden (de cualquier estado), con el mismo reparto con que la obligación las causó | corregido (`Reparto`) |
-| Una orden con una retención propia mal parametrizada (sin cuenta presupuestal o fuente, o que no suma 100 %) no se paga; el mensaje dice qué falta | nuevo |
-| Cheque: suma uno al consecutivo de la chequera y marca el cheque P, destino EGRESO | legacy |
-| La orden queda P; las retenciones de la orden, `pasa_ppto` S; `tesoegresos_cheque` con el número de cheque o transferencia | legacy |
-| Reversar (401): fecha ≥ la del egreso, descripción de más de 12 caracteres; egreso R, fila 401, borra sus `pptoretencionpago`, la orden vuelve a S, comprobante 2006 con las líneas invertidas. No libera el cheque ni borra `pptorecibopagoppto` | legacy |
-| Anular: egreso N, la orden vuelve a S, anula el comprobante; no toca presupuesto ni cheque | `GirarChequesController` |
-| Auditoría: `teso_auditoria` (función "Egreso": Crear, Reversar, Anular, Editar) y `auditoria` con la opción del menú | legacy |
+| Saldo = lo que vale la obligación menos lo que pagaron sus egresos activos (sin descontar retenciones). Con saldo sigue en `S`; al terminar de pagarla queda en `P` | `PagosSql`, `EgresoRecorder` |
+| Ningún rubro se paga por más de su saldo, y al guardar el saldo debe ser el que se veía en pantalla: así dos personas, o un doble envío, no pagan dos veces | `PagoOrden`, `EgresoRecorder::create()` |
+| Cada retención se reparte entre los rubros como al causarla y, en cada rubro, según lo pagado, en pesos. El último pago lleva lo que falte: los pagos suman exactamente la obligación | `PagoOrden`, `Reparto` |
+| Una obligación que no cuadra (sus rubros o retenciones no suman su valor) o con una retención mal parametrizada no se paga | `EgresoRecorder` |
+| La fecha no puede ser anterior a la de la obligación, ni romper el orden de los números si `restriccion_fechas` es `S`, ni caer en un periodo cerrado | `OrdenCronologico`, `WriteGuard` |
+| El banco lo busca el servidor entre los que pueden pagar esa obligación (los de sus fuentes, si están amarradas) | `EgresoCatalog::bankAccount()` |
+| La cuenta bancaria debe tener saldo contable para lo que sale de ella ([abajo](#saldo-contable-de-la-cuenta-bancaria)) | `SaldoContable` |
+| Un cheque usado o anulado no paga; uno mismo sí puede pagar varias obligaciones del mismo beneficiario | `EgresoRecorder::assertCheque()` |
+| Comprobante 6: por rubro, débito del neto a la cuenta por pagar que causó la obligación y crédito al banco, la caja o el medio de pago | `EgresoAsiento` |
+| `pptorecibopagoppto`: una fila por rubro pagado. `pptoretencionpago`: los ingresos de las retenciones propias, por la parte que lleva este pago | `EgresoRecorder` |
+| Anular y reversar borran esas dos afectaciones y devuelven el saldo a la obligación. Se pregunta si el cheque se puede volver a usar; si no, queda anulado | `EgresoRecorder::undo()` |
+| Reversar pide una fecha igual o posterior a la del egreso y un motivo de más de 12 letras; el comprobante contrario es del tipo 2006 | `EgresoRecorder::reverse()` |
+| No se cambia, anula ni reversa si está en una conciliación cerrada, si su fecha está cerrada o si una legalización o devolución de comisión depende de él | `EgresoRecorder::lockReason()` |
+| Cada acción deja su auditoría con detalle en `auditoria` y en `teso_auditoria` | `AuditoriaEgreso` |
+
+Avisa, sin impedir guardar: embargos y comisiones por legalizar del beneficiario,
+fecha posterior a hoy, caja sin saldo en libros y número de cheque o
+transferencia ya usado en esa cuenta.
+
+### Saldo contable de la cuenta bancaria
+
+Ningún comprobante saca de una cuenta bancaria más de lo que tiene en
+Contabilidad. La regla está en un solo lugar,
+`Modules\Tesoreria\CuentaBancaria\SaldoContable`:
+
+- **Saldo**: el del Balance de prueba. El comprobante inicial (tipo 102, o 7 si la
+  entidad no lo tiene) más los movimientos activos desde 2018, sin los centros de
+  costo de otras entidades (`centrocosto.entidad = 'N'`).
+- **Se toma el menor** entre el saldo a la fecha del pago y el de todo lo
+  registrado: no sirve un ingreso posterior al pago, ni lo que otro ya se llevó.
+- **Lo que sale** se lee de las líneas del comprobante, solo en las cuentas de
+  `tesobancosctas`. La caja y los medios de pago sin situación de fondos no se
+  bloquean.
+- **Al guardar** se bloquea la cuenta hasta terminar: dos pagos a la vez no gastan
+  el mismo saldo.
+- **Al editar** no cuenta lo que ya sacaba el mismo documento. Uno viejo, guardado
+  sin saldo, se puede corregir si no saca más, ni antes, ni de otra cuenta.
+
+| Comprobante | Sin saldo |
+|---|---|
+| Egreso (6), también la página de multicuenta | No se guarda |
+| Egreso no presupuestal (15), pago de recaudo a terceros (12) | No se guarda ni se edita por más |
+| Egreso de nómina (17): empleados, planilla y descuentos | No se guarda; suma todos los egresos que se crean juntos |
+| Cambio de banco de egresos y de nómina | No se cambia a esa cuenta |
+| Traslado bancario (10) | No se guarda: si no, bastaría trasladar de una cuenta vacía para poder pagar |
+| Nota bancaria (9) | Solo avisa: registra lo que el banco ya cobró |
+
+Reflejar, anular y reversar no lo revisan. Cambiar solo la fecha de un egreso
+tampoco.
+
+**Efecto en el trabajo diario**: los ingresos de la cuenta deben estar registrados
+antes de pagar. Antes solo lo avisaba el egreso, y sumaba también los movimientos
+de 2017 y los de otras entidades.
+
+## Tablas nuevas y reportes
+
+La migración `…000130_create_tesoegresos_det` crea `tesoegresos_det` (lo que cada
+egreso pagó de cada rubro) y `tesoegresos_retenciones`; la `…000131` ajusta la
+vista `vw_ejecucion_gastos`. **Se aplican al iniciar sesión**: hasta entonces la
+pantalla y los reportes que leen esas tablas fallan.
+
+Un egreso sin filas en `tesoegresos_det` (los anteriores y los de multicuenta) pagó
+la obligación completa: los egresos viejos no se tocan.
+
+**Un reporte que necesite lo pagado nunca suma `tesoordenpago_det.valor` por cada
+egreso**: con dos pagos contaría dos veces la obligación. Usa `PagosSql`
+(`rubro()`, `saldo()`, `saldoNeto()`, `pendienteRubro()`, `unoPorOrden()`). Así
+quedaron la ejecución de gastos y sus variantes (CPC, dependencia, CUIPO, CGR,
+F15), los auxiliares, los consolidados, PAC, constitución al cierre, contratos,
+comparación de retenciones, declaración de retenciones, exógena 1009, cuentas por
+pagar y la relación de pagos.
+
+Las páginas antiguas que reflejan un egreso (`cont-girarcheques-reflejar.php`,
+`cont-girarcheques-reflejarccpet.php` y `cont-egresos-multicuenta-reflejarccpet.php`)
+se niegan a rehacer el de un pago parcial, porque contabilizarían la obligación
+completa (`EgresoParcial`).
 
 ## Dónde vive el código
 
-- Dominio: `modules/Tesoreria/Egreso/` (`EgresoCatalog`, `OrdenPorPagar`,
-  `NuevoEgreso`, `FormaPago`, `EgresoAsiento`, `EgresoRecorder`,
-  `EgresoDetailRepository`, `EgresoSearch`; el PDF sigue en `EgresoPdf` y
-  `EgresoRepository`, el Excel en `ListadoEgresosSpreadsheet`).
-- Controlador: `app/Http/Controllers/Tesoreria/Pagos/EgresosController.php`.
-- Rutas: `routes/tesoreria.php`.
-- Vistas: `Vistas/Tesoreria/Pagos/Egresos/`.
-- Vue: `assets/js/Tesoreria/Pagos/egresos.js`.
+- Dominio: `modules/Tesoreria/Egreso/` (`EgresoRecorder` guarda, `PagoOrden`
+  calcula la parte, `EgresoCatalog` lee lo que se puede pagar, `PagosSql` lo que
+  usan los reportes, `EgresoDetailRepository`, `EgresoSearch`, `EgresoSpreadsheet`,
+  `EgresoPdf`).
+- Controlador: `app/Http/Controllers/Tesoreria/Pagos/EgresosController.php`; rutas
+  en `routes/tesoreria.php`.
+- Vistas: `Vistas/Tesoreria/Pagos/Egresos/`; Vue:
+  `assets/js/Tesoreria/Pagos/egresos.js`.
 - Pruebas: `tests/Unit/Modules/Tesoreria/Egreso/`.
 
 ## Endpoints
@@ -82,19 +138,20 @@ Todos bajo `tesoreria/pagos/egresos/`, por POST:
 
 | Ruta | Entrada | Salida |
 |---|---|---|
-| `datos-iniciales` | — | fecha, medios de pago, cuenta de caja |
-| `ordenes` | `buscar` | órdenes por pagar |
-| `orden` | `orden` | la orden con líneas y retenciones |
-| `cuentas` | `tipo_pago`, `orden` | cuentas bancarias con saldo |
-| `cheque` | `cuenta_bancaria` | primer cheque libre |
-| `guardar` | `fecha`, `orden`, `tipo_pago`, `cuenta_bancaria`, `documento`, `medio`, `concepto` | `consecutivo` |
-| `busqueda` | `texto`, `tercero`, `orden`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | filas, total, páginas |
-| `anular` | `egreso` | mensaje |
-| `reversar` | `egreso`, `fecha`, `descripcion` | mensaje |
-| `actualizar` | `egreso`, `fecha`, `concepto` | `consecutivo` |
-| `datos` | `egreso` | el egreso y sus vecinos |
+| `datos-iniciales` | — | medios de pago, cuenta de caja |
+| `ordenes` | `texto` | obligaciones con saldo |
+| `orden` | `orden` | la obligación, sus pagos y el saldo por rubro |
+| `cuentas` | `tipo_pago`, `orden` | cuentas bancarias con saldo en libros |
+| `cheque` | `cuenta_bancaria` | primer cheque sin usar |
+| `previsualizar` | los de `guardar` | retenciones, neto, comprobante, avisos y lo que impide guardar |
+| `guardar` | `fecha`, `orden`, `saldo` (el que se veía), `rubros` (JSON de `linea` y `valor`; vacío paga todo), `tipo_pago`, `cuenta_bancaria`, `documento`, `medio`, `concepto` | `consecutivo` |
+| `actualizar` | `egreso`, `fecha`, `concepto` | mensaje |
+| `anular` | `egreso`, `cheque_libre` | mensaje |
+| `reversar` | `egreso`, `fecha`, `descripcion`, `cheque_libre` | mensaje |
+| `busqueda` | `numero`, `texto`, `valor`, `orden`, `documento`, `cuenta`, `forma`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | filas, total, totales por estado, páginas |
+| `datos` | `egreso` | el egreso, el valor en letras y sus vecinos |
 | `pdf` | `egreso` | el PDF |
-| `excel` | filtros de la última búsqueda | `giro_cheques.xlsx` |
+| `excel` | los filtros de la última búsqueda | `egresos.xlsx` |
 
 ## Enlaces viejos
 
@@ -106,67 +163,52 @@ Los auxiliares de presupuesto (`ccp-auxiliarGastos*`, `ccp-auxiliarIngresos*`,
 `teso-girarchequesver-ccpet.php?idegre=`; ahora abren `ver/{numero}`. Egresos
 multicuenta enlazaba a la búsqueda y a la pantalla vieja; ahora a `buscar` y a
 sí misma. `egresoPdf.php` y `teso-buscagirarchequesexcel.php` siguen porque los
-usa Egresos multicuenta. No hace falta migración: las tablas no cambian.
+usa Egresos multicuenta.
 
-## Equivalencia y rarezas conservadas
+## Cómo se comprobó
 
-Se recalculó con `EgresoAsiento` el comprobante de cada egreso activo desde 2025
-y se comparó con el guardado (cuenta, centro de costo, detalle y valor):
-`cubarral_alcal` 2.407 de 2.426 iguales, `aguas_castillo` 367 de 380,
-`financiero` 374 de 379. Las diferencias revisadas son órdenes cambiadas después
-del pago (retenciones agregadas, cuentas reflejadas) o diferencias de centavos
-de esos cambios. `pptoretencionpago` sale igual en `aguas_castillo` (374) y
-`financiero` (379); en `cubarral_alcal` 177 egresos de 2026 no tienen filas en
-la copia local (borradas después) y uno tenía el cruce corregido abajo. Rarezas
-conservadas, cada una con su prueba (`EgresoAsientoTest`, `EgresoRecorderTest`,
-`EgresoCatalogTest`):
+- Comprobantes: se recalculó el de cada egreso activo desde 2025 y se comparó con
+  el guardado; los que no coinciden son obligaciones cambiadas después del pago o
+  los repartos de retenciones corregidos abajo.
+- Reportes: 59 consultas cambiadas, antes y después, sobre una copia de 2025: las
+  mismas filas y valores. Quince no trajeron filas con esos filtros (entre ellas
+  las de CUIPO), así que de esas solo se sabe que corren.
+- Pagos por partes: en esa copia se partieron en dos los 1.316 egresos de 2025.
+  Pagos, CUIPO, retenciones y cuentas por pagar dieron lo mismo; con las consultas
+  de antes, los pagos salían al doble.
+- La pantalla se recorrió en el navegador con datos inventados, sin guardar en una
+  base.
 
-- Cuentan las retenciones de la orden de cualquier estado.
-- `pptorecibopagoppto` incluye las líneas anuladas de la orden.
-- Las vigencias distintas de `pptorecibopagoppto` y `pptoretencionpago`.
+## Rarezas conservadas
+
+- Cuentan las retenciones de la obligación de cualquier estado.
+- `pptorecibopagoppto.vigencia` es el año del egreso; `pptoretencionpago.vigencia`,
+  el de la obligación.
 - El cheque propuesto es el primero en orden de texto ("10" antes que "9").
-- Reversar y anular no liberan el cheque.
+- No se pagan obligaciones de la vigencia 2017.
 
-## Diferencias con la pantalla legacy
+## Diferencias a propósito
 
-Errores corregidos a propósito, cada uno con su prueba:
+Con la pantalla anterior (diciembre de 2026):
 
-- **Reparto de las retenciones.** `generaRetenciones()` las volvía a calcular
-  por cada línea de su parametrización: una de IVA con varias líneas se restaba
-  varias veces, y los redondeos (a pesos, o a miles con `redondeo_miles`) dejaban
-  el comprobante distinto del valor pagado. Ahora cada retención se reparte entre
-  los rubros y suma exactamente su valor. Comprobado con los 2.553 egresos activos
-  de `financiero` desde 2025: 2.539 iguales; en los otros 14 el neto nuevo es el
-  `valorpago` guardado y el del comprobante no (11 por pesos o centavos, 2 con el
-  mismo total repartido distinto entre rubros y el 13384, por $14.520.000).
-- El servidor lee la orden, sus valores, cuentas y el banco (antes confiaba en
-  el formulario) y todo va en una transacción con bloqueo del número.
-- La chequera y el cheque solo se tocan al pagar con cheque (antes también con
-  transferencia o efectivo).
-- El campo cheque del comprobante guarda el número de cheque o transferencia
-  (antes dos espacios y la transferencia; el cheque nunca).
-- Cada línea de una retención se une a su propia cuenta presupuestal (antes se
-  cruzaban: dos líneas escribían cuatro filas).
-- Reversar borra solo los `pptoretencionpago` del egreso (antes los de cualquier
-  documento con el mismo número) y siempre devuelve la orden a S (antes la
-  buscaba por el año de la reversión y podía no hacerlo); exige un egreso activo.
-- Anular solo cambia el movimiento 201 (antes también la fila 401), solo anula
-  activos y audita como "Egreso" (antes "Pago Terceros").
-- El concepto ya no acumula espacios al final y se limita a 300 caracteres.
-- Una orden sin cuenta contable para un rubro se rechaza (antes el comprobante
-  quedaba con cuenta vacía).
-- Pregunta antes de guardar; Buscar ya no oculta egresos cuyo tercero no existe
-  y la búsqueda por texto no anula los demás filtros (precedencia de `OR`).
-- No se portó: `conta_pago` 2 (contabilizar retenciones en el egreso; ninguna
-  entidad conocida lo usa: se rechaza con un mensaje) y el cambio de la cuenta
-  del beneficiario en el RP desde Ver (cambiaba el RP de todos sus egresos sin
-  auditoría). La cuenta bancaria se cambia en Cambio de banco de egresos.
-- Nuevo: Editar, PDF desde la base (antes desde el formulario), el valor del
-  Excel es el pagado (antes el de la orden), filtro y auditoría de editar.
-- Nuevo: aviso de cambios sin guardar. Una etiqueta sobre el título dice "En
-  creación" (Crear) o "En edición" (Editar) y se vuelve ámbar ("cambios sin
-  guardar") cuando se elige una orden o se escribe algo que se perdería, o
-  cuando la fecha o el concepto difieren de lo guardado. El navegador pide
-  confirmar antes de salir de la página. El legacy no avisaba.
+- Paga una parte de la obligación.
+- Anular y reversar piden el permiso `d`, y editar el `u`: antes bastaba `w`.
+- Anular y reversar borran `pptorecibopagoppto` y resuelven el cheque; antes
+  quedaban como si se hubiera pagado.
+- `pptorecibopagoppto` ya no incluye los rubros anulados de la obligación.
+- Se rechazan la obligación que no cuadra, la fecha anterior a ella o en desorden,
+  el cheque usado y el banco que no puede pagarla.
+- No se deshace un egreso conciliado, legalizado o con devolución de comisión.
+- Editar se hace desde Ver; ya no hay página aparte.
 
-Las pantallas no se probaron en el navegador.
+Con la pantalla legacy:
+
+- Las retenciones se reparten y suman exactamente su valor (antes se recalculaban y
+  dejaban el comprobante distinto del pago).
+- El servidor lee la obligación, los valores, las cuentas y el banco; antes confiaba
+  en el formulario. Todo va en una transacción.
+- La chequera solo se toca al pagar con cheque.
+- Reversar borra solo las retenciones de ese egreso y siempre devuelve el saldo.
+- No se portó `conta_pago` 2 (contabilizar las retenciones en el egreso): se rechaza
+  con un mensaje. La cuenta del beneficiario en el RP ya no se cambia desde Ver, y
+  la cuenta bancaria se cambia en Cambio de banco de egresos.

@@ -28,15 +28,18 @@ final readonly class OrdenPorPagarLinea
         public float $value,
         public string $debitAccount,
         public string $costCenter,
+        /** `tesoordenpago_det.id_det`. */
+        public int $id = 0,
     ) {
     }
 
     /**
-     * @return array{account: string, account_name: string, source: string, source_name: string, expense_year: string, section: string, product_service: string, product_service_name: string, indicator: string, payment_medium: string, bpim: string, value: float, debit_account: string, cost_center: string}
+     * @return array{id: int, account: string, account_name: string, source: string, source_name: string, expense_year: string, section: string, product_service: string, product_service_name: string, indicator: string, payment_medium: string, bpim: string, value: float, debit_account: string, cost_center: string}
      */
     public function toArray(): array
     {
         return [
+            'id' => $this->id,
             'account' => $this->account,
             'account_name' => $this->accountName,
             'source' => $this->source,
