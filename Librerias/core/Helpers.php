@@ -1036,13 +1036,11 @@
                     }else{
                         $seccion = $entry['item'];
                         $htmlSeccionOpciones ="";
-                        foreach ($seccion['opciones']['data'] as $opcion) {
-                            if($opcion['r']){
-                                $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
-                                $htmlSeccionOpciones.='
-                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span>'.$badges->option($opcion).'</li>
-                                ';
-                            }
+                        foreach (\App\Navigation\SidebarLevel::sectionOptions($seccion) as $opcion) {
+                            $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
+                            $htmlSeccionOpciones.='
+                                <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span>'.$badges->option($opcion).'</li>
+                            ';
                         }
                         $htmlOpciones .= '
                             <div class="dropdown-container">

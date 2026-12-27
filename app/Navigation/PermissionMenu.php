@@ -101,7 +101,7 @@ final readonly class PermissionMenu
 
                 $sections = [];
                 foreach ($sectionsByLevel[$level['id'].'|'.$module['id']] ?? [] as $section) {
-                    $section = ['id' => $section['id'], 'nombre' => $section['nombre']];
+                    $section = ['id' => $section['id'], 'nombre' => $section['nombre'], 'orden' => $section['orden']];
                     $section['etiqueta'] = str_replace(' ', '', (string) $section['nombre']);
                     $section = self::withFlags($section, $sectionPermissions[(string) $section['id']] ?? null, $isSuperUser);
 

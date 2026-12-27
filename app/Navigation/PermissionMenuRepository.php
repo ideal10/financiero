@@ -69,7 +69,7 @@ final class PermissionMenuRepository
             ),
             'sections' => $this->strings(
                 $this->db->table('opciones')
-                    ->select('id_opcion as id', 'nom_opcion as nombre', 'menu_principal', 'modulo')
+                    ->select('id_opcion as id', 'nom_opcion as nombre', 'menu_principal', 'modulo', 'orden')
                     ->where('estado', 1)
                     ->where('tipo', 2)
                     ->orderBy('menu_principal')

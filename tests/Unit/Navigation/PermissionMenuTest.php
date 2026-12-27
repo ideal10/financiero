@@ -27,7 +27,7 @@ final class PermissionMenuTest extends TestCase
         $level = $module['niveles']['data'][0];
         $this->assertSame(['id', 'id_modulo', 'nombre', 'orden', 'etiqueta', 'r', 'w', 'u', 'd', 'secciones', 'opciones'], array_keys($level));
         $this->assertSame(['10'], array_column($level['secciones']['data'], 'id'));
-        $this->assertSame(['id', 'nombre', 'etiqueta', 'r', 'w', 'u', 'd', 'opciones'], array_keys($level['secciones']['data'][0]));
+        $this->assertSame(['id', 'nombre', 'orden', 'etiqueta', 'r', 'w', 'u', 'd', 'opciones'], array_keys($level['secciones']['data'][0]));
         $this->assertSame(['101', '102'], array_column($level['secciones']['data'][0]['opciones']['data'], 'id'));
         $this->assertSame(['103'], array_column($level['opciones']['data'], 'id'));
     }
@@ -187,7 +187,7 @@ final class PermissionMenuTest extends TestCase
             'modulesWithRole' => ['1'],
             'levels' => [['id' => '5', 'id_modulo' => '1', 'nombre' => 'Procesos', 'orden' => '1']],
             'levelPermissions' => [$permission('nivel_id', '5', null, '1', '1', '1', '1')],
-            'sections' => [['id' => '10', 'nombre' => 'Pagos', 'menu_principal' => '5', 'modulo' => '1']],
+            'sections' => [['id' => '10', 'nombre' => 'Pagos', 'menu_principal' => '5', 'modulo' => '1', 'orden' => '1']],
             'sectionPermissions' => [$permission('seccion_id', '10', null, '0', '0', '0', '1')],
             'options' => [
                 $option('101', 'Orden de pago', 'teso-egreso.php', '10', '5'),
