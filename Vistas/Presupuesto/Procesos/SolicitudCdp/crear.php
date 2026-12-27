@@ -13,7 +13,7 @@ $textoGuardar = 'Guardar solicitud';
 <?php require __DIR__.'/_certificados.php'; ?>
     <template v-if="isCargado">
         <div class="d-flex align-items-center barra-estado">
-            <p class="nota-ayuda nota-ayuda--en-linea">{{ strAyuda }}</p>
+            <ui-alert class="nota-ayuda--en-linea" tone="warning">{{ strAyuda }}</ui-alert>
             <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
         </div>
 <?php require __DIR__.'/_formulario.php'; ?>

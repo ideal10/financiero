@@ -393,6 +393,8 @@ class SolicitudCdpController extends Controller
         $data['nombre_tipo_pagina'] = $type;
         $data['tipo_pagina'] = $typeNumber;
         $data['vue'] = true;
+        // Piloto de la librería de estilos (docs/es/presupuesto/solicitud-cdp.md, "Piloto del stylebook").
+        $data['stylebook'] = true;
         $data['js'] = 'Presupuesto/Procesos/SolicitudCdp/'.$script;
         $this->view->getView($this, 'Presupuesto/Procesos/SolicitudCdp/'.$view, $data, true);
     }

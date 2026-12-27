@@ -5,57 +5,17 @@
  * page-scroll-body.
  */
 ?>
-    <div v-if="strModal === 'paa'" class="modal" style="display: flex;" role="dialog" aria-modal="true" aria-labelledby="tituloCertificadosPaa" @keydown.esc="strModal = ''">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="tituloCertificadosPaa">Elegir el certificado del plan de adquisiciones · vigentes de {{ strVigencia }}</h5>
-                    <button type="button" aria-label="Cerrar" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <p class="nota-ayuda">Haga clic en el certificado. Si no aparece, pídalo en Almacén › Plan anual de adquisiciones › Solicitudes. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió por el mismo valor.</p>
-                    <div class="formulario-fila">
-                        <div class="form-control campo-xl">
-                            <label class="form-label" for="textoModalPaa">Buscar</label>
-                            <input type="search" id="textoModalPaa" ref="buscarModalPaa" autocomplete="off" placeholder="Número, código del plan, objeto, modalidad o responsable" v-model="strBuscarModal">
-                        </div>
-                    </div>
-                    <div class="segmentado" role="radiogroup" aria-label="Qué certificados ver">
-                        <button v-for="opcion in opcionesModal" :key="opcion.valor" type="button" role="radio" :aria-checked="strFiltroModal === opcion.valor" :class="{ 'segmentado--activo': strFiltroModal === opcion.valor }" @click="strFiltroModal = opcion.valor">{{ opcion.nombre }} ({{ opcion.cantidad }})</button>
-                    </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden mt-2">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th style="width: 1%">Certificado</th>
-                                    <th style="width: 1%">Código del plan</th>
-                                    <th>Objeto</th>
-                                    <th>Responsable</th>
-                                    <th style="width: 1%">Certificado por</th>
-                                    <th style="width: 1%">Por solicitar</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="fila in certificadosFiltrados" :key="fila.id" :class="{ 'cursor-pointer': fila.available > 0, 'fila-seleccionada': fila.id === objCertificadoPaa?.id }" :tabindex="fila.available > 0 ? 0 : null" @click="elegirCertificadoPaa(fila)" @keyup.enter="elegirCertificadoPaa(fila)">
-                                    <td class="text-center"><strong>{{ fila.number }}</strong><div class="celda-secundaria text-nowrap">{{ dmy(fila.date) }}</div></td>
-                                    <td class="text-center">{{ fila.plan_code }}</td>
-                                    <td>{{ fila.purpose }}<div class="celda-secundaria">{{ fila.method }}</div>
-                                        <div v-if="fila.similar.length" class="text-danger">{{ fila.similar.length > 1 ? 'Las solicitudes ' + fila.similar.join(', ') + ' piden lo mismo' : 'La solicitud ' + fila.similar[0] + ' pide lo mismo' }}</div>
-                                    </td>
-                                    <td>{{ fila.in_charge }}</td>
-                                    <td class="text-right text-nowrap">${{ $formatNumber(fila.value) }}</td>
-                                    <td class="text-right text-nowrap">${{ $formatNumber(fila.available) }}</td>
-                                </tr>
-                                <tr v-if="!certificadosFiltrados.length">
-                                    <td colspan="6" class="text-center">{{ isLoading ? 'Buscando…' : 'Ningún certificado coincide. Pruebe con menos palabras o con otro grupo.' }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <ui-modal :model-value="strModal === 'paa'" size="xl" :title="'Elegir el certificado del plan de adquisiciones · vigentes de ' + strVigencia" @update:model-value="strModal = ''">
+        <ui-alert tone="warning">Haga clic en el certificado. Si no aparece, pídalo en Almacén › Plan anual de adquisiciones › Solicitudes. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió por el mismo valor.</ui-alert>
+        <ui-input v-model="strBuscarModal" id="textoModalPaa" label="Buscar" type="search" icon="search" autofocus autocomplete="off" placeholder="Número, código del plan, objeto, modalidad o responsable"></ui-input>
+        <ui-segmented v-model="strFiltroModal" :options="opcionesModal" value-key="valor" label-key="nombre" aria-label="Qué certificados ver"></ui-segmented>
+        <ui-table clickable max-height="50vh" :columns="columnasPaa" :rows="certificadosFiltrados" :loading="isLoading" :current="objCertificadoPaa?.id ?? null" empty="Ningún certificado coincide. Pruebe con menos palabras o con otro grupo." @row-click="elegirCertificadoPaa($event)">
+            <template #cell-number="{ row }"><strong>{{ row.number }}</strong><span class="ui-secondary">{{ dmy(row.date) }}</span></template>
+            <template #cell-purpose="{ row }">{{ row.purpose }}<span class="ui-secondary">{{ row.method }}</span>
+                <span v-if="row.similar.length" class="text-danger">{{ row.similar.length > 1 ? 'Las solicitudes ' + row.similar.join(', ') + ' piden lo mismo' : 'La solicitud ' + row.similar[0] + ' pide lo mismo' }}</span>
+            </template>
+        </ui-table>
+    </ui-modal>
     <div v-if="strModal === 'certificados'" class="modal" style="display: flex;" role="dialog" aria-modal="true" aria-labelledby="tituloCertificados" @keydown.esc="strModal = ''">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -72,7 +32,7 @@
                         </div>
                     </div>
                     <div class="segmentado" role="radiogroup" aria-label="Qué certificados ver">
-                        <button v-for="opcion in opcionesModal" :key="opcion.valor" type="button" role="radio" :aria-checked="strFiltroModal === opcion.valor" :class="{ 'segmentado--activo': strFiltroModal === opcion.valor }" @click="strFiltroModal = opcion.valor">{{ opcion.nombre }} ({{ opcion.cantidad }})</button>
+                        <button v-for="opcion in opcionesModal" :key="opcion.valor" type="button" role="radio" :aria-checked="strFiltroModal === opcion.valor" :class="{ 'segmentado--activo': strFiltroModal === opcion.valor }" @click="strFiltroModal = opcion.valor">{{ opcion.nombre }} ({{ opcion.count }})</button>
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden mt-2">
                         <table class="table table-hover fw-normal">
