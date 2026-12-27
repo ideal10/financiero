@@ -9,6 +9,8 @@
 
         <?php if(!empty($data['vue']) && $data['vue']==1){?>
                 <script src="<?=URL?>/node_modules/vue3/dist/vue.global.js"></script>
+                <?php if(!empty($data['stylebook'])){ ?><script src="<?=URL?>/node_modules/@ideal10/stylebook/dist/stylebook.global.js?v=<?= App\Html::assetVersion(BASE_URL.'/node_modules/@ideal10/stylebook/dist/stylebook.global.js') ?>"></script><?php } ?>
+
         <?php } else{?>
                 <script src="<?=URL?>/node_modules/vue/dist/vue.min.js"></script>
         <?php } ?>
