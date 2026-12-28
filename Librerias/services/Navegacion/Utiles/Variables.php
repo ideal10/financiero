@@ -4371,7 +4371,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"cont-parametrosexogena",
+						"ruta"=>"informes/contabilidad/informacion-exogena",
 					],
 					[
 						"llave"=>"opciones.legacy.399",
