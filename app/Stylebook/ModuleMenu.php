@@ -36,9 +36,9 @@ final readonly class ModuleMenu
     public function items(): array
     {
         return [
-            ['label' => 'Inicio', 'href' => $this->url.'/principal/inicio', 'icon' => 'home'],
+            ['label' => 'Inicio', 'href' => $this->url.'/principal/inicio'],
             ...array_map($this->levelItem(...), $this->levels()),
-            ['label' => 'Ayuda', 'href' => $this->url.'/principal/ayuda', 'icon' => 'help', 'target' => '_blank'],
+            ['label' => 'Ayuda', 'href' => $this->url.'/principal/ayuda', 'target' => '_blank'],
         ];
     }
 
