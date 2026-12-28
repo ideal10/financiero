@@ -105,6 +105,8 @@ final class HeaderAdminTemplateTest extends TestCase
 
         $this->assertStringContainsString('<h1>Recaudo de &lt;prueba&gt;</h1>', $card);
         $this->assertStringContainsString('<strong class="identidad-documento__accion">Buscar</strong>', $card);
+        /* Where it is in the menu is already in the top bar. */
+        $this->assertStringNotContainsString('Tesorería › Recaudo', $card);
         $this->assertStringNotContainsString(':class', $card);
         $this->assertStringNotContainsString('identidad-documento__datos', $card);
         $this->assertStringContainsString("if(!empty(\$data['seccion']))", (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php'));

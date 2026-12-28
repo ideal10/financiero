@@ -5363,12 +5363,6 @@ tr.fila-error > td{
     height: 2rem;
     fill: currentColor;
 }
-.identidad-documento__seccion{
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: .03em;
-    color: var(--color-black-light);
-}
 .identidad-documento__titulo h1{
     margin: 0;
     font-size: 1.4rem;

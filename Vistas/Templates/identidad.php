@@ -10,7 +10,8 @@
  * headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data).
  *
  * Todo, menos seccion, accion, nombre y los rótulos, es una expresión de Vue:
- * - seccion: dónde está en el menú ('Tesorería › Recaudo')
+ * - seccion: dónde está en el menú ('Tesorería › Recaudo'). No se muestra, porque ya
+ *   está en la barra superior (topBar.php); en headerAdmin() es lo que pide la ficha
  * - accion: 'Buscar' o 'Crear', a la derecha
  * - listo: cuándo ya hay documento que mostrar
  * - numero: texto (solo se lee) o modelo y alEscribir (se puede escribir otro);
@@ -33,7 +34,6 @@ $flecha = static fn (string $hacia, string $signo): string => isset($numero['ir'
         <div class="identidad-documento__titulo">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zm7 0h2v2h-2zM9 10h6v2H9zm7 0h2v2h-2z"/></svg>
             <div>
-                <span class="identidad-documento__seccion"><?= $escapar($identidad['seccion']) ?></span>
                 <h1><?= $escapar($data['titulo_pagina']) ?></h1>
             </div>
 <?php if (($identidad['accion'] ?? '') !== '') { ?>
