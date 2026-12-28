@@ -15,6 +15,7 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -29,15 +30,7 @@ class CatalogoCuentasController extends Controller
     /** The menu option the screens hang from, which carries their permissions. */
     private const string OPTION = 'contabilidad/recursos/catalogo-cuentas/buscar';
 
-    private const string SEARCH_URL = '/contabilidad/recursos/catalogo-cuentas/buscar';
-
-    private const string CREATE_URL = '/contabilidad/recursos/catalogo-cuentas/crear';
-
-    private const string VIEW_URL = '/contabilidad/recursos/catalogo-cuentas/ver/';
-
-    private const string TITLE = 'Catálogo de cuentas NICSP';
-
-    private const string SCRIPT = '/Contabilidad/Recursos/catalogo_cuentas.js';
+    private const string BASE_URL = '/contabilidad/recursos/catalogo-cuentas/';
 
     public function __construct()
     {
@@ -59,19 +52,11 @@ class CatalogoCuentasController extends Controller
     {
         $this->requirePermission('w');
 
-        $data['botones'] = [
-            "guardar" => ["mostrar" => true, "funcion" => "save()"],
-            "buscar" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
-            "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
-            "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::CREATE_URL],
-        ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = "Crear";
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-crear", $data, true);
+        $this->page(
+            'Crear Cuenta NICSP',
+            'catalogo_cuentas.js',
+            $this->toolbar()->action('save')->link('search', 'buscar')->windows(self::moduleUrl()),
+        );
     }
 
     /**
@@ -79,50 +64,27 @@ class CatalogoCuentasController extends Controller
      */
     public function ver(string $id = ''): void
     {
-        $code = trim($id);
-        $data['botones'] = [
-            "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION), "url" => URL . self::CREATE_URL],
-            "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "funcion" => "save()"],
-            /* Only an auxiliary account has them, which the script knows once it is loaded. */
-            "anular" => ["mostrar" => checkPermiso('d', self::OPTION), "evento" => "v-if=\"isAuxiliar && objGuardada.estado === 'S'\" @click", "funcion" => "anular()"],
-            "eliminar" => ["mostrar" => checkPermiso('d', self::OPTION), "evento" => 'v-if="isAuxiliar" @click', "funcion" => "eliminar()"],
-            "buscar" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
-            "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
-            "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::VIEW_URL . rawurlencode($code)],
-            "atras" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
-        ];
-        $data['titulo_pagina'] = self::TITLE;
-        $data['nombre_tipo_pagina'] = "Ver";
-        $data['tipo_pagina'] = 2;
-        $data['editable'] = checkPermiso('u', self::OPTION);
-        $data['vue'] = true;
-        /* The template writes it into a hidden input as it is. */
-        $data['consecutivo'] = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
-        $data['cargando'] = true;
-        $data['js'] = self::SCRIPT;
-        $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-ver", $data, true);
+        $canSave = $this->can('u');
+        /* Only an auxiliary account has Anular and Eliminar, which the script knows once it is loaded. */
+        $toolbar = $this->toolbar()
+            ->link('new', 'crear', $this->can('w'))
+            ->action('save', $canSave)
+            ->action('void', $this->can('d'))
+            ->action('delete', $this->can('d'))
+            ->link('search', 'buscar')
+            ->windows(self::moduleUrl())
+            ->link('back', 'buscar');
+
+        $this->page($canSave ? 'Editar Cuenta NICSP' : 'Ver Cuenta NICSP', 'catalogo_cuentas.js', $toolbar, ['cuenta' => trim($id)]);
     }
 
-    public function buscar()
+    public function buscar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION), "url" => URL . self::CREATE_URL],
-                "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
-                "excel" => ["mostrar" => true, "funcion" => "exportExcel()"],
-            ];
-            $data['titulo_pagina'] = self::TITLE;
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = true;
-            $data['cargando'] = true;
-            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas_buscar.js";
-            $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $this->page(
+            'Buscar Cuentas NICSP',
+            'catalogo_cuentas_buscar.js',
+            $this->toolbar()->link('new', 'crear', $this->can('w'))->windows(self::moduleUrl())->action('excel'),
+        );
     }
 
     /**
@@ -304,9 +266,37 @@ class CatalogoCuentasController extends Controller
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
+    /**
+     * @param  array<string, mixed>  $screen  what the script of the screen reads
+     */
+    private function page(string $title, string $script, Toolbar $toolbar, array $screen = []): void
+    {
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Contabilidad/Recursos/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => $screen,
+        ], true);
+    }
+
+    private function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.self::BASE_URL);
+    }
+
+    private static function moduleUrl(): string
+    {
+        return URL.'/cont-principal';
+    }
+
+    private function can(string $permission): bool
+    {
+        return (bool) checkPermiso($permission, self::OPTION);
+    }
+
     private function requirePermission(string $permission, bool $json = false): void
     {
-        if (checkPermiso($permission, self::OPTION)) {
+        if ($this->can($permission)) {
             return;
         }
 
@@ -314,7 +304,7 @@ class CatalogoCuentasController extends Controller
             $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
         }
 
-        header('location: ' . URL . self::SEARCH_URL);
+        header('location: ' . URL . self::BASE_URL . 'buscar');
         die();
     }
 
