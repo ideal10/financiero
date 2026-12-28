@@ -35,6 +35,29 @@ final class SaldoContable
     }
 
     /**
+     * Lo que forma el saldo de una cuenta, por año, el más nuevo primero: la
+     * suma de lo que entró menos lo que salió es of().
+     *
+     * @return list<array{year: string, debit: float, credit: float, vouchers: int}>
+     */
+    public function byYear(string $account): array
+    {
+        return array_map(static fn (object $row): array => [
+            'year' => (string) $row->anio,
+            'debit' => round((float) $row->debito, 2),
+            'credit' => round((float) $row->credito, 2),
+            'vouchers' => (int) $row->comprobantes,
+        ], $this->db->select(
+            "SELECT YEAR(comprobante_cab.fecha) AS anio, SUM(comprobante_det.valdebito) AS debito, SUM(comprobante_det.valcredito) AS credito,
+                    COUNT(DISTINCT comprobante_det.tipo_comp, comprobante_det.numerotipo) AS comprobantes
+             {$this->ledgerRows(1)}
+              GROUP BY YEAR(comprobante_cab.fecha)
+              ORDER BY anio DESC",
+            [$account, BalancePruebaCalculator::LEDGER_START],
+        ));
+    }
+
+    /**
      * El saldo de cada cuenta contable con todo lo registrado.
      *
      * @param  list<string>  $accounts
@@ -184,19 +207,12 @@ final class SaldoContable
             return [];
         }
         $accounts = array_values(array_unique($accounts));
-        $marks = implode(', ', array_fill(0, count($accounts), '?'));
         $value = 'comprobante_det.valdebito - comprobante_det.valcredito';
         $rows = $this->db->select(
             "SELECT comprobante_det.cuenta, SUM({$value}) AS total, SUM(IF(comprobante_cab.fecha <= ?, {$value}, 0)) AS a_la_fecha
-               FROM comprobante_det
-              INNER JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp AND comprobante_cab.numerotipo = comprobante_det.numerotipo
-              WHERE comprobante_cab.estado = 1
-                AND comprobante_det.cuenta IN ({$marks})
-                AND comprobante_det.centrocosto NOT IN (SELECT id_cc FROM centrocosto WHERE entidad = 'N')
-                AND (comprobante_det.tipo_comp = (SELECT IF(COUNT(*) = 0, 7, 102) FROM tipo_comprobante WHERE codigo = 102)
-                     OR (".BalancePruebaCalculator::EXCLUDED_TYPES.' AND comprobante_det.tipo_comp <> 19 AND comprobante_cab.fecha >= ?))
+             {$this->ledgerRows(count($accounts))}
                 AND NOT (comprobante_det.tipo_comp = ? AND comprobante_det.numerotipo = ?)
-              GROUP BY comprobante_det.cuenta',
+              GROUP BY comprobante_det.cuenta",
             [$date, ...$accounts, BalancePruebaCalculator::LEDGER_START, $except->type ?? 0, $except->number ?? 0],
         );
 
@@ -206,5 +222,22 @@ final class SaldoContable
         }
 
         return $balances;
+    }
+
+    /**
+     * Los renglones que cuentan para el saldo, los mismos del Balance de prueba.
+     * Lleva las cuentas y LEDGER_START, en ese orden.
+     */
+    private function ledgerRows(int $accounts): string
+    {
+        $marks = implode(', ', array_fill(0, $accounts, '?'));
+
+        return "FROM comprobante_det
+              INNER JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp AND comprobante_cab.numerotipo = comprobante_det.numerotipo
+              WHERE comprobante_cab.estado = 1
+                AND comprobante_det.cuenta IN ({$marks})
+                AND comprobante_det.centrocosto NOT IN (SELECT id_cc FROM centrocosto WHERE entidad = 'N')
+                AND (comprobante_det.tipo_comp = (SELECT IF(COUNT(*) = 0, 7, 102) FROM tipo_comprobante WHERE codigo = 102)
+                     OR (".BalancePruebaCalculator::EXCLUDED_TYPES.' AND comprobante_det.tipo_comp <> 19 AND comprobante_cab.fecha >= ?))';
     }
 }

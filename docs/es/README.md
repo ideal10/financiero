@@ -152,6 +152,8 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [informe-actividad-ica.md](tesoreria/informe-actividad-ica.md),
 [notas-bancarias.md](tesoreria/notas-bancarias.md),
 [codigos-notas-bancarias.md](tesoreria/codigos-notas-bancarias.md),
+[cuentas-bancarias.md](tesoreria/cuentas-bancarias.md),
+[medios-de-pago.md](tesoreria/medios-de-pago.md),
 [obligaciones.md](tesoreria/obligaciones.md),
 [recaudo-transferencia.md](tesoreria/recaudo-transferencia.md),
 [recaudo-transferencia-sgr.md](tesoreria/recaudo-transferencia-sgr.md),

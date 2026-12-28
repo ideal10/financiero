@@ -39,6 +39,10 @@ final class SaldoContableTest extends TestCase
             $this->funds()->withBalances([['account' => '111005', 'number' => '123-45'], ['account' => '111006', 'number' => '678']]),
         );
         $this->assertSame([], $this->funds()->withBalances([]));
+        $this->assertSame(
+            [['year' => '2026', 'debit' => 500.0, 'credit' => 200.0, 'vouchers' => 2], ['year' => '2018', 'debit' => 1000.0, 'credit' => 0.0, 'vouchers' => 1]],
+            $this->funds()->byYear('111005'),
+        );
     }
 
     public function test_without_the_nicsp_opening_type_the_opening_voucher_is_type_7(): void

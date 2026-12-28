@@ -96,7 +96,7 @@ var app = new Vue({
 		buscarTerceros: async function(){
 			this.loading = true;
 			var keywordTercero = this.toFormData(this.searchTercero);
-			await axios.post('vue/tesoreria/teso-mediosdepagonew.php?accion=sel2', keywordTercero)
+			await axios.post('vue/gestion_humana/hum-aprobarnomina.php?accion=terceros', keywordTercero)
 			.then(
 				(response)=>{
 					this.infoterceros = response.data.infoterceros;
@@ -116,7 +116,7 @@ var app = new Vue({
 		verificatercero: async function(){
 			this.loading = true;
 			var keyword = this.vtercero;
-			await axios.post('vue/tesoreria/teso-mediosdepagonew.php?accion=sel4&keywordTercero='+keyword)
+			await axios.post('vue/gestion_humana/hum-aprobarnomina.php?accion=tercero&keywordTercero='+encodeURIComponent(keyword))
 			.then(
 				(response)=>{
 					if (response.data.infoterceros.length > 0){
