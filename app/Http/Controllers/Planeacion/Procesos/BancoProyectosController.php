@@ -1,332 +1,192 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Planeacion\Procesos;
 
 use App\Database;
-use App\Http\Controllers\Controller;
-use Exception;
-use HelperPlaneacion;
-use HelperVarios;
-use Modules\Planeacion\Auditoria\RegistrosAuditados;
+use App\Storage\Branding;
 use Modules\Planeacion\BancoProyectos\BancoProyectosRecorder;
-use Modules\Planeacion\BancoProyectos\InvalidProyecto;
-use Modules\Planeacion\BancoProyectos\NuevosRecursos;
+use Modules\Planeacion\BancoProyectos\BancoProyectosRepository;
+use Modules\Planeacion\BancoProyectos\BancoProyectosSearch;
+use Modules\Planeacion\BancoProyectos\BancoProyectosSpreadsheet;
+use Modules\Planeacion\BancoProyectos\CatalogoBanco;
+use Modules\Planeacion\BancoProyectos\EstadoProyecto;
+use Modules\Planeacion\BancoProyectos\NuevoProyecto;
 use Modules\Planeacion\BancoProyectos\RecursosBanco;
-use Throwable;
+use Modules\Planeacion\BancoProyectos\Viabilidad;
 
-class BancoProyectosController extends Controller
+/**
+ * Parametrización > Planeación > Banco de proyectos: crear, buscar y ver
+ * (docs/es/planeacion/banco-proyectos.md).
+ */
+class BancoProyectosController extends DocumentoPlaneacionController
 {
-    use ConAuditoriaPlaneacion;
+    protected const string RUTA = 'planeacion/procesos/banco-proyectos';
+
+    protected const string OPCION = 'buscar';
+
+    protected const string TITULO = 'Banco de proyectos';
+
+    protected const string VISTAS = 'BancoProyectos';
+
+    protected const string SCRIPT = 'banco_proyectos';
+
+    protected const string MODULO = URL.'/principal/modulo/parametrizacion';
 
     public function __construct()
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         parent::__construct();
         $this->middleware('menu:planeacion/procesos/banco-proyectos/buscar');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
-            die();
-        }
     }
 
-    public function crear()
+    public function buscar(): void
     {
-        if (checkPermiso("w", "planeacion/procesos/banco-proyectos/buscar")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/buscar"],
-            ];
-            $data['titulo_pagina'] = "Banco de proyectos";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['editable'] = true;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['cargando'] = true;
-            $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
-            $this->view->getView($this, "Planeacion/Procesos/BancoProyectos/banco-proyectos-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->paginaBuscar(['programas' => $this->repository()->programas(), 'dependencias' => $this->repository()->dependencias()]);
     }
 
-    public function ver(string $consecutivo = '')
+    /** Un código que no existe abre el último, como antes. */
+    public function ver(string $consecutivo = ''): void
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/banco-proyectos/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "anular" => ["mostrar" => checkPermiso("d"),"nombre" => "Anular","evento" => "v-if=\"strEstadoGuardado === 'S'\" @click","funcion" => "changeStatus(intConsecutivo)"],
-                "buscar" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/buscar"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/ver/$consecutivo"],
-                "atras" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/buscar"],
-            ];
-            $data['titulo_pagina'] = "Banco de proyectos";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['editable'] = (bool) checkPermiso("u");
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['cargando'] = true;
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
-            $this->view->getView($this, "Planeacion/Procesos/BancoProyectos/banco-proyectos-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->exigirPagina('r');
+        $proyecto = $this->repository()->documento((int) $consecutivo);
+        if ($proyecto === null) {
+            $ultimo = $this->repository()->ultimo();
+            $this->redirigir($this->base().($ultimo > 0 ? '/ver/'.$ultimo : '/buscar'));
         }
+        $activo = $proyecto['estado'] !== EstadoProyecto::Anulado->value;
+        // Inscrito no se puede anular: primero se anula la inscripción.
+        $this->paginaVer((string) $proyecto['id'], $activo, $activo && $proyecto['inscripcion'] === null, [
+            'consecutivo' => $proyecto['id'],
+            'activo' => $activo,
+            'inscribe' => (bool) checkPermiso('w', 'planeacion/procesos/inscripcion-proyecto/buscar'),
+            'radiografia' => (bool) checkPermiso('r', 'planeacion/reportes/radiografia-proyecto/buscar'),
+        ], ['pdf' => ['mostrar' => false]]);
     }
 
-    public function buscar()
+    /** Lo que se puede elegir en un proyecto nuevo. */
+    public function getDatosIniciales(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/planeacion/procesos/banco-proyectos/crear"],
-                "ventana" => ["mostrar" => true],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/planeacion/procesos/banco-proyectos/buscar"],
-            ];
-            $data['titulo_pagina'] = "Banco de proyectos";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['cargando'] = true;
-            $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
-            $this->view->getView($this, "Planeacion/Procesos/BancoProyectos/banco-proyectos-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->exigir('r');
+        $this->responder(['status' => true, 'catalogos' => $this->catalogos()]);
     }
 
-    public function guardar()
+    /** POST consecutivo: el proyecto, sus vecinos y lo que se puede elegir. */
+    public function getDatos(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            if ($_POST) {
-                $arrData = json_decode($_POST['data'] ?? '', true);
-                if (!is_array($arrData)) {
-                    echo json_encode(["status" => false,"msg" => "Los datos enviados no tienen un formato válido."], JSON_UNESCAPED_UNICODE);
-                    die();
-                }
+        $this->exigir('r');
+        $id = (int) $this->texto('consecutivo');
+        $proyecto = $this->repository()->documento($id);
+        if ($proyecto === null) {
+            $this->responder(['status' => false, 'msg' => 'El proyecto no existe.']);
+        }
+        $catalogo = $this->catalogo();
+        $this->responder([
+            'status' => true,
+            'data' => $proyecto,
+            'huella' => $this->recorder()->huella($id),
+            'modificaciones' => (new RecursosBanco(Database::connection()))->modificaciones($id),
+            'consecutivos' => $this->repository()->consecutivos(),
+            'catalogos' => $this->catalogos($proyecto['plan'], (int) $proyecto['responsable']['code']),
+            'indicadores' => $catalogo->indicadores($proyecto['plan'], $proyecto['programa']['codigo']),
+            'dependencias' => $catalogo->dependencias($proyecto['seccion']['code'], BancoProyectosRecorder::vigenciaDependencias($proyecto['fecha'], $proyecto['actualizacion'])),
+        ]);
+    }
 
-                $arrValid = [
-                    "plan" => $arrData['plan'] ?? '',
-                    "sector" => $arrData['sector'] ?? '',
-                    "programa" => $arrData['programa'] ?? '',
-                    "bpin" => $arrData['bpin'] ?? '',
-                    "seccion" => $arrData['seccion'] ?? '',
-                    "dependencia" => $arrData['dependencia'] ?? '',
-                    "estado_proyecto" => $arrData['estado_proyecto'] ?? '',
-                    "objeto" => $arrData['objeto'] ?? '',
-                    "rubros" => $arrData['rubros'] ?? [],
-                    "responsable" => $arrData['responsable'] ?? '',
-                ];
+    /** POST plan y programa. */
+    public function getIndicadores(): void
+    {
+        $this->exigir('r');
+        $this->responder(['status' => true, 'data' => $this->catalogo()->indicadores((int) $this->texto('plan'), $this->texto('programa'))]);
+    }
 
-                $errores = validator()->validate([
-                    "plan" => "required|numeric;Plan de desarrollo territorial",
-                    "sector" => "required",
-                    "programa" => "required",
-                    "bpin" => "required|min:13",
-                    "seccion" => "required",
-                    "dependencia" => "required",
-                    "objeto" => "required",
-                    "estado_proyecto" => "required;estado del proyecto",
-                    "rubros" => "array|min:1;estructura presupuestal",
-                    "responsable" => "required;responsable",
-                ], $arrValid)->getErrors();
+    /** POST seccion y vigencia. */
+    public function getDependencias(): void
+    {
+        $this->exigir('r');
+        $this->responder(['status' => true, 'data' => $this->catalogo()->dependencias($this->texto('seccion'), $this->texto('vigencia'))]);
+    }
 
-                if (!empty($errores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
-                } else {
-                    $intConsecutivo = intval($arrData['consecutivo'] ?? 0);
-                    $opcion = 0;
-                    $request = 0;
-                    $autorizado = false;
-                    $registros = new RegistrosAuditados(Database::connection());
-                    try {
-                        $arrData['rubros'] = NuevosRecursos::fromInput($arrData['rubros']);
-                        if ($intConsecutivo == 0) {
-                            if (checkPermiso("w")) {
-                                $autorizado = true;
-                                $opcion = 1;
-                                $request = $this->model->insertDatos($arrData);
-                            }
-                        } else {
-                            if (checkPermiso("u")) {
-                                $autorizado = true;
-                                $opcion = 2;
-                                if ((new BancoProyectosRecorder(Database::connection()))->estaAnulado($intConsecutivo)) {
-                                    echo json_encode(["status" => false,"msg" => "El proyecto está anulado: no se puede modificar."], JSON_UNESCAPED_UNICODE);
-                                    die();
-                                }
-                                (new RecursosBanco(Database::connection()))->revisar($intConsecutivo, (string) $arrData['bpin'], (string) $arrData['dependencia'], $arrData['rubros'], (string) ($arrData['huella'] ?? ''));
-                                $antes = $registros->proyecto($intConsecutivo);
-                                $request = $this->model->updateDatos($intConsecutivo, $arrData);
-                            }
-                        }
+    /** POST data: los campos de NuevoProyecto::fromInput(), consecutivo (0 para crear) y huella. */
+    public function guardar(): void
+    {
+        $datos = $this->datos();
+        $id = (int) ($datos['consecutivo'] ?? 0);
+        $this->exigir($id > 0 ? 'u' : 'w');
+        $this->escribir(function () use ($datos, $id): array {
+            $proyecto = NuevoProyecto::fromInput($datos);
+            if ($id > 0) {
+                $huella = is_string($datos['huella'] ?? null) ? $datos['huella'] : '';
+                $this->recorder()->actualizar($id, $proyecto, $huella, $this->auditoria($this->opcion()), $this->funcion());
 
-                        if (!$autorizado) {
-                            $arrResponse = ["status" => false,"msg" => "No tiene permisos para realizar esta acción."];
-                        } elseif ($request === "existe") {
-                            $arrResponse = ["status" => false,"msg" => "Este código BPIN ya existe para esta sección y dependencia, por favor cámbielo."];
-                        } elseif ($request > 0 || $request === true) {
-                            if ($opcion == 1) {
-                                HelperVarios::auditoria($request, 'crear', '', $this->detalle($registros->proyecto((int) $request)->creado()));
-                                $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                            } else {
-                                HelperVarios::auditoria($intConsecutivo, 'editar', '', $this->detalle($registros->proyecto($intConsecutivo)->cambiosDesde($antes)));
-                                $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente.","huella" => (new RecursosBanco(Database::connection()))->huella($intConsecutivo)];
-                            }
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                        }
-                    } catch (InvalidProyecto $e) {
-                        $arrResponse = ["status" => false,"msg" => $e->getMessage()];
-                    } catch (Exception $e) {
-                        error_log("BancoProyectos::guardar error: " . $e->getMessage());
-                        $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar el proyecto. Intente nuevamente."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                return ['msg' => "El proyecto {$id} se actualizó.", 'id' => $id];
             }
-        }
-        die();
+            $nuevo = $this->recorder()->crear($proyecto, $this->auditoria($this->opcion()), $this->funcion());
+
+            return ['msg' => "Se creó el proyecto {$nuevo}. Para solicitar recursos, inscríbalo.", 'id' => $nuevo];
+        });
     }
 
-    /** POST id. */
-    public function changeEstado()
+    /** POST consecutivo. */
+    public function anular(): void
     {
-        if (!checkPermiso("d", "planeacion/procesos/banco-proyectos/buscar")) {
-            $arrResponse = ["status" => false,"msg" => "No tiene permiso para esta acción."];
-        } else {
-            try {
-                (new BancoProyectosRecorder(Database::connection()))->anular(intval($_POST['id'] ?? 0), $this->auditoria("planeacion/procesos/banco-proyectos/buscar"), "Banco de proyectos: anular");
-                $arrResponse = ["status" => true,"msg" => "Proyecto anulado."];
-            } catch (InvalidProyecto $e) {
-                $arrResponse = ["status" => false,"msg" => $e->getMessage()];
-            } catch (Throwable $e) {
-                error_log("BancoProyectos::changeEstado error: ".$e->getMessage());
-                $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, inténtelo de nuevo."];
-            }
-        }
-        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        die();
+        $this->exigir('d');
+        $id = (int) $this->texto('consecutivo');
+        $this->escribir(function () use ($id): array {
+            $this->recorder()->anular($id, $this->auditoria($this->opcion()), $this->funcion());
+
+            return ['msg' => "El proyecto {$id} se anuló."];
+        });
     }
 
-    public function getDatos()
+    /** POST los filtros de BancoProyectosSearch: una página. */
+    public function getBusqueda(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo'] ?? 0);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => max(0, searchConsec("plan_banco_proyectos", "id") - 1)];
-                } else {
-                    $fechaBase = (!empty($request['fecha_actualizacion']) && $request['fecha_actualizacion'] !== '0000-00-00')
-                        ? $request['fecha_actualizacion']
-                        : $request['fecha_registro'];
-                    $intVigencia = intval(explode("-", $fechaBase)[0]);
-                    $arrDependencias = getSeccionesPresupuestales($request['seccion'], $intVigencia);
-                    $recursos = new RecursosBanco(Database::connection());
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "planes" => $this->model->selectPlanes(),
-                        "consecutivos" => getConsecutivos("plan_banco_proyectos", "id"),
-                        "secciones" => getUnidadesPresupuestales(),
-                        "dependencias" => $arrDependencias,
-                        "areas" => getAreasPlaneacion(),
-                        "huella" => $recursos->huella($intId),
-                        "modificaciones" => $recursos->modificaciones($intId),
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->exigir('r');
+        $search = BancoProyectosSearch::fromInput($_POST);
+        $this->responderPagina($this->repository()->search($search), $search->perPage, ['estados' => $this->repository()->statusTotals($search)]);
     }
 
-    public function getBuscar()
+    /** POST los filtros de la última búsqueda: todos los encontrados. */
+    public function excel(): void
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            $intPaginas = intval($_POST['paginas'] ?? 0);
-            $intPaginaNow = intval($_POST['pagina'] ?? 1);
-            $intCodigo = strClean($_POST['codigo'] ?? '');
-            $strBuscar = strClean($_POST['buscar'] ?? '');
-            $strTipoBusqueda = strClean($_POST['tipo_busqueda'] ?? '');
-            $intSector = strClean($_POST['sector'] ?? '');
-            $intPlan = intval($_POST['plan'] ?? 0);
-
-            if ($strTipoBusqueda == "fuentes") {
-                $request = getPaginacionFuentes($intPaginas, $intPaginaNow, $strBuscar);
-            } elseif ($strTipoBusqueda == "sectores") {
-                $request = getPaginacionSectoresPlanIndicativo((string)$intPaginas, (string)$intPaginaNow, $strBuscar, $intPlan);
-            } elseif ($strTipoBusqueda == "programas") {
-                $request = getPaginacionProgramasPlanIndicativo((string)$intPaginas, (string)$intPaginaNow, $intSector, $strBuscar, $intPlan);
-            } elseif ($strTipoBusqueda == "terceros") {
-                $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
-            } else {
-                $strBuscarSector = strClean($_POST['buscar_sector'] ?? '');
-                $strBuscarPrograma = strClean($_POST['buscar_programa'] ?? '');
-                $strBuscarSubprograma = strClean($_POST['buscar_subprograma'] ?? '');
-                $request = $this->model->selectBuscar($intPaginas, $intPaginaNow, $intCodigo, $strBuscarSector, $strBuscarPrograma, $strBuscarSubprograma, $strBuscar);
-            }
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $this->exigirPagina('r');
+        $search = BancoProyectosSearch::fromInput(['por_pagina' => ''] + $_POST);
+        $this->descargar(
+            (new BancoProyectosSpreadsheet($this->entidad(), $search, $this->repository()->search($search)['rows'], $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(),
+            BancoProyectosSpreadsheet::FILE_NAME,
+        );
     }
 
-    public function getDatosIniciales()
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function catalogos(int $plan = 0, int $area = 0): array
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            $arrResponse = [
-                "planes" => $this->model->selectPlanes(),
-                "secciones" => getUnidadesPresupuestales(),
-                "areas" => getAreasPlaneacion(),
-            ];
+        $catalogo = $this->catalogo();
 
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return [
+            'planes' => $catalogo->planes($plan),
+            'programas' => $catalogo->programas(),
+            'secciones' => $catalogo->secciones(),
+            'areas' => $catalogo->areas($area),
+            'fuentes' => $catalogo->fuentes(),
+            'viabilidades' => Viabilidad::opciones(),
+        ];
     }
 
-    public function getDependencias()
+    private function catalogo(): CatalogoBanco
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            $intVigencia = intval($_POST['vigencia'] ?? 0);
-            $strSeccion = strClean($_POST['seccion'] ?? '');
-            echo json_encode(getSeccionesPresupuestales($strSeccion, $intVigencia), JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return new CatalogoBanco(Database::connection());
     }
 
-    public function getIndicadores()
+    private function repository(): BancoProyectosRepository
     {
-        if (checkPermiso("r", "planeacion/procesos/banco-proyectos/buscar")) {
-            $strPrograma = strClean($_POST['programa'] ?? '');
-            $intPlan = intval($_POST['plan'] ?? 0);
-            $indicadores = getIndicadores($strPrograma, $intPlan);
-            if (count($indicadores) > 0) {
-                $cuatrenio = HelperPlaneacion::getCuatrenio($indicadores[0]["plan_id"]);
-            } elseif ($intPlan > 0) {
-                $cuatrenio = HelperPlaneacion::getCuatrenioPorPdt($intPlan);
-            } else {
-                $cuatrenio = [];
-            }
-            $arrResponse = [
-                "indicadores" => $indicadores,
-                "cuatrenio" => $cuatrenio
-            ];
+        return new BancoProyectosRepository(Database::connection());
+    }
 
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+    private function recorder(): BancoProyectosRecorder
+    {
+        return new BancoProyectosRecorder(Database::connection());
     }
 }

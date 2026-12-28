@@ -25,6 +25,14 @@ Route::any('planeacion/procesos/plan-indicativo/crear', [PlanIndicativoControlle
 Route::any('planeacion/procesos/banco-proyectos/buscar', [BancoProyectosController::class, 'buscar']);
 Route::any('planeacion/procesos/banco-proyectos/ver/{consecutivo?}', [BancoProyectosController::class, 'ver']);
 Route::any('planeacion/procesos/banco-proyectos/crear', [BancoProyectosController::class, 'crear']);
+Route::post('planeacion/procesos/banco-proyectos/datos-iniciales', [BancoProyectosController::class, 'getDatosIniciales']);
+Route::post('planeacion/procesos/banco-proyectos/datos', [BancoProyectosController::class, 'getDatos']);
+Route::post('planeacion/procesos/banco-proyectos/indicadores', [BancoProyectosController::class, 'getIndicadores']);
+Route::post('planeacion/procesos/banco-proyectos/dependencias', [BancoProyectosController::class, 'getDependencias']);
+Route::post('planeacion/procesos/banco-proyectos/guardar', [BancoProyectosController::class, 'guardar']);
+Route::post('planeacion/procesos/banco-proyectos/anular', [BancoProyectosController::class, 'anular']);
+Route::post('planeacion/procesos/banco-proyectos/busqueda', [BancoProyectosController::class, 'getBusqueda']);
+Route::post('planeacion/procesos/banco-proyectos/excel', [BancoProyectosController::class, 'excel']);
 
 //Inscripción de proyecto
 Route::any('planeacion/procesos/inscripcion-proyecto/buscar', [InscripcionProyectoController::class, 'buscar']);

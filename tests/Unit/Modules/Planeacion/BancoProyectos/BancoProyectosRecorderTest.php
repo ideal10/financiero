@@ -40,7 +40,7 @@ final class BancoProyectosRecorderTest extends TestCase
 
         $this->anular($id);
 
-        $this->assertTrue((new BancoProyectosRecorder($this->db))->estaAnulado($id));
+        $this->assertSame('N', $this->db->table('plan_banco_proyectos')->where('id', $id)->value('estado'));
         [$accion, $consecutivo, $detalle] = $this->auditado();
         $this->assertSame(['anular', (string) $id], [$accion, $consecutivo]);
         $this->assertStringContainsString('BPIN|2024506830001', $detalle);
@@ -55,7 +55,7 @@ final class BancoProyectosRecorderTest extends TestCase
 
         $this->db->table('plan_inscripcion_proyectos')->update(['estado' => 'N']);
         $this->anular($id);
-        $this->assertTrue((new BancoProyectosRecorder($this->db))->estaAnulado($id));
+        $this->assertSame('N', $this->db->table('plan_banco_proyectos')->where('id', $id)->value('estado'));
     }
 
     public function test_no_se_anula_si_esta_en_una_solicitud_que_no_este_anulada(): void
@@ -65,7 +65,7 @@ final class BancoProyectosRecorderTest extends TestCase
         $this->db->table('plan_solicitud_proyectos_det')->insert([['solicitud_id' => 1, 'banco_proyecto_id' => $id], ['solicitud_id' => 2, 'banco_proyecto_id' => $id]]);
 
         $this->rechazaAnular($id, 'la solicitud 2');
-        $this->assertFalse((new BancoProyectosRecorder($this->db))->estaAnulado($id));
+        $this->assertSame('S', $this->db->table('plan_banco_proyectos')->where('id', $id)->value('estado'));
     }
 
     public function test_rechaza_el_anulado_y_el_que_no_existe(): void

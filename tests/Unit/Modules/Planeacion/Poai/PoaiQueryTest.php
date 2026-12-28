@@ -27,9 +27,8 @@ final class PoaiQueryTest extends TestCase
         $this->crearTablas();
         foreach ([
             "ALTER TABLE ccpetproductos ADD producto VARCHAR(200) NOT NULL DEFAULT '', ADD version INT NOT NULL DEFAULT 1",
-            "ALTER TABLE ccpetprogramas ADD codigo_subprograma VARCHAR(5) NOT NULL DEFAULT '', ADD nombre_subprograma VARCHAR(200) NOT NULL DEFAULT '', ADD version INT NOT NULL DEFAULT 1",
+            "ALTER TABLE ccpetprogramas ADD version INT NOT NULL DEFAULT 1",
             'ALTER TABLE ccpetsectores ADD version INT NOT NULL DEFAULT 1',
-            'ALTER TABLE ccpet_fuentes_cuipo ADD version INT NOT NULL DEFAULT 1',
         ] as $sql) {
             $this->db->statement($sql);
         }

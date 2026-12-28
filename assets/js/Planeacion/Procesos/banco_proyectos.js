@@ -1,733 +1,605 @@
-import Button from "../../Components/button.js";
-import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
-import Multiselect from "../../Components/multiselect/multiselect.js";
-import { formatNumber } from "../../utils/generales.js";
-import { formularioPlaneacion } from "./formulario_comun.js";
-import { enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
-/** De qué se compone el valor vigente de una fuente (RecursosBanco::COLUMNAS); los traslados son el crédito y el contracrédito. */
-const PARTES = [
-    {campo:"inicial",nombre:"Inicial",signo:1},
-    {campo:"adicion",nombre:"Adición",signo:1},
-    {campo:"reduccion",nombre:"Reducción",signo:-1},
-    {campo:"credito",nombre:"Traslado crédito",signo:1},
-    {campo:"contracredito",nombre:"Traslado contracrédito",signo:-1},
+/**
+ * Parametrización > Banco de proyectos: Crear y Ver
+ * (docs/es/planeacion/banco-proyectos.md). El programa trae los indicadores y
+ * metas de su plan indicativo; a cada meta se le ponen fuentes por año. El
+ * valor vigente de una fuente sale de sus partes y lo calcula el servidor.
+ * Los pasos: assets/js/utils/pasos_formulario.js.
+ */
+import { ElegirFecha } from "../../Components/elegir_fecha.js";
+import { ymd } from "../../utils/buscador.js";
+import { pasosFormulario } from "../../utils/pasos_formulario.js";
+import { enMiles, formatNumber, parseNumber, round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
+import { cicloComun } from "./ciclo_comun.js";
+
+const urlBase = base_url + "/planeacion/procesos/banco-proyectos/";
+
+const PASOS = [
+    { nombre: "Proyecto", ayuda: "Identifique el proyecto y diga a qué programa del plan de desarrollo y a qué dependencia pertenece." },
+    { nombre: "Recursos", ayuda: "Escoja una meta, agregue las fuentes que la financian y escriba su valor. Hace falta al menos una fuente en todo el proyecto." },
+    { nombre: "Actividades", ayuda: "Escriba lo que se va a hacer en cada indicador con recursos. La solicitud de proyecto las trae de aquí." },
+    { nombre: "Revisar y guardar", ayuda: "Revise los datos antes de guardar. Para corregir, haga clic en el paso." },
 ];
-const alCentavo = valor => Math.round((Number(valor) || 0) * 100) / 100;
-const enTexto = valor => Number(valor) > 0 ? Number(valor).toLocaleString("en-US",{maximumFractionDigits:2}) : "";
-const app = {
-    mixins:[formularioPlaneacion],
-    components:{
-        "app-button":Button,
-        "multiselect":Multiselect,
-        "multiselect-option":MultiselectOption,
-    },
+/** El paso en que se corrige cada campo que rechaza el servidor. */
+const PASO_DEL_CAMPO = { bpin: 1, objeto: 1, fecha: 1, responsable: 1, viabilidad: 1, plan: 1, programa: 1, seccion: 1, dependencia: 1, recursos: 2, actividades: 3 };
+
+/** De qué se compone el valor vigente de una fuente (RecursosBanco::COLUMNAS). */
+const PARTES = [
+    { campo: "inicial", nombre: "Inicial", signo: 1 },
+    { campo: "adicion", nombre: "Adición", signo: 1 },
+    { campo: "reduccion", nombre: "Reducción", signo: -1 },
+    { campo: "credito", nombre: "Crédito", signo: 1 },
+    { campo: "contracredito", nombre: "Contracrédito", signo: -1 },
+];
+
+/** Sin tildes ni mayúsculas, para que "via" encuentre "VÍA". */
+const normalizar = (texto) => String(texto).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const contiene = (texto, buscado) => normalizar(buscado).split(/\s+/).every((palabra) => normalizar(texto).includes(palabra));
+
+/** Como RecursosBanco::llave(). */
+const llave = (recurso) => [recurso.vigencia, recurso.indicador, recurso.meta, recurso.fuente, recurso.medio_pago].map((codigo) => String(codigo).trim()).join("|");
+
+let ultimoId = 0;
+/** Una fila de la pantalla: sus partes van como se escriben. */
+const enFila = (recurso) => ({
+    solicitud: 0,
+    certificado: 0,
+    ...recurso,
+    id: ++ultimoId,
+    ...Object.fromEntries(PARTES.map(({ campo }) => [campo, Number(recurso[campo]) > 0 ? formatNumber(recurso[campo]) : ""])),
+});
+
+/**
+ * Los indicadores del plan indicativo con lo guardado en cada uno. Lo guardado
+ * de un indicador o una meta que ya no está en el plan se agrega al final: no
+ * se pierde al guardar.
+ */
+function armarIndicadores(delPlan, recursos = [], actividades = []) {
+    const indicadores = delPlan.map((indicador) => ({
+        ...indicador,
+        metas: indicador.metas.map((meta) => ({ ...meta, enPlan: true, recursos: [] })),
+        actividades: [],
+        nueva: "",
+    }));
+    const indicadorDe = (codigo) => {
+        let indicador = indicadores.find((otro) => otro.codigo === codigo);
+        if (!indicador) {
+            indicador = { codigo, nombre: "Ya no está en el plan indicativo activo", unidad: "", metas: [], actividades: [], nueva: "" };
+            indicadores.push(indicador);
+        }
+        return indicador;
+    };
+    recursos.forEach((recurso) => {
+        const { metas } = indicadorDe(recurso.indicador);
+        let meta = metas.find((otra) => otra.codigo === recurso.meta);
+        if (!meta) {
+            meta = { codigo: recurso.meta, nombre: "", programado: {}, enPlan: false, recursos: [] };
+            metas.push(meta);
+        }
+        meta.recursos.push(enFila(recurso));
+    });
+    actividades.forEach(({ indicador, descripcion }) => indicadorDe(indicador).actividades.push({ descripcion }));
+    // La misma meta puede estar en dos indicadores.
+    indicadores.forEach((indicador) => indicador.metas.forEach((meta) => {
+        meta.indicador = indicador.codigo;
+        meta.llave = `${indicador.codigo}|${meta.codigo}`;
+    }));
+    return indicadores;
+}
+
+Vue.createApp({
+    components: { "elegir-fecha": ElegirFecha },
+    mixins: [cicloComun(urlBase), pasosFormulario(PASOS)],
     data() {
         return {
-            vue:"",
-            //Otros
-            isLoading:false,
-
-            //Modales
-            isModalFuente:false,
-            isModalSectores:false,
-            isModalProgramas:false,
-            isModalTercero:false,
-
-            //Paginación
-            intPagina:1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            intTotalResultados:0,
-            selectPorPagina:25,
-            arrBotones:[],
-            arrData:[],
-
-            //Filtros
-            strBuscar:"",
-            strCodigo:"",
-            strSector:"",
-            strPrograma:"",
-            strSubprograma:"",
-
-            //Variables
-            strNombre:"",
-            strEntidad:"",
-            strBpin:"",
-            strObjeto:"",
-            strFechaRegistro:new Date().toISOString().split("T")[0],
-            strFechaActualizacion:"",
-            strEstadoProyecto:"",
-            strEstado:"S",
-            strTipoEstado:"",
-            intConsecutivo:"",
-            intPlan:"",
-            intLinea:"",
-            intDependencia:"",
-            intSeccion:"",
-            intIndex:"",
-            intIndexMeta:"",
-            intIndexFuente:-1,
-            intResponsable:"",
-            isInscrito:false,
-
-            errores:[],
-            arrConsecutivos:[],
-            arrPlanes:[],
-            arrIndicadores:[],
-            arrSecciones:[],
-            arrDependencias:[],
-            arrRubros:[],
-            arrAreas:[],
-            arrCuatrenio:[],
-            arrPartes:PARTES,
-            arrModificaciones:[],
+            strBpin: "",
+            strObjeto: "",
+            strFecha: ymd(new Date()),
+            strActualizacion: "",
+            strResponsable: "",
+            strViabilidad: "",
+            strNombreEstado: "",
+            intPlan: 0,
+            objPrograma: null,
+            strSeccion: "",
+            strDependencia: "",
+            arrIndicadores: [],
+            /** La meta escogida en Recursos (meta.llave). */
+            strMeta: "",
+            objInscripcion: null,
+            arrModificaciones: [],
             /** Lo que había al abrir: el servidor rechaza guardar encima de otro cambio. */
-            strHuella:"",
+            strHuella: "",
 
-            objFuente:{},
-            objSector:{codigo:"",nombre:"",plan:""},
-            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-            arrOpcionesEstado:[
-                {nombre:"Viabilizado",valor:"viabilizado"},
-                {nombre:"Priorizado",valor:"priorizado"},
-                {nombre:"Desactualizado",valor:"desactualizado"},
-                {nombre:"No viabilizado",valor:"no viabilizado"},
-                {nombre:"Actualizado",valor:"actualizado"}
-            ],
-            currentController:null
+            arrPlanes: [],
+            arrProgramas: [],
+            arrSecciones: [],
+            /** null mientras llegan. */
+            arrDependencias: null,
+            arrAreas: [],
+            arrFuentes: [],
+            arrViabilidades: [],
+
+            // La ventana de fuentes: si se cambia una, su fila.
+            objRecurso: null,
+            strVigencia: "",
+            strMedioPago: "CSF",
+            arrMarcadas: [],
         };
     },
-    mounted(){
-        const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getEdit();
-        }else if(intPageVal == 3){
-            this.getSearch();
-        }else{
-            this.getData();
+    computed: {
+        recursos() {
+            return this.arrIndicadores.flatMap((indicador) => this.recursosDe(indicador));
+        },
+        formulario() {
+            return {
+                bpin: this.strBpin,
+                objeto: this.strObjeto.trim(),
+                fecha: this.strFecha,
+                responsable: this.strResponsable,
+                viabilidad: this.strViabilidad,
+                plan: this.intPlan,
+                programa: this.objPrograma?.codigo ?? "",
+                seccion: this.strSeccion,
+                dependencia: this.strDependencia,
+                recursos: this.recursos.map((recurso) => ({
+                    ...Object.fromEntries(["indicador", "meta", "fuente", "medio_pago", "vigencia"].map((campo) => [campo, recurso[campo]])),
+                    ...Object.fromEntries(PARTES.map(({ campo }) => [campo, this.valorParte(recurso, campo)])),
+                })),
+                actividades: this.arrIndicadores.flatMap((indicador) => indicador.actividades.map((actividad) => ({ indicador: indicador.codigo, descripcion: actividad.descripcion.trim() }))),
+            };
+        },
+        total() {
+            return this.totalDe(this.recursos);
+        },
+        totalesPorAnio() {
+            const anios = [...new Set(this.recursos.map((recurso) => recurso.vigencia))].sort();
+            return anios.length < 2 ? [] : anios.map((vigencia) => ({ vigencia, valor: this.totalDe(this.recursos.filter((recurso) => recurso.vigencia === vigencia)) }));
+        },
+        objPlan() {
+            return this.arrPlanes.find((plan) => plan.id === this.intPlan);
+        },
+        anios() {
+            return this.objPlan ? Array.from({ length: this.objPlan.hasta - this.objPlan.desde + 1 }, (_, i) => String(this.objPlan.desde + i)) : [];
+        },
+        indicadoresUsados() {
+            return this.arrIndicadores.filter((indicador) => this.recursosDe(indicador).length > 0 || indicador.actividades.length > 0);
+        },
+        partesConValor() {
+            return PARTES.filter(({ campo }) => campo === "inicial" || this.totalParte(campo) > 0);
+        },
+        tieneModificaciones() {
+            return this.partesConValor.length > 1;
+        },
+        partesModificacion: () => PARTES.filter(({ campo }) => campo !== "inicial"),
+        metas() {
+            return this.arrIndicadores.flatMap((indicador) => indicador.metas);
+        },
+        metasConRecursos() {
+            return this.metas.filter((meta) => meta.recursos.length > 0).length;
+        },
+        objMeta() {
+            return this.metas.find((meta) => meta.llave === this.strMeta) ?? null;
+        },
+        objIndicador() {
+            return this.arrIndicadores.find((indicador) => indicador.codigo === this.objMeta?.indicador);
+        },
+        indicadoresSinMetas() {
+            return this.arrIndicadores.filter((indicador) => !indicador.metas.length).map((indicador) => this.codigoNombre(indicador.codigo, indicador.nombre)).join("; ");
+        },
+        /** Cuántas filas hay de cada fuente, para señalar las repetidas. */
+        repeticiones() {
+            return this.recursos.reduce((suma, recurso) => ({ ...suma, [llave(recurso)]: (suma[llave(recurso)] ?? 0) + 1 }), {});
+        },
+        /** Por qué no se puede cambiar el BPIN ni la dependencia, o "". */
+        bloqueoBpin() {
+            const solicitud = this.recursos.find((recurso) => recurso.solicitud > 0)?.solicitud;
+            const motivo = solicitud ? `el proyecto está en la solicitud ${solicitud}` : this.arrModificaciones.length ? `el ${this.arrModificaciones[0].nombre} modifica el proyecto` : "";
+            return motivo && `No se pueden cambiar el BPIN ni la dependencia: ${motivo}.`;
+        },
+        /** El año del que salen las dependencias: el de la última actualización o el del registro. */
+        strVigenciaDependencias() {
+            return (Number.parseInt(this.strActualizacion, 10) > 0 ? this.strActualizacion : this.strFecha).slice(0, 4);
+        },
+        avisoDependencia() {
+            return this.strSeccion && this.arrDependencias?.length === 0 ? `La sección ${this.strSeccion} no tiene dependencias en ${this.strVigenciaDependencias}. Créelas en Parametrización › Presupuesto › Dependencias.` : "";
+        },
+        requisitos() {
+            const vacias = this.arrIndicadores.some((indicador) => indicador.actividades.some((actividad) => actividad.descripcion.trim() === ""));
+            return [
+                { paso: 1, nombre: "nombre del proyecto", listo: this.strObjeto.trim() !== "" },
+                { paso: 1, nombre: "BPIN de 13 caracteres o más", listo: this.strBpin.length >= 13 },
+                { paso: 1, nombre: "responsable", listo: this.strResponsable !== "" },
+                { paso: 1, nombre: "fecha de registro", listo: this.strFecha !== "" },
+                { paso: 1, nombre: "estado del proyecto", listo: this.strViabilidad !== "" },
+                { paso: 1, nombre: "programa", listo: this.objPrograma !== null },
+                { paso: 1, nombre: "sección y dependencia", listo: this.strSeccion !== "" && this.strDependencia !== "" },
+                { paso: 2, nombre: "al menos una fuente", listo: this.recursos.length > 0 },
+                { paso: 2, nombre: "quitar las fuentes repetidas", listo: !this.recursos.some((recurso) => this.repetido(recurso)) },
+                { paso: 2, nombre: "corregir los valores vigentes negativos", listo: !this.recursos.some((recurso) => this.vigente(recurso) < 0) },
+                { paso: 3, nombre: "escribir la actividad que está vacía", listo: !vacias },
+            ].filter((requisito) => !requisito.listo || !/^(quitar|corregir|escribir)/.test(requisito.nombre));
+        },
+        resumenes() {
+            const [fuentes, actividades] = [this.recursos.length, this.formulario.actividades.length];
+            return [
+                [this.strBpin, this.strObjeto].filter(Boolean).join(" · ") || "Datos, programa y dependencia",
+                fuentes ? `${fuentes} ${fuentes === 1 ? "fuente" : "fuentes"} · ${this.dinero(this.total)}` : "Cuánto y de qué fuente",
+                actividades ? `${actividades} ${actividades === 1 ? "actividad" : "actividades"}` : "Lo que se va a hacer",
+                "Resumen del proyecto",
+            ];
+        },
+        strAyuda() {
+            return this.intConsecutivo > 0 && this.isUltimoPaso ? "Para corregir el proyecto, haga clic en el paso que quiere cambiar." : this.strAyudaPaso;
+        },
+        strErrorServidor() {
+            return Object.values(this.errores).join(" ");
+        },
+        isInscripcionDistinta() {
+            return this.objInscripcion !== null && Math.abs(this.objInscripcion.valor - this.total) >= 0.01;
+        },
+        /** Lo que hay que saber, pero no impide guardar. */
+        avisos() {
+            const enCero = this.recursos.filter((recurso) => this.vigente(recurso) === 0).length;
+            const excedidas = this.recursos.filter((recurso) => this.excedeCertificado(recurso)).length;
+            const sinActividades = this.indicadoresUsados.filter((indicador) => indicador.actividades.length === 0).length;
+            return [
+                enCero && (enCero === 1 ? "Una fuente vale cero." : `${enCero} fuentes valen cero.`),
+                excedidas && `${excedidas === 1 ? "Una fuente tiene certificado más de lo que vale" : excedidas + " fuentes tienen certificado más de lo que valen"} en el banco. Revise si le falta una adición o un traslado.`,
+                this.isEditable && sinActividades && `${sinActividades === 1 ? "Un indicador no tiene" : sinActividades + " indicadores no tienen"} actividades: habrá que escribirlas al solicitar recursos.`,
+            ].filter(Boolean);
+        },
+        pendiente() {
+            return this.avisos.join(" ");
+        },
+        urlInscripcion() {
+            return `${base_url}/planeacion/procesos/inscripcion-proyecto/ver/${this.objInscripcion?.id}`;
+        },
+        urlRadiografia() {
+            return `${base_url}/planeacion/reportes/radiografia-proyecto/ver/${encodeURIComponent(this.strBpin)}`;
+        },
+
+        programasFiltrados() {
+            return this.arrProgramas.filter((programa) => programa.plan === this.intPlan && contiene([programa.codigo, programa.nombre, programa.sector, programa.nombre_sector].join(" "), this.strBuscarModal));
+        },
+        fuentesFiltradas() {
+            return this.arrFuentes.filter((fuente) => contiene(fuente.codigo + " " + fuente.nombre, this.strBuscarModal));
+        },
+    },
+    watch: {
+        /** El aviso del servidor es de lo que se envió: al corregir ya no aplica. */
+        formulario() {
+            this.errores = {};
+        },
+        /** Un rechazo del servidor lleva al paso donde se corrige. */
+        errores(errores) {
+            const paso = PASO_DEL_CAMPO[Object.keys(errores)[0]];
+            if (paso) {
+                this.mostrarPaso(paso);
+            }
+        },
+        /** Lo marcado puede ya estar en la meta con el otro año o medio de pago. */
+        strVigencia() {
+            this.arrMarcadas = [];
+        },
+        strMedioPago() {
+            this.arrMarcadas = [];
+        },
+    },
+    mounted() {
+        if (this.$refs.pageType.value === "2") {
+            this.abrir(this.$refs.intConsecutivo.value);
+        } else {
+            this.nuevo();
         }
     },
     methods: {
-
-        save:async function(){
-            if(!this.estaCompleto()){
-                return false;
-            }
-            const vueObj = this;
-            Swal.fire({
-                title:"¿Está seguro de guardar?",
-                text:this.pendiente,
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, guardar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const clavesVistas = new Set();
-                    for (const rubro of vueObj.arrRubros) {
-                        const clave = `${rubro.indicador}|${rubro.codigo_meta}|${rubro.vigencia}|${rubro.codigo}|${rubro.medio_pago}`;
-                        if (clavesVistas.has(clave)) {
-                            Swal.fire(
-                                "Fuente duplicada",
-                                `La fuente ${rubro.codigo} (${rubro.medio_pago}) ya está repetida en el indicador ${rubro.indicador}, meta ${rubro.codigo_meta}, periodo ${rubro.vigencia}. Revise antes de guardar.`,
-                                "warning"
-                            );
-                            return;
-                        }
-                        clavesVistas.add(clave);
-                    }
-                    let obj = {
-                        "consecutivo":vueObj.intConsecutivo,
-                        "plan":vueObj.intPlan || vueObj.objSector.pdt_id,
-                        "sector":vueObj.objSector.codigo,
-                        "programa":vueObj.objPrograma.codigo,
-                        "subprograma":vueObj.objPrograma.codigo_subprograma,
-                        "bpin":vueObj.strBpin,
-                        "objeto":vueObj.strObjeto,
-                        "fecha_registro":vueObj.strFechaRegistro,
-                        "fecha_actualizacion":vueObj.strFechaActualizacion,
-                        "seccion":vueObj.intSeccion,
-                        "dependencia":vueObj.intDependencia,
-                        "estado_proyecto":vueObj.strEstadoProyecto,
-                        "estado":vueObj.strEstado,
-                        "rubros":vueObj.arrRubros,
-                        "huella":vueObj.strHuella,
-                        "indicadores":vueObj.arrIndicadores,
-                        "inscrito":vueObj.isInscrito == true ? 1 : 0,
-                        "responsable":vueObj.intResponsable,
-                    }
-                    const formData = new FormData();
-                    formData.append("data",JSON.stringify(obj));
-
-                    vueObj.isLoading = true;
-                    try {
-                        const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/guardar",{method:"POST",body:formData});
-                        const objData = await response.json();
-                        vueObj.isLoading = false;
-
-                        if(objData.status){
-                            vueObj.errores = [];
-                            vueObj.strHuella = objData.huella || "";
-                            vueObj.marcarGuardado();
-                            Swal.fire("Guardado",objData.msg,"success");
-                            if(objData.id && vueObj.intConsecutivo == 0){
-                                setTimeout(function(){
-                                    vueObj.permitirSalida();window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
-                                },1500);
-                            }
-                        }else{
-                            if(objData.errores){
-                                vueObj.errores = objData.errores;
-                            }else{
-                                vueObj.errores =[];
-                            }
-                            Swal.fire("Error",objData.msg,"error");
-                        }
-                    } catch (error) {
-                        vueObj.isLoading = false;
-                        Swal.fire("Error","Ocurrió un error al comunicarse con el servidor. Intente nuevamente.","error");
-                    }
-                }
-            });
+        /** Lo que se escribió y no se agregó no se pierde al avanzar. */
+        alAvanzar() {
+            this.arrIndicadores.forEach((indicador) => this.agregarActividad(indicador));
         },
 
-        getData:async function(){
-            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatosIniciales");
-            const objData = await response.json();
-            this.arrPlanes = objData.planes || [];
-            this.arrSecciones = objData.secciones;
-            this.arrAreas = objData.areas;
-            if(this.arrPlanes.length === 1){
+        ponerCatalogos(catalogos) {
+            this.arrPlanes = catalogos.planes;
+            this.arrProgramas = catalogos.programas;
+            this.arrSecciones = catalogos.secciones;
+            this.arrAreas = catalogos.areas;
+            this.arrFuentes = catalogos.fuentes;
+            this.arrViabilidades = catalogos.viabilidades;
+        },
+
+        async nuevo() {
+            const objData = await this.post("datos-iniciales");
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            this.ponerCatalogos(objData.catalogos);
+            if (this.arrPlanes.length === 1) {
                 this.intPlan = this.arrPlanes[0].id;
             }
             this.marcarGuardado();
         },
 
-        changePlan:function(){
-            this.objSector = {codigo:"",nombre:"",plan:"",pdt_id:this.intPlan};
-            this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""};
-            this.arrIndicadores = [];
-            this.arrRubros = [];
-            this.arrCuatrenio = [];
+        async abrir(id) {
+            const objData = await this.post("datos", { consecutivo: id });
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            const proyecto = objData.data;
+            /** El código guardado se ve aunque ya no esté en su catálogo. */
+            const conActual = (lista, actual) => (actual.code === "" || lista.some((opcion) => opcion.code === actual.code) ? lista : [...lista, { ...actual, name: `${actual.name} (inactiva)`.trim() }]);
+            this.ponerCatalogos(objData.catalogos);
+            this.arrSecciones = conActual(this.arrSecciones, proyecto.seccion);
+            this.arrDependencias = conActual(objData.dependencias, proyecto.dependencia);
+            this.arrAreas = conActual(this.arrAreas, proyecto.responsable);
+            this.arrConsecutivos = objData.consecutivos;
+            this.arrModificaciones = objData.modificaciones;
+            this.strHuella = objData.huella;
+            this.intConsecutivo = proyecto.id;
+            this.strBpin = proyecto.bpin;
+            this.strObjeto = proyecto.objeto;
+            this.strFecha = proyecto.fecha;
+            this.strActualizacion = proyecto.actualizacion;
+            this.strResponsable = proyecto.responsable.code;
+            this.strViabilidad = proyecto.viabilidad;
+            this.strEstado = proyecto.estado;
+            this.strNombreEstado = proyecto.nombre_estado;
+            this.objInscripcion = proyecto.inscripcion;
+            this.intPlan = proyecto.plan;
+            this.objPrograma = proyecto.programa;
+            this.strSeccion = proyecto.seccion.code;
+            this.strDependencia = proyecto.dependencia.code;
+            this.arrIndicadores = armarIndicadores(objData.indicadores, proyecto.recursos, proyecto.actividades);
+            this.elegirMeta();
+            if (this.isEditable) {
+                this.abrirEnRevisar();
+            }
+            this.marcarGuardado();
         },
 
-        changeSeccion:async function(){
-            this.arrDependencias = null; // mientras llegan
-            if(this.intSeccion != ""){
-                const formData = new FormData();
-                const fechaBase = (this.intConsecutivo != "" && this.strFechaActualizacion && this.strFechaActualizacion !== "0000-00-00")
-                    ? this.strFechaActualizacion
-                    : this.strFechaRegistro;
-                const vigencia = fechaBase ? fechaBase.split("-")[0] : new Date().getFullYear();
+        releer() {
+            return this.abrir(this.intConsecutivo);
+        },
 
-                formData.append("seccion",this.intSeccion);
-                formData.append("vigencia",vigencia);
-
-                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDependencias",{method:"POST",body:formData});
-                const objData = await response.json();
-                this.arrDependencias = objData;
+        /** Sigue en la que estaba al releer; si no, la primera con recursos o la primera. */
+        elegirMeta() {
+            if (!this.objMeta) {
+                this.strMeta = (this.metas.find((meta) => meta.recursos.length > 0) ?? this.metas[0])?.llave ?? "";
             }
         },
 
-        changeEstadoProyecto:function(valor){
-            this.strEstadoProyecto = valor;
-        },
+        // ---------- Programa y dependencia ----------
 
-        setValue:function(valor){
-            const numericValue = valor.replace(/[^0-9,]/g, "");
-            const parts = numericValue.split(",");
-            if (parts.length > 2) {
-                valor = parts[0] + "," + parts[1];
-            } else {
-                valor = numericValue;
-            }
-            return valor;
-        },
-
-        setRubros:function(){
-            this.arrRubros = [];
-            const vue = this;
-            for (let i = 0; i < this.arrIndicadores.length; i++) {
-                const indicador = this.arrIndicadores[i];
-                const metas = indicador.metas;
-
-                metas.forEach(meta => {
-                    const fuentes = meta.fuentes;
-                    let totalFuente = 0;
-                    fuentes.forEach(fuente => {
-                        totalFuente += parseFloat(fuente.valor);
-                        fuente.codigo_indicador = indicador.codigo;
-                        fuente.nombre_indicador = indicador.nombre;
-                        fuente.codigo_meta = meta.codigo;
-                        fuente.nombre_meta = meta.nombre;
-                        fuente.codigo_producto = indicador.producto.codigo;
-                        fuente.nombre_producto = indicador.producto.nombre;
-                        vue.arrRubros.push(fuente);
-                    });
-                    meta.valor_total = totalFuente;
-                });
-
-            }
-        },
-
-        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-            if (this.currentController) {
-                this.currentController.abort();
-            }
-            this.currentController = new AbortController();
-            const { signal } = this.currentController;
-
-
-            if((tipoBusqueda == "sectores" || tipoBusqueda == "programas") && !this.intPlan){
-                this.isModalSectores = false;
-                this.isModalProgramas = false;
-                Swal.fire("Atención!","Debe seleccionar el plan de desarrollo territorial","warning");
+        /** Cambiar el plan o el programa quita las fuentes: se confirma si hay. */
+        async confirmarOtrasMetas() {
+            const bloqueado = this.recursos.map((recurso) => this.bloqueo(recurso)).find(Boolean);
+            if (bloqueado) {
+                Swal.fire("No se puede cambiar", bloqueado, "warning");
                 return false;
             }
-
-            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
-                this.isModalProgramas = false;
-                Swal.fire("Atención!","Debe seleccionar un sector","warning");
-                return false;
-            }
-
-            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
-            this.intPagina = intPagina;
-            const formData = new FormData();
-            formData.append("codigo",this.strCodigo);
-            formData.append("plan",this.intPlan);
-            formData.append("buscar",strBuscar);
-            formData.append("paginas",this.selectPorPagina);
-            formData.append("pagina",this.intPagina);
-            formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("sector",this.objSector.codigo);
-            formData.append("buscar_sector",this.strSector);
-            formData.append("buscar_programa",this.strPrograma);
-            formData.append("buscar_subprograma",this.strSubprograma);
-
-            this.isLoading = true;
-            try {
-                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData,signal});
-                const objData = await response.json();
-                this.isLoading = false;
-                this.arrData = objData.data;
-                this.isCargado = true;
-                this.intInicioPagina  = objData.start_page;
-                this.intTotalBotones = objData.limit_page;
-                this.intTotalPaginas = objData.total_pages;
-                this.getBotones();
-            } catch (error) {
-                if (error.name !== "AbortError") {
-                    this.isLoading = false;
-                    Swal.fire("Error","No fue posible realizar la búsqueda. Intente nuevamente.","error");
-                }
-            }
+            return this.formulario.recursos.length + this.formulario.actividades.length === 0
+                || this.confirmarQuitar("¿Cambiar el programa?", "Se quitan las fuentes y las actividades que ya tiene el proyecto.");
         },
 
-        getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
-            }
-        },
-
-        getEdit:async function(){
-            const codigo = this.$refs.intConsecutivo.value;
-            let formData = new FormData();
-            formData.append("codigo",codigo);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatos",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            if(objData.status){
-                const data = objData.data;
-                this.intConsecutivo = codigo;
-                this.intPlan = data.plan;
-                this.arrPlanes = objData.planes || [];
-                this.isInscrito = data.inscrito == 1 ? true : false;
-                this.intSeccion = data.seccion; 
-                this.intDependencia = data.dependencia;
-                this.intResponsable = data.responsable;
-                this.strBpin = data.bpin;
-                this.strObjeto = data.objeto;
-                this.strFechaRegistro = data.fecha_registro;
-                this.strFechaActualizacion = data.fecha_actualizacion;
-                this.strEstadoProyecto = data.estado_proyecto;
-                this.strEstado = data.estado;
-                this.arrSecciones = objData.secciones;
-                this.arrDependencias = objData.dependencias;
-                this.arrIndicadores = data.indicadores;
-                this.arrModificaciones = objData.modificaciones;
-                this.strHuella = objData.huella;
-                this.arrConsecutivos = objData.consecutivos;
-                this.arrCuatrenio = data.cuatrenio;
-                this.arrAreas = objData.areas;
-
-                this.objSector = {
-                    codigo:data.sector,
-                    nombre:data.nombre_sector,
-                    pdt_id:data.plan
-                };
-                this.objPrograma = {
-                    codigo:data.programa,
-                    nombre:data.nombre_programa,
-                    codigo_subprograma:data.subprograma,
-                    nombre_subprograma:data.nombre_subprograma
-                };
-                this.prepararValores();
-                this.setRubros();
-                const conRecursos = this.arrIndicadores.filter(e => this.totalIndicador(e) > 0);
-                this.arrAbiertos = (conRecursos.length > 0 ? conRecursos : this.arrIndicadores).slice(0,1).map(e => e.codigo);
-                this.marcarGuardado();
-            }else{
-                window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.consecutivo;
-            }
-        },
-
-        selectItem:async function ({...data},type=""){
-            if(type =="sectores"){
-                this.objSector = data;
-                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-                this.objProducto = {codigo:"",nombre:""},
-                this.objIndicador = {codigo:"",nombre:""},
-                this.isModalSectores = false;
-                this.arrRubros = [];
+        async cambiarPlan(evento) {
+            const plan = Number(evento.target.value);
+            if (await this.confirmarOtrasMetas()) {
+                this.intPlan = plan;
+                this.objPrograma = null;
                 this.arrIndicadores = [];
-            }else if(type =="programas"){
-                this.objPrograma = data;
-                this.isModalProgramas = false;
-                const formData = new FormData();
-                formData.append("programa",this.objPrograma.codigo);
-                formData.append("plan",this.intPlan);
-                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getIndicadores",{method:"POST",body:formData});
-                const objData = await response.json();
-                this.arrIndicadores = objData.indicadores;
-                this.arrCuatrenio = objData.cuatrenio;
-                this.prepararValores();
-                this.arrAbiertos = this.arrIndicadores.slice(0,1).map(e => e.codigo);
-                this.arrRubros = [];
-                
-            }else if(type=="fuente"){
-                if(this.intIndexFuente >= 0){
-                    const indicadorActual = this.arrIndicadores[this.intIndex];
-                    const metaActual = indicadorActual.metas[this.intIndexMeta];
-                    const fuenteEditada = metaActual.fuentes[this.intIndexFuente];
-                    const medioPagoActual = fuenteEditada.medio_pago || "CSF";
-                    const vigenciaActual = fuenteEditada.vigencia;
-
-                    const duplicada = metaActual.fuentes.some((e, idx) =>
-                        idx !== this.intIndexFuente &&
-                        e.codigo == data.codigo &&
-                        e.medio_pago == medioPagoActual &&
-                        e.vigencia == vigenciaActual
-                    );
-
-                    if (duplicada) {
-                        Swal.fire(
-                            "Atención!",
-                            `La fuente con el código ${data.codigo} (${medioPagoActual}) para la meta ${metaActual.codigo} del indicador ${indicadorActual.codigo} en el periodo ${vigenciaActual} ya está agregada, intente con otra.`,
-                            "warning"
-                        );
-                        this.intIndexFuente = -1;
-                        this.isModalFuente = false;
-                        return false;
-                    }
-
-                    fuenteEditada.codigo = data.codigo;
-                    fuenteEditada.medio_pago = medioPagoActual;
-                    fuenteEditada.nombre = data.nombre;
-                    this.intIndexFuente = -1;
-                    this.setRubros();
-                }else{
-                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
-                    if (!this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago) {
-                        this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
-                    }
-                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.nombre = data.nombre;
-                }
-                
-                this.isModalFuente = false;
+            } else {
+                evento.target.value = String(this.intPlan);
             }
         },
 
-        changeStatus:function(id){
-            this.anularRegistro("BancoProyectos",id,"¿Está seguro de anular el proyecto?","No se puede reactivar: habrá que crearlo de nuevo.");
-        },
-
-        view:function(id){
-            window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+id
-        },
-
-        nextItem:function(type){
-            let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && this.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && this.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
-            }
-            window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+id;
-        },
-
-        addItem:function(type="",data={}){
-            if(type=="fuente"){
-                let total = 0;
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
-                let indicador = this.arrIndicadores[index];
-                let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.codigo;});
-                let meta = indicador.metas[indexMeta];
-                let vigencia = data.vigencia;
-                let fuente = meta.fuente;
-                let fuentes = meta.fuentes;
-                
-                if(fuente.codigo == ""){
-                    Swal.fire("Atención!","Debe seleccionar una fuente","warning");
-                    return false;
-                }
-
-                if(fuente.medio_pago == ""){
-                    Swal.fire("Atención!","Debe seleccionar el medio de pago","warning");
-                    return false;
-                }
-    
-                let flag = fuentes.filter(function(e){
-                    return e.codigo == fuente.codigo && 
-                    e.medio_pago == fuente.medio_pago && 
-                    e.vigencia == vigencia }).length > 0;
-                    
-                if(flag){
-                    Swal.fire(
-                        "Atención!",
-                        `La fuente con el código ${fuente.codigo} para la meta ${meta.codigo} del indicador ${indicador.codigo}
-                        para el periodo ${vigencia}, ya está agregada, intente con otra.`
-                        ,"warning"
-                    );
-                    return false;
-                }
-    
-                if(fuente.valor < 0 ){
-                    Swal.fire("Atención!","La cantidad no puede ser menor a 0","warning");
-                    return false;
-                }
-    
-                const agregada = {codigo:fuente.codigo,nombre:fuente.nombre,medio_pago:fuente.medio_pago,indicador:indicador.codigo,meta:meta.codigo,vigencia,valor:Number(fuente.valor) || 0};
-                PARTES.forEach(({campo}) => { agregada[campo] = campo === "inicial" ? agregada.valor : 0; });
-                agregada.textos = this.textosDe(agregada);
-                fuentes.push(agregada);
-                fuentes.forEach(e => { total+= parseFloat(e.valor); });
-    
-                this.arrIndicadores[index].metas[indexMeta].fuentes = fuentes;
-                this.arrIndicadores[index].metas[indexMeta].valor_total = total;
-                this.setRubros();
-
-            }else{
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
-                let indicador = this.arrIndicadores[index];
-                let actividad = indicador.actividad;
-                let actividades = indicador.actividades;
-
-                if(actividad == ""){
-                    Swal.fire("Atención!","Debe describir la actividad","warning");
-                    return false;
-                }
-                const objActividad = {descripcion:actividad,indicador:indicador.codigo};
-                actividades.push(JSON.parse(JSON.stringify(objActividad)));
-                this.arrIndicadores[index].actividades = actividades;
-                this.arrIndicadores[index].actividad = "";
+        abrirProgramas() {
+            if (this.intPlan) {
+                this.abrirModal("programas");
             }
         },
 
-        delItem:function(type="",data){
-            if(type=="fuente"){
-                let total =0;
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
-                let indicador = this.arrIndicadores[index];
-                let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.meta;});
-                let meta = indicador.metas[indexMeta];
-                let fuentes = meta.fuentes;
+        async elegirPrograma(programa) {
+            if (programa.codigo === this.objPrograma?.codigo) {
+                this.strModal = "";
+                return;
+            }
+            if (this.isLoading || !(await this.confirmarOtrasMetas())) {
+                return;
+            }
+            const objData = await this.post("indicadores", { plan: this.intPlan, programa: programa.codigo });
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            this.objPrograma = programa;
+            this.arrIndicadores = armarIndicadores(objData.data);
+            this.elegirMeta();
+            this.strModal = "";
+        },
 
-                let indexFuente = fuentes.findIndex(function(e){
-                    return e.codigo == data.codigo && e.medio_pago == data.medio_pago && e.vigencia == data.vigencia;
-                });
+        cambiarSeccion() {
+            this.strDependencia = "";
+            this.leerDependencias();
+        },
 
-                if (indexFuente >= 0) {
-                    fuentes.splice(indexFuente, 1);
-                }
-                fuentes.forEach(e => { total+= parseFloat(e.valor) || 0; });
-
-                this.arrIndicadores[index].metas[indexMeta].fuentes = fuentes;
-                this.arrIndicadores[index].metas[indexMeta].valor_total = total;
-                this.setRubros();
-            }else{
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
-                let indicador = this.arrIndicadores[index];
-                let actividades = indicador.actividades;
-                let indexActividad = actividades.findIndex(function(e){return e.descripcion == data.descripcion;});
-
-                if (indexActividad >= 0) {
-                    actividades.splice(indexActividad, 1);
-                }
-                this.arrIndicadores[index].actividades = actividades;
+        /** En un proyecto nuevo dependen del año de registro. */
+        async leerDependencias() {
+            if (this.strSeccion === "" || this.strVigenciaDependencias === "") {
+                this.arrDependencias = null;
+                return;
+            }
+            const objData = await this.post("dependencias", { seccion: this.strSeccion, vigencia: this.strVigenciaDependencias });
+            this.arrDependencias = objData.status ? objData.data : [];
+            if (!this.arrDependencias.some((dependencia) => dependencia.code === this.strDependencia)) {
+                this.strDependencia = this.arrDependencias.length === 1 ? this.arrDependencias[0].code : "";
             }
         },
 
-        formatMoney:function(valor){
-            return formatNumber(valor);
+        // ---------- Recursos ----------
+
+        abrirFuentes(recurso = null) {
+            const actual = String(new Date().getFullYear());
+            this.objRecurso = recurso;
+            this.arrMarcadas = [];
+            this.strVigencia = recurso?.vigencia || this.strVigencia || (this.anios.includes(actual) ? actual : this.anios.at(-1) ?? "");
+            this.strMedioPago = recurso?.medio_pago ?? this.strMedioPago;
+            this.abrirModal("fuentes");
         },
 
-        formatCodigo:function(codigo, patron, separador = ".") {
-            codigo = String(codigo ?? "");
-            let posicion = 0;
-            let resultado = [];
+        yaTiene(fuente) {
+            return this.objMeta.recursos.some((recurso) => recurso !== this.objRecurso && recurso.fuente === fuente.codigo && recurso.vigencia === this.strVigencia && recurso.medio_pago === this.strMedioPago);
+        },
 
-            for (let longitud of patron) {
-                resultado.push(codigo.substr(posicion, longitud));
-                posicion += longitud;
+        marcarFuente(fuente) {
+            if (this.yaTiene(fuente)) {
+                return;
             }
-
-            return resultado.join(separador);
+            if (this.objRecurso) {
+                this.objRecurso.fuente = fuente.codigo;
+                this.objRecurso.nombre_fuente = fuente.nombre;
+                this.objRecurso.certificado = 0;
+                this.strModal = "";
+                return;
+            }
+            this.arrMarcadas = this.arrMarcadas.includes(fuente.codigo) ? this.arrMarcadas.filter((codigo) => codigo !== fuente.codigo) : [...this.arrMarcadas, fuente.codigo];
         },
 
-        /** El valor con comas de miles mientras se escribe; el número va en valor. */
-        escribirInicial:function(fuente,evento){
-            fuente.valor_formato = enMiles(evento);
-            fuente.valor = parseNumber(fuente.valor_formato);
-        },
-
-        /** Igual, en una parte del valor de una fuente ya agregada. */
-        escribirParte:function(fuente,campo,evento){
-            fuente.textos[campo] = enMiles(evento);
-            fuente[campo] = parseNumber(fuente.textos[campo]);
-            fuente.valor = alCentavo(PARTES.reduce((total,parte) => total + parte.signo * fuente[parte.campo],0));
-            this.setRubros();
-        },
-
-        textosDe:function(fuente){
-            return Object.fromEntries(PARTES.map(({campo}) => [campo,enTexto(fuente[campo])]));
-        },
-
-        nombreParte:function(campo){
-            return PARTES.find(parte => parte.campo === campo).nombre;
-        },
-
-        /** Solo las que tiene, para consulta. */
-        textoPartes:function(fuente){
-            return PARTES.filter(({campo}) => campo === "inicial" || fuente[campo] > 0).map(({campo,nombre}) => `${nombre}: ${this.dinero(fuente[campo])}`).join(" · ");
-        },
-
-        /** Los rubros de Modificación al proyecto que mueven la fuente. */
-        modificacionesDe:function(fuente){
-            const igual = (uno,otro) => String(uno).trim() === String(otro).trim();
-            return this.arrModificaciones.filter(e => ["indicador","meta","medio_pago","vigencia"].every(campo => igual(e[campo],fuente[campo])) && igual(e.fuente,fuente.codigo));
-        },
-
-        totalParte:function(campo){
-            return this.arrRubros.reduce((total,rubro) => total + (Number(rubro[campo]) || 0),0);
-        },
-
-        /** Los valores que llegan del servidor, con el formato en que se escriben. */
-        prepararValores:function(){
-            this.arrIndicadores.forEach(indicador => indicador.metas.forEach(meta => {
-                meta.fuente.valor_formato = enTexto(meta.fuente.valor);
-                meta.fuentes.forEach(fuente => {
-                    PARTES.forEach(({campo}) => { fuente[campo] = Number(fuente[campo]) || 0; });
-                    fuente.textos = this.textosDe(fuente);
-                });
+        /** Queda en el valor de la primera, que es lo que sigue. */
+        agregarFuentes() {
+            const nuevas = this.arrFuentes.filter((fuente) => this.arrMarcadas.includes(fuente.codigo)).map((fuente) => enFila({
+                indicador: this.objMeta.indicador,
+                meta: this.objMeta.codigo,
+                fuente: fuente.codigo,
+                nombre_fuente: fuente.nombre,
+                medio_pago: this.strMedioPago,
+                vigencia: this.strVigencia,
             }));
+            this.objMeta.recursos.push(...nuevas);
+            this.strModal = "";
+            this.$nextTick(() => document.getElementById("inicial" + nuevas[0]?.id)?.focus());
         },
 
-        totalIndicador:function(indicador){
-            return indicador.metas.reduce((total,meta) => total + (Number(meta.valor_total) || 0),0);
+        async quitarRecurso(meta, recurso) {
+            if (this.vigente(recurso) === 0 || (await this.confirmarQuitar("¿Quitar la fuente?", `${recurso.fuente} de la meta ${meta.codigo}, por ${this.dinero(this.vigente(recurso))}.`))) {
+                meta.recursos = meta.recursos.filter((otro) => otro !== recurso);
+            }
         },
 
-        /** Al centavo: las sumas llegan con decimales de más. */
-        dinero:function(valor){
-            return formatNumber(Math.round((Number(valor) || 0) * 100) / 100);
+        escribirParte(recurso, campo, evento) {
+            recurso[campo] = enMiles(evento);
         },
 
-        /** Abre un buscador sin el texto que quedó del anterior. */
-        abrirCatalogo:function(tipo,modal){
-            this.strBuscar = "";
-            this.arrData = [];
-            this[modal] = true;
-            this.getSearch(1,tipo);
+        valorParte(recurso, campo) {
+            return parseNumber(recurso[campo]) || 0;
         },
 
-        abrirFuentes:function(indicador,meta,fuente = -1){
-            this.intIndex = indicador;
-            this.intIndexMeta = meta;
-            this.intIndexFuente = fuente;
-            this.abrirCatalogo("fuentes","isModalFuente");
+        vigente(recurso) {
+            return round2(PARTES.reduce((total, { campo, signo }) => total + signo * this.valorParte(recurso, campo), 0));
+        },
+
+        /** Lo que suman y restan las modificaciones. */
+        modificado(recurso) {
+            return round2(this.vigente(recurso) - this.valorParte(recurso, "inicial"));
+        },
+
+        tienePartes(recurso) {
+            return this.partesModificacion.some(({ campo }) => this.valorParte(recurso, campo) > 0);
+        },
+
+        tieneError(recurso) {
+            return this.repetido(recurso) || this.vigente(recurso) < 0;
+        },
+
+        recursosDe(indicador) {
+            return indicador.metas.flatMap((meta) => meta.recursos);
+        },
+
+        totalDe(recursos) {
+            return round2(recursos.reduce((total, recurso) => total + this.vigente(recurso), 0));
+        },
+
+        totalParte(campo) {
+            return round2(this.recursos.reduce((total, recurso) => total + this.valorParte(recurso, campo), 0));
+        },
+
+        nombreParte(campo) {
+            return PARTES.find((parte) => parte.campo === campo).nombre.toLowerCase();
+        },
+
+        /** Los años del plan y, si no es uno de ellos, el que ya tenía. */
+        aniosDe(recurso) {
+            return this.anios.includes(recurso.vigencia) ? this.anios : [recurso.vigencia, ...this.anios];
+        },
+
+        repetido(recurso) {
+            return this.repeticiones[llave(recurso)] > 1;
+        },
+
+        excedeCertificado(recurso) {
+            return recurso.certificado > 0 && recurso.certificado > this.vigente(recurso) + 0.005;
+        },
+
+        /** Los actos que mueven la fuente (RecursosBanco::modificaciones()). */
+        modificacionesDe(recurso) {
+            return this.arrModificaciones.filter((cambio) => llave(cambio) === llave(recurso));
+        },
+
+        /** Por qué no se puede quitar ni cambiar la fuente, o "". */
+        bloqueo(recurso) {
+            const [cambio] = this.modificacionesDe(recurso);
+            if (recurso.solicitud > 0) {
+                return `Está en la solicitud ${recurso.solicitud}: solo puede cambiar los valores.`;
+            }
+            return cambio ? `La modifica el ${cambio.nombre}: solo puede cambiar los valores.` : "";
+        },
+
+        textoProgramado(meta, indicador) {
+            const textos = Object.entries(meta.programado).filter(([, cantidad]) => cantidad > 0).map(([anio, cantidad]) => `${anio}: ${cantidad.toLocaleString("en-US")}`);
+            return textos.length ? `Programado (${indicador.unidad}) ${textos.join(" · ")}` : "Sin cantidad programada";
+        },
+
+        // ---------- Actividades ----------
+
+        agregarActividad(indicador) {
+            const descripcion = indicador.nueva.trim();
+            if (descripcion !== "") {
+                indicador.actividades.push({ descripcion });
+                indicador.nueva = "";
+            }
+        },
+
+        async quitarActividad(indicador, actividad) {
+            if (actividad.descripcion.trim() === "" || (await this.confirmarQuitar("¿Quitar la actividad?", actividad.descripcion))) {
+                indicador.actividades = indicador.actividades.filter((otra) => otra !== actividad);
+            }
+        },
+
+        // ---------- El proyecto ----------
+
+        codigoNombre(codigo, nombre) {
+            return [codigo, nombre].filter(Boolean).join(" - ");
+        },
+
+        nombreDe(lista, codigo) {
+            return lista?.find((opcion) => opcion.code === codigo)?.name ?? "";
+        },
+
+        /** Desde cualquier paso, primero lleva a lo que falta o a revisar. */
+        save() {
+            if (!this.isUltimoPaso) {
+                this.irPaso(PASOS.length);
+                return;
+            }
+            if (!this.hayCambios) {
+                Swal.fire("No hay cambios para guardar", "", "warning");
+                return;
+            }
+            this.guardarDocumento(this.intConsecutivo > 0 ? "¿Guardar los cambios?" : "¿Guardar el proyecto?", { ...this.formulario, consecutivo: this.intConsecutivo, huella: this.strHuella });
+        },
+
+        anular() {
+            this.anularDocumento("¿Anular el proyecto?", "No se puede reactivar: habrá que crearlo de nuevo.", { consecutivo: this.intConsecutivo }, this.intConsecutivo);
         },
     },
-    computed:{
-        formulario:function(){
-            return [String(this.intPlan),this.objSector.codigo,this.objPrograma.codigo,this.strBpin,this.strObjeto,this.strFechaRegistro,
-                String(this.intSeccion),String(this.intDependencia),String(this.intResponsable),this.strEstadoProyecto,
-                this.arrIndicadores.map(e => [e.codigo,e.actividad,e.actividades.map(a => a.descripcion),
-                    e.metas.map(m => m.fuentes.map(f => [f.codigo,f.medio_pago,String(f.vigencia),...PARTES.map(({campo}) => Number(f[campo]))]))])];
-        },
-        requisitos:function(){
-            return [
-                {nombre:"Nombre del proyecto",listo:this.strObjeto.trim() != ""},
-                {nombre:"Código BPIN de 13 caracteres o más",listo:this.strBpin.trim().length >= 13},
-                {nombre:"Responsable",listo:!!this.intResponsable},
-                {nombre:"Plan, sector y programa",listo:!!this.intPlan && !!this.objSector.codigo && !!this.objPrograma.codigo},
-                {nombre:"Sección y dependencia",listo:!!this.intSeccion && !!this.intDependencia},
-                {nombre:"Estado del proyecto",listo:this.strEstadoProyecto != ""},
-                {nombre:"Al menos una fuente en una meta",listo:this.arrRubros.length > 0},
-                {nombre:"Ninguna fuente con valor negativo",listo:!this.arrRubros.some(rubro => rubro.valor < 0)},
-            ];
-        },
-        /** Lo escrito en las líneas de agregar que no está en la lista. */
-        pendiente:function(){
-            const textos = [];
-            this.arrIndicadores.forEach(indicador => {
-                if(indicador.actividad.trim() != ""){
-                    textos.push(`la actividad «${indicador.actividad}»`);
-                }
-                indicador.metas.forEach(meta => {
-                    const agregada = meta.fuentes.some(e => e.codigo == meta.fuente.codigo && e.medio_pago == meta.fuente.medio_pago && e.vigencia == meta.vigencia);
-                    if(meta.fuente.codigo != "" && !agregada){
-                        textos.push(`la fuente ${meta.fuente.codigo} de la meta ${meta.codigo}`);
-                    }
-                });
-            });
-            return textos.length > 0 ? `No ha agregado y no se guardará: ${textos.join(", ")}.` : "";
-        },
-        nombrePlan:function(){
-            const plan = this.arrPlanes.find(e => e.id == this.intPlan);
-            return plan ? plan.nombre+" ("+plan.periodo+")" : "";
-        },
-        /** El año del que salen las dependencias: el de la última actualización o el del registro. */
-        intVigenciaDependencias:function(){
-            const fecha = this.intConsecutivo != "" && this.strFechaActualizacion && this.strFechaActualizacion !== "0000-00-00" ? this.strFechaActualizacion : this.strFechaRegistro;
-            return (fecha || "").split("-")[0];
-        },
-        /** Por qué la dependencia no aparece en la lista; "" si está bien. */
-        avisoDependencia:function(){
-            if(!this.intSeccion || this.arrDependencias === null){
-                return "";
-            }
-            if(this.arrDependencias.length === 0){
-                return `La sección ${this.intSeccion} no tiene dependencias en ${this.intVigenciaDependencias}. Créelas en Parametrización > Presupuesto > Dependencias.`;
-            }
-            return this.intDependencia && !this.arrDependencias.some(e => e.codigo == this.intDependencia)
-                ? `La dependencia guardada (${this.intDependencia}) no existe en la sección ${this.intSeccion} para ${this.intVigenciaDependencias}. Elija otra o créela para ese año.`
-                : "";
-        },
-        totalValor:function(){
-            let total = 0;
-            this.arrRubros.forEach(e => {
-                total += parseFloat(e.valor) || 0;
-            });
-            return total;
-        },
-    }
-};
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.mount("#myapp");
+}).mount("#myapp");
