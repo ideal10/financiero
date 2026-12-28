@@ -345,6 +345,7 @@
             FROM tesoegresocajamenor eg
             WHERE eg.reintegro = ?
             AND eg.tipo_egreso = 'reintegro'
+            AND eg.estado = 'S'
             ) AS tiene_egreso";
 
             $request = $this->select($sql, [$id]);
