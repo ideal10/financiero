@@ -10,7 +10,7 @@ const COLUMNAS = [
     { key: "certificates", label: "Certificados", nowrap: true },
     { key: "cdp", label: "CDP", align: "center", fit: true },
     { key: "value", label: "Valor", format: "money" },
-    { key: "status", label: "Estado", fit: true },
+    { key: "status", label: "Estado", align: "center", fit: true },
 ];
 
 mountScreen({
