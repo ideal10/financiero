@@ -232,6 +232,65 @@ final class RetiredOptionsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/"opciones\.legacy\.(261|285)"/', $menu);
     }
 
+    /** Se borra Recibos de Caja Masivos, con llave o sin ella; las demás de Herramientas quedan. */
+    public function test_the_massive_cash_receipts_option_is_deleted(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Recibos de Caja Masivos', 'teso-planosbusca', 1, 1, 'opciones.legacy.166'),
+            (2, 'Recibos de Caja Masivos', 'teso-planosbusca.php', 1, 1, ''),
+            (3, 'Cambio de Banco', 'tesoreria/cambio-banco/menu', 1, 1, 'opciones.legacy.167')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r) VALUES (7, 1, '', 0, 1), (7, 2, '', 0, 1), (7, 3, '', 0, 1)");
+        $this->deleteOptionsOf($con, '2026_12_27_000135_delete_recibos_caja_masivos_option');
+
+        $this->assertSame('3', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM opciones'));
+        $this->assertSame('3', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM rol_priv'));
+        $menu = (string) file_get_contents(__DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php');
+        $this->assertStringNotContainsString('"opciones.legacy.166"', $menu);
+    }
+
+    /** Se borra Base Rec. Banco, que solo está en la base; las de rutas parecidas quedan. */
+    public function test_the_bank_file_option_is_deleted(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Base Rec. Banco', 'teso-planos.php', 1, 1, ''),
+            (2, 'Otra', 'teso-planosmasivo', 1, 1, ''),
+            (3, 'Cambio de Banco', 'tesoreria/cambio-banco/menu', 1, 1, 'opciones.legacy.167')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r) VALUES (7, 1, '', 0, 1), (7, 3, '', 0, 1)");
+        $this->deleteOptionsOf($con, '2026_12_27_000138_delete_base_rec_banco_option');
+
+        $this->assertSame('2,3', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion ORDER BY id_opcion) FROM opciones'));
+        $this->assertSame('3', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM rol_priv'));
+    }
+
+    /** Se borra Reportes Personalizados, con llave o sin ella; los demás informes quedan. */
+    public function test_the_custom_reports_option_is_deleted(): void
+    {
+        $con = $this->menu();
+        $con->query("INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, estado, tipo, llave) VALUES
+            (1, 'Reportes Personalizados', 'teso-reportespersonalizados', 1, 1, 'opciones.legacy.187'),
+            (2, 'Reportes Personalizados', 'teso-reportespersonalizados.php', 1, 1, ''),
+            (3, 'Informes Retenciones', 'tesoreria/informes/retenciones/menu', 1, 1, 'opciones.legacy.188')");
+        $con->query("INSERT INTO rol_priv (id_rol, id_opcion, est_rolpriv, usuario_id, r) VALUES (7, 1, '', 0, 1), (7, 2, '', 0, 1), (7, 3, '', 0, 1)");
+
+        $this->deleteOptionsOf($con, '2026_12_27_000139_delete_reportes_personalizados_option');
+
+        $this->assertSame('3', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM opciones'));
+        $this->assertSame('3', $this->value($con, 'SELECT GROUP_CONCAT(id_opcion) FROM rol_priv'));
+        $menu = (string) file_get_contents(__DIR__ . '/../../../Librerias/services/Navegacion/Utiles/Variables.php');
+        $this->assertStringNotContainsString('"opciones.legacy.187"', $menu);
+    }
+
+    /** Borra las opciones que dice esa migración. */
+    private function deleteOptionsOf(mysqli $con, string $migration): void
+    {
+        $source = (string) file_get_contents(__DIR__ . "/../../../Database/Migraciones/{$migration}.php");
+        preg_match_all("/\['(llave|path)' => '([^']+)'\]/", $source, $matches, PREG_SET_ORDER);
+
+        (new RetiredOptions($this->legacyConnection($con)))->delete(array_map(static fn (array $match): array => [$match[1] => $match[2]], $matches));
+    }
+
     /** Presupuesto > Reportes > Graficos tiene una sola opción visible: el tablero presupuestal. */
     public function test_graficos_has_only_the_budget_dashboard(): void
     {
