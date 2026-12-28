@@ -47,7 +47,8 @@ PHP de las tres pantallas se borraron.
 ## Buscar
 
 Lista las cuentas de `cuentasnicsp` con su número, descripción, tipo,
-naturaleza y estado, ordenadas por número. Sin paginación, como antes.
+naturaleza y estado, ordenadas por número. Sin paginación, como antes. Las
+cuentas de tipo Mayor salen en negrilla.
 
 **Filtros:** número (contiene), nombre (contiene, sin distinguir mayúsculas
 ni tildes), naturaleza, estado y tipo de catálogo. Un filtro vacío no
