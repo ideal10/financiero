@@ -40,11 +40,13 @@
                             }else{
                                 $option = 2;
                                 $request = $this->updateData($intId,$strNombre);
-                                if($request > 0){
+                                if($request === true){
                                     $request = $intId;
                                 }
                             }
-                            if($request > 0){
+                            if($request === "existe"){
+                                $arrResponse = ["status"=>false,"msg"=>"El activo ya existe, pruebe con otro."];
+                            }else if($request > 0){
                                 $request_det = $this->insertDataDetalle($request,$arrData,$strTipoDet);
                                 if($request_det > 0){
                                     if($option == 1){
@@ -55,8 +57,6 @@
                                 }else{
                                     $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en el detalle."];
                                 }
-                            }else if($request=="existe"){
-                                $arrResponse = ["status"=>false,"msg"=>"El activo ya existe, pruebe con otro."];
                             }else{
                                 $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo."];
                             }
