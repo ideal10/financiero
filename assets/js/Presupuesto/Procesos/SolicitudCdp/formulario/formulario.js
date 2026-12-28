@@ -36,7 +36,7 @@ export function useFormulario() {
 
     const esContrato = computed(() => datos.value.document_type === CONTRATO);
     const total = computed(() => sumOf(lineas.value));
-    /** The investment lines of the current year, which in a contract come from a project certificate (RequisitosContrato). */
+    /** The investment lines of the current year, which in a contract should come from a project certificate (RequisitosContrato). */
     const lineasPorCertificar = computed(() => lineas.value.filter((linea) => esDeInversion(linea) && String(linea.expense_validity) === "1"));
     /** The active ones and the one the request already has, even if it no longer is. */
     const areas = computed(() => {
@@ -71,9 +71,13 @@ export function useFormulario() {
         }
     }
 
+    const lineasSinCertificado = computed(() => lineasPorCertificar.value.filter((linea) => !linea.certificate));
+
     const formulario = reactive({
         datos, lineas, futuras, certificados, paa, guardada, fechas, catalogos, tiposGasto, esContrato, total, lineasPorCertificar, areas,
-        lineasSinCertificado: computed(() => lineasPorCertificar.value.filter((linea) => !linea.certificate)),
+        lineasSinCertificado,
+        /** A contract can go on without the project certificate if that is accepted; an administrative act is not asked. */
+        faltaCertificar: computed(() => esContrato.value && lineasSinCertificado.value.length > 0),
         totalFuturas: computed(() => sumOf(futuras.value.lines)),
         hayFuturas: computed(() => futuras.value.lines.length > 0 || `${futuras.value.agreement_number}${futuras.value.agreement_purpose}`.trim() !== ""),
         /** The saved one while the date does not change; if it does, the one it would have. */
@@ -166,6 +170,7 @@ export function useFormulario() {
             ...datos.value,
             requested_value: total.value,
             accepted_shortfall: conLineas ? formulario.faltantePaa : 0,
+            accepted_uncertified: conLineas && formulario.faltaCertificar ? 1 : 0,
             future_years: JSON.stringify(futuras.value),
             ...(guardada.value ? { id: guardada.value.id } : {}),
             ...(conLineas ? { lines: JSON.stringify(lineas.value.map(lineaParaServidor)) } : {}),

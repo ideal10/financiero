@@ -8,11 +8,11 @@ import { alert, can, confirm, formatMoney, mountScreen, page, toast, useSteps, u
 import { actualizarPaa, proponerCertificados } from "./formulario/certificados.js";
 import { FechaSolicitud } from "./formulario/fecha_solicitud.js";
 import { useFormulario } from "./formulario/formulario.js";
-import { VentanaMenorValor } from "./formulario/menor_valor.js";
 import { PasoRevisar } from "./formulario/paso_revisar.js";
 import { PasoRubros } from "./formulario/paso_rubros.js";
 import { PasoSolicitante } from "./formulario/paso_solicitante.js";
 import { PasoSoporte } from "./formulario/paso_soporte.js";
+import { VentanaPorAceptar, porAceptar } from "./formulario/por_aceptar.js";
 import { PASOS, REVISAR, RUBROS, SOLICITANTE, SOPORTE, notasDe } from "./formulario/pasos.js";
 import { paraGuardar } from "./formulario/requisitos.js";
 import { ResumenSolicitud } from "./formulario/resumen.js";
@@ -30,7 +30,7 @@ const PARTE = "parte";
 const NADA = "nada";
 
 mountScreen({
-    components: { FechaSolicitud, ResumenSolicitud, VentanaMenorValor, VigenciasFuturas },
+    components: { FechaSolicitud, ResumenSolicitud, VentanaPorAceptar, VigenciasFuturas },
     setup() {
         const { screen } = page;
         const isNueva = screen.numero === undefined;
@@ -102,7 +102,7 @@ mountScreen({
                 // The step says what it lacks.
             } else if (!cambios.isDirty) {
                 toast.info("No hay cambios para guardar.");
-            } else if (isPorPasos && formulario.faltantePaa > 0) {
+            } else if (isPorPasos && porAceptar(formulario).length) {
                 isPidiendoAceptar.value = true;
             } else if (await confirm(isNueva
                 ? { title: "¿Guardar la solicitud?", message: `Se guardará por ${formatMoney(formulario.total)}. El número se asigna al guardar.`, confirmText: "Guardar" }
@@ -228,6 +228,6 @@ mountScreen({
                     </ui-panel>
                 </template>
             </ui-form-page>
-            <ventana-menor-valor v-model="isPidiendoAceptar" :formulario="formulario" @aceptar="enviar" />
+            <ventana-por-aceptar v-model="isPidiendoAceptar" :formulario="formulario" @aceptar="enviar" />
         </app-frame>`,
 });

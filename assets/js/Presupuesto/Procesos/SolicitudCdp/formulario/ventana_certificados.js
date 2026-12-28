@@ -51,8 +51,12 @@ export const VentanaCertificados = {
         tono(certificado) {
             return this.estaAgregado(certificado) ? "success" : certificado.similar.length ? "warning" : "";
         },
-        marcar({ id }) {
-            this.marcados = this.marcados.includes(id) ? this.marcados.filter((otro) => otro !== id) : [...this.marcados, id];
+        /** Adds the one of the row, with the ones already checked. */
+        elegir({ id }) {
+            if (!this.isAgregando) {
+                this.marcados = [...new Set([...this.marcados, id])];
+                this.agregar();
+            }
         },
         async agregar() {
             this.isAgregando = true;
@@ -65,14 +69,14 @@ export const VentanaCertificados = {
     },
     template: `
         <ui-modal :model-value="modelValue" size="xl" title="Agregar certificados de proyecto"
-            description="Marque uno o varios. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores."
+            description="Haga clic en uno para agregarlo. Si necesita varios, marque sus casillas y oprima Agregar. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores."
             @update:model-value="$emit('update:modelValue', $event)">
             <ui-form-row>
                 <ui-input v-model="texto" class="ui-span-full" type="search" icon="search" autofocus autocomplete="off" label="Buscar" placeholder="Número, objeto, área, BPIN, proyecto, indicador o fuente" />
                 <ui-segmented v-model="grupo" class="ui-span-full" :options="grupos" aria-label="Qué certificados ver" />
             </ui-form-row>
             <ui-table selectable clickable max-height="50vh" :columns="COLUMNAS" :rows="filas" :loading="isLeyendo" :selected="marcados" :row-disabled="noSePuede" :row-tone="tono"
-                empty="Ningún certificado coincide. Pruebe con menos palabras o con otro grupo." @select="marcados = $event" @row-click="marcar">
+                empty="Ningún certificado coincide. Pruebe con menos palabras o con otro grupo." @select="marcados = $event" @row-click="elegir">
                 <template #cell-number="{ row }"><strong>{{ row.number }}</strong><span v-if="estaAgregado(row)" class="ui-secondary">Ya agregado</span></template>
                 <template #cell-proyectos="{ row }"><div v-for="proyecto in row.proyectos" :key="proyecto">{{ proyecto }}</div></template>
             </ui-table>

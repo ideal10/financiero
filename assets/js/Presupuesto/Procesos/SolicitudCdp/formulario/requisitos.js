@@ -34,7 +34,6 @@ export function paraGuardar(formulario) {
         requisito(SOPORTE, "tipo de contrato", Number(datos.contract_type) > 0),
         ...(paa ? [requisito(SOPORTE, `una fecha desde el ${formatDate(paa.date)}, la del certificado PAA ${paa.number}`, datos.request_date >= paa.date)] : []),
         ...lista,
-        requisito(RUBROS, "agregar los rubros de inversión desde su certificado de proyecto", formulario.lineasSinCertificado.length === 0),
     ];
 }
 

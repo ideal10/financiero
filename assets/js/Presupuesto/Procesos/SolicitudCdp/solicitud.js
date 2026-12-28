@@ -55,3 +55,5 @@ export const urlDeCertificadoPaa = (certificado) => server("almacen/movimientos/
 export const urlDeCdp = (cdp, vigencia) => server("presupuesto/procesos/cdp").urlOf(`ver/${cdp}?vigencia=${vigencia}`);
 /** Where a certificate of the plan is asked for, or the plan is changed. */
 export const urlDeSolicitudPaa = server("almacen/movimientos/solicitud-paa").urlOf("crear");
+/** Where a project certificate is asked for. */
+export const urlDeSolicitudProyecto = server("planeacion/procesos/solicitud-proyecto").urlOf("crear");
