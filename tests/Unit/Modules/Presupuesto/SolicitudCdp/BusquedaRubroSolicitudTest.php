@@ -85,6 +85,24 @@ final class BusquedaRubroSolicitudTest extends TestCase
         $this->assertSame(['6.3', '7.1'], $devueltas);
     }
 
+    public function test_un_rubro_con_meta_se_encuentra_por_sus_datos_aunque_su_codigo_sin_meta_no_se_reconozca(): void
+    {
+        $this->db->statement('ALTER TABLE plan_banco_proyectos ADD pdt_id INT');
+        $this->db->statement('CREATE TABLE plan_inscripcion_proyectos (banco_proyecto_id INT)');
+        $this->db->statement('CREATE TABLE plan_indicativo_cab (id INT, pdt_id INT)');
+        $this->db->statement('CREATE TABLE plan_indicativo_det_metas (plan_id INT, codigo VARCHAR(200), nombre VARCHAR(200), indicador VARCHAR(20))');
+        $this->db->statement('CREATE TABLE plan_banco_proyectos_det (banco_proyecto_id INT, fuente VARCHAR(50), medio_pago VARCHAR(5), meta VARCHAR(200))');
+        $this->db->table('configbasica')->update(['meta' => 1]);
+        $this->db->table('ccpproyectospresupuesto_presupuesto')->update(['metas' => '6.3']);
+        $busqueda = new BusquedaRubroSolicitud($this->db, new CatalogoRubros($this->db), '2026');
+
+        $porCodigo = $busqueda->buscar(SolicitudCdpCatalog::INVESTMENT, '', '', self::PROGRAM.'-'.self::PROJECT.'-'.self::SOURCE.'-16-1-CSF', 1, 25, new FiltrosRubro());
+        $porDatos = $busqueda->buscar(SolicitudCdpCatalog::INVESTMENT, '', self::PROJECT, '', 1, 100, new FiltrosRubro('16', '1', 'CSF', producto: substr(self::PROGRAM, 0, 7)));
+
+        $this->assertSame([], $porCodigo['filas']);
+        $this->assertSame([[self::PROGRAM, self::SOURCE, '6.3']], array_map(static fn (array $fila): array => [$fila['program'], $fila['source'], $fila['goal']], $porDatos['filas']));
+    }
+
     public function test_el_tipo_de_gasto_de_la_solicitud_limita_las_cuentas(): void
     {
         $this->assertSame(1, $this->buscar(SolicitudCdpCatalog::OPERATING, '2.1.2')['total']);

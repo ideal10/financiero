@@ -123,7 +123,7 @@ export const claveRubro = (l) => [l.budget_section, l.payment_method, l.expense_
 /** La cuenta y el CPC no vienen en el certificado de proyecto: se escogen aquí. */
 export const estaIncompleta = (l) => l.account === "";
 
-/** El código completo del rubro, como lo busca `rubros`. */
+/** El código completo del rubro, sin la meta: como lo busca `rubros` si es de funcionamiento, y para los mensajes. */
 const codigoDeRubro = (l) => [...(l.program !== "" ? [l.program, l.project] : [l.account]), l.source, l.budget_section, l.expense_validity, l.payment_method].join("-");
 
 /** The same line, as LineaSolicitud::sameAs(): every code but the value. */
@@ -577,7 +577,16 @@ export const EditorLineas = {
             }
             const linea = this.lineas[indice];
             this.leyendo = true;
-            const respuesta = await post("rubros", { budget_type: linea.program !== "" ? "2" : this.tipoPresupuesto === "3" ? "1" : this.tipoPresupuesto, expense_type: linea.program !== "" ? "" : this.gastoCuentas, rubro: codigoDeRubro(linea), page: 1, per_page: 25, request_id: this.solicitud || "" });
+            const deInversion = linea.program !== "";
+            // El de inversión se busca por sus datos y no por su código: si la entidad maneja metas, el código que reconoce el servidor lleva la meta.
+            const respuesta = await post("rubros", {
+                ...(deInversion
+                    ? { budget_type: "2", expense_type: "", texto: linea.project, producto: linea.program.slice(0, 7), dependencia: linea.budget_section, vigencia_gasto: linea.expense_validity, medio_pago: linea.payment_method }
+                    : { budget_type: this.tipoPresupuesto === "3" ? "1" : this.tipoPresupuesto, expense_type: this.gastoCuentas, rubro: codigoDeRubro(linea) }),
+                page: 1,
+                per_page: 100,
+                request_id: this.solicitud || "",
+            });
             this.leyendo = false;
             const rubro = respuesta.status ? respuesta.data.find((r) => claveRubro(lineaDeRubro(r)) === claveRubro(linea)) : null;
             if (!rubro) {
