@@ -54,6 +54,10 @@
     $router->setRoute("presupuesto/herramientas/clasificadores-gastos/buscar/","Presupuesto/Herramientas/ClasificadoresGastos/buscar/");
     $router->setRoute("presupuesto/herramientas/clasificadores-gastos/ver/","Presupuesto/Herramientas/ClasificadoresGastos/ver/");
 
+    //Certificados de contratos por tercero
+    $router->setRoute("presupuesto/herramientas/certificado-contratos-tercero/buscar/","Presupuesto/Herramientas/CertificadoContratosTercero/buscar");
+    $router->setRoute("presupuesto/herramientas/certificado-contratos-tercero/pdf/","Presupuesto/Herramientas/CertificadoContratosTercero/pdf");
+
 
   
     /* Reportes */
