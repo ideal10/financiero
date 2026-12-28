@@ -71,6 +71,11 @@ masivo).
 [cierre-costos.md](contabilidad/cierre-costos.md), [cierre-resultados.md](contabilidad/cierre-resultados.md),
 [cierre-predial.md](contabilidad/cierre-predial.md).
 
+### Contabilidad: datos por corregir
+
+[datos-por-corregir.md](contabilidad/datos-por-corregir.md): datos dañados en las
+bases de las entidades que hay que arreglar a mano (pendiente).
+
 ### Contabilidad: comparaciones
 
 [comparar-banco-egreso.md](contabilidad/comparar-banco-egreso.md),
