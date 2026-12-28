@@ -89,6 +89,8 @@ export function useFormulario() {
             const plan = guardada.value?.procurement;
             return plan?.id && !guardada.value.procurementCertificate ? `${plan.code} - ${plan.description}` : "";
         }),
+        /** The fiscal year of the user, which is the one of the certificates that can be chosen. */
+        vigencia: computed(() => catalogos.value.vigencia ?? guardada.value?.fiscalYear ?? ""),
         nombreArea: computed(() => areas.value.find(({ value }) => value === String(datos.value.area))?.label ?? ""),
         nombreGasto: computed(() => {
             const codigo = datos.value.expense_type;

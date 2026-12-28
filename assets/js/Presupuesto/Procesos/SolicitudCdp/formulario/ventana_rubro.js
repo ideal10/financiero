@@ -10,14 +10,11 @@ import { disponibleDe, esDeInversion, estaIncompleta, lineaDesdeRubro, mismaLine
 
 const COLUMNAS = [{ key: "code", label: "Código", fit: true }, { key: "name", label: "Nombre" }];
 const COLUMNAS_DETALLE = [...COLUMNAS, { key: "group", label: "Grupo" }, { key: "sector", label: "Sector" }];
-/** What a line of a mixed request can be. */
-const TIPOS = TIPOS_PRESUPUESTO.filter(({ value }) => [FUNCIONAMIENTO, INVERSION].includes(value));
-
 export const VentanaRubro = {
     components: { BuscadorRubros },
     props: { modelValue: { type: Boolean, required: true }, formulario: { type: Object, required: true }, indice: { type: Number, default: -1 } },
     emits: ["update:modelValue", "update:indice"],
-    data: () => ({ tipoLinea: FUNCIONAMIENTO, rubro: null, linea: null, cuentas: [], cpcs: [], error: "", turno: 0, COLUMNAS, TIPOS }),
+    data: () => ({ tipoLinea: FUNCIONAMIENTO, rubro: null, linea: null, cuentas: [], cpcs: [], error: "", turno: 0, COLUMNAS }),
     computed: {
         /** Which line is open, -1 for a new one; null while closed. */
         abierta() {
@@ -31,6 +28,10 @@ export const VentanaRubro = {
         },
         tipo() {
             return this.esMixta ? this.tipoLinea : this.formulario.datos.budget_type;
+        },
+        /** What the line can be: in a mixed request one of two; in the others, the type of the request. */
+        tipos() {
+            return TIPOS_PRESUPUESTO.filter(({ value }) => (this.esMixta ? [FUNCIONAMIENTO, INVERSION].includes(value) : value === this.tipo));
         },
         otras() {
             return this.formulario.lineas.filter((_, indice) => indice !== this.indice);
@@ -46,16 +47,15 @@ export const VentanaRubro = {
                 return "Agregar rubro";
             }
             const guardada = this.formulario.lineas[this.indice];
-            return guardada && estaIncompleta(guardada) ? "Completar el rubro" : "Cambiar el rubro";
+            return guardada && estaIncompleta(guardada) ? "Completar el rubro" : "Editar el rubro";
         },
         datosRubro() {
             const { linea } = this;
             return [
-                ...(this.isNuevo ? [] : [{ label: "Rubro", value: `${this.rubro.rubro} ${this.rubro.nombre}`, wide: true }]),
                 { label: "Fuente", value: `${linea.source} - ${linea.names.source}` },
                 { label: "Dependencia", value: `${linea.budget_section} - ${linea.names.budgetSection}` },
-                { label: "Vigencia del gasto", value: `${linea.expense_validity} - ${linea.names.expenseValidity}` },
-                { label: "Medio de pago", value: linea.payment_method },
+                { label: "Vig. del gasto", value: `${linea.expense_validity} - ${linea.names.expenseValidity}` },
+                { label: "Medio", value: linea.payment_method },
                 { label: "Saldo disponible", value: this.disponible, format: "money", accent: true },
                 ...(esDeInversion(linea) ? [{ label: "Indicador", value: `${linea.program} - ${linea.names.program}${linea.goal ? ` · Meta ${linea.goal}` : ""}`, wide: true }] : []),
             ];
@@ -63,9 +63,9 @@ export const VentanaRubro = {
         /** The codes the line needs besides its budget line, each with the list it is chosen from. */
         clasificadores() {
             const { detalles_sectoriales, sectoriales_gasto, politicas_publicas } = this.formulario.catalogos;
-            const cpc = this.cpcs.length ? [{ campo: "cpc", nombre: "cpc", label: "CPC", lista: this.cpcs }] : [];
+            const cpc = this.cpcs.length ? [{ campo: "cpc", nombre: "cpc", label: "CPC", isAncho: true, lista: this.cpcs }] : [];
             return !esDeInversion(this.linea) ? cpc : [
-                { campo: "account", nombre: "account", label: "Cuenta CCPET", lista: this.cuentas },
+                { campo: "account", nombre: "account", label: "Cuenta CCPET", isAncho: true, lista: this.cuentas },
                 ...cpc,
                 { campo: "sectoral_detail", label: "Detalle sectorial", lista: detalles_sectoriales, columnas: COLUMNAS_DETALLE },
                 { campo: "sectoral_expense", label: "Sectorial de gasto", lista: sectoriales_gasto },
@@ -199,25 +199,30 @@ export const VentanaRubro = {
         },
     },
     template: `
-        <ui-modal :model-value="modelValue" size="lg" :title="titulo" @update:model-value="cerrar">
+        <ui-modal :model-value="modelValue" size="xl" :title="titulo" @update:model-value="cerrar">
             <template v-if="isNuevo">
-                <ui-segmented v-if="esMixta" label="Tipo de rubro" :model-value="tipoLinea" :options="TIPOS" @update:model-value="cambiarTipo" />
+                <ui-step-title :number="1" title="Tipo de gasto" />
+                <ui-segmented aria-label="Tipo de gasto" :model-value="tipo" :options="tipos" :hint="esMixta ? '' : 'Es el de la solicitud' + (formulario.datos.expense_type ? ', con las cuentas ' + formulario.datos.expense_type : '') + '.'" @update:model-value="cambiarTipo" />
+                <ui-step-title :number="2" title="Rubro" />
                 <buscador-rubros :formulario="formulario" :tipo="tipo" :model-value="rubro" @update:model-value="elegirRubro" />
             </template>
             <ui-spinner v-else-if="!rubro" />
             <template v-if="linea">
+                <ui-step-title v-if="isNuevo" :number="3" title="Clasificadores y valor" />
+                <div v-else><strong>{{ rubro.rubro }}</strong> {{ rubro.nombre }}</div>
                 <ui-details :items="datosRubro" />
-                <p v-if="certificado" class="ui-secondary">Sale del certificado de proyecto {{ certificado.number }}. El disponible es lo menor entre el saldo del rubro y lo que le falta por solicitar al certificado.</p>
-                <ui-form-grid :columns="2">
-                    <ui-lookup v-for="clasificador in clasificadores" :key="clasificador.campo" required :label="clasificador.label" :columns="clasificador.columnas ?? COLUMNAS" :items="clasificador.lista"
+                <span v-if="certificado" class="ui-secondary">Sale del certificado de proyecto {{ certificado.number }}. El disponible es lo menor entre el saldo del rubro y lo que le falta por solicitar al certificado.</span>
+                <ui-form-grid>
+                    <ui-lookup v-for="clasificador in clasificadores" :key="clasificador.campo" required :class="clasificador.isAncho ? 'ui-span-full' : ''" :label="clasificador.label" :columns="clasificador.columnas ?? COLUMNAS" :items="clasificador.lista"
                         :model-value="elegido(clasificador)" @update:model-value="elegir(clasificador, $event)" />
-                    <ui-money-input v-model="linea.value" label="Valor" required hint="Hasta el saldo disponible del rubro" @keydown.enter.prevent="aplicar" />
+                    <ui-money-input v-model="linea.value" label="Valor" required hint="No puede pasar del saldo disponible del rubro." @keydown.enter.prevent="aplicar" />
                 </ui-form-grid>
             </template>
             <ui-alert v-if="error" tone="danger">{{ error }}</ui-alert>
             <template #footer>
                 <ui-button label="Cerrar" @click="cerrar" />
-                <ui-button variant="primary" :disabled="!linea" :label="isNuevo ? 'Agregar a la solicitud' : 'Aplicar'" @click="aplicar" />
+                <ui-button v-if="isNuevo && linea" label="Quitar" title="Descartar el rubro elegido" @click="vaciar" />
+                <ui-button variant="primary" :disabled="!linea" :label="isNuevo ? 'Agregar a la lista' : 'Aplicar al rubro'" @click="aplicar" />
             </template>
         </ui-modal>`,
 };

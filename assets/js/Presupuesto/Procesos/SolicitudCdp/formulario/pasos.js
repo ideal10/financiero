@@ -8,7 +8,7 @@ export const SOLICITANTE = 2;
 export const REVISAR = 3;
 
 export const PASOS = {
-    [SOPORTE]: { label: "Soporte", text: "Diga con qué se soporta y de qué presupuesto sale." },
+    [SOPORTE]: { label: "Soporte", text: "Diga con qué se soporta y de qué presupuesto sale. Un contrato necesita el certificado PAA; si es de inversión, se recomiendan los de proyecto." },
     [RUBROS]: { label: "Rubros", text: "El valor de la solicitud es la suma de sus rubros. En los que vienen de un certificado falta escoger la cuenta CCPET y el CPC." },
     [SOLICITANTE]: { label: "Solicitante", text: "Diga quién solicita y para qué. Se copian de los certificados y se pueden cambiar." },
     [REVISAR]: { label: "Revisar y guardar", text: "Revise los datos antes de guardar. Para corregir, haga clic en el paso." },
@@ -16,7 +16,7 @@ export const PASOS = {
 
 /** What each step has so far, or what it is for. */
 export function notasDe({ datos, esContrato, paa, lineas, total, nombreArea }) {
-    const soporte = esContrato ? paa && `Contrato · Certificado PAA ${paa.number}` : "Acto administrativo";
+    const soporte = esContrato ? paa && `Contrato · PAA ${paa.number}` : "Acto administrativo";
     return {
         [SOPORTE]: [soporte, nombreDe(TIPOS_PRESUPUESTO, datos.budget_type)].filter(Boolean).join(" · ") || "Con qué y de qué presupuesto",
         [RUBROS]: lineas.length ? `${lineas.length} · ${formatMoney(total)}` : "Cuánto y de qué rubros",

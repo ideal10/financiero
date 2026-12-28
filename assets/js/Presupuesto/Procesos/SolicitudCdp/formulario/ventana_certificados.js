@@ -3,9 +3,8 @@ import { matchesWords } from "../../../../stylebook/index.js";
 import { agregarCertificados, enGrupo, estaAgotado, gruposDe, leerCertificadosProyecto } from "./certificados.js";
 
 const COLUMNAS = [
-    { key: "number", label: "Certificado", fit: true },
-    { key: "date", label: "Fecha", format: "date", fit: true },
-    { key: "purpose", label: "Objeto", secondary: "nota" },
+    { key: "number", label: "Certificado", secondary: "fecha", align: "center", fit: true },
+    { key: "purpose", label: "Objeto" },
     { key: "proyectos", label: "Proyecto" },
     { key: "value", label: "Certificado por", format: "money" },
     { key: "available", label: "Por solicitar", format: "money" },
@@ -68,7 +67,7 @@ export const VentanaCertificados = {
         },
     },
     template: `
-        <ui-modal :model-value="modelValue" size="xl" title="Agregar certificados de proyecto"
+        <ui-modal :model-value="modelValue" size="xl" :title="'Agregar certificados de proyecto · vigentes de ' + formulario.vigencia"
             description="Haga clic en uno para agregarlo. Si necesita varios, marque sus casillas y oprima Agregar. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores."
             @update:model-value="$emit('update:modelValue', $event)">
             <ui-form-row>
@@ -77,8 +76,9 @@ export const VentanaCertificados = {
             </ui-form-row>
             <ui-table selectable clickable max-height="50vh" :columns="COLUMNAS" :rows="filas" :loading="isLeyendo" :selected="marcados" :row-disabled="noSePuede" :row-tone="tono"
                 empty="Ningún certificado coincide. Pruebe con menos palabras o con otro grupo." @select="marcados = $event" @row-click="elegir">
-                <template #cell-number="{ row }"><strong>{{ row.number }}</strong><span v-if="estaAgregado(row)" class="ui-secondary">Ya agregado</span></template>
-                <template #cell-proyectos="{ row }"><div v-for="proyecto in row.proyectos" :key="proyecto">{{ proyecto }}</div></template>
+                <template #cell-number="{ row }"><strong>{{ row.number }}</strong><span class="ui-secondary">{{ row.fecha }}</span></template>
+                <template #cell-purpose="{ row }">{{ row.purpose }}<span class="ui-secondary">{{ row.nota }}</span><ui-badge v-if="estaAgregado(row)" tone="info" label="Ya está en la solicitud" /></template>
+                <template #cell-proyectos="{ row }"><div v-for="proyecto in row.proyectos" :key="proyecto.codigo"><strong>{{ proyecto.codigo }}</strong> {{ proyecto.nombre }}</div><span class="ui-secondary">{{ row.lines.length === 1 ? '1 rubro' : row.lines.length + ' rubros' }}</span></template>
             </ui-table>
             <template #footer>
                 <span role="status">{{ resumen }}</span>

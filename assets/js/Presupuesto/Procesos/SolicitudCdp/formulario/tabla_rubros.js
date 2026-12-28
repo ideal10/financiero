@@ -2,15 +2,17 @@
 import { confirm, formatMoney } from "../../../../stylebook/index.js";
 import { esDeInversion, estaIncompleta, restanteDelCertificado } from "./linea.js";
 
-/** To read, the expense validity and the payment method have their columns; with the field of the value they do not fit, and go under the account. */
-const columnas = (editable) => [
-    { key: "account", label: "Rubro", width: editable ? "40%" : "36%" },
+/** Under this width, in pixels, the expense validity and the payment method go under the account instead of in their columns. */
+const ANCHO_COMPLETO = 900;
+
+const columnas = (editable, isAncha) => [
+    { key: "account", label: "Rubro", width: isAncha && editable ? "30%" : "36%" },
     { key: "source", label: "Fuente" },
     { key: "budget_section", label: "Dependencia" },
-    ...(editable ? [] : [
+    ...(isAncha ? [
         { key: "expense_validity", label: "Vig. del gasto" },
         { key: "payment_method", label: "Medio", align: "center", fit: true },
-    ]),
+    ] : []),
     { key: "cpc", label: "CPC" },
     { key: "value", label: "Valor", format: "money", width: "10rem" },
 ];
@@ -18,9 +20,17 @@ const columnas = (editable) => [
 export const TablaRubros = {
     props: { formulario: { type: Object, required: true }, editable: { type: Boolean, default: false } },
     emits: ["abrir"],
+    data: () => ({ isAncha: true }),
+    mounted() {
+        this.observador = new ResizeObserver(([{ contentRect }]) => { this.isAncha = contentRect.width >= ANCHO_COMPLETO; });
+        this.observador.observe(this.$el);
+    },
+    beforeUnmount() {
+        this.observador.disconnect();
+    },
     computed: {
         columnas() {
-            return columnas(this.editable);
+            return columnas(this.editable, this.isAncha);
         },
         filas() {
             return this.formulario.lineas.map((linea, indice) => ({ ...linea, indice, detalle: this.detalle(linea), isPasada: this.editable && this.pasaDelCertificado(linea) }));
@@ -32,7 +42,7 @@ export const TablaRubros = {
         detalle(linea) {
             const certificado = this.formulario.certificadoDe(linea);
             return [
-                ...(this.editable ? [`Vigencia del gasto: ${linea.names.expenseValidity || linea.expense_validity} · ${linea.payment_method}`] : []),
+                ...(this.isAncha ? [] : [`Vigencia del gasto: ${linea.names.expenseValidity || linea.expense_validity} · ${linea.payment_method}`]),
                 ...(esDeInversion(linea) ? [
                     `Proyecto ${linea.project} - ${linea.names.project}`,
                     `Indicador ${linea.program} - ${linea.names.program}${linea.goal ? ` · Meta ${linea.goal}` : ""}`,
@@ -60,7 +70,7 @@ export const TablaRubros = {
     },
     template: `
         <ui-table :columns="columnas" :rows="filas" row-key="indice" :openable="editable" :removable="editable" remove-text="Quitar el rubro" open-text="Doble clic para completar o cambiar el rubro" :row-tone="tono"
-            :totals="{ account: 'Total', value: formulario.total }" empty="Sin rubros. El valor de la solicitud es la suma de los que agregue." @open="$emit('abrir', $event.indice)" @remove="quitar">
+            :totals="{ cpc: 'Total', value: formulario.total }" @open="$emit('abrir', $event.indice)" @remove="quitar">
             <template #cell-account="{ row }">
                 <ui-badge v-if="estaIncompleta(row)" tone="danger" label="Falta la cuenta CCPET" />
                 <template v-else><strong>{{ row.account }}</strong><span class="ui-secondary">{{ row.names.account }}</span></template>

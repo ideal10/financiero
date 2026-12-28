@@ -1,5 +1,5 @@
 /** The certificates a request can come from: how they are read, grouped to choose, warned about and added. */
-import { alert, formatMoney } from "../../../../stylebook/index.js";
+import { alert, formatDate, formatMoney } from "../../../../stylebook/index.js";
 import { api } from "../solicitud.js";
 
 export const estaAgotado = (certificado) => !(certificado.available > 0);
@@ -40,7 +40,7 @@ export async function leerCertificadosPaa(formulario) {
     const codigo = formulario.guardada?.procurement?.code;
     const certificados = await leer("certificados-paa", formulario);
     return certificados
-        ?.map((certificado) => ({ ...certificado, nota: notaDe(certificado, certificado.method) }))
+        ?.map((certificado) => ({ ...certificado, fecha: formatDate(certificado.date), nota: notaDe(certificado, certificado.method) }))
         .sort((a, b) => Number(b.plan_code === codigo) - Number(a.plan_code === codigo)) ?? null;
 }
 
@@ -51,8 +51,9 @@ export async function leerCertificadosProyecto(formulario) {
         const lineas = certificado.lines.map(({ line }) => line);
         return {
             ...certificado,
+            fecha: formatDate(certificado.date),
             nota: notaDe(certificado, certificado.area_name),
-            proyectos: [...new Map(lineas.map((linea) => [linea.project, `${linea.project} ${linea.names.project}`])).values()],
+            proyectos: [...new Map(lineas.map((linea) => [linea.project, { codigo: linea.project, nombre: linea.names.project }])).values()],
             busqueda: [certificado.number, certificado.project_request, certificado.purpose, certificado.area_name, ...lineas.flatMap((linea) => [linea.project, linea.names.project, linea.program, linea.names.program, linea.source, linea.names.source])].join(" "),
         };
     }) ?? null;

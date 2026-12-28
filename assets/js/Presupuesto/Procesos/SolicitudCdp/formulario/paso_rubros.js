@@ -24,11 +24,17 @@ export const PasoRubros = {
         <avisos-por-aceptar :formulario="formulario" />
         <ui-alert v-if="incompletos" tone="danger">{{ incompletos === 1 ? 'A un rubro le falta' : 'A ' + incompletos + ' rubros les falta' }} la cuenta CCPET: ábralo con doble clic para completarlo.</ui-alert>
         <ui-panel title="¿Cuánto necesita y de qué rubros?" :count="formulario.lineas.length">
-            <template #actions>
-                <ui-badge v-if="formulario.sector" title="Lo toma del rubro de inversión" :label="'Sector ' + formulario.sector" />
-                <ui-button icon="add" label="Agregar rubro" :disabled="!formulario.datos.budget_type" @click="abrir(-1)" />
+            <template v-if="formulario.sector" #actions>
+                <ui-badge title="Lo toma del rubro de inversión" :label="'Sector ' + formulario.sector" />
             </template>
-            <tabla-rubros editable :formulario="formulario" @abrir="abrir" />
+            <tabla-rubros v-if="formulario.lineas.length" editable :formulario="formulario" @abrir="abrir" />
+            <ui-empty v-else title="Sin rubros" :text="formulario.datos.budget_type ? 'Agregue los rubros de los que sale el valor de la solicitud.' : 'Escoja primero el tipo de presupuesto, en el paso Soporte, para poder agregarlos.'">
+                <template v-if="formulario.datos.budget_type" #actions><ui-button variant="primary" icon="add" label="Agregar rubro" @click="abrir(-1)" /></template>
+            </ui-empty>
+            <template v-if="formulario.lineas.length" #footer>
+                <span class="ui-secondary">El valor de cada rubro se puede cambiar en la tabla. Para cambiar lo demás, abra el rubro con doble clic.</span>
+                <ui-button variant="primary" icon="add" label="Agregar rubro" @click="abrir(-1)" />
+            </template>
         </ui-panel>
         <vigencias-futuras editable :formulario="formulario" />
         <ventana-rubro v-model="isAbierta" v-model:indice="indice" :formulario="formulario" />`,

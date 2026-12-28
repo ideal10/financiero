@@ -51,6 +51,11 @@ reglas y lo que se envía al guardar no cambiaron.
   presupuesto sale?»…). Lo mismo en Ver cuando ya no se puede cambiar toda.
 - **Revisar empieza por el valor en grande**, con los certificados de los que sale y, aparte, las
   vigencias futuras; siguen los datos, los requisitos para contratar con su marca y los rubros.
+- **Se parece a la pantalla anterior**: los mismos títulos, columnas y orden, con lo que se agrega
+  en un recuadro punteado o al pie de su tarjeta. En la tabla de rubros, la vigencia del gasto y el
+  medio de pago tienen su columna. Las vigencias futuras empiezan plegadas en la línea «¿Un acuerdo
+  compromete vigencias futuras?».
+- **Buscar** pone el estado, el área y el tipo de presupuesto en la segunda fila de filtros.
 - **El valor total y los botones** están en una tarjeta al pie, siempre a la vista.
 
 ### Los requisitos para contratar
@@ -147,7 +152,7 @@ contrato o acto administrativo y objeto. El valor de la solicitud no se
 digita: es la suma de los rubros y cambia al agregarlos, quitarlos o
 cambiarles el valor.
 
-Rubros. El botón **Agregar rubro** abre un panel
+Rubros. El botón **Agregar rubro**, al pie de la tarjeta, abre una ventana
 con los mismos pasos del [CDP básico](cdp-basico.md) y de las modificaciones
 presupuestales:
 
@@ -158,14 +163,14 @@ presupuestales:
    fila muestra el rubro completo y su saldo, y marca los que ya están en la
    solicitud. En funcionamiento, deuda y gastos de operación solo salen las
    cuentas del tipo de gasto del encabezado (p. ej. 2.1.2); en una mixta, el
-   tipo de gasto es un filtro más. También se puede **escribir el código
-   completo**, como se muestra o sin formato, y pulsar Enter; en una mixta,
+   tipo de gasto es un filtro más. En el mismo campo de búsqueda se puede
+   **escribir el código completo**, como se muestra o sin formato; en una mixta,
    el código define si el rubro es de funcionamiento o de inversión.
 3. **Clasificadores y valor.** Los datos del rubro con su saldo y, según el
    caso, la cuenta CCPET (inversión), el CPC (si la cuenta lleva), el detalle
    sectorial, el sectorial de gasto y la política pública (inversión). Cada
-   código se escribe o se busca con doble clic. "Agregar a la lista" lo pasa
-   a la tabla y "Quitar" lo descarta. **Editar**, en la tabla, vuelve a abrir un
+   uno se busca con un clic. "Agregar a la lista" lo pasa
+   a la tabla y "Quitar" lo descarta. El **doble clic** en la tabla vuelve a abrir un
    rubro para cambiarle la cuenta, los clasificadores o el valor; para otro rubro,
    se quita y se agrega.
 
