@@ -65,6 +65,7 @@ class BalancePruebaTercerosController extends Controller
         $data['nombre_tipo_pagina'] = 'Reporte';
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
+        $data['menu_option'] = self::OPTION;
         $data['js'] = 'Contabilidad/Reportes/balance_prueba_terceros.js';
         $this->view->getView($this, 'Contabilidad/Reportes/BalancePruebaTerceros/reporte', $data, true);
     }

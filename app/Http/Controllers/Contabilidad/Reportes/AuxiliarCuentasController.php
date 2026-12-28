@@ -63,6 +63,7 @@ class AuxiliarCuentasController extends Controller
         $data['nombre_tipo_pagina'] = 'Reporte';
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
+        $data['menu_option'] = self::OPTION;
         $data['js'] = 'Contabilidad/Reportes/auxiliar_cuentas.js';
         $this->view->getView($this, 'Contabilidad/Reportes/AuxiliarCuentas/reporte', $data, true);
     }
