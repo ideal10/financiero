@@ -1,19 +1,26 @@
 import { formatNumber, viewFormatNumber } from "../../utils/generales.js";
-import Button from "../../Components/button.js";
+import Multiselect from "../../Components/multiselect/multiselect.js";
+import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 
-const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
 const { reactive } = window.Vue;
+
+/** What each budget line needs before saving; the tabs count the same. */
+const tieneDestino = item => Boolean(item.destino_compra);
+const tieneCuentas = item => item.cuentas_contables?.length > 0 && item.cuentas_contables.every(cta => cta.cuenta_debito && cta.cuenta_credito);
 
 const app = ({
     components: {
-        "app-button": Button,
         "multiselect": Multiselect,
+        "multiselect-option": MultiselectOption,
     },
     data() {
         return {
             isLoading: false,
             intPagina: 0,
+            isCabeceraOculta: false,
+            /** Whether the user may update; the server checks it again. */
+            isPuedeEditar: true,
             /** The editable values as loaded or last saved (Ver only). */
             strGuardado: huella({ detalle: [], retenciones: [], noAplica: false }),
             arrBotones: [],
@@ -29,6 +36,7 @@ const app = ({
             arrVigencias: [],
             arrDestinosCompra: [],
             arrRetenciones: [],
+            intPestana: 1,
             selectDestinoCompraGlobal: '',
             rpCargado: '',
             isConsultingRp: false,
@@ -53,7 +61,8 @@ const app = ({
 
             /* Retenciones */
             noAplicaRetenciones: false,
-            retencionSeleccionada: null,
+            /** The id of the withholding chosen in the list, or none. */
+            selectRetencion: [],
             retencionForm: {
                 porcentaje: '',
                 porcentajeFormat: '',
@@ -80,6 +89,7 @@ const app = ({
         protegerSalida(() => this.hayCambios);
         if (intPageVal == 2) {
             //Funcion visualizar / editar
+            this.isPuedeEditar = this.$refs.puedeEditar?.value === '1';
             this.consecutivo = this.$refs.consecutivo?.value || '';
             if (this.consecutivo) {
                 this.getDataView(this.consecutivo);
@@ -94,13 +104,63 @@ const app = ({
         }
     },
     computed: {
+        /** Crear always; Ver, an active filing the user may update. */
+        isEditable() {
+            return this.intPagina !== 2 || (this.isPuedeEditar && this.informacionRp.estado === 'S');
+        },
+        retencionSeleccionada: {
+            get() {
+                return this.arrRetenciones.find(({ id }) => String(id) === String(this.selectRetencion[0])) ?? null;
+            },
+            set(retencion) {
+                this.selectRetencion = retencion ? [retencion.id] : [];
+            },
+        },
+        strAyuda() {
+            if (this.informacionRp.estado === 'N') {
+                return 'Este radicado está anulado: solo se puede consultar.';
+            }
+            return this.isPuedeEditar
+                ? 'Puede cambiar el destino de compra, las cuentas y las retenciones. Los datos del RP no cambian.'
+                : 'No tiene permiso para cambiar el radicado: solo se puede consultar.';
+        },
+        isRetencionesListas() {
+            return this.noAplicaRetenciones || this.arrRetencionesAgregadas.length > 0;
+        },
+        /** The three tabs and, while the filing can be edited, what is already filled in each. */
+        arrPestanas() {
+            const conAvance = this.isEditable && this.arrDetalleRp.length > 0;
+            const avance = isListo => {
+                const listos = this.arrDetalleRp.filter(isListo).length;
+                return listos === this.arrDetalleRp.length ? '✓' : `${listos} de ${this.arrDetalleRp.length}`;
+            };
+            return [
+                { numero: 1, nombre: 'Destino de compra', avance: conAvance ? avance(tieneDestino) : '' },
+                { numero: 2, nombre: 'Programación contable', avance: conAvance ? avance(tieneCuentas) : '' },
+                { numero: 3, nombre: 'Retenciones', avance: conAvance && this.isRetencionesListas ? '✓' : '' },
+            ];
+        },
+        strSinRubros() {
+            return this.intPagina === 2 ? 'No se encontraron registros en el detalle.' : 'Seleccione un registro presupuestal para ver sus rubros.';
+        },
+        strTercero() {
+            return [this.informacionRp.documentoTercero, this.informacionRp.nombreTercero].filter(Boolean).join(' - ');
+        },
+        /** The ids beside the open filing, or undefined at either end. */
+        idAnterior() {
+            return this.arrConsecutivos[this.arrConsecutivos.findIndex(({ id }) => id == this.informacionRp.id) - 1]?.id;
+        },
+        idSiguiente() {
+            const indice = this.arrConsecutivos.findIndex(({ id }) => id == this.informacionRp.id);
+            return indice < 0 ? undefined : this.arrConsecutivos[indice + 1]?.id;
+        },
         /**
          * Crear: a RP or any retention was chosen (the default fiscal year does not count).
          * Ver: the purchase destinations, accounts or retentions differ from the saved ones; a voided one cannot be edited.
          */
         hayCambios() {
             if (this.intPagina == 2) {
-                return this.informacionRp.estado !== 'N' && huella(this.editables()) !== this.strGuardado;
+                return this.isEditable && huella(this.editables()) !== this.strGuardado;
             }
             return String(this.informacionRp.rp ?? '').trim() !== '' || this.arrDetalleRp.length > 0 || this.arrRetencionesAgregadas.length > 0 || this.noAplicaRetenciones;
         },
@@ -364,6 +424,10 @@ const app = ({
             }
         },
 
+        nombreDestino(codigo) {
+            return this.arrDestinosCompra.find((destino) => destino.codigo === codigo)?.nombre ?? codigo;
+        },
+
         cambiarDestinoCompra(item) {
             this.limpiarCuentasFila(item);
         },
@@ -573,27 +637,20 @@ const app = ({
                 return false;
             }
 
-            const faltaDestino = this.arrDetalleRp.some(item => !item.destino_compra || item.destino_compra === '');
-            if (faltaDestino) {
-                this.showTab(1);
+            if (!this.arrDetalleRp.every(tieneDestino)) {
+                this.intPestana = 1;
                 Swal.fire("Atención", "Debe seleccionar el destino de compra en todas las filas del detalle", "warning");
                 return false;
             }
 
-            const faltaCuentas = this.arrDetalleRp.some(
-                item =>
-                    !item.cuentas_contables ||
-                    item.cuentas_contables.length === 0 ||
-                    item.cuentas_contables.some(cta => !cta.cuenta_debito || !cta.cuenta_credito)
-            );
-            if (faltaCuentas) {
-                this.showTab(2);
+            if (!this.arrDetalleRp.every(tieneCuentas)) {
+                this.intPestana = 2;
                 Swal.fire("Atención", "Debe seleccionar la cuenta débito y crédito en todas las filas de la programación contable", "warning");
                 return false;
             }
 
-            if (!this.noAplicaRetenciones && this.arrRetencionesAgregadas.length === 0) {
-                this.showTab(3);
+            if (!this.isRetencionesListas) {
+                this.intPestana = 3;
                 Swal.fire("Atención", "Debe agregar al menos una retención o marcar la opción de que no aplican retenciones", "warning");
                 return false;
             }
@@ -758,31 +815,10 @@ const app = ({
             }
         },
 
-        nextItem: async function (type) {
-            if (!(await confirmarDescartar(this.hayCambios))) {
-                return;
+        async irRadicado(id) {
+            if (await confirmarDescartar(this.hayCambios)) {
+                this.redireccionVer(id);
             }
-            let id = this.informacionRp.id;
-            let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
-            if (type == "next" && this.arrConsecutivos[++index]) {
-                id = this.arrConsecutivos[index++].id;
-            } else if (type == "prev" && this.arrConsecutivos[--index]) {
-                id = this.arrConsecutivos[index--].id;
-            }
-            this.redireccionVer(id);
-        },
-
-        showTab: function (tab) {
-            if (!this.$refs.rTabs) return;
-            let tabs = this.$refs.rTabs.children;
-            let tabsContent = this.$refs.rTabsContent?.children;
-            if (!tabsContent) return;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
-            }
-            tabs[tab - 1].classList.add("active");
-            tabsContent[tab - 1].classList.add("active")
         },
     },
 });
