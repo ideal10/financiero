@@ -106,9 +106,9 @@ const app = ({
         objCuadre() {
             const diferencia = Number(this.floatDiferencia);
             if (Math.abs(diferencia) >= 0.005) {
-                return { texto: (diferencia > 0 ? 'Falta crédito ' : 'Falta débito ') + viewFormatNumber(Math.abs(diferencia)), clase: 'badge-warning' };
+                return { texto: (diferencia > 0 ? 'Falta crédito ' : 'Falta débito ') + viewFormatNumber(Math.abs(diferencia)), clase: 'badge badge-warning' };
             }
-            return { texto: 'Cuadrado', clase: 'badge-success' };
+            return { texto: '✓ Cuadrado', clase: 'fw-bold text-success' };
         },
         /** Buscar: what can be done here, or why the voucher is only read. */
         strAyuda() {
