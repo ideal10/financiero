@@ -60,13 +60,13 @@ final class ConceptoContableTest extends TestCase
         $this->assertSame([], $concepts->find('C', '09')['current'] ?? null);
         $this->assertNull($concepts->find('C', '10'));
         $this->assertNull($concepts->find('RE', '09'));
-        $this->assertNull($concepts->find('GB', '09'));
+        $this->assertNull($concepts->find('IV', '09'));
         $this->assertNull($concepts->find('C', ''));
     }
 
     public function test_las_paginas_donde_se_crean_y_modifican_existen(): void
     {
-        foreach (ConceptoContable::types(['C', 'RI', 'RE', 'SR']) as $type) {
+        foreach (ConceptoContable::types(['C', 'RI', 'RE', 'SR', 'GB']) as $type) {
             foreach (['create', 'edit'] as $page) {
                 $this->assertFileExists(dirname(__DIR__, 5).'/'.explode('?', $type[$page])[0].'.php');
             }

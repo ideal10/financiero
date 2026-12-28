@@ -4,7 +4,7 @@ Tesorería › Pago › Notas DB y CR Bancos. Registra los gastos (notas débito
 comisiones, IVA) y los ingresos (notas crédito: intereses, reintegros) que el
 banco aplica a una cuenta: guarda la nota (`tesonotasbancarias_cab`), una línea
 por cada movimiento (`tesonotasbancarias_det`), la afectación presupuestal de
-los gastos bancarios que tienen rubro (`pptonotasbanppto`) y su comprobante
+los ingresos que tienen rubro (`pptonotasbanppto`) y su comprobante
 contable (tipo 9, con el número de la nota). Reemplaza
 `teso-notasbancarias_new.php`, `teso-buscanotasbancarias_new.php`,
 `teso-editanotasbancarias_new.php`, `teso-notasbancariaspdf_new.php`,
@@ -12,7 +12,8 @@ contable (tipo 9, con el número de la nota). Reemplaza
 `vue/tesoreria/teso-notasbancarias_new.php` con sus tres archivos `.js`, que se
 eliminaron.
 
-Ver también [comprobantes](../contabilidad/comprobantes.md) y
+Ver también [los códigos de gastos e ingresos](codigos-notas-bancarias.md),
+[comprobantes](../contabilidad/comprobantes.md) y
 [migrar una pantalla](../migrar-una-pantalla.md).
 
 ## Qué hace
@@ -36,6 +37,10 @@ menú, el controlador usa la clave vieja).
 - **Avisos que no impiden guardar**: ya hay una nota activa de la misma fecha con
   un movimiento igual (cuenta, documento, gasto o ingreso, y valor), o un ingreso
   no tiene rubro o fuente y no afecta el presupuesto. Salen también al confirmar.
+- **Parametrizar**: quien puede ver los
+  [códigos](codigos-notas-bancarias.md) los abre desde aquí en otra pestaña, sin
+  perder la nota: el escogido, los que no tienen cuenta en el centro de costo, los
+  ingresos sin rubro y los de cada movimiento de Ver. Al volver se leen otra vez.
 - **Buscar**: la búsqueda compartida, con filtros por cuenta bancaria y por gasto
   o ingreso. El texto busca en el concepto, el documento, la cuenta y el banco.
 - **Ver**: si la nota está activa, su fecha abierta y su comprobante fuera de una

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Pagos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Tesoreria\Recursos\CodigosNotasBancariasController;
 use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -340,6 +341,7 @@ class NotasBancariasController extends Controller
         $data['tipo_pagina'] = $pageType;
         $data['vue'] = true;
         $data['cargando'] = true;
+        $data['parametriza'] = CodigosNotasBancariasController::canOpen();
         $data['js'] = 'Tesoreria/Pagos/notas_bancarias.js';
         $this->view->getView($this, 'Tesoreria/Pagos/NotasBancarias/'.$view, $data, true);
     }

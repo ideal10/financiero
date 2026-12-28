@@ -4,6 +4,7 @@
  * comprobante que quedarían: lo usan Crear y Ver cuando se puede cambiar.
  *
  * @var string $textoGuardar  el botón del resumen
+ * @var array{parametriza: bool} $data  si puede abrir los códigos en Recursos › Notas Bancarias
  */
 use Modules\Tesoreria\NotaBancaria\NuevaNotaBancaria;
 
@@ -48,7 +49,21 @@ use Modules\Tesoreria\NotaBancaria\NuevaNotaBancaria;
                                     <option v-for="gasto in grupo.gastos" :key="gasto.code" :value="gasto.code" :disabled="gasto.account === ''">{{ gasto.code }} - {{ gasto.name }}{{ gasto.account === '' ? ' (sin cuenta contable)' : '' }}</option>
                                 </optgroup>
                             </select>
+<?php if ($data['parametriza']) { ?>
+                            <span v-if="strGasto !== ''"><button type="button" class="btn btn-white btn-sm mt-1" title="Abre el código en otra pestaña, sin perder lo que lleva aquí" @click="parametrizar(strGasto)">Parametrizar {{ strGasto }}</button></span>
+<?php } ?>
                         </div>
+                        <p v-if="gastosSinCuenta.length" class="nota-ayuda nota-ayuda--alerta campo-ancho">
+                            {{ textoSinCuenta }}
+<?php if ($data['parametriza']) { ?>
+                            <button v-if="gastosSinCuenta.length > 5" type="button" class="btn btn-white btn-sm" @click="parametrizar('')">Ver los códigos</button>
+                            <template v-else>
+                                <button v-for="gasto in gastosSinCuenta" :key="gasto.code" type="button" class="btn btn-white btn-sm me-1" :title="gasto.name" @click="parametrizar(gasto.code)">Parametrizar {{ gasto.code }}</button>
+                            </template>
+<?php } else { ?>
+                            Pídale a quien administra Recursos › Notas Bancarias que lo corrija.
+<?php } ?>
+                        </p>
                     </div>
                     <div class="formulario-fila">
                         <div class="form-control campo-md">
@@ -79,6 +94,9 @@ use Modules\Tesoreria\NotaBancaria\NuevaNotaBancaria;
                     </ul>
                     <p v-if="strErrorRevision" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ strErrorRevision }}</p>
                     <p v-for="aviso in avisos" :key="aviso" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ aviso }}</p>
+<?php if ($data['parametriza']) { ?>
+                    <p v-if="codigosSinRubro.length"><button v-for="codigo in codigosSinRubro" :key="codigo" type="button" class="btn btn-white btn-sm me-1" title="Abre el código en otra pestaña, sin perder lo que lleva aquí" @click="parametrizar(codigo)">Parametrizar {{ codigo }}</button></p>
+<?php } ?>
                     <button type="button" class="btn btn-primary rp-basico__guardar" :disabled="isLoading || isRevisando || !hayCambios" @click="save()"><?= $textoGuardar ?></button>
                 </section>
             </div>

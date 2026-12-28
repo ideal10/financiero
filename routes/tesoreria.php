@@ -43,6 +43,7 @@ use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionIngresosInternos
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionLiquidacionRecaudoTransferenciaController;
 use App\Http\Controllers\Tesoreria\Recaudos\ReversionOtrosTributosController;
 use App\Http\Controllers\Tesoreria\Recaudos\SuperavitController;
+use App\Http\Controllers\Tesoreria\Recursos\CodigosNotasBancariasController;
 use App\Http\Controllers\Tesoreria\Recursos\RetencionesPagoController;
 use App\Http\Controllers\Tesoreria\Traslados\ConsignacionesController;
 use App\Http\Controllers\Tesoreria\Traslados\TrasladosBancosController;
@@ -70,6 +71,24 @@ Route::post('tesoreria/recursos/retenciones-pagos/actualizar', [RetencionesPagoC
 Route::post('tesoreria/recursos/retenciones-pagos/datos', [RetencionesPagoController::class, 'getDatos']);
 Route::post('tesoreria/recursos/retenciones-pagos/pdf', [RetencionesPagoController::class, 'pdf']);
 Route::post('tesoreria/recursos/retenciones-pagos/excel', [RetencionesPagoController::class, 'excel']);
+
+//Notas bancarias: los códigos con que se hacen las Notas DB y CR
+Route::get('tesoreria/recursos/notas-bancarias/buscar', [CodigosNotasBancariasController::class, 'buscar']);
+Route::get('tesoreria/recursos/notas-bancarias/crear', [CodigosNotasBancariasController::class, 'crear']);
+Route::get('tesoreria/recursos/notas-bancarias/ver/{codigo}', [CodigosNotasBancariasController::class, 'ver']);
+Route::get('tesoreria/recursos/notas-bancarias/editar/{codigo}', [CodigosNotasBancariasController::class, 'editar']);
+Route::post('tesoreria/recursos/notas-bancarias/busqueda', [CodigosNotasBancariasController::class, 'getBusqueda']);
+Route::post('tesoreria/recursos/notas-bancarias/datos-iniciales', [CodigosNotasBancariasController::class, 'getDatosIniciales']);
+Route::post('tesoreria/recursos/notas-bancarias/datos', [CodigosNotasBancariasController::class, 'getDatos']);
+Route::post('tesoreria/recursos/notas-bancarias/concepto', [CodigosNotasBancariasController::class, 'getConcepto']);
+Route::post('tesoreria/recursos/notas-bancarias/rubros', [CodigosNotasBancariasController::class, 'getRubros']);
+Route::post('tesoreria/recursos/notas-bancarias/cuenta', [CodigosNotasBancariasController::class, 'getCuenta']);
+Route::post('tesoreria/recursos/notas-bancarias/fuente', [CodigosNotasBancariasController::class, 'getFuente']);
+Route::post('tesoreria/recursos/notas-bancarias/clasificadoras', [CodigosNotasBancariasController::class, 'getClasificadoras']);
+Route::post('tesoreria/recursos/notas-bancarias/guardar', [CodigosNotasBancariasController::class, 'guardar']);
+Route::post('tesoreria/recursos/notas-bancarias/actualizar', [CodigosNotasBancariasController::class, 'actualizar']);
+Route::post('tesoreria/recursos/notas-bancarias/estado', [CodigosNotasBancariasController::class, 'cambiarEstado']);
+Route::post('tesoreria/recursos/notas-bancarias/excel', [CodigosNotasBancariasController::class, 'excel']);
 
 /* Pagos */
 

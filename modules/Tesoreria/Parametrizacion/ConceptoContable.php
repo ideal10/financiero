@@ -9,7 +9,7 @@ use Illuminate\Database\Connection;
 /**
  * Lo que tiene parametrizado un concepto contable de Tesorería
  * (`conceptoscontables_det`, módulo 4), para mostrarlo a quien lo escoge en un
- * ingreso o una retención, y las páginas donde se crea y se modifica.
+ * ingreso, una retención o una nota bancaria, y las páginas donde se crea y se modifica.
  *
  * Es solo informativo: cada proceso busca sus cuentas por su lado. Las páginas
  * de Programación contable se van a rediseñar; sus direcciones están solo aquí.
@@ -27,6 +27,7 @@ final readonly class ConceptoContable
         'RI' => ['Concepto de ingreso', 'Cuenta donde queda lo que se descuenta en el pago.', 'Ri'],
         'RE' => ['Concepto de causación', 'Cuenta con la que se reconoce el ingreso propio de la entidad.', 'Re'],
         'SR' => ['Concepto SGR', 'Cuenta que se usa con los recursos de regalías.', 'Sr'],
+        'GB' => ['Concepto de notas bancarias', 'Cuenta contra la que se contabiliza lo que cobra o abona el banco.', 'Gb'],
     ];
 
     /**
@@ -59,7 +60,8 @@ final readonly class ConceptoContable
      * primero. Null si el concepto no existe.
      *
      * En los ingresos (C) rigen juntas todas las de la última fecha; en las
-     * retenciones, la última de cada centro de costo y lado (CuentasConcepto).
+     * retenciones y las notas bancarias, la última de cada centro de costo y
+     * lado (CuentasConcepto).
      *
      * @return array{type: string, code: string, name: string, current: list<array<string, mixed>>, others: list<array<string, mixed>>}|null
      */

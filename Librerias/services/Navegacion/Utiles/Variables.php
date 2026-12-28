@@ -902,6 +902,14 @@
 						"ruta"=>"tesoreria/recursos/retenciones-pagos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.495",
+						"nombre"=>"Notas Bancarias",
+						"comando"=>"TRC",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"tesoreria/recursos/notas-bancarias/buscar",
+					],
+					[
 						"llave"=>"opciones.legacy.88",
 						"nombre"=>"Medios de Pago",
 						"comando"=>"TAQ",
@@ -924,14 +932,6 @@
 						"orden"=>2,
 						"estado"=>0,
 						"ruta"=>"teso-ams-parametros",
-					],
-					[
-						"llave"=>"opciones.legacy.91",
-						"nombre"=>"Notas Bancarias",
-						"comando"=>"TDA",
-						"orden"=>2,
-						"estado"=>0,
-						"ruta"=>"teso-buscagastosbancarios",
 					],
 					[
 						"llave"=>"opciones.legacy.92",
@@ -5300,14 +5300,6 @@
 						"orden"=>5,
 						"estado"=>1,
 						"ruta"=>"teso-cuentas-bancarias-buscar",
-					],
-					[
-						"llave"=>"opciones.legacy.495",
-						"nombre"=>"Notas Bancarias",
-						"comando"=>"",
-						"orden"=>6,
-						"estado"=>1,
-						"ruta"=>"teso-notasBancariasBuscar",
 					],
 					
 				]/* ,

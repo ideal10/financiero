@@ -30,6 +30,8 @@ montar({
     data() {
         return {
             isEditable: false,
+            /** Si se abrió un código para parametrizarlo: al volver se leen otra vez. */
+            isParametrizando: false,
             arrCentros: [],
             /** Los del centro de costo y la fecha elegidos, con su cuenta contable. */
             arrGastos: [],
@@ -102,6 +104,23 @@ montar({
                 { nombre: "Lo abona el banco (ingresos)", gastos: this.arrGastos.filter((gasto) => gasto.type !== GASTO) },
             ].filter((grupo) => grupo.gastos.length);
         },
+        /** Los activos que no se pueden escoger en este centro de costo y fecha. */
+        gastosSinCuenta() {
+            return this.arrGastos.filter((gasto) => gasto.account === "");
+        },
+        textoSinCuenta() {
+            const faltan = this.gastosSinCuenta;
+            if (faltan.length === this.arrGastos.length) {
+                return "Ningún gasto o ingreso tiene cuenta contable en este centro de costo para esa fecha.";
+            }
+            return faltan.length > 5
+                ? `Hay ${faltan.length} que no se pueden escoger: no tienen cuenta contable en este centro de costo.`
+                : `No se pueden escoger, porque no tienen cuenta contable en este centro de costo: ${faltan.map((gasto) => gasto.code + " " + gasto.name).join(", ")}.`;
+        },
+        /** `sin_rubro` trae "04 INTERESES". */
+        codigosSinRubro() {
+            return this.arrSinRubro.map((gasto) => gasto.split(" ")[0]);
+        },
         rubrosAfectados() {
             return this.isVistaPrevia ? this.arrPresupuesto : this.objDocumento.budget;
         },
@@ -131,7 +150,7 @@ montar({
                 avisos.push(`Ya hay un movimiento igual (cuenta, documento, gasto o ingreso, y valor) con esta fecha en la nota ${this.arrRepetidas.join(", ")}. Revise que no la esté digitando dos veces.`);
             }
             if (this.arrSinRubro.length) {
-                avisos.push(`No afecta el presupuesto porque no tiene rubro o fuente en Gastos bancarios: ${this.arrSinRubro.join(", ")}.`);
+                avisos.push(`No afecta el presupuesto porque no tiene rubro o fuente en Recursos › Notas Bancarias: ${this.arrSinRubro.join(", ")}.`);
             }
             return avisos;
         },
@@ -176,6 +195,7 @@ montar({
     mounted() {
         const pagina = Number(this.$refs.pageType.value);
         this.isEditable = this.$refs.editable?.value === "1";
+        window.addEventListener("focus", this.alVolver);
         if (pagina === VER) {
             protegerSalida(() => this.hayCambios);
         }
@@ -186,12 +206,32 @@ montar({
             this.revisar();
         }
     },
+    unmounted() {
+        window.removeEventListener("focus", this.alVolver);
+    },
     methods: {
         enMiles,
         suma,
 
         esGasto(linea) {
             return linea.charge_type === GASTO;
+        },
+
+        /** Abre en otra pestaña el código (o la lista, si va vacío) en Recursos › Notas Bancarias. */
+        parametrizar(codigo) {
+            this.isParametrizando = true;
+            window.open(base_url + "/tesoreria/recursos/notas-bancarias/" + (codigo === "" ? "buscar" : "ver/" + encodeURIComponent(codigo)), "_blank", "noopener");
+        },
+
+        alVolver() {
+            if (!this.isParametrizando) {
+                return;
+            }
+            this.isParametrizando = false;
+            if (this.isVistaPrevia) {
+                this.cargarGastos();
+                this.revisar();
+            }
         },
 
         // Los catálogos los carga mounted(), que sirve también a Ver.
