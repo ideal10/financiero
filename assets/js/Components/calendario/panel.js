@@ -35,6 +35,8 @@ export function createPanel({ value, min, max, onChoose, onClose }) {
     let cursor = clamp(parseIso(value) ? value : today, min, max);
     /** @type {"days"|"months"|"years"} */
     let view = "days";
+    /** The view on the screen: only another one comes in with an animation, not each key. */
+    let drawnView = view;
     /** The month or year the keyboard is on in its grid. */
     let active = 0;
     let yearsFrom = 0;
@@ -135,8 +137,10 @@ export function createPanel({ value, min, max, onChoose, onClose }) {
     }
 
     function render() {
+        const entry = view === drawnView ? "" : ' class="calendario__entrada"';
+        drawnView = view;
         element.innerHTML = `<div class="calendario__encabezado"><span class="calendario__titulo">${ICON} Calendario</span><img class="calendario__logo" src="${LOGO}" alt="IDEAL 10"><button type="button" class="calendario__cerrar" data-action="close" title="Cerrar" aria-label="Cerrar">&times;</button></div>
-            <div class="calendario__navegacion">${navigation()}</div>${view === "days" ? days() : choices()}`;
+            <div class="calendario__navegacion">${navigation()}</div><div${entry}>${view === "days" ? days() : choices()}</div>`;
     }
 
     /** The arrows keep the focus, to press them again, unless they reached the limit. */

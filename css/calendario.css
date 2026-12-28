@@ -339,6 +339,21 @@ input[data-fc-date][readonly] {
 	font-size: 13px;
 }
 
+/* The months, the years or the days when they take the place of each other */
+.calendario__entrada {
+	transform-origin: top center;
+	animation: calendario-entrada 0.2s ease-out;
+}
+
+@keyframes calendario-entrada {
+	from { opacity: 0; transform: translateY(-6px) scale(0.95); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.calendario__entrada { animation: none; }
+}
+
 /* Days */
 .calendario__dias {
 	width: 100%;
