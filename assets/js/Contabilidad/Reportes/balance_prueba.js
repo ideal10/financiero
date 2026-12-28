@@ -25,7 +25,6 @@ const app = {
         const hoy = new Date();
         return {
             isLoading: false,
-            isGenerado: false,
             isFiltrosOcultos: false,
             arrNiveles: [],
             arrCentros: [],
@@ -54,6 +53,20 @@ const app = {
             intBusquedaCuentas: 0,
         };
     },
+    computed: {
+        /** A filter changed since the balance was generated: the table, the PDF and the Excel still use the old ones. */
+        isDesactualizado() {
+            return this.objGenerado !== null && JSON.stringify(this.filtros()) !== JSON.stringify(this.objGenerado);
+        },
+        strAviso() {
+            if (this.isDesactualizado) {
+                return "Cambió los filtros: la tabla, el PDF y el Excel siguen con los anteriores. Pulse Generar para actualizarlos.";
+            }
+            return this.objGenerado
+                ? "Doble clic en una cuenta auxiliar para abrir su auxiliar con el mismo periodo."
+                : "Escoja el nivel, el periodo y las cuentas, y pulse Generar. Sin cuentas, salen todas.";
+        },
+    },
     async mounted() {
         await this.getDatos();
         if (new URLSearchParams(window.location.search).has("fecha")) {
@@ -65,6 +78,9 @@ const app = {
         textoOracion,
         textoNombrePropio,
 
+        /** d/m/Y of a Y-m-d date. */
+        fechaDmy: (fecha) => fecha.split("-").reverse().join("/"),
+
         async getDatos() {
             const objData = await this.post("/getDatos", new FormData());
             if (objData?.status) {
@@ -74,14 +90,10 @@ const app = {
             }
         },
 
-        /**
-         * Agregado and Externo are switches, as on the legacy screen, and
-         * turning one on turns the other off; with both off the balance is
-         * the entity's own.
-         */
-        elegirOrigen(origen, activo) {
-            this.objFiltros.origen = activo ? origen : "entidad";
-            if (activo && origen === "externo" && this.arrExternos.length === 0) {
+        /** Where the numbers come from: the entity's own base, the network's (Agregado) or one external entity's. */
+        elegirOrigen(origen) {
+            this.objFiltros.origen = origen;
+            if (origen === "externo" && this.arrExternos.length === 0) {
                 Swal.fire("Atención!", "No hay entidades externas configuradas en la red de entidades.", "warning");
             }
         },
@@ -112,7 +124,6 @@ const app = {
                 Swal.fire("Atención!", objData.msg, "warning");
                 return;
             }
-            this.isGenerado = true;
             this.objGenerado = filtros;
             this.arrLineas = objData.lines;
             this.objTotales = objData.totals;
