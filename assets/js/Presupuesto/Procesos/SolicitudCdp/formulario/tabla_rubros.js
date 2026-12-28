@@ -2,10 +2,15 @@
 import { confirm, formatMoney } from "../../../../stylebook/index.js";
 import { esDeInversion, estaIncompleta, restanteDelCertificado } from "./linea.js";
 
-const COLUMNAS = [
-    { key: "account", label: "Rubro", width: "40%" },
+/** To read, the expense validity and the payment method have their columns; with the field of the value they do not fit, and go under the account. */
+const columnas = (editable) => [
+    { key: "account", label: "Rubro", width: editable ? "40%" : "36%" },
     { key: "source", label: "Fuente" },
     { key: "budget_section", label: "Dependencia" },
+    ...(editable ? [] : [
+        { key: "expense_validity", label: "Vig. del gasto" },
+        { key: "payment_method", label: "Medio", align: "center", fit: true },
+    ]),
     { key: "cpc", label: "CPC" },
     { key: "value", label: "Valor", format: "money", width: "10rem" },
 ];
@@ -13,8 +18,10 @@ const COLUMNAS = [
 export const TablaRubros = {
     props: { formulario: { type: Object, required: true }, editable: { type: Boolean, default: false } },
     emits: ["abrir"],
-    data: () => ({ COLUMNAS }),
     computed: {
+        columnas() {
+            return columnas(this.editable);
+        },
         filas() {
             return this.formulario.lineas.map((linea, indice) => ({ ...linea, indice, detalle: this.detalle(linea), isPasada: this.editable && this.pasaDelCertificado(linea) }));
         },
@@ -25,7 +32,7 @@ export const TablaRubros = {
         detalle(linea) {
             const certificado = this.formulario.certificadoDe(linea);
             return [
-                `Vigencia del gasto: ${linea.names.expenseValidity || linea.expense_validity} · ${linea.payment_method}`,
+                ...(this.editable ? [`Vigencia del gasto: ${linea.names.expenseValidity || linea.expense_validity} · ${linea.payment_method}`] : []),
                 ...(esDeInversion(linea) ? [
                     `Proyecto ${linea.project} - ${linea.names.project}`,
                     `Indicador ${linea.program} - ${linea.names.program}${linea.goal ? ` · Meta ${linea.goal}` : ""}`,
@@ -52,15 +59,16 @@ export const TablaRubros = {
         },
     },
     template: `
-        <ui-table :columns="COLUMNAS" :rows="filas" row-key="indice" :openable="editable" :removable="editable" remove-text="Quitar el rubro" open-text="Doble clic para completar o cambiar el rubro" :row-tone="tono"
-            :totals="{ value: formulario.total }" empty="Sin rubros. El valor de la solicitud es la suma de los que agregue." @open="$emit('abrir', $event.indice)" @remove="quitar">
+        <ui-table :columns="columnas" :rows="filas" row-key="indice" :openable="editable" :removable="editable" remove-text="Quitar el rubro" open-text="Doble clic para completar o cambiar el rubro" :row-tone="tono"
+            :totals="{ account: 'Total', value: formulario.total }" empty="Sin rubros. El valor de la solicitud es la suma de los que agregue." @open="$emit('abrir', $event.indice)" @remove="quitar">
             <template #cell-account="{ row }">
                 <ui-badge v-if="estaIncompleta(row)" tone="danger" label="Falta la cuenta CCPET" />
-                <template v-else><strong>{{ row.account }}</strong> {{ row.names.account }}</template>
+                <template v-else><strong>{{ row.account }}</strong><span class="ui-secondary">{{ row.names.account }}</span></template>
                 <span v-for="texto in row.detalle" :key="texto" class="ui-secondary">{{ texto }}</span>
             </template>
             <template #cell-source="{ row }">{{ row.source }}<span class="ui-secondary">{{ row.names.source }}</span></template>
             <template #cell-budget_section="{ row }">{{ row.budget_section }}<span class="ui-secondary">{{ row.names.budgetSection }}</span></template>
+            <template #cell-expense_validity="{ row }">{{ row.names.expenseValidity || row.expense_validity }}</template>
             <template #cell-cpc="{ row }">{{ row.cpc || (estaIncompleta(row) ? '—' : 'No lleva') }}<span v-if="row.cpc" class="ui-secondary">{{ row.names.cpc }}</span></template>
             <template v-if="editable" #cell-value="{ row }">
                 <ui-money-input :model-value="row.value" :aria-label="'Valor del rubro ' + row.account" :error="row.isPasada ? 'Supera lo que queda del certificado' : ''" @update:model-value="cambiarValor(row.indice, $event)" />

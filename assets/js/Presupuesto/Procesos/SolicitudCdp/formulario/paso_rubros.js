@@ -23,7 +23,7 @@ export const PasoRubros = {
     template: `
         <avisos-por-aceptar :formulario="formulario" />
         <ui-alert v-if="incompletos" tone="danger">{{ incompletos === 1 ? 'A un rubro le falta' : 'A ' + incompletos + ' rubros les falta' }} la cuenta CCPET: ábralo con doble clic para completarlo.</ui-alert>
-        <ui-panel plain title="Rubros" :count="formulario.lineas.length">
+        <ui-panel title="¿Cuánto necesita y de qué rubros?" :count="formulario.lineas.length">
             <template #actions>
                 <ui-badge v-if="formulario.sector" title="Lo toma del rubro de inversión" :label="'Sector ' + formulario.sector" />
                 <ui-button icon="add" label="Agregar rubro" :disabled="!formulario.datos.budget_type" @click="abrir(-1)" />

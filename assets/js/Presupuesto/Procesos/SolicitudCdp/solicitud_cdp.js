@@ -209,24 +209,21 @@ mountScreen({
             <ui-form-page :title="titulo" :dirty="cambios.isDirty" label="Solicitud" :number="formulario.guardada?.number ?? null" :previous="formulario.guardada?.previous ?? null"
                 :next="formulario.guardada?.next ?? null" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'info'" @go="irA">
                 <template #data-cdp><a class="ui-link" :href="urlCdp" target="_blank" rel="noopener" title="Abrir en otra pestaña el CDP hecho con esta solicitud">N.º {{ formulario.guardada.cdp }}</a></template>
-                <ui-step-form v-if="isListo && alcance === TODO" :steps="pasos.steps" :current="pasos.current" :savable="puedeGuardar" :saving="isGuardando" :missing="pasos.missing"
+                <ui-step-form v-if="isListo && alcance === TODO" cards :steps="pasos.steps" :current="pasos.current" :savable="puedeGuardar" :saving="isGuardando" :missing="pasos.missing"
                     :save-text="formulario.guardada ? 'Guardar cambios' : 'Guardar solicitud'" @go="pasos.goTo" @save="guardar">
                     <keep-alive :key="formulario.guardada?.id"><component :is="COMPONENTES[pasos.current]" :formulario="formulario" /></keep-alive>
                     <template #footer><ui-details :items="totales" /></template>
                 </ui-step-form>
-                <template v-else-if="isListo">
+                <div v-else-if="isListo" class="ui-steps-room"><div class="ui-step-form">
                     <ui-panel v-if="alcance === PARTE" title="Lo que puede cambiar">
                         <ui-form-grid>
                             <fecha-solicitud :formulario="formulario" />
                             <ui-textarea v-model="formulario.datos.purpose" class="ui-span-full" label="Objeto" required />
                         </ui-form-grid>
-                        <vigencias-futuras editable :formulario="formulario" />
                     </ui-panel>
-                    <ui-panel title="Datos de la solicitud">
-                        <resumen-solicitud :formulario="formulario" />
-                        <vigencias-futuras v-if="alcance !== PARTE" :formulario="formulario" />
-                    </ui-panel>
-                </template>
+                    <resumen-solicitud :formulario="formulario" />
+                    <vigencias-futuras :editable="alcance === PARTE" :formulario="formulario" />
+                </div></div>
             </ui-form-page>
             <ventana-por-aceptar v-model="isPidiendoAceptar" :formulario="formulario" @aceptar="enviar" />
         </app-frame>`,

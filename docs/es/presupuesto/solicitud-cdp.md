@@ -47,7 +47,11 @@ reglas y lo que se envía al guardar no cambiaron.
 - **Un rubro se abre con doble clic** (o Enter) para completarlo o cambiarlo; no hay lápiz.
   Al completar uno, la ventana sigue con el siguiente al que le falte la cuenta. El valor
   también se cambia en la tabla.
-- **El valor total y los botones** están al pie de la tarjeta del paso, siempre a la vista.
+- **Cada pregunta va en su tarjeta**, con los títulos de antes («¿Con qué se soporta?», «¿De qué
+  presupuesto sale?»…). Lo mismo en Ver cuando ya no se puede cambiar toda.
+- **Revisar empieza por el valor en grande**, con los certificados de los que sale y, aparte, las
+  vigencias futuras; siguen los datos, los requisitos para contratar con su marca y los rubros.
+- **El valor total y los botones** están en una tarjeta al pie, siempre a la vista.
 
 ### Los requisitos para contratar
 
