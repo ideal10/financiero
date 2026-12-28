@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Planeacion\Reportes;
 
 use App\Database;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use Modules\Planeacion\Poai\FiltrosPoai;
 use Modules\Planeacion\Poai\InvalidPoai;
 use Modules\Planeacion\Poai\Poai;
@@ -28,20 +29,11 @@ final class PoaiController extends ReporteController
     public function buscar(): void
     {
         $this->exigir();
-        $this->view->getView($this, 'Planeacion/Reportes/Poai/poai', [
-            'botones' => [
-                'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/planeacion'],
-                'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/'.self::OPCION],
-                'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-                'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            ],
+        $this->view->getView($this, 'Templates/stylebook', [
             'titulo_pagina' => Poai::TITULO,
-            'nombre_tipo_pagina' => 'Reporte',
-            'tipo_pagina' => 3,
-            'modulo' => 'plan',
-            'cargando' => true,
-            'vue' => true,
             'js' => 'Planeacion/Reportes/poai.js',
+            'acciones' => (new Toolbar(URL.'/planeacion/reportes/poai/'))->windows(URL.'/principal/modulo/planeacion')->action('pdf')->action('excel')->toArray(),
+            'pantalla' => ['titulo' => Poai::TITULO],
         ], true);
     }
 
