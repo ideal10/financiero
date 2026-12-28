@@ -16,7 +16,9 @@ se mueva; se mueven con ella. Pendiente: si el segmento `Modules` se queda en la
 de las pruebas.
 
 La suite no cubre controladores, vistas, Vue ni páginas legacy. Verifíquelos en el
-navegador y diga en el pull request qué recorrió.
+navegador y diga en el pull request qué recorrió. El JavaScript que solo calcula, sin
+página, se puede probar con el ejecutor propio de Node, en `tests/js/<archivo>.test.mjs`
+(`fechas.test.mjs` prueba las fechas del calendario).
 
 ## Dos clases de prueba
 
@@ -62,6 +64,7 @@ la funcionalidad; no copie sentencias `CREATE TABLE` entre clases de prueba.
 ./sail vendor/bin/phpunit tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/IdentificacionReportTest.php
 ./sail vendor/bin/phpunit --filter test_the_status_filter
 ./sail composer test            # toda la suite, un proceso por núcleo (paratest)
+node --test tests/js/*.test.mjs # las pruebas de JavaScript, en el host
 ```
 
 En serie, toda la suite necesita más de los 128M por defecto de PHP:
