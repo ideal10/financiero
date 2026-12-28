@@ -251,10 +251,14 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
 - Every new or redesigned screen opens with the card `Vistas/Templates/identidad.php`
   instead of the title strip, and it stays in view:
   - **Buscar and Crear**: only the name of the form and the action. `headerAdmin()`
-    prints it: `headerAdmin(['seccion' => 'Tesorería › Recaudo'] + $data)`.
+    prints it: `headerAdmin(['seccion' => true] + $data)`. **Do not write the menu
+    path** (`'Tesorería › Recaudo'`) in new screens: the top bar already shows it and
+    the card no longer does. `seccion` only asks for the card; the older screens that
+    still pass the path are not an example to copy.
   - **Ver**: also the number between its arrows and, in columns, the status, the date
-    and what identifies that document. Fill `$identidad` and require the card (Tesorería
-    documents use `Vistas/Tesoreria/_documento/identidad.php`), pass `headerAdmin()` an
+    and what identifies that document. Fill `$identidad`, without `seccion`, and require the
+    card (Tesorería documents use `Vistas/Tesoreria/_documento/identidad.php`, which still
+    reads `$seccion`: set it to `''`), pass `headerAdmin()` an
     empty title and put the rest in `page-scroll-body`. Its top line takes the color of
     the status, from the `badge-…` class of the screen. Copy from
     `Vistas/Presupuesto/Procesos/Cdp/ver.php`.
