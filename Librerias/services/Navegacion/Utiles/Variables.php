@@ -1569,7 +1569,7 @@
 						"comando"=>"THC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"teso-relacionCuentasBancariosFuentesCCPET",
+						"ruta"=>"tesoreria/herramientas/fuentes-bancos",
 					],
 					[
 						"llave"=>"opciones.legacy.166",

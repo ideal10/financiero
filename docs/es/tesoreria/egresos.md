@@ -55,7 +55,7 @@ El permiso es el de la opción `tesoreria/pagos/egresos/crear` (antes
 | Cada retención se reparte entre los rubros como al causarla y, en cada rubro, según lo pagado, en pesos. El último pago lleva lo que falte: los pagos suman exactamente la obligación | `PagoOrden`, `Reparto` |
 | Una obligación que no cuadra (sus rubros o retenciones no suman su valor) o con una retención mal parametrizada no se paga | `EgresoRecorder` |
 | La fecha no puede ser anterior a la de la obligación, ni romper el orden de los números si `restriccion_fechas` es `S`, ni caer en un periodo cerrado | `OrdenCronologico`, `WriteGuard` |
-| El banco lo busca el servidor entre los que pueden pagar esa obligación (los de sus fuentes, si están amarradas) | `EgresoCatalog::bankAccount()` |
+| El banco lo busca el servidor entre los que pueden pagar esa obligación (los de sus fuentes, si tienen: ver [relación fuente - banco](relacion-fuente-banco.md)) | `EgresoCatalog::bankAccount()` |
 | La cuenta bancaria debe tener saldo contable para lo que sale de ella ([abajo](#saldo-contable-de-la-cuenta-bancaria)) | `SaldoContable` |
 | Un cheque usado o anulado no paga; uno mismo sí puede pagar varias obligaciones del mismo beneficiario | `EgresoRecorder::assertCheque()` |
 | Comprobante 6: por rubro, débito del neto a la cuenta por pagar que causó la obligación y crédito al banco, la caja o el medio de pago | `EgresoAsiento` |
