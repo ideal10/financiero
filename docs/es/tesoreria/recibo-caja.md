@@ -138,9 +138,9 @@ es otro, y Buscar encuentra el recibo por cualquiera de los dos.
 
 **La liquidación no cambia**, y el predio en AMS tampoco. Por eso los informes
 legacy que toman el tercero de `tesorecaudos` siguen mostrando el de la
-liquidación: `teso-reportecodigoingreso.php`, `teso-pagotercerosdetalle_fechas.php`,
-`teso-pagotercerosdetalle_rete.php` y la declaración de retenciones
-(`DeclaracionRetencionesModel`).
+liquidación: `teso-pagotercerosdetalle_fechas.php` y `teso-pagotercerosdetalle_rete.php`. La
+[declaración de retenciones](declaracion-retenciones.md) y los
+[informes de Tesorería](informes-tesoreria.md) sí muestran el del recibo.
 
 ### Al cambiar el contribuyente o el concepto
 

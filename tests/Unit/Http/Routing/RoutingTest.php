@@ -62,6 +62,7 @@ final class RoutingTest extends TestCase
         'teso-certificados' => 'tesoreria/herramientas/certificados-retencion/crear',
         'teso-notificacion-embargo-crear' => 'tesoreria/herramientas/embargos/crear',
         'teso-relacionCuentasBancariosFuentesCCPET' => 'tesoreria/herramientas/fuentes-bancos',
+        'teso-informestesoreria' => 'tesoreria/informes/tesoreria',
         'teso-ingresoBienesServicios' => 'tesoreria/recaudos/bienes-servicios/crear',
         'teso-liquidabienesservicios' => 'tesoreria/liquidaciones/bienes-servicios/crear',
         'teso-menuIngresos' => 'tesoreria/ingresos/menu',

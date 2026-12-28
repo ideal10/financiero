@@ -10,6 +10,7 @@ use App\Http\Controllers\Tesoreria\Ica\RetencionesController;
 use App\Http\Controllers\Tesoreria\Ica\ReversionLiquidacionIcaController;
 use App\Http\Controllers\Tesoreria\Informes\InformeIcaActividadController;
 use App\Http\Controllers\Tesoreria\Informes\InformeRetencionesController;
+use App\Http\Controllers\Tesoreria\Informes\InformesTesoreriaController;
 use App\Http\Controllers\Tesoreria\Informes\ReporteLegalizacionesController;
 use App\Http\Controllers\Tesoreria\Informes\ReporteRecaudosPorClasificarController;
 use App\Http\Controllers\Tesoreria\Ingresos\IngresosMenuController;
@@ -47,6 +48,7 @@ use App\Http\Controllers\Tesoreria\Traslados\ConsignacionesController;
 use App\Http\Controllers\Tesoreria\Traslados\TrasladosBancosController;
 use Illuminate\Support\Facades\Route;
 use Modules\Tesoreria\CambioBanco\TipoDocumento;
+use Modules\Tesoreria\Informe\InformeTesoreria;
 
 /* Recursos */
 
@@ -566,17 +568,34 @@ Route::any('tesoreria/ica/crear', [RetencionesController::class, 'crear']);
 Route::any('tesoreria/ica/ver/{id?}', [RetencionesController::class, 'ver']);
 Route::any('tesoreria/ica/pdf/{intId}', [RetencionesController::class, 'pdf']);
 
-/* SCAFFOLD:InformeRetenciones — Informe de retenciones */
-Route::any('tesoreria/informes/retenciones/menu', [InformeRetencionesController::class, 'menu']);
-Route::any('tesoreria/informes/retenciones/general', [InformeRetencionesController::class, 'general']);
-Route::any('tesoreria/informes/retenciones/detallado/{consecutivo?}', [InformeRetencionesController::class, 'detallado']);
-/* /SCAFFOLD:InformeRetenciones */
+//Informes de Retenciones
+Route::get('tesoreria/informes/retenciones/menu', [InformeRetencionesController::class, 'menu']);
+Route::get('tesoreria/informes/retenciones/general', [InformeRetencionesController::class, 'general']);
+Route::get('tesoreria/informes/retenciones/detallado', [InformeRetencionesController::class, 'detallado']);
+Route::post('tesoreria/informes/retenciones/datos', [InformeRetencionesController::class, 'getInforme']);
+Route::post('tesoreria/informes/retenciones/exportar', [InformeRetencionesController::class, 'exportar']);
+Route::post('tesoreria/informes/retenciones/terceros', [InformeRetencionesController::class, 'getTerceros']);
 
 Route::any('tesoreria/informes/reporte-legalizaciones/reporte', [ReporteLegalizacionesController::class, 'reporte']);
 
+//Informes de Tesorería: el menú y sus once informes
+Route::get('tesoreria/informes/tesoreria', [InformesTesoreriaController::class, 'menu']);
+Route::get('tesoreria/informes/tesoreria/{informe}', [InformesTesoreriaController::class, 'informe'])->whereIn('informe', array_column(InformeTesoreria::tesoreria(), 'value'));
+Route::post('tesoreria/informes/tesoreria/datos', [InformesTesoreriaController::class, 'getInforme']);
+Route::post('tesoreria/informes/tesoreria/exportar', [InformesTesoreriaController::class, 'exportar']);
+Route::post('tesoreria/informes/tesoreria/terceros', [InformesTesoreriaController::class, 'getTerceros']);
 Route::any('tesoreria/informes/recaudos-por-clasificar', [ReporteRecaudosPorClasificarController::class, 'reporte']);
 
-Route::any('tesoreria/informes/informe-ica-actividad/reporte', [InformeIcaActividadController::class, 'informeIcaActividad']);
+//Reporte de actividad ICA: el reporte y sus declaraciones (buscar y ver)
+Route::get('tesoreria/informes/informe-ica-actividad/reporte', [InformeIcaActividadController::class, 'informeIcaActividad']);
+Route::post('tesoreria/informes/informe-ica-actividad/datos', [InformeIcaActividadController::class, 'getInforme']);
+Route::post('tesoreria/informes/informe-ica-actividad/exportar', [InformeIcaActividadController::class, 'exportar']);
+Route::post('tesoreria/informes/informe-ica-actividad/terceros', [InformeIcaActividadController::class, 'getTerceros']);
+Route::get('tesoreria/informes/informe-ica-actividad/declaraciones/buscar', [InformeIcaActividadController::class, 'buscar']);
+Route::get('tesoreria/informes/informe-ica-actividad/declaraciones/ver/{consecutivo?}', [InformeIcaActividadController::class, 'ver']);
+Route::post('tesoreria/informes/informe-ica-actividad/declaraciones/busqueda', [InformeIcaActividadController::class, 'getBusqueda']);
+Route::post('tesoreria/informes/informe-ica-actividad/declaraciones/datos', [InformeIcaActividadController::class, 'getDatos']);
+Route::post('tesoreria/informes/informe-ica-actividad/declaraciones/excel', [InformeIcaActividadController::class, 'excel']);
 
 //Informe de retenciones
 Route::get('tesoreria/herramientas/declaracion-retenciones/menu', [DeclaracionRetencionesController::class, 'menu']);

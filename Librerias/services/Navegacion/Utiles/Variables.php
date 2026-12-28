@@ -1914,11 +1914,11 @@
 				"opciones"=>[
 					[
 						"llave"=>"opciones.legacy.185",
-						"nombre"=>"Informes Tesoreria",
+						"nombre"=>"Informes de Tesorería",
 						"comando"=>"TGA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-informestesoreria",
+						"ruta"=>"tesoreria/informes/tesoreria",
 					],
 					[
 						"llave"=>"opciones.legacy.186",
@@ -1930,7 +1930,7 @@
 					],
 					[
 						"llave"=>"opciones.legacy.188",
-						"nombre"=>"Informes Retenciones",
+						"nombre"=>"Informes de Retenciones",
 						"comando"=>"TGD",
 						"orden"=>4,
 						"estado"=>1,
@@ -1946,7 +1946,7 @@
 					],
 					[
 						"llave"=>"opciones.legacy.190",
-						"nombre"=>"Reporte Actividad ICA",
+						"nombre"=>"Reporte de actividad ICA",
 						"comando"=>"",
 						"orden"=>6,
 						"estado"=>1,
