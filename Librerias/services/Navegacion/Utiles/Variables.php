@@ -1416,9 +1416,8 @@
 						"comando"=>"TPI",
 						"orden"=>9,
 						"estado"=>1,
-						"ruta"=>"teso-gestioncajamenor",
+						"ruta"=>"tesoreria/pagos/gestion-caja-menor/menu",
 					],
-
 					[
 						"llave"=>"opciones.legacy.148",
 						"nombre"=>"Devolucióon decomision",
