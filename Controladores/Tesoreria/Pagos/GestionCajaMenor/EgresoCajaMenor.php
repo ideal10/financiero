@@ -191,34 +191,62 @@
             die();
         }
 
+        /**
+         * Revisa todas las filas del detalle e indica qué dato falta en cada una
+         * @return array mensajes de error encontrados
+         */
+        private function validarDetalles($detalles, $tipoEgreso){
+            if(empty($detalles) || !is_array($detalles)){
+                return ["Debe agregar al menos un detalle"];
+            }
+
+            $mensajes = [];
+            foreach(array_values($detalles) as $index => $item){
+                $fila = "Fila " . ($index + 1) . " del detalle: el campo ";
+
+                if(trim($item['cc'] ?? "") === ""){
+                    $mensajes[] = $fila . "Centro de costo es obligatorio";
+                }
+                if($tipoEgreso === 'reintegro' && trim($item['detalle_odp'] ?? "") === ""){
+                    $mensajes[] = $fila . "Detalle es obligatorio";
+                }
+                if(!is_numeric($item['valor'] ?? "") || $item['valor'] <= 0){
+                    $mensajes[] = $fila . "Valor es obligatorio";
+                }
+            }
+            return $mensajes;
+        }
+
         public function guardar(){
             if(checkPermiso("w", "tesoreria/pagos/gestion-caja-menor/menu")){
-                $fecha = $_POST['fecha'];
-                $tipoEgreso = $_POST['tipo_egreso'];
+                $fecha = trim($_POST['fecha']);
+                $tipoEgreso = trim($_POST['tipo_egreso']);
                 $detalles = json_decode($_POST['detalles'], true);
 
                 $data = [
                     "fecha" => $fecha,
                     "tipo_egreso" => $tipoEgreso,
                     "id_rp" => $_POST['id_rp'],
-                    "actoadministrativo" => $_POST['actoadministrativo'],
+                    "actoadministrativo" => trim($_POST['actoadministrativo']),
                     "valoracto" => $_POST['valoracto'],
-                    "reintegro" => $_POST['reintegro'],
+                    "reintegro" => trim($_POST['reintegro']),
                     "valor_reintegro" => $_POST['valor_reintegro'],
-                    "cuentabanco" => $_POST['cuentabanco'],
-                    "tercero" => $_POST['tercero'],
+                    "cuentabanco" => trim($_POST['cuentabanco']),
+                    "tercero" => trim($_POST['tercero']),
                     "detalle" => trim($_POST['detalle']),
-                    "formapago" => $_POST['formapago'],
-                    "numformapago" => $_POST['numformapago'],
+                    "formapago" => trim($_POST['formapago']),
+                    "numformapago" => trim($_POST['numformapago']),
                     "detalles" => $detalles
                 ];
 
                 $reglas = [
                     "fecha" => "required;Fecha",
+                    "vigencia" => "required;Vigencia",
                     "tipo_egreso" => "required;Tipo de egreso",
                     "tercero" => "required;Tercero",
                     "detalle" => "required;Detalle",
                     "formapago" => "required;Forma de pago",
+                    "numformapago" => "required;No. Cheque / Transferencia",
                     "cuentabanco" => "required;Cuenta bancaria"
                 ];
 
@@ -228,10 +256,15 @@
                     $reglas["reintegro"] = "required;Reintegro";
                 }
 
-                $errores = validator()->validate($reglas,$data)->getErrors();
+                $errores = validator()->validate($reglas,$data + ["vigencia" => trim($_POST['vigencia'])])->getErrors();
 
-                if(empty($detalles)){
-                    $errores['detalles'][] = "Debe agregar al menos un detalle";
+                if($tipoEgreso !== '' && !in_array($tipoEgreso, ['apertura', 'reintegro'], true)){
+                    $errores['tipo_egreso'][] = "El Tipo de egreso no es válido";
+                }
+
+                $erroresDetalle = $this->validarDetalles($detalles, $tipoEgreso);
+                if(!empty($erroresDetalle)){
+                    $errores['detalles'] = $erroresDetalle;
                 }
 
                 if(!empty($errores)){
@@ -328,7 +361,11 @@
             if(checkPermiso("u", "tesoreria/pagos/gestion-caja-menor/menu")){
 
                 $id = $_POST['id'];
-                $fecha = $_POST['fecha'];
+                $fecha = trim($_POST['fecha']);
+                $tercero = trim($_POST['tercero']);
+                $cuentabanco = trim($_POST['cuentabanco']);
+                $formapago = trim($_POST['formapago']);
+                $numformapago = trim($_POST['numformapago']);
                 $detalle = trim($_POST['detalle']);
                 $detalles = json_decode($_POST['detalles'],true);
 
@@ -337,17 +374,22 @@
                     "tercero" => "required;Tercero",
                     "detalle" => "required;Detalle",
                     "formapago" => "required;Forma de pago",
+                    "numformapago" => "required;No. Cheque / Transferencia",
                     "cuentabanco" => "required;Cuenta bancaria"
                 ],[
                     "fecha" => $fecha,
-                    "tercero" => $_POST['tercero'],
+                    "tercero" => $tercero,
                     "detalle" => $detalle,
-                    "formapago" => $_POST['formapago'],
-                    "cuentabanco" => $_POST['cuentabanco']
+                    "formapago" => $formapago,
+                    "numformapago" => $numformapago,
+                    "cuentabanco" => $cuentabanco
                 ])->getErrors();
 
-                if($_POST['tipo_egreso'] === 'apertura' && empty($detalles)){
-                    $errores['detalles'][] = "Debe agregar al menos un detalle";
+                if($_POST['tipo_egreso'] === 'apertura'){
+                    $erroresDetalle = $this->validarDetalles($detalles, 'apertura');
+                    if(!empty($erroresDetalle)){
+                        $errores['detalles'] = $erroresDetalle;
+                    }
                 }
 
                 if(!empty($errores)){
@@ -375,10 +417,10 @@
                             "id" => $id,
                             "fecha" => $fecha,
                             "detalle" => $detalle,
-                            "tercero" => $_POST['tercero'],
-                            "cuentabanco" => $_POST['cuentabanco'],
-                            "formapago" => $_POST['formapago'],
-                            "numformapago" => $_POST['numformapago'],
+                            "tercero" => $tercero,
+                            "cuentabanco" => $cuentabanco,
+                            "formapago" => $formapago,
+                            "numformapago" => $numformapago,
                             "tipo_egreso" => $_POST['tipo_egreso'],
                             "detalles" => $detalles
                         ];

@@ -86,10 +86,10 @@ getModal("modalCuentasBancarias");
             </div>
 
             <div class="form-control w-15">
-                <label class="form-label m-0 text-nowrap"> No. Cheque / Transferencia: </label>
-                <input type="text" v-model="numFormaPago">
+                <label class="form-label m-0 text-nowrap"> No. Cheque / Transferencia:<span class="text-danger fw-bolder">*</span> </label>
+                <input type="text" maxlength="20" v-model="numFormaPago">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                    <li class="text-danger" v-for="(data,index) in errores.numFormaPago" :key="index">{{data}}</li>
+                    <li class="text-danger" v-for="(data,index) in errores.numformapago" :key="index">{{data}}</li>
                 </ul>
             </div>
 
@@ -160,10 +160,10 @@ getModal("modalCuentasBancarias");
             </div>
 
             <div class="form-control w-15">
-                <label class="form-label m-0 text-nowrap"> No. Cheque / Transferencia: </label>
-                <input type="text" v-model="numFormaPago">
+                <label class="form-label m-0 text-nowrap"> No. Cheque / Transferencia:<span class="text-danger fw-bolder">*</span> </label>
+                <input type="text" maxlength="20" v-model="numFormaPago">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                    <li class="text-danger" v-for="(data,index) in errores.numFormaPago" :key="index">{{data}}</li>
+                    <li class="text-danger" v-for="(data,index) in errores.numformapago" :key="index">{{data}}</li>
                 </ul>
             </div>
 
@@ -186,7 +186,7 @@ getModal("modalCuentasBancarias");
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
         <li class="text-danger" v-for="(data,index) in errores.detalles" :key="index">{{data}}</li>
     </ul>
-    <div class="table-responsive overflow-auto" style="height:33vh">
+    <div class="table-responsive overflow-auto" style="height:max(33vh, calc(100vh - 350px))">
         <table class="table table-hover fw-normal">
 
             <thead>

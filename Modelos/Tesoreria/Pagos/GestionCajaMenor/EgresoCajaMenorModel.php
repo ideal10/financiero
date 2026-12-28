@@ -217,6 +217,7 @@
                 SELECT 1
                 FROM tesoegresocajamenor eg
                 WHERE eg.actoadministrativo = ac.id_acuerdo
+                AND eg.estado = 'S'
                 AND eg.tipo_egreso = 'apertura'
             )";
 
@@ -227,6 +228,7 @@
             $sql = "SELECT *
             FROM tesocontabilizacajamenor rein
             WHERE rein.finaliza = '1'
+            AND rein.estado = '1'
             AND NOT EXISTS (
             SELECT 1
             FROM tesoegresocajamenor eg

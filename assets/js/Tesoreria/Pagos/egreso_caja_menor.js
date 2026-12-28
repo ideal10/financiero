@@ -198,6 +198,13 @@ const app = ({
             this.getBotones();
         },
 
+        // Deja limpia la búsqueda para que el siguiente modal no herede el filtro
+        limpiarBusqueda: function() {
+            this.strBuscar = "";
+            this.selectPorPagina = 25;
+            this.arrData = [];
+        },
+
         getDatos: async function(){
 
             const id = this.$refs.intConsecutivo.value;
@@ -249,6 +256,29 @@ const app = ({
             });
         },
 
+        // Revisa todas las filas del detalle y devuelve qué dato falta en cada una
+        validarDetalles: function(tipoEgreso) {
+            if(this.detalles.length === 0){
+                return ["Debe agregar al menos un detalle"];
+            }
+
+            const mensajes = [];
+            this.detalles.forEach((item, index) => {
+                const fila = `Fila ${index + 1} del detalle: el campo `;
+
+                if(!String(item.cc || "").trim()){
+                    mensajes.push(fila + "Centro de costo es obligatorio");
+                }
+                if(tipoEgreso === "reintegro" && !String(item.detalle_odp || "").trim()){
+                    mensajes.push(fila + "Detalle es obligatorio");
+                }
+                if(!(Number(item.valor) > 0)){
+                    mensajes.push(fila + "Valor es obligatorio");
+                }
+            });
+            return mensajes;
+        },
+
         async guardar(){
             const errores = {};
 
@@ -276,14 +306,16 @@ const app = ({
             if(this.tipoEgreso && !this.formaPago){
                 errores.formapago = ["El campo Forma de pago es obligatorio"];
             }
+            if(this.tipoEgreso && !String(this.numFormaPago || "").trim()){
+                errores.numformapago = ["El campo No. Cheque / Transferencia es obligatorio"];
+            }
             if(this.tipoEgreso && !this.objCuentasBancarias.cuenta_banco){
                 errores.cuentabanco = ["El campo Cuenta bancaria es obligatorio"];
             }
             if(this.tipoEgreso === "apertura" || this.reintegros){
-                if(this.detalles.length === 0){
-                    errores.detalles = ["Debe agregar al menos un detalle"];
-                }else if(this.detalles.some(item => !(Number(item.valor) > 0))){
-                    errores.detalles = ["El campo Valor es obligatorio en todas las filas del detalle"];
+                const erroresFilas = this.validarDetalles(this.tipoEgreso);
+                if(erroresFilas.length > 0){
+                    errores.detalles = erroresFilas;
                 }
             }
 
@@ -297,6 +329,7 @@ const app = ({
             const formData = new FormData();
             
             formData.append("fecha",this.strFecha);
+            formData.append("vigencia",this.vigencia);
             formData.append("tipo_egreso",this.tipoEgreso);
             formData.append("formapago",this.formaPago);
             formData.append("numformapago",this.numFormaPago);
@@ -309,7 +342,7 @@ const app = ({
             formData.append("tercero",this.objTerceros.cedulanit);
             formData.append("detalle",this.txtDetalleEgreso);
             formData.append("formapago",this.formaPago);
-            formData.append("numformapago",this.numFormaPago);
+            formData.append("numformapago",this.numFormaPago.trim());
             formData.append("detalles",JSON.stringify(this.detalles));
 
               Swal.fire({
@@ -502,14 +535,16 @@ const app = ({
             if(!this.formaPago){
                 errores.formapago = ["El campo Forma de pago es obligatorio"];
             }
+            if(!String(this.numFormaPago || "").trim()){
+                errores.numformapago = ["El campo No. Cheque / Transferencia es obligatorio"];
+            }
             if(!this.objEgreso.cuentabanco){
                 errores.cuentabanco = ["El campo Cuenta bancaria es obligatorio"];
             }
             if(this.objEgreso.tipo_egreso === "apertura"){
-                if(this.detalles.length === 0){
-                    errores.detalles = ["Debe agregar al menos un detalle"];
-                }else if(this.detalles.some(item => !(Number(item.valor) > 0))){
-                    errores.detalles = ["El campo Valor es obligatorio en todas las filas del detalle"];
+                const erroresFilas = this.validarDetalles("apertura");
+                if(erroresFilas.length > 0){
+                    errores.detalles = erroresFilas;
                 }
             }
 
@@ -609,6 +644,15 @@ const app = ({
         },
        
 
+    },
+
+    watch: {
+        isModalTercero(abierto) {
+            if (!abierto) this.limpiarBusqueda();
+        },
+        isModalCuentasBancarias(abierto) {
+            if (!abierto) this.limpiarBusqueda();
+        }
     },
 
     computed: {
