@@ -24,10 +24,34 @@ las filas y el Excel no cambiaron. Lo que sí cambió al usarlas:
 - **Ver** muestra el estado de la cuenta y, sin permiso de actualizar, no
   muestra el formulario.
 
+## Con el stylebook
+
+Buscar, Crear y Ver se dibujan con `@ideal10/stylebook`
+([guía](../stylebook.md)): las mismas partes, en el mismo orden, con los mismos
+campos, columnas, permisos, direcciones y respuestas del servidor. Cambió la
+presentación:
+
+- **Títulos:** "Buscar Cuentas NICSP", "Crear Cuenta NICSP" y, en Ver, "Editar
+  Cuenta NICSP" con permiso de actualizar o "Ver Cuenta NICSP" sin él. El número
+  de la cuenta es un dato más de la ficha.
+- **Buscar por páginas:** de 25 a 1000 cuentas o Todos, y 100 al abrir. Antes la
+  tabla agregaba filas al bajar. El servidor sigue respondiendo todas las
+  cuentas y las páginas se hacen en el navegador; Excel lleva todas.
+- **Avisos y preguntas** con las ventanas de la librería, no con SweetAlert.
+- **Anular** y **Eliminar** salen en la barra solo cuando la cuenta los admite,
+  como antes: `catalogo_cuentas.js` cambia la lista de botones que envió el
+  servidor.
+
+El controlador da los datos a `Vistas/Templates/stylebook.php`. Los programas
+son `catalogo_cuentas_buscar.js`, `catalogo_cuentas.js` (Crear y Ver) y
+`catalogo_cuentas_comun.js`, en `assets/js/Contabilidad/Recursos/`. Las vistas
+PHP de las tres pantallas se borraron.
+
 ## Buscar
 
 Lista las cuentas de `cuentasnicsp` con su número, descripción, tipo,
-naturaleza y estado, ordenadas por número. Sin paginación, como antes.
+naturaleza y estado, ordenadas por número, en páginas de 100 (o de 25 a 1000,
+o Todos).
 
 **Filtros:** número (contiene), nombre (contiene, sin distinguir mayúsculas
 ni tildes), naturaleza, estado y tipo de catálogo. Un filtro vacío no
@@ -64,8 +88,7 @@ Un doble clic en la fila abre la cuenta en Ver.
   `CatalogoCuentasSelection` arma con ellos el conjunto de sus prefijos y
   busca ahí cada cuenta mayor. Las mayores repetidas salen una vez, como con
   el `DISTINCT` legacy.
-- La tabla dibuja 200 filas y agrega otras 200 al acercarse al final del
-  desplazamiento. Las filas ya no tienen botones.
+- La tabla dibuja solo las cuentas de la página. Las filas ya no tienen botones.
 - Los filtros y la búsqueda se piden en paralelo al abrir.
 
 ### Qué cambió
@@ -118,9 +141,8 @@ comprobante, `comprobante_det`, o un concepto contable,
 
 ## Aviso de cambios sin guardar
 
-Crear y Ver muestran arriba a la derecha una etiqueta ("En creación" o "En
-edición") que se vuelve ámbar ("cambios sin guardar") en cuanto se escribe
-algo que se perdería: en Crear, el número o la descripción; en Ver, una
+Crear y Ver muestran en el título la etiqueta ámbar "Cambios sin guardar" en
+cuanto se escribe algo que se perdería: en Crear, el número o la descripción; en Ver, una
 descripción o naturaleza distinta de la guardada. Mientras tanto, el
 navegador pide confirmar antes de salir de la página (cerrar, recargar o el
 menú). El legacy no avisaba.
@@ -198,8 +220,8 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 | Filtros | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasFilters.php` |
 | Excel | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Recursos/CatalogoCuentasController.php` |
-| Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php`; Crear y Ver comparten `_datos.php` y `_resumen.php` |
-| Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver), sobre `assets/js/Tesoreria/pantalla_comun.js` |
+| Página | `Vistas/Templates/stylebook.php` (la de todas las pantallas del stylebook) |
+| Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar), `catalogo_cuentas.js` (Crear y Ver) y `catalogo_cuentas_comun.js`, sobre `assets/js/stylebook/index.js` |
 | Tests | `tests/Unit/Modules/Contabilidad/CatalogoCuentas/` |
 
 Quedaron retirados (con nota `RETIRED`, sin borrar) `CatalogoCuentasModel`
