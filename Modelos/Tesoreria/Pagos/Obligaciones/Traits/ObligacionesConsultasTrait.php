@@ -230,13 +230,13 @@ trait ObligacionesConsultasTrait
         $cuentasDestino = !empty($destinoCompra)
             ? HelperContabilidad::getCuentasDestino([
                 "vigencia" => $orden["vigencia"],
-                "destino" => $destinoCompra
+                "destino" => $destinoCompra,
+                "con" => $this
             ])
             : [];
 
         $this->setRp($orden["id_rp"]);
         $pagosDisponiblesRp = $this->selectPagosAnteriores($id, $orden["vigencia"]);
-        $pagosAnterioresPorLlave = $this->getPagosAnteriores() ?? [];
 
         // Detalle presupuestal (Tab 1) y cuentas contables (Tab 4)
         $cuentasRows = $this->select_all(
@@ -287,13 +287,12 @@ trait ObligacionesConsultasTrait
                 ($r["medio_pago"] ?? "").
                 ($r["seccion_presupuestal"] ?? "").
                 ($r["bpim"] ?? "");
-            $llaveDestino = $llave . $detSec;
 
             $cuentaRow = $mapaCuentas[$llave] ?? ($mapaCuentasPorRubro[$r["cuentap"]] ?? []);
             $cuentaDeb = $cuentaRow["cuenta_deb"] ?? "";
             $cuentaCred = $cuentaRow["cuenta_cred"] ?? "";
 
-            $cuentasOpciones = $cuentasDestino[$llaveDestino] ?? [];
+            $cuentasOpciones = HelperContabilidad::resolverCuentasDestino($cuentasDestino, $r);
             if($cuentaDeb !== ""){
                 $existeDeb = false;
                 foreach($cuentasOpciones as $opt){
@@ -329,9 +328,10 @@ trait ObligacionesConsultasTrait
                 "meta" => $r["meta"],
                 "medio_pago" => $r["medio_pago"],
                 "producto_servicio" => $r["productoservicio"],
+                "excluir_orden" => $id,
+                "con" => $this
             ]);
-            $pagoAnteriorRubro = $pagosAnterioresPorLlave[$llaveDestino] ?? 0;
-            $saldoActual = round(floatval($saldoRpRubro) - floatval($pagoAnteriorRubro), 2);
+            $saldoActual = max(0, round(floatval($saldoRpRubro), 2));
             if($saldoActual < floatval($r["valor"])){
                 $saldoActual = round(floatval($r["valor"]), 2);
             }
@@ -492,10 +492,40 @@ trait ObligacionesConsultasTrait
             }
             $totalRestaurar += $valorDet;
 
-            $existeExacto = $this->select(
-                "SELECT COUNT(*) AS total
-                 FROM ccpetrp_detalle
-                 WHERE cuenta = ?
+            $detSec = trim((string) ($det["detalle_sectorial"] ?? ""));
+            $meta = trim((string) ($det["meta"] ?? ""));
+            $esDetSecVacio = ($detSec === "" || $detSec === "0");
+            $esMetaVacia = ($meta === "" || $meta === "0");
+
+            $condDetSec = $esDetSecVacio
+                ? "COALESCE(NULLIF(TRIM(detalle_sectorial), ''), '0') = '0'"
+                : "TRIM(detalle_sectorial) = ?";
+            $condMeta = $esMetaVacia
+                ? "COALESCE(NULLIF(TRIM(meta), ''), '0') = '0'"
+                : "TRIM(meta) = ?";
+
+            $paramsBase = [
+                $det["cuentap"],
+                $det["fuente"],
+                $det["productoservicio"],
+                $det["indicador_producto"],
+                $det["codigo_vigenciag"],
+                $det["seccion_presupuestal"],
+                $det["bpim"],
+                $det["medio_pago"],
+                $orden["id_rp"],
+                $orden["vigencia"]
+            ];
+
+            $paramsExactos = $paramsBase;
+            if(!$esDetSecVacio){
+                $paramsExactos[] = $detSec;
+            }
+            if(!$esMetaVacia){
+                $paramsExactos[] = $meta;
+            }
+
+            $whereBase = "cuenta = ?
                    AND fuente = ?
                    AND productoservicio = ?
                    AND indicador_producto = ?
@@ -505,60 +535,52 @@ trait ObligacionesConsultasTrait
                    AND medio_pago = ?
                    AND consvigencia = ?
                    AND vigencia = ?
-                   AND tipo_mov = '201'",
-                [
-                    $det["cuentap"],
-                    $det["fuente"],
-                    $det["productoservicio"],
-                    $det["indicador_producto"],
-                    $det["codigo_vigenciag"],
-                    $det["seccion_presupuestal"],
-                    $det["bpim"],
-                    $det["medio_pago"],
-                    $orden["id_rp"],
-                    $orden["vigencia"]
-                ]
+                   AND tipo_mov = '201'";
+
+            $existeExacto = $this->select(
+                "SELECT COUNT(*) AS total
+                 FROM ccpetrp_detalle
+                 WHERE $whereBase
+                   AND $condDetSec
+                   AND $condMeta",
+                $paramsExactos
             );
 
             if(intval($existeExacto["total"] ?? 0) > 0){
                 $this->update(
                     "UPDATE ccpetrp_detalle
                      SET saldo = LEAST(valor, saldo + ?)
-                     WHERE cuenta = ?
-                       AND fuente = ?
-                       AND productoservicio = ?
-                       AND indicador_producto = ?
-                       AND codigo_vigenciag = ?
-                       AND seccion_presupuestal = ?
-                       AND bpim = ?
-                       AND medio_pago = ?
-                       AND consvigencia = ?
-                       AND vigencia = ?
-                       AND tipo_mov = '201'",
-                    [
-                        $valorDet,
-                        $det["cuentap"],
-                        $det["fuente"],
-                        $det["productoservicio"],
-                        $det["indicador_producto"],
-                        $det["codigo_vigenciag"],
-                        $det["seccion_presupuestal"],
-                        $det["bpim"],
-                        $det["medio_pago"],
-                        $orden["id_rp"],
-                        $orden["vigencia"]
-                    ]
+                     WHERE $whereBase
+                       AND $condDetSec
+                       AND $condMeta",
+                    array_merge([$valorDet], $paramsExactos)
                 );
             }else{
-                $this->update(
-                    "UPDATE ccpetrp_detalle
-                     SET saldo = LEAST(valor, saldo + ?)
-                     WHERE cuenta = ?
-                       AND consvigencia = ?
-                       AND vigencia = ?
-                       AND tipo_mov = '201'",
-                    [$valorDet, $det["cuentap"], $orden["id_rp"], $orden["vigencia"]]
+                $existeBase = $this->select(
+                    "SELECT COUNT(*) AS total
+                     FROM ccpetrp_detalle
+                     WHERE $whereBase",
+                    $paramsBase
                 );
+
+                if(intval($existeBase["total"] ?? 0) > 0){
+                    $this->update(
+                        "UPDATE ccpetrp_detalle
+                         SET saldo = LEAST(valor, saldo + ?)
+                         WHERE $whereBase",
+                        array_merge([$valorDet], $paramsBase)
+                    );
+                }else{
+                    $this->update(
+                        "UPDATE ccpetrp_detalle
+                         SET saldo = LEAST(valor, saldo + ?)
+                         WHERE cuenta = ?
+                           AND consvigencia = ?
+                           AND vigencia = ?
+                           AND tipo_mov = '201'",
+                        [$valorDet, $det["cuentap"], $orden["id_rp"], $orden["vigencia"]]
+                    );
+                }
             }
         }
 
@@ -585,7 +607,7 @@ trait ObligacionesConsultasTrait
         }
 
         $detalles = $this->select_all(
-            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, valor
+            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, detalle_sectorial, meta, valor
              FROM tesoordenpago_det
              WHERE id_orden = ? AND tipo_mov = '201'",
             [$id]

@@ -320,9 +320,9 @@
 
                 $this->model->setRp($data["rp"]);
                 $pagosAnterioresDb = $this->model->selectPagosAnteriores($idOrden, $data["vigencia"]);
-                $pagosAnteriores = $this->model->getPagosAnteriores();
 
                 $totalRubrosOrden = 0.0;
+                $totalSaldoRpDisponible = 0.0;
                 foreach ($data["detalle"] as &$r) {
                     $r["errores"] = [
                         "debito" => [],
@@ -333,18 +333,6 @@
                     $cuentaDestino = $r["cuenta_destino"];
                     $debito = $cuentaDestino["debito_seleccionada"];
                     $credito = $cuentaDestino["credito_seleccionada"];
-
-                    $llaveDestino = $r["cuenta"]["codigo"].
-                    $r["fuente"]["codigo"].
-                    $r["producto_servicio"]["codigo"].
-                    $r["indicador"]["codigo"].
-                    $r["vigencia_gasto"]["codigo"].
-                    $r["medio_pago"].
-                    $r["dependencia"]["codigo"].
-                    $r["bpim"]["codigo"].
-                    $r["detalle_sectorial"]["codigo"];
-
-                    $pagoAnterior = $pagosAnteriores[$llaveDestino] ?? 0;
 
                     $saldo = HelperPresupuesto::getSaldoRp([
                         "rp"=>$data["rp"],
@@ -358,14 +346,17 @@
                         "meta"=>$r["meta"]["codigo"],
                         "medio_pago"=>$r["medio_pago"],
                         "detalle_sectorial"=>$r["detalle_sectorial"]["codigo"],
-                        "producto_servicio"=>$r["producto_servicio"]["codigo"]
+                        "producto_servicio"=>$r["producto_servicio"]["codigo"],
+                        "excluir_orden"=>$idOrden,
+                        "con"=>$this->model
                     ]);
 
-                    $saldoDisponible = round(floatval($saldo) - floatval($pagoAnterior), 2);
+                    $saldoDisponible = max(0, round(floatval($saldo), 2));
                     $valorDigitado = round(floatval($r["saldo"] ?? 0), 2);
 
                     $r["saldo_actual"] = $saldoDisponible;
                     $r["saldo_actual_formato"] = formatNum($saldoDisponible, 2);
+                    $totalSaldoRpDisponible += $saldoDisponible;
                     $totalRubrosOrden += $valorDigitado;
 
                     $esUnicoRubro = count($data["detalle"]) === 1;
@@ -428,6 +419,7 @@
                 $totalOrden = array_sum(array_column($data["detalle"],"saldo"));
                 $totalPago = $totalOrden-$totalDescuentos;
 
+                $data["saldo_rp"] = round($totalSaldoRpDisponible, 2);
                 $data["total_descuentos"] = $totalDescuentos;
                 $data["total_orden"] = $totalOrden;
                 $data["total_pago"] = $totalPago;

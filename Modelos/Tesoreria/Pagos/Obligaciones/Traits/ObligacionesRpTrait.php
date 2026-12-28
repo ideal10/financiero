@@ -199,11 +199,10 @@ trait ObligacionesRpTrait
     }
 
     private function selectRpDetalle(int $excluirOrdenId = 0){
-        $this->selectPagosAnteriores($excluirOrdenId);
-
         $cuentasDestino = HelperContabilidad::getCuentasDestino([
             "vigencia" => $this->vigencia,
-            "destino" => $this->data["destino_compra"]
+            "destino" => $this->data["destino_compra"],
+            "con" => $this
         ]);
 
         $sql = "SELECT *
@@ -218,16 +217,6 @@ trait ObligacionesRpTrait
 
         foreach ($request as $r) {
             $r["detalle_sectorial"] = $r["detalle_sectorial"] == "" ? 0 : $r["detalle_sectorial"];
-
-            $llaveDestino = $r["cuenta"].
-                $r["fuente"].
-                $r["productoservicio"].
-                $r["indicador_producto"].
-                $r["codigo_vigenciag"].
-                $r["medio_pago"].
-                $r["seccion_presupuestal"].
-                $r["bpim"].
-                $r["detalle_sectorial"];
 
             $r["codigo_vigencia"] = $r["codigo_vigenciag"];
             $r["vigencia_gasto"] = $r["codigo_vigenciag"];
@@ -249,13 +238,15 @@ trait ObligacionesRpTrait
                 "meta" => $r["meta"],
                 "medio_pago" => $r["medio_pago"],
                 "producto_servicio" => $r["productoservicio"],
-                "divipola" => $r["divipola"]
+                "divipola" => $r["divipola"],
+                "excluir_orden" => $excluirOrdenId,
+                "con" => $this
             ]);
 
-            $pagoAnterior = $this->pagosAnteriores[$llaveDestino] ?? 0;
-            $saldo = round(floatval($saldo) - floatval($pagoAnterior), 2);
+            $saldo = max(0, round(floatval($saldo), 2));
 
-            $cuentaDestino = $cuentasDestino[$llaveDestino] ?? [[
+            $cuentasEncontradas = HelperContabilidad::resolverCuentasDestino($cuentasDestino, $r);
+            $cuentaDestino = !empty($cuentasEncontradas) ? $cuentasEncontradas : [[
                 "cuenta_debito" => "",
                 "cuenta_credito" => "",
                 "contabiliza" => 1,
@@ -411,7 +402,7 @@ trait ObligacionesRpTrait
 
             $pagos = $this->select_all(
                 "SELECT cuentap as cuenta, seccion_presupuestal, fuente, productoservicio,
-                        indicador_producto, medio_pago, codigo_vigenciag, bpim, meta, valor
+                        indicador_producto, medio_pago, codigo_vigenciag, bpim, meta, detalle_sectorial, valor
                  FROM tesoordenpago_det
                  WHERE id_orden = ? AND tipo_mov = '201'",
                 [$r["id_orden"]]
@@ -419,16 +410,7 @@ trait ObligacionesRpTrait
             $totalPagos = 0;
 
             foreach($pagos as $p){
-                $detSec = ($p["detalle_sectorial"] ?? "") == "" ? 0 : $p["detalle_sectorial"];
-                $llave = $p["cuenta"].
-                    $p["fuente"].
-                    $p["productoservicio"].
-                    $p["indicador_producto"].
-                    $p["codigo_vigenciag"].
-                    $p["medio_pago"].
-                    $p["seccion_presupuestal"].
-                    $p["bpim"].
-                    $detSec;
+                $llave = HelperContabilidad::buildLlaveDestino($p, true);
 
                 $this->pagosAnteriores[$llave] = ($this->pagosAnteriores[$llave] ?? 0) + $p["valor"];
                 $totalPagos += $p["valor"];

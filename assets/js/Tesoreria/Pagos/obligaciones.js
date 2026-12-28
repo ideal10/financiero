@@ -504,6 +504,18 @@ const app = {
             this.objForm.descuentos.splice(index, 1);
         },
 
+        onChangeCuentaDebito: function (data) {
+            if (!data || !data.cuenta_destino) return;
+            const seleccionada = String(data.cuenta_destino.debito_seleccionada || "");
+            const cuentas = Array.isArray(data.cuenta_destino.cuentas) ? data.cuenta_destino.cuentas : [];
+            const match = cuentas.find((c) => String(c.cuenta_debito || "") === seleccionada);
+            if (match && match.cuenta_credito !== undefined) {
+                data.cuenta_destino.credito_seleccionada = match.cuenta_credito;
+            } else if (!seleccionada && cuentas.length > 0) {
+                data.cuenta_destino.credito_seleccionada = cuentas[0].cuenta_credito || "";
+            }
+        },
+
         formatInputNumber:function(data,conFormato, sinFormato) {
             data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
