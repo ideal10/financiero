@@ -1,89 +1,74 @@
-<?php headerAdmin($data); ?>
-<div>
-    <div class="d-flex">
-        <div class="form-control w-50">
-            <label class="form-label m-0" for="">Número cuenta</label>
-            <input type="search" v-model="txtSearchCuenta" @keyup.enter="getSearch()">
+<?php
+/**
+ * Contabilidad > Recursos > Catálogo de cuentas NICSP > Buscar. Datos y
+ * métodos: assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js.
+ */
+headerAdmin(['seccion' => 'Contabilidad › Recursos'] + $data);
+?>
+    <p class="nota-ayuda">Abra una cuenta con doble clic. «Con auxiliares» muestra las cuentas auxiliares y las mayores que tienen alguna debajo; «Todas» muestra el catálogo completo.</p>
+    <div class="formulario-fila">
+        <div class="form-control campo-md">
+            <label class="form-label" for="cuenta">Número de cuenta</label>
+            <input type="search" id="cuenta" inputmode="numeric" placeholder="Cualquier parte del número" v-model="objBuscar.search_cuenta" @keyup.enter="getSearch()">
         </div>
-
-        <div class="form-control">
-            <label class="form-label m-0" for="">Nombre cuenta</label>
-            <input type="search" v-model="txtSearchDescripcion" @keyup.enter="getSearch()">
+        <div class="form-control campo-xl">
+            <label class="form-label" for="descripcion">Nombre de la cuenta</label>
+            <input type="search" id="descripcion" placeholder="Cualquier parte del nombre" v-model="objBuscar.search_descripcion" @keyup.enter="getSearch()">
         </div>
-
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Naturaleza</label>
-            <select v-model="selectSearchNaturaleza">
+        <div class="form-control campo-md">
+            <label class="form-label" for="naturaleza">Naturaleza</label>
+            <select id="naturaleza" v-model="objBuscar.select_naturaleza" @change="getSearch()">
                 <option value="">Todas</option>
-                <option v-for="naturaleza in arrNaturalezas" :value="naturaleza">{{ naturaleza }}</option>
+                <option v-for="naturaleza in arrNaturalezas" :key="naturaleza" :value="naturaleza">{{ naturaleza }}</option>
             </select>
         </div>
-
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Estado</label>
-            <select v-model="selectSearchEstado">
-                <option value="">Todos</option>
-                <option v-for="estado in arrEstados" :value="estado.value">{{ estado.label }}</option>
-            </select>
+        <div class="form-control campo-accion">
+            <button type="button" class="btn btn-md btn-primary d-flex align-items-center" @click="getSearch()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>Buscar</button>
         </div>
-
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Tipo catalogo</label>
-            <select v-model="selectSearchTipoCatalogo">
-                <option value="1">Con auxiliares</option>
-                <option value="2">Todas</option>
-            </select>
-        </div>
-
-        <div class="form-control justify-between text-center w-15">
-            <label class="form-label m-0" for=""></label>
-            <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
+        <div class="form-control campo-accion">
+            <button type="button" class="btn btn-md btn-white" title="Volver a los filtros iniciales" @click="limpiarBusqueda()">Limpiar</button>
         </div>
     </div>
-</div>
-
-<div class="table-responsive" style="height:55vh" ref="tabla" @scroll.passive="showMore">
-    <table class="table table-hover fw-normal">
-        <thead>
-            <tr class="text-center">
-                <th>Número cuenta</th>
-                <th>Descripción</th>
-                <th>Tipo de cuenta</th>
-                <th>Naturaleza</th>
-                <th>Estado</th>
-                <th>Opciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-show="arrData.length == 0">
-                <td colspan="7">
-                    <div style="text-align: center; font-size:large" class="h4 text-center">
-                        No hay cuentas contables creadas
-                    </div>
-                </td>
-            </tr>
-            <tr v-for="(item, index) in arrVisibles" :key="index" @dblclick="view(item.code)">
-                <td class="text-left">{{ item.code }}</td>
-                <td>{{ item.name }}</td>
-                <td class="text-center">{{ item.type }}</td>
-                <td class="text-center">{{ item.nature }}</td>
-                <td class="text-center">
-                    <span :class="item.status == 'S' ? 'badge-success' : 'badge-danger'" class="badge">
-                        {{ item.status == 'S' ? 'Activo' : 'Inactivo' }}
-                    </span>
-                </td>
-                <td class="justify-center">
-                    <div class="d-flex justify-center gap-2">
-                        <button type="button" class="btn d-flex justify-between align-items-center btn-success btn-success-hover" @click="view(item.code)"><div class="d-flex align-items-center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M100.4 417.2C104.5 402.6 112.2 389.3 123 378.5L304.2 197.3L338.1 163.4C354.7 180 389.4 214.7 442.1 267.4L476 301.3L442.1 335.2L260.9 516.4C250.2 527.1 236.8 534.9 222.2 539L94.4 574.6C86.1 576.9 77.1 574.6 71 568.4C64.9 562.2 62.6 553.3 64.9 545L100.4 417.2zM156 413.5C151.6 418.2 148.4 423.9 146.7 430.1L122.6 517L209.5 492.9C215.9 491.1 221.7 487.8 226.5 483.2L155.9 413.5zM510 267.4C493.4 250.8 458.7 216.1 406 163.4L372 129.5C398.5 103 413.4 88.1 416.9 84.6C430.4 71 448.8 63.4 468 63.4C487.2 63.4 505.6 71 519.1 84.6L554.8 120.3C568.4 133.9 576 152.3 576 171.4C576 190.5 568.4 209 554.8 222.5C551.3 226 536.4 240.9 509.9 267.4z"/></svg></div></button>
-                        <?php if (checkPermiso("d")) { ?>
-                        <button v-if="item.status == 'S' && isAuxiliar(item)" type="button" class="btn d-flex justify-between align-items-center btn-danger btn-danger-hover" @click="changeStatus(item, '0')"><div class="d-flex align-items-center"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z"/></svg></div></button>
-                        <button v-if="isAuxiliar(item)" type="button" class="btn d-flex justify-between align-items-center btn-danger btn-danger-hover" @click="changeStatus(item, '1')"><div class="d-flex align-items-center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg></div></button>
-                        <?php } ?>
-                    </div>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-</div>
+    <div class="formulario-fila">
+        <div class="form-control campo-xl">
+            <span class="form-label">Estado</span>
+            <div class="segmentado" role="group" aria-label="Estado">
+                <button v-for="estado in arrBotonesEstado" :key="estado.value" type="button" :class="{ 'segmentado--activo': strEstado === estado.value }" :aria-pressed="String(strEstado === estado.value)" @click="elegirEstado(estado.value)">{{ estado.label }} ({{ estado.cantidad }})</button>
+            </div>
+        </div>
+        <div class="form-control campo-xl">
+            <span class="form-label">Tipo de catálogo</span>
+            <div class="segmentado" role="group" aria-label="Tipo de catálogo">
+                <button v-for="catalogo in arrCatalogos" :key="catalogo.value" type="button" :class="{ 'segmentado--activo': objBuscar.select_tipo_catalogo === catalogo.value }" :aria-pressed="String(objBuscar.select_tipo_catalogo === catalogo.value)" @click="elegirCatalogo(catalogo.value)">{{ catalogo.label }}</button>
+            </div>
+        </div>
+    </div>
+    <div class="resumen-busqueda">
+        <span aria-live="polite">{{ isBuscado ? arrFiltradas.length + (arrFiltradas.length === 1 ? ' cuenta' : ' cuentas') : 'Buscando…' }}</span>
+    </div>
+    <div class="table-responsive" ref="tabla" @scroll.passive="showMore">
+        <table class="table table-hover fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th style="width: 1%">Número</th>
+                    <th>Descripción</th>
+                    <th style="width: 1%">Tipo</th>
+                    <th style="width: 1%">Naturaleza</th>
+                    <th style="width: 1%">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(item, index) in arrVisibles" :key="index" class="cursor-pointer" title="Doble clic para abrir la cuenta" @dblclick="view(item.code)">
+                    <td class="text-nowrap">{{ item.code }}</td>
+                    <td>{{ item.name }}</td>
+                    <td class="text-center">{{ item.type }}</td>
+                    <td class="text-center">{{ item.nature }}</td>
+                    <td class="text-center"><span class="badge" :class="item.status == 'S' ? 'badge-success' : 'badge-danger'">{{ item.status == 'S' ? 'Activo' : 'Inactivo' }}</span></td>
+                </tr>
+                <tr v-if="!arrFiltradas.length">
+                    <td colspan="5" class="text-center">{{ isBuscado ? 'No se encontraron cuentas.' : 'Buscando…' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 <?php footerAdmin($data); ?>
