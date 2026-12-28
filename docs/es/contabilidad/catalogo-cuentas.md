@@ -7,6 +7,23 @@ más rápido sin cambiar lo que muestra; **Crear** y **Ver** se corrigieron para
 crear las cuentas con las reglas de la pantalla legacy
 (`cont-cuentasaddnicsp.php`).
 
+Desde el 2026-12-28 las tres usan los paneles de las pantallas nuevas: la ficha del
+título, la nota de ayuda, los estados como botones y, en Crear y Ver, el
+formulario con el resumen de lo que falta para guardar. Las reglas, los permisos,
+las filas y el Excel no cambiaron. Lo que sí cambió al usarlas:
+
+- **Estado** se filtra en el navegador, sin volver a buscar, y cada botón dice
+  cuántas cuentas hay. El Excel recibe el estado elegido.
+- **Naturaleza** y **Tipo de catálogo** buscan al escogerlos; antes había que
+  pulsar Buscar. **Limpiar** vuelve a los filtros de entrada.
+- **Excel** lleva los filtros de lo que está en la tabla, no los que se hayan
+  escrito sin buscar, y avisa si no hay cuentas.
+- **Crear** muestra bajo el número por qué no sirve y lo deja escrito para
+  corregirlo; antes lo borraba.
+- **Anular** y **Eliminar** están en la barra de botones de Ver; antes eran botones de cada fila de Buscar.
+- **Ver** muestra el estado de la cuenta y, sin permiso de actualizar, no
+  muestra el formulario.
+
 ## Buscar
 
 Lista las cuentas de `cuentasnicsp` con su número, descripción, tipo,
@@ -24,10 +41,7 @@ restringe. Enter en los campos de texto busca.
   todo el catálogo. Los filtros se aplican a las filas que se muestran.
 - **Todas:** todas las cuentas con número.
 
-**Acciones de cada fila:** doble clic o Editar abren Ver. Con el permiso de
-eliminar (`d`) salen Anular (auxiliares activas: quedan inactivas) y
-Eliminar (auxiliares: no se borra si la usa un comprobante,
-`comprobante_det`, o un concepto contable, `conceptoscontables_det`).
+Un doble clic en la fila abre la cuenta en Ver.
 
 **Excel:** las cuentas de la búsqueda actual.
 
@@ -51,13 +65,12 @@ Eliminar (auxiliares: no se borra si la usa un comprobante,
   busca ahí cada cuenta mayor. Las mayores repetidas salen una vez, como con
   el `DISTINCT` legacy.
 - La tabla dibuja 200 filas y agrega otras 200 al acercarse al final del
-  desplazamiento. Los botones son el mismo HTML que producía `app-button`,
-  con solo su ícono.
+  desplazamiento. Las filas ya no tienen botones.
 - Los filtros y la búsqueda se piden en paralelo al abrir.
 
 ### Qué cambió
 
-Las filas, su orden y las acciones son los mismos. Cambió lo siguiente:
+Las filas y su orden son los mismos. Cambió lo siguiente:
 
 - **Excel:** antes listaba siempre el catálogo "Con auxiliares" completo, sin
   importar los filtros, en una hoja sin formato. Ahora lista la búsqueda
@@ -97,6 +110,11 @@ Ver de la cuenta nueva.
 
 Muestra la cuenta y deja cambiar su descripción y su naturaleza; el número y
 el tipo no cambian. Guardar exige el permiso de actualizar.
+
+Con el permiso de eliminar (`d`), las cuentas auxiliares tienen en la barra de botones **Anular** (si
+están activas: quedan inactivas) y **Eliminar** (no se borra si la usa un
+comprobante, `comprobante_det`, o un concepto contable,
+`conceptoscontables_det`); al eliminar vuelve a Buscar.
 
 ## Aviso de cambios sin guardar
 
@@ -180,8 +198,8 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 | Filtros | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasFilters.php` |
 | Excel | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Recursos/CatalogoCuentasController.php` |
-| Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php` |
-| Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver) |
+| Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php`; Crear y Ver comparten `_datos.php` y `_resumen.php` |
+| Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver), sobre `assets/js/Tesoreria/pantalla_comun.js` |
 | Tests | `tests/Unit/Modules/Contabilidad/CatalogoCuentas/` |
 
 Quedaron retirados (con nota `RETIRED`, sin borrar) `CatalogoCuentasModel`

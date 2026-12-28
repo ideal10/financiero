@@ -58,7 +58,9 @@
             //$usuario = $_SESSION['info']['id'];
             $usuario = $_SESSION['id'];
             $modulo = $_SESSION['permisos']['modulo'];
-            $opcion = $_SESSION['permisos']['id_opcion'];
+            /* A legacy page opened from a module's cover has a module but no menu
+               option; auditoria.opcion_id does not accept NULL. */
+            $opcion = $_SESSION['permisos']['id_opcion'] ?? 0;
             $accion = strtolower($accion);
             $nombre = $nombre != "" ? $nombre : $_SESSION['permisos']['nombre'];
             $nombre = ucfirst(strtolower($nombre));

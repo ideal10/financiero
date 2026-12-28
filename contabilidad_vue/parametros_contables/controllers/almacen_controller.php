@@ -36,11 +36,13 @@
                             }else{
                                 $option = 2;
                                 $request = $this->updateData($intId,$strNombre,$strTipo,$intModulo);
-                                if($request > 0){
+                                if($request === true){
                                     $request = $intId;
                                 }
                             }
-                            if($request > 0 || $request != ""){
+                            if($request === "existe"){
+                                $arrResponse = ["status"=>false,"msg"=>"El nombre ya existe, pruebe con otro."];
+                            }else if($request > 0 || $request != ""){
                                 $request_det = $this->insertDataDetalle($request,$strTipo,$arrData,$intModulo);
                                 if($request_det > 0){
                                     if($option == 1){
@@ -51,8 +53,6 @@
                                 }else{
                                     $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en el detalle."];
                                 }
-                            }else if($request=="existe"){
-                                $arrResponse = ["status"=>false,"msg"=>"El nombre ya existe, pruebe con otro."];
                             }else{
                                 $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo."];
                             }

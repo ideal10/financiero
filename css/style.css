@@ -2824,6 +2824,10 @@ header.top-bar .top-bar-panel-more:hover{
     flex: 0 0 auto;
     align-self: flex-end;
 }
+/* El icono no hace el botón más alto que los inputs de la fila. */
+.formulario-fila > .campo-accion .btn svg{
+    height: 1.2rem;
+}
 .formulario-fila .form-label{
     white-space: nowrap;
     overflow: hidden;
@@ -3483,6 +3487,40 @@ tr.fila-error > td{
     align-items: center;
     width: 100%;
     gap: 20px;
+}
+/* all="false": una sola opción, sin casillas; la elegida va en verde y con chulo. */
+.select-multiple-content--unico{
+    top: calc(100% + 0.2rem);
+    overflow-y: auto;
+    font-size: 0.8rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+.select-multiple-content .select-multiple-opcion{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+}
+.select-multiple-opcion:hover,
+.select-multiple-opcion--activa{
+    background-color: var(--color-gray-light);
+}
+.select-multiple-opcion--elegida{
+    background-color: var(--color-green-cyan);
+    color: var(--color-primary);
+    font-weight: bold;
+}
+.select-multiple-opcion--elegida::after{
+    content: "✓";
+}
+.select-multiple-opcion--elegida.select-multiple-opcion--activa{
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+.select-multiple:focus-visible{
+    border-color: var(--color-primary);
+    outline: none;
 }
 /* Un nombre largo no encoge la casilla. */
 .select-multiple-content label > input[type="checkbox"]{
@@ -5265,6 +5303,43 @@ tr.fila-error > td{
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
 }
+/* La fila donde se escribe una línea, al pie de la tabla: con borde punteado para
+   no confundirla con las agregadas, que se iluminan un momento al entrar. El borde
+   va en ::after porque los de una tabla colapsada no siguen a un pie fijo. */
+.linea-nueva > td{
+    position: relative;
+    padding: 0.2rem;
+    background-color: var(--color-white);
+}
+.linea-nueva > td::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0 dashed var(--color-primary);
+    border-bottom-width: 2px;
+    pointer-events: none;
+}
+.linea-nueva > td:first-child::after{
+    border-left-width: 2px;
+}
+.linea-nueva > td:last-child::after{
+    border-right-width: 2px;
+}
+.linea-nueva--rotulo > td{
+    padding: 0.3rem 0.5rem 0;
+    font-size: 0.75rem;
+    color: var(--color-black-light);
+}
+.linea-nueva--rotulo > td::after{
+    border-top-width: 2px;
+    border-bottom-width: 0;
+}
+.linea-agregada > td{
+    animation: linea-agregada 1.5s ease-out;
+}
+@keyframes linea-agregada{
+    0%, 60%{ box-shadow: inset 0 0 0 100vmax var(--color-primary); }
+}
 /* Un documento para adjuntar: un recuadro que se pulsa, con el nombre del archivo elegido. */
 .archivo-adjunto{
     display: flex;
@@ -5362,12 +5437,6 @@ tr.fila-error > td{
     width: 2rem;
     height: 2rem;
     fill: currentColor;
-}
-.identidad-documento__seccion{
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: .03em;
-    color: var(--color-black-light);
 }
 .identidad-documento__titulo h1{
     margin: 0;

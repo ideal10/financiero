@@ -3,30 +3,49 @@
  *
  * The search answers every account at once, as the legacy screen did; the
  * table draws them in blocks of ROWS_PER_BLOCK as the list is scrolled, so a
- * large chart does not fill the page with thousands of rows at once.
+ * large chart does not fill the page with thousands of rows at once. The
+ * status is filtered here, so its buttons can say how many there are in each.
  */
+import { pantallaComun } from "../../Tesoreria/pantalla_comun.js";
+
 const ROWS_PER_BLOCK = 200;
-const CONTROLLER_URL = base_url + "/Contabilidad/Recursos/CatalogoCuentas";
+const urlBase = base_url + "/Contabilidad/Recursos/CatalogoCuentas/";
+
+/** CatalogoCuentasFilters::fromInput(), without the status. */
+const filtrosIniciales = () => ({ search_cuenta: "", search_descripcion: "", select_naturaleza: "", select_tipo_catalogo: "1" });
+
+/** The database does not tell the case of a status apart. */
+const tieneEstado = (item, estado) => item.status.toUpperCase() === estado.toUpperCase();
 
 const app = {
+    mixins: [pantallaComun(urlBase)],
     data() {
         return {
-            isLoading: false,
-            txtSearchCuenta: "",
-            txtSearchDescripcion: "",
-            selectSearchNaturaleza: "",
-            selectSearchEstado: "",
-            selectSearchTipoCatalogo: "1",
+            arrCatalogos: [{ value: "1", label: "Con auxiliares" }, { value: "2", label: "Todas" }],
+            objBuscar: filtrosIniciales(),
+            /** The filters of what is on the table. */
+            objBuscado: filtrosIniciales(),
+            strEstado: "",
             arrNaturalezas: [],
             arrEstados: [],
             arrData: [],
+            isBuscado: false,
             intVisibles: ROWS_PER_BLOCK,
         };
     },
 
     computed: {
+        arrFiltradas() {
+            return this.strEstado === "" ? this.arrData : this.arrData.filter((item) => tieneEstado(item, this.strEstado));
+        },
         arrVisibles() {
-            return this.arrData.slice(0, this.intVisibles);
+            return this.arrFiltradas.slice(0, this.intVisibles);
+        },
+        arrBotonesEstado() {
+            return [
+                { value: "", label: "Todos", cantidad: this.arrData.length },
+                ...this.arrEstados.filter(({ value }) => value !== "").map((estado) => ({ ...estado, cantidad: this.arrData.filter((item) => tieneEstado(item, estado.value)).length })),
+            ];
         },
     },
 
@@ -36,91 +55,72 @@ const app = {
     },
 
     methods: {
-        filters() {
-            const formData = new FormData();
-            formData.append("search_cuenta", this.txtSearchCuenta);
-            formData.append("search_descripcion", this.txtSearchDescripcion);
-            formData.append("select_naturaleza", this.selectSearchNaturaleza);
-            formData.append("select_estado", this.selectSearchEstado);
-            formData.append("select_tipo_catalogo", this.selectSearchTipoCatalogo);
-            return formData;
-        },
-
         async getInitialSearch() {
-            const response = await fetch(CONTROLLER_URL + "/getInitialSearch", { method: "POST" });
-            const objData = await response.json();
-            this.arrNaturalezas = objData.naturalezas;
-            this.arrEstados = objData.estados;
+            const objData = await this.post("getInitialSearch");
+            this.arrNaturalezas = objData.naturalezas ?? [];
+            this.arrEstados = objData.estados ?? [];
         },
 
+        /** Only the answer to the last search counts, whatever order they come in. */
         async getSearch() {
-            this.isLoading = true;
-            const response = await fetch(CONTROLLER_URL + "/getDataSearch", { method: "POST", body: this.filters() });
-            const objData = await response.json();
-            this.arrData = objData.data;
-            this.intVisibles = ROWS_PER_BLOCK;
-            if (this.$refs.tabla) {
-                this.$refs.tabla.scrollTop = 0;
+            const peticion = ++this.intPeticion;
+            const filtros = { ...this.objBuscar };
+            const objData = await this.post("getDataSearch", filtros);
+            if (peticion !== this.intPeticion) {
+                return;
             }
-            this.isLoading = false;
+            this.isBuscado = true;
+            if (!objData.data) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.objBuscado = filtros;
+            this.arrData = objData.data;
+            this.volverArriba();
+        },
+
+        limpiarBusqueda() {
+            this.objBuscar = filtrosIniciales();
+            this.strEstado = "";
+            this.getSearch();
+        },
+
+        elegirEstado(estado) {
+            this.strEstado = estado;
+            this.volverArriba();
+        },
+
+        elegirCatalogo(catalogo) {
+            this.objBuscar.select_tipo_catalogo = catalogo;
+            this.getSearch();
+        },
+
+        volverArriba() {
+            this.intVisibles = ROWS_PER_BLOCK;
+            this.$refs.tabla.scrollTop = 0;
         },
 
         showMore(event) {
             const container = event.target;
-            if (this.intVisibles < this.arrData.length && container.scrollTop + container.clientHeight >= container.scrollHeight - 300) {
+            if (this.intVisibles < this.arrFiltradas.length && container.scrollTop + container.clientHeight >= container.scrollHeight - 300) {
                 this.intVisibles += ROWS_PER_BLOCK;
             }
         },
 
-        isAuxiliar(item) {
-            return item.type == "Auxiliar" || item.type == "AUXILIAR";
-        },
-
         view(code) {
-            window.location.href = base_url + "/contabilidad/recursos/catalogo-cuentas/ver/" + code;
-        },
-
-        async changeStatus(item, tipo) {
-            let title = "";
-            let msg = "";
-
-            if (tipo == "0") {
-                title = "desactivar";
-                msg = "desactivar cuenta contable";
-            } else if (tipo == "1") {
-                title = "eliminar";
-                msg = "eliminar  cuenta contable";
-            }
-
-            const result = await mostrarConfirmacion(msg, title);
-            if (!result.isConfirmed) {
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append("cuenta", item.code);
-            formData.append("tipo", tipo);
-            const response = await fetch(CONTROLLER_URL + "/cambioEstado", { method: "POST", body: formData });
-            const objData = await response.json();
-
-            if (objData.status) {
-                await Swal.fire("Acción realizada con exito", msg, "success");
-                if (tipo == "0") {
-                    item.status = "N";
-                } else {
-                    this.getSearch();
-                }
-            } else {
-                Swal.fire(objData.msg, "", "warning");
-            }
+            window.location.href = base_url + "/contabilidad/recursos/catalogo-cuentas/ver/" + encodeURIComponent(code);
         },
 
         exportExcel() {
+            if (!this.arrFiltradas.length) {
+                this.alerta("No puede exportar sin datos.", "warning");
+                return;
+            }
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            form.action = CONTROLLER_URL + "/excelBuscar";
-            for (const [name, value] of this.filters()) {
+            form.action = urlBase + "excelBuscar";
+            for (const [name, value] of Object.entries({ ...this.objBuscado, select_estado: this.strEstado })) {
                 const input = document.createElement("input");
                 input.type = "hidden";
                 input.name = name;
@@ -134,5 +134,4 @@ const app = {
     },
 };
 
-const App = Vue.createApp(app);
-App.mount("#myapp");
+Vue.createApp(app).mount("#myapp");

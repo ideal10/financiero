@@ -71,6 +71,7 @@ class ComprobanteController extends Controller
             $data['tipo_pagina'] = 1;
             $data['modulo'] = "cont";
             $data['vue'] = true;
+            $data['cargando'] = true;
             $data['js'] = "/Contabilidad/Procesos/comprobante.js";
             $this->view->getView($this, "Contabilidad/Procesos/Comprobante/comprobante-crear", $data, true);
         } else {
@@ -115,7 +116,8 @@ class ComprobanteController extends Controller
         if (!empty($_SESSION)) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION),"url" => URL."/contabilidad/procesos/comprobantes/crear"],
-                "guardar" => ["mostrar" => checkPermiso('u', self::OPTION),"funcion" => "update()"],
+                "guardar" => ["mostrar" => checkPermiso('u', self::OPTION),"evento" => 'v-if="isEditable" @click',"funcion" => "update()"],
+                "anular" => ["mostrar" => checkPermiso('d', self::OPTION),"evento" => 'v-if="isAnulable" @click',"funcion" => "anular()"],
                 "ventana" => ["mostrar" => true,"url" => URL."/cont-principal"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/procesos/comprobantes/buscar"],
                 "excel" => ["mostrar" => true,"funcion" => "exportData('excel')"],
@@ -130,6 +132,7 @@ class ComprobanteController extends Controller
             // comprobante.js reads the three values from this hidden field, comma-separated.
             $data['consecutivo'] = $categoria === '' ? '' : implode(',', [$categoria, $tipoComprobante, $idComprobante]);
             $data['vue'] = true;
+            $data['cargando'] = true;
             $data['js'] = "/Contabilidad/Procesos/comprobante.js";
             $this->view->getView($this, "Contabilidad/Procesos/Comprobante/comprobante-buscar", $data, true);
         } else {

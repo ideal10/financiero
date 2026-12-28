@@ -1,36 +1,34 @@
-<?php headerAdmin($data);?>
-<div>
-    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
+<?php
+/**
+ * Contabilidad > Recursos > Catálogo de cuentas NICSP > Crear. Datos y
+ * métodos: assets/js/Contabilidad/Recursos/catalogo_cuentas.js.
+ */
+headerAdmin(['seccion' => 'Contabilidad › Recursos'] + $data);
+?>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea">El número da el tipo de la cuenta y propone su naturaleza. Antes debe existir la cuenta del nivel de arriba. Los campos con (*) son obligatorios.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
-    <div class="d-flex">
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Número cuenta<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" inputmode="numeric" v-model="txtCuenta" @change="validaCuentaContable()">
-        </div>
+    <div class="page-scroll-body">
+        <div class="pantalla-paneles">
+            <div class="paneles-formulario">
+                <section class="panel-formulario">
+                    <header class="panel-formulario__encabezado"><h2>Datos de la cuenta</h2></header>
+                    <p class="panel-formulario__paso"><span>1</span>Qué número tiene</p>
+                    <div class="panel-formulario__rejilla">
+                        <div class="form-control">
+                            <label class="form-label" for="cuenta">Número de cuenta<span class="text-danger">*</span></label>
+                            <input type="text" id="cuenta" inputmode="numeric" autocomplete="off" placeholder="Solo dígitos" v-model="txtCuenta" @input="olvidarRevision()" @change="validaCuentaContable()">
+                        </div>
+                    </div>
+                    <p v-if="strErrorCuenta" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ strErrorCuenta }}</p>
+                    <p v-else-if="strTipo" class="celda-secundaria">Es una cuenta de tipo {{ strTipo }}.</p>
 
-        <div class="form-control">
-            <label class="form-label m-0" for="">Descripción<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" v-model="txtDescripcion">
-        </div>
-
-        <div class="form-control w-50">
-            <label class="form-label m-0" for="">Naturaleza<span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectNaturaleza">
-                <option value="">Seleccione</option>
-                <option value="DEBITO">Debito</option>
-                <option value="CREDITO">Credito</option>
-            </select>
-        </div>
-
-        <div class="form-control w-50">
-            <label class="form-label m-0" for="">Tipo<span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectTipo" disabled title="Lo da el número de la cuenta">
-                <option value="">Seleccione</option>
-                <option value="Mayor">Mayor</option>
-                <option value="Auxiliar">Auxiliar</option>
-            </select>
+                    <p class="panel-formulario__paso"><span>2</span>Cómo se llama y qué naturaleza tiene</p>
+<?php require __DIR__.'/_datos.php'; ?>
+                </section>
+<?php require __DIR__.'/_resumen.php'; ?>
+            </div>
         </div>
     </div>
-</div>
-<?php footerAdmin($data);?>
+<?php footerAdmin($data); ?>
