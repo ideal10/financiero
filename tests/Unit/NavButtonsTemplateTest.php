@@ -76,6 +76,16 @@ final class NavButtonsTemplateTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_the_delete_button_shows_only_on_the_screens_that_ask_for_it(): void
+    {
+        $this->assertStringNotContainsString('<span>Eliminar</span>', $this->render());
+
+        $html = $this->render(['eliminar' => ['mostrar' => true, 'evento' => 'v-if="isAuxiliar" @click', 'funcion' => 'eliminar()']]);
+
+        $this->assertStringContainsString('<button type="button" v-if="isAuxiliar" @click="eliminar()" class="btn btn-danger', $html);
+    }
+
+    #[RunInSeparateProcess]
     public function test_without_favourites_the_list_says_how_to_add_one_and_names_are_escaped(): void
     {
         $_SESSION['id'] = '7';
@@ -170,6 +180,11 @@ final class NavButtonsTemplateTest extends TestCase
         $data = ['botones' => ['ventana' => $overrides['ventana'] ?? ['nombre' => '', 'url' => ''], 'otros_botones' => []]];
         foreach ($buttons as $button) {
             $data['botones'][$button] = $overrides[$button] ?? ['mostrar' => false, 'nombre' => '', 'url' => ''];
+        }
+
+        /* A screen without it does not send the key. */
+        if (isset($overrides['eliminar'])) {
+            $data['botones']['eliminar'] = $overrides['eliminar'];
         }
 
         ob_start();

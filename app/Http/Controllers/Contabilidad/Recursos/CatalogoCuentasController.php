@@ -18,8 +18,8 @@ use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- * Contabilidad > Recursos > Catálogo de cuentas NICSP: Buscar (with its Excel
- * and its Anular / Eliminar actions), Crear and Ver. The logic lives in
+ * Contabilidad > Recursos > Catálogo de cuentas NICSP: Buscar (with its Excel),
+ * Crear and Ver (with its Anular / Eliminar actions). The logic lives in
  * Modules\Contabilidad\CatalogoCuentas; this controller only reads the request and
  * answers. Creating needs the write permission of the option, updating the
  * update one and Anular / Eliminar the delete one.
@@ -35,7 +35,7 @@ class CatalogoCuentasController extends Controller
 
     private const string VIEW_URL = '/contabilidad/recursos/catalogo-cuentas/ver/';
 
-    private const string TITLE = 'Catalogo de cuentas NICSP';
+    private const string TITLE = 'Catálogo de cuentas NICSP';
 
     private const string SCRIPT = '/Contabilidad/Recursos/catalogo_cuentas.js';
 
@@ -69,6 +69,7 @@ class CatalogoCuentasController extends Controller
         $data['nombre_tipo_pagina'] = "Crear";
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
+        $data['cargando'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-crear", $data, true);
     }
@@ -81,7 +82,10 @@ class CatalogoCuentasController extends Controller
         $code = trim($id);
         $data['botones'] = [
             "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION), "url" => URL . self::CREATE_URL],
-            "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "funcion" => "update()"],
+            "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "funcion" => "save()"],
+            /* Only an auxiliary account has them, which the script knows once it is loaded. */
+            "anular" => ["mostrar" => checkPermiso('d', self::OPTION), "evento" => "v-if=\"isAuxiliar && objGuardada.estado === 'S'\" @click", "funcion" => "anular()"],
+            "eliminar" => ["mostrar" => checkPermiso('d', self::OPTION), "evento" => 'v-if="isAuxiliar" @click', "funcion" => "eliminar()"],
             "buscar" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
             "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
             "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::VIEW_URL . rawurlencode($code)],
@@ -90,9 +94,11 @@ class CatalogoCuentasController extends Controller
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = "Ver";
         $data['tipo_pagina'] = 2;
+        $data['editable'] = checkPermiso('u', self::OPTION);
         $data['vue'] = true;
         /* The template writes it into a hidden input as it is. */
         $data['consecutivo'] = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
+        $data['cargando'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-ver", $data, true);
     }
@@ -110,6 +116,7 @@ class CatalogoCuentasController extends Controller
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['vue'] = true;
+            $data['cargando'] = true;
             $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas_buscar.js";
             $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar", $data, true);
         } else {
@@ -243,7 +250,7 @@ class CatalogoCuentasController extends Controller
 
         $this->respond([
             'status' => true,
-            'data' => ['nombre' => $account['name'], 'naturaleza' => $account['nature'], 'tipo' => $account['type']],
+            'data' => ['nombre' => $account['name'], 'naturaleza' => $account['nature'], 'tipo' => $account['type'], 'estado' => $account['status']],
         ]);
     }
 

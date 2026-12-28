@@ -5,157 +5,186 @@
  * The server checks the account again when saving; the check on the code
  * field only fills the nature and type and warns early.
  */
+import { CREAR, VER, pantallaComun } from "../../Tesoreria/pantalla_comun.js";
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
-const CONTROLLER_URL = base_url + "/Contabilidad/Recursos/CatalogoCuentas";
-const PAGE_CREATE = 1;
-const PAGE_VIEW = 2;
+
+/** The actions of cambioEstado. */
+const ANULAR = "0";
+const ELIMINAR = "1";
+
+const NATURALEZAS = { DEBITO: "Débito", CREDITO: "Crédito" };
 
 const app = {
+    mixins: [pantallaComun(base_url + "/Contabilidad/Recursos/CatalogoCuentas/")],
     data() {
         return {
-            isLoading: false,
+            NATURALEZAS,
+            intPagina: 0,
             txtCuenta: "",
             txtDescripcion: "",
             selectNaturaleza: "",
-            selectTipo: "",
+            /** Mayor or Auxiliar: the code gives it. */
+            strTipo: "",
+            strErrorCuenta: "",
             /** The code check in flight, so Guardar waits for it. */
             validacion: null,
-            intPagina: 0,
-            /** The editable values as loaded or last saved (Ver only). */
-            strGuardado: huella({ descripcion: "", naturaleza: "" }),
+            /** The account as loaded or last saved (Ver only). */
+            objGuardada: { descripcion: "", naturaleza: "", estado: "" },
         };
     },
 
     computed: {
         /** Crear: something was typed; Ver: the description or nature differs from the saved one. */
         hayCambios() {
-            if (this.intPagina == PAGE_CREATE) {
+            if (this.intPagina === CREAR) {
                 return this.txtCuenta.trim() !== "" || this.txtDescripcion.trim() !== "";
             }
-            return this.intPagina == PAGE_VIEW && huella(this.editables()) !== this.strGuardado;
+            return this.isCargado && huella(this.editables()) !== this.strGuardado;
+        },
+
+        /** Only these can be deactivated or deleted. */
+        isAuxiliar() {
+            return this.strTipo === "Auxiliar";
+        },
+
+        requisitos() {
+            return [
+                ...(this.intPagina === CREAR ? [{ nombre: "Número de cuenta válido", listo: this.strTipo !== "" }] : []),
+                { nombre: "Descripción", listo: this.txtDescripcion.trim() !== "" },
+                { nombre: "Naturaleza", listo: this.selectNaturaleza in NATURALEZAS },
+            ];
         },
     },
 
     mounted() {
         this.intPagina = Number(this.$refs.pageType.value);
         protegerSalida(() => this.hayCambios);
-        if (this.intPagina == PAGE_VIEW) {
+        if (this.intPagina === VER) {
             this.getView();
         }
     },
 
     methods: {
-        post(action, fields) {
-            const formData = new FormData();
-            for (const [name, value] of Object.entries(fields)) {
-                formData.append(name, value);
-            }
-            return fetch(CONTROLLER_URL + "/" + action, { method: "POST", body: formData }).then((response) => response.json());
-        },
+        nombreNaturaleza: (naturaleza) => NATURALEZAS[naturaleza] ?? naturaleza,
 
         /** The values Ver lets the user change. */
         editables() {
             return { descripcion: this.txtDescripcion, naturaleza: this.selectNaturaleza };
         },
 
-        view(code) {
-            window.location.href = base_url + "/contabilidad/recursos/catalogo-cuentas/ver/" + encodeURIComponent(code);
+        /** Another code: what the previous one gave no longer counts, nor does its answer if it is still coming. */
+        olvidarRevision() {
+            this.intPeticion++;
+            this.validacion = null;
+            this.strTipo = "";
+            this.strErrorCuenta = "";
         },
 
-        /* --------------------------
-            CREAR
-        --------------------------- */
         validaCuentaContable() {
             this.txtCuenta = this.txtCuenta.trim();
+            this.olvidarRevision();
             this.selectNaturaleza = "";
-            this.selectTipo = "";
-            if (this.txtCuenta == "") {
-                this.validacion = null;
-                return null;
+            if (this.txtCuenta !== "") {
+                this.validacion = this.revisarCuenta();
             }
-
-            this.validacion = this.post("validaCuenta", { cuenta: this.txtCuenta }).then((objData) => {
-                if (objData.status) {
-                    this.selectNaturaleza = objData.nature;
-                    this.selectTipo = objData.type;
-                } else {
-                    Swal.fire(objData.msg, "", "warning");
-                    this.txtCuenta = "";
-                }
-                return objData.status;
-            });
-            return this.validacion;
         },
 
-        async save() {
-            if (this.validacion) {
-                await this.validacion;
-            }
-            if (this.txtCuenta == "" || this.txtDescripcion.trim() == "" || this.selectNaturaleza == "" || this.selectTipo == "") {
-                Swal.fire("Todos los campos con (*) son obligatorios", "", "warning");
+        async revisarCuenta() {
+            const peticion = this.intPeticion;
+            const objData = await this.post("validaCuenta", { cuenta: this.txtCuenta });
+            if (peticion !== this.intPeticion) {
                 return;
             }
-
-            const result = await mostrarConfirmacion("guardar esta cuenta contable", "guardar");
-            if (!result.isConfirmed || this.isLoading) {
-                return;
-            }
-
-            this.isLoading = true;
-            const objData = await this.post("save", {
-                cuenta: this.txtCuenta,
-                descripcion: this.txtDescripcion,
-                naturaleza: this.selectNaturaleza,
-            });
-            this.isLoading = false;
-
-            Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
             if (objData.status) {
-                permitirSalida();
-                setTimeout(() => this.view(objData.cuenta), 1500);
+                this.selectNaturaleza = objData.nature;
+                this.strTipo = objData.type;
+            } else {
+                this.strErrorCuenta = objData.msg;
             }
         },
 
-        /* --------------------------
-            VER
-        --------------------------- */
         async getView() {
             const cuenta = this.$refs.intConsecutivo.value;
             const objData = await this.post("getInitialView", { cuenta });
-            if (objData.status) {
-                this.txtCuenta = cuenta;
-                this.txtDescripcion = objData.data.nombre;
-                this.selectNaturaleza = objData.data.naturaleza;
-                this.selectTipo = objData.data.tipo;
-                this.strGuardado = huella(this.editables());
-            } else {
-                Swal.fire(objData.msg, "", "warning");
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            const { nombre: descripcion, naturaleza, tipo, estado } = objData.data;
+            this.strCodigo = cuenta;
+            this.txtCuenta = cuenta;
+            this.strTipo = tipo;
+            this.txtDescripcion = descripcion;
+            this.selectNaturaleza = naturaleza;
+            this.marcarGuardada(estado);
+            this.isCargado = true;
+        },
+
+        marcarGuardada(estado) {
+            this.objGuardada = { ...this.editables(), estado };
+            this.strGuardado = huella(this.editables());
+        },
+
+        /** The account stays, inactive; what is being edited is not lost. */
+        async anular() {
+            if (await this.cambiarEstado(ANULAR, "¿Anular la cuenta?", "Queda en el catálogo, inactiva.")) {
+                this.objGuardada.estado = "N";
+                this.avisarHecho("Cuenta anulada.");
             }
         },
 
-        async update() {
-            if (this.txtCuenta == "" || this.txtDescripcion.trim() == "" || this.selectNaturaleza == "") {
-                Swal.fire("Todos los campos con (*) son obligatorios", "", "warning");
+        async eliminar() {
+            if (await this.cambiarEstado(ELIMINAR, "¿Eliminar la cuenta?", "Solo se elimina si nunca se ha usado; no se puede deshacer.")) {
+                await this.avisarHecho("Cuenta eliminada.");
+                permitirSalida();
+                window.location.href = base_url + "/contabilidad/recursos/catalogo-cuentas/buscar";
+            }
+        },
+
+        /** Asks and does it; whether it was done. */
+        async cambiarEstado(accion, titulo, texto) {
+            if (this.isLoading || !(await this.confirmar(titulo, `Cuenta ${this.txtCuenta} - ${this.objGuardada.descripcion}. ${texto}`))) {
+                return false;
+            }
+            this.isLoading = true;
+            const objData = await this.post("cambioEstado", { cuenta: this.txtCuenta, tipo: accion });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg, "warning");
+            }
+            return objData.status;
+        },
+
+        avisarHecho(titulo) {
+            return Swal.fire({ icon: "success", title: titulo, showConfirmButton: false, timer: 1500 });
+        },
+
+        /** Crear saves a new account and opens it; Ver saves the changes and stays. */
+        async save() {
+            await this.validacion;
+            const isNueva = this.intPagina === CREAR;
+            if (this.isLoading || (!isNueva && !this.isCargado) || !(await this.estaCompleto())) {
                 return;
             }
-
-            const result = await mostrarConfirmacion("actualizar datos de la cuenta contable", "actualizar");
-            if (!result.isConfirmed || this.isLoading) {
+            if (!(await this.confirmar(isNueva ? "¿Guardar la cuenta?" : "¿Guardar los cambios?", `Cuenta ${this.txtCuenta}.`)) || this.isLoading) {
                 return;
             }
 
             this.isLoading = true;
-            const objData = await this.post("update", {
-                cuenta: this.txtCuenta,
-                descripcion: this.txtDescripcion,
-                naturaleza: this.selectNaturaleza,
-            });
+            const objData = await this.post(isNueva ? "save" : "update", { cuenta: this.txtCuenta, ...this.editables() });
             this.isLoading = false;
-
-            Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
-            if (objData.status) {
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            if (!isNueva) {
                 this.txtDescripcion = this.txtDescripcion.trim().replace(/\s+/g, " ");
-                this.strGuardado = huella(this.editables());
+                this.marcarGuardada(this.objGuardada.estado);
+            }
+            await this.avisarHecho(objData.msg);
+            if (isNueva) {
+                permitirSalida();
+                window.location.href = base_url + "/contabilidad/recursos/catalogo-cuentas/ver/" + encodeURIComponent(objData.cuenta);
             }
         },
     },

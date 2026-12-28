@@ -1,36 +1,41 @@
-<?php headerAdmin($data);?>
-<div>
-    <div class="d-flex" style="justify-content: flex-end; margin: 4px 0;">
-        <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
-    </div>
-    <div class="d-flex">
-        <div class="form-control w-25">
-            <label class="form-label m-0" for="">Número cuenta<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" v-model="txtCuenta" disabled>
+<?php
+/**
+ * Contabilidad > Recursos > Catálogo de cuentas NICSP > Ver: la cuenta y, con
+ * permiso de actualizar, el cambio de su descripción y su naturaleza. Anular y
+ * Eliminar están en la barra de botones. Datos y métodos: assets/js/Contabilidad/Recursos/catalogo_cuentas.js.
+ *
+ * @var array{titulo_pagina: string, editable: bool} $data
+ */
+headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
+$identidad = [
+    'seccion' => 'Contabilidad › Recursos',
+    'listo' => 'isCargado',
+    'numero' => ['texto' => 'txtCuenta'],
+    'estado' => ['texto' => "objGuardada.estado === 'S' ? 'Activo' : 'Inactivo'", 'clase' => "objGuardada.estado === 'S' ? 'badge-success' : 'badge-danger'"],
+    'datos' => ['Tipo' => 'strTipo', 'Naturaleza' => 'nombreNaturaleza(objGuardada.naturaleza)', 'Descripción' => 'objGuardada.descripcion'],
+];
+require dirname(__DIR__, 3).'/Templates/identidad.php';
+?>
+    <template v-if="isCargado">
+        <div class="d-flex align-items-center barra-estado">
+            <p class="nota-ayuda nota-ayuda--en-linea"><?= $data['editable'] ? 'Puede cambiar la descripción y la naturaleza. El número y el tipo no cambian.' : 'No tiene permiso para cambiar los datos de la cuenta.' ?></p>
+<?php if ($data['editable']) { ?>
+            <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
+<?php } ?>
         </div>
-
-        <div class="form-control">
-            <label class="form-label m-0" for="">Descripción<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" v-model="txtDescripcion">
+<?php if ($data['editable']) { ?>
+        <div class="page-scroll-body">
+            <div class="pantalla-paneles">
+                <div class="paneles-formulario">
+                    <section class="panel-formulario">
+                        <header class="panel-formulario__encabezado"><h2>Datos de la cuenta</h2></header>
+<?php require __DIR__.'/_datos.php'; ?>
+                    </section>
+<?php require __DIR__.'/_resumen.php'; ?>
+                </div>
+            </div>
         </div>
-
-        <div class="form-control w-50">
-            <label class="form-label m-0" for="">Naturaleza<span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectNaturaleza">
-                <option value="">Seleccione</option>
-                <option value="DEBITO">Debito</option>
-                <option value="CREDITO">Credito</option>
-            </select>
-        </div>
-
-        <div class="form-control w-50">
-            <label class="form-label m-0" for="">Tipo<span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectTipo" disabled>
-                <option value="">Seleccione</option>
-                <option value="Mayor">Mayor</option>
-                <option value="Auxiliar">Auxiliar</option>
-            </select>
-        </div>
-    </div>
-</div>
-<?php footerAdmin($data);?>
+<?php } ?>
+    </template>
+    <p v-else class="panel-formulario__vacio">{{ strError || 'Cargando…' }}</p>
+<?php footerAdmin($data); ?>
