@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Tesoreria\CuentasBancariasVentanaController;
 use App\Http\Controllers\Tesoreria\Herramientas\CambioBancoMenuController;
+use App\Http\Controllers\Tesoreria\Herramientas\CertificadosRetencionController;
 use App\Http\Controllers\Tesoreria\Herramientas\DeclaracionRetencionesController;
 use App\Http\Controllers\Tesoreria\Ica\RetencionesController;
 use App\Http\Controllers\Tesoreria\Ica\ReversionLiquidacionIcaController;
@@ -103,6 +104,20 @@ Route::post('tesoreria/pagos/legalizacion-comision/excel', [LegalizacionComision
 Route::post('tesoreria/pagos/legalizacion-comision/datos', [LegalizacionComisionController::class, 'getDatos']);
 Route::post('tesoreria/pagos/legalizacion-comision/pdf', [LegalizacionComisionController::class, 'pdf']);
 
+//Certificados de retención
+Route::get('tesoreria/herramientas/certificados-retencion/crear', [CertificadosRetencionController::class, 'crear']);
+Route::get('tesoreria/herramientas/certificados-retencion/buscar', [CertificadosRetencionController::class, 'buscar']);
+Route::get('tesoreria/herramientas/certificados-retencion/ver/{consecutivo}', [CertificadosRetencionController::class, 'ver']);
+Route::post('tesoreria/herramientas/certificados-retencion/terceros', [CertificadosRetencionController::class, 'getTerceros']);
+Route::post('tesoreria/herramientas/certificados-retencion/consultar', [CertificadosRetencionController::class, 'consultar']);
+Route::post('tesoreria/herramientas/certificados-retencion/guardar', [CertificadosRetencionController::class, 'guardar']);
+Route::post('tesoreria/herramientas/certificados-retencion/anular', [CertificadosRetencionController::class, 'anular']);
+Route::post('tesoreria/herramientas/certificados-retencion/busqueda', [CertificadosRetencionController::class, 'getBusqueda']);
+Route::post('tesoreria/herramientas/certificados-retencion/excel', [CertificadosRetencionController::class, 'excel']);
+Route::post('tesoreria/herramientas/certificados-retencion/excel-consulta', [CertificadosRetencionController::class, 'excelConsulta']);
+Route::post('tesoreria/herramientas/certificados-retencion/excel-certificado', [CertificadosRetencionController::class, 'excelCertificado']);
+Route::post('tesoreria/herramientas/certificados-retencion/datos', [CertificadosRetencionController::class, 'getDatos']);
+Route::post('tesoreria/herramientas/certificados-retencion/pdf', [CertificadosRetencionController::class, 'pdf']);
 //Cierre de caja
 Route::get('tesoreria/recaudos/cierre-caja/crear', [CierreCajaController::class, 'crear']);
 Route::get('tesoreria/recaudos/cierre-caja/buscar', [CierreCajaController::class, 'buscar']);

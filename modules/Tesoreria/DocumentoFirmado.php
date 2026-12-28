@@ -7,7 +7,7 @@ namespace Modules\Tesoreria;
 /**
  * Los documentos de Tesorería que toman sus firmantes de "Firmas pdf"
  * (Administración > Recursos). El valor es la llave con que las migraciones
- * …000115_add_llave_adm_firma, …000117, …000118, …000120, …000122, …000123 y …000125 los registraron (`adm_firma.llave`): el id cambia de
+ * …000115_add_llave_adm_firma, …000117, …000118, …000120, …000122, …000123, …000125 y …000133 los registraron (`adm_firma.llave`): el id cambia de
  * una entidad a otra y el nombre se puede editar en esa pantalla.
  */
 enum DocumentoFirmado: string
@@ -37,4 +37,5 @@ enum DocumentoFirmado: string
     case ReversionTransferencia = 'tesoreria.reversion-transferencia';
     case NotaBancaria = 'tesoreria.nota-bancaria';
     case CierreCaja = 'tesoreria.cierre-caja';
+    case CertificadoRetencion = 'tesoreria.certificado-retencion';
 }
