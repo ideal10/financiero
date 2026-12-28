@@ -148,17 +148,6 @@ final readonly class ObligacionRepository
     }
 
     /**
-     * Lo que conviene saber del tercero antes de obligar; no impide guardar.
-     *
-     * @return list<string>
-     */
-    public function embargoNotices(string $thirdParty): array
-    {
-        return $this->db->table('teso_notificacion_embargo')->where('cedula', $thirdParty)->where('estado', 'S')->orderByDesc('id')->pluck('concepto')
-            ->map(static fn (mixed $concept): string => 'Observaciones asociadas al tercero: '.$concept)->all();
-    }
-
-    /**
      * @return list<array{line: LineaRp, account_name: string, debit: string, credit: string}>
      */
     private function lines(int $number): array

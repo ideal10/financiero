@@ -48,7 +48,7 @@ base no haya sincronizado el menú, el controlador usa la clave vieja).
   arriba solo avanzan si lo anterior está completo, y dicen qué falta; volver
   siempre se puede. El botón Guardar de la barra lleva primero a lo que falta o a
   revisar.
-- **Avisos que no impiden guardar**: observaciones de embargo del tercero,
+- **Avisos que no impiden guardar**: [embargos](notificacion-embargo.md) activos del tercero,
   comisiones suyas por legalizar y retenciones sin porcentaje ni valor.
 - **Buscar**: la búsqueda compartida, con RP, egreso y clase (anticipos,
   comisiones, sin situación de fondos). El valor encuentra también el neto.

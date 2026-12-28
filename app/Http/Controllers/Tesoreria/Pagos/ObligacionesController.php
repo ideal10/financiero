@@ -17,6 +17,7 @@ use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\Presupuesto\Rp\ComisionesPorLegalizarQuery;
 use Modules\Presupuesto\Rp\LineaRp;
+use Modules\Tesoreria\NotificacionEmbargo\NotificacionEmbargoRepository;
 use Modules\Tesoreria\Obligacion\InvalidObligacion;
 use Modules\Tesoreria\Obligacion\NuevaObligacion;
 use Modules\Tesoreria\Obligacion\ObligacionCatalog;
@@ -407,7 +408,7 @@ class ObligacionesController extends Controller
         if ($order->thirdParty === '') {
             return [];
         }
-        $notices = $this->repository()->embargoNotices($order->thirdParty);
+        $notices = (new NotificacionEmbargoRepository(Database::connection()))->notices($order->thirdParty);
         if ((new ComisionesPorLegalizarQuery(Database::connection()))->hasPending($order->thirdParty)) {
             $notices[] = 'El tercero tiene comisiones por legalizar.';
         }

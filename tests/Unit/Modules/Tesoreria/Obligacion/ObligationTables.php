@@ -60,7 +60,6 @@ trait ObligationTables
             'CREATE TABLE ccpetdc_cuentasadd (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_detalle INT NOT NULL, cuenta_debito VARCHAR(10) NOT NULL, cuenta_credito VARCHAR(10) NOT NULL, estado VARCHAR(1) DEFAULT NULL)',
             'CREATE TABLE ccpetdc_retenciones (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, iddestino DOUBLE NOT NULL, idretencion DOUBLE NOT NULL, porcentaje DOUBLE NOT NULL, valor DOUBLE NOT NULL DEFAULT 0, estado VARCHAR(1) DEFAULT NULL)',
             'CREATE TABLE cuentapagar (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(20) NOT NULL, estado VARCHAR(1) NOT NULL)',
-            'CREATE TABLE teso_notificacion_embargo (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cedula VARCHAR(20) NOT NULL, concepto TEXT NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE ccp_registro_contrato (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, contrato VARCHAR(20) NOT NULL, vigencia VARCHAR(4) NOT NULL, cdp INT NOT NULL, estado VARCHAR(1) NOT NULL DEFAULT 'S', cesion_contrato VARCHAR(50) NOT NULL DEFAULT '')",
             'CREATE TABLE hum_nom_cdp_rp (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, rp INT NOT NULL, vigencia VARCHAR(4) NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE tesoegresos (id_egreso DOUBLE NOT NULL, id_orden DOUBLE NOT NULL, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL DEFAULT '201', valortotal DOUBLE NOT NULL DEFAULT 0, valorpago DOUBLE NOT NULL DEFAULT 0)",

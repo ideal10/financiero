@@ -539,10 +539,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ntercero'] = buscatercero($_POST['tercero']);
 				$_POST['tercerocta'] = buscatercero_cta($_POST['tercero']);
 				$strTercero = $_POST['tercero'];
-				$arrNotificacion = getNotificacionEmbargo($strTercero);
-				if (!empty($arrNotificacion)) {
-					echo '<script>alert("Observaciones asociadas al tercero: ' . $arrNotificacion['concepto'] . '")</script>';
-				}
+				echo alertaEmbargos($strTercero);
 				if (validarComision($strTercero)) {
 					echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';
 				}

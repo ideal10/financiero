@@ -11,12 +11,10 @@
 	$url2 =$_SERVER["PHP_SELF"];
 
 //****** BLOQUEOS USUARIO Y PERIODOS
-	function getNotificacionEmbargo($strDocumento){
-		$linkbd = conectar_v7();
-		$linkbd -> set_charset("utf8");
-		$sql = "SELECT * FROM teso_notificacion_embargo WHERE cedula = '$strDocumento' ORDER BY id DESC";
-		$request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
-		return $request;
+	/** El aviso de los embargos activos del tercero, para las pantallas que aún no se reescriben; '' si no tiene. */
+	function alertaEmbargos($strDocumento): string{
+		$avisos = (new \Modules\Tesoreria\NotificacionEmbargo\NotificacionEmbargoRepository(\App\Database::connection()))->notices((string) $strDocumento);
+		return $avisos === [] ? '' : '<script>alert('.json_encode(implode("\n\n", $avisos), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE).')</script>';
 	}
     function validarComision($strDocumento){
         $flag = false;

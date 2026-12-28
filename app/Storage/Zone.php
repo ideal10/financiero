@@ -19,8 +19,9 @@ enum Zone: string
     case Uploads = 'uploads';
 
     /**
-     * DB dumps, logs and the files of the document archive: never served by
-     * file.php. A controller that checks who may read them sends the last ones.
+     * DB dumps, logs, the files of the document archive and the court orders of
+     * garnishments: never served by file.php. A controller that checks who may
+     * read them sends the last two.
      */
     case Private = 'private';
 
@@ -59,6 +60,7 @@ enum Zone: string
                 'backups/',
                 'logs/',
                 'expedientes/',
+                'embargos/',
             ],
         };
     }
