@@ -98,3 +98,6 @@ Es solo para el piloto: antes de pasar más pantallas, irá en los datos del usu
 
 `package.json` la fija. La entrada `overrides` existe porque aquí el paquete `vue` es
 Vue 2 y la librería pide Vue 3, que está como `vue3`.
+
+npm 12 rechaza los paquetes que vienen de una URL, y así se instala este. La línea
+`allow-remote=root` de `.npmrc` los permite solo para lo que está en `package.json`.

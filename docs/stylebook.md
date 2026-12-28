@@ -98,3 +98,6 @@ That is only for the pilot: before more screens move, it goes to the settings of
 
 `package.json` pins it. The `overrides` entry is there because `vue` is Vue 2 in
 this repository and the library asks for Vue 3, which is here as `vue3`.
+
+npm 12 refuses packages that come from a URL, which is how this one is installed. The line
+`allow-remote=root` of `.npmrc` allows them only for what `package.json` lists.
