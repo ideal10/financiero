@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Contabilidad\Exogena;
 
 use Modules\Contabilidad\Exogena\Reporte\CuentaReporte;
+use Modules\Contabilidad\Exogena\Reporte\ExogenaCalculator;
 use Modules\Contabilidad\Exogena\Reporte\ExogenaReader;
 use Modules\Contabilidad\Exogena\Reporte\MovimientoReporte;
 use Modules\Contabilidad\Exogena\TipoValor;
@@ -27,13 +28,30 @@ final class ExogenaReaderTest extends TestCase
         $this->assertEquals([new CuentaReporte('5002', '5111', 14, TipoValor::DebitoCredito, true), new CuentaReporte('5002', '2436', 15, TipoValor::Credito, false)], $this->reader()->accounts('1001'));
     }
 
-    public function test_quirk_reads_the_accounts_other_formats_gave_the_same_column(): void
+    public function test_leaves_out_the_accounts_other_formats_gave_to_the_same_column(): void
     {
         $con = $this->exogenaDatabase();
-        $con->query("INSERT INTO contexogenaparametros_cab (formato, columna, valor, tipo, visible) VALUES ('1001', 14, 100, 2, 1), ('1003', 14, 0, 2, 0)");
-        $con->query("INSERT INTO contexogenaparametros_det (formato, concepto, columna_id, cuenta, tipo) VALUES ('1003', '01', 14, '2436', 2)");
+        $this->sharedAccount($con);
 
-        $this->assertEquals([new CuentaReporte('01', '2436', 14, TipoValor::Credito, true)], $this->reader()->accounts('1001'));
+        $this->assertEquals([new CuentaReporte('1303', '415530', 14, TipoValor::Credito, true)], $this->reader()->accounts('1003'));
+        $this->assertEquals([new CuentaReporte('4001', '415530', 16, TipoValor::Credito, true)], $this->reader()->accounts('1007'));
+    }
+
+    /**
+     * The case of format 1003 in 2025: format 1007 has the same account in a
+     * column hidden here. The voucher with VAT opened the row and each one
+     * without it was added twice (11800 here).
+     */
+    public function test_a_voucher_is_added_once_although_another_format_has_its_account(): void
+    {
+        $con = $this->voucherTables($this->exogenaDatabase());
+        $this->sharedAccount($con);
+        $con->query("INSERT INTO terceros (tipodoc, cedulanit, codver, razonsocial) VALUES (31, '900', '1', 'EMPRESA')");
+        $this->voucher($con, 256, 6, '2025-02-01', [['415530001', '900', 0, 1000], ['240805001', '900', 0, 190]]);
+        $this->voucher($con, 264, 6, '2025-03-01', [['415530003', '900', 0, 1800]]);
+        $this->voucher($con, 326, 6, '2025-04-01', [['415530002', '900', 0, 3600]]);
+
+        $this->assertSame([6400.0], (new ExogenaCalculator($this->reader()))->calculate('1003', 2025)->totals());
     }
 
     public function test_adds_up_the_movements_of_the_year_by_account_third_party_and_number(): void
@@ -69,9 +87,29 @@ final class ExogenaReaderTest extends TestCase
         $this->assertSame('SEGUNDA', $this->reader()->thirdParties()['900']->companyName);
     }
 
+    /**
+     * Account 415530 in formats 1003 (column 14) and 1007 (column 16), and the
+     * VAT in 1005 (column 15). Each has a row for every column: its own, main
+     * and visible, and the others', hidden.
+     */
+    private function sharedAccount(mysqli $con): void
+    {
+        foreach (['1003' => 14, '1005' => 15, '1007' => 16] as $format => $own) {
+            for ($column = 1; $column <= 16; $column++) {
+                $isOwn = (int) ($column === $own);
+                $con->query("INSERT INTO contexogenaparametros_cab (formato, columna, valor, tipo, visible) VALUES ('{$format}', {$column}, {$isOwn}, ".($column > 13 ? 2 : 1).", {$isOwn})");
+            }
+        }
+        $con->query("INSERT INTO contexogenaparametros_det (formato, concepto, columna_id, cuenta, tipo) VALUES ('1003', '1303', 14, '415530', 2), ('1005', '01', 15, '240805', 2), ('1007', '4001', 16, '415530', 2)");
+    }
+
     private function voucherDatabase(): mysqli
     {
-        $con = $this->throwawayDatabase();
+        return $this->voucherTables($this->throwawayDatabase());
+    }
+
+    private function voucherTables(mysqli $con): mysqli
+    {
         $this->createVoucherTables($con);
         $con->query("CREATE TABLE centrocosto (id_cc VARCHAR(2) NOT NULL PRIMARY KEY, entidad VARCHAR(1) NOT NULL)");
         $con->query("INSERT INTO centrocosto VALUES ('01', 'S'), ('03', 'N')");

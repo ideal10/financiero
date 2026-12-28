@@ -77,31 +77,112 @@ los centros de costo de otras entidades.
 
 ## Rarezas que se conservaron
 
-El cálculo reproduce el de la página legacy para no cambiar los números. Cada
+Salvo la [corrección](#corrección-ingresos-sumados-dos-veces) de abajo, el
+cálculo reproduce el de la página legacy para no cambiar los números. Cada
 rareza tiene su prueba, así que corregir una es una decisión aparte, que se
 debe tomar con contabilidad:
 
-1. **Un formato toma cuentas de otros.** Las cuentas se buscan por columna, sin
-   mirar el formato: si dos formatos usan la misma columna, cada uno suma
-   también las cuentas del otro. Es la que más pesa: en la base de prueba el
-   formato 1007 de 2024 da 450.752.509 en vez de 360.510.912.
-2. Los comprobantes se reconocen **por su número, sin el tipo**.
-3. El primer movimiento de una fila no se recuerda: el mismo comprobante puede
+1. Los comprobantes se reconocen **por su número, sin el tipo**.
+2. El primer movimiento de una fila no se recuerda: el mismo comprobante puede
    volver a sumar, y las columnas que no son principales no suman lo de ese
    comprobante.
-4. Después de eso, un comprobante suma una vez por tercero y columna, aunque
+3. Después de eso, un comprobante suma una vez por tercero y columna, aunque
    esté en otro concepto.
-5. En las columnas que no son principales solo cuenta el primer movimiento de
+4. En las columnas que no son principales solo cuenta el primer movimiento de
    cada comprobante, sea del tercero que sea; si ese tercero no tiene fila, se
    pierde.
-6. En *Saldo*, con varias cuentas solo cuenta el saldo anterior de la última, y
+5. En *Saldo*, con varias cuentas solo cuenta el saldo anterior de la última, y
    un tercero con saldo pero sin movimientos en el año no sale.
-7. El valor límite no se compara con el valor: solo importa que sea mayor que
+6. El valor límite no se compara con el valor: solo importa que sea mayor que
    cero.
-8. Si las columnas principales de un tercero suman cero, se borran los valores
+7. Si las columnas principales de un tercero suman cero, se borran los valores
    del año de todas las columnas y solo queda el saldo anterior; sin él, la fila
    no sale. Las columnas ocultas también cuentan para que una fila salga.
-9. Los códigos de concepto se comparan como números: `01` y `1` son el mismo.
+8. Los códigos de concepto se comparan como números: `01` y `1` son el mismo.
+
+## Corrección: ingresos sumados dos veces
+
+Corregido el 2026-12-28, después de migrar la pantalla. Es el único cambio a los
+números del informe anterior y va solo en un commit, para poder devolverlo.
+
+**Qué pasaba.** Un comprobante podía sumar dos veces en la misma columna si otro
+formato usaba la misma cuenta. Formato 1003 de 2025, un tercero, columna «Valor
+acumulado del pago o abono sujeto a Retención en la fuente», cuenta `415530`:
+
+| Comprobante | Crédito | IVA (`240805`) | Antes sumaba |
+|---|---:|---|---|
+| 256 | 1.008.403,36 | sí | una vez |
+| 349 | 504.201,68 | sí | una vez |
+| 264 | 1.800.000,00 | no | dos veces |
+| 326 | 3.600.000,00 | no | dos veces |
+| 361 | 600.000,00 | no | dos veces |
+| 370 | 600.000,00 | no | dos veces |
+| **Total** | **8.112.605,04** | | **14.712.605,04** |
+
+**Por qué.**
+
+1. Cada formato guarda en `contexogenaparametros_cab` una fila por cada columna,
+   también por las ocultas (`visible = 0`, `valor = 0`).
+2. Las cuentas se unían solo por columna, así que cada formato leía las de
+   todos: el 1003, 35 en vez de 2.
+3. La `415530` llegaba dos veces: por la columna 22 del 1003, principal, y por
+   la 27 del 1007, oculta en el 1003 y por eso secundaria.
+4. De cada comprobante se toma un solo movimiento secundario, el primero. Con
+   IVA era el de la `240805`, que no toca al 1003; sin IVA, el de la `415530`.
+5. Ese movimiento se asigna por el prefijo de la cuenta, y volvía a sumar en la
+   columna 22.
+6. Solo pasaba si la fila del tercero la abría un comprobante con IVA (aquí, el
+   256). Si la abría la copia secundaria, las copias del tercero se perdían. Por
+   eso el error tocaba a unos terceros y a otros no.
+
+**Qué se cambió.** Una condición en `ExogenaReader::accounts()`: la cuenta debe
+ser del mismo formato.
+
+```sql
+-- Antes
+FROM contexogenaparametros_det det
+INNER JOIN contexogenaparametros_cab cab ON cab.columna = det.columna_id
+WHERE cab.formato = ?
+ORDER BY cab.id, det.id
+
+-- Ahora
+FROM contexogenaparametros_det det
+INNER JOIN contexogenaparametros_cab cab ON cab.columna = det.columna_id
+WHERE det.formato = cab.formato AND cab.formato = ?
+ORDER BY cab.id, det.id
+```
+
+No cambia ningún dato guardado ni hay que volver a configurar los formatos.
+
+**Qué informes cambian.** De los 139 comparados, 9, todos de la base
+`financiero`. Total de la primera columna calculada:
+
+| Formato y año | Antes | Ahora |
+|---|---:|---:|
+| 1003 de 2018 | 173.968.065,84 | 171.468.065,84 |
+| 1003 de 2025 | 441.225.972,34 | 434.625.972,34 |
+| 1003 de 2026 | 551.652.474,27 | 326.629.518,27 |
+| 1007 de 2024 | 450.752.509,02 | 360.510.912,38 |
+| 1007 de 2025 | 470.705.574,71 | 434.655.155,34 |
+| 1007 de 2026 | 325.942.164,27 | 326.629.518,27 |
+| 1008 de 2019, 2023 y 2026 | igual | igual, sin una fila en cero |
+
+La segunda columna del 1003 (retención) no cambia. Los nueve se compararon con
+la suma directa de los movimientos contables: ahora coinciden todas las celdas,
+menos la de un mismo tercero en el 1003 y el 1007 de 2026, que tampoco coincidía
+antes y no se debe a esta causa.
+
+**Cómo devolverla.** No hay migración ni datos que restaurar:
+
+- con git, `git revert` del commit
+  `fix(exogena): stop adding a voucher twice when formats share an account`
+  (`git log --oneline --grep="stop adding a voucher twice"`). Devuelve el
+  código, sus pruebas y esta guía;
+- a mano, quitar de `ExogenaReader::accounts()` la línea
+  `->whereColumn('det.formato', 'cab.formato')` y, en `ExogenaReaderTest`, las
+  dos pruebas que la cuidan:
+  `test_leaves_out_the_accounts_other_formats_gave_to_the_same_column` y
+  `test_a_voucher_is_added_once_although_another_format_has_its_account`.
 
 ## Diferencias con las páginas anteriores
 
@@ -154,7 +235,8 @@ Todas bajo `/informes/contabilidad/informacion-exogena`, en
 - **El informe**: se generaron con el cálculo anterior (corregido solo para que
   corriera en PHP 8.5) los 139 informes posibles de tres bases, por formato y
   año, y se compararon con el nuevo: columnas, filas, orden y valores iguales, y
-  también las celdas del Excel.
+  también las celdas del Excel. Después de la corrección, 130 siguen iguales y 9
+  cambian como dice su tabla.
 - **Lo que se guarda**: con pruebas sobre una base temporal.
 - **Las pantallas**: cada una respondió por sus rutas con datos reales y su
   plantilla se montó con su componente de Vue fuera del navegador. Falta
