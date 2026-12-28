@@ -66,8 +66,26 @@ No avisa, por decisión de Planeación:
 - `modules/Planeacion/Poai/`: `PoaiQuery` (lectura), `Poai`, `ProyectoPoai` y `RenglonPoai` (datos),
   `FiltrosPoai`, `PoaiPdf` y `PoaiSpreadsheet`.
 - Controlador: `app/Http/Controllers/Planeacion/Reportes/PoaiController.php`.
-- Vista: `Vistas/Planeacion/Reportes/Poai/poai.php`; JS: `assets/js/Planeacion/Reportes/poai.js`.
+- Pantalla: `assets/js/Planeacion/Reportes/poai.js` (filtros, lectura y exportar) y, en `poai/`,
+  `resumen.js` y `detalle.js` (la tabla de cada modo) y `metas.js` (las filas del detallado).
 - Pruebas: `tests/Unit/Modules/Planeacion/Poai/`.
+
+## Con el stylebook
+
+La pantalla está escrita sobre la librería de estilos ([stylebook.md](../stylebook.md)). Los datos,
+las rutas, los permisos, el PDF y el Excel no cambiaron, ni las partes ni su orden.
+
+| Antes | Ahora |
+|---|---|
+| Vista `Vistas/Planeacion/Reportes/Poai/poai.php` | `Templates/stylebook`; el controlador solo da el título y los botones |
+| La nota de ayuda en amarillo y los avisos en rojo | En azul y en ámbar: ninguno impide seguir |
+| Proyectos, metas y total en un solo título | Proyectos con su cuenta a la izquierda; metas y total a la derecha |
+| Los mensajes con SweetAlert | Los de la librería |
+
+- En el resumido, la franja del proyecto une siete columnas y `<ui-table>` no puede: `resumen.js`
+  escribe la tabla con las clases de la librería.
+- En el detallado, `ancho()` alarga los títulos con espacios duros para que las columnas de texto no
+  se encojan, porque `<ui-table>` no tiene ancho mínimo por columna.
 
 ## Cómo se verificó
 
