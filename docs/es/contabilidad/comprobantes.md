@@ -57,6 +57,48 @@ Una prueba (`ComprobanteStoreIsTheOnlyWriterTest`) falla si algún archivo de
 
 ## Pantalla de comprobantes (Crear y Buscar)
 
+Desde el 2026-12-28 Crear y Buscar usan los paneles de las pantallas nuevas. Las
+reglas del servidor, el PDF, el Excel, la plantilla y los enlaces no cambiaron.
+
+**Crear** abre con el tipo 16 (el manual), si existe, y la fecha de hoy. La línea
+nueva se escribe en la última fila de la tabla y se agrega con Enter:
+
+- el tercero, el centro de costo y el detalle quedan puestos para la siguiente;
+- el valor que falta para cuadrar se propone, y se puede escribir otro encima;
+- lleva débito o crédito, no los dos, y uno de ellos es obligatorio (solo lo
+  revisa la pantalla; la plantilla y el servidor aceptan lo mismo de antes);
+- lo que falta se marca en rojo, sin aviso;
+- si al guardar hay una cuenta o un valor escrito sin agregar, pregunta si se
+  agrega la línea, se guarda sin ella o se cancela.
+
+Encima de la tabla dice cuánto falta para cuadrar. La plantilla se descarga y se
+carga al lado de los datos, y pregunta antes de reemplazar las líneas ya agregadas.
+
+**Buscar** tiene los mismos campos y reglas de antes. La categoría y el tipo se
+buscan al escribir (el tipo, por su código o su nombre) y se eligen con el mouse o
+con las flechas y Enter; al elegir la categoría se abre la lista de tipos.
+Si el comprobante se puede cambiar, "Agregar línea" abre al pie de la tabla la
+misma fila de Crear, con las mismas reglas y la misma pregunta al guardar; al
+guardar, al cambiar de comprobante o con su botón se cierra. La plantilla solo está
+en Crear. Las líneas de las dos pantallas están en
+`Vistas/Contabilidad/Procesos/Comprobante/_lineas.php`.
+
+**Anular** está en la barra de botones. Un comprobante anulado o con reversión se
+muestra solo para leer (antes dejaba escribir y rechazaba al guardar), y la nota
+de arriba dice por qué no se puede cambiar. Al anular se vuelve a cargar, y lo
+escrito sin guardar se pierde.
+
+Errores corregidos:
+
+- Borrar del todo el valor de una línea dañaba los totales (NaN).
+- Después de cambiar la cuenta de una línea, o de cerrar la ventana sin escoger,
+  la siguiente cuenta buscada para la línea nueva reemplazaba la de aquella. Con
+  el tercero pasaba al cerrar la ventana sin escoger.
+- Cambiar un valor o quitar una línea borraba la cuenta, el tercero y los valores
+  que se estaban escribiendo en Agregar línea.
+- La plantilla se rechazaba si el nombre del archivo tenía otro punto.
+- La etiqueta "Comprobante cerrado" salía sin su texto.
+
 Aviso de cambios sin guardar. Una etiqueta arriba a la derecha dice "En
 creación" (Crear) o "En edición" (Buscar, solo con un comprobante activo y
 editable) y se vuelve ámbar ("cambios sin guardar") cuando se escribió algo
