@@ -32,7 +32,7 @@ use Modules\Tesoreria\Egreso\InvalidEgreso;
 use Modules\Tesoreria\Egreso\NuevoEgreso;
 use Modules\Tesoreria\Egreso\PagoRubro;
 use Modules\Tesoreria\Egreso\RetencionOrden;
-use Modules\Tesoreria\Obligacion\ObligacionRepository;
+use Modules\Tesoreria\NotificacionEmbargo\NotificacionEmbargoRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -408,7 +408,7 @@ class EgresosController extends Controller
     private function notices(NuevoEgreso $egreso, EgresoLiquidado $settled): array
     {
         $order = $settled->order;
-        $notices = (new ObligacionRepository(Database::connection(), new LegacyNames(Database::mysqli())))->embargoNotices($order->thirdParty);
+        $notices = (new NotificacionEmbargoRepository(Database::connection()))->notices($order->thirdParty);
         if ((new ComisionesPorLegalizarQuery(Database::connection()))->hasPending($order->thirdParty)) {
             $notices[] = 'El beneficiario tiene comisiones por legalizar.';
         }

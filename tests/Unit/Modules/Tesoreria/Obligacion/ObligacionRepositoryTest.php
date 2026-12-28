@@ -106,14 +106,6 @@ final class ObligacionRepositoryTest extends TestCase
         $this->assertSame('ya tiene pagos: tiene el egreso 11', $this->recorder($con)->lockReason($repository->find(4), $this->guard($con)));
     }
 
-    public function test_avisa_de_los_embargos_del_tercero(): void
-    {
-        $con = $this->obligationDatabase();
-        $con->query("INSERT INTO teso_notificacion_embargo (cedula, concepto, estado) VALUES ('900', 'JUZGADO 1', 'S'), ('900', 'LEVANTADO', 'N')");
-
-        $this->assertSame(['Observaciones asociadas al tercero: JUZGADO 1'], $this->repository($con)->embargoNotices('900'));
-    }
-
     public function test_el_catalogo_ofrece_los_rp_con_saldo_y_destino_de_compra(): void
     {
         $con = $this->obligationDatabase();

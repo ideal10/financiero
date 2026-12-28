@@ -5,6 +5,7 @@ use App\Http\Controllers\Tesoreria\Herramientas\CambioBancoController;
 use App\Http\Controllers\Tesoreria\Herramientas\CertificadosRetencionController;
 use App\Http\Controllers\Tesoreria\Herramientas\DeclaracionRetencionesController;
 use App\Http\Controllers\Tesoreria\Herramientas\FuentesBancosController;
+use App\Http\Controllers\Tesoreria\Herramientas\NotificacionesEmbargoController;
 use App\Http\Controllers\Tesoreria\Ica\RetencionesController;
 use App\Http\Controllers\Tesoreria\Ica\ReversionLiquidacionIcaController;
 use App\Http\Controllers\Tesoreria\Informes\InformeIcaActividadController;
@@ -115,6 +116,18 @@ Route::post('tesoreria/herramientas/certificados-retencion/excel-consulta', [Cer
 Route::post('tesoreria/herramientas/certificados-retencion/excel-certificado', [CertificadosRetencionController::class, 'excelCertificado']);
 Route::post('tesoreria/herramientas/certificados-retencion/datos', [CertificadosRetencionController::class, 'getDatos']);
 Route::post('tesoreria/herramientas/certificados-retencion/pdf', [CertificadosRetencionController::class, 'pdf']);
+Route::get('tesoreria/herramientas/embargos/crear', [NotificacionesEmbargoController::class, 'crear']);
+Route::get('tesoreria/herramientas/embargos/buscar', [NotificacionesEmbargoController::class, 'buscar']);
+Route::get('tesoreria/herramientas/embargos/ver/{consecutivo}', [NotificacionesEmbargoController::class, 'ver']);
+Route::get('tesoreria/herramientas/embargos/archivo/{consecutivo}', [NotificacionesEmbargoController::class, 'archivo']);
+Route::post('tesoreria/herramientas/embargos/terceros', [NotificacionesEmbargoController::class, 'getTerceros']);
+Route::post('tesoreria/herramientas/embargos/tercero', [NotificacionesEmbargoController::class, 'getTercero']);
+Route::post('tesoreria/herramientas/embargos/guardar', [NotificacionesEmbargoController::class, 'guardar']);
+Route::post('tesoreria/herramientas/embargos/estado', [NotificacionesEmbargoController::class, 'cambiarEstado']);
+Route::post('tesoreria/herramientas/embargos/busqueda', [NotificacionesEmbargoController::class, 'getBusqueda']);
+Route::post('tesoreria/herramientas/embargos/excel', [NotificacionesEmbargoController::class, 'excel']);
+Route::post('tesoreria/herramientas/embargos/datos', [NotificacionesEmbargoController::class, 'getDatos']);
+
 //Cierre de caja
 Route::get('tesoreria/recaudos/cierre-caja/crear', [CierreCajaController::class, 'crear']);
 Route::get('tesoreria/recaudos/cierre-caja/buscar', [CierreCajaController::class, 'buscar']);

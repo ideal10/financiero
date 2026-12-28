@@ -65,7 +65,8 @@ El permiso es el de la opción `tesoreria/pagos/egresos/crear` (antes
 | No se cambia, anula ni reversa si está en una conciliación cerrada, si su fecha está cerrada o si una legalización o devolución de comisión depende de él | `EgresoRecorder::lockReason()` |
 | Cada acción deja su auditoría con detalle en `auditoria` y en `teso_auditoria` | `AuditoriaEgreso` |
 
-Avisa, sin impedir guardar: embargos y comisiones por legalizar del beneficiario,
+Avisa, sin impedir guardar: [embargos](notificacion-embargo.md) activos y
+comisiones por legalizar del beneficiario,
 fecha posterior a hoy, caja sin saldo en libros y número de cheque o
 transferencia ya usado en esa cuenta.
 

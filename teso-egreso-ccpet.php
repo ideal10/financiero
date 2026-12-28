@@ -14,10 +14,7 @@ $linkbd_V7->set_charset("utf8");
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
-$arrNotificacion = getNotificacionEmbargo($_POST['tercero']);
-if (!empty($arrNotificacion)) {
-	echo '<script>alert("Observaciones asociadas al tercero: ' . $arrNotificacion['concepto'] . '")</script>';
-}
+echo alertaEmbargos($_POST['tercero'] ?? '');
 if (validarComision($_POST['tercero'])) {
 	echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';
 }

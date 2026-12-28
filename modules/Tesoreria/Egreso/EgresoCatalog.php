@@ -29,11 +29,12 @@ final class EgresoCatalog
     /**
      * Las obligaciones que se pueden pagar: activas (movimiento 201), con saldo
      * por pagar, de cualquier vigencia menos 2017, de la más nueva a la más
-     * vieja; por número, beneficiario (documento o nombre) o concepto.
+     * vieja; por número, beneficiario (documento o nombre) o concepto. Con
+     * $thirdParty, solo las de ese documento exacto.
      *
      * @return list<array{number: string, fiscal_year: string, date: string, third_party: string, name: string, concept: string, value: float, balance: float}>
      */
-    public function availableOrders(string $search = ''): array
+    public function availableOrders(string $search = '', string $thirdParty = ''): array
     {
         $query = $this->db->table('tesoordenpago as o')
             ->leftJoin('terceros as t', 't.cedulanit', '=', 'o.tercero')
@@ -44,6 +45,9 @@ final class EgresoCatalog
             ->selectRaw('o.id_orden, o.vigencia, o.fecha, o.tercero, o.conceptorden, o.valorpagar, '.PagosSql::saldo('o').' AS saldo, '.TerceroRecord::nameSql('t').' AS nombre')
             ->orderByDesc('o.id_orden')
             ->limit(self::SEARCH_LIMIT);
+        if ($thirdParty !== '') {
+            $query->where('o.tercero', $thirdParty);
+        }
         if ($search !== '') {
             $like = '%'.addcslashes($search, '%_\\').'%';
             $query->where(fn (Builder $q) => $q->where('o.id_orden', 'like', $like)

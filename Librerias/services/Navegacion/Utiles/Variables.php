@@ -1613,11 +1613,11 @@
 					],
 					[
 						"llave"=>"opciones.legacy.171",
-						"nombre"=>"Notificacion de Embargo",
+						"nombre"=>"Notificación de Embargo",
 						"comando"=>"THI",
 						"orden"=>10,
 						"estado"=>1,
-						"ruta"=>"teso-notificacion-embargo-crear",
+						"ruta"=>"tesoreria/herramientas/embargos/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.172",

@@ -57,6 +57,19 @@ final class EgresoCatalogTest extends TestCase
         return array_map(static fn (array $order): array => [$order['number'], $order['balance']], $this->catalog()->availableOrders($search));
     }
 
+    public function test_the_payable_orders_of_one_third_party_are_only_the_ones_of_that_exact_document(): void
+    {
+        $this->disbursementDatabase();
+        $all = $this->catalog()->availableOrders();
+        $document = $all[0]['third_party'];
+
+        $this->assertSame(
+            array_values(array_filter($all, static fn (array $order): bool => $order['third_party'] === $document)),
+            $this->catalog()->availableOrders(thirdParty: $document),
+        );
+        $this->assertSame([], $this->catalog()->availableOrders(thirdParty: substr($document, 0, -1)));
+    }
+
     public function test_an_order_carries_its_active_lines_with_the_account_it_credited_and_the_cost_center(): void
     {
         $this->disbursementDatabase();
