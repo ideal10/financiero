@@ -101,14 +101,51 @@ final class EgresoDetailRepositoryTest extends TestCase
         $this->assertSame(['account' => '111006', 'name' => 'AHORROS AGRARIO', 'number' => '678', 'type' => 'Ahorros'], $egreso['bank']);
         // La línea anulada de la orden no se paga.
         $this->assertSame([600.0, 400.0], array_column($egreso['lines'], 'value'));
+        $this->assertSame([['2.1.01-1.2.1-16-1-CSF', ''], ['2.1.02-1.2.2-17-1-CSF', '']], array_map(static fn (array $line): array => [$line['code'], $line['project']], $egreso['lines']));
         $this->assertSame(['01', '02'], array_column($egreso['withholdings'], 'code'));
-        $this->assertSame([['account' => '1.1.01', 'name' => 'ICA', 'value' => 20.0], ['account' => '1.1.02', 'name' => 'ICA RURAL', 'value' => 20.0]], $egreso['budget_withholdings']);
+        $source = ['source' => '1.2.1', 'source_name' => 'INGRESOS CORRIENTES', 'value' => 20.0];
+        $this->assertSame([['code' => '1.1.01-1.2.1-16-1-CSF', 'name' => 'ICA'] + $source, ['code' => '1.1.02-1.2.1-16-1-CSF', 'name' => 'ICA RURAL'] + $source], $egreso['budget_withholdings']);
         $this->assertSame(940.0, array_sum(array_column($egreso['entries'], 'debit')));
         $this->assertNull($egreso['reversal']);
 
         $this->recorder($con)->reverse($number, '2026-04-01', 'PAGO DOBLE AL BENEFICIARIO', $this->guard($con), $this->audit());
         $this->assertSame(['date' => '2026-04-01', 'concept' => 'PAGO DOBLE AL BENEFICIARIO'], $this->repository()->find($number)->toArray()['reversal']);
         $this->assertNull($this->repository()->find(99));
+
+        // Con las partes que la entidad muestra en la ejecución de ingresos.
+        $con->query('UPDATE ccpet_parametros_rubro SET vigencia = 0, medio_pago = 0');
+        $con->query("INSERT INTO pptoretencionpago (cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('1.1.01', {$number}, 5, '2026', 'egreso', '1.2.1', '16', 'CSF', '1')");
+        $this->assertSame(['1.1.01-1.2.1-16'], array_column($this->repository()->find($number)->toArray()['budget_withholdings'], 'code'));
+    }
+
+    public function test_an_investment_line_shows_its_indicator_and_project(): void
+    {
+        $con = $this->disbursementDatabase();
+        $number = $this->create($con);
+        foreach ([
+            "ALTER TABLE configbasica ADD COLUMN meta INT NOT NULL DEFAULT 0, ADD COLUMN area VARCHAR(1) NOT NULL DEFAULT 'S'",
+            "ALTER TABLE cuentasccpet ADD COLUMN codigo_auxiliar VARCHAR(20), ADD COLUMN nombre_auxiliar VARCHAR(200), ADD COLUMN dependencia VARCHAR(5), ADD COLUMN tipo VARCHAR(1) DEFAULT 'C'",
+            "ALTER TABLE cuentasingresosccpet ADD COLUMN codigo_auxiliar VARCHAR(20), ADD COLUMN nombre_auxiliar VARCHAR(200), ADD COLUMN dependencia VARCHAR(5), ADD COLUMN tipo VARCHAR(1) DEFAULT 'C'",
+            'CREATE TABLE ccpproyectospresupuesto (codigo VARCHAR(50), nombre VARCHAR(200))',
+            'CREATE TABLE plan_banco_proyectos (id INT, bpin VARCHAR(50), objeto VARCHAR(300))',
+            "INSERT INTO plan_banco_proyectos VALUES (1, '2026000001', 'MEJORAR LA VIA')",
+            'CREATE TABLE ccpetprogramas (codigo VARCHAR(4), codigo_subprograma VARCHAR(4))',
+            "INSERT INTO ccpetprogramas VALUES ('4003', '1400')",
+            'CREATE TABLE ccpet_vigenciadelgasto (codigo VARCHAR(10), nombre VARCHAR(100))',
+            "CREATE TABLE pptoseccion_presupuestal (id INT, id_seccion_presupuestal VARCHAR(5), nombre VARCHAR(200), estado VARCHAR(1) DEFAULT 'S', vigencia INT)",
+            'CREATE TABLE ccpetproductos (codigo_indicador VARCHAR(11), indicador_producto VARCHAR(300))',
+            "UPDATE tesoordenpago_det SET bpim = '2026000001', indicador_producto = '4003017000', meta = '0' WHERE id_orden = 50 AND cuentap = '2.1.02'",
+        ] as $sql) {
+            $con->query($sql);
+        }
+
+        $line = $this->repository()->find($number)->toArray()['lines'][1];
+
+        $this->assertSame(['40.03.017.000-2026000001-1.2.2-17-1-CSF', 'MEJORAR LA VIA', '2.1.02', 'MATERIALES'], [$line['code'], $line['project'], $line['account'], $line['name']]);
+
+        // Sin programático la ejecución muestra todas las partes, sin formato.
+        $con->query("UPDATE tesoordenpago_det SET indicador_producto = '' WHERE id_orden = 50 AND cuentap = '2.1.02'");
+        $this->assertSame('-2026000001-1.2.2-17-1-CSF', $this->repository()->find($number)->toArray()['lines'][1]['code']);
     }
 
     public function test_neighbors_skip_numbers_that_do_not_exist(): void

@@ -7,7 +7,6 @@ namespace Modules\Presupuesto\EjecucionGastosDependencia;
 use Modules\Presupuesto\EjecucionGastos\CatalogoEjecucion;
 use Modules\Presupuesto\LiquidacionPresupuesto\ArbolInversion;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
-use Modules\Presupuesto\Modificaciones\LineaModificacion;
 
 /**
  * Arma las filas de una dependencia con sus rubros ya sumados, como el
@@ -150,25 +149,12 @@ final readonly class ArbolDependencia
     private function rubro(RubroDependencia $rubro, ValoresDependencia $valores, int $profundidad, string $nivel): FilaDependencia
     {
         $nombreFuente = $this->catalogo->nombreFuente($rubro->fuente);
-        $inversion = $rubro->clase === RubroDependencia::INVERSION;
-        if ($inversion && ($rubro->bpim === '' || $rubro->programatico === '')) {
+        $linea = $rubro->linea();
+        if ($linea === null) {
             $codigo = $rubro->original();
             $nombre = ($this->catalogo->nombreProyecto($rubro->bpim) ?: 'Proyecto sin BPIN').' -'.$rubro->fuente.'-'.$nombreFuente;
         } else {
-            $linea = $this->rubros->describir(new LineaModificacion(
-                $rubro->dependencia,
-                LineaModificacion::GASTO,
-                '',
-                $rubro->dependencia,
-                $rubro->vigenciaGasto,
-                $rubro->medioPago,
-                $inversion ? '' : $rubro->cuenta,
-                $rubro->fuente,
-                $inversion ? $rubro->bpim : '',
-                $inversion ? $rubro->programatico : '',
-                $rubro->meta,
-                0.0,
-            ), metaDelProyecto: false);
+            $linea = $this->rubros->describir($linea, metaDelProyecto: false);
             $codigo = $linea->nombre('rubro');
             $nombre = $linea->nombre('nombre_rubro');
         }

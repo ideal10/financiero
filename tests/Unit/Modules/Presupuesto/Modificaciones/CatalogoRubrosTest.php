@@ -50,6 +50,36 @@ final class CatalogoRubrosTest extends TestCase
         $this->assertSame('2.1.1.01-1.2.1-16-1-CSF', $descrita->nombre('rubro_sin_formato'));
     }
 
+    public function test_el_codigo_solo_es_el_mismo_de_la_descripcion(): void
+    {
+        $this->modificacionDatabase();
+        foreach ([
+            'ALTER TABLE plan_banco_proyectos ADD COLUMN dependencia VARCHAR(5), ADD COLUMN pdt_id INT',
+            'CREATE TABLE plan_inscripcion_proyectos (banco_proyecto_id INT)',
+            'CREATE TABLE plan_indicativo_cab (id INT, pdt_id INT)',
+            'CREATE TABLE plan_indicativo_det_metas (plan_id INT, nombre VARCHAR(200), indicador VARCHAR(20), codigo VARCHAR(20))',
+            'CREATE TABLE plan_banco_proyectos_det (banco_proyecto_id INT, fuente VARCHAR(30), medio_pago VARCHAR(3), meta VARCHAR(20))',
+            "INSERT INTO plan_banco_proyectos (id, bpin, objeto, dependencia, pdt_id) VALUES (90, '2026000001', 'VIA', '16', 1)",
+            'INSERT INTO plan_inscripcion_proyectos VALUES (90)',
+            'INSERT INTO plan_indicativo_cab VALUES (1, 1)',
+            "INSERT INTO plan_indicativo_det_metas VALUES (1, 'Meta', '4003017000', 'M1')",
+            "INSERT INTO plan_banco_proyectos_det VALUES (90, '1.2.1', 'CSF', 'M1')",
+            "UPDATE ccpet_parametros_rubro SET meta = 1 WHERE tipo = 'inversion'",
+        ] as $sql) {
+            $this->db->statement($sql);
+        }
+
+        foreach ([0, 1] as $meta) {
+            $this->db->table('configbasica')->update(['meta' => $meta]);
+            $rubros = new CatalogoRubros($this->db);
+            foreach ([self::gasto(), self::inversion(), self::inversion('M1')] as $linea) {
+                $this->assertSame($rubros->describir($linea, metaDelProyecto: false)->nombre('rubro'), $rubros->codigoGasto($linea));
+            }
+        }
+        $this->assertStringContainsString('-M1-', $rubros->codigoGasto(self::inversion('M1')));
+        $this->assertStringNotContainsString('-M1-', $rubros->codigoGasto(self::inversion()), 'No toma la meta del proyecto.');
+    }
+
     public function test_solo_se_muestran_las_partes_prendidas_y_la_cuenta_lleva_su_auxiliar(): void
     {
         $this->modificacionDatabase();

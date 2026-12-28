@@ -35,7 +35,14 @@ El permiso es el de la opción `tesoreria/pagos/egresos/crear` (antes
   transferencia buscan en todas las fechas.
 - **Ver**: el egreso, los demás pagos de la obligación y el comprobante. Mientras
   esté activo y nada lo impida, cambia la fecha (en el mismo año) y el concepto, y
-  se anula o se reversa.
+  se anula o se reversa. Los ingresos presupuestales de las retenciones muestran
+  el rubro completo (`cuenta-fuente-dependencia-vigencia-medio`), escrito como en la
+  [ejecución de ingresos](../presupuesto/ejecucion-ingresos-dependencia.md): con las
+  partes que la entidad haya configurado (`CatalogoRubros::codigoIngreso()`). Los
+  rubros que paga van como en la
+  [ejecución de gastos por dependencia](../presupuesto/ejecucion-gastos-dependencia.md)
+  (`RubroDependencia::codigo()`): los de inversión con su programático y su BPIN, y
+  debajo el proyecto y la cuenta CCPET.
 - **PDF**: dice que es un pago parcial y cuánto queda. Los firmantes salen de
   `pptofirmas` (documento 11), como antes.
 

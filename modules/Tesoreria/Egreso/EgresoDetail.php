@@ -19,9 +19,9 @@ final readonly class EgresoDetail
      * @param  float  $paidValue  lo que sale del banco
      * @param  array{account: string, name: string, number: string, type: string}  $bank
      * @param  array{date: string, concept: string}|null  $reversal
-     * @param  list<array{account: string, name: string, source: string, source_name: string, value: float, withheld: float, net: float}>  $lines  los rubros que paga
+     * @param  list<array{code: string, project: string, account: string, name: string, source: string, source_name: string, value: float, withheld: float, net: float}>  $lines  los rubros que paga
      * @param  list<array{code: string, name: string, percentage: float, value: float}>  $withholdings
-     * @param  list<array{account: string, name: string, value: float}>  $budgetWithholdings
+     * @param  list<array{code: string, name: string, source: string, source_name: string, value: float}>  $budgetWithholdings
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $entries
      * @param  float  $orderValue  lo que vale la obligación
      * @param  float  $orderBalance  lo que le falta por pagar hoy, sin descontar retenciones
