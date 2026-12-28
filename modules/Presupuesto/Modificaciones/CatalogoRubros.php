@@ -164,6 +164,27 @@ final class CatalogoRubros
     }
 
     /**
+     * Solo el código de un rubro de gastos, el mismo de describir() sin tomar
+     * la meta del proyecto. Uno de funcionamiento no lee los catálogos.
+     */
+    public function codigoGasto(LineaModificacion $linea): string
+    {
+        $meta = $linea->meta === '' ? '' : $this->meta($linea)['codigo'];
+
+        return $this->codigoRubro($linea, $this->parametrosDe($linea), $meta, $linea->esInversion());
+    }
+
+    /**
+     * El código de un rubro de ingresos como lo muestra la ejecución de
+     * ingresos: `cuenta-fuente-dependencia-vigencia-medio`, con las partes que
+     * la entidad haya configurado.
+     */
+    public function codigoIngreso(string $cuenta, string $fuente, string $dependencia, string $vigenciaGasto, string $medioPago): string
+    {
+        return $this->codigoCuenta(new LineaModificacion('', LineaModificacion::INGRESO, '', $dependencia, $vigenciaGasto, $medioPago, $cuenta, $fuente, '', '', '', 0.0));
+    }
+
+    /**
      * @return array{codigo: string, nombre: string}
      */
     private function meta(LineaModificacion $linea): array

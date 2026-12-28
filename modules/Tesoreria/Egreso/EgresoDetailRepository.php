@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\Egreso;
 
+use Modules\Presupuesto\EjecucionGastosDependencia\RubroDependencia;
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -217,20 +219,25 @@ final class EgresoDetailRepository
     /**
      * Los rubros que paga. En los egresos anteriores a los pagos parciales no se
      * guardó cuánto se retuvo de cada uno: ahí el neto no se conoce y va en cero.
+     * `code` es el rubro completo, escrito como en la ejecución de gastos por
+     * dependencia; `project`, el nombre del proyecto en uno de inversión.
      *
-     * @return list<array{account: string, name: string, source: string, source_name: string, value: float, withheld: float, net: float}>
+     * @return list<array{code: string, project: string, account: string, name: string, source: string, source_name: string, value: float, withheld: float, net: float}>
      */
     private function lines(int $number): array
     {
         $version = $this->db->table('cuentasccpet')->max('version');
+        $rubros = new CatalogoRubros($this->db);
         $rows = $this->db->table('tesoegresos as e')
             ->join('tesoordenpago_det as d', 'd.id_orden', '=', 'e.id_orden')
             ->leftJoin('tesoegresos_det as p', fn ($join) => $join->on('p.id_egreso', '=', 'e.id_egreso')->on('p.id_orden_det', '=', 'd.id_det'))
             ->where('e.id_egreso', $number)->where('e.tipo_mov', '201')->where('d.tipo_mov', '201')->where('d.estado', 'S')
-            ->selectRaw('d.cuentap, d.fuente, '.PagosSql::rubro('e', 'd').' AS pagado, p.valor_retencion, p.valor_neto')
+            ->selectRaw('d.cuentap, d.fuente, d.seccion_presupuestal, d.codigo_vigenciag, d.medio_pago, d.indicador_producto, d.bpim, d.meta, '.PagosSql::rubro('e', 'd').' AS pagado, p.valor_retencion, p.valor_neto')
             ->orderBy('d.id_det')->get()->filter(static fn (object $row): bool => (float) $row->pagado > 0);
 
         return array_values(array_map(fn (object $row): array => [
+            'code' => self::rubro($row)->codigo($rubros),
+            'project' => trim((string) $row->bpim) === '' ? '' : $rubros->nombreProyecto(trim((string) $row->bpim)),
             'account' => (string) $row->cuentap,
             'name' => (string) $this->db->table('cuentasccpet')->where('codigo', $row->cuentap)->where('version', $version)->value('nombre'),
             'source' => (string) $row->fuente,
@@ -240,6 +247,16 @@ final class EgresoDetailRepository
             'withheld' => (float) $row->valor_retencion,
             'net' => (float) $row->valor_neto,
         ], $rows->all()));
+    }
+
+    /** Es de inversión si tiene BPIN, como en la ejecución. */
+    private static function rubro(object $row): RubroDependencia
+    {
+        $comunes = [(string) $row->fuente, (string) $row->seccion_presupuestal, (string) $row->codigo_vigenciag, (string) $row->medio_pago];
+
+        return (string) $row->bpim === ''
+            ? RubroDependencia::funcionamiento((string) $row->cuentap, ...$comunes)
+            : RubroDependencia::inversion((string) $row->indicador_producto, (string) $row->bpim, (string) $row->meta, ...$comunes);
     }
 
     /**
@@ -272,18 +289,22 @@ final class EgresoDetailRepository
 
     /**
      * The budget withholdings the disbursement recorded (`pptoretencionpago`,
-     * tipo egreso), named from the income budget chart as Ver did.
+     * tipo egreso), named from the income budget chart as Ver did. `code` es el
+     * rubro completo, escrito como en la ejecución de ingresos.
      *
-     * @return list<array{account: string, name: string, value: float}>
+     * @return list<array{code: string, name: string, source: string, source_name: string, value: float}>
      */
     private function budgetWithholdings(int $number): array
     {
         $version = $this->db->table('cuentasingresosccpet')->max('version');
+        $rubros = new CatalogoRubros($this->db);
 
         return array_map(fn (object $row): array => [
-            'account' => (string) $row->cuenta,
+            'code' => $rubros->codigoIngreso((string) $row->cuenta, (string) $row->fuente, (string) $row->seccion_presupuestal, (string) $row->vigencia_gasto, (string) $row->medio_pago),
             'name' => (string) $this->db->table('cuentasingresosccpet')->where('codigo', $row->cuenta)->where('version', $version)->value('nombre'),
+            'source' => (string) $row->fuente,
+            'source_name' => (string) $this->db->table('ccpet_fuentes_cuipo')->where('codigo_fuente', $row->fuente)->orderBy('id')->value('nombre'),
             'value' => (float) $row->valor,
-        ], $this->db->table('pptoretencionpago')->where('idrecibo', $number)->where('tipo', 'egreso')->where('cuenta', '!=', '')->orderBy('id')->get(['cuenta', 'valor'])->all());
+        ], $this->db->table('pptoretencionpago')->where('idrecibo', $number)->where('tipo', 'egreso')->where('cuenta', '!=', '')->orderBy('id')->get(['cuenta', 'fuente', 'seccion_presupuestal', 'vigencia_gasto', 'medio_pago', 'valor'])->all());
     }
 }

@@ -16,7 +16,6 @@ use Modules\Presupuesto\EjecucionIngresos\FiltrosIngresos;
 use Modules\Presupuesto\EjecucionIngresos\MovimientoIngreso;
 use Modules\Presupuesto\Modificaciones\CatalogoRubros;
 use Modules\Presupuesto\Modificaciones\InvalidModificacion;
-use Modules\Presupuesto\Modificaciones\LineaModificacion;
 use Modules\Presupuesto\Modificaciones\SeccionRed;
 
 /**
@@ -254,7 +253,7 @@ final readonly class EjecucionIngresosDependenciaQuery
             $nombreFuente = trim($catalogo->fuentes[$movimiento->fuente] ?? '');
             $filas[] = new FilaDependencia(
                 FilaDependencia::RUBRO,
-                $this->rubros->codigoCuenta(new LineaModificacion('', LineaModificacion::INGRESO, '', $movimiento->seccion, $movimiento->vigenciaGasto, $movimiento->medioPago, $movimiento->cuenta, $movimiento->fuente, '', '', '', 0.0)),
+                $this->rubros->codigoIngreso($movimiento->cuenta, $movimiento->fuente, $movimiento->seccion, $movimiento->vigenciaGasto, $movimiento->medioPago),
                 trim($catalogo->nombreCuenta($movimiento->cuenta)).' -'.$movimiento->fuente.'-'.$nombreFuente.($movimiento->medioPago === 'SSF' ? ' / Sin situación de fondos' : ''),
                 $valores,
                 $movimiento->cuenta,

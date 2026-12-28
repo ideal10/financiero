@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\EjecucionGastosDependencia;
 
+use Modules\Presupuesto\Modificaciones\CatalogoRubros;
+use Modules\Presupuesto\Modificaciones\LineaModificacion;
+
 /**
  * Un rubro de la ejecución por dependencia, con las partes con que la
  * legacy agrupaba (EjecucionCuentasOrdenar::setCuentasValores):
@@ -67,6 +70,30 @@ final readonly class RubroDependencia
     public function sinMeta(): self
     {
         return new self($this->clase, $this->cuenta, $this->programatico, $this->bpim, '', $this->fuente, $this->dependencia, $this->vigenciaGasto, $this->medioPago);
+    }
+
+    /**
+     * El rubro como lo describe CatalogoRubros. Nulo si es de inversión sin
+     * BPIN o sin programático, que CatalogoRubros no reconoce como inversión.
+     */
+    public function linea(): ?LineaModificacion
+    {
+        if ($this->clase === self::INVERSION && ($this->bpim === '' || $this->programatico === '')) {
+            return null;
+        }
+
+        return new LineaModificacion($this->dependencia, LineaModificacion::GASTO, '', $this->dependencia, $this->vigenciaGasto, $this->medioPago, $this->cuenta, $this->fuente, $this->bpim, $this->programatico, $this->meta, 0.0);
+    }
+
+    /**
+     * El código que muestra la ejecución de gastos por dependencia: con las
+     * partes que la entidad haya configurado.
+     */
+    public function codigo(CatalogoRubros $rubros): string
+    {
+        $linea = $this->linea();
+
+        return $linea === null ? $this->original() : $rubros->codigoGasto($linea);
     }
 
     public function llave(): string

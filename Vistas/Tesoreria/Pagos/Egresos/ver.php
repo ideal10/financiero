@@ -156,7 +156,11 @@ if ($data['editable']) { ?>
                             </thead>
                             <tbody>
                                 <tr v-for="(rubro, index) in objDocumento.lines" :key="index">
-                                    <td>{{ rubro.account }}<div class="celda-secundaria">{{ rubro.name }}</div></td>
+                                    <td>
+                                        <span class="text-nowrap">{{ rubro.code }}</span>
+                                        <div v-if="rubro.project" class="celda-secundaria">{{ rubro.project }}</div>
+                                        <div class="celda-secundaria">{{ rubro.project ? conNombre(rubro.account, rubro.name) : rubro.name }}</div>
+                                    </td>
                                     <td>{{ rubro.source }}<div class="celda-secundaria">{{ rubro.source_name }}</div></td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(rubro.value) }}</td>
                                 </tr>
@@ -204,12 +208,14 @@ if ($data['editable']) { ?>
                             <thead>
                                 <tr class="text-center">
                                     <th>Rubro</th>
+                                    <th>Fuente</th>
                                     <th style="width: 1%">Valor</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="(ingreso, index) in objDocumento.budget_withholdings" :key="index">
-                                    <td>{{ ingreso.account }}<div class="celda-secundaria">{{ ingreso.name }}</div></td>
+                                    <td><span class="text-nowrap">{{ ingreso.code }}</span><div class="celda-secundaria">{{ ingreso.name }}</div></td>
+                                    <td>{{ ingreso.source }}<div class="celda-secundaria">{{ ingreso.source_name }}</div></td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(ingreso.value) }}</td>
                                 </tr>
                             </tbody>
