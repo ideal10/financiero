@@ -4,6 +4,7 @@ use App\Http\Controllers\Tesoreria\CuentasBancariasVentanaController;
 use App\Http\Controllers\Tesoreria\Herramientas\CambioBancoMenuController;
 use App\Http\Controllers\Tesoreria\Herramientas\CertificadosRetencionController;
 use App\Http\Controllers\Tesoreria\Herramientas\DeclaracionRetencionesController;
+use App\Http\Controllers\Tesoreria\Herramientas\FuentesBancosController;
 use App\Http\Controllers\Tesoreria\Ica\RetencionesController;
 use App\Http\Controllers\Tesoreria\Ica\ReversionLiquidacionIcaController;
 use App\Http\Controllers\Tesoreria\Informes\InformeIcaActividadController;
@@ -575,3 +576,9 @@ Route::get('tesoreria/herramientas/declaracion-retenciones/por-banco', [Declarac
 Route::get('tesoreria/herramientas/declaracion-retenciones/pagos', [DeclaracionRetencionesController::class, 'pagos']);
 Route::post('tesoreria/herramientas/declaracion-retenciones/informe', [DeclaracionRetencionesController::class, 'getInforme']);
 Route::post('tesoreria/herramientas/declaracion-retenciones/exportar', [DeclaracionRetencionesController::class, 'exportar']);
+
+//Relación fuente - banco
+Route::get('tesoreria/herramientas/fuentes-bancos', [FuentesBancosController::class, 'index']);
+Route::post('tesoreria/herramientas/fuentes-bancos/datos', [FuentesBancosController::class, 'getDatos']);
+Route::post('tesoreria/herramientas/fuentes-bancos/guardar', [FuentesBancosController::class, 'guardar']);
+Route::post('tesoreria/herramientas/fuentes-bancos/excel', [FuentesBancosController::class, 'excel']);

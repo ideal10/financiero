@@ -60,6 +60,7 @@ final class RoutingTest extends TestCase
         'plan-creaSolicitudCdp' => 'presupuesto/procesos/solicitud-cdp/crear',
         'plan-informacionbuscar' => 'mipg/procesos/publicaciones/buscar',
         'teso-certificados' => 'tesoreria/herramientas/certificados-retencion/crear',
+        'teso-relacionCuentasBancariosFuentesCCPET' => 'tesoreria/herramientas/fuentes-bancos',
         'teso-ingresoBienesServicios' => 'tesoreria/recaudos/bienes-servicios/crear',
         'teso-liquidabienesservicios' => 'tesoreria/liquidaciones/bienes-servicios/crear',
         'teso-menuIngresos' => 'tesoreria/ingresos/menu',
