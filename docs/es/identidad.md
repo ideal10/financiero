@@ -38,12 +38,12 @@ se leen los usuarios:
   `usuarios`, igual que antes.
 - `idp`: inicio de sesión a través del proveedor de identidad central de AMS
   (un solo emisor OpenID Connect para todo el ecosistema IDEAL.10, no uno por
-  tenant), y solo a través de él. La página de ingreso muestra la pantalla de
-  IDEAL.10 (`Vistas/Auth/login-idp.php`) en lugar del formulario de usuario y
-  contraseña, y `Auth/Login/loginUser` rechaza toda contraseña (403). No hay
-  formulario de respaldo, así que revise el emisor antes de cambiar. Los
-  usuarios se siguen leyendo de `usuarios` (hasta la fase 5) y las cuentas de
-  AMS se resuelven por `identity_subjects`. Ver
+  tenant), y solo a través de él. La página de ingreso va directo al emisor, así
+  que quien ya tiene una sesión de IDEAL.10 entra sin pulsar nada, y
+  `Auth/Login/loginUser` rechaza toda contraseña (403). No hay formulario de
+  respaldo, así que revise el emisor antes de cambiar. Los usuarios se siguen
+  leyendo de `usuarios` (hasta la fase 5) y las cuentas de AMS se resuelven por
+  `identity_subjects`. Ver
   [Inicio de sesión a través de AMS](#inicio-de-sesión-a-través-de-ams).
 
 Cualquier otro valor lanza una excepción en vez de usar un valor por defecto,
@@ -258,15 +258,23 @@ Flujo (`App\Identity\Oidc`, rutas en `routes/general.php`, controlador
    (`configbasica.estado`), `LoginModel::sessionLogin()`, `login` y la marca
    del menú. El ID token queda en `$_SESSION['identity_id_token']`.
 5. `auth/logout` cierra la sesión local y, con ese token, envía el navegador al
-   `end_session_endpoint` del emisor, que regresa a `auth/login`.
+   `end_session_endpoint` del emisor, que regresa a `auth/login`. Sin el token
+   (una sesión anterior al modo idp) envía solo el id del cliente: si la sesión
+   del emisor quedara abierta, `auth/login` volvería a ingresar a la persona.
 
-Los fallos vuelven a la página de ingreso con un mensaje
+Los fallos vuelven a `auth/login?sso=failed` con un mensaje
 (`$_SESSION['identity_error']`); la causa técnica va al log de errores de PHP.
 
-La página de ingreso en modo idp (`Vistas/Auth/login-idp.php`, con su propio
-CSS en el estilo IDEAL.10: Inter, esmeralda, pizarra) conserva el nombre y el
-logo de la entidad, enlaza "Ingresar con IDEAL.10" a `identity/login` y
-"¿Olvidó su contraseña?" a `{IDENTITY_ISSUER}/password/forgot` del emisor
+En modo idp `auth/login` no tiene pantalla propia: redirige a `identity/login`
+(`LoginController::directSignInUrl()`). Financiero no puede leer la cookie de
+sesión del emisor, que es de otro host; el emisor la detecta y responde de
+inmediato con un código, o muestra la única página de ingreso. Solo
+`?sso=failed` muestra una página (`Vistas/Auth/login-idp.php`, con su propio
+CSS, sin nombre ni logo de la entidad) y no inicia nada por su cuenta, así que
+un fallo no puede quedar en un ciclo. Enlaza "Intentar de nuevo" a
+`identity/login`, "Usar otra cuenta" a `identity/login?prompt=login` (el emisor
+pregunta quién ingresa aunque haya una sesión abierta) y "¿Olvidó su
+contraseña?" a `{IDENTITY_ISSUER}/password/forgot` del emisor
 (`IdentityConfig::forgotPasswordUrl()`), donde las personas crean o cambian su
 contraseña central por correo. `IdentityConfig::acceptsPasswordLogin()` es la
 única verificación: la usan la página y `LoginController::loginUser()`.

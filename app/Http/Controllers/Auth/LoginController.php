@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Identity\IdentityConfig;
+use Illuminate\Http\RedirectResponse;
 use Mysql;
 use Navegacion;
 
 class LoginController extends Controller
 {
-    public const PASSWORD_LOGIN_REFUSED = 'Esta entidad ingresa con su cuenta IDEAL.10. Use «Ingresar con IDEAL.10».';
+    public const PASSWORD_LOGIN_REFUSED = 'Esta entidad ingresa con su cuenta IDEAL.10. Vuelva a abrir la página de ingreso.';
 
     public function __construct()
     {
@@ -23,24 +24,51 @@ class LoginController extends Controller
             die();
         }
     }
+
+    /**
+     * Where the login page sends the browser at once: in idp mode, to the
+     * sign-in through the issuer. Whoever already has an IDEAL.10 session comes
+     * back signed in; anyone else gets the issuer's login. Null when there is a
+     * page to show: the password form in legacy mode, or a failed sign-in
+     * (IdentityProviderController::failedUrl()), which must not start another
+     * one by itself.
+     *
+     * @param  array<string, mixed>  $query
+     */
+    public static function directSignInUrl(array $query): ?string
+    {
+        $hasFailed = ($query[IdentityProviderController::FAILED_PARAMETER] ?? null) === IdentityProviderController::FAILED_VALUE;
+
+        return IdentityConfig::acceptsPasswordLogin() || $hasFailed ? null : URL.'/identity/login';
+    }
+
     public function login()
     {
+        // Taken out before the session closes, or it would come back on every visit.
+        $identityError = $_SESSION[IdentityProviderController::ERROR_KEY] ?? null;
+        unset($_SESSION[IdentityProviderController::ERROR_KEY]);
+
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_write_close();
         }
         runMigrations("migrate", true);
         $this->updateInfo();
+
+        $signInUrl = self::directSignInUrl($_GET);
+        if ($signInUrl !== null) {
+            return new RedirectResponse($signInUrl);
+        }
+
         $configBasica = configBasica();
         $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
 
         $data['razon_social'] = $razonsocial;
-        // IDENTITY_MODE=idp: the page only offers sign-in through AMS (Vistas/Auth/login-idp.php).
+        // IDENTITY_MODE=idp: only a failed sign-in gets here (Vistas/Auth/login-idp.php).
         $data['identity_provider'] = ! IdentityConfig::acceptsPasswordLogin();
-        $data['identity_error'] = $_SESSION[IdentityProviderController::ERROR_KEY] ?? null;
-        unset($_SESSION[IdentityProviderController::ERROR_KEY]);
+        $data['identity_error'] = $identityError;
         if ($data['identity_provider']) {
-            $data['logo_url'] = getRutaLogo();
             $data['sign_in_url'] = URL.'/identity/login';
+            $data['other_account_url'] = URL.'/identity/login?prompt=login';
             $data['forgot_password_url'] = IdentityConfig::forgotPasswordUrl();
         }
         $data['js'] = "login.js";

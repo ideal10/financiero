@@ -65,10 +65,11 @@ final readonly class OidcSignIn
      * session and returns the issuer URL to send the browser to.
      *
      * @param  array<string, mixed>  $session  `$_SESSION`
+     * @param  bool  $askForAccount  have the issuer ask who signs in, also with an open session there
      *
      * @throws SignInFailed when the issuer cannot be reached
      */
-    public function begin(array &$session): string
+    public function begin(array &$session, bool $askForAccount = false): string
     {
         $state = Base64Url::encode(random_bytes(24));
         $nonce = Base64Url::encode(random_bytes(24));
@@ -93,6 +94,7 @@ final readonly class OidcSignIn
             'nonce' => $nonce,
             'code_challenge' => Base64Url::encode(hash('sha256', $verifier, true)),
             'code_challenge_method' => 'S256',
+            ...($askForAccount ? ['prompt' => 'login'] : []),
         ], '', '&', PHP_QUERY_RFC3986);
     }
 
@@ -138,9 +140,10 @@ final readonly class OidcSignIn
 
     /**
      * The issuer's logout URL that comes back to $postLogoutRedirectUri, or
-     * null when the issuer has none.
+     * null when the issuer has none. Without an ID token the client id alone
+     * names this application to the issuer.
      */
-    public function logoutUrl(string $idToken, string $postLogoutRedirectUri): ?string
+    public function logoutUrl(?string $idToken, string $postLogoutRedirectUri): ?string
     {
         $endpoint = $this->issuer->endpoint('end_session_endpoint');
 
@@ -150,7 +153,7 @@ final readonly class OidcSignIn
 
         return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').http_build_query([
             'client_id' => $this->config->clientId,
-            'id_token_hint' => $idToken,
+            ...($idToken === null || $idToken === '' ? [] : ['id_token_hint' => $idToken]),
             'post_logout_redirect_uri' => $postLogoutRedirectUri,
         ], '', '&', PHP_QUERY_RFC3986);
     }

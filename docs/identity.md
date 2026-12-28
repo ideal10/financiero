@@ -37,12 +37,11 @@ from:
   `usuarios`, exactly as before.
 - `idp`: sign-in through AMS's central identity provider (one OpenID Connect
   issuer for the whole IDEAL.10 ecosystem, not one per tenant), and only
-  through it. The login page shows the IDEAL.10 screen
-  (`Vistas/Auth/login-idp.php`) instead of the username and password form,
-  and `Auth/Login/loginUser` refuses every password (403). There is no
-  fallback form, so check the issuer before switching. Users are still read
-  from `usuarios` (until phase 5), and AMS subjects resolve through
-  `identity_subjects`. See [Sign-in through AMS](#sign-in-through-ams).
+  through it. The login page goes straight to the issuer, so whoever already
+  has an IDEAL.10 session enters without a click, and `Auth/Login/loginUser`
+  refuses every password (403). There is no fallback form, so check the issuer
+  before switching. Users are still read from `usuarios` (until phase 5), and
+  AMS subjects resolve through `identity_subjects`. See [Sign-in through AMS](#sign-in-through-ams).
 
 Any other value throws instead of falling back, so a typo cannot silently
 change how people log in.
@@ -248,20 +247,28 @@ in legacy mode):
    timestamp. The ID token is kept in `$_SESSION['identity_id_token']`.
 5. `auth/logout` ends the local session and, with that token, sends the
    browser to the issuer's `end_session_endpoint`, which returns to
-   `auth/login`.
+   `auth/login`. Without the token (a session from before idp mode) it sends
+   the client id alone: with the issuer's session left open, `auth/login` would
+   sign the person in again.
 
-Failures return to the login page with a Spanish message
+Failures return to `auth/login?sso=failed` with a Spanish message
 (`$_SESSION['identity_error']`); the technical cause goes to the PHP error
 log.
 
-The idp login page (`Vistas/Auth/login-idp.php`, its own CSS in the IDEAL.10
-look: Inter, emerald, slate) keeps the entity's name and logo, links
-"Ingresar con IDEAL.10" to `identity/login` and "¿Olvidó su contraseña?" to the
-issuer's `{IDENTITY_ISSUER}/password/forgot`
-(`IdentityConfig::forgotPasswordUrl()`), where people create or change their
-central password by mail. `IdentityConfig::acceptsPasswordLogin()` is the one
-check: the page and `LoginController::loginUser()` both use it. No JWT package is used: `RsaJwk` builds the PEM key from the JWK and
-ext-openssl verifies.
+In idp mode `auth/login` has no screen of its own: it redirects to
+`identity/login` (`LoginController::directSignInUrl()`). Financiero cannot read
+the issuer's session cookie, which belongs to another host; the issuer detects
+it and answers with a code at once, or shows the one login page. Only
+`?sso=failed` shows a page (`Vistas/Auth/login-idp.php`, its own CSS, no entity
+name or logo) and starts nothing by itself, so a failure cannot loop. It links
+"Intentar de nuevo" to `identity/login`, "Usar otra cuenta" to
+`identity/login?prompt=login` (the issuer asks who signs in even with a session
+open) and "¿Olvidó su contraseña?" to the issuer's
+`{IDENTITY_ISSUER}/password/forgot` (`IdentityConfig::forgotPasswordUrl()`),
+where people create or change their central password by mail.
+`IdentityConfig::acceptsPasswordLogin()` is the one check: the page and
+`LoginController::loginUser()` both use it. No JWT package is used: `RsaJwk`
+builds the PEM key from the JWK and ext-openssl verifies.
 
 AMS side: `docs/plans/ideal10-oauth-sso.md` in AMS (issuer endpoints, the
 `entity` and `roles` claims, how Office users get central accounts).

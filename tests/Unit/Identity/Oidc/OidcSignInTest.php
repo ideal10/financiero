@@ -61,6 +61,15 @@ final class OidcSignInTest extends TestCase
         $this->assertSame(Base64Url::encode(hash('sha256', $pending['verifier'], true)), $query['code_challenge']);
     }
 
+    public function test_begin_asks_for_the_account_only_when_told_to(): void
+    {
+        parse_str((string) parse_url($this->signIn([self::json(TestIssuer::metadata())])->begin($this->session), PHP_URL_QUERY), $direct);
+        parse_str((string) parse_url($this->signIn([self::json(TestIssuer::metadata())])->begin($this->session, askForAccount: true), PHP_URL_QUERY), $asking);
+
+        $this->assertArrayNotHasKey('prompt', $direct);
+        $this->assertSame('login', $asking['prompt']);
+    }
+
     public function test_the_first_sign_in_links_the_subject_to_the_user_with_the_email(): void
     {
         [$state, $nonce, $verifier] = $this->begin();
@@ -165,6 +174,14 @@ final class OidcSignInTest extends TestCase
             TestIssuer::ISSUER.'/oauth/logout?client_id='.TestIssuer::CLIENT_ID.'&id_token_hint=the-id-token&post_logout_redirect_uri=https%3A%2F%2Facme.financiero.test%2Fauth%2Flogin',
             $url,
         );
+    }
+
+    public function test_the_logout_url_names_the_client_alone_without_an_id_token(): void
+    {
+        $url = $this->signIn([self::json(TestIssuer::metadata())])->logoutUrl(null, 'https://acme.financiero.test/auth/login');
+        parse_str((string) parse_url((string) $url, PHP_URL_QUERY), $query);
+
+        $this->assertSame(['client_id' => TestIssuer::CLIENT_ID, 'post_logout_redirect_uri' => 'https://acme.financiero.test/auth/login'], $query);
     }
 
     /**

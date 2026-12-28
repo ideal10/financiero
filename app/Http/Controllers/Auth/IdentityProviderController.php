@@ -19,7 +19,8 @@ use Throwable;
  * Sign-in through the central AMS issuer (IDENTITY_MODE=idp): `identity/login`
  * sends the browser to AMS, `identity/callback` comes back with the code and
  * opens the same session the password login opens. Not found in legacy mode.
- * A failure returns to the login page with its message (`identity_error`).
+ * A failure returns to the login page with its message (`identity_error`) and
+ * `?sso=failed`, which keeps that page from starting another sign-in.
  */
 final class IdentityProviderController
 {
@@ -27,13 +28,22 @@ final class IdentityProviderController
 
     public const string ID_TOKEN_KEY = 'identity_id_token';
 
-    public function redirect(): RedirectResponse
+    /** `auth/login?sso=failed` shows what failed; plain `auth/login` signs in at once. */
+    public const string FAILED_PARAMETER = 'sso';
+
+    public const string FAILED_VALUE = 'failed';
+
+    /**
+     * `?prompt=login` asks for the account again even with an issuer session,
+     * for someone whose current account may not enter.
+     */
+    public function redirect(Request $request): RedirectResponse
     {
         $this->ensureIdpMode();
         self::startSession();
 
         try {
-            return new RedirectResponse(OidcSignIn::forRequest()->begin($_SESSION));
+            return new RedirectResponse(OidcSignIn::forRequest()->begin($_SESSION, askForAccount: $request->query('prompt') === 'login'));
         } catch (SignInFailed $e) {
             return self::backToLogin($e->getMessage(), $e);
         }
@@ -63,22 +73,31 @@ final class IdentityProviderController
 
     /**
      * Where to send the browser after the local session ended: the issuer's
-     * logout (which comes back to the login page) in idp mode with an ID
-     * token, else the login page.
+     * logout (which comes back to the login page) in idp mode, else the login
+     * page. Without an ID token (a session from before idp mode) the issuer's
+     * session ends too: left open, the login page would sign them in again.
      */
     public static function afterLogoutUrl(?string $idToken): string
     {
         $loginPage = URL.'/auth/login';
 
-        if ($idToken === null || $idToken === '' || IdentityConfig::mode() !== IdentityMode::Idp) {
+        if (IdentityConfig::mode() !== IdentityMode::Idp) {
             return $loginPage;
         }
 
         try {
-            return OidcSignIn::forRequest()->logoutUrl($idToken, $loginPage) ?? $loginPage;
+            return OidcSignIn::forRequest()->logoutUrl($idToken, $loginPage) ?? self::failedUrl();
         } catch (Throwable) {
-            return $loginPage;
+            return self::failedUrl();
         }
+    }
+
+    /**
+     * The login page, showing that the sign-in failed instead of starting one.
+     */
+    public static function failedUrl(): string
+    {
+        return URL.'/auth/login?'.self::FAILED_PARAMETER.'='.self::FAILED_VALUE;
     }
 
     private function ensureIdpMode(): void
@@ -118,7 +137,7 @@ final class IdentityProviderController
 
         $_SESSION[self::ERROR_KEY] = $message;
 
-        return new RedirectResponse(URL.'/auth/login');
+        return new RedirectResponse(self::failedUrl());
     }
 
     private static function startSession(): void
