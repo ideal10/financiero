@@ -4070,6 +4070,14 @@
 						"estado"=>1,
 						"ruta"=>"presupuesto/herramientas/reversion-rubros/buscar",
 					],
+					[
+						"llave"=>"opciones.certificado_contratos_tercero",
+						"nombre"=>"Certificados de contratos por tercero",
+						"comando"=>"",
+						"orden"=>9,
+						"estado"=>1,
+						"ruta"=>"presupuesto/herramientas/certificado-contratos-tercero/buscar",
+					],
 
 				],
 			],
