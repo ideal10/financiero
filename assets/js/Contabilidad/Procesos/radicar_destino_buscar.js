@@ -4,36 +4,36 @@
  * The data comes from app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php,
  * which searches through Modules\Contabilidad\DestinoCompra. The screen opens
  * on the current year up to today; every filter change searches again from
- * the first page, and double clic or Editar open Ver. The filters fold away
- * so the table gets the whole height.
+ * the first page, and a double click opens Ver.
  */
 import { viewFormatNumber, exportarPost } from "../../utils/generales.js";
-import Button from "../../Components/button.js";
 
 const CONTROLLER_URL = base_url + "/Contabilidad/Procesos/RadicarDestino";
 
 /** Y-m-d of a Date, in local time. */
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
+const filtrosIniciales = () => {
+    const hoy = new Date();
+    return {
+        codigo: "",
+        rp: "",
+        objeto: "",
+        tercero: "",
+        fecha_inicial: `${hoy.getFullYear()}-01-01`,
+        fecha_final: ymd(hoy),
+        estado: "",
+        limite_pagina: "25",
+    };
+};
+
 const app = {
-    components: {
-        "app-button": Button,
-    },
     data() {
-        const hoy = new Date();
         return {
             isLoading: false,
-            isFiltrosOcultos: false,
-            objBuscar: {
-                codigo: "",
-                rp: "",
-                objeto: "",
-                tercero: "",
-                fecha_inicial: `${hoy.getFullYear()}-01-01`,
-                fecha_final: ymd(hoy),
-                estado: "",
-                limite_pagina: "25",
-            },
+            /** Whether a search has finished, so the empty table can say so. */
+            isBuscado: false,
+            objBuscar: filtrosIniciales(),
             arrData: [],
             arrBotones: [],
             intPagina: 1,
@@ -64,7 +64,19 @@ const app = {
                 Swal.fire("Error", "Error al buscar los radicados", "error");
             } finally {
                 this.isLoading = false;
+                this.isBuscado = true;
             }
+        },
+
+        /** The page size stays as the user left it. */
+        limpiarBusqueda() {
+            this.objBuscar = { ...filtrosIniciales(), limite_pagina: this.objBuscar.limite_pagina };
+            this.getSearch(1);
+        },
+
+        elegirEstado(estado) {
+            this.objBuscar.estado = estado;
+            this.getSearch(1);
         },
 
         ver(id) {

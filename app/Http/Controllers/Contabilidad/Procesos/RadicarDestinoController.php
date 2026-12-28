@@ -76,6 +76,7 @@ class RadicarDestinoController extends Controller
             $data['tipo_pagina'] = 3;
             $data['modulo'] = 'cont';
             $data['vue'] = true;
+            $data['cargando'] = true;
             $data['js'] = '/Contabilidad/Procesos/radicar_destino_buscar.js';
             $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-buscar", $data, true);
         } else {
@@ -92,10 +93,10 @@ class RadicarDestinoController extends Controller
 
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
-                "guardar" => ["mostrar" => true, "funcion" => "update()"],
+                "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "evento" => 'v-if="isEditable" @click', "funcion" => "update()"],
                 "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/ver/' . $id],
-                "anular" => ["mostrar" => true,"funcion" => "anularRadicado($intId)"],
+                "anular" => ["mostrar" => checkPermiso('u', self::OPTION), "evento" => 'v-if="isEditable" @click', "funcion" => "anularRadicado($intId)"],
                 "atras" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';
@@ -105,6 +106,7 @@ class RadicarDestinoController extends Controller
             $data['vue'] = true;
             $data['js'] = '/Contabilidad/Procesos/radicar_destino.js';
             $data['consecutivo'] = $intId;
+            $data['puede_editar'] = checkPermiso('u', self::OPTION);
             $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-ver", $data, true);
         } else {
             header("location: " . URL);
