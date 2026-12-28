@@ -46,7 +46,7 @@ movimiento de Ver. Al volver a la nota se leen otra vez las cuentas y el rubro.
 | Guardar reemplaza la fila del año escogido y no toca las demás. Si nada cambia frente a lo que ya regía ese año, no se agrega fila | `CodigoNotaRecorder` |
 | Se puede empezar a regir en el año anterior, el actual o el siguiente | `CodigoNotaForm::years()` |
 | Un gasto no lleva rubro. Un ingreso que entra al presupuesto lleva rubro, fuente y, si la cuenta la pide, clasificadora | `CodigoNotaForm`, `CodigoNotaCatalog::validate()` |
-| El rubro debe ser de la dependencia 16, medio CSF y vigencia del gasto 1, porque la nota siempre registra el ingreso así (`LineaNotaBancaria`) | `codigos_notas_bancarias.js` |
+| El rubro debe ser de la dependencia 16, medio CSF y vigencia del gasto 1, porque la nota siempre registra el ingreso así (`LineaNotaBancaria`) | `buscador_rubro.js` |
 | El código es el mayor más uno, con dos cifras, y no pasa de 99: `pptonotasbanppto.condigo` solo guarda dos | `CodigoNotaRepository::nextCode()` |
 | No cambia de gasto a ingreso el que ya está en alguna nota, porque cambiaría lo que dicen las guardadas | `CodigoNotaRecorder::update()` |
 | No se repite el nombre de otro código | `CodigoNotaRecorder` |
@@ -66,13 +66,39 @@ editar, activar o desactivar, solo lo que cambió, antes → después.
 - Dominio: `modules/Tesoreria/CodigoNotaBancaria/`.
 - Controlador: `app/Http/Controllers/Tesoreria/Recursos/CodigosNotasBancariasController.php`.
 - Rutas: `routes/tesoreria.php`.
-- Vistas: `Vistas/Tesoreria/Recursos/NotasBancarias/`.
-- Vue: `assets/js/Tesoreria/Recursos/codigos_notas_bancarias.js`, con los mixins de
-  Recaudo Impuestos (`ingreso_comun.js`, `listado_parametrizacion.js`).
+- Pantallas: `assets/js/Tesoreria/Recursos/CodigosNotasBancarias/` (ver "Con el
+  stylebook"). La página es `Vistas/Templates/stylebook.php`.
 - Menú: la opción conserva su llave (`opciones.legacy.495`) y con ella los permisos;
   la migración `…000140_move_notas_bancarias_option` elimina la copia inactiva y las
   filas sin llave que abrían las páginas viejas.
 - Pruebas: `tests/Unit/Modules/Tesoreria/CodigoNotaBancaria/`.
+
+## Con el stylebook
+
+Las cuatro pantallas usan la librería común ([docs/es/stylebook.md](../stylebook.md)).
+Cambió la presentación; las reglas, los permisos y los endpoints son los mismos.
+
+| Archivo | Qué tiene |
+|---|---|
+| `buscar.js` | Buscar. Los filtros son los de `listado_parametrizacion.js`, que usan las demás listas |
+| `formulario.js` | Crear y Editar |
+| `linea.js` | Lo que se llena y lo que falta para guardar, sin pantalla |
+| `buscador_rubro.js` | El rubro de ingresos y la cuenta clasificadora |
+| `ver.js` | Ver |
+| `conceptos_contables.js` | El panel con las cuentas del concepto |
+| `codigo.js` | La ficha con las flechas, los avisos y activar o desactivar |
+
+Qué cambió para quien la usa:
+
+- En Buscar, el estado se cambia con un clic sobre él (pregunta antes). Ver se abre con
+  doble clic o Enter y ya no tiene botón; Editar sigue en la fila. **Buscar** vuelve a leer
+  la lista y **Limpiar** quita los filtros.
+- La ficha muestra el número sin el cero (4) y deja escribir otro; el código completo
+  va con el nombre (04 - …). Si el código escrito no existe, avisa y no sale de la página.
+- El concepto contable se puede buscar por palabras.
+- Un rubro que no sirve para las notas se avisa con la ventana ya cerrada. **Limpiar
+  filtros** no borra el texto escrito.
+- Al guardar, el mensaje espera a que se acepte antes de abrir Ver.
 
 ## Endpoints
 
