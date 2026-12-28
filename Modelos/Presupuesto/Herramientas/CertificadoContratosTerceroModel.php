@@ -396,7 +396,7 @@ class CertificadoContratosTerceroModel extends Mysql
 
     /**
      * Convierte un valor monetario al formato del certificado:
-     * "diez millones veinte mil pesos con 00/100 Mlcte.(10,020,000.00)"
+     * "diez millones veinte mil pesos (10,020,000.00)"
      */
     public static function valorContratoEnLetras(float $valor): string
     {
@@ -405,10 +405,17 @@ class CertificadoContratosTerceroModel extends Mysql
         [$enteroStr, $centavosStr] = explode('.', number_format($valorAbs, 2, '.', ''));
 
         $entero = (int) $enteroStr;
+        $centavos = (int) $centavosStr;
         $letras = self::enteroEnLetras($entero);
         $moneda = $entero === 1 ? 'peso' : 'pesos';
 
-        return "{$letras} {$moneda} con {$centavosStr}/100 Mlcte.({$formateado})";
+        if ($centavos > 0) {
+            $centavosLetras = self::enteroEnLetras($centavos);
+            $unidadCentavo = $centavos === 1 ? 'centavo' : 'centavos';
+            return "{$letras} {$moneda} con {$centavosLetras} {$unidadCentavo} ({$formateado})";
+        }
+
+        return "{$letras} {$moneda} ({$formateado})";
     }
 
     public static function enteroEnLetras(int $numero): string
