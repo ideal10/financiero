@@ -12,6 +12,23 @@
 	if(isset($_GET['accion'])){
 		$accion = $_GET['accion'];
 		switch ($accion){
+			case 'terceros':
+			case 'tercero':{
+				// Estaban en vue/tesoreria/teso-mediosdepagonew.php: la ventana de terceros (POST keywordTercero) y el que se digita (GET keywordTercero).
+				$out['infoterceros'] = [];
+				if(empty($_SESSION['id'])){break;}
+				$columnas = 'SELECT razonsocial, apellido1, apellido2, nombre1, nombre2, cedulanit FROM terceros';
+				if($accion == 'terceros'){
+					$clave = '%'.addcslashes((string)($_POST['keywordTercero'] ?? ''), '%_\\').'%';
+					$consulta = mysqli_prepare($linkbd, $columnas." WHERE estado = 'S' AND CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ? ORDER BY razonsocial, apellido1, apellido2, nombre1, nombre2");
+				}else{
+					$clave = (string)($_GET['keywordTercero'] ?? '');
+					$consulta = mysqli_prepare($linkbd, $columnas.' WHERE cedulanit = ?');
+				}
+				mysqli_stmt_bind_param($consulta, 's', $clave);
+				mysqli_stmt_execute($consulta);
+				$out['infoterceros'] = mysqli_fetch_all(mysqli_stmt_get_result($consulta), MYSQLI_NUM);
+			}break;
 			case 'id_inicial':{
 				$sql = "SELECT MAX(id_aprob) FROM humnomina_aprobado";
 				$res = mysqli_query($linkbd,$sql);

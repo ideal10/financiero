@@ -32,6 +32,8 @@ use App\Http\Controllers\Parametrizacion\Presupuesto\ParametrosController as Pre
 use App\Http\Controllers\Parametrizacion\Presupuesto\PlantillasContratoController;
 use App\Http\Controllers\Parametrizacion\Presupuesto\SeccionesPresupuestalesController;
 use App\Http\Controllers\Parametrizacion\Presupuesto\VigenciaRegaliasController;
+use App\Http\Controllers\Parametrizacion\Tesoreria\CuentasBancariasController;
+use App\Http\Controllers\Parametrizacion\Tesoreria\MediosPagoController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\ParametrosTesoreriaController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\TercerosController;
 use Illuminate\Support\Facades\Route;
@@ -283,3 +285,33 @@ Route::post('parametrizacion/tesoreria/terceros/excel', [TercerosController::cla
 Route::post('parametrizacion/tesoreria/terceros/datos', [TercerosController::class, 'getDatos']);
 Route::post('parametrizacion/tesoreria/terceros/guardar', [TercerosController::class, 'guardar']);
 Route::post('parametrizacion/tesoreria/terceros/actualizar', [TercerosController::class, 'actualizar']);
+
+//Cuentas bancarias
+Route::get('parametrizacion/tesoreria/cuentas-bancarias/buscar', [CuentasBancariasController::class, 'buscar']);
+Route::get('parametrizacion/tesoreria/cuentas-bancarias/crear', [CuentasBancariasController::class, 'crear']);
+Route::get('parametrizacion/tesoreria/cuentas-bancarias/ver/{codigo}', [CuentasBancariasController::class, 'ver']);
+Route::get('parametrizacion/tesoreria/cuentas-bancarias/editar/{codigo}', [CuentasBancariasController::class, 'editar']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/busqueda', [CuentasBancariasController::class, 'getBusqueda']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/datos', [CuentasBancariasController::class, 'getDatos']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/cuentas-contables', [CuentasBancariasController::class, 'getCuentasContables']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/bancos', [CuentasBancariasController::class, 'getBancos']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/eliminar', [CuentasBancariasController::class, 'eliminar']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/guardar', [CuentasBancariasController::class, 'guardar']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/actualizar', [CuentasBancariasController::class, 'actualizar']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/estado', [CuentasBancariasController::class, 'cambiarEstado']);
+Route::post('parametrizacion/tesoreria/cuentas-bancarias/excel', [CuentasBancariasController::class, 'excel']);
+
+//Medios de pago
+Route::get('parametrizacion/tesoreria/medios-pago/buscar', [MediosPagoController::class, 'buscar']);
+Route::get('parametrizacion/tesoreria/medios-pago/crear', [MediosPagoController::class, 'crear']);
+Route::get('parametrizacion/tesoreria/medios-pago/ver/{codigo}', [MediosPagoController::class, 'ver']);
+Route::get('parametrizacion/tesoreria/medios-pago/editar/{codigo}', [MediosPagoController::class, 'editar']);
+Route::post('parametrizacion/tesoreria/medios-pago/busqueda', [MediosPagoController::class, 'getBusqueda']);
+Route::post('parametrizacion/tesoreria/medios-pago/datos', [MediosPagoController::class, 'getDatos']);
+Route::post('parametrizacion/tesoreria/medios-pago/cuentas-contables', [MediosPagoController::class, 'getCuentasContables']);
+Route::post('parametrizacion/tesoreria/medios-pago/datos-iniciales', [MediosPagoController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/tesoreria/medios-pago/terceros', [MediosPagoController::class, 'getTerceros']);
+Route::post('parametrizacion/tesoreria/medios-pago/guardar', [MediosPagoController::class, 'guardar']);
+Route::post('parametrizacion/tesoreria/medios-pago/actualizar', [MediosPagoController::class, 'actualizar']);
+Route::post('parametrizacion/tesoreria/medios-pago/estado', [MediosPagoController::class, 'cambiarEstado']);
+Route::post('parametrizacion/tesoreria/medios-pago/excel', [MediosPagoController::class, 'excel']);

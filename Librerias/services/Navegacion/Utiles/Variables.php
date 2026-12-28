@@ -910,14 +910,6 @@
 						"ruta"=>"tesoreria/recursos/notas-bancarias/buscar",
 					],
 					[
-						"llave"=>"opciones.legacy.88",
-						"nombre"=>"Medios de Pago",
-						"comando"=>"TAQ",
-						"orden"=>2,
-						"estado"=>0,
-						"ruta"=>"teso-mediosdepagonew",
-					],
-					[
 						"llave"=>"opciones.legacy.89",
 						"nombre"=>"Estatutos prediales",
 						"comando"=>"",
@@ -940,14 +932,6 @@
 						"orden"=>2,
 						"estado"=>0,
 						"ruta"=>"parametrizacion/tesoreria/terceros/buscar",
-					],
-					[
-						"llave"=>"opciones.legacy.93",
-						"nombre"=>"Cuentas Bancarias",
-						"comando"=>"TAF",
-						"orden"=>2,
-						"estado"=>0,
-						"ruta"=>"teso-buscacuentasbancos",
 					],
 					[
 						"llave"=>"opciones.legacy.94",
@@ -5283,7 +5267,7 @@
 						"comando"=>"TAQ",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"teso-mediosdepagonew",
+						"ruta"=>"parametrizacion/tesoreria/medios-pago/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.494",
@@ -5291,7 +5275,7 @@
 						"comando"=>"TAF",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"teso-cuentas-bancarias-buscar",
+						"ruta"=>"parametrizacion/tesoreria/cuentas-bancarias/buscar",
 					],
 					
 				]/* ,
