@@ -46,6 +46,18 @@ final class SaldoContable
     }
 
     /**
+     * El saldo de cada cuenta contable al final de un día.
+     *
+     * @param  list<string>  $accounts
+     * @param  string  $date  Y-m-d
+     * @return array<string, float> por cuenta; las que no tienen movimientos no vienen
+     */
+    public function at(array $accounts, string $date): array
+    {
+        return array_map(static fn (array $balance): float => $balance['at_date'], $this->balances($accounts, $date, null));
+    }
+
+    /**
      * Las cuentas de un catálogo, con su saldo en `balance`.
      *
      * @template T of array{account: string}

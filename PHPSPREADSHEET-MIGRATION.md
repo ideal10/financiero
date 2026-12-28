@@ -140,7 +140,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `cont-importarchip.php`
 - [x] `cont-reportepersonalizadosexcel.php`
 - [x] `app/Http/Controllers/Contabilidad/Procesos/ComprobanteController.php`
-- [x] `cont-saldobancosexcel.php`
 - [x] `cont-var_trimestra_excel.php`
 - [x] `cont-var_trimestra_relativas_excel.php`
 - [x] `excel-saldos-movimientos.php`
@@ -263,7 +262,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 
 27 files. Review notes: fully automatic.
 
-- [x] `tesoreria/controllers/ReporteComisionExportController.php`
 - [x] `tesoreria/ingresos/controllers/GirarChequesExportController.php`
 - [x] `tesoreria/ingresos/controllers/IngresoInternoExportController.php`
 - [x] `tesoreria/ingresos/controllers/LiquidacionescxpExportController.php`
@@ -276,10 +274,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `Vistas/Tesoreria/Ica/retenciones-plantilla.php`
 - [x] `Vistas/Tesoreria/Informes/informe-cargue-contratos-excel.php`
 - [x] `Vistas/Tesoreria/Informes/informe-egresos-excel.php`
-- [x] `Vistas/Tesoreria/Informes/informe-ica-actividad-excel.php`
 - [x] `Vistas/Tesoreria/Informes/informe-pagos-rubros-banco-excel.php`
-- [x] `Vistas/Tesoreria/Informes/InformeRetenciones/detallado-excel.php`
-- [x] `Vistas/Tesoreria/Informes/InformeRetenciones/general-excel.php`
 - [x] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php`
 - [x] `Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel.php`
 - [x] `Vistas/Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar.php`
@@ -326,14 +321,8 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `teso-recaudoterceroexcel.php`
 - [x] `teso-recaudotransferenciaexcel.php` (eliminado: el Excel de `tesoreria/recaudos/transferencia/buscar` lo arma `RecaudoSpreadsheet`)
 - [x] `teso-recibodecajaexcel.php`
-- [x] `teso-reporegresoscsv.php`
-- [x] `teso-reportecodigoingresoxls.php`
 - [x] `teso-reporteidentificadosexcel.php`
-- [x] `teso-reporteingresosexcel.php`
-- [x] `teso-reportenotasbancariasexcell.php`
 - [x] `teso-reporteprediosexcel.php`
-- [x] `teso-saldoscxpexcel.php`
-- [x] `teso-saldosrpexcel.php`
 - [x] `teso-superavitccpetexcel.php`
 - [x] `teso-superavit-import.php`
 - [x] `teso-superavit.php`

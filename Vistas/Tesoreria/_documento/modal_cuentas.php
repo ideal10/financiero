@@ -7,11 +7,12 @@
  *
  * Opcionales: $cuentaElegida, si la elegida no está en objCuenta, y $saldoMinimo,
  * que agrega la columna Saldo (cuenta.balance, si la trae) y pone en rojo los
- * menores que él.
- * Las dos son expresiones de Vue.
+ * menores que él. Las dos son expresiones de Vue. $cuentaQuitable, para un
+ * filtro, que se puede dejar vacío: llama a elegirCuenta(null).
  */
 $cuentaElegida ??= 'objCuenta';
 $saldoMinimo ??= '';
+$cuentaQuitable ??= false;
 ?>
     <div v-if="isModalCuentas" class="modal" style="display: flex;">
         <div class="modal-dialog modal-xl">
@@ -27,6 +28,9 @@ $saldoMinimo ??= '';
                     </div>
                     <div class="resumen-busqueda">
                         <span>Resultados: <strong>{{ cuentasFiltradas.length }}</strong> · clic en una fila para escoger la cuenta</span>
+<?php if ($cuentaQuitable) { ?>
+                        <button v-if="<?= $cuentaElegida ?>" type="button" class="btn btn-white btn-sm" title="Deja el campo vacío" @click="elegirCuenta(null)">Quitar la elegida</button>
+<?php } ?>
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table class="table table-hover fw-normal">

@@ -31,7 +31,7 @@ y dice si ya se identificaron (ver [identificar recaudo](identificar-recaudo.md)
   total del valor al final (hoja de listados común, `App\Spreadsheet\ListingSpreadsheet`).
   El legacy exportaba lo que la pantalla había dejado en campos ocultos del
   formulario, sin total.
-- **Permiso:** `r` de la opción `teso-informestesoreria` (Informes Tesorería).
+- **Permiso:** `r` de la opción `tesoreria/informes/tesoreria` ([Informes de Tesorería](informes-tesoreria.md)).
   La página legacy no era una opción del menú sino un enlace de esa pantalla, y
   no revisaba permisos; quien puede abrir Informes Tesorería puede abrir el
   reporte.
@@ -81,7 +81,7 @@ piden el permiso `r`.
 
 - `teso-reporteidentificados.php` (redirigía al informe nuevo) y
   `teso-reporteidentificadosexcel.php` (respondía 410) se eliminaron el 2026-12-20; el
-  enlace de `teso-informestesoreria.php` apunta al informe nuevo y el Excel sale
+  enlace de Informes de Tesorería apunta al informe nuevo y el Excel sale
   de su botón.
 
 ## Cómo se verificó contra la página legacy

@@ -304,8 +304,8 @@ contabilizan los recibos de predial que llegan de AMS.
 `teso-prescripciones.php`, `teso-buscaprescripciones.php`,
 `teso-exoneracionpredios.php` y `teso-buscaexoneraciones.php` están bloqueadas;
 las prescripciones y exenciones de AMS contabilizan los comprobantes 18, 32 y 33
-por los endpoints de arriba. `teso-reporteprescripcion.php` aún lee
-`tesoprescripciones*`.
+por los endpoints de arriba. El informe [Prescripciones](tesoreria/informes-tesoreria.md)
+aún lee `tesoprescripciones*`.
 
 ### Cobro y reportes
 
@@ -313,8 +313,8 @@ Los reportes de citación, mandamiento de pago y cobro persuasivo y sus PDF
 (`teso-buscareportecitacion`, `teso-buscareportemandamiento`,
 `teso-reportecobropredial_masivo`, `pdfcitacion*`, `pdfcobropredial_masivo*`,
 `pdfpersuasivo`), y los reportes de cartera y predial
-(`teso-reportecarterapredial`, `teso-reportepredial*`, `teso-reportepredios`,
-`teso-reporteliquidacionpredial*`) leen tablas gen-1 y se reconectan a lecturas
+(`teso-reportecarterapredial`, `teso-reportepredial*`, `teso-reportepredios`
+y [Predial recaudado](tesoreria/informes-tesoreria.md)) leen tablas gen-1 y se reconectan a lecturas
 de AMS. `teso-reportecobropredial.php` está bloqueado (escribía
 `tesocobropredial`). La exógena 1476 (`teso-exogena1476*.php`) ya lee de AMS.
 
@@ -618,7 +618,6 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-pdfexoneraciones.php` | activo | `tesoexoneracion` | — |
 | `teso-prescripciones.php` | bloqueado | `teso_clasificapredios`, `tesopredios`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` | `comprobante_cab`, `comprobante_det`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` |
 | `teso-prescripcionver.php` | activo | `estratos`, `rangoavaluos`, `tesopredios`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` | — |
-| `teso-reporteprescripcion.php` | activo | `tesoingresos_predial_det`, `tesopredios`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` | — |
 
 ### Cobro
 
@@ -651,8 +650,6 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-exogena1476.php` | activo | — | — |
 | `teso-exogena1476excel.php` | activo | — | — |
 | `teso-reporteestadoscuenta.php` | sin menú activo | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | — |
-| `teso-reporteliquidacionpredial.php` | activo | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | — |
-| `teso-reporteliquidacionpredial1.php` | activo | `tesoliquidapredial`, `tesoliquidapredial_det` | — |
 | `teso-reportenotificacionpredial.php` | retirado | `estratos`, `rangoavaluos`, `tesocobropredial`, `tesocobropredial_det`, `tesodescuentoincentivo`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | `tesocobropredial`, `tesocobropredial_det` |
 | `teso-reportepredial.php` | activo | `tesoautorizapredial`, `tesoautorizapredial_det`, `tesodescuentoincentivo`, `tesoingresos_predial_det`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesotasainteres` | — |
 | `teso-reportepredial_contabilidad.php` | sin menú activo | `estratos`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | — |

@@ -97,7 +97,7 @@ Todos bajo `tesoreria/pagos/notas-bancarias/`, por POST:
 ## Enlaces viejos
 
 Las dos entradas del menú con la ruta vieja (la activa y la inactiva) apuntan a
-`crear`. El reporte `teso-reportenotasbancarias.php` y los auxiliares de
+`crear`. El [informe de notas bancarias](informes-tesoreria.md) y los auxiliares de
 ingresos de presupuesto (`ccp-auxiliarIngresos.php`,
 `ccp-auxiliarIngresosCuentaExcel.php`, `AuxiliarIngresosModel.php`,
 `ccp-ejecuIngresosAuxiliar.js`) abrían `teso-editanotasbancarias_new.php?id=`;

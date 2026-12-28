@@ -304,7 +304,7 @@ receipts are posted with.
 `teso-prescripciones.php`, `teso-buscaprescripciones.php`,
 `teso-exoneracionpredios.php` and `teso-buscaexoneraciones.php` are guarded; AMS
 forgiveness and exemptions post vouchers 18, 32 and 33 through the endpoints
-above. `teso-reporteprescripcion.php` still reads `tesoprescripciones*`.
+above. The Prescripciones report (`Modules\Tesoreria\Informe`) still reads `tesoprescripciones*`.
 
 ### Collections and reports
 
@@ -312,8 +312,8 @@ Citation, enforced-collection and persuasive reports and their PDFs
 (`teso-buscareportecitacion`, `teso-buscareportemandamiento`,
 `teso-reportecobropredial_masivo`, `pdfcitacion*`, `pdfcobropredial_masivo*`,
 `pdfpersuasivo`), the portfolio and property tax reports
-(`teso-reportecarterapredial`, `teso-reportepredial*`, `teso-reportepredios`,
-`teso-reporteliquidacionpredial*`) read the gen-1 tables and are rewired to AMS
+(`teso-reportecarterapredial`, `teso-reportepredial*`, `teso-reportepredios`
+and Predial recaudado in `Modules\Tesoreria\Informe`) read the gen-1 tables and are rewired to AMS
 reads. `teso-reportecobropredial.php` is guarded (it wrote `tesocobropredial`).
 Exogenous report 1476 (`teso-exogena1476*.php`) already reads AMS.
 
@@ -628,7 +628,6 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-pdfexoneraciones.php` | live | `tesoexoneracion` | — |
 | `teso-prescripciones.php` | guarded | `teso_clasificapredios`, `tesopredios`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` | `comprobante_cab`, `comprobante_det`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` |
 | `teso-prescripcionver.php` | live | `estratos`, `rangoavaluos`, `tesopredios`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` | — |
-| `teso-reporteprescripcion.php` | live | `tesoingresos_predial_det`, `tesopredios`, `tesoprediosavaluos`, `tesoprescripciones`, `tesoprescripciones_det` | — |
 
 ### Collections
 
@@ -661,8 +660,6 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-exogena1476.php` | live | — | — |
 | `teso-exogena1476excel.php` | live | — | — |
 | `teso-reporteestadoscuenta.php` | no active menu | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | — |
-| `teso-reporteliquidacionpredial.php` | live | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | — |
-| `teso-reporteliquidacionpredial1.php` | live | `tesoliquidapredial`, `tesoliquidapredial_det` | — |
 | `teso-reportenotificacionpredial.php` | retired | `estratos`, `rangoavaluos`, `tesocobropredial`, `tesocobropredial_det`, `tesodescuentoincentivo`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | `tesocobropredial`, `tesocobropredial_det` |
 | `teso-reportepredial.php` | live | `tesoautorizapredial`, `tesoautorizapredial_det`, `tesodescuentoincentivo`, `tesoingresos_predial_det`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesotasainteres` | — |
 | `teso-reportepredial_contabilidad.php` | no active menu | `estratos`, `tesodescuentoincentivo`, `tesoliquidapredial`, `tesopredios`, `tesoprediosavaluos`, `tesotarifaspredial`, `tesotasainteres` | — |

@@ -25,13 +25,14 @@ class ReporteRecaudosPorClasificarController extends Controller
 {
     /**
      * The menu option the report hangs from: the legacy report page was not an
-     * option of its own, it was a link of Informes Tesorería.
+     * option of its own, it was a link of Informes de Tesorería
+     * (InformesTesoreriaController).
      */
-    private const string OPTION = 'teso-informestesoreria';
+    private const string OPTION = 'tesoreria/informes/tesoreria';
 
     private const string REPORT_URL = '/tesoreria/informes/recaudos-por-clasificar';
 
-    private const string REPORTS_MENU_URL = '/teso-informestesoreria';
+    private const string REPORTS_MENU_URL = '/tesoreria/informes/tesoreria';
 
     private const string TITLE = 'Recaudos por clasificar';
 
@@ -41,7 +42,7 @@ class ReporteRecaudosPorClasificarController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:teso-informestesoreria');
+        $this->middleware('menu:tesoreria/informes/tesoreria');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();
