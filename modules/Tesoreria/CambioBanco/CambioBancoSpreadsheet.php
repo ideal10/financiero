@@ -6,327 +6,111 @@ namespace Modules\Tesoreria\CambioBanco;
 
 use App\Pdf\Issuer;
 use App\Spreadsheet\ListingSpreadsheet;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 /**
- * The Excel of the Tesorería > Cambio de banco searches: whichever tab the
- * screen shows (the documents that can change bank, or the history of the
- * changes), with every row of the search, not only the page on screen, and
- * the columns of the screen's table. The documents carry the total of the
- * active ones; the annulled and reversed ones are in grey and left out of
- * it.
+ * Los dos Excel de Cambio de banco: los documentos de Buscar y el historial. Los
+ * dos llevan todas las filas de la búsqueda, no solo la página en pantalla.
  *
- *     $spreadsheet = CambioBancoSpreadsheet::receipts($issuer, 'Modificar banco recibo de caja', $search, $rows, '12/12/2026 10:30', Branding::logoPath())->build();
+ *     $spreadsheet = CambioBancoSpreadsheet::documents($issuer, TipoDocumento::Egreso, $search, $rows, '12/12/2026 10:30');
  */
 final class CambioBancoSpreadsheet
 {
-    private const string ACTIVE = 'S';
+    public const string HISTORY_FILE = 'cambios_de_banco.xlsx';
 
-    /**
-     * Modificar banco egreso (and egreso nómina) › Egresos.
-     *
-     * @param  list<EgresoSummary>  $disbursements
-     */
-    public static function disbursements(Issuer $issuer, string $title, TipoEgreso $book, CambioBancoSearch $search, array $disbursements, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
+    public static function documentsFile(TipoDocumento $type): string
     {
-        $columns = [
-            ['title' => 'Egreso', 'width' => 10, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => $book === TipoEgreso::Payroll ? 'Nómina' : 'Orden de pago', 'width' => 12, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => 'Cédula / Nit', 'width' => 15, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Tercero', 'width' => 32],
-            ['title' => 'Fecha', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
-            ['title' => 'Valor', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
-            ['title' => 'Concepto', 'width' => 60],
-            ['title' => 'Estado', 'width' => 11, 'type' => ListingSpreadsheet::CODE],
-        ];
-        $rows = array_map(fn (EgresoSummary $row): array => self::documentRow(
-            [$row->number, $row->paymentOrder, $row->thirdParty, $row->thirdPartyName, $row->date, $row->value, $row->concept, BancoReciboDetails::statusLabel($row->status)],
-            $row->status,
-        ), $disbursements);
-
-        return self::documents($issuer, $title, 'Egresos', $search, $columns, $rows, array_map(fn (EgresoSummary $row): array => [$row->status, $row->value], $disbursements), 'egreso', 'egresos', $generatedAt, $logoPath);
+        return 'cambio_banco_'.str_replace('-', '_', $type->value).'.xlsx';
     }
 
     /**
-     * Modificar banco egreso (and egreso nómina) › Cambios.
+     * Los anulados salen en gris y no suman.
      *
-     * @param  list<CambioBancoRecord>  $changes
+     * @param  list<array{number: int, date: string, related: string, third_party: string, third_party_name: string, concept: string, account_number: string, bank_name: string, value: float, changes: int, status: string, status_label: string}>  $documents  las de DocumentoBancoRepository::search()
      */
-    public static function disbursementChanges(Issuer $issuer, string $title, TipoEgreso $book, CambioBancoSearch $search, array $changes, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
+    public static function documents(Issuer $issuer, TipoDocumento $type, DocumentoBancoSearch $search, array $documents, string $generatedAt, string $logoPath = ''): Spreadsheet
+    {
+        $ficha = $type->ficha();
+        $columns = [
+            ['title' => 'Número', 'width' => 11, 'type' => ListingSpreadsheet::NUMBER],
+            ['title' => 'Fecha', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
+            ['title' => $ficha->related[0] ?? 'Origen', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Cédula / Nit', 'width' => 15, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Tercero', 'width' => 34, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Concepto', 'width' => 55, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Cuenta bancaria', 'width' => 22, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Banco', 'width' => 28, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Valor', 'width' => 18, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Cambios de banco', 'width' => 18, 'type' => ListingSpreadsheet::CODE],
+        ];
+        $rows = array_map(static fn (array $row): array => ListingSpreadsheet::row(
+            [$row['number'], $row['date'], $row['related'], $row['third_party'], $row['third_party_name'], $row['concept'], $row['account_number'], $row['bank_name'], $row['value'], $row['status_label']],
+            $row['status'] === DocumentoBanco::INACTIVE ? ListingSpreadsheet::MUTED : '',
+        ), $documents);
+        $active = array_filter($documents, static fn (array $row): bool => $row['status'] !== DocumentoBanco::INACTIVE);
+
+        return (new ListingSpreadsheet(
+            $issuer,
+            'Cambio de banco - '.$ficha->plural,
+            $search->label($ficha),
+            $columns,
+            $rows,
+            $generatedAt,
+            totals: ['label' => 'TOTAL ACTIVOS: '.count($active), 'values' => [8 => round(array_sum(array_column($active, 'value')), 2)]],
+            logoPath: $logoPath,
+            sheetName: 'Documentos',
+            subject: 'Tesorería',
+        ))->build();
+    }
+
+    /**
+     * @param  list<CambioRegistrado>  $changes
+     */
+    public static function history(Issuer $issuer, HistorialSearch $search, array $changes, string $generatedAt, string $logoPath = ''): Spreadsheet
     {
         $columns = [
-            ['title' => 'Egreso', 'width' => 10, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => $book === TipoEgreso::Payroll ? 'Nómina' : 'Orden de pago', 'width' => 12, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => 'Tercero', 'width' => 30],
-            ['title' => 'Fecha egreso', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
-            ['title' => 'Fecha cambio', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
-            ['title' => 'Usuario', 'width' => 16],
-            ['title' => 'Cuenta anterior', 'width' => 24],
-            ['title' => 'Cuenta nueva', 'width' => 24],
-            ['title' => 'Medio anterior', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Medio nuevo', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Causa', 'width' => 45],
+            ['title' => 'Documento', 'width' => 32, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Número', 'width' => 11, 'type' => ListingSpreadsheet::NUMBER],
+            ['title' => 'Cambio', 'width' => 9, 'type' => ListingSpreadsheet::NUMBER],
+            ['title' => 'Fecha', 'width' => 18, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Usuario', 'width' => 30, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Cuenta anterior', 'width' => 22, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Contable anterior', 'width' => 17, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Cuenta nueva', 'width' => 22, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Contable nueva', 'width' => 17, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Pago anterior', 'width' => 22, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Pago nuevo', 'width' => 22, 'type' => ListingSpreadsheet::TEXT],
+            ['title' => 'Causa', 'width' => 60, 'type' => ListingSpreadsheet::TEXT],
         ];
-        $rows = array_map(function (CambioBancoRecord $change): array {
-            $line = $change->toArray();
+        $rows = array_map(static function (CambioRegistrado $change): array {
+            $row = $change->toArray();
 
             return ListingSpreadsheet::row([
-                $change->disbursement,
-                $change->paymentOrder,
-                $change->thirdPartyName,
-                $change->disbursementDate,
-                $change->changedOn,
-                $change->user,
-                self::account($change->previousAccount, $change->previousBankAccountNumber),
-                self::account($change->newAccount, $change->newBankAccountNumber),
-                $line['previous_method'],
-                $line['new_method'],
-                $change->reason,
+                $row['type_label'], $row['number'], $row['order'], self::dateTime($change->changedAt), $row['user'],
+                $row['previous_number'], $row['previous_account'], $row['new_number'], $row['new_account'],
+                $row['previous_payment'], $row['new_payment'], $row['reason'],
             ]);
         }, $changes);
 
-        return self::changes($issuer, $title, $search, $columns, $rows, $generatedAt, $logoPath);
-    }
-
-    /**
-     * Modificar banco recibo de caja › Recibos.
-     *
-     * @param  list<ReciboSummary>  $receipts
-     */
-    public static function receipts(Issuer $issuer, string $title, CambioBancoSearch $search, array $receipts, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
-    {
-        $rows = array_map(fn (ReciboSummary $row): array => self::documentRow(
-            [$row->number, $row->settlement, TipoRecibo::labelOf($row->type), $row->thirdParty, $row->thirdPartyName, $row->date, $row->value, $row->concept, BancoReciboDetails::statusLabel($row->status)],
-            $row->status,
-        ), $receipts);
-
-        return self::documents(
+        return (new ListingSpreadsheet(
             $issuer,
-            $title,
-            'Recibos',
-            $search,
-            self::receiptColumns('Recibo', 'Tipo'),
-            $rows,
-            array_map(fn (ReciboSummary $row): array => [$row->status, $row->value], $receipts),
-            'recibo',
-            'recibos',
-            $generatedAt,
-            $logoPath,
-        );
-    }
-
-    /**
-     * Modificar banco ingresos internos › Recibos.
-     *
-     * @param  list<ReciboIngresoInternoSummary>  $receipts
-     */
-    public static function internalIncomeReceipts(Issuer $issuer, string $title, CambioBancoSearch $search, array $receipts, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
-    {
-        $rows = array_map(fn (ReciboIngresoInternoSummary $row): array => self::documentRow(
-            [$row->number, $row->settlement, mb_convert_case($row->collectedBy, MB_CASE_TITLE), $row->thirdParty, $row->thirdPartyName, $row->date, $row->value, $row->concept, BancoReciboDetails::statusLabel($row->status)],
-            $row->status,
-        ), $receipts);
-
-        return self::documents(
-            $issuer,
-            $title,
-            'Recibos',
-            $search,
-            self::receiptColumns('Recibo', 'Recaudado'),
-            $rows,
-            array_map(fn (ReciboIngresoInternoSummary $row): array => [$row->status, $row->value], $receipts),
-            'recibo',
-            'recibos',
-            $generatedAt,
-            $logoPath,
-        );
-    }
-
-    /**
-     * Modificar banco recaudo transferencia › Recaudos.
-     *
-     * @param  list<RecaudoTransferenciaSummary>  $collections
-     */
-    public static function transferCollections(Issuer $issuer, string $title, CambioBancoSearch $search, array $collections, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
-    {
-        $rows = array_map(fn (RecaudoTransferenciaSummary $row): array => self::documentRow(
-            [$row->number, $row->settlement, BancoRecaudoTransferenciaDetails::paymentMediumLabel($row->paymentMedium), $row->thirdParty, $row->thirdPartyName, $row->date, $row->value, $row->concept, BancoReciboDetails::statusLabel($row->status)],
-            $row->status,
-        ), $collections);
-
-        return self::documents(
-            $issuer,
-            $title,
-            'Recaudos',
-            $search,
-            self::receiptColumns('Recaudo', 'Medio de pago'),
-            $rows,
-            array_map(fn (RecaudoTransferenciaSummary $row): array => [$row->status, $row->value], $collections),
-            'recaudo',
-            'recaudos',
-            $generatedAt,
-            $logoPath,
-        );
-    }
-
-    /**
-     * Modificar banco recibo de caja / ingresos internos › Cambios.
-     *
-     * @param  list<CambioBancoReciboRecord>  $changes
-     */
-    public static function receiptChanges(Issuer $issuer, string $title, CambioBancoSearch $search, array $changes, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
-    {
-        $rows = array_map(fn (CambioBancoReciboRecord $change): array => ListingSpreadsheet::row([
-            $change->receipt, $change->thirdPartyName, $change->receiptDate, self::dateTime($change->changedAt), $change->user,
-            $change->previousBankAccountNumber, $change->newBankAccountNumber, $change->reason,
-        ]), $changes);
-
-        return self::changes($issuer, $title, $search, self::receiptChangeColumns('Recibo'), $rows, $generatedAt, $logoPath);
-    }
-
-    /**
-     * Modificar banco recaudo transferencia › Cambios.
-     *
-     * @param  list<CambioBancoRecaudoTransferenciaRecord>  $changes
-     */
-    public static function transferCollectionChanges(Issuer $issuer, string $title, CambioBancoSearch $search, array $changes, string $generatedAt, string $logoPath = ''): ListingSpreadsheet
-    {
-        $rows = array_map(fn (CambioBancoRecaudoTransferenciaRecord $change): array => ListingSpreadsheet::row([
-            $change->collection, $change->thirdPartyName, $change->collectionDate, self::dateTime($change->changedAt), $change->user,
-            $change->previousBankAccountNumber, $change->newBankAccountNumber, $change->reason,
-        ]), $changes);
-
-        return self::changes($issuer, $title, $search, self::receiptChangeColumns('Recaudo'), $rows, $generatedAt, $logoPath);
-    }
-
-    /**
-     * The filters as the line under the title shows them.
-     */
-    public static function filterLabel(CambioBancoSearch $search): string
-    {
-        $filters = array_filter([
-            $search->term !== '' ? 'Buscar: '.$search->term : '',
-            $search->thirdParty !== '' ? 'Tercero: '.$search->thirdParty : '',
-        ]);
-
-        return $filters === [] ? 'Sin filtros' : implode('   ·   ', $filters);
-    }
-
-    /**
-     * The file name of a tab's Excel, e.g. "cambio_banco_recibos.xlsx".
-     */
-    public static function fileName(string $tab): string
-    {
-        return 'cambio_banco_'.preg_replace('/[^a-z0-9]+/', '_', mb_strtolower($tab)).'.xlsx';
-    }
-
-    /**
-     * @return list<array{title: string, width: int, type?: string}>
-     */
-    private static function receiptColumns(string $document, string $kind): array
-    {
-        return [
-            ['title' => $document, 'width' => 10, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => 'Liquidación', 'width' => 11, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => $kind, 'width' => 16, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Cédula / Nit', 'width' => 15, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Tercero', 'width' => 32],
-            ['title' => 'Fecha', 'width' => 12, 'type' => ListingSpreadsheet::DATE],
-            ['title' => 'Valor', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
-            ['title' => 'Concepto', 'width' => 55],
-            ['title' => 'Estado', 'width' => 11, 'type' => ListingSpreadsheet::CODE],
-        ];
-    }
-
-    /**
-     * @return list<array{title: string, width: int, type?: string}>
-     */
-    private static function receiptChangeColumns(string $document): array
-    {
-        return [
-            ['title' => $document, 'width' => 10, 'type' => ListingSpreadsheet::NUMBER],
-            ['title' => 'Tercero', 'width' => 32],
-            ['title' => 'Fecha '.mb_strtolower($document), 'width' => 12, 'type' => ListingSpreadsheet::DATE],
-            ['title' => 'Fecha cambio', 'width' => 16, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Usuario', 'width' => 22],
-            ['title' => 'Cuenta anterior', 'width' => 20, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Cuenta nueva', 'width' => 20, 'type' => ListingSpreadsheet::CODE],
-            ['title' => 'Causa', 'width' => 50],
-        ];
-    }
-
-    /**
-     * @param  list<string|int|float>  $cells
-     * @return array{cells: list<string|int|float|null>, kind: string}
-     */
-    private static function documentRow(array $cells, string $status): array
-    {
-        return ListingSpreadsheet::row($cells, $status === self::ACTIVE ? '' : ListingSpreadsheet::MUTED);
-    }
-
-    /**
-     * @param  list<array{title: string, width: int, type?: string}>  $columns
-     * @param  list<array{cells: list<string|int|float|null>, kind: string}>  $rows
-     * @param  list<array{string, float}>  $values  status and value of each document
-     */
-    private static function documents(Issuer $issuer, string $title, string $tab, CambioBancoSearch $search, array $columns, array $rows, array $values, string $singular, string $plural, string $generatedAt, string $logoPath): ListingSpreadsheet
-    {
-        $active = array_filter($values, fn (array $value): bool => $value[0] === self::ACTIVE);
-        $total = array_sum(array_column($active, 1));
-        $void = count($values) - count($active);
-        $valueColumn = (int) array_search('Valor', array_column($columns, 'title'), true);
-
-        return new ListingSpreadsheet(
-            $issuer,
-            "{$title} - {$tab}",
-            self::filterLabel($search),
+            'Historial de cambios de banco',
+            $search->label(),
             $columns,
             $rows,
             $generatedAt,
-            totals: [
-                'label' => count($active) === 1 ? 'TOTAL 1 '.mb_strtoupper($singular) : 'TOTAL '.count($active).' '.mb_strtoupper($plural),
-                'values' => [$valueColumn => $total],
-            ],
-            notes: $void === 0 ? [] : [$void === 1 ? "1 {$singular} anulado o reversado, fuera del total" : "{$void} {$plural} anulados o reversados, fuera del total"],
-            logoPath: $logoPath,
-            sheetName: $tab,
-            subject: 'Tesorería',
-        );
-    }
-
-    /**
-     * @param  list<array{title: string, width: int, type?: string}>  $columns
-     * @param  list<array{cells: list<string|int|float|null>, kind: string}>  $rows
-     */
-    private static function changes(Issuer $issuer, string $title, CambioBancoSearch $search, array $columns, array $rows, string $generatedAt, string $logoPath): ListingSpreadsheet
-    {
-        return new ListingSpreadsheet(
-            $issuer,
-            "{$title} - Cambios",
-            self::filterLabel($search),
-            $columns,
-            $rows,
-            $generatedAt,
-            notes: [count($rows) === 1 ? '1 cambio de banco' : count($rows).' cambios de banco'],
+            notes: [count($changes) === 1 ? '1 cambio de banco' : count($changes).' cambios de banco'],
             logoPath: $logoPath,
             sheetName: 'Cambios',
             subject: 'Tesorería',
-        );
+        ))->build();
     }
 
-    private static function account(string $account, string $number): string
-    {
-        return implode(' - ', array_filter([trim($account), trim($number)], fn (string $part): bool => $part !== ''));
-    }
-
-    /**
-     * Y-m-d H:i:s as d/m/Y H:i, as the screen shows it.
-     */
+    /** "2026-12-12 10:30:00" → "12/12/2026 10:30". */
     private static function dateTime(string $value): string
     {
-        $parts = explode(' ', trim($value), 2);
-        $date = explode('-', $parts[0]);
-        $day = count($date) === 3 ? "{$date[2]}/{$date[1]}/{$date[0]}" : $parts[0];
+        [$date, $time] = [...explode(' ', $value, 2), ''];
 
-        return trim($day.' '.substr($parts[1] ?? '', 0, 5));
+        return trim(implode('/', array_reverse(explode('-', $date))).' '.($time === '00:00:00' ? '' : substr($time, 0, 5)));
     }
 }

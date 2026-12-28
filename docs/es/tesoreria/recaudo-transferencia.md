@@ -16,7 +16,7 @@ va lo propio de la transferencia.
 Reemplaza `teso-recaudotransferencia.php`, `teso-buscarecaudotransferencia.php`,
 `teso-editarecaudotransferencia.php` y `teso-recaudotransferenciaexcel.php`, que se
 eliminaron. Ver también [comprobantes](../contabilidad/comprobantes.md) y
-[cambio de banco](cambio-banco-recaudos-transferencia.md).
+[cambio de banco](cambio-banco.md).
 
 ## Pantallas
 

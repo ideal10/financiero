@@ -189,7 +189,7 @@ final class ComprobanteStoreTest extends TestCase
         $store = $this->store($con);
         $key = $store->create(6, null, '2026-03-10', 'PAGO', $this->lines(), CabeceraTotals::Zero, $this->guard($con))->key;
 
-        $this->assertSame(1, $store->reassignLines($key, '111005001', '111005009', $this->guard($con), cheque: 'CH-9', detailLike: '%BANCO%'));
+        $this->assertSame(1, $store->reassignLines($key, '111005001', '111005009', $this->guard($con), cheque: 'CH-9'));
         $this->assertSame(0, $store->reassignLines($key, '111005001', '111005010', $this->guard($con)));
 
         $this->assertSame([['111005009', 'CH-9'], ['510101001', '']], $con->query('SELECT cuenta, cheque FROM comprobante_det ORDER BY id_det')->fetch_all());

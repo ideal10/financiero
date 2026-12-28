@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Tesoreria\CuentasBancariasVentanaController;
-use App\Http\Controllers\Tesoreria\Herramientas\CambioBancoMenuController;
+use App\Http\Controllers\Tesoreria\Herramientas\CambioBancoController;
 use App\Http\Controllers\Tesoreria\Herramientas\CertificadosRetencionController;
 use App\Http\Controllers\Tesoreria\Herramientas\DeclaracionRetencionesController;
 use App\Http\Controllers\Tesoreria\Herramientas\FuentesBancosController;
@@ -15,8 +15,6 @@ use App\Http\Controllers\Tesoreria\Ingresos\IngresosMenuController;
 use App\Http\Controllers\Tesoreria\Ingresos\IngresosOtrosTributosController;
 use App\Http\Controllers\Tesoreria\Ingresos\IngresosPredialController;
 use App\Http\Controllers\Tesoreria\Ingresos\IngresosVentaController;
-use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoController;
-use App\Http\Controllers\Tesoreria\Pagos\CambioBancoEgresoNominaController;
 use App\Http\Controllers\Tesoreria\Pagos\DevolucionComisionController;
 use App\Http\Controllers\Tesoreria\Pagos\EgresoNoPresupuestalController;
 use App\Http\Controllers\Tesoreria\Pagos\LegalizacionComisionController;
@@ -26,9 +24,6 @@ use App\Http\Controllers\Tesoreria\Pagos\NotasBancariasController;
 use App\Http\Controllers\Tesoreria\Pagos\ObligacionesController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
 use App\Http\Controllers\Tesoreria\Predial\ReconocimientoLiquidacionController;
-use App\Http\Controllers\Tesoreria\Recaudos\CambioBancoIngresoInternoController;
-use App\Http\Controllers\Tesoreria\Recaudos\CambioBancoRecaudoTransferenciaController;
-use App\Http\Controllers\Tesoreria\Recaudos\CambioBancoReciboController;
 use App\Http\Controllers\Tesoreria\Recaudos\CierreCajaController;
 use App\Http\Controllers\Tesoreria\Recaudos\IdentificarRecaudoController;
 use App\Http\Controllers\Tesoreria\Recaudos\IngresoBienesServiciosController;
@@ -50,6 +45,7 @@ use App\Http\Controllers\Tesoreria\Recursos\RetencionesPagoController;
 use App\Http\Controllers\Tesoreria\Traslados\ConsignacionesController;
 use App\Http\Controllers\Tesoreria\Traslados\TrasladosBancosController;
 use Illuminate\Support\Facades\Route;
+use Modules\Tesoreria\CambioBanco\TipoDocumento;
 
 /* Recursos */
 
@@ -262,17 +258,17 @@ Route::get('tesoreria/cuentas-bancarias/ventana', [CuentasBancariasVentanaContro
 //Obligaciones
 
 //Cambio de banco
-Route::any('tesoreria/cambio-banco/menu', [CambioBancoMenuController::class, 'menu']);
-Route::any('tesoreria/cambio-banco/egresos/buscar', [CambioBancoEgresoController::class, 'buscar']);
-Route::any('tesoreria/cambio-banco/egresos/ver/{id?}', [CambioBancoEgresoController::class, 'ver']);
-Route::any('tesoreria/cambio-banco/egresos-nomina/buscar', [CambioBancoEgresoNominaController::class, 'buscar']);
-Route::any('tesoreria/cambio-banco/egresos-nomina/ver/{id?}', [CambioBancoEgresoNominaController::class, 'ver']);
-Route::any('tesoreria/cambio-banco/recibos-caja/buscar', [CambioBancoReciboController::class, 'buscar']);
-Route::any('tesoreria/cambio-banco/recibos-caja/ver/{id?}', [CambioBancoReciboController::class, 'ver']);
-Route::any('tesoreria/cambio-banco/recaudos-transferencia/buscar', [CambioBancoRecaudoTransferenciaController::class, 'buscar']);
-Route::any('tesoreria/cambio-banco/recaudos-transferencia/ver/{id?}', [CambioBancoRecaudoTransferenciaController::class, 'ver']);
-Route::any('tesoreria/cambio-banco/ingresos-internos/buscar', [CambioBancoIngresoInternoController::class, 'buscar']);
-Route::any('tesoreria/cambio-banco/ingresos-internos/ver/{id?}', [CambioBancoIngresoInternoController::class, 'ver']);
+Route::get('tesoreria/cambio-banco/menu', [CambioBancoController::class, 'menu']);
+Route::get('tesoreria/cambio-banco/historial', [CambioBancoController::class, 'historial']);
+Route::post('tesoreria/cambio-banco/historial/busqueda', [CambioBancoController::class, 'getHistorial']);
+Route::post('tesoreria/cambio-banco/historial/excel', [CambioBancoController::class, 'excelHistorial']);
+Route::get('tesoreria/cambio-banco/{tipo}/buscar', [CambioBancoController::class, 'buscar'])->whereIn('tipo', TipoDocumento::slugs());
+Route::get('tesoreria/cambio-banco/{tipo}/ver/{numero}', [CambioBancoController::class, 'ver'])->whereIn('tipo', TipoDocumento::slugs());
+Route::post('tesoreria/cambio-banco/{tipo}/busqueda', [CambioBancoController::class, 'getBusqueda'])->whereIn('tipo', TipoDocumento::slugs());
+Route::post('tesoreria/cambio-banco/{tipo}/excel', [CambioBancoController::class, 'excel'])->whereIn('tipo', TipoDocumento::slugs());
+Route::post('tesoreria/cambio-banco/{tipo}/datos', [CambioBancoController::class, 'getDatos'])->whereIn('tipo', TipoDocumento::slugs());
+Route::post('tesoreria/cambio-banco/{tipo}/cuentas', [CambioBancoController::class, 'getCuentas'])->whereIn('tipo', TipoDocumento::slugs());
+Route::post('tesoreria/cambio-banco/{tipo}/guardar', [CambioBancoController::class, 'guardar'])->whereIn('tipo', TipoDocumento::slugs());
 
 //Predial
 Route::any('tesoreria/predial/reconocimiento', [ReconocimientoLiquidacionController::class, 'reconocimiento']);
