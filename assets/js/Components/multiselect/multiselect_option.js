@@ -1,6 +1,9 @@
 export default{
     template:`
-        <li>
+        <li v-if="multiSelect.isUnico" class="select-multiple-opcion" :class="{ 'select-multiple-opcion--elegida': checked, 'select-multiple-opcion--activa': isActiva }" @click="checkOption">
+            <slot/>
+        </li>
+        <li v-else>
             <label :for="'selectMultipleOption'+tag">
                 <input type="checkbox" :id="'selectMultipleOption'+tag" :checked="checked" @change="checkOption" >
                 <slot/>
@@ -20,6 +23,12 @@ export default{
         checked:{
             type:Boolean,
             default:false
+        },
+    },
+    computed:{
+        //La señalada con las flechas del teclado
+        isActiva:function(){
+            return this.multiSelect.filteredOptions.indexOf(this.data) === this.multiSelect.intActiva;
         },
     },
     methods:{
