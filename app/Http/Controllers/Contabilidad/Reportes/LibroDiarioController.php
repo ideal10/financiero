@@ -65,6 +65,7 @@ class LibroDiarioController extends Controller
         $data['nombre_tipo_pagina'] = 'Reporte';
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
+        $data['menu_option'] = self::OPTION;
         $data['js'] = 'Contabilidad/Reportes/libro_diario.js';
         $this->view->getView($this, 'Contabilidad/Reportes/LibroDiario/reporte', $data, true);
     }
