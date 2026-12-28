@@ -9,8 +9,8 @@ use Modules\Contabilidad\Exogena\TipoValor;
 
 /**
  * Reads what the report needs. The queries are the legacy report's
- * (cont-informeBuscar.php), quirks included: see
- * docs/es/contabilidad/informacion-exogena.md.
+ * (cont-informeBuscar.php), quirks included, except for the one corrected in
+ * accounts(): see docs/es/contabilidad/informacion-exogena.md.
  */
 final class ExogenaReader implements ExogenaSource
 {
@@ -44,10 +44,14 @@ final class ExogenaReader implements ExogenaSource
     }
 
     /**
-     * Joined by the column alone, as the legacy report did: an account another
-     * format assigned to one of these columns is read too. The order, by column
-     * and then by account, is the one the legacy join gave, and it matters: it
-     * decides which account of a voucher counts first.
+     * Only the format's own accounts. The legacy report joined by the column
+     * alone and, as every format saves a row for every column, the hidden ones
+     * included, it read the accounts of all the formats: one also used by
+     * another format came twice and its vouchers were added twice. See
+     * "Corrección" in docs/es/contabilidad/informacion-exogena.md.
+     *
+     * The order, by column and then by account, is the one the legacy join
+     * gave, and it matters: it decides which account of a voucher counts first.
      */
     public function accounts(string $format): array
     {
@@ -55,6 +59,7 @@ final class ExogenaReader implements ExogenaSource
             static fn (object $row): CuentaReporte => new CuentaReporte((string) $row->concepto, (string) $row->cuenta, (int) $row->columna_id, TipoValor::tryFrom((int) $row->tipo), (int) $row->valor > 0),
             $this->db->table('contexogenaparametros_det as det')
                 ->join('contexogenaparametros_cab as cab', 'cab.columna', '=', 'det.columna_id')
+                ->whereColumn('det.formato', 'cab.formato')
                 ->where('cab.formato', $format)
                 ->orderBy('cab.id')
                 ->orderBy('det.id')

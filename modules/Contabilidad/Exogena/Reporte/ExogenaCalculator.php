@@ -10,7 +10,8 @@ use Modules\Contabilidad\Exogena\TipoValor;
 /**
  * Builds the report of a DIAN format: one row per third party and concept,
  * with what each calculated column adds up. It reproduces the legacy report
- * (cont-informeBuscar.php and cont-generarExogenaExcel.php) row by row; its
+ * (cont-informeBuscar.php and cont-generarExogenaExcel.php) row by row, given
+ * the same accounts (see ExogenaReader::accounts()); its
  * quirks are kept on purpose and listed, each with its test, in
  * docs/es/contabilidad/informacion-exogena.md.
  *
