@@ -71,6 +71,11 @@ masivo).
 [cierre-costos.md](contabilidad/cierre-costos.md), [cierre-resultados.md](contabilidad/cierre-resultados.md),
 [cierre-predial.md](contabilidad/cierre-predial.md).
 
+### Contabilidad: informes a la DIAN
+
+[informacion-exogena.md](contabilidad/informacion-exogena.md): la configuración de los
+formatos y el informe.
+
 ### Contabilidad: datos por corregir
 
 [datos-por-corregir.md](contabilidad/datos-por-corregir.md): datos dañados en las
