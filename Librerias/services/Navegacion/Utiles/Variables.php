@@ -1572,14 +1572,6 @@
 						"ruta"=>"tesoreria/herramientas/fuentes-bancos",
 					],
 					[
-						"llave"=>"opciones.legacy.166",
-						"nombre"=>"Recibos de Caja Masivos",
-						"comando"=>"THD",
-						"orden"=>4,
-						"estado"=>1,
-						"ruta"=>"teso-planosbusca",
-					],
-					[
 						"llave"=>"opciones.legacy.167",
 						"nombre"=>"Cambio de Banco",
 						"comando"=>"THE",
@@ -1935,14 +1927,6 @@
 						"orden"=>2,
 						"estado"=>1,
 						"ruta"=>"teso-informespredios",
-					],
-					[
-						"llave"=>"opciones.legacy.187",
-						"nombre"=>"Reportes Personalizados",
-						"comando"=>"TGC",
-						"orden"=>3,
-						"estado"=>1,
-						"ruta"=>"teso-reportespersonalizados",
 					],
 					[
 						"llave"=>"opciones.legacy.188",
