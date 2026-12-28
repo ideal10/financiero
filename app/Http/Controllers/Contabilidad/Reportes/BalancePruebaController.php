@@ -61,6 +61,7 @@ class BalancePruebaController extends Controller
         $data['nombre_tipo_pagina'] = 'Reporte';
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
+        $data['cargando'] = true;
         $data['js'] = 'Contabilidad/Reportes/balance_prueba.js';
         $this->view->getView($this, 'Contabilidad/Reportes/BalancePrueba/reporte', $data, true);
     }
