@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Tesoreria\ConsultaConceptoContable;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
 use Modules\Tesoreria\CodigoNotaBancaria\CodigoNota;
@@ -74,26 +75,24 @@ class CodigosNotasBancariasController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('buscar', 'Buscar', 3, ['marcado' => self::query('idcta'), 'filtro' => self::query('filtro'), 'botones' => [
-            'nuevo' => ['mostrar' => $this->can('w'), 'url' => URL.self::BASE_URL.'crear'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-        ]]);
+        $this->page(
+            'Buscar Códigos de Notas Bancarias',
+            'buscar.js',
+            $this->toolbar()->link('new', 'crear', $this->can('w'))->windows(self::moduleUrl())->action('excel'),
+            ['marcado' => self::query('idcta'), 'filtro' => self::query('filtro')],
+        );
     }
 
     public function crear(): void
     {
         $this->requirePermission('w');
 
-        $this->render('crear', 'Crear', 1, ['codigo' => '', 'botones' => [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => $this->can('r'), 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-        ]]);
+        $this->page(
+            'Crear Código de Nota Bancaria',
+            'formulario.js',
+            $this->toolbar()->link('new', 'crear')->action('save')->link('search', 'buscar', $this->can('r'))->windows(self::moduleUrl())->link('back', 'buscar'),
+            ['isNuevo' => true, 'codigo' => '', 'largoNombre' => CodigoNotaForm::NAME_LENGTH],
+        );
     }
 
     /**
@@ -104,13 +103,12 @@ class CodigosNotasBancariasController extends Controller
         $this->requirePermission('r');
 
         $code = self::code($codigo);
-        $this->render('ver', 'Ver', 2, ['codigo' => $code, 'consecutivo' => $code, 'editable' => $this->can('u'), 'botones' => [
-            'nuevo' => ['mostrar' => $this->can('w'), 'url' => URL.self::BASE_URL.'crear'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'ver/'.$code],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar?idcta='.$code],
-        ]]);
+        $this->page(
+            'Ver Código de Nota Bancaria',
+            'ver.js',
+            $this->toolbar()->link('new', 'crear', $this->can('w'))->link('search', 'buscar')->windows(self::moduleUrl())->link('back', 'buscar?idcta='.$code),
+            ['codigo' => $code, 'editable' => $this->can('u')],
+        );
     }
 
     /**
@@ -125,14 +123,12 @@ class CodigosNotasBancariasController extends Controller
         }
         $this->requirePermission('u');
 
-        $this->render('editar', 'Editar', 4, ['codigo' => $code, 'botones' => [
-            'nuevo' => ['mostrar' => $this->can('w'), 'url' => URL.self::BASE_URL.'crear'],
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/teso-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'editar/'.$code],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'ver/'.$code],
-        ]]);
+        $this->page(
+            'Editar Código de Nota Bancaria',
+            'formulario.js',
+            $this->toolbar()->link('new', 'crear', $this->can('w'))->action('save')->link('search', 'buscar')->windows(self::moduleUrl())->link('back', 'ver/'.$code),
+            ['isNuevo' => false, 'codigo' => $code, 'largoNombre' => CodigoNotaForm::NAME_LENGTH],
+        );
     }
 
     /**
@@ -364,19 +360,26 @@ class CodigosNotasBancariasController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $screen  lo que lee el script de la pantalla
      */
-    private function render(string $view, string $pageName, int $pageType, array $data): void
+    private function page(string $title, string $script, Toolbar $toolbar, array $screen): void
     {
-        $this->view->getView($this, 'Tesoreria/Recursos/NotasBancarias/'.$view, [
-            'titulo_pagina' => 'Notas bancarias',
-            'nombre_tipo_pagina' => $pageName,
-            'tipo_pagina' => $pageType,
-            'modulo' => 'teso',
-            'cargando' => true,
-            'vue' => true,
-            'js' => 'Tesoreria/Recursos/codigos_notas_bancarias.js',
-        ] + $data, true);
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Tesoreria/Recursos/CodigosNotasBancarias/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => $screen,
+        ], true);
+    }
+
+    private function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.self::BASE_URL);
+    }
+
+    private static function moduleUrl(): string
+    {
+        return URL.'/teso-principal.php';
     }
 
     private function recorder(): CodigoNotaRecorder
