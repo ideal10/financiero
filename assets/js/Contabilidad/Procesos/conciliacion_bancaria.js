@@ -90,7 +90,30 @@ const app = {
         },
         /** The Cerrar conciliación button: the period was reconciled, as saved, with no difference, and is still open. */
         puedeCerrar() {
-            return this.isConciliado && !this.objCierre && this.txtDiferencia >= 0 && this.txtDiferencia <= 1;
+            return this.isConciliado && !this.objCierre && this.isSinDiferencia;
+        },
+        /** The legacy tolerance: up to one peso over. */
+        isSinDiferencia() {
+            return this.txtDiferencia >= 0 && this.txtDiferencia <= 1;
+        },
+        /** The note above the filters: what to do next, in red when something is in the way. */
+        objAviso() {
+            if (!this.objCuentaConciliada.code) {
+                return { isAlerta: false, texto: "Escoja las fechas y la cuenta, y pulse Conciliar." };
+            }
+            if (!this.isConciliado) {
+                return { isAlerta: true, texto: "Cambió las fechas: los movimientos y saldos que ve son del periodo anterior. Pulse Conciliar para actualizarlos." };
+            }
+            if (this.objCierre) {
+                return { isAlerta: false, texto: "Esta conciliación está cerrada: solo se puede consultar. Para cambiarla hay que reabrirla." };
+            }
+            if (!this.isSinDiferencia) {
+                return { isAlerta: true, texto: `Hay una diferencia de ${this.formatNum(this.txtDiferencia)} con el extracto. Revise el saldo del extracto y marque los movimientos que aparecen en él.` };
+            }
+            return {
+                isAlerta: false,
+                texto: this.hayCambios ? "No hay diferencia con el extracto. Guarde los cambios y después cierre la conciliación." : "No hay diferencia con el extracto: ya puede cerrar la conciliación.",
+            };
         },
     },
     watch: {

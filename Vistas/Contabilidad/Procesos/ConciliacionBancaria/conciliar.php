@@ -1,5 +1,10 @@
 <?php headerAdmin($data); ?>
 <?php require __DIR__.'/_modales.php'; ?>
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea" :class="{ 'nota-ayuda--alerta': objAviso.isAlerta }" role="status">{{ objAviso.texto }}</p>
+        <estado-formulario v-if="objCierre" modo="cerrado">Conciliación cerrada</estado-formulario>
+        <estado-formulario v-else-if="objCuentaConciliada.code" modo="edicion" :cambios="hayCambios"></estado-formulario>
+    </div>
     <div v-show="!isFiltrosOcultos">
         <div class="d-flex">
             <div class="form-control w-15">
@@ -16,9 +21,6 @@
                     <input type="text" class="bg-warning w-30 cursor-pointer" title="Doble clic para buscar" @dblclick="abrirCuentas()" v-model="objCuenta.code" @change="buscarCuenta()">
                     <input type="text" disabled v-model="objCuenta.name">
                 </div>
-            </div>
-            <div class="d-flex align-items-center" style="margin-left: auto; padding: 0 8px;">
-                <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
             </div>
         </div>
         <?php /* The balance and the actions wrap onto another line when the side menu leaves too little room; no button breaks its label. */ ?>
@@ -82,7 +84,7 @@
                     <span style="color: var(--color-black-light);">Diferencia</span>
                     <span style="font-weight: bold; white-space: nowrap;">
                         {{ formatNum(txtDiferencia) }}
-                        <span class="badge ms-1" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{ txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado' }}</span>
+                        <span class="badge ms-1" :class="isSinDiferencia ? 'badge-success' : 'badge-danger'">{{ isSinDiferencia ? 'Conciliado' : 'No conciliado' }}</span>
                     </span>
                 </div>
             </div>

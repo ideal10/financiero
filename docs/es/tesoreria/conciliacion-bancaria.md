@@ -82,8 +82,13 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    - `auditoria`, acción `reabrir`, con la cuenta, el periodo, quién la había
      cerrado y cuándo, y el motivo;
    - `cont_auditoria`, función 7, acción "Reabrir", con el motivo en `nombre`.
-9. **Aviso de cambios sin guardar.** Una etiqueta "En edición" a la derecha
-   de los filtros se vuelve ámbar ("cambios sin guardar") cuando un
+9. **Aviso de lo que sigue.** Una franja arriba de los filtros, siempre a la
+   vista, dice qué hacer: escoger la cuenta, volver a *Conciliar* si cambiaron
+   las fechas (en rojo), la diferencia que queda con el extracto (en rojo), o
+   que ya se puede guardar o cerrar. Es solo informativa: no impide guardar.
+   A su derecha, una conciliación cerrada muestra "Conciliación cerrada" en rojo.
+10. **Aviso de cambios sin guardar.** La etiqueta "En edición", a la derecha
+   de esa franja, se vuelve ámbar ("cambios sin guardar") cuando un
    interruptor o el saldo del extracto difieren de lo leído o guardado la
    última vez (no en una conciliación cerrada). Mientras tanto, el navegador
    pide confirmar antes de salir de la página, y *Conciliar* o elegir otra
