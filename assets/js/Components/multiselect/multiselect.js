@@ -4,12 +4,15 @@ export default{
         <div class="form-control" v-clickout>
             <span class="form-label mb-0" @click="show">{{title}} <span v-if="required=='true'" class="text-danger fw-bolder">*</span>:</span>
             <div class="select-multiple-container d-flex position-relative">
-                <div class="select-multiple" :id="'selectMultiple'+tag" @click="show"> {{showData}}</div>
+                <div class="select-multiple" :id="'selectMultiple'+tag" ref="campo" @click="show"
+                    :tabindex="isUnico ? 0 : null" :role="isUnico ? 'combobox' : null" :aria-expanded="isUnico ? String(isShow) : null" :aria-label="isUnico ? title : null" :title="isUnico ? showData : null"
+                    @keydown.enter.prevent="abrirConTeclado" @keydown.space.prevent="abrirConTeclado" @keydown.down.prevent="abrirConTeclado"> {{showData}}</div>
                 <div class="position-absolute w-100 h-100 d-flex justify-end align-items-center" @click="show">
                     <svg xmlns="http://www.w3.org/2000/svg" stroke-width="30" stroke="#000000" class="fs-" height="18px" viewBox="0 -960 960 960" width="18px" fill="#1f1f1f"><path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/></svg>
                 </div>
-                <ul class="select-multiple-content" v-show="isShow">
-                    <input v-show="search=='true'" type="search" style="position:sticky;top:0" placeholder="buscar" v-model="strSearch">
+                <ul class="select-multiple-content" :class="{ 'select-multiple-content--unico': isUnico }" ref="lista" v-show="isShow">
+                    <input v-show="search=='true'" type="search" ref="buscador" style="position:sticky;top:0" :placeholder="isUnico ? 'Buscar…' : 'buscar'" v-model="strSearch"
+                        @keydown.down="mover($event, 1)" @keydown.up="mover($event, -1)" @keydown.enter="elegirActiva" @keydown.esc="cerrarConTeclado" @keydown.tab="cerrarConTeclado">
                     <li v-show="all=='true'">
                         <label :for="'selectMultiple'+tag+'All'" >
                             <input type="checkbox"  v-model="intCheckAll"  :id="'selectMultiple'+tag+'All'" @click="checkAll">
@@ -17,6 +20,7 @@ export default{
                         </label>
                     </li>
                     <slot :options="filteredOptions"/>
+                    <li v-if="isUnico && !filteredOptions.length" class="text-center">Sin resultados</li>
                 </ul>
             </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errors" :key="index">{{data}}</li></ul>
@@ -67,7 +71,10 @@ export default{
             type:String,
             default:"true",
         },
-        errors:[]
+        errors:{ //Mensajes de error debajo del campo
+            type:Array,
+            default:() => [],
+        }
     },
     data(){
         return{
@@ -77,6 +84,7 @@ export default{
             valueData:"",
             strSearch:"",
             dataFiltered:[],
+            intActiva:0, //Con all="false": la opción señalada con las flechas
         }
     },
     provide(){
@@ -162,9 +170,7 @@ export default{
             }
             if (!targetItem) return;
 
-            const isSingle = (this.all === false || this.all === "false");
-
-            if (!isSingle) {
+            if (!this.isUnico) {
                 targetItem.is_checked = !targetItem.is_checked;
                 this.getChecked();
                 this.intCheckAll = this.filteredOptions.every(function(e){return e.is_checked});
@@ -182,9 +188,49 @@ export default{
         show:function(){
             this.isShow = !this.isShow;
         },
+        //Con all="false" la lista se maneja con el teclado: flechas, Enter y Esc
+        abrirConTeclado:function(){
+            if(this.isUnico && !this.isShow){ this.show(); }
+        },
+        cerrarConTeclado:function(evento){
+            if(!this.isUnico){ return; }
+            if(evento.key == "Escape"){ evento.preventDefault(); }
+            this.isShow = false;
+            this.$refs.campo.focus();
+        },
+        mover:function(evento, paso){
+            if(!this.isUnico){ return; }
+            evento.preventDefault();
+            this.intActiva = Math.max(0, Math.min(this.filteredOptions.length - 1, this.intActiva + paso));
+            this.mostrarActiva();
+        },
+        elegirActiva:function(evento){
+            if(!this.isUnico){ return; }
+            evento.preventDefault();
+            if(this.filteredOptions[this.intActiva]){
+                this.$refs.campo.focus();
+                this.checkOption(this.intActiva);
+            }
+        },
+        mostrarActiva:function(){
+            this.$nextTick(() => this.$refs.lista.querySelector(".select-multiple-opcion--activa")?.scrollIntoView({ block: "nearest" }));
+        },
     },
     computed:{
+        //all="false": se elige una sola opción
+        isUnico:function(){
+            return this.all === false || this.all === "false";
+        },
         filteredOptions:function(){
+            if(this.isUnico){
+                //Todas las palabras, en cualquier orden y sin tildes, en el texto que se ve
+                const normal = (texto) => String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                const palabras = normal(this.strSearch).split(/\s+/).filter(Boolean);
+                return (this.options ?? []).filter((opcion) => {
+                    const texto = normal(this.showup.map((llave) => opcion[llave]).join(this.format));
+                    return palabras.every((palabra) => texto.includes(palabra));
+                });
+            }
             const result = filterArray(this.options, this.strSearch);
             this.dataFiltered = result;
             return result;
@@ -194,6 +240,15 @@ export default{
         //Avisa al cerrar la lista, para que la pantalla busque una sola vez y no en cada casilla
         isShow(isShow){
             if(!isShow){ this.$emit("cerrar"); }
+            if(this.isUnico && isShow){
+                this.strSearch = "";
+                this.intActiva = Math.max(0, this.filteredOptions.findIndex((opcion) => opcion.is_checked));
+                this.$nextTick(() => this.$refs.buscador.focus({ preventScroll: true }));
+                this.mostrarActiva();
+            }
+        },
+        strSearch(){
+            this.intActiva = 0;
         },
         //Se observa una vez la propiedad para monitorear cualquier cambio en la misma 
         //con el propósito de asignar los valores por defecto
