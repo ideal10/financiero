@@ -14,7 +14,7 @@ const ICON = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-80q
  * A month to choose a day from. The days outside `min` and `max` cannot be
  * chosen. The arrows move by day and week, Page Up and Page Down by month
  * (with Shift, by year), Home and End to the ends of the week. The month and
- * the year open a grid in place of the days.
+ * the year open a grid in place of the days. Hoy chooses today from any of them.
  *
  * It is plain JavaScript, not a Vue component, because the pages without Vue 3
  * need it too. Its look is the .calendario section of css/calendario.css.
@@ -132,6 +132,14 @@ export function createPanel({ value, min, max, onChoose, onClose }) {
             .join("")}</div>`;
     }
 
+    /** Outside the limits it stays, disabled, and says why. */
+    function todayButton() {
+        const isEnabled = isWithin(today, min, max);
+        const title = isEnabled ? `Elegir hoy, ${toDayFirst(today)}` : "Hoy está fuera de las fechas permitidas";
+
+        return `<button type="button" class="calendario__ir-hoy" data-action="today" title="${title}"${isEnabled ? "" : " disabled"}>Hoy</button>`;
+    }
+
     function focus() {
         element.querySelector("[data-cursor]")?.focus();
     }
@@ -139,7 +147,7 @@ export function createPanel({ value, min, max, onChoose, onClose }) {
     function render() {
         const entry = view === drawnView ? "" : ' class="calendario__entrada"';
         drawnView = view;
-        element.innerHTML = `<div class="calendario__encabezado"><span class="calendario__titulo">${ICON} Calendario</span><img class="calendario__logo" src="${LOGO}" alt="IDEAL 10"><button type="button" class="calendario__cerrar" data-action="close" title="Cerrar" aria-label="Cerrar">&times;</button></div>
+        element.innerHTML = `<div class="calendario__encabezado"><span class="calendario__titulo">${ICON} Calendario</span><img class="calendario__logo" src="${LOGO}" alt="IDEAL 10"><div class="calendario__acciones">${todayButton()}<button type="button" class="calendario__cerrar" data-action="close" title="Cerrar" aria-label="Cerrar">&times;</button></div></div>
             <div class="calendario__navegacion">${navigation()}</div><div${entry}>${view === "days" ? days() : choices()}</div>`;
     }
 
@@ -164,6 +172,8 @@ export function createPanel({ value, min, max, onChoose, onClose }) {
             onClose();
         } else if (action === "choose") {
             onChoose(day);
+        } else if (action === "today") {
+            onChoose(today);
         } else if (action === "move") {
             cursor = clamp(addMonths(cursor, Number(amount)), min, max);
             renderKeeping(button.dataset);
