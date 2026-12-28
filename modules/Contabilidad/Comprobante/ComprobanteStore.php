@@ -202,15 +202,13 @@ final class ComprobanteStore
 
     /**
      * Moves the active voucher's lines from one account to another (a bank
-     * change), optionally only the lines whose detail matches $detailLike
-     * and setting their cheque. Without $fromAccount every matching line
-     * moves.
+     * change), setting their cheque when given.
      *
      * @return int the lines moved
      *
      * @throws InvalidComprobanteWrite
      */
-    public function reassignLines(ComprobanteKey $key, ?string $fromAccount, string $toAccount, WriteGuard $guard, ?string $cheque = null, ?string $detailLike = null): int
+    public function reassignLines(ComprobanteKey $key, string $fromAccount, string $toAccount, WriteGuard $guard, ?string $cheque = null): int
     {
         $stored = $this->activeOrFail($key);
         $guard->assertOpen([$stored->date]);
@@ -222,21 +220,11 @@ final class ComprobanteStore
             $set[] = 'cheque = ?';
             $parameters[] = $cheque;
         }
-        $where = ['tipo_comp = ?', 'numerotipo = ?'];
-        array_push($parameters, $key->type, $key->number);
-        if ($fromAccount !== null) {
-            $where[] = 'cuenta = ?';
-            $parameters[] = $fromAccount;
-        }
-        if ($detailLike !== null) {
-            $where[] = 'detalle LIKE ?';
-            $parameters[] = $detailLike;
-        }
 
         return $this->atomically(fn (): int => Query::execute(
             $this->connection,
-            'UPDATE comprobante_det SET '.implode(', ', $set).' WHERE '.implode(' AND ', $where),
-            $parameters,
+            'UPDATE comprobante_det SET '.implode(', ', $set).' WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
+            [...$parameters, $key->type, $key->number, $fromAccount],
         ));
     }
 

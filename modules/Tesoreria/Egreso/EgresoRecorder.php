@@ -69,10 +69,6 @@ final class EgresoRecorder
 
     public const string BANK_NOT_FOUND = 'La cuenta bancaria no existe, no está activa o no es de las que pueden pagar esta obligación.';
 
-    public const string CHEQUE_NOT_AVAILABLE = 'El cheque %s ya se usó o está anulado.';
-
-    public const string CHEQUE_OF_ANOTHER = 'El cheque %s ya paga el egreso %d, de otro beneficiario.';
-
     public const string NO_CASH_ACCOUNT = 'Los parámetros de tesorería no tienen cuenta de caja.';
 
     public const string NOT_ACTIVE = 'Solo se pueden modificar los egresos activos.';
@@ -87,11 +83,14 @@ final class EgresoRecorder
 
     private const array LINE_COLUMNS = ['Rubro', 'Fuente', 'Valor', 'Retenciones', 'Neto'];
 
+    private readonly ChequesEgreso $cheques;
+
     public function __construct(
         private readonly mysqli $connection,
         private readonly EgresoCatalog $catalog,
         private readonly SaldoContable $funds,
     ) {
+        $this->cheques = new ChequesEgreso($connection, $catalog);
     }
 
     /**
@@ -150,7 +149,7 @@ final class EgresoRecorder
             );
             $this->writeLines($number, $order, $paid);
             Query::execute($this->connection, "UPDATE tesoordenpago_retenciones SET pasa_ppto = 'S' WHERE id_orden = ?", [$order->number]);
-            $this->useDocument($number, $payment);
+            $this->cheques->use($number, $payment);
             $this->writeBudget($number, $egreso->year(), $order, $paid);
             $this->refreshOrder($order->number);
 
@@ -424,31 +423,9 @@ final class EgresoRecorder
                     throw new InvalidEgreso(self::BANK_NOT_FOUND);
                 }
                 $payment = new FormaPago($egreso->paymentType, $bank['account'], $bank['number'], $egreso->document);
-                if ($payment->type === FormaPago::CHEQUE) {
-                    $this->assertCheque($payment, $order->thirdParty);
-                }
+                $this->cheques->assertAvailable($payment, $order->thirdParty);
 
                 return $payment;
-        }
-    }
-
-    /**
-     * Un mismo cheque puede pagar varias obligaciones de un beneficiario, pero
-     * no las de dos.
-     *
-     * @throws InvalidEgreso
-     */
-    private function assertCheque(FormaPago $payment, string $thirdParty): void
-    {
-        $others = $this->catalog->paymentsWithDocument($payment);
-        foreach ($others as $other) {
-            if ($other['third_party'] !== $thirdParty) {
-                throw new InvalidEgreso(sprintf(self::CHEQUE_OF_ANOTHER, $payment->document, $other['number']));
-            }
-        }
-        $status = Query::select($this->connection, 'SELECT estado FROM tesocheques WHERE cuentabancaria = ? AND cheque = ? LIMIT 1', [$payment->bankAccount, $payment->document])[0]['estado'] ?? 'S';
-        if ($status !== 'S' && $others === []) {
-            throw new InvalidEgreso(sprintf(self::CHEQUE_NOT_AVAILABLE, $payment->document));
         }
     }
 
@@ -500,18 +477,6 @@ final class EgresoRecorder
         }
     }
 
-    private function useDocument(int $number, FormaPago $payment): void
-    {
-        if ($payment->type === FormaPago::CHEQUE) {
-            $used = Query::execute($this->connection, "UPDATE tesocheques SET estado = 'P', destino = 'EGRESO', idcomp = ? WHERE cuentabancaria = ? AND cheque = ? AND estado = 'S'", [(string) $number, $payment->bankAccount, $payment->document]);
-            // Con un cheque que ya paga otra obligación del beneficiario la chequera no avanza.
-            if ($used > 0 || $this->catalog->paymentsWithDocument($payment) === []) {
-                Query::execute($this->connection, "UPDATE tesochequeras SET consecutivo = consecutivo + 1 WHERE cuentabancaria = ? AND estado = 'S'", [$payment->bankAccount]);
-            }
-        }
-        Query::execute($this->connection, "INSERT INTO tesoegresos_cheque (id_cheque, id_egreso, estado, motivo) VALUES (?, ?, 'S', '')", [$payment->document, (string) $number]);
-    }
-
     /**
      * Quita lo que el egreso dejó en el presupuesto, en el cheque y en el saldo
      * de la obligación. El egreso ya tiene que estar anulado o reversado.
@@ -523,41 +488,11 @@ final class EgresoRecorder
     {
         Query::execute($this->connection, "DELETE FROM pptoretencionpago WHERE idrecibo = ? AND tipo = 'egreso'", [(string) $number]);
         Query::execute($this->connection, 'DELETE FROM pptorecibopagoppto WHERE idrecibo = ? AND vigencia = ?', [(string) $number, (string) $stored['vigencia']]);
-        Query::execute($this->connection, "UPDATE tesoegresos_cheque SET estado = 'N', motivo = ? WHERE id_egreso = ?", [$reason, (string) $number]);
-        $changes = [];
-        if ($stored['pago'] === FormaPago::CHEQUE) {
-            $changes['Cheque '.$stored['cheque']] = $this->releaseCheque($number, $stored, $isChequeReusable);
-        }
+        $cheque = $this->cheques->release($number, (string) $stored['pago'], (string) $stored['cuentabanco'], (string) $stored['cheque'], $reason, $isChequeReusable);
+        $changes = $cheque === '' ? [] : ['Cheque '.$stored['cheque'] => $cheque];
         $changes['Obligación '.(int) $stored['id_orden']] = 'Queda con saldo por pagar de $'.AuditDetail::amount($this->refreshOrder((string) $stored['id_orden']));
 
         return $changes;
-    }
-
-    /**
-     * @param  array<string, mixed>  $stored
-     */
-    private function releaseCheque(int $number, array $stored, bool $isReusable): string
-    {
-        // Si paga también otra obligación, sigue usado.
-        $other = Query::select(
-            $this->connection,
-            "SELECT id_egreso FROM tesoegresos WHERE tipo_mov = '201' AND estado NOT IN ('N', 'R') AND pago = 'cheque' AND cuentabanco = ? AND cheque = ? LIMIT 1",
-            [(string) $stored['cuentabanco'], (string) $stored['cheque']],
-        )[0]['id_egreso'] ?? null;
-        if ($other !== null) {
-            Query::execute($this->connection, 'UPDATE tesocheques SET idcomp = ? WHERE cuentabancaria = ? AND cheque = ?', [(int) $other, (string) $stored['cuentabanco'], (string) $stored['cheque']]);
-
-            return 'Sigue usado en el egreso '.(int) $other;
-        }
-        Query::execute(
-            $this->connection,
-            $isReusable
-                ? "UPDATE tesocheques SET estado = 'S', destino = '', idcomp = '' WHERE cuentabancaria = ? AND cheque = ? AND destino = 'EGRESO' AND idcomp = ?"
-                : "UPDATE tesocheques SET estado = 'N' WHERE cuentabancaria = ? AND cheque = ? AND destino = 'EGRESO' AND idcomp = ?",
-            [(string) $stored['cuentabanco'], (string) $stored['cheque'], (string) $number],
-        );
-
-        return $isReusable ? 'Usado → Disponible' : 'Usado → Anulado';
     }
 
     /**

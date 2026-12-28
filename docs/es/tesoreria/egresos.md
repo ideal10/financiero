@@ -218,4 +218,4 @@ Con la pantalla legacy:
 - Reversar borra solo las retenciones de ese egreso y siempre devuelve el saldo.
 - No se portó `conta_pago` 2 (contabilizar las retenciones en el egreso): se rechaza
   con un mensaje. La cuenta del beneficiario en el RP ya no se cambia desde Ver, y
-  la cuenta bancaria se cambia en Cambio de banco de egresos.
+  la cuenta bancaria se cambia en [Cambio de banco](cambio-banco.md).

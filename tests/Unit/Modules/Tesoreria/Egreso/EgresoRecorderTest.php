@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\Egreso;
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Tesoreria\Egreso\ChequesEgreso;
 use Modules\Tesoreria\Egreso\EgresoRecorder;
 use Modules\Tesoreria\Egreso\InvalidEgreso;
 use Modules\Tesoreria\Egreso\NuevoEgreso;
@@ -366,10 +367,10 @@ final class EgresoRecorderTest extends TestCase
         $this->assertSame([['P', (string) $second]], $this->rows($con, "SELECT estado, idcomp FROM tesocheques WHERE cheque = '9'"));
 
         $con->query("UPDATE tesoordenpago SET tercero = '800' WHERE id_orden = 50");
-        $this->assertRefused($con, [...$cheque, 'saldo' => '900'], sprintf(EgresoRecorder::CHEQUE_OF_ANOTHER, '9', $second), saved: 2);
+        $this->assertRefused($con, [...$cheque, 'saldo' => '900'], sprintf(ChequesEgreso::CHEQUE_OF_ANOTHER, '9', $second), saved: 2);
 
         $con->query("UPDATE tesocheques SET estado = 'N' WHERE cheque = '10'");
-        $this->assertRefused($con, [...$cheque, 'documento' => '10', 'saldo' => '900'], sprintf(EgresoRecorder::CHEQUE_NOT_AVAILABLE, '10'), saved: 2);
+        $this->assertRefused($con, [...$cheque, 'documento' => '10', 'saldo' => '900'], sprintf(ChequesEgreso::CHEQUE_NOT_AVAILABLE, '10'), saved: 2);
     }
 
     public function test_undoing_a_cheque_payment_annuls_the_cheque_or_makes_it_available(): void

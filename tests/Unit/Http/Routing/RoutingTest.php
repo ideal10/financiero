@@ -187,6 +187,30 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::crear',
         'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::ver',
+        // Cambio de banco: un solo controlador para todos los documentos (ver ADDED_ARGUMENT).
+        'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoMenuController::menu' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::menu',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoNominaController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoNominaController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoReciboController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoReciboController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoRecaudoTransferenciaController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoRecaudoTransferenciaController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoIngresoInternoController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::buscar',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoIngresoInternoController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
+    ];
+
+    /**
+     * De las pantallas reescritas, las que ahora reciben de primero la parte de
+     * la ruta que las distingue: clase antes => ese argumento.
+     */
+    private const array ADDED_ARGUMENT = [
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoController' => 'egresos',
+        'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoNominaController' => 'egresos-nomina',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoReciboController' => 'recibos-caja',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoRecaudoTransferenciaController' => 'recaudos-transferencia',
+        'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoIngresoInternoController' => 'ingresos-internos',
     ];
 
     /**
@@ -304,7 +328,7 @@ final class RoutingTest extends TestCase
 
         $rewritten = $before['outcome'] === 'controller' && $now['outcome'] === 'controller'
             && in_array($now['class'].'::'.$now['method'], (array) (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? []), true)
-            && $now['args'] === $before['args']
+            && array_map(strtolower(...), $now['args']) === [...(array) (self::ADDED_ARGUMENT[$before['class']] ?? []), ...$before['args']]
             && (in_array($now['permisos'], (array) (self::REWRITTEN_OPTIONS[$before['class'].'::'.$before['method']] ?? $before['permisos']), true) || $before['permisos'] === null);
 
         return match (true) {
