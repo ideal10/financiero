@@ -15,7 +15,9 @@ into a folder only for `Modules`:
 Open: whether the `Modules` segment stays in the test path.
 
 Not covered by the suite: controllers, views, Vue and legacy pages. Check them
-in the browser and say in the pull request what you clicked through.
+in the browser and say in the pull request what you clicked through. JavaScript
+that only calculates, without a page, can be tested with Node's own runner, in
+`tests/js/<file>.test.mjs` (`fechas.test.mjs` tests the date picker's dates).
 
 ## Two kinds of test
 
@@ -60,6 +62,7 @@ test classes.
 ./sail vendor/bin/phpunit tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/IdentificacionReportTest.php
 ./sail vendor/bin/phpunit --filter test_the_status_filter
 ./sail composer test            # whole suite, one process per core (paratest)
+node --test tests/js/*.test.mjs # the JavaScript tests, on the host
 ```
 
 Serially, the whole suite needs more than PHP's default 128M:
