@@ -24,6 +24,13 @@ Las tres pantallas piden el permiso de lectura (`r`) de la opción de menú
 **Libros Oficiales** (`cont-librosoficiales`), el mismo que pedía el menú
 legacy. Las páginas legacy del libro mayor y del diario no revisaban permisos.
 
+## Filtros de los dos libros
+
+Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
+de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
+quedan fijos al pie de la tabla.
+
 ## Libro mayor y balances
 
 Muestra, por cuenta del nivel escogido y sus cuentas padre, el saldo anterior

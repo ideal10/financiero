@@ -5,6 +5,8 @@
  * cont-auxiliartercero.php. Opened with ?tercero=&fecha=&fecha2=&cc= (as the
  * screen leaves its URL after Generar) it generates right away.
  */
+import { filtrosReporte } from "./filtros_reporte.js";
+
 const urlControlador = base_url + "/Contabilidad/Reportes/AuxiliarTercero";
 const urlReporte = base_url + "/contabilidad/reportes/auxiliar-tercero";
 
@@ -15,6 +17,12 @@ const filasPorTanda = 100;
 const margenPrevio = 600;
 
 const app = {
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el tercero y el periodo, y pulse Generar.",
+        generado: "Doble clic en el número de un comprobante para abrirlo.",
+        exportaciones: ", el PDF y el Excel",
+    },
     data() {
         const params = new URLSearchParams(window.location.search);
         return {
@@ -150,8 +158,13 @@ const app = {
             this.generar();
         },
 
+        /** The filters as the controller reads them. */
+        filtros() {
+            return { ...this.objFiltros };
+        },
+
         async generar() {
-            const filtros = { ...this.objFiltros };
+            const filtros = this.filtros();
             const formData = new FormData();
             Object.entries(filtros).forEach(([clave, valor]) => formData.append(clave, valor));
 

@@ -7,8 +7,8 @@
  * ledger with the same period. Opened with ?nivel=&fecha=&fecha2=... it
  * generates right away.
  */
-import Multiselect from "../../Components/multiselect/multiselect.js";
-import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
+import { SelectorMultiple } from "../../Presupuesto/Reportes/Ejecuciones/selector_multiple.js";
+import { filtrosReporte } from "./filtros_reporte.js";
 
 const urlControlador = base_url + "/Contabilidad/Reportes/BalancePruebaTerceros";
 const urlReporte = base_url + "/contabilidad/reportes/balance-prueba-terceros";
@@ -24,16 +24,18 @@ const margenPrevio = 600;
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
 const app = {
-    components: {
-        multiselect: Multiselect,
-        "multiselect-option": MultiselectOption,
+    components: { SelectorMultiple },
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el nivel, el periodo y las cuentas, y pulse Generar. Sin las dos cuentas, salen todas.",
+        generado: "Doble clic en una cuenta auxiliar para abrir su auxiliar con el mismo periodo.",
+        exportaciones: ", el PDF, el Excel y el CSV",
     },
     data() {
         const params = new URLSearchParams(window.location.search);
         const hoy = new Date();
         return {
             isLoading: false,
-            isFiltrosOcultos: false,
             arrNiveles: [],
             arrCentros: [],
             arrCentrosElegidos: (params.get("centros") ?? "").split(",").filter((centro) => centro !== ""),
@@ -58,6 +60,10 @@ const app = {
         };
     },
     computed: {
+        /** The cost centers as SelectorMultiple reads them. */
+        arrOpcionesCentros() {
+            return this.arrCentros.map((centro) => ({ codigo: centro.code, nombre: centro.name }));
+        },
         intCuentas() {
             return this.arrLineas.length;
         },
@@ -84,12 +90,6 @@ const app = {
          */
         altoPendiente() {
             return this.hayMasFilas ? (this.arrFilas.length - this.intFilasVisibles) * this.floatAltoFila : 0;
-        },
-    },
-    watch: {
-        /** Folding the filters makes the table taller, so it may need more rows. */
-        isFiltrosOcultos() {
-            this.$nextTick(() => this.programarAjuste());
         },
     },
     async mounted() {
@@ -166,7 +166,7 @@ const app = {
         filtros() {
             return {
                 ...this.objFiltros,
-                centros: this.arrCentrosElegidos.join(","),
+                centros: [...this.arrCentrosElegidos].sort().join(","),
             };
         },
 

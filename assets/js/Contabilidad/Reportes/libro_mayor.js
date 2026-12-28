@@ -6,6 +6,8 @@
  * Generar) it generates right away. A double click on an account at the
  * chosen level opens its ledger for the month, as the legacy screen did.
  */
+import { filtrosReporte } from "./filtros_reporte.js";
+
 const urlControlador = base_url + "/Contabilidad/Reportes/LibroMayor";
 const urlReporte = base_url + "/contabilidad/reportes/libro-mayor";
 const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
@@ -18,6 +20,12 @@ const rangoMes = (anio, mes) => {
 };
 
 const app = {
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el mes, el año y el nivel, y pulse Generar.",
+        generado: "Doble clic en una cuenta del nivel escogido para abrir su auxiliar del mes.",
+        exportaciones: ", el PDF, el Excel y el CSV",
+    },
     data() {
         const params = new URLSearchParams(window.location.search);
         return {
