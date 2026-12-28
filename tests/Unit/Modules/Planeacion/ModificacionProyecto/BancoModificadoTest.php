@@ -86,23 +86,22 @@ final class BancoModificadoTest extends TestCase
         $banco = new RecursosBanco($this->db);
         $this->assertSame([[1, $acto, 'adicion', 600.0, '1.2.1']], array_map(static fn (array $m): array => [$m['tipo'], $m['acto'], $m['columna'], $m['valor'], $m['fuente']], $banco->modificaciones(1)));
 
-        $fuente = static fn (string $codigo, float $adicion = 0): array => ['indicador' => '4003017000', 'codigo_meta' => '7 ', 'codigo' => $codigo, 'medio_pago' => 'CSF', 'vigencia' => '2026', 'inicial' => 1000, 'adicion' => $adicion];
-        $revisar = fn (array $rubros, string $bpin = '2026000001', ?string $huella = null) => $banco->revisar(1, $bpin, '16', NuevosRecursos::fromInput($rubros), $huella ?? $banco->huella(1));
+        $fuente = static fn (string $codigo, float $adicion = 0): array => ['indicador' => '4003017000', 'meta' => '7 ', 'fuente' => $codigo, 'medio_pago' => 'CSF', 'vigencia' => '2026', 'inicial' => 1000, 'adicion' => $adicion];
+        $revisar = fn (array $rubros, string $bpin = '2026000001') => $banco->revisar(1, $bpin, '16', NuevosRecursos::fromInput($rubros));
 
         $revisar([$fuente('1.2.1', 700)]);
         $this->rechazaBanco(fn () => $revisar([$fuente('1.3.2')]), 'No se puede quitar ni cambiar la fuente 1.2.1');
         $this->rechazaBanco(fn () => $revisar([$fuente('1.2.1')], '2026000009'), 'No se puede cambiar el BPIN');
     }
 
-    public function test_no_se_guarda_encima_de_una_modificacion_hecha_mientras_se_editaba(): void
+    public function test_una_modificacion_cambia_la_huella_del_banco(): void
     {
         $banco = new RecursosBanco($this->db);
         $huella = $banco->huella(1);
-        $banco->revisar(1, '2026000001', '16', [], $huella);
 
         $this->guardar(1, $this->acto(3, ['valoradicion' => 900], planeacion: true), [self::rubro(600)]);
 
-        $this->rechazaBanco(fn () => $banco->revisar(1, '2026000001', '16', [], $huella), 'cambiaron mientras lo editaba');
+        $this->assertNotSame($huella, $banco->huella(1));
     }
 
     private function rechazaBanco(callable $accion, string $mensaje): void

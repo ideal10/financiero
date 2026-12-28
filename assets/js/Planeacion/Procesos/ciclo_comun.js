@@ -8,7 +8,7 @@ import { confirmarDescartar, permitirSalida } from "../../utils/cambios_sin_guar
 import { dmy, formatNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { formularioPlaneacion } from "./formulario_comun.js";
 
-const CLASES = { S: "badge-warning", F: "badge-success", C: "badge-warning", V: "badge-danger", A: "badge-success", CE: "badge-success", N: "badge-danger" };
+const CLASES = { S: "badge-warning", P: "badge-warning", I: "badge-success", F: "badge-success", C: "badge-warning", V: "badge-danger", A: "badge-success", CE: "badge-success", N: "badge-danger" };
 
 export const claseEstado = (estado) => CLASES[estado] ?? "badge-warning";
 

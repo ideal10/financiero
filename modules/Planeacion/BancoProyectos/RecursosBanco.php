@@ -105,10 +105,7 @@ final readonly class RecursosBanco
         return $modificaciones;
     }
 
-    /**
-     * Cambia si cambian los recursos del proyecto: la pantalla la devuelve al
-     * guardar, para no borrar una modificación hecha mientras se editaba.
-     */
+    /** Cambia si cambian los recursos del proyecto. */
     public function huella(int $proyecto): string
     {
         $recursos = $this->db->table(self::TABLA)->where('banco_proyecto_id', $proyecto)->get()
@@ -119,29 +116,25 @@ final readonly class RecursosBanco
     }
 
     /**
-     * Si lo editado se puede guardar encima de lo que hay.
+     * Si los recursos que modifica un acto siguen en lo editado.
      *
-     * @param  list<array<string, mixed>>  $recursos  los de NuevosRecursos::fromInput()
+     * @param  array<string, array<string, mixed>>  $recursos  los de NuevosRecursos::fromInput()
      *
      * @throws InvalidProyecto
      */
-    public function revisar(int $proyecto, string $bpin, string $dependencia, array $recursos, string $huella): void
+    public function revisar(int $proyecto, string $bpin, string $dependencia, array $recursos): void
     {
-        if (! hash_equals($this->huella($proyecto), $huella)) {
-            throw new InvalidProyecto('Los valores del proyecto cambiaron mientras lo editaba, por una modificación o por otro usuario. Vuelva a abrirlo y repita sus cambios.');
-        }
         $modificaciones = $this->modificaciones($proyecto);
         if ($modificaciones === []) {
             return;
         }
         $actual = $this->db->table('plan_banco_proyectos')->where('id', $proyecto)->first(['bpin', 'dependencia']);
         if (trim((string) $actual?->bpin) !== trim($bpin) || trim((string) $actual?->dependencia) !== trim($dependencia)) {
-            throw new InvalidProyecto("No se puede cambiar el BPIN ni la dependencia: el {$modificaciones[0]['nombre']} modifica este proyecto.");
+            throw new InvalidProyecto("No se puede cambiar el BPIN ni la dependencia: el {$modificaciones[0]['nombre']} modifica este proyecto.", 'bpin');
         }
-        $quedan = array_map(static fn (array $recurso): string => self::llave(['meta' => $recurso['codigo_meta'], 'fuente' => $recurso['codigo']] + $recurso), $recursos);
         foreach ($modificaciones as $modificacion) {
-            if (! in_array($modificacion['llave'], $quedan, true)) {
-                throw new InvalidProyecto("No se puede quitar ni cambiar la fuente {$modificacion['fuente']} ({$modificacion['medio_pago']}) de la meta {$modificacion['meta']} en {$modificacion['vigencia']}: la modifica el {$modificacion['nombre']}. Quítela primero en Modificación al proyecto.");
+            if (! isset($recursos[$modificacion['llave']])) {
+                throw new InvalidProyecto("No se puede quitar ni cambiar la fuente {$modificacion['fuente']} ({$modificacion['medio_pago']}) de la meta {$modificacion['meta']} en {$modificacion['vigencia']}: la modifica el {$modificacion['nombre']}. Quítela primero en Modificación al proyecto.", 'recursos');
             }
         }
     }
@@ -203,9 +196,11 @@ final readonly class RecursosBanco
     }
 
     /**
-     * @param  array<string, mixed>  $recurso
+     * Lo que identifica un recurso dentro de su proyecto.
+     *
+     * @param  array<string, mixed>  $recurso  vigencia, indicador, meta, fuente y medio_pago
      */
-    private static function llave(array $recurso): string
+    public static function llave(array $recurso): string
     {
         return $recurso['vigencia'].'|'.Renglon::llaveRubro((string) $recurso['indicador'], (string) $recurso['meta'], (string) $recurso['fuente'], (string) $recurso['medio_pago']);
     }

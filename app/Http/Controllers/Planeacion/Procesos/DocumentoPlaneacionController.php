@@ -12,6 +12,7 @@ use App\Search\SearchInput;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Planeacion\BancoProyectos\InvalidProyecto;
 use Modules\Planeacion\CertificadoProyecto\InvalidCertificadoProyecto;
 use Modules\Planeacion\SolicitudProyecto\InvalidSolicitudProyecto;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -41,7 +42,8 @@ abstract class DocumentoPlaneacionController extends Controller
 
     protected const string SCRIPT = '';
 
-    private const string MODULO = URL.'/principal/modulo/planeacion';
+    /** La página del módulo del menú donde está la opción. */
+    protected const string MODULO = URL.'/principal/modulo/planeacion';
 
     public function __construct()
     {
@@ -65,7 +67,7 @@ abstract class DocumentoPlaneacionController extends Controller
         $this->pagina('Crear', 1, 'crear', static::SCRIPT, [
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
             'buscar' => ['mostrar' => $this->puede('r'), 'url' => $this->base().'/buscar'],
-            'ventana' => ['mostrar' => true, 'url' => self::MODULO],
+            'ventana' => ['mostrar' => true, 'url' => static::MODULO],
             'duplicar_ventana' => ['mostrar' => true, 'url' => $this->base().'/crear'],
             'atras' => ['mostrar' => true, 'url' => $this->base().'/buscar'],
         ], ['editable' => true] + $this->paraCrear());
@@ -79,7 +81,7 @@ abstract class DocumentoPlaneacionController extends Controller
         $this->exigirPagina('r');
         $this->pagina('Buscar', 3, 'buscar', static::SCRIPT.'_buscar', [
             'nuevo' => ['mostrar' => $this->puede('w'), 'url' => $this->base().'/crear'],
-            'ventana' => ['mostrar' => true, 'url' => self::MODULO],
+            'ventana' => ['mostrar' => true, 'url' => static::MODULO],
             'duplicar_ventana' => ['mostrar' => true, 'url' => $this->base().'/buscar'],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ], $extra);
@@ -100,7 +102,7 @@ abstract class DocumentoPlaneacionController extends Controller
             'guardar' => ['mostrar' => $editable, 'funcion' => 'save()'],
             'anular' => ['mostrar' => $anulable && $this->puede('d'), 'nombre' => 'Anular', 'evento' => '@click', 'funcion' => 'anular()'],
             'buscar' => ['mostrar' => true, 'url' => $this->base().'/buscar'],
-            'ventana' => ['mostrar' => true, 'url' => self::MODULO],
+            'ventana' => ['mostrar' => true, 'url' => static::MODULO],
             'duplicar_ventana' => ['mostrar' => true, 'url' => $this->base().'/ver/'.$documento],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
             'atras' => ['mostrar' => true, 'url' => $this->base().'/buscar?documento='.rawurlencode($documento)],
@@ -172,7 +174,7 @@ abstract class DocumentoPlaneacionController extends Controller
     {
         try {
             $respuesta = ['status' => true, ...$accion()];
-        } catch (InvalidSolicitudProyecto|InvalidCertificadoProyecto $error) {
+        } catch (InvalidSolicitudProyecto|InvalidCertificadoProyecto|InvalidProyecto $error) {
             $respuesta = ['status' => false, 'msg' => $error->getMessage(), 'campo' => $error->campo];
         }
 

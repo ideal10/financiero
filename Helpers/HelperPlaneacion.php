@@ -179,57 +179,6 @@
             return $request;
         }
 
-        public static function getCuatrenio($id) {
-            $con = getConexion();
-            $sql = "SELECT 
-                PG.vigencia_inicial,
-                PG.vigencia_final
-            FROM 
-                plan_pdt AS P 
-            INNER JOIN 
-                plan_indicativo_cab plan ON plan.pdt_id = P.id 
-            INNER JOIN 
-                para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id 
-            WHERE 
-                P.estado = 'S' AND plan.id = ?
-            ORDER BY 
-                P.id";
-            $request = $con->select($sql, [intval($id)]);
-            if (empty($request)) {
-                return [];
-            }
 
-            $vigencias = [];
-            $vigenciaInicial = intval($request["vigencia_inicial"]);
-            $vigenciaFinal = intval($request["vigencia_final"]);
-
-            for ($i = $vigenciaInicial; $i <= $vigenciaFinal; $i++) {
-                $vigencias[] = $i;
-            }
-
-            return $vigencias;
-        }
-
-        public static function getCuatrenioPorPdt(int $pdtId): array {
-            $con = getConexion();
-            $sql = "SELECT PG.vigencia_inicial, PG.vigencia_final
-                    FROM plan_pdt AS P
-                    INNER JOIN para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id
-                    WHERE P.id = ? AND P.estado = 'S'";
-            $request = $con->select($sql, [$pdtId]);
-            if (empty($request)) {
-                return [];
-            }
-
-            $vigencias = [];
-            $vigenciaInicial = intval($request["vigencia_inicial"]);
-            $vigenciaFinal = intval($request["vigencia_final"]);
-
-            for ($i = $vigenciaInicial; $i <= $vigenciaFinal; $i++) {
-                $vigencias[] = $i;
-            }
-
-            return $vigencias;
-        }
     }
 ?>
