@@ -19,6 +19,9 @@ const COLUMNAS = [
     { key: "status", label: "Estado", align: "center", fit: true },
 ];
 
+/** The cells in bold for a Mayor account. */
+const CELDAS = ["cell-code", "cell-name", "cell-type", "cell-nature"];
+
 const CATALOGOS = [{ value: "1", label: "Con auxiliares" }, { value: "2", label: "Todas" }];
 
 /** CatalogoCuentasFilters::fromInput(), without the status. */
@@ -26,7 +29,7 @@ const filtrosIniciales = () => ({ search_cuenta: "", search_descripcion: "", sel
 
 mountScreen({
     data: () => ({
-        COLUMNAS, CATALOGOS,
+        COLUMNAS, CELDAS, CATALOGOS,
         filtros: filtrosIniciales(),
         /** The filters of what is on the table. */
         buscado: filtrosIniciales(),
@@ -63,6 +66,8 @@ mountScreen({
     },
     methods: {
         estadoDe,
+
+        esMayor: ({ type }) => type.toLowerCase() === "mayor",
 
         async cargarListas() {
             const respuesta = await api.post("getInitialSearch", {}, { quiet: true });
@@ -139,6 +144,7 @@ mountScreen({
                         <ui-segmented v-model="filtros.select_tipo_catalogo" label="Tipo de catálogo" :options="CATALOGOS" @update:model-value="buscar" />
                     </ui-form-row>
                 </template>
+                <template v-for="celda in CELDAS" :key="celda" #[celda]="{ row, value }"><strong v-if="esMayor(row)">{{ value }}</strong><template v-else>{{ value }}</template></template>
                 <template #cell-status="{ row }"><ui-status v-bind="estadoDe(row.status)" /></template>
             </ui-search-page>
         </app-frame>`,
