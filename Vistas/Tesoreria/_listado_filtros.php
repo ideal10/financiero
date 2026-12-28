@@ -7,6 +7,8 @@
  *
  * @var array{marcado: string, filtro: string} $data
  * @var string $strNota
+ * @var string|null $strBuscarEn  en qué busca el texto; si no, código o nombre
+ * @var string|null $strFiltrosPropios  el archivo con los filtros propios de la pantalla (objPropios)
  */
 ?>
     <input type="hidden" ref="strMarcado" value="<?= htmlspecialchars($data['marcado'], ENT_QUOTES, 'UTF-8') ?>">
@@ -15,8 +17,11 @@
     <div class="formulario-fila">
         <div class="form-control campo-md">
             <label class="form-label" for="texto">Buscar</label>
-            <input type="search" id="texto" placeholder="Código o nombre" v-model="strTexto">
+            <input type="search" id="texto" placeholder="<?= htmlspecialchars($strBuscarEn ?? 'Código o nombre', ENT_QUOTES, 'UTF-8') ?>" v-model="strTexto">
         </div>
+<?php if (isset($strFiltrosPropios)) {
+    require $strFiltrosPropios;
+} ?>
         <div class="form-control campo-xl">
             <span class="form-label">Parametrización</span>
             <div class="segmentado" role="group" aria-label="Filtrar por situación de la parametrización">

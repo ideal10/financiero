@@ -1,19 +1,17 @@
 /**
  * Tesorería > Recursos > Menú de ingresos: lo que comparten Recaudo Impuestos
  * (ingresos_otros_tributos.js), Venta de bienes y servicios
- * (ingresos_ventas.js) y también Retenciones Pagos: el buscador de rubros
- * de ingresos, de donde salen la cuenta presupuestal, la fuente y la sección,
+ * (ingresos_ventas.js) y también Retenciones Pagos y los códigos de Notas
+ * Bancarias: el buscador de rubros de ingresos, de donde salen la cuenta presupuestal, la fuente y la sección,
  * el de cuentas clasificadoras y la lista de fuentes. Va como mixin de cada
  * pantalla, que pone sus datos, su guardado y `isFuenteEnLista` (si la fuente
  * del rubro va a la lista de fuentes o a la línea). Las vistas comunes son
  * _buscador.php, _rubro.php y _fuentes.php de Vistas/Tesoreria/Ingresos/.
  */
 import { enMiles } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
-import { confirmarDescartar, permitirSalida } from "../../utils/cambios_sin_guardar.js";
+import { BUSCAR, CREAR, pantallaComun } from "../pantalla_comun.js";
 
-/** Tipos de página que envía el controlador (tipo_pagina). */
-export const CREAR = 1;
-export const BUSCAR = 3;
+export { BUSCAR, CREAR };
 /** Editar (4) de quien solo tiene lectura: los mismos datos, sin guardar. */
 export const CONSULTAR = 5;
 
@@ -28,20 +26,10 @@ const filtrosRubro = () => ({ dependencia: "", vigencia_gasto: "", medio_pago: "
  * @param {string} urlBase la URL de la pantalla, terminada en "/"
  */
 export const ingresoComun = (urlBase) => ({
+    mixins: [pantallaComun(urlBase)],
     data() {
         return {
-            isLoading: false,
-
-            intEspera: null,
-            intPeticion: 0,
-
-            // Crear y editar
-            isCargado: false,
-            strError: "",
-            strGuardado: "",
-            strCodigo: "",
             strSiguiente: "",
-            objVecinos: { previous: null, next: null },
             objClasificadores: {},
             /** Dónde se crean y modifican los conceptos contables (ConceptosContables). */
             objProgramacion: { puede_modificar: false, menu: "", tipos: {} },
@@ -52,6 +40,8 @@ export const ingresoComun = (urlBase) => ({
             strRubroDestino: "linea",
             strBuscarRubro: "",
             objFiltrosRubro: filtrosRubro(),
+            /** Con los que abre el buscador, si la pantalla los pone. */
+            objFiltrosIniciales: {},
             objOpcionesRubro: { dependencias: [], vigencias: [] },
             arrRubros: [],
             intPaginaRubro: 1,
@@ -78,49 +68,6 @@ export const ingresoComun = (urlBase) => ({
     methods: {
         enMiles,
         dinero,
-
-        async post(metodo, datos = {}) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlBase + metodo, { method: "POST", body: formData });
-                const objData = await response.json();
-                if (!response.ok && objData.status === undefined) {
-                    return { status: false, msg: objData.message ?? "Datos no válidos." };
-                }
-                return objData;
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
-
-        alerta(texto, icono = "error") {
-            return Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "Atención!", text: texto, confirmButtonText: "Continuar" });
-        },
-
-        async confirmar(titulo, texto = "") {
-            const result = await Swal.fire({ icon: "question", title: titulo, text: texto, showCancelButton: true, confirmButtonText: "Sí", cancelButtonText: "Cancelar" });
-            return result.isConfirmed;
-        },
-
-        abrir(codigo) {
-            window.location.href = urlBase + "editar/" + encodeURIComponent(codigo);
-        },
-
-        // ---------- Crear y editar ----------
-
-        /** Las flechas: el código anterior o el siguiente, en la misma página. */
-        async irA(codigo) {
-            if (!codigo || !(await confirmarDescartar(this.hayCambios))) {
-                return;
-            }
-            permitirSalida();
-            this.abrir(codigo);
-        },
-
-        conNombre(item) {
-            return item.code && item.name ? `${item.code} - ${item.name}` : item.code;
-        },
 
         // ---------- Conceptos contables ----------
 
@@ -151,7 +98,7 @@ export const ingresoComun = (urlBase) => ({
         abrirRubros(destino = "linea") {
             this.strRubroDestino = destino;
             this.strBuscarRubro = destino === "lista" ? this.objLinea.cuenta.code.split("-")[0] : "";
-            this.objFiltrosRubro = filtrosRubro();
+            this.objFiltrosRubro = { ...filtrosRubro(), ...this.objFiltrosIniciales };
             this.arrRubros = [];
             this.isModalRubro = true;
             this.buscarRubros(1, true);
@@ -299,16 +246,6 @@ export const ingresoComun = (urlBase) => ({
                 return;
             }
             this.objLinea.clasificadora = { ...objData.cuenta };
-        },
-
-        /** Avisa lo que falta para guardar; true cuando está completo. */
-        async estaCompleto() {
-            const faltantes = this.requisitos.filter((requisito) => !requisito.listo);
-            if (faltantes.length > 0) {
-                await this.alerta("Falta: " + faltantes.map((requisito) => requisito.nombre).join(", ") + ".", "warning");
-                return false;
-            }
-            return true;
         },
     },
 });

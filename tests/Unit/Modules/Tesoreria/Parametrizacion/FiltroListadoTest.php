@@ -42,6 +42,17 @@ final class FiltroListadoTest extends TestCase
         $this->assertNull(FiltroListado::fromInput(['situacion' => 'otra', 'texto' => ['x']])->situacion);
     }
 
+    public function test_los_filtros_propios_son_el_valor_exacto_de_un_dato_de_la_fila(): void
+    {
+        $filtro = FiltroListado::fromInput(['bank' => ' 800 ', 'type' => '', 'otro' => 'x'], ['bank', 'type']);
+
+        $this->assertSame(['bank' => '800'], $filtro->propios);
+        $this->assertTrue($filtro->matches('1', 'A', true, [], ['bank' => '800']));
+        $this->assertFalse($filtro->matches('1', 'A', true, [], ['bank' => '8001']));
+        $this->assertFalse($filtro->matches('1', 'A', true, []));
+        $this->assertSame('Banco: AGRARIO', $filtro->label(['Banco' => 'AGRARIO', 'Tipo' => '']));
+    }
+
     public function test_el_titulo_dice_los_filtros(): void
     {
         $this->assertSame('Sin filtros', (new FiltroListado())->label());

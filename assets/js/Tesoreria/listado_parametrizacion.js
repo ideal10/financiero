@@ -33,13 +33,16 @@ const situacionDe = (fila) => {
 
 /**
  * @param {string} urlBase la URL de la pantalla, terminada en "/"
+ * @param {string[]} propios los datos de la fila por los que además filtra la
+ *     pantalla, por su valor exacto; su vista los une a objPropios
  */
-export const listadoParametrizacion = (urlBase) => ({
+export const listadoParametrizacion = (urlBase, propios = []) => ({
     data() {
         return {
             strTexto: "",
             strSituacion: "",
             strAnomalia: "",
+            objPropios: Object.fromEntries(propios.map((dato) => [dato, ""])),
             strMarcado: "",
             arrData: [],
             isBuscado: false,
@@ -49,7 +52,8 @@ export const listadoParametrizacion = (urlBase) => ({
     computed: {
         arrPorTexto() {
             const texto = plano(this.strTexto.trim());
-            return texto === "" ? this.arrData : this.arrData.filter((fila) => plano(fila.code + " " + fila.name).includes(texto));
+            const elegidos = Object.entries(this.objPropios).filter(([, valor]) => valor !== "");
+            return this.arrData.filter((fila) => elegidos.every(([dato, valor]) => fila[dato] === valor) && plano(fila.code + " " + (fila.search ?? fila.name)).includes(texto));
         },
         arrPorSituacion() {
             return this.strSituacion === "" ? this.arrPorTexto : this.arrPorTexto.filter((fila) => situacionDe(fila) === this.strSituacion);
@@ -79,7 +83,7 @@ export const listadoParametrizacion = (urlBase) => ({
             return [...tipos.values()].sort((a, b) => b.isError - a.isError || b.cantidad - a.cantidad || a.tipo.localeCompare(b.tipo));
         },
         hayFiltros() {
-            return this.strTexto.trim() !== "" || this.strSituacion !== "" || this.strAnomalia !== "";
+            return this.strTexto.trim() !== "" || this.strSituacion !== "" || this.strAnomalia !== "" || Object.values(this.objPropios).some((valor) => valor !== "");
         },
     },
     methods: {
@@ -124,6 +128,7 @@ export const listadoParametrizacion = (urlBase) => ({
             this.strTexto = "";
             this.strSituacion = "";
             this.strAnomalia = "";
+            propios.forEach((dato) => (this.objPropios[dato] = ""));
         },
 
         situacionDe,
@@ -131,7 +136,7 @@ export const listadoParametrizacion = (urlBase) => ({
         /** Los filtros se guardan al abrir uno, para seguir corrigiendo en la misma lista al volver. */
         abrirFila(codigo) {
             try {
-                sessionStorage.setItem("listado:" + urlBase, JSON.stringify([this.strTexto, this.strSituacion, this.strAnomalia]));
+                sessionStorage.setItem("listado:" + urlBase, JSON.stringify([this.strTexto, this.strSituacion, this.strAnomalia, ...Object.values(this.objPropios)]));
             } catch {
                 // Sin almacenamiento se vuelve a la lista completa.
             }
@@ -142,7 +147,9 @@ export const listadoParametrizacion = (urlBase) => ({
             try {
                 const guardados = JSON.parse(sessionStorage.getItem("listado:" + urlBase));
                 if (Array.isArray(guardados)) {
-                    [this.strTexto, this.strSituacion, this.strAnomalia] = guardados.map(String);
+                    const [texto, situacion, anomalia, ...valores] = guardados.map(String);
+                    [this.strTexto, this.strSituacion, this.strAnomalia] = [texto, situacion, anomalia];
+                    propios.forEach((dato, i) => (this.objPropios[dato] = valores[i] ?? ""));
                 }
             } catch {
                 // Igual que al guardar.
@@ -165,7 +172,7 @@ export const listadoParametrizacion = (urlBase) => ({
                 this.alerta("No puede exportar sin datos.", "warning");
                 return;
             }
-            this.enviarFormulario("excel", { texto: this.strTexto, situacion: this.strSituacion, anomalia: this.strAnomalia });
+            this.enviarFormulario("excel", { texto: this.strTexto, situacion: this.strSituacion, anomalia: this.strAnomalia, ...this.objPropios });
         },
 
         /** Un POST que abre el archivo en otra pestaña. */
