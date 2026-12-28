@@ -39,6 +39,11 @@ de 100 en 100 a medida que se baja; los totales y el Excel usan siempre todas.
 
 Las tres casillas empiezan apagadas, como en la página legacy.
 
+Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
+de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
+quedan fijos al pie de la tabla.
+
 **Exportación:** Excel (`auxiliar_cuentas.xlsx`), en la paleta de la interfaz
 (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
 arriba; las columnas del Excel legacy (`cont-auxiliarcuentaexcel.php`, el

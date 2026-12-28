@@ -35,7 +35,9 @@ los débitos y créditos del periodo y el saldo final.
 - **Origen de los datos**, tres botones de los que se escoge uno (en la página
   legacy, dos interruptores que se apagaban entre sí):
   - **Entidad** (el de entrada): el balance es de la base de la entidad.
-    Es el único caso que admite filtrar por centros de costo (uno o varios);
+    Es el único caso que admite filtrar por centros de costo (uno o varios;
+    vacío es todos). Los elegidos quedan como fichas que se quitan con la ×, y
+    la lista se busca por código o nombre;
   - **Agregado** suma las bases de la red de entidades marcadas para la
     consolidación contable;
   - **Externo** lee la base de la entidad externa que se elija de esa red.
@@ -92,6 +94,9 @@ exportaciones usan siempre todos los movimientos.
 - **Resumido** (un renglón por comprobante), **Sin reversión**, **Consolidado**
   y **Cierre**. Resumido y Sin reversión vienen marcados, como en la página
   legacy.
+
+La nota de arriba, los filtros plegables y los totales fijos funcionan como en
+el balance de prueba.
 
 **Exportaciones** (recalculan el auxiliar con los filtros del último Generar):
 

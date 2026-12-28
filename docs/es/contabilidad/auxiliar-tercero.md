@@ -33,6 +33,11 @@ Como en la página legacy:
   (la página legacy recargaba para buscarlo); un tercero sin nombre muestra
   "Tercero incorrecto".
 
+Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
+de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
+quedan fijos al pie de la tabla.
+
 **Exportaciones** (con los filtros del último Generar):
 
 - PDF (`auxiliar_tercero.pdf`), en el formato nuevo de documentos

@@ -7022,6 +7022,22 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
     background-color: var(--color-blue-light);
     font-weight: 600;
 }
+/* En una fila de filtros: del alto de los demás campos, y sus casillas sin el alto y el ancho de un input. */
+.formulario-fila .selector-multiple > summary{
+    min-height: 1.8rem;
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+}
+.formulario-fila .selector-multiple .ejecucion-gastos__lista label{
+    align-items: center;
+}
+.formulario-fila .selector-multiple .ejecucion-gastos__lista input[type="checkbox"]{
+    flex: 0 0 1rem;
+    height: 1rem !important;
+}
+.formulario-fila .selector-multiple .ejecucion-gastos__lista input[type="search"]{
+    flex: 0 0 auto;
+}
 
 /* Auxiliar presupuestal (presupuesto/reportes/auxiliar/{gastos,ingresos}): fechas, tipo de gasto y rubro en una fila; los totales resaltados. */
 .panel-formulario__rejilla.auxiliar-presupuestal__filtros{

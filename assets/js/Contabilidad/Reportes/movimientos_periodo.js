@@ -5,6 +5,8 @@
  * cont-auxiliarmovimientos.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Generar) it generates right away.
  */
+import { filtrosReporte } from "./filtros_reporte.js";
+
 const urlControlador = base_url + "/Contabilidad/Reportes/MovimientosPeriodo";
 const urlReporte = base_url + "/contabilidad/reportes/movimientos-periodo";
 
@@ -15,6 +17,12 @@ const filasPorTanda = 100;
 const margenPrevio = 600;
 
 const app = {
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el periodo y pulse Generar. Sin tipo de comprobante, salen todos.",
+        generado: "Doble clic en el número de un comprobante para abrirlo.",
+        exportaciones: ", el PDF, el Excel y el CSV",
+    },
     data() {
         const params = new URLSearchParams(window.location.search);
         return {
@@ -129,8 +137,13 @@ const app = {
             this.generar();
         },
 
+        /** The filters as the controller reads them. */
+        filtros() {
+            return { ...this.objFiltros };
+        },
+
         async generar() {
-            const filtros = { ...this.objFiltros };
+            const filtros = this.filtros();
             const formData = new FormData();
             Object.entries(filtros).forEach(([clave, valor]) => formData.append(clave, valor));
 

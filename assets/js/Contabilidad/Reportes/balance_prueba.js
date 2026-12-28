@@ -5,8 +5,8 @@
  * A double click on an auxiliary account (the only kind with a ledger)
  * opens its ledger with the same period and the filters the ledger has.
  */
-import Multiselect from "../../Components/multiselect/multiselect.js";
-import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
+import { SelectorMultiple } from "../../Presupuesto/Reportes/Ejecuciones/selector_multiple.js";
+import { filtrosReporte } from "./filtros_reporte.js";
 
 const urlControlador = base_url + "/Contabilidad/Reportes/BalancePrueba";
 const urlReporte = base_url + "/contabilidad/reportes/balance-prueba";
@@ -16,16 +16,18 @@ const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
 const app = {
-    components: {
-        multiselect: Multiselect,
-        "multiselect-option": MultiselectOption,
+    components: { SelectorMultiple },
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el nivel, el periodo y las cuentas, y pulse Generar. Sin cuentas, salen todas.",
+        generado: "Doble clic en una cuenta auxiliar para abrir su auxiliar con el mismo periodo.",
+        exportaciones: ", el PDF y el Excel",
     },
     data() {
         const params = new URLSearchParams(window.location.search);
         const hoy = new Date();
         return {
             isLoading: false,
-            isFiltrosOcultos: false,
             arrNiveles: [],
             arrCentros: [],
             arrExternos: [],
@@ -54,17 +56,9 @@ const app = {
         };
     },
     computed: {
-        /** A filter changed since the balance was generated: the table, the PDF and the Excel still use the old ones. */
-        isDesactualizado() {
-            return this.objGenerado !== null && JSON.stringify(this.filtros()) !== JSON.stringify(this.objGenerado);
-        },
-        strAviso() {
-            if (this.isDesactualizado) {
-                return "Cambió los filtros: la tabla, el PDF y el Excel siguen con los anteriores. Pulse Generar para actualizarlos.";
-            }
-            return this.objGenerado
-                ? "Doble clic en una cuenta auxiliar para abrir su auxiliar con el mismo periodo."
-                : "Escoja el nivel, el periodo y las cuentas, y pulse Generar. Sin cuentas, salen todas.";
+        /** The cost centers as SelectorMultiple reads them. */
+        arrOpcionesCentros() {
+            return this.arrCentros.map((centro) => ({ codigo: centro.code, nombre: centro.name }));
         },
     },
     async mounted() {
@@ -77,9 +71,6 @@ const app = {
         /** Shared text formatters (funciones_generales.js), so the tables do not show everything in capitals. */
         textoOracion,
         textoNombrePropio,
-
-        /** d/m/Y of a Y-m-d date. */
-        fechaDmy: (fecha) => fecha.split("-").reverse().join("/"),
 
         async getDatos() {
             const objData = await this.post("/getDatos", new FormData());
@@ -104,7 +95,7 @@ const app = {
                 ...this.objFiltros,
                 cierre: this.objFiltros.cierre ? "1" : "0",
                 sin_reversion: this.objFiltros.sin_reversion ? "1" : "0",
-                centros: this.objFiltros.origen === "entidad" ? this.arrCentrosElegidos.join(",") : "",
+                centros: this.objFiltros.origen === "entidad" ? [...this.arrCentrosElegidos].sort().join(",") : "",
                 externo: this.objFiltros.origen === "externo" ? this.objFiltros.externo : "",
             };
         },

@@ -39,6 +39,11 @@ principio. Los totales y las exportaciones usan siempre todas las líneas.
     auxiliar se genera solo;
 - **Consolidado:** incluye los comprobantes de consolidación (tipo 19).
 
+Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
+de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
+quedan fijos al pie de la tabla.
+
 **Exportaciones** (recalculan el auxiliar con los filtros del último
 **Generar**):
 

@@ -41,7 +41,7 @@ headerAdmin(['seccion' => true] + $data);
     </div>
     <div v-show="!isFiltrosOcultos">
         <div class="formulario-fila">
-            <div class="form-control campo-xs">
+            <div class="form-control campo-md">
                 <label class="form-label" for="nivel">Nivel</label>
                 <select id="nivel" v-model="objFiltros.nivel">
                     <option v-for="nivel in arrNiveles" :key="nivel" :value="String(nivel)">{{ nivel }}</option>
@@ -71,11 +71,10 @@ headerAdmin(['seccion' => true] + $data);
                     <button v-for="(nombre, origen) in { entidad: 'Entidad', agregado: 'Agregado', externo: 'Externo' }" :key="origen" type="button" :class="{ 'segmentado--activo': objFiltros.origen === origen }" :aria-pressed="String(objFiltros.origen === origen)" @click="elegirOrigen(origen)">{{ nombre }}</button>
                 </div>
             </div>
-            <multiselect v-if="objFiltros.origen === 'entidad'" class="campo-xl" tag="centros" title="Centros de costo" placeholder="Todos" all="true" search="true" :values="['code']" :showup="['code']" :options="arrCentros" v-model="arrCentrosElegidos">
-                <template v-slot="{options}">
-                    <multiselect-option v-for="centro in options" :key="centro.code" :checked="centro.is_checked" :tag="'centros' + centro.code" :data="centro">{{ centro.code }} - {{ centro.name }}</multiselect-option>
-                </template>
-            </multiselect>
+            <div v-if="objFiltros.origen === 'entidad'" class="form-control campo-xl">
+                <span class="form-label">Centros de costo</span>
+                <selector-multiple v-model="arrCentrosElegidos" :opciones="arrOpcionesCentros" vacio="Todos"></selector-multiple>
+            </div>
             <div v-if="objFiltros.origen === 'externo'" class="form-control campo-xl">
                 <label class="form-label" for="externo">Entidad externa<span class="text-danger">*</span></label>
                 <select id="externo" v-model="objFiltros.externo">
@@ -141,11 +140,11 @@ headerAdmin(['seccion' => true] + $data);
             </tbody>
             <tfoot v-if="objTotales && arrLineas.length" class="position-sticky" style="bottom: 0; z-index: 2;">
                 <tr class="fw-bold bg-gray">
-                    <td colspan="2" class="text-right">Totales:</td>
-                    <td class="text-right text-nowrap">{{ objTotales.opening_balance_formato }}</td>
-                    <td class="text-right text-nowrap">{{ objTotales.debits_formato }}</td>
-                    <td class="text-right text-nowrap">{{ objTotales.credits_formato }}</td>
-                    <td class="text-right text-nowrap">{{ objTotales.closing_balance_formato }}</td>
+                    <td colspan="2" class="p-1 text-right">Totales:</td>
+                    <td class="p-1 text-right text-nowrap">{{ objTotales.opening_balance_formato }}</td>
+                    <td class="p-1 text-right text-nowrap">{{ objTotales.debits_formato }}</td>
+                    <td class="p-1 text-right text-nowrap">{{ objTotales.credits_formato }}</td>
+                    <td class="p-1 text-right text-nowrap">{{ objTotales.closing_balance_formato }}</td>
                 </tr>
             </tfoot>
         </table>
