@@ -34,9 +34,6 @@ presentación:
 - **Títulos:** "Buscar Cuentas NICSP", "Crear Cuenta NICSP" y, en Ver, "Editar
   Cuenta NICSP" con permiso de actualizar o "Ver Cuenta NICSP" sin él. El número
   de la cuenta es un dato más de la ficha.
-- **Buscar por páginas:** de 25 a 1000 cuentas o Todos, y 100 al abrir. Antes la
-  tabla agregaba filas al bajar. El servidor sigue respondiendo todas las
-  cuentas y las páginas se hacen en el navegador; Excel lleva todas.
 - **Avisos y preguntas** con las ventanas de la librería, no con SweetAlert.
 - **Anular** y **Eliminar** salen en la barra solo cuando la cuenta los admite,
   como antes: `catalogo_cuentas.js` cambia la lista de botones que envió el
@@ -50,8 +47,7 @@ PHP de las tres pantallas se borraron.
 ## Buscar
 
 Lista las cuentas de `cuentasnicsp` con su número, descripción, tipo,
-naturaleza y estado, ordenadas por número, en páginas de 100 (o de 25 a 1000,
-o Todos).
+naturaleza y estado, ordenadas por número. Sin paginación, como antes.
 
 **Filtros:** número (contiene), nombre (contiene, sin distinguir mayúsculas
 ni tildes), naturaleza, estado y tipo de catálogo. Un filtro vacío no
@@ -88,7 +84,8 @@ Un doble clic en la fila abre la cuenta en Ver.
   `CatalogoCuentasSelection` arma con ellos el conjunto de sus prefijos y
   busca ahí cada cuenta mayor. Las mayores repetidas salen una vez, como con
   el `DISTINCT` legacy.
-- La tabla dibuja solo las cuentas de la página. Las filas ya no tienen botones.
+- La tabla dibuja 200 filas y agrega otras 200 al acercarse al final del
+  desplazamiento. Las filas ya no tienen botones.
 - Los filtros y la búsqueda se piden en paralelo al abrir.
 
 ### Qué cambió

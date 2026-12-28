@@ -1,12 +1,15 @@
 /**
  * Contabilidad > Recursos > Catálogo de cuentas NICSP > Buscar.
  *
- * The search answers every account at once, as the legacy screen did, so the
- * pages and the status are taken here: a large chart does not fill the page
- * with thousands of rows, and each status says how many accounts it has.
+ * The search answers every account at once, as the legacy screen did; the
+ * table draws them in blocks of ROWS_PER_BLOCK as the list is scrolled, so a
+ * large chart does not fill the page with thousands of rows at once. The
+ * status is filtered here, so its buttons can say how many there are in each.
  */
-import { PAGE_SIZES, alert, mountScreen, openDocument } from "../../stylebook/index.js";
+import { alert, mountScreen, openDocument } from "../../stylebook/index.js";
 import { api, estadoDe, mismoEstado, urlDeCuenta } from "./catalogo_cuentas_comun.js";
+
+const ROWS_PER_BLOCK = 200;
 
 const COLUMNAS = [
     { key: "code", label: "Número", nowrap: true, fit: true },
@@ -23,7 +26,7 @@ const filtrosIniciales = () => ({ search_cuenta: "", search_descripcion: "", sel
 
 mountScreen({
     data: () => ({
-        COLUMNAS, CATALOGOS, PAGE_SIZES,
+        COLUMNAS, CATALOGOS,
         filtros: filtrosIniciales(),
         /** The filters of what is on the table. */
         buscado: filtrosIniciales(),
@@ -32,8 +35,8 @@ mountScreen({
         estados: [],
         cuentas: [],
         isBuscando: true,
-        pagina: 1,
-        porPagina: 100,
+        /** How many rows are drawn. */
+        cantidad: ROWS_PER_BLOCK,
         /** Only the answer to the last search counts, whatever order they come in. */
         turno: 0,
     }),
@@ -44,11 +47,8 @@ mountScreen({
         titulo() {
             return this.isBuscando ? "Buscando…" : `${this.filtradas.length} ${this.filtradas.length === 1 ? "cuenta" : "cuentas"}`;
         },
-        paginas() {
-            return this.porPagina === 0 ? 1 : Math.max(1, Math.ceil(this.filtradas.length / this.porPagina));
-        },
         visibles() {
-            return this.porPagina === 0 ? this.filtradas : this.filtradas.slice((this.pagina - 1) * this.porPagina, this.pagina * this.porPagina);
+            return this.filtradas.slice(0, this.cantidad);
         },
         botonesEstado() {
             return [
@@ -85,7 +85,7 @@ mountScreen({
             }
             this.buscado = filtros;
             this.cuentas = respuesta.data;
-            this.irA(1);
+            this.volverArriba();
         },
 
         limpiar() {
@@ -96,17 +96,17 @@ mountScreen({
 
         elegirEstado(estado) {
             this.estado = estado;
-            this.irA(1);
+            this.volverArriba();
         },
 
-        elegirPorPagina(cantidad) {
-            this.porPagina = cantidad;
-            this.irA(1);
+        mostrarMas() {
+            if (this.cantidad < this.filtradas.length) {
+                this.cantidad += ROWS_PER_BLOCK;
+            }
         },
 
-        /** Another page is read from its first row. */
-        irA(pagina) {
-            this.pagina = pagina;
+        volverArriba() {
+            this.cantidad = ROWS_PER_BLOCK;
             this.$el.querySelector(".ui-table-wrap")?.scrollTo(0, 0);
         },
 
@@ -126,7 +126,7 @@ mountScreen({
     template: `
         <app-frame @action="excel">
             <ui-search-page title="Buscar Cuentas NICSP" :loading="isBuscando" :results-title="titulo" :columns="COLUMNAS" :rows="visibles" empty="No se encontraron cuentas."
-                :page="pagina" :pages="paginas" :per-page="porPagina" :per-page-options="PAGE_SIZES" @search="buscar" @clear="limpiar" @open="abrir" @page="irA" @per-page="elegirPorPagina">
+                dense row-key="code" @search="buscar" @clear="limpiar" @open="abrir" @end="mostrarMas">
                 <template #note><ui-alert tone="info">Abra una cuenta con doble clic. «Con auxiliares» muestra las cuentas auxiliares y las mayores que tienen alguna debajo; «Todas» muestra el catálogo completo.</ui-alert></template>
                 <template #filters>
                     <ui-input v-model="filtros.search_cuenta" label="Número de cuenta" type="search" inputmode="numeric" placeholder="Cualquier parte del número" />
