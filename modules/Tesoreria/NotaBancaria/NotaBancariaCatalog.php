@@ -138,16 +138,21 @@ final class NotaBancariaCatalog
     }
 
     /**
-     * La configuración (concepto, rubro y fuente) del gasto en ese año.
+     * La configuración (concepto, rubro y fuente) del gasto en ese año; su
+     * `vigencia` dice desde cuándo rige. La usa también la pantalla donde se
+     * parametriza (Modules\Tesoreria\CodigoNotaBancaria).
      */
-    private function settings(string $code, string $year): ?object
+    public function settings(string $code, string $year): ?object
     {
-        return $this->db->table('tesogastosbancarios_det')->select('concepto', 'cuentapres', 'fuente', 'cuenta_clasificadora')
+        return $this->db->table('tesogastosbancarios_det')->select('vigencia', 'concepto', 'cuentapres', 'fuente', 'cuenta_clasificadora')
             ->where('codigo', $code)->where('tipoconce', 'GB')->where('modulo', '4')->where('estado', 'S')
             ->orderByRaw('vigencia <= ? DESC', [$year])->orderByDesc('vigencia')->orderBy('id_det')->first();
     }
 
-    private function conceptAccount(string $concept, string $date, string $costCenter): string
+    /**
+     * La cuenta contable de un concepto en un centro de costo y una fecha, vacía si no tiene.
+     */
+    public function conceptAccount(string $concept, string $date, string $costCenter): string
     {
         $accounts = fn (): Builder => $this->db->table('conceptoscontables_det')
             ->where('modulo', '4')->where('tipo', 'GB')->where('cc', $costCenter)->where('tipocuenta', 'N')->where('codigo', $concept);

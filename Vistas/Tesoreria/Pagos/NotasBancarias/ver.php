@@ -4,7 +4,7 @@
  * consulta, con los rubros que afectó y su comprobante. Datos y métodos:
  * assets/js/Tesoreria/Pagos/notas_bancarias.js.
  *
- * @var array<string, mixed> $data  editable y motivo_consulta, entre otros
+ * @var array<string, mixed> $data  editable, motivo_consulta y parametriza, entre otros
  */
 headerAdmin(['titulo_pagina' => '', 'nombre_tipo_pagina' => ''] + $data);
 $nombreDocumento = 'Nota bancaria';
@@ -65,7 +65,11 @@ if ($data['editable']) {
                                     <td class="text-center">{{ index + 1 }}</td>
                                     <td>{{ linea.document }}</td>
                                     <td>{{ linea.bank_account }}<div class="celda-secundaria">{{ linea.bank_name }}</div></td>
-                                    <td>{{ conNombre(linea.charge, linea.charge_name) }}<div class="celda-secundaria">{{ esGasto(linea) ? 'Cobrado por el banco' : 'Abonado por el banco' }}</div></td>
+                                    <td>{{ conNombre(linea.charge, linea.charge_name) }}<div class="celda-secundaria">{{ esGasto(linea) ? 'Cobrado por el banco' : 'Abonado por el banco' }}</div>
+<?php if ($data['parametriza']) { ?>
+                                        <button type="button" class="btn btn-white btn-sm" title="Abre el código en otra pestaña: con qué cuenta y rubro se registra" :aria-label="'Parametrizar ' + linea.charge" @click="parametrizar(linea.charge)">Parametrizar</button>
+<?php } ?>
+                                    </td>
                                     <td>{{ conNombre(linea.cost_center, linea.cost_center_name) }}</td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
                                 </tr>
