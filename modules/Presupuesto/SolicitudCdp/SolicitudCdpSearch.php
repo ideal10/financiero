@@ -90,7 +90,7 @@ final readonly class SolicitudCdpSearch
                 'Vigencia' => $this->fiscalYear,
                 'Buscar' => $this->text,
                 'CDP' => $this->cdp,
-                'Certificado del PAA' => $this->procurementCertificate,
+                'Certificado PAA' => $this->procurementCertificate,
                 'Certificado de proyecto' => $this->certificate,
                 'Valor' => FilterLabel::amount($this->value),
                 'Estado' => self::STATUS_NAMES[$this->status] ?? '',

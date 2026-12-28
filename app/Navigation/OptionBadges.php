@@ -75,7 +75,16 @@ final readonly class OptionBadges
      */
     public function option(array $option): string
     {
-        return self::badge($this->counts[(string) ($option['ruta'] ?? '')] ?? 0);
+        return self::badge($this->optionCount($option));
+    }
+
+    /**
+     * @param  array<string, mixed>  $option
+     * @return string the number alone, for a screen that draws its own badge; empty without one
+     */
+    public function optionLabel(array $option): string
+    {
+        return self::label($this->optionCount($option));
     }
 
     /**
@@ -85,7 +94,32 @@ final readonly class OptionBadges
      */
     public function level(array $level): string
     {
-        return self::badge(array_sum(array_intersect_key($this->counts, array_flip(self::paths($level)))));
+        return self::badge($this->levelCount($level));
+    }
+
+    /**
+     * @param  array<string, mixed>  $level
+     * @return string as optionLabel()
+     */
+    public function levelLabel(array $level): string
+    {
+        return self::label($this->levelCount($level));
+    }
+
+    /**
+     * @param  array<string, mixed>  $option
+     */
+    private function optionCount(array $option): int
+    {
+        return $this->counts[(string) ($option['ruta'] ?? '')] ?? 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $level
+     */
+    private function levelCount(array $level): int
+    {
+        return array_sum(array_intersect_key($this->counts, array_flip(self::paths($level))));
     }
 
     /**
@@ -116,6 +150,11 @@ final readonly class OptionBadges
             return '';
         }
 
-        return '<span class="menu-contador" title="'.$count.($count === 1 ? ' pendiente' : ' pendientes').'">'.($count > self::MAX ? self::MAX.'+' : $count).'</span>';
+        return '<span class="menu-contador" title="'.$count.($count === 1 ? ' pendiente' : ' pendientes').'">'.self::label($count).'</span>';
+    }
+
+    private static function label(int $count): string
+    {
+        return $count <= 0 ? '' : ($count > self::MAX ? self::MAX.'+' : (string) $count);
     }
 }

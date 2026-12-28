@@ -32,8 +32,8 @@ final readonly class RequisitosContrato
             return null;
         }
         $certificado = $this->certificados->deId($pedido->procurementCertificateId, $solicitud, bloquear: true)
-            ?? throw new InvalidSolicitudCdp('El certificado del plan de adquisiciones no existe. Escoja otro.');
-        $nombre = "certificado del plan de adquisiciones {$certificado->consecutivo}";
+            ?? throw new InvalidSolicitudCdp('El certificado PAA no existe. Escoja otro.');
+        $nombre = "certificado PAA {$certificado->consecutivo}";
         if (! $certificado->vigente) {
             throw new InvalidSolicitudCdp("El {$nombre} está anulado. Escoja otro.");
         }
@@ -76,7 +76,7 @@ final readonly class RequisitosContrato
     private static function fechaDesde(CertificadoPaaParaSolicitud $certificado, string $fecha): void
     {
         if ($fecha < $certificado->fecha) {
-            throw new InvalidSolicitudCdp("La fecha de la solicitud no puede ser anterior a la del certificado del plan de adquisiciones {$certificado->consecutivo} (".implode('/', array_reverse(explode('-', $certificado->fecha))).').');
+            throw new InvalidSolicitudCdp("La fecha de la solicitud no puede ser anterior a la del certificado PAA {$certificado->consecutivo} (".implode('/', array_reverse(explode('-', $certificado->fecha))).').');
         }
     }
 }

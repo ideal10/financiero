@@ -89,7 +89,7 @@ final readonly class NuevaSolicitudCdp
             throw new InvalidSolicitudCdp(self::MISSING_DATA);
         }
         if ($documentType === self::CONTRACT && (int) $text('procurement_certificate') <= 0) {
-            throw new InvalidSolicitudCdp('Un contrato necesita el certificado del plan anual de adquisiciones. Solo un acto administrativo no lo exige.');
+            throw new InvalidSolicitudCdp('Un contrato necesita el certificado PAA. Solo un acto administrativo no lo exige.');
         }
         if ((int) $text('area') <= 0) {
             throw new InvalidSolicitudCdp('El área solicitante es obligatoria');

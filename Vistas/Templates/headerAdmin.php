@@ -45,7 +45,7 @@ $cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
 
 ?>
 <!DOCTYPE html>
-<html lang=es<?= empty($data['stylebook']) ? '' : ' data-ui-density="compact"' ?>>
+<html lang=es>
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -61,11 +61,6 @@ $cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
 		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
         <link href="<?=URL?>/css/normalize.css?v=<?php echo filemtime('css/normalize.css');?>" rel="stylesheet" />
         <link href="<?=URL?>/css/style.css?v=<?php echo filemtime('css/style.css');?>" rel="stylesheet" type="text/css"/>
-        <?php /* stylebook: la pantalla usa la librería de estilos de Ideal 10. css/stylebook.css pasa sus valores a las clases compartidas de style.css. */ ?>
-        <?php if(!empty($data['stylebook'])){ ?>
-        <link rel="stylesheet" href="<?=URL?>/node_modules/@ideal10/stylebook/dist/stylebook.min.css?v=<?= App\Html::assetVersion(BASE_URL.'/node_modules/@ideal10/stylebook/dist/stylebook.min.css') ?>">
-        <link rel="stylesheet" href="<?=URL?>/css/stylebook.css?v=<?= App\Html::assetVersion(BASE_URL.'/css/stylebook.css') ?>">
-        <?php } ?>
         <script> const base_url = '<?=URL?>'; </script>
         <?= App\Storage::urlScript() ?>
 		<script src="<?=URL?>/css/programas.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/programas.js') ?>"></script>

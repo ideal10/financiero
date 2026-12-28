@@ -7449,21 +7449,6 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .cdp-ver__agregar > .panel-formulario{
     margin-top: 0 !important;
 }
-/* Solicitud de CDP (presupuesto/procesos/solicitud-cdp): usa los estilos de buscar y ver CDP y del RP básico; aquí, el editor de rubros que comparten crear y ver. */
-.solicitud-cdp__editor{
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-}
-.solicitud-cdp__rubro{
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--color-primary);
-    border-left: 5px solid var(--color-success);
-    border-radius: 6px;
-}
 .form-control > .campo-moneda{
     flex: 0 0 auto;
 }

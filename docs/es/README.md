@@ -15,6 +15,7 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 | [nombres-e-idioma.md](nombres-e-idioma.md) | Nombra un módulo, una clase o un concepto. Dominio en español, roles en inglés, y el glosario. |
 | [guia-codigo-nuevo.md](guia-codigo-nuevo.md) | Agrega o cambia una clase en `modules/`, `app/`, `api/` o `ams/`. |
 | [migrar-una-pantalla.md](migrar-una-pantalla.md) | Reemplaza una pantalla legacy por una de la interfaz nueva. Receta completa y lista de verificación. |
+| [stylebook.md](stylebook.md) | Escribe o pasa una pantalla al stylebook de Ideal 10, la librería con el estilo que se comparte con AMS. |
 | [pruebas.md](pruebas.md) | Escribe pruebas o la suite falla. |
 | [modulos-ams.md](modulos-ams.md) | Aloja un módulo de AMS (ICA Tax, …) dentro de financiero. |
 | [impuesto-predial.md](impuesto-predial.md) | Toca el impuesto predial: quién es dueño de qué y el plan de retiro. |
