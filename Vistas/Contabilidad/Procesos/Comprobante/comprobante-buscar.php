@@ -188,7 +188,7 @@
             </div>
             <div class="form-control campo-md">
                 <span class="form-label">Diferencia</span>
-                <div class="campo-lectura fw-bold" :class="Math.abs(floatDiferencia) < 0.005 ? 'text-success' : 'text-danger'">{{ $formatNumber(floatDiferencia) }}</div>
+                <div class="campo-lectura fw-bold" :class="{ 'text-danger': Math.abs(floatDiferencia) >= 0.005 }">{{ $formatNumber(floatDiferencia) }}</div>
             </div>
         </div>
     </div>
