@@ -21,16 +21,7 @@ trait ObligacionesRegistroTrait
         $totalOrden = floatval($data["total_orden"] ?? $total);
         $usuario = $_SESSION["nickusu"];
         $cuentaPago = HelperContabilidad::getCuentaPagar();
-
-        $this->idOrden = searchConsec("tesoordenpago", "id_orden");
         $iva = $data["iva"];
-
-        if($data["iva_descontable"] == "2" && $data["iva"] != ""){
-            $this->insert(
-                "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES(?,?)",
-                [$this->idOrden, $iva]
-            );
-        }
 
         $sql = "UPDATE ccpetrp SET saldo = GREATEST(0, saldo - ?) WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'";
         $this->update($sql, [$totalOrden, $data["rp"], $vigencia]);
@@ -40,23 +31,14 @@ trait ObligacionesRegistroTrait
             $this->update("UPDATE ccpetrp SET estado = 'S' WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'", [$data["rp"], $vigencia]);
         }
 
-        $this->comprobante = HelperContabilidad::setComprobanteCab([
-            "consecutivo" => $this->idOrden,
-            "fecha" => $fecha,
-            "concepto" => $objeto,
-            "total" => $total,
-            "comprobante" => $this->tipoComprobante,
-            "con" => $this
-        ]);
-
         $sql = "INSERT INTO tesoordenpago(
             id_comp, fecha, vigencia, id_rp, cc, tercero, conceptorden,
             valorrp, saldo, valorpagar, cuentapagar, valorretenciones,
             estado, base, iva, anticipo, user, tipo_mov, medio_pago
         ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
-        $this->insert($sql, [
-            $this->comprobante,
+        $this->idOrden = intval($this->insert($sql, [
+            0,
             $fecha,
             $vigencia,
             $data["rp"],
@@ -75,7 +57,32 @@ trait ObligacionesRegistroTrait
             $usuario,
             "201",
             $data["medio_pago"]
+        ]));
+
+        if($this->idOrden <= 0){
+            throw new \RuntimeException("No se pudo obtener el identificador de la obligación creada.");
+        }
+
+        $this->comprobante = HelperContabilidad::setComprobanteCab([
+            "consecutivo" => $this->idOrden,
+            "fecha" => $fecha,
+            "concepto" => $objeto,
+            "total" => $total,
+            "comprobante" => $this->tipoComprobante,
+            "con" => $this
         ]);
+
+        $this->update(
+            "UPDATE tesoordenpago SET id_comp = ? WHERE id_orden = ? AND tipo_mov = '201'",
+            [$this->comprobante, $this->idOrden]
+        );
+
+        if($data["iva_descontable"] == "2" && $data["iva"] != ""){
+            $this->insert(
+                "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES(?,?)",
+                [$this->idOrden, $iva]
+            );
+        }
 
         $this->insert(
             "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES(?,?)",
@@ -122,7 +129,7 @@ trait ObligacionesRegistroTrait
 
         // 1. Restaurar saldo presupuestal del RP anterior antes de descontar el nuevo valor
         $detallesAnteriores = $this->select_all(
-            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, valor
+            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, detalle_sectorial, meta, valor
              FROM tesoordenpago_det
              WHERE id_orden = ? AND tipo_mov = '201'",
             [$id]
@@ -309,6 +316,103 @@ trait ObligacionesRegistroTrait
         }
     }
 
+    private function descontarSaldoRpDetalle(array $d, string $vigencia): void{
+        $valor = floatval($d["saldo"] ?? 0);
+        if($valor <= 0){
+            return;
+        }
+
+        $detSec = trim((string) ($d["detalle_sectorial"]["codigo"] ?? ""));
+        $meta = trim((string) ($d["meta"]["codigo"] ?? ""));
+        $esDetSecVacio = ($detSec === "" || $detSec === "0");
+        $esMetaVacia = ($meta === "" || $meta === "0");
+
+        $condDetSec = $esDetSecVacio
+            ? "COALESCE(NULLIF(TRIM(detalle_sectorial), ''), '0') = '0'"
+            : "TRIM(detalle_sectorial) = ?";
+        $condMeta = $esMetaVacia
+            ? "COALESCE(NULLIF(TRIM(meta), ''), '0') = '0'"
+            : "TRIM(meta) = ?";
+
+        $whereBase = "cuenta = ?
+            AND fuente = ?
+            AND productoservicio = ?
+            AND indicador_producto = ?
+            AND codigo_vigenciag = ?
+            AND seccion_presupuestal = ?
+            AND bpim = ?
+            AND medio_pago = ?
+            AND consvigencia = ?
+            AND vigencia = ?
+            AND tipo_mov = '201'";
+
+        $paramsBase = [
+            $d["cuenta"]["codigo"],
+            $d["fuente"]["codigo"],
+            $d["producto_servicio"]["codigo"],
+            $d["indicador"]["codigo"],
+            $d["vigencia_gasto"]["codigo"],
+            $d["dependencia"]["codigo"],
+            $d["bpim"]["codigo"],
+            $d["medio_pago"],
+            $this->data["rp"],
+            $vigencia
+        ];
+
+        $paramsExactos = $paramsBase;
+        if(!$esDetSecVacio){
+            $paramsExactos[] = $detSec;
+        }
+        if(!$esMetaVacia){
+            $paramsExactos[] = $meta;
+        }
+
+        $existeExacto = $this->select(
+            "SELECT COUNT(*) AS total
+             FROM ccpetrp_detalle
+             WHERE $whereBase
+               AND $condDetSec
+               AND $condMeta",
+            $paramsExactos
+        );
+
+        if(intval($existeExacto["total"] ?? 0) > 0){
+            $this->update(
+                "UPDATE ccpetrp_detalle
+                 SET saldo = GREATEST(0, saldo - ?)
+                 WHERE $whereBase
+                   AND $condDetSec
+                   AND $condMeta",
+                array_merge([$valor], $paramsExactos)
+            );
+            return;
+        }
+
+        $existeBase = $this->select(
+            "SELECT COUNT(*) AS total
+             FROM ccpetrp_detalle
+             WHERE $whereBase",
+            $paramsBase
+        );
+
+        if(intval($existeBase["total"] ?? 0) > 0){
+            $this->update(
+                "UPDATE ccpetrp_detalle
+                 SET saldo = GREATEST(0, saldo - ?)
+                 WHERE $whereBase",
+                array_merge([$valor], $paramsBase)
+            );
+            return;
+        }
+
+        $this->update(
+            "UPDATE ccpetrp_detalle
+             SET saldo = GREATEST(0, saldo - ?)
+             WHERE cuenta = ? AND consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",
+            [$valor, $d["cuenta"]["codigo"], $this->data["rp"], $vigencia]
+        );
+    }
+
     private function insertDatosDet(){
         $detalle = $this->data["detalle"];
         $vigencia = $this->data["vigencia"];
@@ -318,17 +422,12 @@ trait ObligacionesRegistroTrait
         $iva = $this->data["iva"];
 
         foreach ($detalle as $d) {
-            $this->update(
-                "UPDATE ccpetrp_detalle
-                 SET saldo = GREATEST(0, saldo - ?)
-                 WHERE cuenta = ? AND consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",
-                [$d["saldo"], $d["cuenta"]["codigo"], $this->data["rp"], $vigencia]
-            );
-
             $cuentaDestino = $d["cuenta_destino"];
             if(floatval($d["saldo"]) <= 0){
                 continue;
             }
+
+            $this->descontarSaldoRpDetalle($d, $vigencia);
 
             $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
             /* $valorDesc = $iva > 0 && $total > 0 ? round((floatval($d["saldo"]) / floatval($total)) * floatval($iva), 2) : 0; */

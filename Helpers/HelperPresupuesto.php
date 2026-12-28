@@ -495,195 +495,82 @@
         }
 
         public static function getSaldoRp($data){
-            $con = getConexion();
-            $rp = $data["rp"];
-            $cuenta = $data["cuenta"];
-            $vigencia = $data["vigencia"];
-            $fuente = $data["fuente"];
-            $producto = $data["producto_servicio"];
-            $indicador = $data["indicador"];
-            $bpim = $data["bpim"];
-            $vigGasto = $data["vigencia_gasto"];
-            $seccion = $data["dependencia"];
-            $detSectorial = $data["detalle_sectorial"];
-            $meta = $data["meta"];
-            $medioPago = $data["medio_pago"];
+            $con = isset($data["con"]) ? $data["con"] : getConexion();
+            $rp = $data["rp"] ?? "";
+            $cuenta = $data["cuenta"] ?? "";
+            $vigencia = $data["vigencia"] ?? "";
+            $fuente = $data["fuente"] ?? "";
+            $producto = $data["producto_servicio"] ?? "";
+            $indicador = $data["indicador"] ?? "";
+            $bpim = $data["bpim"] ?? "";
+            $vigGasto = $data["vigencia_gasto"] ?? "";
+            $seccion = $data["dependencia"] ?? "";
+            $detSectorial = trim((string) ($data["detalle_sectorial"] ?? ""));
+            $meta = trim((string) ($data["meta"] ?? ""));
+            $medioPago = $data["medio_pago"] ?? "";
+            $excluirOrden = intval($data["excluir_orden"] ?? 0);
 
             $fechaInicial = $vigencia."-01-01";
             $fechaFinal = $vigencia."-12-31";
 
+            $esDetSecVacio = ($detSectorial === "" || $detSectorial === "0");
+            $esMetaVacia = ($meta === "" || $meta === "0");
+
+            $condDetSecRd = $esDetSecVacio
+                ? "COALESCE(NULLIF(TRIM(RD.detalle_sectorial), ''), '0') = '0'"
+                : "TRIM(RD.detalle_sectorial) = ?";
+            $condMetaRd = $esMetaVacia
+                ? "COALESCE(NULLIF(TRIM(RD.meta), ''), '0') = '0'"
+                : "TRIM(RD.meta) = ?";
+
+            $condDetSecTd = $esDetSecVacio
+                ? "COALESCE(NULLIF(TRIM(TD.detalle_sectorial), ''), '0') = '0'"
+                : "TRIM(TD.detalle_sectorial) = ?";
+            $condMetaTd = $esMetaVacia
+                ? "COALESCE(NULLIF(TRIM(TD.meta), ''), '0') = '0'"
+                : "TRIM(TD.meta) = ?";
+
+            $extraParams = [];
+            if(!$esDetSecVacio){
+                $extraParams[] = $detSectorial;
+            }
+            if(!$esMetaVacia){
+                $extraParams[] = $meta;
+            }
+
+            $condExcluirOrden = $excluirOrden > 0 ? " AND T.id_orden <> ?" : "";
+
+            $paramsEntrada = array_merge([
+                $rp,
+                $vigencia,
+                $vigencia,
+                $cuenta,
+                $fuente,
+                $producto,
+                $indicador,
+                $bpim,
+                $vigGasto,
+                $seccion,
+                $medioPago,
+                $fechaInicial,
+                $fechaFinal
+            ], $extraParams);
+
             $entrada = $con->select("SELECT
-                coalesce(SUM(RD.valor),0) AS total
+                COALESCE(SUM(RD.valor), 0) AS total
             FROM
-                ccpetrp R,
+                ccpetrp R
+            INNER JOIN
                 ccpetrp_detalle RD
+                ON RD.consvigencia = R.consvigencia
+                AND RD.vigencia = R.vigencia
+                AND RD.tipo_mov = R.tipo_mov
             WHERE
                 R.consvigencia = ?
-                AND RD.fuente = ?
-                AND RD.productoservicio = ?
-                AND RD.indicador_producto = ?
-                AND RD.bpim = ?
-                AND RD.codigo_vigenciag = ?
-                AND RD.seccion_presupuestal = ?
                 AND R.vigencia = ?
                 AND R.tipo_mov = '201'
-                AND RD.consvigencia = R.consvigencia
                 AND NOT(R.estado = 'N')
-                AND RD.cuenta = ?
-                AND RD.tipo_mov = '201'
                 AND RD.vigencia = ?
-                AND (
-                    RD.detalle_sectorial = ?
-                    OR RD.detalle_sectorial = 0
-                )
-                AND (
-                    RD.meta = ?
-                    OR RD.meta = 0
-                )
-                AND RD.valor > 0
-                AND R.fecha BETWEEN ? AND ?
-                AND RD.medio_pago = ?",
-                [
-                    $rp,
-                    $fuente,
-                    $producto,
-                    $indicador,
-                    $bpim,
-                    $vigGasto,
-                    $seccion,
-                    $vigencia,
-                    $cuenta,
-                    $vigencia,
-                    $detSectorial,
-                    $meta,
-                    $fechaInicial,
-                    $fechaFinal,
-                    $medioPago
-                ])["total"];
-
-            $ordenes = $con->select("SELECT
-                coalesce(SUM(TD.valor),0) AS total
-            FROM
-                tesoordenpago T,
-                tesoordenpago_det TD
-            WHERE
-                T.id_rp = ?
-                AND T.vigencia = ?
-                AND TD.fuente = ?
-                AND TD.productoservicio = ?
-                AND TD.indicador_producto = ?
-                AND TD.bpim = ?
-                AND TD.codigo_vigenciag = ?
-                AND TD.seccion_presupuestal = ?
-                AND NOT(T.estado = 'N')
-                AND T.tipo_mov = '201'
-                AND T.id_orden = TD.id_orden
-                AND TD.cuentap = ?
-                AND (
-                    TD.detalle_sectorial = ?
-                    OR TD.detalle_sectorial = 0
-                )
-                AND (
-                    TD.meta = ?
-                    OR TD.meta = 0
-                )
-                AND T.fecha BETWEEN ? AND ?
-                AND TD.medio_pago = ?",
-            [
-                $rp,
-                $fuente,
-                $producto,
-                $indicador,
-                $bpim,
-                $vigGasto,
-                $seccion,
-                $vigencia,
-                $cuenta,
-                $detSectorial,
-                $meta,
-                $fechaInicial,
-                $fechaFinal,
-                $medioPago
-            ])["total"];
-
-            $nominas = $con->select("SELECT 
-                coalesce(SUM(HNP.valor),0) AS total 
-            FROM 
-                hum_nom_cdp_rp HNR, 
-                humnom_presupuestal HNP
-            WHERE 
-                HNR.rp = ? AND 
-                HNR.nomina = HNP.id_nom AND 
-                HNR.vigencia = ? AND 
-                NOT(HNR.estado = 'N' OR HNR.estado = 'R')",
-            [$rp,$vigencia])["total"];
-
-            $reversadoOrdenes = $con->select("SELECT
-                coalesce(SUM(TD.valor),0) AS total
-            FROM
-                tesoordenpago T,
-                tesoordenpago_det TD
-            WHERE
-                T.id_rp = ?
-                AND T.vigencia = ?
-                AND (
-                    T.tipo_mov = '401'
-                    OR T.tipo_mov = '402'
-                )
-                AND TD.fuente = ?
-                AND TD.productoservicio = ?
-                AND TD.indicador_producto = ?
-                AND TD.bpim = ?
-                AND TD.codigo_vigenciag = ?
-                AND TD.seccion_presupuestal = ?
-                AND (
-                    TD.detalle_sectorial = ?
-                    OR TD.detalle_sectorial = 0
-                )
-                AND (
-                    TD.meta = ?
-                    OR TD.meta = 0
-                )
-                AND T.id_orden = TD.id_orden
-                AND TD.cuentap = ?
-                AND T.fecha BETWEEN ? AND ?
-                AND TD.medio_pago = ?",
-            [
-                $rp,
-                $fuente,
-                $producto,
-                $indicador,
-                $bpim,
-                $vigGasto,
-                $seccion,
-                $cuenta,
-                $vigencia,
-                $detSectorial,
-                $meta,
-                $fechaInicial,
-                $fechaFinal,
-                $medioPago
-            ])["total"];
-
-            $reversadoRp = $con->select("SELECT
-                coalesce(SUM(RD.valor),0) AS total
-            FROM
-                ccpetrp R,
-                ccpetrp_detalle RD
-            WHERE
-                R.consvigencia = ?
-                AND R.vigencia = ?
-                AND (
-                    R.tipo_mov = '401'
-                    OR R.tipo_mov = '402'
-                )
-                AND RD.consvigencia = R.consvigencia
-                AND (
-                    RD.tipo_mov = '401'
-                    OR RD.tipo_mov = '402'
-                )
-                AND RD.vigencia = ?
-                AND NOT(R.estado = 'N')
                 AND RD.cuenta = ?
                 AND RD.fuente = ?
                 AND RD.productoservicio = ?
@@ -691,37 +578,159 @@
                 AND RD.bpim = ?
                 AND RD.codigo_vigenciag = ?
                 AND RD.seccion_presupuestal = ?
-                AND (
-                    RD.detalle_sectorial = ?
-                    OR RD.detalle_sectorial = 0
-                )
-                AND (
-                    RD.meta = ?
-                    OR RD.meta = 0
-                )
+                AND RD.medio_pago = ?
                 AND RD.valor > 0
                 AND R.fecha BETWEEN ? AND ?
-                AND RD.medio_pago = ?",
-            [
+                AND $condDetSecRd
+                AND $condMetaRd",
+                $paramsEntrada)["total"] ?? 0;
+
+            $paramsOrdenes = array_merge([
                 $rp,
+                $vigencia,
+                $cuenta,
                 $fuente,
                 $producto,
                 $indicador,
                 $bpim,
                 $vigGasto,
                 $seccion,
+                $medioPago,
+                $fechaInicial,
+                $fechaFinal
+            ], $extraParams);
+            if($excluirOrden > 0){
+                $paramsOrdenes[] = $excluirOrden;
+            }
+
+            $ordenes = $con->select("SELECT
+                COALESCE(SUM(TD.valor), 0) AS total
+            FROM
+                tesoordenpago T
+            INNER JOIN
+                tesoordenpago_det TD ON T.id_orden = TD.id_orden
+            WHERE
+                T.id_rp = ?
+                AND T.vigencia = ?
+                AND T.tipo_mov = '201'
+                AND TD.tipo_mov = '201'
+                AND NOT(T.estado = 'N')
+                AND TD.cuentap = ?
+                AND TD.fuente = ?
+                AND TD.productoservicio = ?
+                AND TD.indicador_producto = ?
+                AND TD.bpim = ?
+                AND TD.codigo_vigenciag = ?
+                AND TD.seccion_presupuestal = ?
+                AND TD.medio_pago = ?
+                AND T.fecha BETWEEN ? AND ?
+                AND $condDetSecTd
+                AND $condMetaTd
+                $condExcluirOrden",
+                $paramsOrdenes)["total"] ?? 0;
+
+            $nominas = $con->select("SELECT 
+                COALESCE(SUM(HNP.valor), 0) AS total 
+            FROM 
+                hum_nom_cdp_rp HNR
+            INNER JOIN
+                humnom_presupuestal HNP ON HNR.nomina = HNP.id_nom
+            WHERE 
+                HNR.rp = ?
+                AND HNR.vigencia = ?
+                AND NOT(HNR.estado = 'N' OR HNR.estado = 'R')",
+                [$rp, $vigencia])["total"] ?? 0;
+
+            $paramsReversadoOrdenes = array_merge([
+                $rp,
                 $vigencia,
                 $cuenta,
-                $vigencia,
-                $detSectorial,
-                $meta,
+                $fuente,
+                $producto,
+                $indicador,
+                $bpim,
+                $vigGasto,
+                $seccion,
+                $medioPago,
                 $fechaInicial,
-                $fechaFinal,
-                $medioPago
-            ])["total"];
-            
-            $resultado = $entrada - ($ordenes + $nominas) + $reversadoOrdenes - $reversadoRp;
-            return $resultado;
+                $fechaFinal
+            ], $extraParams);
+            if($excluirOrden > 0){
+                $paramsReversadoOrdenes[] = $excluirOrden;
+            }
+
+            $reversadoOrdenes = $con->select("SELECT
+                COALESCE(SUM(TD.valor), 0) AS total
+            FROM
+                tesoordenpago T
+            INNER JOIN
+                tesoordenpago_det TD ON T.id_orden = TD.id_orden
+            WHERE
+                T.id_rp = ?
+                AND T.vigencia = ?
+                AND T.tipo_mov IN ('401', '402')
+                AND NOT(T.estado = 'N')
+                AND TD.cuentap = ?
+                AND TD.fuente = ?
+                AND TD.productoservicio = ?
+                AND TD.indicador_producto = ?
+                AND TD.bpim = ?
+                AND TD.codigo_vigenciag = ?
+                AND TD.seccion_presupuestal = ?
+                AND TD.medio_pago = ?
+                AND T.fecha BETWEEN ? AND ?
+                AND $condDetSecTd
+                AND $condMetaTd
+                $condExcluirOrden",
+                $paramsReversadoOrdenes)["total"] ?? 0;
+
+            $paramsReversadoRp = array_merge([
+                $rp,
+                $vigencia,
+                $vigencia,
+                $cuenta,
+                $fuente,
+                $producto,
+                $indicador,
+                $bpim,
+                $vigGasto,
+                $seccion,
+                $medioPago,
+                $fechaInicial,
+                $fechaFinal
+            ], $extraParams);
+
+            $reversadoRp = $con->select("SELECT
+                COALESCE(SUM(RD.valor), 0) AS total
+            FROM
+                ccpetrp R
+            INNER JOIN
+                ccpetrp_detalle RD
+                ON RD.consvigencia = R.consvigencia
+                AND RD.vigencia = R.vigencia
+                AND RD.tipo_mov = R.tipo_mov
+            WHERE
+                R.consvigencia = ?
+                AND R.vigencia = ?
+                AND R.tipo_mov IN ('401', '402')
+                AND NOT(R.estado = 'N')
+                AND RD.vigencia = ?
+                AND RD.cuenta = ?
+                AND RD.fuente = ?
+                AND RD.productoservicio = ?
+                AND RD.indicador_producto = ?
+                AND RD.bpim = ?
+                AND RD.codigo_vigenciag = ?
+                AND RD.seccion_presupuestal = ?
+                AND RD.medio_pago = ?
+                AND RD.valor > 0
+                AND R.fecha BETWEEN ? AND ?
+                AND $condDetSecRd
+                AND $condMetaRd",
+                $paramsReversadoRp)["total"] ?? 0;
+
+            $resultado = floatval($entrada) - (floatval($ordenes) + floatval($nominas)) + floatval($reversadoOrdenes) - floatval($reversadoRp);
+            return round($resultado, 2);
         }
     }
 ?>

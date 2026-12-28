@@ -385,7 +385,7 @@
                         <td class="text-right">{{$formatNumber($parseDecimal(data.saldo))}}</td>
                         <td class="w-50">
                             <div class="form-control">
-                                <select v-model="data.cuenta_destino.debito_seleccionada">
+                                <select v-model="data.cuenta_destino.debito_seleccionada" @change="onChangeCuentaDebito(data)">
                                     <option value="">Seleccione</option>
                                     <option v-for="(cuenta,j) in data.cuenta_destino.cuentas" :key="j" :value="cuenta.cuenta_debito">{{cuenta.cuenta_debito}}</option>
                                 </select>
