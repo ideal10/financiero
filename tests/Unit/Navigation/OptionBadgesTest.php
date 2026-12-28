@@ -46,6 +46,15 @@ final class OptionBadgesTest extends TestCase
         $this->assertStringContainsString('title="120 pendientes">99+<', $badge(120));
     }
 
+    public function test_the_number_alone_is_for_a_screen_that_draws_its_own_badge(): void
+    {
+        $badges = OptionBadges::count(self::module(), ['tareas/buscar' => fn (): int => 120]);
+        [$tasks, $sections] = self::module()['niveles']['data'];
+
+        $this->assertSame(['99+', ''], [$badges->optionLabel(['ruta' => 'tareas/buscar']), $badges->optionLabel(['ruta' => 'otra'])]);
+        $this->assertSame(['99+', ''], [$badges->levelLabel($tasks), $badges->levelLabel($sections)]);
+    }
+
     public function test_a_count_that_fails_leaves_the_menu_without_a_number(): void
     {
         $log = ini_set('error_log', '/dev/null');

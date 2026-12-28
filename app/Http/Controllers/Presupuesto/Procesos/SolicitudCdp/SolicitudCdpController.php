@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Presupuesto\Procesos\Cdp\ReadsCdpAudit;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Connection;
@@ -67,34 +68,31 @@ class SolicitudCdpController extends Controller
     public function crear(): void
     {
         $this->requirePermission('r');
-        // ?certificado=: el id del certificado de proyecto del que sale, desde Planeación.
-        $data['certificado'] = max(0, (int) ($_GET['certificado'] ?? 0));
-        // ?certificado_paa=: el id del certificado del plan de adquisiciones con que se soporta, desde Almacén.
-        $data['certificado_paa'] = max(0, (int) ($_GET['certificado_paa'] ?? 0));
-
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
-            'guardar' => ['mostrar' => (bool) checkPermiso('w', self::OPTION), 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
-        ];
-        $this->page('Crear', 1, 'crear', 'solicitud_cdp.js', $data);
+        $this->page(
+            'Crear Solicitud de CDP',
+            'solicitud_cdp.js',
+            $this->toolbar()->link('new', 'crear')->action('save', $this->can('w'))->link('search', 'buscar')->windows(self::moduleUrl()),
+            [
+                // ?certificado=: the id of the project certificate it comes from, from Planeación.
+                'certificado' => max(0, (int) ($_GET['certificado'] ?? 0)),
+                // ?certificado_paa=: the id of the certificate of the procurement plan it is supported by, from Almacén.
+                'certificadoPaa' => max(0, (int) ($_GET['certificado_paa'] ?? 0)),
+            ],
+        );
     }
 
     public function buscar(): void
     {
         $this->requirePermission('r');
-
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => (bool) checkPermiso('w', self::OPTION), 'url' => URL.self::BASE_URL.'crear'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-        ];
-        $data['vigencia'] = $this->fiscalYear();
-        $data['areas'] = (new SolicitudCdpCatalog($this->db()))->areas();
-        $this->page('Buscar', 3, 'buscar', 'solicitud_cdp_buscar.js', $data);
+        $this->page(
+            'Buscar Solicitudes de CDP',
+            'solicitud_cdp_buscar.js',
+            $this->toolbar()->link('new', 'crear', $this->can('w'))->windows(self::moduleUrl())->action('excel'),
+            [
+                'vigencia' => $this->fiscalYear(),
+                'areas' => (new SolicitudCdpCatalog($this->db()))->areas(),
+            ],
+        );
     }
 
     /**
@@ -104,22 +102,16 @@ class SolicitudCdpController extends Controller
     public function ver(string $consecutivo): void
     {
         $this->requirePermission('r');
-        $fiscalYear = preg_match('/^\d{4}$/', (string) ($_GET['vigencia'] ?? '')) === 1 ? (string) $_GET['vigencia'] : $this->fiscalYear();
-        $number = (int) $consecutivo;
-
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => (bool) checkPermiso('w', self::OPTION), 'url' => URL.self::BASE_URL.'crear'],
-            'guardar' => ['mostrar' => (bool) checkPermiso('u', self::OPTION), 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/ccp-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'ver/'.$number.'?vigencia='.$fiscalYear],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-            'anular' => ['mostrar' => (bool) checkPermiso('d', self::OPTION), 'funcion' => 'anular()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-        ];
-        $data['consecutivo'] = $number;
-        $data['vigencia'] = $fiscalYear;
-        $this->page('Ver', 2, 'ver', 'solicitud_cdp.js', $data);
+        $this->page(
+            'Solicitud de CDP',
+            'solicitud_cdp.js',
+            $this->toolbar()->link('new', 'crear', $this->can('w'))->action('save', $this->can('u'))->link('search', 'buscar')->windows(self::moduleUrl())
+                ->action('pdf')->action('void', $this->can('d'))->action('back'),
+            [
+                'numero' => (int) $consecutivo,
+                'vigencia' => preg_match('/^\d{4}$/', (string) ($_GET['vigencia'] ?? '')) === 1 ? (string) $_GET['vigencia'] : $this->fiscalYear(),
+            ],
+        );
     }
 
     /**
@@ -385,18 +377,31 @@ class SolicitudCdpController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $screen  what the script of the screen reads, besides the names of its lists
      */
-    private function page(string $type, int $typeNumber, string $view, string $script, array $data): void
+    private function page(string $title, string $script, Toolbar $toolbar, array $screen): void
     {
-        $data['titulo_pagina'] = 'Solicitud de CDP';
-        $data['nombre_tipo_pagina'] = $type;
-        $data['tipo_pagina'] = $typeNumber;
-        $data['vue'] = true;
-        // Piloto de la librería de estilos (docs/es/presupuesto/solicitud-cdp.md, "Piloto del stylebook").
-        $data['stylebook'] = true;
-        $data['js'] = 'Presupuesto/Procesos/SolicitudCdp/'.$script;
-        $this->view->getView($this, 'Presupuesto/Procesos/SolicitudCdp/'.$view, $data, true);
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Presupuesto/Procesos/SolicitudCdp/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => [...$screen, 'estados' => SolicitudCdpSearch::STATUS_NAMES, 'tiposPresupuesto' => SolicitudCdpSearch::BUDGET_TYPES],
+        ], true);
+    }
+
+    private function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.self::BASE_URL);
+    }
+
+    private function can(string $permission): bool
+    {
+        return (bool) checkPermiso($permission, self::OPTION);
+    }
+
+    private static function moduleUrl(): string
+    {
+        return ($_SESSION['permisos']['ruta_modulo'] ?? '') ?: URL.'/ccp-principal.php';
     }
 
     private function recorder(): SolicitudCdpRecorder

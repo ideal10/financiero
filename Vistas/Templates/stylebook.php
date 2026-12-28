@@ -1,0 +1,55 @@
+<?php
+/**
+ * The page of a screen made with the Ideal 10 stylebook (docs/stylebook.md).
+ * It replaces headerAdmin() and footerAdmin() and shares no style or script
+ * with them: it only prints what the page needs to know, and
+ * assets/js/stylebook/ draws the frame and the screen.
+ *
+ * @var array{
+ *     titulo_pagina: string,
+ *     js: string,
+ *     acciones: list<array<string, mixed>>,
+ *     pantalla?: array<string, mixed>,
+ * } $data  titulo_pagina: the tab; js: the script of the screen, under
+ *     assets/js; acciones: the toolbar, as <ui-toolbar> takes it; pantalla: what
+ *     only this screen needs
+ */
+use App\Database;
+use App\Html;
+use App\Stylebook\FrameFactory;
+
+header('Cache-control: no-cache, no-store, must-revalidate');
+header('Content-Type: text/html;charset=utf8');
+
+$frame = (new FrameFactory(Database::connection(), URL))->make(
+    $_SESSION,
+    $_SERVER['SCRIPT_NAME'],
+    request_scheme().'://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'],
+    getRutaLogo(),
+);
+$page = ['url' => URL, 'actions' => $data['acciones'], 'frame' => $frame->toArray(), 'screen' => $data['pantalla'] ?? []];
+$asset = static fn (string $file): string => Html::escape(URL.'/'.$file.'?v='.Html::assetVersion(BASE_URL.'/'.$file));
+$library = 'node_modules/@ideal10/stylebook/dist';
+?>
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title><?= Html::escape($data['titulo_pagina']) ?> · IDEAL 10</title>
+        <link href="<?= Html::escape(URL) ?>/favicon.ico" rel="shortcut icon">
+        <link rel="stylesheet" href="<?= $asset("{$library}/stylebook.min.css") ?>">
+        <link rel="stylesheet" href="<?= $asset('css/stylebook.css') ?>">
+        <?php /* Before the first paint, so the page does not change size after it (assets/js/stylebook/text_size.js). */ ?>
+        <script>try { document.documentElement.dataset.uiText = localStorage.getItem('uiText') || 'normal'; } catch (e) {}</script>
+    </head>
+    <body>
+        <div id="app"></div>
+        <script type="application/json" id="page"><?= json_encode($page, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
+        <script src="<?= Html::escape(URL) ?>/node_modules/vue3/dist/vue.global.prod.js"></script>
+        <script src="<?= $asset("{$library}/stylebook.global.js") ?>"></script>
+        <script type="module" src="<?= $asset("assets/js/{$data['js']}") ?>"></script>
+        <?php /* data-user tells apart who shares the browser, without naming them. */ ?>
+        <script defer src="<?= $asset('assets/js/utils/avisos_agenda.js') ?>" data-url="<?= Html::escape(URL) ?>/mipg/procesos/agenda/avisos" data-user="<?= substr(hash('sha256', (string) ($_SESSION['cedulausu'] ?? '')), 0, 12) ?>"></script>
+    </body>
+</html>

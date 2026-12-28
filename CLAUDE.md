@@ -159,6 +159,11 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 
 ## Look of the views
 
+**Screens on the Ideal 10 stylebook** (Presupuesto > Solicitud de CDP) follow
+[docs/stylebook.md](docs/stylebook.md) and nothing of this section: they are
+written from the start on the library and never load `css/style.css`, the button
+bar or `headerAdmin()`. The rest of this section is for all the others.
+
 New and redesigned screens combine the panels of the Presupuesto screens with
 one scroll rule. **A new screen brings no new styles**: build it from the classes
 of `css/style.css` (sections "Formularios de las pantallas nuevas" and "PANTALLAS
@@ -240,7 +245,7 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
   two decimals), never only on blur or save: `type="text"`, `inputmode="decimal"`,
   `class="text-right"` and `@input` through `enMiles()`, which keeps the caret in
   place; `parseNumber()` gives the plain number to calculate with and send. Both are in
-  `assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js`: import
+  `assets/js/utils/numeros.js`: import
   them, do not write another formatter. A value loaded from the server shows
   formatted from the start.
 - Every new or redesigned screen opens with the card `Vistas/Templates/identidad.php`

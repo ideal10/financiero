@@ -29,37 +29,25 @@ vuelve a revisar todo al guardar.
 3. **Solicitante.** Área solicitante y objeto, que se copian de los certificados.
 4. **Revisar y guardar.** Todo lo anterior, para leer, con los avisos.
 
-**La fecha** tiene **Ayer** y **Hoy** a un clic, y al lado se lee en palabras con los
-límites que la pantalla conoce (`assets/js/Components/elegir_fecha.js`), también en
-Ver cuando se puede editar. Presupuesto no revisa el periodo cerrado del usuario, así
-que no dice si está abierto; las demás reglas de la fecha se revisan al guardar.
+**La fecha** tiene **Ayer** y **Hoy** a un clic y debajo dice los límites que la
+pantalla conoce, también en Ver cuando se puede editar. Presupuesto no revisa el
+periodo cerrado del usuario, así que no dice si está abierto; las demás reglas de la
+fecha se revisan al guardar.
 
-### Piloto del stylebook
+### Con el stylebook
 
-Las tres pantallas prueban la librería de estilos de Ideal 10
-(`@ideal10/stylebook`), común con AMS. Los datos, las reglas y lo que se envía al guardar no
-cambian.
+Las tres pantallas están escritas desde cero sobre la librería de estilos de Ideal 10
+([stylebook.md](../stylebook.md)) y son la referencia para las que siguen. Los datos, las
+reglas y lo que se envía al guardar no cambiaron.
 
-- **Se activa** con `$data['stylebook'] = true` en el controlador: `headerAdmin()` y
-  `footerAdmin()` cargan la librería solo en esa pantalla. Para volver al aspecto anterior no
-  basta con quitarlo, porque Crear y Ver ya usan componentes `ui-…`.
-- **Componentes de la librería**: paneles, tarjetas de opción, listas, campos, avisos, botones
-  y la ventana del certificado del PAA.
-- **`css/stylebook.css`** pasa los valores de la librería a las clases compartidas que siguen
-  igual: la ficha, los pasos, `<elegir-fecha>`, el editor de rubros, la ventana de certificados
-  de proyecto y Buscar.
-- **Verde**: donde hay texto blanco sigue el `#009966` de Financiero, que contrasta más que el
-  `#00bc7d` de la librería. Es un bloque al comienzo de `css/stylebook.css`.
-- **Letra y densidad**: Noto Sans de ancho normal y la densidad `compact`, con campos de 31 px.
-  La librería trae por defecto la letra condensada y `dense` (26 px), que se veía apretada.
-- **Versión**: `package.json` la fija a un commit. La excepción (`overrides`) existe porque
-  aquí el paquete `vue` es Vue 2 y la librería pide Vue 3, que está como `vue3`.
-- **Diferencia**: en las listas obligatorias, después de escoger no se puede volver a
-  «Seleccione».
-
-Falta en la librería, encontrado aquí: pasos en los que se haga clic, la fecha con Ayer y Hoy,
-incluir la fuente, y que `ui-select` vuelva al valor anterior si la pantalla rechaza el cambio
-(mientras tanto se vuelve a dibujar con `intPresupuesto`).
+- **El título dice qué se puede hacer**: Crear, Editar o Ver Solicitud de CDP. A su lado
+  sale «Cambios sin guardar», solo cuando los hay.
+- **Los datos de la solicitud abierta** van en una tarjeta bajo el título, con las flechas a
+  la anterior y la siguiente.
+- **Un rubro se abre con doble clic** (o Enter) para completarlo o cambiarlo; no hay lápiz.
+  Al completar uno, la ventana sigue con el siguiente al que le falte la cuenta. El valor
+  también se cambia en la tabla.
+- **El valor total y los botones** están al pie de la tarjeta del paso, siempre a la vista.
 
 ### Los requisitos para contratar
 
@@ -67,7 +55,7 @@ Un contrato necesita tres cosas para empezar, y la solicitud las reúne:
 
 | Requisito | Quién lo certifica | En la solicitud |
 |---|---|---|
-| Está en el plan anual de adquisiciones | Almacén | **Certificado del PAA**, obligatorio |
+| Está en el plan anual de adquisiciones | Almacén | **Certificado PAA**, obligatorio |
 | Si es de inversión, está en el banco de proyectos | Planeación | **Certificado de proyecto**, recomendado en cada rubro de inversión de la vigencia actual; seguir sin él hay que aceptarlo |
 | Tiene disponibilidad | Presupuesto | El CDP que se expide con esta solicitud |
 
@@ -78,9 +66,9 @@ En Revisar y en Ver, el cuadro **Requisitos para contratar** dice cuáles están
 **Listo para contratar** cuando la solicitud ya tiene CDP. No sale en las que tienen CDP y
 son anteriores a los certificados.
 
-### Certificado del plan de adquisiciones
+### Certificado PAA
 
-Se escoge uno de los [certificados del PAA](../almacen/solicitudes-paa.md) vigentes del año,
+Se escoge uno de los [certificados PAA](../almacen/solicitudes-paa.md) vigentes del año,
 no el código del plan. De él salen el código (`id_paa`) y, si está vacío, el objeto.
 
 - Lo que le queda es su valor menos lo pedido en solicitudes de CDP sin anular. Se puede pedir
@@ -189,7 +177,7 @@ objeto del acuerdo y las vigencias (año, sector, fuente, proyecto, valor).
 
 **Buscar.** Es la búsqueda estándar, siempre en la vigencia del usuario, de la más nueva
 a la más vieja. El número busca solo esa solicitud; el texto (objeto, BPIN o nombre del
-proyecto), el CDP y los certificados del PAA y de proyecto buscan en todas las fechas; el valor, el
+proyecto), el CDP y los certificados PAA y de proyecto buscan en todas las fechas; el valor, el
 área y el tipo de presupuesto se suman a los demás. Los estados se leen **Pendiente de CDP**,
 **Con CDP** y **Anulada**. El Excel lleva todas las páginas.
 
@@ -218,7 +206,7 @@ Las revisa el servidor (`NuevaSolicitudCdp`, `EdicionSolicitudCdp`,
 - "Todos los campos con (*) son obligatorios" si falta fecha, objeto, tipo
   de presupuesto, tipo de gasto (cuando aplica), sector (en inversión),
   tipo de contrato, o número y fecha del acto administrativo.
-- **Contrato** (`RequisitosContrato`): el certificado del PAA existe, está vigente, es del año
+- **Contrato** (`RequisitosContrato`): el certificado PAA existe, está vigente, es del año
   de la solicitud, su fecha no es posterior a la de ella y le queda valor; cada rubro de inversión
   de la vigencia actual sale de un certificado de proyecto, o el usuario aceptó seguir sin él. Se
   lee con bloqueo.
@@ -275,12 +263,16 @@ que su valor deja de restar del saldo y de sus certificados, y escribe la audito
   (los certificados de proyecto); `CertificadosPaaQuery`, `CertificadoPaaParaSolicitud`
   y `RequisitosContrato` (el del PAA y lo que exige un contrato).
 - `app/Http/Controllers/Presupuesto/Procesos/SolicitudCdp/SolicitudCdpController.php`.
-- Vistas: `Vistas/Presupuesto/Procesos/SolicitudCdp/{crear,ver,buscar}.php`; Crear y Ver
-  comparten `_formulario`, `_resumen`, `_futuras` y `_certificados`.
+- Página: `Vistas/Templates/stylebook.php`; esta pantalla no tiene vistas propias.
 - Vue: `assets/js/Presupuesto/Procesos/SolicitudCdp/`:
-  `solicitud_cdp_comun.js` (editor y buscador de rubros,
-  vigencias futuras y listas), `solicitud_cdp.js` (Crear y Ver) y
-  `solicitud_cdp_buscar.js`. Los pasos: `assets/js/utils/pasos_formulario.js`.
+  - `solicitud_cdp.js` (Crear y Ver) y `solicitud_cdp_buscar.js`;
+  - `solicitud.js`: rutas, nombres y fechas que comparten;
+  - `imprimir.js`: los datos que lee el PDF;
+  - `formulario/`: las reglas (`linea.js`, `requisitos.js`, `pasos.js`), lo que llena el usuario
+    (`formulario.js`), los pasos (`paso_*.js`) y sus partes: los certificados, los rubros,
+    las vigencias futuras, el menor valor y el resumen;
+  - `solicitud_cdp_comun.js`: solo reexporta `assets/js/utils/numeros.js` para las pantallas que lo importan de aquí.
+  - Lo compartido con otras pantallas viene de `assets/js/stylebook/index.js`.
 - Auditoría: `ccpet_auditoria` con la función "Solicitud Cdp" (id 2,
   `AuditoriaCdpLog::SOLICITUD`) y `auditoria`.
 - Pruebas: `tests/Unit/Modules/Presupuesto/SolicitudCdp/`.
@@ -298,7 +290,7 @@ Todos bajo `/presupuesto/procesos/solicitud-cdp/`, por POST salvo las páginas.
 | `cpc` | `account` | códigos CPC del último nivel de la cuenta (vacío si no lleva) |
 | `rubros` | `budget_type` (1, 2, 4 o 5), `expense_type` (2.1.2), `texto`, `rubro` (código completo), `dependencia`, `vigencia_gasto`, `medio_pago`, `sector`, `programa`, `producto`, `per_page`, `page`, `con_filtros` y `request_id` al editar | una página de rubros con el saldo que valida la solicitud y, si se piden, las opciones de los filtros |
 | `certificados` | `request_id` al editar | los certificados vigentes de la vigencia, con sus rubros, lo que queda por solicitar y las solicitudes que piden lo mismo |
-| `certificados-paa` | `request_id` al editar | los certificados del PAA vigentes de la vigencia, con lo que queda por solicitar y las solicitudes que piden lo mismo |
+| `certificados-paa` | `request_id` al editar | los certificados PAA vigentes de la vigencia, con lo que queda por solicitar y las solicitudes que piden lo mismo |
 | `rubros-certificados` | `ids` (JSON) y `request_id` al editar | esos certificados, con el saldo de cada rubro |
 | `guardar` | encabezado, `lines` (JSON), `future_years` (JSON) | número y vigencia |
 | `busqueda` | `numero`, `texto`, `cdp`, `certificado_paa`, `certificado`, `valor`, `estado`, `area`, `tipo`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | una página, el total y cuántas hay en cada estado |
@@ -431,6 +423,6 @@ Cada uno tiene su prueba.
     revisando que sean iguales.
 19. **CPC del último nivel**: la pantalla vieja dejaba escoger el código de 5
     dígitos aunque tuviera códigos de 7.
-20. **Un contrato exige el certificado del PAA**, y si es de inversión pide los de proyecto o
+20. **Un contrato exige el certificado PAA**, y si es de inversión pide los de proyecto o
     aceptar que se sigue sin ellos. La
     pantalla vieja pedía solo el código del plan, o "NO APLICA" con acto administrativo.

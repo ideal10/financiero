@@ -1,32 +1,61 @@
-/**
- * Presupuesto > Solicitud de CDP: Buscar, con la búsqueda estándar
- * (assets/js/utils/buscador.js), en la vigencia del usuario.
- */
-import Button from "../../../Components/button.js";
-import { buscador } from "../../../utils/buscador.js";
-import { formatNumber, urlBase } from "./solicitud_cdp_comun.js";
+/** Presupuesto > Solicitud de CDP: Buscar, with the standard search, in the fiscal year of the user. */
+import { PAGE_SIZES, mountScreen, page, useSearch } from "../../../stylebook/index.js";
+import { ESTADOS, TIPOS_PRESUPUESTO, api, urlDeCdp } from "./solicitud.js";
 
-const App = Vue.createApp({
-    components: { "app-button": Button },
-    mixins: [buscador({
-        urlBase,
-        desde: "",
-        articulo: "la solicitud",
-        plural: "solicitudes",
-        filtros: { cdp: "", certificado_paa: "", certificado: "", area: "", tipo: "" },
-        sinFechas: ["cdp", "certificado_paa", "certificado"],
-    })],
-    data() {
-        return { clases: { S: "badge-warning", A: "badge-success", N: "badge-danger" } };
+const COLUMNAS = [
+    { key: "number", label: "Número", align: "center", fit: true },
+    { key: "requestDate", label: "Fecha", nowrap: true, fit: true },
+    { key: "purpose", label: "Objeto" },
+    { key: "areaName", label: "Área solicitante" },
+    { key: "certificates", label: "Certificados", nowrap: true },
+    { key: "cdp", label: "CDP", align: "center", fit: true },
+    { key: "value", label: "Valor", format: "money" },
+    { key: "status", label: "Estado", fit: true },
+];
+
+mountScreen({
+    setup() {
+        const busqueda = useSearch(api, { one: "la solicitud", many: "solicitudes", numbers: ["cdp", "certificado_paa", "certificado"], lists: ["area", "tipo"] });
+        busqueda.run(busqueda.page);
+        return {
+            busqueda, PAGE_SIZES, COLUMNAS, ESTADOS, TIPOS_PRESUPUESTO, urlDeCdp,
+            titulo: `Buscar Solicitudes de CDP de ${page.screen.vigencia}`,
+            areas: page.screen.areas.map(({ code, name }) => ({ value: String(code), label: name })),
+            abrir: (solicitud) => { window.location.href = api.urlOf(`ver/${solicitud.number}?vigencia=${solicitud.fiscalYear}`); },
+        };
     },
-    mounted() {
-        this.getBusqueda(this.intPagina);
-    },
-    methods: {
-        urlCdp(solicitud) {
-            return base_url + "/presupuesto/procesos/cdp/ver/" + solicitud.cdp + "?vigencia=" + solicitud.fiscalYear;
+    computed: {
+        estados() {
+            return this.busqueda.statuses(ESTADOS, "Todas");
+        },
+        totales() {
+            return ["S", "A"].map((estado) => ({ label: ESTADOS[estado].label, value: this.busqueda.totals[estado]?.amount ?? 0, format: "money" }));
+        },
+        marcada() {
+            return this.busqueda.rows.find(({ number }) => number === this.busqueda.marked)?.id ?? null;
         },
     },
+    template: `
+        <app-frame @action="busqueda.excel">
+            <ui-search-page :title="titulo" :loading="busqueda.isLoading" :statuses="estados" :status="busqueda.filters.estado" :total="busqueda.total" :columns="COLUMNAS" :rows="busqueda.rows" :current="marcada"
+                :empty="busqueda.empty" :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @status="busqueda.setStatus" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
+                <template #filters>
+                    <ui-input v-model="busqueda.filters.numero" label="N.º de solicitud" type="search" inputmode="numeric" maxlength="9" placeholder="Búsqueda exacta" />
+                    <ui-input v-model="busqueda.filters.cdp" label="N.º de CDP" type="search" inputmode="numeric" maxlength="9" :disabled="busqueda.isExact" />
+                    <ui-input v-model="busqueda.filters.certificado_paa" label="Certificado PAA" type="search" inputmode="numeric" maxlength="9" :disabled="busqueda.isExact" />
+                    <ui-input v-model="busqueda.filters.certificado" label="Certificado de proyecto" type="search" inputmode="numeric" maxlength="9" :disabled="busqueda.isExact" />
+                    <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Objeto o proyecto" type="search" placeholder="Objeto, BPIN o nombre del proyecto" :disabled="busqueda.isExact" />
+                    <ui-money-input v-model="busqueda.filters.valor" label="Valor exacto" :disabled="busqueda.isExact" />
+                    <ui-date-input v-model="busqueda.filters.fecha_inicial" label="Fecha inicial" :disabled="busqueda.isAnyDate" />
+                    <ui-date-input v-model="busqueda.filters.fecha_final" label="Fecha final" :disabled="busqueda.isAnyDate" />
+                    <ui-select v-model="busqueda.filters.area" label="Área" placeholder="Todas" :options="areas" :disabled="busqueda.isExact" @update:model-value="busqueda.run()" />
+                    <ui-select v-model="busqueda.filters.tipo" label="Tipo de presupuesto" placeholder="Todos" :options="TIPOS_PRESUPUESTO" :disabled="busqueda.isExact" @update:model-value="busqueda.run()" />
+                </template>
+                <template #summary><ui-summary :items="totales" /></template>
+                <template #cell-requestDate="{ row }">{{ row.requestDate }}<span class="ui-secondary">Vence {{ row.expiryDate }}</span></template>
+                <template #cell-certificates="{ row }"><div v-if="row.procurementCertificate">Certificado PAA {{ row.procurementCertificate }}</div><div v-if="row.certificates">De proyecto {{ row.certificates }}</div><template v-if="!row.procurementCertificate && !row.certificates">—</template></template>
+                <template #cell-cdp="{ row }"><a v-if="row.cdp" class="ui-link" :href="urlDeCdp(row.cdp, row.fiscalYear)" target="_blank" rel="noopener" title="Abrir el CDP en otra pestaña">{{ row.cdp }}</a><template v-else>—</template></template>
+                <template #cell-status="{ row }"><ui-status :tone="ESTADOS[row.status]?.tone" :label="row.statusName" /></template>
+            </ui-search-page>
+        </app-frame>`,
 });
-App.config.globalProperties.$formatNumber = formatNumber;
-App.mount("#myapp");

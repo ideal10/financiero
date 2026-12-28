@@ -268,7 +268,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $guardada = $this->db->table('plan_solicitud_cdp')->where('id', $creada['id'])->first();
         $this->assertSame([7, 1, '0000-00-00'], [(int) $guardada->id_paa, (int) $guardada->certificado_paa_id, $guardada->fecha_acto]);
         $this->assertContains('Certificado del PAA (id)|1', $this->auditDetail()['cabecera']);
-        $this->assertSame('Al certificado del plan de adquisiciones 301 le quedan $200.00 por solicitar y se piden $250.00. Modifique primero el plan anual de adquisiciones, o acepte continuar por menor valor.', $this->refusalOf([$this->operatingLine(250)], 1));
+        $this->assertSame('Al certificado PAA 301 le quedan $200.00 por solicitar y se piden $250.00. Modifique primero el plan anual de adquisiciones, o acepte continuar por menor valor.', $this->refusalOf([$this->operatingLine(250)], 1));
 
         // Al editarla, lo suyo no cuenta como pedido; al anularla, queda libre.
         $edicion = fn (NuevaSolicitudCdp $pedido): EdicionSolicitudCdp => new EdicionSolicitudCdp($creada['id'], '2026-12-18', 'Apertura', new VigenciasFuturasSolicitud(), $pedido);
@@ -297,7 +297,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->assertContains($aceptado('200.00', '250.00', '50.00'), $this->auditDetail()['cabecera']);
 
         // Ya no le queda nada: otra no lo puede escoger, pero la que lo tiene se puede editar.
-        $this->assertSame('El certificado del plan de adquisiciones 301 ya se solicitó completo. Escoja otro.', $this->refusalOf([$this->operatingLine(10)], 1, 10));
+        $this->assertSame('El certificado PAA 301 ya se solicitó completo. Escoja otro.', $this->refusalOf([$this->operatingLine(10)], 1, 10));
         $this->recorder()->update($edicion($primera['id'], $contrato(260, 10)), $this->audit());
         $this->assertContains($aceptado('250.00', '260.00', '10.00'), $this->auditDetail()['cabecera']);
     }
@@ -311,11 +311,11 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->certificadoPaa(5, cambios: ['codigo_paa' => 99]);
         $linea = [$this->operatingLine(100)];
 
-        $this->assertSame('El certificado del plan de adquisiciones no existe. Escoja otro.', $this->refusalOf($linea, 9));
-        $this->assertSame('El certificado del plan de adquisiciones 302 está anulado. Escoja otro.', $this->refusalOf($linea, 2));
-        $this->assertSame('El certificado del plan de adquisiciones 303 es de 2025 y la solicitud es de 2026.', $this->refusalOf($linea, 3));
-        $this->assertSame('La fecha de la solicitud no puede ser anterior a la del certificado del plan de adquisiciones 304 (20/12/2026).', $this->refusalOf($linea, 4));
-        $this->assertSame('El certificado del plan de adquisiciones 305 es del código 99, que ya no está en el plan.', $this->refusalOf($linea, 5));
+        $this->assertSame('El certificado PAA no existe. Escoja otro.', $this->refusalOf($linea, 9));
+        $this->assertSame('El certificado PAA 302 está anulado. Escoja otro.', $this->refusalOf($linea, 2));
+        $this->assertSame('El certificado PAA 303 es de 2025 y la solicitud es de 2026.', $this->refusalOf($linea, 3));
+        $this->assertSame('La fecha de la solicitud no puede ser anterior a la del certificado PAA 304 (20/12/2026).', $this->refusalOf($linea, 4));
+        $this->assertSame('El certificado PAA 305 es del código 99, que ya no está en el plan.', $this->refusalOf($linea, 5));
         $this->assertSame(0, $this->db->table('plan_solicitud_cdp')->count());
     }
 
@@ -356,7 +356,7 @@ final class SolicitudCdpRecorderTest extends TestCase
         $this->certificadoPaa(1);
         $this->seedRequest(['estado' => 'A', 'certificado_paa_id' => 1]);
 
-        $this->expectExceptionMessage('anterior a la del certificado del plan de adquisiciones 301');
+        $this->expectExceptionMessage('anterior a la del certificado PAA 301');
         $this->recorder()->update(new EdicionSolicitudCdp(1, '2026-10-31', 'Apertura', new VigenciasFuturasSolicitud()), $this->audit());
     }
 

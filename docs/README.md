@@ -15,6 +15,7 @@ Each has a Spanish twin in [es/](es/README.md).
 | [naming-and-language.md](naming-and-language.md) | You name a module, class or concept. Spanish domain, English roles, and the glossary. |
 | [new-code-guide.md](new-code-guide.md) | You add or change a class in `modules/`, `app/`, `api/` or `ams/`. |
 | [migrating-a-screen.md](migrating-a-screen.md) | You replace a legacy screen with a new-interface one. The end-to-end recipe and checklist. |
+| [stylebook.md](stylebook.md) | You write or move a screen to the Ideal 10 stylebook, the library with the style shared with AMS. |
 | [testing.md](testing.md) | You write tests or the suite fails. |
 | [ams-modules.md](ams-modules.md) | You host an AMS module (ICA Tax, …) inside financiero. |
 | [ams-embed-inventory.md](ams-embed-inventory.md) | You need the list of AMS pages embedded today. |

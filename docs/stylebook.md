@@ -1,0 +1,100 @@
+# Screens on the Ideal 10 stylebook
+
+*[En español](es/stylebook.md)*
+
+The stylebook (`@ideal10/stylebook`) is the library with the one style of
+Financiero and AMS. A screen that uses it is **written again from the start**: it
+shares no style sheet, button bar or component with the other screens. What was
+decided about the look, and why, is in the library's `docs/DECISIONS.md`.
+
+The reference is Presupuesto > Solicitud de CDP.
+
+## The parts
+
+| Part | Where | What it does |
+|---|---|---|
+| The page | `Vistas/Templates/stylebook.php` | Replaces `headerAdmin()` and `footerAdmin()`. Prints what the page needs to know, as JSON, and loads the library |
+| The menu and the top bar | `app/Stylebook/{FrameFactory,Frame,ModuleMenu}.php` | Turn the session and the permissions into data |
+| The button bar | `app/Stylebook/Toolbar.php` | The buttons the user may use |
+| Everything shared in the browser | `assets/js/stylebook/index.js` | **The only file a screen imports from** |
+| The components | the library | Every field, table, window and page |
+| The screen | `assets/js/<Module>/…` | Only what is its own |
+
+`css/stylebook.css` has the page margin and the agenda notices, which are drawn
+outside Vue. **It does not grow**: what a screen lacks goes to the library.
+
+## A new screen
+
+1. **The controller** gives the page its data and no HTML:
+
+   ```php
+   $this->view->getView($this, 'Templates/stylebook', [
+       'titulo_pagina' => 'Crear Solicitud de CDP',
+       'js' => 'Presupuesto/Procesos/SolicitudCdp/solicitud_cdp.js',
+       'acciones' => (new Toolbar(URL.self::BASE_URL))->link('new', 'crear')->action('save', $canSave)->toArray(),
+       'pantalla' => ['certificado' => 0],
+   ], true);
+   ```
+
+   `Toolbar` makes the buttons of the bar: `link()` opens a page and `action()`
+   reaches the screen. **The ones the user may not use are left out**:
+   `can("save")` in the browser reads the same list.
+
+2. **The script** is a component inside the frame:
+
+   ```js
+   import { mountScreen, server } from "../../../stylebook/index.js";
+
+   mountScreen({
+       methods: { hacer(accion) { /* "save", "pdf"… */ } },
+       template: `
+           <app-frame @action="hacer">
+               <ui-form-page title="Crear Solicitud de CDP">…</ui-form-page>
+           </app-frame>`,
+   });
+   ```
+
+## What `assets/js/stylebook/` has
+
+| Import | For |
+|---|---|
+| `mountScreen` | Puts the screen on the page with the library and `<app-frame>` |
+| `page`, `can` | What the server printed, and whether an action is allowed |
+| `server(path)` | `post(route, data)`, always answering `{status, msg, …}`, and `urlOf(route)`. The loading shows by itself |
+| `openDocument` | A PDF or an Excel in another tab |
+| `useSearch` | The standard search of Buscar, for `<ui-search-page>` |
+| `useSteps` | A form in steps, for `<ui-step-form>` |
+| `useUnsavedChanges` | The notice in the title and the questions before losing changes |
+| `round2`, `sumOf` | Sums of money as the server rounds them |
+| `dateRange` | "desde el … hasta el …" |
+| `alert`, `confirm`, `toast`, `formatMoney`… | The ones of the library |
+
+A module does one thing. When a second screen needs something of the first, it
+moves here; it is not copied.
+
+## Rules
+
+- **Titles say what the screen does**: "Crear …", "Editar …", "Ver …", "Buscar …".
+- **Rows open with a double click**, never with a pencil.
+- **A link to another document opens another tab** (`target="_blank"`), so nothing being written is lost.
+- **Taking out a row with a value asks first**; one without a value goes at once.
+- **Buscar offers 25, 50, 100, 250, 500, 1000 and Todos** per page (`PAGE_SIZES`).
+- **Red** for what prevents saving, **amber** for what lets one go on, **blue** for how the page works.
+- **An answer that comes late is dropped** when the user has already asked for something else.
+- **The domain apart from the screen**: rules in plain functions
+  (`formulario/linea.js`, `formulario/requisitos.js`), what the user fills in in
+  one object (`formulario/formulario.js`), and components that only draw it.
+- No `style=""`, no class that is not `ui-…`, no SweetAlert.
+- `tests/Unit/Stylebook/` checks the imports, the order in which the page loads
+  things and that `css/stylebook.css` uses variables the library has.
+
+## Size of the text
+
+The user menu has four sizes. The choice is kept in the browser
+(`localStorage.uiText`), so it does not follow the user to another computer.
+That is only for the pilot: before more screens move, it goes to the settings of the user.
+
+## The version of the library
+
+`package.json` pins it. The `overrides` entry is there because `vue` is Vue 2 in
+this repository and the library asks for Vue 3, which is here as `vue3`.

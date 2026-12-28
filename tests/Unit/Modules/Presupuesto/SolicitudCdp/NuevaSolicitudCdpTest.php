@@ -57,7 +57,7 @@ final class NuevaSolicitudCdpTest extends TestCase
             'no expense type' => [['expense_type' => ''], 'Todos los campos con (*) son obligatorios'],
             'investment without sector' => [['budget_type' => '2', 'sector' => ''], 'Todos los campos con (*) son obligatorios'],
             'act without date' => [['document_type' => '2', 'act_number' => '45', 'act_date' => ''], 'Todos los campos con (*) son obligatorios'],
-            'contract without a procurement certificate' => [['procurement_certificate' => ''], 'Un contrato necesita el certificado del plan anual de adquisiciones.'],
+            'contract without a procurement certificate' => [['procurement_certificate' => ''], 'Un contrato necesita el certificado PAA.'],
             'no area' => [['area' => ''], 'El área solicitante es obligatoria'],
             'no lines' => [['lines' => '[]'], 'Debes agregar minimo un detalle para guardar'],
             'value differs from the lines' => [['requested_value' => '999'], 'El valor total de la solicitud debe ser igual al valor de los detalles'],
