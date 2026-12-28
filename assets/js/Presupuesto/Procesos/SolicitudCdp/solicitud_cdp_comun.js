@@ -458,6 +458,8 @@ export const EditorLineas = {
             cuentas: [], cpcs: [], modal: "", formulario: false,
             /** El renglón que se completa o corrige; -1 si se agrega uno. */
             indiceEditado: -1,
+            /** Los renglones en que ya se repartió el rubro abierto, uno por cuenta y CPC. */
+            partes: [],
         };
     },
     computed: {
@@ -502,9 +504,20 @@ export const EditorLineas = {
         isEditando() {
             return this.indiceEditado >= 0;
         },
-        /** Las demás líneas: todas, menos la que se está editando. */
+        /** Las demás líneas: todas, menos la que se está editando, y las partes ya repartidas. */
         otras() {
-            return this.lineas.filter((_, i) => i !== this.indiceEditado);
+            return [...this.lineas.filter((_, i) => i !== this.indiceEditado), ...this.partes];
+        },
+        repartido() {
+            return round2(this.partes.reduce((suma, l) => suma + l.value, 0));
+        },
+        /** Lo que falta repartir del valor que tenía el renglón que se edita. */
+        porRepartir() {
+            return this.isEditando ? Math.max(0, round2(Number(this.lineas[this.indiceEditado]?.value ?? 0) - this.repartido)) : 0;
+        },
+        /** Un rubro de gastos cuya cuenta no lleva CPC es un solo renglón. */
+        puedeRepartir() {
+            return this.esInversion || this.cpcs.length > 0;
         },
         sectorDetallado() {
             const entidad = this.catalogos.entidad ?? {};
@@ -549,6 +562,7 @@ export const EditorLineas = {
             this.valorTexto = "";
             this.cpcs = [];
             this.indiceEditado = -1;
+            this.partes = [];
         },
         cerrarFormulario() {
             this.formulario = false;
@@ -771,48 +785,82 @@ export const EditorLineas = {
             }
             this.linea[{ cpc: "cpc", detalle: "sectoral_detail", gasto: "sectoral_expense", politica: "public_policy" }[modal]] = codigo;
         },
-        agregar() {
+        /** Con partes ya repartidas, cómo terminar sin repartir el valor que queda escrito. */
+        pistaReparto() {
+            return this.partes.length ? "Escójalo para los $" + this.valorTexto + " que faltan, o borre ese valor para dejar solo lo repartido." : "";
+        },
+        /** El renglón del formulario, revisado; null, con el motivo a la vista, si le falta algo. */
+        lineaRevisada() {
             if (this.rubro === null) {
                 alerta("Falta escoger el rubro presupuestal.");
-                return;
+                return null;
             }
             const l = { ...this.linea, names: { ...this.linea.names }, value: round2(parseNumber(this.valorTexto)) };
             if (this.otras.some((otra) => mismaLinea(otra, l))) {
                 alerta("Este detalle ya ha sido agregado");
-                return;
+                return null;
             }
             if (l.account === "") {
-                alerta("Falta incluir valor CCPET. ");
-                return;
+                alerta("Falta incluir valor CCPET. " + this.pistaReparto());
+                return null;
             }
             const faltan = [l.budget_section, l.payment_method, l.expense_validity, l.source].some((v) => v === "") || l.value <= 0
                 || (this.esInversion && (l.program === "" || l.project === "" || l.sectoral_detail === "" || l.public_policy === ""));
             if (faltan) {
                 alerta("Todos los campos con (*) son obligatorios");
-                return;
+                return null;
             }
             if (this.cpcs.length && l.cpc === "") {
-                alerta("Falta incluir el cpc");
-                return;
+                alerta("Falta incluir el cpc. " + this.pistaReparto());
+                return null;
             }
             if (this.esInversion && this.sectorDetallado && l.sectoral_detail === "0") {
                 alerta("El detalle sectorial debe ser distinto a 0");
-                return;
+                return null;
             }
             if (this.esInversion && this.sectorDetallado && this.sector === "19" && l.sectoral_expense === "0") {
                 alerta("El sectorial gasto debe ser distinto a 0");
-                return;
+                return null;
             }
             if (l.value > this.disponible) {
                 alerta("El valor no puede ser mayor al disponible: quedan $" + formatNumber(this.disponible) + " en el rubro" + (l.certificate ? ", entre su saldo y lo que le falta por solicitar al certificado" : "") + ".");
+                return null;
+            }
+            return l;
+        },
+        /** Pasa el renglón a las partes y deja el formulario listo para el siguiente: la misma cuenta con otro CPC, u otra cuenta. */
+        otraParte() {
+            const l = this.lineaRevisada();
+            if (l === null) {
                 return;
             }
+            this.partes.push(l);
+            this.linea.cpc = this.linea.names.cpc = "";
+            if (!this.cpcs.length) {
+                this.linea.account = this.linea.names.account = "";
+            }
+            this.valorTexto = this.porRepartir > 0 ? formatNumber(this.porRepartir) : "";
+        },
+        quitarParte(indice) {
+            this.partes.splice(indice, 1);
+            if (this.isEditando) {
+                this.valorTexto = formatNumber(this.porRepartir);
+            }
+        },
+        /** Lleva a la tabla las partes y el renglón del formulario, si se empezó otro. */
+        agregar() {
+            const sinEmpezar = this.partes.length > 0 && parseNumber(this.valorTexto) === 0 && (this.linea.account === "" || this.linea.cpc === "");
+            const ultima = sinEmpezar ? null : this.lineaRevisada();
+            if (!sinEmpezar && ultima === null) {
+                return;
+            }
+            const nuevas = ultima === null ? this.partes : [...this.partes, ultima];
             if (!this.isEditando) {
-                this.$emit("update:modelValue", [...this.lineas, l]);
+                this.$emit("update:modelValue", [...this.lineas, ...nuevas]);
                 this.limpiar();
                 return;
             }
-            const lineas = this.lineas.map((otra, i) => (i === this.indiceEditado ? l : otra));
+            const lineas = this.lineas.flatMap((otra, i) => (i === this.indiceEditado ? nuevas : [otra]));
             this.$emit("update:modelValue", lineas);
             this.cerrarFormulario();
             // Al completar uno sigue con el próximo que falte.
@@ -886,6 +934,27 @@ export const EditorLineas = {
                         <div v-if="esInversion" class="celda-secundaria mb-1">Indicador {{ linea.program }} - {{ linea.names.program }}<template v-if="linea.goal"> · Meta {{ linea.goal }}</template></div>
                         <div v-if="certificadoDe(linea)" class="celda-secundaria mb-1">Sale del certificado de proyecto {{ certificadoDe(linea).number }}. El disponible es lo menor entre el saldo del rubro y lo que le falta por solicitar al certificado.</div>
 
+                        <div v-if="partes.length" class="overflow-auto">
+                            <table class="table fw-normal">
+                                <thead><tr><th>Cuenta CCPET</th><th>CPC</th><th class="text-right">Valor</th><th></th></tr></thead>
+                                <tbody>
+                                    <tr v-for="(parte, indice) in partes" :key="indice">
+                                        <td>{{ parte.account }}<div class="celda-secundaria">{{ parte.names.account }}</div></td>
+                                        <td><template v-if="parte.cpc">{{ parte.cpc }}<div class="celda-secundaria">{{ parte.names.cpc }}</div></template><span v-else class="celda-secundaria">No lleva</span></td>
+                                        <td class="text-right text-nowrap">\${{ formatNumber(parte.value) }}</td>
+                                        <td class="text-center"><button type="button" class="btn btn-danger btn-sm" title="Quitar esta parte" @click="quitarParte(indice)">Quitar</button></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right" colspan="2">Repartido<template v-if="isEditando"> de \${{ formatNumber(lineas[indiceEditado].value) }}</template></td>
+                                        <td class="text-right text-nowrap">\${{ formatNumber(repartido) }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
                         <div v-if="esInversion || cpcs.length" class="panel-formulario__rejilla">
                             <campo-codigo v-if="esInversion" class="campo-ancho" etiqueta="Cuenta CCPET" :codigo="linea.account" :nombre="linea.names.account"
                                 @codigo="(codigo, input) => escribirCodigo('cuenta', codigo, input)" @abrir="abrirLista('cuenta')"></campo-codigo>
@@ -907,9 +976,10 @@ export const EditorLineas = {
                                 <input ref="valorRubro" type="text" :value="valorTexto" @input="valorTexto = enMiles($event)" inputmode="decimal" placeholder="0.00" aria-label="Valor del rubro" @keyup.enter="agregar()">
                             </label>
                             <button type="button" class="btn btn-primary" @click="agregar()">{{ isEditando ? 'Aplicar al rubro' : 'Agregar a la lista' }}</button>
+                            <button v-if="puedeRepartir" type="button" class="btn btn-white" title="Guarda esta parte y deja escoger otra, con su propio valor" @click="otraParte()">{{ esInversion ? 'Agregar otra cuenta o CPC' : 'Agregar otro CPC' }}</button>
                             <button v-if="!isEditando" type="button" class="btn btn-white" title="Descartar el rubro elegido" @click="limpiar()">Quitar</button>
                         </div>
-                        <p class="celda-secundaria">No puede pasar del saldo disponible del rubro.</p>
+                        <p class="celda-secundaria">No puede pasar del saldo disponible del rubro.<template v-if="puedeRepartir"> Para repartirlo, escriba el valor de esta cuenta y CPC y agregue otra.</template></p>
                     </div>
                 </template>
             </div>
