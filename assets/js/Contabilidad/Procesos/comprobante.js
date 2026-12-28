@@ -1,12 +1,18 @@
 import { viewFormatNumber } from "../../utils/generales.js";
-import Button from "../../Components/button.js";
-import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
-import Multiselect from "../../../Components/multiselect/multiselect.js";
+import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../Components/multiselect/multiselect.js";
 import { EstadoFormulario, confirmarDescartar, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+
+/** The type the Crear screen opens with: the voucher made by hand. */
+const TIPO_MANUAL = "16";
+
+const hoy = () => {
+    const fecha = new Date();
+    return [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+};
 
 const app = ({
     components: {
-        "app-button": Button,
         "multiselect":Multiselect,
         "multiselect-option":MultiselectOption,
     },
@@ -46,12 +52,24 @@ const app = ({
             arrCentroCostos: [],
             txtDetalle: '',
             floatValorDebito: '0',
-            floatValorDebitoFormat: '0',
+            floatValorDebitoFormat: '',
             floatValorCredito: '0',
-            floatValorCreditoFormat: '0',
+            floatValorCreditoFormat: '',
             arrItems: [],
-            inputFile: "",
+            /** The filled template chosen to be loaded. */
+            objArchivo: null,
             isCabeceraOculta: false,
+            /** The date the form opened with, to know if it was changed. */
+            txtFechaInicial: '',
+            /** The required fields left empty, in red until they are written. */
+            arrFaltan: [],
+            /** The value of the new line is what is missing to balance, not typed. */
+            isValorPropuesto: false,
+            isAgregandoLinea: false,
+            /** Buscar: the row to type a new line was opened with its button. */
+            isNuevaAbierta: false,
+            /** The line just added, highlighted for a moment. */
+            intLineaAgregada: null,
             /* Vista */
             /* Buscar */
             arrCategorias: [],
@@ -72,16 +90,59 @@ const app = ({
         }
     },
     computed: {
+        isEditable() {
+            return this.intPagina == 1 || this.bloqueoEditar == 'N';
+        },
+        /** The row to type a new line: always in Crear, in Buscar once opened. */
+        isFilaNueva() {
+            return this.intPagina == 1 || (this.isEditable && this.isNuevaAbierta);
+        },
+        /** An account or a value was typed and not added; what stayed from the line before does not count. */
+        isLineaPendiente() {
+            return this.isFilaNueva && (this.txtNumeroCuenta !== ''
+                || (!this.isValorPropuesto && (Number(this.floatValorDebito) !== 0 || Number(this.floatValorCredito) !== 0)));
+        },
+        /** Whether the lines balance and, if not, what is missing. */
+        objCuadre() {
+            const diferencia = Number(this.floatDiferencia);
+            if (Math.abs(diferencia) >= 0.005) {
+                return { texto: (diferencia > 0 ? 'Falta crédito ' : 'Falta débito ') + viewFormatNumber(Math.abs(diferencia)), clase: 'badge-warning' };
+            }
+            return { texto: 'Cuadrado', clase: 'badge-success' };
+        },
+        /** Buscar: what can be done here, or why the voucher is only read. */
+        strAyuda() {
+            if (!this.objCargado) {
+                return 'Elija la categoría y el tipo: se abre el último comprobante. Puede escribir otro número o pasar de uno a otro con las flechas.';
+            }
+            if (this.txtEstado != '1') {
+                return 'Este comprobante está anulado: solo se puede consultar.';
+            }
+            if (this.arrReversion != '') {
+                return 'Este comprobante tiene reversión: solo se puede consultar.';
+            }
+            if (this.conciliacionCerrada) {
+                return 'Este comprobante está en una conciliación bancaria cerrada: solo se puede consultar.';
+            }
+            if (this.txtFijo != 'N') {
+                return 'Este tipo de comprobante lo genera otro módulo: aquí solo se puede consultar.';
+            }
+            return this.puedeEditar ? 'Puede cambiar la fecha, el concepto y las líneas, y guardar.' : 'No tiene permiso para cambiar comprobantes: solo se puede consultar.';
+        },
+        /** Buscar: the Anular button of the toolbar. */
+        isAnulable() {
+            return this.objCargado !== null && this.txtFijo == 'N' && this.txtEstado == '1' && this.puedeAnular && !this.conciliacionCerrada;
+        },
         /**
          * Crear: something was written in the header, the lines or the line being typed.
-         * Buscar: an editable, active voucher differs from what was loaded or last saved.
+         * Buscar: an editable voucher differs from what was loaded or last saved, or a line is being typed.
          */
         hayCambios() {
             if (this.intPagina == 1) {
-                return this.txtFecha !== '' || this.txtConcepto.trim() !== '' || this.arrItems.length > 0
+                return this.txtFecha !== this.txtFechaInicial || this.txtConcepto.trim() !== '' || this.arrItems.length > 0
                     || this.txtNumeroCuenta !== '' || this.txtDocumentoTercero !== '' || this.txtDetalle.trim() !== '';
             }
-            return this.intPagina == 2 && this.bloqueoEditar == 'N' && this.txtEstado == '1' && this.estadoComprobante() !== this.txtGuardado;
+            return this.intPagina == 2 && this.isEditable && (this.isLineaPendiente || this.estadoComprobante() !== this.txtGuardado);
         },
     },
     mounted() {
@@ -107,9 +168,15 @@ const app = ({
             const objData = await response.json();
             this.arrTipoComprobantes = objData.tipo_comprobantes;
             this.arrCentroCostos = objData.centro_costos;
+            this.txtFecha = this.txtFechaInicial = hoy();
+            if (this.arrTipoComprobantes.some((tipo) => tipo.codigo == TIPO_MANUAL)) {
+                this.selectTipoComprobante = [TIPO_MANUAL];
+                this.getConsecutivo();
+            }
         },
 
         async getConsecutivo() {
+            this.quitarFalta('tipo');
             if (this.selectTipoComprobante.length == 0) {
                 return false;
             }
@@ -125,11 +192,11 @@ const app = ({
         async despliegaModal(type, posicion = null) {
             if (type == "Cuentas") {
                 await this.getCuentasContables();
-                if (posicion != null) this.posicionCuenta = posicion;
+                this.posicionCuenta = posicion;
                 this.isModalCuentas = true;
             } else if (type == "Terceros") {
                 await this.getTerceros();
-                if (posicion != null) this.posicionTercero = posicion;
+                this.posicionTercero = posicion;
                 this.isModalTercero = true;
             }
         },
@@ -251,39 +318,39 @@ const app = ({
                 if (this.posicionCuenta == null) {
                     this.txtNumeroCuenta = data.cuenta;
                     this.txtNombreCuenta = data.nombre;
+                    this.quitarFalta('cuenta');
+                    this.$refs.tercero?.focus();
                 } else {
                     index = this.posicionCuenta;
                     this.arrItems[index].numero_cuenta = data.cuenta;
                     this.arrItems[index].cuenta = data.cuenta + ' - ' + data.nombre;
                 }
+                this.posicionCuenta = null;
                 this.isModalCuentas = false;
             } else if (type == 'Tercero') {
                 let index = null;
                 if (this.posicionTercero == null) {
                     this.txtNombreTercero = data.nombre;
                     this.txtDocumentoTercero = data.cedulanit;
+                    this.quitarFalta('tercero');
+                    this.$refs.centro?.focus();
                 } else {
                     index = this.posicionTercero;
                     this.arrItems[index].documento = data.cedulanit;
                     this.arrItems[index].tercero = data.cedulanit + ' - ' + data.nombre;
                 }
-                this.posicionCuenta = this.posicionTercero = null;
+                this.posicionTercero = null;
                 this.isModalTercero = false;
             }
         },
 
+        /** Puts the line being typed, checked by agregarLinea(), in the voucher. */
         addItem() {
-            if (this.txtNumeroCuenta == "" || this.txtDocumentoTercero == "" || this.selectCentroCosto == "" || this.txtDetalle == "") {
-                Swal.fire("Atención!","Los campos con (*) en el detalle comprobante contable son obligatorios","warning");
-                return false;
-            }
-
             this.arrItems.push({
                 "numero_cuenta": this.txtNumeroCuenta,
                 "cuenta": this.txtNumeroCuenta + ' - ' + this.txtNombreCuenta,
                 "documento": this.txtDocumentoTercero,
                 "tercero": this.txtDocumentoTercero + ' - ' + this.txtNombreTercero,
-                // "nombre_centro_costo": this.selectCentroCosto.nombre,
                 "centro_costo": this.selectCentroCosto,
                 "detalle": this.txtDetalle,
                 "valor_debito": this.floatValorDebito,
@@ -292,7 +359,137 @@ const app = ({
                 "valor_credito_format": formatNumber(this.floatValorCredito),
             });
 
+            this.limpiarLinea();
             this.calcularTotales();
+        },
+
+        quitarFalta(campo) {
+            this.arrFaltan = this.arrFaltan.filter((falta) => falta !== campo);
+        },
+
+        /**
+         * Adds the line being typed. The third party, cost center and
+         * detail stay for the next one, whose account is ready to be typed.
+         * False when something is missing.
+         */
+        async agregarLinea() {
+            if (this.isAgregandoLinea) {
+                return false;
+            }
+            this.isAgregandoLinea = true;
+            /* The name of a code just typed may still be on its way. */
+            if (this.txtNumeroCuenta && !this.txtNombreCuenta) {
+                await this.searchNombre('Cuenta', this.txtNumeroCuenta);
+            }
+            if (this.txtDocumentoTercero && !this.txtNombreTercero) {
+                await this.searchNombre('Tercero', this.txtDocumentoTercero);
+            }
+            this.isAgregandoLinea = false;
+
+            const vacios = {
+                cuenta: !this.txtNumeroCuenta,
+                tercero: !this.txtDocumentoTercero,
+                centro: !this.selectCentroCosto,
+                detalle: !this.txtDetalle.trim(),
+                valor: Number(this.floatValorDebito) === 0 && Number(this.floatValorCredito) === 0,
+            };
+            this.arrFaltan = Object.keys(vacios).filter((campo) => vacios[campo]);
+            if (this.arrFaltan.length) {
+                document.getElementById(this.arrFaltan[0] === 'valor' ? 'debito' : this.arrFaltan[0]).focus();
+                return false;
+            }
+
+            const tercero = [this.txtDocumentoTercero, this.txtNombreTercero];
+            this.addItem();
+            [this.txtDocumentoTercero, this.txtNombreTercero] = tercero;
+            this.isValorPropuesto = true;
+            this.proponerValor();
+            this.$refs.cuenta.focus();
+            this.resaltarAgregada();
+            return true;
+        },
+
+        async abrirNuevaLinea() {
+            this.isNuevaAbierta = true;
+            this.isValorPropuesto = true;
+            this.proponerValor();
+            await this.$nextTick();
+            this.$refs.tabla.scrollTop = this.$refs.tabla.scrollHeight;
+            this.$refs.cuenta.focus();
+        },
+
+        /** Closes the row, dropping what was typed and not added. */
+        cerrarNuevaLinea() {
+            this.isNuevaAbierta = false;
+            this.isValorPropuesto = true;
+            this.arrFaltan = [];
+            this.selectCentroCosto = this.txtDetalle = "";
+            this.limpiarLinea();
+        },
+
+        resaltarAgregada() {
+            const index = this.arrItems.length - 1;
+            this.intLineaAgregada = index;
+            this.$nextTick(() => { this.$refs.tabla.scrollTop = this.$refs.tabla.scrollHeight; });
+            setTimeout(() => {
+                if (this.intLineaAgregada === index) {
+                    this.intLineaAgregada = null;
+                }
+            }, 1500);
+        },
+
+        /**
+         * Asks what to do with a line typed and not added, before saving.
+         * False when the voucher must not be saved yet.
+         */
+        async resolverLineaPendiente() {
+            if (!this.isLineaPendiente) {
+                return true;
+            }
+            const result = await Swal.fire({
+                icon: "warning",
+                title: "Hay una línea sin agregar",
+                text: "Lo que escribió en la nueva línea todavía no hace parte del comprobante.",
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: "Agregarla",
+                denyButtonText: "Guardar sin ella",
+                cancelButtonText: "Cancelar",
+                returnFocus: false,
+            });
+            return result.isConfirmed ? this.agregarLinea() : result.isDenied;
+        },
+
+        /** Typing over a proposed value drops it, on either side. */
+        escribirValorLinea(lado, otro) {
+            if (this.isValorPropuesto) {
+                this.isValorPropuesto = false;
+                this['floatValor' + otro] = '0';
+                this['floatValor' + otro + 'Format'] = '';
+            }
+            this.formatInputNumber('floatValor' + lado + 'Format', 'floatValor' + lado);
+            this.quitarFalta('valor');
+        },
+
+        /** The new line offers what is missing to balance, unless a value was typed. */
+        proponerValor() {
+            if (!this.isFilaNueva || (!this.isValorPropuesto && (Number(this.floatValorDebito) !== 0 || Number(this.floatValorCredito) !== 0))) {
+                return;
+            }
+            const diferencia = Number(this.floatDiferencia);
+            const falta = Math.abs(diferencia) >= 0.005 ? Math.abs(diferencia).toFixed(2) : '0';
+            this.isValorPropuesto = true;
+            this.floatValorDebito = diferencia < 0 ? falta : '0';
+            this.floatValorCredito = diferencia > 0 ? falta : '0';
+            this.floatValorDebitoFormat = Number(this.floatValorDebito) ? formatNumber(falta) : '';
+            this.floatValorCreditoFormat = Number(this.floatValorCredito) ? formatNumber(falta) : '';
+        },
+
+        /** The cost center and the detail stay for the next line. */
+        limpiarLinea() {
+            this.txtNumeroCuenta = this.txtNombreCuenta = this.txtDocumentoTercero = this.txtNombreTercero = "";
+            this.floatValorDebito = this.floatValorCredito = '0';
+            this.floatValorDebitoFormat = this.floatValorCreditoFormat = '';
         },
 
         calcularTotales() {
@@ -303,9 +500,7 @@ const app = ({
             this.floatValorTotalCredito = this.floatValorTotalCredito.toFixed(2);
 
             this.floatDiferencia = this.floatValorTotalDebito - this.floatValorTotalCredito;
-
-            this.txtNumeroCuenta = this.txtNombreCuenta = this.txtDocumentoTercero = this.txtNombreTercero = "";
-            this.floatValorDebito = this.floatValorDebitoFormat = this.floatValorCredito = this.floatValorCreditoFormat = '0';
+            this.proponerValor();
         },
 
         eliminarItem(index) {
@@ -326,24 +521,36 @@ const app = ({
         },
 
         capturarFormato(event){
-            this.inputFile = "";
-            this.inputFile = event.target.files;
+            this.objArchivo = event.target.files[0] ?? null;
         },       
 
         async cargueFormato() {
-            let inputFile = this.inputFile;
+            const file = this.objArchivo;
 
-            if(inputFile.length == 0){
+            if (!file) {
                 Swal.fire("Error","Debe subir la plantilla.","error");
                 return false;
             }
 
-            let file = inputFile[0];
-            let extension = file.name.split(".")[1];
+            let extension = file.name.split(".").pop().toLowerCase();
 
             if(extension != "xlsx"){
                 Swal.fire("Error","El archivo es incorrecto; por favor, utiliza nuestra plantilla.","error");
                 return false;
+            }
+
+            if (this.arrItems.length > 0) {
+                const result = await Swal.fire({
+                    icon: "warning",
+                    title: "¿Reemplazar las líneas?",
+                    text: "La plantilla reemplaza " + (this.arrItems.length === 1 ? "la línea que ya agregó." : "las " + this.arrItems.length + " líneas que ya agregó."),
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, reemplazar",
+                    cancelButtonText: "Cancelar",
+                });
+                if (!result.isConfirmed) {
+                    return false;
+                }
             }
 
             let formData = new FormData();
@@ -359,14 +566,32 @@ const app = ({
                 Swal.fire(objData.msg, "", "warning");
             }
 
-            this.inputFile = "";
-            document.getElementById('inputFileElementId').value = "";
+            this.objArchivo = null;
+            this.$refs.archivo.value = "";
+        },
+
+        /** Marks in red the header fields left empty and goes to the first one. */
+        isCabeceraIncompleta() {
+            const vacios = {
+                tipo: this.selectTipoComprobante.length == 0 || this.intConsecutivo == "",
+                fecha: this.txtFecha == "",
+                concepto: this.txtConcepto.trim() == "",
+            };
+            this.arrFaltan = Object.keys(vacios).filter((campo) => vacios[campo]);
+            if (this.arrFaltan.length === 0) {
+                return false;
+            }
+            this.isCabeceraOculta = false;
+            this.$nextTick(() => document.getElementById(this.arrFaltan[0] === "tipo" ? "selectMultipletipo" : this.arrFaltan[0])?.focus());
+            return true;
         },
 
         async save() {
-            if (this.selectTipoComprobante.length == 0 || this.intConsecutivo == "" || this.txtFecha == "" || this.txtConcepto == "") {
-                this.isCabeceraOculta = false;
-                Swal.fire("Atención!","Los campos con (*) en la cabecera del comprobante contable son obligatorios","warning");
+            if (this.isCabeceraIncompleta()) {
+                return false;
+            }
+
+            if (!(await this.resolverLineaPendiente())) {
                 return false;
             }
 
@@ -456,6 +681,14 @@ const app = ({
             return false;
         },
 
+        /** After picking the category, its types open to pick one. */
+        async elegirCategoria() {
+            await this.getTipoComprobantes();
+            if (this.arrTipoComprobantes.length > 0 && this.selectTipoComprobante.length == 0) {
+                this.$refs.tipos.isShow = true;
+            }
+        },
+
         async getTipoComprobantes(categoria = this.selectCategoria) {
             if (!Array.isArray(categoria) || categoria.length == 0) {
                 return false;
@@ -464,6 +697,10 @@ const app = ({
                 return false;
             }
             this.selectCategoria = categoria;
+            this.cerrarNuevaLinea();
+            this.bloqueoEditar = "";
+            this.arrReversion = [];
+            this.floatDiferencia = '0';
             this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
             this.selectTipoComprobante = [];
             this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
@@ -493,6 +730,7 @@ const app = ({
             }
 
             this.selectTipoComprobante = tipoComprobante;
+            this.cerrarNuevaLinea();
 
             this.isLoading = true;
             const formData = new FormData();
@@ -508,13 +746,13 @@ const app = ({
                 // Sin permiso de actualizar, el comprobante se muestra como no editable.
                 this.txtFijo = objData.fijo;
                 this.conciliacionCerrada = objData.closed_reconciliation ?? null;
-                // Un comprobante en una conciliación bancaria cerrada no se edita ni se anula.
-                this.bloqueoEditar = this.puedeEditar && !this.conciliacionCerrada ? objData.fijo : "S";
                 this.txtFecha = objData.arr_cabecera.fecha;
                 this.txtConcepto = objData.arr_cabecera.concepto;
                 this.arrItems = objData.arr_items;
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrReversion = objData.rev_comprobante;
+                // El servidor no deja cambiar uno anulado, con reversión o en una conciliación bancaria cerrada.
+                this.bloqueoEditar = this.puedeEditar && !this.conciliacionCerrada && this.txtEstado == '1' && this.arrReversion == '' ? objData.fijo : "S";
                 this.calcularTotales();
                 this.txtGuardado = this.estadoComprobante();
                 this.objCargado = {
@@ -554,6 +792,10 @@ const app = ({
                 return false;
             }
 
+            if (this.isCabeceraIncompleta() || !(await this.resolverLineaPendiente())) {
+                return false;
+            }
+
             if (this.arrItems.length == 0) {
                 Swal.fire("Atención!","No puedes guardar un comprobante contable sin haber agregado ningún detalle","warning");
                 return false;
@@ -561,11 +803,6 @@ const app = ({
 
             if (this.floatDiferencia != 0 || this.floatDiferencia != '0') {
                 Swal.fire("Atención!","La diferencia del comprobante debe ser siempre 0, revisa el detalle del comprobante","warning");
-                return false;
-            }
-
-            if (this.txtFecha == "" || this.txtConcepto == "") {
-                Swal.fire("Atención!","Los campos con (*) en la cabecera del comprobante contable son obligatorios","warning");
                 return false;
             }
 
@@ -591,6 +828,7 @@ const app = ({
                 
                 this.isLoading = false;
                 if (objData.status) {
+                    this.cerrarNuevaLinea();
                     this.txtGuardado = this.estadoComprobante();
                 }
                 Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
@@ -624,7 +862,10 @@ const app = ({
                 Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
 
                 if (objData.status) {
-                    this.txtEstado = "0";
+                    /* Lo escrito sin guardar no quedó en el comprobante anulado. */
+                    this.cerrarNuevaLinea();
+                    this.txtGuardado = this.estadoComprobante();
+                    this.getDataComprobante(this.intConsecutivo);
                 }
             }
         },
@@ -644,12 +885,12 @@ const app = ({
 
         formatInputNumber(conFormato, sinFormato) {
             this[conFormato] = formatNumber(this[conFormato]);
-            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "") || "0";
         },
 
         formatInputNumberArray(index, conFormato, sinFormato) {
             this.arrItems[index][conFormato] = formatNumber(this.arrItems[index][conFormato]);
-            this.arrItems[index][sinFormato] = this.arrItems[index][conFormato].replace(/[^0-9.]/g, "");
+            this.arrItems[index][sinFormato] = this.arrItems[index][conFormato].replace(/[^0-9.]/g, "") || "0";
             this.calcularTotales();
         },
 

@@ -5303,6 +5303,43 @@ tr.fila-error > td{
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
 }
+/* La fila donde se escribe una línea, al pie de la tabla: con borde punteado para
+   no confundirla con las agregadas, que se iluminan un momento al entrar. El borde
+   va en ::after porque los de una tabla colapsada no siguen a un pie fijo. */
+.linea-nueva > td{
+    position: relative;
+    padding: 0.2rem;
+    background-color: var(--color-white);
+}
+.linea-nueva > td::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0 dashed var(--color-primary);
+    border-bottom-width: 2px;
+    pointer-events: none;
+}
+.linea-nueva > td:first-child::after{
+    border-left-width: 2px;
+}
+.linea-nueva > td:last-child::after{
+    border-right-width: 2px;
+}
+.linea-nueva--rotulo > td{
+    padding: 0.3rem 0.5rem 0;
+    font-size: 0.75rem;
+    color: var(--color-black-light);
+}
+.linea-nueva--rotulo > td::after{
+    border-top-width: 2px;
+    border-bottom-width: 0;
+}
+.linea-agregada > td{
+    animation: linea-agregada 1.5s ease-out;
+}
+@keyframes linea-agregada{
+    0%, 60%{ box-shadow: inset 0 0 0 100vmax var(--color-primary); }
+}
 /* Un documento para adjuntar: un recuadro que se pulsa, con el nombre del archivo elegido. */
 .archivo-adjunto{
     display: flex;
