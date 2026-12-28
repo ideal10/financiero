@@ -51,7 +51,7 @@ export const PasoSoporte = {
             <ui-form-grid>
                 <fecha-solicitud :formulario="formulario" />
                 <ui-select label="Tipo de presupuesto" required placeholder="Seleccione" :model-value="datos.budget_type" :options="TIPOS_PRESUPUESTO" @update:model-value="cambiarPresupuesto" />
-                <ui-select v-if="conTipoGasto(datos.budget_type)" v-model="datos.expense_type" label="Tipo de gasto" required placeholder="Seleccione" :options="tiposGasto" />
+                <ui-select v-if="conTipoGasto(datos.budget_type)" class="ui-span-full" v-model="datos.expense_type" label="Tipo de gasto" required placeholder="Seleccione" :options="tiposGasto" />
             </ui-form-grid>
         </ui-panel>
         <certificados-proyecto v-if="admiteCertificados(datos.budget_type)" :formulario="formulario" />`,

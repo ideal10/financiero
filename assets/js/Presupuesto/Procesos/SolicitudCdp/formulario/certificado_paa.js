@@ -4,9 +4,8 @@ import { urlDeSolicitudPaa } from "../solicitud.js";
 import { avisoPaa, enGrupo, estaAgotado, gruposDe, leerCertificadosPaa } from "./certificados.js";
 
 const COLUMNAS = [
-    { key: "number", label: "Certificado", fit: true },
-    { key: "date", label: "Fecha", format: "date", fit: true },
-    { key: "plan_code", label: "Código del plan", fit: true },
+    { key: "number", label: "Certificado", secondary: "fecha", align: "center", fit: true },
+    { key: "plan_code", label: "Código del plan", align: "center", fit: true },
     { key: "purpose", label: "Objeto", secondary: "nota" },
     { key: "in_charge", label: "Responsable" },
     { key: "value", label: "Certificado por", format: "money" },
@@ -40,12 +39,12 @@ export const CertificadoPaa = {
         },
     },
     template: `
-        <ui-lookup class="ui-span-2" label="Certificado PAA" required title="Elegir el certificado PAA" code-key="number" name-key="purpose"
+        <ui-lookup class="ui-span-2" label="Certificado PAA" required :title="'Elegir el certificado PAA · vigentes de ' + formulario.vigencia" :placeholder="'Clic para elegir uno de los vigentes de ' + formulario.vigencia" code-key="number" name-key="purpose"
             row-key="id" :columns="COLUMNAS" :model-value="formulario.paa" :search="buscar" :row-disabled="estaAgotado" :row-tone="tono"
             search-placeholder="Número, código del plan, objeto, modalidad o responsable" @update:model-value="formulario.elegirPaa($event)">
             <template #filters="{ search }">
                 <ui-segmented v-model="grupo" class="ui-span-full" :options="grupos" aria-label="Qué certificados ver" @update:model-value="$nextTick(search)" />
-                <p class="ui-secondary ui-span-full">Si no aparece, pídalo en <a class="ui-link" :href="urlDeSolicitudPaa" target="_blank" rel="noopener">Almacén › Solicitudes</a>. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió por el mismo valor.</p>
+                <span class="ui-secondary ui-span-full">Si no aparece, pídalo en <a class="ui-link" :href="urlDeSolicitudPaa" target="_blank" rel="noopener">Almacén › Solicitudes</a>. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió por el mismo valor.</span>
             </template>
         </ui-lookup>`,
 };

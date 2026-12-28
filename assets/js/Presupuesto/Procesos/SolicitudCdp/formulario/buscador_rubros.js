@@ -9,9 +9,9 @@ import { claveRubro, codigoDeRubro, esDeInversion, lineaDesdeRubro } from "./lin
 const COLUMNAS = [
     { key: "rubro", label: "Rubro", secondary: "detalle" },
     { key: "source", label: "Fuente", secondary: "nombre_fuente" },
-    { key: "budget_section", label: "Dep.", fit: true },
-    { key: "expense_validity", label: "Vig.", fit: true },
-    { key: "payment_method", label: "Medio", fit: true },
+    { key: "budget_section", label: "Dep.", align: "center", fit: true },
+    { key: "expense_validity", label: "Vig.", align: "center", fit: true },
+    { key: "payment_method", label: "Medio", align: "center", fit: true },
     { key: "saldo", label: "Saldo", format: "money" },
 ];
 const POR_PAGINA = 100;
@@ -100,6 +100,10 @@ export const BuscadorRubros = {
         tono(rubro) {
             return rubro.saldo <= 0 ? "danger" : this.clavesAgregadas.includes(rubro.clave) ? "success" : "";
         },
+        /** The rows, saying which ones the request already has: what is added comes from the same balance. */
+        conMarca(filas) {
+            return filas.map((fila) => (this.clavesAgregadas.includes(fila.clave) ? { ...fila, detalle: `Ya agregado · ${fila.detalle}` } : fila));
+        },
         async buscar(texto) {
             const faltaGasto = conTipoGasto(this.formulario.datos.budget_type) && this.formulario.datos.expense_type === "";
             if (faltaGasto) {
@@ -112,7 +116,7 @@ export const BuscadorRubros = {
             if (tipo === this.tipo) {
                 this.opciones ??= respuesta.filtros;
             }
-            return respuesta.total === 0 && pareceCodigo(codigo) ? this.buscarCodigo(codigo) : { rows: filasDe(respuesta), total: respuesta.total };
+            return respuesta.total === 0 && pareceCodigo(codigo) ? this.buscarCodigo(codigo) : { rows: this.conMarca(filasDe(respuesta)), total: respuesta.total };
         },
         /** One that starts with an account (2.) is of expenses; the others start with the program and are of investment. */
         async buscarCodigo(codigo) {
@@ -124,7 +128,7 @@ export const BuscadorRubros = {
             if (!filas.length) {
                 throw new Error(`No se encontró el rubro ${codigo}${this.formulario.datos.expense_type ? " para el tipo de gasto escogido" : ""}.`);
             }
-            return filas;
+            return this.conMarca(filas);
         },
         /** Only in a mixed request the expense type is a filter; in the others it is the one of the request. */
         async leerTiposGasto() {
@@ -135,8 +139,9 @@ export const BuscadorRubros = {
         },
     },
     template: `
-        <ui-lookup label="Rubro" required title="Elegir el rubro" code-key="rubro" name-key="nombre" row-key="clave" :columns="COLUMNAS" :model-value="modelValue" :search="buscar" :row-tone="tono"
+        <ui-lookup :label="esInversion ? 'Rubro de inversión' : 'Rubro de gastos'" required :title="esInversion ? 'Rubros de inversión' : 'Rubros de gastos'" code-key="rubro" name-key="nombre" row-key="clave" :columns="COLUMNAS" :model-value="modelValue" :search="buscar" :row-tone="tono"
             :placeholder="esInversion ? 'Clic para buscar por BPIN, proyecto o fuente, o por el código completo' : 'Clic para buscar por cuenta, nombre o fuente, o por el código completo'"
+            :hint="'Código: ' + (esInversion ? 'programático-BPIN' : 'cuenta') + '-fuente-dependencia-vigencia del gasto-medio de pago'"
             :search-placeholder="esInversion ? 'Inicio del BPIN, del proyecto o de la fuente, o el código completo' : 'Inicio del código, del nombre o de la fuente, o el código completo'"
             @update:model-value="$emit('update:modelValue', $event)">
             <template #filters="{ search }">

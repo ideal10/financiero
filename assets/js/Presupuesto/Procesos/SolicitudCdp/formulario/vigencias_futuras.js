@@ -1,8 +1,8 @@
 /** <vigencias-futuras :formulario editable>: the agreement and the future years it commits (VigenciasFuturasSolicitud). */
-import { round2 } from "../../../../stylebook/index.js";
+import { formatMoney, round2 } from "../../../../stylebook/index.js";
 
 const COLUMNAS = [
-    { key: "year", label: "Vigencia", fit: true },
+    { key: "year", label: "Vigencia", align: "center" },
     { key: "sector", label: "Sector" },
     { key: "source", label: "Fuente" },
     { key: "project", label: "Proyecto" },
@@ -28,6 +28,7 @@ export const VigenciasFuturas = {
         },
     },
     methods: {
+        formatMoney,
         agregar() {
             const isCompleta = Object.values(this.nueva).every(Boolean) && this.nueva.value > 0;
             this.error = isCompleta ? "" : "Cada vigencia futura necesita vigencia, sector, proyecto, fuente y valor.";
@@ -38,27 +39,30 @@ export const VigenciasFuturas = {
         },
     },
     template: `
-        <ui-panel v-if="editable || formulario.hayFuturas" title="Vigencias futuras" :count="futuras.lines.length || null" :description="isVisible ? '' : 'Solo si un acuerdo las compromete.'">
-            <template v-if="!formulario.hayFuturas" #actions><ui-button :label="isAbierto ? 'Ocultar' : 'Agregar vigencias futuras'" :aria-expanded="isAbierto ? 'true' : 'false'" @click="isAbierto = !isAbierto" /></template>
+        <ui-panel v-if="editable || formulario.hayFuturas" :title="isVisible ? 'Vigencias futuras' : ''" :count="isVisible && !editable ? futuras.lines.length : null">
+            <template v-if="isVisible && editable" #actions><ui-badge title="Total de las vigencias futuras" :label="formatMoney(formulario.totalFuturas)" /></template>
             <template v-if="isVisible">
                 <template v-if="editable">
                     <ui-form-grid>
                         <ui-input v-model="futuras.agreement_number" label="Número del acuerdo" />
                         <ui-input v-model="futuras.agreement_purpose" class="ui-span-2" label="Objeto del acuerdo" />
                     </ui-form-grid>
+                    <ui-step-title title="Agregar una vigencia" />
                     <ui-form-row>
                         <ui-input v-model="nueva.year" label="Vigencia" required inputmode="numeric" maxlength="4" placeholder="Año" />
                         <ui-input v-model="nueva.sector" label="Sector" required />
                         <ui-input v-model="nueva.source" label="Fuente" required />
                         <ui-input v-model="nueva.project" class="ui-span-2" label="Proyecto" required />
                         <ui-money-input v-model="nueva.value" label="Valor" required @keydown.enter.prevent="agregar" />
-                        <ui-button icon="add" label="Agregar vigencia" @click="agregar" />
+                        <ui-button variant="primary" icon="add" label="Agregar" @click="agregar" />
                     </ui-form-row>
                     <ui-alert v-if="error" tone="danger">{{ error }}</ui-alert>
                 </template>
                 <ui-details v-else :items="datos" />
-                <ui-table v-if="filas.length" :columns="COLUMNAS" :rows="filas" row-key="indice" :totals="{ year: 'Total', value: formulario.totalFuturas }"
+                <ui-empty v-if="!filas.length" icon="none" title="Sin vigencias futuras" />
+                <ui-table v-else :columns="COLUMNAS" :rows="filas" row-key="indice" :totals="{ project: 'Total', value: formulario.totalFuturas }"
                     :removable="editable" remove-text="Quitar la vigencia" @remove="futuras.lines.splice($event.indice, 1)" />
             </template>
+            <ui-button v-if="!formulario.hayFuturas" block variant="ghost" :icon-end="isAbierto ? 'chevron-up' : 'chevron-down'" :label="isAbierto ? 'Ocultar' : '¿Un acuerdo compromete vigencias futuras?'" :aria-expanded="isAbierto ? 'true' : 'false'" @click="isAbierto = !isAbierto" />
         </ui-panel>`,
 };
