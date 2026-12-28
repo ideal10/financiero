@@ -25,8 +25,8 @@ los débitos y créditos del periodo y el saldo final.
 
 - nivel;
 - fecha inicial y final (desde 2018, como la página legacy), cuyo ícono de
-  calendario abre el calendario compartido (`css/calendario.js`) en lugar del
-  del navegador;
+  calendario abre el calendario compartido
+  (`assets/js/Components/calendario/campo.js`) en lugar del del navegador;
 - cuenta inicial y final, que se escriben o se buscan con doble clic en el campo.
   El buscador muestra las cuentas auxiliares y, encima de cada una, en
   negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares

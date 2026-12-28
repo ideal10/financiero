@@ -61,6 +61,7 @@ $cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
 		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
         <link href="<?=URL?>/css/normalize.css?v=<?php echo filemtime('css/normalize.css');?>" rel="stylesheet" />
         <link href="<?=URL?>/css/style.css?v=<?php echo filemtime('css/style.css');?>" rel="stylesheet" type="text/css"/>
+        <link href="<?=URL?>/css/calendario.css?v=<?php echo filemtime('css/calendario.css');?>" rel="stylesheet" type="text/css"/>
         <script> const base_url = '<?=URL?>'; </script>
         <?= App\Storage::urlScript() ?>
 		<script src="<?=URL?>/css/programas.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/programas.js') ?>"></script>
@@ -90,7 +91,7 @@ $cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
             <?php } ?>
 
             <?php /* Only the parts Vue renders wait for it (v-cloak); the header is static and paints with the sidebar. */ ?>
-            <?php /* data-calendario: the date fields open the shared date picker (css/calendario.js) instead of the browser's. */ ?>
+            <?php /* data-calendario: the date fields open the shared date picker (assets/js/Components/calendario/campo.js) instead of the browser's. */ ?>
             <div id="myapp" class ="w-100 content-display" data-calendario>
                 <?php if($isHeader){?>
                 <?php

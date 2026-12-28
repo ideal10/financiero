@@ -234,7 +234,9 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
   (`assets/js/Tesoreria/cuentas_bancarias.js`); a legacy page opens it in its
   iframe through `tesoreria/cuentas-bancarias/ventana`. The date of a document: `<elegir-fecha>`
   (`assets/js/Components/elegir_fecha.js`), with yesterday, today and, only where
-  the server checks it (Tesorería), whether the period is open. Read-only data:
+  the server checks it (Tesorería), whether the period is open. Any other date: a plain
+  `<input type="date">`, with `:min` / `:max` if it has limits; the shared calendar
+  (`assets/js/Components/calendario/`) takes it over by itself. Read-only data:
   `<dl class="datos-rubro">`, not disabled inputs.
 - A money input formats itself **while the user types** (thousands commas, up to
   two decimals), never only on blur or save: `type="text"`, `inputmode="decimal"`,
