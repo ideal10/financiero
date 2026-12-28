@@ -45,6 +45,7 @@ final class ListingPdf extends DocumentPdf
      * @param  list<list<string>|array{cells: list<string>, kind: string}>  $rows
      * @param  array{label: string, values: list<string>}|null  $totals  values under the last columns
      * @param  list<array{label: string, value: string, width?: float, align?: string, emphasis?: bool}>  $summary  boxes over the table
+     * @param  string|null  $blankSignature  the band of a card to sign by hand at the end (e.g. 'ELABORÓ'); null, no card
      */
     public function __construct(
         Issuer $issuer,
@@ -59,6 +60,7 @@ final class ListingPdf extends DocumentPdf
         string $ipAddress = '',
         private readonly string $printedAt = '',
         float $fontSize = 7.0,
+        private readonly ?string $blankSignature = null,
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -87,7 +89,10 @@ final class ListingPdf extends DocumentPdf
         if ($this->listingSummary !== []) {
             $this->summaryBoxes($this->listingSummary);
         }
-        $this->table($this->sizedColumns, $this->listingRows, $this->listingTotals, $this->listingFontSize);
+        $this->table($this->sizedColumns, $this->listingRows, $this->listingTotals, $this->listingFontSize, $this->blankSignature === null ? 0.0 : $this->signaturesHeight(1));
+        if ($this->blankSignature !== null) {
+            $this->signatures([], $this->blankSignature);
+        }
 
         return $this;
     }

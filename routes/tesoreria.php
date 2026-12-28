@@ -569,7 +569,9 @@ Route::any('tesoreria/informes/recaudos-por-clasificar', [ReporteRecaudosPorClas
 Route::any('tesoreria/informes/informe-ica-actividad/reporte', [InformeIcaActividadController::class, 'informeIcaActividad']);
 
 //Informe de retenciones
-Route::any('tesoreria/herramientas/declaracion-retenciones/menu', [DeclaracionRetencionesController::class, 'menu']);
-Route::any('tesoreria/herramientas/declaracion-retenciones/por-documento', [DeclaracionRetencionesController::class, 'documento']);
-Route::any('tesoreria/herramientas/declaracion-retenciones/por-banco', [DeclaracionRetencionesController::class, 'banco']);
-Route::any('tesoreria/herramientas/declaracion-retenciones/exportar', [DeclaracionRetencionesController::class, 'exportar']);
+Route::get('tesoreria/herramientas/declaracion-retenciones/menu', [DeclaracionRetencionesController::class, 'menu']);
+Route::get('tesoreria/herramientas/declaracion-retenciones/por-documento', [DeclaracionRetencionesController::class, 'documento']);
+Route::get('tesoreria/herramientas/declaracion-retenciones/por-banco', [DeclaracionRetencionesController::class, 'banco']);
+Route::get('tesoreria/herramientas/declaracion-retenciones/pagos', [DeclaracionRetencionesController::class, 'pagos']);
+Route::post('tesoreria/herramientas/declaracion-retenciones/informe', [DeclaracionRetencionesController::class, 'getInforme']);
+Route::post('tesoreria/herramientas/declaracion-retenciones/exportar', [DeclaracionRetencionesController::class, 'exportar']);

@@ -264,9 +264,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 27 files. Review notes: fully automatic.
 
 - [x] `tesoreria/controllers/ReporteComisionExportController.php`
-- [x] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesBancoExportController.php`
-- [x] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesExportController.php`
-- [x] `tesoreria/declaracion_retenciones/controllers/PagoRetencionesExportController.php`
 - [x] `tesoreria/ingresos/controllers/GirarChequesExportController.php`
 - [x] `tesoreria/ingresos/controllers/IngresoInternoExportController.php`
 - [x] `tesoreria/ingresos/controllers/LiquidacionescxpExportController.php`
@@ -275,8 +272,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php`
 - [x] `tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php`
 - [x] `tesoreria/reportes/controllers/ReporteEgresoExportController.php`
-- [x] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-banco-excel.php`
-- [x] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-documento-excel.php`
 - [x] `Vistas/Tesoreria/Ica/retenciones-buscar-excel.php`
 - [x] `Vistas/Tesoreria/Ica/retenciones-plantilla.php`
 - [x] `Vistas/Tesoreria/Informes/informe-cargue-contratos-excel.php`

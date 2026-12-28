@@ -54,4 +54,13 @@ final class ListingPdfTest extends TestCase
         $this->assertSame(1, $pdf->getNumPages());
         $this->assertStringStartsWith('%PDF-', $pdf->Output('', 'S'));
     }
+
+    public function test_the_blank_signature_does_not_split_from_a_short_listing(): void
+    {
+        $pdf = new ListingPdf(new Issuer('', ''), 'Listado', [], [['label' => 'Detalle']], [['Una fila']], blankSignature: 'ELABORÓ');
+
+        $pdf->render();
+
+        $this->assertSame(1, $pdf->getNumPages());
+    }
 }
