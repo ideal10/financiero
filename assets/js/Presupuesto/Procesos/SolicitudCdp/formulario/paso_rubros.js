@@ -1,12 +1,12 @@
 /** Step 2: how much and from which budget lines. */
 import { estaIncompleta } from "./linea.js";
-import { AvisoMenorValor } from "./menor_valor.js";
+import { AvisosPorAceptar } from "./por_aceptar.js";
 import { TablaRubros } from "./tabla_rubros.js";
 import { VentanaRubro } from "./ventana_rubro.js";
 import { VigenciasFuturas } from "./vigencias_futuras.js";
 
 export const PasoRubros = {
-    components: { AvisoMenorValor, TablaRubros, VentanaRubro, VigenciasFuturas },
+    components: { AvisosPorAceptar, TablaRubros, VentanaRubro, VigenciasFuturas },
     props: { formulario: { type: Object, required: true } },
     data: () => ({ isAbierta: false, indice: -1 }),
     computed: {
@@ -21,7 +21,7 @@ export const PasoRubros = {
         },
     },
     template: `
-        <aviso-menor-valor :formulario="formulario" />
+        <avisos-por-aceptar :formulario="formulario" />
         <ui-alert v-if="incompletos" tone="danger">{{ incompletos === 1 ? 'A un rubro le falta' : 'A ' + incompletos + ' rubros les falta' }} la cuenta CCPET: ábralo con doble clic para completarlo.</ui-alert>
         <ui-panel plain title="Rubros" :count="formulario.lineas.length">
             <template #actions>

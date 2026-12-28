@@ -6,7 +6,7 @@ import { CertificadosProyecto } from "./certificados_proyecto.js";
 import { FechaSolicitud } from "./fecha_solicitud.js";
 
 const SOPORTES = [
-    { value: CONTRATO, label: "Contrato", description: "Necesita el certificado PAA y, si es de inversión, el de proyecto" },
+    { value: CONTRATO, label: "Contrato", description: "Necesita el certificado PAA; si es de inversión, se recomienda el de proyecto" },
     { value: ACTO, label: "Acto administrativo", description: "No exige esos certificados" },
 ];
 

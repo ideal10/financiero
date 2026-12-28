@@ -21,7 +21,7 @@ export const CertificadosProyecto = {
             return this.formulario.certificados.map((certificado) => ({ ...certificado, pedido: this.formulario.totalDe(certificado), aviso: this.aviso(certificado) }));
         },
         texto() {
-            return `${this.formulario.esContrato ? "Un contrato de inversión los necesita. " : ""}Cada uno trae sus rubros con lo que le falta por solicitar, el área y el objeto.`;
+            return `${this.formulario.esContrato ? "Lo recomendado en un contrato de inversión es que salga de ellos. " : ""}Cada uno trae sus rubros con lo que le falta por solicitar, el área y el objeto.`;
         },
     },
     methods: {

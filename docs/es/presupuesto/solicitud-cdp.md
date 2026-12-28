@@ -106,8 +106,8 @@ si están vacíos. Si no se ha escogido el tipo de presupuesto, queda en Inversi
 - El valor propuesto de cada rubro es lo menor entre lo que le falta por solicitar al
   certificado y el saldo de Presupuesto. Si el saldo no alcanza, avisa; sin saldo, el
   rubro no se agrega.
-- El certificado **no trae la cuenta CCPET ni el CPC**: el botón **Completar** de cada rubro
-  los pide y sigue con el próximo que falte. Sin ellos no se pasa del paso 2.
+- El certificado **no trae la cuenta CCPET ni el CPC**: se piden al abrir cada
+  rubro con doble clic, y la ventana sigue con el próximo que falte. Sin ellos no se pasa del paso 2.
 - Un rubro del certificado se puede repartir en varias cuentas: se le baja el valor y se
   agrega otra vez con **Agregar rubro**. Mientras al certificado le quede, el rubro nuevo
   también sale de él.
@@ -270,7 +270,7 @@ que su valor deja de restar del saldo y de sus certificados, y escribe la audito
   - `imprimir.js`: los datos que lee el PDF;
   - `formulario/`: las reglas (`linea.js`, `requisitos.js`, `pasos.js`), lo que llena el usuario
     (`formulario.js`), los pasos (`paso_*.js`) y sus partes: los certificados, los rubros,
-    las vigencias futuras, el menor valor y el resumen;
+    las vigencias futuras, lo que hay que aceptar para seguir (`por_aceptar.js`) y el resumen;
   - `solicitud_cdp_comun.js`: solo reexporta `assets/js/utils/numeros.js` para las pantallas que lo importan de aquí.
   - Lo compartido con otras pantallas viene de `assets/js/stylebook/index.js`.
 - Auditoría: `ccpet_auditoria` con la función "Solicitud Cdp" (id 2,
