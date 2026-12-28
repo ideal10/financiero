@@ -2824,6 +2824,10 @@ header.top-bar .top-bar-panel-more:hover{
     flex: 0 0 auto;
     align-self: flex-end;
 }
+/* El icono no hace el botón más alto que los inputs de la fila. */
+.formulario-fila > .campo-accion .btn svg{
+    height: 1.2rem;
+}
 .formulario-fila .form-label{
     white-space: nowrap;
     overflow: hidden;
