@@ -20,8 +20,11 @@ export const CertificadosProyecto = {
         filas() {
             return this.formulario.certificados.map((certificado) => ({ ...certificado, pedido: this.formulario.totalDe(certificado), aviso: this.aviso(certificado) }));
         },
+        titulo() {
+            return this.formulario.esContrato ? "¿De qué certificados de proyecto sale?" : "¿Sale de un certificado de proyecto?";
+        },
         texto() {
-            return `${this.formulario.esContrato ? "Lo recomendado en un contrato de inversión es que salga de ellos. " : ""}Cada uno trae sus rubros con lo que le falta por solicitar, el área y el objeto.`;
+            return `${this.formulario.esContrato ? "Lo recomendado en un contrato de inversión es que salga de ellos. " : ""}Puede agregar uno o varios. Cada uno trae sus rubros con lo que le falta por solicitar, el área y el objeto.`;
         },
     },
     methods: {
@@ -37,7 +40,7 @@ export const CertificadosProyecto = {
         },
     },
     template: `
-        <ui-panel plain title="Certificados de proyecto" :count="filas.length || null" :description="texto">
+        <ui-panel :title="titulo" :count="filas.length || null" :description="texto">
             <template #actions><ui-button icon="add" label="Agregar certificados" @click="isAbierta = true" /></template>
             <ui-table v-if="filas.length" removable remove-text="Quitar el certificado y sus rubros" :columns="COLUMNAS" :rows="filas" @remove="quitar">
                 <template #cell-number="{ row }"><a class="ui-link" :href="urlDeCertificadoProyecto(row)" target="_blank" rel="noopener" title="Abrir el certificado en otra pestaña">{{ row.number }}</a></template>

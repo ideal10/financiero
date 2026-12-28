@@ -38,7 +38,7 @@ export const VigenciasFuturas = {
         },
     },
     template: `
-        <ui-panel v-if="editable || formulario.hayFuturas" plain title="Vigencias futuras" :count="futuras.lines.length || null" :description="isVisible ? '' : 'Solo si un acuerdo las compromete.'">
+        <ui-panel v-if="editable || formulario.hayFuturas" title="Vigencias futuras" :count="futuras.lines.length || null" :description="isVisible ? '' : 'Solo si un acuerdo las compromete.'">
             <template v-if="!formulario.hayFuturas" #actions><ui-button :label="isAbierto ? 'Ocultar' : 'Agregar vigencias futuras'" :aria-expanded="isAbierto ? 'true' : 'false'" @click="isAbierto = !isAbierto" /></template>
             <template v-if="isVisible">
                 <template v-if="editable">
@@ -57,7 +57,7 @@ export const VigenciasFuturas = {
                     <ui-alert v-if="error" tone="danger">{{ error }}</ui-alert>
                 </template>
                 <ui-details v-else :items="datos" />
-                <ui-table v-if="filas.length" :columns="COLUMNAS" :rows="filas" row-key="indice" :totals="{ value: formulario.totalFuturas }"
+                <ui-table v-if="filas.length" :columns="COLUMNAS" :rows="filas" row-key="indice" :totals="{ year: 'Total', value: formulario.totalFuturas }"
                     :removable="editable" remove-text="Quitar la vigencia" @remove="futuras.lines.splice($event.indice, 1)" />
             </template>
         </ui-panel>`,
