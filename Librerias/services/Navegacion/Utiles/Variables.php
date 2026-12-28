@@ -1553,7 +1553,7 @@
 						"comando"=>"THA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-certificados",
+						"ruta"=>"tesoreria/herramientas/certificados-retencion/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.164",

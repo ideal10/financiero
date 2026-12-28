@@ -139,6 +139,7 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [devolucion-comision.md](tesoreria/devolucion-comision.md),
 [consignaciones.md](tesoreria/consignaciones.md),
 [cierre-caja.md](tesoreria/cierre-caja.md),
+[certificados-retencion.md](tesoreria/certificados-retencion.md),
 [egreso-no-presupuestal.md](tesoreria/egreso-no-presupuestal.md),
 [legalizacion-comision.md](tesoreria/legalizacion-comision.md),
 [pago-recaudo-terceros.md](tesoreria/pago-recaudo-terceros.md),

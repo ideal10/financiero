@@ -85,7 +85,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
 
             // ---------- Crear ----------
 
-            /** Avisa lo que falta, confirma (con `aviso`, si lo hay), guarda y abre Ver. La pantalla pone requisitos y los datos. Si el servidor lo rechaza, devuelve su respuesta. */
+            /** Avisa lo que falta, confirma (con `aviso`, si lo hay), guarda y abre Ver. La pantalla pone requisitos y los datos. Si la pantalla pone alGuardar(respuesta), la llama en cuanto queda guardado. Si el servidor lo rechaza, devuelve su respuesta. */
             async guardarDocumento(datos, aviso = "") {
                 if (this.isLoading) {
                     return;
@@ -106,6 +106,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
                     this.alerta(objData.msg);
                     return objData;
                 }
+                this.alGuardar?.(objData);
                 await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
                 permitirSalida();
                 this.abrir(objData.consecutivo);
