@@ -63,17 +63,35 @@ Declaraciones pagadas (`estado = 'P'`) del año anterior (`ageliquidado`) con
 fecha en la vigencia escogida. El Excel usa la hoja 2 de la plantilla
 (columnas A a X) y se llama `Formato Exogena 1481.xlsx`.
 
+El ingreso es la suma de las actividades de la declaración y la actividad
+principal es la de mayor ingreso.
+
 Se conserva, aunque conviene revisarlo:
 
-- **Una sola fila por contribuyente sin sumar**: si tiene varias actividades o
-  declaraciones, solo sale una de ellas y las demás se omiten.
+- **Una fila por contribuyente**: si pagó varias declaraciones del mismo año sale
+  la primera (menor número) y las demás se omiten. No se suman porque unas son de
+  otro establecimiento y otras parecen repetidas.
 - El impuesto "a cargo" y "pagado" son el mismo valor.
 - Teléfono: el celular si el tercero tiene correo; si no, el fijo.
-- En el Excel los nombres, la dirección y el correo salen con las tildes y eñes
-  dañadas (`MuÃ±oz`), porque se convierten como si fueran ISO-8859-1.
 - En el Excel las columnas de avisos y bomberil van repetidas; la primera fila
   de datos queda sin borde y el formato se aplica en la hoja con la que abre la
   plantilla.
+
+### Corrección: el 1481 informaba una sola actividad
+
+La consulta anterior agrupaba por contribuyente sin sumar y tomaba el ingreso de
+cualquiera de sus actividades. Vigencia 2026 (año gravable 2025):
+
+| Entidad | Ingreso antes | Ingreso ahora | Contribuyentes que cambian |
+|---|---|---|---|
+| Cubarral | 54.539.559.479 | 58.092.032.070 | 20 de 441 |
+| Santa Rosalía | 49.014.987.212 | 54.338.880.212 | 8 de 98 |
+| San Juanito | 35.930.524.684 | 36.213.861.004 | 12 de 227 |
+
+El impuesto, avisos y bomberil no cambian. El Excel ya no daña tildes ni eñes. No
+cambia ningún dato guardado: está en el commit
+`fix(exogena): correct the Treasury formats and certificates`,
+junto con las demás correcciones de Exógena Tesorería.
 
 ## Certificado de ingresos y retenciones (formulario 220)
 
@@ -98,10 +116,14 @@ Reglas que se conservan:
   "Valor de las retenciones en la fuente" y "Valor ingreso laboral promedio"
   salen entre los aportes.
 - Salud y pensión (con fondo de solidaridad) salen de la nómina del año, no de
-  la exógena, **sumando todas las nóminas sin mirar su estado** (también las
-  anuladas).
-- "Total retenciones año gravable 2022", "a 31 de diciembre de 2022" y los topes
-  en UVT de la declaración están fijos para 2022, sea cual sea el año.
+  la exógena: solo las nóminas aprobadas (estado `P`), las mismas que suma el
+  libro 2276. Antes también sumaba las anuladas (`N`) y las que están sin aprobar
+  (`S`): en Cubarral 2025, 30.353.701 de salud en vez de 24.639.431.
+- El año y los topes de la declaración (4.500 y 1.400 UVT) son los del año del
+  certificado; antes decían siempre 2022. El valor de la UVT de cada año está en
+  `Certificado/TopeUvt.php` y **hay que agregar el de cada año nuevo**; sin él se
+  imprime el tope sin pesos. No se usa `admfiscales.uvt` porque varias entidades
+  lo tienen en cero o con el valor de otro año.
 - El "Lugar donde se practicó la retención" es la razón social de la entidad y
   el DV sale de `configbasica.sigla`.
 - Solo aparecen los terceros que existen en `terceros`. Documentos que se
@@ -153,9 +175,9 @@ Sobre copias de cuatro bases:
 - 1476 (AMS simulado, no había servicio de predial): 1.579 filas en pantalla y
   5 Excel idénticos.
 - 1481: 30 consultas, 2.934 filas en pantalla y 21 Excel idénticos (valores,
-  tipos, letra y bordes).
+  tipos, letra y bordes), antes de la corrección de arriba.
 - Certificados: 4.223 terceros y 31.160 casillas idénticas; 20 PDF idénticos
-  (texto e imagen).
+  (texto e imagen), antes de corregir las nóminas y el año.
 
 Diferencias a propósito: permiso en cada petición, consultas preparadas, la lista
 de terceros del certificado muestra la razón social de las empresas (antes en

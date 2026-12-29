@@ -12,8 +12,8 @@ use Modules\Tesoreria\Tercero\TerceroRecord;
  * queries of contabilidad_vue/certificado_220 and certificado_220_1001.
  *
  * Kept from the legacy screens: only the third parties that exist in `terceros`
- * are offered; health and pension come from every payroll of the run's year,
- * whatever its state.
+ * are offered. Health and pension come from the approved payrolls of the run's
+ * year (state P), the ones the 2276 workbook adds.
  */
 final class CertificadoRepository
 {
@@ -119,7 +119,7 @@ final class CertificadoRepository
         $row = $this->db->selectOne(
             'SELECT CAST(SUM(det.salud) AS CHAR) AS salud, CAST(SUM(det.pension) + SUM(det.fondosolid) AS CHAR) AS pension
             FROM humnomina_det det
-            INNER JOIN humnomina cab ON cab.id_nom = det.id_nom AND cab.vigencia = ?
+            INNER JOIN humnomina cab ON cab.id_nom = det.id_nom AND cab.vigencia = ? AND cab.estado = \'P\'
             WHERE det.cedulanit = ?',
             [$vigencia, $documento],
         );

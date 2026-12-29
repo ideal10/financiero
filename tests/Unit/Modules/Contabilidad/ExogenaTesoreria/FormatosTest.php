@@ -61,9 +61,8 @@ final class FormatosTest extends TestCase
 
         $result = $this->recorder()->create(FormatoExogena::F1001Y2276, $this->form(), FilaExogena::fingerprint($rows), ['', ''], $this->audit());
 
-        // The table's key keeps only the first line of each egress, as in the legacy screen.
-        $this->assertSame(['id' => 1, 'saved' => 1, 'skipped' => 1], $result);
-        $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM exogena_det_1001_2276'));
+        $this->assertSame(['id' => 1, 'saved' => 2, 'skipped' => 0], $result);
+        $this->assertSame([['2']], $this->rows($con, 'SELECT COUNT(*) FROM exogena_det_1001_2276'));
     }
 
     public function test_2276_proposes_the_internal_code_and_repeats_the_egress_withholding(): void
@@ -73,20 +72,17 @@ final class FormatosTest extends TestCase
         $rows = $this->generate(FormatoExogena::F2276);
 
         $this->assertSame([['01', '101', 2000.0, 80.0, '100'], ['02', '', 30.0, 80.0, '100']], array_map(static fn (FilaExogena $row): array => [$row->tipo, $row->concepto, $row->valor, $row->retefte, $row->tercero], $this->byType($rows)));
-        // calculavalordevengado(): under 1 687 297 gets 60 170 more in the CSV.
-        $this->assertSame('62170.00', $this->byType($rows)[0]->csv[6]);
     }
 
     public function test_1009_takes_unpaid_orders_and_the_balance_of_partly_paid_ones(): void
     {
         $con = $this->treasuryDatabase();
-        $con->query("INSERT INTO tesoordenpago (id_orden, fecha, vigencia, tercero, conceptorden, valorpagar, estado) VALUES (1, '2025-01-01', '2025', '100', 'Sin pago', 100, 'N'), (2, '2025-01-01', '2025', '100', 'Parcial', 100, 'S'), (3, '2025-01-01', '2025', '100', 'Pagada', 100, 'S'), (4, '2025-01-01', '2025', '100', 'Reversada', 100, 'R')");
+        $con->query("INSERT INTO tesoordenpago (id_orden, fecha, vigencia, tercero, conceptorden, valorpagar, estado) VALUES (1, '2025-01-01', '2025', '100', 'Sin pago', 100, 'S'), (5, '2025-01-01', '2025', '100', 'Anulada', 100, 'N'), (2, '2025-01-01', '2025', '100', 'Parcial', 100, 'S'), (3, '2025-01-01', '2025', '100', 'Pagada', 100, 'S'), (4, '2025-01-01', '2025', '100', 'Reversada', 100, 'R')");
         $con->query("INSERT INTO tesoegresos (id_egreso, id_orden, fecha, vigencia, valortotal, valorpago, concepto, tercero, estado) VALUES (7, 2, '2025-02-01', '2025', 30, 30, 'x', '100', 'S'), (8, 3, '2025-02-01', '2025', 100, 100, 'x', '100', 'S')");
         $con->query('INSERT INTO tesoegresos_det (id_egreso, id_orden) VALUES (7, 2)');
 
         $rows = $this->generate(FormatoExogena::F1009);
 
-        // Order 1 is annulled and still listed, as the legacy screen did.
         $this->assertSame([[2, 70.0], [1, 100.0]], array_map(static fn (FilaExogena $row): array => [$row->orden, $row->valor], $rows));
     }
 
@@ -140,14 +136,23 @@ final class FormatosTest extends TestCase
         $this->assertSame([['editar']], $this->rows($con, 'SELECT accion FROM auditoria'));
     }
 
-    public function test_csv_keeps_the_legacy_columns(): void
+    public function test_the_csv_has_each_value_under_its_heading(): void
     {
         $con = $this->treasuryDatabase();
         $con->query("INSERT INTO tesoordenpago (id_orden, fecha, vigencia, cc, tercero, conceptorden, valorrp, valorpagar, estado) VALUES (1, '2025-02-01', '2025', '01', '100', 'Obra', 1500, 1000, 'S')");
 
         $csv = ListadoEgresos::csv($this->generate(FormatoExogena::F1001), ['100' => 'PEÑA ANA']);
 
-        $this->assertSame("CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;RETENCION EN LA FUENTE;RETE IVA;VALOR PAGO;CONCEPTO;ESTADO\r\n0;1;100;PEÑA ANA;2025;1000;1.00;0;0;0.00;EGRESO 1500;S\r\n", $csv);
+        $this->assertSame("\u{FEFF}CONCEPTO;EGRESO;TIPO;ORDEN;\"DOC TERCERO\";TERCERO;FECHA;VALOR;\"RETENCION EN LA FUENTE\";\"RETE IVA\";DESCRIPCION;ESTADO\n;0;;1;100;\"PEÑA ANA\";2025-02-01;1000.00;0.00;0.00;\"CXP OBRA\";S\n", $csv);
+    }
+
+    public function test_the_pdf_numbers_the_lines_and_prints_their_amount(): void
+    {
+        $this->payroll();
+
+        $lines = ListadoEgresos::pdfRows($this->byType($this->generate(FormatoExogena::F2276)), []);
+
+        $this->assertSame([['1', '2.000,00'], ['2', '30,00']], array_map(static fn (array $line): array => [$line[0], $line[5]], $lines));
     }
 
     public function test_the_1001_workbook_sums_by_concept_and_party_and_leaves_internal_codes_out(): void
@@ -162,9 +167,8 @@ final class FormatosTest extends TestCase
         $sheet = (new ExcelDian($db))->build(FormatoExogena::F1001, $document, dirname(__DIR__, 5).'/formatos/Formato 1001.xlsx')->getActiveSheet();
 
         $this->assertSame('5002', $sheet->getCell('A4')->getValue());
-        // Legacy quirk: the accented letters are converted twice.
-        $this->assertSame(mb_convert_encoding('PEÑA', 'UTF-8', 'ISO-8859-1'), $sheet->getCell('D4')->getValue());
-        $this->assertEquals([21, 2, 1], [$sheet->getCell('N4')->getValue(), $sheet->getCell('R4')->getValue(), $sheet->getCell('T4')->getValue()]);
+        $this->assertSame('PEÑA', $sheet->getCell('D4')->getValue());
+        $this->assertEquals([21, 2, 1], [$sheet->getCell('N4')->getValue(), $sheet->getCell('Q4')->getValue(), $sheet->getCell('S4')->getValue()]);
         $this->assertNull($sheet->getCell('A5')->getValue());
     }
 

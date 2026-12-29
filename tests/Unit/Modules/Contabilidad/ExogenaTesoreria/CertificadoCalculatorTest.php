@@ -42,13 +42,13 @@ final class CertificadoCalculatorTest extends TestCase
         $this->assertNull($values['120']);
     }
 
-    public function test_the_workers_rows_follow_the_last_box_and_keep_the_year_2022(): void
+    public function test_the_workers_rows_follow_the_last_box_and_name_the_year(): void
     {
-        $rows = CertificadoCalculator::empleado(81);
+        $rows = CertificadoCalculator::empleado(81, '2025');
 
         $this->assertSame(['nombre' => 'Arrendamientos', 'renglon1' => 82, 'renglon2' => 90], $rows[0]);
         $this->assertSame('Totales (Valor recibido: Sume 82 a 87),(Valor retenido: Sume 90 a 95)', $rows[6]['nombre']);
-        $this->assertSame('Total retenciones año gravable 2022 (Sume 81 + 96)', $rows[7]['nombre']);
+        $this->assertSame('Total retenciones año gravable 2025 (Sume 81 + 96)', $rows[7]['nombre']);
         $this->assertSame(['', 97], [$rows[7]['renglon1'], $rows[7]['renglon2']]);
     }
 }

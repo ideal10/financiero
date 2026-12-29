@@ -8,8 +8,8 @@ use TCPDF;
 
 /**
  * The DIAN's form 220, box by box as cont-certificadoIngresosRet220Pdf.php drew
- * it, its own colors included. The texts of the declaration (UVT limits of the
- * taxable year 2022) are the legacy ones.
+ * it, its own colors included. The UVT limits of the declaration are those of the
+ * certificate's year (see TopeUvt).
  */
 final class CertificadoPdf extends TCPDF
 {
@@ -314,13 +314,15 @@ final class CertificadoPdf extends TCPDF
         $pdf->ln();
         $pdf->SetFont('helvetica', '', 6);
 
+        $assets = TopeUvt::label(4500, (string) $year);
+        $income = TopeUvt::label(1400, (string) $year);
         $strCertifico = "Certifico que durante el año gravable ".$year.":
-            Mi patrimonio bruto no excedió de 4.500 UVT ($171.018.000)
-            Mis ingresos brutos fueron inferiores a 1.400 UVT ($53.206.000).
-            No fui responsable del impuesto sobre las ventas a 31 de diciembre de 2022
-            Mis consumos mediante tarjeta de crédito no excedieron la suma de 1.400 UVT ($53.206.000)
-            Que el total de mis compras y consumos no superaron la suma de 1.400 UVT ($53.206.000)
-            Que el valor total de mis consignaciones bancarias, depósitos o inversiones financieras no excedieron los 1.400 UVT ($53.206.000)
+            Mi patrimonio bruto no excedió de {$assets}
+            Mis ingresos brutos fueron inferiores a {$income}.
+            No fui responsable del impuesto sobre las ventas a 31 de diciembre de {$year}
+            Mis consumos mediante tarjeta de crédito no excedieron la suma de {$income}
+            Que el total de mis compras y consumos no superaron la suma de {$income}
+            Que el valor total de mis consignaciones bancarias, depósitos o inversiones financieras no excedieron los {$income}
             Por lo tanto, manifiesto que no estoy obligado a presentar declaración de renta y complementario por el año gravable ".$year.".";
 
         $strNota = "Nota: Este certificado sustituye para todos los efectos legales la declaración de Renta y";

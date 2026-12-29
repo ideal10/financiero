@@ -6,7 +6,8 @@ namespace Modules\Contabilidad\ExogenaTesoreria\Formato;
 
 /**
  * The listings of the lines of a format: the PDF of pdfreporegresos.php and
- * the CSV the legacy screens wrote while generating.
+ * the CSV files of the screens. The legacy CSV had its values under the wrong
+ * headings.
  */
 final class ListadoEgresos
 {
@@ -21,11 +22,13 @@ final class ListadoEgresos
         ['label' => 'ESTADO', 'width' => 16.0, 'align' => 'C'],
     ];
 
-    private const string CSV_HEADER = 'CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;RETENCION EN LA FUENTE;RETE IVA;VALOR PAGO;CONCEPTO;ESTADO';
+    private const array CSV_COLUMNS = [
+        'concepto' => 'CONCEPTO', 'egreso' => 'EGRESO', 'tipo' => 'TIPO', 'orden' => 'ORDEN', 'tercero' => 'DOC TERCERO', 'nombre' => 'TERCERO',
+        'fecha' => 'FECHA', 'valor' => 'VALOR', 'retefte' => 'RETENCION EN LA FUENTE', 'reteiva' => 'RETE IVA', 'descripcion' => 'DESCRIPCION', 'estado' => 'ESTADO',
+    ];
 
     /**
-     * Kept legacy quirks: ITEM counts 1, 3, 5…; VALOR prints the withholding,
-     * not the amount; the description is cut at 25 characters.
+     * As in the legacy PDF, the description is cut at 25 characters.
      *
      * @param  list<FilaExogena>  $rows
      * @param  array<string, string>  $names  document => name
@@ -36,12 +39,12 @@ final class ListadoEgresos
         $lines = [];
         foreach ($rows as $i => $row) {
             $lines[] = [
-                (string) (2 * $i + 1),
+                (string) ($i + 1),
                 (string) $row->egreso,
                 (string) $row->orden,
                 mb_substr($names[$row->tercero] ?? '', 0, 60),
                 $row->fecha,
-                number_format($row->retefte, 2, ',', '.'),
+                number_format($row->valor, 2, ',', '.'),
                 mb_substr($row->detalle, 0, 25),
                 $row->fuente,
             ];
@@ -51,40 +54,50 @@ final class ListadoEgresos
     }
 
     /**
-     * The same bytes as the legacy file: semicolons, no quoting, CR LF.
+     * The lines as the screen shows them.
      *
      * @param  list<FilaExogena>  $rows  as generated
      * @param  array<string, string>  $names  document => name
      */
     public static function csv(array $rows, array $names): string
     {
-        $csv = self::CSV_HEADER."\r\n";
-        foreach ($rows as $row) {
-            $cells = $row->csv;
-            // The name goes in the column headed DV.
-            $cells[3] = $names[$row->tercero] ?? '';
-            $csv .= implode(';', $cells)."\r\n";
-        }
+        return self::toCsv(self::CSV_COLUMNS, array_map(static function (FilaExogena $row) use ($names): array {
+            $shown = $row->toArray($names[$row->tercero] ?? '');
+            foreach (['valor', 'retefte', 'reteiva'] as $column) {
+                $shown[$column] = number_format((float) $shown[$column], 2, '.', '');
+            }
 
-        return $csv;
+            return array_map(static fn (string $column): string => (string) $shown[$column], array_keys(self::CSV_COLUMNS));
+        }, $rows));
     }
 
     /**
-     * The CSV of the legacy search screens. Its columns were never right: no
-     * concept, the status where the third party's document goes, no name and
-     * no amount.
+     * The saved documents of a search screen.
      *
      * @param  list<DocumentoExogena>  $documents
      */
     public static function documentsCsv(array $documents): string
     {
+        return self::toCsv(
+            ['CONSECUTIVO', 'CONCEPTO', 'FECHA', 'VIGENCIA', 'ESTADO'],
+            array_map(static fn (DocumentoExogena $document): array => [(string) $document->id, $document->descripcion, $document->fecha, $document->vigencia, $document->estado], $documents),
+        );
+    }
+
+    /**
+     * With a byte order mark, for Excel to read the accents.
+     *
+     * @param  array<array-key, string>  $header
+     * @param  list<list<string>>  $lines
+     */
+    private static function toCsv(array $header, array $lines): string
+    {
         $stream = fopen('php://temp', 'w+');
-        fputcsv($stream, ['ID_RECAUDO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO'], ';', escape: '\\');
-        foreach ($documents as $document) {
-            fputcsv($stream, [$document->id, '', $document->vigencia, $document->estado, '', '0,00', ''], ';', escape: '\\');
+        foreach ([$header, ...$lines] as $line) {
+            fputcsv($stream, $line, ';', escape: '');
         }
         rewind($stream);
-        $csv = (string) stream_get_contents($stream);
+        $csv = "\u{FEFF}".stream_get_contents($stream);
         fclose($stream);
 
         return $csv;

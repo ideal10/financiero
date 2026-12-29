@@ -13,15 +13,14 @@ use Modules\Tesoreria\Egreso\PagosSql;
  *
  * Kept legacy quirks (docs/es/contabilidad/exogena-tesoreria-formatos.md):
  * - 1001 never brings the payments of earlier years (tesopagotercerosvigant):
- *   the legacy query had a syntax error;
+ *   the legacy query had a syntax error, and most of them turn over taxes and
+ *   stamps the entity withheld, which are not its costs;
  * - 1001 repeats a withholding once per row of tesoretenciones_det with
  *   destination N;
- * - 1009 takes annulled payment orders (only reversed ones are left out), and
- *   leaves out an order with any egress in the year, annulled or not;
+ * - 1009 leaves out an order with any egress in the year, annulled or not;
  * - 1001-2276 proposes no concept, and saves no withholding;
  * - 2276 takes the third party and the withholding of the whole egress on each
- *   of its payroll types;
- * - the CSV columns are shifted, as the legacy file was.
+ *   of its payroll types.
  *
  * Deliberate difference: the legacy payroll queries left the order of lines of
  * the same egress (1001-2276) or third party (2276) to the database, and it
@@ -78,7 +77,6 @@ final readonly class GeneradorExogena
                     egresoMostrado: 0,
                     descripcionMostrada: 'CXP '.$row->conceptorden,
                     estadoMostrado: (string) $row->estado,
-                    csv: ['0', (string) $order, (string) $row->tercero, '', (string) $row->vigencia, self::text($row->valorpagar), number_format((float) $row->cc, 2, '.', ''), (string) $retefte, (string) $reteiva, number_format((float) $row->conceptorden, 2, '.', ''), strtoupper('EGRESO '.self::text($row->valorrp)), strtoupper((string) $row->estado)],
                 );
             }
 
@@ -94,7 +92,6 @@ final readonly class GeneradorExogena
                 reteiva: $reteiva,
                 fuente: 'EG',
                 estadoMostrado: (string) $row->estado,
-                csv: [(string) (int) $row->id_egreso, (string) $order, (string) $row->tercero, '', (string) $row->fecha, (string) $row->cheque, number_format((float) $row->valortotal, 2, '.', ''), (string) $retefte, (string) $reteiva, number_format((float) $row->valorpago, 2, '.', ''), strtoupper('EGRESO '.$row->concepto), strtoupper((string) $row->estado)],
             );
         }, $documents);
     }
@@ -147,7 +144,6 @@ final readonly class GeneradorExogena
                 fuente: 'EN',
                 estadoMostrado: (string) $line->estado,
                 retefteMostrada: $total,
-                csv: [(string) $line->tipo, (string) $line->vigencia, '', '', (string) $line->tercero, '', number_format((float) $line->fecha, 2, '.', ''), self::text($line->total), '', number_format((float) $line->concepto, 2, '.', ''), strtoupper('EGRESO NOMINA'.$line->estado), ''],
             );
         }, $lines);
     }
@@ -186,7 +182,7 @@ final readonly class GeneradorExogena
      */
     private function rows1009(string $vigencia): array
     {
-        $orders = $this->db->select("SELECT * FROM tesoordenpago WHERE id_orden > -1 AND YEAR(fecha) = ? AND estado != 'R' ORDER BY id_orden DESC", [$vigencia]);
+        $orders = $this->db->select("SELECT * FROM tesoordenpago WHERE id_orden > -1 AND YEAR(fecha) = ? AND estado != 'R' AND estado != 'N' ORDER BY id_orden DESC", [$vigencia]);
         $rows = [];
         foreach ($orders as $order) {
             $id = (int) $order->id_orden;
@@ -216,7 +212,6 @@ final readonly class GeneradorExogena
                 fuente: 'EG',
                 egresoMostrado: 0,
                 estadoMostrado: (string) $order->estado,
-                csv: ['0', (string) $id, (string) $order->tercero, '', (string) $order->vigencia, self::text($value), number_format((float) $order->cc, 2, '.', ''), '', '0', number_format((float) $order->conceptorden, 2, '.', ''), strtoupper('CXP '.self::text($order->valorrp)), strtoupper((string) $order->estado)],
             );
         }
 
@@ -256,35 +251,9 @@ final readonly class GeneradorExogena
                 fuente: 'EN',
                 tipo: $type,
                 estadoMostrado: (string) $line->estado,
-                csv: [(string) $id, (string) (int) $line->id_orden, (string) $line->tercero, '', (string) $line->fecha, (string) $line->cheque, number_format($type == '01' || $type == 'N' ? $this->legacySalary($id) : (float) $line->valortotal, 2, '.', ''), self::text($line->retenciones), '', number_format((float) $line->valorpago, 2, '.', ''), strtoupper('EGRESO NOMINA'.$line->concepto), strtoupper((string) $line->estado)],
             );
         }
 
         return $rows;
-    }
-
-    /**
-     * The VALOR cell of a salary line in the CSV (calculavalordevengado() of
-     * funciones.inc): the first salary line's amount, plus 60 170 when it is
-     * under 1 687 297.
-     */
-    private function legacySalary(int $egress): float
-    {
-        $amount = (float) ($this->db->selectOne("SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso = ? AND (tipo = '01' OR tipo = 'N')", [$egress])->valordevengado ?? 0);
-
-        return $amount < 1687297 ? $amount + 60170 : $amount;
-    }
-
-    /**
-     * A column's value as the legacy file had it: the database's text, with
-     * every digit of a double (a plain cast would round it to fourteen).
-     */
-    private static function text(mixed $value): string
-    {
-        if (! is_float($value)) {
-            return (string) $value;
-        }
-
-        return floor($value) === $value && abs($value) < 1e15 ? (string) (int) $value : (string) json_encode($value);
     }
 }

@@ -192,7 +192,7 @@ class FormatosTesoreriaController extends Controller
     }
 
     /**
-     * POST vigencia: the lines Crear is showing, as the legacy CSV.
+     * POST vigencia: the lines Crear is showing.
      */
     public function csv(string $formato): void
     {
