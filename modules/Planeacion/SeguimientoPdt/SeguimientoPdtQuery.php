@@ -57,13 +57,13 @@ final readonly class SeguimientoPdtQuery
         $metas = array_filter((new MetasPlanQuery($this->db))->metas($search->corte), static fn (MetaPlan $meta): bool => $meta->plan === $plan['id'] && $meta->activa);
         $repartidor = new RecursosPorMetaQuery($this->db);
         $porMeta = [];
-        $sinMeta = 0.0;
+        $sinMeta = [];
         foreach ($proyectos as $vigencia => $delAno) {
             foreach ($repartidor->de($delAno, (string) $vigencia) as $recurso) {
                 if (isset($metas[$recurso->llaveMeta()])) {
                     $porMeta[$recurso->llaveMeta()]['p'.$recurso->proyecto->bpin][] = $recurso;
                 } else {
-                    $sinMeta += $recurso->valores['definitivo'];
+                    $sinMeta[] = $recurso;
                 }
             }
         }
@@ -78,7 +78,7 @@ final readonly class SeguimientoPdtQuery
         }
         usort($seguidas, static fn (MetaSeguida $una, MetaSeguida $otra): int => strnatcmp($una->meta->codigo, $otra->meta->codigo) ?: strcmp($una->meta->indicador, $otra->meta->indicador));
 
-        return new SeguimientoPdt($search, $plan, $seguidas, round($sinMeta, 2));
+        return new SeguimientoPdt($search, $plan, $seguidas, $sinMeta);
     }
 
     /**
@@ -100,35 +100,32 @@ final readonly class SeguimientoPdtQuery
             $cantidad,
             array_any($recursos, static fn (RecursoDeMeta $recurso): bool => $recurso->repartido),
             RecursoDeMeta::sumar(array_column($recursos, 'valores')),
-            self::fuentes($cantidad, $recursos),
+            self::fuentes($recursos),
         );
     }
 
     /**
-     * Lo que pone cada fuente. El certificado guarda una sola cantidad para
-     * todas: se reparte según el valor certificado de cada una.
+     * Lo que pone cada fuente, solo en valores: el certificado guarda una
+     * cantidad para toda la meta, y la plata no dice cuánto hizo cada una.
      *
      * @param  non-empty-list<RecursoDeMeta>  $recursos
      * @return list<FuenteDeMeta>
      */
-    private static function fuentes(float $cantidad, array $recursos): array
+    private static function fuentes(array $recursos): array
     {
         $porFuente = [];
         foreach ($recursos as $recurso) {
             $porFuente["{$recurso->rubro->fuente}|{$recurso->rubro->medioPago}"][] = $recurso;
         }
         uksort($porFuente, strnatcmp(...));
-        $porFuente = array_values($porFuente);
-        $valores = array_map(static fn (array $suyos): array => RecursoDeMeta::sumar(array_column($suyos, 'valores')), $porFuente);
 
-        return array_map(static fn (array $suyos, array $suma, float $parte): FuenteDeMeta => new FuenteDeMeta(
+        return array_map(static fn (array $suyos): FuenteDeMeta => new FuenteDeMeta(
             $suyos[0]->rubro->fuente,
             $suyos[0]->rubro->nombreFuente,
             $suyos[0]->rubro->medioPago,
-            $parte,
             array_any($suyos, static fn (RecursoDeMeta $recurso): bool => $recurso->repartido),
-            $suma,
-        ), $porFuente, $valores, RecursosPorMetaQuery::repartir($cantidad, array_column($valores, 'certificado')));
+            RecursoDeMeta::sumar(array_column($suyos, 'valores')),
+        ), array_values($porFuente));
     }
 
     /**

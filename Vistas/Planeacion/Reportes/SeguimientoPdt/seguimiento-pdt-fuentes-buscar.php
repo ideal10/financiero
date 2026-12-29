@@ -14,8 +14,8 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
 ?>
 <?php require __DIR__.'/_datos.php'; ?>
     <div v-show="!isFiltrosOcultos">
-        <p v-if="strModo === 'fuentes'" class="nota-ayuda">Lo que cada fuente pone en las metas del plan y cuánto se ha ejecutado. Pulse el código de una fuente para ver sus metas y proyectos.</p>
-        <p v-else class="nota-ayuda">Las fuentes de cada meta y proyecto. La cantidad certificada se reparte entre las fuentes según el valor certificado de cada una; la obligada es la que equivale a lo obligado.</p>
+        <p v-if="strModo === 'fuentes'" class="nota-ayuda">Lo que cada fuente pone en las metas del plan y cuánto se ha ejecutado hasta la fecha de corte. Pulse el código de una fuente para ver sus metas y proyectos.</p>
+        <p v-else class="nota-ayuda">Las fuentes de cada meta y proyecto, hasta la fecha de corte. Las cantidades son de toda la meta: el certificado no las separa por fuente.</p>
         <div class="formulario-fila">
             <div class="form-control campo-md">
                 <span class="form-label">Ver</span>
@@ -63,11 +63,10 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
         <table v-if="strModo === 'fuentes'" class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Fuente</th>
+                    <th style="min-width: 14rem">Fuente</th>
                     <th style="width: 1%" title="Las metas que financia">Metas</th>
                     <th style="width: 1%">Proyectos</th>
                     <th v-for="columna in columnas" :key="columna.campo" style="width: 1%" :title="columna.ayuda">{{ columna.nombre }}</th>
-                    <th style="width: 1%" title="Presupuesto menos comprometido">Sin comprometer</th>
                     <th style="width: 1%" title="Lo que pone del presupuesto de la tabla">Del total</th>
                     <th style="width: 1%" title="Lo obligado del presupuesto">Ejecución</th>
                 </tr>
@@ -79,14 +78,13 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                         <td v-else><a href="#" title="Ver sus metas y proyectos" @click.prevent="verFuente(fila.codigo)">{{ fila.codigo }}</a><div class="celda-secundaria">{{ fila.nombre }}</div></td>
                         <td class="text-center">{{ fila.metas }}</td>
                         <td class="text-center">{{ fila.proyectos }}</td>
-                        <td v-for="columna in columnas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(fila[columna.campo]) }}</td>
-                        <td class="text-right text-nowrap" :class="{ 'text-danger': fila.sin_comprometer < 0 }">{{ dinero(fila.sin_comprometer) }}</td>
+                        <td v-for="columna in columnas" :key="columna.campo" class="text-right text-nowrap" :class="{ 'text-danger': fila[columna.campo] < 0 }">{{ dinero(fila[columna.campo]) }}</td>
                         <td class="text-right text-nowrap">{{ porcentaje(fila.participacion) }}</td>
                         <td class="text-right text-nowrap">{{ porcentaje(fila.ejecucion) }}</td>
                     </tr>
                 </template>
                 <tr v-if="!arrTipos.length">
-                    <td :colspan="columnas.length + 6" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
+                    <td :colspan="columnas.length + 5" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
                 </tr>
             </tbody>
             <tfoot v-if="arrTipos.length" class="position-sticky" style="bottom: 0; z-index: 2;">
@@ -95,7 +93,6 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                     <td class="text-center">{{ objTotal.metas }}</td>
                     <td class="text-center">{{ objTotal.proyectos }}</td>
                     <td v-for="columna in columnas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(objTotal[columna.campo]) }}</td>
-                    <td class="text-right text-nowrap">{{ dinero(objTotal.sin_comprometer) }}</td>
                     <td class="text-right text-nowrap">{{ porcentaje(objTotal.participacion) }}</td>
                     <td class="text-right text-nowrap">{{ porcentaje(objTotal.ejecucion) }}</td>
                 </tr>
@@ -104,10 +101,8 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
         <table v-else class="table fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Proyecto</th>
-                    <th style="width: 14%">Fuente</th>
-                    <th style="width: 1%" title="La parte de la cantidad certificada que paga la fuente">Cantidad certificada</th>
-                    <th style="width: 1%" title="La cantidad que equivale a lo obligado, al costo por unidad de lo certificado">Cantidad obligada</th>
+                    <th style="min-width: 14rem">Proyecto</th>
+                    <th style="min-width: 11rem">Fuente</th>
                     <th v-for="columna in columnas" :key="columna.campo" style="width: 1%" :title="columna.ayuda">{{ columna.nombre }}</th>
                     <th style="width: 1%" title="Lo obligado del presupuesto">Ejecución</th>
                     <th style="width: 1%">Estado</th>
@@ -116,9 +111,9 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
             <tbody>
                 <template v-for="meta in arrMetas" :key="meta.indicador + '-' + meta.codigo">
                     <tr class="bg-secondary">
-                        <td colspan="4">
+                        <td colspan="2">
                             <strong>{{ meta.codigo }} - {{ meta.nombre }}</strong>
-                            <div class="celda-secundaria">{{ meta.indicador }} - {{ meta.nombre_indicador }} · Programado: {{ meta.programado }} {{ meta.unidad }} · Certificado: {{ meta.certificado }} ({{ porcentaje(meta.avance) }})</div>
+                            <div class="celda-secundaria">{{ meta.indicador }} - {{ meta.nombre_indicador }} · Programado: {{ meta.programado }} {{ meta.unidad }} · Certificado: {{ meta.cantidad_certificada }} ({{ porcentaje(meta.avance) }})</div>
                         </td>
                         <td v-for="columna in columnas" :key="columna.campo" class="text-right text-nowrap fw-bold">{{ dinero(meta[columna.campo]) }}</td>
                         <td class="text-right text-nowrap fw-bold">{{ porcentaje(meta.ejecucion) }}</td>
@@ -131,20 +126,18 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                             <div class="celda-secundaria">{{ recurso.proyecto }}</div>
                         </td>
                         <td>{{ recurso.fuente }} ({{ recurso.medio_pago }})<div class="celda-secundaria">{{ recurso.nombre_fuente }}</div><div v-if="recurso.repartido" class="celda-secundaria" title="Presupuesto no separa por meta: este recurso es de varias metas y se repartió según lo que cada una tiene en el banco">Repartido entre metas</div></td>
-                        <td class="text-right">{{ recurso.cantidad }}</td>
-                        <td class="text-right">{{ recurso.cantidad_obligada }}</td>
                         <td v-for="columna in columnas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(recurso[columna.campo]) }}</td>
                         <td class="text-right text-nowrap">{{ porcentaje(recurso.ejecucion) }}</td>
                         <td class="text-center"><span class="badge" :class="clases[recurso.estado]">{{ recurso.nombre_estado }}</span></td>
                     </tr>
                 </template>
                 <tr v-if="!arrMetas.length">
-                    <td :colspan="columnas.length + 6" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
+                    <td :colspan="columnas.length + 4" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
                 </tr>
             </tbody>
             <tfoot v-if="arrMetas.length" class="position-sticky" style="bottom: 0; z-index: 2;">
                 <tr class="bg-secondary fw-bold">
-                    <td colspan="4" class="text-right">Total</td>
+                    <td colspan="2" class="text-right">Total</td>
                     <td v-for="columna in columnas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(objTotal[columna.campo]) }}</td>
                     <td class="text-right text-nowrap">{{ porcentaje(objTotal.ejecucion) }}</td>
                     <td></td>

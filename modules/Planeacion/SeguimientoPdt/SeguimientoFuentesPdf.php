@@ -34,7 +34,7 @@ final readonly class SeguimientoFuentesPdf
         return new ListingPdf(
             $this->issuer,
             'Plan de Desarrollo por fuentes',
-            ['Vigencia' => $this->fuentes->seguimiento->periodo(), 'Metas' => (string) $total->metas(), 'Ejecución' => self::porcentaje(RecursoDeMeta::ejecucion($total->valores()))],
+            ['Vigencia' => $this->fuentes->seguimiento->periodo(), 'Corte' => $this->fuentes->seguimiento->corte(), 'Ejecución' => self::porcentaje(RecursoDeMeta::ejecucion($total->valores()))],
             $this->porMeta ? self::columnasDeMetas() : self::columnasDeFuentes(),
             $this->porMeta ? $this->metas() : $this->filasDeFuentes(),
             ['label' => 'Total', 'values' => $this->porMeta ? self::valores($total->valores()) : array_slice($this->fila($total), 1)],
@@ -71,9 +71,7 @@ final readonly class SeguimientoFuentesPdf
     {
         return [
             ['label' => 'Proyecto'],
-            ['label' => 'Fuente', 'width' => 55.0],
-            ['label' => 'Certificada', 'width' => 18.0, 'align' => 'R'],
-            ['label' => 'Obligada', 'width' => 17.0, 'align' => 'R'],
+            ['label' => 'Fuente', 'width' => 60.0],
             ...self::columnasDeValores(),
         ];
     }
@@ -84,7 +82,7 @@ final readonly class SeguimientoFuentesPdf
     private static function columnasDeValores(): array
     {
         return [
-            ...array_map(static fn (string $titulo): array => ['label' => $titulo, 'width' => 23.0, 'align' => 'R'], ['Presupuesto', 'Comprometido', 'Obligado', 'Pagado']),
+            ...array_map(static fn (string $titulo): array => ['label' => $titulo, 'width' => 23.0, 'align' => 'R'], ['Presupuesto', 'Certificado', 'Comprometido', 'Obligado', 'Pagado', 'Por comprometer']),
             ['label' => 'Ejecución', 'width' => 15.0, 'align' => 'R'],
         ];
     }
@@ -131,8 +129,6 @@ final readonly class SeguimientoFuentesPdf
                 $filas[] = [
                     "{$recurso->proyecto->bpin} - {$recurso->proyecto->nombre}",
                     "{$recurso->fuente->codigo} ({$recurso->fuente->medioPago}) - {$recurso->fuente->nombre}",
-                    Poai::cantidad($recurso->fuente->cantidad),
-                    Poai::cantidad($recurso->fuente->cantidadDe('cxp')),
                     ...self::valores($recurso->fuente->valores),
                 ];
             }
@@ -147,7 +143,7 @@ final readonly class SeguimientoFuentesPdf
      */
     private static function valores(array $valores): array
     {
-        return [...array_map(static fn (string $campo): string => number_format($valores[$campo], 2), ['definitivo', 'rp', 'cxp', 'egreso']), self::porcentaje(RecursoDeMeta::ejecucion($valores))];
+        return [...array_map(static fn (string $campo): string => number_format($valores[$campo], 2), ['definitivo', 'certificado', 'rp', 'cxp', 'egreso']), number_format(RecursoDeMeta::porComprometer($valores), 2), self::porcentaje(RecursoDeMeta::ejecucion($valores))];
     }
 
     private static function porcentaje(?float $fraccion): string

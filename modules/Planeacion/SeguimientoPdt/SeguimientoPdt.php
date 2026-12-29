@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Planeacion\SeguimientoPdt;
 
 use App\Search\FilterLabel;
+use Modules\Planeacion\MetasPlan\RecursoDeMeta;
 
 /**
  * El seguimiento al plan de desarrollo: sus metas con lo certificado y lo
@@ -23,13 +24,13 @@ final readonly class SeguimientoPdt
     /**
      * @param  array{id: int, nombre: string, vigencias: list<string>}  $plan
      * @param  list<MetaSeguida>  $todas  las del plan, por código
-     * @param  float  $sinMeta  el presupuesto de los proyectos que no está en ninguna meta del plan
+     * @param  list<RecursoDeMeta>  $sinMeta  lo de los proyectos que no está en ninguna meta del plan
      */
     public function __construct(
         public SeguimientoSearch $search,
         public array $plan,
         public array $todas,
-        private float $sinMeta = 0.0,
+        public array $sinMeta = [],
     ) {
     }
 
@@ -108,9 +109,11 @@ final readonly class SeguimientoPdt
     /**
      * @return list<string>  el aviso, o vacío si todo está en alguna meta
      */
-    public function avisoSinMeta(): array
+    private function avisoSinMeta(): array
     {
-        return $this->sinMeta > 0.0 ? ['Presupuesto de inversión que no está en ninguna meta de este plan: $'.number_format($this->sinMeta, 2).'.'] : [];
+        $valor = RecursoDeMeta::sumar(array_column($this->sinMeta, 'valores'))['definitivo'];
+
+        return $valor > 0.0 ? ['Presupuesto de inversión que no está en ninguna meta de este plan: $'.number_format($valor, 2).'.'] : [];
     }
 
     /**
