@@ -152,17 +152,30 @@ Route::post('parametrizacion/nomina/normas/getBuscar', [NormasController::class,
 Route::post('parametrizacion/nomina/normas/getDatos', [NormasController::class, 'getDatos']);
 
 //Parafiscales
-Route::any('parametrizacion/nomina/parafiscales/buscar', [ParafiscalesController::class, 'buscar']);
-Route::any('parametrizacion/nomina/parafiscales/ver/{consecutivo?}', [ParafiscalesController::class, 'ver']);
-Route::any('parametrizacion/nomina/parafiscales/crear', [ParafiscalesController::class, 'crear']);
+Route::get('parametrizacion/nomina/parafiscales/buscar', [ParafiscalesController::class, 'buscar']);
+Route::get('parametrizacion/nomina/parafiscales/ver/{consecutivo?}', [ParafiscalesController::class, 'ver']);
+Route::get('parametrizacion/nomina/parafiscales/crear', [ParafiscalesController::class, 'crear']);
+Route::post('parametrizacion/nomina/parafiscales/getDatosIniciales', [ParafiscalesController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/parafiscales/getBuscar', [ParafiscalesController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/parafiscales/getDatos', [ParafiscalesController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/parafiscales/guardar', [ParafiscalesController::class, 'guardar']);
+Route::post('parametrizacion/nomina/parafiscales/cambiarEstado', [ParafiscalesController::class, 'cambiarEstado']);
 
 //Variables de pago
-Route::any('parametrizacion/nomina/pagos/buscar', [PagosController::class, 'buscar']);
-Route::any('parametrizacion/nomina/pagos/ver/{consecutivo?}', [PagosController::class, 'ver']);
-Route::any('parametrizacion/nomina/pagos/crear', [PagosController::class, 'crear']);
+Route::get('parametrizacion/nomina/pagos/buscar', [PagosController::class, 'buscar']);
+Route::get('parametrizacion/nomina/pagos/ver/{consecutivo?}', [PagosController::class, 'ver']);
+Route::get('parametrizacion/nomina/pagos/crear', [PagosController::class, 'crear']);
+Route::post('parametrizacion/nomina/pagos/getDatosIniciales', [PagosController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/pagos/getBuscar', [PagosController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/pagos/getDatos', [PagosController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/pagos/guardar', [PagosController::class, 'guardar']);
+Route::post('parametrizacion/nomina/pagos/cambiarEstado', [PagosController::class, 'cambiarEstado']);
 
 //Parámetros
-Route::any('parametrizacion/nomina/parametros', [ParametrosController::class, 'parametros']);
+Route::get('parametrizacion/nomina/parametros', [ParametrosController::class, 'parametros']);
+Route::post('parametrizacion/nomina/parametros/getDatos', [ParametrosController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/parametros/terceros', [ParametrosController::class, 'terceros']);
+Route::post('parametrizacion/nomina/parametros/guardar', [ParametrosController::class, 'guardar']);
 
 //Periodos
 Route::any('parametrizacion/nomina/periodos/buscar', [PeriodosController::class, 'buscar']);

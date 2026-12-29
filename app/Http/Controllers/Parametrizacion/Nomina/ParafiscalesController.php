@@ -1,181 +1,145 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
-use App\Http\Controllers\Controller;
+use App\Database;
+use App\Http\Controllers\Parametrizacion\PantallaParametroController;
+use Modules\GestionHumana\Catalogo\CodigosNomina;
+use Modules\GestionHumana\Catalogo\ConceptosContables;
+use Modules\GestionHumana\Norma\CopiaNormas;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\Parafiscal\Parafiscal;
+use Modules\GestionHumana\Parafiscal\ParafiscalRecorder;
+use Modules\GestionHumana\Parafiscal\ParafiscalRepository;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNomina;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
 
-class ParafiscalesController extends Controller
+/**
+ * Parametrización > Nómina > Parafiscales: buscar, crear y ver. La lógica está en
+ * Modules\GestionHumana\Parafiscal (ver docs/es/gestion-humana/parafiscales.md).
+ * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
+ */
+class ParafiscalesController extends PantallaParametroController
 {
-    public function __construct()
+    protected const string CARPETA = 'Nomina';
+
+    protected const string RUTA = 'parametrizacion/nomina/parafiscales';
+
+    protected const string TITULO = 'Parafiscales';
+
+    protected const string VISTAS = 'Parafiscales/parafiscales';
+
+    protected const string SCRIPT = 'parafiscales.js';
+
+    /** Lo que se puede escoger y las normas de todos los aportes. */
+    public function getDatosIniciales(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/nomina/parafiscales/buscar');
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'opciones' => $this->opciones('')]);
     }
-    public function crear()
+
+    /** POST texto (código o nombre) y estado (S, N o vacío). */
+    public function getBuscar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/buscar"],
-            ];
-            $data['titulo_pagina'] = "Parafiscales";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/parafiscales.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Parafiscales/parafiscales-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $filas = $this->repository()->buscar($this->texto('texto'), $this->texto('estado'));
+        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
     }
-    public function ver(string $consecutivo = '')
+
+    /** POST id: el parafiscal, sus vecinos, lo que se puede escoger y en qué parámetros está. */
+    public function getDatos(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/crear"],
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/ver/$consecutivo"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('pdf')"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/buscar"],
-            ];
-            $data['titulo_pagina'] = "Parafiscales";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Parametrizacion/Nomina/parafiscales.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Parafiscales/parafiscales-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->requireAction('r');
+
+        $codigo = $this->codigos()->deNumero($this->id());
+        $parafiscal = $this->repository()->encontrar($codigo);
+        if ($parafiscal === null) {
+            $this->respond(['status' => false, 'msg' => 'El parafiscal no existe.']);
         }
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => ['codigo' => $codigo, ...$parafiscal->toArray()],
+            'vecinos' => $this->vecinos($this->id()),
+            'opciones' => $this->opciones($codigo),
+            'fijo' => '',
+            'usos' => (new ParametrosNominaRepository(Database::connection()))->usos('parafiscales', $codigo),
+        ]]);
     }
-    public function buscar()
+
+    /** POST id (0 para crear) y los campos de Parafiscal::fromInput(). */
+    public function guardar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/crear"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parafiscales/buscar"],
-                "excel" => ["mostrar" => false,"funcion" => "exportData('excel')"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('buscar')"],
-            ];
-            $data['titulo_pagina'] = "Parafiscales";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/parafiscales.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Parafiscales/parafiscales-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function save()
-    {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                if (empty($_POST['data'])) {
-                    $arrResponse = ["status" => false,"msg" => "Error de datos"];
-                } else {
-                    $arrData = json_decode($_POST['data'], true);
-                    $arrData['nombre'] = ucwords(replaceChar(strClean($arrData['nombre'])));
-                    $arrData['tipo'] = strtoupper(replaceChar(strClean($arrData['tipo'])));
-                    $arrData['porcentaje'] = doubleval($arrData['porcentaje']);
-                    $intConsecutivo = strClean($_POST['consecutivo']);
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        $arrData['consecutivo'] = $this->model->selectConsecutivo();
-                        $opcion = 1;
-                        $request = $this->model->insertData($arrData);
-                    } else {
-                        $opcion = 2;
-                        $request = $this->model->updateData($intConsecutivo, $arrData);
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Crear", $request, "Tablas parafiscales", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $arrData['consecutivo']];
-                        } else {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Editar", $intConsecutivo, "Tablas parafiscales", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false,"msg" => "La tabla parafiscal ya existe, pruebe con otra."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $id = $this->id();
+        $this->requireAction($id > 0 ? 'u' : 'w');
+
+        $this->store(function () use ($id): array {
+            $parafiscal = Parafiscal::fromInput($_POST);
+            if ($id === 0) {
+                $codigo = $this->recorder()->crear($parafiscal, $this->audit());
+
+                return ['msg' => "Creado el parafiscal {$codigo}.", 'id' => (int) $codigo];
             }
-        }
-        die();
+
+            return ['msg' => $this->recorder()->editar($this->codigos()->deNumero($id), $parafiscal, $this->audit()) ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
     }
-    public function getEdit()
+
+    /** POST id y activo (1 reactiva, 0 inactiva). */
+    public function cambiarEstado(): void
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectEdit($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("humparafiscalesccpet ", "codigo") - 1];
-                } else {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->requireAction(self::PERMISO_ESTADO);
+
+        $this->store(function (): array {
+            $activar = $this->texto('activo') === '1';
+            $this->recorder()->cambiarEstado($this->codigos()->deNumero($this->id()), $activar, $this->audit());
+
+            return ['msg' => $activar ? 'Parafiscal reactivado.' : 'Parafiscal inactivado.'];
+        });
     }
-    public function getSearch()
+
+    protected function existe(int $id): bool
     {
-        if (!empty($_SESSION)) {
-            $request = $this->model->selectSearch();
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->codigos()->deNumero($id) !== '';
     }
-    public function getData()
+
+    protected function vecinos(int $id): array
     {
-        if (!empty($_SESSION)) {
-            $arrData = [
-                "conceptos" => $this->model->selectConceptos(),
-                "consecutivo" => $this->model->selectConsecutivo(),
-                "variables" => $this->model->selectVariables()
-            ];
-            echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->codigos()->vecinos($id);
     }
-    public function changeData()
+
+    /**
+     * @param  string  $codigo  el que se abre: trae solo su norma, según el parámetro en que está
+     * @return array<string, mixed>
+     */
+    private function opciones(string $codigo): array
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $request = $this->model->updateStatus($id, $estado);
-                if ($request != 1) {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
-                } else {
-                    insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Editar estado", $id, "Tablas parafiscales", "hum_funciones");
-                    $arrResponse = ["status" => true];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $db = Database::connection();
+        CopiaNormas::fromEnv($db)->actualizar($_SESSION, time());
+        $normas = ParametrosNomina::normasDe($codigo === '' ? null : (new ParametrosNominaRepository($db))->camposDe('parafiscales', $codigo));
+
+        return [
+            'conceptos' => (new ConceptosContables($db))->porTipo(),
+            'sectores' => Parafiscal::SECTORES,
+            'normas' => (new NormaRepository($db))->catalogo(...$normas),
+        ];
+    }
+
+    private function repository(): ParafiscalRepository
+    {
+        return new ParafiscalRepository(Database::connection());
+    }
+
+    private function recorder(): ParafiscalRecorder
+    {
+        return new ParafiscalRecorder(Database::connection());
+    }
+
+    private function codigos(): CodigosNomina
+    {
+        return new CodigosNomina(Database::connection(), ParafiscalRepository::TABLA);
     }
 }

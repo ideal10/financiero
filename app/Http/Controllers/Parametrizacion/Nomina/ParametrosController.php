@@ -1,78 +1,102 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
-use App\Http\Controllers\Controller;
+use App\Database;
+use App\Http\Controllers\Parametrizacion\PantallaParametroController;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\GestionHumana\Norma\CopiaNormas;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNomina;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRecorder;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
 
-class ParametrosController extends Controller
+/**
+ * Parametrización > Nómina > Parámetros de nómina: una sola pantalla, que se ve y
+ * se edita. La lógica está en Modules\GestionHumana\ParametrosNomina (ver
+ * docs/es/gestion-humana/parametros-nomina.md).
+ * Permisos: r para ver, u para guardar.
+ */
+class ParametrosController extends PantallaParametroController
 {
-    public function __construct()
+    protected const string CARPETA = 'Nomina';
+
+    protected const string RUTA = 'parametrizacion/nomina/parametros';
+
+    protected const string TITULO = 'Parámetros de nómina';
+
+    protected const string VISTAS = 'Parametros/parametros';
+
+    protected const string SCRIPT = 'parametros.js';
+
+    protected const string PERMISO_ESTADO = '';
+
+    public function parametros(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/nomina/parametros');
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function parametros()
-    {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/parametros"],
-            ];
-            $data['titulo_pagina'] = "Parámetros";
-            $data['nombre_tipo_pagina'] = "";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/parametros.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Parametros/parametros", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function setData()
-    {
-        if (!empty($_SESSION)) {
-            if (empty($_POST['data'])) {
-                $arrResponse = ["status" => false,"msg" => "Error de datos"];
-            } else {
-                $arrData = json_decode($_POST['data'], true);
-                if (!is_array($arrData)) {
-                    $arrResponse = ["status" => false,"msg" => "Todos los campos con (*) son obligatorios."];
-                } else {
-                    $request = $this->model->insertData($arrData);
-                    if (!(is_numeric($request) && $request > 0)) {
-                        $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo."];
-                    } else {
-                        $arrResponse = ["status" => true,"msg" => "Datos guardados."];
-                    }
-                }
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-    public function getData()
-    {
-        if (!empty($_SESSION)) {
-            $arrData = [
-                "variables_pago" => $this->model->selectVariables(),
-                "variables_parafiscales" => $this->model->selectParafiscales(),
-                "terceros" => $this->model->selectTerceros(),
-                "horas" => $this->model->selectHorasMensuales(),
-                "data" => $this->model->selectData(),
-                "variables_Retencion" => $this->model->selectRetenciones()
-            ];
-            echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $this->requirePage('r');
+
+        $editable = $this->can('u');
+        $this->page('', 2, 'ver', [
+            'guardar' => ['mostrar' => $editable, 'funcion' => 'save()'],
+            'ventana' => ['mostrar' => true, 'url' => self::MODULO],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->base()],
+        ], ['consecutivo' => '1', 'editable' => $editable]);
     }
 
+    /** Los parámetros guardados, lo que se puede escoger y las normas. */
+    public function getDatos(): void
+    {
+        $this->requireAction('r');
+
+        $db = Database::connection();
+        CopiaNormas::fromEnv($db)->actualizar($_SESSION, time());
+        $repository = new ParametrosNominaRepository($db);
+        $parametros = $repository->actuales();
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => [...$parametros->valores, 'aprueba' => $repository->tercero($parametros->aprueba)],
+            'vecinos' => $this->vecinos(0),
+            'opciones' => ['listas' => $repository->listas(), 'normas' => (new NormaRepository($db))->catalogo(...ParametrosNomina::normasDe())],
+            'fijo' => '',
+            'usos' => null,
+        ]]);
+    }
+
+    /** POST keyword, person: los terceros (selector_tercero.js). */
+    public function terceros(): void
+    {
+        $this->requireAction('u');
+
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->texto('keyword'), $this->texto('person'))]);
+    }
+
+    /** POST los campos de ParametrosNomina::fromInput(). */
+    public function guardar(): void
+    {
+        $this->requireAction('u');
+
+        $this->store(function (): array {
+            $guardado = (new ParametrosNominaRecorder(Database::connection()))->guardar(ParametrosNomina::fromInput($_POST), $this->audit());
+
+            return ['msg' => $guardado ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => 1];
+        });
+    }
+
+    protected function opcion(): string
+    {
+        return self::RUTA;
+    }
+
+    /** Es una sola fila: siempre hay qué mostrar, y no tiene vecinas. */
+    protected function existe(int $id): bool
+    {
+        return true;
+    }
+
+    protected function vecinos(int $id): array
+    {
+        return ['anterior' => 0, 'siguiente' => 0];
+    }
 }

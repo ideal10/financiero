@@ -1,178 +1,144 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
-use App\Http\Controllers\Controller;
+use App\Database;
+use App\Http\Controllers\Parametrizacion\PantallaParametroController;
+use Modules\GestionHumana\Catalogo\CodigosNomina;
+use Modules\GestionHumana\Catalogo\ConceptosContables;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\CopiaNormas;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
+use Modules\GestionHumana\VariablePago\VariablePago;
+use Modules\GestionHumana\VariablePago\VariablePagoRecorder;
+use Modules\GestionHumana\VariablePago\VariablePagoRepository;
 
-class PagosController extends Controller
+/**
+ * Parametrización > Nómina > Variables de pago: buscar, crear y ver. La lógica
+ * está en Modules\GestionHumana\VariablePago (ver
+ * docs/es/gestion-humana/variables-pago.md).
+ * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
+ */
+class PagosController extends PantallaParametroController
 {
-    public function __construct()
+    protected const string CARPETA = 'Nomina';
+
+    protected const string RUTA = 'parametrizacion/nomina/pagos';
+
+    protected const string TITULO = 'Variables de pago';
+
+    protected const string VISTAS = 'Pagos/pagos';
+
+    protected const string SCRIPT = 'variables_pago.js';
+
+    /** Lo que se puede escoger y las normas. */
+    public function getDatosIniciales(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/nomina/pagos/buscar');
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'opciones' => $this->opciones()]);
     }
-    public function crear()
+
+    /** POST texto (código o nombre) y estado (S, N o vacío). */
+    public function getBuscar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/buscar"],
-            ];
-            $data['titulo_pagina'] = "Variables de pago";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/pagos.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Pagos/pagos-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $filas = $this->repository()->buscar($this->texto('texto'), $this->texto('estado'));
+        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
     }
-    public function ver(string $consecutivo = '')
+
+    /** POST id: la variable, sus vecinas, lo que se puede escoger y en qué parámetros está. */
+    public function getDatos(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/crear"],
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/ver/$consecutivo"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('pdf')"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/buscar"],
-            ];
-            $data['titulo_pagina'] = "Variables de pago";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Parametrizacion/Nomina/pagos.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Pagos/pagos-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->requireAction('r');
+
+        $codigo = $this->codigos()->deNumero($this->id());
+        $variable = $this->repository()->encontrar($codigo);
+        if ($variable === null) {
+            $this->respond(['status' => false, 'msg' => 'La variable de pago no existe.']);
         }
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => ['codigo' => $codigo, ...$variable->toArray()],
+            'vecinos' => $this->vecinos($this->id()),
+            'opciones' => $this->opciones(),
+            'fijo' => '',
+            'usos' => (new ParametrosNominaRepository(Database::connection()))->usos('pagos', $codigo),
+        ]]);
     }
-    public function buscar()
+
+    /** POST id (0 para crear) y los campos de VariablePago::fromInput(). */
+    public function guardar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/crear"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/pagos/buscar"],
-                "excel" => ["mostrar" => false,"funcion" => "exportData('excel')"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('buscar')"],
-            ];
-            $data['titulo_pagina'] = "Variables de pago";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/pagos.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Pagos/pagos-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function save()
-    {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                if (empty($_POST['data'])) {
-                    $arrResponse = ["status" => false,"msg" => "Error de datos"];
-                } else {
-                    $arrData = json_decode($_POST['data'], true);
-                    $arrData['nombre'] = ucwords(replaceChar(strClean($arrData['nombre'])));
-                    $intConsecutivo = strClean($_POST['consecutivo']);
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        $opcion = 1;
-                        $arrData['consecutivo'] = $this->model->selectConsecutivo();
-                        $request = $this->model->insertData($arrData);
-                    } else {
-                        $opcion = 2;
-                        $request = $this->model->updateData($intConsecutivo, $arrData);
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Crear", $request, "Variables de pago", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $arrData['consecutivo']];
-                        } else {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Editar", $intConsecutivo, "Variables de pago", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false,"msg" => "Ya existe, inténte con otro."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $id = $this->id();
+        $this->requireAction($id > 0 ? 'u' : 'w');
+
+        $this->store(function () use ($id): array {
+            $variable = VariablePago::fromInput($_POST);
+            if ($id === 0) {
+                $codigo = $this->recorder()->crear($variable, $this->audit());
+
+                return ['msg' => "Creada la variable de pago {$codigo}.", 'id' => (int) $codigo];
             }
-        }
-        die();
+
+            return ['msg' => $this->recorder()->editar($this->codigos()->deNumero($id), $variable, $this->audit()) ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
     }
-    public function getEdit()
+
+    /** POST id y activo (1 reactiva, 0 inactiva). */
+    public function cambiarEstado(): void
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $intId = strClean($_POST['codigo']);
-                $request = $this->model->selectEdit($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("ccpethumvariables ", "codigo") - 1];
-                } else {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->requireAction(self::PERMISO_ESTADO);
+
+        $this->store(function (): array {
+            $activar = $this->texto('activo') === '1';
+            $this->recorder()->cambiarEstado($this->codigos()->deNumero($this->id()), $activar, $this->audit());
+
+            return ['msg' => $activar ? 'Variable de pago reactivada.' : 'Variable de pago inactivada.'];
+        });
     }
-    public function getData()
+
+    protected function existe(int $id): bool
     {
-        if (!empty($_SESSION)) {
-            $arrData = [
-                "conceptos" => $this->model->selectConceptos(),
-                "variables" => $this->model->selectVariables()
-            ];
-            echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->codigos()->deNumero($id) !== '';
     }
-    public function getSearch()
+
+    protected function vecinos(int $id): array
     {
-        if (!empty($_SESSION)) {
-            $request = $this->model->selectSearch();
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->codigos()->vecinos($id);
     }
-    public function changeData()
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function opciones(): array
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $request = $this->model->updateStatus($id, $estado);
-                if ($request != 1) {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
-                } else {
-                    insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Editar estado", $id, "Variables de pago", "hum_funciones");
-                    $arrResponse = ["status" => true];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $db = Database::connection();
+        CopiaNormas::fromEnv($db)->actualizar($_SESSION, time());
+
+        return [
+            'conceptos' => (new ConceptosContables($db))->porTipo(),
+            'variables' => $this->repository()->opciones(),
+            'normas' => (new NormaRepository($db))->catalogo(ConceptoNorma::BaseCotizacion, ConceptoNorma::Arl, ConceptoNorma::Parafiscales),
+        ];
+    }
+
+    private function repository(): VariablePagoRepository
+    {
+        return new VariablePagoRepository(Database::connection());
+    }
+
+    private function recorder(): VariablePagoRecorder
+    {
+        return new VariablePagoRecorder(Database::connection());
+    }
+
+    private function codigos(): CodigosNomina
+    {
+        return new CodigosNomina(Database::connection(), VariablePagoRepository::TABLA);
     }
 }

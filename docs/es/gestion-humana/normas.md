@@ -1,7 +1,9 @@
 # Normas de nómina (Parametrización)
 
 Parametrización > Nómina > Normas de nómina: las normas que muestra el botón
-**Norma** de las pantallas de nómina, como [Variables generales](variables-generales.md).
+**Norma** de [Variables generales](variables-generales.md),
+[Variables de pago](variables-pago.md), [Parafiscales](parafiscales.md) y
+[Parámetros de nómina](parametros-nomina.md).
 Las escribe Ideal 10 en el panel de ideal-10.com, para todas las entidades; aquí
 **solo se consultan**, como los artículos de la Ayuda.
 
@@ -18,7 +20,7 @@ hacen nada en ella.
 `hum_normas` es una copia de lo publicado (`CopiaNormas`), para que el botón siga
 funcionando si ideal-10.com no responde.
 
-- Se actualiza sola al abrir Normas de nómina o Variables generales. Cada sesión
+- Se actualiza sola al abrir Normas de nómina o una pantalla con el botón. Cada sesión
   pregunta como mucho cada cinco minutos; si falló, al minuto.
 - Queda igual a lo publicado: lo que se retira en el panel se borra aquí.
 - Si el sitio no responde, no está configurado o no entrega ninguna norma útil, la
@@ -31,7 +33,7 @@ de cada instalación. El token se genera en el panel, en Financiero > Conexión.
 ## Lo que debe entregar ideal-10.com
 
 **Pendiente en ese sitio**, que es otro proyecto. Mientras no exista, cada entidad
-muestra las doce primeras normas.
+muestra las diecinueve primeras normas.
 
 `GET /api/financiero/normas-nomina`, con el mismo token de la Ayuda
 (`Authorization: Bearer …`). Todas las normas activas en una sola respuesta:
@@ -67,10 +69,14 @@ muestra las doce primeras normas.
 | `base_fondo` (Fondo de solidaridad pensional) | No, siempre `null` |
 | `arl` (Riesgos laborales (ARL)) | No, siempre `null` |
 | `parafiscales` (Aportes parafiscales) | No, siempre `null` |
+| `base_cotizacion` (Pagos que cotizan a salud y pensión) | No, siempre `null` |
+| `salud` (Aporte a salud) | No, siempre `null` |
+| `pension` (Aporte a pensión) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las doce iniciales, así que el panel debe empezar con
-ellas: están en la migración `2026_12_29_000145_create_hum_normas`.
+La primera respuesta reemplaza las diecinueve iniciales, así que el panel debe empezar
+con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas` y
+`2026_12_29_000147_insert_hum_normas_aportes`.
 
 ## Reglas
 
