@@ -50,6 +50,7 @@ final class RoutingTest extends TestCase
         'cont-cierrepredial' => 'contabilidad/procesos/cierre-predial',
         'cont-cierreresultados' => 'contabilidad/procesos/cierre-resultados',
         'cont-conciliacionNuevo' => 'contabilidad/procesos/conciliacion-bancaria',
+        'cont-contraloriadpto' => 'informes/contabilidad/informes-contraloria',
         'cont-estadocomprobantes' => 'contabilidad/herramientas/estado-comprobantes/menu',
         'cont-gestioninformecgr' => 'informes/contabilidad/saldos-movimientos-chip',
         'cont-gestioninformecgr.php' => 'informes/contabilidad/saldos-movimientos-chip',
