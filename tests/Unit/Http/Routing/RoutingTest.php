@@ -89,7 +89,6 @@ final class RoutingTest extends TestCase
     ];
 
     private const array NOT_CONTROLLERS = [
-        'Controladores/GestionHumana/Traits/LiquidacionTrait.php',
         'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasFiltro.php',
         'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasOrdenar.php',
         'Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasReporte.php',

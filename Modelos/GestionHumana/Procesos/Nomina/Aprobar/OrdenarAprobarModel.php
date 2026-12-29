@@ -14,7 +14,6 @@
 				$arrConfigBasica = configBasica();
 				$this->nit = $arrConfigBasica['nit'];
 
-				$arrGenerales = HelperNomina::getVariablesGenerales();
 				$arrVariablesPago = HelperNomina::getVariablesPago();
 				$arrVariablesPara = HelperNomina::getVariablesParafiscales();
 
@@ -36,7 +35,6 @@
 
 				for ($i=0; $i < $total ; $i++) {
 					$det = $detalle[$i];
-					$arrProvisiones = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $det['tipo_pago']) : [])['provisiones'];
 					if($det['ptto_salario'] == "I"){
 						$det['ptto_salario'] = "IN";
 						$det['cod_pago'] = $det['inversion'];
@@ -92,11 +90,6 @@
 
 					//Otros pagos
 					if($det['total'] > 0 && $det['tipo_pago'] != "01"){
-						$resultado = 0;
-						if(!empty($arrProvisiones)){
-							$arrPagos = array_filter($detalle,fn($e) => $e['documento'] == $det['documento']);
-							$resultado = getProvisionesNomina($det['fecha_ingreso'],$det['tipo_pago'],$arrProvisiones,$arrPagos,$arrGenerales,$det['salario']);
-						}
 						$data = [
 							"centro_costo"=>$det['centro_costo'],
 							"documento"=>$det['documento'],
@@ -104,7 +97,6 @@
 							"tipo"=>$det['ptto_pago'],
 							"cod_pago"=>$det['cod_pago'],
 							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"provision"=>$resultado,
 							"sector"=>$det['sector'],
 							"tercero"=>$det['documento'],
 						];

@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Validar;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\GestionHumana\Traits\LiquidacionTrait;
 
 class ValidarController extends Controller
 {
-    use LiquidacionTrait;
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {

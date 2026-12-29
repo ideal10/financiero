@@ -170,11 +170,6 @@
             $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
-        public function selectGenerales(){
-            $sql = "SELECT salario,transporte,alimentacion FROM admfiscales ORDER BY vigencia DESC";
-            $request = $this->select($sql);
-            return $request;
-        }
         public function selectMeses(): array{
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);
