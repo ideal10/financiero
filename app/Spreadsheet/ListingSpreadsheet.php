@@ -289,6 +289,7 @@ final readonly class ListingSpreadsheet
         foreach ($this->columns as $index => $column) {
             $sheet->getColumnDimension(self::column($index))->setWidth((float) $column['width']);
         }
+        IssuerRow::write($sheet, $this->issuer, count($this->columns) > 1 ? 'B' : 'A', $this->lastColumn());
         $sheet->freezePane('A'.($header + 1));
         if ($lastRow > $header) {
             $sheet->setAutoFilter("A{$header}:".$this->lastColumn().$lastRow);

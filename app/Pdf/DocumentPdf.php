@@ -111,8 +111,7 @@ abstract class DocumentPdf extends TCPDF
 
         $this->SetTextColor(...Palette::TEXT);
         $this->SetFont('helvetica', 'B', 12);
-        $this->SetXY(44, 12.5);
-        $this->Cell($titleWidth, 7, mb_strtoupper($this->issuer->name), 0, 0, 'C', false, '', 1);
+        IssuerHeading::print($this, $this->issuer, 44, 12.5, $titleWidth, 7);
 
         $this->SetTextColor(...Palette::MUTED);
         $this->SetFont('helvetica', '', 9);

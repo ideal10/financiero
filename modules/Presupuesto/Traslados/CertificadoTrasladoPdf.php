@@ -6,6 +6,7 @@ namespace Modules\Presupuesto\Traslados;
 
 use App\Pdf\Signatory;
 use App\Pdf\Issuer;
+use App\Pdf\IssuerHeading;
 use App\Pdf\Palette;
 use TCPDF;
 
@@ -94,8 +95,7 @@ final class CertificadoTrasladoPdf extends TCPDF
 
         $this->SetTextColor(...Palette::TEXT);
         $this->SetFont('helvetica', 'B', 13);
-        $this->SetXY(44, 12.5);
-        $this->Cell(158, 7, mb_strtoupper($this->issuer->name), 0, 0, 'C', false, '', 1);
+        IssuerHeading::print($this, $this->issuer, 44, 12.5, 158, 7);
 
         $this->SetTextColor(...Palette::MUTED);
         $this->SetFont('helvetica', '', 9);

@@ -6,6 +6,7 @@ namespace Modules\Contabilidad\Comprobante;
 
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
+use App\Spreadsheet\IssuerRow;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -204,6 +205,7 @@ final readonly class ComprobanteSpreadsheet
         foreach (self::COLUMNS as $column => [, $width]) {
             $sheet->getColumnDimension($column)->setWidth($width);
         }
+        IssuerRow::write($sheet, $this->issuer, 'B', self::LAST_COLUMN);
         $sheet->freezePane('A'.($header + 1));
         if ($lastRow > $header) {
             $sheet->setAutoFilter("A{$header}:".self::LAST_COLUMN.$lastRow);

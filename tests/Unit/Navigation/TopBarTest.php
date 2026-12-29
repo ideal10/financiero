@@ -32,6 +32,17 @@ final class TopBarTest extends TestCase
         $this->assertSame('', TopBar::entityName(''));
     }
 
+    public function test_only_a_long_name_gives_way_to_a_real_acronym(): void
+    {
+        $long = 'SERVICIOS PUBLICOS DOMICILIARIOS DE EL CASTILLO S.A. E.S.P.';
+
+        $this->assertSame('IMDERCUT', TopBar::shortEntityName($long, ' imdercut '));
+        $this->assertSame('Municipio de Cubarral', TopBar::shortEntityName('MUNICIPIO DE CUBARRAL', 'MC'));
+        foreach (['', '0', 'AGUAS DEL CASTILLO S'] as $notAnAcronym) {
+            $this->assertSame(TopBar::entityName($long), TopBar::shortEntityName($long, $notAnAcronym));
+        }
+    }
+
     public function test_person_names_capitalize_each_word_with_accents(): void
     {
         $this->assertSame('Administrador', TopBar::personName('ADMINISTRADOR'));

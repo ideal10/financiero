@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Mipg\AtencionCiudadano;
 
 use App\Pdf\Issuer;
+use App\Pdf\IssuerHeading;
 use TCPDF;
 
 /**
@@ -33,7 +34,7 @@ final class SelloRadicacionPdf extends TCPDF
         $this->centered(20, 'HORA: '.date('h:i:s a', (int) strtotime($this->filing->time)));
         $this->write1DBarcode((string) $this->filing->number, 'C39', 12, 25, 56, 7, 0.25, ['align' => 'C', 'fitwidth' => true, 'border' => false, 'text' => false], 'N');
         $this->SetFont('helvetica', 'B', 8);
-        $this->centered(31, mb_strtoupper($this->issuer->name));
+        IssuerHeading::print($this, $this->issuer, 10, 31, 60, 5);
         $this->centered(35, $this->issuer->taxId);
 
         return $this;
