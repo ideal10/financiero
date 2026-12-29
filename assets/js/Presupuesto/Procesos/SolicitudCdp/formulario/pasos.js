@@ -1,4 +1,4 @@
-/** The steps of the form, in order: their position, what they say and the line under their name. */
+/** The steps of the form, in order: their position, the note over them and the line under their name. */
 import { formatMoney } from "../../../../stylebook/index.js";
 import { TIPOS_PRESUPUESTO, nombreDe } from "../solicitud.js";
 
@@ -8,10 +8,10 @@ export const SOLICITANTE = 2;
 export const REVISAR = 3;
 
 export const PASOS = {
-    [SOPORTE]: { label: "Soporte", text: "Diga con qué se soporta y de qué presupuesto sale. Un contrato necesita el certificado PAA; si es de inversión, se recomiendan los de proyecto." },
-    [RUBROS]: { label: "Rubros", text: "El valor de la solicitud es la suma de sus rubros. En los que vienen de un certificado falta escoger la cuenta CCPET y el CPC." },
-    [SOLICITANTE]: { label: "Solicitante", text: "Diga quién solicita y para qué. Se copian de los certificados y se pueden cambiar." },
-    [REVISAR]: { label: "Revisar y guardar", text: "Revise los datos antes de guardar. Para corregir, haga clic en el paso." },
+    [SOPORTE]: { label: "Soporte", ayuda: "Diga con qué se soporta y de qué presupuesto sale. Un contrato necesita el certificado PAA; si es de inversión, se recomiendan los de proyecto." },
+    [RUBROS]: { label: "Rubros", ayuda: "El valor de la solicitud es la suma de sus rubros. En los que vienen de un certificado falta escoger la cuenta CCPET y el CPC." },
+    [SOLICITANTE]: { label: "Solicitante", ayuda: "Diga quién solicita y para qué. Se copian de los certificados y se pueden cambiar." },
+    [REVISAR]: { label: "Revisar y guardar", ayuda: "Revise los datos antes de guardar. Para corregir, haga clic en el paso." },
 };
 
 /** What each step has so far, or what it is for. */
