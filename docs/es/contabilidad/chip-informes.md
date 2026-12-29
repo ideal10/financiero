@@ -63,9 +63,6 @@ signos contrarios, la diferencia los suma.
   comprobantes; por eso el código puede tener 7 caracteres.
 - Aparece una fila sin cuenta, en ceros.
 - El total de saldo inicial suma las cuentas de detalle (normalmente 0).
-- El **Excel** pone el encabezado del CHIP con su propia regla: en el periodo 1
-  queda el trimestre en blanco y el año actual; en el periodo 4 dice "Oct-Dic"
-  del año anterior, aunque los datos son de Jul-Sep del año.
 - El **PDF** usa el diseño de listados del sistema; no lleva firmas.
 
 ## Razonabilidad del saldo
@@ -99,13 +96,9 @@ a byte a los anteriores.
 - Las clases 2, 3 y 4 se muestran sin signo; la 310902 con el signo cambiado.
 - En amarillo las variaciones de más del 15 %. Sin saldo anterior no hay
   porcentaje.
-- Una cuenta que no está en el catálogo y solo tiene movimientos en uno de los
-  dos años no aparece (sus niveles superiores sí la suman).
 - Las notas (`conta_notas`) se escriben en las cuentas de seis dígitos, se
   guardan con la variación del momento y quedan auditadas.
 - **CSV y TXT** llevan las notas del periodo (de cualquier módulo), no la tabla.
-- El **Excel** calcula sus dos últimas columnas al revés de la pantalla:
-  relativa = anterior − actual; porcentual = (anterior − actual) / actual.
 
 ## CGN2005_002 Operaciones recíprocas
 
@@ -114,19 +107,33 @@ automáticas, además, solo del tercero cuyo NIT es el de la entidad recíproca;
 la cuenta tiene un valor digitado se usa ese). El archivo CGN
 (`CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.txt`) es igual byte a byte.
 
-Comportamiento heredado que **infla las cifras** y está pendiente de decidir:
+Comportamiento heredado que se conserva:
 
-- **Automáticas**: cada cuenta de seis dígitos queda sumada **tres veces**
-  (por ejemplo, un valor digitado de 678.511.853 se informa como
-  2.035.535.559), en pantalla, Excel y archivo CGN.
-- **Acumuladas**: las filas salen **repetidas tres veces** (no sumadas) y no
-  filtran el tercero: el saldo completo de la cuenta se repite en cada entidad
-  recíproca marcada.
+- **Acumuladas** no filtra el tercero: el saldo completo de la cuenta se repite
+  en cada entidad recíproca marcada con ella.
 - Cada consulta toma solo la primera fila de cada base: si el NIT coincide con
   varios terceros, los demás no se cuentan.
 
-El origen: el sistema leía niveles de cuentas anteriores al primero, que PHP 7
-tomaba como texto vacío y PHP 8 toma como la cuenta completa.
+### Corrección: cada cuenta se informaba tres veces
+
+La pantalla anterior leía niveles de cuentas anteriores al primero. PHP 7 tomaba
+esa longitud vacía como cero y no pasaba nada; PHP 8 la toma como "hasta el
+final", así que cada cuenta de seis dígitos entraba dos veces de más. En
+**Automáticas** el valor salía multiplicado por tres; en **Acumuladas**, la fila
+salía tres veces. Afectaba la pantalla, el Excel y el **archivo para la CGN**.
+
+| Total de Automáticas | Antes | Ahora |
+|---|---|---|
+| Santa Rosalía, abril-junio 2026 | 23.930.628.023 | 7.976.876.007 |
+| Santa Rosalía, julio-septiembre 2026 | 41.263.821.938 | 13.754.607.312 |
+| San Juan, julio-septiembre 2026 | 23.338.829.589 | 7.779.609.862 |
+
+Se comprobó contra la pantalla anterior ejecutada con la regla de PHP 7: 32
+informes (dos variantes, dos entidades, 2025 y 2026) iguales fila por fila. No
+cambia ningún dato guardado: para volver atrás basta con revertir el commit
+`fix(chip): correct the reciprocal accounts and the variations`. Los archivos
+enviados mientras el sistema corría en PHP 8 pueden llevar los valores
+triplicados.
 
 ## Diferencias deliberadas
 
@@ -139,6 +146,14 @@ tomaba como texto vacío y PHP 8 toma como la cuenta completa.
   usaron); se muestra la clasificación.
 - Si una base de la red no responde a una consulta, el informe se detiene con un
   mensaje; antes salía sin esa base.
+- En Variaciones, una cuenta que no está en el catálogo y solo se movió en uno de
+  los dos años ahora aparece (sin nombre); antes solo la sumaban sus niveles
+  superiores. En San Juan, la 371005 de 2025, por 63.956.
+- El Excel de Variaciones da la variación de la pantalla: actual − anterior,
+  sobre el saldo anterior. Antes la calculaba al revés.
+- El Excel de Validar saldos y Razonabilidad nombra el trimestre CHIP que
+  compara; antes lo dejaba en blanco en enero-marzo y decía Oct-Dic del año
+  anterior en octubre-diciembre.
 - Excel en `.xlsx` (antes una tabla HTML o `.xls`); en Variaciones, los
   porcentajes infinitos quedan en blanco.
 - Ya no se escriben copias de los archivos en el almacenamiento, ni el CSV del

@@ -41,20 +41,20 @@ final class VariacionesReciprocasChipTest extends TestCase
         $this->assertNull($rows['240101']->percentage);
         $this->assertTrue($rows['240101']->isSignificant);
 
-        /* The Excel works the last two columns the other way round. */
+        /* The Excel has the figures of the screen. */
         $sheet = (new VariacionesSpreadsheet($result))->build()->getActiveSheet();
         $row = array_search('111005', array_column($result->lines, 'account'), true) + 3;
-        $this->assertEquals([-1049, -91.3], [$sheet->getCell("E{$row}")->getValue(), $sheet->getCell("F{$row}")->getValue()]);
+        $this->assertEquals([1049, 1049], [$sheet->getCell("E{$row}")->getValue(), $sheet->getCell("F{$row}")->getValue()]);
     }
 
-    public function test_variations_hide_an_account_missing_from_the_chart_that_moved_in_one_year(): void
+    public function test_variations_list_an_account_missing_from_the_chart_that_moved_in_one_year(): void
     {
         $db = $this->chipDatabase();
         $this->movement(5, '2025-05-01', '371005', 8);
 
         $result = (new VariacionesCalculator($db, $this->network()))->calculate(self::secondQuarter());
 
-        $this->assertSame(['3', '37', '3710'], array_column($result->lines, 'account'));
+        $this->assertSame(['3', '37', '3710', '371005'], array_column($result->lines, 'account'));
     }
 
     public function test_notes_are_saved_with_audit_and_make_the_files(): void
@@ -80,7 +80,7 @@ final class VariacionesReciprocasChipTest extends TestCase
         $this->assertSame(['crear', 'eliminar'], $db->table('auditoria')->orderBy('accion')->pluck('accion')->all());
     }
 
-    public function test_reciprocals_add_the_detail_accounts_three_times(): void
+    public function test_reciprocals_add_each_detail_account_once(): void
     {
         $db = $this->chipDatabase();
         $this->account('111005', 'Cuenta corriente');
@@ -96,13 +96,13 @@ final class VariacionesReciprocasChipTest extends TestCase
         $report = (new ReciprocasCalculator($db, $this->network(), false))->calculate(self::secondQuarter());
 
         $rows = array_combine(array_column($report['data'], 'comprobante'), $report['data']);
-        /* Legacy quirk kept: 50 typed and 7 of vouchers, three times each. */
-        $this->assertEquals([150, 150, 0], [$rows['111005']['saldo'], $rows['111005']['saldo_chip'], $rows['111005']['tipo']]);
-        $this->assertEquals([21, 21], [$rows['240101']['saldo'], $rows['240101']['saldo_chip']]);
-        $this->assertSame(129, $report['total']);
+        /* 50 typed and 7 of vouchers; on PHP 8 the legacy screen reported three times each. */
+        $this->assertEquals([50, 50, 0], [$rows['111005']['saldo'], $rows['111005']['saldo_chip'], $rows['111005']['tipo']]);
+        $this->assertEquals([7, 7], [$rows['240101']['saldo'], $rows['240101']['saldo_chip']]);
+        $this->assertSame(43, $report['total']);
     }
 
-    public function test_accumulated_reciprocals_repeat_the_rows_and_ignore_the_third_party(): void
+    public function test_accumulated_reciprocals_list_the_rows_once_and_ignore_the_third_party(): void
     {
         $db = $this->chipDatabase();
         $db->table('cuentasreciprocas')->insert(['cuenta' => 240101, 'tercero' => '22200000', 'valor' => 0, 'estado' => 'S']);
@@ -111,9 +111,9 @@ final class VariacionesReciprocasChipTest extends TestCase
 
         $report = (new ReciprocasCalculator($db, $this->network(), true))->calculate(self::secondQuarter());
 
-        $this->assertSame(['240101', '240101', '240101'], array_column($report['data'], 'comprobante'));
-        $this->assertEquals([10, 10, 10], array_column($report['data'], 'saldo_chip'));
-        $this->assertSame(30, $report['total']);
+        $this->assertSame(['240101'], array_column($report['data'], 'comprobante'));
+        $this->assertEquals([10], array_column($report['data'], 'saldo_chip'));
+        $this->assertSame(10, $report['total']);
     }
 
     public function test_cgn_file_writes_numbers_as_javascript_did(): void

@@ -13,9 +13,9 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Font;
 
 /**
- * The Excel of the variations (cont-var_trimestra_excel.php). As it did, its
- * last two columns are worked the other way round from the screen: previous
- * less current, over the current balance. The legacy file was .xls.
+ * The Excel of the variations (cont-var_trimestra_excel.php), with the figures
+ * of the screen: current less previous, over the previous balance. The legacy
+ * file, an .xls, worked its last two columns the other way round.
  */
 final readonly class VariacionesSpreadsheet
 {
@@ -44,12 +44,12 @@ final readonly class VariacionesSpreadsheet
             $row = $index + 3;
             $previous = round($line->previous, 2);
             $current = round($line->current, 2);
-            $percentage = round(LegacyNumber::divide($previous - $current, $current) * 100, 2);
+            $percentage = round(LegacyNumber::divide($current - $previous, $previous) * 100, 2);
             $sheet->setCellValueExplicit("A{$row}", $line->account, DataType::TYPE_STRING);
             $sheet->setCellValueExplicit("B{$row}", $line->name, DataType::TYPE_STRING);
             $sheet->setCellValueExplicit("C{$row}", $previous, DataType::TYPE_NUMERIC);
             $sheet->setCellValueExplicit("D{$row}", $current, DataType::TYPE_NUMERIC);
-            $sheet->setCellValueExplicit("E{$row}", $previous - $current, DataType::TYPE_NUMERIC);
+            $sheet->setCellValueExplicit("E{$row}", $current - $previous, DataType::TYPE_NUMERIC);
             if (is_finite($percentage)) {
                 $sheet->setCellValueExplicit("F{$row}", $percentage, DataType::TYPE_NUMERIC);
             }
