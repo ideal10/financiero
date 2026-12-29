@@ -52,7 +52,7 @@ final class ControllerTest extends TestCase
             }
         }
 
-        // The old paths still lead to models; there are fewer each time a screen is migrated.
+        // A floor so the loop cannot pass by finding nothing; it drops as screens leave their legacy model.
         $this->assertGreaterThan(50, $models);
     }
 

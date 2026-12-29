@@ -1,70 +1,66 @@
-<?php headerAdmin($data);?>
-<div class="d-flex">
-    <div class="form-control">
-        <label class="form-label" for="">Vigencia:</label>
-        <input type="text" v-model="strBuscar">
+<?php
+/**
+ * Variables generales > Buscar: una fila por vigencia. Doble clic o el lápiz la
+ * abren (assets/js/Parametrizacion/parametro_comun.js).
+ */
+headerAdmin(['seccion' => true] + $data);
+?>
+    <p class="nota-ayuda">Hay una fila por año. Ábrala con doble clic o con el lápiz para ver sus valores, su norma y los terceros de los aportes.</p>
+    <div class="formulario-fila">
+        <div class="form-control campo-sm">
+            <label class="form-label" for="texto">Vigencia</label>
+            <input type="search" id="texto" inputmode="numeric" maxlength="4" placeholder="Ej. 2026" v-model.trim="objFiltros.texto" @keyup.enter="getBusqueda(1)">
+        </div>
+        <div class="form-control campo-sm">
+            <label class="form-label" for="porPagina">Por página</label>
+            <select id="porPagina" v-model="objFiltros.por_pagina" @change="getBusqueda(1)">
+                <option v-for="tamano in [25, 50, 100]" :key="tamano" :value="String(tamano)">{{ tamano }}</option>
+                <option value="0">Todas</option>
+            </select>
+        </div>
+        <div class="form-control campo-accion">
+            <button type="button" class="btn btn-primary" :disabled="isLoading" @click="getBusqueda(1)">{{ isLoading ? 'Buscando…' : 'Buscar' }}</button>
+        </div>
     </div>
-    <div class="form-control w-25">
-        <label class="form-label" for="">Por página:</label>
-        <select v-model="selectPorPagina">
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-            <option value="250">250</option>
-            <option value="500">500</option>
-            <option value="1000">1000</option>
-            <option value="">Todo</option>
-        </select>
+    <h2 class="titulos m-0 mt-2">Vigencias <span class="panel-formulario__contador">{{ intTotal }}</span></h2>
+    <div class="table-responsive">
+        <table class="table table-hover fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>Vigencia</th>
+                    <th>UVT</th>
+                    <th>Salario mínimo</th>
+                    <th>Auxilio de transporte</th>
+                    <th>Subsidio de alimentación</th>
+                    <th style="width: 1%">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="fila in arrFilas" :key="fila.id" class="cursor-pointer" title="Doble clic para abrir" @dblclick="abrir(fila.id)">
+                    <td class="text-center">{{ fila.vigencia }}</td>
+                    <td class="text-right text-nowrap">${{ pesos(fila.uvt) }}</td>
+                    <td class="text-right text-nowrap">${{ pesos(fila.salario) }}</td>
+                    <td class="text-right text-nowrap">${{ pesos(fila.transporte) }}</td>
+                    <td class="text-right text-nowrap">${{ pesos(fila.alimentacion) }}</td>
+                    <td @dblclick.stop>
+                        <div class="d-flex justify-center gap-2">
+                            <app-button btn="editar" title="Abrir la vigencia" :aria-label="'Abrir la vigencia ' + fila.vigencia" @click="abrir(fila.id)"></app-button>
+                        </div>
+                    </td>
+                </tr>
+                <tr v-if="arrFilas.length === 0">
+                    <td colspan="6" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay vigencias con ese filtro.' }}</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <div class="form-control justify-between w-25">
-        <div></div>
-        <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
+    <div v-if="intPaginas > 1" class="list-pagination-container">
+        <p>Página {{ intPagina }} de {{ intPaginas }}</p>
+        <ul class="list-pagination">
+            <li v-show="intPagina > 1" @click="getBusqueda(1)">&lt;&lt;</li>
+            <li v-show="intPagina > 1" @click="getBusqueda(intPagina - 1)">&lt;</li>
+            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPagina + 1)">&gt;</li>
+            <li v-show="intPagina < intPaginas" @click="getBusqueda(intPaginas)">&gt;&gt;</li>
+        </ul>
     </div>
-</div>
-<div class="table-responsive overflow-auto" style="height:50vh">
-    <table class="table table-hover fw-normal">
-        <thead>
-            <tr class="text-center">
-                <th>Código</th>
-                <th>Vigencia</th>
-                <th>UVT</th>
-                <th>SMLV</th>
-                <th>Transporte</th>
-                <th>Alimentación</th>
-                <th>ARL</th>
-                <th>SENA</th>
-                <th>CCF</th>
-                <th>ICBF</th>
-                <th>Inst. Técnico</th>
-                <th>ESAP</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)">
-                <td class="text-center">{{data.id}}</td>
-                <td class="text-center">{{data.vigencia}}</td>
-                <td class="text-center">{{data.uvt}}</td>
-                <td class="text-right">{{formatNum(data.salario)}}</td>
-                <td class="text-right">{{formatNum(data.transporte)}}</td>
-                <td class="text-right">{{formatNum(data.alimentacion)}}</td>
-                <td >{{data.indiceinca+" - "+data.nombre_arl}}</td>
-                <td >{{data.sena+" - "+data.nombre_sena}}</td>
-                <td >{{data.cajas+" - "+data.nombre_ccf}}</td>
-                <td >{{data.icbf+" - "+data.nombre_icbf}}</td>
-                <td >{{data.iti+" - "+data.nombre_ins}}</td>
-                <td >{{data.esap+" - "+data.nombre_esap}}</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-<div v-if="arrData.length > 0" class="list-pagination-container">
-    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
-    <ul class="list-pagination">
-        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1)"><< </li>
-        <li v-show="intPagina > 1" @click="getSearch(--intPagina)"><</li>
-        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
-        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
-        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
-    </ul>
-</div>
 <?php footerAdmin($data); ?>

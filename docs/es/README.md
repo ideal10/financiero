@@ -29,7 +29,8 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
-([almacen/](almacen/), [contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
+([almacen/](almacen/), [contabilidad/](contabilidad/),
+[gestion-humana/](gestion-humana/), [informes/](informes/), [mipg/](mipg/),
 [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
@@ -110,6 +111,10 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [comparar-retenciones-contabilidad.md](contabilidad/comparar-retenciones-contabilidad.md),
 [comparar-tesoreria-contabilidad.md](contabilidad/comparar-tesoreria-contabilidad.md),
 [trazabilidad-almacen.md](contabilidad/trazabilidad-almacen.md).
+
+### Gestión Humana
+
+[variables-generales.md](gestion-humana/variables-generales.md).
 
 ### Informes
 

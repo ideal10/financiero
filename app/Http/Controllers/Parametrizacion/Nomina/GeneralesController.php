@@ -1,176 +1,141 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
-use App\Http\Controllers\Controller;
+use App\Database;
+use App\Http\Controllers\Parametrizacion\PantallaParametroController;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
+use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRecorder;
+use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
 
-class GeneralesController extends Controller
+/**
+ * Parametrización > Nómina > Variables generales: buscar, crear y ver. La
+ * lógica está en Modules\GestionHumana\VariablesGenerales (ver
+ * docs/es/gestion-humana/variables-generales.md).
+ * Permisos: r para buscar y ver, w para crear, u para editar.
+ */
+class GeneralesController extends PantallaParametroController
 {
-    public function __construct()
-    {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/nomina/generales/buscar');
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function crear()
-    {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/buscar"],
-            ];
-            $data['titulo_pagina'] = "Variables generales";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Nomina/generales.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Generales/generales-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function ver(string $consecutivo = '')
-    {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/crear"],
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/ver/$consecutivo"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/buscar"],
-            ];
-            $data['titulo_pagina'] = "Variables generales";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['consecutivo'] = $consecutivo;
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Nomina/generales.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Generales/generales-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function buscar()
-    {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/crear"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/generales/buscar"],
-            ];
-            $data['titulo_pagina'] = "Variables generales";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['vue'] = 1;
-            $data['js'] = "/Parametrizacion/Nomina/generales.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/Generales/generales-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function save()
-    {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $data = json_decode($_POST['data'], true);
-                $intConsecutivo = intval($_POST['consecutivo']);
-                $errores = validator()->validate([
-                    "vigencia" => "required|numeric|min:4|max:4;Vigencia",
-                    "uvt" => "numeric|min:0;UVT",
-                    "salario" => "numeric;Salario",
-                    "base_fondo" => "numeric;Base fondo de solidaridad",
-                    "base_transporte" => "numeric;Base transporte",
-                    "base_alimentacion" => "numeric;Base alimentación",
-                    "alimentacion" => "numeric;Alimentación",
-                    "transporte" => "numeric;Transporte",
-                    "arl" => "required|numeric;Arl",
-                    "icbf" => "required|numeric;ICBF",
-                    "sena" => "required|numeric;Sena",
-                    "inst" => "required|numeric;Institutos técnicos",
-                    "ccf" => "required|numeric;Caja de compensación",
-                    "esap" => "required|numeric;ESAP",
-                ], $data)->getErrors();
+    protected const string CARPETA = 'Nomina';
 
-                if (!empty($errores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
-                } else {
-                    $data = array_values($data);
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        $opcion = 1;
-                        $request = $this->model->insertData($data);
-                    } else {
-                        $opcion = 2;
-                        $request = $this->model->updateData($intConsecutivo, $data);
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Crear", $request, "Variables generales", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                        } else {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Editar", $intConsecutivo, "Variables generales", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false,"msg" => "Esta vigencia ya existe, intente con otra."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
-    }
-    public function getEdit()
+    protected const string RUTA = 'parametrizacion/nomina/generales';
+
+    protected const string TITULO = 'Variables generales';
+
+    protected const string VISTAS = 'Generales/generales';
+
+    protected const string SCRIPT = 'variables_generales.js';
+
+    protected const string PERMISO_ESTADO = '';
+
+    /** Las normas que se consultan en el formulario. */
+    public function getDatosIniciales(): void
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectEdit($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("admfiscales ", "id") - 1];
-                } else {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("admfiscales", "id")];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'opciones' => self::opciones()]);
     }
-    public function getSearch()
+
+    /** POST texto (el comienzo de la vigencia), por_pagina (0 para todas) y pagina. */
+    public function getBuscar(): void
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $intPaginas = intval($_POST['paginas']);
-                $intPaginaNow = intval($_POST['pagina']);
-                $strBuscar = replaceChar(strClean($_POST['buscar']));
-                $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
-                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-                if ($strTipo == "buscar") {
-                    $request = $this->model->selectSearch($intPaginas, $intPaginaNow, $strBuscar);
-                } elseif ($strTipo == "terceros") {
-                    $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
-                }
-                echo json_encode($request, JSON_UNESCAPED_UNICODE);
-            }
+        $this->requireAction('r');
+
+        $porPagina = self::texto('por_pagina');
+        $this->respond(['status' => true, 'data' => $this->repository()->buscar(
+            self::texto('texto'),
+            $porPagina === '' ? VariablesGeneralesRepository::POR_PAGINA : max(0, (int) $porPagina),
+            (int) self::texto('pagina'),
+        )]);
+    }
+
+    /** POST id: las variables, sus vecinas y las normas. */
+    public function getDatos(): void
+    {
+        $this->requireAction('r');
+
+        $id = $this->id();
+        $repository = $this->repository();
+        $variables = $repository->encontrar($id);
+        if ($variables === null) {
+            $this->respond(['status' => false, 'msg' => 'Las variables generales no existen.']);
         }
-        die();
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => ['vigencia' => $variables->vigencia, ...$variables->valores, ...$repository->terceros($variables)],
+            'vecinos' => $repository->vecinos($id),
+            'opciones' => self::opciones(),
+            'fijo' => '',
+            'usos' => null,
+        ]]);
+    }
+
+    /** POST keyword, person: los terceros (selector_tercero.js). */
+    public function terceros(): void
+    {
+        if (! $this->can('w')) {
+            $this->requireAction('u');
+        }
+
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find(self::texto('keyword'), self::texto('person'))]);
+    }
+
+    /** POST id (0 para crear) y los campos de VariablesGenerales::fromInput(). */
+    public function guardar(): void
+    {
+        $id = $this->id();
+        $this->requireAction($id > 0 ? 'u' : 'w');
+
+        $this->store(function () use ($id): array {
+            $variables = VariablesGenerales::fromInput($_POST);
+            $recorder = new VariablesGeneralesRecorder(Database::connection());
+            if ($id === 0) {
+                return ['msg' => "Creadas las variables de {$variables->vigencia}.", 'id' => $recorder->crear($variables, $this->audit())];
+            }
+
+            return ['msg' => $recorder->editar($id, $variables, $this->audit()) ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
+    }
+
+    protected function existe(int $id): bool
+    {
+        return $this->repository()->encontrar($id) !== null;
+    }
+
+    protected function vecinos(int $id): array
+    {
+        return $this->repository()->vecinos($id);
+    }
+
+    /**
+     * @return array{normas: array<string, array<string, mixed>>}
+     */
+    private static function opciones(): array
+    {
+        return ['normas' => ConceptoNorma::catalogo(
+            ConceptoNorma::Uvt,
+            ConceptoNorma::SalarioMinimo,
+            ConceptoNorma::Transporte,
+            ConceptoNorma::TopeTransporte,
+            ConceptoNorma::Alimentacion,
+            ConceptoNorma::TopeAlimentacion,
+            ConceptoNorma::FondoSolidaridad,
+            ConceptoNorma::Arl,
+            ConceptoNorma::Parafiscales,
+        )];
+    }
+
+    private static function texto(string $campo): string
+    {
+        return is_scalar($_POST[$campo] ?? null) ? trim((string) $_POST[$campo]) : '';
+    }
+
+    private function repository(): VariablesGeneralesRepository
+    {
+        return new VariablesGeneralesRepository(Database::connection());
     }
 }

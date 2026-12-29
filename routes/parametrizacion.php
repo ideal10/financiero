@@ -136,9 +136,14 @@ Route::post('parametrizacion/mipg/entidad/guardar', [EntidadController::class, '
 /* NOMINA */
 
 //Variables generales
-Route::any('parametrizacion/nomina/generales/buscar', [GeneralesController::class, 'buscar']);
-Route::any('parametrizacion/nomina/generales/ver/{consecutivo?}', [GeneralesController::class, 'ver']);
-Route::any('parametrizacion/nomina/generales/crear', [GeneralesController::class, 'crear']);
+Route::get('parametrizacion/nomina/generales/buscar', [GeneralesController::class, 'buscar']);
+Route::get('parametrizacion/nomina/generales/ver/{consecutivo?}', [GeneralesController::class, 'ver']);
+Route::get('parametrizacion/nomina/generales/crear', [GeneralesController::class, 'crear']);
+Route::post('parametrizacion/nomina/generales/getDatosIniciales', [GeneralesController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/generales/getBuscar', [GeneralesController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/generales/getDatos', [GeneralesController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/generales/terceros', [GeneralesController::class, 'terceros']);
+Route::post('parametrizacion/nomina/generales/guardar', [GeneralesController::class, 'guardar']);
 
 //Parafiscales
 Route::any('parametrizacion/nomina/parafiscales/buscar', [ParafiscalesController::class, 'buscar']);
