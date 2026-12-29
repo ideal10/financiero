@@ -3321,6 +3321,24 @@
 						"ruta"=>"planeacion/reportes/radiografia-proyecto/buscar",
 					],
 				],
+				"secciones"=>[
+					[
+						"llave"=>"secciones.planeacion_graficos",
+						"nombre"=>"Gráficos",
+						"orden"=>6,
+						"estado"=>1,
+						"opciones"=>[
+							[
+								"llave"=>"opciones.tablero_proyectos",
+								"nombre"=>"Tablero de proyectos",
+								"comando"=>"",
+								"orden"=>1,
+								"estado"=>1,
+								"ruta"=>"planeacion/reportes/graficos/tablero",
+							],
+						],
+					],
+				],
 			]
 		],
 	];

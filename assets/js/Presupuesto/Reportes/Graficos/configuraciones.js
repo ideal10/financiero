@@ -41,21 +41,21 @@ export const pesos = (valor) => conPesos(valor || 0);
 export const millones = (valor) => conPesos((valor || 0) / 1000000) + " M";
 export const porcentaje = (parte, total) => (total ? (parte / total) * 100 : 0);
 export const unDecimal = (valor) => decimal.format(valor) + " %";
-const conSigno = (valor) => (valor > 0 && valor < 0.5 ? "< 1 %" : entero.format(valor) + " %");
+export const conSigno = (valor) => (valor > 0 && valor < 0.5 ? "< 1 %" : entero.format(valor) + " %");
 /** En una pantalla angosta no caben los nombres largos ni las etiquetas completas. */
-const angosta = () => window.innerWidth < 900;
-const recortar = (texto, maximo, largo = angosta() ? 16 : maximo) => (texto.length > largo ? texto.slice(0, largo - 1) + "…" : texto);
+export const angosta = () => window.innerWidth < 900;
+export const recortar = (texto, maximo, largo = angosta() ? 16 : maximo) => (texto.length > largo ? texto.slice(0, largo - 1) + "…" : texto);
 const nombreFuente = (fuente) => recortar((fuente.codigo ? fuente.codigo + " " : "") + fuente.nombre, 48);
 
-const eje = (formato, mas = {}) => ({ gridLines: { color: COLORES.rejilla, zeroLineColor: "#94a3b8", drawBorder: false }, ...mas, ticks: { beginAtZero: true, maxTicksLimit: 6, callback: formato, ...(mas.ticks ?? {}) } });
-const ejeNombres = (mas = {}) => ({ gridLines: { display: false }, ...mas });
-const etiqueta = (formatter, mas = {}) => ({ display: true, anchor: "end", align: "end", color: COLORES.tinta, font: { size: 10 }, formatter, ...mas });
-const serie = (label, data, color, mas = {}) => ({ label, data, backgroundColor: color, borderColor: color, ...mas });
-const linea = (label, data, color, mas = {}) => serie(label, data, color, { fill: false, lineTension: 0, borderWidth: 2, pointRadius: 3, pointHitRadius: 12, ...mas });
-const emergente = (label, title) => ({ mode: "index", intersect: false, callbacks: { label, ...(title ? { title } : {}) } });
+export const eje = (formato, mas = {}) => ({ gridLines: { color: COLORES.rejilla, zeroLineColor: "#94a3b8", drawBorder: false }, ...mas, ticks: { beginAtZero: true, maxTicksLimit: 6, callback: formato, ...(mas.ticks ?? {}) } });
+export const ejeNombres = (mas = {}) => ({ gridLines: { display: false }, ...mas });
+export const etiqueta = (formatter, mas = {}) => ({ display: true, anchor: "end", align: "end", color: COLORES.tinta, font: { size: 10 }, formatter, ...mas });
+export const serie = (label, data, color, mas = {}) => ({ label, data, backgroundColor: color, borderColor: color, ...mas });
+export const linea = (label, data, color, mas = {}) => serie(label, data, color, { fill: false, lineTension: 0, borderWidth: 2, pointRadius: 3, pointHitRadius: 12, ...mas });
+export const emergente = (label, title) => ({ mode: "index", intersect: false, callbacks: { label, ...(title ? { title } : {}) } });
 
 /** Llama a `elegir(posición)` al pulsar en cualquier punto de una fila o columna, y muestra la mano. */
-const alElegir = (elegir, horizontal) => ({
+export const alElegir = (elegir, horizontal) => ({
     onClick(evento) {
         const punto = this.getElementsAtEventForMode(evento, "index", { intersect: false, axis: horizontal ? "y" : "x" })[0];
         if (punto) {
