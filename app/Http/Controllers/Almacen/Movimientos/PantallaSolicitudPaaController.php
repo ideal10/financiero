@@ -180,7 +180,7 @@ abstract class PantallaSolicitudPaaController extends Controller
         return [
             'codigos' => $this->repository()->codes($request->id),
             'certificado' => $this->repository()->certificate($request),
-            'datos_paa' => array_map(static fn (string $label): array => ['label' => $label, 'value' => $fields[$label]], array_keys($fields)),
+            'paa_solicitado' => [...$requested->toArray(), 'method_name' => $fields['Modalidad'], 'source_name' => $fields['Fuente']],
             ...$this->differences($requested, $request->status->isOpen() ? $entry : $requested),
         ];
     }

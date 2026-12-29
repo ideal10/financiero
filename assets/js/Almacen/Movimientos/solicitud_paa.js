@@ -46,7 +46,7 @@ const app = {
             objVecinos: { previous: null, next: null },
             objCertificadoPaa: null,
             strFechaCertificado: "",
-            arrDatosPaa: [],
+            objPaaSolicitado: null,
             arrCambios: [],
             arrAgregados: [],
             arrQuitados: [],
@@ -297,7 +297,7 @@ const app = {
                 this.objCertificadoPaa = objData.certificado;
                 this.strFechaCertificado = objData.certificado?.date ?? "";
                 this.arrAlmacen = [...(objData.certificado?.warehouse ?? [])];
-                this.arrDatosPaa = objData.datos_paa;
+                this.objPaaSolicitado = objData.paa_solicitado;
             } else {
                 this.strMotivo = solicitud.reason;
                 this.cargarFormulario(objData.propuesta);
