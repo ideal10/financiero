@@ -113,6 +113,15 @@ final readonly class SolicitudPaaStore
         }
     }
 
+    public function saveEmployee(int $id, SolicitantePaa $employee): void
+    {
+        Query::execute(
+            $this->connection,
+            'UPDATE inve_solicitud_paa SET solicitante_documento = ?, solicitante_nombre = ?, solicitante_cargo_id = ?, solicitante_cargo = ? WHERE id = ?',
+            [$employee->document, $employee->name, $employee->positionCode, $employee->position, $id],
+        );
+    }
+
     /**
      * What the reviewer decided.
      *

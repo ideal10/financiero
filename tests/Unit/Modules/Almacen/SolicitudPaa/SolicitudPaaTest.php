@@ -16,6 +16,7 @@ use Modules\Almacen\SolicitudPaa\AprobacionPaaRecorder;
 use Modules\Almacen\SolicitudPaa\DatosModificacionPaa;
 use Modules\Almacen\SolicitudPaa\DatosSolicitudCertificado;
 use Modules\Almacen\SolicitudPaa\EstadoSolicitudPaa;
+use Modules\Almacen\SolicitudPaa\SolicitantePaa;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaRecorder;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaRepository;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaSearch;
@@ -39,26 +40,26 @@ final class SolicitudPaaTest extends TestCase
     public function test_a_certificate_request_holds_its_value_until_it_is_returned_or_annulled(): void
     {
         $con = $this->plan();
-        $first = $this->requests($con)->create(4, self::certificate(['value' => '700']), self::audit());
+        $first = $this->requests($con)->create(4, self::certificate(['value' => '700']), self::employee(), self::audit());
         $this->assertSame(['id' => 1, 'number' => '1'], $first);
 
-        $this->assertRefused('El valor a certificar no puede pasar del saldo: el PAA 11 tiene disponibles $300.00.', fn () => $this->requests($con)->create(4, self::certificate(['value' => '300.01']), self::audit(5)));
-        $second = $this->requests($con)->create(4, self::certificate(['value' => '300']), self::audit(5));
+        $this->assertRefused('El valor a certificar no puede pasar del saldo: el PAA 11 tiene disponibles $300.00.', fn () => $this->requests($con)->create(4, self::certificate(['value' => '300.01']), self::employee(), self::audit(5)));
+        $second = $this->requests($con)->create(4, self::certificate(['value' => '300']), self::employee(), self::audit(5));
         $this->assertSame('2', $second['number']);
 
         $this->reviews($con)->returnToRequester(1, 'Falta el estudio previo', self::audit(self::KEEPER));
-        $this->requests($con)->create(4, self::certificate(['value' => '700']), self::audit(5));
-        $this->assertRefused('El valor a certificar no puede pasar del saldo: el PAA 11 tiene disponibles $0.00.', fn () => $this->requests($con)->update(1, self::certificate(['value' => '700']), self::audit()));
+        $this->requests($con)->create(4, self::certificate(['value' => '700']), self::employee(), self::audit(5));
+        $this->assertRefused('El valor a certificar no puede pasar del saldo: el PAA 11 tiene disponibles $0.00.', fn () => $this->requests($con)->update(1, self::certificate(['value' => '700']), self::employee(), self::audit()));
 
         $this->requests($con)->annul(2, self::audit(5));
-        $this->requests($con)->update(1, self::certificate(['value' => '300']), self::audit());
+        $this->requests($con)->update(1, self::certificate(['value' => '300']), self::employee(), self::audit());
         $this->assertSame(['P', '300'], $con->query('SELECT estado, valor FROM inve_solicitud_paa WHERE id = 1')->fetch_row());
     }
 
     public function test_an_approval_issues_the_certificate_with_the_date_requested(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
 
         $message = $this->reviews($con)->approve(1, ['80111701', '99999999'], self::audit(self::KEEPER, '2026-02-10 08:00:00'));
 
@@ -74,14 +75,14 @@ final class SolicitudPaaTest extends TestCase
         $this->assertStringContainsString('Estado|Pendiente → Aprobada', $this->lastDetail($con));
 
         $this->assertRefused('La solicitud 1 está aprobada.', fn () => $this->reviews($con)->approve(1, [], self::audit(self::KEEPER)));
-        $this->assertRefused('La solicitud 1 está aprobada.', fn () => $this->requests($con)->update(1, self::certificate(), self::audit()));
+        $this->assertRefused('La solicitud 1 está aprobada.', fn () => $this->requests($con)->update(1, self::certificate(), self::employee(), self::audit()));
         $this->assertRefused('La solicitud 1 está aprobada.', fn () => $this->requests($con)->annul(1, self::audit()));
     }
 
     public function test_the_keeper_changes_the_date_and_the_warehouse_codes_of_an_approved_certificate_only(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
         $change = fn (string $date, array $codes = []) => $this->reviews($con)->changeCertificate(1, $date, $codes, self::audit(self::KEEPER));
         $this->assertRefused('La solicitud no tiene un certificado expedido.', fn () => $change('2026-02-20'));
         $this->reviews($con)->approve(1, [], self::audit(self::KEEPER));
@@ -104,7 +105,7 @@ final class SolicitudPaaTest extends TestCase
         $this->assertRefused('La fecha de este certificado se cambia en Aprobar solicitudes.', fn () => $certificates->changeUnrequestedDate(1, '2026-02-22', self::audit(self::KEEPER)));
         $certificates->annul(1, self::audit(self::KEEPER));
         $this->assertRefused('El certificado 1 está anulado.', fn () => $change('2026-02-21'));
-        $this->requests($con)->create(4, self::certificate(['value' => '1000']), self::audit()); // Its value is free again.
+        $this->requests($con)->create(4, self::certificate(['value' => '1000']), self::employee(), self::audit()); // Its value is free again.
     }
 
     public function test_a_certificate_issued_before_the_requests_takes_another_date(): void
@@ -115,6 +116,27 @@ final class SolicitudPaaTest extends TestCase
         (new CertificadoPaaRecorder($con, new PaaCatalog($con)))->changeUnrequestedDate(1, '2026-01-12', self::audit());
 
         $this->assertStringContainsString('Fecha|2026-01-10 → 2026-01-12', $this->lastDetail($con));
+    }
+
+    public function test_a_request_keeps_the_employee_who_makes_it(): void
+    {
+        $con = $this->plan();
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
+        $this->requests($con)->create(4, self::modification(['current_year' => '900']), self::employee(), self::audit());
+        $this->assertStringContainsString('Solicita|52001 - LÓPEZ ANA (Secretaria de Hacienda)', $this->lastDetail($con));
+        $this->assertEquals(self::employee(), $this->repository()->find(1, null)?->employee);
+
+        $other = SolicitantePaa::fromEmployee(['document' => '70', 'name' => 'RUIZ LUIS', 'position' => 9, 'position_name' => 'Alcalde']);
+        foreach ([1 => self::certificate(), 2 => self::modification(['current_year' => '900'])] as $id => $data) {
+            $this->requests($con)->update($id, $data, $other, self::audit());
+            $this->assertStringContainsString('Solicita|52001 - LÓPEZ ANA (Secretaria de Hacienda) → 70 - RUIZ LUIS (Alcalde)', $this->lastDetail($con));
+        }
+        $this->assertSame(['document' => '70', 'name' => 'RUIZ LUIS', 'position' => 9, 'position_name' => 'Alcalde'], $this->repository()->find(2, null)?->toArray()['employee']);
+        $this->assertSame(2, $this->repository()->search(SolicitudPaaSearch::fromInput(['texto' => 'ruiz'], null))['total']);
+
+        $this->assertRefused('Elija el empleado de la entidad que hace la solicitud.', fn () => SolicitantePaa::fromEmployee(null));
+        $con->query("UPDATE inve_solicitud_paa SET solicitante_documento = '' WHERE id = 1");
+        $this->assertNull($this->repository()->find(1, null)?->employee); // Made before it was asked for.
     }
 
     public function test_a_certificate_request_is_checked(): void
@@ -128,21 +150,21 @@ final class SolicitudPaaTest extends TestCase
             'No son códigos del PAA: 80111702.' => ['codes' => '80111701 80111702'],
             'La información complementaria admite hasta 500 caracteres.' => ['complement' => str_repeat('ñ', 501)],
         ] as $message => $changes) {
-            $this->assertRefused($message, fn () => $this->requests($con)->create(4, self::certificate($changes), self::audit()));
+            $this->assertRefused($message, fn () => $this->requests($con)->create(4, self::certificate($changes), self::employee(), self::audit()));
         }
         $con->query("UPDATE contraplancompras SET estado = 'N' WHERE id = 1");
         $con->query("UPDATE admbloqueoanio SET bloqueado = 'S' WHERE anio = '2025'");
-        $this->assertRefused('El PAA 9 está anulado.', fn () => $this->requests($con)->create(1, self::certificate(), self::audit()));
-        $this->assertRefused('La vigencia 2025 está bloqueada.', fn () => $this->requests($con)->create(3, self::certificate(), self::audit()));
+        $this->assertRefused('El PAA 9 está anulado.', fn () => $this->requests($con)->create(1, self::certificate(), self::employee(), self::audit()));
+        $this->assertRefused('La vigencia 2025 está bloqueada.', fn () => $this->requests($con)->create(3, self::certificate(), self::employee(), self::audit()));
         $this->assertSame([], $this->audited($con));
     }
 
     public function test_only_its_requester_changes_a_request_and_the_reviewer_may_close_it(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
 
-        $this->assertRefused('La solicitud no existe.', fn () => $this->requests($con)->update(1, self::certificate(), self::audit(5)));
+        $this->assertRefused('La solicitud no existe.', fn () => $this->requests($con)->update(1, self::certificate(), self::employee(), self::audit(5)));
         $this->assertRefused('La solicitud no existe.', fn () => $this->requests($con)->annul(1, self::audit(5)));
         $this->requests($con)->annul(1, self::audit(self::KEEPER), asReviewer: true);
 
@@ -154,12 +176,12 @@ final class SolicitudPaaTest extends TestCase
     public function test_a_returned_request_needs_a_remark_and_goes_back_when_corrected(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
         $this->assertRefused('Escriba qué se debe corregir.', fn () => $this->reviews($con)->returnToRequester(1, ' ', self::audit(self::KEEPER)));
         $this->reviews($con)->returnToRequester(1, 'Falta un código', self::audit(self::KEEPER));
         $this->assertRefused('La solicitud 1 está devuelta.', fn () => $this->reviews($con)->approve(1, [], self::audit(self::KEEPER)));
 
-        $this->requests($con)->update(1, self::certificate(['codes' => '80111701 72154000']), self::audit());
+        $this->requests($con)->update(1, self::certificate(['codes' => '80111701 72154000']), self::employee(), self::audit());
 
         $detail = $this->lastDetail($con);
         $this->assertStringContainsString('Estado|Devuelta → Pendiente', $detail);
@@ -171,10 +193,10 @@ final class SolicitudPaaTest extends TestCase
     public function test_an_approved_modification_changes_a_certified_entry_but_not_its_certificate(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
         $this->reviews($con)->approve(1, [], self::audit(self::KEEPER));
 
-        $this->requests($con)->create(4, self::modification(['current_year' => '200', 'description' => 'Asesoría jurídica', 'codes' => '80111701']), self::audit());
+        $this->requests($con)->create(4, self::modification(['current_year' => '200', 'description' => 'Asesoría jurídica', 'codes' => '80111701']), self::employee(), self::audit());
         $this->assertSame('ASESORÍA', $con->query('SELECT descripcion FROM contraplancompras WHERE id = 4')->fetch_row()[0]);
         $message = $this->reviews($con)->approve(2, [], self::audit(self::KEEPER));
 
@@ -203,11 +225,11 @@ final class SolicitudPaaTest extends TestCase
         $con = $this->plan();
         $con->query("INSERT INTO plan_fuentes_paa (codigo, nombre) VALUES (4, 'Recursos de crédito')");
         $con->query("UPDATE contraplancompras SET fuente = '4' WHERE id = 4");
-        $this->requests($con)->create(4, self::certificate(), self::audit());
-        $this->requests($con)->create(4, self::certificate(), self::audit());
-        $this->requests($con)->create(4, self::modification(['source' => '1', 'current_year' => '900', 'total' => '1900']), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
+        $this->requests($con)->create(4, self::modification(['source' => '1', 'current_year' => '900', 'total' => '1900']), self::employee(), self::audit());
         $this->reviews($con)->approve(3, [], self::audit(self::KEEPER));
-        $this->requests($con)->update(2, self::certificate(['value' => '150']), self::audit()); // Saved again: it takes the present entry.
+        $this->requests($con)->update(2, self::certificate(['value' => '150']), self::employee(), self::audit()); // Saved again: it takes the present entry.
 
         $this->reviews($con)->approve(1, [], self::audit(self::KEEPER));
         $this->reviews($con)->approve(2, [], self::audit(self::KEEPER));
@@ -226,9 +248,9 @@ final class SolicitudPaaTest extends TestCase
     public function test_a_modification_keeps_what_is_certified_or_requested(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
         $this->reviews($con)->approve(1, [], self::audit(self::KEEPER));
-        $this->requests($con)->create(4, self::certificate(['value' => '100', 'codes' => '72154000']), self::audit());
+        $this->requests($con)->create(4, self::certificate(['value' => '100', 'codes' => '72154000']), self::employee(), self::audit());
 
         foreach ([
             'El valor en la vigencia no puede ser menor que $300.00: el PAA tiene $200.00 certificados y $100.00 en solicitudes pendientes.' => ['current_year' => '299.99'],
@@ -237,13 +259,13 @@ final class SolicitudPaaTest extends TestCase
             'La solicitud no cambia ningún dato del PAA.' => [],
             'El valor en la vigencia no puede ser mayor que el valor total.' => ['current_year' => '9000'],
         ] as $message => $changes) {
-            $this->assertRefused($message, fn () => $this->requests($con)->create(4, self::modification($changes), self::audit()));
+            $this->assertRefused($message, fn () => $this->requests($con)->create(4, self::modification($changes), self::employee(), self::audit()));
         }
-        $this->requests($con)->create(4, self::modification(['current_year' => '300']), self::audit());
-        $this->assertRefused('El PAA 11 ya tiene la modificación 3 en trámite.', fn () => $this->requests($con)->create(4, self::modification(['current_year' => '400']), self::audit(5)));
+        $this->requests($con)->create(4, self::modification(['current_year' => '300']), self::employee(), self::audit());
+        $this->assertRefused('El PAA 11 ya tiene la modificación 3 en trámite.', fn () => $this->requests($con)->create(4, self::modification(['current_year' => '400']), self::employee(), self::audit(5)));
 
         // A certificate asked for afterwards makes the pending reduction impossible.
-        $this->requests($con)->create(4, self::certificate(['value' => '50']), self::audit());
+        $this->requests($con)->create(4, self::certificate(['value' => '50']), self::employee(), self::audit());
         try {
             $this->reviews($con)->approve(3, [], self::audit(self::KEEPER));
             $this->fail('The approval was not refused.');
@@ -259,15 +281,15 @@ final class SolicitudPaaTest extends TestCase
         $con = $this->plan();
         $con->query("INSERT INTO inve_certificado_paa (codigo, codigo_paa, vigencia, fecha, estado, valor_solicitado) VALUES (1, 11, '2026', '2026-01-10', 'S', 1000.49)");
 
-        $this->requests($con)->create(4, self::modification(['description' => 'Otra']), self::audit());
+        $this->requests($con)->create(4, self::modification(['description' => 'Otra']), self::employee(), self::audit());
 
-        $this->assertRefused('El valor a certificar no puede pasar del saldo: el PAA 11 tiene disponibles $0.00.', fn () => $this->requests($con)->create(4, self::certificate(['value' => '1']), self::audit()));
+        $this->assertRefused('El valor a certificar no puede pasar del saldo: el PAA 11 tiene disponibles $0.00.', fn () => $this->requests($con)->create(4, self::certificate(['value' => '1']), self::employee(), self::audit()));
     }
 
     public function test_an_entry_with_an_open_request_is_not_edited_directly(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
         $plan = new RegistroPaaRecorder($con, new PaaCatalog($con));
 
         $this->assertRefused('El PAA 11 está en uso: tiene 1 solicitud en trámite.', fn () => $plan->annul(4, self::audit(self::KEEPER)));
@@ -279,8 +301,8 @@ final class SolicitudPaaTest extends TestCase
     public function test_a_requester_finds_only_their_requests(): void
     {
         $con = $this->plan();
-        $this->requests($con)->create(4, self::certificate(), self::audit());
-        $this->requests($con)->create(4, self::modification(['current_year' => '900']), self::audit(5));
+        $this->requests($con)->create(4, self::certificate(), self::employee(), self::audit());
+        $this->requests($con)->create(4, self::modification(['current_year' => '900']), self::employee(), self::audit(5));
         $repository = $this->repository();
 
         $mine = $repository->search(SolicitudPaaSearch::fromInput(['vigencia' => '2026'], self::REQUESTER));
@@ -344,6 +366,11 @@ final class SolicitudPaaTest extends TestCase
     private static function modification(array $changes = []): DatosModificacionPaa
     {
         return DatosModificacionPaa::fromInput([...self::entry(), 'reason' => 'Ajuste', ...$changes]);
+    }
+
+    private static function employee(): SolicitantePaa
+    {
+        return new SolicitantePaa('52001', 'LÓPEZ ANA', 4, 'Secretaria de Hacienda');
     }
 
     private function repository(): SolicitudPaaRepository

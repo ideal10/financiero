@@ -16,7 +16,8 @@ use Modules\Almacen\SolicitudPaa\AprobacionPaaRecorder;
  */
 class AprobarSolicitudPaaController extends PantallaSolicitudPaaController
 {
-    private const string OPTION = 'almacen/movimientos/aprobar-solicitud-paa/buscar';
+    /** Whoever is granted it is the warehouse keeper. */
+    public const string OPTION = 'almacen/movimientos/aprobar-solicitud-paa/buscar';
 
     private const string TITLE = 'Aprobar solicitudes del plan anual de adquisiciones';
 
@@ -100,6 +101,23 @@ class AprobarSolicitudPaaController extends PantallaSolicitudPaaController
     public function anular(): void
     {
         $this->review(fn (): string => "Anulada la solicitud {$this->requests()->annul((int) $this->text('id'), $this->audit(), asReviewer: true)->number}.");
+    }
+
+    /**
+     * POST id: the PDF of the certificate the request got. Only the
+     * warehouse keeper has it; the requester has pdf(), the request's.
+     */
+    public function certificado(): void
+    {
+        $this->requirePermission('r');
+
+        $certificateId = $this->requested()?->certificateId;
+        if ($certificateId === null) {
+            http_response_code(404);
+            die();
+        }
+        $this->view->getView($this, 'Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf', ['id' => $certificateId], true);
+        die();
     }
 
     /**

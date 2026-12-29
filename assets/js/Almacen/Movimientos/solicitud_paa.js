@@ -14,6 +14,7 @@ const APROBAR = "/almacen/movimientos/aprobar-solicitud-paa/";
 const esRevisor = window.location.pathname.includes(APROBAR);
 const urlBase = base_url + (esRevisor ? APROBAR : "/almacen/movimientos/solicitud-paa/");
 const CERTIFICADO = "C";
+const sinTildes = (texto) => texto.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 const app = {
     mixins: [comunPaa(urlBase), formularioPaa],
@@ -31,6 +32,10 @@ const app = {
             arrCertificar: [],
             strMotivo: "",
             strGuardado: "",
+            objEmpleado: null,
+            arrEmpleados: [],
+            blnModalEmpleados: false,
+            strBuscarEmpleado: "",
 
             // Crear: elegir el PAA
             blnModalPaas: false,
@@ -73,6 +78,8 @@ const app = {
         huellaFormulario() {
             return huella([
                 this.objPaa?.id ?? 0,
+                this.objEmpleado?.document ?? "",
+                this.objEmpleado?.position ?? 0,
                 ...(this.isCertificado
                     ? [this.objCertificado, [...this.arrCertificar].sort()]
                     : [this.strMotivo, this.objForm, this.arrCodigos.map((producto) => producto.code)]),
@@ -103,17 +110,25 @@ const app = {
         },
         /** What is still missing. The server checks it all again. */
         faltan() {
+            const sinEmpleado = this.objEmpleado ? [] : ["el empleado que solicita"];
             if (!this.objPaa) {
-                return ["el PAA"];
+                return [...sinEmpleado, "el PAA"];
             }
             if (!this.isCertificado) {
-                return [...(this.strMotivo.trim() ? [] : ["el motivo de la modificación"]), ...this.faltanFormulario];
+                return [...sinEmpleado, ...(this.strMotivo.trim() ? [] : ["el motivo de la modificación"]), ...this.faltanFormulario];
             }
-            return Object.entries({
+            return [...sinEmpleado, ...Object.entries({
                 "la fecha del certificado": !this.objCertificado.date,
                 "el valor a certificar": !parseNumber(this.objCertificado.value),
                 "un código UNSPSC": !this.arrCertificar.length,
-            }).filter(([, falta]) => falta).map(([nombre]) => nombre);
+            }).filter(([, falta]) => falta).map(([nombre]) => nombre)];
+        },
+        empleadosFiltrados() {
+            const palabras = sinTildes(this.strBuscarEmpleado).split(/\s+/);
+            return this.arrEmpleados.filter(({ document, name, position_name }) => {
+                const texto = sinTildes(`${document} ${name} ${position_name}`);
+                return palabras.every((palabra) => texto.includes(palabra));
+            });
         },
         puedeResolver() {
             return this.puedeRevisar && this.objSolicitud?.status === "P";
@@ -192,6 +207,7 @@ const app = {
                 return;
             }
             this.cargarOpciones(objData);
+            this.arrEmpleados = objData.empleados;
             this.arrVigencias = objData.vigencias;
             this.objCertificado.date = objData.fecha;
             const actual = objData.fecha.slice(0, 4);
@@ -236,6 +252,19 @@ const app = {
             this.arrCertificar = objData.paa.codes.length === 1 ? [objData.paa.codes[0].code] : [];
             this.cargarFormulario(objData.paa);
         },
+        abrirEmpleados() {
+            this.strBuscarEmpleado = "";
+            this.blnModalEmpleados = true;
+            this.$nextTick(() => this.$refs.buscarEmpleado.focus());
+        },
+        /** One who holds two positions is listed once for each. */
+        esEmpleado({ document, position }) {
+            return this.objEmpleado?.document === document && this.objEmpleado.position === position;
+        },
+        elegirEmpleado(empleado) {
+            this.objEmpleado = empleado;
+            this.blnModalEmpleados = false;
+        },
         marcarCodigos() {
             const codigos = this.objPaa.codes.map((producto) => producto.code);
             this.arrCertificar = this.arrCertificar.length === codigos.length ? [] : codigos;
@@ -267,7 +296,7 @@ const app = {
             const datos = this.isCertificado
                 ? { ...this.objCertificado, value: parseNumber(this.objCertificado.value), codes: this.arrCertificar.join(" ") }
                 : { ...this.envioFormulario(aceptaRepetido), reason: this.strMotivo };
-            const objData = await this.ejecutar("guardar", { ...datos, type: this.strTipo, plan_id: this.objPaa.id, id: this.objSolicitud?.id ?? 0 }, "Guardada");
+            const objData = await this.ejecutar("guardar", { ...datos, type: this.strTipo, employee_document: this.objEmpleado.document, employee_position: this.objEmpleado.position, plan_id: this.objPaa.id, id: this.objSolicitud?.id ?? 0 }, "Guardada");
             if (objData.repetido && (await this.confirmar("Ya existe un PAA igual", `${objData.msg} ¿Guardar la solicitud de todas formas?`, "Sí, guardar"))) {
                 await this.enviar(true);
             }
@@ -285,6 +314,7 @@ const app = {
             }
             const solicitud = objData.solicitud;
             this.strTipo = solicitud.type;
+            this.objEmpleado = solicitud.employee;
             this.objPaa = objData.paa;
             this.objSaldo = objData.saldo;
             this.objVecinos = objData.vecinos;
@@ -304,11 +334,20 @@ const app = {
             }
             if (this.isEditable) {
                 this.cargarOpciones(objData);
+                this.arrEmpleados = objData.empleados;
                 this.strGuardado = this.huellaFormulario;
             }
             this.objSolicitud = solicitud;
         },
-        /** The certificate's PDF. */
+        /** The request's PDF, which prints what is saved. */
+        solicitudPdf() {
+            if (this.hayCambios) {
+                this.alerta("Guarde los cambios antes de descargar la solicitud.");
+                return;
+            }
+            this.enviarFormulario("pdf", { id: this.objSolicitud.id });
+        },
+        /** The certificate's PDF, only in the warehouse keeper's screen. */
         certificado() {
             this.enviarFormulario("certificado", { id: this.objSolicitud.id });
         },

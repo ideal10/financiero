@@ -13,7 +13,7 @@ final readonly class SolicitudPaaSearch
 
     /**
      * @param  string  $fiscalYear  '' for every year
-     * @param  string  $text  in the entry's number or description, the request's number or the requester's name
+     * @param  string  $text  in the entry's number or description, the request's number or the name of the employee or user who asked
      * @param  ?int  $requesterId  only the requests of that user; null for everybody's
      * @param  ?int  $perPage  null for every row
      */
