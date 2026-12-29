@@ -76,7 +76,7 @@ Route::post('almacen/movimientos/solicitud-paa/productos', [SolicitudPaaControll
 Route::post('almacen/movimientos/solicitud-paa/datos', [SolicitudPaaController::class, 'getDatos']);
 Route::post('almacen/movimientos/solicitud-paa/guardar', [SolicitudPaaController::class, 'guardar']);
 Route::post('almacen/movimientos/solicitud-paa/anular', [SolicitudPaaController::class, 'anular']);
-Route::post('almacen/movimientos/solicitud-paa/certificado', [SolicitudPaaController::class, 'certificado']);
+Route::post('almacen/movimientos/solicitud-paa/pdf', [SolicitudPaaController::class, 'pdf']);
 
 /* Aprobación de las solicitudes del PAA */
 Route::get('almacen/movimientos/aprobar-solicitud-paa/buscar', [AprobarSolicitudPaaController::class, 'buscar']);
@@ -88,6 +88,7 @@ Route::post('almacen/movimientos/aprobar-solicitud-paa/aprobar', [AprobarSolicit
 Route::post('almacen/movimientos/aprobar-solicitud-paa/devolver', [AprobarSolicitudPaaController::class, 'devolver']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/cambiar-certificado', [AprobarSolicitudPaaController::class, 'cambiarCertificado']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/anular', [AprobarSolicitudPaaController::class, 'anular']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/pdf', [AprobarSolicitudPaaController::class, 'pdf']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/certificado', [AprobarSolicitudPaaController::class, 'certificado']);
 
 /* certificado de paa */

@@ -23,6 +23,7 @@ final readonly class SolicitudPaa
      * @param  ?int  $certificateId  the certificate its approval issued
      * @param  ?Paa  $entry  the entry as it was when the certificate was asked for: what the certificate
      *                       prints; null in a modification
+     * @param  ?SolicitantePaa  $employee  who asks for it and signs it; $requesterId is the user who typed it
      */
     public function __construct(
         public int $id,
@@ -43,6 +44,7 @@ final readonly class SolicitudPaa
         public string $remark,
         public ?int $certificateId,
         public ?Paa $entry = null,
+        public ?SolicitantePaa $employee = null,
     ) {
     }
 
@@ -72,6 +74,7 @@ final readonly class SolicitudPaa
             remark: (string) $row['observacion'],
             certificateId: $row['certificado_id'] === null ? null : (int) $row['certificado_id'],
             entry: is_array($entry) ? Paa::fromRow($entry) : null,
+            employee: SolicitantePaa::fromRow($row),
         );
     }
 
@@ -98,6 +101,7 @@ final readonly class SolicitudPaa
             'status' => $this->status->value,
             'status_name' => $this->status->label(),
             'requester' => $this->requesterName,
+            'employee' => $this->employee?->toArray(),
             'created_at' => $this->createdAt,
             'value' => $this->value,
             'certificate_date' => $this->certificateDate,

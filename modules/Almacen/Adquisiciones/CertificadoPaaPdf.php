@@ -25,6 +25,9 @@ final class CertificadoPaaPdf extends DocumentPdf
 
     protected const bool SIGNATURES_AT_FOOT = true;
 
+    /** Green, against the yellow of SolicitudPaaPdf. */
+    protected const array TITLE_BAND = Palette::HEADER_TEXT;
+
     /**
      * @param  list<Signatory>  $signatories  who signs it, in order
      */

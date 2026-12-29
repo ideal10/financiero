@@ -25,9 +25,17 @@ $canReview = ! empty($data['puede_revisar']);
                     </span>
                     <span class="panel-formulario__etiqueta">{{ objSolicitud.type_name }} · Vigencia {{ objSolicitud.year }}</span>
                     <span class="badge" :class="claseEstado(objSolicitud.status)">{{ objSolicitud.status_name }}</span>
-                    <span class="celda-secundaria">{{ objSolicitud.requester }} · {{ dmy(objSolicitud.created_at.slice(0, 10)) }}</span>
+                    <span class="celda-secundaria">{{ dmy(objSolicitud.created_at.slice(0, 10)) }}</span>
                 </div>
+                <button type="button" class="btn btn-white btn-sm" @click="solicitudPdf()">PDF de la solicitud</button>
             </header>
+<?php if (! $data['editable']) { ?>
+            <dl class="datos-rubro">
+                <div><dt>Solicita</dt><dd>{{ objSolicitud.employee?.name || 'Sin registrar' }}</dd></div>
+                <div><dt>Cargo</dt><dd>{{ objSolicitud.employee?.position_name || '—' }}</dd></div>
+                <div><dt>Registró</dt><dd>{{ objSolicitud.requester }}</dd></div>
+            </dl>
+<?php } ?>
         </section>
         <div class="page-scroll-body">
             <div class="pantalla-paneles">
@@ -35,6 +43,9 @@ $canReview = ! empty($data['puede_revisar']);
                     <header class="panel-formulario__encabezado">
                         <h2>Certificado {{ objCertificadoPaa.number }}</h2>
                         <span class="badge" :class="objCertificadoPaa.annulled ? 'badge-danger' : 'badge-success'">{{ objCertificadoPaa.annulled ? 'Anulado' : 'Expedido' }}</span>
+<?php if ($data['revisor']) { ?>
+                        <button type="button" class="btn btn-white btn-sm" @click="certificado()">PDF del certificado</button>
+<?php } ?>
                     </header>
 <?php if ($canReview) { ?>
                     <div v-if="puedeCambiarCertificado" class="formulario-fila">
@@ -64,6 +75,7 @@ $canReview = ! empty($data['puede_revisar']);
 <?php if ($data['editable']) { ?>
                 <section v-if="objPaa" class="panel-formulario">
                     <header class="panel-formulario__encabezado"><h2>PAA {{ objPaa.number }}</h2></header>
+<?php require __DIR__.'/_solicitante.php'; ?>
                     <dl class="datos-rubro datos-rubro--fondo"><div class="datos-rubro__completo"><dt>Descripción</dt><dd>{{ objPaa.description }}</dd></div></dl>
                 </section>
 <?php require __DIR__.($data['tipo_solicitud'] === 'C' ? '/_certificado.php' : '/_modificacion.php'); ?>
@@ -89,4 +101,9 @@ $canReview = ! empty($data['puede_revisar']);
         </div>
     </template>
     <div v-else-if="strError" class="panel-formulario__vacio"><strong>{{ strError }}</strong></div>
-<?php footerAdmin($data); ?>
+<?php
+if ($data['editable']) {
+    require __DIR__.'/_empleados.php';
+}
+footerAdmin($data);
+?>

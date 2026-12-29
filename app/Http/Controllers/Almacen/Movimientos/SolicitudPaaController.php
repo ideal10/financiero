@@ -6,6 +6,7 @@ use Modules\Almacen\Adquisiciones\InvalidPaa;
 use Modules\Almacen\Adquisiciones\PaaStore;
 use Modules\Almacen\SolicitudPaa\DatosModificacionPaa;
 use Modules\Almacen\SolicitudPaa\DatosSolicitudCertificado;
+use Modules\Almacen\SolicitudPaa\SolicitantePaa;
 use Modules\Almacen\SolicitudPaa\SolicitudPaa;
 use Modules\Almacen\SolicitudPaa\TipoSolicitudPaa;
 
@@ -79,7 +80,7 @@ class SolicitudPaaController extends PantallaSolicitudPaaController
             'buscar' => ['mostrar' => true, 'url' => $this->url('buscar')],
             'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('ver/'.(int) $id)],
-            'pdf' => ['mostrar' => $request?->certificateId !== null, 'funcion' => 'certificado()'],
+            'pdf' => ['mostrar' => $request !== null, 'funcion' => 'solicitudPdf()'],
             'atras' => ['mostrar' => true, 'url' => $this->url('buscar')],
         ];
         $data['id'] = (int) $id;
@@ -137,7 +138,8 @@ class SolicitudPaaController extends PantallaSolicitudPaaController
     /**
      * POST type and plan_id, or id to edit that request, with the fields of
      * DatosSolicitudCertificado::fromInput() or
-     * DatosModificacionPaa::fromInput(). `repetido` in the answer means it
+     * DatosModificacionPaa::fromInput(), and employee_document and
+     * employee_position, who asks for it. `repetido` in the answer means it
      * is saved when the user confirms it (accepts_existing).
      */
     public function guardar(): void
@@ -147,11 +149,12 @@ class SolicitudPaaController extends PantallaSolicitudPaaController
         $id = (int) $this->text('id');
         $data = $this->text('type') === TipoSolicitudPaa::Modification->value ? DatosModificacionPaa::fromInput($_POST) : DatosSolicitudCertificado::fromInput($_POST);
         try {
+            $employee = SolicitantePaa::fromEmployee($this->staff()->findEmployee($this->text('employee_document'), (int) $this->text('employee_position')));
             if ($id === 0) {
-                $saved = $this->requests()->create((int) $this->text('plan_id'), $data, $this->audit());
+                $saved = $this->requests()->create((int) $this->text('plan_id'), $data, $employee, $this->audit());
                 $this->respond(['status' => true, 'msg' => "Creada la solicitud {$saved['number']}. Queda pendiente de aprobación.", 'id' => $saved['id']]);
             }
-            $this->requests()->update($id, $data, $this->audit());
+            $this->requests()->update($id, $data, $employee, $this->audit());
         } catch (InvalidPaa $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage(), 'repetido' => $e->isRepeated]);
         }

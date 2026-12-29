@@ -61,7 +61,7 @@ headerAdmin($data);
             <tbody>
                 <tr v-for="solicitud in arrData" :key="solicitud.id" class="cursor-pointer" title="Doble clic para ver la solicitud" @dblclick="ver(solicitud.id)">
                     <td class="text-center">{{ solicitud.number }}</td>
-                    <td class="text-center">{{ dmy(solicitud.created_at.slice(0, 10)) }}<?= $data['revisor'] ? '<div class="celda-secundaria">{{ solicitud.requester }}</div>' : '' ?></td>
+                    <td class="text-center">{{ dmy(solicitud.created_at.slice(0, 10)) }}<?= $data['revisor'] ? '<div class="celda-secundaria">{{ solicitud.employee?.name || solicitud.requester }}</div>' : '' ?></td>
                     <td class="text-center">{{ solicitud.type_name }}</td>
                     <td>{{ solicitud.plan_number }}<div class="celda-secundaria">{{ solicitud.plan_description }}</div></td>
                     <td class="text-right text-nowrap">{{ solicitud.type === 'C' ? $formatNumber(solicitud.value) : '—' }}</td>

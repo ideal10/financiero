@@ -16,9 +16,9 @@ use Modules\Almacen\Adquisiciones\PaaCatalog;
 use Modules\Almacen\Adquisiciones\SolicitudesCdpCertificado;
 
 /**
- * Almacén > Movimientos > Certificados del PAA: consults, prints and annuls
- * them. A certificate is issued only by approving its request
- * (AprobarSolicitudPaaController), where its date is changed too; here only
+ * Almacén > Movimientos > Certificados del PAA: consults and annuls them;
+ * the warehouse keeper also prints them. A certificate is issued only by
+ * approving its request (AprobarSolicitudPaaController), where its date is changed too; here only
  * the ones issued before the requests existed take another date.
  */
 class CertificadoPaaController extends Controller
@@ -69,7 +69,7 @@ class CertificadoPaaController extends Controller
                 "guardar" => ["mostrar" => $data['fecha_editable'],"funcion" => "update()"],
                 "anular" => ["mostrar" => $isActive,"funcion" => "anularCertificado()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/almacen/movimientos/certificado-paa/buscar"],
-                "pdf" => ["mostrar" => true, "funcion" => "exportarPdf()"]
+                "pdf" => ["mostrar" => $this->canPrint(), "funcion" => "exportarPdf()"]
             ];
             $data['titulo_pagina'] = "Certificados del PAA";
             $data['nombre_tipo_pagina'] = "Ver";
@@ -88,7 +88,7 @@ class CertificadoPaaController extends Controller
 
     public function pdf()
     {
-        if (checkPermiso("r", self::OPTION)) {
+        if (checkPermiso("r", self::OPTION) && $this->canPrint()) {
             $data['id'] = (int) ($_POST['id'] ?? 0);
             $this->view->getView($this, "Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf", $data, true);
         } else {
@@ -167,6 +167,15 @@ class CertificadoPaaController extends Controller
             $response = ["status" => false, "msg" => $e->getMessage()];
         }
         echo json_encode($response, JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * Only the warehouse keeper downloads a certificate. This screen is where
+     * they find the ones issued before the requests existed.
+     */
+    private function canPrint(): bool
+    {
+        return (bool) checkPermiso('r', AprobarSolicitudPaaController::OPTION);
     }
 
     private function recorder(): CertificadoPaaRecorder
