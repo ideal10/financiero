@@ -178,9 +178,14 @@ Route::post('parametrizacion/nomina/parametros/terceros', [ParametrosController:
 Route::post('parametrizacion/nomina/parametros/guardar', [ParametrosController::class, 'guardar']);
 
 //Periodos
-Route::any('parametrizacion/nomina/periodos/buscar', [PeriodosController::class, 'buscar']);
-Route::any('parametrizacion/nomina/periodos/ver/{consecutivo?}', [PeriodosController::class, 'ver']);
-Route::any('parametrizacion/nomina/periodos/crear', [PeriodosController::class, 'crear']);
+Route::get('parametrizacion/nomina/periodos/buscar', [PeriodosController::class, 'buscar']);
+Route::get('parametrizacion/nomina/periodos/ver/{consecutivo?}', [PeriodosController::class, 'ver']);
+Route::get('parametrizacion/nomina/periodos/crear', [PeriodosController::class, 'crear']);
+Route::post('parametrizacion/nomina/periodos/getDatosIniciales', [PeriodosController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/periodos/getBuscar', [PeriodosController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/periodos/getDatos', [PeriodosController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/periodos/guardar', [PeriodosController::class, 'guardar']);
+Route::post('parametrizacion/nomina/periodos/cambiarEstado', [PeriodosController::class, 'cambiarEstado']);
 
 //Nivel salarial
 Route::get('parametrizacion/nomina/nivel-salarial/buscar', [NivelSalarialController::class, 'buscar']);
@@ -193,9 +198,14 @@ Route::post('parametrizacion/nomina/nivel-salarial/guardar', [NivelSalarialContr
 Route::post('parametrizacion/nomina/nivel-salarial/cambiarEstado', [NivelSalarialController::class, 'cambiarEstado']);
 
 //Horas mensuales
-Route::any('parametrizacion/nomina/horas-mensuales/buscar', [HorasMensualesController::class, 'buscar']);
-Route::any('parametrizacion/nomina/horas-mensuales/ver/{consecutivo?}', [HorasMensualesController::class, 'ver']);
-Route::any('parametrizacion/nomina/horas-mensuales/crear', [HorasMensualesController::class, 'crear']);
+Route::get('parametrizacion/nomina/horas-mensuales/buscar', [HorasMensualesController::class, 'buscar']);
+Route::get('parametrizacion/nomina/horas-mensuales/ver/{consecutivo?}', [HorasMensualesController::class, 'ver']);
+Route::get('parametrizacion/nomina/horas-mensuales/crear', [HorasMensualesController::class, 'crear']);
+Route::post('parametrizacion/nomina/horas-mensuales/getDatosIniciales', [HorasMensualesController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/horas-mensuales/getBuscar', [HorasMensualesController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/horas-mensuales/getDatos', [HorasMensualesController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/horas-mensuales/guardar', [HorasMensualesController::class, 'guardar']);
+Route::post('parametrizacion/nomina/horas-mensuales/cambiarEstado', [HorasMensualesController::class, 'cambiarEstado']);
 
 /* ALMACEN */
 
