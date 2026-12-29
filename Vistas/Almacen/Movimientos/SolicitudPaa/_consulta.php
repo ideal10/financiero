@@ -35,11 +35,12 @@
                         </ul>
                     </section>
                 </div>
-                <section class="panel-formulario">
+                <section v-if="objPaaSolicitado" class="panel-formulario">
                     <header class="panel-formulario__encabezado"><h2>PAA {{ objPaa.number }} al solicitar el certificado</h2></header>
-                    <dl class="datos-rubro">
-                        <div v-for="dato in arrDatosPaa" :key="dato.label" :class="{ 'datos-rubro__completo': dato.label === 'Descripción' }"><dt>{{ dato.label }}</dt><dd>{{ dato.value || '—' }}</dd></div>
-                    </dl>
+<?php
+    $paa = 'objPaaSolicitado';
+    require __DIR__.'/../PlanAdquisiciones/_datos.php';
+?>
                 </section>
 <?php } else { ?>
                 <section class="panel-formulario">
