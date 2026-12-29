@@ -19,7 +19,6 @@ use App\Http\Controllers\Parametrizacion\Mipg\EntidadController;
 use App\Http\Controllers\Parametrizacion\Mipg\EventosAgendaController;
 use App\Http\Controllers\Parametrizacion\Mipg\TiposTareaController;
 use App\Http\Controllers\Parametrizacion\Nomina\GeneralesController;
-use App\Http\Controllers\Parametrizacion\Nomina\HorasMensualesController;
 use App\Http\Controllers\Parametrizacion\Nomina\NivelSalarialController;
 use App\Http\Controllers\Parametrizacion\Nomina\NormasController;
 use App\Http\Controllers\Parametrizacion\Nomina\PagosController;
@@ -196,16 +195,6 @@ Route::post('parametrizacion/nomina/nivel-salarial/getBuscar', [NivelSalarialCon
 Route::post('parametrizacion/nomina/nivel-salarial/getDatos', [NivelSalarialController::class, 'getDatos']);
 Route::post('parametrizacion/nomina/nivel-salarial/guardar', [NivelSalarialController::class, 'guardar']);
 Route::post('parametrizacion/nomina/nivel-salarial/cambiarEstado', [NivelSalarialController::class, 'cambiarEstado']);
-
-//Horas mensuales
-Route::get('parametrizacion/nomina/horas-mensuales/buscar', [HorasMensualesController::class, 'buscar']);
-Route::get('parametrizacion/nomina/horas-mensuales/ver/{consecutivo?}', [HorasMensualesController::class, 'ver']);
-Route::get('parametrizacion/nomina/horas-mensuales/crear', [HorasMensualesController::class, 'crear']);
-Route::post('parametrizacion/nomina/horas-mensuales/getDatosIniciales', [HorasMensualesController::class, 'getDatosIniciales']);
-Route::post('parametrizacion/nomina/horas-mensuales/getBuscar', [HorasMensualesController::class, 'getBuscar']);
-Route::post('parametrizacion/nomina/horas-mensuales/getDatos', [HorasMensualesController::class, 'getDatos']);
-Route::post('parametrizacion/nomina/horas-mensuales/guardar', [HorasMensualesController::class, 'guardar']);
-Route::post('parametrizacion/nomina/horas-mensuales/cambiarEstado', [HorasMensualesController::class, 'cambiarEstado']);
 
 /* ALMACEN */
 

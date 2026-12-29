@@ -17,7 +17,7 @@ final class ParametrosNominaTest extends TestCase
 {
     use CatalogoNominaTables;
 
-    private const array GUARDADOS = ['sueldo' => '01', 'pension_empleador' => '25', 'arl' => '29', 'horas' => '1', 'retencion' => '36'];
+    private const array GUARDADOS = ['sueldo' => '01', 'pension_empleador' => '25', 'arl' => '29', 'retencion' => '36'];
 
     /** Antes se borraba la fila y se insertaba otra: un error entre las dos dejaba la nómina sin parámetros. */
     public function test_guardar_cambia_la_misma_fila_y_solo_lo_que_cambio(): void
@@ -25,10 +25,10 @@ final class ParametrosNominaTest extends TestCase
         $con = $this->catalogoDatabase();
 
         $this->assertFalse($this->guardar(self::GUARDADOS));
-        $this->assertTrue($this->guardar(['horas' => '2', 'aprueba' => '860', 'retencion' => ''] + self::GUARDADOS));
+        $this->assertTrue($this->guardar(['aprueba' => '860', 'retencion' => ''] + self::GUARDADOS));
 
-        $this->assertSame([['9', '860', '2', '0', '', '0']], $con->query('SELECT id, aprueba, horas_mensuales, retencion, icbf, aprendiz_sena FROM humparametrosliquida')->fetch_all());
-        $this->assertSame(['editar 9', 'Aprueba la nómina|(vacío) → 860', 'Horas mensuales|1 → 2', 'Retención de salarios|36 → (vacío)'], $this->auditado($con));
+        $this->assertSame([['9', '860', '0', '', '0']], $con->query('SELECT id, aprueba, retencion, icbf, aprendiz_sena FROM humparametrosliquida')->fetch_all());
+        $this->assertSame(['editar 9', 'Aprueba la nómina|(vacío) → 860', 'Retención de salarios|36 → (vacío)'], $this->auditado($con));
     }
 
     public function test_sin_fila_la_crea(): void

@@ -1,7 +1,7 @@
 # Parámetros de nómina (Parametrización)
 
-Parametrización > Nómina > Parámetros: cuál variable de pago, parafiscal, retención y
-número de horas usa la nómina para cada cosa, y quién la aprueba. Es una sola fila de
+Parametrización > Nómina > Parámetros: cuál variable de pago, parafiscal y
+retención usa la nómina para cada cosa, y quién la aprueba. Es una sola fila de
 `humparametrosliquida`.
 
 Ruta `/parametrizacion/nomina/parametros`. Permisos de esa opción: `r` para ver y `u`
@@ -10,7 +10,7 @@ para guardar. Salud, pensión, ARL y parafiscales tienen su botón **Norma** (ve
 
 ## Reglas
 
-- Sueldo y Horas mensuales son obligatorios; lo demás puede quedar en "Ninguno".
+- Sueldo es obligatorio; lo demás puede quedar en "Ninguno".
 - Se ofrece lo activo. Lo que ya estaba guardado se conserva aunque después se inactive:
   sale como "(inactivo)" o "(ya no existe)".
 - Quien aprueba es opcional y debe ser un tercero activo.
@@ -27,6 +27,8 @@ para guardar. Salud, pensión, ARL y parafiscales tienen su botón **Norma** (ve
 - Guardar borraba la fila e insertaba otra: un error entre las dos dejaba la nómina sin
   parámetros. Ahora cambia la misma fila, y solo lo que cambió.
 - No dejaba auditoría.
+- Las horas mensuales ya no se escogen aquí: van por año en
+  [Variables generales](variables-generales.md#las-horas-mensuales).
 
 ## Dónde vive el código
 

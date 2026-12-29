@@ -35,8 +35,6 @@ final readonly class ParametrosNominaRepository
         return [
             'pagos' => (new VariablePagoRepository($this->db))->opciones(),
             'parafiscales' => (new ParafiscalRepository($this->db))->opciones(),
-            'horas' => $this->db->table('hum_horas_mesuales')->orderBy('id')->get()
-                ->map(static fn (object $fila): array => ['codigo' => (string) $fila->id, 'nombre' => (string) $fila->valor, 'activo' => $fila->estado === 'S'])->all(),
             'retenciones' => $this->db->table('tesoretenciones')->where('nomina', '1')->orderBy('codigo')->get(['id', 'codigo', 'nombre', 'estado'])
                 ->map(static fn (object $fila): array => ['codigo' => (string) $fila->id, 'nombre' => $fila->codigo.' - '.$fila->nombre, 'activo' => $fila->estado === 'S'])->all(),
         ];

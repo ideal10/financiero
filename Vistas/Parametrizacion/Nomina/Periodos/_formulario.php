@@ -1,33 +1,33 @@
 <?php
 /**
- * El formulario de Crear y de Ver de Horas mensuales y Periodos. Quien no puede
- * editar lo ve sin campos. Datos y métodos: assets/js/Parametrizacion/Nomina/lista_nomina.js
- * y assets/js/Parametrizacion/parametro_comun.js.
+ * El formulario de Crear y de Ver de Periodos. Quien no puede editar lo ve sin campos.
+ * Datos y métodos: assets/js/Parametrizacion/Nomina/periodos.js y
+ * assets/js/Parametrizacion/parametro_comun.js.
  *
- * @var array{editable: bool, lista: Modules\GestionHumana\ListaNomina\ListaNomina} $data
+ * @var array{editable: bool} $data
  */
-$lista = $data['lista'];
+
+use Modules\GestionHumana\PeriodoPago\PeriodoPago;
+
 $errorDe = static fn (string $campo): string => '<span v-if="objErrores.'.$campo.'" class="text-danger">{{ objErrores.'.$campo.' }}</span>';
 ?>
             <section class="panel-formulario">
                 <header class="panel-formulario__encabezado">
-                    <h2><?= $lista->tieneNombre() ? 'El periodo' : 'Las horas' ?></h2>
-                    <norma-consulta :norma="objOpciones.normas?.<?= $lista->norma()->value ?>"></norma-consulta>
+                    <h2>El periodo</h2>
+                    <norma-consulta :norma="objOpciones.normas?.periodo_pago"></norma-consulta>
                 </header>
 <?php if ($data['editable']) { ?>
                 <div class="panel-formulario__rejilla">
-<?php if ($lista->tieneNombre()) { ?>
                     <div class="form-control campo-doble">
                         <label class="form-label" for="nombre">Nombre<span class="text-danger">*</span></label>
                         <input type="text" id="nombre" maxlength="30" autocomplete="off" placeholder="Ej. Quincenal" v-model="objForm.nombre" @input="limpiarError('nombre')">
                         <?= $errorDe('nombre') ?>
 
                     </div>
-<?php } ?>
                     <div class="form-control">
-                        <label class="form-label" for="numero"><?= $lista->etiqueta() ?><span class="text-danger">*</span></label>
-                        <input type="text" id="numero" class="text-right" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="De 1 a <?= $lista->maximo() ?>" :value="objForm.numero" @input="escribirNumero($event)">
-                        <?= $errorDe('numero') ?>
+                        <label class="form-label" for="dias">Días<span class="text-danger">*</span></label>
+                        <input type="text" id="dias" class="text-right" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="De 1 a <?= PeriodoPago::MAXIMO_DIAS ?>" :value="objForm.dias" @input="escribirDias($event)">
+                        <?= $errorDe('dias') ?>
 
                     </div>
                 </div>
@@ -36,10 +36,8 @@ $errorDe = static fn (string $campo): string => '<span v-if="objErrores.'.$campo
                 </div>
 <?php } else { ?>
                 <dl class="datos-rubro">
-<?php if ($lista->tieneNombre()) { ?>
                     <div><dt>Nombre</dt><dd>{{ objForm.nombre }}</dd></div>
-<?php } ?>
-                    <div><dt><?= $lista->etiqueta() ?></dt><dd>{{ objForm.numero }}</dd></div>
+                    <div><dt>Días</dt><dd>{{ objForm.dias }}</dd></div>
                 </dl>
 <?php } ?>
             </section>

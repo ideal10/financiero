@@ -8,19 +8,13 @@ import { SelectorTercero } from "../../Components/selector_tercero.js";
 import { montarParametro } from "../parametro_comun.js";
 import { conElGuardado } from "./opciones_nomina.js";
 
-/** Listas cuyo nombre ya dice todo: el código es interno. */
-const SIN_CODIGO = ["horas", "retenciones"];
-
 montarParametro({
     modulo: "nomina",
     ruta: "parametros",
     nombre: "los parámetros",
     filtros: {},
     vacio: () => ({}),
-    requisitos: (form) => [
-        { nombre: "Sueldo", listo: form.sueldo !== "" },
-        { nombre: "Horas mensuales", listo: form.horas !== "" },
-    ],
+    requisitos: (form) => [{ nombre: "Sueldo", listo: form.sueldo !== "" }],
     enviar: (form) => ({ ...form, aprueba: form.aprueba.code }),
     componentes: { "norma-consulta": NormaConsulta, "selector-tercero": SelectorTercero },
     extra: {
@@ -30,8 +24,9 @@ montarParametro({
                 return conElGuardado(this.objOpciones.listas?.[lista], codigo);
             },
 
+            /** El nombre de una retención ya trae su código. */
             textoDe(lista, opcion) {
-                return SIN_CODIGO.includes(lista) ? opcion.nombre : `${opcion.codigo} - ${opcion.nombre}`;
+                return lista === "retenciones" ? opcion.nombre : `${opcion.codigo} - ${opcion.nombre}`;
             },
 
             escogido(lista, codigo) {

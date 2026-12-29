@@ -36,7 +36,6 @@ final readonly class ParametrosNomina
         'esap' => ['esap', 'ESAP', 'parafiscales'],
         'instituto' => ['iti', 'Institutos técnicos', 'parafiscales'],
         'cesantias' => ['provi_cesantias', 'Provisión de cesantías', 'parafiscales'],
-        'horas' => ['horas_mensuales', 'Horas mensuales', 'horas'],
         'retencion' => ['retencion', 'Retención de salarios', 'retenciones'],
     ];
 
@@ -50,7 +49,7 @@ final readonly class ParametrosNomina
     ];
 
     /** Sin ellos no se puede preliquidar. */
-    public const array OBLIGATORIOS = ['sueldo', 'horas'];
+    public const array OBLIGATORIOS = ['sueldo'];
 
     /**
      * @param  array<string, string>  $valores  el código o el id escogido, por campo de CAMPOS; vacío si no hay

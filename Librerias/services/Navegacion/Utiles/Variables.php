@@ -4882,14 +4882,6 @@
 						"ruta"=>"hum-buscavariablesretenciones.php",
 					],
 					[
-						"llave"=>"opciones.legacy.439",
-						"nombre"=>"Horas mensuales",
-						"comando"=>"HME",
-						"orden"=>8,
-						"estado"=>1,
-						"ruta"=>"parametrizacion/nomina/horas-mensuales/buscar",
-					],
-					[
 						"llave"=>"opciones.normas_nomina",
 						"nombre"=>"Normas de nómina",
 						"comando"=>"",

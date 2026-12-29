@@ -16,7 +16,7 @@ $paneles = [
     'Pagos' => [
         '' => ['sueldo', 'alimentacion', 'transporte', 'aprendiz', 'interes_cesantias'],
         'Retroactivos' => ['sueldo_retroactivo', 'alimentacion_retroactivo', 'transporte_retroactivo'],
-        'Otros' => ['horas', 'retencion'],
+        'Otros' => ['retencion'],
     ],
     'Aportes' => [
         'Seguridad social' => ['salud_empleador', 'salud_empleado', 'pension_empleador', 'pension_empleado', 'arl'],
