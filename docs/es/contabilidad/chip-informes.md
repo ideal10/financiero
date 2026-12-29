@@ -4,6 +4,9 @@ Menú **Informes > Contabilidad > Saldos y movimientos CHIP**. Las cargas y
 catálogos del mismo índice están en sus propias guías; aquí van los seis
 informes que calculan:
 
+La opción suelta "Consolidar CHIP", que abría la misma página vieja, se oculta y
+sus permisos pasan a esta (migración `…000143`).
+
 | Pantalla | Ruta (bajo `informes/contabilidad/saldos-movimientos-chip/`) | Reemplaza |
 |---|---|---|
 | Validar saldos | `validar-saldos` | `cont-validarsaldos.php`, `pdfvalidarchip.php`, `xlsvalidarchip.php` |
