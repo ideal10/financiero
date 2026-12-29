@@ -19,10 +19,10 @@ final class ConceptoNormaTest extends TestCase
         }
     }
 
-    public function test_solo_los_aportes_no_cambian_cada_anio(): void
+    public function test_solo_los_aportes_las_horas_y_los_periodos_no_cambian_cada_anio(): void
     {
         $fijos = array_filter(ConceptoNorma::cases(), static fn (ConceptoNorma $concepto): bool => ! $concepto->cambiaCadaAnio());
 
-        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension'], array_column($fijos, 'value'));
+        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago'], array_column($fijos, 'value'));
     }
 }

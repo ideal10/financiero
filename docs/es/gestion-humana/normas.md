@@ -33,7 +33,7 @@ de cada instalación. El token se genera en el panel, en Financiero > Conexión.
 ## Lo que debe entregar ideal-10.com
 
 **Pendiente en ese sitio**, que es otro proyecto. Mientras no exista, cada entidad
-muestra las diecinueve primeras normas.
+muestra las veintitrés primeras normas.
 
 `GET /api/financiero/normas-nomina`, con el mismo token de la Ayuda
 (`Authorization: Bearer …`). Todas las normas activas en una sola respuesta:
@@ -72,11 +72,14 @@ muestra las diecinueve primeras normas.
 | `base_cotizacion` (Pagos que cotizan a salud y pensión) | No, siempre `null` |
 | `salud` (Aporte a salud) | No, siempre `null` |
 | `pension` (Aporte a pensión) | No, siempre `null` |
+| `nivel_salarial` (Salario de cada nivel) | Sí, o `null` |
+| `horas_mensuales` (Horas mensuales) | No, siempre `null` |
+| `periodo_pago` (Periodo de pago) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las diecinueve iniciales, así que el panel debe empezar
-con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas` y
-`2026_12_29_000147_insert_hum_normas_aportes`.
+La primera respuesta reemplaza las veintitrés iniciales, así que el panel debe empezar
+con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
+`2026_12_29_000147_insert_hum_normas_aportes` y `2026_12_29_000149_insert_hum_normas_salario`.
 
 ## Reglas
 

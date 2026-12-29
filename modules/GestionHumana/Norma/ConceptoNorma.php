@@ -23,6 +23,9 @@ enum ConceptoNorma: string
     case BaseCotizacion = 'base_cotizacion';
     case Salud = 'salud';
     case Pension = 'pension';
+    case NivelSalarial = 'nivel_salarial';
+    case HorasMensuales = 'horas_mensuales';
+    case PeriodoPago = 'periodo_pago';
 
     public function titulo(): string
     {
@@ -39,6 +42,9 @@ enum ConceptoNorma: string
             self::BaseCotizacion => 'Pagos que cotizan a salud y pensión',
             self::Salud => 'Aporte a salud',
             self::Pension => 'Aporte a pensión',
+            self::NivelSalarial => 'Salario de cada nivel',
+            self::HorasMensuales => 'Horas mensuales',
+            self::PeriodoPago => 'Periodo de pago',
         };
     }
 
@@ -57,6 +63,9 @@ enum ConceptoNorma: string
             self::BaseCotizacion => 'No todo lo que recibe el empleado cotiza. La norma dice cuáles pagos de un servidor público forman la base; los demás se dejan sin marcar.',
             self::Salud => 'Lo pagan la entidad y el empleado, cada uno su parte, sobre los pagos que cotizan.',
             self::Pension => 'Lo pagan la entidad y el empleado, cada uno su parte, sobre los pagos que cotizan.',
+            self::NivelSalarial => 'Lo fija cada entidad para el año, sin pasar del límite del Gobierno nacional. Es la base del sueldo y de casi todos los pagos.',
+            self::HorasMensuales => 'El salario se divide entre estas horas para saber cuánto vale una, y con ese valor se pagan las horas extras y los recargos. Con más horas de las debidas, cada una vale menos.',
+            self::PeriodoPago => 'Sus días dividen el salario para saber cuánto vale un día.',
         };
     }
 
@@ -64,7 +73,7 @@ enum ConceptoNorma: string
     public function cambiaCadaAnio(): bool
     {
         return match ($this) {
-            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension => false,
+            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago => false,
             default => true,
         };
     }
