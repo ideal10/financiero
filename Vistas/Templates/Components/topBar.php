@@ -18,6 +18,7 @@
  * @var string $topBarModule the module or screen title; empty shows only IDEAL 10
  * @var int|null $topBarModuleId the financiero module of the page, for the help panel
  * @var string $topBarEntity configbasica.razonsocial
+ * @var string $topBarAcronym configbasica.sigla, shown instead of a name too long for the bar
  * @var string $topBarNit configbasica.nit
  * @var string $topBarLogo the entity's shield
  * @var string $topBarPhoto the user's photo
@@ -87,7 +88,7 @@ $topBarEntityName = TopBar::entityName($topBarEntity);
             <div class="top-bar-entity" title="<?= Html::escape($topBarEntityName.' · NIT '.$topBarNit) ?>">
                 <img class="top-bar-shield" src="<?= Html::escape($topBarLogo) ?>" alt="">
                 <div class="top-bar-text">
-                    <span class="top-bar-name"><?= Html::escape($topBarEntityName) ?></span>
+                    <span class="top-bar-name"><?= Html::escape(TopBar::shortEntityName($topBarEntity, $topBarAcronym)) ?></span>
                     <span class="top-bar-detail">NIT <?= Html::escape($topBarNit) ?></span>
                 </div>
             </div>

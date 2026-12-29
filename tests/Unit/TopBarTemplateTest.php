@@ -208,6 +208,15 @@ final class TopBarTemplateTest extends TestCase
         $this->assertStringContainsString('anchor.rel = "noopener";', $match[0]);
     }
 
+    public function test_a_long_entity_name_gives_way_to_its_acronym_and_stays_in_the_tooltip(): void
+    {
+        $html = $this->render(['nickusu' => 'x'], entity: 'INSTITUTO MUNICIPAL DE DEPORTE, RECREACIÓN, CULTURA Y TURISMO DE PUERTO LÓPEZ');
+
+        $this->assertStringContainsString('<span class="top-bar-name">IMDERCUT</span>', $html);
+        $this->assertStringContainsString('title="Instituto Municipal de Deporte, Recreación, Cultura y Turismo de Puerto López · NIT 892000812"', $html);
+        $this->assertStringContainsString('<span class="top-bar-name">Municipio de Cubarral</span>', $this->render(['nickusu' => 'x']));
+    }
+
     public function test_both_headers_print_the_shared_bar(): void
     {
         $root = dirname(__DIR__, 2);
@@ -216,6 +225,8 @@ final class TopBarTemplateTest extends TestCase
             $source = (string) file_get_contents($root.'/Vistas/Templates/'.$template.'.php');
             $this->assertStringContainsString("require __DIR__.'/Components/topBar.php';", $source);
             $this->assertStringContainsString("\$topBarModuleId = isset(\$arrModulo['id']) ? (int) \$arrModulo['id'] : null;", $source);
+            $this->assertStringContainsString('SELECT razonsocial,nit,sigla FROM configbasica', $source);
+            $this->assertStringContainsString('$topBarAcronym = ', $source);
             $this->assertStringNotContainsString('<header', $source);
         }
     }
@@ -231,6 +242,7 @@ final class TopBarTemplateTest extends TestCase
         $topBarModule = $module;
         $topBarEntity = $entity;
         $topBarNit = '892000812';
+        $topBarAcronym = 'IMDERCUT';
         $topBarLogo = 'http://demo.test/financiero/assets/img/escudo.png';
         $topBarPhoto = 'http://demo.test/financiero/assets/img/foto.png';
         $topBarMenuToggle = $menuToggle;

@@ -20,6 +20,20 @@ final class ListingSpreadsheetTest extends TestCase
         ['title' => 'Variación', 'width' => 10, 'type' => ListingSpreadsheet::PERCENT],
     ];
 
+    public function test_a_long_entity_name_takes_two_lines_in_a_taller_row(): void
+    {
+        $name = 'INSTITUTO MUNICIPAL DE DEPORTE, RECREACIÓN, CULTURA Y TURISMO DE PUERTO LÓPEZ';
+        $sheet = (new ListingSpreadsheet(new Issuer($name, '1'), 'Listado', '', self::COLUMNS, [], ''))->build()->getActiveSheet();
+
+        $this->assertSame("INSTITUTO MUNICIPAL DE DEPORTE, RECREACIÓN,\nCULTURA Y TURISMO DE PUERTO LÓPEZ", $sheet->getCell('B1')->getValue());
+        $this->assertTrue($sheet->getStyle('B1')->getAlignment()->getWrapText());
+        $this->assertSame(38.0, $sheet->getRowDimension(1)->getRowHeight());
+
+        $wide = [...self::COLUMNS, ['title' => 'Nota', 'width' => 90]];
+        $sheet = (new ListingSpreadsheet(new Issuer($name, '1'), 'Listado', '', $wide, [], ''))->build()->getActiveSheet();
+        $this->assertSame($name, $sheet->getCell('B1')->getValue());
+    }
+
     public function test_the_sheet_lists_the_rows_under_the_entity_and_the_filters(): void
     {
         $rows = [

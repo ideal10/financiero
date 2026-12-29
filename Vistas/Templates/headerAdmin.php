@@ -2,7 +2,7 @@
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
-$entidad = getConexion()->select("SELECT razonsocial,nit FROM configbasica");
+$entidad = getConexion()->select("SELECT razonsocial,nit,sigla FROM configbasica");
 $ttentidad = $entidad['razonsocial'] ?? '';
 $nit = $entidad['nit'] ?? '';
 
@@ -100,6 +100,7 @@ $cargandoAutomatico = App\Html::showsLoading(is_array($data) ? $data : []);
                 $topBarModuleId = isset($arrModulo['id']) ? (int) $arrModulo['id'] : null;
                 $topBarEntity = (string) $ttentidad;
                 $topBarNit = (string) $nit;
+                $topBarAcronym = (string) ($entidad['sigla'] ?? '');
                 $topBarLogo = getRutaLogo();
                 $topBarFoto = (string) ($_SESSION['info']['foto'] ?? '');
                 $topBarPhoto = App\Storage::uploads()->urlIfExists("assets/img/".$topBarFoto) ?? media()."/img/".$topBarFoto;

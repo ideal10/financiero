@@ -22,7 +22,7 @@ $arrModulo = \AMS\MenuModule::resolve(
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-$res = mysqli_query($linkbd, "SELECT razonsocial,nit FROM configbasica");
+$res = mysqli_query($linkbd, "SELECT razonsocial,nit,sigla FROM configbasica");
 $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 $foto = (string) ($_SESSION['info']['foto'] ?? '');
@@ -34,6 +34,7 @@ $topBarModule = (string) ($arrModulo['nombre'] ?? '');
 $topBarModuleId = isset($arrModulo['id']) ? (int) $arrModulo['id'] : null;
 $topBarEntity = (string) ($row[0] ?? '');
 $topBarNit = (string) ($row[1] ?? '');
+$topBarAcronym = (string) ($row[2] ?? '');
 $topBarLogo = \App\Storage\Branding::logoUrl();
 $topBarPhoto = App\Storage::uploads()->urlIfExists("assets/img/" . $foto) ?? $url . "/assets/img/" . $foto;
 $topBarMenuToggle = true;

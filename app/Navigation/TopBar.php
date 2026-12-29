@@ -14,6 +14,9 @@ final class TopBar
     /** Words that stay lowercase inside a name, unless they open it. */
     private const array LOWERCASE_WORDS = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'para', 'por'];
 
+    /** The longest name the bar prints whole when the entity has an acronym. */
+    private const int LONGEST_NAME = 50;
+
     /** Words kept in capitals: acronyms common in entity names. */
     private const array UPPERCASE_WORDS = ['sas', 'esp', 'ese', 'ltda', 'nit', 'jac'];
 
@@ -39,6 +42,19 @@ final class TopBar
         }
 
         return implode(' ', $words);
+    }
+
+    /**
+     * The name as the bar prints it: the entity's acronym when the name is too
+     * long for it. Some entities keep something else in `sigla` (a check digit,
+     * a cut name), so only a single word with letters counts as one.
+     */
+    public static function shortEntityName(string $name, string $acronym): string
+    {
+        $acronym = trim($acronym);
+        $isAcronym = preg_match('/^(?=.*\p{L})\S+$/u', $acronym) === 1;
+
+        return $isAcronym && mb_strlen(trim($name)) > self::LONGEST_NAME ? mb_strtoupper($acronym) : self::entityName($name);
     }
 
     /**
