@@ -158,8 +158,7 @@ final readonly class CarguePaaReader
             currentYear: TextoPaa::amount($cells[7]),
             futureYears: self::option(LineaPaa::FUTURE_YEARS, $text[8]),
             futureStatus: self::option(LineaPaa::FUTURE_STATUSES, $text[9]),
-            // "Nombre/Cargo" is stored as "Nombre-Cargo", which the plan's form splits.
-            responsible: LineaPaa::upper((string) preg_replace('/\s*\/\s*/', '-', $text[10], 1)),
+            responsible: LineaPaa::upper(DatosPaa::readResponsible(is_scalar($cells[10]) || $cells[10] instanceof \Stringable ? (string) $cells[10] : '')),
         );
     }
 

@@ -12,6 +12,15 @@ use DateTimeImmutable;
  */
 final readonly class DatosPaa
 {
+    /** An email address, with the label before it. */
+    private const string EMAIL = '/(?:\b(?:correo(?: electr[oó]nico)?|e-?mail)\b[\s.:]*)?[^\s\/,;:|()<>]+@[^\s\/,;|()<>]+/iu';
+
+    /** A phone number of seven digits or more, however it is grouped, with its label and extension. */
+    private const string PHONE = '/(?:\b(?:tel(?:[eé]fono)?s?|cel(?:ular)?|m[oó]vil|whatsapp)\b[\s.:]*)?[+(]*\d(?:[ .()-]*\d){6,}(?:\s*ext(?:ensi[oó]n)?\b[\s.:]*\d+)?/iu';
+
+    /** The words a position starts with, as TextoPaa::key() reads them. */
+    private const string POSITIONS = '/^(SUB)?(SECRETARI[OA]|DIRECTORA?|GERENTE)$|^(ALCALDE(SA)?|JEFE|COORDINADORA?|PROFESIONAL|TESORER[OA]|ALMACENISTA|ASESORA?|PERSONER[OA]|COMISARI[OA]|INSPECTORA?|TECNIC[OA]|AUXILIAR|CONTADORA?|ADMINISTRADORA?|SUPERVISORA?|LIDER|ENCARGAD[OA])$/';
+
     /**
      * @param  string  $registeredOn  Y-m-d
      * @param  string  $startDate  Y-m-d, the estimated start
@@ -49,6 +58,40 @@ final readonly class DatosPaa
     public static function joinResponsible(string $name, string $position): string
     {
         return $position === '' ? $name : $name.'-'.$position;
+    }
+
+    /**
+     * The contact cell of a plan sheet as `contacto_respon` keeps it: only
+     * the name and the position, without the email addresses and phone numbers
+     * the official format also asks for. It has one column for all, and each
+     * entity separates them its own way: a slash, a hyphen, a line break, a
+     * run of spaces, or nothing. In that last case the position starts at the
+     * first word that names one; when there is none, all of it is the name.
+     */
+    public static function readResponsible(string $cell): string
+    {
+        // A line break in their place: what they were between stays apart.
+        $cell = self::trimSeparators((string) preg_replace([self::EMAIL, self::PHONE], "\n", str_replace("\u{A0}", ' ', $cell)));
+        foreach (['/\//', '/-/', '/\R|\s{3,}/'] as $separator) {
+            $parts = preg_split($separator, $cell, 2) ?: [];
+            if (count($parts) === 2) {
+                return self::joinResponsible(self::trimSeparators($parts[0]), self::trimSeparators($parts[1]));
+            }
+        }
+
+        $words = explode(' ', TextoPaa::line($cell));
+        foreach ($words as $index => $word) {
+            if ($index > 0 && preg_match(self::POSITIONS, TextoPaa::key($word)) === 1) {
+                return self::joinResponsible(implode(' ', array_slice($words, 0, $index)), implode(' ', array_slice($words, $index)));
+            }
+        }
+
+        return implode(' ', $words);
+    }
+
+    private static function trimSeparators(string $text): string
+    {
+        return trim($text, " \t\r\n-/,;:|");
     }
 
     /**
