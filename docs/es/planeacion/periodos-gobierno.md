@@ -30,7 +30,7 @@ Las rutas son las de antes. Un id que no existe abre el último registro.
 ## Dónde se usa
 
 El plan de desarrollo, y con él el plan indicativo, el banco de proyectos, el POAI,
-el informe SGP y el seguimiento.
+el Reporte SGP y el seguimiento.
 
 ## Diferencias con la pantalla anterior
 

@@ -1,7 +1,7 @@
 <?php
 /**
- * Planeación > Reportes > Informe SGP: los recursos del Sistema General de
- * Participaciones por proyecto y meta, y por fuente. Datos y métodos:
+ * Planeación > Reportes > Reporte SGP: los recursos del Sistema General de
+ * Participaciones, resumidos, detallados y por fuente. Datos y métodos:
  * assets/js/Planeacion/Reportes/informe_sgp.js.
  *
  * @var array<string, mixed> $data  vigencias; vigencia: con la que abre; radiografia: URL base, vacía sin permiso
@@ -16,12 +16,12 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
     <input type="hidden" ref="vigencia" value="<?= $html($data['vigencia']) ?>">
     <input type="hidden" ref="radiografia" value="<?= $html($data['radiografia']) ?>">
     <div v-show="!isFiltrosOcultos">
-        <p v-if="strModo === 'metas'" class="nota-ayuda">Los recursos del SGP de cada proyecto, por meta y fuente, con su presupuesto y su ejecución. El cumplimiento es lo certificado de lo programado para la meta.<template v-if="strRadiografia"> Doble clic en un proyecto abre su radiografía.</template></p>
-        <p v-else class="nota-ayuda">Lo que entró y lo que se gastó de cada fuente del SGP, en inversión y funcionamiento. En rojo, lo comprometido que todavía no se ha recaudado.</p>
+        <p v-if="!isPorFuente" class="nota-ayuda">Los recursos del SGP de cada proyecto, por meta y fuente, con su presupuesto y su ejecución hasta la fecha de corte. Detallado muestra la clasificación completa en columnas. El cumplimiento es lo certificado de lo programado para la meta.<template v-if="strRadiografia"> Doble clic en un proyecto abre su radiografía.</template></p>
+        <p v-else class="nota-ayuda">Lo que entró y lo que se gastó de cada fuente del SGP, en inversión y funcionamiento, hasta la fecha de corte. En rojo, lo comprometido que todavía no se ha recaudado.</p>
         <div class="formulario-fila">
             <div class="form-control campo-md">
-                <span class="form-label">Ver</span>
-                <div class="segmentado" role="radiogroup" aria-label="Modo del informe">
+                <span class="form-label">Modo</span>
+                <div class="segmentado" role="radiogroup" aria-label="Modo del reporte">
                     <button v-for="(nombre, clave) in modos" :key="clave" type="button" role="radio" :aria-checked="String(strModo === clave)" :class="{ 'segmentado--activo': strModo === clave }" @click="strModo = clave">{{ nombre }}</button>
                 </div>
             </div>
@@ -32,6 +32,10 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                     <option value="<?= $html($vigencia) ?>"><?= $html($vigencia) ?></option>
 <?php } ?>
                 </select>
+            </div>
+            <div class="form-control campo-sm">
+                <label class="form-label" for="sgp-corte">Fecha de corte</label>
+                <input type="date" id="sgp-corte" :min="objFiltros.vigencia + '-01-01'" :max="objFiltros.vigencia + '-12-31'" v-model="objFiltros.corte" @change="generar()">
             </div>
             <div class="form-control campo-md">
                 <label class="form-label" for="sgp-participacion">Participación</label>
@@ -55,7 +59,7 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                 <button type="button" class="btn btn-white" title="Volver a los filtros iniciales" @click="limpiar()">Limpiar</button>
             </div>
         </div>
-        <template v-if="strModo === 'metas'">
+        <template v-if="!isPorFuente">
             <div class="formulario-fila">
                 <div class="form-control campo-lg">
                     <label class="form-label" for="sgp-texto">Buscar</label>
@@ -91,16 +95,16 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
         </button>
     </div>
-    <h2 v-if="strModo === 'metas'" class="titulos m-0">Proyectos <span class="panel-formulario__contador">{{ arrProyectos.length }}</span></h2>
+    <h2 v-if="!isPorFuente" class="titulos m-0">Proyectos <span class="panel-formulario__contador">{{ arrProyectos.length }}</span></h2>
     <h2 v-else class="titulos m-0">Fuentes <span class="panel-formulario__contador">{{ intFuentes }}</span></h2>
     <div class="table-responsive">
-        <table v-if="strModo === 'metas'" class="table fw-normal">
+        <table v-if="strModo === 'resumido'" class="table fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Meta</th>
+                    <th style="min-width: 16rem">Meta</th>
                     <th style="width: 1%" title="Cantidad de la meta para la vigencia">Programado</th>
                     <th style="width: 1%" title="Cantidad certificada de lo programado, de todos los proyectos y fuentes de la meta">Cumplimiento</th>
-                    <th>Fuente</th>
+                    <th style="min-width: 13rem">Fuente</th>
                     <th v-for="columna in columnasMetas" :key="columna.campo" style="width: 1%" :title="columna.ayuda">{{ columna.nombre }}</th>
                     <th style="width: 1%" title="Lo obligado del presupuesto">Ejecución</th>
                     <th style="width: 1%">Estado</th>
@@ -145,10 +149,63 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                 </tr>
             </tfoot>
         </table>
+        <table v-else-if="strModo === 'detallado'" class="table fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th style="min-width: 10rem">Línea estratégica</th>
+                    <th style="min-width: 10rem">Sector</th>
+                    <th style="min-width: 12rem">Programa</th>
+                    <th>BPIN</th>
+                    <th style="min-width: 18rem">Proyecto</th>
+                    <th style="min-width: 18rem">Meta</th>
+                    <th style="min-width: 14rem">Indicador de producto</th>
+                    <th>Unidad</th>
+                    <th title="Cantidad de la meta para la vigencia">Programado</th>
+                    <th title="Cantidad certificada, de todos los proyectos y fuentes de la meta">Certificado</th>
+                    <th title="Cantidad certificada de lo programado">Cumplimiento</th>
+                    <th style="min-width: 12rem">Responsable</th>
+                    <th style="min-width: 16rem">Fuente</th>
+                    <th v-for="columna in columnasMetas" :key="columna.campo" :title="columna.ayuda">{{ columna.nombre }}</th>
+                    <th title="Lo obligado del presupuesto">Ejecución</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="fila in arrRecursos" :key="fila.clave" :class="{ 'cursor-pointer': strRadiografia }" @dblclick="abrir(fila.proyecto.bpin)">
+                    <td>{{ fila.proyecto.linea }}</td>
+                    <td>{{ fila.proyecto.sector }}</td>
+                    <td>{{ fila.proyecto.programa }}</td>
+                    <td class="text-center text-nowrap">{{ fila.proyecto.bpin }}</td>
+                    <td>{{ fila.proyecto.nombre }}</td>
+                    <td><template v-if="fila.recurso.meta">{{ fila.recurso.meta }} - {{ fila.recurso.nombre_meta || 'Meta fuera del plan indicativo' }}</template><span v-else class="text-danger">No está en el banco de proyectos</span></td>
+                    <td>{{ fila.recurso.indicador }} - {{ fila.recurso.nombre_indicador }}</td>
+                    <td class="text-center">{{ fila.recurso.unidad }}</td>
+                    <td class="text-right text-nowrap">{{ fila.recurso.programado }}</td>
+                    <td class="text-right text-nowrap">{{ fila.recurso.meta ? fila.recurso.certificada : '' }}</td>
+                    <td class="text-right text-nowrap">{{ porcentaje(fila.recurso.avance) }}</td>
+                    <td>{{ fila.proyecto.responsable }}</td>
+                    <td>{{ fila.recurso.fuente }} - {{ fila.recurso.nombre_fuente }} ({{ fila.recurso.medio_pago }})</td>
+                    <td v-for="columna in columnasMetas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(fila.recurso[columna.campo]) }}</td>
+                    <td class="text-right text-nowrap">{{ porcentaje(fila.recurso.ejecucion) }}</td>
+                    <td class="text-center"><span class="badge" :class="clases[fila.recurso.estado]">{{ fila.recurso.nombre_estado }}</span></td>
+                </tr>
+                <tr v-if="!arrRecursos.length">
+                    <td :colspan="columnasMetas.length + 15" class="text-center">{{ isLoading ? 'Cargando…' : strVacio }}</td>
+                </tr>
+            </tbody>
+            <tfoot v-if="arrProyectos.length" class="position-sticky" style="bottom: 0; z-index: 2;">
+                <tr class="bg-secondary fw-bold">
+                    <td colspan="13" class="text-right">Total</td>
+                    <td v-for="columna in columnasMetas" :key="columna.campo" class="text-right text-nowrap">{{ dinero(objTotales[columna.campo]) }}</td>
+                    <td class="text-right text-nowrap">{{ porcentaje(objTotales.ejecucion) }}</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
         <table v-else class="table fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Fuente</th>
+                    <th style="min-width: 13rem">Fuente</th>
                     <th v-for="columna in columnasFuentes" :key="columna.campo" style="width: 1%" :title="columna.ayuda">{{ columna.nombre }}</th>
                 </tr>
             </thead>

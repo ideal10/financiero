@@ -30,6 +30,7 @@ final class ParticipacionSgpTest extends TestCase
         yield 'agua potable' => ['1.2.4.6.00', ParticipacionSgp::AguaPotable];
         yield 'balance de propósito general' => ['1.3.3.8.03', ParticipacionSgp::PropositoGeneral, RecursoSgp::Balance];
         yield 'balance de agua, con dos cifras' => ['1.3.3.10.00', ParticipacionSgp::AguaPotable, RecursoSgp::Balance];
+        yield 'balance de primera infancia, numerado con propósito general' => ['1.3.3.8.05', ParticipacionSgp::AsignacionEspecial, RecursoSgp::Balance];
         yield 'rendimientos de salud' => ['1.3.2.2.06', ParticipacionSgp::Salud, RecursoSgp::Rendimientos];
         yield 'rendimientos de asignación especial' => ['1.3.2.2.11', ParticipacionSgp::AsignacionEspecial, RecursoSgp::Rendimientos];
         yield 'balance de libre destinación' => ['1.3.3.1.00', null];
