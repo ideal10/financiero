@@ -119,7 +119,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="guardar">
-            <ui-form-page :title="titulo" :dirty="cambios.isDirty" v-bind="ficha" :note="error || nota" :note-tone="error ? 'danger' : 'info'" @go="irA">
+            <ui-form-page :title="titulo" :dirty="cambios.isDirty" v-bind="ficha" :note="error || nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template #top><advertencias-codigo v-if="guardado" :advertencias="guardado.advertencias" /></template>
                 <ui-panel v-if="inicial" title="Datos del código">
                     <ui-step-title number="1">¿Qué hace el banco?<span class="ui-field__required">*</span></ui-step-title>

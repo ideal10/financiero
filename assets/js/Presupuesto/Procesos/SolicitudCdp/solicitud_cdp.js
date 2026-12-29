@@ -207,7 +207,7 @@ mountScreen({
     template: `
         <app-frame @action="hacer">
             <ui-form-page :title="titulo" :dirty="cambios.isDirty" label="Solicitud" :number="formulario.guardada?.number ?? null" :previous="formulario.guardada?.previous ?? null"
-                :next="formulario.guardada?.next ?? null" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'info'" @go="irA">
+                :next="formulario.guardada?.next ?? null" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template #data-cdp><a class="ui-link" :href="urlCdp" target="_blank" rel="noopener" title="Abrir en otra pestaña el CDP hecho con esta solicitud">N.º {{ formulario.guardada.cdp }}</a></template>
                 <ui-step-form v-if="isListo && alcance === TODO" cards :steps="pasos.steps" :current="pasos.current" :savable="puedeGuardar" :saving="isGuardando" :missing="pasos.missing"
                     :save-text="formulario.guardada ? 'Guardar cambios' : 'Guardar solicitud'" @go="pasos.goTo" @save="guardar">
