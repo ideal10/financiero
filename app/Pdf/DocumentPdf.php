@@ -132,20 +132,7 @@ abstract class DocumentPdf extends TCPDF
         $this->SetXY(44, 27);
         $this->Cell($titleWidth, 7, mb_strtoupper($this->documentTitle()), 0, 0, 'C', false, '', 1);
 
-        $this->SetFillColor(...Palette::HEADER_FILL);
-        $this->RoundedRect($panelX, 12, self::PANEL_WIDTH, 23, 1.5, '1111', 'F');
-
-        $y = 13.5;
-        foreach ($this->headerFields() as $label => $value) {
-            $this->SetXY($panelX + 2, $y);
-            $this->SetTextColor(...Palette::HEADER_TEXT);
-            $this->SetFont('helvetica', 'B', 7.5);
-            $this->Cell(18, 6.5, mb_strtoupper($label), 0, 0, 'L');
-            $this->SetTextColor(...Palette::TEXT);
-            $this->SetFont('helvetica', 'B', 9.5);
-            $this->Cell(self::PANEL_WIDTH - 22, 6.5, $value, 0, 0, 'R', false, '', 1);
-            $y += 6.7;
-        }
+        HeaderPanel::print($this, $this->headerFields(), $panelX, self::PANEL_WIDTH);
     }
 
     /**
