@@ -17,17 +17,17 @@ final class VariablesGeneralesRecorderTest extends TestCase
     {
         $con = $this->variablesDatabase();
 
-        $id = $this->recorder()->crear($this->variables(['vigencia' => '2027', 'uvt' => '55673', 'inst' => '899']), $this->auditoria());
+        $id = $this->recorder()->crear($this->variables(['vigencia' => '2027', 'uvt' => '55673', 'inst' => '899', 'horas_mensuales' => '190']), $this->auditoria());
 
         $this->assertSame(
-            ['3', '2027', '55673', '1750905', '249095', '105857', '5694000', '2968261', '3501810', 'S', '899', '899', '899', '899', '899', '860', 'N', 'N'],
+            ['3', '2027', '55673', '1750905', '249095', '105857', '5694000', '2968261', '3501810', 'S', '899', '899', '899', '899', '899', '860', 'N', 'N', '190'],
             $con->query("SELECT * FROM admfiscales WHERE id = {$id}")->fetch_row(),
         );
         [$accion, $consecutivo, $detalle] = $con->query('SELECT accion, consecutivo, detalle FROM auditoria')->fetch_row();
         $this->assertSame(['crear', '3'], [$accion, $consecutivo]);
         $this->assertSame([
             'Vigencia|2027', 'UVT|55,673.00', 'Salario mínimo|1,750,905.00', 'Auxilio de transporte|249,095.00', 'Tope de auxilio de transporte|3,501,810.00',
-            'Subsidio de alimentación|105,857.00', 'Tope de subsidio de alimentación|2,968,261.00', 'Base del fondo de solidaridad|5,694,000.00',
+            'Subsidio de alimentación|105,857.00', 'Tope de subsidio de alimentación|2,968,261.00', 'Base del fondo de solidaridad|5,694,000.00', 'Horas mensuales|190',
             'ARL|860', 'ICBF|899', 'SENA|899', 'Institutos técnicos|899', 'Caja de compensación|899', 'ESAP|899',
         ], json_decode($detalle, true)['cabecera']);
     }
@@ -37,11 +37,11 @@ final class VariablesGeneralesRecorderTest extends TestCase
     {
         $con = $this->variablesDatabase();
 
-        $this->assertTrue($this->recorder()->editar(1, $this->variables(['uvt' => '52374']), $this->auditoria()));
+        $this->assertTrue($this->recorder()->editar(1, $this->variables(['uvt' => '52374', 'horas_mensuales' => '190']), $this->auditoria()));
 
         $this->assertSame([['1', '52374', '604'], ['2', '49799', '899']], $con->query('SELECT id, uvt, iti FROM admfiscales ORDER BY id')->fetch_all());
         $this->assertSame(
-            [['editar', 'Variables generales de nómina', '1', '{"cabecera":["Variables de|2026","UVT|47.00 → 52,374.00"],"detalle":{"columnas":[],"contenido":[]}}']],
+            [['editar', 'Variables generales de nómina', '1', '{"cabecera":["Variables de|2026","UVT|47.00 → 52,374.00","Horas mensuales|230 → 190"],"detalle":{"columnas":[],"contenido":[]}}']],
             $con->query('SELECT accion, nombre_funcion, consecutivo, detalle FROM auditoria')->fetch_all(),
         );
     }

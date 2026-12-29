@@ -44,7 +44,7 @@ final readonly class VariablesGeneralesRepository
             'filas' => $consulta->orderByDesc('vigencia')->get()->map(static function (object $fila): array {
                 $variables = VariablesGenerales::fromRow($fila);
 
-                return ['id' => (int) $fila->id, 'vigencia' => $variables->vigencia, ...$variables->valores];
+                return ['id' => (int) $fila->id, 'vigencia' => $variables->vigencia, ...$variables->valores, 'horas_mensuales' => $variables->horasMensuales];
             })->all(),
             'total' => $total,
             'paginas' => $paginas,

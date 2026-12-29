@@ -929,7 +929,7 @@
             </div>
             <div class="d-flex justify-center">
                 <div class="form-control">
-                    <span class="text-primary fw-bold text-center">{{"El valor hora se calculará con base en " + txtHoraMensual+" horas mensuales"}}</span>
+                    <span class="text-primary fw-bold text-center">Calculada con {{ txtHoraMensual }} horas mensuales</span>
                 </div>
             </div>
             <div class="overflow-auto" style="height:40vh">

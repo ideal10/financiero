@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Preliquidacion;
 
+use App\Database;
 use App\Http\Controllers\Controller;
 use HelperNomina;
+use Modules\GestionHumana\Preliquidacion\HorasPreliquidacion;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 
 class PreliquidacionController extends Controller
@@ -107,7 +109,7 @@ class PreliquidacionController extends Controller
                     "generales" => HelperNomina::getVariablesGenerales($intAnio),
                     "meses" => $this->model->selectMeses($intAnio),
                     "contratos" => $this->model->selectContratos($intAnio, $intMes),
-                    "hora" => $this->model->selectHorasMensuales(),
+                    "hora" => $this->horas($intAnio, intval($_POST['consecutivo'] ?? 0)),
                     "variables" => $this->model->selectVariablesPago()
                 ];
             } catch (SinVariablesGenerales $error) {
@@ -123,8 +125,11 @@ class PreliquidacionController extends Controller
             $arrData = json_decode($_POST['data'], true);
             if (empty($_POST['anio']) || empty($_POST['mes']) || empty($arrData) || empty($_POST['descripcion'])) {
                 $arrResponse = ["status" => false,"msg" => "Error de datos"];
-            } elseif (($strFalta = $this->sinVariables(intval($_POST['anio']))) !== null) {
+            } elseif (($strFalta = $this->sinVariables(intval($_POST['anio']), intval($_POST['consecutivo']))) !== null) {
                 $arrResponse = ["status" => false,"msg" => $strFalta];
+            } elseif (($intHoras = $this->horas(intval($_POST['anio']), intval($_POST['consecutivo']))) !== intval($_POST['horas'] ?? 0)) {
+                // Los valores vienen calculados de la pantalla: con otras horas no se guardan.
+                $arrResponse = ["status" => false,"msg" => "Las horas mensuales son {$intHoras} y los pagos se calcularon con otras. Presione Preparar y vuelva a generarlos."];
             } else {
                 $strFecha = strClean($_POST['fecha']);
                 $intMes = intval($_POST['mes']);
@@ -135,14 +140,14 @@ class PreliquidacionController extends Controller
                 if ($intConsecutivo == 0) {
                     if (checkPermiso("w")) {
                         $opcion = 1;
-                        $request = $this->model->insertData($strFecha, $intMes, $intAnio, $strDescripcion);
+                        $request = $this->model->insertData($strFecha, $intMes, $intAnio, $strDescripcion, $intHoras);
                         $id = $request;
                     }
                 } else {
                     if (checkPermiso("u")) {
                         $opcion = 2;
                         $id = $intConsecutivo;
-                        $request = $this->model->updateData($intConsecutivo, $strFecha, $intMes, $intAnio, $strDescripcion);
+                        $request = $this->model->updateData($intConsecutivo, $strFecha, $intMes, $intAnio, $strDescripcion, $intHoras);
                     }
                 }
                 if (!($request > 0)) {
@@ -175,9 +180,14 @@ class PreliquidacionController extends Controller
                 $intAnio = $request['vigencia'];
                 $arrMeses = $this->model->selectMeses((int) $intAnio);
                 //$intDiasMes = array_values(array_filter($arrMeses,function($e) use($request){return $request['mes'] == $e['id'];}))[0]['dias'];
-                $strAviso = $this->sinVariables((int) $intAnio);
+                $strAviso = $this->sinVariables((int) $intAnio, $intId);
                 $arrGenerales = $strAviso === null ? HelperNomina::getVariablesGenerales((int) $intAnio) : null;
-                $horaMensual = $this->model->selectHorasMensuales();
+                try {
+                    $horaMensual = $this->horas((int) $intAnio, $intId);
+                } catch (SinVariablesGenerales) {
+                    $horaMensual = 0;
+                }
+                $calcularHora = static fn ($salario) => $horaMensual > 0 ? round($salario / $horaMensual) : 0;
                 $arrDet = $request['novedad_pago'];
                 $arrDetExtras = $request['novedad_extra'];
                 $arrDetSueldo = array_values(is_array($arrDet) ? array_filter($arrDet, fn ($e) => $e['tipo'] == "01") : []);
@@ -210,8 +220,8 @@ class PreliquidacionController extends Controller
                                 "documento" => $contrato['tercero'],
                                 "salario" => $sueldo['valorb'],
                                 "salario_formateado" => formatNum($sueldo['valorb'], 0, ',', '.'),
-                                "valor_hora_formateado" => formatNum(round($sueldo['valorb'] / $horaMensual), 0, ',', '.'),
-                                "valor_hora" => round($sueldo['valorb'] / $horaMensual),
+                                "valor_hora_formateado" => formatNum($calcularHora($sueldo['valorb']), 0, ',', '.'),
+                                "valor_hora" => $calcularHora($sueldo['valorb']),
                                 "valor_otros" => 0,
                                 "valor_otros_formateado" => formatNum(0),
                                 "ordinaria_diurna" => 0,
@@ -258,7 +268,7 @@ class PreliquidacionController extends Controller
                         for ($j = 0; $j < $totalDetVar; $j++) {
                             $extra = $arrDetExtras[$j];
                             $contrato = array_first(is_array($arrContratos) ? array_filter($arrContratos, fn ($co) => $co['codigo'] == $extra['contrato_id']) : []);
-                            $valorHora = round($extra['salario'] / $horaMensual);
+                            $valorHora = $calcularHora($extra['salario']);
                             $valorExtraDiurna = ($valorHora * 1.25) * $extra['ord_diurna'];
                             $valorExtraNocturna = ($valorHora * 1.75) * $extra['ord_nocturna'];
                             $valorExtraDomDiurna = ($valorHora * 2) * $extra['dom_diurna'];
@@ -345,8 +355,8 @@ class PreliquidacionController extends Controller
                                 "documento" => $contrato['tercero'],
                                 "salario" => $sueldo['valorb'],
                                 "salario_formateado" => formatNum($sueldo['valorb'], 0, ',', '.'),
-                                "valor_hora_formateado" => formatNum(round($sueldo['valorb'] / $horaMensual), 0, ',', '.'),
-                                "valor_hora" => round($sueldo['valorb'] / $horaMensual),
+                                "valor_hora_formateado" => formatNum($calcularHora($sueldo['valorb']), 0, ',', '.'),
+                                "valor_hora" => $calcularHora($sueldo['valorb']),
                                 "valor_otros" => $sueldo['valord'],
                                 "valor_otros_formateado" => formatNum($sueldo['valord'], 0, ',', '.'),
                                 "ordinaria_diurna" => 0,
@@ -465,11 +475,22 @@ class PreliquidacionController extends Controller
         die();
     }
 
-    /** El mensaje de que faltan las variables generales de esa vigencia, o null si existen. */
-    private function sinVariables(int $intVigencia): ?string
+    /**
+     * Las horas mensuales: las guardadas de esa preliquidación o, si es nueva, las del año.
+     *
+     * @throws SinVariablesGenerales
+     */
+    private function horas(int $intVigencia, int $intId): int
+    {
+        return (new HorasPreliquidacion(Database::connection()))->de($intVigencia, $intId);
+    }
+
+    /** El mensaje de que faltan las variables generales o las horas de esa vigencia, o null si existen. */
+    private function sinVariables(int $intVigencia, int $intId): ?string
     {
         try {
             HelperNomina::getVariablesGenerales($intVigencia);
+            $this->horas($intVigencia, $intId);
         } catch (SinVariablesGenerales $error) {
             return $error->getMessage();
         }

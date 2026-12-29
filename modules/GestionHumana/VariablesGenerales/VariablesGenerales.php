@@ -33,19 +33,23 @@ final readonly class VariablesGenerales
         'esap' => ['esap', 'ESAP'],
     ];
 
+    /** La base de la jornada de 48 horas semanales, la más larga. */
+    public const int MAXIMO_HORAS = 240;
+
     /** Sin ellos no se puede liquidar. */
     private const array MAYORES_QUE_CERO = ['uvt', 'salario'];
 
     /**
      * @param  array<string, float>  $valores  por campo de VALORES
      * @param  array<string, string>  $terceros  el documento, por campo de TERCEROS
+     * @param  int  $horasMensuales  entre las que se divide el salario para saber cuánto vale una; 0 si faltan
      */
-    public function __construct(public int $vigencia, public array $valores, public array $terceros)
+    public function __construct(public int $vigencia, public array $valores, public array $terceros, public int $horasMensuales)
     {
     }
 
     /**
-     * @param  array<string, mixed>  $entrada  vigencia y los campos de VALORES y TERCEROS; un valor vacío es cero
+     * @param  array<string, mixed>  $entrada  vigencia, horas_mensuales y los campos de VALORES y TERCEROS; un valor vacío es cero
      *
      * @throws InvalidVariablesGenerales con el primer campo que falla
      */
@@ -69,6 +73,11 @@ final readonly class VariablesGenerales
             $valores[$campo] = (float) $valor;
         }
 
+        $horas = $texto('horas_mensuales');
+        if (preg_match('/^\d{1,3}$/D', $horas) !== 1 || (int) $horas < 1 || (int) $horas > self::MAXIMO_HORAS) {
+            throw new InvalidVariablesGenerales('Horas mensuales: escriba un número entero de 1 a '.self::MAXIMO_HORAS.'.', 'horas_mensuales');
+        }
+
         $terceros = [];
         foreach (self::TERCEROS as $campo => [, $nombre]) {
             $terceros[$campo] = $texto($campo);
@@ -77,7 +86,7 @@ final readonly class VariablesGenerales
             }
         }
 
-        return new self((int) $texto('vigencia'), $valores, $terceros);
+        return new self((int) $texto('vigencia'), $valores, $terceros, (int) $horas);
     }
 
     /**
@@ -89,6 +98,7 @@ final readonly class VariablesGenerales
             (int) $fila->vigencia,
             array_map(static fn (array $campo): float => (float) $fila->{$campo[0]}, self::VALORES),
             array_map(static fn (array $campo): string => trim((string) $fila->{$campo[0]}), self::TERCEROS),
+            (int) $fila->horas_mensuales,
         );
     }
 
@@ -97,7 +107,7 @@ final readonly class VariablesGenerales
      */
     public function toRow(): array
     {
-        $fila = ['vigencia' => (string) $this->vigencia];
+        $fila = ['vigencia' => (string) $this->vigencia, 'horas_mensuales' => $this->horasMensuales];
         foreach (self::VALORES as $campo => [$columna]) {
             $fila[$columna] = $this->valores[$campo];
         }
@@ -117,6 +127,7 @@ final readonly class VariablesGenerales
         foreach (self::VALORES as $campo => [, $nombre]) {
             $campos[$nombre] = AuditDetail::amount($this->valores[$campo]);
         }
+        $campos['Horas mensuales'] = (string) $this->horasMensuales;
         foreach (self::TERCEROS as $campo => [, $nombre]) {
             $campos[$nombre] = $this->terceros[$campo];
         }

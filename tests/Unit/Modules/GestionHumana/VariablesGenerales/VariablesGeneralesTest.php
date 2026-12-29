@@ -13,14 +13,14 @@ final class VariablesGeneralesTest extends TestCase
 {
     private const array ENTRADA = [
         'vigencia' => '2027', 'uvt' => '55673', 'salario' => '1900000.50', 'transporte' => '290000', 'base_transporte' => '3800001',
-        'alimentacion' => '', 'base_alimentacion' => '7', 'base_fondo' => '8',
+        'alimentacion' => '', 'base_alimentacion' => '7', 'base_fondo' => '8', 'horas_mensuales' => '190',
         'arl' => '1', 'icbf' => '2', 'sena' => '3', 'inst' => '4', 'ccf' => '5', 'esap' => '6',
     ];
 
     public function test_cada_campo_va_a_su_columna_sin_importar_el_orden_en_que_llega(): void
     {
         $esperada = [
-            'vigencia' => '2027', 'uvt' => 55673.0, 'salario' => 1900000.5, 'transporte' => 290000.0, 'btransporte' => 3800001.0,
+            'vigencia' => '2027', 'horas_mensuales' => 190, 'uvt' => 55673.0, 'salario' => 1900000.5, 'transporte' => 290000.0, 'btransporte' => 3800001.0,
             'alimentacion' => 0.0, 'balimentacion' => 7.0, 'bfsol' => 8.0,
             'indiceinca' => '1', 'icbf' => '2', 'sena' => '3', 'iti' => '4', 'cajas' => '5', 'esap' => '6',
         ];
@@ -53,6 +53,9 @@ final class VariablesGeneralesTest extends TestCase
         yield 'no es un número' => ['base_fondo', '1e9', "Base del fondo de solidaridad: {$numero}"];
         yield 'arreglo' => ['uvt', ['1'], 'UVT: debe ser mayor que cero.'];
         yield 'sin salario' => ['salario', '0', 'Salario mínimo: debe ser mayor que cero.'];
+        foreach (['' => 'sin horas', '0' => 'cero horas', '241' => 'más de 240 horas', '19.5' => 'horas con decimales'] as $horas => $caso) {
+            yield $caso => ['horas_mensuales', (string) $horas, 'Horas mensuales: escriba un número entero de 1 a 240.'];
+        }
         yield 'sin tercero' => ['ccf', ' ', 'Caja de compensación: escoja el tercero.'];
     }
 }

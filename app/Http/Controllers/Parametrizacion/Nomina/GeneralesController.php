@@ -68,7 +68,7 @@ class GeneralesController extends PantallaParametroController
         }
 
         $this->respond(['status' => true, 'data' => [
-            'registro' => ['vigencia' => $variables->vigencia, ...$variables->valores, ...$repository->terceros($variables)],
+            'registro' => ['vigencia' => $variables->vigencia, ...$variables->valores, 'horas_mensuales' => $variables->horasMensuales, ...$repository->terceros($variables)],
             'vecinos' => $repository->vecinos($id),
             'opciones' => self::opciones(),
             'fijo' => '',
@@ -130,6 +130,7 @@ class GeneralesController extends PantallaParametroController
             ConceptoNorma::FondoSolidaridad,
             ConceptoNorma::Arl,
             ConceptoNorma::Parafiscales,
+            ConceptoNorma::HorasMensuales,
         )];
     }
 

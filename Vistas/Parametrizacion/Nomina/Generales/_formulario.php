@@ -8,10 +8,13 @@
  *
  * @var array{editable: bool} $data
  */
+
+use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
+
 $editable = $data['editable'];
 $errorDe = static fn (string $campo): string => '<span v-if="objErrores.'.$campo.'" class="text-danger">{{ objErrores.'.$campo.' }}</span>';
 $grupos = [
-    'Valores del año' => ['uvt' => ['UVT', true], 'salario' => ['Salario mínimo', true], 'base_fondo' => ['Base del fondo de solidaridad', false]],
+    'Valores del año' => ['uvt' => ['UVT', true], 'salario' => ['Salario mínimo', true], 'base_fondo' => ['Base del fondo de solidaridad', false], 'horas_mensuales' => ['Horas mensuales', true]],
     'Auxilios' => [
         'transporte' => ['Auxilio de transporte', false], 'base_transporte' => ['Tope para auxilio de transporte', false],
         'alimentacion' => ['Subsidio de alimentación', false], 'base_alimentacion' => ['Tope para subsidio de alimentación', false],
@@ -26,7 +29,7 @@ $terceros = ['arl' => 'ARL', 'ccf' => 'Caja de compensación', 'icbf' => 'ICBF',
                     <div class="panel-formulario__rejilla">
                         <div class="form-control">
                             <label class="form-label" for="vigencia">Vigencia<span class="text-danger">*</span></label>
-                            <input type="text" id="vigencia" class="text-center" inputmode="numeric" maxlength="4" autocomplete="off" :value="objForm.vigencia" @input="escribirVigencia($event)">
+                            <input type="text" id="vigencia" class="text-center" inputmode="numeric" maxlength="4" autocomplete="off" :value="objForm.vigencia" @input="escribirEntero($event, 'vigencia')">
                             <?= $errorDe('vigencia') ?>
 
                         </div>
@@ -47,12 +50,16 @@ $terceros = ['arl' => 'ARL', 'ccf' => 'Caja de compensación', 'icbf' => 'ICBF',
 <?php } ?>
                                 <norma-consulta :norma="objOpciones.normas?.<?= $campo ?>" :vigencia="objForm.vigencia"></norma-consulta>
                             </div>
-<?php if ($editable) { ?>
+<?php if ($editable && $campo === 'horas_mensuales') { ?>
+                            <input type="text" id="horas_mensuales" class="text-right" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="De 1 a <?= VariablesGenerales::MAXIMO_HORAS ?>" :value="objForm.horas_mensuales" @input="escribirEntero($event, 'horas_mensuales')">
+                            <?= $errorDe($campo) ?>
+
+<?php } elseif ($editable) { ?>
                             <input type="text" id="<?= $campo ?>" class="text-right" inputmode="decimal" autocomplete="off" placeholder="0" :value="objForm.<?= $campo ?>" @input="escribirValor($event, '<?= $campo ?>')">
                             <?= $errorDe($campo) ?>
 
 <?php } else { ?>
-                            <strong class="text-right">${{ objForm.<?= $campo ?> }}</strong>
+                            <strong class="text-right"><?= $campo === 'horas_mensuales' ? '' : '$' ?>{{ objForm.<?= $campo ?> }}</strong>
 <?php } ?>
                         </div>
 <?php } ?>

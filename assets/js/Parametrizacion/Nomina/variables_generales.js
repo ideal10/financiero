@@ -24,18 +24,21 @@ montarParametro({
     filtros: {},
     vacio: () => ({
         vigencia: String(new Date().getFullYear() + 1),
+        horas_mensuales: "",
         ...porCampo(VALORES, () => ""),
         ...porCampo(Object.keys(TERCEROS), () => ({ code: "", name: "" })),
     }),
-    alAbrir: (registro) => ({ ...registro, vigencia: String(registro.vigencia), ...porCampo(VALORES, (campo) => pesos(registro[campo])) }),
+    alAbrir: (registro) => ({ ...registro, vigencia: String(registro.vigencia), horas_mensuales: String(registro.horas_mensuales || ""), ...porCampo(VALORES, (campo) => pesos(registro[campo])) }),
     requisitos: (form) => [
         { nombre: "Vigencia de cuatro cifras", listo: /^20\d{2}$/.test(String(form.vigencia)) },
         { nombre: "UVT", listo: parseNumber(form.uvt) > 0 },
         { nombre: "Salario mínimo", listo: parseNumber(form.salario) > 0 },
+        { nombre: "Horas mensuales", listo: Number(form.horas_mensuales) > 0 },
         ...Object.entries(TERCEROS).map(([campo, nombre]) => ({ nombre, listo: form[campo].code !== "" })),
     ],
     enviar: (form) => ({
         vigencia: form.vigencia,
+        horas_mensuales: form.horas_mensuales,
         ...porCampo(VALORES, (campo) => parseNumber(form[campo])),
         ...porCampo(Object.keys(TERCEROS), (campo) => form[campo].code),
     }),
@@ -45,10 +48,10 @@ montarParametro({
         methods: {
             pesos,
 
-            escribirVigencia(evento) {
+            escribirEntero(evento, campo) {
                 evento.target.value = evento.target.value.replace(/\D/g, "");
-                this.objForm.vigencia = evento.target.value;
-                this.limpiarError("vigencia");
+                this.objForm[campo] = evento.target.value;
+                this.limpiarError(campo);
             },
 
             escribirValor(evento, campo) {

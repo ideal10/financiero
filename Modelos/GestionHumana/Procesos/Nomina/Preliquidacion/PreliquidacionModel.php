@@ -10,14 +10,14 @@
             parent::__construct();
         }
 
-        public function insertData(string $strFecha,int $intMes,int $intAnio, string $strDescripcion){
+        public function insertData(string $strFecha,int $intMes,int $intAnio, string $strDescripcion, int $intHoras){
             $this->strDescripcion = $strDescripcion;
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intAnio = $intAnio;
 
-            $sql="INSERT INTO hum_novedadespagos_cab(fecha_nueva, mes, descripcion, vigencia, estado) VALUES(?,?,?,?,?)";
-            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio,"S"]);
+            $sql="INSERT INTO hum_novedadespagos_cab(fecha_nueva, mes, descripcion, vigencia, estado, horas_mensuales) VALUES(?,?,?,?,?,?)";
+            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio,"S",$intHoras]);
             return $request;
         }
         public function insertDet(int $intConsecutivo,string $strDescripcion,array $data){
@@ -166,14 +166,14 @@
             }
             return $request;
         }
-        public function updateData(int $intConsecutivo,string $strFecha,int $intMes,int $intAnio, string $strDescripcion){
+        public function updateData(int $intConsecutivo,string $strFecha,int $intMes,int $intAnio, string $strDescripcion, int $intHoras){
             $this->intConsecutivo = $intConsecutivo;
             $this->strDescripcion = $strDescripcion;
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intAnio = $intAnio;
-            $sql="UPDATE hum_novedadespagos_cab SET fecha_nueva=?, mes=?, descripcion=?, vigencia=? WHERE id = $this->intConsecutivo";
-            $request = $this->update($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio]);
+            $sql="UPDATE hum_novedadespagos_cab SET fecha_nueva=?, mes=?, descripcion=?, vigencia=?, horas_mensuales=? WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,[$this->strFecha,$this->intMes,$this->strDescripcion,$this->intAnio,$intHoras]);
             return $request;
         }
         public function updateStatus(int $intConsecutivo,string $estado){
@@ -247,13 +247,6 @@
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
             $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
-        }
-        public function selectHorasMensuales(){
-            $sql = "SELECT h.valor
-            FROM hum_horas_mesuales h
-            INNER JOIN humparametrosliquida l ON l.horas_mensuales = h.id";
-            $request = $this->select($sql);
-            return !empty($request) ? $request['valor'] : 0;
         }
         /** Los meses con sus días en esa vigencia. */
         public function selectMeses(int $intVigencia): array{

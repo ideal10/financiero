@@ -1,8 +1,8 @@
 # Variables generales de nómina (Parametrización)
 
 Parametrización > Nómina > Variables generales: los valores que el Gobierno fija
-cada año (UVT, salario mínimo, auxilios y sus topes) y los terceros a los que se
-pagan la ARL y los parafiscales. Hay una fila de `admfiscales` por vigencia.
+cada año (UVT, salario mínimo, auxilios y sus topes), las horas mensuales y los
+terceros a los que se pagan la ARL y los parafiscales. Hay una fila de `admfiscales` por vigencia.
 
 | Pantalla | Ruta | Permiso |
 |---|---|---|
@@ -30,6 +30,7 @@ Las normas las mantiene Ideal 10 y se consultan en [Normas de nómina](normas.md
 - Una fila por vigencia, de cuatro cifras. Crear propone el año siguiente.
 - La UVT y el salario mínimo son mayores que cero; los demás valores pueden ir en
   cero. Ninguno es negativo y todos llevan dos decimales como máximo.
+- Las horas mensuales son un entero de 1 a 240, obligatorio.
 - Los seis terceros son obligatorios. Uno nuevo debe existir y estar activo. Uno que
   ya estaba no se revisa, para que un código antiguo no impida corregir otro valor.
 - Crear y editar dejan auditoría: lo guardado, o lo que cambió como "antes →
@@ -62,9 +63,32 @@ liquidaciones y 91 retenciones de 2026. Con el nuevo, las 492 salidas comparadas
 (liquidación, retroactivo y retención de 113 preliquidaciones, y 153 aprobaciones)
 quedaron iguales a las de antes de crearlo.
 
-El salario de los contratos también es por año ([nivel salarial](nivel-salarial.md)). Las
-horas mensuales no: valen las escogidas en [Parámetros de nómina](parametros-nomina.md).
+El salario de los contratos también es por año ([nivel salarial](nivel-salarial.md)).
 Las pantallas antiguas (`hum-*.php`) no se tocaron.
+
+## Las horas mensuales
+
+El valor de una hora es el salario dividido entre ellas; con él se pagan las extras y los
+recargos. Cada preliquidación guarda las suyas (`hum_novedadespagos_cab.horas_mensuales`):
+
+- Una nueva usa las de su año. Una guardada conserva las suyas, aunque después cambien
+  las del año, también al editarla o al presionar **Preparar**. Para usar las nuevas se
+  crea otra. Si se le cambia el año, usa las del nuevo.
+- Horas extras muestra con cuántas se calculó.
+- No se guarda si la pantalla calculó con otras horas, por ejemplo porque alguien las
+  cambió mientras tanto. Tampoco si el año no las tiene.
+
+La regla está en `Modules\GestionHumana\Preliquidacion\HorasPreliquidacion`.
+
+Hasta diciembre de 2026 había unas solas, las escogidas en Parámetros de una lista
+propia: cambiarlas cambiaba el valor de la hora de las preliquidaciones anteriores, y su
+total dejaba de cuadrar con el detalle. La migración
+`2026_12_29_000150_add_horas_mensuales_vigencia` puso las escogidas en los años y
+preliquidaciones que existían, y la `…000151` quitó la pantalla Horas mensuales. La tabla
+`hum_horas_mesuales` y la columna `humparametrosliquida.horas_mensuales` quedan sin uso.
+
+Se comprobó en una copia de la base: las 113 preliquidaciones se abren igual que antes, y
+una de 230 horas no cambió al pasar el año a 190.
 
 ## Lo que se conserva
 

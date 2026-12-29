@@ -103,6 +103,7 @@ var app = new Vue({
             formData.append("action","get");
             formData.append("anio",this.selectVigencia);
             formData.append("mes",this.selectMes);
+            formData.append("consecutivo",this.txtConsecutivo);
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
             if(!objData.status){
@@ -151,7 +152,6 @@ var app = new Vue({
                 this.arrContratosCopy = objData.contratos;
                 this.txtResultadosContrato = objData.contratos.length;
                 this.arrMeses = objData.meses;
-                this.txtHoraMensual = objData.hora;
 
                 if(objData.generales){
                     this.setGenerales(objData.generales,data.vigencia);
@@ -290,6 +290,7 @@ var app = new Vue({
                     formData.append("mes",app.selectMes);
                     formData.append("fecha",app.txtFecha);
                     formData.append("descripcion",app.txtDescripcion);
+                    formData.append("horas",app.txtHoraMensual);
                     formData.append("data",JSON.stringify(data));
                     app.isLoading = true;
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/save",{method:"POST",body:formData});

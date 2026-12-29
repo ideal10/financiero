@@ -12,8 +12,13 @@ use RuntimeException;
  */
 final class SinVariablesGenerales extends RuntimeException
 {
-    public function __construct(public readonly int $vigencia)
+    public function __construct(public readonly int $vigencia, ?string $mensaje = null)
     {
-        parent::__construct("No existen las variables generales de {$vigencia}. Créelas en Parametrización > Nómina > Variables generales.");
+        parent::__construct($mensaje ?? "No existen las variables generales de {$vigencia}. Créelas en Parametrización > Nómina > Variables generales.");
+    }
+
+    public static function sinHoras(int $vigencia): self
+    {
+        return new self($vigencia, "Faltan las horas mensuales de {$vigencia}. Escríbalas en Parametrización > Nómina > Variables generales.");
     }
 }
