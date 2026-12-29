@@ -28,19 +28,16 @@ final readonly class RecursosPorMetaQuery
     public function de(array $proyectos, string $vigencia): array
     {
         $bancos = $this->db->table('plan_banco_proyectos')->where('estado', 'S')->orderBy('id')->get(['id', 'pdt_id', 'bpin', 'dependencia', 'responsable'])->keyBy('id');
-        // El último activo de cada BPIN, como en la radiografía.
-        $porBpin = $bancos->keyBy(static fn (\stdClass $banco): string => 'p'.trim((string) $banco->bpin));
         $delBanco = $this->delBanco($bancos, $vigencia);
         $areas = $this->db->table('planacareas')->pluck('nombrearea', 'codarea');
 
         $recursos = [];
         foreach ($proyectos as $proyecto) {
-            $banco = $porBpin->get('p'.$proyecto->bpin);
             foreach ($proyecto->rubros as $rubro) {
                 // Lo que solo está en Presupuesto va sin meta.
-                $porMeta = $delBanco["{$proyecto->bpin}|{$rubro->llave()}"] ?? ['' => (float) $rubro->proyectado];
-                $partes = self::repartirRubro($rubro, array_values($porMeta));
-                foreach (array_map(strval(...), array_keys($porMeta)) as $posicion => $meta) {
+                $porMeta = array_values($delBanco["{$proyecto->bpin}|{$rubro->llave()}"] ?? [['banco' => $bancos->get($proyecto->id), 'meta' => '', 'valor' => (float) $rubro->proyectado]]);
+                $partes = self::repartirRubro($rubro, array_column($porMeta, 'valor'));
+                foreach ($porMeta as $posicion => ['banco' => $banco, 'meta' => $meta]) {
                     if (array_filter($partes[$posicion]) !== []) {
                         $recursos[] = new RecursoDeMeta($proyecto, $rubro, (int) ($banco->pdt_id ?? 0), (string) $areas->get($banco->responsable ?? 0), $meta, count($porMeta) > 1, $partes[$posicion]);
                     }
@@ -52,10 +49,11 @@ final readonly class RecursosPorMetaQuery
     }
 
     /**
-     * Lo que cada proyecto activo tiene en el banco, por rubro y meta.
+     * Lo que cada proyecto activo tiene en el banco, por rubro y meta. Cada una
+     * con el registro del banco al que pertenece: un BPIN puede estar en dos planes.
      *
      * @param  Collection<int, \stdClass>  $bancos
-     * @return array<string, array<array-key, float>>  "bpin|llave del rubro" => código de la meta => valor
+     * @return array<string, array<string, array{banco: \stdClass, meta: string, valor: float}>>  "bpin|llave del rubro" => "plan|meta" => lo suyo
      */
     private function delBanco(Collection $bancos, string $vigencia): array
     {
@@ -63,7 +61,9 @@ final readonly class RecursosPorMetaQuery
         foreach ((new RenglonesQuery($this->db))->deProyectos($bancos->keys()->all(), $vigencia) as $renglon) {
             $banco = $bancos->get($renglon->proyecto);
             $llave = trim((string) $banco->bpin).'|'.RubroProyecto::llaveDe((string) $banco->dependencia, $renglon->indicador, $renglon->fuente, $renglon->medioPago);
-            $recursos[$llave][trim($renglon->meta)] = round(($recursos[$llave][trim($renglon->meta)] ?? 0.0) + $renglon->valor, 2);
+            $meta = trim($renglon->meta);
+            $valor = $recursos[$llave]["{$banco->pdt_id}|{$meta}"]['valor'] ?? 0.0;
+            $recursos[$llave]["{$banco->pdt_id}|{$meta}"] = ['banco' => $banco, 'meta' => $meta, 'valor' => round($valor + $renglon->valor, 2)];
         }
 
         return $recursos;

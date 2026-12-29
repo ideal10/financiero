@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Planeacion\MetasPlan;
 
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Modules\Planeacion\CertificadoProyecto\CertificadoProyecto;
 use Modules\Planeacion\Documentos\Renglon;
 
@@ -32,14 +33,16 @@ final readonly class MetasPlanQuery
     }
 
     /**
+     * @param  string  $corte  Y-m-d: solo lo certificado hasta ese día; vacío, todo
      * @return array<string, MetaPlan>  por llave()
      */
-    public function metas(): array
+    public function metas(string $corte = ''): array
     {
         // Un certificado anulado no quita sus cantidades: por eso se mira su estado.
         $certificado = [];
         foreach ($this->db->table('plan_certificado_metas as m')->join('contrasolicitudproyecto as c', 'c.codigo', '=', 'm.cab_id')->join('plan_banco_proyectos as b', 'b.id', '=', 'm.banco_proyecto_id')
-            ->where('c.estado', CertificadoProyecto::VIGENTE)->get(['b.pdt_id', 'b.bpin', 'm.indicador', 'm.codigo', 'm.periodo', 'm.cantidad']) as $fila) {
+            ->where('c.estado', CertificadoProyecto::VIGENTE)->when($corte !== '', static fn (Builder $consulta): Builder => $consulta->where('c.fecha', '<=', $corte))
+            ->get(['b.pdt_id', 'b.bpin', 'm.indicador', 'm.codigo', 'm.periodo', 'm.cantidad']) as $fila) {
             $cantidad = &$certificado[self::llave((int) $fila->pdt_id, (string) $fila->indicador, (string) $fila->codigo)][trim((string) $fila->periodo)][trim((string) $fila->bpin)];
             $cantidad = ($cantidad ?? 0.0) + (float) $fila->cantidad;
             unset($cantidad);
