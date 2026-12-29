@@ -4,7 +4,6 @@ $strModulo = $data['modulo'];
 $strTitulo = $data['titulo_pagina'];
 $arrData = $data['arrData'];
 $strVigencia = $data['vigencia'];
-$strCodigoVigencia = $data['codigo_vigencia_gasto'];
 $strFechaInicial = date('01/01/Y');
 $strFechaFinal = date('d/m/Y');
 $colores = getColores();
@@ -106,15 +105,13 @@ if (!empty($arrData)) {
 
     $strDependencias = implode(', ', $strDependencias);
 
-    $strVigenciaNombre = $strCodigoVigencia == '1'
-        ? 'Vigencia actual'
-        : 'Vigencia '.$strVigencia;
+    $strVigenciasGasto = getTextoVigenciasGastoExportacion($arrData);
 
     $filtros = [
         ['Fecha', "Desde $strFechaInicial hasta $strFechaFinal"],
         ['Situacion', 'Todo'],
         ['Dependencias', $strDependencias],
-        ['Vigencias del gasto', $strCodigoVigencia.' - '.$strVigenciaNombre],
+        ['Vigencias del gasto', $strVigenciasGasto],
         ['Tipos', 'Ingresos']
     ];
 
@@ -250,6 +247,8 @@ if (!empty($arrData)) {
 
 
     $pdf->Output($strFileName.'.pdf','I');
+} else {
+    echo 'No hay valores de presupuesto inicial registrados para la vigencia '.htmlspecialchars($strVigencia).'. Verifique el año seleccionado e intente de nuevo.';
 }
 
 ?>

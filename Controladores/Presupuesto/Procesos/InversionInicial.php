@@ -35,9 +35,7 @@ class InversionInicial extends Controllers{
     public function pdf(){
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
             $vigencia = strClean($_POST['vigencia']);
-            $pdtId = strClean($_POST['pdt_id']);
-            $seccionPresupuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
-            $data['arrData'] = $this->model->getDatosPdf($pdtId, $vigencia, $seccionPresuestal);
+            $data['arrData'] = $this->model->getDatosPdf($vigencia);
             $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INVERSION";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] = "presupuesto_inicial_inversion_" . rand() * 1000;
@@ -54,9 +52,7 @@ class InversionInicial extends Controllers{
     public function excel(){
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
             $vigencia = strClean($_POST['vigencia']);
-            $pdtId = strClean($_POST['pdt_id']);
-            $seccionPresupuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
-            $data['arrData'] = $this->model->getDatosPdf($pdtId, $vigencia, $seccionPresuestal);
+            $data['arrData'] = $this->model->getDatosPdf($vigencia);
             $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INVERSION";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] ="presupuesto_inicial_inversion_".rand()*1000;

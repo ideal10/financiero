@@ -378,6 +378,8 @@ if (!empty($arrData)) {
     }
 
     $pdf->Output($strFileName.'.pdf','I');
+} else {
+    echo 'No hay valores de presupuesto inicial registrados para la vigencia '.htmlspecialchars($strVigencia).'. Verifique el año seleccionado e intente de nuevo.';
 }
 
 ?>

@@ -635,6 +635,171 @@ function getPttoParametroRubro($tipo){
     return $request;
 }
 
+/**
+ * Dependencias para las exportaciones del presupuesto inicial.
+ *
+ * TEMPORAL: igual que getAllDependencias(), no exige que la dependencia esté configurada en la
+ * vigencia consultada. Devuelve cada código una sola vez, prefiriendo la configuración de esa
+ * vigencia y, si no existe, la más reciente. Los valores siempre se filtran por vigencia aparte.
+ */
+function getDependenciasExportacion(string $vigencia) {
+    $con = getConexion();
+    $sql = "
+        SELECT
+            id_seccion_presupuestal AS codigo,
+            nombre,
+            id_unidad_ejecutora AS unidad
+        FROM
+            pptoseccion_presupuestal
+        ORDER BY
+            (vigencia = ?) DESC,
+            (estado = 'S') DESC,
+            vigencia DESC,
+            id DESC
+    ";
+    $dependencias = [];
+    foreach ($con->select_all($sql, [$vigencia]) as $dependencia) {
+        $codigo = $dependencia['codigo'];
+        if (!isset($dependencias[$codigo])) {
+            $dependencias[$codigo] = $dependencia;
+        }
+    }
+    return $dependencias;
+}
+
+/**
+ * Arma la estructura sección > dependencia > cuentas de los reportes de ingresos y gastos iniciales.
+ *
+ * Las cuentas salen de los registros presupuestales y no del catálogo de cuentas seleccionadas:
+ * así no se omiten las que faltan en él ni se suman dos veces las que están repetidas.
+ *
+ * @param array  $arrDetalle registros de la vigencia (dependencia, cuenta, fuente, medio_pago, vigencia_gasto, valor)
+ * @param string $catalogo   'Ingresos' o 'Gastos'
+ */
+function armarExportacionPresupuestoInicial(array $arrDetalle, string $catalogo, string $vigencia) {
+    if (empty($arrDetalle)) {
+        return [];
+    }
+
+    $arrDependencias = getDependenciasExportacion($vigencia);
+    $arrMayores = array_column(getCuentasMayores($catalogo), null, 'codigo');
+    $objRubro = new Rubros();
+
+    $detallePorDependencia = [];
+    foreach ($arrDetalle as $detalle) {
+        $detallePorDependencia[$detalle['dependencia']][] = $detalle;
+    }
+    ksort($detallePorDependencia, SORT_NUMERIC);
+
+    $arrData = [];
+
+    foreach ($detallePorDependencia as $codigoDependencia => $detalles) {
+        $codigoDependencia = (string)$codigoDependencia;
+        $dependencia = $arrDependencias[$codigoDependencia] ?? ['nombre' => 'DEPENDENCIA SIN CONFIGURAR', 'unidad' => ''];
+        $mayores = [];
+        $auxiliares = [];
+        $totalDependencia = 0;
+
+        foreach ($detalles as $detalle) {
+            $valor = (float)$detalle['valor'];
+            $totalDependencia += $valor;
+
+            // Acumula el valor en cada cuenta mayor de la jerarquía (2, 2.1, 2.1.3, ...)
+            $partes = explode('.', $detalle['cuenta']);
+            array_pop($partes);
+            while (!empty($partes)) {
+                $codigoMayor = implode('.', $partes);
+                if (isset($arrMayores[$codigoMayor])) {
+                    if (!isset($mayores[$codigoMayor])) {
+                        $mayores[$codigoMayor] = [
+                            'codigo' => $codigoMayor,
+                            'nombre' => $arrMayores[$codigoMayor]['nombre'],
+                            'tipo' => 'A',
+                            'valor' => 0
+                        ];
+                    }
+                    $mayores[$codigoMayor]['valor'] += $valor;
+                }
+                array_pop($partes);
+            }
+
+            $rubro = $objRubro->getRubro([
+                'cuenta' => $detalle['cuenta'],
+                'fuente' => $detalle['fuente'],
+                'dependencia' => $codigoDependencia,
+                'codigo_vigencia' => $detalle['vigencia_gasto'],
+                'vigencia_gasto' => $detalle['vigencia_gasto'],
+                'medio_pago' => $detalle['medio_pago'],
+                'bpim' => '',
+                'indicador' => '',
+                'meta' => ''
+            ]);
+
+            $auxiliares[$detalle['cuenta']][] = [
+                'codigo' => $detalle['cuenta'],
+                'nombre' => $rubro['cuenta']['nombre'] ?? '',
+                'tipo' => 'C',
+                'rubro' => $rubro['codigo'] ?? '',
+                'nombre_rubro' => $rubro['nombre'] ?? '',
+                'fuente' => $detalle['fuente'],
+                'nombre_fuente' => $rubro['fuente']['nombre'] ?? '',
+                'vigencia_gasto' => $detalle['vigencia_gasto'],
+                'valor' => $detalle['valor']
+            ];
+        }
+
+        $codigos = array_unique(array_map('strval', array_merge(array_keys($mayores), array_keys($auxiliares))));
+        sort($codigos, SORT_STRING);
+
+        $arrCuentas = [];
+        foreach ($codigos as $codigo) {
+            // round() evita que residuos de decimales muestren cuentas mayores en cero
+            if (isset($mayores[$codigo]) && round($mayores[$codigo]['valor'], 2) != 0) {
+                $arrCuentas[] = $mayores[$codigo];
+            }
+            foreach ($auxiliares[$codigo] ?? [] as $cuenta) {
+                $arrCuentas[] = $cuenta;
+            }
+        }
+
+        $codigoUnidad = $dependencia['unidad'];
+        if (!isset($arrData[$codigoUnidad])) {
+            $arrData[$codigoUnidad] = [
+                'codigo' => $codigoUnidad,
+                'nombre' => $dependencia['nombre'],
+                'dependencias' => [],
+                'total' => 0
+            ];
+        }
+        $arrData[$codigoUnidad]['dependencias'][] = [
+            'codigo' => $codigoDependencia,
+            'nombre' => $dependencia['nombre'],
+            'cuentas' => $arrCuentas,
+            'total' => $totalDependencia
+        ];
+        $arrData[$codigoUnidad]['total'] += $totalDependencia;
+    }
+
+    return array_values($arrData);
+}
+
+/* Texto del encabezado con las vigencias del gasto incluidas en la exportación de ingresos o gastos iniciales */
+function getTextoVigenciasGastoExportacion(array $arrData) {
+    $textos = [];
+    foreach ($arrData as $seccion) {
+        foreach ($seccion['dependencias'] as $dependencia) {
+            foreach ($dependencia['cuentas'] as $cuenta) {
+                $codigo = $cuenta['vigencia_gasto'] ?? '';
+                if ($codigo !== '') {
+                    $textos[$codigo] = $codigo.' - '.($codigo == '1' ? 'Vigencia actual' : 'Vigencia '.$codigo);
+                }
+            }
+        }
+    }
+    ksort($textos);
+    return implode(', ', $textos);
+}
+
 function getPttoRubroFormato($parametros,$data){
     $rubro = [];
     if($parametros['tipo']=="inversion"){

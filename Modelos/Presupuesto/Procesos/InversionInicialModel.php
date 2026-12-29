@@ -498,60 +498,102 @@ class InversionInicialModel extends Mysql {
         return $request;
     }
 
-    
-    public function getDetallePdf($pdtId, $vigencia, $seccionPresupuestal = '') {
-        $arrSecciones = getAllSeccionesPresupuestales();
-        $arrData = [];
+    /**
+     * Todo el presupuesto de inversión de la vigencia, sin los demás filtros de la pantalla.
+     *
+     * Parte de los registros presupuestales y no de planeación: allí una misma fuente puede estar
+     * dos veces (CSF y SSF), lo que duplicaba el valor, o no existir, lo que lo omitía.
+     */
+    public function getDetallePdf(string $vigencia) {
+        $sql = "
+            SELECT
+                cab.codigo AS bpin_proyecto,
+                cab.nombre AS nombre_proyecto,
+                cab.idunidadej AS dependencia,
+                det.id_fuente AS codigo_fuente,
+                det.indicador_producto,
+                det.metas AS codigo_meta,
+                det.vigencia_gasto,
+                SUM(det.valorcsf) AS valor_csf,
+                SUM(det.valorssf) AS valor_ssf
+            FROM
+                ccpproyectospresupuesto AS cab
+            INNER JOIN
+                ccpproyectospresupuesto_presupuesto AS det ON cab.id = det.codproyecto
+            WHERE
+                cab.vigencia = ?
+                AND cab.estado = 'S'
+            GROUP BY
+                cab.id,
+                det.id_fuente,
+                det.indicador_producto,
+                det.metas,
+                det.vigencia_gasto
+            HAVING
+                SUM(det.valorcsf) <> 0
+                OR SUM(det.valorssf) <> 0
+            ORDER BY
+                SUBSTR(det.indicador_producto, 1, 4) ASC,
+                det.metas ASC,
+                cab.id ASC,
+                det.id_fuente ASC,
+                det.vigencia_gasto ASC
+        ";
+        $arrData = $this->select_all($sql, [$vigencia]);
 
-        foreach ($arrSecciones as $seccion) {
-
-            $codigoSeccion = $seccion['id_cc'];
-
-            if ($seccionPresupuestal != '' && (string)$codigoSeccion != (string)$seccionPresupuestal) {
-                continue;
-            }
-
-            $arrDetalle = $this->getEstructuraPresupuestalPoai( $pdtId, $vigencia, $codigoSeccion,'',[], [],  [], []);
-
-            $arrDetalle = $this->getAllValoresPresupuestales( "true",  "true", $arrDetalle,  $vigencia);
-
-            foreach ($arrDetalle as $detalle) {
-
-                $valor = (float)($detalle['valor_presupuesto'] ?? 0);
-
-                if ($valor == 0) {
-                    continue;
-                }
-
-                $detalle['seccion_presupuestal'] = $codigoSeccion;
-                $detalle['nombre_seccion'] = $seccion['nombre'];
-
-                $arrData[] = $detalle;
-            }
+        if (empty($arrData)) {
+            return [];
         }
+
+        $dependencias = getDependenciasExportacion($vigencia);
+        $secciones = array_column(getAllSeccionesPresupuestales(), 'nombre', 'id_cc');
+        $sectores = array_column($this->select_all("SELECT codigo, nombre FROM ccpetsectores"), 'nombre', 'codigo');
+        $programas = array_column($this->select_all("SELECT codigo, nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas"), null, 'codigo');
+        $arrProductos = $this->select_all("SELECT cod_producto, producto, codigo_indicador, indicador_producto FROM ccpetproductos");
+        $productos = array_column($arrProductos, 'producto', 'cod_producto');
+        $indicadores = array_column($arrProductos, 'indicador_producto', 'codigo_indicador');
+        $fuentes = array_column($this->select_all("SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo"), 'nombre', 'codigo_fuente');
+
+        foreach ($arrData as &$detalle) {
+            $indicador = $detalle['indicador_producto'];
+            $dependencia = $dependencias[$detalle['dependencia']] ?? ['nombre' => 'DEPENDENCIA SIN CONFIGURAR', 'unidad' => ''];
+            $programa = $programas[substr($indicador, 0, 4)] ?? [];
+
+            $detalle['valor_presupuesto'] = (float)$detalle['valor_csf'] + (float)$detalle['valor_ssf'];
+            $detalle['codigo_meta'] = $this->flagMeta == 1 ? $detalle['codigo_meta'] : '';
+            $detalle['nombre_dependencia'] = $dependencia['nombre'];
+            $detalle['seccion_presupuestal'] = $dependencia['unidad'];
+            $detalle['nombre_seccion'] = $secciones[$dependencia['unidad']] ?? $dependencia['nombre'];
+            $detalle['sector'] = substr($indicador, 0, 2);
+            $detalle['nombre_sector'] = $sectores[$detalle['sector']] ?? '';
+            $detalle['programa'] = substr($indicador, 0, 4);
+            $detalle['nombre_programa'] = $programa['nombre'] ?? '';
+            $detalle['sub_programa'] = $programa['codigo_subprograma'] ?? '';
+            $detalle['nombre_sub_programa'] = $programa['nombre_subprograma'] ?? '';
+            $detalle['producto'] = substr($indicador, 0, 7);
+            $detalle['nombre_producto'] = $productos[$detalle['producto']] ?? '';
+            $detalle['nombre_indicador_producto'] = $indicadores[$indicador] ?? '';
+            $detalle['nombre_fuente'] = $fuentes[$detalle['codigo_fuente']] ?? '';
+        }
+        unset($detalle);
 
         return $arrData;
     }
-    
-    public function getDatosPdf($pdtId, $vigencia, $secciones = []) {
 
-        $arrDetalle = $this->getDetallePdf($pdtId, $vigencia, $secciones);
+    public function getDatosPdf(string $vigencia) {
+
+        $arrDetalle = $this->getDetallePdf($vigencia);
+
+        if (empty($arrDetalle)) {
+            return [];
+        }
 
         $objRubro = new Rubros();
         $arrData = [];
 
-        
-        $arrDependencias = getAllDependencias();
-        $dependencias = [];
-
-        foreach ($arrDependencias as $dependencia) {
-            $dependencias[(string)$dependencia['id']] = $dependencia;
-            $dependencias[(string)$dependencia['codigo']] = $dependencia;
-        }
-
         foreach ($arrDetalle as $detalle) {
 
-            $valor = (float)$detalle['valor_presupuesto'];
+            $valor = $detalle['valor_presupuesto'];
 
             $codigoSeccion = $detalle['seccion_presupuestal'];
             $codigoDependencia = $detalle['dependencia'];
@@ -561,12 +603,6 @@ class InversionInicialModel extends Mysql {
             $codigoSubprograma = $detalle['sub_programa'];
             $codigoProducto = $detalle['producto'];
             $codigoIndicador = $detalle['indicador_producto'];
-
-            
-            $datosDependencia = $dependencias[(string)$codigoDependencia] ?? [];
-
-            $codigoDependenciaMostrar = $datosDependencia['codigo'] ?? $codigoDependencia;
-            $nombreDependencia = $datosDependencia['nombre'] ?? $codigoDependencia;
 
             if (!isset($arrData[$codigoSeccion])) {
                 $arrData[$codigoSeccion] = [
@@ -578,8 +614,8 @@ class InversionInicialModel extends Mysql {
 
             if (!isset($arrData[$codigoSeccion]['dependencias'][$codigoDependencia])) {
                 $arrData[$codigoSeccion]['dependencias'][$codigoDependencia] = [
-                    'codigo' => $codigoDependenciaMostrar,
-                    'nombre' => $nombreDependencia,
+                    'codigo' => $codigoDependencia,
+                    'nombre' => $detalle['nombre_dependencia'],
                     'sectores' => []
                 ];
             }
@@ -659,7 +695,7 @@ class InversionInicialModel extends Mysql {
                     continue;
                 }
 
-                $claveRubro = $detalle['bpin_proyecto'] . '-' . $detalle['codigo_fuente'] . '-' . $medioPago;
+                $claveRubro = implode('-', [$detalle['bpin_proyecto'], $detalle['codigo_meta'], $detalle['codigo_fuente'], $vigenciaGasto, $medioPago]);
 
                 if (!isset($indicador['rubros'][$claveRubro])) {
 
