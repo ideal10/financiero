@@ -32,7 +32,7 @@ export const estaIncompleta = (linea) => linea.account === "";
 /** The budget line a line takes its balance from, as LineaSolicitud::budgetKey(). */
 export const claveRubro = (l) => [l.budget_section, l.payment_method, l.expense_validity, esDeInversion(l) ? "" : l.account, l.source, l.program, l.project, l.goal].join("|");
 
-/** The whole code of the budget line, as the server looks for it. */
+/** The whole code of the budget line without its goal: as the server looks for one of expenses, and for the messages. */
 export const codigoDeRubro = (l) => [...(esDeInversion(l) ? [l.program, l.project] : [l.account]), l.source, l.budget_section, l.expense_validity, l.payment_method].join("-");
 
 /** The same line, as LineaSolicitud::sameAs(): every code but the value. */

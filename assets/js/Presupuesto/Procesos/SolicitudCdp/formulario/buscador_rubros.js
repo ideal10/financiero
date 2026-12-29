@@ -47,11 +47,13 @@ async function pedirRubros(formulario, tipo, datos) {
  */
 export async function rubroDe(formulario, linea) {
     const { budget_type: tipo } = formulario.datos;
-    const codigo = codigoDeRubro(linea);
-    const respuesta = await pedirRubros(formulario, esDeInversion(linea) ? INVERSION : tipo === MIXTO ? FUNCIONAMIENTO : tipo, { rubro: codigo });
+    // One of investment is looked up by its data: in an entity that budgets with goals, the code the server knows has the goal.
+    const respuesta = await (esDeInversion(linea)
+        ? pedirRubros(formulario, INVERSION, { texto: linea.project, producto: linea.program.slice(0, 7), dependencia: linea.budget_section, vigencia_gasto: linea.expense_validity, medio_pago: linea.payment_method })
+        : pedirRubros(formulario, tipo === MIXTO ? FUNCIONAMIENTO : tipo, { rubro: codigoDeRubro(linea) }));
     const rubro = filasDe(respuesta).find(({ clave }) => clave === claveRubro(linea));
     if (!rubro) {
-        throw new Error(`El rubro ${codigo} no tiene presupuesto en la vigencia.`);
+        throw new Error(`El rubro ${codigoDeRubro(linea)} no tiene presupuesto en la vigencia.`);
     }
     return rubro;
 }
