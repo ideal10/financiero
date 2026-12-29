@@ -4,6 +4,7 @@
     require '../../validaciones.inc';
     require 'funcionesccp.inc.php';
     require '../../Librerias/core/Helpers.php';
+    require_once '../../app/Presupuesto/ReversionCdpRpService.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -127,9 +128,11 @@
         $cdpValido = false;
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $consvigencia = $_GET['consvigencia'];
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ";
-        $res = mysqli_query($linkbd, $sqlr);
+        $consvigencia = (int) $_GET['consvigencia'];
+        $stmt = mysqli_prepare($linkbd, "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = ? AND tipo_mov = '201' AND consvigencia = ? AND estado != 'N'");
+        mysqli_stmt_bind_param($stmt, 'si', $vigencia, $consvigencia);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
             $valorCDP = generaSaldoCDPccpetBasico($row[0],$row[1],$fecha);
@@ -138,6 +141,7 @@
             }
 
         }
+        mysqli_stmt_close($stmt);
 
         $out['cdpValido'] = $cdpValido;
     }
@@ -498,11 +502,33 @@
             
 
         }else{
-            $estado = 'R';
-            $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
-            mysqli_query($linkbd, $sqlr);
+            try {
+                $resultadoRev = \App\Presupuesto\ReversionCdpRpService::reversarCdp($linkbd, [
+                    'vigencia' => $_POST['vigencia'] ?? '',
+                    'consecutivo' => $_POST['consecutivo'] ?? 0,
+                    'fecha' => $_POST['fecha'] ?? '',
+                    'solicita' => $_POST['solicita'] ?? '',
+                    'objeto' => $_POST['objeto'] ?? '',
+                    'totalCdp' => $_POST['totalCdp'] ?? 0,
+                    'tipoDeMovimiento' => $_POST['tipoDeMovimiento'] ?? '',
+                    'detallesCdp' => $_POST['detallesCdp'] ?? [],
+                    'valorRev' => $_POST['valorRev'] ?? [],
+                    'user' => $user,
+                ]);
 
-            create_auditoria("Reversar", $_POST["consecutivo"]);
+                create_auditoria("Reversar", (int) $resultadoRev['consecutivo']);
+                $out['insertaBien'] = true;
+                $out['consecutivo'] = $resultadoRev['consecutivo'];
+            } catch (\Throwable $e) {
+                error_log("Error al reversar CDP basico: " . $e->getMessage());
+                $out['error'] = true;
+                $out['msg'] = $e->getMessage();
+                $out['insertaBien'] = false;
+            }
+
+            header("Content-type: application/json");
+            echo json_encode($out);
+            die();
         }
 
         

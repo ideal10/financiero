@@ -1346,6 +1346,14 @@
 						"ruta"=>"teso-egreso-ccpet",
 					],
 					[
+						"llave"=>"opciones.obligaciones",
+						"nombre"=>"Obligaciones nuevo",
+						"comando"=>"TPA",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"tesoreria/pagos/obligaciones/buscar"
+					],
+					[
 						"llave"=>"opciones.legacy.140",
 						"nombre"=>"Egresos CCPET",
 						"comando"=>"TPB",
@@ -1408,9 +1416,8 @@
 						"comando"=>"TPI",
 						"orden"=>9,
 						"estado"=>1,
-						"ruta"=>"teso-gestioncajamenor",
+						"ruta"=>"tesoreria/pagos/gestion-caja-menor/menu",
 					],
-
 					[
 						"llave"=>"opciones.legacy.148",
 						"nombre"=>"Devolucióon decomision",
@@ -4063,6 +4070,14 @@
 						"estado"=>1,
 						"ruta"=>"presupuesto/herramientas/reversion-rubros/buscar",
 					],
+					[
+						"llave"=>"opciones.certificado_contratos_tercero",
+						"nombre"=>"Certificados de contratos por tercero",
+						"comando"=>"",
+						"orden"=>9,
+						"estado"=>1,
+						"ruta"=>"presupuesto/herramientas/certificado-contratos-tercero/buscar",
+					],
 
 				],
 			],
@@ -4809,7 +4824,7 @@
 			[
 				"llave"=>"menus.legacy.72",
 				"nombre"=>"Planeación",
-				"orden"=>8,
+				"orden"=>9,
 				"estado"=>1,
 				"opciones"=>[
 					//Activar
@@ -4819,7 +4834,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"para-buscaPeriodoGobiernos",
+						"ruta"=>"parametrizacion/planeacion/periodos-gobierno/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.459",
@@ -4843,15 +4858,15 @@
 						"comando"=>"PPAD",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"plan-buscaPdt",
+						"ruta"=>"parametrizacion/planeacion/plan-desarrollo/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.462",
-						"nombre"=>"Lineas estratégicas",
+						"nombre"=>"Líneas estratégicas",
 						"comando"=>"PPBE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"plan-buscaEjeEstrategico",
+						"ruta"=>"parametrizacion/planeacion/lineas-estrategicas/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.463",
@@ -4871,7 +4886,7 @@
 					],
 					[
 						"llave"=>"opciones.legacy.465",
-						"nombre"=>"Inscripcion de proyectos",
+						"nombre"=>"Inscripción de proyectos",
 						"comando"=>"PPFP",
 						"orden"=>8,
 						"estado"=>1,

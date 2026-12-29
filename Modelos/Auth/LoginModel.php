@@ -115,7 +115,7 @@
 			$_SESSION['VERCARPHPINI'] = $request['valor_inicial'];
 			$_SESSION['VERCARPHPFIN'] = $request['valor_final'];
 			$sql = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
-			$request = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$request = $this->select($sql);
 			$_SESSION['VERCARPDFINI'] = $request['valor_inicial'];
 			$_SESSION['VERCARPDFFIN'] = $request['valor_final'];
         }

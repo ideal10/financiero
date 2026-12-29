@@ -1,6 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../Components/multiselect/multiselect.js";
+import { formatNumber } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button,
@@ -65,6 +66,10 @@ const app = {
     methods: {
 
         save:async function(){
+            if (this.intConsecutivo > 0 && this.strEstado !== "S") {
+                Swal.fire("Atención!","No es posible modificar una inscripción anulada o con certificados expedidos.","warning");
+                return false;
+            }
             const vueObj = this;
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -83,24 +88,29 @@ const app = {
                     formData.append("data",JSON.stringify(vueObj.objProyecto));
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/guardar",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    vueObj.isLoading = false;
+                    try {
+                        const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/guardar",{method:"POST",body:formData});
+                        const objData = await response.json();
+                        vueObj.isLoading = false;
 
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
-                            },1500);
-                        }
-                    }else{
-                        if(objData.errores){
-                            vueObj.errores = objData.errores;
+                        if(objData.status){
+                            Swal.fire("Guardado",objData.msg,"success");
+                            if(objData.id && vueObj.intConsecutivo == 0){
+                                setTimeout(function(){
+                                    window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
+                                },1500);
+                            }
                         }else{
-                            vueObj.errores =[];
+                            if(objData.errores){
+                                vueObj.errores = objData.errores;
+                            }else{
+                                vueObj.errores =[];
+                            }
+                            Swal.fire("Error",objData.msg,"error");
                         }
-                        Swal.fire("Error",objData.msg,"error");
+                    } catch (error) {
+                        vueObj.isLoading = false;
+                        Swal.fire("Error","Ocurrió un error al comunicarse con el servidor. Intente nuevamente.","error");
                     }
                 }
             });
@@ -119,12 +129,6 @@ const app = {
             this.currentController = new AbortController();
             const { signal } = this.currentController;
 
-            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
-                this.isModalProgramas = false;
-                Swal.fire("Atención!","Debe seleccionar un sector","warning");
-                return false;
-            }
-            
             this.strTipoBusqueda = tipoBusqueda;
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -138,15 +142,22 @@ const app = {
             formData.append("buscar_programa",this.strPrograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getBuscar",{method:"POST",body:formData,signal});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.arrProgramas = objData.programas;
-            this.getBotones();
+            try {
+                const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getBuscar",{method:"POST",body:formData,signal});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrData = objData.data;
+                this.intInicioPagina  = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.arrProgramas = objData.programas;
+                this.getBotones();
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    this.isLoading = false;
+                    Swal.fire("Error","No fue posible realizar la búsqueda. Intente nuevamente.","error");
+                }
+            }
         },
 
         getEdit:async function(){
@@ -184,13 +195,17 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",id);
-                    const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/changeEstado",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        vueObject.getSearch();
-                        Swal.fire(objData.msg,"","success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
+                    try {
+                        const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/changeEstado",{method:"POST",body:formData});
+                        const objData = await response.json();
+                        if(objData.status){
+                            vueObject.getSearch();
+                            Swal.fire(objData.msg,"","success");
+                        }else{
+                            Swal.fire("Error",objData.msg,"error");
+                        }
+                    } catch (error) {
+                        Swal.fire("Error","Ocurrió un error al comunicarse con el servidor. Intente nuevamente.","error");
                     }
                 }else{
                     vueObject.getSearch();
@@ -242,15 +257,7 @@ const app = {
         },
 
         formatMoney:function(valor){
-            valor = new String(valor);
-            // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(".");
-
-            // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-            return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
+            return formatNumber(valor);
         },
 
         formatCodigo:function(codigo, patron, separador = ".") {

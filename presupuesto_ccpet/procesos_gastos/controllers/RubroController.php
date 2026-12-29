@@ -50,7 +50,10 @@
                 $strPrograma = strClean($_POST['buscar_programa']);
                 $strProducto = strClean($_POST['buscar_producto']);
                 $strBuscar = strClean($_POST['buscar']);
-                $data = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar);
+                $filtros = [
+                    "incluir_solicitudes" => !empty($_POST['incluir_solicitudes'])
+                ];
+                $data = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
                 echo json_encode($data,JSON_UNESCAPED_UNICODE);
             }
         }

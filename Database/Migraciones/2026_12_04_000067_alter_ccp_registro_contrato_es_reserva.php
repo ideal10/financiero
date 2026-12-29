@@ -2,17 +2,13 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $this->con->update("
-            ALTER TABLE ccp_registro_contrato
-            ADD COLUMN IF NOT EXISTS es_reserva BOOLEAN NOT NULL DEFAULT 0
-        ", []);
+        $def = $this->schema->dialect()->driver() === 'sqlsrv'
+            ? 'BIT NOT NULL DEFAULT 0'
+            : 'BOOLEAN NOT NULL DEFAULT FALSE';
+        $this->schema->addColumnIfNotExists('ccp_registro_contrato', 'es_reserva', $def);
     }
 
     public function down(){
-        $this->con->update("
-            ALTER TABLE ccp_registro_contrato
-            DROP COLUMN IF EXISTS es_reserva
-        ", []);
+        $this->schema->dropColumnIfExists('ccp_registro_contrato', 'es_reserva');
     }
 };
-?>

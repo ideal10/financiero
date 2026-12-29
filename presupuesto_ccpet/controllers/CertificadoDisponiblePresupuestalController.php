@@ -34,8 +34,12 @@
                 $arrSaldo = $this->saldoCdp($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
                 if($arrSaldo['saldoCdp'][1] == 0){
                     $this->updateStatusCompletado($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
-                    /* $sqlr = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
-                    $request = $this->update($sqlr,["C", $arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']]); */
+                } else if($arrSaldo['saldoCdp'][1] > 0 && $arrFullData[$i]['estado'] == 'C'){
+                    $this->updateStatusDisponible($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
+                    $arrFullData[$i]['estado'] = 'S';
+                    if (isset($arrData[$i]) && $arrData[$i]['consvigencia'] == $arrFullData[$i]['consvigencia']) {
+                        $arrData[$i]['estado'] = 'S';
+                    }
                 }
                 $arrFullData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
                 $arrFullData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];

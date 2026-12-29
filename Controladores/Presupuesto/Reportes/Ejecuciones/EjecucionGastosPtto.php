@@ -131,14 +131,22 @@
             return $this->cuentas->getDatosVistaGastos($con, $arrFiltros);
         }
 
-        public function generarGraficasPredictivas($arrRegistros, $arrRiesgoFuentes){
+        private function getUltimoMesCompletoParaVigencia($vigencia){
+            $anioObjetivo = intval($vigencia);
+            $anioActual = (int) date('Y');
+            if ($anioObjetivo < $anioActual) {
+                return 12;
+            }
+            if ($anioObjetivo > $anioActual) {
+                return 0;
+            }
+            return (int) date('n') - 1;
+        }
 
-            $hoy = new DateTime('now');
+        public function generarGraficasPredictivas($arrRegistros, $arrRiesgoFuentes, $vigencia = null){
 
-            $ultimoMesCompleto = (int)(clone $hoy)
-                ->modify('first day of this month')
-                ->modify('-1 month')
-                ->format('n');
+            $anio = (string)($vigencia ?: date('Y'));
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
 
             $arrResultado = [];
             $arrMensual = [];
@@ -160,7 +168,7 @@
 
                 $fecha = new DateTime($registro['fecha']);
 
-                if($fecha->format('Y') != '2026'){
+                if($fecha->format('Y') != $anio){
                     continue;
                 }
 
@@ -288,14 +296,10 @@
             return $arrResultado;
         }
 
-        public function generarFechaAgotamiento($arrRegistros, $arrDatosFuente){
+        public function generarFechaAgotamiento($arrRegistros, $arrDatosFuente, $vigencia = null){
 
-            $hoy = new DateTime('now');
-
-            $ultimoMesCompleto = (int)(clone $hoy)
-                ->modify('first day of this month')
-                ->modify('-1 month')
-                ->format('n');
+            $anio = (string)($vigencia ?: date('Y'));
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
 
             $arrResultado = [];
 
@@ -319,7 +323,7 @@
                     "disponible" => false
                 ];
 
-                if($definitivo <= 0 || $saldo <= 0){
+                if($definitivo <= 0 || $saldo <= 0 || $ultimoMesCompleto < 4){
                     $arrResultado[] = $resultado;
                     continue;
                 }
@@ -342,7 +346,7 @@
 
                     $fecha = new DateTime($registro['fecha']);
 
-                    if($fecha->format('Y') != '2026'){
+                    if($fecha->format('Y') != $anio){
                         continue;
                     }
 
@@ -386,7 +390,7 @@
                 $mesesEstimados = (int)ceil($saldo / $promedioMensual);
 
                 $fechaAgotamiento = new DateTime(
-                    '2026-' . str_pad($ultimoMesCompleto, 2, '0', STR_PAD_LEFT) . '-01'
+                    $anio . '-' . str_pad($ultimoMesCompleto, 2, '0', STR_PAD_LEFT) . '-01'
                 );
 
                 $fechaAgotamiento->modify('last day of this month');
@@ -403,8 +407,9 @@
             return $arrResultado;
         }
 
-        private function generarDatosPredictivos($arrRecaudosFuentes, $arrCompromisosFuentes){
+        private function generarDatosPredictivos($arrRecaudosFuentes, $arrCompromisosFuentes, $vigencia = null){
 
+            $anio = (string)($vigencia ?: date('Y'));
             $arrRecaudos = [];
 
             foreach ($arrRecaudosFuentes as $registro) {
@@ -423,7 +428,10 @@
                 $arrRecaudos[$codigo][$mes] += (float)$registro['recaudo'];
             }
 
-            $ultimoMesCompleto = (int) date('n') - 1;
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
+            if ($ultimoMesCompleto < 4) {
+                return [];
+            }
 
             $arrCodigos = array_unique(array_merge(
                 array_keys($arrRecaudos),
@@ -452,7 +460,7 @@
                 for ($mes = 1; $mes <= $ultimoMesCompleto; $mes++) {
 
                     $numeroMes = str_pad($mes, 2, '0', STR_PAD_LEFT);
-                    $fechaMes = "2026-" . $numeroMes;
+                    $fechaMes = $anio . "-" . $numeroMes;
 
                     $recaudo = isset($arrRecaudos[$codigo][$fechaMes])
                         ? $arrRecaudos[$codigo][$fechaMes]
@@ -531,9 +539,11 @@
             return $arrResultado;
         }
 
-        private function generarIndicadorTraslado($arrRegistrosGraficas){
+        private function generarIndicadorTraslado($arrRegistrosGraficas, $vigencia = null){
 
-            $ultimoMesCompleto = (int) date('n') - 1;
+            $anioInt = intval($vigencia ?: date('Y'));
+            $anioStr = (string)$anioInt;
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anioInt);
 
             if($ultimoMesCompleto < 1){
                 return [];
@@ -545,9 +555,9 @@
 
                 $cuenta = trim($registro['cuenta'] ?? '');
                 $movimiento = strtoupper(trim($registro['movimiento'] ?? ''));
-                $vigencia = (int)($registro['vigencia'] ?? 0);
+                $vigenciaRegistro = (int)($registro['vigencia'] ?? 0);
 
-                if($cuenta == '' || strpos($cuenta, '2.1') !== 0 || $vigencia != 2026){
+                if($cuenta == '' || strpos($cuenta, '2.1') !== 0 || $vigenciaRegistro != $anioInt){
                     continue;
                 }
 
@@ -594,7 +604,7 @@
 
                     $fechaMovimiento = new DateTime($fecha);
 
-                    if($fechaMovimiento->format('Y') != '2026'){
+                    if($fechaMovimiento->format('Y') != $anioStr){
                         break;
                     }
 
@@ -686,11 +696,15 @@
             return $arrResultado;
         }
 
-        public function generarPrediccionRetrasosPagos($arrRegistrosGraficas, $arrDatosFuente){
+        public function generarPrediccionRetrasosPagos($arrRegistrosGraficas, $arrDatosFuente, $vigencia = null){
 
+            $anio = (string)($vigencia ?: date('Y'));
             $datosFuentes = [];
             $nombresFuentes = [];
-            $ultimoMesCompleto = (int) date('n') - 1;
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
+            if ($ultimoMesCompleto < 4) {
+                return [];
+            }
 
             foreach ($arrDatosFuente as $clave => $fuente) {
                 $codigoFuente = $fuente['codigo'] ?? $fuente['fuente'] ?? $clave;
@@ -700,7 +714,7 @@
             foreach ($arrRegistrosGraficas as $registro) {
                 if (
                     !isset($registro['fuente'], $registro['fecha'], $registro['movimiento'], $registro['valor']) ||
-                    date('Y', strtotime($registro['fecha'])) != '2026'
+                    date('Y', strtotime($registro['fecha'])) != $anio
                 ) {
                     continue;
                 }
@@ -921,16 +935,17 @@
             return $arrEscenarios;
         }
 
-        public function generarIndicadorAnomalias($arrRegistrosGraficas){
+        public function generarIndicadorAnomalias($arrRegistrosGraficas, $vigencia = null){
 
-            $fechaActual = new DateTime('now');
-            $fechaCorte = clone $fechaActual;
+            $anio = (string)($vigencia ?: date('Y'));
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
 
-            $fechaCorte->modify('first day of this month');
-            $fechaCorte->modify('-1 day');
+            if ($ultimoMesCompleto < 1) {
+                return [];
+            }
 
-            $mesInicial = '2026-01';
-            $mesFinal = $fechaCorte->format('Y-m');
+            $mesInicial = $anio . '-01';
+            $mesFinal = sprintf('%s-%02d', $anio, $ultimoMesCompleto);
 
             if ($mesFinal < $mesInicial) {
                 return [];
@@ -987,7 +1002,7 @@
 
             $arrAnomalias = [];
 
-            $fechaMes = new DateTime('2026-01-01');
+            $fechaMes = new DateTime($anio . '-01-01');
             $fechaMesFinal = new DateTime($mesFinal . '-01');
 
             $listaMeses = [];
@@ -1085,16 +1100,17 @@
             return $arrAnomalias;
         }
 
-        public function generarPagosPendientes($arrRegistrosGraficas) {
+        public function generarPagosPendientes($arrRegistrosGraficas, $vigencia = null) {
 
-            $fechaActual = new DateTime('now');
-            $fechaCorte = clone $fechaActual;
+            $anio = (string)($vigencia ?: date('Y'));
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
 
-            $fechaCorte->modify('first day of this month');
-            $fechaCorte->modify('-1 day');
+            if ($ultimoMesCompleto < 4) {
+                return [];
+            }
 
-            $mesInicial = '2026-01';
-            $mesFinal = min($fechaCorte->format('Y-m'), '2026-12');
+            $mesInicial = $anio . '-01';
+            $mesFinal = sprintf('%s-%02d', $anio, $ultimoMesCompleto);
 
             if ($mesFinal < $mesInicial) {
                 return [];
@@ -1202,7 +1218,7 @@
                 $totalObligacionesProyectadas - $totalPagosProyectados;
 
             return [
-                'vigencia' => 2026,
+                'vigencia' => intval($anio),
                 'obligaciones_actuales' => $totalObligaciones,
                 'pagos_actuales' => $totalPagos,
                 'obligaciones_proyectadas' => $obligacionesProyectadas,
@@ -1213,20 +1229,21 @@
             ];
         }
        
-        public function generarDisponibilidadProyectada($arrRegistrosGraficas){
+        public function generarDisponibilidadProyectada($arrRegistrosGraficas, $vigencia = null){
 
+            $anio = (string)($vigencia ?: date('Y'));
             $fuentes = [
                 '1.2.1.0.00',
                 '1.2.4.3.03'
             ];
 
-            $ultimoMesCompleto = (int) date('n') - 1;
+            $ultimoMesCompleto = $this->getUltimoMesCompletoParaVigencia($anio);
 
             if ($ultimoMesCompleto < 1) {
                 return [];
             }
 
-            $mesFinal = sprintf('2026-%02d', $ultimoMesCompleto);
+            $mesFinal = sprintf('%s-%02d', $anio, $ultimoMesCompleto);
 
             $resumen = [
                 'inicial' => 0,
@@ -1281,7 +1298,7 @@
 
             for ($mes = 1; $mes <= $ultimoMesCompleto; $mes++) {
 
-                $fechaMes = sprintf('2026-%02d', $mes);
+                $fechaMes = sprintf('%s-%02d', $anio, $mes);
 
                 $disponibilidad =
                     ($disponibilidades[$fechaMes] ?? 0)
@@ -1319,7 +1336,7 @@
                 $definitivo - $totalDisponibilidadProyectada;
 
             return [
-                'vigencia' => 2026,
+                'vigencia' => intval($anio),
                 'definitivo' => $definitivo,
                 'disponibilidad_actual' => $disponibilidadActual,
                 'disponibilidad_proyectada' => $disponibilidadProyectada,
@@ -1329,9 +1346,10 @@
             ];
         }
         
-        private function generarMesesCriticos($arrRegistrosGraficas){
+        private function generarMesesCriticos($arrRegistrosGraficas, $vigencia = null){
 
-            $ultimoMesHistorico = (int) date('n') - 1;
+            $anio = (string)($vigencia ?: date('Y'));
+            $ultimoMesHistorico = $this->getUltimoMesCompletoParaVigencia($anio);
 
             if ($ultimoMesHistorico < 1) {
                 return [];
@@ -1360,7 +1378,7 @@
 
                 $mes = substr($registro['fecha'], 0, 7);
 
-                if ($mes < '2026-01' || $mes > sprintf('2026-%02d', $ultimoMesHistorico)) {
+                if ($mes < ($anio . '-01') || $mes > sprintf('%s-%02d', $anio, $ultimoMesHistorico)) {
                     continue;
                 }
 
@@ -1415,7 +1433,7 @@
 
             for ($mes = 1; $mes <= 12; $mes++) {
 
-                $fechaNombreMes = sprintf('2026-%02d-01', $mes);
+                $fechaNombreMes = sprintf('%s-%02d-01', $anio, $mes);
 
                 $arrMes = $this->cuentas->getMeses(
                     $fechaNombreMes,
@@ -1425,8 +1443,8 @@
                 $esHistorico = $mes <= $ultimoMesHistorico;
 
                 $arrMesesCriticos[] = [
-                    'mes' => sprintf('2026-%02d', $mes),
-                    'nombre_mes' => $arrMes[0]['nombre'] . ' 2026',
+                    'mes' => sprintf('%s-%02d', $anio, $mes),
+                    'nombre_mes' => $arrMes[0]['nombre'] . ' ' . $anio,
                     'tipo' => $esHistorico ? 'Historico' : 'Proyectado',
                     'compromisos' => $esHistorico
                         ? $datosHistoricos['compromisos'][$mes]
@@ -1590,18 +1608,19 @@
             }
             
 
+            $vigenciaReporte = $intVigenciaFinal;
             $datosGraficas = $this->cuentas->generarResumenGraficasGastos($arrRegistrosGraficas,$arrFiltros['fecha_inicial'], $arrFiltros['fecha_final']);
-            $datosGraficas['predictivas'] = $this->generarGraficasPredictivas($arrRegistrosGraficas, $datosGraficas['datosFuente']);
-            $datosGraficas['agotamiento'] = $this->generarFechaAgotamiento($arrRegistrosGraficas, $datosGraficas['datosFuente']);
-            $arrDatosPredictivos = $this->generarDatosPredictivos($arrRecaudosFuentes, $arrCompromisosFuentes);
-            $datosGraficas['indicador_traslado'] = $this->generarIndicadorTraslado($arrRegistrosGraficas);
-            $arrPrediccionRetrasos = $this->generarPrediccionRetrasosPagos($arrRegistrosGraficas,  $datosGraficas['datosFuente']);
+            $datosGraficas['predictivas'] = $this->generarGraficasPredictivas($arrRegistrosGraficas, $datosGraficas['datosFuente'], $vigenciaReporte);
+            $datosGraficas['agotamiento'] = $this->generarFechaAgotamiento($arrRegistrosGraficas, $datosGraficas['datosFuente'], $vigenciaReporte);
+            $arrDatosPredictivos = $this->generarDatosPredictivos($arrRecaudosFuentes, $arrCompromisosFuentes, $vigenciaReporte);
+            $datosGraficas['indicador_traslado'] = $this->generarIndicadorTraslado($arrRegistrosGraficas, $vigenciaReporte);
+            $arrPrediccionRetrasos = $this->generarPrediccionRetrasosPagos($arrRegistrosGraficas,  $datosGraficas['datosFuente'], $vigenciaReporte);
             $arrEscenariosRecaudo = $this->generarEscenariosReduccionRecaudo($arrRecaudosFuentes, $arrCompromisosFuentes);
             $arrEscenariosAumento = $this->generarEscenariosAumentoRecaudo($arrRecaudosFuentes, $arrCompromisosFuentes);
-            $arrIndicadorAnomalias = $this->generarIndicadorAnomalias($arrRegistrosGraficas);
-            $arrPagosPendientes = $this->generarPagosPendientes($arrRegistrosGraficas);
-            $arrDisponibilidadProyectada = $this->generarDisponibilidadProyectada( $arrRegistrosGraficas);
-            $arrMesesCriticos = $this->generarMesesCriticos($arrRegistrosGraficas);
+            $arrIndicadorAnomalias = $this->generarIndicadorAnomalias($arrRegistrosGraficas, $vigenciaReporte);
+            $arrPagosPendientes = $this->generarPagosPendientes($arrRegistrosGraficas, $vigenciaReporte);
+            $arrDisponibilidadProyectada = $this->generarDisponibilidadProyectada($arrRegistrosGraficas, $vigenciaReporte);
+            $arrMesesCriticos = $this->generarMesesCriticos($arrRegistrosGraficas, $vigenciaReporte);
             
             return [
                 "datos"=>$arrBases,

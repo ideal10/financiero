@@ -338,9 +338,11 @@ if ($action == 'validarCdpRev') {
     $cdpValido = false;
     $fecha = $_GET['fecha'];
     $vigencia = $_GET['vigencia'];
-    $consvigencia = $_GET['consvigencia'];
-    $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ";
-    $res = mysqli_query($linkbd, $sqlr);
+    $consvigencia = (int) $_GET['consvigencia'];
+    $stmt = mysqli_prepare($linkbd, "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = ? AND tipo_mov = '201' AND consvigencia = ? AND estado != 'N'");
+    mysqli_stmt_bind_param($stmt, 'si', $vigencia, $consvigencia);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
     while ($row = mysqli_fetch_row($res)) {
         $valorCDP = 0;
         $valorCDP = generaSaldoCDPccpetBasico($row[0], $row[1], $fecha);
@@ -348,6 +350,7 @@ if ($action == 'validarCdpRev') {
             $cdpValido = true;
         }
     }
+    mysqli_stmt_close($stmt);
 
     $out['cdpValido'] = $cdpValido;
 }
@@ -683,7 +686,20 @@ if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
             HelperVarios::auditoria($_POST["consecutivo"], 'crear');
         } else {
             $estado = 'R';
-            $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = ? AND vigencia = ?";
+            $totalReversar = 0.0;
+            if (is_array($_POST["valorRev"] ?? null)) {
+                foreach ($_POST["valorRev"] as $v) {
+                    $vNum = (float) $v;
+                    if ($vNum < 0) {
+                        throw new Exception("El valor a reversar no puede ser menor a cero.");
+                    }
+                    $totalReversar += $vNum;
+                }
+            }
+            if ($totalReversar <= 0.0) {
+                throw new Exception("El valor total a reversar debe ser mayor a cero.");
+            }
+            $sqlr = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
             $mysql->update($sqlr,["R",$_POST["consecutivo"],$_POST["vigencia"]]);
             HelperVarios::auditoria($_POST["consecutivo"], 'reversar');
         }
@@ -804,10 +820,12 @@ if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
                 valor, 
                 estado, 
                 saldo, 
+                saldo_liberado,
                 tipo_mov, 
                 indicador_producto, 
                 medio_pago, 
                 codigo_vigenciag, 
+                codigo_politicap,
                 bpim, 
                 seccion_presupuestal, 
                 tipo_gasto, 
@@ -815,7 +833,7 @@ if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
                 chip, 
                 area, 
                 detalle_sectorial, 
-                meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
+                meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     
                 $mysql->insert($sqlrD,[
                     $vigencia,
@@ -826,16 +844,18 @@ if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
                     $valor,
                     $estado,
                     $saldo,
+                    0,
                     $_POST["tipoDeMovimiento"],
                     trim($indicador_producto),
                     $medio_pago,
                     $codigo_vigenciag,
+                    '',
                     trim($bpim),
                     $seccion_presupuestal,
                     $tipo_gasto,
                     $divipola,
                     $chip,
-                    $area_solicitante,
+                    $area_solicitante === 'null' ? null : $area_solicitante,
                     $detalle_sectorial,
                     $meta
                 ]);
@@ -852,6 +872,7 @@ if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
     }catch(Exception $e){
         $mysql->rollback();
         error_log("Error al guardar cdp: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+        $out['msg'] = $e->getMessage();
         $out['insertaBien'] = false;
     }
 

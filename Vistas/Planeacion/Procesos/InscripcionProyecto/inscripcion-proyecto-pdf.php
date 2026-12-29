@@ -100,11 +100,12 @@
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
         $strFecha = $arrData['fecha'];
+        $strEstadoInscripcion = $arrData['estado_inscripcion'] ?? '';
         $strRazon = configBasica()['razonsocial'];
         $intConsecutivo = $arrData['id_certificado'];
         
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
-        $pdf->setHeaderData("",0,"","$intConsecutivo,$strFecha,'',$strTitulo,$strModulo");
+        $pdf->setHeaderData("",0,"","$intConsecutivo,$strFecha,$strEstadoInscripcion,$strTitulo,$strModulo");
         $pdf->SetDocInfoUnicode (true);
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
@@ -153,11 +154,14 @@
         ];
         
         
+        $strPresentadoPor = !empty($arrData['nombre_dependencia']) ? $arrData['nombre_dependencia'] : $strResponsable;
+        $strEstadoTexto = isset($arrEstadosProyecto[$strEstadoProyecto]) ? $arrEstadosProyecto[$strEstadoProyecto] : "$strInscrito $strEstadoProyecto";
+
         $responsable = "El (La) suscrito(a) ____________________________________________________, en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
-        $proyecto.= "presentado por la secretaria de gobierno el cual se encuentra debidamente registrado en el banco de programas y proyectos del municipio, ";
+        $proyecto.= "presentado por $strPresentadoPor, el cual se encuentra debidamente registrado en el banco de programas y proyectos del municipio, ";
         $proyecto.="cumpliendo los requisitos de identificación, diagnóstico, formulación y estructura exigidos por la normativa vigente.";
-        $estadoProyecto = "Estado actual del proyecto: ".$arrEstadosProyecto[$strEstadoProyecto];
+        $estadoProyecto = "Estado actual del proyecto: ".$strEstadoTexto;
         $fechaProyecto = "Fecha de registro del BPIN: $strFechaRegistro Fecha de última actualización: $strFechaActualizacion";
         $valor="Por un valor de $strValor";
 
@@ -247,15 +251,15 @@
             $nombreIndicador = $rubro['nombre_indicador'];
             $nombreMeta = $rubro['nombre_meta'];
             $nombreFuente = $rubro['nombre'];
-            $actividades = $rubro['actividades'];
+            $actividades = $rubro['actividades'] ?? '';
 
             $lineasProducto = $pdf->getNumLines($nombreProducto,20);
             $lineasIndicador = $pdf->getNumLines($nombreIndicador,20);
             $lineasMeta = $pdf->getNumLines($nombreMeta,20);
             $lineasFuente = $pdf->getNumLines($nombreFuente,15);
-            $lineasActividades = $pdf->getNumLines($actividades,30);
+            $lineasActividades = $pdf->getNumLines($actividades,20);
 
-            $height = max($lineasProducto,$lineasIndicador,$lineasFuente,$lineasActividades)*4;
+            $height = max(1, $lineasProducto, $lineasIndicador, $lineasMeta, $lineasFuente, $lineasActividades) * 4;
             $pdf->SetFont('Helvetica','',7);
             $pdf->MultiCell(20,$height,formatCodigo($rubro['codigo_producto'],[2,2,3]),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$nombreProducto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -281,11 +285,12 @@
         $vigencia = $arrFecha[0];
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
         
-        if($pdf->GetY() > 230){
-            $pdf->addPage();
+        if($pdf->GetY() > 215){
+            $pdf->AddPage();
+        } else {
+            $pdf->ln(8);
         }
 
-        $pdf->setY(230);
         $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln(); 
         $pdf->ln();

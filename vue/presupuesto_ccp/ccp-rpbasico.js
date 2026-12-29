@@ -970,11 +970,11 @@ var app = new Vue({
                             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                             .then((response) => {
 
-                                if(response.data.insertaBien){
+                                if(response.data && response.data.insertaBien){
                                     Swal.fire({
                                         position: 'top-end',
                                         icon: 'success',
-                                        title: 'El rp se revers&oacute;; con Exito',
+                                        title: 'El RP se reversó con éxito',
                                         showConfirmButton: false,
                                         timer: 1500
                                     }).then((response) => {
@@ -983,12 +983,18 @@ var app = new Vue({
                                 }else{
 
                                     Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar.',
+                                        'Error',
+                                        (response.data && response.data.msg) ? response.data.msg : 'No se pudo reversar el RP. Verifique los datos e intente nuevamente.',
                                         'error'
                                     );
                                 }
 
+                            }).catch(() => {
+                                Swal.fire(
+                                    'Error de conexión',
+                                    'Ocurrió un inconveniente al comunicarse con el servidor. Intente nuevamente.',
+                                    'error'
+                                );
                             });
 
                         }

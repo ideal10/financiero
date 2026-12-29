@@ -39,8 +39,10 @@
                     $request = $this->insertData($arrData);
                     if(is_numeric($request) && $request > 0){
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
-                    }else if($request == "existe" ){
+                    }else if($request === "existe" ){
                         $arrResponse = array("status"=>false,"msg"=>"Este predio ya tiene un acuerdo de pago. Anular el anterior si debe generar uno nuevo.");
+                    }else if($request === "estado_cuenta" ){
+                        $arrResponse = array("status"=>false,"msg"=>"No se pudo leer el estado de cuenta en AMS. Verifique la conexión con AMS e inténtelo de nuevo.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                     }
@@ -64,8 +66,13 @@
             $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S' AND vigencia = '$data[vigencia]'";
             $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(empty($request)){
-                $sql = "SELECT documento FROM predio_propietarios WHERE predio_id = $data[id_predio] AND orden = 1";
-                $data['documento'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['documento'] ?? null) : null);
+                $arrEstadoCuenta = $this->selectEstadoCuentaAms($data['estado_cuenta'] ?? '');
+                if($arrEstadoCuenta === null){
+                    return "estado_cuenta";
+                }
+                $data['estado_cuenta'] = (int) $arrEstadoCuenta['consecutive'];
+                $data['codigo'] = $arrEstadoCuenta['property']['cadastral_code'] ?? $data['codigo'];
+                $data['documento'] = $arrEstadoCuenta['property']['owners'][0]['identification_number'] ?? ($data['documento'] ?? '');
                 $date = date("Y-m-d");
 
                 $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero,recibo,usuario)
@@ -129,6 +136,26 @@
                     'S'
                 )";
                 mysqli_query($this->linkbd,$sql);
+            }
+        }
+
+        /**
+         * The AMS account statement the agreement is made from, with its
+         * property and owners (the latest year's main owner first). Its
+         * consecutive is kept as `tesoacuerdopredial.recibo`. Null when the
+         * request does not name one or AMS does not have it.
+         */
+        public function selectEstadoCuentaAms($estadoCuenta): ?array
+        {
+            $estadoCuenta = trim((string) $estadoCuenta);
+            if(!ctype_digit($estadoCuenta) || (int) $estadoCuenta <= 0){
+                return null;
+            }
+            try {
+                return (new PropertyTax())->getAccountStatement((int) $estadoCuenta);
+            } catch (\AMS\ApiException $e) {
+                error_log('AMS bridge call failed (acuerdos crear): '.$e->getMessage());
+                return null;
             }
         }
 

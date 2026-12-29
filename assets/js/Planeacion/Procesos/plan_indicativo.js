@@ -95,24 +95,29 @@ const app = {
                     formData.append("data",JSON.stringify(obj));
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/guardar",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    vueObj.isLoading = false;
+                    try {
+                        const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/guardar",{method:"POST",body:formData});
+                        const objData = await response.json();
+                        vueObj.isLoading = false;
 
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
-                            },1500);
-                        }
-                    }else{
-                        if(objData.errores){
-                            vueObj.errores = objData.errores;
+                        if(objData.status){
+                            Swal.fire("Guardado",objData.msg,"success");
+                            if(objData.id && vueObj.intConsecutivo == 0){
+                                setTimeout(function(){
+                                    window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
+                                },1500);
+                            }
                         }else{
-                            vueObj.errores =[];
+                            if(objData.errores){
+                                vueObj.errores = objData.errores;
+                            }else{
+                                vueObj.errores =[];
+                            }
+                            Swal.fire("Error",objData.msg,"error");
                         }
-                        Swal.fire("Error",objData.msg,"error");
+                    } catch (error) {
+                        vueObj.isLoading = false;
+                        Swal.fire("Error","Ocurrió un error al comunicarse con el servidor. Intente nuevamente.","error");
                     }
                 }
             });
@@ -125,16 +130,31 @@ const app = {
         },
 
         getLineasEstrategicas:async function(){
+            this.arrLineas = [];
+            this.selectLineas = [];
+            this.arrCuatrenio = [];
+
+            if (!this.intPlanDesarrollo) {
+                return;
+            }
+
             const formData = new FormData();
-            formData.append("id_plan",this.intPlanDesarrollo);
+            formData.append("id_plan", this.intPlanDesarrollo);
             const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getLineasEstrategicas",{method:"POST",body:formData});
             const objData = await response.json();
 
-            const obj = this;
             this.arrLineas = objData;
-            let vigenciaInicial = parseInt(this.arrPlanes.filter(function(e){return e.id == obj.intPlanDesarrollo;})[0].vigencia_inicial);
-            
-            for (let i = vigenciaInicial; i < vigenciaInicial+4; i++) { this.arrCuatrenio.push({ "periodo":i, "cantidad":0, "observaciones":"" });}
+            const planSeleccionado = this.arrPlanes.find(e => e.id == this.intPlanDesarrollo);
+            if (planSeleccionado) {
+                const vigenciaInicial = parseInt(planSeleccionado.vigencia_inicial, 10);
+                const vigenciaFinal = planSeleccionado.vigencia_final
+                    ? parseInt(planSeleccionado.vigencia_final, 10)
+                    : vigenciaInicial + 3;
+
+                for (let i = vigenciaInicial; i <= vigenciaFinal; i++) {
+                    this.arrCuatrenio.push({ "periodo": i, "cantidad": 0, "observaciones": "" });
+                }
+            }
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -183,8 +203,6 @@ const app = {
             this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("codigo",this.strCodigo);
-            formData.append("seccion",this.strSeccion);
-            formData.append("vigencia",this.intVigencia);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
@@ -197,14 +215,21 @@ const app = {
             formData.append("buscar_subprograma",this.strSubprograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getBuscar",{method:"POST",body:formData,signal});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
+            try {
+                const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getBuscar",{method:"POST",body:formData,signal});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrData = objData.data;
+                this.intInicioPagina  = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.getBotones();
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    this.isLoading = false;
+                    Swal.fire("Error","No fue posible realizar la búsqueda. Intente nuevamente.","error");
+                }
+            }
         },
 
         getBotones:function(){
@@ -341,13 +366,30 @@ const app = {
                     return false;
                 }
 
-                if(meta.codigo == "" || meta.nombre==""){
-                    Swal.fire("Atención!","Complete los campos correspondientes para agregar una meta.","warning");
+                if(meta.codigo.trim() == "" || meta.nombre.trim() == ""){
+                    Swal.fire("Atención!","Complete el código y nombre de la meta.","warning");
+                    return false;
+                }
+
+                if(meta.tendencia == "" || meta.tipo_linea == ""){
+                    Swal.fire("Atención!","Seleccione la tendencia y el tipo de meta.","warning");
                     return false;
                 }
 
                 metas.push(JSON.parse(JSON.stringify(meta)));
                 this.arrIndicadores[index].metas = metas;
+                this.arrIndicadores[index].meta = {
+                    tipo: indicador.tipo,
+                    indicador: indicador.codigo,
+                    codigo: "",
+                    tipo_linea: "",
+                    tendencia: "",
+                    linea_base: 0,
+                    nombre: indicador.nombre,
+                    cantidad: 0,
+                    unidad: indicador.unidad,
+                    cuatrenio: JSON.parse(JSON.stringify(this.arrCuatrenio)),
+                };
             }
         },
     

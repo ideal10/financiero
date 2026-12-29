@@ -449,6 +449,9 @@
                 return $arrData;
             }
 
+            $vigenciaIni = explode("-", $this->strFechaInicial)[0];
+            $vigenciaFin = explode("-", $this->strFechaFinal)[0];
+
             $filtros = [];
 
             foreach($arrFuentes as $dato){
@@ -466,14 +469,15 @@
                             DATE_FORMAT(cab.fecha, '%Y-%m') AS mes,
                             COALESCE(det.codigo_vigenciag, '') AS vigencia,
                             det.fuente AS fuente,
-                            det.tipo_mov AS movimiento
+                            '201' AS movimiento
                         FROM tesoegresos cab
                         INNER JOIN tesoordenpago_det det ON cab.id_orden = det.id_orden
-                        WHERE det.tipo_mov IN ('201', '401')
+                        WHERE (det.vigencia = '$vigenciaIni' OR det.vigencia = '$vigenciaFin')
                             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                            AND cab.tipo_mov IN ('201', '401')
+                            AND cab.estado != 'N'
+                            AND cab.estado != 'R'
                             AND det.codigo_vigenciag LIKE '$this->strGasto%'
-                        GROUP BY DATE_FORMAT(cab.fecha, '%Y-%m'), det.codigo_vigenciag, det.fuente, det.tipo_mov
+                        GROUP BY DATE_FORMAT(cab.fecha, '%Y-%m'), det.codigo_vigenciag, det.fuente
 
                         UNION ALL
 
@@ -482,15 +486,19 @@
                             DATE_FORMAT(cab.fecha, '%Y-%m'),
                             COALESCE(det.vigencia_gasto, ''),
                             det.fuente,
-                            det.tipo_mov
+                            '201'
                         FROM tesoegresosnomina cab
                         INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
-                        WHERE det.tipo_mov IN ('201', '401')
-                            AND cab.tipo_mov IN ('201', '401')
+                        WHERE cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                            AND cab.estado = 'S'
                             AND NOT(det.tipo = 'SE' OR det.tipo = 'PE' OR det.tipo = 'DS' OR det.tipo = 'RE' OR det.tipo = 'FS')
                             AND det.vigencia_gasto LIKE '$this->strGasto%'
-                            AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                        GROUP BY DATE_FORMAT(cab.fecha, '%Y-%m'), det.vigencia_gasto, det.fuente, det.tipo_mov
+                            AND (
+                                (COALESCE(det.bpin, '') = '' AND SUBSTRING(det.cuentap, 1, 3) IN ('2.1', '2.2', '2.4'))
+                                OR
+                                (COALESCE(det.bpin, '') != '' AND SUBSTRING(det.cuentap, 1, 3) = '2.3')
+                            )
+                        GROUP BY DATE_FORMAT(cab.fecha, '%Y-%m'), det.vigencia_gasto, det.fuente
                     ) AS pagos
                     WHERE ($filtroFuentes)
                     ORDER BY mes";

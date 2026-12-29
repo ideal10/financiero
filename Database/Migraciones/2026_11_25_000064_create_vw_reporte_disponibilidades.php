@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE OR REPLACE VIEW vw_reporte_disponibilidades AS
+        $sql = "
 
         SELECT
         cab.consvigencia AS cdp,
@@ -27,11 +27,11 @@ return new class($con) extends Migration {
         det.codigo_vigenciag
         ";
 
-        $this->con->update($sql,[]);
+        $this->schema->createOrReplaceView('vw_reporte_disponibilidades', $sql);
     }
 
     public function down(){
-        $this->con->update("DROP VIEW IF EXISTS vw_reporte_disponibilidades",[]);
+        $this->schema->dropViewIfExists('vw_reporte_disponibilidades');
     }
 };
 ?>

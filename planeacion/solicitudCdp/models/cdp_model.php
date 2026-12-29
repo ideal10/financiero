@@ -254,6 +254,7 @@
 
         public function search_saldo($parametros) {
             $parametros["vigencia"] = $this->vigencia;
+            $parametros["incluir_solicitudes"] = true;
             $saldo = saldoRubroGastoCcpet($parametros);
             return $saldo;
         }

@@ -1080,10 +1080,14 @@
                                     <td style="width:8%;">{{ row[20] }}</td>
                                     <td style="width:8%; text-align: right;">
                                         <input
-                                            type="number"
-                                            v-model.number="valorRev[index].valor"
-                                            @change="validarValorRev(index, valorRev[index])"
-                                            :placeholder="valorRev[index].original"
+                                            type="text"
+                                            inputmode="decimal"
+                                            :value="valorRev[index] ? valorRev[index].display : ''"
+                                            @input="formatearValorRev(index, $event)"
+                                            @blur="validarValorRev(index, valorRev[index])"
+                                            :readonly="tipoMovimiento == '401'"
+                                            :title="tipoMovimiento == '401' ? 'En reversión total se reversa el saldo disponible completo' : 'Digite el valor a reversar (máximo ' + formatonumero(valorRev[index] ? valorRev[index].original : 0) + ')'"
+                                            :placeholder="valorRev[index] ? formatonumero(valorRev[index].original) : '0.00'"
                                             style="width: 100%; text-align: right; border: 1px solid #ccc; padding: 4px;">
                                     </td>
                                 </tr>
@@ -1112,9 +1116,9 @@
                                     <table class="table table-hover fw-normal">
                                         <thead>
                                             <tr>
-                                                <th>Codigo</th>
-                                                <th>Nombre</th>
-                                                <th>Tipo</th>
+                                                <th>N° CDP</th>
+                                                <th>Objeto</th>
+                                                <th>Saldo</th>
                                             </tr>
                                         </thead>
                                         <tbody>

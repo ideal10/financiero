@@ -789,6 +789,70 @@
         $row = $con->select_all($sql);
         return $row;
     }
+    function valorSolicitudesCdpPendientes($parametros, $con = null) {
+        $con = $con ? $con : (isset($parametros['con']) ? $parametros['con'] : getConexion());
+        $vigencia = $parametros['vigencia'] ?? '';
+        $fuente = $parametros['fuente'] ?? '';
+        $dependencia = $parametros['dependencia'] ?? '';
+        $medioPago = $parametros['medio_pago'] ?? '';
+        $vigGasto = $parametros['vig_gasto'] ?? '';
+        $tipoPresupuesto = $parametros['tipo_presupuesto'] ?? '';
+
+        $filtroSinCdpActivo = "AND cab.estado = 'S'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM ccpet_solicitud_cdp cs
+                INNER JOIN ccpetcdp cdp
+                    ON cdp.consvigencia = cs.consecutivo
+                    AND cdp.vigencia = cs.vigencia
+                    AND cdp.tipo_mov = '201'
+                WHERE cs.id_solicitud_cdp = cab.id
+                  AND cs.vigencia = cab.vigencia
+                  AND cdp.estado NOT IN ('N')
+            )";
+
+        if ($tipoPresupuesto == 3) {
+            $bpin = $parametros['bpin'] ?? '';
+            $indicador = $parametros['indicador'] ?? '';
+            $meta = isset($parametros['meta']) ? trim((string)$parametros['meta']) : '';
+            $metaNorm = ($meta === '' || $meta === '0') ? '' : $meta;
+
+            $sql = "SELECT COALESCE(SUM(det.valor), 0) AS valor_total_solicitud
+                FROM plan_solicitud_cdp_det AS det
+                INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id
+                INNER JOIN ccpproyectospresupuesto AS bp ON det.id_bpin = bp.id
+                WHERE bp.codigo = '$bpin'
+                AND bp.vigencia = '$vigencia'
+                AND det.fuente = '$fuente'
+                AND det.indicador = '$indicador'
+                AND cab.vigencia = '$vigencia'
+                AND det.id_vig_gasto = '$vigGasto'
+                AND det.medio_pago = '$medioPago'
+                AND det.dependencia = '$dependencia'
+                AND IF(det.meta IS NULL OR TRIM(det.meta) = '' OR TRIM(det.meta) = '0', '', TRIM(det.meta)) = '$metaNorm'
+                $filtroSinCdpActivo";
+        } else {
+            $cuenta = $parametros['cuenta'] ?? '';
+            $cpc = isset($parametros['cpc']) ? trim((string)$parametros['cpc']) : '';
+            $critCpc = ($cpc !== '' && $cpc !== '%') ? " AND det.cpc LIKE '$cpc'" : '';
+
+            $sql = "SELECT COALESCE(SUM(det.valor), 0) AS valor_total_solicitud
+                FROM plan_solicitud_cdp_det AS det
+                INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id
+                WHERE det.cuenta = '$cuenta'
+                AND det.fuente = '$fuente'
+                AND cab.vigencia = '$vigencia'
+                AND det.dependencia = '$dependencia'
+                AND det.medio_pago = '$medioPago'
+                AND det.id_vig_gasto = '$vigGasto'
+                $critCpc
+                $filtroSinCdpActivo";
+        }
+
+        $data = $con->select($sql);
+        return floatval($data['valor_total_solicitud'] ?? 0);
+    }
+
     function saldoRubroGastoCcpet($parametros) {
         /* Parametros para esta función sera los siguientes:
         cuenta => cuentas ccpet
@@ -801,9 +865,10 @@
         indicador => indicador que se obtiene de sector, programa y producto
         vigencia => año de consulta
         area => area, nuevo parametro.
+        incluir_solicitudes => bool, true únicamente desde Solicitud de CDP para descontar solicitudes activas sin CDP
         */
 
-        $con = getConexion();
+        $con = isset($parametros['con']) ? $parametros['con'] : getConexion();
         $inicial = 0;
         $adicion = 0;
         $reduccion = 0;
@@ -811,6 +876,7 @@
         $contracredito = 0;
         $saldoCdp = 0;
         $saldoFinal = 0;
+        $incluirSolicitudes = !empty($parametros['incluir_solicitudes']);
 
         $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
 
@@ -847,12 +913,10 @@
 
             $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov LIKE '4%' AND seccion_presupuestal = '$parametros[dependencia]' AND meta LIKE '$parametros[meta]%'";
 
-            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.id_bpin = $bpinId AND det.fuente = '$parametros[fuente]' AND det.indicador = '$parametros[indicador]' AND cab.vigencia = '$parametros[vigencia]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND det.medio_pago = '$parametros[medio_pago]' AND det.dependencia = '$parametros[dependencia]' AND cab.id_area_solicitante = '$parametros[area]' AND cab.estado = 'S' AND det.meta LIKE '$parametros[meta]%'";
-
             $data_cdp = $con->select($sql_cdp);
             $data_cdp_rev = $con->select($sql_cdp_rev);
-            $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
-            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
+            $valorSolicitudes = $incluirSolicitudes ? valorSolicitudesCdpPendientes($parametros, $con) : 0;
+            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $valorSolicitudes;
 
             $cuentaValida = '';
         }
@@ -866,11 +930,10 @@
 
             $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' $critCpc_cdp AND tipo_mov LIKE '4%'";
 
-            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.cuenta = '$parametros[cuenta]' AND det.fuente = '$parametros[fuente]' AND cab.vigencia = '$parametros[vigencia]' AND det.dependencia = '$parametros[dependencia]' AND det.medio_pago = '$parametros[medio_pago]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND cab.id_area_solicitante = '$parametros[area]' $critCpc_sol_cdp AND cab.estado = 'S'";
             $data_cdp = $con->select($sql_cdp);
             $data_cdp_rev = $con->select($sql_cdp_rev);
-            $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
-            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
+            $valorSolicitudes = $incluirSolicitudes ? valorSolicitudesCdpPendientes($parametros, $con) : 0;
+            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $valorSolicitudes;
 
             $cuentaValida = $parametros['cuenta'];
         }
@@ -1947,10 +2010,13 @@
     }
 
     function getProgramasBancoProyectos($sector=""){
-        if($sector != ""){
-            $sector = "WHERE cab.sector = '$sector'";
-        }
         $con = getConexion();
+        $params = [];
+        $where = "";
+        if($sector != ""){
+            $where = "WHERE cab.sector = ?";
+            $params[] = $sector;
+        }
         $sql = "SELECT
         cab.sector,
         cab.programa as codigo,
@@ -1958,8 +2024,8 @@
         FROM plan_banco_proyectos cab
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-        $sector GROUP BY cab.programa ORDER BY cab.sector";
-        $request = $con->select_all($sql);
+        $where GROUP BY cab.programa ORDER BY cab.sector";
+        $request = $con->select_all($sql, $params);
         return $request;
     }
 
@@ -1983,40 +2049,8 @@
         return $request;
     }
 
-    function getIndicadores(string $programa){
-        $con = getConexion();
-        $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
-        $request = $con->select_all($sql);
-
-        foreach ($request as &$indicador) {
-            $intIdPlan = $indicador['plan_id'];
-            $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
-            $metas = $con->select_all($sql);
-
-            foreach ($metas as &$meta) {
-                $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
-                $meta['fuentes'] = [];
-                $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>formatNum(0)];
-                $meta["vigencia"] = HelperVarios::setFecha(["formato"=>"Y"]);
-                $meta['valor_total'] = 0;
-            }
-
-            $indicador['metas'] = $metas;
-            $indicador['sector'] = $meta['sector'];
-            $indicador['programa'] = $meta['programa'];
-            $indicador['actividades'] = [];
-            $indicador['actividad'] = "";
-            $indicador['valor_total'] = 0;
-
-            $strCodigoProducto = substr($indicador['codigo'],0,7);
-            $producto = [
-                "codigo" =>$strCodigoProducto,
-                "nombre"=>getPaginacionProductos(1,1,$programa,$strCodigoProducto)['data'][0]['nombre']
-            ];
-            $indicador['producto'] = $producto;
-        }
-        unset($indicador);
-        return $request;
+    function getIndicadores(string $programa, int $pdtId = 0){
+        return HelperPlaneacion::getIndicadores($programa, $pdtId);
     }
 
     function getColores(){
@@ -2169,13 +2203,68 @@
         return $request;
     }
 
-    function runMigrations($action = 'up'){
+    function runMigrations($action = 'up', $includeRedGlobal = true){
+        require_once BASE_URL . '/Librerias/core/Migrator.php';
         $migrator = new Migrator();
         switch ($action) {
             case 'up':
             case 'migrate':
-                $executed = $migrator->migrate();
-                return ['executed' => $executed, 'count' => count($executed)];
+                $principalResult = $migrator->migrate(false);
+                $executed = $principalResult['executed'];
+                $databases = ['principal' => $principalResult];
+
+                if ($includeRedGlobal) {
+                    try {
+                        $conMain = getConexion();
+                        $bases = $conMain->select_all("SELECT DISTINCT base, usuario FROM redglobal WHERE base IS NOT NULL AND base <> ''");
+                        $baseCfg = baseDatos();
+                        $baseActual = $baseCfg['base'] ?? '';
+
+                        foreach ($bases as $b) {
+                            if (empty($b['base']) || $b['base'] === $baseActual) {
+                                continue;
+                            }
+                            try {
+                                ob_start();
+                                $conExt = connectBase($b['base'], $b['usuario'] ?? '');
+                                if (!($conExt->getPdo() instanceof PDO)) {
+                                    $conExt = new Mysql($b['base'], $baseCfg['user'] ?? '', $baseCfg['password'] ?? '');
+                                }
+                                ob_end_clean();
+
+                                if (!($conExt->getPdo() instanceof PDO)) {
+                                    $databases[$b['base']] = [
+                                        'executed' => [],
+                                        'skipped_locked' => false,
+                                        'failed' => ['migration' => null, 'error' => 'No se pudo conectar a la base de datos.'],
+                                    ];
+                                    continue;
+                                }
+
+                                $extMigrator = new Migrator($conExt, $b['base']);
+                                $databases[$b['base']] = $extMigrator->migrate(false);
+                            } catch (\Throwable $e) {
+                                if (ob_get_level() > 0) {
+                                    ob_end_clean();
+                                }
+                                error_log("[Migrator][{$b['base']}] " . $e->getMessage());
+                                $databases[$b['base']] = [
+                                    'executed' => [],
+                                    'skipped_locked' => false,
+                                    'failed' => ['migration' => null, 'error' => $e->getMessage()],
+                                ];
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                        error_log('[Migrator][redglobal] ' . $e->getMessage());
+                    }
+                }
+
+                return [
+                    'executed' => $executed,
+                    'count' => count($executed),
+                    'databases' => $databases,
+                ];
             case 'rollback':
                 $rolledBack = $migrator->rollbackLastBatch();
                 return ['rolled_back' => $rolledBack, 'count' => count($rolledBack)];

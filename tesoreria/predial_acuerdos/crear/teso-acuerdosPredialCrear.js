@@ -104,7 +104,8 @@ var app = new Vue({
                 total:this.objTotales.total_liquidacion,
                 documento:owner?.identification_number,
                 periodos:periodos,
-                estado_cuenta:this.objData.id,
+                // The statement's consecutive (not its AMS id): the abono turns the years it settles into an AMS invoice from it.
+                estado_cuenta:this.objData.consecutive,
                 cuotas:this.arrCuotas,
                 id_predio:this.objData.property?.id
             }

@@ -335,6 +335,7 @@ var app = new Vue({
                 formData.append("buscar_producto",this.selectProducto);
                 formData.append("buscar",strBuscar);
                 formData.append("action","proyectos_bpin");
+                formData.append("incluir_solicitudes","1");
 
                 this.isLoading = true;
                 const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});

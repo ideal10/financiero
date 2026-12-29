@@ -236,6 +236,13 @@ var app = new Vue({
             }else if(this.tipoMovimiento == '401' || this.tipoMovimiento == '402'){
                 this.mostrarReversionCdp = true;
                 this.mostrarCrearCdp = false;
+                if(this.tipoMovimiento == '401' && this.valorRev.length > 0){
+                    this.valorRev = this.valorRev.map((item) => ({
+                        original: item.original,
+                        valor: item.original,
+                        display: this.formatearInputMoneda(item.original)
+                    }));
+                }
             }else{
 
             }
@@ -841,11 +848,13 @@ var app = new Vue({
             .then((response) => {
                 app.cdpCabRev = response.data.cdpCab;
                 app.detallesRev = response.data.cdpDet;
-                // Transformar valorReg en objetos con original y valor editable
+                // Transformar valorReg en objetos con original, valor numérico y display formateado
                 app.valorRev = response.data.valorReg.map(function(valor){
+                    const num = parseFloat(valor) || 0;
                     return {
-                        original: valor,
-                        valor: valor
+                        original: num,
+                        valor: num,
+                        display: app.formatearInputMoneda(num)
                     };
                 });
                 app.llenarInformacionCdpRev();
@@ -864,27 +873,65 @@ var app = new Vue({
             //console.log(this.detallesCdp);
         },
 
+        formatearInputMoneda: function(valor){
+            const num = parseFloat(valor);
+            if(isNaN(num)){
+                return '0.00';
+            }
+            return new Intl.NumberFormat("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        },
+
+        formatearValorRev: function(index, event){
+            if(!this.valorRev[index] || this.tipoMovimiento == '401'){
+                return;
+            }
+            let raw = String(event.target.value || '').replace(/[^\d.]/g, '');
+            const parts = raw.split('.');
+            if(parts.length > 2){
+                raw = parts[0] + '.' + parts.slice(1).join('');
+            }
+            const integerPart = parts[0] ? parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+            const decimalPart = parts.length > 1 ? '.' + parts[1].slice(0, 2) : '';
+            const formatted = integerPart + decimalPart;
+            const numericVal = parseFloat(raw);
+            this.valorRev[index].valor = isNaN(numericVal) ? 0 : numericVal;
+            this.valorRev[index].display = formatted;
+            event.target.value = formatted;
+        },
+
         validarValorRev: function(index, item){
+            if(!item){
+                return;
+            }
+            const valorNum = parseFloat(item.valor) || 0;
+            const originalNum = parseFloat(item.original) || 0;
             // Validar que el valor no sea mayor al original
-            if(item.valor > item.original){
+            if(valorNum > originalNum){
                 Swal.fire(
                     'Valor inválido',
-                    'El valor a reversar no puede ser mayor al valor original ('+this.formatonumero(item.original)+')',
+                    'El valor a reversar no puede ser mayor al saldo disponible ('+this.formatonumero(originalNum)+').',
                     'warning'
                 );
-                item.valor = item.original;
+                item.valor = originalNum;
+                item.display = this.formatearInputMoneda(originalNum);
                 return;
             }
             // Validar que el valor no sea menor a cero
-            if(item.valor < 0){
+            if(valorNum < 0){
                 Swal.fire(
                     'Valor inválido',
-                    'El valor a reversar no puede ser menor a cero',
+                    'El valor a reversar no puede ser menor a cero.',
                     'warning'
                 );
                 item.valor = 0;
+                item.display = this.formatearInputMoneda(0);
                 return;
             }
+            item.valor = valorNum;
+            item.display = this.formatearInputMoneda(valorNum);
         },
 
         /* searchMonitorCdpRev: function(){
@@ -2565,27 +2612,39 @@ var app = new Vue({
             }else{
                 if(document.getElementById('fc_1198971545').value != '' && this.numCdpRev != '' && this.descripcionRev != '' && this.detallesRev.length > 0){
 
+                    const totalReversar = this.valorRev.reduce(function(acc, item){
+                        return acc + (parseFloat(item ? item.valor : 0) || 0);
+                    }, 0);
+
+                    if(totalReversar <= 0){
+                        Swal.fire(
+                            'Valor inválido.',
+                            'Debe existir al menos un valor mayor a cero para reversar el CDP.',
+                            'warning'
+                        );
+                        return;
+                    }
+
                     Swal.fire({
-                            title: 'Esta seguro de reversar?',
-                            text: "Reversar cdp en la base de datos, confirmar campos!",
+                            title: '¿Está seguro de reversar?',
+                            text: "Reversar CDP en la base de datos por " + this.formatonumero(totalReversar) + ". Confirme los campos.",
                             icon: 'question',
                             showCancelButton: true,
                             confirmButtonColor: '#3085d6',
                             cancelButtonColor: '#d33',
-                            confirmButtonText: 'Si, reversar!'
+                            confirmButtonText: 'Sí, reversar'
                         }).then((result) => {
                         if (result.isConfirmed) {
                             var formData = new FormData();
 
                             for(let i=0; i <= this.detallesRev.length-1; i++){
-                                const val = Object.values(this.detallesRev[i]).length;
+                                const values = Object.values(this.detallesRev[i]);
 
-                                for(let x = 0; x <= val; x++){
-                                    formData.append("detallesCdp["+i+"][]", Object.values(this.detallesRev[i])[x]);
-
+                                for(let x = 0; x < values.length; x++){
+                                    formData.append("detallesCdp["+i+"][]", values[x] !== null && values[x] !== undefined ? values[x] : '');
                                 }
-                                // Enviar el valor editado (no el original)
-                                formData.append("valorRev["+i+"]", this.valorRev[i].valor);
+                                // Enviar el valor editado (numérico)
+                                formData.append("valorRev["+i+"]", parseFloat(this.valorRev[i].valor) || 0);
 
                             }
 
@@ -2605,11 +2664,11 @@ var app = new Vue({
                             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                             .then((response) => {
 
-                                if(response.data.insertaBien){
+                                if(response.data && response.data.insertaBien){
                                     Swal.fire({
                                         position: 'top-end',
                                         icon: 'success',
-                                        title: 'El cdp se revers&oacute;; con Exito',
+                                        title: 'El CDP se reversó con éxito',
                                         showConfirmButton: false,
                                         timer: 1500
                                     }).then((response) => {
@@ -2618,12 +2677,18 @@ var app = new Vue({
                                 }else{
 
                                     Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar.',
+                                        'Error',
+                                        (response.data && response.data.msg) ? response.data.msg : 'No se pudo reversar el CDP. Verifique los datos e intente nuevamente.',
                                         'error'
                                     );
                                 }
 
+                            }).catch(() => {
+                                Swal.fire(
+                                    'Error de conexión',
+                                    'Ocurrió un inconveniente al comunicarse con el servidor. Intente nuevamente.',
+                                    'error'
+                                );
                             });
 
                         }
@@ -2632,7 +2697,7 @@ var app = new Vue({
                 }else{
                     Swal.fire(
                         'Falta informaci&oacute;n para reversar el cdp.',
-                        'Verifique que todos los campos esten diligenciados.',
+                        'Verifique que la fecha de reversión, el número de CDP, la descripción y los detalles estén diligenciados.',
                         'warning'
                     );
                 }

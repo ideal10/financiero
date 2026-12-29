@@ -6,7 +6,7 @@
 	$totalPublicacion = count($arrPublicacion);
     $niveles = 2;
     $cantidadModulos = 7;
-    $modulos = $_SESSION['navegacion'];
+    $modulos = is_array($_SESSION['navegacion']) ? $_SESSION['navegacion'] : [];
     $totalModulos = count($modulos);
     $indiceModulo = 0;
 ?>

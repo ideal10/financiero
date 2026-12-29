@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE OR REPLACE VIEW vw_ejecucion_gastos AS
+        $sql = "
         SELECT
             'INICIAL' AS movimiento,
             CONCAT(det.vigencia, '-01-01') AS fecha,
@@ -307,11 +307,11 @@ return new class($con) extends Migration {
             )
         ";
 
-        $this->con->update($sql,[]);
+        $this->schema->createOrReplaceView('vw_ejecucion_gastos', $sql);
     }
 
     public function down(){
-        $this->con->update("DROP VIEW IF EXISTS vw_ejecucion_gastos",[]);
+        $this->schema->dropViewIfExists('vw_ejecucion_gastos');
     }
 };
 ?>

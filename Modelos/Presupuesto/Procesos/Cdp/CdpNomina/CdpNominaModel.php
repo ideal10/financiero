@@ -66,7 +66,7 @@ class CdpNominaModel extends Mysql
 		$key = md5(json_encode($parametros));
 
 		if (!array_key_exists($key, $this->cacheSaldos)) {
-			$this->cacheSaldos[$key] = saldoRubroGastoCcpet($parametros);
+			$this->cacheSaldos[$key] = HelperPresupuesto::getEstadoRubro($parametros)['saldo'] ?? 0;
 		}
 
 		return $this->cacheSaldos[$key];
@@ -155,6 +155,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $vmeta,
 				];
 				$id++;
@@ -259,6 +260,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -349,6 +351,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -439,6 +442,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -529,6 +533,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -619,6 +624,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -709,6 +715,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -799,6 +806,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
@@ -889,6 +897,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"area" => '',
 					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {

@@ -1,122 +1,245 @@
 <?php
 
-class Migrator{
-    /**
-     * @var Mysql
-     */
-    private $con;
-    /**
-     * @var string
-     */
-    private $migrationsPath;
+require_once __DIR__ . '/DbDialect.php';
+require_once __DIR__ . '/SchemaHelper.php';
+require_once __DIR__ . '/Migration.php';
 
-    public function __construct(){
-        $this->con = new Mysql();
+class Migrator
+{
+    /** @var Mysql */
+    private $con;
+    /** @var DbDialect */
+    private $dialect;
+    /** @var SchemaHelper */
+    private $schema;
+    /** @var string */
+    private $migrationsPath;
+    /** @var string */
+    private $dbName;
+    /** @var string */
+    private $logDir;
+
+    public function __construct(Mysql $con = null, string $dbName = null)
+    {
+        $this->con = $con ?: new Mysql();
+        $pdo = $this->con->getPdo();
+        if (!$pdo instanceof PDO) {
+            throw new RuntimeException('No existe una conexión PDO válida para ejecutar migraciones.');
+        }
+
+        $this->dialect = new DbDialect($pdo);
+        $this->schema = new SchemaHelper($pdo, $this->dialect);
+        $this->dbName = $dbName ?: $this->dialect->currentDatabaseName();
+
         $rootPath = dirname(__DIR__, 2);
         $this->migrationsPath = $rootPath . DIRECTORY_SEPARATOR . 'Database' . DIRECTORY_SEPARATOR . 'Migraciones';
+        $this->logDir = $rootPath . DIRECTORY_SEPARATOR . 'logs';
 
         if (!is_dir($this->migrationsPath)) {
-            mkdir($this->migrationsPath, 0777, true);
+            @mkdir($this->migrationsPath, 0775, true);
+        }
+        if (!is_dir($this->logDir)) {
+            @mkdir($this->logDir, 0775, true);
         }
 
         $this->createMigrationsTable();
     }
 
     /**
-     * Ejecuta todas las migraciones pendientes.
+     * Ejecuta todas las migraciones pendientes de forma segura para invocarse desde Login::login().
      *
-     * @return array Lista de nombres de migraciones ejecutadas
+     * @param bool $throwOnError false en el flujo HTTP de login para no interrumpir la vista.
+     * @return array{executed: string[], skipped_locked: bool, failed: array|null}
      */
-    public function migrate(){
-        try {
-            
-            $files = $this->getMigrationFiles();
-            $ran = $this->getRanMigrations();
-            
-    
-            $pending = array_values(array_diff($files, $ran));
-            if (empty($pending)) {
-                return [];
-            }
-            
-            $this->con->beginTransaction();
-            $batch = $this->getNextBatchNumber();
-            $executed = [];
-            foreach ($pending as $migrationName) {
-                $filePath = $this->migrationsPath . DIRECTORY_SEPARATOR . $migrationName;
-                $migration = $this->loadMigration($filePath);
-                $migration->up();
-                $stmt = $this->con->insert("INSERT INTO migrations (migration, batch) VALUES (?,?)",[$migrationName,$batch]);
-                $executed[] = $migrationName;
-            }
-            $this->con->commit();
-        } catch (\Throwable $e) {
-            if($this->con->inTransaction()){
-                $this->con->rollBack();
-            }
-            throw $e;exit;
+    public function migrate(bool $throwOnError = false): array
+    {
+        $result = [
+            'executed' => [],
+            'skipped_locked' => false,
+            'failed' => null,
+        ];
+
+        // 1. Fast-path: sin migraciones pendientes, retornar sin adquirir candados.
+        $pending = $this->getPendingMigrations();
+        if (empty($pending)) {
+            return $result;
         }
-        return $executed;
+
+        // 2. Candado no bloqueante por BD (archivo + motor) contra peticiones concurrentes al login.
+        $lockName = 'migrator_' . $this->dbName;
+        $lockFileHandle = $this->acquireFileLock($lockName);
+        if ($lockFileHandle === false) {
+            $result['skipped_locked'] = true;
+            return $result;
+        }
+
+        $dbLockAcquired = $this->dialect->acquireLock($lockName);
+        if (!$dbLockAcquired) {
+            $this->releaseFileLock($lockFileHandle);
+            $result['skipped_locked'] = true;
+            return $result;
+        }
+
+        try {
+            // Evitar cortes si el navegador cancela la petición y limitar esperas de Metadata Locks.
+            @ignore_user_abort(true);
+            @set_time_limit(120);
+            $this->dialect->applySafeTimeouts(10);
+
+            // Re-verificar pendientes una vez adquirido el candado.
+            $pending = $this->getPendingMigrations();
+            if (empty($pending)) {
+                return $result;
+            }
+
+            $batch = $this->getNextBatchNumber();
+
+            foreach ($pending as $migrationName) {
+                $t0 = microtime(true);
+                $filePath = $this->migrationsPath . DIRECTORY_SEPARATOR . $migrationName;
+                $useTx = false;
+
+                try {
+                    // Capturar cualquier salida accidental (espacios antes de <?php) para no afectar headers.
+                    ob_start();
+                    $migration = $this->loadMigration($filePath);
+
+                    $missing = $this->schema->missingTables($migration->requiresTables());
+                    if (!empty($missing)) {
+                        throw new RuntimeException(
+                            'Tablas requeridas inexistentes: ' . implode(', ', $missing)
+                        );
+                    }
+
+                    $useTx = $this->dialect->supportsTransactionalDdl() || $migration->usesTransaction();
+                    if ($useTx) {
+                        $this->con->beginTransaction();
+                    }
+
+                    $migration->up();
+                    $this->recordMigration($migrationName, $batch);
+
+                    if ($useTx && $this->con->inTransaction()) {
+                        $this->con->commit();
+                    }
+
+                    ob_end_clean();
+
+                    $ms = (int)round((microtime(true) - $t0) * 1000);
+                    $result['executed'][] = $migrationName;
+                    $this->log('INFO', "OK {$migrationName} (batch {$batch}, {$ms} ms)");
+                } catch (\Throwable $e) {
+                    if (ob_get_level() > 0) {
+                        ob_end_clean();
+                    }
+                    if ($useTx && $this->con->inTransaction()) {
+                        try {
+                            $this->con->rollBack();
+                        } catch (\Throwable $rbEx) {
+                            // Ignorar si hubo commit implícito previo.
+                        }
+                    }
+
+                    $ms = (int)round((microtime(true) - $t0) * 1000);
+                    $this->log('ERROR', "FAIL {$migrationName} ({$ms} ms): " . $e->getMessage());
+
+                    $result['failed'] = [
+                        'migration' => $migrationName,
+                        'error' => $e->getMessage(),
+                    ];
+
+                    if ($throwOnError) {
+                        throw $e;
+                    }
+                    // Detener el lote para esta BD respetando el orden de dependencias.
+                    break;
+                }
+            }
+        } finally {
+            $this->dialect->releaseLock($lockName);
+            $this->releaseFileLock($lockFileHandle);
+        }
+
+        return $result;
     }
 
     /**
      * Revierte la última tanda (batch) de migraciones ejecutadas.
      *
-     * @return array Lista de migraciones revertidas
+     * @return string[]
      */
-    public function rollbackLastBatch(){
-        try {
-            
-            $batch = $this->getLastBatchNumber();
-            if ($batch === null) {
-                return [];
-            }
-    
-            $rows = $this->con->select_all("SELECT migration FROM migrations WHERE batch = ? ORDER BY id DESC",[$batch]);
-    
-            if (empty($rows)) {
-                return [];
+    public function rollbackLastBatch(): array
+    {
+        $batch = $this->getLastBatchNumber();
+        if ($batch === null) {
+            return [];
+        }
+
+        $rows = $this->con->select_all(
+            'SELECT migration FROM migrations WHERE batch = ? ORDER BY id DESC',
+            [$batch]
+        );
+        if (empty($rows)) {
+            return [];
+        }
+
+        $this->dialect->applySafeTimeouts(10);
+        $rolledBack = [];
+
+        foreach ($rows as $row) {
+            $migrationName = $row['migration'];
+            $filePath = $this->migrationsPath . DIRECTORY_SEPARATOR . $migrationName;
+
+            if (!is_file($filePath)) {
+                $this->con->delete('DELETE FROM migrations WHERE migration = ? AND batch = ?', [$migrationName, $batch]);
+                continue;
             }
 
-            $this->con->beginTransaction();
-            $rolledBack = [];
-            foreach ($rows as $row) {
-                $migrationName = $row['migration'];
-                $filePath = $this->migrationsPath . DIRECTORY_SEPARATOR . $migrationName;
-    
-                if (!is_file($filePath)) {
-                    // Si ya no existe el archivo, sólo borrar el registro.
-                    $deleteStmt = $this->con->delete( 
-                        "DELETE FROM migrations WHERE migration = ? AND batch =?",
-                        [$migrationName,$batch]
-                    );
-                    continue;
-                }
-    
+            $useTx = false;
+            try {
+                ob_start();
                 $migration = $this->loadMigration($filePath);
-                $migration->down();
-                $deleteStmt = $this->con->delete(
-                    "DELETE FROM migrations WHERE migration = ? AND batch =?",
-                    [$migrationName,$batch]
-                );
-                $rolledBack[] = $migrationName;
-            }
+                $useTx = $this->dialect->supportsTransactionalDdl() || $migration->usesTransaction();
+                if ($useTx) {
+                    $this->con->beginTransaction();
+                }
 
-            $this->con->commit();
-        } catch (Exception $e) {
-           if($this->con->inTransaction()){
-                $this->con->rollBack();
+                $migration->down();
+                $this->con->delete('DELETE FROM migrations WHERE migration = ? AND batch = ?', [$migrationName, $batch]);
+
+                if ($useTx && $this->con->inTransaction()) {
+                    $this->con->commit();
+                }
+                ob_end_clean();
+
+                $rolledBack[] = $migrationName;
+                $this->log('INFO', "ROLLBACK {$migrationName} (batch {$batch})");
+            } catch (\Throwable $e) {
+                if (ob_get_level() > 0) {
+                    ob_end_clean();
+                }
+                if ($useTx && $this->con->inTransaction()) {
+                    try {
+                        $this->con->rollBack();
+                    } catch (\Throwable $rbEx) {
+                        // Ignorar si hubo commit implícito previo.
+                    }
+                }
+                $this->log('ERROR', "ROLLBACK FAIL {$migrationName}: " . $e->getMessage());
+                break;
             }
         }
+
         return $rolledBack;
     }
 
     /**
      * Revierte todas las migraciones y luego las ejecuta de nuevo.
      *
-     * @return array [ 'rolled_back' => [], 'migrated' => [] ]
+     * @return array
      */
-    public function refresh(){
+    public function refresh(): array
+    {
         $rolledBack = [];
         while (true) {
             $batchRolled = $this->rollbackLastBatch();
@@ -126,11 +249,12 @@ class Migrator{
             $rolledBack = array_merge($rolledBack, $batchRolled);
         }
 
-        $migrated = $this->migrate();
+        $migrateResult = $this->migrate();
 
         return [
             'rolled_back' => $rolledBack,
-            'migrated' => $migrated,
+            'migrated' => $migrateResult['executed'],
+            'failed' => $migrateResult['failed'],
         ];
     }
 
@@ -139,8 +263,8 @@ class Migrator{
      *
      * @return array
      */
-    public function status(){
-    
+    public function status(): array
+    {
         $files = $this->getMigrationFiles();
         $ran = $this->getRanMigrations();
 
@@ -155,31 +279,80 @@ class Migrator{
         return $status;
     }
 
-    private function createMigrationsTable(){
-    
-        $sql = "CREATE TABLE IF NOT EXISTS migrations (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            migration VARCHAR(255) NOT NULL UNIQUE,
-            batch INT UNSIGNED NOT NULL
-        ) ENGINE=InnoDB";
-        // Usamos update para ejecutar la sentencia DDL sin intentar hacer fetch de resultados.
-        $this->con->update($sql, []);
+    private function createMigrationsTable(): void
+    {
+        if ($this->schema->tableExists('migrations')) {
+            return;
+        }
+
+        switch ($this->dialect->driver()) {
+            case 'pgsql':
+                $sql = "CREATE TABLE IF NOT EXISTS migrations (
+                    id SERIAL PRIMARY KEY,
+                    migration VARCHAR(255) NOT NULL UNIQUE,
+                    batch INTEGER NOT NULL
+                )";
+                break;
+            case 'sqlite':
+                $sql = "CREATE TABLE IF NOT EXISTS migrations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    migration TEXT NOT NULL UNIQUE,
+                    batch INTEGER NOT NULL
+                )";
+                break;
+            case 'sqlsrv':
+                $sql = "IF OBJECT_ID('migrations', 'U') IS NULL
+                    CREATE TABLE migrations (
+                        id INT IDENTITY(1,1) PRIMARY KEY,
+                        migration NVARCHAR(255) NOT NULL UNIQUE,
+                        batch INT NOT NULL
+                    )";
+                break;
+            default:
+                $sql = "CREATE TABLE IF NOT EXISTS migrations (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    migration VARCHAR(255) NOT NULL UNIQUE,
+                    batch INT UNSIGNED NOT NULL
+                ) ENGINE=InnoDB";
+        }
+
+        $this->con->executeDdl($sql);
+    }
+
+    private function recordMigration(string $migrationName, int $batch): void
+    {
+        $exists = $this->con->select('SELECT id FROM migrations WHERE migration = ?', [$migrationName]);
+        if (!empty($exists)) {
+            return;
+        }
+        $this->con->insert('INSERT INTO migrations (migration, batch) VALUES (?, ?)', [$migrationName, $batch]);
     }
 
     /**
-     * @return string[] Lista de nombres de archivo de migraciones ya ejecutadas
+     * @return string[]
      */
-    private function getRanMigrations(){
-        $this->ensureMigrationsTableExists();
-        $rows = $this->con->select_all( "SELECT migration FROM migrations ORDER BY id ASC");
+    private function getPendingMigrations(): array
+    {
+        $files = $this->getMigrationFiles();
+        $ran = $this->getRanMigrations();
+        return array_values(array_diff($files, $ran));
+    }
 
+    /**
+     * @return string[]
+     */
+    private function getRanMigrations(): array
+    {
+        $this->createMigrationsTable();
+        $rows = $this->con->select_all('SELECT migration FROM migrations ORDER BY id ASC');
         return array_column($rows, 'migration');
     }
 
     /**
-     * @return string[] Lista de nombres de archivo de migraciones existentes en disco
+     * @return string[]
      */
-    private function getMigrationFiles(){
+    private function getMigrationFiles(): array
+    {
         if (!is_dir($this->migrationsPath)) {
             return [];
         }
@@ -191,8 +364,10 @@ class Migrator{
         return $files;
     }
 
-    private function loadMigration($filePath){
+    private function loadMigration(string $filePath): Migration
+    {
         $con = $this->con;
+        $schema = $this->schema;
         /** @var Migration $migration */
         $migration = include $filePath;
 
@@ -202,45 +377,56 @@ class Migrator{
             );
         }
 
+        $migration->setSchema($this->schema);
         return $migration;
     }
 
-    /**
-     * @return int
-     */
-    private function getNextBatchNumber(){
-    
-        $this->ensureMigrationsTableExists();
-
-        $row = $this->con->select(
-            "SELECT MAX(batch) AS max_batch FROM migrations"
-        );
+    private function getNextBatchNumber(): int
+    {
+        $this->createMigrationsTable();
+        $row = $this->con->select('SELECT MAX(batch) AS max_batch FROM migrations');
         return (int)($row['max_batch'] ?? 0) + 1;
     }
 
-    /**
-     * @return int|null
-     */
-    private function getLastBatchNumber(){
-    
-        $this->ensureMigrationsTableExists();
-
-        $row = $this->con->select(
-            "SELECT MAX(batch) AS max_batch FROM migrations"
-        );
-
-        if ($row['max_batch'] === null) {
+    private function getLastBatchNumber(): ?int
+    {
+        $this->createMigrationsTable();
+        $row = $this->con->select('SELECT MAX(batch) AS max_batch FROM migrations');
+        if (empty($row) || $row['max_batch'] === null) {
             return null;
         }
-
         return (int)$row['max_batch'];
     }
 
-    private function ensureMigrationsTableExists(){
-    
-        // Crea la tabla de migraciones en caso de que no exista.
-        $this->createMigrationsTable();
+    private function acquireFileLock(string $lockName)
+    {
+        $path = $this->logDir . DIRECTORY_SEPARATOR . preg_replace('/[^a-zA-Z0-9_\-]/', '_', $lockName) . '.lock';
+        $fp = @fopen($path, 'c');
+        if ($fp === false) {
+            return false;
+        }
+        if (!flock($fp, LOCK_EX | LOCK_NB)) {
+            fclose($fp);
+            return false;
+        }
+        return $fp;
+    }
+
+    private function releaseFileLock($fp): void
+    {
+        if (is_resource($fp)) {
+            @flock($fp, LOCK_UN);
+            @fclose($fp);
+        }
+    }
+
+    private function log(string $level, string $message): void
+    {
+        $line = sprintf("[%s] [%s] [%s] %s\n", date('Y-m-d H:i:s'), $level, $this->dbName, $message);
+        @file_put_contents(
+            $this->logDir . DIRECTORY_SEPARATOR . 'migrations_' . date('Ymd') . '.log',
+            $line,
+            FILE_APPEND | LOCK_EX
+        );
     }
 }
-
-?>

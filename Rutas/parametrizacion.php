@@ -104,4 +104,21 @@
     
     $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
     $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");
+
+    /* PLANEACION */
+
+    //Periodos de gobierno
+    $router->setRoute("parametrizacion/planeacion/periodos-gobierno/buscar/", "Parametrizacion/Planeacion/PeriodosGobierno/buscar");
+    $router->setRoute("parametrizacion/planeacion/periodos-gobierno/crear/", "Parametrizacion/Planeacion/PeriodosGobierno/crear");
+    $router->setRoute("parametrizacion/planeacion/periodos-gobierno/ver/", "Parametrizacion/Planeacion/PeriodosGobierno/ver");
+
+    //Plan de desarrollo
+    $router->setRoute("parametrizacion/planeacion/plan-desarrollo/buscar/", "Parametrizacion/Planeacion/PlanDesarrollo/buscar");
+    $router->setRoute("parametrizacion/planeacion/plan-desarrollo/crear/", "Parametrizacion/Planeacion/PlanDesarrollo/crear");
+    $router->setRoute("parametrizacion/planeacion/plan-desarrollo/ver/", "Parametrizacion/Planeacion/PlanDesarrollo/ver");
+
+    //Líneas estratégicas
+    $router->setRoute("parametrizacion/planeacion/lineas-estrategicas/buscar/", "Parametrizacion/Planeacion/LineasEstrategicas/buscar");
+    $router->setRoute("parametrizacion/planeacion/lineas-estrategicas/crear/", "Parametrizacion/Planeacion/LineasEstrategicas/crear");
+    $router->setRoute("parametrizacion/planeacion/lineas-estrategicas/ver/", "Parametrizacion/Planeacion/LineasEstrategicas/ver");
 ?>

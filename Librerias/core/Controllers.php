@@ -3,9 +3,11 @@
         protected $model;
 		protected $view;
 		private $modelFile;
+
         public function __construct(){
             $this->view = new Views();
         }
+
         public function load($controllerFile){
 			$arrView = explode("/",$controllerFile);
 			$arrView[0] = "Vistas";
@@ -23,6 +25,11 @@
 				require_once($this->modelFile);
 				$this->model = new $model();
 			}
+		}
+
+		public function response(array $response){
+			echo json_encode($response,JSON_UNESCAPED_UNICODE);
+			die();
 		}
     }
 ?>

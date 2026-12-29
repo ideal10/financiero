@@ -8,9 +8,9 @@ if(!empty($arrData)){
     $request = configBasica();
     $strNit = $request['nit'];
     $strRazon = $request['razonsocial'];
-    $arrArea = $filtrosNombres['area'] != "undefined" ? json_decode($_POST['area'],true) : [];
-    $arrDependencia = $filtrosNombres['dependencia'] != "undefined" ? json_decode($filtrosNombres['dependencia'],true) : [];
-    $arrTipo = $filtrosNombres['tipo'] != "undefined" ? json_decode($filtrosNombres['tipo'],true) : [];
+    $arrArea = isset($filtrosNombres['area']) && $filtrosNombres['area'] != "undefined" ? json_decode($filtrosNombres['area'],true) : [];
+    $arrDependencia = isset($filtrosNombres['dependencia']) && $filtrosNombres['dependencia'] != "undefined" ? json_decode($filtrosNombres['dependencia'],true) : [];
+    $arrTipo = isset($filtrosNombres['tipo']) && $filtrosNombres['tipo'] != "undefined" ? json_decode($filtrosNombres['tipo'],true) : [];
     $strVigencia = $filtrosNombres['vigencia'] != "" ? strClean($filtrosNombres['vigencia']) : "Todas";
     $arrFechaInicial = explode("-",$filtros['fecha_inicial']);
     $arrFechaFinal = explode("-",$filtros['fecha_final']);
@@ -174,7 +174,7 @@ if(!empty($arrData)){
 
     foreach ($arrData as $data) {
         $saldo = $data['valor_rp']-$data['valor_obligacion'];
-        $deuda = $data['valor_obligacion']-$data['valor_egreso']<
+        $deuda = $data['valor_obligacion']-$data['valor_egreso'];
 
         $totalRp += $data['valor_rp'];
         $totalObligacion += $data['valor_obligacion'];
@@ -185,18 +185,24 @@ if(!empty($arrData)){
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$row", $data['rp'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$row", $data['rubro'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("C$row", $data['descripcion'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("C$row", $data['descripcion'] ?? $data['nombre_rubro'] ?? '', PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$row", $data['cdp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("F$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("G$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("H$row", $data['objeto'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("I$row", $data['contrato'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("J$row", $data['valor_rp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$row", $data['valor_obligacion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("L$row", $data["valor_saldo"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("M$row", $data['valor_egreso'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$row", $data["valor_pagar"], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("J$row", $data['format_rp'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K$row", $data['format_obligacion'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("L$row", $data["format_saldo"], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("M$row", $data['format_egreso'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("N$row", $data["format_pagar"], PHPExcel_Cell_DataType :: TYPE_STRING);
+
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ("J$row:N$row")
+        -> getAlignment ()
+        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+
         $objPHPExcel->getActiveSheet()->getStyle("A$row:N$row")->applyFromArray($borders);
         $row++;
     }

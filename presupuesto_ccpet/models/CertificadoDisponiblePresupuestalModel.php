@@ -45,9 +45,17 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
 
     public function updateStatusCompletado(int $intConsecutivo, $vigencia = ''){
         $this->intConsecutivo = $intConsecutivo;
-        $sql = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ? AND estado = 'S'";
+        $sql = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201' AND estado = 'S'";
         $request = $this->update($sql,["C", $this->intConsecutivo, $vigencia]);
         
+        return $request;
+    }
+
+    public function updateStatusDisponible(int $intConsecutivo, $vigencia = ''){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201' AND estado = 'C'";
+        $request = $this->update($sql,["S", $this->intConsecutivo, $vigencia]);
+
         return $request;
     }
 

@@ -2,6 +2,10 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
+    require_once '../../../vendor/autoload.php';
+
+    use AMS\ApiException;
+    use AMS\PropertyTax;
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -40,22 +44,42 @@
             $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $total = count(is_array($arrData ?? null) ? $arrData : []);
             if($total>0){
+                $arrNombres = $this->selectNombresPropietarios(array_column($arrData,'codcatastral'));
                 for ($i=0; $i < $total ; $i++) {
-                    $documento = strClean($arrData[$i]['documento']);
-                    $idAcuerdo = strClean($arrData[$i]['idacuerdo']);
-                    $codigoCatastro = strClean($arrData[$i]['codcatastral']);
-                    $sql = "SELECT DISTINCT tp.codcatastral,p.id, pp.nombre_propietario as nombre
-                    FROM tesoacuerdopredial tp
-                    INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
-                    INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
-                    WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento' AND p.codigo_catastro = '$codigoCatastro'";
-                    $arrData[$i]['nombre'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
+                    $arrData[$i]['nombre'] = $arrNombres[$arrData[$i]['codcatastral']] ?? null;
                     $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
                 }
             }
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
             return $arrResponse;
+        }
+        /**
+         * Each property's main owner name, from AMS's property directory (the
+         * properties are no longer in this database). Names are left out when
+         * AMS cannot be reached, so the list still opens.
+         *
+         * @return array<string, string> name by cadastral code
+         */
+        public function selectNombresPropietarios(array $arrCodigos): array
+        {
+            $arrCodigos = array_values(array_unique(array_filter(array_map('strval',$arrCodigos))));
+            $arrNombres = [];
+            if(empty($arrCodigos)){
+                return $arrNombres;
+            }
+            try {
+                // The current year only: the names, not every year's record.
+                foreach (array_chunk($arrCodigos,5000) as $arrLote) {
+                    $request = (new PropertyTax())->lookupProperties($arrLote,[(int) date('Y')]);
+                    foreach ($request['data'] ?? [] as $predio) {
+                        $arrNombres[$predio['cadastral_code']] = $predio['main_owner']['name'] ?? null;
+                    }
+                }
+            } catch (ApiException $e) {
+                error_log('AMS bridge call failed (abonos buscar): '.$e->getMessage());
+            }
+            return $arrNombres;
         }
         public function fixRecibos(){
             $sql = "SELECT * FROM tesoabono WHERE cierre > 0 AND recibo = 0";
