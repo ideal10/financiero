@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\Informes\Contabilidad\Anexo6ContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\CatalogosExogenaController;
 use App\Http\Controllers\Informes\Contabilidad\ChipController;
 use App\Http\Controllers\Informes\Contabilidad\ConceptosExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\CuentasBancariasContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\CuentasReciprocasController;
+use App\Http\Controllers\Informes\Contabilidad\FormatoF01ContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\FormatosExogenaController;
 use App\Http\Controllers\Informes\Contabilidad\ImportacionesChipController;
 use App\Http\Controllers\Informes\Contabilidad\InformacionExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\InformesContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\RazonabilidadChipController;
 use App\Http\Controllers\Informes\Contabilidad\ReciprocasChipController;
 use App\Http\Controllers\Informes\Contabilidad\SaldosMovimientosChipController;
@@ -133,3 +137,22 @@ Route::get('informes/contabilidad/saldos-movimientos-chip/{variante}', [Reciproc
 Route::post('informes/contabilidad/saldos-movimientos-chip/{variante}/datos', [ReciprocasChipController::class, 'getDatos'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);
 Route::post('informes/contabilidad/saldos-movimientos-chip/{variante}/excel', [ReciprocasChipController::class, 'excel'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);
 Route::post('informes/contabilidad/saldos-movimientos-chip/{variante}/csv', [ReciprocasChipController::class, 'txt'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);
+
+/* Contabilidad: Contraloria */
+
+Route::get('informes/contabilidad/informes-contraloria', [InformesContraloriaController::class, 'menu']);
+Route::get('informes/contabilidad/informes-contraloria/f01-agr', [FormatoF01ContraloriaController::class, 'reporte']);
+Route::post('informes/contabilidad/informes-contraloria/f01-agr/datos', [FormatoF01ContraloriaController::class, 'getReporte']);
+Route::post('informes/contabilidad/informes-contraloria/f01-agr/clasificar', [FormatoF01ContraloriaController::class, 'clasificar']);
+Route::post('informes/contabilidad/informes-contraloria/f01-agr/txt', [FormatoF01ContraloriaController::class, 'txt']);
+Route::post('informes/contabilidad/informes-contraloria/f01-agr/pdf', [FormatoF01ContraloriaController::class, 'pdf']);
+Route::get('informes/contabilidad/informes-contraloria/anexo-6', [Anexo6ContraloriaController::class, 'reporte']);
+Route::post('informes/contabilidad/informes-contraloria/anexo-6/opciones', [Anexo6ContraloriaController::class, 'getOpciones']);
+Route::post('informes/contabilidad/informes-contraloria/anexo-6/datos', [Anexo6ContraloriaController::class, 'getReporte']);
+Route::post('informes/contabilidad/informes-contraloria/anexo-6/excel', [Anexo6ContraloriaController::class, 'excel']);
+Route::post('informes/contabilidad/informes-contraloria/anexo-6/pdf', [Anexo6ContraloriaController::class, 'pdf']);
+Route::post('informes/contabilidad/informes-contraloria/anexo-6/cuentas', [Anexo6ContraloriaController::class, 'getCuentas']);
+Route::get('informes/contabilidad/informes-contraloria/f03-cuentas-bancarias', [CuentasBancariasContraloriaController::class, 'reporte']);
+Route::post('informes/contabilidad/informes-contraloria/f03-cuentas-bancarias/datos', [CuentasBancariasContraloriaController::class, 'getReporte']);
+Route::post('informes/contabilidad/informes-contraloria/f03-cuentas-bancarias/txt', [CuentasBancariasContraloriaController::class, 'txt']);
+Route::post('informes/contabilidad/informes-contraloria/f03-cuentas-bancarias/excel', [CuentasBancariasContraloriaController::class, 'excel']);

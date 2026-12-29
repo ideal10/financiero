@@ -689,7 +689,7 @@
 						"comando"=>"GIH",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-contraloriadpto",
+						"ruta"=>"informes/contabilidad/informes-contraloria",
 					],
 					[
 						"llave"=>"opciones.legacy.73",
@@ -4387,7 +4387,7 @@
 						"comando"=>"",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"cont-contraloriadpto",
+						"ruta"=>"informes/contabilidad/informes-contraloria",
 					],
 					[
 						"llave"=>"opciones.legacy.401",

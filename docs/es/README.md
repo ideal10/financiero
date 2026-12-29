@@ -83,6 +83,11 @@ formatos y el informe.
 [chip-informes.md](contabilidad/chip-informes.md): saldos y movimientos, validaciones,
 variaciones trimestrales y operaciones recíprocas.
 
+### Contabilidad: informes a la Contraloría
+
+[informes-contraloria.md](contabilidad/informes-contraloria.md): F01_AGR, Anexo 6 y F03
+de cuentas bancarias.
+
 ### Contabilidad: datos por corregir
 
 [datos-por-corregir.md](contabilidad/datos-por-corregir.md): datos dañados en las
