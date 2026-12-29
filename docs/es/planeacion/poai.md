@@ -89,6 +89,7 @@ las rutas, los permisos, el PDF y el Excel no cambiaron, ni las partes ni su ord
 
 ## Cómo se verificó
 
-Con la base de San Juan de Arama, vigencia 2026: el total es $20.531.141.414,16, igual a la suma del
-detalle del banco. El reporte anterior mostraba $21.440.932.685 por los siete indicadores que tienen
-dos metas.
+Con la base de San Juan de Arama, vigencia 2026, al 29 de diciembre: el total es $23.752.615.112,17,
+igual a la suma del detalle del banco, que guarda el valor vigente, con sus modificaciones. Cuando se hizo
+el reporte esa suma era $20.531.141.414,16, y el anterior mostraba $21.440.932.685 por los siete
+indicadores que tienen dos metas.
