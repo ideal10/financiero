@@ -75,6 +75,10 @@ masivo).
 
 [informacion-exogena.md](contabilidad/informacion-exogena.md): la configuración de los
 formatos y el informe.
+[exogena-tesoreria.md](contabilidad/exogena-tesoreria.md): los menús, los formatos 1476 y
+1481 y los certificados 220, desde los documentos de Tesorería.
+[exogena-tesoreria-formatos.md](contabilidad/exogena-tesoreria-formatos.md): los formatos
+1001, 1009 y 2276 que se guardan, y las columnas del 2276.
 
 ### Contabilidad: informes a la CGN (CHIP)
 
