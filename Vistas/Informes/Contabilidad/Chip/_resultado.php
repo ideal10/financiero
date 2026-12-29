@@ -1,0 +1,3 @@
+<?php /* Lo que pasó con la última carga. */ ?>
+    <p v-if="strError" class="nota-ayuda nota-ayuda--alerta" role="alert"><strong>No se cargó nada.</strong> {{ strError }}</p>
+    <p v-if="objResultado" class="nota-ayuda" role="status"><strong>Archivo cargado.</strong> Registros antes: {{ objResultado.anteriores }} · Cargados: {{ objResultado.cargados }} · Rechazados por repetidos: {{ objResultado.rechazados.length }}<span v-if="objResultado.rechazados.length"> ({{ objResultado.rechazados.slice(0, 10).map((fila) => fila.code + ' ' + fila.name).join(', ') }}<template v-if="objResultado.rechazados.length > 10">, …</template>)</span></p>

@@ -76,6 +76,12 @@ masivo).
 [informacion-exogena.md](contabilidad/informacion-exogena.md): la configuración de los
 formatos y el informe.
 
+### Contabilidad: informes a la CGN (CHIP)
+
+[chip-parametros.md](contabilidad/chip-parametros.md): cargas y catálogos,
+[chip-informes.md](contabilidad/chip-informes.md): saldos y movimientos, validaciones,
+variaciones trimestrales y operaciones recíprocas.
+
 ### Contabilidad: datos por corregir
 
 [datos-por-corregir.md](contabilidad/datos-por-corregir.md): datos dañados en las
