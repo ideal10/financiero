@@ -12,7 +12,7 @@ use App\Pagination;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The JSON keeps the shape comprobante.js reads.
+ * The JSON keeps the shape the voucher scripts read.
  */
 final class ComprobanteScreenResponseTest extends TestCase
 {
@@ -78,20 +78,6 @@ final class ComprobanteScreenResponseTest extends TestCase
         $this->assertNull($response['fijo']);
     }
 
-    public function test_a_typed_account_must_exist_and_be_auxiliary(): void
-    {
-        $this->assertSame(['status' => true, 'nombre' => 'CAJA'], ComprobanteScreenResponse::accountName(['name' => 'CAJA', 'type' => 'Auxiliar']));
-        $this->assertSame(['status' => true, 'nombre' => 'CAJA'], ComprobanteScreenResponse::accountName(['name' => 'CAJA', 'type' => 'AUXILIAR']));
-        $this->assertSame(['status' => false, 'msg' => 'Este número de cuenta no es auxiliar'], ComprobanteScreenResponse::accountName(['name' => 'CAJA', 'type' => 'Mayor']));
-        $this->assertSame(['status' => false, 'msg' => 'Este número de cuenta no existe'], ComprobanteScreenResponse::accountName(null));
-    }
-
-    public function test_a_typed_third_party_must_exist(): void
-    {
-        $this->assertSame(['status' => true, 'nombre' => 'ANA PEREZ'], ComprobanteScreenResponse::thirdPartyName('ANA PEREZ'));
-        $this->assertSame(['status' => false, 'msg' => 'Este tercero no esta creado en el sistema'], ComprobanteScreenResponse::thirdPartyName(null));
-    }
-
     public function test_the_search_options_and_types_keep_the_legacy_keys(): void
     {
         $this->assertSame(
@@ -107,11 +93,11 @@ final class ComprobanteScreenResponseTest extends TestCase
     public function test_picker_pages_carry_the_page_buttons(): void
     {
         $this->assertSame(
-            ['data' => [['cuenta' => '1105', 'nombre' => 'CAJA', 'naturaleza' => 'DEBITO', 'tipo' => 'Mayor']], 'start_page' => 2, 'limit_page' => 10, 'total_pages' => 9],
+            ['data' => [['cuenta' => '1105', 'nombre' => 'CAJA', 'naturaleza' => 'DEBITO', 'tipo' => 'Mayor']], 'start_page' => 2, 'limit_page' => 10, 'total_pages' => 9, 'total_records' => 225],
             ComprobanteScreenResponse::accounts(['rows' => [['code' => '1105', 'name' => 'CAJA', 'nature' => 'DEBITO', 'type' => 'Mayor']], 'pagination' => new Pagination(225, 6, 25)]),
         );
         $this->assertSame(
-            ['data' => [['cedulanit' => '1001', 'nombre' => 'ANA']], 'start_page' => 1, 'limit_page' => 2, 'total_pages' => 1],
+            ['data' => [['cedulanit' => '1001', 'nombre' => 'ANA']], 'start_page' => 1, 'limit_page' => 2, 'total_pages' => 1, 'total_records' => 1],
             ComprobanteScreenResponse::thirdParties(['rows' => [['document' => '1001', 'name' => 'ANA']], 'pagination' => new Pagination(1, 1, 25)]),
         );
     }

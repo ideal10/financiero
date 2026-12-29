@@ -63,6 +63,9 @@ dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la libre
 | `server(ruta)` | `post(ruta, datos)`, que siempre responde `{status, msg, …}`, y `urlOf(ruta)`. El cargando sale solo |
 | `openDocument` | Un PDF o un Excel en otra pestaña |
 | `useSearch` | La búsqueda estándar de Buscar, para `<ui-search-page>` |
+| `useToolbar` | Dejar en la barra solo lo que se puede hacer ahora con el documento abierto |
+| `PagedLookup` | Un `<ui-lookup>` cuyas filas da el servidor por páginas |
+| `useRowBlocks` | Una lista larga que ya llegó, pintada por bloques a medida que se baja |
 | `useSteps` | Un formulario por pasos, para `<ui-step-form>` |
 | `useUnsavedChanges` | El aviso en el título y las preguntas antes de perder cambios |
 | `round2`, `sumOf` | Sumas de dinero con el redondeo del servidor |

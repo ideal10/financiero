@@ -63,6 +63,9 @@ outside Vue. **It does not grow**: what a screen lacks goes to the library.
 | `server(path)` | `post(route, data)`, always answering `{status, msg, …}`, and `urlOf(route)`. The loading shows by itself |
 | `openDocument` | A PDF or an Excel in another tab |
 | `useSearch` | The standard search of Buscar, for `<ui-search-page>` |
+| `useToolbar` | Leaves in the toolbar only what can be done now with the open document |
+| `PagedLookup` | A `<ui-lookup>` whose rows the server gives in pages |
+| `useRowBlocks` | A long list already here, drawn in blocks as it is scrolled |
 | `useSteps` | A form in steps, for `<ui-step-form>` |
 | `useUnsavedChanges` | The notice in the title and the questions before losing changes |
 | `round2`, `sumOf` | Sums of money as the server rounds them |

@@ -15,33 +15,32 @@ final class DestinoCompraScreenTest extends TestCase
 {
     public function test_it_reads_the_posted_lines(): void
     {
-        $settings = DestinoCompraScreen::settings(['detalle_rp' => [
-            ['id_cdpdetalle' => 101, 'id' => 9, 'destino_compra' => ' 01 ', 'contabiliza' => 'N', 'cuentas_contables' => [['cuenta_debito' => '1105', 'cuenta_credito' => '2401'], ['cuenta_debito' => '5101']]],
-            ['id_cdpdetalle' => '102', 'cuentas_contables' => 'x'],
+        $settings = DestinoCompraScreen::settings((string) json_encode([
+            ['id' => 101, 'destino_compra' => ' 01 ', 'contabiliza' => 'N', 'cuentas_contables' => [['cuenta_debito' => '1105', 'cuenta_credito' => '2401'], ['cuenta_debito' => '5101']]],
+            ['id' => '102', 'cuentas_contables' => 'x'],
             'basura',
-        ]], 'id_cdpdetalle');
+        ]));
 
         $this->assertEquals([
             new ConfiguracionRubro('101', '01', false, [['debit' => '1105', 'credit' => '2401'], ['debit' => '5101', 'credit' => '']]),
             new ConfiguracionRubro('102', '', true, []),
             new ConfiguracionRubro('', '', true, []),
         ], $settings);
-        $this->assertSame('9', DestinoCompraScreen::settings(['detalle_rp' => [['id' => 9]]], 'id')[0]->lineId);
-        $this->assertSame([], DestinoCompraScreen::settings([], 'id'));
+        $this->assertSame([], DestinoCompraScreen::settings(''));
+        $this->assertSame([], DestinoCompraScreen::settings('{no es json'));
     }
 
     public function test_it_reads_the_posted_withholdings(): void
     {
         $this->assertSame(
             [['id' => 2, 'code' => '02', 'percentage' => 2.5, 'value' => 1000.0], ['id' => 7, 'code' => '', 'percentage' => 0.0, 'value' => 0.0], ['id' => 0, 'code' => '10', 'percentage' => 0.0, 'value' => 0.0]],
-            DestinoCompraScreen::withholdings(['retenciones' => [
-                ['idretencion' => 2, 'id' => 9, 'codigo' => '02', 'porcentaje' => '2.5', 'valor' => 1000],
+            DestinoCompraScreen::withholdings((string) json_encode([
+                ['id' => 2, 'codigo' => '02', 'porcentaje' => '2.5', 'valor' => 1000],
                 ['id' => '7', 'porcentaje' => 'x'],
                 ['codigo' => '10'],
-            ]]),
+            ])),
         );
-        $this->assertTrue(DestinoCompraScreen::noWithholdings(['no_aplica_retenciones' => true]));
-        $this->assertFalse(DestinoCompraScreen::noWithholdings(['no_aplica_retenciones' => false]));
+        $this->assertSame([], DestinoCompraScreen::withholdings(''));
     }
 
     public function test_texts_are_trimmed_and_anything_else_is_empty(): void
@@ -82,8 +81,8 @@ final class DestinoCompraScreenTest extends TestCase
         $this->assertSame([['id' => '1'], ['id' => '3']], $filing['consecutivos']);
 
         $picker = DestinoCompraScreen::pickerPage([['number' => '15', 'description' => 'D', 'fiscal_year' => '2026', 'date' => '2026-03-02', 'value' => '1', 'third_party' => '9', 'third_party_name' => 'N']], new Pagination(30, 2, 10));
-        $this->assertSame(['consvigencia' => '15', 'detalle' => 'D', 'vigencia' => '2026', 'fecha' => '2026-03-02', 'valor' => '1', 'tercero' => '9', 'nombre_tercero' => 'N'], $picker['rps'][0]);
-        $this->assertSame([1, 4, 3], [$picker['start_page'], $picker['limit_page'], $picker['total_pages']]);
+        $this->assertSame(['consvigencia' => '15', 'detalle' => 'D', 'vigencia' => '2026', 'fecha' => '2026-03-02', 'valor' => '1', 'tercero' => '9', 'nombre_tercero' => 'N'], $picker['data'][0]);
+        $this->assertSame([3, 30], [$picker['total_pages'], $picker['total_records']]);
         $this->assertSame(['cuentas_debito' => [['cuenta' => '5101', 'asociado_a' => '2402', 'cc' => '01', 'nombre_cuenta' => 'X']]], DestinoCompraScreen::debitAccounts([['account' => '5101', 'credit_account' => '2402', 'cost_center' => '01', 'name' => 'X']]));
     }
 

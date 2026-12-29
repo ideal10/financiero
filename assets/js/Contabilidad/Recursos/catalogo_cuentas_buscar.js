@@ -2,14 +2,13 @@
  * Contabilidad > Recursos > Catálogo de cuentas NICSP > Buscar.
  *
  * The search answers every account at once, as the legacy screen did; the
- * table draws them in blocks of ROWS_PER_BLOCK as the list is scrolled, so a
- * large chart does not fill the page with thousands of rows at once. The
- * status is filtered here, so its buttons can say how many there are in each.
+ * table draws them in blocks as the list is scrolled. The status is filtered
+ * here, so its buttons can say how many there are in each.
  */
-import { alert, mountScreen, openDocument } from "../../stylebook/index.js";
+import { alert, mountScreen, openDocument, useRowBlocks } from "../../stylebook/index.js";
 import { api, estadoDe, mismoEstado, urlDeCuenta } from "./catalogo_cuentas_comun.js";
 
-const ROWS_PER_BLOCK = 200;
+const { computed, ref } = Vue;
 
 const COLUMNAS = [
     { key: "code", label: "Número", nowrap: true, fit: true },
@@ -28,30 +27,27 @@ const CATALOGOS = [{ value: "1", label: "Con auxiliares" }, { value: "2", label:
 const filtrosIniciales = () => ({ search_cuenta: "", search_descripcion: "", select_naturaleza: "", select_tipo_catalogo: "1" });
 
 mountScreen({
+    setup() {
+        const cuentas = ref([]);
+        const estado = ref("");
+        const filtradas = computed(() => (estado.value === "" ? cuentas.value : cuentas.value.filter(({ status }) => mismoEstado(status, estado.value))));
+        const { visible: visibles, showMore: mostrarMas } = useRowBlocks(() => filtradas.value);
+        return { cuentas, estado, filtradas, visibles, mostrarMas };
+    },
     data: () => ({
         COLUMNAS, CELDAS, CATALOGOS,
         filtros: filtrosIniciales(),
         /** The filters of what is on the table. */
         buscado: filtrosIniciales(),
-        estado: "",
         naturalezas: [],
         estados: [],
-        cuentas: [],
         isBuscando: true,
-        /** How many rows are drawn. */
-        cantidad: ROWS_PER_BLOCK,
         /** Only the answer to the last search counts, whatever order they come in. */
         turno: 0,
     }),
     computed: {
-        filtradas() {
-            return this.estado === "" ? this.cuentas : this.cuentas.filter(({ status }) => mismoEstado(status, this.estado));
-        },
         titulo() {
             return this.isBuscando ? "Buscando…" : `${this.filtradas.length} ${this.filtradas.length === 1 ? "cuenta" : "cuentas"}`;
-        },
-        visibles() {
-            return this.filtradas.slice(0, this.cantidad);
         },
         botonesEstado() {
             return [
@@ -90,29 +86,12 @@ mountScreen({
             }
             this.buscado = filtros;
             this.cuentas = respuesta.data;
-            this.volverArriba();
         },
 
         limpiar() {
             this.filtros = filtrosIniciales();
             this.estado = "";
             this.buscar();
-        },
-
-        elegirEstado(estado) {
-            this.estado = estado;
-            this.volverArriba();
-        },
-
-        mostrarMas() {
-            if (this.cantidad < this.filtradas.length) {
-                this.cantidad += ROWS_PER_BLOCK;
-            }
-        },
-
-        volverArriba() {
-            this.cantidad = ROWS_PER_BLOCK;
-            this.$el.querySelector(".ui-table-wrap")?.scrollTo(0, 0);
         },
 
         abrir(cuenta) {
@@ -140,7 +119,7 @@ mountScreen({
                 </template>
                 <template #more-filters>
                     <ui-form-row>
-                        <ui-segmented label="Estado" :model-value="estado" :options="botonesEstado" @update:model-value="elegirEstado" />
+                        <ui-segmented label="Estado" v-model="estado" :options="botonesEstado" />
                         <ui-segmented v-model="filtros.select_tipo_catalogo" label="Tipo de catálogo" :options="CATALOGOS" @update:model-value="buscar" />
                     </ui-form-row>
                 </template>

@@ -21,25 +21,25 @@ use Throwable;
  */
 final class DestinoCompraRepository
 {
+    /** `terceros.cedulanit` is unique, so it does not repeat a filing. */
+    private const string THIRD_PARTY = ' LEFT JOIN terceros AS t ON dc.tercero = t.cedulanit';
+
     public function __construct(private readonly mysqli $connection)
     {
     }
 
     /**
-     * One page of the filings the search finds, newest code first, and the
-     * page buttons. Every value is text, as the legacy screen received it.
+     * One page of the filings the search finds, newest code first. Every
+     * value is text, as the legacy screen received it.
      *
      * @return array{rows: list<array{id: string, date: string, budget_commitment: string, fiscal_year: string, contract: string, third_party: string, third_party_name: string, purpose: string, value: string, status: string}>, pagination: Pagination}
      */
     public function search(DestinoCompraSearch $search): array
     {
-        ['sql' => $conditions, 'parameters' => $parameters] = $search->conditions();
-        $join = ' LEFT JOIN terceros AS t ON dc.tercero = t.cedulanit';
-
-        $countJoin = $search->filtersByThirdParty() ? $join : '';
+        ['sql' => $conditions, 'parameters' => $parameters] = $search->conditionsWithStatus();
         $total = (int) (Query::select(
             $this->connection,
-            "SELECT COUNT(*) AS total FROM ccpetdc AS dc{$countJoin} WHERE 1 = 1{$conditions}",
+            "SELECT COUNT(*) AS total FROM ccpetdc AS dc".self::THIRD_PARTY." WHERE 1 = 1{$conditions}",
             $parameters,
         )[0]['total'] ?? 0);
         $pagination = new Pagination($total, $search->page, $search->perPage);
@@ -50,13 +50,39 @@ final class DestinoCompraRepository
             'SELECT CAST(dc.id AS CHAR) AS id, dc.fecha, CAST(dc.consvigencia AS CHAR) AS rp, dc.vigencia, dc.contrato,
                     dc.tercero, '.TerceroRecord::nameSql('t')." AS nombre_tercero, dc.detalle,
                     CAST(dc.valor AS CHAR) AS valor, dc.estado
-               FROM ccpetdc AS dc{$join}
+               FROM ccpetdc AS dc".self::THIRD_PARTY."
               WHERE 1 = 1{$conditions}
               ORDER BY dc.id DESC{$limit}",
             $parameters,
         );
 
         return ['rows' => array_map(self::fromRow(...), $rows), 'pagination' => $pagination];
+    }
+
+    /**
+     * How many filings there are in each status and what they add up to,
+     * with the other filters.
+     *
+     * @return array<string, array{count: int, amount: float}>
+     */
+    public function statusTotals(DestinoCompraSearch $search): array
+    {
+        ['sql' => $conditions, 'parameters' => $parameters] = $search->conditions();
+        $rows = Query::select(
+            $this->connection,
+            'SELECT dc.estado, COUNT(*) AS total, SUM(dc.valor) AS valor
+               FROM ccpetdc AS dc'.self::THIRD_PARTY."
+              WHERE 1 = 1{$conditions}
+              GROUP BY dc.estado",
+            $parameters,
+        );
+
+        $totals = array_fill_keys(array_keys(DestinoCompraSearch::STATUS_NAMES), ['count' => 0, 'amount' => 0.0]);
+        foreach ($rows as $row) {
+            $totals[(string) $row['estado']] = ['count' => (int) $row['total'], 'amount' => round((float) $row['valor'], 2)];
+        }
+
+        return $totals;
     }
 
     /**

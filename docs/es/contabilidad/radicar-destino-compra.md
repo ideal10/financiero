@@ -2,10 +2,8 @@
 
 Esta guía describe Radicar destino de compra
 (`/contabilidad/procesos/radicar-destino/…`): **Crear**, **Buscar** y **Ver**.
-Las tres pantallas ya estaban en Vue; su lógica se rehízo sobre
-`Modules\Contabilidad\DestinoCompra` sin cambiar lo que guardan ni lo que
-muestran. `RadicarDestinoModel` quedó retirado (nota `RETIRED`); no se borra
-porque el núcleo MVC lo carga con el controlador.
+Su lógica está en `Modules\Contabilidad\DestinoCompra` y las tres pantallas
+usan la librería [Ideal 10 stylebook](../stylebook.md), solo con sus piezas.
 
 Radicar un registro presupuestal (RP) es asignarle a cada uno de sus rubros
 un destino de compra y la programación contable (cuentas débito y crédito),
@@ -14,8 +12,11 @@ y anotar las retenciones que aplican.
 ## Crear
 
 1. **Vigencia y RP.** Se elige la vigencia del CDP y se escribe el número del
-   RP, o se busca en el selector (por número, objeto o tercero, paginado), que
-   solo ofrece RPs de movimiento 201 que no tengan un radicado activo.
+   RP (se consulta con Enter o al salir del campo), o se busca en la ventana
+   (por número, objeto o tercero, paginada), que solo ofrece RPs de movimiento
+   201 que no tengan un radicado activo. Si el RP no se puede radicar, dice por
+   qué y deja la página como estaba. Cambiar de RP o de vigencia cuando ya hay
+   destinos escogidos pregunta primero.
 2. **Consulta del RP.** No se puede radicar si:
    - falta el número o la vigencia;
    - ya tiene un radicado activo (uno anulado no cuenta);
@@ -27,13 +28,15 @@ y anotar las retenciones que aplican.
    del CDP o, si no tiene, el detalle del RP, valor, registro de contrato y
    enlace SECOP) y sus rubros con los nombres de cuenta, producto o servicio,
    fuente, indicador, vigencia del gasto, sección presupuestal y sector.
-3. **Destino y cuentas.** Por cada rubro: destino de compra, si contabiliza y
-   una o más parejas de cuentas débito/crédito. Las cuentas débito que se
+3. **Destino y cuentas**, en dos pestañas. Por cada rubro: destino de compra, si
+   contabiliza y de una a tres parejas de cuentas; la crédito viene con la débito
+   que se escoge. Cambiar el destino quita las cuentas del rubro. Las cuentas débito que se
    ofrecen salen del concepto contable de la cuenta presupuestal, en el centro
    de costo de la sección presupuestal y para el destino elegido; las cuentas
    del grupo 55 de un rubro de inversión sin destino solo salen si son del
    sector del rubro.
-4. **Retenciones.** Al menos una, o marcar que no aplican. Su total no puede
+4. **Retenciones.** Al menos una, o marcar que no aplican. La ventana muestra el
+   porcentaje y el valor de cada una (en pesos enteros); al escogerla se agrega. Su total no puede
    superar el valor del RP. Una inactiva o mal parametrizada se rechaza con lo
    que le falta, porque la obligación no la podría causar (ver
    [retenciones pagos](../tesoreria/retenciones-pago.md)).
@@ -64,25 +67,24 @@ Lista los radicados de `ccpetdc` con su código, fecha, RP, vigencia del RP,
 número de contrato, tercero (documento y nombre), objeto, valor y estado,
 del código más alto al más bajo, paginados.
 
-**Filtros** (un filtro vacío no restringe; Enter en los campos de texto, o
-cambiar una fecha, el estado o el tamaño de página, buscan de nuevo desde la
-primera página):
+**Filtros**, los de la búsqueda estándar:
 
-- **Código** y **RP:** el valor exacto (`LIKE` sin comodines: un `%` escrito
-  sí funciona como comodín, como antes).
-- **Objeto:** contiene el texto.
-- **Tercero:** contiene el texto en el documento del radicado, o en el
-  documento, la razón social o el nombre completo del tercero.
-- **Fecha inicial** y **fecha final:** cada una filtra sola; con las dos es el
-  rango. La pantalla abre con el 1 de enero del año en curso hasta hoy.
-- **Estado:** Activo (`S`) o Anulado (`N`).
-- **Por página:** 25 (el de entrada), 50, 100, 250, 500, 1000 o Todo.
+- **Código:** exacto; encuentra solo ese radicado e ignora los demás filtros.
+- **N.º de RP:** exacto, en cualquier fecha.
+- **Objeto, tercero o contrato:** contiene el texto (en el tercero, su documento,
+  razón social o nombre completo), en cualquier fecha.
+- **Valor exacto:** se suma a los demás.
+- **Fecha inicial** y **fecha final:** cada una filtra sola. Abre sin fecha
+  inicial y hasta hoy.
+- **Estado:** Todos, Activo (`S`) o Anulado (`N`), con cuántos hay en cada uno.
+- **Por página:** 25 (el de entrada), 50, 100, 250, 500, 1000 o Todos.
 
 El nombre del tercero es la razón social o, si no tiene, sus nombres y
 apellidos. Un radicado cuyo documento no está en `terceros` sale sin nombre.
 
-**Acciones:** doble clic en la fila abre Ver. Nuevo, Duplicar
-ventana y Excel en la barra.
+**Acciones:** doble clic en la fila abre Ver; al volver con Atrás se repite la
+última búsqueda y queda marcado el radicado. Nuevo, las ventanas y Excel están en
+la barra.
 
 ## El Excel
 
@@ -97,21 +99,28 @@ encabezado fijo con filtros y hoja horizontal a una página de ancho.
 
 ## Qué cambió
 
-**Diseño (diciembre de 2026).** Las tres pantallas usan los paneles de las
-pantallas nuevas, sin cambiar las reglas, los permisos ni lo que se guarda:
+**Librería Ideal 10 (29 de diciembre de 2026).** No cambian las reglas, los
+permisos ni lo que se guarda:
 
-- En Buscar el radicado se abre con doble clic (ya no hay botón Editar en la
-  fila), el estado son botones y Limpiar vuelve a los filtros iniciales. Los
-  filtros ya no se pliegan.
-- Crear y Ver comparten las pestañas (`_detalle.php`). Mientras se puede editar,
-  cada una dice cuántos rubros van listos ("2 de 5") o ✓ si está completa.
-  El rubro muestra el nombre debajo del código; el BPIM va con la cuenta y el
-  sector con el indicador. Los datos del RP se pueden plegar para dar más alto a la tabla.
-- La cuenta débito se busca con un clic, no con doble clic.
-- Un radicado anulado, o sin permiso de actualizar, se muestra como texto y sin
-  los botones Guardar y Anular. Antes salían los campos inactivos, y sin
-  permiso los botones no hacían nada.
-- Las flechas de Ver se inactivan en el primer y el último radicado.
+- Las pestañas dicen cuántos rubros van listos ("2 de 5") o llevan un visto si
+  están completas. Al intentar guardar, lo que falta queda en rojo y se abre su
+  pestaña.
+- Buscar usa la búsqueda estándar. El objeto y el tercero, que eran dos filtros,
+  son uno, que además busca el contrato; el código y el RP son solo números (antes
+  un `%` servía de comodín); el código ignora los demás filtros y el texto y el RP
+  ignoran las fechas; se puede buscar por valor. Antes abría desde el 1 de enero.
+- Un RP que no se puede radicar ya no borra lo que se había escogido.
+- Marcar que no aplican retenciones, o quitar una, pregunta antes de quitarlas.
+- La retención se agrega al escogerla, sin el botón Agregar.
+- Una cuenta débito sin cuenta crédito asociada se señala al escogerla. Antes solo
+  se sabía al guardar.
+- "Ver contrato" y "Ver SECOP" son enlaces en el dato del contrato; si no los hay,
+  no salen.
+- Las flechas de Ver cambian de radicado sin recargar la página, y se puede
+  escribir otro código.
+- El botón Nuevo solo sale a quien puede crear, y Guardar y Anular solo en un
+  radicado activo que el usuario puede actualizar.
+- Un radicado anulado, o sin permiso de actualizar, se muestra como texto.
 
 **Crear y Ver:**
 
@@ -134,18 +143,13 @@ pantallas nuevas, sin cambiar las reglas, los permisos ni lo que se guarda:
   ignoraba.
 - Un error inesperado responde con un mensaje genérico y el detalle va al log
   del servidor, en lugar de mostrar el mensaje de la base al usuario.
-- La tabla de la pestaña abierta ocupa el alto que queda de la ventana bajo
-  las pestañas, en lugar de un máximo fijo (45 % de la ventana).
 - Ver escapaba mal el consecutivo de la URL al ponerlo en la página; ahora es
   siempre un número.
 - Todas las consultas usan parámetros enlazados.
-- **Aviso de cambios sin guardar.** Una etiqueta sobre las pestañas dice "En
-  creación" o "En edición" y se vuelve ámbar ("cambios sin guardar") en
-  cuanto se elige un RP o una retención (Crear) o se cambia un destino, una
-  cuenta o una retención respecto a lo guardado (Ver; no aparece en un
-  radicado anulado). Mientras tanto, el navegador pide confirmar antes de
-  salir de la página, y las flechas de Ver y Anular piden descartar los
-  cambios antes de continuar. La legacy no avisaba.
+- **Aviso de cambios sin guardar** en el título, en cuanto se elige un RP (Crear) o
+  se cambia algo respecto a lo guardado (Ver). El navegador pide confirmar antes
+  de salir, y las flechas de Ver y Anular preguntan antes de continuar. La legacy
+  no avisaba.
 
 **Buscar:**
 
@@ -153,24 +157,20 @@ pantallas nuevas, sin cambiar las reglas, los permisos ni lo que se guarda:
   el SQL. Por eso ya no se quitan comillas ni otros caracteres del texto
   buscado (lo hacía `strClean()`); los espacios repetidos siguen contando
   como uno.
-- El conteo solo cruza `terceros` cuando se filtra por tercero.
 - Una página posterior a la última muestra la última en lugar de ninguna
   fila (no se llega a ella desde la pantalla).
-- La tabla ocupa el alto que queda de la ventana bajo los filtros, en lugar
-  de un alto fijo (55 % de la ventana), con la paginación al pie.
-- Buscar tiene su propio JS (`radicar_destino_buscar.js`) y usa el componente
-  de paginación compartido; el de Crear y Ver ya no lleva el código de
-  Buscar.
 
 ## Cómo se comprobó
 
 Los tests (`tests/Unit/Modules/Contabilidad/DestinoCompra/`) cubren los filtros,
 el Excel y, sobre una base desechable, la búsqueda contra la consulta legacy
-tal cual con quince combinaciones de filtros y páginas; la consulta de RPs y
+tal cual (con los filtros de la búsqueda estándar) y los totales por estado; la consulta de RPs y
 cada motivo de rechazo; el selector; las cuentas débito; y crear, actualizar
 y anular con sus validaciones, sus renglones y su auditoría.
 
-Crear y Ver se compararon contra `RadicarDestinoModel` real en la base local:
+Las pantallas de la librería se recorrieron en Chrome con datos simulados.
+
+En la migración a `modules/`, Crear y Ver se compararon contra `RadicarDestinoModel` real en la base local:
 
 - **Lecturas** (3.551 comparaciones, 0 diferencias): opciones de la
   pantalla; el selector por vigencia, texto y página; la consulta de cada RP
@@ -200,9 +200,5 @@ páginas en todos los casos.
 | Filtros | `modules/Contabilidad/DestinoCompra/DestinoCompraSearch.php` |
 | Excel | `modules/Contabilidad/DestinoCompra/DestinoCompraSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php` |
-| Vistas | `Vistas/Contabilidad/Procesos/RadicarDestino/` (`_detalle.php`: las pestañas de Crear y Ver) |
-| Vue | `assets/js/Contabilidad/Procesos/radicar_destino_buscar.js` (Buscar) y `radicar_destino.js` (Crear y Ver) |
+| Pantallas | `assets/js/Contabilidad/Procesos/RadicarDestino/`: `buscar.js`, `crear.js`, `ver.js`; `radicado.js` tiene las reglas y `detalle_radicado.js` las pestañas (`pestana_*.js`) |
 | Tests | `tests/Unit/Modules/Contabilidad/DestinoCompra/` |
-
-Quedó retirado (con nota `RETIRED`, sin borrar)
-`Modelos/Contabilidad/Procesos/RadicarDestinoModel.php`.

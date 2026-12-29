@@ -41,25 +41,35 @@ página legacy) y centro de costo (los activos).
 3. **Calcular resultado:** muestra el saldo de la cuenta de cierre por tercero.
    Exige haber cerrado cuentas en la pantalla.
 4. **Trasladar resultado:** vuelve a calcular y guarda el comprobante
-   "TRASLADO DE SALDOS DE CUENTAS DE UTILIDAD-PERDIDA VIGENCIA {año}", sin
-   pedir confirmación, como la página legacy. Exige haber cerrado cuentas.
+   "TRASLADO DE SALDOS DE CUENTAS DE UTILIDAD-PERDIDA VIGENCIA {año}".
+   Pide confirmación y exige haber cerrado cuentas.
 
 Cambiar la vigencia o el centro de costo obliga a generar de nuevo. Los
-botones de los pasos hechos quedan en verde. La tabla pinta las filas de 100
-en 100 a medida que se baja.
+botones de los pasos hechos llevan un visto. La tabla pinta las filas de 200
+en 200 a medida que se baja.
 
-**Buscar** abre la búsqueda legacy de comprobantes de cierre
-(`cont-buscaCierreResultados.php`).
+**Buscar** (`/contabilidad/procesos/cierre-resultados/buscar`) lista todos los
+comprobantes tipo 13, también los del Cierre predial y bomberil, del más reciente al más antiguo:
+
+- Consecutivo exacto (ignora lo demás), descripción (en cualquier fecha), valor
+  exacto, fechas y estado, con cuántos hay en cada uno. Empieza sin fecha final, porque
+  un cierre lleva fecha 31 de diciembre aunque se haga antes. El valor es la suma de los
+  débitos de las líneas, porque el encabezado guarda sus totales en cero.
+- Doble clic abre el comprobante en otra pestaña, a quien puede ver Comprobantes.
+- **Deshacer** borra el comprobante y sus líneas, después de confirmar. No lo anula.
+  Como en la página legacy, solo se ofrece en el primero de los encontrados; no se
+  puede en un periodo cerrado ni en una conciliación cerrada. Queda en la auditoría
+  con su número, fecha, concepto, totales y cantidad de líneas (antes, en `trazas`).
 
 ## Las páginas legacy
 
 | Página | Ahora |
 |---|---|
-| `cont-cierreresultados.php` | Redirige a la pantalla nueva. La opción del menú sigue apuntando a ella. Conserva su código debajo del `exit`, solo como registro. |
-| `cont-buscaCierreResultados.php` | Sigue igual; su botón Nuevo pasa por la redirección. |
+| `cont-cierreresultados.php` | Eliminada; la opción del menú abre la pantalla nueva. |
+| `cont-buscaCierreResultados.php` | Eliminada con sus archivos de `contabilidad_vue/`; ahora es `cierre-resultados/buscar`. Exigía las dos fechas y no revisaba permisos: ahora pide el de la opción. |
 
 El permiso es el de la opción **Cierre de Resultados** (`r` en
-`cont-cierreresultados`), como en la página legacy, aunque la pantalla
+`contabilidad/procesos/cierre-resultados`), como en la página legacy, aunque la pantalla
 guarda comprobantes.
 
 ## Cómo calcula
@@ -139,6 +149,22 @@ temporal legacy.
 
 ## Lo que cambió
 
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni lo que se
+guarda:
+
+- El botón del paso que sigue es el sólido y los hechos llevan un visto. El que
+  todavía no se puede usar queda apagado, en vez de avisar al pulsarlo.
+- Al cambiar un filtro la tabla se vacía. Antes seguían a la vista los saldos de los
+  filtros anteriores.
+- Lo que falta por elegir se señala en rojo en su campo.
+- **Trasladar resultado pide confirmación**, porque guarda un comprobante. Antes
+  guardaba de una vez.
+- Una nota advierte que cerrar otra vez la misma vigencia duplica el resultado.
+- Los nombres de cuentas y terceros se muestran como están guardados, en mayúscula.
+
+**En la migración a `modules/`:**
+
 - La página legacy **fallaba en PHP 8** (`TypeError`) cuando el usuario no
   tenía vigencia asignada (`"" - 5`). La pantalla nueva muestra la lista vacía
   y lo avisa.
@@ -172,10 +198,10 @@ comprobante, en el mismo orden.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/CierreResultados/`: `CierreResultadosCalculator`, `CierreResultadosCriteria`, `CierreResultadosResult`, `SaldoCierreResultados`, `CierreResultadosLine`, `ParametrosCierreResultados` |
+| Buscar | `modules/Contabilidad/Cierre/` (`CierreSearch`, `CierreRepository`), `Comprobante\ComprobanteChanges::delete()` y `assets/js/Contabilidad/Procesos/Cierre/buscar.js` |
 | Formulario | `CierreResultadosRequest` |
 | Grabación | `CierreResultadosRecorder`, `ComprobanteCierreResultados` |
-| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php` |
-| Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-resultados` |
-| Vista | `Vistas/Contabilidad/Procesos/CierreResultados/crear.php` |
-| Vue | `assets/js/Contabilidad/Procesos/cierre_resultados.js` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php`, sobre `CierreConBuscarController` (Buscar y Deshacer) y `CierreController` (lo común de los tres cierres) |
+| Rutas | `routes/contabilidad.php`: `contabilidad/procesos/cierre-resultados` y `/buscar` |
+| Pantalla | `assets/js/Contabilidad/Procesos/Cierre/`: `cierre_resultados.js` dice sus pasos y `cierre.js` tiene lo común de los tres cierres |
 | Tests | `tests/Unit/Modules/Contabilidad/CierreResultados/` |

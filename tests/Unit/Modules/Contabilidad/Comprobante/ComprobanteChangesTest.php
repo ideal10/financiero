@@ -8,6 +8,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
 use Modules\Contabilidad\Comprobante\ComprobanteChanges;
 use Modules\Contabilidad\Comprobante\CabeceraComprobante;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use App\Audit\AuditContext;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -130,6 +131,41 @@ final class ComprobanteChangesTest extends TestCase
             $con->query('SELECT modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo FROM auditoria ORDER BY id')->fetch_all(),
         );
         $this->assertStringContainsString('PAGO → NUEVO', (string) $con->query('SELECT detalle FROM auditoria ORDER BY id LIMIT 1')->fetch_row()[0]);
+    }
+
+    public function test_a_voucher_is_deleted_with_its_lines_and_logged(): void
+    {
+        $con = $this->database();
+        $this->seedLine($con, 6, 5, '1', '1', '01', '5', '0');
+        $this->seedLine($con, 16, 9, '1', '1', '01', '7', '0');
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
+        $context = new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00');
+
+        $this->assertNull($changes->delete('100', '6', '5', $context));
+
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM comprobante_cab WHERE tipo_comp = 6')->fetch_row()[0]);
+        $this->assertSame([['7']], $con->query('SELECT valdebito FROM comprobante_det')->fetch_all());
+        $this->assertSame([['eliminar', '6-5']], $con->query('SELECT accion, consecutivo FROM auditoria')->fetch_all());
+        $this->assertStringContainsString('$5.00', (string) $con->query('SELECT detalle FROM auditoria')->fetch_row()[0]);
+        $this->assertSame(ComprobanteStore::NOT_FOUND, $changes->delete('100', '6', '5', $context));
+        $this->assertSame(ComprobanteStore::NOT_FOUND, $changes->delete('100', '16', '', $context));
+    }
+
+    public function test_a_voucher_of_a_closed_period_is_not_deleted_nor_one_whose_audit_fails(): void
+    {
+        $con = $this->database();
+        $this->seedVoucher($con, 16, 20, '2022-06-30');
+        $changes = new ComprobanteChanges($con, $this->throwawayConnection());
+
+        $this->assertSame(ComprobanteChanges::CLOSED_PERIOD, $changes->delete('100', '16', '20'));
+
+        $con->query('DROP TABLE auditoria');
+        try {
+            $changes->delete('100', '16', '9', new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00'));
+            $this->fail('The deletion should have failed.');
+        } catch (Throwable) {
+        }
+        $this->assertSame('2', $con->query('SELECT COUNT(*) FROM comprobante_cab WHERE numerotipo IN (9, 20)')->fetch_row()[0]);
     }
 
     public function test_a_change_whose_audit_fails_is_undone(): void

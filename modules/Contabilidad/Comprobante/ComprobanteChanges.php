@@ -113,6 +113,30 @@ final class ComprobanteChanges
     }
 
     /**
+     * Deletes the voucher with its lines, logged in the audit log when $audit
+     * is given. Only for a type whose screen undoes its vouchers this way
+     * (the closings): it does not look at who generates the type.
+     *
+     * @return string|null why it was not deleted, null when it was
+     */
+    public function delete(string $user, string $type, string $number, ?AuditContext $audit = null): ?string
+    {
+        $stored = $this->stored($type, $number);
+        if ($stored === null) {
+            return ComprobanteStore::NOT_FOUND;
+        }
+
+        $entry = $audit === null ? null : ComprobanteAudit::deleted($audit, $this->before($stored, $type));
+        try {
+            $this->editor($user)->delete($type, $number, $entry);
+        } catch (InvalidComprobanteWrite $e) {
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
      * The voucher being changed; never the last one of the type, as an empty
      * number would read.
      */

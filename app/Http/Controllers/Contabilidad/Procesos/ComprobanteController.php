@@ -26,6 +26,7 @@ use Modules\Contabilidad\Comprobante\PlantillaComprobante;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -55,90 +56,46 @@ class ComprobanteController extends Controller
     /* --------------------------
                 VISTAS
     --------------------------- */
-    public function crear()
+    /**
+     * A new voucher; once saved, the script opens it in Buscar.
+     */
+    public function crear(): void
     {
         $this->requirePermission('w');
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso('w', self::OPTION),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/contabilidad/procesos/comprobantes/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/procesos/comprobantes/crear"],
-                "atras" => ["mostrar" => false,"url" => URL."/contabilidad/procesos/comprobantes/buscar"],
-            ];
-            $data['titulo_pagina'] = "Comprobante Contable";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "cont";
-            $data['vue'] = true;
-            $data['cargando'] = true;
-            $data['js'] = "/Contabilidad/Procesos/comprobante.js";
-            $this->view->getView($this, "Contabilidad/Procesos/Comprobante/comprobante-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $toolbar = $this->toolbar()
+            ->action('save')
+            ->link('search', 'buscar')
+            ->windows(URL.'/cont-principal');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Crear Comprobante Contable',
+            'js' => 'Contabilidad/Procesos/Comprobante/crear.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
+
     /**
-     * RETIRED: no route reaches this action and its view
-     * (comprobante-ver.php) does not exist; the Buscar screen shows, edits
-     * and annuls a voucher.
+     * The voucher of a category, type and number, the last of the type
+     * without a number; without a type, nothing is open yet. The script
+     * leaves in the toolbar only what the open voucher can do.
      */
-    public function ver(string $consecutivo = '')
+    public function buscar(string $categoria = '', string $tipoComprobante = '', string $idComprobante = ''): void
     {
         $this->requirePermission('r');
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION),"url" => URL."/contabilidad/procesos/comprobantes/crear"],
-                "guardar" => ["mostrar" => checkPermiso('u', self::OPTION),"funcion" => "update()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/contabilidad/procesos/comprobantes/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => false,"url" => URL."/contabilidad/procesos/comprobantes/buscar"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('pdf')"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/procesos/comprobantes/buscar/"],
-            ];
-            $data['titulo_pagina'] = "Comprobante Contable";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "cont";
-            $data['consecutivo'] = $consecutivo;
-            $data['vue'] = true;
-            $data['js'] = "/Contabilidad/Procesos/comprobante.js";
-            $this->view->getView($this, "Contabilidad/Procesos/Comprobante/comprobante-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function buscar(string $categoria = '', string $tipoComprobante = '', string $idComprobante = '')
-    {
-        $this->requirePermission('r');
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION),"url" => URL."/contabilidad/procesos/comprobantes/crear"],
-                "guardar" => ["mostrar" => checkPermiso('u', self::OPTION),"evento" => 'v-if="isEditable" @click',"funcion" => "update()"],
-                "anular" => ["mostrar" => checkPermiso('d', self::OPTION),"evento" => 'v-if="isAnulable" @click',"funcion" => "anular()"],
-                "ventana" => ["mostrar" => true,"url" => URL."/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/procesos/comprobantes/buscar"],
-                "excel" => ["mostrar" => true,"funcion" => "exportData('excel')"],
-                "pdf" => ["mostrar" => true,"funcion" => "exportData('pdf')"],
-            ];
-            $data['titulo_pagina'] = "Comprobante Contable";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['puede_editar'] = checkPermiso('u', self::OPTION);
-            $data['puede_anular'] = checkPermiso('d', self::OPTION);
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "cont";
-            // comprobante.js reads the three values from this hidden field, comma-separated.
-            $data['consecutivo'] = $categoria === '' ? '' : implode(',', [$categoria, $tipoComprobante, $idComprobante]);
-            $data['vue'] = true;
-            $data['cargando'] = true;
-            $data['js'] = "/Contabilidad/Procesos/comprobante.js";
-            $this->view->getView($this, "Contabilidad/Procesos/Comprobante/comprobante-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $toolbar = $this->toolbar()
+            ->link('new', 'crear', (bool) checkPermiso('w', self::OPTION))
+            ->action('save', (bool) checkPermiso('u', self::OPTION))
+            ->action('void', (bool) checkPermiso('d', self::OPTION))
+            ->windows(URL.'/cont-principal')
+            ->action('excel')
+            ->action('pdf');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Buscar Comprobantes Contables',
+            'js' => 'Contabilidad/Procesos/Comprobante/buscar.js',
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => ['categoria' => $categoria, 'tipo' => $tipoComprobante, 'numero' => $idComprobante],
+        ], true);
     }
 
     /**
@@ -232,16 +189,6 @@ class ComprobanteController extends Controller
     }
 
     /**
-     * The name of a typed account: POST cuenta.
-     */
-    public function nombreCuentaContable()
-    {
-        $this->requirePermission('r', json: true);
-        $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
-        $this->respond(ComprobanteScreenResponse::accountName((new ComprobanteNames(Database::connection()))->account($account)));
-    }
-
-    /**
      * The third party picker: POST search, limite_pagina and pagina_actual.
      */
     public function terceros()
@@ -250,16 +197,6 @@ class ComprobanteController extends Controller
         $page = ComprobanteScreenRequest::pickerPage($_POST);
         $search = (new ComprobantePickerSearch(Database::connection()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
         $this->respond(ComprobanteScreenResponse::thirdParties($search));
-    }
-
-    /**
-     * The name of a typed third party: POST documento.
-     */
-    public function nombreTercero()
-    {
-        $this->requirePermission('r', json: true);
-        $document = replaceChar(strClean($_POST['documento'] ?? ''));
-        $this->respond(ComprobanteScreenResponse::thirdPartyName((new ComprobanteNames(Database::connection()))->thirdParty($document)));
     }
 
     /**
@@ -418,6 +355,11 @@ class ComprobanteController extends Controller
         $this->respond($error === null
             ? ['status' => true, 'msg' => 'Comprobante anulado con exito!']
             : ['status' => false, 'msg' => $error]);
+    }
+
+    private function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.'/contabilidad/procesos/comprobantes/');
     }
 
     /**

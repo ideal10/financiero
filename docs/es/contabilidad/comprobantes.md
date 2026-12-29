@@ -57,36 +57,55 @@ Una prueba (`ComprobanteStoreIsTheOnlyWriterTest`) falla si algún archivo de
 
 ## Pantalla de comprobantes (Crear y Buscar)
 
-Desde el 2026-12-28 Crear y Buscar usan los paneles de las pantallas nuevas. Las
-reglas del servidor, el PDF, el Excel, la plantilla y los enlaces no cambiaron.
+Desde el 2026-12-29 Crear y Buscar están hechas con el [stylebook](../stylebook.md),
+en `assets/js/Contabilidad/Procesos/Comprobante/`, y comparten la tabla de las líneas
+y la ventana que las escribe (`lineas_comprobante.js`). Las reglas del servidor, el
+PDF, el Excel, la plantilla y los enlaces no cambiaron.
 
-**Crear** abre con el tipo 16 (el manual), si existe, y la fecha de hoy. La línea
-nueva se escribe en la última fila de la tabla y se agrega con Enter:
+**Crear** abre con el tipo 16 (el manual), si existe, y la fecha de hoy. Muestra el
+consecutivo que seguiría; el definitivo se asigna al guardar. "Agregar línea" abre la
+ventana de la línea, que sigue abierta para escribir otra:
 
 - el tercero, el centro de costo y el detalle quedan puestos para la siguiente;
 - el valor que falta para cuadrar se propone, y se puede escribir otro encima;
 - lleva débito o crédito, no los dos, y uno de ellos es obligatorio (solo lo
   revisa la pantalla; la plantilla y el servidor aceptan lo mismo de antes);
-- lo que falta se marca en rojo, sin aviso;
-- si al guardar hay una cuenta o un valor escrito sin agregar, pregunta si se
-  agrega la línea, se guarda sin ella o se cancela.
+- lo que falta se marca en rojo.
 
 Encima de la tabla dice cuánto falta para cuadrar. La plantilla se descarga y se
 carga al lado de los datos, y pregunta antes de reemplazar las líneas ya agregadas.
+Al guardar, el comprobante se abre en Buscar.
 
-**Buscar** tiene los mismos campos y reglas de antes. La categoría y el tipo se
-buscan al escribir (el tipo, por su código o su nombre) y se eligen con el mouse o
-con las flechas y Enter; al elegir la categoría se abre la lista de tipos.
-Si el comprobante se puede cambiar, "Agregar línea" abre al pie de la tabla la
-misma fila de Crear, con las mismas reglas y la misma pregunta al guardar; al
-guardar, al cambiar de comprobante o con su botón se cierra. La plantilla solo está
-en Crear. Las líneas de las dos pantallas están en
-`Vistas/Contabilidad/Procesos/Comprobante/_lineas.php`.
+Diferencias con la pantalla anterior: la línea nueva se escribe en la ventana y no
+en la última fila de la tabla, así que ya no pregunta por una línea sin agregar; la
+cuenta y el tercero se escriben en el buscador (Enter elige el número exacto); y
+quitar una línea con valor pregunta antes.
 
-**Anular** está en la barra de botones. Un comprobante anulado o con reversión se
-muestra solo para leer (antes dejaba escribir y rechazaba al guardar), y la nota
-de arriba dice por qué no se puede cambiar. Al anular se vuelve a cargar, y lo
-escrito sin guardar se pierde.
+**Buscar** abre un comprobante, no una lista. Se elige la categoría y el tipo, que se buscan al escribir, y se abre el
+último; después se escribe otro número o se pasa con las flechas. El título dice
+"Editar" si se puede cambiar y "Ver" si no, y la nota dice por qué. La dirección
+queda con la categoría, el tipo y el número, así que recargar o duplicar la página
+abre el mismo comprobante.
+
+Si se puede cambiar:
+
+- la fecha, el concepto y los valores se escriben en la pantalla;
+- la cuenta, el tercero, el centro de costo y el detalle de una línea se cambian en
+  una ventana, que abre con doble clic;
+- "Agregar línea" abre la misma ventana, con las reglas de Crear: conserva el
+  tercero, el centro de costo y el detalle para la siguiente y propone lo que falta
+  para cuadrar;
+- quitar una línea con valor pregunta antes.
+
+Diferencias con la pantalla anterior: la cuenta y el tercero de una línea nueva se
+escriben en el buscador (Enter elige el número exacto), no directamente en la tabla;
+la lista de tipos no se abre sola al elegir la categoría; un número o un tipo sin
+comprobantes avisa y deja el que estaba abierto, en vez de vaciar la pantalla; y
+después de guardar se vuelve a leer lo guardado. La plantilla solo está en Crear.
+
+**Guardar**, **Anular**, **Excel** y **PDF** están en la barra solo cuando el
+comprobante abierto los permite. Al anular se pregunta antes de perder lo escrito
+sin guardar, y el comprobante se vuelve a cargar.
 
 Errores corregidos:
 
@@ -99,16 +118,14 @@ Errores corregidos:
 - La plantilla se rechazaba si el nombre del archivo tenía otro punto.
 - La etiqueta "Comprobante cerrado" salía sin su texto.
 
-Aviso de cambios sin guardar. Una etiqueta arriba a la derecha dice "En
-creación" (Crear) o "En edición" (Buscar, solo con un comprobante activo y
-editable) y se vuelve ámbar ("cambios sin guardar") cuando se escribió algo
-que se perdería: en Crear, la fecha, el concepto, alguna línea o la línea que
-se está digitando; en Buscar, una fecha, concepto o línea distinta de la
-cargada o guardada la última vez. Mientras tanto, el navegador pide confirmar
-antes de salir de la página, y cambiar la categoría, el tipo o el consecutivo
-(también con las flechas) pide descartar los cambios; si se cancela, la
-pantalla vuelve al comprobante que tenía. Exportar sigue avisando que se
-exporta lo guardado.
+Aviso de cambios sin guardar: "Cambios sin guardar", al lado del título. Cuentan, en
+Crear, la fecha, el concepto o alguna línea; en Buscar, una fecha,
+concepto o línea distinta de la cargada o guardada la última vez. Mientras tanto, el navegador pide confirmar antes de salir de la página, y en Buscar cambiar
+la categoría, el tipo o el consecutivo (también con las flechas) pide descartar los
+cambios. Exportar avisa que se exporta lo guardado.
+
+Verificación: pruebas de PHPUnit de la respuesta del servidor. Las pantallas se
+deben probar en el navegador.
 
 ## Cómo usarla
 
@@ -178,7 +195,7 @@ En Contabilidad pasan por la interfaz todas las páginas de reflejar vivas
 (`cont-*-reflejar*.php`, `cont-reflejaractivo.php`,
 `cont-reflejarRetencionIca.php`), las pantallas viejas de comprobantes
 (`cont-comprobantes.php`, `cont-buscacomprobantes.php`) y los buscadores de
-cierre de costos y de resultados (`contabilidad_vue/.../cont-buscarCierre*.php`).
+cierre de costos y de resultados (`CierreConBuscarController`).
 Un documento que no requiere causación contable ya no deja una cabecera sin
 líneas: no queda comprobante, y al reflejarlo se borra el que había.
 

@@ -18,6 +18,7 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,116 +31,82 @@ class RadicarDestinoController extends Controller
     /** The menu option the screens hang from, which carries their permissions. */
     private const string OPTION = 'contabilidad/procesos/radicar-destino/buscar';
 
-    /** @var array<string, mixed> */
-    private array $request;
-
     public function __construct()
     {
         parent::__construct();
         $this->middleware('menu:contabilidad/procesos/radicar-destino/buscar');
-        $input = !empty($_POST) ? $_POST : json_decode((string) file_get_contents('php://input'), true);
-        $this->request = is_array($input) ? $input : [];
     }
 
-    public function crear()
+    public function crear(): void
     {
-        if (checkPermiso("w", "contabilidad/procesos/radicar-destino/buscar")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true, "funcion" => "save()"],
-                "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
-                "anular" => ["mostrar" => false]
-            ];
-            $data['titulo_pagina'] = 'Radicar destino de compra';
-            $data['nombre_tipo_pagina'] = 'Crear';
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = 'cont';
-            $data['vue'] = true;
-            $data['js'] = '/Contabilidad/Procesos/radicar_destino.js';
-            $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-crear", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $this->requirePermission('w');
+        $this->page('Crear Destino de Compra', 'crear.js', $this->toolbar()
+            ->action('save')
+            ->link('search', 'buscar')
+            ->windows(URL.'/cont-principal'));
     }
 
-    public function buscar()
+    public function buscar(): void
     {
-        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "excel" => ["mostrar" => true, "funcion" => "exportExcel()"],
-            ];
-            $data['titulo_pagina'] = 'Radicar destino de compra';
-            $data['nombre_tipo_pagina'] = 'Buscar';
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = 'cont';
-            $data['vue'] = true;
-            $data['cargando'] = true;
-            $data['js'] = '/Contabilidad/Procesos/radicar_destino_buscar.js';
-            $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-buscar", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
-    }
-
-    public function ver(string $id = '')
-    {
-        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
-            $arrParams = explode(",", $id);
-            $intId = intval($arrParams[0]);
-
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
-                "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "evento" => 'v-if="isEditable" @click', "funcion" => "update()"],
-                "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/ver/' . $id],
-                "anular" => ["mostrar" => checkPermiso('u', self::OPTION), "evento" => 'v-if="isEditable" @click', "funcion" => "anularRadicado($intId)"],
-                "atras" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-            ];
-            $data['titulo_pagina'] = 'Radicar destino de compra';
-            $data['nombre_tipo_pagina'] = 'Ver';
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = 'cont';
-            $data['vue'] = true;
-            $data['js'] = '/Contabilidad/Procesos/radicar_destino.js';
-            $data['consecutivo'] = $intId;
-            $data['puede_editar'] = checkPermiso('u', self::OPTION);
-            $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-ver", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $this->requirePermission('r');
+        $this->page('Buscar Destinos de Compra', 'buscar.js', $this->toolbar()
+            ->link('new', 'crear', $this->can('w'))
+            ->windows(URL.'/cont-principal')
+            ->action('excel'));
     }
 
     /**
-     * POST data: the Buscar filters as JSON (see
-     * DestinoCompraSearch::fromInput()); every filing they find, as an
-     * Excel file.
+     * A filing. The script leaves in the toolbar only what it can do.
      */
-    public function excelBuscar(): void
+    public function ver(string $id = ''): void
     {
-        if (!checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
-            header("location: " . URL);
-            die();
-        }
+        $this->requirePermission('r');
+        $this->page('Ver Destino de Compra', 'ver.js', $this->toolbar()
+            ->link('new', 'crear', $this->can('w'))
+            ->action('save', $this->can('u'))
+            ->link('search', 'buscar')
+            ->windows(URL.'/cont-principal')
+            ->action('void', $this->can('u'))
+            ->action('back'), ['id' => (int) $id]);
+    }
 
-        $input = json_decode(is_string($_POST['data'] ?? null) ? $_POST['data'] : '{}', true);
-        $search = DestinoCompraSearch::fromInput(is_array($input) ? $input : [])->allRows();
+    /**
+     * POST the filters (see DestinoCompraSearch::fromInput()): one page of
+     * the filings they find and how many there are in each status.
+     */
+    public function busqueda(): void
+    {
+        $this->requirePermission('r', json: true);
+        $search = DestinoCompraSearch::fromInput($_POST);
+        $filings = new DestinoCompraRepository(Database::mysqli());
+        ['rows' => $rows, 'pagination' => $pagination] = $filings->search($search);
+        $this->respond([
+            'status' => true,
+            'data' => $rows,
+            'total' => $pagination->total,
+            'paginas' => $pagination->totalPages(),
+            'estados' => $filings->statusTotals($search),
+        ]);
+    }
+
+    /**
+     * POST the filters: the Excel of every filing they find.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+        $search = DestinoCompraSearch::fromInput([...$_POST, 'por_pagina' => '']);
         $connection = Database::mysqli();
-        date_default_timezone_set('America/Bogota');
         $spreadsheet = (new DestinoCompraSpreadsheet(
             Issuer::current($connection),
             $search,
             (new DestinoCompraRepository($connection))->search($search)['rows'],
-            date('d/m/Y H:i'),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . DestinoCompraSpreadsheet::FILE_NAME . '"');
+        header('Content-Disposition: attachment;filename="'.DestinoCompraSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -150,9 +117,9 @@ class RadicarDestinoController extends Controller
      */
     public function getDataCreate(): void
     {
-        $this->requirePermission('r');
+        $this->requirePermission('r', json: true);
         $catalog = new DestinoCompraCatalog(Database::connection());
-        $this->respond(DestinoCompraScreen::options($catalog->destinations(), $catalog->withholdings()));
+        $this->respond(['status' => true] + DestinoCompraScreen::options($catalog->destinations(), $catalog->withholdings()));
     }
 
     /**
@@ -160,8 +127,8 @@ class RadicarDestinoController extends Controller
      */
     public function getDataView(): void
     {
-        $this->requirePermission('r');
-        $id = (int) DestinoCompraScreen::text($this->request, 'id');
+        $this->requirePermission('r', json: true);
+        $id = (int) DestinoCompraScreen::text($_POST, 'id');
         if ($id <= 0) {
             $this->respond(['status' => false, 'msg' => 'Identificador no válido.']);
         }
@@ -178,18 +145,18 @@ class RadicarDestinoController extends Controller
     }
 
     /**
-     * vigencia, txt_search, pagina_actual and limite_pagina: a page of the
+     * POST vigencia, search, pagina_actual and limite_pagina: a page of the
      * RPs that can still be filed.
      */
     public function getDataRps(): void
     {
-        $this->requirePermission('r');
-        $perPage = $this->request['limite_pagina'] ?? 25;
+        $this->requirePermission('r', json: true);
+        $perPage = $_POST['limite_pagina'] ?? 25;
         $perPage = is_numeric($perPage) && (int) $perPage > 0 ? (int) $perPage : null;
         $result = (new RpRepository(Database::connection()))->pickable(
-            DestinoCompraScreen::text($this->request, 'vigencia'),
-            DestinoCompraScreen::text($this->request, 'txt_search'),
-            max(1, (int) DestinoCompraScreen::text($this->request, 'pagina_actual')),
+            DestinoCompraScreen::text($_POST, 'vigencia'),
+            DestinoCompraScreen::text($_POST, 'search'),
+            max(1, (int) DestinoCompraScreen::text($_POST, 'pagina_actual')),
             $perPage,
         );
         $this->respond(DestinoCompraScreen::pickerPage($result['rows'], $result['pagination']));
@@ -200,11 +167,11 @@ class RadicarDestinoController extends Controller
      */
     public function getDataRp(): void
     {
-        $this->requirePermission('r');
+        $this->requirePermission('r', json: true);
         try {
             $result = $this->editor()->commitment(
-                (int) DestinoCompraScreen::text($this->request, 'rp'),
-                DestinoCompraScreen::text($this->request, 'vigencia'),
+                (int) DestinoCompraScreen::text($_POST, 'rp'),
+                DestinoCompraScreen::text($_POST, 'vigencia'),
             );
         } catch (InvalidDestinoCompra $e) {
             $this->respond(['status' => false, ...($e->alreadyFiled ? ['ya_radicado' => true] : []), 'msg' => $e->getMessage()]);
@@ -219,30 +186,30 @@ class RadicarDestinoController extends Controller
      */
     public function getDataCuentasDebito(): void
     {
-        $this->requirePermission('r');
+        $this->requirePermission('r', json: true);
         $this->respond(DestinoCompraScreen::debitAccounts((new DestinoCompraCatalog(Database::connection()))->debitAccounts(
-            DestinoCompraScreen::text($this->request, 'cuenta'),
-            DestinoCompraScreen::text($this->request, 'sector'),
-            DestinoCompraScreen::text($this->request, 'destino'),
-            DestinoCompraScreen::text($this->request, 'seccion'),
+            DestinoCompraScreen::text($_POST, 'cuenta'),
+            DestinoCompraScreen::text($_POST, 'sector'),
+            DestinoCompraScreen::text($_POST, 'destino'),
+            DestinoCompraScreen::text($_POST, 'seccion'),
         )));
     }
 
     /**
-     * informacion_rp (vigencia, rp), detalle_rp, retenciones and
-     * no_aplica_retenciones: files the purchase destination of the RP.
+     * POST vigencia, rp, detalle and retenciones (JSON, see
+     * DestinoCompraScreen) and no_aplica_retenciones (1 or 0): files the
+     * purchase destination of the RP.
      */
     public function save(): void
     {
-        $this->requirePermission('w');
-        $header = is_array($this->request['informacion_rp'] ?? null) ? $this->request['informacion_rp'] : [];
+        $this->requirePermission('w', json: true);
         try {
             $id = $this->editor()->create(
-                DestinoCompraScreen::text($header, 'vigencia'),
-                (int) DestinoCompraScreen::text($header, 'rp'),
-                DestinoCompraScreen::settings($this->request, 'id_cdpdetalle'),
-                DestinoCompraScreen::withholdings($this->request),
-                DestinoCompraScreen::noWithholdings($this->request),
+                DestinoCompraScreen::text($_POST, 'vigencia'),
+                (int) DestinoCompraScreen::text($_POST, 'rp'),
+                DestinoCompraScreen::settings(DestinoCompraScreen::text($_POST, 'detalle')),
+                DestinoCompraScreen::withholdings(DestinoCompraScreen::text($_POST, 'retenciones')),
+                DestinoCompraScreen::text($_POST, 'no_aplica_retenciones') === '1',
                 $this->auditContext(),
             );
         } catch (InvalidDestinoCompra $e) {
@@ -256,19 +223,19 @@ class RadicarDestinoController extends Controller
     }
 
     /**
-     * id, detalle_rp, retenciones and no_aplica_retenciones: changes the
+     * POST id, detalle, retenciones and no_aplica_retenciones: changes the
      * lines' destinations, postings and accounts and the withholdings.
      */
     public function update(): void
     {
-        $this->requirePermission('u');
-        $id = (int) DestinoCompraScreen::text($this->request, 'id');
+        $this->requirePermission('u', json: true);
+        $id = (int) DestinoCompraScreen::text($_POST, 'id');
         try {
             $this->editor()->update(
                 $id,
-                DestinoCompraScreen::settings($this->request, 'id'),
-                DestinoCompraScreen::withholdings($this->request),
-                DestinoCompraScreen::noWithholdings($this->request),
+                DestinoCompraScreen::settings(DestinoCompraScreen::text($_POST, 'detalle')),
+                DestinoCompraScreen::withholdings(DestinoCompraScreen::text($_POST, 'retenciones')),
+                DestinoCompraScreen::text($_POST, 'no_aplica_retenciones') === '1',
                 $this->auditContext(),
             );
         } catch (InvalidDestinoCompra $e) {
@@ -282,24 +249,13 @@ class RadicarDestinoController extends Controller
     }
 
     /**
-     * The Buscar filters (see DestinoCompraSearch::fromInput()): one
-     * page of the filings they find and its page buttons.
-     */
-    public function getDataSearch(): void
-    {
-        $this->requirePermission('r');
-        $result = (new DestinoCompraRepository(Database::mysqli()))->search(DestinoCompraSearch::fromInput($this->request));
-        $this->respond(['data' => $result['rows']] + $result['pagination']->toArray());
-    }
-
-    /**
      * id: annuls the filing.
      */
     public function anular(): void
     {
-        $this->requirePermission('u');
+        $this->requirePermission('u', json: true);
         try {
-            $this->editor()->annul((int) DestinoCompraScreen::text($this->request, 'id'), $this->auditContext());
+            $this->editor()->annul((int) DestinoCompraScreen::text($_POST, 'id'), $this->auditContext());
         } catch (InvalidDestinoCompra $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         } catch (Throwable $e) {
@@ -342,13 +298,40 @@ class RadicarDestinoController extends Controller
     }
 
     /**
-     * The JSON endpoints answer nothing without the permission, as before.
+     * @param  array<string, mixed>  $screen  what the script needs from the server
      */
-    private function requirePermission(string $permission): void
+    private function page(string $title, string $script, Toolbar $toolbar, array $screen = []): void
     {
-        if (!checkPermiso($permission, self::OPTION)) {
-            die();
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Contabilidad/Procesos/RadicarDestino/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => $screen,
+        ], true);
+    }
+
+    private function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.'/contabilidad/procesos/radicar-destino/');
+    }
+
+    private function can(string $permission): bool
+    {
+        return (bool) checkPermiso($permission, self::OPTION);
+    }
+
+    private function requirePermission(string $permission, bool $json = false): void
+    {
+        if ($this->can($permission)) {
+            return;
         }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
     }
 
     /**

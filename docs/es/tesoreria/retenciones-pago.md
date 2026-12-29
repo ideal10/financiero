@@ -151,7 +151,7 @@ reflejan comprobantes (`cont-*reflejar*.php`) y los reportes de pago a terceros
 Se eliminaron las tres páginas y `tesoreria/retenciones_pagos/`
 (`ControllerRetenciones.php`, `ModelRetenciones.php`, `teso-retencionesPagos.js`).
 La entrada del menú apunta a `buscar`. Radicar destino de compra
-(`assets/js/Contabilidad/Procesos/radicar_destino.js`) abría
+(`assets/js/Contabilidad/Procesos/RadicarDestino/pestana_retenciones.js`) abría
 `teso-retencionesPagoEditar.php?id=`; ahora abre `editar/{codigo}`. No hace falta
 migración: las tablas no cambian y el menú se actualiza con la sincronización de
 `Variables.php`.

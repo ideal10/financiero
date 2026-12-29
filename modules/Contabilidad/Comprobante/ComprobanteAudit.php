@@ -12,7 +12,7 @@ use App\Audit\AuditEntry;
 /**
  * The audit entries of the voucher screens: a creation, with the voucher
  * and its lines, an edit, with the header before and after and the lines it
- * had and has, and an annulment, with the voucher it annulled. The
+ * had and has, and an annulment or a deletion, with the voucher it was. The
  * reference is "type-number".
  */
 final class ComprobanteAudit
@@ -31,15 +31,7 @@ final class ComprobanteAudit
             self::FUNCTION_NAME,
             self::reference($voucher->header),
             new AuditDetail(
-                [
-                    'Comprobante' => self::typeLabel($voucher),
-                    'Número' => $voucher->header->number,
-                    'Fecha' => $voucher->displayDate(),
-                    'Concepto' => $voucher->header->concept,
-                    'Total débito' => self::money($voucher->totalDebit()),
-                    'Total crédito' => self::money($voucher->totalCredit()),
-                    'Líneas' => (string) count($voucher->lines),
-                ],
+                [...self::summary($voucher), 'Líneas' => (string) count($voucher->lines)],
                 ['Cuenta', 'Tercero', 'Centro de costo', 'Detalle', 'Débito', 'Crédito'],
                 array_map(fn (array $row): array => array_slice($row, 1), self::rows('', $voucher->lines)),
             ),
@@ -86,16 +78,40 @@ final class ComprobanteAudit
             AuditAction::Annul,
             self::FUNCTION_NAME,
             self::reference($voucher->header),
-            new AuditDetail([
-                'Comprobante' => self::typeLabel($voucher),
-                'Número' => $voucher->header->number,
-                'Fecha' => $voucher->displayDate(),
-                'Concepto' => $voucher->header->concept,
-                'Total débito' => self::money($voucher->totalDebit()),
-                'Total crédito' => self::money($voucher->totalCredit()),
-                'Estado' => 'Activo → Anulado',
-            ]),
+            new AuditDetail([...self::summary($voucher), 'Estado' => 'Activo → Anulado']),
         );
+    }
+
+    /**
+     * The lines are only counted: a closing has thousands, more than the
+     * column of the detail holds.
+     *
+     * @param  ComprobanteExport  $voucher  the stored voucher before it was deleted
+     */
+    public static function deleted(AuditContext $context, ComprobanteExport $voucher): AuditEntry
+    {
+        return new AuditEntry(
+            $context,
+            AuditAction::Delete,
+            self::FUNCTION_NAME,
+            self::reference($voucher->header),
+            new AuditDetail([...self::summary($voucher), 'Líneas' => (string) count($voucher->lines), 'Estado' => 'Eliminado']),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function summary(ComprobanteExport $voucher): array
+    {
+        return [
+            'Comprobante' => self::typeLabel($voucher),
+            'Número' => $voucher->header->number,
+            'Fecha' => $voucher->displayDate(),
+            'Concepto' => $voucher->header->concept,
+            'Total débito' => self::money($voucher->totalDebit()),
+            'Total crédito' => self::money($voucher->totalCredit()),
+        ];
     }
 
     private static function reference(CabeceraComprobante $header): string
