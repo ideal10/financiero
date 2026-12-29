@@ -3,12 +3,12 @@
  * content: the top bar, the menu, the toolbar and the loading. The toolbar
  * says here only the actions the screen has to do; the links go by themselves.
  */
+import { AppearanceDrawer } from "./appearance.js";
 import { HelpDrawer } from "./help.js";
 import { useFavorites } from "./favorites.js";
 import { page } from "./page.js";
 import { isWaiting } from "./server.js";
 import { rememberOption, useFoldedMenu } from "./sidebar.js";
-import { TEXT_SIZES, setTextSize, textSize } from "./text_size.js";
 
 const { computed, onMounted, ref, watch } = Vue;
 
@@ -26,31 +26,31 @@ function useLoading() {
 }
 
 export const AppFrame = {
-    components: { HelpDrawer },
+    components: { AppearanceDrawer, HelpDrawer },
     emits: ["action"],
     setup(_props, { emit }) {
         const { frame, actions } = page;
         const isHelpOpen = ref(false);
+        const isAppearanceOpen = ref(false);
         onMounted(() => {
             rememberOption(frame.menu);
             document.querySelector(".ui-sidebar [aria-current]")?.scrollIntoView({ block: "center" });
         });
         return {
-            frame, actions, isHelpOpen,
+            frame, actions, isHelpOpen, isAppearanceOpen,
             isFolded: useFoldedMenu(frame.module.id),
             isLoading: useLoading(),
             ...useFavorites(frame.options),
             userMenu: computed(() => [
                 { label: "Mi perfil", icon: "user", href: `${page.url}/administracion/sistema/usuarios/perfil` },
-                { heading: "Tamaño de la letra" },
-                ...TEXT_SIZES.map((size) => ({ label: size.label, textSize: size.value, active: size.value === textSize.value })),
+                { key: "appearance", label: "Apariencia", icon: "settings" },
                 { divider: true },
                 { label: "Cerrar sesión", icon: "logout", href: `${page.url}/auth/logout` },
                 ...(frame.version ? [{ heading: frame.version }] : []),
             ]),
             onUserMenu(item) {
-                if (item.textSize) {
-                    setTextSize(item.textSize);
+                if (item.key === "appearance") {
+                    isAppearanceOpen.value = true;
                 }
             },
             onAction(key) {
@@ -75,6 +75,7 @@ export const AppFrame = {
                 </ui-toolbar>
             </template>
             <slot />
+            <appearance-drawer v-model="isAppearanceOpen" />
             <help-drawer v-model="isHelpOpen" :module="frame.module.id" />
             <ui-loading :active="isLoading" />
         </ui-app-layout>`,

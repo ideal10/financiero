@@ -40,8 +40,8 @@ $library = 'node_modules/@ideal10/stylebook/dist';
         <link href="<?= Html::escape(URL) ?>/favicon.ico" rel="shortcut icon">
         <link rel="stylesheet" href="<?= $asset("{$library}/stylebook.min.css") ?>">
         <link rel="stylesheet" href="<?= $asset('css/stylebook.css') ?>">
-        <?php /* Before the first paint, so the page does not change size after it (assets/js/stylebook/text_size.js). */ ?>
-        <script>try { document.documentElement.dataset.uiText = localStorage.getItem('uiText') || 'normal'; } catch (e) {}</script>
+        <?php /* Before the first paint, so the page does not change after it. The names are the ones of assets/js/stylebook/appearance.js. */ ?>
+        <script>try { ['uiFont', 'uiColors', 'uiText', 'uiDensity'].forEach(function (key) { var value = localStorage.getItem(key); if (value) { document.documentElement.dataset[key] = value; } }); } catch (e) {}</script>
     </head>
     <body>
         <div id="app"></div>
