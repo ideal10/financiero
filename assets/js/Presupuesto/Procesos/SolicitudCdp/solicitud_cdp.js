@@ -49,7 +49,7 @@ mountScreen({
 
         const nota = computed(() => {
             const textos = {
-                [TODO]: isNueva ? "" : "Puede cambiarla mientras no tenga CDP: haga clic en el paso que quiere corregir.",
+                [TODO]: formulario.guardada && pasos.current === REVISAR ? "Puede cambiarla mientras no tenga CDP: haga clic en el paso que quiere corregir." : PASOS[pasos.current].ayuda,
                 [PARTE]: `Puede cambiar la fecha, el objeto y las vigencias futuras. Lo demás ya no: ${reglas.value.motivo_rubros}`,
                 [NADA]: `Solo consulta: ${formulario.guardada?.status === "N" ? "está anulada." : "no tiene permiso para editar."}`,
             };

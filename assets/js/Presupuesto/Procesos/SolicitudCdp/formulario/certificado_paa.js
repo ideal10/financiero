@@ -44,7 +44,7 @@ export const CertificadoPaa = {
             search-placeholder="Número, código del plan, objeto, modalidad o responsable" @update:model-value="formulario.elegirPaa($event)">
             <template #filters="{ search }">
                 <ui-segmented v-model="grupo" class="ui-span-full" :options="grupos" aria-label="Qué certificados ver" @update:model-value="$nextTick(search)" />
-                <span class="ui-secondary ui-span-full">Si no aparece, pídalo en <a class="ui-link" :href="urlDeSolicitudPaa" target="_blank" rel="noopener">Almacén › Solicitudes</a>. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió por el mismo valor.</span>
+                <ui-alert class="ui-span-full" tone="warning">Si no aparece, pídalo en <a class="ui-link" :href="urlDeSolicitudPaa" target="_blank" rel="noopener">Almacén › Solicitudes</a>. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió por el mismo valor.</ui-alert>
             </template>
         </ui-lookup>`,
 };

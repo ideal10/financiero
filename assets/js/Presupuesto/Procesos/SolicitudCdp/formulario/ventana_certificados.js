@@ -67,12 +67,11 @@ export const VentanaCertificados = {
         },
     },
     template: `
-        <ui-modal :model-value="modelValue" size="xl" :title="'Agregar certificados de proyecto · vigentes de ' + formulario.vigencia"
-            description="Haga clic en uno para agregarlo. Si necesita varios, marque sus casillas y oprima Agregar. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores."
-            @update:model-value="$emit('update:modelValue', $event)">
+        <ui-modal :model-value="modelValue" size="xl" :title="'Agregar certificados de proyecto · vigentes de ' + formulario.vigencia" @update:model-value="$emit('update:modelValue', $event)">
             <ui-form-row>
                 <ui-input v-model="texto" class="ui-span-full" type="search" icon="search" autofocus autocomplete="off" label="Buscar" placeholder="Número, objeto, área, BPIN, proyecto, indicador o fuente" />
                 <ui-segmented v-model="grupo" class="ui-span-full" :options="grupos" aria-label="Qué certificados ver" />
+                <ui-alert class="ui-span-full" tone="warning">Haga clic en uno para agregarlo. Si necesita varios, marque sus casillas y oprima Agregar. «Parece ya solicitado» son los que otra solicitud, sin certificado amarrado, ya pidió con los mismos rubros y valores.</ui-alert>
             </ui-form-row>
             <ui-table selectable clickable max-height="50vh" :columns="COLUMNAS" :rows="filas" :loading="isLeyendo" :selected="marcados" :row-disabled="noSePuede" :row-tone="tono"
                 empty="Ningún certificado coincide. Pruebe con menos palabras o con otro grupo." @select="marcados = $event" @row-click="elegir">
