@@ -73,17 +73,14 @@ Asked for by the user, so not to be undone:
 
 ## What is left
 
-1. **Merge `main` into the branch; the pull request has conflicts.** They are in
-   `assets/js/Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js` and
-   `docs/es/presupuesto/solicitud-cdp.md`: `main` now splits a line of the request into several
-   accounts and CPC. That has to be **added to the new Rubros step** (`formulario/`, above all
-   `paso_rubros.js`, `tabla_rubros.js` and `linea.js`), not only merged. Offered to the user, not yet approved.
+1. Decide on the Hoy button of the calendar: `main` added one to the header of its calendar (`aa82ae8f9`),
+   and the one of the library, made to look like it, has none.
 2. **Try the screens in the real application, signed in.** They were seen only with made-up data:
    saving, PDF and Excel were not tried. In Firefox, the scroll bar was not tried with a mouse.
 3. Check in Buscar Solicitud de CDP that the row of the request just seen is in bold, as in the
    original (`strMarcado`); today it is only passed as `:current`.
-4. Run the whole suite again after the merge. Before the last changes it passed: 6825 tests, 3580 of them
-   skipped for lack of a test database. Since then only `tests/Unit/Stylebook` was run (14 pass).
+4. Of the whole suite, 3684 of 7009 tests are skipped for lack of a test database; the rest passed on 2026-12-29,
+   after merging `main` and adding to the Rubros step the split of a line into several accounts and CPC.
 5. Keep the size of the text in the settings of the user before more screens move (now it is in the browser).
 
 In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.3.2`, and the
