@@ -203,7 +203,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" :dirty="cambios.isDirty" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'info'">
+            <ui-form-page :title="titulo" :dirty="cambios.isDirty" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'warning'">
                 <ui-panel v-if="isFormulario" title="Datos de la cuenta">
                     <template v-if="isNueva">
                         <ui-step-title number="1" title="Qué número tiene" />
