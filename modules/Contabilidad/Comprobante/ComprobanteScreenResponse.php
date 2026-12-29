@@ -8,9 +8,9 @@ use Modules\Contabilidad\ConciliacionBancaria\CierreConciliacionRecord;
 use App\Pagination;
 
 /**
- * The JSON the voucher screens' script (assets/js/Contabilidad/Procesos/
- * comprobante.js) reads: the legacy key names, which that script and the
- * legacy exports depend on, are only written here.
+ * The JSON the voucher screens' scripts (assets/js/Contabilidad/Procesos/
+ * Comprobante/) read: the legacy key names, which they and the legacy exports
+ * depend on, are only written here.
  */
 final class ComprobanteScreenResponse
 {
@@ -106,7 +106,7 @@ final class ComprobanteScreenResponse
 
     /**
      * @param  array{rows: list<array{code: string, name: string, nature: string, type: string}>, pagination: Pagination}  $page
-     * @return array{data: list<array{cuenta: string, nombre: string, naturaleza: string, tipo: string}>, start_page: int, limit_page: int, total_pages: int}
+     * @return array{data: list<array{cuenta: string, nombre: string, naturaleza: string, tipo: string}>, start_page: int, limit_page: int, total_pages: int, total_records: int}
      */
     public static function accounts(array $page): array
     {
@@ -118,7 +118,7 @@ final class ComprobanteScreenResponse
 
     /**
      * @param  array{rows: list<array{document: string, name: string|null}>, pagination: Pagination}  $page
-     * @return array{data: list<array{cedulanit: string, nombre: string|null}>, start_page: int, limit_page: int, total_pages: int}
+     * @return array{data: list<array{cedulanit: string, nombre: string|null}>, start_page: int, limit_page: int, total_pages: int, total_records: int}
      */
     public static function thirdParties(array $page): array
     {
@@ -126,37 +126,6 @@ final class ComprobanteScreenResponse
             array_map(fn (array $row): array => ['cedulanit' => $row['document'], 'nombre' => $row['name']], $page['rows']),
             $page['pagination'],
         );
-    }
-
-    /**
-     * The name of a typed account, which must be auxiliary.
-     *
-     * @param  array{name: string, type: string}|null  $account
-     * @return array{status: true, nombre: string}|array{status: false, msg: string}
-     */
-    public static function accountName(?array $account): array
-    {
-        if ($account === null) {
-            return ['status' => false, 'msg' => 'Este número de cuenta no existe'];
-        }
-
-        if ($account['type'] !== 'Auxiliar' && $account['type'] !== 'AUXILIAR') {
-            return ['status' => false, 'msg' => 'Este número de cuenta no es auxiliar'];
-        }
-
-        return ['status' => true, 'nombre' => $account['name']];
-    }
-
-    /**
-     * The name of a typed third party.
-     *
-     * @return array{status: true, nombre: string}|array{status: false, msg: string}
-     */
-    public static function thirdPartyName(?string $name): array
-    {
-        return $name === null
-            ? ['status' => false, 'msg' => 'Este tercero no esta creado en el sistema']
-            : ['status' => true, 'nombre' => $name];
     }
 
     /**
@@ -192,7 +161,7 @@ final class ComprobanteScreenResponse
 
     /**
      * @param  list<array<string, string|null>>  $rows
-     * @return array{data: list<array<string, string|null>>, start_page: int, limit_page: int, total_pages: int}
+     * @return array{data: list<array<string, string|null>>, start_page: int, limit_page: int, total_pages: int, total_records: int}
      */
     private static function pickerPage(array $rows, Pagination $pagination): array
     {
@@ -201,6 +170,7 @@ final class ComprobanteScreenResponse
             'start_page' => $pagination->startPage(),
             'limit_page' => $pagination->limitPage(),
             'total_pages' => $pagination->totalPages(),
+            'total_records' => $pagination->total,
         ];
     }
 }

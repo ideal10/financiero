@@ -43,19 +43,6 @@ final class ComprobanteNames
     }
 
     /**
-     * The name and type ('Auxiliar', 'Mayor'…) of the account with this
-     * code, whatever its status, or null when there is none.
-     *
-     * @return array{name: string, type: string}|null
-     */
-    public function account(string $account): ?array
-    {
-        $rows = $this->rows($this->db->table('cuentasnicsp')->select('nombre', 'tipo')->where('cuenta', $account));
-
-        return isset($rows[0]) ? ['name' => (string) $rows[0]['nombre'], 'type' => (string) $rows[0]['tipo']] : null;
-    }
-
-    /**
      * TerceroRecord::name(); null when there is no third party with this
      * document.
      */

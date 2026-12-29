@@ -7,30 +7,26 @@ namespace Modules\Contabilidad\DestinoCompra;
 use App\Pagination;
 
 /**
- * Reads what the Crear and Ver screens' script
- * (assets/js/Contabilidad/Procesos/radicar_destino.js) posts and writes the
- * JSON it reads. The legacy key names that script depends on are only
- * written here.
+ * Reads what the scripts of the screens
+ * (assets/js/Contabilidad/Procesos/RadicarDestino/) post and writes the JSON
+ * they read. The legacy key names they depend on are only written here.
  */
 final class DestinoCompraScreen
 {
     /**
-     * The settings of the posted lines (`detalle_rp`), keyed by $idKey:
-     * id_cdpdetalle (the RP line) on Crear, id (the filed line) on Ver.
+     * The settings of the posted lines, whose id is the RP line on Crear and
+     * the filed line on Ver.
      *
-     * @param  array<string, mixed>  $request
+     * @param  string  $json  [{id, destino_compra, contabiliza: 'S'|'N', cuentas_contables: [{cuenta_debito, cuenta_credito}]}]
      * @return list<ConfiguracionRubro>
      */
-    public static function settings(array $request, string $idKey): array
+    public static function settings(string $json): array
     {
-        $lines = is_array($request['detalle_rp'] ?? null) ? $request['detalle_rp'] : [];
-
-        return array_values(array_map(function (mixed $line) use ($idKey): ConfiguracionRubro {
-            $line = is_array($line) ? $line : [];
+        return array_map(function (array $line): ConfiguracionRubro {
             $accounts = is_array($line['cuentas_contables'] ?? null) ? $line['cuentas_contables'] : [];
 
             return new ConfiguracionRubro(
-                self::text($line, $idKey),
+                self::text($line, 'id'),
                 self::text($line, 'destino_compra'),
                 self::text($line, 'contabiliza') !== 'N',
                 array_values(array_map(fn (mixed $pair): array => [
@@ -38,41 +34,23 @@ final class DestinoCompraScreen
                     'credit' => self::text(is_array($pair) ? $pair : [], 'cuenta_credito'),
                 ], $accounts)),
             );
-        }, $lines));
+        }, self::rows($json));
     }
 
     /**
-     * The posted withholdings (`retenciones`): the id (idretencion, else id),
-     * the code, the percentage and the value.
+     * The posted withholdings.
      *
-     * @param  array<string, mixed>  $request
+     * @param  string  $json  [{id, codigo, porcentaje, valor}]
      * @return list<array{id: int, code: string, percentage: float, value: float}>
      */
-    public static function withholdings(array $request): array
+    public static function withholdings(string $json): array
     {
-        $withholdings = is_array($request['retenciones'] ?? null) ? $request['retenciones'] : [];
-
-        return array_values(array_map(function (mixed $withholding): array {
-            $withholding = is_array($withholding) ? $withholding : [];
-            $id = $withholding['idretencion'] ?? $withholding['id'] ?? 0;
-
-            return [
-                'id' => is_numeric($id) ? (int) $id : 0,
-                'code' => self::text($withholding, 'codigo'),
-                'percentage' => is_numeric($withholding['porcentaje'] ?? null) ? (float) $withholding['porcentaje'] : 0.0,
-                'value' => is_numeric($withholding['valor'] ?? null) ? (float) $withholding['valor'] : 0.0,
-            ];
-        }, $withholdings));
-    }
-
-    /**
-     * Whether the user marked that no withholdings apply.
-     *
-     * @param  array<string, mixed>  $request
-     */
-    public static function noWithholdings(array $request): bool
-    {
-        return ! empty($request['no_aplica_retenciones']);
+        return array_map(fn (array $withholding): array => [
+            'id' => is_numeric($withholding['id'] ?? null) ? (int) $withholding['id'] : 0,
+            'code' => self::text($withholding, 'codigo'),
+            'percentage' => is_numeric($withholding['porcentaje'] ?? null) ? (float) $withholding['porcentaje'] : 0.0,
+            'value' => is_numeric($withholding['valor'] ?? null) ? (float) $withholding['valor'] : 0.0,
+        ], self::rows($json));
     }
 
     /**
@@ -110,12 +88,12 @@ final class DestinoCompraScreen
      * A page of the RP picker (`getDataRps`).
      *
      * @param  list<array{number: string, description: string, fiscal_year: string, date: string, value: string, third_party: string, third_party_name: string|null}>  $rows
-     * @return array{rps: list<array<string, string|null>>, start_page: int, limit_page: int, total_pages: int}
+     * @return array{data: list<array<string, string|null>>, total_pages: int, total_records: int}
      */
     public static function pickerPage(array $rows, Pagination $pagination): array
     {
         return [
-            'rps' => array_map(fn (array $row): array => [
+            'data' => array_map(fn (array $row): array => [
                 'consvigencia' => $row['number'],
                 'detalle' => $row['description'],
                 'vigencia' => $row['fiscal_year'],
@@ -124,9 +102,8 @@ final class DestinoCompraScreen
                 'tercero' => $row['third_party'],
                 'nombre_tercero' => $row['third_party_name'],
             ], $rows),
-            'start_page' => $pagination->startPage(),
-            'limit_page' => $pagination->limitPage(),
             'total_pages' => $pagination->totalPages(),
+            'total_records' => $pagination->total,
         ];
     }
 
@@ -238,6 +215,19 @@ final class DestinoCompraScreen
             ...self::options($destinations, $withholdings),
             'consecutivos' => array_map(fn (string $id): array => ['id' => $id], $ids),
         ];
+    }
+
+    /**
+     * The rows of a posted JSON list; what is not a row counts as an empty
+     * one, which the editor refuses.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function rows(string $json): array
+    {
+        $rows = json_decode($json, true);
+
+        return array_map(fn (mixed $row): array => is_array($row) ? $row : [], is_array($rows) ? array_values($rows) : []);
     }
 
     /**

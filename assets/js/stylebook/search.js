@@ -23,14 +23,14 @@ const digits = (text) => String(text ?? "").replace(/\D/g, "");
 
 /**
  * @param {ReturnType<import("./server.js").server>} api  with `busqueda` and `excel`
- * @param {{one: string, many: string, numbers?: string[], lists?: string[]}} options
+ * @param {{one: string, many: string, numbers?: string[], lists?: string[], dateTo?: string}} options
  *   one ("la solicitud") and many ("solicitudes") write the messages; numbers
- *   are the related documents it can look for; lists, its other filters
+ *   are the related documents it can look for; lists, its other filters; dateTo, the end date it starts with, today unless said
  */
-export function useSearch(api, { one, many, numbers = [], lists = [] }) {
+export function useSearch(api, { one, many, numbers = [], lists = [], dateTo = toDateInput(new Date()) }) {
     const key = `buscar:${api.urlOf("")}`;
     const blank = () => ({
-        numero: "", texto: "", valor: null, estado: "", fecha_inicial: "", fecha_final: toDateInput(new Date()),
+        numero: "", texto: "", valor: null, estado: "", fecha_inicial: "", fecha_final: dateTo,
         ...Object.fromEntries([...numbers, ...lists].map((name) => [name, ""])),
     });
     const ignoresDates = (values) => ["texto", ...numbers].some((name) => String(values[name] ?? "").trim() !== "");

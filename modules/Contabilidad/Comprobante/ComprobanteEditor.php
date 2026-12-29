@@ -84,6 +84,23 @@ final class ComprobanteEditor
     }
 
     /**
+     * Deletes the voucher, its header and its lines, and logs $audit, all or
+     * nothing.
+     *
+     * @throws InvalidComprobanteWrite when the store refuses it
+     * @throws Throwable when a write fails, after undoing the other
+     */
+    public function delete(string $type, string $number, ?AuditEntry $audit = null): void
+    {
+        $this->inTransaction(function () use ($type, $number, $audit): void {
+            $this->store->delete(new ComprobanteKey((int) $type, (int) $number), $this->guard);
+            if ($audit !== null) {
+                (new AuditLog($this->connection))->record($audit);
+            }
+        });
+    }
+
+    /**
      * @template T
      *
      * @param  Closure(): T  $work

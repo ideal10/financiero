@@ -4,190 +4,147 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\DestinoCompra;
 
+use App\Search\FilterLabel;
+use App\Search\SearchInput;
+
 /**
  * The filters of Radicar destino de compra › Buscar over the filed purchase
- * destinations (`ccpetdc`, alias `dc`, with `terceros` as `t`): codigo, rp,
- * objeto, tercero, fecha_inicial, fecha_final, estado, pagina_actual and
- * limite_pagina, as the screen sends them. An empty filter does not restrict
- * the search.
+ * destinations (`ccpetdc`, alias `dc`, with `terceros` as `t`), as every
+ * Buscar works: the exact number finds only that filing and ignores the rest;
+ * the text (purpose, third party or contract) and the exact RP look in every
+ * date; the exact value adds to the others.
  *
- * As on the legacy screen, the code and the RP are LIKE patterns without
- * wildcards (a % typed in them still works as one), the purpose and the third
- * party are matched anywhere in the text, and either date filters on its own.
- *
- *     $search = DestinoCompraSearch::fromInput($request);
+ *     $search = DestinoCompraSearch::fromInput($_POST);
  */
 final readonly class DestinoCompraSearch
 {
-    /** The page size the screen opens with. */
-    public const int DEFAULT_PAGE_SIZE = 25;
+    /** The statuses one can search by. */
+    public const array STATUS_NAMES = ['S' => 'Activo', 'N' => 'Anulado'];
 
     /**
      * @param  int|null  $perPage  rows per page; null lists every filing
      */
     public function __construct(
-        public string $code = '',
-        public string $budgetCommitment = '',
-        public string $purpose = '',
-        public string $thirdParty = '',
+        public ?int $number = null,
+        public ?int $budgetCommitment = null,
+        public string $text = '',
+        public ?string $value = null,
         public string $dateFrom = '',
         public string $dateTo = '',
         public string $status = '',
         public int $page = 1,
-        public ?int $perPage = self::DEFAULT_PAGE_SIZE,
+        public ?int $perPage = SearchInput::PER_PAGE,
     ) {
     }
 
     /**
-     * Reads the fields the screen sends. Runs of spaces count as one, as
-     * strClean() left them; a missing page size is the default one, and an
-     * empty or non-positive one ("Todo") lists every filing.
+     * Runs of spaces in the text count as one, as in the legacy search.
      *
-     * @param  array<string, mixed>  $input
+     * @param  array<array-key, mixed>  $input  numero, rp, texto, valor, estado, fecha_inicial, fecha_final, pagina and por_pagina
      */
     public static function fromInput(array $input): self
     {
-        $text = fn (string $key): string => is_scalar($input[$key] ?? null)
-            ? trim((string) preg_replace('/\s+/', ' ', (string) $input[$key]))
-            : '';
-        $perPage = array_key_exists('limite_pagina', $input) && is_scalar($input['limite_pagina'])
-            ? (int) $input['limite_pagina']
-            : self::DEFAULT_PAGE_SIZE;
+        $filters = new SearchInput($input);
 
         return new self(
-            code: $text('codigo'),
-            budgetCommitment: $text('rp'),
-            purpose: $text('objeto'),
-            thirdParty: $text('tercero'),
-            dateFrom: $text('fecha_inicial'),
-            dateTo: $text('fecha_final'),
-            status: $text('estado'),
-            page: max(1, (int) ($input['pagina_actual'] ?? 1)),
-            perPage: $perPage > 0 ? $perPage : null,
+            number: $filters->number('numero'),
+            budgetCommitment: $filters->number('rp'),
+            text: (string) preg_replace('/\s+/', ' ', $filters->text('texto')),
+            value: $filters->amount('valor'),
+            dateFrom: $filters->date('fecha_inicial'),
+            dateTo: $filters->date('fecha_final'),
+            status: $filters->choice('estado', self::STATUS_NAMES),
+            page: $filters->page(),
+            perPage: $filters->perPage(),
         );
     }
 
     /**
-     * The SQL conditions the filings must meet, each starting with AND, and
-     * their parameters in order.
+     * The SQL conditions the filings must meet, the status aside, each
+     * starting with AND, and their parameters in order.
      *
-     * @return array{sql: string, parameters: list<string>}
+     * @return array{sql: string, parameters: list<int|string>}
      */
     public function conditions(): array
     {
+        if ($this->number !== null) {
+            return ['sql' => ' AND dc.id = ?', 'parameters' => [$this->number]];
+        }
+
         $sql = '';
         $parameters = [];
-        if ($this->code !== '') {
-            $sql .= ' AND dc.id LIKE ?';
-            $parameters[] = $this->code;
-        }
-        if ($this->budgetCommitment !== '') {
-            $sql .= ' AND dc.consvigencia LIKE ?';
+        if ($this->budgetCommitment !== null) {
+            $sql .= ' AND dc.consvigencia = ?';
             $parameters[] = $this->budgetCommitment;
         }
-        if ($this->purpose !== '') {
-            $sql .= ' AND dc.detalle LIKE ?';
-            $parameters[] = '%'.$this->purpose.'%';
-        }
-        if ($this->thirdParty !== '') {
-            $sql .= " AND (dc.tercero LIKE ? OR t.cedulanit LIKE ? OR t.razonsocial LIKE ?
+        if ($this->text !== '') {
+            $sql .= " AND (dc.detalle LIKE ? OR dc.contrato LIKE ? OR dc.tercero LIKE ? OR t.razonsocial LIKE ?
                        OR CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2) LIKE ?)";
-            array_push($parameters, ...array_fill(0, 4, '%'.$this->thirdParty.'%'));
+            array_push($parameters, ...array_fill(0, 5, '%'.$this->text.'%'));
         }
-        if ($this->dateFrom !== '') {
+        if ($this->value !== null) {
+            $sql .= ' AND ROUND(dc.valor, 2) = ROUND(?, 2)';
+            $parameters[] = $this->value;
+        }
+        if ($this->isDateRangeApplied() && $this->dateFrom !== '') {
             $sql .= ' AND dc.fecha >= ?';
             $parameters[] = $this->dateFrom;
         }
-        if ($this->dateTo !== '') {
+        if ($this->isDateRangeApplied() && $this->dateTo !== '') {
             $sql .= ' AND dc.fecha <= ?';
             $parameters[] = $this->dateTo;
-        }
-        if ($this->status !== '') {
-            $sql .= ' AND dc.estado = ?';
-            $parameters[] = $this->status;
         }
 
         return ['sql' => $sql, 'parameters' => $parameters];
     }
 
     /**
-     * Whether the conditions read `terceros`, so the count has to join it.
+     * The same conditions with the status, which the exact number ignores.
+     *
+     * @return array{sql: string, parameters: list<int|string>}
      */
-    public function filtersByThirdParty(): bool
+    public function conditionsWithStatus(): array
     {
-        return $this->thirdParty !== '';
+        $conditions = $this->conditions();
+        if ($this->number !== null || $this->status === '') {
+            return $conditions;
+        }
+
+        return ['sql' => $conditions['sql'].' AND dc.estado = ?', 'parameters' => [...$conditions['parameters'], $this->status]];
+    }
+
+    public function isDateRangeApplied(): bool
+    {
+        return $this->number === null && $this->budgetCommitment === null && $this->text === '';
     }
 
     /**
      * What the filings were searched by, for the Excel heading.
      */
-    public function filterLabel(): string
+    public function label(): string
     {
-        $parts = [];
-        if ($this->code !== '') {
-            $parts[] = "Código: {$this->code}";
-        }
-        if ($this->budgetCommitment !== '') {
-            $parts[] = "RP: {$this->budgetCommitment}";
-        }
-        if ($this->purpose !== '') {
-            $parts[] = "Objeto: {$this->purpose}";
-        }
-        if ($this->thirdParty !== '') {
-            $parts[] = "Tercero: {$this->thirdParty}";
-        }
-        if ($this->dateFrom !== '' && $this->dateTo !== '') {
-            $parts[] = 'Del '.self::displayDate($this->dateFrom).' al '.self::displayDate($this->dateTo);
-        } elseif ($this->dateFrom !== '') {
-            $parts[] = 'Desde el '.self::displayDate($this->dateFrom);
-        } elseif ($this->dateTo !== '') {
-            $parts[] = 'Hasta el '.self::displayDate($this->dateTo);
-        }
-        if ($this->status !== '') {
-            $parts[] = 'Estado: '.self::statusLabel($this->status);
+        if ($this->number !== null) {
+            return FilterLabel::of(['Código' => $this->number]);
         }
 
-        return $parts === [] ? 'Sin filtros' : implode('   ·   ', $parts);
-    }
-
-    /**
-     * The same search with every filing on one page, for the Excel file.
-     */
-    public function allRows(): self
-    {
-        return new self(
-            $this->code,
-            $this->budgetCommitment,
-            $this->purpose,
-            $this->thirdParty,
-            $this->dateFrom,
-            $this->dateTo,
-            $this->status,
-            1,
-            null,
+        return FilterLabel::of(
+            [
+                'RP' => $this->budgetCommitment,
+                'Buscar' => $this->text,
+                'Valor' => FilterLabel::amount($this->value),
+                'Estado' => self::STATUS_NAMES[$this->status] ?? '',
+            ],
+            $this->isDateRangeApplied() ? $this->dateFrom : '',
+            $this->isDateRangeApplied() ? $this->dateTo : '',
         );
     }
 
     /**
-     * The label of a filing status, as the legacy Excel wrote it: S is
-     * active, N annulled and anything else reversed.
+     * The label of a filing status, as the legacy Excel wrote it: anything
+     * that is not active or annulled is reversed.
      */
     public static function statusLabel(string $status): string
     {
-        return match ($status) {
-            'S' => 'Activo',
-            'N' => 'Anulado',
-            default => 'Reversado',
-        };
-    }
-
-    /**
-     * A Y-m-d date as d/m/Y, or as it is when it is not one.
-     */
-    public static function displayDate(string $date): string
-    {
-        $parts = explode('-', $date);
-
-        return count($parts) === 3 ? "{$parts[2]}/{$parts[1]}/{$parts[0]}" : $date;
+        return self::STATUS_NAMES[$status] ?? 'Reversado';
     }
 }

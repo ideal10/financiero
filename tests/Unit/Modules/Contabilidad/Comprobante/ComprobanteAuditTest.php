@@ -59,6 +59,18 @@ final class ComprobanteAuditTest extends TestCase
         $this->assertSame([], $entry->detail->rows);
     }
 
+    public function test_a_deletion_logs_the_voucher_it_was_and_only_counts_its_lines(): void
+    {
+        $entry = ComprobanteAudit::deleted($this->context(), VoucherExportFixture::export());
+
+        $this->assertSame(AuditAction::Delete, $entry->action);
+        $this->assertSame('16-9', $entry->reference);
+        $this->assertSame('$1,500.75', $entry->detail?->header['Total débito']);
+        $this->assertSame((string) count(VoucherExportFixture::export()->lines), $entry->detail->header['Líneas']);
+        $this->assertSame('Eliminado', $entry->detail->header['Estado']);
+        $this->assertSame([], $entry->detail->rows);
+    }
+
     private function context(): AuditContext
     {
         return new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00');

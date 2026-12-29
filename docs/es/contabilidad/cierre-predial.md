@@ -41,16 +41,16 @@ legacy) y centro de costo (los activos).
    "TRASLADO SALDOS PREDIAL Y BOMBERIL VIGENCIA {año}".
 
 Cambiar la vigencia o el centro de costo obliga a generar de nuevo. La tabla
-pinta las filas de 100 en 100 a medida que se baja.
+pinta las filas de 200 en 200 a medida que se baja.
 
 ## La página legacy
 
 | Página | Ahora |
 |---|---|
-| `cont-cierrepredial.php` | Redirige a la pantalla nueva. La opción del menú sigue apuntando a ella. Conserva su código debajo del `exit`, solo como registro. |
+| `cont-cierrepredial.php` | Eliminada; la opción del menú abre la pantalla nueva. |
 
 El permiso es el de la opción **Cierre Predial y Bomberil** (`w` en
-`cont-cierrepredial`), como en la página legacy.
+`contabilidad/procesos/cierre-predial`), como en la página legacy.
 
 ## Cómo calcula
 
@@ -121,6 +121,21 @@ cortado a 30 caracteres, como los dejaba la tabla temporal legacy.
 
 ## Lo que cambió
 
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni lo que se
+guarda:
+
+- El botón del paso que sigue es el sólido y los hechos llevan un visto. El que
+  todavía no se puede usar queda apagado, en vez de avisar al pulsarlo.
+- Al cambiar un filtro la tabla se vacía. Antes seguían a la vista los saldos de los
+  filtros anteriores.
+- Lo que falta por elegir se señala en rojo en su campo.
+- El botón **Guardar** de la barra solo sale después de generar.
+- Los saldos totales del predial y del bomberil también se ven encima de la tabla.
+- Los nombres de cuentas y terceros se muestran como están guardados, en mayúscula.
+
+**En la migración a `modules/`:**
+
 - La página legacy **fallaba en PHP 8** (`TypeError`) cuando el usuario no
   tenía vigencia asignada (`"" - 2`). La pantalla nueva muestra la lista vacía
   y lo avisa.
@@ -155,8 +170,7 @@ orden.
 | Cálculo | `modules/Contabilidad/CierrePredial/`: `CierrePredialCalculator`, `CierrePredialCriteria`, `CierrePredialResult`, `SeccionCierrePredial`, `SaldoCierrePredial`, `CierrePredialLine`, `ParametrosCierrePredial`, `CuentasCierrePredial` |
 | Formulario | `CierrePredialRequest` |
 | Grabación | `CierrePredialRecorder` |
-| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierrePredialController.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierrePredialController.php`, sobre `CierreController` (lo común de los tres cierres) |
 | Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-predial` |
-| Vista | `Vistas/Contabilidad/Procesos/CierrePredial/crear.php` |
-| Vue | `assets/js/Contabilidad/Procesos/cierre_predial.js` |
+| Pantalla | `assets/js/Contabilidad/Procesos/Cierre/`: `cierre_predial.js` dice sus pasos y `cierre.js` tiene lo común de los tres cierres |
 | Tests | `tests/Unit/Modules/Contabilidad/CierrePredial/` |

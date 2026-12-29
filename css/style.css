@@ -2159,8 +2159,7 @@ li.is-selected > .menu-search-star svg,
 
 /*
  * The same pages when their last block, modals aside, is a set of tabs
- * (.nav-tabs-content) whose open tab ends in a table (radicar-destino-crear,
- * radicar-destino-ver...): the open tab fills the window below the tabs and
+ * (.nav-tabs-content) whose open tab ends in a table: the open tab fills the window below the tabs and
  * its table takes the space left. Switching tabs restretches the new one.
  */
 .content-display:has(> .page-content > .nav-tabs-content > .nav-content.active > .table-responsive:last-child):has(> .page-content > .nav-tabs-content:last-child, > .page-content > .nav-tabs-content + .modal){

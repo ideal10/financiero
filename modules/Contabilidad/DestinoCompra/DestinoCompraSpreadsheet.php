@@ -26,7 +26,7 @@ final readonly class DestinoCompraSpreadsheet
     private const string ACTIVE = 'S';
 
     /**
-     * @param  list<array{id: string, date: string, budget_commitment: string, fiscal_year: string, contract: string, third_party: string, third_party_name: string, purpose: string, value: string, status: string}>  $rows  as PurchaseDestinationRepository::search() returns them
+     * @param  list<array{id: string, date: string, budget_commitment: string, fiscal_year: string, contract: string, third_party: string, third_party_name: string, purpose: string, value: string, status: string}>  $rows  as DestinoCompraRepository::search() returns them
      * @param  string  $generatedAt  when the file was made, as shown under the title
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
      */
@@ -87,7 +87,7 @@ final readonly class DestinoCompraSpreadsheet
         return (new ListingSpreadsheet(
             $this->issuer,
             'Radicar destino de compra',
-            $this->search->filterLabel(),
+            $this->search->label(),
             $columns,
             $rows,
             $this->generatedAt,

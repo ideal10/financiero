@@ -23,18 +23,20 @@ final class DestinoCompraRepositoryTest extends TestCase
         yield 'sin filtros, todo' => [new DestinoCompraSearch(perPage: null)];
         yield 'primera página' => [new DestinoCompraSearch(perPage: 2)];
         yield 'segunda página' => [new DestinoCompraSearch(page: 2, perPage: 2)];
-        yield 'código' => [new DestinoCompraSearch(code: '3')];
-        yield 'código con comodín' => [new DestinoCompraSearch(code: '1%')];
-        yield 'RP' => [new DestinoCompraSearch(budgetCommitment: '15')];
-        yield 'objeto' => [new DestinoCompraSearch(purpose: 'papel')];
-        yield 'tercero por documento' => [new DestinoCompraSearch(thirdParty: '9001')];
-        yield 'tercero por razón social' => [new DestinoCompraSearch(thirdParty: 'suministros')];
-        yield 'tercero por nombre' => [new DestinoCompraSearch(thirdParty: 'ana maria')];
+        yield 'código' => [new DestinoCompraSearch(number: 3)];
+        yield 'código que no existe' => [new DestinoCompraSearch(number: 99)];
+        yield 'RP' => [new DestinoCompraSearch(budgetCommitment: 15)];
+        yield 'objeto' => [new DestinoCompraSearch(text: 'papel')];
+        yield 'tercero por documento' => [new DestinoCompraSearch(text: '9001')];
+        yield 'tercero por razón social' => [new DestinoCompraSearch(text: 'suministros')];
+        yield 'tercero por nombre' => [new DestinoCompraSearch(text: 'ana maria')];
         yield 'fecha inicial' => [new DestinoCompraSearch(dateFrom: '2026-03-01')];
         yield 'fecha final' => [new DestinoCompraSearch(dateTo: '2026-02-28')];
         yield 'rango de fechas' => [new DestinoCompraSearch(dateFrom: '2026-02-01', dateTo: '2026-03-31')];
         yield 'anulados' => [new DestinoCompraSearch(status: 'N')];
-        yield 'activos de un tercero, paginado' => [new DestinoCompraSearch(thirdParty: 'a', status: 'S', perPage: 1, page: 2)];
+        yield 'activos de un tercero, paginado' => [new DestinoCompraSearch(text: 'a', status: 'S', perPage: 1, page: 2)];
+        yield 'contrato' => [new DestinoCompraSearch(text: 'CT-3')];
+        yield 'valor exacto' => [new DestinoCompraSearch(value: '1500.50')];
     }
 
     #[DataProvider('searches')]
@@ -70,6 +72,27 @@ final class DestinoCompraRepositoryTest extends TestCase
         $this->assertSame('ANA MARIA PEREZ', $result['rows'][2]['third_party_name']);
     }
 
+    public function test_the_number_finds_that_filing_whatever_the_other_filters(): void
+    {
+        $search = new DestinoCompraSearch(number: 2, text: 'papel', dateFrom: '2026-04-01', status: 'S');
+
+        $this->assertSame(['2'], array_column((new DestinoCompraRepository($this->filings()))->search($search)['rows'], 'id'));
+    }
+
+    public function test_the_statuses_count_what_the_other_filters_find(): void
+    {
+        $repository = new DestinoCompraRepository($this->filings());
+
+        $this->assertSame(
+            ['S' => ['count' => 4, 'amount' => 3106500.5], 'N' => ['count' => 1, 'amount' => 350000.25]],
+            $repository->statusTotals(new DestinoCompraSearch(status: 'N')),
+        );
+        $this->assertSame(
+            ['S' => ['count' => 2, 'amount' => 2125000.0], 'N' => ['count' => 0, 'amount' => 0.0]],
+            $repository->statusTotals(new DestinoCompraSearch(text: 'papel')),
+        );
+    }
+
     public function test_the_page_buttons_follow_the_total(): void
     {
         $result = (new DestinoCompraRepository($this->filings()))->search(new DestinoCompraSearch(page: 2, perPage: 2));
@@ -97,26 +120,28 @@ final class DestinoCompraRepositoryTest extends TestCase
     }
 
     /**
-     * RadicarDestinoModel::getDataSearch() as it was, over mysqli: the filters
-     * interpolated into the SQL, and every value as text.
+     * RadicarDestinoModel::getDataSearch() as it was, over mysqli, with the
+     * filters interpolated into the SQL and every value as text. The standard
+     * search joined the purpose and the third party in one text, added the
+     * contract and the value, and made the code and the RP exact.
      *
      * @return array{rows: list<list<string>>, total: int, pages: int}
      */
     private function legacySearch(mysqli $con, DestinoCompraSearch $search): array
     {
         $where = 'WHERE 1=1';
-        if ($search->code !== '') {
-            $where .= " AND dc.id LIKE '{$search->code}'";
+        if ($search->number !== null) {
+            $where .= " AND dc.id LIKE '{$search->number}'";
         }
-        if ($search->budgetCommitment !== '') {
+        if ($search->budgetCommitment !== null) {
             $where .= " AND dc.consvigencia LIKE '{$search->budgetCommitment}'";
         }
-        if ($search->purpose !== '') {
-            $where .= " AND dc.detalle LIKE '%{$search->purpose}%'";
+        if ($search->value !== null) {
+            $where .= " AND dc.valor = {$search->value}";
         }
-        if ($search->thirdParty !== '') {
-            $tercero = $search->thirdParty;
-            $where .= " AND (dc.tercero LIKE '%$tercero%' OR t.cedulanit LIKE '%$tercero%' OR t.razonsocial LIKE '%$tercero%'
+        if ($search->text !== '') {
+            $tercero = $search->text;
+            $where .= " AND (dc.detalle LIKE '%$tercero%' OR dc.contrato LIKE '%$tercero%' OR dc.tercero LIKE '%$tercero%' OR t.cedulanit LIKE '%$tercero%' OR t.razonsocial LIKE '%$tercero%'
                 OR CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2) LIKE '%$tercero%')";
         }
         if ($search->dateFrom !== '' && $search->dateTo !== '') {

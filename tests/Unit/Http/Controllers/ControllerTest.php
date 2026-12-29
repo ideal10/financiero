@@ -52,7 +52,8 @@ final class ControllerTest extends TestCase
             }
         }
 
-        $this->assertGreaterThan(100, $models);
+        // The old paths still lead to models; there are fewer each time a screen is migrated.
+        $this->assertGreaterThan(50, $models);
     }
 
     public function test_an_action_is_loaded_first_and_nothing_returned_becomes_a_response_that_sends_nothing(): void

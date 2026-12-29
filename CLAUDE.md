@@ -159,7 +159,8 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 
 ## Look of the views
 
-**Screens on the Ideal 10 stylebook** (Presupuesto > Solicitud de CDP) follow
+**Screens on the Ideal 10 stylebook** (Presupuesto > Solicitud de CDP, Contabilidad >
+Comprobantes, Radicar destino de compra and the three Cierres) follow
 [docs/stylebook.md](docs/stylebook.md) and nothing of this section: they are
 written from the start on the library and never load `css/style.css`, the button
 bar or `headerAdmin()`. The rest of this section is for all the others.
@@ -174,10 +175,9 @@ something seems to be missing, look for how another screen solved it first.
 |---|---|
 | Create / view in panels | `Vistas/Mipg/Procesos/AtencionCiudadano/{crear,ver}.php` |
 | Form in guided steps | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
-| Header + one long detail table | `Vistas/Contabilidad/Procesos/Comprobante/comprobante-crear.php` |
-| Several tables, in tabs | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-ver.php` |
+| Several tables, in tabs | `Vistas/GestionHumana/Procesos/Nomina/Preliquidacion/preliquidacion-ver.php` |
 | Search (the standard, see [below](#search-screens)) | `Vistas/Tesoreria/Recaudos/RecaudoIngresosInternos/buscar.php` |
-| Search or report with foldable filters | `Vistas/Contabilidad/Procesos/RadicarDestino/radicar-destino-buscar.php`, `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` |
+| Search or report with foldable filters | `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` |
 | Panel contents (summary, editable lines, badges) | `Vistas/Presupuesto/Procesos/Cdp/ver.php` (its look, not its scroll) |
 
 ### Scroll: the page stays still, its content scrolls

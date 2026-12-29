@@ -79,9 +79,11 @@ Route::any('contabilidad/procesos/comprobantes/crear', [ComprobanteController::c
 
 //Cierre de resultados
 Route::any('contabilidad/procesos/cierre-resultados', [CierreResultadosController::class, 'crear']);
+Route::any('contabilidad/procesos/cierre-resultados/buscar', [CierreResultadosController::class, 'buscar']);
 
 //Cierre de costos
 Route::any('contabilidad/procesos/cierre-costos', [CierreCostosController::class, 'crear']);
+Route::any('contabilidad/procesos/cierre-costos/buscar', [CierreCostosController::class, 'buscar']);
 
 //Cierre predial y bomberil
 Route::any('contabilidad/procesos/cierre-predial', [CierrePredialController::class, 'crear']);
