@@ -72,6 +72,26 @@ masivo).
 [cierre-costos.md](contabilidad/cierre-costos.md), [cierre-resultados.md](contabilidad/cierre-resultados.md),
 [cierre-predial.md](contabilidad/cierre-predial.md).
 
+### Contabilidad: informes a la DIAN
+
+[informacion-exogena.md](contabilidad/informacion-exogena.md): la configuración de los
+formatos y el informe.
+[exogena-tesoreria.md](contabilidad/exogena-tesoreria.md): los menús, los formatos 1476 y
+1481 y los certificados 220, desde los documentos de Tesorería.
+[exogena-tesoreria-formatos.md](contabilidad/exogena-tesoreria-formatos.md): los formatos
+1001, 1009 y 2276 que se guardan, y las columnas del 2276.
+
+### Contabilidad: informes a la CGN (CHIP)
+
+[chip-parametros.md](contabilidad/chip-parametros.md): cargas y catálogos,
+[chip-informes.md](contabilidad/chip-informes.md): saldos y movimientos, validaciones,
+variaciones trimestrales y operaciones recíprocas.
+
+### Contabilidad: informes a la Contraloría
+
+[informes-contraloria.md](contabilidad/informes-contraloria.md): F01_AGR, Anexo 6 y F03
+de cuentas bancarias.
+
 ### Contabilidad: datos por corregir
 
 [datos-por-corregir.md](contabilidad/datos-por-corregir.md): datos dañados en las
@@ -116,6 +136,7 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [pdf-proyectos.md](planeacion/pdf-proyectos.md) (inscripción, solicitud y certificado impresos),
 [poai.md](planeacion/poai.md),
 [radiografia-proyecto.md](planeacion/radiografia-proyecto.md),
+[tablero-proyectos.md](planeacion/tablero-proyectos.md),
 [informe-sgp.md](planeacion/informe-sgp.md),
 [seguimiento-pdt.md](planeacion/seguimiento-pdt.md),
 [seguimiento-pdt-fuentes.md](planeacion/seguimiento-pdt-fuentes.md).

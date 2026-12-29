@@ -7,25 +7,34 @@ cantidades y en recursos, en una vigencia o en todo el cuatrienio. Solo consulta
 |---|---|---|
 | Pantalla | `/planeacion/reportes/seguimiento-pdt/buscar` | `r` |
 | Datos | `POST /planeacion/reportes/seguimiento-pdt/datos` | `r` |
-| PDF y Excel | `…/pdf` y `…/excel`, con los filtros en la URL; `grupo` para el resumen | `r` |
+| PDF y Excel | `…/pdf` y `…/excel`, con los filtros en la URL; `grupo` para el resumen y, en el PDF, `parte` (`fisico` o `financiero`) | `r` |
 
 Para ver de qué fuentes salen los recursos: [Seguimiento PDT por fuentes](seguimiento-pdt-fuentes.md).
 
+## Pestañas
+
+- **Físico**: lo programado, lo certificado, el avance de la vigencia y del cuatrienio, y el rango.
+  Están todas las metas del plan, también las que no tienen recursos.
+- **Financiero**: presupuesto, comprometido, obligado, pagado, saldo por comprometer y cuánto es cada
+  uno del presupuesto. Solo salen las metas con recursos.
+
 ## Modos
 
-- **Por meta**: todas las metas del plan, también las que no tienen proyecto. Trae lo programado, lo
-  certificado, el avance de la vigencia y del cuatrienio, el estado, los proyectos que aportan y su
-  ejecución. El BPIN abre la [radiografía](radiografia-proyecto.md), si el usuario puede verla.
-- **Resumen**: cuántas metas hay en cada estado, su avance y su ejecución, por línea estratégica,
-  sector, programa o responsable.
+- **Por meta**: cada meta con los proyectos que le aportan. El BPIN abre la [radiografía](radiografia-proyecto.md), si el usuario puede verla.
+- **Resumen**: cuántas metas hay en cada rango y su avance, o su ejecución, por línea estratégica,
+  sector, programa o dependencia responsable.
 
-Abre con el plan que cubre el año actual y ese año. Los filtros valen para los dos modos. El PDF y el
-Excel salen en el modo de la pantalla. El Excel por meta empieza con las columnas del reporte anterior
+Abre con el plan que cubre el año actual y ese año. Los filtros valen para las pestañas y los modos. El
+PDF sale con la pestaña y el modo de la pantalla; el Excel, en ese modo con las dos partes. El Excel por
+meta empieza con las columnas del reporte anterior
 y lleva una fila por proyecto de cada meta. El PDF no lleva firmas: no está en Firmas pdf.
 
 ## Reglas
 
 - Las metas son las de los [planes indicativos](plan-indicativo.md) activos del plan.
+- **Fecha de corte**: hasta ese día se leen los certificados, el presupuesto y la ejecución. Es hoy, o el
+  31 de diciembre si la vigencia no es la actual; en el cuatrienio puede ser cualquier día del plan. El
+  valor del banco de proyectos siempre es el actual, porque no guarda historia.
 - **Avance** = cantidad certificada / cantidad programada. Lo certificado sale de los certificados de
   proyecto vigentes, sin los anulados. El sistema no registra lo entregado: es lo que se certificó, no
   una medición en campo.
@@ -33,31 +42,35 @@ y lleva una fila por proyecto de cada meta. El PDF no lleva firmas: no está en 
   no, el promedio de sus años programados, cada uno hasta el 100 %.
 - **Avance de un grupo**: el promedio de sus metas programadas, sin ponderar. Una que pasa del 100 %
   cuenta como 100 %, para que no tape a las atrasadas.
-- Estado: *Sin avance*, *En avance*, *Cumplida* (100 %), *Superada* (más) o *Sin programar*.
-- El presupuesto y la ejecución son los de Presupuesto, solo de la vigencia actual del gasto (1): sin
-  reservas ni cuentas por pagar. El cuatrienio suma los años que ya empezaron.
+- **Rango** del avance físico: *Crítico* (menos del 40 %), *Bajo* (menos del 60 %), *Medio* (menos del
+  70 %), *Satisfactorio* (menos del 80 %) o *Sobresaliente* (80 % o más). Una meta sin cantidad
+  programada dice *Sin programación*: no es un 0 % ni entra en el promedio.
+- El presupuesto y la ejecución son los de Presupuesto, de las vigencias del gasto 1 (actual) y 4
+  (vigencias futuras que se ejecutan en el año): sin reservas, cuentas por pagar ni vigencias expiradas.
+  El cuatrienio suma los años que habían empezado en la fecha de corte.
 - **Presupuesto no guarda la meta**. Lo de un rubro con varias se reparte según lo que cada una tiene
   en el banco, y la fila lo dice ("Repartido entre metas").
-- **Ejecución** = obligado / presupuesto definitivo.
-- El responsable es el de los proyectos: la meta no tiene uno propio. Una meta de varias líneas o
-  responsables va en un grupo con todos sus nombres, para no contarla dos veces.
+- **Comprometido, obligado y pagado (%)** = cada uno / presupuesto definitivo. **Por comprometer** =
+  presupuesto − comprometido.
+- La dependencia responsable es la de los proyectos: la meta no tiene una propia. Una meta de varias
+  líneas o dependencias va en un grupo con todos sus nombres, para no contarla dos veces.
 
 ## Avisos
 
-Son de todo el plan, no de lo filtrado: metas programadas sin proyecto, con recursos comprometidos y
-nada certificado, con recursos y sin programar, con el doble o más de lo programado, y acumuladas
+Son de todo el plan, no de lo filtrado: metas con recursos comprometidos y nada
+certificado, con recursos y sin programar, con el doble o más de lo programado, y acumuladas
 cuyos años no suman la meta del cuatrienio. También el presupuesto que no está en ninguna meta del
-plan. En el cuatrienio ese valor incluye los años sin recursos registrados en el banco de proyectos.
+plan. Una meta sin recursos no se avisa: Planeación decide a cuáles se los asigna. En el cuatrienio ese valor incluye los años sin recursos registrados en el banco de proyectos.
 
 ## Qué cambió frente al anterior
 
-- Solo listaba metas con proyecto. Ahora salen todas, y las que no tienen se señalan.
+- Solo listaba metas con proyecto. Ahora salen todas en el avance físico.
 - Contaba los certificados anulados. Ahora no.
 - Sumaba el mismo RP y la misma obligación completos en cada meta que compartía indicador. Ahora se
   reparten, y el total es el de Presupuesto.
 - Pagado repetía lo obligado. Ahora son los egresos.
 - Mostraba la vigencia elegida junto con la anterior. Ahora es una sola, o el cuatrienio.
-- No tenía totales, resumen ni PDF.
+- No tenía totales, resumen, fecha de corte, rangos ni PDF.
 - El producto y el indicador se filtran con el buscador; ya no hay que elegir sector, programa,
   producto e indicador en orden.
 - Hacía varias consultas por fila y ponía en el SQL lo que llegaba del navegador sin validarlo.
@@ -67,7 +80,8 @@ plan. En el cuatrienio ese valor incluye los años sin recursos registrados en e
 - `modules/Planeacion/SeguimientoPdt/`: `SeguimientoPdtQuery` (reúne los datos), `SeguimientoPdt`
   (filtros, resúmenes y avisos), `MetaSeguida`, el PDF y el Excel.
 - `modules/Planeacion/MetasPlan/`: las metas del plan y el reparto del presupuesto entre ellas, que
-  también usa el [informe SGP](informe-sgp.md).
+  también usa el [Reporte SGP](informe-sgp.md). `RangoAvance` tiene los límites de los rangos;
+  `RadiografiaQuery::hastaCorte()`, el presupuesto del año hasta la fecha de corte.
 - `app/Http/Controllers/Planeacion/Reportes/SeguimientoPdtController.php`,
   `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-buscar.php` y
   `assets/js/Planeacion/Reportes/seguimiento_pdt.js`.
@@ -77,5 +91,7 @@ plan. En el cuatrienio ese valor incluye los años sin recursos registrados en e
 
 ## Cómo se verificó
 
-Con la base local de 2026 (65 metas, 60 con proyecto): el presupuesto de las metas más lo que no está en
-ninguna suma la inversión de la radiografía. La pantalla, el PDF y el Excel se revisaron con esos datos.
+Con la base local de 2026 al 29 de diciembre (157 metas, 139 con recursos): el presupuesto de las metas,
+$24.027.711.348,00, más lo que no está en ninguna, $907.563.463,28, es la inversión de la ejecución de
+gastos de Presupuesto en las vigencias del gasto 1 y 4. También cuadra al 30 de junio. El avance promedio
+es 62,01 %.

@@ -12,7 +12,7 @@ use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 final readonly class FuentesSearch
 {
     /**
-     * @param  SeguimientoSearch  $plan  su estado y sus recursos son de la meta y aquí no se usan
+     * @param  SeguimientoSearch  $plan  su rango y sus recursos son de la meta y aquí no se usan
      * @param  list<string>  $fuentes  códigos; vacío, todas
      */
     public function __construct(

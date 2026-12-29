@@ -39,9 +39,9 @@ final readonly class MetaSeguida
         return $this->vigencia === '' ? $this->meta->avanceCuatrienio() : $this->meta->avance($this->vigencia);
     }
 
-    public function estado(): EstadoMeta
+    public function rango(): RangoAvance
     {
-        return EstadoMeta::de($this->avance());
+        return RangoAvance::de($this->avance());
     }
 
     /**

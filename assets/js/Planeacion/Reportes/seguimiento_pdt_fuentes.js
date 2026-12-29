@@ -9,9 +9,11 @@ import { seguimientoComun } from "./seguimiento_pdt_comun.js";
 
 const COLUMNAS = [
     { campo: "definitivo", nombre: "Presupuesto", ayuda: "El presupuesto definitivo" },
+    { campo: "certificado", nombre: "Certificado", ayuda: "El valor de los certificados de proyecto vigentes" },
     { campo: "rp", nombre: "Comprometido", ayuda: "RP, sin lo reversado" },
     { campo: "cxp", nombre: "Obligado", ayuda: "Obligaciones y nóminas" },
     { campo: "egreso", nombre: "Pagado", ayuda: "Egresos" },
+    { campo: "por_comprometer", nombre: "Por comprometer", ayuda: "Presupuesto menos comprometido" },
 ];
 
 Vue.createApp({

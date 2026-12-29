@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Planeacion\RadiografiaProyecto;
 
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Modules\Planeacion\CertificadoProyecto\CertificadoProyecto;
 use Modules\Planeacion\Documentos\RenglonesQuery;
@@ -32,6 +33,9 @@ final readonly class RadiografiaQuery
     /** La actual; las reservas y las cuentas por pagar tienen otra. */
     public const string VIGENCIA_GASTO = '1';
 
+    /** Las del presupuesto del año: la actual y Vigencias futuras - Vigencia Actual (ccpet_vigenciadelgasto). */
+    public const array VIGENCIAS_GASTO = [self::VIGENCIA_GASTO, '4'];
+
     private const string INVERSION = '2.3';
 
     public function __construct(private Connection $db)
@@ -47,6 +51,39 @@ final readonly class RadiografiaQuery
         $filtros = new FiltrosEjecucion("{$vigencia}-01-01", "{$vigencia}-12-31", '', '', '', self::VIGENCIA_GASTO, self::INVERSION);
 
         return $this->conEjecucion((new EjecucionGastosQuery($this->db, []))->movimientos($this->db, $filtros), $vigencia, $hoy);
+    }
+
+    /**
+     * Lo de todo el presupuesto del año hasta un día, con las vigencias futuras
+     * que se ejecutan en él.
+     *
+     * @param  string  $corte  Y-m-d, de la vigencia
+     * @param  string  $hoy  como en deVigencia()
+     * @return list<Radiografia>
+     */
+    public function hastaCorte(string $vigencia, string $corte, string $hoy): array
+    {
+        $movimientos = (new EjecucionGastosQuery($this->db, []))->movimientos($this->db, new FiltrosEjecucion("{$vigencia}-01-01", $corte, tipoGasto: self::INVERSION));
+
+        return $this->conEjecucion(self::delPresupuesto($movimientos), $vigencia, $hoy, $corte);
+    }
+
+    /**
+     * Sin las reservas ni las cuentas por pagar, que son del año anterior.
+     *
+     * @param  iterable<Movimiento>  $movimientos
+     * @return list<Movimiento>
+     */
+    public static function delPresupuesto(iterable $movimientos): array
+    {
+        $suyos = [];
+        foreach ($movimientos as $movimiento) {
+            if (in_array(trim($movimiento->vigenciaGasto), self::VIGENCIAS_GASTO, true)) {
+                $suyos[] = $movimiento;
+            }
+        }
+
+        return $suyos;
     }
 
     public function deProyecto(string $bpin, string $vigencia, string $hoy): ?Radiografia
@@ -78,9 +115,10 @@ final readonly class RadiografiaQuery
      * Las radiografías con una ejecución ya leída.
      *
      * @param  iterable<Movimiento>  $movimientos
+     * @param  string  $corte  Y-m-d: solo los certificados hasta ese día; vacío, todos
      * @return list<Radiografia>
      */
-    public function conEjecucion(iterable $movimientos, string $vigencia, string $hoy): array
+    public function conEjecucion(iterable $movimientos, string $vigencia, string $hoy, string $corte = ''): array
     {
         $bancos = $this->db->table('plan_banco_proyectos')->orderBy('id')->get()->groupBy(static fn (\stdClass $banco): string => trim((string) $banco->bpin))
             // Si el BPIN se registró otra vez, valen los activos; si todos están anulados, el último.
@@ -95,8 +133,10 @@ final readonly class RadiografiaQuery
         }
 
         $sumas = [];
+        $conRecursos = [];
         foreach ((new RenglonesQuery($this->db))->deProyectos(array_keys($bpins), $vigencia) as $renglon) {
             $rubro = &$sumas[$bpins[$renglon->proyecto]][RubroProyecto::llaveDe($dependencias[$renglon->proyecto], $renglon->indicador, $renglon->fuente, $renglon->medioPago)];
+            $conRecursos[$renglon->proyecto] = $renglon->proyecto;
             $rubro['proyectado'] = round(($rubro['proyectado'] ?? 0.0) + $renglon->valor, 2);
             $rubro['metas'][trim($renglon->meta)] = trim(trim($renglon->meta).' - '.$renglon->nombreMeta, ' -');
             unset($rubro);
@@ -118,7 +158,9 @@ final readonly class RadiografiaQuery
                 unset($rubro);
             }
         }
-        $solicitudes = $this->solicitudes($bpins, $dependencias, $vigencia, $hoy);
+        // Un BPIN puede estar activo en dos planes: sus datos son los del que tiene recursos en la vigencia.
+        $bancos = $bancos->map(static fn (Collection $registros): Collection => ($propios = $registros->whereIn('id', $conRecursos))->isNotEmpty() ? $propios : $registros);
+        $solicitudes = $this->solicitudes($bpins, $dependencias, $vigencia, $hoy, $corte);
         foreach ($solicitudes as $bpin => $delProyecto) {
             foreach ($delProyecto as $solicitud) {
                 $cuenta = match (true) {
@@ -205,9 +247,10 @@ final readonly class RadiografiaQuery
      * @param  array<int, string>  $dependencias  id del banco => dependencia
      * @return array<array-key, list<SolicitudDelProyecto>>  por BPIN, las últimas primero
      */
-    private function solicitudes(array $bpins, array $dependencias, string $vigencia, string $hoy): array
+    private function solicitudes(array $bpins, array $dependencias, string $vigencia, string $hoy, string $corte): array
     {
-        $certificados = $this->db->table('contrasolicitudproyecto')->where('vigencia', $vigencia)->orderBy('consecutivo')
+        $certificados = $this->db->table('contrasolicitudproyecto')->where('vigencia', $vigencia)
+            ->when($corte !== '', static fn (Builder $consulta): Builder => $consulta->where('fecha', '<=', $corte))->orderBy('consecutivo')
             ->get(['consecutivo', 'vigencia', 'estado', 'fecha', 'solicitud_id'])->groupBy('solicitud_id');
         $cabeceras = $this->db->table('plan_solicitud_proyectos_cab')->whereYear('fecha_solicitud', $vigencia)->orderByDesc('id')->get();
         $areas = $this->db->table('planacareas')->whereIn('codarea', $cabeceras->pluck('solicita')->unique())->pluck('nombrearea', 'codarea');

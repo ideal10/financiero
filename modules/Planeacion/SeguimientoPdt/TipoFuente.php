@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\SeguimientoPdt;
 
-/** De dónde viene la plata de una fuente, por su código CUIPO. */
+use Modules\Planeacion\InformeSgp\ParticipacionSgp;
+
+/**
+ * De dónde viene la plata de una fuente, por su código CUIPO. Los saldos y los
+ * rendimientos del SGP son del SGP, como en el Reporte SGP.
+ */
 enum TipoFuente: string
 {
     case LibreDestinacion = 'L';
@@ -21,7 +26,7 @@ enum TipoFuente: string
         return match (true) {
             $empieza('1.2.1.') => self::LibreDestinacion,
             $empieza('1.2.2.', '1.2.3.') => self::DestinacionEspecifica,
-            $empieza('1.2.4.') => self::Sgp,
+            ParticipacionSgp::deFuente($fuente) !== null, $empieza('1.2.4.') => self::Sgp,
             $empieza('1.3.3.') => self::Balance,
             $empieza('1.3.') => self::Capital,
             default => self::Otra,
@@ -34,8 +39,8 @@ enum TipoFuente: string
             self::LibreDestinacion => 'Ingresos corrientes de libre destinación',
             self::DestinacionEspecifica => 'Ingresos corrientes de destinación específica',
             self::Sgp => 'Sistema General de Participaciones',
-            self::Capital => 'Recursos de capital',
-            self::Balance => 'Recursos del balance',
+            self::Capital => 'Recursos de capital, sin el SGP',
+            self::Balance => 'Recursos del balance, sin el SGP',
             self::Otra => 'Otras fuentes',
         };
     }

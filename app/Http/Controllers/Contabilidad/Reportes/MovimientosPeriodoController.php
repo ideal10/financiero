@@ -66,6 +66,8 @@ class MovimientosPeriodoController extends Controller
         $data['nombre_tipo_pagina'] = 'Reporte';
         $data['tipo_pagina'] = 1;
         $data['vue'] = true;
+        $data['cargando'] = true;
+        $data['menu_option'] = self::OPTION;
         $data['js'] = 'Contabilidad/Reportes/movimientos_periodo.js';
         $this->view->getView($this, 'Contabilidad/Reportes/MovimientosPeriodo/reporte', $data, true);
     }

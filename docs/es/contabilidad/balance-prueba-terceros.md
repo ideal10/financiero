@@ -27,7 +27,14 @@ medida que se baja; los totales y las exportaciones usan siempre todas.
 - cuenta inicial y final, que se escriben o se buscan con doble clic en el
   campo, con el buscador del balance de prueba. Si falta una de las dos, el
   balance sale de todas las cuentas;
-- centros de costo de la entidad (uno o varios; vacío es todos).
+- centros de costo de la entidad (uno o varios; vacío es todos). Los elegidos
+  quedan como fichas que se quitan con la ×, y la lista se busca por código o
+  nombre.
+
+Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
+de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
+quedan fijos al pie de la tabla.
 
 **Exportaciones** (recalculan el balance con los filtros del último
 **Generar**):

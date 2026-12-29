@@ -25,23 +25,30 @@ los débitos y créditos del periodo y el saldo final.
 
 - nivel;
 - fecha inicial y final (desde 2018, como la página legacy), cuyo ícono de
-  calendario abre el calendario compartido (`css/calendario.js`) en lugar del
-  del navegador;
+  calendario abre el calendario compartido
+  (`assets/js/Components/calendario/campo.js`) en lugar del del navegador;
 - cuenta inicial y final, que se escriben o se buscan con doble clic en el campo.
   El buscador muestra las cuentas auxiliares y, encima de cada una, en
   negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares
   debajo no salen. Como las cuentas son un rango, también se puede elegir una
   Mayor;
-- **Agregado** y **Externo**, interruptores como en la página legacy; al
-  marcar uno se desmarca el otro:
-  - sin ninguno, el balance es de la base de la entidad. Es el único caso que
-    admite filtrar por centros de costo (uno o varios);
+- **Origen de los datos**, tres botones de los que se escoge uno (en la página
+  legacy, dos interruptores que se apagaban entre sí):
+  - **Entidad** (el de entrada): el balance es de la base de la entidad.
+    Es el único caso que admite filtrar por centros de costo (uno o varios;
+    vacío es todos). Los elegidos quedan como fichas que se quitan con la ×, y
+    la lista se busca por código o nombre;
   - **Agregado** suma las bases de la red de entidades marcadas para la
     consolidación contable;
   - **Externo** lee la base de la entidad externa que se elija de esa red.
 - **Cierre:** incluye los comprobantes de cierre (tipo 13).
 - **Sin reversión:** quita los documentos reversados en el periodo y sus
   reversiones. Viene marcado por defecto.
+
+Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
+de generar, avisa en rojo que la tabla, el PDF y el Excel siguen con los
+anteriores hasta volver a *Generar*. Los totales quedan fijos al pie de la
+tabla.
 
 **Exportaciones:**
 
@@ -87,6 +94,9 @@ exportaciones usan siempre todos los movimientos.
 - **Resumido** (un renglón por comprobante), **Sin reversión**, **Consolidado**
   y **Cierre**. Resumido y Sin reversión vienen marcados, como en la página
   legacy.
+
+La nota de arriba, los filtros plegables y los totales fijos funcionan como en
+el balance de prueba.
 
 **Exportaciones** (recalculan el auxiliar con los filtros del último Generar):
 

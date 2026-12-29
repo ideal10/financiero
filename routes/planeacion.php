@@ -12,6 +12,7 @@ use App\Http\Controllers\Planeacion\Reportes\PoaiController;
 use App\Http\Controllers\Planeacion\Reportes\RadiografiaProyectoController;
 use App\Http\Controllers\Planeacion\Reportes\SeguimientoPdtController;
 use App\Http\Controllers\Planeacion\Reportes\SeguimientoPdtFuentesController;
+use App\Http\Controllers\Planeacion\Reportes\TableroProyectosController;
 use Illuminate\Support\Facades\Route;
 
 /* Procesos */
@@ -109,6 +110,12 @@ Route::post('planeacion/reportes/radiografia-proyecto/datos', [RadiografiaProyec
 Route::post('planeacion/reportes/radiografia-proyecto/documentos', [RadiografiaProyectoController::class, 'getDocumentos']);
 Route::get('planeacion/reportes/radiografia-proyecto/excel/{bpin?}', [RadiografiaProyectoController::class, 'excel']);
 Route::get('planeacion/reportes/radiografia-proyecto/pdf/{bpin?}', [RadiografiaProyectoController::class, 'pdf']);
+
+//Gráficas de los proyectos
+Route::get('planeacion/reportes/graficos/tablero', [TableroProyectosController::class, 'tablero']);
+Route::post('planeacion/reportes/graficos/tablero/datos', [TableroProyectosController::class, 'getDatos']);
+Route::post('planeacion/reportes/graficos/tablero/meses', [TableroProyectosController::class, 'getMeses']);
+Route::get('planeacion/reportes/graficos/tablero/pdf', [TableroProyectosController::class, 'pdf']);
 
 //Seguimiento al plan de desarrollo territorial
 Route::any('planeacion/reportes/seguimiento-pdt/buscar', [SeguimientoPdtController::class, 'buscar']);

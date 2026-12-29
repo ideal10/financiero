@@ -37,3 +37,7 @@ jobs:
 
       - name: Run PHPUnit
         run: vendor/bin/paratest
+
+      # Node's own test runner, already in the runner image: no npm install.
+      - name: Run the JavaScript tests
+        run: node --test tests/js/*.test.mjs

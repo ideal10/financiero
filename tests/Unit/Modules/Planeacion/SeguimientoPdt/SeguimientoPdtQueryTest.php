@@ -8,7 +8,9 @@ use App\Pdf\Issuer;
 use Modules\Planeacion\RadiografiaProyecto\RadiografiaQuery;
 use Modules\Planeacion\SeguimientoPdt\GrupoSeguimiento;
 use Modules\Planeacion\SeguimientoPdt\MetaSeguida;
+use Modules\Planeacion\SeguimientoPdt\ParteSeguimiento;
 use Modules\Planeacion\SeguimientoPdt\ProyectoDeMeta;
+use Modules\Planeacion\SeguimientoPdt\RangoAvance;
 use Modules\Planeacion\SeguimientoPdt\ResumenMetas;
 use Modules\Planeacion\SeguimientoPdt\SeguimientoPdt;
 use Modules\Planeacion\SeguimientoPdt\SeguimientoPdtPdf;
@@ -49,13 +51,15 @@ final class SeguimientoPdtQueryTest extends TestCase
         }
     }
 
-    /** @param  array<string, string>  $filtros */
+    /**
+     * @param  array<string, string>  $filtros
+     */
     private function seguimiento(array $filtros = []): SeguimientoPdt
     {
         $gasto = static fn (string $columna, float $valor, string $fuente = self::FUENTE): Movimiento => Movimiento::inversion($columna, $valor, '240900100', self::BPIN, $fuente, '01', '1', 'CSF');
         $proyectos = (new RadiografiaQuery($this->db))->conEjecucion([$gasto('inicial', 400), $gasto('rp', 200), $gasto('cxp', 80), $gasto('inicial', 50, '1.1')], '2026', '2026-12-26');
 
-        return (new SeguimientoPdtQuery($this->db))->conProyectos(SeguimientoSearch::fromInput($filtros, [self::PLAN], '2026'), self::PLAN, ['2026' => $proyectos]);
+        return (new SeguimientoPdtQuery($this->db))->conProyectos(SeguimientoSearch::fromInput($filtros, [self::PLAN], '2026-12-26'), self::PLAN, ['2026' => $proyectos]);
     }
 
     public function test_cada_meta_con_lo_certificado_sin_anulados_y_su_parte_del_presupuesto(): void
@@ -65,10 +69,10 @@ final class SeguimientoPdtQueryTest extends TestCase
         $metas = $this->seguimiento()->metas();
 
         $this->assertSame([
-            ['24.1', 30.0, 12.0, 0.4, 'A', 300.0, 60.0],
-            ['24.2', 9.0, 18.0, 2.0, 'S', 100.0, 20.0],
-            ['24.3', 9.0, 0.0, 0.0, 'N', 0.0, 0.0],
-        ], array_map(static fn (MetaSeguida $meta): array => [$meta->meta->codigo, $meta->programado(), $meta->certificado(), $meta->avance(), $meta->estado()->value, $meta->valores()['definitivo'], $meta->valores()['cxp']], $metas));
+            ['24.1', 30.0, 12.0, 0.4, 'bajo', 300.0, 60.0],
+            ['24.2', 9.0, 18.0, 2.0, 'sobresaliente', 100.0, 20.0],
+            ['24.3', 9.0, 0.0, 0.0, 'critico', 0.0, 0.0],
+        ], array_map(static fn (MetaSeguida $meta): array => [$meta->meta->codigo, $meta->programado(), $meta->certificado(), $meta->avance(), $meta->rango()->value, $meta->valores()['definitivo'], $meta->valores()['cxp']], $metas));
         $this->assertSame([[self::BPIN, 12.0, true]], array_map(static fn (ProyectoDeMeta $proyecto): array => [$proyecto->bpin, $proyecto->certificado, $proyecto->repartido], $metas[0]->proyectos));
         $this->assertSame(['Secretaría de Obras', '', 'SOCIAL'], [$metas[0]->responsable(), $metas[2]->responsable(), $metas[0]->linea()]);
     }
@@ -81,7 +85,7 @@ final class SeguimientoPdtQueryTest extends TestCase
 
         // (40 % + 100 % + 0 %) / 3
         $this->assertSame([0.4667, 1, 3], [$seguimiento->total()->avance(), $seguimiento->total()->cumplidas(), $seguimiento->total()->cantidad()]);
-        $this->assertSame([['Secretaría de Obras', 2], ['Sin responsable', 1]], array_map(static fn (ResumenMetas $resumen): array => [$resumen->nombre, $resumen->cantidad()], $seguimiento->resumen(GrupoSeguimiento::Responsable)));
+        $this->assertSame([['Secretaría de Obras', 2], ['Sin dependencia', 1]], array_map(static fn (ResumenMetas $resumen): array => [$resumen->nombre, $resumen->cantidad()], $seguimiento->resumen(GrupoSeguimiento::Responsable)));
     }
 
     public function test_los_avisos_son_de_todo_el_plan(): void
@@ -92,7 +96,8 @@ final class SeguimientoPdtQueryTest extends TestCase
 
         $this->assertSame([], $avisos->metas());
         $textos = implode("\n", $avisos->avisos());
-        $this->assertStringContainsString('Programadas sin ningún proyecto con recursos: 1 (24.3).', $textos);
+        // Planeación decide a qué metas les asigna recursos: la 24.3, sin proyecto, no se avisa.
+        $this->assertStringNotContainsString('24.3', $textos);
         $this->assertStringContainsString('certificadas: 1 (24.2).', $textos);
         $this->assertStringContainsString('no está en ninguna meta de este plan: $50.00.', $textos);
     }
@@ -103,23 +108,23 @@ final class SeguimientoPdtQueryTest extends TestCase
         $cuantas = fn (array $filtros): int => count($this->seguimiento($filtros)->metas());
 
         $this->assertSame([1, 2, 1, 1, 3, 0, 2, 0], [
-            $cuantas(['texto' => 'podar']), $cuantas(['texto' => self::BPIN]), $cuantas(['recursos' => 'S']), $cuantas(['estado' => 'A']),
+            $cuantas(['texto' => 'podar']), $cuantas(['texto' => self::BPIN]), $cuantas(['recursos' => 'S']), $cuantas(['estado' => 'bajo']),
             $cuantas(['linea' => '1']), $cuantas(['sector' => '99']), $cuantas(['responsable' => 'Secretaría de Obras']), $cuantas(['programa' => '9999']),
         ]);
-        $porEstado = $this->seguimiento(['estado' => 'A']);
-        $this->assertSame(['N' => 1, 'A' => 1, 'C' => 0, 'S' => 1, 'X' => 0], $porEstado->estados());
-        $this->assertStringContainsString('Estado: En avance', $porEstado->descripcion());
+        $porEstado = $this->seguimiento(['estado' => 'bajo']);
+        $this->assertSame(['critico' => 1, 'bajo' => 1, 'medio' => 0, 'satisfactorio' => 0, 'sobresaliente' => 1, 'sin_programacion' => 0], $porEstado->rangos());
+        $this->assertStringContainsString('Rango: Bajo', $porEstado->descripcion());
     }
 
     public function test_la_vigencia_y_el_plan_que_no_valen_son_los_del_ano_actual(): void
     {
-        $elegido = static fn (array $filtros, string $actual = '2026'): array => [($search = SeguimientoSearch::fromInput($filtros, [['id' => 7, 'nombre' => '', 'vigencias' => ['2020', '2021']], self::PLAN], $actual))->plan, $search->vigencia];
+        $elegido = static fn (array $filtros, string $hoy = '2026-12-26'): array => [($search = SeguimientoSearch::fromInput($filtros, [['id' => 7, 'nombre' => '', 'vigencias' => ['2020', '2021']], self::PLAN], $hoy))->plan, $search->vigencia];
 
         $this->assertSame([1, '2026'], $elegido([]));
         $this->assertSame([1, '2026'], $elegido(['plan' => '99', 'vigencia' => "2026' OR 1"]));
         $this->assertSame([7, '2020'], $elegido(['plan' => '7', 'vigencia' => '2026']));
         $this->assertSame([1, ''], $elegido(['vigencia' => 'todas']));
-        $this->assertSame([7, '2020'], $elegido([], '2040'));
+        $this->assertSame([7, '2020'], $elegido([], '2040-01-01'));
     }
 
     public function test_un_plan_indicativo_inactivo_no_trae_sus_metas(): void
@@ -130,19 +135,72 @@ final class SeguimientoPdtQueryTest extends TestCase
         $this->assertSame([], $this->seguimiento()->metas());
     }
 
-    public function test_el_excel_y_el_pdf_llevan_los_dos_modos(): void
+    public function test_la_fecha_de_corte(): void
+    {
+        $corte = static fn (array $filtros, string $hoy = '2026-12-26'): string => SeguimientoSearch::fromInput($filtros, [self::PLAN], $hoy)->corte;
+
+        $this->assertSame(['2026-12-26', '2025-12-31', '2026-03-31', '2026-12-26'], [$corte([]), $corte(['vigencia' => '2025']), $corte(['corte' => '2026-03-31']), $corte(['corte' => '2025-03-31'])]);
+        // En el cuatrienio vale cualquier día del plan.
+        $this->assertSame(['2025-03-31', '2026-12-26', '2026-12-31'], [$corte(['vigencia' => 'todas', 'corte' => '2025-03-31']), $corte(['vigencia' => 'todas', 'corte' => '2024-03-31']), $corte(['vigencia' => 'todas'], '2040-01-01')]);
+    }
+
+    public function test_lo_certificado_despues_del_corte_no_cuenta(): void
+    {
+        $this->preparar();
+        $this->db->table('contrasolicitudproyecto')->update(['fecha' => '2026-06-15']);
+        $certificado = fn (string $corte): float => $this->seguimiento(['corte' => $corte])->metas()[0]->certificado();
+
+        $this->assertSame([0.0, 12.0], [$certificado('2026-06-14'), $certificado('2026-06-15')]);
+        $this->assertStringContainsString('Corte: 14/06/2026', $this->seguimiento(['corte' => '2026-06-14'])->descripcion());
+    }
+
+    public function test_una_meta_sin_programacion_no_tiene_avance_ni_baja_el_promedio(): void
+    {
+        $this->preparar();
+        $this->db->table('plan_indicativo_det_metas')->where('codigo', '24.3')->update(['cuatrenio' => '[{"periodo":"2026","cantidad":"0"}]']);
+
+        $seguimiento = $this->seguimiento();
+
+        $this->assertSame([null, RangoAvance::SinProgramacion], [$seguimiento->metas()[2]->avance(), $seguimiento->metas()[2]->rango()]);
+        // (40 % + 100 %) / 2
+        $this->assertSame(0.7, $seguimiento->total()->avance());
+    }
+
+    public function test_el_avance_financiero_es_solo_de_las_metas_con_recursos(): void
+    {
+        $this->preparar();
+
+        $seguimiento = $this->seguimiento();
+
+        $this->assertSame(['24.1', '24.2'], array_map(static fn (MetaSeguida $meta): string => $meta->meta->codigo, $seguimiento->metasConRecursos()));
+        $this->assertSame([2, 3], [$seguimiento->total()->conRecursos(), $seguimiento->total()->cantidad()]);
+    }
+
+    public function test_el_excel_lleva_las_dos_partes_y_el_pdf_la_elegida(): void
     {
         $this->preparar();
         $seguimiento = $this->seguimiento();
         $entidad = new Issuer('Municipio', '1');
-        foreach ([[null, '24.3', 'Sin proyecto'], [GrupoSeguimiento::Linea, 'SOCIAL', '46.67']] as [$grupo, $uno, $enPdf]) {
-            $celdas = implode('|', array_map(strval(...), array_merge(...(new SeguimientoPdtSpreadsheet($entidad, $seguimiento, $grupo, '26/12/2026'))->build()->getActiveSheet()->toArray(formatData: false))));
-            $pdf = (new SeguimientoPdtPdf($entidad, $seguimiento, $grupo))->build();
+        $impreso = static function (?GrupoSeguimiento $grupo, ParteSeguimiento $parte) use ($entidad, $seguimiento): string {
+            $pdf = (new SeguimientoPdtPdf($entidad, $seguimiento, $grupo, $parte))->build();
             $pdf->setCompression(false);
 
-            $this->assertStringContainsString($uno, $celdas);
-            $this->assertStringContainsString('400', $celdas);
-            $this->assertStringContainsString($enPdf, $pdf->render()->Output('', 'S'));
+            return $pdf->render()->Output('', 'S');
+        };
+        foreach ([[null, '24.3'], [GrupoSeguimiento::Linea, 'SOCIAL']] as [$grupo, $texto]) {
+            $hoja = (new SeguimientoPdtSpreadsheet($entidad, $seguimiento, $grupo, '26/12/2026'))->build()->getActiveSheet()->toArray(formatData: false);
+            $celdas = implode('|', array_map(strval(...), array_merge(...$hoja)));
+            // El total: presupuesto 400, comprometido 200, obligado 80, pagado 0 y por comprometer 200.
+            $this->assertStringContainsString('400|', $celdas);
+            $this->assertStringContainsString('200|80|0|200', $celdas);
+            $this->assertStringContainsString($texto, $celdas);
+
+            $this->assertStringContainsString('46.67', $impreso($grupo, ParteSeguimiento::Fisico));
+            $this->assertStringNotContainsString('400.00', $impreso($grupo, ParteSeguimiento::Fisico));
+            $this->assertStringContainsString('400.00', $impreso($grupo, ParteSeguimiento::Financiero));
         }
+        $this->assertStringContainsString('24.3', $impreso(null, ParteSeguimiento::Fisico));
+        $this->assertStringNotContainsString('24.3', $impreso(null, ParteSeguimiento::Financiero));
+        $this->assertSame(['seguimiento_pdt_fisico_2026.pdf', 'seguimiento_pdt_por_linea_2026.xlsx'], [$seguimiento->nombreArchivo(null, 'pdf', ParteSeguimiento::desde('x')), $seguimiento->nombreArchivo(GrupoSeguimiento::Linea, 'xlsx')]);
     }
 }

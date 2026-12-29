@@ -584,7 +584,7 @@
 						"comando"=>"CHG",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-importacuentas",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip/importar-cuentas",
 					],
 					[
 						"llave"=>"opciones.legacy.61",
@@ -681,7 +681,7 @@
 						"comando"=>"CIF",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-gestioninformecgr",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip",
 					],
 					[
 						"llave"=>"opciones.legacy.72",
@@ -689,7 +689,7 @@
 						"comando"=>"GIH",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-contraloriadpto",
+						"ruta"=>"informes/contabilidad/informes-contraloria",
 					],
 					[
 						"llave"=>"opciones.legacy.73",
@@ -697,7 +697,7 @@
 						"comando"=>"TIC",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"teso-formatoexogena",
+						"ruta"=>"informes/contabilidad/exogena-tesoreria/documento-origen",
 					],
 					[
 						"llave"=>"opciones.legacy.74",
@@ -713,7 +713,7 @@
 						"comando"=>"CIF",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-gestioninformecgr.php",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip",
 					],
 					[
 						"llave"=>"opciones.legacy.76",
@@ -3321,6 +3321,24 @@
 						"ruta"=>"planeacion/reportes/radiografia-proyecto/buscar",
 					],
 				],
+				"secciones"=>[
+					[
+						"llave"=>"secciones.planeacion_graficos",
+						"nombre"=>"Gráficos",
+						"orden"=>6,
+						"estado"=>1,
+						"opciones"=>[
+							[
+								"llave"=>"opciones.tablero_proyectos",
+								"nombre"=>"Tablero de proyectos",
+								"comando"=>"",
+								"orden"=>1,
+								"estado"=>1,
+								"ruta"=>"planeacion/reportes/graficos/tablero",
+							],
+						],
+					],
+				],
 			]
 		],
 	];
@@ -4363,7 +4381,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"cont-parametrosexogena",
+						"ruta"=>"informes/contabilidad/informacion-exogena",
 					],
 					[
 						"llave"=>"opciones.legacy.399",
@@ -4371,7 +4389,7 @@
 						"comando"=>"",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"cont-gestioninformecgr",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip",
 					],
 					[
 						"llave"=>"opciones.legacy.400",
@@ -4379,7 +4397,7 @@
 						"comando"=>"",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"cont-contraloriadpto",
+						"ruta"=>"informes/contabilidad/informes-contraloria",
 					],
 					[
 						"llave"=>"opciones.legacy.401",
@@ -4387,7 +4405,7 @@
 						"comando"=>"",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"teso-gestionexogena",
+						"ruta"=>"informes/contabilidad/exogena-tesoreria",
 					],
 				]
 			],

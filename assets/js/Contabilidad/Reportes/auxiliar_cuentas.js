@@ -5,6 +5,8 @@
  * cont-auxiliarcuentas.php. Opened with ?cuenta=&cuenta2=&fecha=&fecha2= it
  * generates right away.
  */
+import { filtrosReporte } from "./filtros_reporte.js";
+
 const urlControlador = base_url + "/Contabilidad/Reportes/AuxiliarCuentas";
 const urlReporte = base_url + "/contabilidad/reportes/auxiliar-cuentas";
 
@@ -18,6 +20,12 @@ const margenPrevio = 600;
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
 const app = {
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja las cuentas y el periodo, y pulse Generar.",
+        generado: "Doble clic en el número de un comprobante para abrirlo.",
+        exportaciones: " y el Excel",
+    },
     data() {
         const params = new URLSearchParams(window.location.search);
         const hoy = new Date();

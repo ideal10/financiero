@@ -5,8 +5,8 @@
  * A double click on an auxiliary account (the only kind with a ledger)
  * opens its ledger with the same period and the filters the ledger has.
  */
-import Multiselect from "../../Components/multiselect/multiselect.js";
-import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
+import { SelectorMultiple } from "../../Presupuesto/Reportes/Ejecuciones/selector_multiple.js";
+import { filtrosReporte } from "./filtros_reporte.js";
 
 const urlControlador = base_url + "/Contabilidad/Reportes/BalancePrueba";
 const urlReporte = base_url + "/contabilidad/reportes/balance-prueba";
@@ -16,17 +16,18 @@ const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
 const app = {
-    components: {
-        multiselect: Multiselect,
-        "multiselect-option": MultiselectOption,
+    components: { SelectorMultiple },
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el nivel, el periodo y las cuentas, y pulse Generar. Sin cuentas, salen todas.",
+        generado: "Doble clic en una cuenta auxiliar para abrir su auxiliar con el mismo periodo.",
+        exportaciones: ", el PDF y el Excel",
     },
     data() {
         const params = new URLSearchParams(window.location.search);
         const hoy = new Date();
         return {
             isLoading: false,
-            isGenerado: false,
-            isFiltrosOcultos: false,
             arrNiveles: [],
             arrCentros: [],
             arrExternos: [],
@@ -54,6 +55,12 @@ const app = {
             intBusquedaCuentas: 0,
         };
     },
+    computed: {
+        /** The cost centers as SelectorMultiple reads them. */
+        arrOpcionesCentros() {
+            return this.arrCentros.map((centro) => ({ codigo: centro.code, nombre: centro.name }));
+        },
+    },
     async mounted() {
         await this.getDatos();
         if (new URLSearchParams(window.location.search).has("fecha")) {
@@ -74,14 +81,10 @@ const app = {
             }
         },
 
-        /**
-         * Agregado and Externo are switches, as on the legacy screen, and
-         * turning one on turns the other off; with both off the balance is
-         * the entity's own.
-         */
-        elegirOrigen(origen, activo) {
-            this.objFiltros.origen = activo ? origen : "entidad";
-            if (activo && origen === "externo" && this.arrExternos.length === 0) {
+        /** Where the numbers come from: the entity's own base, the network's (Agregado) or one external entity's. */
+        elegirOrigen(origen) {
+            this.objFiltros.origen = origen;
+            if (origen === "externo" && this.arrExternos.length === 0) {
                 Swal.fire("Atención!", "No hay entidades externas configuradas en la red de entidades.", "warning");
             }
         },
@@ -92,7 +95,7 @@ const app = {
                 ...this.objFiltros,
                 cierre: this.objFiltros.cierre ? "1" : "0",
                 sin_reversion: this.objFiltros.sin_reversion ? "1" : "0",
-                centros: this.objFiltros.origen === "entidad" ? this.arrCentrosElegidos.join(",") : "",
+                centros: this.objFiltros.origen === "entidad" ? [...this.arrCentrosElegidos].sort().join(",") : "",
                 externo: this.objFiltros.origen === "externo" ? this.objFiltros.externo : "",
             };
         },
@@ -112,7 +115,6 @@ const app = {
                 Swal.fire("Atención!", objData.msg, "warning");
                 return;
             }
-            this.isGenerado = true;
             this.objGenerado = filtros;
             this.arrLineas = objData.lines;
             this.objTotales = objData.totals;

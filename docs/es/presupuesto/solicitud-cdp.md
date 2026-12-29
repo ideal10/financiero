@@ -117,9 +117,12 @@ si están vacíos. Si no se ha escogido el tipo de presupuesto, queda en Inversi
   rubro no se agrega.
 - El certificado **no trae la cuenta CCPET ni el CPC**: se piden al abrir cada
   rubro con doble clic, y la ventana sigue con el próximo que falte. Sin ellos no se pasa del paso 2.
-- Un rubro del certificado se puede repartir en varias cuentas: se le baja el valor y se
-  agrega otra vez con **Agregar rubro**. Mientras al certificado le quede, el rubro nuevo
-  también sale de él.
+- Al completar un rubro se puede **repartir en varias cuentas y CPC**, cada uno con su
+  valor: se escribe el valor del primero y se oprime **Agregar otra cuenta o CPC**. La
+  cuenta queda puesta para escoger otro CPC, o se cambia por otra, y se propone lo que
+  falta por repartir. **Aplicar al rubro** cambia el renglón por uno por cada parte, todos
+  del mismo certificado. Se puede repartir menos de lo que tenía (se borra el valor que
+  queda), pero no más de lo disponible. Mientras haya partes no se cambia de rubro.
 - Un certificado se puede pedir por partes en varias solicitudes. "Por solicitar" es lo
   certificado menos lo pedido en solicitudes sin anular.
 - Las solicitudes anteriores al 2026-12-26 no dicen de qué certificado salieron, y no se
@@ -172,7 +175,8 @@ presupuestales:
    uno se busca con un clic. "Agregar a la lista" lo pasa
    a la tabla y "Quitar" lo descarta. El **doble clic** en la tabla vuelve a abrir un
    rubro para cambiarle la cuenta, los clasificadores o el valor; para otro rubro,
-   se quita y se agrega.
+   se quita y se agrega. Al agregar y al editar también se puede repartir el rubro
+   en varios CPC, igual que al completar uno de un certificado.
 
 Los valores (valor del rubro, valores de la tabla y
 de las vigencias futuras) se escriben con **separador de miles** mientras se

@@ -81,7 +81,7 @@ primera página):
 El nombre del tercero es la razón social o, si no tiene, sus nombres y
 apellidos. Un radicado cuyo documento no está en `terceros` sale sin nombre.
 
-**Acciones:** doble clic en la fila o Editar abren Ver. Nuevo, Duplicar
+**Acciones:** doble clic en la fila abre Ver. Nuevo, Duplicar
 ventana y Excel en la barra.
 
 ## El Excel
@@ -96,6 +96,22 @@ el total de los activos al final (con una nota de cuántos quedan fuera),
 encabezado fijo con filtros y hoja horizontal a una página de ancho.
 
 ## Qué cambió
+
+**Diseño (diciembre de 2026).** Las tres pantallas usan los paneles de las
+pantallas nuevas, sin cambiar las reglas, los permisos ni lo que se guarda:
+
+- En Buscar el radicado se abre con doble clic (ya no hay botón Editar en la
+  fila), el estado son botones y Limpiar vuelve a los filtros iniciales. Los
+  filtros ya no se pliegan.
+- Crear y Ver comparten las pestañas (`_detalle.php`). Mientras se puede editar,
+  cada una dice cuántos rubros van listos ("2 de 5") o ✓ si está completa.
+  El rubro muestra el nombre debajo del código; el BPIM va con la cuenta y el
+  sector con el indicador. Los datos del RP se pueden plegar para dar más alto a la tabla.
+- La cuenta débito se busca con un clic, no con doble clic.
+- Un radicado anulado, o sin permiso de actualizar, se muestra como texto y sin
+  los botones Guardar y Anular. Antes salían los campos inactivos, y sin
+  permiso los botones no hacían nada.
+- Las flechas de Ver se inactivan en el primer y el último radicado.
 
 **Crear y Ver:**
 
@@ -184,7 +200,7 @@ páginas en todos los casos.
 | Filtros | `modules/Contabilidad/DestinoCompra/DestinoCompraSearch.php` |
 | Excel | `modules/Contabilidad/DestinoCompra/DestinoCompraSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php` |
-| Vistas | `Vistas/Contabilidad/Procesos/RadicarDestino/` |
+| Vistas | `Vistas/Contabilidad/Procesos/RadicarDestino/` (`_detalle.php`: las pestañas de Crear y Ver) |
 | Vue | `assets/js/Contabilidad/Procesos/radicar_destino_buscar.js` (Buscar) y `radicar_destino.js` (Crear y Ver) |
 | Tests | `tests/Unit/Modules/Contabilidad/DestinoCompra/` |
 

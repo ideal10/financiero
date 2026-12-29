@@ -1,4 +1,4 @@
-<?php headerAdmin($data); ?>
+<?php headerAdmin(['seccion' => true] + $data); ?>
     <div v-show="isModalCuentas" class="modal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -61,63 +61,73 @@
             </div>
         </div>
     </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Fecha inicial:</label>
-            <input type="date" v-model="objFiltros.fecha">
+    <div class="d-flex align-items-center barra-estado">
+        <p class="nota-ayuda nota-ayuda--en-linea m-0" :class="{ 'nota-ayuda--alerta': isDesactualizado }" role="status">{{ strAviso }}</p>
+    </div>
+    <div v-show="!isFiltrosOcultos">
+        <div class="formulario-fila">
+            <div class="form-control campo-md">
+                <label class="form-label" for="tercero">Tercero</label>
+                <input type="text" id="tercero" class="colordobleclik" inputmode="numeric" placeholder="Doble clic o digite" title="Doble clic para buscar el tercero" v-model="objFiltros.tercero" @input="objFiltros.tercero = soloNumeros(objFiltros.tercero)" @change="buscarNombre('tercero')" @dblclick="abrirTerceros()">
+            </div>
+            <div class="form-control campo-lg">
+                <label class="form-label" for="nombre_tercero">Nombre del tercero</label>
+                <input type="text" id="nombre_tercero" :value="objNombres.tercero" :title="objNombres.tercero" readonly>
+            </div>
+            <div class="form-control campo-md">
+                <label class="form-label" for="fecha">Fecha inicial<span class="text-danger">*</span></label>
+                <input type="date" id="fecha" v-model="objFiltros.fecha">
+            </div>
+            <div class="form-control campo-md">
+                <label class="form-label" for="fecha2">Fecha final<span class="text-danger">*</span></label>
+                <input type="date" id="fecha2" v-model="objFiltros.fecha2">
+            </div>
+            <div class="form-control campo-lg">
+                <label class="form-label" for="cc">Centro de costo</label>
+                <select id="cc" v-model="objFiltros.cc">
+                    <option value="">Todos</option>
+                    <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ centro.name }}</option>
+                </select>
+            </div>
         </div>
-        <div class="form-control w-15">
-            <label class="form-label">Fecha final:</label>
-            <input type="date" v-model="objFiltros.fecha2">
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Tercero:</label>
-            <input type="text" class="colordobleclik" title="Doble clic para buscar el tercero" v-model="objFiltros.tercero" inputmode="numeric" @input="objFiltros.tercero = soloNumeros(objFiltros.tercero)" @change="buscarNombre('tercero')" @dblclick="abrirTerceros()">
-        </div>
-        <div class="form-control w-30">
-            <label class="form-label">Nombre del tercero:</label>
-            <input type="text" :value="objNombres.tercero" readonly>
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Centro de costo:</label>
-            <select v-model="objFiltros.cc">
-                <option value="">Todos</option>
-                <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ centro.name }}</option>
-            </select>
+        <div class="formulario-fila">
+            <div class="form-control campo-md">
+                <label class="form-label" for="cuenta">Cuenta inicial<span class="text-danger">*</span></label>
+                <input type="text" id="cuenta" class="colordobleclik" inputmode="numeric" placeholder="Doble clic o digite" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta" @input="objFiltros.cuenta = soloNumeros(objFiltros.cuenta)" @change="buscarNombre('cuenta')" @dblclick="abrirCuentas('cuenta')">
+            </div>
+            <div class="form-control campo-lg">
+                <label class="form-label" for="nombre_cuenta">Nombre</label>
+                <input type="text" id="nombre_cuenta" :value="objNombres.cuenta" :title="objNombres.cuenta" readonly>
+            </div>
+            <div class="form-control campo-md">
+                <label class="form-label" for="cuenta2">Cuenta final<span class="text-danger">*</span></label>
+                <input type="text" id="cuenta2" class="colordobleclik" inputmode="numeric" placeholder="Doble clic o digite" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta2" @input="objFiltros.cuenta2 = soloNumeros(objFiltros.cuenta2)" @change="buscarNombre('cuenta2')" @dblclick="abrirCuentas('cuenta2')">
+            </div>
+            <div class="form-control campo-lg">
+                <label class="form-label" for="nombre_cuenta2">Nombre</label>
+                <input type="text" id="nombre_cuenta2" :value="objNombres.cuenta2" :title="objNombres.cuenta2" readonly>
+            </div>
+            <div class="form-control campo-accion">
+                <button type="button" class="btn btn-md btn-primary" :disabled="isLoading" @click="generarConValidacion()">Generar</button>
+            </div>
         </div>
     </div>
-    <div class="d-flex flex-wrap mb-3">
-        <div class="form-control w-15">
-            <label class="form-label">Cuenta inicial:</label>
-            <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta" inputmode="numeric" @input="objFiltros.cuenta = soloNumeros(objFiltros.cuenta)" @change="buscarNombre('cuenta')" @dblclick="abrirCuentas('cuenta')">
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Nombre:</label>
-            <input type="text" :value="objNombres.cuenta" readonly>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Cuenta final:</label>
-            <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta2" inputmode="numeric" @input="objFiltros.cuenta2 = soloNumeros(objFiltros.cuenta2)" @change="buscarNombre('cuenta2')" @dblclick="abrirCuentas('cuenta2')">
-        </div>
-        <div class="form-control w-25">
-            <label class="form-label">Nombre:</label>
-            <input type="text" :value="objNombres.cuenta2" readonly>
-        </div>
-        <div class="form-control w-15 justify-end">
-            <button type="button" @click="generarConValidacion()" class="btn btn-primary">Generar</button>
-        </div>
+    <div class="filters-edge" :class="{ 'filters-edge-folded': isFiltrosOcultos }">
+        <button type="button" class="filters-handle" @click="isFiltrosOcultos = !isFiltrosOcultos" :title="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-label="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-expanded="String(!isFiltrosOcultos)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
+        </button>
     </div>
-    <h2 class="titulos m-0">
-        Auxiliar por tercero y cuenta<span v-if="objReporte">: {{ objReporte.third_party }} {{ objReporte.third_party_name }}</span>
-    </h2>
-    <div class="table-responsive overflow-auto" ref="contenedor" @scroll.passive="programarAjuste()">
+    <div v-if="objReporte" class="resumen-busqueda">
+        <span aria-live="polite">{{ objReporte.entries.length }} {{ objReporte.entries.length === 1 ? 'movimiento' : 'movimientos' }} · {{ objReporte.third_party }} {{ textoNombrePropio(objReporte.third_party_name) }} · {{ fechaDmy(objGenerado.fecha) }} a {{ fechaDmy(objGenerado.fecha2) }}</span>
+    </div>
+    <div class="table-responsive" ref="contenedor" @scroll.passive="programarAjuste()">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Fecha</th>
+                    <th style="width: 1%">Fecha</th>
                     <th>Tipo comp.</th>
-                    <th>No. comp.</th>
-                    <th>CC</th>
+                    <th style="width: 1%">No. comp.</th>
+                    <th style="width: 1%">CC</th>
                     <th>Cuenta</th>
                     <th>Nombre cuenta</th>
                     <th>Tercero</th>
@@ -128,7 +138,10 @@
                     <th>Nuevo saldo</th>
                 </tr>
             </thead>
-            <tbody v-if="objReporte">
+            <tbody>
+                <tr v-if="!objReporte?.entries.length">
+                    <td colspan="12" class="text-center">{{ objGenerado ? 'No hay movimientos en el periodo.' : 'Genere el auxiliar para ver los movimientos.' }}</td>
+                </tr>
                 <tr v-for="(movimiento, index) in arrMovimientosVisibles" :key="index" class="fila-movimiento">
                     <td class="text-center text-nowrap">{{ movimiento.date }}</td>
                     <td>{{ textoOracion(movimiento.voucher_type_name) }}</td>
@@ -139,23 +152,24 @@
                     <td>{{ textoOracion(movimiento.account_name) }}</td>
                     <td>{{ textoNombrePropio(movimiento.third_party_name) }}</td>
                     <td>{{ textoOracion(movimiento.detail) }}</td>
-                    <td class="text-right">{{ movimiento.balance_before_formato }}</td>
-                    <td class="text-right">{{ movimiento.debit_formato }}</td>
-                    <td class="text-right">{{ movimiento.credit_formato }}</td>
-                    <td class="text-right">{{ movimiento.balance_after_formato }}</td>
+                    <td class="text-right text-nowrap">{{ movimiento.balance_before_formato }}</td>
+                    <td class="text-right text-nowrap">{{ movimiento.debit_formato }}</td>
+                    <td class="text-right text-nowrap">{{ movimiento.credit_formato }}</td>
+                    <td class="text-right text-nowrap">{{ movimiento.balance_after_formato }}</td>
                 </tr>
                 <tr v-if="hayMasMovimientos" ref="pendiente" :style="{ height: altoPendiente + 'px' }">
                     <td colspan="12" class="text-center" style="vertical-align: top; background-color: transparent; cursor: default;">Mostrando {{ arrMovimientosVisibles.length }} de {{ objReporte.entries.length }} movimientos…</td>
                 </tr>
-                <tr class="fw-bold bg-gray">
-                    <td colspan="8" class="text-right">Totales:</td>
-                    <td class="text-right">${{ objReporte.opening_balance_formato }}</td>
-                    <td class="text-right">${{ objReporte.total_debits_formato }}</td>
-                    <td class="text-right">${{ objReporte.total_credits_formato }}</td>
-                    <td class="text-right">${{ objReporte.closing_balance_formato }}</td>
-                </tr>
             </tbody>
+            <tfoot v-if="objReporte" class="position-sticky" style="bottom: 0; z-index: 2;">
+                <tr class="fw-bold bg-gray">
+                    <td colspan="8" class="p-1 text-right">Totales:</td>
+                    <td class="p-1 text-right text-nowrap">${{ objReporte.opening_balance_formato }}</td>
+                    <td class="p-1 text-right text-nowrap">${{ objReporte.total_debits_formato }}</td>
+                    <td class="p-1 text-right text-nowrap">${{ objReporte.total_credits_formato }}</td>
+                    <td class="p-1 text-right text-nowrap">${{ objReporte.closing_balance_formato }}</td>
+                </tr>
+            </tfoot>
         </table>
-        <p v-if="objReporte && objReporte.entries.length == 0" class="text-center fw-normal">No hay movimientos en el periodo.</p>
     </div>
 <?php footerAdmin($data); ?>

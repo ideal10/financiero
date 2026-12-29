@@ -157,6 +157,22 @@ final class TopBarTemplateTest extends TestCase
         $this->assertStringContainsString("private const string OPTION = 'contabilidad/reportes/informe-conciliacion';", $controller);
     }
 
+    /** They hang from a menu page and open in windows of their own, for example from the trial balance. */
+    public function test_the_ledgers_and_official_books_declare_the_option_they_hang_from(): void
+    {
+        $options = [
+            'contabilidad/reportes/auxiliares/menu' => ['AuxiliarCuenta', 'AuxiliarCuentas', 'AuxiliarCuentaTercero', 'AuxiliarTercero', 'AuxiliarTerceroCuenta', 'BalancePruebaTerceros', 'MovimientosPeriodo'],
+            'contabilidad/reportes/libros-oficiales/menu' => ['LibroDiario', 'LibroMayor'],
+        ];
+        foreach ($options as $option => $screens) {
+            foreach ($screens as $screen) {
+                $controller = (string) file_get_contents(dirname(__DIR__, 2)."/app/Http/Controllers/Contabilidad/Reportes/{$screen}Controller.php");
+                $this->assertStringContainsString("private const string OPTION = '{$option}';", $controller, $screen);
+                $this->assertStringContainsString("\$data['menu_option'] = self::OPTION;", $controller, $screen);
+            }
+        }
+    }
+
     #[RunInSeparateProcess]
     public function test_the_help_button_asks_for_the_help_of_the_pages_module(): void
     {

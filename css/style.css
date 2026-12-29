@@ -639,11 +639,20 @@ li.is-selected > .menu-search-star svg,
     opacity: 1;
 }
 
+/*
+ * Folding the sidebar slides it out to the left with its width untouched, so
+ * its text does not wrap again on the way, and the content grows into the
+ * space with its right edge still. The width is fixed (flex: none) because
+ * the margin has to match it.
+ */
 .menu-sidebar{
+    --menu-width: 300px;
     display: flex;
     flex-direction: column;
-    transition: all ease 0.5s;
-    width:350px;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--menu-width);
+    transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s;
     max-height: 100%;
     overflow:auto;
 }
@@ -753,7 +762,7 @@ li.is-selected > .menu-search-star svg,
 
 .content-display{
     width: 100%;
-    transition: all ease 0.5s;
+    min-width: 0;
     overflow: auto;
 }
 /*
@@ -2327,9 +2336,13 @@ li.is-selected > .menu-search-star svg,
 }
 
 .menu-sidebar.toggle{
-    max-width: 0;
-    overflow: hidden;
-    padding:0 !important;
+    margin-left: calc(-1 * var(--menu-width));
+    visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce){
+    .menu-sidebar{
+        transition: none;
+    }
 }
 /*
  * Handle on the sidebar's right edge (Components/sidebarState.php): a small
@@ -2370,7 +2383,7 @@ li.is-selected > .menu-search-star svg,
     width: 16px;
     height: 16px;
     fill: var(--color-black-light);
-    transition: transform ease 0.5s;
+    transition: transform ease 0.25s;
 }
 .menu-sidebar.toggle ~ .menu-sidebar-edge .menu-sidebar-handle svg{
     transform: rotate(180deg);
@@ -7021,6 +7034,22 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
 .selector-multiple .ejecucion-gastos__lista label.selector-multiple__opcion--elegida{
     background-color: var(--color-blue-light);
     font-weight: 600;
+}
+/* En una fila de filtros: del alto de los demás campos, y sus casillas sin el alto y el ancho de un input. */
+.formulario-fila .selector-multiple > summary{
+    min-height: 1.8rem;
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+}
+.formulario-fila .selector-multiple .ejecucion-gastos__lista label{
+    align-items: center;
+}
+.formulario-fila .selector-multiple .ejecucion-gastos__lista input[type="checkbox"]{
+    flex: 0 0 1rem;
+    height: 1rem !important;
+}
+.formulario-fila .selector-multiple .ejecucion-gastos__lista input[type="search"]{
+    flex: 0 0 auto;
 }
 
 /* Auxiliar presupuestal (presupuesto/reportes/auxiliar/{gastos,ingresos}): fechas, tipo de gasto y rubro en una fila; los totales resaltados. */

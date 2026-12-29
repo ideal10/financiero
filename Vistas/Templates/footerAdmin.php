@@ -16,11 +16,11 @@
 		
         <script src="<?=media()."/js/funciones_generales.js?v=".App\Html::assetVersion(BASE_URL."/assets/js/funciones_generales.js")?>"></script>
 
-        <?php /* The shared date picker (css/calendario.js), which the date fields inside #myapp open. */ ?>
-        <script src="<?=URL?>/css/calendario.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/calendario.js') ?>"></script>
         <?php if(!empty($data['js'])) {?>
         <script type="module" src="<?=media()."/js/".$data['js']."?v=".App\Html::assetVersion(BASE_URL."/assets/js/".$data['js'])?>"></script>
         <?php }?>
+        <?php /* The date fields inside #myapp (data-calendario). After the screen's script: Vue reads its template from the page, before the fields change. */ ?>
+        <script type="module" src="<?=media()."/js/Components/calendario/campo.js?v=".App\Html::assetVersion(BASE_URL."/assets/js/Components/calendario/campo.js")?>"></script>
         <script src="<?=media()."/plugins/multiselect-vue/vue-multiselect.umd.min.js"?>"></script>
     </footer>
 	</body>

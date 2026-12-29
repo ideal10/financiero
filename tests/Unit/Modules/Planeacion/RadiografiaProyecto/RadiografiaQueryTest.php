@@ -46,6 +46,13 @@ final class RadiografiaQueryTest extends TestCase
         $this->assertSame([0, 'VIEJO', '2409 - Seguridad vial', false], [$proyectos[1]->id, $proyectos[1]->nombre, $proyectos[1]->programa, $proyectos[1]->activo]);
     }
 
+    public function test_el_presupuesto_del_ano_lleva_las_vigencias_futuras_y_no_las_reservas(): void
+    {
+        $gasto = static fn (string $vigencia): Movimiento => Movimiento::inversion('inicial', 1, '240900100', self::BPIN, '1.1', '01', $vigencia, 'CSF');
+
+        $this->assertSame(['1', '4 '], array_column(RadiografiaQuery::delPresupuesto(array_map($gasto, ['1', '2', '3', '4 ', '5', '6', '7'])), 'vigenciaGasto'));
+    }
+
     public function test_las_solicitudes_y_los_certificados_con_su_estado(): void
     {
         $this->proyecto();

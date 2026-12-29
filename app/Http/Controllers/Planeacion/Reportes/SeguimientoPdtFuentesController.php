@@ -69,6 +69,7 @@ final class SeguimientoPdtFuentesController extends ReporteController
                 'status' => true,
                 'plan' => $fuentes->search->plan->plan,
                 'vigencia' => $fuentes->search->plan->vigencia,
+                'corte' => $fuentes->search->plan->corte,
                 'tipos' => $tipos,
                 'metas' => array_map(self::meta(...), $fuentes->porMeta()),
                 'total' => self::resumen($fuentes->total(), $total) + ['fuentes' => array_sum(array_map(static fn (array $tipo): int => count($tipo['fuentes']), $tipos))],
@@ -121,7 +122,7 @@ final class SeguimientoPdtFuentesController extends ReporteController
             'nombre_indicador' => $seguida->clasificacion->nombreIndicador,
             'unidad' => $seguida->unidad(),
             'programado' => Poai::cantidad($seguida->programado()),
-            'certificado' => Poai::cantidad($seguida->certificado()),
+            'cantidad_certificada' => Poai::cantidad($seguida->certificado()),
             'avance' => $seguida->avance(),
             'recursos' => array_map(static fn (RecursoSeguido $recurso): array => [
                 'bpin' => $recurso->proyecto->bpin,
@@ -131,8 +132,6 @@ final class SeguimientoPdtFuentesController extends ReporteController
                 'nombre_fuente' => $recurso->fuente->nombre,
                 'medio_pago' => $recurso->fuente->medioPago,
                 'repartido' => $recurso->fuente->repartido,
-                'cantidad' => Poai::cantidad($recurso->fuente->cantidad),
-                'cantidad_obligada' => Poai::cantidad($recurso->fuente->cantidadDe('cxp')),
                 'estado' => $recurso->estado()->value,
                 'nombre_estado' => $recurso->estado()->nombre(),
             ] + self::conEjecucion($recurso->fuente->valores), $recursos),
@@ -152,7 +151,6 @@ final class SeguimientoPdtFuentesController extends ReporteController
             'nombre' => $resumen->nombre,
             'metas' => $resumen->metas(),
             'proyectos' => $resumen->proyectos(),
-            'sin_comprometer' => $resumen->sinComprometer(),
             'participacion' => MetaPlan::fraccion($valores['definitivo'], $total),
         ] + self::conEjecucion($valores);
     }
@@ -163,7 +161,7 @@ final class SeguimientoPdtFuentesController extends ReporteController
      */
     private static function conEjecucion(array $valores): array
     {
-        return $valores + ['ejecucion' => RecursoDeMeta::ejecucion($valores)];
+        return $valores + ['por_comprometer' => RecursoDeMeta::porComprometer($valores), 'ejecucion' => RecursoDeMeta::ejecucion($valores)];
     }
 
     private static function porMeta(): bool

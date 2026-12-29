@@ -17,9 +17,15 @@ enum ParticipacionSgp: string
     case AsignacionEspecial = 'asignacion-especial';
     case AguaPotable = 'agua-potable';
 
+    /** Balance de primera infancia: el CUIPO la numera con Propósito general, y es Asignación especial. */
+    private const string PRIMERA_INFANCIA = '1.3.3.8.05';
+
     /** null si la fuente no es del SGP. */
     public static function deFuente(string $fuente): ?self
     {
+        if (trim($fuente) === self::PRIMERA_INFANCIA) {
+            return self::AsignacionEspecial;
+        }
         [$grupo, $numero] = match (1) {
             preg_match('/^1\.2\.4\.(\d+)(\.|$)/', trim($fuente), $partes) => ['vigencia', (int) $partes[1]],
             preg_match('/^1\.3\.3\.(\d+)(\.|$)/', trim($fuente), $partes) => ['balance', (int) $partes[1]],

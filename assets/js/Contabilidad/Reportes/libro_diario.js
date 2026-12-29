@@ -5,6 +5,8 @@
  * Opened with ?periodo1=&anio=&orden=&resumido= (as the screen leaves its
  * URL after Generar) it generates right away.
  */
+import { filtrosReporte } from "./filtros_reporte.js";
+
 const urlControlador = base_url + "/Contabilidad/Reportes/LibroDiario";
 const urlReporte = base_url + "/contabilidad/reportes/libro-diario";
 
@@ -15,6 +17,12 @@ const filasPorTanda = 100;
 const margenPrevio = 600;
 
 const app = {
+    mixins: [filtrosReporte],
+    avisos: {
+        inicial: "Escoja el mes y el año, y pulse Generar.",
+        generado: "Doble clic en una línea para abrir su comprobante.",
+        exportaciones: ", el PDF, el Excel y el CSV",
+    },
     data() {
         const params = new URLSearchParams(window.location.search);
         return {
@@ -38,6 +46,11 @@ const app = {
         /** The lines rendered so far: the whole report is loaded, but long ones are drawn in batches. */
         arrLineasVisibles() {
             return this.objReporte ? this.objReporte.entries.slice(0, this.intFilasVisibles) : [];
+        },
+        /** The month generated, e.g. "Marzo 2026". */
+        strPeriodo() {
+            const mes = this.arrMeses.find((item) => String(item.number) === this.objGenerado?.periodo1);
+            return mes ? textoOracion(mes.name) + " " + this.objGenerado.anio : "";
         },
         hayMasLineas() {
             return this.objReporte !== null && this.intFilasVisibles < this.objReporte.entries.length;
@@ -65,11 +78,6 @@ const app = {
         /** Shared text formatters (funciones_generales.js), so the tables do not show everything in capitals. */
         textoOracion,
         textoNombrePropio,
-
-        /** d/m/Y of a Y-m-d date; blank stays blank. */
-        fechaDmy(fecha) {
-            return fecha ? fecha.split("-").reverse().join("/") : "";
-        },
 
         /** Runs ajustarFilas() once per frame at most, as the table scrolls. */
         programarAjuste() {
@@ -129,8 +137,13 @@ const app = {
             }
         },
 
+        /** The filters as the controller reads them. */
+        filtros() {
+            return { ...this.objFiltros, resumido: this.objFiltros.resumido ? "1" : "0" };
+        },
+
         async generar() {
-            const filtros = { ...this.objFiltros, resumido: this.objFiltros.resumido ? "1" : "0" };
+            const filtros = this.filtros();
             const formData = new FormData();
             Object.entries(filtros).forEach(([clave, valor]) => formData.append(clave, valor));
 
