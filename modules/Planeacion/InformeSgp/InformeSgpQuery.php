@@ -20,9 +20,10 @@ use Modules\Presupuesto\EjecucionIngresos\MovimientoIngreso;
 use Modules\Presupuesto\EjecucionIngresos\ValoresIngresos;
 
 /**
- * Lee el informe SGP. El banco y la ejecución de cada proyecto son los de la
+ * Lee el reporte SGP. El banco y la ejecución de cada proyecto son los de la
  * radiografía (RadiografiaQuery); lo que entró, el de la ejecución de ingresos.
- * Solo cuenta la vigencia actual del gasto, sin reservas ni cuentas por pagar.
+ * Cuenta el presupuesto de la vigencia, con las vigencias futuras que se
+ * ejecutan en ella; no las reservas ni las cuentas por pagar, que son de la anterior.
  *
  * Reemplaza Modelos/Planeacion/Reportes/InformeSgpModel.php, que listaba todas
  * las metas del plan, con cualquier fuente, y a cada una le ponía el primer
@@ -30,6 +31,9 @@ use Modules\Presupuesto\EjecucionIngresos\ValoresIngresos;
  */
 final readonly class InformeSgpQuery
 {
+    /** Vigencia Actual y Vigencias futuras - Vigencia Actual (ccpet_vigenciadelgasto). */
+    private const array VIGENCIAS_GASTO = [RadiografiaQuery::VIGENCIA_GASTO, '4'];
+
     public function __construct(private Connection $db)
     {
     }
@@ -39,9 +43,9 @@ final readonly class InformeSgpQuery
      */
     public function informe(SgpSearch $search, string $hoy): InformeSgp
     {
-        [$desde, $hasta] = ["{$search->vigencia}-01-01", "{$search->vigencia}-12-31"];
-        $gastos = (new EjecucionGastosQuery($this->db, []))->movimientos($this->db, new FiltrosEjecucion($desde, $hasta, vigenciaGasto: RadiografiaQuery::VIGENCIA_GASTO));
-        $ingresos = (new EjecucionIngresosQuery($this->db, []))->movimientos($this->db, new FiltrosIngresos($desde, $hasta, vigenciaGasto: RadiografiaQuery::VIGENCIA_GASTO));
+        $desde = "{$search->vigencia}-01-01";
+        $gastos = (new EjecucionGastosQuery($this->db, []))->movimientos($this->db, new FiltrosEjecucion($desde, $search->corte));
+        $ingresos = (new EjecucionIngresosQuery($this->db, []))->movimientos($this->db, new FiltrosIngresos($desde, $search->corte));
 
         return $this->conMovimientos($search, $gastos, $ingresos, $hoy);
     }
@@ -49,24 +53,25 @@ final readonly class InformeSgpQuery
     /**
      * El informe con la ejecución ya leída.
      *
-     * @param  list<Movimiento>  $gastos
-     * @param  list<MovimientoIngreso>  $ingresos
+     * @param  list<Movimiento>  $gastos  de todas las vigencias del gasto
+     * @param  list<MovimientoIngreso>  $ingresos  de todas las vigencias del gasto
      */
     public function conMovimientos(SgpSearch $search, array $gastos, array $ingresos, string $hoy): InformeSgp
     {
-        return new InformeSgp(
-            $search,
-            $this->lineas((new RadiografiaQuery($this->db))->conEjecucion($gastos, $search->vigencia, $hoy), $search->vigencia),
-            $this->fuentes($gastos, $ingresos),
-        );
+        $deLaVigencia = static fn (Movimiento|MovimientoIngreso $movimiento): bool => in_array(trim($movimiento->vigenciaGasto), self::VIGENCIAS_GASTO, true);
+        $gastos = array_values(array_filter($gastos, $deLaVigencia));
+        $lineas = $this->lineas((new RadiografiaQuery($this->db))->conEjecucion($gastos, $search->vigencia, $hoy, $search->corte), $search);
+
+        return new InformeSgp($search, $lineas, $this->fuentes($gastos, array_values(array_filter($ingresos, $deLaVigencia)), $lineas));
     }
 
     /**
      * @param  list<Movimiento>  $gastos
      * @param  list<MovimientoIngreso>  $ingresos
+     * @param  list<LineaSgp>  $lineas
      * @return list<FuenteSgp>
      */
-    private function fuentes(array $gastos, array $ingresos): array
+    private function fuentes(array $gastos, array $ingresos, array $lineas): array
     {
         $entradas = [];
         foreach ($ingresos as $movimiento) {
@@ -78,11 +83,15 @@ final readonly class InformeSgpQuery
             $salida = ($salida ?? new ValoresEjecucion())->con($movimiento->columna, $movimiento->valor);
             unset($salida);
         }
+        $banco = [];
+        foreach ($lineas as $linea) {
+            $banco[$linea->fuente] = ($banco[$linea->fuente] ?? 0.0) + $linea->valores['banco'];
+        }
         $nombres = $this->db->table('ccpet_fuentes_cuipo')->pluck('nombre', 'codigo_fuente');
 
         $orden = array_flip(array_keys(ParticipacionSgp::nombres()));
         $fuentes = [];
-        foreach (array_unique([...array_keys($entradas), ...array_keys($salidas)]) as $codigo) {
+        foreach (array_unique([...array_keys($entradas), ...array_keys($salidas), ...array_keys($banco)]) as $codigo) {
             $codigo = (string) $codigo;
             $participacion = ParticipacionSgp::deFuente($codigo);
             if ($participacion === null) {
@@ -97,6 +106,7 @@ final readonly class InformeSgpQuery
                 $participacion,
                 round($entrada->definitivo(), 2),
                 round($entrada->recaudo, 2),
+                round($banco[$codigo] ?? 0.0, 2),
                 $inversion->definitivo(),
                 $funcionamiento->definitivo(),
                 round($inversion->rp + $funcionamiento->rp, 2),
@@ -113,9 +123,10 @@ final readonly class InformeSgpQuery
      * @param  list<Radiografia>  $proyectos
      * @return list<LineaSgp>
      */
-    private function lineas(array $proyectos, string $vigencia): array
+    private function lineas(array $proyectos, SgpSearch $search): array
     {
-        $metas = (new MetasPlanQuery($this->db))->metas();
+        $vigencia = $search->vigencia;
+        $metas = (new MetasPlanQuery($this->db))->metas($search->corte);
         $catalogo = new CatalogoIndicadores($this->db);
 
         $lineas = [];

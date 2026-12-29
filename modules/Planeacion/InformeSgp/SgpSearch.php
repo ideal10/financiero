@@ -14,8 +14,12 @@ use App\Search\TextMatch;
  */
 final readonly class SgpSearch
 {
+    /**
+     * @param  string  $corte  Y-m-d, de la vigencia: hasta cuándo se lee la ejecución
+     */
     public function __construct(
         public string $vigencia,
+        public string $corte,
         public string $participacion = '',
         public string $recurso = '',
         public string $texto = '',
@@ -28,14 +32,20 @@ final readonly class SgpSearch
 
     /**
      * @param  array<array-key, mixed>  $input
-     * @param  string  $actual  la vigencia si no viene una válida
+     * @param  string  $hoy  Y-m-d: de ahí salen la vigencia y el corte si no vienen válidos
      */
-    public static function fromInput(array $input, string $actual): self
+    public static function fromInput(array $input, string $hoy): self
     {
         $filtros = new SearchInput($input);
+        $vigencia = preg_match('/^20\d{2}$/', $filtros->text('vigencia')) === 1 ? $filtros->text('vigencia') : substr($hoy, 0, 4);
+        $corte = $filtros->text('corte');
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $corte, $partes) !== 1 || $partes[1] !== $vigencia || ! checkdate((int) $partes[2], (int) $partes[3], (int) $partes[1])) {
+            $corte = str_starts_with($hoy, $vigencia) ? $hoy : "{$vigencia}-12-31";
+        }
 
         return new self(
-            preg_match('/^20\d{2}$/', $filtros->text('vigencia')) === 1 ? $filtros->text('vigencia') : $actual,
+            $vigencia,
+            $corte,
             $filtros->choice('participacion', ParticipacionSgp::nombres()),
             $filtros->choice('recurso', RecursoSgp::nombres()),
             $filtros->text('texto'),

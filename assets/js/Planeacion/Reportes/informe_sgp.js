@@ -1,5 +1,5 @@
 /**
- * Planeación > Reportes > Informe SGP. Los datos, el PDF y el Excel vienen de
+ * Planeación > Reportes > Reporte SGP. Los datos, el PDF y el Excel vienen de
  * app/Http/Controllers/Planeacion/Reportes/InformeSgpController.php
  * (ver docs/es/planeacion/informe-sgp.md).
  */
@@ -17,30 +17,33 @@ const COLUMNAS_METAS = [
     { campo: "rp", nombre: "Comprometido", ayuda: "RP, sin lo reversado" },
     { campo: "cxp", nombre: "Obligado", ayuda: "Obligaciones y nóminas" },
     { campo: "egreso", nombre: "Pagado", ayuda: "Egresos" },
+    { campo: "saldo", nombre: "Saldo por comprometer", ayuda: "Presupuesto menos comprometido" },
 ];
 const COLUMNAS_FUENTES = [
     { campo: "ingresos", nombre: "Ingresos presupuestados", ayuda: "El presupuesto definitivo de ingresos" },
     { campo: "recaudo", nombre: "Recaudado", ayuda: "Lo que ha entrado en la vigencia" },
+    { campo: "banco", nombre: "Banco", ayuda: "Lo que tiene en el banco de proyectos" },
     { campo: "inversion", nombre: "Inversión", ayuda: "El presupuesto definitivo de los proyectos" },
     { campo: "funcionamiento", nombre: "Funcionamiento", ayuda: "El presupuesto definitivo que no es de proyectos" },
     { campo: "rp", nombre: "Comprometido", ayuda: "RP de inversión y funcionamiento, sin lo reversado" },
     { campo: "cxp", nombre: "Obligado", ayuda: "Obligaciones y nóminas" },
     { campo: "egreso", nombre: "Pagado", ayuda: "Egresos" },
-    { campo: "disponible", nombre: "Sin comprometer", ayuda: "Recaudado menos comprometido" },
+    { campo: "saldo", nombre: "Saldo por comprometer", ayuda: "Inversión y funcionamiento menos comprometido" },
+    { campo: "disponible", nombre: "Recaudado sin comprometer", ayuda: "Recaudado menos comprometido" },
 ];
 
-const filtrosIniciales = (vigencia) => ({ vigencia, participacion: "", recurso: "", texto: "", linea: "", sector: "", responsable: "", estado: "" });
+const filtrosIniciales = (vigencia) => ({ vigencia, corte: "", participacion: "", recurso: "", texto: "", linea: "", sector: "", responsable: "", estado: "" });
 const alerta = (texto) => Swal.fire({ icon: "warning", title: "Atención!", text: texto, confirmButtonText: "Continuar" });
 
 Vue.createApp({
     data() {
         return {
-            modos: { metas: "Por meta", fuentes: "Por fuente" },
+            modos: { resumido: "Resumido", detallado: "Detallado", fuentes: "Por fuente" },
             listas: LISTAS,
             columnasMetas: COLUMNAS_METAS,
             columnasFuentes: COLUMNAS_FUENTES,
             clases: { N: "badge-danger", E: "badge-warning", P: "badge-success" },
-            strModo: "metas",
+            strModo: "resumido",
             isLoading: true,
             isFiltrosOcultos: false,
             strRadiografia: "",
@@ -60,6 +63,13 @@ Vue.createApp({
         };
     },
     computed: {
+        isPorFuente() {
+            return this.strModo === "fuentes";
+        },
+        /** Un recurso por fila, para Detallado. */
+        arrRecursos() {
+            return this.arrProyectos.flatMap((proyecto) => proyecto.recursos.map((recurso, indice) => ({ clave: proyecto.bpin + "-" + indice, proyecto, recurso })));
+        },
         intTodos() {
             return Object.values(this.objEstados).reduce((total, cantidad) => total + cantidad, 0);
         },
@@ -103,6 +113,8 @@ Vue.createApp({
                 alerta(respuesta.msg);
                 return;
             }
+            // Sin fecha de corte, o con una de otra vigencia, el servidor pone la suya.
+            this.objFiltros.corte = buscado.corte = respuesta.corte;
             this.objBuscado = buscado;
             this.arrProyectos = respuesta.proyectos;
             this.objTotales = respuesta.totales;
@@ -135,7 +147,7 @@ Vue.createApp({
 
         /** Lo que está en la tabla, en el modo de la pantalla. */
         exportar(formato) {
-            const filas = this.strModo === "metas" ? this.arrProyectos : this.arrParticipaciones;
+            const filas = this.isPorFuente ? this.arrParticipaciones : this.arrProyectos;
             if (this.isLoading || !filas.length) {
                 alerta("No puede exportar sin datos.");
                 return;

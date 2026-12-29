@@ -8,13 +8,13 @@ use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use App\Search\FilterLabel;
 
 /**
- * El informe del Sistema General de Participaciones de una vigencia: sus
+ * El reporte del Sistema General de Participaciones de una vigencia: sus
  * recursos por proyecto y meta, sus fuentes con lo que entró y lo que se gastó,
  * y lo que conviene revisar (de toda la vigencia, no de lo filtrado).
  */
 final readonly class InformeSgp
 {
-    public const string TITULO = 'Informe del Sistema General de Participaciones (SGP)';
+    public const string TITULO = 'Reporte del Sistema General de Participaciones (SGP)';
 
     /** Las fuentes que se escriben en un aviso. */
     private const int FUENTES_POR_AVISO = 6;
@@ -117,6 +117,10 @@ final readonly class InformeSgp
             }
         }
 
+        $sinPresupuesto = array_values(array_filter($this->todas, static fn (LineaSgp $linea): bool => $linea->valores['certificado'] > 0.0 && $linea->valores['banco'] == 0.0 && $linea->valores['definitivo'] == 0.0));
+        if ($sinPresupuesto !== []) {
+            $avisos[] = 'Certificado con una fuente que el proyecto no tiene en el banco ni en Presupuesto: '.implode(', ', array_map(static fn (LineaSgp $linea): string => "{$linea->bpin}, indicador {$linea->indicador}, {$linea->fuente} {$linea->medioPago} ({$dinero($linea->valores['certificado'])})", array_slice($sinPresupuesto, 0, self::FUENTES_POR_AVISO))).'.';
+        }
         $sinBanco = array_filter($this->todas, static fn (LineaSgp $linea): bool => $linea->meta === '' && $linea->valores['definitivo'] > 0.0);
         if ($sinBanco !== []) {
             $avisos[] = 'Recursos en Presupuesto que no están en el banco de proyectos, y salen sin meta: '.count($sinBanco)." ({$dinero(LineaSgp::sumar(array_values($sinBanco))['definitivo'])}).";
@@ -163,6 +167,7 @@ final readonly class InformeSgp
 
         return FilterLabel::of([
             'Vigencia' => $this->search->vigencia,
+            'Corte' => $this->corte(),
             'Participación' => ParticipacionSgp::nombres()[$this->search->participacion] ?? '',
             'Recursos' => RecursoSgp::nombres()[$this->search->recurso] ?? '',
         ] + ($porFuente ? [] : [
@@ -174,8 +179,14 @@ final readonly class InformeSgp
         ]));
     }
 
-    public function nombreArchivo(bool $porFuente, string $extension): string
+    /** d/m/Y */
+    public function corte(): string
     {
-        return 'informe_sgp_'.($porFuente ? 'fuentes_' : '')."{$this->search->vigencia}.{$extension}";
+        return implode('/', array_reverse(explode('-', $this->search->corte)));
+    }
+
+    public function nombreArchivo(ModoSgp $modo, string $extension): string
+    {
+        return "reporte_sgp_{$modo->value}_{$this->search->vigencia}.{$extension}";
     }
 }

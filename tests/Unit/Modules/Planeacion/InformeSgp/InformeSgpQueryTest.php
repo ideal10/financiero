@@ -11,6 +11,7 @@ use Modules\Planeacion\InformeSgp\InformeSgpPdf;
 use Modules\Planeacion\InformeSgp\InformeSgpQuery;
 use Modules\Planeacion\InformeSgp\InformeSgpSpreadsheet;
 use Modules\Planeacion\InformeSgp\LineaSgp;
+use Modules\Planeacion\InformeSgp\ModoSgp;
 use Modules\Planeacion\InformeSgp\SgpSearch;
 use Modules\Presupuesto\EjecucionGastos\Movimiento;
 use Modules\Presupuesto\EjecucionIngresos\MovimientoIngreso;
@@ -45,7 +46,7 @@ final class InformeSgpQueryTest extends TestCase
      */
     private function informe(array $filtros = [], ?array $gastos = null): InformeSgp
     {
-        return (new InformeSgpQuery($this->db))->conMovimientos(SgpSearch::fromInput($filtros + ['vigencia' => '2026'], '2026'), $gastos ?? [
+        return (new InformeSgpQuery($this->db))->conMovimientos(SgpSearch::fromInput($filtros + ['vigencia' => '2026'], '2026-12-26'), $gastos ?? [
             self::gasto('inicial', 400),
             self::gasto('rp', 100.01),
             self::gasto('cxp', 80),
@@ -61,9 +62,9 @@ final class InformeSgpQueryTest extends TestCase
         ], '2026-12-26');
     }
 
-    private static function gasto(string $columna, float $valor, string $fuente = self::SGP): Movimiento
+    private static function gasto(string $columna, float $valor, string $fuente = self::SGP, string $vigenciaGasto = '1'): Movimiento
     {
-        return Movimiento::inversion($columna, $valor, '240900100', self::BPIN, $fuente, '01', '1', 'CSF');
+        return Movimiento::inversion($columna, $valor, '240900100', self::BPIN, $fuente, '01', $vigenciaGasto, 'CSF');
     }
 
     public function test_solo_trae_el_sgp_y_reparte_entre_las_metas_lo_que_presupuesto_no_separa(): void
@@ -85,7 +86,7 @@ final class InformeSgpQueryTest extends TestCase
     {
         $this->preparar();
         foreach (['CE' => 12, 'N' => 7] as $estado => $cantidad) {
-            $id = $this->db->table('contrasolicitudproyecto')->insertGetId(['estado' => $estado, 'vigencia' => '2026']);
+            $id = $this->db->table('contrasolicitudproyecto')->insertGetId(['estado' => $estado, 'vigencia' => '2026', 'fecha' => '2026-06-15']);
             $this->db->table('plan_certificado_metas')->insert(['cab_id' => $id, 'codigo' => '24.1', 'indicador' => '240900100', 'periodo' => '2026', 'cantidad' => $cantidad, 'banco_proyecto_id' => 1]);
         }
 
@@ -93,6 +94,52 @@ final class InformeSgpQueryTest extends TestCase
 
         $this->assertSame([12.0, 0.4], [$una->cantidadCertificada, $una->avance()]);
         $this->assertNull($sinProgramar->avance());
+        // Antes del certificado no había nada certificado.
+        $this->assertSame([12.0, 0.0], [$this->informe(['corte' => '2026-06-15'])->lineas()[0]->cantidadCertificada, $this->informe(['corte' => '2026-06-14'])->lineas()[0]->cantidadCertificada]);
+    }
+
+    public function test_cuenta_las_vigencias_futuras_de_la_vigencia_y_no_las_reservas(): void
+    {
+        $this->preparar();
+
+        $informe = $this->informe(gastos: [self::gasto('inicial', 400), self::gasto('inicial', 60, vigenciaGasto: '4'), self::gasto('rp', 60, vigenciaGasto: '4'), self::gasto('inicial', 20, vigenciaGasto: '2')]);
+
+        $this->assertSame([460.0, 60.0, 400.0], [$informe->fuentes()[0]->inversion, $informe->fuentes()[0]->rp, $informe->fuentes()[0]->saldo()]);
+        // Con ellas, el gasto es igual al ingreso: no hay aviso.
+        $this->assertStringNotContainsString('no son iguales', implode(' ', $informe->avisos()));
+    }
+
+    public function test_un_bpin_repetido_en_otro_plan_no_cambia_las_metas_del_que_tiene_los_recursos(): void
+    {
+        $this->preparar();
+        $this->db->table('plan_banco_proyectos')->insert(['pdt_id' => 3, 'bpin' => self::BPIN, 'objeto' => 'prueba', 'estado_proyecto' => 'viabilizado', 'sector' => '24', 'programa' => '2409', 'dependencia' => '01']);
+        $this->db->table('plan_banco_proyectos_det')->insert(['banco_proyecto_id' => 2, 'indicador' => '240900100', 'meta' => '1', 'fuente' => self::SGP, 'medio_pago' => 'CSF', 'vigencia' => '2028', 'valor' => 14]);
+
+        [$linea] = $this->informe()->lineas();
+
+        $this->assertSame(['VÍAS SEGURAS', 'Secretaría de Obras', 'Señalizar vías', 30.0], [$linea->proyecto, $linea->responsable, $linea->nombreMeta, $linea->programado]);
+    }
+
+    public function test_avisa_lo_certificado_con_una_fuente_que_el_proyecto_no_tiene(): void
+    {
+        $this->preparar();
+        $solicitud = $this->solicitar(['1.1' => 600]);
+        $this->certificar($solicitud);
+        $this->db->table('plan_solicitud_proyectos_det')->where('solicitud_id', $solicitud)->update(['fuente' => '1.2.4.2.01']);
+
+        $this->assertContains('Certificado con una fuente que el proyecto no tiene en el banco ni en Presupuesto: '.self::BPIN.', indicador 240900100, 1.2.4.2.01 CSF ($600.00).', $this->informe()->avisos());
+    }
+
+    public function test_la_fecha_de_corte(): void
+    {
+        $corte = static fn (array $filtros): string => SgpSearch::fromInput($filtros, '2026-12-26')->corte;
+
+        $this->assertSame(
+            ['2026-12-26', '2025-12-31', '2026-03-31', '2026-12-26', '2026-12-26'],
+            [$corte([]), $corte(['vigencia' => '2025']), $corte(['corte' => '2026-03-31']), $corte(['corte' => '2025-03-31']), $corte(['corte' => '2026-02-30'])],
+        );
+        $this->preparar();
+        $this->assertStringContainsString('Corte: 31/03/2026', $this->informe(['corte' => '2026-03-31'])->descripcion(porFuente: true));
     }
 
     public function test_cada_fuente_con_lo_que_entro_y_se_gasto(): void
@@ -101,8 +148,8 @@ final class InformeSgpQueryTest extends TestCase
 
         $informe = $this->informe();
 
-        $this->assertSame([[self::SGP, 460.0, 90.0, 400.0, 60.0, 120.01, -30.01], ['1.3.2.2.08', 0.0, 5.0, 0.0, 0.0, 0.0, 5.0], ['1.3.3.8.03', 0.0, 0.0, 50.0, 0.0, 0.0, 0.0]], array_map(
-            static fn (FuenteSgp $fuente): array => [$fuente->codigo, $fuente->ingresos, $fuente->recaudo, $fuente->inversion, $fuente->funcionamiento, $fuente->rp, $fuente->disponible()],
+        $this->assertSame([[self::SGP, 460.0, 90.0, 400.0, 400.0, 60.0, 120.01, 339.99, -30.01], ['1.3.2.2.08', 0.0, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0], ['1.3.3.8.03', 0.0, 0.0, 0.0, 50.0, 0.0, 0.0, 50.0, 0.0]], array_map(
+            static fn (FuenteSgp $fuente): array => [$fuente->codigo, $fuente->ingresos, $fuente->recaudo, $fuente->banco, $fuente->inversion, $fuente->funcionamiento, $fuente->rp, $fuente->saldo(), $fuente->disponible()],
             $informe->fuentes(),
         ));
         $this->assertSame([
@@ -132,22 +179,27 @@ final class InformeSgpQueryTest extends TestCase
         $this->assertSame([['codigo' => '1', 'nombre' => 'SOCIAL']], $porEstado->opciones()['lineas']);
     }
 
-    public function test_el_excel_y_el_pdf_llevan_los_dos_modos(): void
+    public function test_el_excel_y_el_pdf_llevan_los_tres_modos(): void
     {
         $this->preparar();
         $informe = $this->informe();
         $entidad = new Issuer('Municipio', '1');
-        foreach ([false => ['24.1', '450.00', '450', 'Secretar'], true => [self::SGP, '-30.01', '-30.01', 'Funcionamiento']] as $porFuente => [$codigo, $enPdf, $enExcel, $texto]) {
-            $hoja = (new InformeSgpSpreadsheet($entidad, $informe, (bool) $porFuente, '26/12/2026'))->build()->getActiveSheet()->toArray(formatData: false);
+        foreach ([
+            // Lo presupuestado sin comprometer: 450 - 100.01.
+            [ModoSgp::Resumido, '24.1', '349.99', 'Subtotal del proyecto'],
+            [ModoSgp::Detallado, '24.1', '349.99', 'Línea estratégica'],
+            [ModoSgp::PorFuente, self::SGP, '-30.01', 'Funcionamiento'],
+        ] as [$modo, $codigo, $valor, $texto]) {
+            $hoja = (new InformeSgpSpreadsheet($entidad, $informe, $modo, '26/12/2026'))->build()->getActiveSheet()->toArray(formatData: false);
             $celdas = implode('|', array_map(strval(...), array_merge(...$hoja)));
-            $pdf = (new InformeSgpPdf($entidad, $informe, (bool) $porFuente))->build();
+            $pdf = (new InformeSgpPdf($entidad, $informe, $modo))->build();
             $pdf->setCompression(false);
             $impreso = $pdf->render()->Output('', 'S');
 
             $this->assertStringContainsString($codigo, $celdas);
-            $this->assertStringContainsString($enExcel, $celdas);
+            $this->assertStringContainsString($valor, $celdas);
             $this->assertStringContainsString($texto, $celdas);
-            $this->assertStringContainsString($enPdf, $impreso);
+            $this->assertStringContainsString($valor, $impreso);
         }
     }
 
@@ -156,7 +208,7 @@ final class InformeSgpQueryTest extends TestCase
         $this->proyecto();
         $this->db->statement("ALTER TABLE ccpetproductos ADD producto VARCHAR(200) NOT NULL DEFAULT ''");
 
-        $informe = (new InformeSgpQuery($this->db))->conMovimientos(SgpSearch::fromInput([], '2026'), [], [], '2026-12-26');
+        $informe = (new InformeSgpQuery($this->db))->conMovimientos(SgpSearch::fromInput([], '2026-12-26'), [], [], '2026-12-26');
 
         $this->assertSame([[], [], []], [$informe->lineas(), $informe->fuentes(), $informe->avisos()]);
     }

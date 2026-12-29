@@ -67,7 +67,7 @@ plan. En el cuatrienio ese valor incluye los años sin recursos registrados en e
 - `modules/Planeacion/SeguimientoPdt/`: `SeguimientoPdtQuery` (reúne los datos), `SeguimientoPdt`
   (filtros, resúmenes y avisos), `MetaSeguida`, el PDF y el Excel.
 - `modules/Planeacion/MetasPlan/`: las metas del plan y el reparto del presupuesto entre ellas, que
-  también usa el [informe SGP](informe-sgp.md).
+  también usa el [Reporte SGP](informe-sgp.md).
 - `app/Http/Controllers/Planeacion/Reportes/SeguimientoPdtController.php`,
   `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-buscar.php` y
   `assets/js/Planeacion/Reportes/seguimiento_pdt.js`.

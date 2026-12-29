@@ -12,6 +12,7 @@ use Modules\Planeacion\InformeSgp\InformeSgpPdf;
 use Modules\Planeacion\InformeSgp\InformeSgpQuery;
 use Modules\Planeacion\InformeSgp\InformeSgpSpreadsheet;
 use Modules\Planeacion\InformeSgp\LineaSgp;
+use Modules\Planeacion\InformeSgp\ModoSgp;
 use Modules\Planeacion\InformeSgp\ParticipacionSgp;
 use Modules\Planeacion\InformeSgp\SgpSearch;
 use Modules\Planeacion\MetasPlan\RecursoDeMeta;
@@ -21,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 
 /**
- * Planeación > Reportes > Informe SGP, en pantalla, PDF y Excel. La lógica está
+ * Planeación > Reportes > Reporte SGP, en pantalla, PDF y Excel. La lógica está
  * en Modules\Planeacion\InformeSgp (ver docs/es/planeacion/informe-sgp.md).
  */
 final class InformeSgpController extends ReporteController
@@ -42,7 +43,7 @@ final class InformeSgpController extends ReporteController
                 'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
                 'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
             ],
-            'titulo_pagina' => 'Informe SGP',
+            'titulo_pagina' => 'Reporte SGP',
             'nombre_tipo_pagina' => 'Reporte',
             'tipo_pagina' => 3,
             'modulo' => 'plan',
@@ -67,6 +68,7 @@ final class InformeSgpController extends ReporteController
             $informe = $this->informe($_POST);
             $respuesta = [
                 'status' => true,
+                'corte' => $informe->search->corte,
                 'proyectos' => array_map(self::proyecto(...), $informe->proyectos()),
                 'totales' => self::conEjecucion(LineaSgp::sumar($informe->lineas())),
                 'estados' => $informe->estados(),
@@ -80,30 +82,32 @@ final class InformeSgpController extends ReporteController
                 'opciones' => $informe->opciones(),
             ];
         } catch (Throwable $error) {
-            error_log('Informe SGP: '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
-            $respuesta = ['status' => false, 'msg' => 'No se pudo leer el informe, inténtelo de nuevo.'];
+            error_log('Reporte SGP: '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
+            $respuesta = ['status' => false, 'msg' => 'No se pudo leer el reporte, inténtelo de nuevo.'];
         }
         $this->responder($respuesta);
     }
 
-    /** GET con los filtros y el modo (metas o fuentes) en la URL. */
+    /** GET con los filtros y el modo (ModoSgp) en la URL. */
     public function pdf(): void
     {
         $this->exigir();
         $informe = $this->informe($_GET);
-        (new InformeSgpPdf($this->entidad(), $informe, self::porFuente(), Branding::logoPath(), (string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $this->ahora('d/m/Y H:i')))
-            ->build()->render()->Output($informe->nombreArchivo(self::porFuente(), 'pdf'), 'I');
+        $modo = ModoSgp::desde($_GET['modo'] ?? null);
+        (new InformeSgpPdf($this->entidad(), $informe, $modo, Branding::logoPath(), (string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $this->ahora('d/m/Y H:i')))
+            ->build()->render()->Output($informe->nombreArchivo($modo, 'pdf'), 'I');
         die();
     }
 
-    /** GET con los filtros y el modo (metas o fuentes) en la URL. */
+    /** GET con los filtros y el modo (ModoSgp) en la URL. */
     public function excel(): void
     {
         $this->exigir();
         $informe = $this->informe($_GET);
-        $libro = (new InformeSgpSpreadsheet($this->entidad(), $informe, self::porFuente(), $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build();
+        $modo = ModoSgp::desde($_GET['modo'] ?? null);
+        $libro = (new InformeSgpSpreadsheet($this->entidad(), $informe, $modo, $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.$informe->nombreArchivo(self::porFuente(), 'xlsx').'"');
+        header('Content-Disposition: attachment;filename="'.$informe->nombreArchivo($modo, 'xlsx').'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($libro, 'Xlsx')->save('php://output');
         die();
@@ -151,12 +155,7 @@ final class InformeSgpController extends ReporteController
      */
     private static function conEjecucion(array $valores): array
     {
-        return $valores + ['ejecucion' => RecursoDeMeta::ejecucion($valores)];
-    }
-
-    private static function porFuente(): bool
-    {
-        return ($_GET['modo'] ?? '') === 'fuentes';
+        return $valores + ['saldo' => LineaSgp::saldo($valores), 'ejecucion' => RecursoDeMeta::ejecucion($valores)];
     }
 
     /**
@@ -164,6 +163,6 @@ final class InformeSgpController extends ReporteController
      */
     private function informe(array $filtros): InformeSgp
     {
-        return (new InformeSgpQuery(Database::connection()))->informe(SgpSearch::fromInput($filtros, $this->ahora('Y')), $this->ahora('Y-m-d'));
+        return (new InformeSgpQuery(Database::connection()))->informe(SgpSearch::fromInput($filtros, $this->ahora('Y-m-d')), $this->ahora('Y-m-d'));
     }
 }

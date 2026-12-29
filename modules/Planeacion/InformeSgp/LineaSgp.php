@@ -76,6 +76,16 @@ final readonly class LineaSgp
         return RecursoDeMeta::ejecucion($this->valores);
     }
 
+    /**
+     * Lo presupuestado que falta por comprometer.
+     *
+     * @param  array<string, float>  $valores  de un recurso o de una suma
+     */
+    public static function saldo(array $valores): float
+    {
+        return round($valores['definitivo'] - $valores['rp'], 2);
+    }
+
     public function linea(): string
     {
         return implode(', ', $this->lineas);
