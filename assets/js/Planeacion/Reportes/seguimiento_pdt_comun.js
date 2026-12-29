@@ -12,7 +12,7 @@ const LISTAS = [
     { campo: "linea", nombre: "Línea estratégica", opciones: "lineas", todos: "Todas" },
     { campo: "sector", nombre: "Sector", opciones: "sectores", todos: "Todos" },
     { campo: "programa", nombre: "Programa", opciones: "programas", todos: "Todos" },
-    { campo: "responsable", nombre: "Responsable", opciones: "responsables", todos: "Todos" },
+    { campo: "responsable", nombre: "Dependencia responsable", opciones: "responsables", todos: "Todas" },
 ];
 
 const alerta = (texto) => Swal.fire({ icon: "warning", title: "Atención!", text: texto, confirmButtonText: "Continuar" });
@@ -40,6 +40,15 @@ export const seguimientoComun = (url) => ({
         arrVigencias() {
             return this.arrPlanes.find((plan) => plan.id === this.objFiltros.plan)?.vigencias ?? [];
         },
+        /** Los días que puede tener la fecha de corte. */
+        objLimites() {
+            const cuatrienio = this.objFiltros.vigencia === CUATRIENIO;
+
+            return {
+                desde: (cuatrienio ? this.arrVigencias[0] : this.objFiltros.vigencia) + "-01-01",
+                hasta: (cuatrienio ? this.arrVigencias.at(-1) : this.objFiltros.vigencia) + "-12-31",
+            };
+        },
         /** Lo que está en la tabla es de todo el cuatrienio. */
         isCuatrienio() {
             return this.objBuscado?.vigencia === CUATRIENIO;
@@ -58,7 +67,7 @@ export const seguimientoComun = (url) => ({
         dinero,
 
         filtrosIniciales(plan, vigencia) {
-            return { plan, vigencia, texto: "", linea: "", sector: "", programa: "", responsable: "", estado: "", ...this.filtrosPropios() };
+            return { plan, vigencia, corte: "", texto: "", linea: "", sector: "", programa: "", responsable: "", estado: "", ...this.filtrosPropios() };
         },
 
         porcentaje(fraccion) {
@@ -72,7 +81,7 @@ export const seguimientoComun = (url) => ({
             return lista.campo === "programa" ? opciones.filter((opcion) => opcion.codigo.startsWith(this.objFiltros.sector)) : opciones;
         },
 
-        /** Quita los filtros; el plan y la vigencia quedan. */
+        /** Quita los filtros; el plan y la vigencia quedan, y la fecha de corte vuelve a la inicial. */
         limpiar() {
             this.objFiltros = this.filtrosIniciales(this.objFiltros.plan, this.objFiltros.vigencia);
             return this.generar();
@@ -81,6 +90,12 @@ export const seguimientoComun = (url) => ({
         /** Las vigencias y las opciones son de cada plan. */
         cambiarPlan() {
             this.objFiltros = this.filtrosIniciales(this.objFiltros.plan, "");
+            return this.generar();
+        },
+
+        /** Con otra vigencia, el servidor elige otra vez la fecha de corte. */
+        cambiarVigencia() {
+            this.objFiltros.corte = "";
             return this.generar();
         },
 
@@ -111,6 +126,7 @@ export const seguimientoComun = (url) => ({
             }
             this.objFiltros.plan = buscado.plan = respuesta.plan;
             this.objFiltros.vigencia = buscado.vigencia = respuesta.vigencia || CUATRIENIO;
+            this.objFiltros.corte = buscado.corte = respuesta.corte ?? "";
             this.objBuscado = buscado;
             this.objEstados = respuesta.estados;
             this.arrAvisos = respuesta.avisos;

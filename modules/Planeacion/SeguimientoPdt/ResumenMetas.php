@@ -6,7 +6,7 @@ namespace Modules\Planeacion\SeguimientoPdt;
 
 use Modules\Planeacion\MetasPlan\RecursoDeMeta;
 
-/** Cómo van varias metas juntas: cuántas hay en cada estado, su avance y su ejecución. */
+/** Cómo van varias metas juntas: cuántas hay en cada rango, su avance y su ejecución. */
 final readonly class ResumenMetas
 {
     /**
@@ -21,23 +21,29 @@ final readonly class ResumenMetas
         return count($this->metas);
     }
 
-    /**
-     * @return array<string, int>  valor de EstadoMeta => cuántas
-     */
-    public function estados(): array
+    /** Las que tienen proyectos con recursos: las del avance financiero. */
+    public function conRecursos(): int
     {
-        $estados = array_fill_keys(array_keys(EstadoMeta::nombres()), 0);
+        return count(array_filter($this->metas, static fn (MetaSeguida $meta): bool => $meta->tieneRecursos()));
+    }
+
+    /**
+     * @return array<string, int>  valor de RangoAvance => cuántas
+     */
+    public function rangos(): array
+    {
+        $rangos = array_fill_keys(array_keys(RangoAvance::nombres()), 0);
         foreach ($this->metas as $meta) {
-            $estados[$meta->estado()->value]++;
+            $rangos[$meta->rango()->value]++;
         }
 
-        return $estados;
+        return $rangos;
     }
 
     /** Las que llegaron a lo programado. */
     public function cumplidas(): int
     {
-        return $this->estados()[EstadoMeta::Cumplida->value] + $this->estados()[EstadoMeta::Superada->value];
+        return count(array_filter($this->metas, static fn (MetaSeguida $meta): bool => ($meta->avance() ?? 0.0) >= 1.0));
     }
 
     /**

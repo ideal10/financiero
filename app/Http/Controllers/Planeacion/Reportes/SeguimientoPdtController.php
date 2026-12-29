@@ -11,6 +11,7 @@ use Modules\Planeacion\MetasPlan\RecursoDeMeta;
 use Modules\Planeacion\Poai\Poai;
 use Modules\Planeacion\SeguimientoPdt\GrupoSeguimiento;
 use Modules\Planeacion\SeguimientoPdt\MetaSeguida;
+use Modules\Planeacion\SeguimientoPdt\ParteSeguimiento;
 use Modules\Planeacion\SeguimientoPdt\ProyectoDeMeta;
 use Modules\Planeacion\SeguimientoPdt\ResumenMetas;
 use Modules\Planeacion\SeguimientoPdt\SeguimientoPdt;
@@ -70,9 +71,10 @@ final class SeguimientoPdtController extends ReporteController
                 'status' => true,
                 'plan' => $seguimiento->search->plan,
                 'vigencia' => $seguimiento->search->vigencia,
+                'corte' => $seguimiento->search->corte,
                 'metas' => array_map(self::meta(...), $seguimiento->metas()),
                 'total' => self::resumen($seguimiento->total()),
-                'estados' => $seguimiento->estados(),
+                'estados' => $seguimiento->rangos(),
                 'resumenes' => $resumenes,
                 'avisos' => $seguimiento->avisos(),
                 'opciones' => $seguimiento->opciones(),
@@ -84,17 +86,18 @@ final class SeguimientoPdtController extends ReporteController
         $this->responder($respuesta);
     }
 
-    /** GET con los filtros en la URL y, para el resumen, su `grupo`. */
+    /** GET con los filtros en la URL, la `parte` (ParteSeguimiento) y, para el resumen, su `grupo`. */
     public function pdf(): void
     {
         $this->exigir();
         $seguimiento = $this->seguimiento($_GET);
-        (new SeguimientoPdtPdf($this->entidad(), $seguimiento, self::grupo(), Branding::logoPath(), (string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $this->ahora('d/m/Y H:i')))
-            ->build()->render()->Output($seguimiento->nombreArchivo(self::grupo(), 'pdf'), 'I');
+        $parte = ParteSeguimiento::desde($_GET['parte'] ?? null);
+        (new SeguimientoPdtPdf($this->entidad(), $seguimiento, self::grupo(), $parte, Branding::logoPath(), (string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $this->ahora('d/m/Y H:i')))
+            ->build()->render()->Output($seguimiento->nombreArchivo(self::grupo(), 'pdf', $parte), 'I');
         die();
     }
 
-    /** GET como pdf(). */
+    /** GET como pdf(), con las dos partes. */
     public function excel(): void
     {
         $this->exigir();
@@ -129,8 +132,8 @@ final class SeguimientoPdtController extends ReporteController
             'cuatrienio' => Poai::cantidad($meta->cuatrienio),
             'certificado_cuatrienio' => Poai::cantidad($meta->certificadoTotal()),
             'avance_cuatrienio' => $meta->avanceCuatrienio(),
-            'estado' => $seguida->estado()->value,
-            'nombre_estado' => $seguida->estado()->nombre(),
+            'rango' => $seguida->rango()->value,
+            'nombre_rango' => $seguida->rango()->nombre(),
             'proyectos' => array_map(static fn (ProyectoDeMeta $proyecto): array => [
                 'bpin' => $proyecto->bpin,
                 'nombre' => $proyecto->nombre,
@@ -148,7 +151,7 @@ final class SeguimientoPdtController extends ReporteController
      */
     private static function resumen(ResumenMetas $resumen): array
     {
-        return ['nombre' => $resumen->nombre, 'metas' => $resumen->cantidad(), 'cumplidas' => $resumen->cumplidas(), 'estados' => $resumen->estados(), 'avance' => $resumen->avance()] + self::conEjecucion($resumen->valores());
+        return ['nombre' => $resumen->nombre, 'metas' => $resumen->cantidad(), 'con_recursos' => $resumen->conRecursos(), 'cumplidas' => $resumen->cumplidas(), 'rangos' => $resumen->rangos(), 'avance' => $resumen->avance()] + self::conEjecucion($resumen->valores());
     }
 
     /**
@@ -157,7 +160,12 @@ final class SeguimientoPdtController extends ReporteController
      */
     private static function conEjecucion(array $valores): array
     {
-        return $valores + ['ejecucion' => RecursoDeMeta::ejecucion($valores)];
+        return $valores + [
+            'por_comprometer' => RecursoDeMeta::porComprometer($valores),
+            'porcentaje_rp' => RecursoDeMeta::delPresupuesto($valores, 'rp'),
+            'porcentaje_cxp' => RecursoDeMeta::delPresupuesto($valores, 'cxp'),
+            'porcentaje_egreso' => RecursoDeMeta::delPresupuesto($valores, 'egreso'),
+        ];
     }
 
     /** El del resumen; null si se pidieron las metas. */

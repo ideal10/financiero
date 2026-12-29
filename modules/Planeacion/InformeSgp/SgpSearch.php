@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\InformeSgp;
 
-use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 use App\Search\SearchInput;
 use App\Search\TextMatch;
+use Modules\Planeacion\MetasPlan\EstadoEjecucion;
+use Modules\Planeacion\MetasPlan\FechaCorte;
 
 /**
  * Los filtros del informe. La participación y el recurso valen en los dos
@@ -38,14 +39,10 @@ final readonly class SgpSearch
     {
         $filtros = new SearchInput($input);
         $vigencia = preg_match('/^20\d{2}$/', $filtros->text('vigencia')) === 1 ? $filtros->text('vigencia') : substr($hoy, 0, 4);
-        $corte = $filtros->text('corte');
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $corte, $partes) !== 1 || $partes[1] !== $vigencia || ! checkdate((int) $partes[2], (int) $partes[3], (int) $partes[1])) {
-            $corte = str_starts_with($hoy, $vigencia) ? $hoy : "{$vigencia}-12-31";
-        }
 
         return new self(
             $vigencia,
-            $corte,
+            FechaCorte::de($filtros->text('corte'), "{$vigencia}-01-01", "{$vigencia}-12-31", $hoy),
             $filtros->choice('participacion', ParticipacionSgp::nombres()),
             $filtros->choice('recurso', RecursoSgp::nombres()),
             $filtros->text('texto'),

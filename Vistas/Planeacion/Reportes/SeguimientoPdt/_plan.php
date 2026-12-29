@@ -12,7 +12,7 @@ use Modules\Planeacion\SeguimientoPdt\SeguimientoSearch;
             </div>
             <div class="form-control campo-sm">
                 <label class="form-label" for="pdt-vigencia">Vigencia</label>
-                <select id="pdt-vigencia" v-model="objFiltros.vigencia" @change="generar()">
+                <select id="pdt-vigencia" v-model="objFiltros.vigencia" @change="cambiarVigencia()">
                     <option v-for="vigencia in arrVigencias" :key="vigencia" :value="vigencia">{{ vigencia }}</option>
                     <option value="<?= SeguimientoSearch::CUATRIENIO ?>">Todo el cuatrienio</option>
                 </select>

@@ -37,8 +37,6 @@ final readonly class ResumenFuentes
     /** Lo del presupuesto que todavía no tiene RP. */
     public function sinComprometer(): float
     {
-        $valores = $this->valores();
-
-        return round($valores['definitivo'] - $valores['rp'], 2);
+        return RecursoDeMeta::porComprometer($this->valores());
     }
 }

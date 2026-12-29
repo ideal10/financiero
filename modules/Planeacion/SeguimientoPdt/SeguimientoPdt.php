@@ -40,17 +40,28 @@ final readonly class SeguimientoPdt
      */
     public function metas(): array
     {
-        return array_values(array_filter($this->todas, fn (MetaSeguida $meta): bool => $this->search->incluye($meta) && ($this->search->estado === '' || $meta->estado()->value === $this->search->estado)));
+        return array_values(array_filter($this->todas, fn (MetaSeguida $meta): bool => $this->search->incluye($meta) && ($this->search->rango === '' || $meta->rango()->value === $this->search->rango)));
     }
 
     /**
-     * Cuántas hay en cada estado con los demás filtros.
+     * Las que tienen recursos, para el avance financiero. No todas los
+     * necesitan: Planeación decide a cuáles les asigna.
+     *
+     * @return list<MetaSeguida>
+     */
+    public function metasConRecursos(): array
+    {
+        return array_values(array_filter($this->metas(), static fn (MetaSeguida $meta): bool => $meta->tieneRecursos()));
+    }
+
+    /**
+     * Cuántas hay en cada rango con los demás filtros.
      *
      * @return array<string, int>
      */
-    public function estados(): array
+    public function rangos(): array
     {
-        return (new ResumenMetas('', array_values(array_filter($this->todas, $this->search->incluye(...)))))->estados();
+        return (new ResumenMetas('', array_values(array_filter($this->todas, $this->search->incluye(...)))))->rangos();
     }
 
     public function total(): ResumenMetas
@@ -79,7 +90,6 @@ final readonly class SeguimientoPdt
     {
         $avisos = [];
         foreach ([
-            'Programadas sin ningún proyecto con recursos' => static fn (MetaSeguida $meta): bool => $meta->programado() > 0.0 && ! $meta->tieneRecursos(),
             'Con recursos comprometidos y sin cantidad certificada' => static fn (MetaSeguida $meta): bool => $meta->valores()['rp'] > 0.0 && $meta->certificado() <= 0.0,
             'Con recursos y sin cantidad programada' => static fn (MetaSeguida $meta): bool => $meta->tieneRecursos() && $meta->programado() <= 0.0,
             'Con el doble o más de lo programado; revise la programación o las cantidades certificadas' => static fn (MetaSeguida $meta): bool => ($meta->avance() ?? 0.0) >= self::AVANCE_DUDOSO,
@@ -136,12 +146,18 @@ final readonly class SeguimientoPdt
         return $this->search->vigencia !== '' ? $this->search->vigencia : $this->plan['vigencias'][0].' a '.array_last($this->plan['vigencias']);
     }
 
+    /** La fecha de corte, dd/mm/aaaa. */
+    public function corte(): string
+    {
+        return implode('/', array_reverse(explode('-', $this->search->corte)));
+    }
+
     /** Los filtros en palabras. */
     public function descripcion(): string
     {
         return FilterLabel::of($this->filtros() + [
             'Metas' => SeguimientoSearch::recursos()[$this->search->recursos] ?? '',
-            'Estado' => EstadoMeta::nombres()[$this->search->estado] ?? '',
+            'Rango' => RangoAvance::nombres()[$this->search->rango] ?? '',
         ]);
     }
 
@@ -156,16 +172,18 @@ final readonly class SeguimientoPdt
 
         return [
             'Vigencia' => $this->periodo(),
+            'Corte' => $this->corte(),
             'Buscar' => $this->search->texto,
             'Línea' => $nombre('lineas', $this->search->linea),
             'Sector' => $nombre('sectores', $this->search->sector),
             'Programa' => $nombre('programas', $this->search->programa),
-            'Responsable' => $this->search->responsable,
+            'Dependencia' => $this->search->responsable,
         ];
     }
 
-    public function nombreArchivo(?GrupoSeguimiento $grupo, string $extension): string
+    /** Sin la parte, el archivo lleva las dos. */
+    public function nombreArchivo(?GrupoSeguimiento $grupo, string $extension, ?ParteSeguimiento $parte = null): string
     {
-        return 'seguimiento_pdt_'.($grupo === null ? '' : "por_{$grupo->value}_").str_replace(' ', '_', $this->periodo()).".{$extension}";
+        return 'seguimiento_pdt_'.($parte === null ? '' : "{$parte->value}_").($grupo === null ? '' : "por_{$grupo->value}_").str_replace(' ', '_', $this->periodo()).".{$extension}";
     }
 }

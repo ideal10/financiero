@@ -6,6 +6,7 @@ namespace Modules\Planeacion\SeguimientoPdt;
 
 use App\Search\SearchInput;
 use App\Search\TextMatch;
+use Modules\Planeacion\MetasPlan\FechaCorte;
 
 /** El plan y la vigencia del seguimiento, y lo que reduce sus metas. */
 final readonly class SeguimientoSearch
@@ -19,50 +20,57 @@ final readonly class SeguimientoSearch
 
     /**
      * @param  string  $vigencia  vacía: todo el cuatrienio
+     * @param  string  $corte  Y-m-d, de la vigencia o del cuatrienio: hasta cuándo se leen la ejecución y los certificados
      */
     public function __construct(
         public int $plan,
         public string $vigencia,
+        public string $corte,
         public string $texto = '',
         public string $linea = '',
         public string $sector = '',
         public string $programa = '',
         public string $responsable = '',
         public string $recursos = '',
-        public string $estado = '',
+        public string $rango = '',
     ) {
     }
 
     /**
      * Sin un plan válido vale el que cubre el año actual, y sin una vigencia
-     * del plan, ese año.
+     * del plan, ese año. El rango llega en `estado`, el campo que comparten las
+     * pantallas de los dos seguimientos.
      *
      * @param  array<array-key, mixed>  $input
      * @param  list<array{id: int, nombre: string, vigencias: list<string>}>  $planes  MetasPlanQuery::planes()
+     * @param  string  $hoy  Y-m-d
      */
-    public static function fromInput(array $input, array $planes, string $actual): self
+    public static function fromInput(array $input, array $planes, string $hoy): self
     {
+        $actual = substr($hoy, 0, 4);
         $filtros = new SearchInput($input);
         $plan = array_find($planes, static fn (array $plan): bool => $plan['id'] === $filtros->number('plan'))
             ?? array_find($planes, static fn (array $plan): bool => in_array($actual, $plan['vigencias'], true))
             ?? ($planes[0] ?? ['id' => 0, 'vigencias' => [$actual]]);
-        $vigencia = $filtros->text('vigencia');
+        $pedida = $filtros->text('vigencia');
+        $vigencia = match (true) {
+            $pedida === self::CUATRIENIO => '',
+            in_array($pedida, $plan['vigencias'], true) => $pedida,
+            in_array($actual, $plan['vigencias'], true) => $actual,
+            default => $plan['vigencias'][0],
+        };
 
         return new self(
             $plan['id'],
-            match (true) {
-                $vigencia === self::CUATRIENIO => '',
-                in_array($vigencia, $plan['vigencias'], true) => $vigencia,
-                in_array($actual, $plan['vigencias'], true) => $actual,
-                default => $plan['vigencias'][0],
-            },
+            $vigencia,
+            FechaCorte::de($filtros->text('corte'), ($vigencia ?: $plan['vigencias'][0]).'-01-01', ($vigencia ?: array_last($plan['vigencias'])).'-12-31', $hoy),
             $filtros->text('texto'),
             $filtros->text('linea'),
             $filtros->text('sector'),
             $filtros->text('programa'),
             $filtros->text('responsable'),
             $filtros->choice('recursos', self::recursos()),
-            $filtros->choice('estado', EstadoMeta::nombres()),
+            $filtros->choice('estado', RangoAvance::nombres()),
         );
     }
 
@@ -74,7 +82,7 @@ final readonly class SeguimientoSearch
         return [self::CON_RECURSOS => 'Con proyectos', self::SIN_RECURSOS => 'Sin proyectos'];
     }
 
-    /** Si cumple todos los filtros menos el estado. */
+    /** Si cumple todos los filtros menos el rango. */
     public function incluye(MetaSeguida $meta): bool
     {
         return $this->incluyeMeta($meta)
