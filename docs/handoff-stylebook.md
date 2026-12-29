@@ -68,20 +68,20 @@ Asked for by the user, so not to be undone:
 - A status is a colored box in its cell with 7.5 px around it; less only in `dense` tables.
 - The density `normal` is the default. There is no `comfortable`.
 - The side menu follows the one of Financiero's `main`, and the calendar the one Financiero and AMS have.
+- The calendar has no Hoy button, though the one of `main` has it since `aa82ae8f9`: a field that needs it uses
+  `quick`, which puts Ayer and Hoy beside it.
 - Catálogo de cuentas has no pages. Its original had no bold rows; the Mayor accounts are bold by request.
 - Some greens and the weekend of the calendar have low contrast, as in Financiero. It is known and kept.
 
 ## What is left
 
-1. Decide on the Hoy button of the calendar: `main` added one to the header of its calendar (`aa82ae8f9`),
-   and the one of the library, made to look like it, has none.
-2. **Try the screens in the real application, signed in.** They were seen only with made-up data:
+1. **Try the screens in the real application, signed in.** They were seen only with made-up data:
    saving, PDF and Excel were not tried. In Firefox, the scroll bar was not tried with a mouse.
-3. Check in Buscar Solicitud de CDP that the row of the request just seen is in bold, as in the
+2. Check in Buscar Solicitud de CDP that the row of the request just seen is in bold, as in the
    original (`strMarcado`); today it is only passed as `:current`.
-4. Of the whole suite, 3684 of 7009 tests are skipped for lack of a test database; the rest passed on 2026-12-29,
+3. Of the whole suite, 3684 of 7009 tests are skipped for lack of a test database; the rest passed on 2026-12-29,
    after merging `main` and adding to the Rubros step the split of a line into several accounts and CPC.
-5. Keep the size of the text in the settings of the user before more screens move (now it is in the browser).
+4. Keep the size of the text in the settings of the user before more screens move (now it is in the browser).
 
 In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.3.2`, and the
 empty "Actividades" bar of ICA is in its own `IcaActivityPicker.vue`, not in the library.
