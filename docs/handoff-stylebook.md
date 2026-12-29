@@ -1,6 +1,6 @@
 # Handoff: the stylebook pilot
 
-Date: 2026-12-28. Branch: `feature/stylebook-pilot` (pull request #60, open, base `main`). Everything
+Date: 2026-12-29. Branch: `feature/stylebook-pilot` (pull request #60, open, base `main`). Everything
 of the pilot is pushed. This file is only for continuing the work: delete it before the merge.
 How the screens are built is in [stylebook.md](stylebook.md) and is not repeated here.
 
@@ -8,8 +8,8 @@ How the screens are built is in [stylebook.md](stylebook.md) and is not repeated
 
 | Repository | Branch | State |
 |---|---|---|
-| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.3.1`, pinned in `package.json` |
-| `ideal10/stylebook` | `main` | `v0.3.2`. It adds two fixes this pilot does not need; moving to it is optional |
+| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.4.0`, pinned in `package.json` |
+| `ideal10/stylebook` | `main` | `v0.4.0`, the version the pilot uses |
 
 Screens on the stylebook:
 
@@ -81,9 +81,10 @@ Asked for by the user, so not to be undone:
    original (`strMarcado`); today it is only passed as `:current`.
 3. Of the whole suite, 3684 of 7009 tests are skipped for lack of a test database; the rest passed on 2026-12-29,
    after merging `main` and adding to the Rubros step the split of a line into several accounts and CPC.
-4. Keep the size of the text in the settings of the user before more screens move (now it is in the browser).
+4. Keep the choices of Apariencia in the settings of the user before more screens move (now they are in the browser).
+5. Choose between the current and the proposed colors, and between the two fonts, once they are tried in Apariencia.
 
-In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.3.2`, and the
+In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.4.0`, and the
 empty "Actividades" bar of ICA is in its own `IcaActivityPicker.vue`, not in the library.
 
 ## See a screen without the database

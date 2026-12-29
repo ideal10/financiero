@@ -79,7 +79,7 @@ moves here; it is not copied.
 - **A link to another document opens another tab** (`target="_blank"`), so nothing being written is lost.
 - **Taking out a row with a value asks first**; one without a value goes at once.
 - **Buscar offers 25, 50, 100, 250, 500, 1000 and Todos** per page (`PAGE_SIZES`).
-- **Red** for what prevents saving, **amber** for what lets one go on, **blue** for how the page works.
+- **Red** for what prevents saving, **amber** for what lets one go on and for how the page works. No blue notes.
 - **An answer that comes late is dropped** when the user has already asked for something else.
 - **The domain apart from the screen**: rules in plain functions
   (`formulario/linea.js`, `formulario/requisitos.js`), what the user fills in in
@@ -88,10 +88,13 @@ moves here; it is not copied.
 - `tests/Unit/Stylebook/` checks the imports, the order in which the page loads
   things and that `css/stylebook.css` uses variables the library has.
 
-## Size of the text
+## Appearance
 
-The user menu has four sizes. The choice is kept in the browser
-(`localStorage.uiText`), so it does not follow the user to another computer.
+**Apariencia**, in the user menu, changes the page at once: the font (Noto Sans or
+Inter), the colors (the current ones or the proposed), the size of the text and the density.
+There is no dark mode. `assets/js/stylebook/appearance.js`
+has the list; each choice is a `data-ui-*` attribute of `<html>` that the library knows.
+They are kept in the browser (`localStorage`), so they do not follow the user to another computer.
 That is only for the pilot: before more screens move, it goes to the settings of the user.
 
 ## The version of the library

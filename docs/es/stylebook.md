@@ -79,7 +79,7 @@ primera, se trae aquí; no se copia.
 - **Un enlace a otro documento abre otra pestaña** (`target="_blank"`), para no perder lo que se está escribiendo.
 - **Quitar una fila con valor pregunta primero**; una sin valor se quita de una vez.
 - **Buscar ofrece 25, 50, 100, 250, 500, 1000 y Todos** por página (`PAGE_SIZES`).
-- **Rojo** para lo que impide guardar, **ámbar** para lo que deja seguir, **azul** para cómo funciona la página.
+- **Rojo** para lo que impide guardar, **ámbar** para lo que deja seguir y para cómo funciona la página. No hay notas azules.
 - **Una respuesta que llega tarde se descarta** si el usuario ya pidió otra cosa.
 - **El dominio aparte de la pantalla**: las reglas en funciones simples
   (`formulario/linea.js`, `formulario/requisitos.js`), lo que llena el usuario en un
@@ -88,10 +88,13 @@ primera, se trae aquí; no se copia.
 - `tests/Unit/Stylebook/` revisa las importaciones, el orden en que carga la página y
   que `css/stylebook.css` use variables que la librería tiene.
 
-## Tamaño de la letra
+## Apariencia
 
-El menú del usuario tiene cuatro tamaños. La elección queda en el navegador
-(`localStorage.uiText`), así que no sigue al usuario a otro equipo.
+**Apariencia**, en el menú del usuario, cambia la página de una vez: el tipo de letra (Noto
+Sans o Inter), los colores (los actuales o los propuestos), el tamaño y la densidad.
+No hay modo oscuro. La lista está en `assets/js/stylebook/appearance.js`;
+cada elección es un atributo `data-ui-*` de `<html>` que la librería conoce.
+Quedan en el navegador (`localStorage`), así que no siguen al usuario a otro equipo.
 Es solo para el piloto: antes de pasar más pantallas, irá en los datos del usuario.
 
 ## La versión de la librería

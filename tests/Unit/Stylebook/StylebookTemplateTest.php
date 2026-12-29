@@ -23,7 +23,16 @@ final class StylebookTemplateTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('~css/style\.css|bootstrap|sweetalert|headerAdmin\.php|buttons\.css~i', $template);
         $this->assertLessThan(strpos($template, 'stylebook.global.js'), strpos($template, 'vue.global.prod.js'));
         $this->assertLessThan(strpos($template, "\$data['js']"), strpos($template, 'stylebook.global.js'));
-        $this->assertLessThan(strpos($template, '<body>'), strpos($template, 'dataset.uiText'));
+        $this->assertLessThan(strpos($template, '<body>'), strpos($template, 'documentElement.dataset'));
+    }
+
+    public function test_the_page_puts_every_choice_of_the_appearance_before_it_paints(): void
+    {
+        preg_match_all('~key: "(ui\w+)"~', $this->read('assets/js/stylebook/appearance.js'), $offered);
+        preg_match('~\[([^\]]+)\]\.forEach~', $this->read('Vistas/Templates/stylebook.php'), $painted);
+
+        $this->assertNotEmpty($offered[1]);
+        $this->assertSame($offered[1], explode("', '", trim($painted[1], "'")));
     }
 
     public function test_the_styles_only_use_variables_the_library_has(): void
