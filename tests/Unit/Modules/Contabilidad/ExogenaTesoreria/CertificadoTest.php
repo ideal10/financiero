@@ -10,6 +10,7 @@ use Modules\Contabilidad\ExogenaTesoreria\Certificado\CertificadoPdf;
 use Modules\Contabilidad\ExogenaTesoreria\Certificado\CertificadoRepository;
 use Modules\Contabilidad\ExogenaTesoreria\Certificado\InvalidCertificado;
 use Modules\Contabilidad\ExogenaTesoreria\Certificado\OrigenCertificado;
+use Modules\Contabilidad\ExogenaTesoreria\Certificado\TopeUvt;
 use PHPUnit\Framework\TestCase;
 
 final class CertificadoTest extends TestCase
@@ -30,11 +31,11 @@ final class CertificadoTest extends TestCase
         $this->assertSame('800', $data['retenedor']['nit']);
     }
 
-    public function test_contributions_add_every_payroll_of_the_year_whatever_its_state(): void
+    public function test_contributions_add_the_approved_payrolls_of_the_year(): void
     {
         $data = $this->certificate($this->seeded())->of(OrigenCertificado::Formato2276, '1', '123');
 
-        $this->assertSame(['119' => '30'], array_column($data['tercero']['columnas_aportes'], 'valor', 'codigo'));
+        $this->assertSame(['119' => '10'], array_column($data['tercero']['columnas_aportes'], 'valor', 'codigo'));
     }
 
     public function test_the_1001_takes_its_columns_from_the_concepts_of_the_whole_run(): void
@@ -66,6 +67,13 @@ final class CertificadoTest extends TestCase
         $this->assertStringStartsWith('%PDF', $pdf->Output('x.pdf', 'S'));
     }
 
+    public function test_the_limits_in_uvt_are_those_of_the_year(): void
+    {
+        $this->assertSame('4.500 UVT ($171.018.000)', TopeUvt::label(4500, '2022'));
+        $this->assertSame('1.400 UVT ($69.719.000)', TopeUvt::label(1400, '2025'));
+        $this->assertSame('1.400 UVT', TopeUvt::label(1400, '2030'));
+    }
+
     private function certificate(Connection $db): Certificado
     {
         return new Certificado(new CertificadoRepository($db));
@@ -78,8 +86,8 @@ final class CertificadoTest extends TestCase
         $db->insert("INSERT INTO exogena_cab_2276 VALUES (1, 2025, 'Anual', 'S')");
         $db->insert("INSERT INTO exogena_det_2276 VALUES (1, '101', '123', 100), (1, '101', '123', 200), (1, '108', '123 ', 50), (1, '101', '456', 1)");
         $db->insert("INSERT INTO contcodigosinternos VALUES ('101', 'Salarios', 'S'), ('108', 'Prestaciones', 'S'), ('119', 'Aportes por salud', 'S')");
-        $db->insert("INSERT INTO humnomina VALUES (1, 2025, 'P'), (2, 2025, 'N'), (3, 2024, 'P')");
-        $db->insert("INSERT INTO humnomina_det VALUES (1, '123', 10, 0, 0), (2, '123', 20, 0, 0), (3, '123', 40, 0, 0)");
+        $db->insert("INSERT INTO humnomina VALUES (1, 2025, 'P'), (2, 2025, 'N'), (3, 2024, 'P'), (4, 2025, 'S')");
+        $db->insert("INSERT INTO humnomina_det VALUES (1, '123', 10, 0, 0), (2, '123', 20, 0, 0), (3, '123', 40, 0, 0), (4, '123', 80, 0, 0)");
 
         return $db;
     }

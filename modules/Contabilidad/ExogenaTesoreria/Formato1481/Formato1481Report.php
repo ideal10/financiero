@@ -12,12 +12,12 @@ use Modules\Contabilidad\ExogenaTesoreria\ContribuyenteReader;
  * year before that were paid and dated in that year. Replaces
  * teso-exogena1481.php and teso-exogena1481excel.php.
  *
- * Kept from the legacy screen: one row per taxpayer, with the figures of the
- * one declaration and activity the database picks when there are several (the
- * query groups by taxpayer without adding); the tax is reported both as charged
- * and as paid; the phone is the mobile when the taxpayer has an email and the
- * landline otherwise; the Excel reads the names, the address and the email as
- * ISO-8859-1, which garbles the accented letters.
+ * The income is the sum of the declaration's activities and the main activity
+ * the one with the most income; the legacy query took any one of them.
+ *
+ * Kept from the legacy screen: one row per taxpayer, with the first declaration
+ * when there are several; the tax is reported both as charged and as paid; the
+ * phone is the mobile when the taxpayer has an email and the landline otherwise.
  */
 final class Formato1481Report
 {
@@ -40,14 +40,21 @@ final class Formato1481Report
     public function records(int $year): array
     {
         $declarations = $this->db->select(
-            "SELECT TB1.tercero, TB2.codigociiu, CAST(TB2.ingreso AS CHAR) AS ingreso, CAST(TB3.industria AS CHAR) AS industria,
+            "SELECT TB1.tercero,
+                (SELECT A.codigociiu FROM tesoindustria_ciiu A WHERE A.id_industria = TB1.id_industria ORDER BY A.ingreso DESC, A.codigociiu LIMIT 1) AS codigociiu,
+                CAST(TB2.ingreso AS CHAR) AS ingreso, CAST(TB3.industria AS CHAR) AS industria,
                 CAST(TB3.avisos AS CHAR) AS avisos, CAST(TB3.bomberil AS CHAR) AS bomberil
-            FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3
+            FROM tesoindustria TB1
+            INNER JOIN (SELECT id_industria, SUM(ingreso) AS ingreso FROM tesoindustria_ciiu GROUP BY id_industria) TB2 ON TB2.id_industria = TB1.id_industria
+            INNER JOIN tesoindustria_det TB3 ON TB3.id_industria = TB1.id_industria
             WHERE TB1.estado = 'P' AND TB1.ageliquidado = ? AND year(TB1.fecha) = ?
-                AND TB1.id_industria = TB2.id_industria AND TB1.id_industria = TB3.id_industria
-            GROUP BY TB1.tercero",
+            ORDER BY TB1.tercero, TB1.id_industria",
             [(string) ($year - 1), (string) $year],
         );
+        $first = [];
+        foreach ($declarations as $declaration) {
+            $first[rtrim((string) $declaration->tercero)] ??= $declaration;
+        }
         $location = $this->reader->ubicacion();
 
         return array_map(function (object $declaration) use ($location): array {
@@ -56,7 +63,7 @@ final class Formato1481Report
             return array_map(static fn (mixed $value): string => (string) $value, (array) $declaration) + $taxpayer + $location + [
                 'contacto' => $taxpayer['email'] !== '' ? $taxpayer['celular'] : $taxpayer['telefono'],
             ];
-        }, $declarations);
+        }, array_values($first));
     }
 
     /**
@@ -82,12 +89,10 @@ final class Formato1481Report
      */
     public static function spreadsheetRows(array $records): array
     {
-        $legacy = static fn (string $text): string => (string) mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
-
         return array_map(static fn (array $r): array => [
-            $r['tipodoc'], $r['tercero'], $legacy($r['apellido1']), $legacy($r['apellido2']), $legacy($r['nombre1']),
-            $legacy($r['nombre2']), $legacy($r['razonsocial']), $legacy($r['direccion']), $r['depto'], $r['mnpio'],
-            $r['contacto'], $legacy($r['email']), $r['codigociiu'], '', '1', $r['ingreso'], '0', $r['ingreso'],
+            $r['tipodoc'], $r['tercero'], $r['apellido1'], $r['apellido2'], $r['nombre1'],
+            $r['nombre2'], $r['razonsocial'], $r['direccion'], $r['depto'], $r['mnpio'],
+            $r['contacto'], $r['email'], $r['codigociiu'], '', '1', $r['ingreso'], '0', $r['ingreso'],
             $r['industria'], $r['industria'], $r['avisos'], $r['avisos'], $r['bomberil'], $r['bomberil'],
         ], $records);
     }

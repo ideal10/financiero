@@ -75,7 +75,7 @@ final class Certificado
             'vigencia' => $run['vigencia'],
             'retenedor' => $this->repository->retenedor(),
             'tercero' => $person + $calculated,
-            'empleado' => CertificadoCalculator::empleado($calculated['renglon_aporte']),
+            'empleado' => CertificadoCalculator::empleado($calculated['renglon_aporte'], $run['vigencia']),
         ];
     }
 }

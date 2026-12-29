@@ -6,7 +6,7 @@ namespace Modules\Contabilidad\ExogenaTesoreria\Formato;
 
 /**
  * One line of a generated format: what is saved in the detail table, plus what
- * the legacy screen showed and exported when it differed from it.
+ * the legacy screen showed when it differed from it.
  */
 final readonly class FilaExogena
 {
@@ -17,7 +17,6 @@ final readonly class FilaExogena
      * @param  string  $detalle  `detalle`, as saved
      * @param  string  $fuente  `tipoegre`: EG or EN
      * @param  string  $tipo  payroll type (2276 only)
-     * @param  list<string>  $csv  the cells of the legacy CSV line
      */
     public function __construct(
         public string $concepto,
@@ -35,7 +34,6 @@ final readonly class FilaExogena
         public ?string $descripcionMostrada = null,
         public ?string $estadoMostrado = null,
         public ?float $retefteMostrada = null,
-        public array $csv = [],
         public ?int $id = null,
     ) {
     }

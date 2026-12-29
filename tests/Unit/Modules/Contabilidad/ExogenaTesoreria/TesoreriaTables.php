@@ -47,7 +47,8 @@ trait TesoreriaTables
             $type = $suffix === '_2276' ? ', tipo VARCHAR(10) NOT NULL' : '';
             $key = $suffix === '_2276' ? 'id_exo, concepto, id_egre, tipoegre, tipo' : "id_exo, id_egre, {$source}";
             $tables[] = "exogena_cab{$suffix} (id_exo INT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, descripcion VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL)";
-            $tables[] = "exogena_det{$suffix} (id_exo INT NOT NULL, concepto VARCHAR(5) NOT NULL, id_egre DOUBLE NOT NULL, id_cxp DOUBLE NOT NULL, fecha DATE NOT NULL, tercero VARCHAR(30) NOT NULL, detalle VARCHAR(300) NOT NULL, valor DOUBLE NOT NULL, retefte DOUBLE NOT NULL, reteiva DOUBLE NOT NULL, {$source} VARCHAR(2) NOT NULL{$type}, PRIMARY KEY ({$key}))";
+            [$id, $key] = $suffix === '_1001_2276' ? ['id INT NOT NULL AUTO_INCREMENT, ', 'id'] : ['', $key];
+            $tables[] = "exogena_det{$suffix} ({$id}id_exo INT NOT NULL, concepto VARCHAR(5) NOT NULL, id_egre DOUBLE NOT NULL, id_cxp DOUBLE NOT NULL, fecha DATE NOT NULL, tercero VARCHAR(30) NOT NULL, detalle VARCHAR(300) NOT NULL, valor DOUBLE NOT NULL, retefte DOUBLE NOT NULL, reteiva DOUBLE NOT NULL, {$source} VARCHAR(2) NOT NULL{$type}, PRIMARY KEY ({$key}))";
         }
         foreach ($tables as $table) {
             $con->query('CREATE TABLE '.$table.$options);

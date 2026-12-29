@@ -16,11 +16,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * The workbooks of teso-exogena{1001,10012276,1009,2276}excel.php: the DIAN
  * template filled from the saved document, from row 4.
  *
- * Kept legacy quirks:
- * - 1001, 1001-2276 and 1009 leave out the lines whose concept is one of the
- *   internal codes (contcodigosinternos);
- * - 1001 writes the withholding in "asumida renta" (R) and the VAT one in the
- *   "no domiciliados" column (T); 1001-2276 writes them in Q and S.
+ * As in the legacy pages, 1001, 1001-2276 and 1009 leave out the lines whose
+ * concept is one of the internal codes (contcodigosinternos).
  */
 final readonly class ExcelDian
 {
@@ -69,14 +66,13 @@ final readonly class ExcelDian
             $amount = static fn (mixed $value): float => (float) round((float) $value);
 
             if ($format === FormatoExogena::F1009) {
-                $texts = [TerceroDian::legacy($concept), ...array_map($party->cell(...), ['tipodoc', 'cedulanit', 'codver', 'apellido1', 'apellido2', 'nombre1', 'nombre2', 'razonsocial', 'direccion', 'depto', 'mnpio']), '169'];
+                $texts = [$concept, ...array_map($party->cell(...), ['tipodoc', 'cedulanit', 'codver', 'apellido1', 'apellido2', 'nombre1', 'nombre2', 'razonsocial', 'direccion', 'depto', 'mnpio']), '169'];
                 $numbers = [$amount($line->valor)];
             } else {
-                $texts = [TerceroDian::legacy($concept), ...array_map($party->cell(...), ['tipodoc', 'cedulanit', 'apellido1', 'apellido2', 'nombre1', 'nombre2', 'razonsocial', 'direccion', 'depto', 'mnpio']), '169'];
-                [$retefte, $reteiva] = [$amount($line->retefte), $amount($line->reteiva)];
-                $numbers = $format === FormatoExogena::F1001
-                    ? [0.0, $amount($line->valor), 0.0, 0.0, 0.0, $retefte, 0.0, $reteiva]
-                    : [0.0, $amount($line->valor), 0.0, 0.0, $retefte, 0.0, $reteiva, 0.0];
+                $texts = [$concept, ...array_map($party->cell(...), ['tipodoc', 'cedulanit', 'apellido1', 'apellido2', 'nombre1', 'nombre2', 'razonsocial', 'direccion', 'depto', 'mnpio']), '169'];
+                // From M: deductible, not deductible, the two of VAT as a cost,
+                // withholding practised (Q), assumed, VAT withholding (S), non residents.
+                $numbers = [0.0, $amount($line->valor), 0.0, 0.0, $amount($line->retefte), 0.0, $amount($line->reteiva), 0.0];
             }
             $this->row($sheet, $y++, $texts, $numbers);
         }

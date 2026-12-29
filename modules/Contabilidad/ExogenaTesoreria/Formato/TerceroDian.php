@@ -8,10 +8,6 @@ use Illuminate\Database\Connection;
 
 /**
  * The third party's columns as the DIAN workbooks write them.
- *
- * Kept legacy quirk: the text already comes as UTF-8 and the legacy export
- * converted it from ISO-8859-1 again, so accented letters reach the workbook
- * garbled ("Ñ" as "Ã‘").
  */
 final readonly class TerceroDian
 {
@@ -29,14 +25,9 @@ final readonly class TerceroDian
         return new self($row);
     }
 
-    /** A column of `terceros`, garbled as the legacy export left it; '' when there is no third party. */
+    /** A column of `terceros`; '' when there is no third party. */
     public function cell(string $column): string
     {
-        return self::legacy($this->row?->{$column} ?? '');
-    }
-
-    public static function legacy(mixed $value): string
-    {
-        return mb_convert_encoding((string) $value, 'UTF-8', 'ISO-8859-1');
+        return (string) ($this->row?->{$column} ?? '');
     }
 }

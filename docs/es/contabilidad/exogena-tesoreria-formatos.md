@@ -49,7 +49,7 @@ por el PDF y la lista del campo Código.
 |---|---|
 | 1001 | Órdenes de pago del año no anuladas ni reversadas, o egresos activos, según `tesoparametros.conta_pago`. Retención y ReteIVA: descuentos de la orden con destino `N`. |
 | 1001 parafiscales | Egresos de nómina activos, tipos `DS, SR, PR, F, SE, PE, FS`. Los de tipo `F` toman el tercero de los parámetros fiscales del año. |
-| 1009 | Órdenes del año no reversadas sin egreso en el año, y las pagadas por partes por su saldo a 31 de diciembre. |
+| 1009 | Órdenes del año no reversadas ni anuladas sin egreso en el año, y las pagadas por partes por su saldo a 31 de diciembre. |
 | 2276 | Egresos de nómina activos de la vigencia, una línea por egreso y tipo de pago. El código sale de las columnas 2276. |
 
 El libro 2276 suma, por tercero, las líneas del documento y las de **todos los
@@ -61,22 +61,65 @@ El PDF del 1009 y el formato mismo necesitan la tabla `tesoegresos_det`
 
 ## Comportamientos conservados
 
-- 1001 no trae los pagos de vigencias anteriores (la consulta anterior tenía un error).
+- 1001 no trae los pagos de vigencias anteriores (la consulta anterior tenía un
+  error). No se corrigió: la mayoría son giros a la DIAN y de estampillas, que no
+  son costos de la entidad.
 - 1001: un descuento se suma una vez por cada fila de `tesoretenciones_det` con
-  destino `N`. En el Excel la retención va en "asumida en renta" y el ReteIVA en
-  "no domiciliados".
-- 1001 parafiscales: no propone código, guarda la retención en cero (la tabla
-  muestra el valor en esa columna) y, en las bases cuya tabla no tiene `id`, solo
-  guarda una línea por egreso. Al guardar se informa cuántas quedaron sin guardar.
-- 1009 incluye las órdenes anuladas y deja por fuera las que tienen cualquier
-  egreso en el año, aunque esté anulado.
+  destino `N`.
+- 1001 parafiscales: no propone código y guarda la retención en cero (la tabla
+  muestra el valor en esa columna).
+- 1009 deja por fuera las órdenes que tienen cualquier egreso en el año, aunque
+  esté anulado.
 - 2276 usa el tercero del egreso (no el del empleado) y repite la retención del
   egreso en cada tipo de pago.
-- Libros Excel: los acentos salen dañados ("Ñ" como "Ã‘") por una doble conversión;
-  1001 y 1009 dejan por fuera las líneas cuyo código es un código interno.
-- PDF: la columna VALOR imprime la retención, y los ítems van 1, 3, 5…
-- CSV: los encabezados no corresponden a las columnas. El CSV de Buscar no trae
-  concepto, tercero ni valor.
+- Libros Excel: 1001 y 1009 dejan por fuera las líneas cuyo código es un código
+  interno.
+
+## Correcciones
+
+Todas están en el commit
+`fix(exogena): correct the Treasury formats and certificates`. Los documentos ya guardados no
+cambian: hay que volver a generarlos.
+
+### El 1009 informaba órdenes anuladas
+
+`teso-exogena1009.php` solo dejaba por fuera las reversadas (`R`), así que una
+orden anulada (`N`) salía como cuenta por pagar:
+
+| Entidad y vigencia | Órdenes anuladas que salían | Valor |
+|---|---|---|
+| Cubarral 2025 | 21 | 237.710.442,00 |
+| Cubarral 2026 | 37 | 399.916.004,55 |
+| Santa Rosalía 2025 | 1 | 574.987.000,00 |
+| Santa Rosalía 2026 | 3 | 6.724.988,35 |
+| San Juanito 2026 | 108 | 2.810.126.712,57 |
+
+### El 1001 de parafiscales perdía líneas al guardar
+
+En varias entidades la llave de `exogena_det_1001_2276` era exógena, egreso y tipo,
+y como un egreso de nómina paga salud, pensión, caja y demás, solo quedaba una
+línea de cada uno. La página anterior no avisaba. La migración
+`2026_12_28_000142_add_id_exogena_det_1001_2276` le da un `id`.
+
+| Entidad y vigencia | Líneas guardadas antes | Líneas que son |
+|---|---|---|
+| Cubarral 2026 (prueba) | 98 (45.052.454) | 799 (323.828.988) |
+| Cubarral 2024 (documento 1) | 128 (40.396.831) | 1.278 (340.328.071) |
+| Santa Rosalía 2023 | 41 (20.506.455) | 248 (201.136.436) |
+| Santa Rosalía 2024 | 30 (20.476.746) | 247 (219.445.668) |
+
+Los documentos guardados siguen incompletos hasta generarlos otra vez. La
+migración no se deshace.
+
+### Los archivos exportados
+
+- Libro 1001: la retención iba en "asumida Renta" (R) y el ReteIVA en "no
+  domiciliados" (T); ahora van en "practicada Renta" (Q) e "IVA a responsables"
+  (S), como ya hacía el de parafiscales.
+- Todos los libros: "Ñ" salía como "Ã‘".
+- PDF: la columna VALOR imprimía la retención y los ítems iban 1, 3, 5…
+- CSV: los valores no correspondían a los encabezados. Ahora trae lo mismo que la
+  tabla, y el de Buscar trae concepto, fecha, vigencia y estado.
 
 ## Diferencias deliberadas
 
@@ -95,4 +138,4 @@ El PDF del 1009 y el formato mismo necesitan la tabla `tesoegresos_det`
 
 Se compararon las pantallas anteriores y las nuevas sobre copias de cuatro bases:
 líneas generadas y CSV (2024 a 2026), todos los documentos guardados, sus libros
-Excel celda por celda, un PDF y el guardado de 2025. No se probó en el navegador.
+Excel celda por celda, un PDF y el guardado de 2025, antes de las correcciones. No se probó en el navegador.

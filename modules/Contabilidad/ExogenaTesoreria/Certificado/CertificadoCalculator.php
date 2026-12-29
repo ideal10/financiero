@@ -13,7 +13,7 @@ use App\LegacyNumber;
  * "aporte" when its name has one of NEEDLES (so "Valor de las retenciones…" or
  * "Tipo de documento…" count as contributions); the health and pension columns
  * show the payroll's figures, not the exogenous ones; the contributions are
- * sorted by name; the year of the withholding total is always 2022.
+ * sorted by name.
  */
 final class CertificadoCalculator
 {
@@ -85,14 +85,14 @@ final class CertificadoCalculator
      *
      * @return list<array{nombre: string, renglon1: int|string, renglon2: int}>
      */
-    public static function empleado(int $lastBox): array
+    public static function empleado(int $lastBox, string $year): array
     {
         $rows = [];
         for ($i = 0; $i < 8; $i++) {
             $rows[] = ['nombre' => self::OTHER_INCOME[$i] ?? '', 'renglon1' => $lastBox + 1 + $i, 'renglon2' => $lastBox + 1 + $i + 8];
         }
         $rows[7]['renglon1'] = '';
-        $rows[7]['nombre'] = "Total retenciones año gravable 2022 (Sume {$lastBox} + {$rows[6]['renglon2']})";
+        $rows[7]['nombre'] = "Total retenciones año gravable {$year} (Sume {$lastBox} + {$rows[6]['renglon2']})";
         $rows[6]['nombre'] = "Totales (Valor recibido: Sume {$rows[0]['renglon1']} a {$rows[5]['renglon1']}),(Valor retenido: Sume {$rows[0]['renglon2']} a {$rows[5]['renglon2']})";
 
         return $rows;
