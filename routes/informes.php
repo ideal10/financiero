@@ -1,9 +1,18 @@
 <?php
 
 use App\Http\Controllers\Informes\Contabilidad\CatalogosExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\ChipController;
 use App\Http\Controllers\Informes\Contabilidad\ConceptosExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\CuentasReciprocasController;
 use App\Http\Controllers\Informes\Contabilidad\FormatosExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\ImportacionesChipController;
 use App\Http\Controllers\Informes\Contabilidad\InformacionExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\RazonabilidadChipController;
+use App\Http\Controllers\Informes\Contabilidad\ReciprocasChipController;
+use App\Http\Controllers\Informes\Contabilidad\SaldosMovimientosChipController;
+use App\Http\Controllers\Informes\Contabilidad\ValidarCuentasChipController;
+use App\Http\Controllers\Informes\Contabilidad\ValidarSaldosChipController;
+use App\Http\Controllers\Informes\Contabilidad\VariacionesTrimestralesChipController;
 use App\Http\Controllers\Informes\Contratacion\ReporteContratosController;
 use App\Http\Controllers\Informes\Presupuesto\AsignacionParametrosIngresoController;
 use App\Http\Controllers\Informes\Presupuesto\FormatoFutController;
@@ -76,3 +85,51 @@ Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/datos
 Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/cuentas', [FormatosExogenaController::class, 'getCuentas']);
 Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/guardar', [FormatosExogenaController::class, 'guardar']);
 Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/actualizar', [FormatosExogenaController::class, 'actualizar']);
+
+/* Contabilidad: CHIP */
+
+Route::get('informes/contabilidad/saldos-movimientos-chip', [ChipController::class, 'menu']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/importar-cuentas', [ImportacionesChipController::class, 'cuentas']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/importar-cuentas/datos', [ImportacionesChipController::class, 'getCuentas']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/importar-cuentas/revisar', [ImportacionesChipController::class, 'revisarCuentas']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/importar-cuentas/cargar', [ImportacionesChipController::class, 'cargarCuentas']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/importar-saldos', [ImportacionesChipController::class, 'saldos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/importar-saldos/datos', [ImportacionesChipController::class, 'getSaldos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/importar-saldos/revisar', [ImportacionesChipController::class, 'revisarSaldos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/importar-saldos/cargar', [ImportacionesChipController::class, 'cargarSaldos']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/entidades-reciprocas', [ImportacionesChipController::class, 'entidades']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/entidades-reciprocas/datos', [ImportacionesChipController::class, 'getEntidades']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/entidades-reciprocas/revisar', [ImportacionesChipController::class, 'revisarEntidades']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/entidades-reciprocas/cargar', [ImportacionesChipController::class, 'cargarEntidades']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/validar-cuentas', [ValidarCuentasChipController::class, 'index']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/validar-cuentas/datos', [ValidarCuentasChipController::class, 'getDatos']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/cuentas-reciprocas', [CuentasReciprocasController::class, 'index']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/cuentas-reciprocas/datos', [CuentasReciprocasController::class, 'getDatos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/cuentas-reciprocas/nombres', [CuentasReciprocasController::class, 'getNombres']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/cuentas-reciprocas/guardar', [CuentasReciprocasController::class, 'guardar']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/validar-saldos', [ValidarSaldosChipController::class, 'index']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/validar-saldos/datos', [ValidarSaldosChipController::class, 'getDatos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/validar-saldos/excel', [ValidarSaldosChipController::class, 'excel']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/validar-saldos/pdf', [ValidarSaldosChipController::class, 'pdf']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/razonabilidad', [RazonabilidadChipController::class, 'index']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/razonabilidad/datos', [RazonabilidadChipController::class, 'getDatos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/razonabilidad/excel', [RazonabilidadChipController::class, 'excel']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos', [SaldosMovimientosChipController::class, 'index']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos/datos', [SaldosMovimientosChipController::class, 'getDatos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos/guardar', [SaldosMovimientosChipController::class, 'guardar']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos/excel', [SaldosMovimientosChipController::class, 'excel']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos/csv', [SaldosMovimientosChipController::class, 'csv']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos/txt', [SaldosMovimientosChipController::class, 'txt']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/saldos-movimientos/pdf', [SaldosMovimientosChipController::class, 'pdf']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales', [VariacionesTrimestralesChipController::class, 'index']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/datos', [VariacionesTrimestralesChipController::class, 'getDatos']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/nota', [VariacionesTrimestralesChipController::class, 'nota']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/guardar-nota', [VariacionesTrimestralesChipController::class, 'guardarNota']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/borrar-nota', [VariacionesTrimestralesChipController::class, 'borrarNota']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/excel', [VariacionesTrimestralesChipController::class, 'excel']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/csv', [VariacionesTrimestralesChipController::class, 'csv']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/variaciones-trimestrales/txt', [VariacionesTrimestralesChipController::class, 'txt']);
+Route::get('informes/contabilidad/saldos-movimientos-chip/{variante}', [ReciprocasChipController::class, 'index'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/{variante}/datos', [ReciprocasChipController::class, 'getDatos'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/{variante}/excel', [ReciprocasChipController::class, 'excel'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);
+Route::post('informes/contabilidad/saldos-movimientos-chip/{variante}/csv', [ReciprocasChipController::class, 'txt'])->whereIn('variante', ['reciprocas', 'reciprocas-acumuladas']);

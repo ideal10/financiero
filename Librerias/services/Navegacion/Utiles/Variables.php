@@ -584,7 +584,7 @@
 						"comando"=>"CHG",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-importacuentas",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip/importar-cuentas",
 					],
 					[
 						"llave"=>"opciones.legacy.61",
@@ -681,7 +681,7 @@
 						"comando"=>"CIF",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-gestioninformecgr",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip",
 					],
 					[
 						"llave"=>"opciones.legacy.72",
@@ -713,7 +713,7 @@
 						"comando"=>"CIF",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"cont-gestioninformecgr.php",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip",
 					],
 					[
 						"llave"=>"opciones.legacy.76",
@@ -4379,7 +4379,7 @@
 						"comando"=>"",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"cont-gestioninformecgr",
+						"ruta"=>"informes/contabilidad/saldos-movimientos-chip",
 					],
 					[
 						"llave"=>"opciones.legacy.400",
