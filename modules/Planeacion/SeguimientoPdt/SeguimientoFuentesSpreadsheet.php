@@ -32,7 +32,8 @@ final readonly class SeguimientoFuentesSpreadsheet
     public function build(): Spreadsheet
     {
         [$columnas, $filas, $primera] = $this->porMeta ? $this->metas() : $this->porFuente();
-        $sumas = array_values($this->fuentes->total()->valores());
+        $total = $this->fuentes->total();
+        $sumas = [...array_values($total->valores()), $total->sinComprometer()];
 
         return (new ListingSpreadsheet(
             $this->issuer,
@@ -59,8 +60,7 @@ final readonly class SeguimientoFuentesSpreadsheet
         $columnas = [
             $codigo('Código sector', 9), $texto('Sector', 24), $codigo('Código programa', 10), $texto('Programa', 32), $codigo('Código producto', 11), $texto('Producto', 32),
             $codigo('Código indicador', 12), $texto('Indicador', 32), $codigo('BPIN', 18), $texto('Proyecto', 46), $codigo('Código meta', 11), $texto('Meta', 44),
-            $texto('Línea estratégica', 26), $texto('Responsable', 26), $texto('Tipo de fuente', 30), $codigo('Fuente', 13), $texto('Nombre fuente', 40), $codigo('Medio de pago', 9), $codigo('Unidad', 14),
-            self::valor('Cantidad certificada', 13), self::valor('Cantidad comprometida', 13), self::valor('Cantidad obligada', 13),
+            $texto('Línea estratégica', 26), $texto('Dependencia responsable', 26), $texto('Tipo de fuente', 30), $codigo('Fuente', 13), $texto('Nombre fuente', 40), $codigo('Medio de pago', 9),
         ];
         $primera = count($columnas);
         $filas = array_map(static function (RecursoSeguido $recurso): array {
@@ -69,13 +69,12 @@ final readonly class SeguimientoFuentesSpreadsheet
             return ListingSpreadsheet::row([
                 $meta->clasificacion->sector, $meta->clasificacion->nombreSector, $meta->clasificacion->programa, $meta->clasificacion->nombrePrograma, $meta->clasificacion->producto, $meta->clasificacion->nombreProducto,
                 $meta->meta->indicador, $meta->clasificacion->nombreIndicador, $proyecto->bpin, $proyecto->nombre, $meta->meta->codigo, $meta->meta->nombre,
-                $meta->linea(), $proyecto->responsable, TipoFuente::de($fuente->codigo)->nombre(), $fuente->codigo, $fuente->nombre, $fuente->medioPago, $meta->unidad(),
-                $fuente->cantidad, $fuente->cantidadDe('rp'), $fuente->cantidadDe('cxp'),
-                ...array_values($fuente->valores), RecursoDeMeta::ejecucion($fuente->valores), $recurso->estado()->nombre(),
+                $meta->linea(), $proyecto->responsable, TipoFuente::de($fuente->codigo)->nombre(), $fuente->codigo, $fuente->nombre, $fuente->medioPago,
+                ...array_values($fuente->valores), RecursoDeMeta::porComprometer($fuente->valores), RecursoDeMeta::ejecucion($fuente->valores), $recurso->estado()->nombre(),
             ]);
         }, $this->fuentes->recursos());
 
-        return [[...$columnas, ...array_map(self::valor(...), self::TITULOS), self::porcentaje('Ejecución'), $codigo('Estado', 16)], $filas, $primera];
+        return [[...$columnas, ...array_map(self::valor(...), self::TITULOS), self::valor('Por comprometer'), self::porcentaje('Ejecución'), $codigo('Estado', 16)], $filas, $primera];
     }
 
     /**
@@ -95,7 +94,7 @@ final readonly class SeguimientoFuentesSpreadsheet
         return [[
             ['title' => 'Tipo de fuente', 'width' => 40], ['title' => 'Fuente', 'width' => 14, 'type' => ListingSpreadsheet::CODE], ['title' => 'Nombre', 'width' => 60],
             ['title' => 'Metas', 'width' => 10, 'type' => ListingSpreadsheet::NUMBER], ['title' => 'Proyectos', 'width' => 11, 'type' => ListingSpreadsheet::NUMBER], self::porcentaje('Del total'),
-            ...array_map(self::valor(...), self::TITULOS), self::valor('Sin comprometer'), self::porcentaje('Ejecución'),
+            ...array_map(self::valor(...), self::TITULOS), self::valor('Por comprometer'), self::porcentaje('Ejecución'),
         ], $filas, 6];
     }
 

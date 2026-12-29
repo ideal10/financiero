@@ -25,10 +25,6 @@ $html = static fn (string $texto): string => htmlspecialchars($texto, ENT_QUOTES
                 </div>
             </div>
 <?php require __DIR__.'/_plan.php'; ?>
-            <div class="form-control campo-sm">
-                <label class="form-label" for="pdt-corte">Fecha de corte</label>
-                <input type="date" id="pdt-corte" :min="objLimites.desde" :max="objLimites.hasta" v-model="objFiltros.corte" @change="generar()">
-            </div>
             <div v-if="strModo === 'resumen'" class="form-control campo-md">
                 <label class="form-label" for="pdt-grupo">Agrupar por</label>
                 <select id="pdt-grupo" v-model="strGrupo">

@@ -6,6 +6,7 @@ namespace Modules\Planeacion\SeguimientoPdt;
 
 use App\Search\FilterLabel;
 use Modules\Planeacion\MetasPlan\EstadoEjecucion;
+use Modules\Planeacion\MetasPlan\RecursoDeMeta;
 
 /**
  * El seguimiento al plan visto por fuentes: cuánto pone cada una, en qué metas
@@ -14,6 +15,9 @@ use Modules\Planeacion\MetasPlan\EstadoEjecucion;
 final readonly class SeguimientoFuentes
 {
     public const string TITULO = 'Seguimiento al Plan de Desarrollo por fuentes';
+
+    /** Las que se escriben en un aviso. */
+    private const int FUENTES_POR_AVISO = 10;
 
     /** @var list<RecursoSeguido> */
     private array $todos;
@@ -99,27 +103,37 @@ final readonly class SeguimientoFuentes
      */
     public function avisos(): array
     {
-        $avisos = [];
-        foreach ([
-            'Fuentes con presupuesto y nada comprometido' => static fn (array $valores): float => $valores['rp'] <= 0.0 ? $valores['definitivo'] : 0.0,
-            'Fuentes con más comprometido que presupuesto' => static fn (array $valores): float => $valores['rp'] - $valores['definitivo'],
-            'Fuentes con el banco de proyectos distinto al presupuesto' => static fn (array $valores): float => abs($valores['banco'] - $valores['definitivo']),
-        ] as $titulo => $cuanto) {
-            $fuentes = [];
-            foreach (self::porFuente($this->todos) as $fuente) {
-                $valor = round($cuanto($fuente->valores()), 2);
-                if ($valor > 0.0) {
-                    $fuentes[$fuente->codigo] = $valor;
-                }
-            }
-            // Primero la de más valor.
-            arsort($fuentes);
-            if ($fuentes !== []) {
-                $avisos[] = "{$titulo}: ".implode(', ', array_map(static fn (string $codigo, float $valor): string => "{$codigo} (\$".number_format($valor, 2).')', array_keys($fuentes), $fuentes)).'.';
+        $enMetas = array_map(static fn (ResumenFuentes $fuente): array => ['codigo' => $fuente->codigo, 'valores' => $fuente->valores()], self::porFuente($this->todos));
+        $sinMeta = array_map(static fn (RecursoDeMeta $recurso): array => ['codigo' => $recurso->rubro->fuente, 'valores' => $recurso->valores], $this->seguimiento->sinMeta);
+
+        return array_values(array_filter([
+            self::aviso('Fuentes con presupuesto y nada comprometido', $enMetas, static fn (array $valores): float => $valores['rp'] <= 0.0 ? $valores['definitivo'] : 0.0),
+            self::aviso('Fuentes con más comprometido que presupuesto', $enMetas, static fn (array $valores): float => $valores['rp'] - $valores['definitivo']),
+            self::aviso('Presupuesto de inversión que no está en ninguna meta de este plan', $sinMeta, static fn (array $valores): float => $valores['definitivo']),
+            self::aviso('Certificado con una fuente que no está en ninguna meta de este plan', $sinMeta, static fn (array $valores): float => $valores['certificado']),
+        ]));
+    }
+
+    /**
+     * Las fuentes con algún valor por revisar, primero la de más valor.
+     *
+     * @param  list<array{codigo: string, valores: array<string, float>}>  $filas
+     * @param  \Closure(array<string, float>): float  $medir
+     * @return string  vacío si no hay ninguna
+     */
+    private static function aviso(string $titulo, array $filas, \Closure $medir): string
+    {
+        $fuentes = [];
+        foreach ($filas as ['codigo' => $codigo, 'valores' => $valores]) {
+            if (($valor = round($medir($valores), 2)) > 0.0) {
+                $fuentes[$codigo] = round(($fuentes[$codigo] ?? 0.0) + $valor, 2);
             }
         }
+        arsort($fuentes);
+        $primeras = array_slice($fuentes, 0, self::FUENTES_POR_AVISO, true);
+        $resto = count($fuentes) - count($primeras);
 
-        return [...$avisos, ...$this->seguimiento->avisoSinMeta()];
+        return $fuentes === [] ? '' : "{$titulo}: ".implode(', ', array_map(static fn (string $codigo, float $valor): string => "{$codigo} (\$".number_format($valor, 2).')', array_keys($primeras), $primeras)).($resto > 0 ? " y {$resto} más" : '').'.';
     }
 
     /**
