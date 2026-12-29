@@ -44,9 +44,11 @@ el Reporte SGP y el seguimiento.
 - `modules/Planeacion/PeriodosGobierno/`: `PeriodoGobierno`, `FiltrosPeriodos`,
   `PeriodosGobiernoRepository`, `PeriodosGobiernoRecorder` e `InvalidPeriodoGobierno`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Planeacion/PeriodosGobiernoController.php`; lo
-  común a las tres pantallas, en `PantallaPlaneacionController.php`.
+  común a las tres pantallas, en `PantallaPlaneacionController.php`
+  y, con las demás de Parametrización, en `../PantallaParametroController.php`.
 - Vistas: `Vistas/Parametrizacion/Planeacion/PeriodosGobierno/`. JS:
-  `assets/js/Parametrizacion/Planeacion/periodos_gobierno.js` y `parametro_comun.js`.
+  `assets/js/Parametrizacion/Planeacion/periodos_gobierno.js` y
+  `assets/js/Parametrizacion/parametro_comun.js`.
 - Pruebas: `tests/Unit/Modules/Planeacion/PeriodosGobierno/`.
 
 | Método | Ruta | Qué hace |

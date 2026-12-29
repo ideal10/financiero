@@ -3,7 +3,7 @@
  * docs/es/planeacion/plan-desarrollo.md.
  */
 import { formatNumber } from "../../utils/generales.js";
-import { montarParametro } from "./parametro_comun.js";
+import { montarParametro } from "../parametro_comun.js";
 
 const escritos = (objetivos) => objetivos.map((objetivo) => objetivo.trim()).filter((objetivo) => objetivo !== "");
 

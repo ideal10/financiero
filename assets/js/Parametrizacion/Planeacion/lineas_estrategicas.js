@@ -2,7 +2,7 @@
  * Parametrización > Planeación > Líneas estratégicas. Reglas:
  * docs/es/planeacion/lineas-estrategicas.md.
  */
-import { montarParametro } from "./parametro_comun.js";
+import { montarParametro } from "../parametro_comun.js";
 
 montarParametro({
     ruta: "lineas-estrategicas",

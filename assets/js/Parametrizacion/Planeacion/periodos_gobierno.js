@@ -2,7 +2,7 @@
  * Parametrización > Planeación > Periodos de gobierno. Reglas:
  * docs/es/planeacion/periodos-gobierno.md.
  */
-import { montarParametro } from "./parametro_comun.js";
+import { montarParametro } from "../parametro_comun.js";
 
 const ANIOS = 4;
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * Líneas estratégicas > Buscar. Doble clic o el lápiz abren una línea
- * (assets/js/Parametrizacion/Planeacion/parametro_comun.js).
+ * (assets/js/Parametrizacion/parametro_comun.js).
  */
 headerAdmin($data);
 ?>

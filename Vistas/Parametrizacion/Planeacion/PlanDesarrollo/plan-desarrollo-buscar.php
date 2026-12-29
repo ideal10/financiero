@@ -1,7 +1,7 @@
 <?php
 /**
  * Planes de desarrollo > Buscar. Doble clic o el lápiz abren un plan
- * (assets/js/Parametrizacion/Planeacion/parametro_comun.js).
+ * (assets/js/Parametrizacion/parametro_comun.js).
  */
 headerAdmin($data);
 ?>

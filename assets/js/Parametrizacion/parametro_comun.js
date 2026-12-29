@@ -1,30 +1,33 @@
 /**
- * Lo que comparten las pantallas de Parametrización > Planeación (periodos de
- * gobierno, plan de desarrollo y líneas estratégicas): crear (tipo_pagina 1),
- * ver (2), que también edita, y buscar (3). Los datos vienen de
- * PantallaPlaneacionController y sus hijos; ver docs/es/planeacion/.
+ * Lo que comparten las pantallas de Parametrización de Planeación (periodos de
+ * gobierno, plan de desarrollo y líneas estratégicas) y de Nómina (variables
+ * generales): crear (tipo_pagina 1), ver (2), que también edita, y buscar (3).
+ * Los datos vienen de PantallaParametroController y sus hijos.
  */
-import Button from "../../Components/button.js";
-import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
-import { idEscrito } from "../../Planeacion/Procesos/formulario_comun.js";
+import Button from "../Components/button.js";
+import { EstadoFormulario, confirmarDescartar, huella, permitirSalida, protegerSalida } from "../utils/cambios_sin_guardar.js";
+import { idEscrito } from "../Planeacion/Procesos/formulario_comun.js";
 
 const PAGINA_VER = 2;
 const PAGINA_BUSCAR = 3;
 
 /**
  * @param {object} pantalla
+ * @param {string} [pantalla.modulo]  la carpeta del módulo en la ruta; "planeacion" si no se dice
  * @param {string} pantalla.ruta  la carpeta de la ruta, p. ej. "plan-desarrollo"
  * @param {string} pantalla.nombre  cómo se llama el registro, con artículo: "el periodo"
  * @param {object} pantalla.filtros  los filtros propios de Buscar, con su valor inicial
  * @param {() => object} pantalla.vacio  el formulario de un registro nuevo
  * @param {(form: object, opciones: object) => {nombre: string, listo: boolean}[]} pantalla.requisitos  lo que hace falta para guardar
  * @param {(form: object, opciones: object) => object} [pantalla.alCrear]  el formulario nuevo con los valores propuestos
+ * @param {(registro: object) => object} [pantalla.alAbrir]  el formulario a partir del registro guardado; el registro, si no se dice
  * @param {(form: object) => object} [pantalla.enviar]  lo que se envía; el formulario, si no se dice
  * @param {string} [pantalla.prefijo]  lo que va antes del código al mostrarlo: "LE-"
  * @param {object} [pantalla.extra]  más data, computed y methods
+ * @param {Object<string, object>} [pantalla.componentes]  los componentes de la vista, además de los comunes
  */
 export function montarParametro(pantalla) {
-    const urlBase = `${base_url}/parametrizacion/planeacion/${pantalla.ruta}/`;
+    const urlBase = `${base_url}/parametrizacion/${pantalla.modulo ?? "planeacion"}/${pantalla.ruta}/`;
     const extra = pantalla.extra ?? {};
 
     const app = {
@@ -131,7 +134,8 @@ export function montarParametro(pantalla) {
                 this.usos = usos;
                 this.objGuardado = registro;
                 this.strNumero = this.codigoVisible();
-                this.objForm = JSON.parse(JSON.stringify(registro));
+                const copia = JSON.parse(JSON.stringify(registro));
+                this.objForm = pantalla.alAbrir?.(copia) ?? copia;
                 this.strGuardado = huella(this.objForm);
                 this.objErrores = {};
                 this.isCargado = true;
@@ -239,5 +243,6 @@ export function montarParametro(pantalla) {
     const vueApp = Vue.createApp(app);
     vueApp.component("app-button", Button);
     vueApp.component("estado-formulario", EstadoFormulario);
+    Object.entries(pantalla.componentes ?? {}).forEach(([nombre, componente]) => vueApp.component(nombre, componente));
     vueApp.mount("#myapp");
 }
