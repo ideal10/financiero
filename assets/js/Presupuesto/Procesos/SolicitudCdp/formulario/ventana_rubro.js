@@ -1,20 +1,22 @@
 /**
  * <ventana-rubro v-model :formulario :indice>: adds a budget line, or
  * completes or corrects the one at `indice` (-1 for a new one), whose budget
- * line does not change: its account, its classifiers and its value do.
+ * line does not change: its account, its classifiers and its value do. Either
+ * way it can be split into parts, one line for each account and CPC.
  */
-import { alert, formatMoney, round2, toast } from "../../../../stylebook/index.js";
+import { alert, formatMoney, round2, sumOf, toast } from "../../../../stylebook/index.js";
 import { FUNCIONAMIENTO, INVERSION, MIXTO, TIPOS_PRESUPUESTO, api } from "../solicitud.js";
 import { BuscadorRubros, rubroDe } from "./buscador_rubros.js";
 import { disponibleDe, esDeInversion, estaIncompleta, lineaDesdeRubro, mismaLinea, restanteDelCertificado } from "./linea.js";
+import { PartesRubro } from "./partes_rubro.js";
 
 const COLUMNAS = [{ key: "code", label: "Código", fit: true }, { key: "name", label: "Nombre" }];
 const COLUMNAS_DETALLE = [...COLUMNAS, { key: "group", label: "Grupo" }, { key: "sector", label: "Sector" }];
 export const VentanaRubro = {
-    components: { BuscadorRubros },
+    components: { BuscadorRubros, PartesRubro },
     props: { modelValue: { type: Boolean, required: true }, formulario: { type: Object, required: true }, indice: { type: Number, default: -1 } },
     emits: ["update:modelValue", "update:indice"],
-    data: () => ({ tipoLinea: FUNCIONAMIENTO, rubro: null, linea: null, cuentas: [], cpcs: [], error: "", turno: 0, COLUMNAS }),
+    data: () => ({ tipoLinea: FUNCIONAMIENTO, rubro: null, linea: null, partes: [], cuentas: [], cpcs: [], error: "", turno: 0, COLUMNAS }),
     computed: {
         /** Which line is open, -1 for a new one; null while closed. */
         abierta() {
@@ -33,8 +35,25 @@ export const VentanaRubro = {
         tipos() {
             return TIPOS_PRESUPUESTO.filter(({ value }) => (this.esMixta ? [FUNCIONAMIENTO, INVERSION].includes(value) : value === this.tipo));
         },
+        /** What the open line is checked against: the other lines and the parts already split. */
         otras() {
-            return this.formulario.lineas.filter((_, indice) => indice !== this.indice);
+            return [...this.formulario.lineas.filter((_, indice) => indice !== this.indice), ...this.partes];
+        },
+        /** What the line being edited was worth; null for a new one. */
+        valorGuardado() {
+            return this.isNuevo ? null : Number(this.formulario.lineas[this.indice]?.value ?? 0);
+        },
+        /** What is left to split of it. */
+        porRepartir() {
+            return Math.max(0, round2((this.valorGuardado ?? 0) - sumOf(this.partes)));
+        },
+        /** A line of expenses whose account takes no CPC cannot be split. */
+        puedeRepartir() {
+            return this.linea !== null && (esDeInversion(this.linea) || this.cpcs.length > 0);
+        },
+        /** With parts, the line that is open is not another one until it has a value or all its codes. */
+        isSinEmpezar() {
+            return this.partes.length > 0 && !this.linea.value && (this.linea.account === "" || this.linea.cpc === "");
         },
         disponible() {
             return disponibleDe(this.linea, this.rubro.saldo, this.otras, this.formulario.certificados);
@@ -86,7 +105,7 @@ export const VentanaRubro = {
             this.$emit("update:modelValue", false);
         },
         vaciar() {
-            Object.assign(this, { rubro: null, linea: null, cpcs: [], error: "" });
+            Object.assign(this, { rubro: null, linea: null, partes: [], cpcs: [], error: "" });
         },
         async abrir() {
             const turno = ++this.turno;
@@ -120,7 +139,7 @@ export const VentanaRubro = {
             this.poner(rubro, linea);
         },
         poner(rubro, linea) {
-            Object.assign(this, { rubro, linea, cpcs: [], error: "", tipoLinea: esDeInversion(linea) ? INVERSION : FUNCIONAMIENTO });
+            Object.assign(this, { rubro, linea, partes: [], cpcs: [], error: "", tipoLinea: esDeInversion(linea) ? INVERSION : FUNCIONAMIENTO });
             if (esDeInversion(linea)) {
                 this.formulario.ponerSector(rubro.sector, rubro.nombre_sector);
                 this.leerCuentas();
@@ -162,9 +181,10 @@ export const VentanaRubro = {
         /** Why the line cannot be added yet, with the rules of the server; "" if it can. */
         problema(linea) {
             const isSalud = this.formulario.datos.sector === "19";
+            const pista = this.partes.length && linea.value > 0 ? ` Escójalo para los ${formatMoney(linea.value)} que faltan, o borre ese valor para dejar solo lo repartido.` : "";
             const reglas = [
-                [linea.account === "", "Falta la cuenta CCPET."],
-                [this.cpcs.length > 0 && linea.cpc === "", "Falta el CPC."],
+                [linea.account === "", `Falta la cuenta CCPET.${pista}`],
+                [this.cpcs.length > 0 && linea.cpc === "", `Falta el CPC.${pista}`],
                 [this.exigeDetalle && linea.sectoral_detail === "0", "El detalle sectorial debe ser distinto de 0."],
                 [this.exigeDetalle && isSalud && linea.sectoral_expense === "0", "El sectorial de gasto debe ser distinto de 0."],
                 [!(linea.value > 0), "Falta el valor."],
@@ -173,19 +193,45 @@ export const VentanaRubro = {
             ];
             return reglas.find(([falla]) => falla)?.[1] ?? "";
         },
-        aplicar() {
-            const linea = { ...this.linea, value: round2(this.linea.value) };
+        /** The open line if nothing is wrong with it; null, with the reason in sight, if something is. */
+        revisada() {
+            const linea = { ...this.linea, names: { ...this.linea.names }, value: round2(this.linea.value) };
             this.error = this.problema(linea);
-            if (this.error) {
+            return this.error ? null : linea;
+        },
+        /** Keeps the open line as a part and leaves the window ready for the next: the same account with another CPC, or another account. */
+        otraParte() {
+            const parte = this.revisada();
+            if (!parte) {
                 return;
             }
+            this.partes.push(parte);
+            this.linea.cpc = this.linea.names.cpc = "";
+            if (!this.cpcs.length) {
+                this.linea.account = this.linea.names.account = "";
+            }
+            this.linea.value = this.porRepartir || null;
+        },
+        quitarParte(indice) {
+            this.partes.splice(indice, 1);
+            if (!this.isNuevo) {
+                this.linea.value = this.porRepartir || null;
+            }
+        },
+        /** Takes to the request the parts and the open line, if it was started. */
+        aplicar() {
+            const ultima = this.isSinEmpezar ? null : this.revisada();
+            if (!ultima && !this.isSinEmpezar) {
+                return;
+            }
+            const nuevas = [...this.partes, ...(ultima ? [ultima] : [])];
             if (this.isNuevo) {
-                this.formulario.lineas.push(linea);
+                this.formulario.lineas.push(...nuevas);
                 this.vaciar();
-                toast.success("Rubro agregado. Puede agregar otro.");
+                toast.success(nuevas.length === 1 ? "Rubro agregado. Puede agregar otro." : `Rubro agregado en ${nuevas.length} partes. Puede agregar otro.`);
                 return;
             }
-            this.formulario.lineas[this.indice] = linea;
+            this.formulario.lineas.splice(this.indice, 1, ...nuevas);
             this.seguir();
         },
         /** After completing one it goes on with the next that lacks something. */
@@ -202,9 +248,9 @@ export const VentanaRubro = {
         <ui-modal :model-value="modelValue" size="xl" :title="titulo" @update:model-value="cerrar">
             <template v-if="isNuevo">
                 <ui-step-title :number="1" title="Tipo de gasto" />
-                <ui-segmented aria-label="Tipo de gasto" :model-value="tipo" :options="tipos" :hint="esMixta ? '' : 'Es el de la solicitud' + (formulario.datos.expense_type ? ', con las cuentas ' + formulario.datos.expense_type : '') + '.'" @update:model-value="cambiarTipo" />
+                <ui-segmented aria-label="Tipo de gasto" :disabled="partes.length > 0" :model-value="tipo" :options="tipos" :hint="esMixta ? '' : 'Es el de la solicitud' + (formulario.datos.expense_type ? ', con las cuentas ' + formulario.datos.expense_type : '') + '.'" @update:model-value="cambiarTipo" />
                 <ui-step-title :number="2" title="Rubro" />
-                <buscador-rubros :formulario="formulario" :tipo="tipo" :model-value="rubro" @update:model-value="elegirRubro" />
+                <buscador-rubros :disabled="partes.length > 0" :formulario="formulario" :tipo="tipo" :model-value="rubro" @update:model-value="elegirRubro" />
             </template>
             <ui-spinner v-else-if="!rubro" />
             <template v-if="linea">
@@ -212,16 +258,18 @@ export const VentanaRubro = {
                 <div v-else><strong>{{ rubro.rubro }}</strong> {{ rubro.nombre }}</div>
                 <ui-details :items="datosRubro" />
                 <span v-if="certificado" class="ui-secondary">Sale del certificado de proyecto {{ certificado.number }}. El disponible es lo menor entre el saldo del rubro y lo que le falta por solicitar al certificado.</span>
+                <partes-rubro v-if="partes.length" :partes="partes" :de="valorGuardado" @quitar="quitarParte" />
                 <ui-form-grid>
                     <ui-lookup v-for="clasificador in clasificadores" :key="clasificador.campo" required :class="clasificador.isAncho ? 'ui-span-full' : ''" :label="clasificador.label" :columns="clasificador.columnas ?? COLUMNAS" :items="clasificador.lista"
                         :model-value="elegido(clasificador)" @update:model-value="elegir(clasificador, $event)" />
-                    <ui-money-input v-model="linea.value" label="Valor" required hint="No puede pasar del saldo disponible del rubro." @keydown.enter.prevent="aplicar" />
+                    <ui-money-input v-model="linea.value" label="Valor" required :hint="'No puede pasar del saldo disponible del rubro.' + (puedeRepartir ? ' Para repartirlo, escriba el valor de esta cuenta y CPC y agregue otra.' : '')" @keydown.enter.prevent="aplicar" />
                 </ui-form-grid>
             </template>
             <ui-alert v-if="error" tone="danger">{{ error }}</ui-alert>
             <template #footer>
                 <ui-button label="Cerrar" @click="cerrar" />
                 <ui-button v-if="isNuevo && linea" label="Quitar" title="Descartar el rubro elegido" @click="vaciar" />
+                <ui-button v-if="puedeRepartir" icon="add" :label="rubro.program ? 'Agregar otra cuenta o CPC' : 'Agregar otro CPC'" title="Guarda esta parte y deja escoger otra, con su propio valor" @click="otraParte" />
                 <ui-button variant="primary" :disabled="!linea" :label="isNuevo ? 'Agregar a la lista' : 'Aplicar al rubro'" @click="aplicar" />
             </template>
         </ui-modal>`,
