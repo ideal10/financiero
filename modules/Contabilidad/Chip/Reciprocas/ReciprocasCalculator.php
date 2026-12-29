@@ -12,17 +12,18 @@ use Modules\Contabilidad\Chip\RedContable;
 
 /**
  * CGN2005_002 Operaciones recíprocas, in the two variants the legacy screens
- * had (cont-reciproca.php and cont-reciprocaAcumuladas.php), whose code and
- * quirks are kept as they ran on PHP 8:
+ * had (cont-reciproca.php and cont-reciprocaAcumuladas.php), whose quirks are
+ * kept as they ran on PHP 7:
  *
  * - "Automáticas" adds up each reciprocal account (`cuentasreciprocas`) for
  *   its third party, the NIT of `ccpet_chip`; "Acumuladas" ignores the third
  *   party, so the same account balance counts once per reciprocal entry;
  * - each query keeps only its first row;
- * - an entry with a value typed in the catalog shows that value;
- * - the roll-up reads levels before the first one, which PHP 7 read as empty
- *   text and PHP 8 reads as the whole account: the detail accounts are added
- *   three times ("Automáticas") or repeated ("Acumuladas").
+ * - an entry with a value typed in the catalog shows that value.
+ *
+ * The roll-up's first two passes have no level: PHP 7 cut the account to
+ * nothing and skipped them, but PHP 8 took it whole, so the legacy screens
+ * reported every detail account three times. Here they are skipped again.
  */
 final readonly class ReciprocasCalculator
 {
@@ -159,14 +160,14 @@ final readonly class ReciprocasCalculator
     }
 
     /**
-     * The length PHP 8 cuts an account to for the pass $i: the level two
-     * before it, and the whole account when there is none.
+     * The account cut to the level of the pass $i, the one two before it:
+     * nothing when there is none.
      *
      * @param  list<string>  $levels
      */
     private static function prefix(string $account, array $levels, int $i): string
     {
-        return substr($account, 0, $i >= 2 ? (int) $levels[$i - 2] : null);
+        return substr($account, 0, $i >= 2 ? (int) $levels[$i - 2] : 0);
     }
 
     /**

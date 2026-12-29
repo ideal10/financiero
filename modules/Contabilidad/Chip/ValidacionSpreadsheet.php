@@ -28,8 +28,7 @@ final readonly class ValidacionSpreadsheet
     public function build(): Spreadsheet
     {
         $quarter = $this->range->period->id;
-        /* The heading of the CHIP column, as xlsvalidarchip.php worked it out: not the screen's rule. */
-        [$chipQuarter, $chipYear] = $quarter < 4 ? [$quarter - 1, $this->range->year] : [4, $this->range->year - 1];
+        ['quarter' => $chipQuarter, 'year' => $chipYear] = $this->range->previousQuarter();
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();

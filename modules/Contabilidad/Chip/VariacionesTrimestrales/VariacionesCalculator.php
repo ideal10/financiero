@@ -25,9 +25,11 @@ use Modules\Contabilidad\Chip\TipoApertura;
  * - the previous year's balance on screen is the loaded `cuentasaldos` one;
  *   what the vouchers of that year add up only decides which accounts show;
  * - the opening vouchers count in both years whatever their date;
- * - classes 2 to 4 show without sign and 310902 with its sign turned;
- * - an account missing from the chart that moved in only one of the two years
- *   does not show (its parents do add it): the legacy insert of its row failed.
+ * - classes 2 to 4 show without sign and 310902 with its sign turned.
+ *
+ * An account missing from the chart that moved in only one of the two years
+ * shows like any other; the legacy insert of its row failed, so only its
+ * parents had it.
  */
 final readonly class VariacionesCalculator
 {
@@ -55,11 +57,8 @@ final readonly class VariacionesCalculator
         $openingType = TipoApertura::of($this->db);
 
         $balances = new Saldos(['previous', 'current']);
-        /* The columns each account got: the chart's accounts start with both. */
-        $filled = [];
         foreach ($plan->nicspAccounts($digits) as $account) {
             $balances->seed($account);
-            $filled[$account] = ['previous' => true, 'current' => true];
         }
 
         $previousYear = $range->previousYear();
@@ -74,34 +73,22 @@ final readonly class VariacionesCalculator
             foreach ($queries as $query) {
                 foreach ($this->reader->read($digits, $query) as $row) {
                     $balances->add($row['account'], $column, $row['balance']);
-                    $filled[$row['account']][$column] = true;
                 }
             }
         }
-        $parentLengths = $plan->parentLengths();
-        $balances->rollUp($parentLengths);
-        /* The roll-up fills both columns of the accounts as long as a level. */
-        $lost = [];
-        foreach ($filled as $account => $columns) {
-            if (count($columns) < 2 && ! in_array(strlen((string) $account), $parentLengths, true)) {
-                $lost[$account] = true;
-            }
-        }
+        $balances->rollUp($plan->parentLengths());
 
-        return $this->result($balances, $plan, $range, $digits, $lost);
+        return $this->result($balances, $plan, $range, $digits);
     }
 
-    /**
-     * @param  array<array-key, true>  $lost  accounts whose legacy row was never inserted
-     */
-    private function result(Saldos $balances, PlanCuentas $plan, RangoChip $range, int $digits, array $lost): VariacionesResult
+    private function result(Saldos $balances, PlanCuentas $plan, RangoChip $range, int $digits): VariacionesResult
     {
         /* The period's number, not the quarter before: the same quarter of the year before. */
         $loaded = (new SaldosCargados($this->db))->balances($range->period->id, $range->year - 1);
 
         $rows = [];
         foreach ($balances->rows() as ['account' => $account, 'amounts' => $amounts]) {
-            if (($amounts['previous'] == 0 && $amounts['current'] == 0) || isset($lost[$account])) {
+            if ($amounts['previous'] == 0 && $amounts['current'] == 0) {
                 continue;
             }
             $name = $plan->storedName($account);
