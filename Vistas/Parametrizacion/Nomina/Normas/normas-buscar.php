@@ -1,11 +1,12 @@
 <?php
 /**
- * Normas de nómina > Buscar. Doble clic o el lápiz abren una norma
+ * Normas de nómina > Buscar. Doble clic o el botón Ver abren una norma
  * (assets/js/Parametrizacion/parametro_comun.js).
  */
 headerAdmin(['seccion' => true] + $data);
 ?>
-    <p class="nota-ayuda">Son las normas que muestra el botón Norma. Abra una con doble clic o con el lápiz; allí se corrige, se inactiva o se reactiva.</p>
+    <p class="nota-ayuda">Son las normas que muestra el botón Norma. Ideal 10 las mantiene para todas las entidades; aquí solo se consultan. Abra una con doble clic o con el botón Ver.</p>
+    <p v-if="objOpciones.al_dia === false" class="nota-ayuda" role="status">No se pudo consultar ideal-10.com. Se muestra la última copia guardada.</p>
     <div class="formulario-fila">
         <div class="form-control campo-lg">
             <label class="form-label" for="texto">Buscar</label>
@@ -22,14 +23,6 @@ headerAdmin(['seccion' => true] + $data);
             <label class="form-label" for="vigencia">Vigencia</label>
             <input type="search" id="vigencia" inputmode="numeric" maxlength="4" v-model.trim="objFiltros.vigencia" @keyup.enter="getBusqueda(1)">
         </div>
-        <div class="form-control campo-sm">
-            <label class="form-label" for="estado">Estado</label>
-            <select id="estado" v-model="objFiltros.estado" @change="getBusqueda(1)">
-                <option value="">Todas</option>
-                <option value="S">Activas</option>
-                <option value="N">Inactivas</option>
-            </select>
-        </div>
         <div class="form-control campo-accion">
             <button type="button" class="btn btn-primary" :disabled="isLoading" @click="getBusqueda(1)">{{ isLoading ? 'Buscando…' : 'Buscar' }}</button>
         </div>
@@ -44,7 +37,6 @@ headerAdmin(['seccion' => true] + $data);
                     <th style="width: 1%">Vigencia</th>
                     <th>Norma</th>
                     <th>Qué dice</th>
-                    <th style="width: 1%">Estado</th>
                     <th style="width: 1%">Opciones</th>
                 </tr>
             </thead>
@@ -55,15 +47,14 @@ headerAdmin(['seccion' => true] + $data);
                     <td class="text-center text-nowrap">{{ fila.vigencia ?? 'Siempre' }}</td>
                     <td>{{ fila.norma }}<div class="celda-secundaria">{{ fila.articulo }}</div></td>
                     <td>{{ fila.dice }}</td>
-                    <td class="text-center"><span class="badge" :class="fila.estado === 'S' ? 'badge-success' : 'badge-danger'">{{ fila.estado === 'S' ? 'Activa' : 'Inactiva' }}</span></td>
                     <td @dblclick.stop>
                         <div class="d-flex justify-center gap-2">
-                            <app-button btn="editar" title="Abrir la norma" :aria-label="'Abrir la norma ' + fila.id" @click="abrir(fila.id)"></app-button>
+                            <app-button btn="ver" title="Abrir la norma" :aria-label="'Abrir la norma ' + fila.id" @click="abrir(fila.id)"></app-button>
                         </div>
                     </td>
                 </tr>
                 <tr v-if="arrFilas.length === 0">
-                    <td colspan="7" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay normas con esos filtros.' }}</td>
+                    <td colspan="6" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay normas con esos filtros.' }}</td>
                 </tr>
             </tbody>
         </table>

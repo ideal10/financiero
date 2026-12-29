@@ -8,8 +8,8 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Lee las normas de nómina: las activas de cada concepto, para el botón Norma,
- * y todas, para la pantalla que las carga.
+ * Lee la copia de las normas de nómina (CopiaNormas): por concepto, para el botón
+ * Norma, y en páginas, para la pantalla que las muestra.
  */
 final readonly class NormaRepository
 {
@@ -22,7 +22,7 @@ final readonly class NormaRepository
     }
 
     /**
-     * Cada concepto con su porqué y sus normas activas, primero las que rigen
+     * Cada concepto con su porqué y sus normas, primero las que rigen
      * siempre, como lo lee assets/js/Components/norma_consulta.js.
      *
      * @return array<string, array{titulo: string, porque: string, cambia_cada_anio: bool, citas: list<array{id: int, norma: string, articulo: string, enlace: string, dice: string, vigencia: int|null}>}>
@@ -30,7 +30,7 @@ final readonly class NormaRepository
     public function catalogo(ConceptoNorma ...$conceptos): array
     {
         $citas = $this->db->table(self::TABLA)
-            ->where('estado', 'S')->whereIn('concepto', array_column($conceptos, 'value'))
+            ->whereIn('concepto', array_column($conceptos, 'value'))
             ->orderBy('vigencia')->orderBy('id')
             ->get(['id', 'concepto', 'norma', 'articulo', 'enlace', 'dice', 'vigencia'])
             ->groupBy('concepto');
@@ -59,18 +59,16 @@ final readonly class NormaRepository
      * Una página de normas por concepto, la vigencia más reciente primero.
      *
      * @param  string  $texto  parte de la norma, del artículo o de lo que dice
-     * @param  string  $estado  S, N o vacío para todas
      * @param  int  $porPagina  0 para todas
      * @return array{filas: list<array<string, int|string|null>>, total: int, paginas: int, pagina: int}
      */
-    public function buscar(string $texto = '', string $concepto = '', string $vigencia = '', string $estado = '', int $porPagina = self::POR_PAGINA, int $pagina = 1): array
+    public function buscar(string $texto = '', string $concepto = '', string $vigencia = '', int $porPagina = self::POR_PAGINA, int $pagina = 1): array
     {
         $contiene = '%'.addcslashes($texto, '\\%_').'%';
         $consulta = $this->db->table(self::TABLA)
             ->when($texto !== '', static fn (Builder $q): Builder => $q->whereAny(['norma', 'articulo', 'dice'], 'like', $contiene))
             ->when($concepto !== '', static fn (Builder $q): Builder => $q->where('concepto', $concepto))
-            ->when($vigencia !== '', static fn (Builder $q): Builder => $q->where('vigencia', (int) $vigencia))
-            ->when($estado !== '', static fn (Builder $q): Builder => $q->where('estado', $estado));
+            ->when($vigencia !== '', static fn (Builder $q): Builder => $q->where('vigencia', (int) $vigencia));
 
         $total = (clone $consulta)->count();
         $paginas = $porPagina === 0 ? 1 : max(1, (int) ceil($total / $porPagina));
@@ -98,7 +96,7 @@ final readonly class NormaRepository
     }
 
     /**
-     * Los ids de la anterior y la siguiente, activas o no; 0 si no hay.
+     * Los ids de la anterior y la siguiente; 0 si no hay.
      *
      * @return array{anterior: int, siguiente: int}
      */

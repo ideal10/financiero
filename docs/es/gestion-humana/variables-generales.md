@@ -23,7 +23,7 @@ año y falta la norma de ese, lo dice.
 La pantalla no compara lo guardado con la norma ni avisa si difiere: el valor lo
 decide la entidad.
 
-Las normas se cargan en [Normas de nómina](normas.md).
+Las normas las mantiene Ideal 10 y se consultan en [Normas de nómina](normas.md).
 
 ## Reglas
 

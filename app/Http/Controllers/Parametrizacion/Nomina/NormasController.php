@@ -6,16 +6,14 @@ namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
 use App\Http\Controllers\Parametrizacion\PantallaParametroController;
-use Modules\GestionHumana\Norma\Cita;
 use Modules\GestionHumana\Norma\ConceptoNorma;
-use Modules\GestionHumana\Norma\NormaRecorder;
+use Modules\GestionHumana\Norma\CopiaNormas;
 use Modules\GestionHumana\Norma\NormaRepository;
 
 /**
- * Parametrización > Nómina > Normas de nómina: buscar, cargar y ver las normas
- * del botón Norma. La lógica está en Modules\GestionHumana\Norma (ver
- * docs/es/gestion-humana/normas.md).
- * Permisos: r para buscar y ver, w para cargar, u para editar, d para inactivar y reactivar.
+ * Parametrización > Nómina > Normas de nómina: buscar y ver las normas del botón
+ * Norma. Solo se consultan: las administra Ideal 10 en ideal-10.com. La lógica
+ * está en Modules\GestionHumana\Norma (ver docs/es/gestion-humana/normas.md).
  */
 class NormasController extends PantallaParametroController
 {
@@ -29,25 +27,27 @@ class NormasController extends PantallaParametroController
 
     protected const string SCRIPT = 'normas.js';
 
-    /** Los conceptos, para el formulario y los filtros. */
+    protected const string PERMISO_ESTADO = '';
+
+    /** Los conceptos, para los filtros, y si la copia está al día. */
     public function getDatosIniciales(): void
     {
         $this->requireAction('r');
 
-        $this->respond(['status' => true, 'opciones' => self::opciones()]);
+        $this->respond(['status' => true, 'opciones' => $this->opciones()]);
     }
 
-    /** POST texto, concepto, vigencia, estado, por_pagina (0 para todas) y pagina. */
+    /** POST texto, concepto, vigencia, por_pagina (0 para todas) y pagina. */
     public function getBuscar(): void
     {
         $this->requireAction('r');
 
+        $this->actualizar();
         $porPagina = self::texto('por_pagina');
         $this->respond(['status' => true, 'data' => $this->repository()->buscar(
             self::texto('texto'),
             self::texto('concepto'),
             self::texto('vigencia'),
-            self::texto('estado'),
             $porPagina === '' ? NormaRepository::POR_PAGINA : max(0, (int) $porPagina),
             (int) self::texto('pagina'),
         )]);
@@ -59,6 +59,7 @@ class NormasController extends PantallaParametroController
         $this->requireAction('r');
 
         $id = $this->id();
+        $opciones = $this->opciones();
         $repository = $this->repository();
         $cita = $repository->encontrar($id);
         if ($cita === null) {
@@ -68,39 +69,16 @@ class NormasController extends PantallaParametroController
         $this->respond(['status' => true, 'data' => [
             'registro' => $cita->toRow(),
             'vecinos' => $repository->vecinos($id),
-            'opciones' => self::opciones(),
+            'opciones' => $opciones,
             'fijo' => '',
             'usos' => null,
         ]]);
     }
 
-    /** POST id (0 para crear) y los campos de Cita::fromInput(). */
-    public function guardar(): void
+    /** Aquí solo se lee, tenga el perfil los permisos que tenga. */
+    protected function can(string $permission): bool
     {
-        $id = $this->id();
-        $this->requireAction($id > 0 ? 'u' : 'w');
-
-        $this->store(function () use ($id): array {
-            $cita = Cita::fromInput($_POST);
-            if ($id === 0) {
-                return ['msg' => 'Norma cargada. Ya se ve en el botón Norma de su concepto.', 'id' => $this->recorder()->crear($cita, $this->audit())];
-            }
-
-            return ['msg' => $this->recorder()->editar($id, $cita, $this->audit()) ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
-        });
-    }
-
-    /** POST id y activo (1 reactiva, 0 inactiva). */
-    public function cambiarEstado(): void
-    {
-        $this->requireAction(self::PERMISO_ESTADO);
-
-        $this->store(function (): array {
-            $activar = ($_POST['activo'] ?? '') === '1';
-            $this->recorder()->cambiarEstado($this->id(), $activar, $this->audit());
-
-            return ['msg' => $activar ? 'Norma reactivada.' : 'Norma inactivada. Ya no se ve en el botón Norma.'];
-        });
+        return $permission === 'r' && parent::can($permission);
     }
 
     protected function existe(int $id): bool
@@ -114,16 +92,23 @@ class NormasController extends PantallaParametroController
     }
 
     /**
-     * @return array{conceptos: list<array{clave: string, titulo: string, porque: string, cambia_cada_anio: bool}>}
+     * @return array{al_dia: bool, conceptos: list<array{clave: string, titulo: string, porque: string}>}
      */
-    private static function opciones(): array
+    private function opciones(): array
     {
-        return ['conceptos' => array_map(static fn (ConceptoNorma $concepto): array => [
-            'clave' => $concepto->value,
-            'titulo' => $concepto->titulo(),
-            'porque' => $concepto->porque(),
-            'cambia_cada_anio' => $concepto->cambiaCadaAnio(),
-        ], ConceptoNorma::cases())];
+        return [
+            'al_dia' => $this->actualizar(),
+            'conceptos' => array_map(static fn (ConceptoNorma $concepto): array => [
+                'clave' => $concepto->value,
+                'titulo' => $concepto->titulo(),
+                'porque' => $concepto->porque(),
+            ], ConceptoNorma::cases()),
+        ];
+    }
+
+    private function actualizar(): bool
+    {
+        return CopiaNormas::fromEnv(Database::connection())->actualizar($_SESSION, time());
     }
 
     private static function texto(string $campo): string
@@ -134,10 +119,5 @@ class NormasController extends PantallaParametroController
     private function repository(): NormaRepository
     {
         return new NormaRepository(Database::connection());
-    }
-
-    private function recorder(): NormaRecorder
-    {
-        return new NormaRecorder(Database::connection());
     }
 }

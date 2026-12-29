@@ -8,6 +8,7 @@ use App\Database;
 use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\CopiaNormas;
 use Modules\GestionHumana\Norma\NormaRepository;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRecorder;
@@ -117,6 +118,8 @@ class GeneralesController extends PantallaParametroController
      */
     private static function opciones(): array
     {
+        CopiaNormas::fromEnv(Database::connection())->actualizar($_SESSION, time());
+
         return ['normas' => (new NormaRepository(Database::connection()))->catalogo(
             ConceptoNorma::Uvt,
             ConceptoNorma::SalarioMinimo,

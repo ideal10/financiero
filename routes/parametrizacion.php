@@ -147,12 +147,9 @@ Route::post('parametrizacion/nomina/generales/terceros', [GeneralesController::c
 Route::post('parametrizacion/nomina/generales/guardar', [GeneralesController::class, 'guardar']);
 Route::get('parametrizacion/nomina/normas/buscar', [NormasController::class, 'buscar']);
 Route::get('parametrizacion/nomina/normas/ver/{consecutivo?}', [NormasController::class, 'ver']);
-Route::get('parametrizacion/nomina/normas/crear', [NormasController::class, 'crear']);
 Route::post('parametrizacion/nomina/normas/getDatosIniciales', [NormasController::class, 'getDatosIniciales']);
 Route::post('parametrizacion/nomina/normas/getBuscar', [NormasController::class, 'getBuscar']);
 Route::post('parametrizacion/nomina/normas/getDatos', [NormasController::class, 'getDatos']);
-Route::post('parametrizacion/nomina/normas/guardar', [NormasController::class, 'guardar']);
-Route::post('parametrizacion/nomina/normas/cambiarEstado', [NormasController::class, 'cambiarEstado']);
 
 //Parafiscales
 Route::any('parametrizacion/nomina/parafiscales/buscar', [ParafiscalesController::class, 'buscar']);

@@ -11,42 +11,46 @@ use PHPUnit\Framework\TestCase;
 
 final class CitaTest extends TestCase
 {
-    private const array ENTRADA = [
-        'concepto' => 'uvt', 'vigencia' => '2027', 'norma' => " Resolución  1\nde 2026 ", 'articulo' => 'Artículo 1',
+    private const array DATO = [
+        'id' => 20, 'concepto' => 'uvt', 'vigencia' => 2027, 'norma' => " Resolución  1\nde 2026 ", 'articulo' => 'Artículo 1',
         'enlace' => 'https://normograma.dian.gov.co/a.htm', 'dice' => 'Fija la UVT.',
     ];
 
-    public function test_guarda_los_textos_sin_espacios_de_mas_y_nace_activa(): void
+    public function test_lee_una_norma_sin_espacios_de_mas(): void
     {
-        $this->assertSame([
-            'concepto' => 'uvt', 'vigencia' => 2027, 'norma' => 'Resolución 1 de 2026', 'articulo' => 'Artículo 1',
-            'enlace' => 'https://normograma.dian.gov.co/a.htm', 'dice' => 'Fija la UVT.', 'estado' => 'S',
-        ], Cita::fromInput(self::ENTRADA)->toRow());
-        $this->assertNull(Cita::fromInput(['vigencia' => ''] + self::ENTRADA)->vigencia);
-    }
+        $fila = Cita::fromApi(self::DATO)->toRow();
+        ksort($fila);
 
-    #[DataProvider('invalidas')]
-    public function test_lo_que_no_sirve_dice_en_que_campo(array $cambios, string $campo, string $mensaje): void
-    {
-        try {
-            Cita::fromInput($cambios + self::ENTRADA);
-            $this->fail('Se aceptó.');
-        } catch (InvalidCita $error) {
-            $this->assertSame([$campo, $mensaje], [$error->campo, $error->getMessage()]);
-        }
+        $this->assertSame([
+            'articulo' => 'Artículo 1', 'concepto' => 'uvt', 'dice' => 'Fija la UVT.', 'enlace' => 'https://normograma.dian.gov.co/a.htm',
+            'id' => 20, 'norma' => 'Resolución 1 de 2026', 'vigencia' => 2027,
+        ], $fila);
+        $this->assertNull(Cita::fromApi(['vigencia' => null] + self::DATO)->vigencia);
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, string, string}>
+     * @param  array<string, mixed>  $cambios
+     */
+    #[DataProvider('invalidas')]
+    public function test_la_que_no_se_puede_mostrar_dice_por_que(array $cambios, string $mensaje): void
+    {
+        $this->expectExceptionObject(new InvalidCita($mensaje));
+
+        Cita::fromApi($cambios + self::DATO);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function invalidas(): iterable
     {
-        yield 'concepto que no existe' => [['concepto' => 'otro'], 'concepto', 'Escoja el concepto.'];
-        yield 'vigencia corta' => [['vigencia' => '27'], 'vigencia', 'Escriba la vigencia con cuatro cifras, o déjela vacía si rige siempre.'];
-        yield 'vigencia en lo que no cambia cada año' => [['concepto' => 'arl'], 'vigencia', 'Este concepto no cambia cada año: deje la vigencia vacía.'];
-        yield 'sin norma' => [['norma' => ' '], 'norma', 'Norma: es obligatorio.'];
-        yield 'arreglo' => [['articulo' => ['1']], 'articulo', 'Artículo: es obligatorio.'];
-        yield 'muy largo' => [['dice' => str_repeat('ñ', 501)], 'dice', 'Qué dice: no puede pasar de 500 caracteres.'];
+        yield 'sin id' => [['id' => null], 'no tiene id'];
+        yield 'concepto de una versión más nueva' => [['concepto' => 'otro'], 'esta versión no tiene el concepto "otro"'];
+        yield 'vigencia corta' => [['vigencia' => 27], 'la vigencia no tiene cuatro cifras'];
+        yield 'vigencia en lo que no cambia cada año' => [['concepto' => 'arl'], 'el concepto no cambia cada año y trae vigencia'];
+        yield 'sin norma' => [['norma' => ' '], 'norma está vacío o pasa de 150 caracteres'];
+        yield 'arreglo' => [['articulo' => ['1']], 'articulo está vacío o pasa de 100 caracteres'];
+        yield 'muy largo' => [['dice' => str_repeat('ñ', 501)], 'dice está vacío o pasa de 500 caracteres'];
     }
 
     #[DataProvider('enlaces')]
@@ -56,7 +60,7 @@ final class CitaTest extends TestCase
             $this->expectException(InvalidCita::class);
         }
 
-        $this->assertSame($enlace, Cita::fromInput(['enlace' => $enlace] + self::ENTRADA)->enlace);
+        $this->assertSame($enlace, Cita::fromApi(['enlace' => $enlace] + self::DATO)->enlace);
     }
 
     /**

@@ -7,12 +7,8 @@ namespace Modules\GestionHumana\Norma;
 use RuntimeException;
 
 /**
- * Por qué no se puede guardar una norma, en español, y en qué campo.
+ * Por qué no se usa una norma que llegó de ideal-10.com.
  */
 final class InvalidCita extends RuntimeException
 {
-    public function __construct(string $message, public readonly string $campo = '')
-    {
-        parent::__construct($message);
-    }
 }

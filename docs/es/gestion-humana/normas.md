@@ -2,47 +2,89 @@
 
 Parametrización > Nómina > Normas de nómina: las normas que muestra el botón
 **Norma** de las pantallas de nómina, como [Variables generales](variables-generales.md).
-Están en `hum_normas`; cada entidad carga las suyas.
+Las escribe Ideal 10 en el panel de ideal-10.com, para todas las entidades; aquí
+**solo se consultan**, como los artículos de la Ayuda.
 
 | Pantalla | Ruta | Permiso |
 |---|---|---|
 | Buscar | `/parametrizacion/nomina/normas/buscar` | `r` |
-| Crear | `/parametrizacion/nomina/normas/crear` | `w` |
-| Ver y editar | `/parametrizacion/nomina/normas/ver/{id}` | `r`; `u` para guardar, `d` para inactivar y reactivar |
+| Ver | `/parametrizacion/nomina/normas/ver/{id}` | `r` |
 
-La opción es nueva: cada rol necesita su permiso.
+La opción es nueva: cada rol necesita su permiso. Los de crear, editar y anular no
+hacen nada en ella.
 
-## Cargar la norma de un año nuevo
+## La copia de cada entidad
 
-1. Abrir la página oficial y leer el artículo.
-2. En Crear, escoger el concepto y escribir la vigencia, la norma, el artículo, qué
-   dice y el enlace. El panel de la derecha muestra cómo queda.
-3. Guardar. La norma ya se ve en el botón de ese concepto, en esa vigencia.
+`hum_normas` es una copia de lo publicado (`CopiaNormas`), para que el botón siga
+funcionando si ideal-10.com no responde.
 
-La del año anterior no se quita: es la que se ve al abrir ese año.
+- Se actualiza sola al abrir Normas de nómina o Variables generales. Cada sesión
+  pregunta como mucho cada cinco minutos; si falló, al minuto.
+- Queda igual a lo publicado: lo que se retira en el panel se borra aquí.
+- Si el sitio no responde, no está configurado o no entrega ninguna norma útil, la
+  copia no se toca y Buscar avisa que muestra la última.
+- No escribe en Auditoría: no es un cambio de un usuario de la entidad.
+
+La conexión es la de la Ayuda: `IDEAL10_API_URL` e `IDEAL10_API_TOKEN` en el `.env`
+de cada instalación. El token se genera en el panel, en Financiero > Conexión.
+
+## Lo que debe entregar ideal-10.com
+
+**Pendiente en ese sitio**, que es otro proyecto. Mientras no exista, cada entidad
+muestra las doce primeras normas.
+
+`GET /api/financiero/normas-nomina`, con el mismo token de la Ayuda
+(`Authorization: Bearer …`). Todas las normas activas en una sola respuesta:
+
+```json
+{"data": [{
+  "id": 1,
+  "concepto": "uvt",
+  "vigencia": 2026,
+  "norma": "Resolución DIAN 238 de 2025",
+  "articulo": "Artículo 1",
+  "enlace": "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm",
+  "dice": "Fija la UVT de 2026 en $52.374."
+}]}
+```
+
+| Campo | Regla |
+|---|---|
+| `id` | Entero positivo que no cambia |
+| `concepto` | Una clave de `ConceptoNorma` (abajo) |
+| `vigencia` | Cuatro cifras, o `null` si rige siempre |
+| `norma`, `articulo`, `dice` | Obligatorios; hasta 150, 100 y 500 caracteres |
+| `enlace` | Obligatorio, hasta 300; de una página `.gov.co`, del SENA o de la ESAP (`Cita::OTROS_SITIOS`) |
+
+| Clave | Lleva vigencia |
+|---|---|
+| `uvt` (Unidad de Valor Tributario (UVT)) | Sí, o `null` |
+| `salario` (Salario mínimo legal mensual) | Sí, o `null` |
+| `transporte` (Auxilio de transporte) | Sí, o `null` |
+| `base_transporte` (Tope para recibir auxilio de transporte) | Sí, o `null` |
+| `alimentacion` (Subsidio de alimentación) | Sí, o `null` |
+| `base_alimentacion` (Tope para recibir subsidio de alimentación) | Sí, o `null` |
+| `base_fondo` (Fondo de solidaridad pensional) | No, siempre `null` |
+| `arl` (Riesgos laborales (ARL)) | No, siempre `null` |
+| `parafiscales` (Aportes parafiscales) | No, siempre `null` |
+
+La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
+La primera respuesta reemplaza las doce iniciales, así que el panel debe empezar con
+ellas: están en la migración `2026_12_29_000145_create_hum_normas`.
 
 ## Reglas
 
 - El concepto sale de una lista fija, `ConceptoNorma`, porque cada uno va unido a un
-  campo o a un cálculo. Uno nuevo se agrega en el código, con su porqué.
-- Con vigencia, la norma se ve solo ese año; sin ella, siempre. El fondo de
-  solidaridad, la ARL y los parafiscales no llevan vigencia.
-- El enlace es de una página `.gov.co`, del SENA o de la ESAP
-  (`Cita::OTROS_SITIOS`). El sistema no puede revisar qué dice la página.
-- No se repite una norma activa con el mismo concepto, vigencia y artículo.
-- No se borran: una inactiva deja de verse en el botón y se puede reactivar.
-- Crear, editar, inactivar y reactivar dejan auditoría con lo guardado o lo que
-  cambió. Guardar sin cambios no escribe nada.
-
-## Las primeras normas
-
-La migración `2026_12_29_000145_create_hum_normas` crea la tabla y carga las doce de
-2026 y las permanentes, leídas en su página oficial. Si ya hay alguna, no agrega nada.
+  campo o a un cálculo. Uno nuevo se agrega en el código, con su porqué, y después en
+  el panel.
+- Con vigencia, la norma se ve solo ese año; sin ella, siempre. Al cargar la de un año
+  nuevo no se quita la anterior: es la que se ve al abrir ese año.
 
 ## Dónde vive el código
 
-- `modules/GestionHumana/Norma/`: `ConceptoNorma`, `Cita`, `NormaRepository`
-  (`catalogo()` es lo que lee el botón), `NormaRecorder` e `InvalidCita`.
+- `modules/GestionHumana/Norma/`: `ConceptoNorma`, `Cita` (revisa cada norma que
+  llega), `NormasIdeal10` (la lee de la API), `CopiaNormas`, `NormaRepository`
+  (`catalogo()` es lo que lee el botón) e `InvalidCita`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/NormasController.php`.
 - Vistas: `Vistas/Parametrizacion/Nomina/Normas/`. JS:
   `assets/js/Parametrizacion/Nomina/normas.js`,
@@ -50,13 +92,12 @@ La migración `2026_12_29_000145_create_hum_normas` crea la tabla y carga las do
   `assets/js/Components/norma_consulta.js`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Norma/`.
 
-Para usar el botón en otra pantalla: su controlador pide los conceptos a
-`NormaRepository::catalogo()` y la vista pone `<norma-consulta>` junto al campo.
+Para usar el botón en otra pantalla: su controlador llama a
+`CopiaNormas::actualizar()`, pide los conceptos a `NormaRepository::catalogo()` y la
+vista pone `<norma-consulta>` junto al campo.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| POST | `…/normas/getDatosIniciales` | Los conceptos |
+| POST | `…/normas/getDatosIniciales` | Los conceptos y si la copia está al día |
 | POST | `…/normas/getBuscar` | Una página de normas |
 | POST | `…/normas/getDatos` | Una norma y sus vecinas |
-| POST | `…/normas/guardar` | Crea (`id` 0) o edita |
-| POST | `…/normas/cambiarEstado` | Inactiva o reactiva |

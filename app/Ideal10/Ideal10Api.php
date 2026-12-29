@@ -10,8 +10,9 @@ use GuzzleHttp\Exception\ResponseException;
 
 /**
  * The read-only API ideal-10.com offers financiero (/api/financiero/…): the
- * help (App\Help\HelpCenter) and the general publications for the home page
- * (App\Home\Publications\GeneralPublications), written in that site's panel.
+ * help (App\Help\HelpCenter), the general publications for the home page
+ * (App\Home\Publications\GeneralPublications) and the payroll norms
+ * (Modules\GestionHumana\Norma\NormasIdeal10), written in that site's panel.
  * It authenticates with a token generated there, in Financiero › Conexión.
  */
 final readonly class Ideal10Api

@@ -13,25 +13,26 @@ final class NormaRepositoryTest extends TestCase
 {
     use NormasTables;
 
-    /** Las que carga la migración cumplen lo que se le exige a las del usuario. */
+    /** Las primeras cumplen lo que se le exige a las de ideal-10.com. */
     public function test_la_migracion_carga_una_norma_valida_para_cada_concepto_y_no_las_repite(): void
     {
         $con = $this->normasDatabase();
-        $this->migrate($con, self::MIGRACION);
+        $this->migrate($con, '2026_12_29_000145_create_hum_normas');
+        $this->migrate($con, '2026_12_29_000146_alter_hum_normas_copia');
 
         $filas = $con->query('SELECT * FROM hum_normas ORDER BY id')->fetch_all(MYSQLI_ASSOC);
 
         $this->assertCount(12, $filas);
         $this->assertEqualsCanonicalizing(array_column(ConceptoNorma::cases(), 'value'), array_values(array_unique(array_column($filas, 'concepto'))));
         foreach ($filas as $fila) {
-            $this->assertEquals(Cita::fromRow((object) $fila), Cita::fromInput($fila));
+            $this->assertEquals(Cita::fromRow((object) $fila), Cita::fromApi($fila));
         }
     }
 
-    public function test_el_boton_recibe_las_activas_primero_las_que_rigen_siempre(): void
+    public function test_el_boton_recibe_primero_las_que_rigen_siempre(): void
     {
         $con = $this->normasDatabase();
-        $con->query("UPDATE hum_normas SET estado = 'N' WHERE concepto = 'uvt'");
+        $con->query("DELETE FROM hum_normas WHERE concepto = 'uvt'");
 
         $catalogo = $this->repository()->catalogo(ConceptoNorma::Transporte, ConceptoNorma::Uvt);
 
@@ -40,10 +41,9 @@ final class NormaRepositoryTest extends TestCase
         $this->assertSame(['Unidad de Valor Tributario (UVT)', true, []], [$catalogo['uvt']['titulo'], $catalogo['uvt']['cambia_cada_anio'], $catalogo['uvt']['citas']]);
     }
 
-    public function test_busca_por_texto_concepto_vigencia_y_estado(): void
+    public function test_busca_por_texto_concepto_y_vigencia(): void
     {
-        $con = $this->normasDatabase();
-        $con->query("UPDATE hum_normas SET estado = 'N' WHERE id = 1");
+        $this->normasDatabase();
         $repository = $this->repository();
         $ids = static fn (array $resultado): array => array_column($resultado['filas'], 'id');
 
@@ -52,7 +52,6 @@ final class NormaRepositoryTest extends TestCase
         $this->assertSame([9, 12], $ids($repository->buscar('%')));
         $this->assertSame([5, 4], $ids($repository->buscar(concepto: 'transporte')));
         $this->assertSame([5], $ids($repository->buscar(concepto: 'transporte', vigencia: '2026')));
-        $this->assertSame([1], $ids($repository->buscar(estado: 'N')));
         $pagina = $repository->buscar(porPagina: 5, pagina: 3);
         $this->assertSame([12, 3, 3], [$pagina['total'], $pagina['paginas'], $pagina['pagina']]);
         $this->assertCount(2, $pagina['filas']);
