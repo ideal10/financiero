@@ -50,7 +50,7 @@ final class SeguimientoFuentesTest extends TestCase
     {
         $gasto = static fn (string $columna, float $valor, string $fuente): Movimiento => Movimiento::inversion($columna, $valor, '240900100', self::BPIN, $fuente, '01', '1', 'CSF');
         $proyectos = (new RadiografiaQuery($this->db))->conEjecucion([$gasto('inicial', 300, self::SGP), $gasto('rp', 200, self::SGP), $gasto('cxp', 150, self::SGP), $gasto('inicial', 120, self::BALANCE)], '2026', '2026-12-26');
-        $search = SeguimientoSearch::fromInput($filtros, [self::PLAN], '2026');
+        $search = SeguimientoSearch::fromInput($filtros, [self::PLAN], '2026-12-26');
 
         return new SeguimientoFuentes((new SeguimientoPdtQuery($this->db))->conProyectos($search, self::PLAN, ['2026' => $proyectos]), FuentesSearch::fromInput($filtros, $search));
     }

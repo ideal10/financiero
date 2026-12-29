@@ -31,9 +31,6 @@ use Modules\Presupuesto\EjecucionIngresos\ValoresIngresos;
  */
 final readonly class InformeSgpQuery
 {
-    /** Vigencia Actual y Vigencias futuras - Vigencia Actual (ccpet_vigenciadelgasto). */
-    private const array VIGENCIAS_GASTO = [RadiografiaQuery::VIGENCIA_GASTO, '4'];
-
     public function __construct(private Connection $db)
     {
     }
@@ -58,11 +55,11 @@ final readonly class InformeSgpQuery
      */
     public function conMovimientos(SgpSearch $search, array $gastos, array $ingresos, string $hoy): InformeSgp
     {
-        $deLaVigencia = static fn (Movimiento|MovimientoIngreso $movimiento): bool => in_array(trim($movimiento->vigenciaGasto), self::VIGENCIAS_GASTO, true);
-        $gastos = array_values(array_filter($gastos, $deLaVigencia));
+        $gastos = RadiografiaQuery::delPresupuesto($gastos);
+        $ingresos = array_values(array_filter($ingresos, static fn (MovimientoIngreso $movimiento): bool => in_array(trim($movimiento->vigenciaGasto), RadiografiaQuery::VIGENCIAS_GASTO, true)));
         $lineas = $this->lineas((new RadiografiaQuery($this->db))->conEjecucion($gastos, $search->vigencia, $hoy, $search->corte), $search);
 
-        return new InformeSgp($search, $lineas, $this->fuentes($gastos, array_values(array_filter($ingresos, $deLaVigencia)), $lineas));
+        return new InformeSgp($search, $lineas, $this->fuentes($gastos, $ingresos, $lineas));
     }
 
     /**

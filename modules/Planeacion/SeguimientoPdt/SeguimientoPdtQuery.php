@@ -16,7 +16,8 @@ use Modules\Planeacion\RadiografiaProyecto\RadiografiaQuery;
 /**
  * Lee el seguimiento al plan. Lo programado sale del plan indicativo; lo
  * certificado, de los certificados vigentes; el presupuesto y la ejecución, de
- * la radiografía de cada proyecto, solo de la vigencia actual del gasto.
+ * la radiografía de cada proyecto, con las vigencias futuras que se ejecutan en
+ * el año. Todo hasta la fecha de corte.
  *
  * La usan los dos seguimientos. Los errores de la lectura anterior están en
  * docs/es/planeacion/seguimiento-pdt.md y seguimiento-pdt-fuentes.md.
@@ -33,14 +34,13 @@ final readonly class SeguimientoPdtQuery
      */
     public function seguimiento(array $input, string $hoy): SeguimientoPdt
     {
-        $actual = substr($hoy, 0, 4);
         $planes = (new MetasPlanQuery($this->db))->planes();
-        $search = SeguimientoSearch::fromInput($input, $planes, $actual);
-        $plan = array_find($planes, static fn (array $plan): bool => $plan['id'] === $search->plan) ?? ['id' => 0, 'nombre' => '', 'vigencias' => [$actual]];
+        $search = SeguimientoSearch::fromInput($input, $planes, $hoy);
+        $plan = array_find($planes, static fn (array $plan): bool => $plan['id'] === $search->plan) ?? ['id' => 0, 'nombre' => '', 'vigencias' => [substr($hoy, 0, 4)]];
         $radiografias = new RadiografiaQuery($this->db);
         $proyectos = [];
-        foreach ($plan['id'] === 0 ? [] : self::conEjecucion($search, $plan['vigencias'], $actual) as $vigencia) {
-            $proyectos[$vigencia] = $radiografias->deVigencia($vigencia, $hoy);
+        foreach ($plan['id'] === 0 ? [] : self::conEjecucion($search, $plan['vigencias']) as $vigencia) {
+            $proyectos[$vigencia] = $radiografias->hastaCorte($vigencia, min($search->corte, "{$vigencia}-12-31"), $hoy);
         }
 
         return $this->conProyectos($search, $plan, $proyectos);
@@ -54,7 +54,7 @@ final readonly class SeguimientoPdtQuery
      */
     public function conProyectos(SeguimientoSearch $search, array $plan, array $proyectos): SeguimientoPdt
     {
-        $metas = array_filter((new MetasPlanQuery($this->db))->metas(), static fn (MetaPlan $meta): bool => $meta->plan === $plan['id'] && $meta->activa);
+        $metas = array_filter((new MetasPlanQuery($this->db))->metas($search->corte), static fn (MetaPlan $meta): bool => $meta->plan === $plan['id'] && $meta->activa);
         $repartidor = new RecursosPorMetaQuery($this->db);
         $porMeta = [];
         $sinMeta = 0.0;
@@ -133,13 +133,13 @@ final readonly class SeguimientoPdtQuery
 
     /**
      * Las vigencias que se leen en Presupuesto: la elegida o, en el
-     * cuatrienio, las que ya empezaron.
+     * cuatrienio, las que habían empezado en la fecha de corte.
      *
      * @param  list<string>  $delPlan
      * @return list<string>
      */
-    private static function conEjecucion(SeguimientoSearch $search, array $delPlan, string $actual): array
+    private static function conEjecucion(SeguimientoSearch $search, array $delPlan): array
     {
-        return $search->vigencia !== '' ? [$search->vigencia] : array_values(array_filter($delPlan, static fn (string $vigencia): bool => $vigencia <= $actual));
+        return $search->vigencia !== '' ? [$search->vigencia] : array_values(array_filter($delPlan, static fn (string $vigencia): bool => $vigencia <= substr($search->corte, 0, 4)));
     }
 }

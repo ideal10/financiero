@@ -18,7 +18,7 @@ enum GrupoSeguimiento: string
             self::Linea => 'Línea estratégica',
             self::Sector => 'Sector',
             self::Programa => 'Programa',
-            self::Responsable => 'Responsable',
+            self::Responsable => 'Dependencia responsable',
         };
     }
 
@@ -29,7 +29,7 @@ enum GrupoSeguimiento: string
             self::Linea => $meta->linea() ?: 'Sin línea estratégica',
             self::Sector => $meta->sector(),
             self::Programa => $meta->programa(),
-            self::Responsable => $meta->responsable() ?: 'Sin responsable',
+            self::Responsable => $meta->responsable() ?: 'Sin dependencia',
         };
     }
 

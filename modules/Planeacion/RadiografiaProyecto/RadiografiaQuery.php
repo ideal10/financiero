@@ -33,6 +33,9 @@ final readonly class RadiografiaQuery
     /** La actual; las reservas y las cuentas por pagar tienen otra. */
     public const string VIGENCIA_GASTO = '1';
 
+    /** Las del presupuesto del año: la actual y Vigencias futuras - Vigencia Actual (ccpet_vigenciadelgasto). */
+    public const array VIGENCIAS_GASTO = [self::VIGENCIA_GASTO, '4'];
+
     private const string INVERSION = '2.3';
 
     public function __construct(private Connection $db)
@@ -48,6 +51,39 @@ final readonly class RadiografiaQuery
         $filtros = new FiltrosEjecucion("{$vigencia}-01-01", "{$vigencia}-12-31", '', '', '', self::VIGENCIA_GASTO, self::INVERSION);
 
         return $this->conEjecucion((new EjecucionGastosQuery($this->db, []))->movimientos($this->db, $filtros), $vigencia, $hoy);
+    }
+
+    /**
+     * Lo de todo el presupuesto del año hasta un día, con las vigencias futuras
+     * que se ejecutan en él.
+     *
+     * @param  string  $corte  Y-m-d, de la vigencia
+     * @param  string  $hoy  como en deVigencia()
+     * @return list<Radiografia>
+     */
+    public function hastaCorte(string $vigencia, string $corte, string $hoy): array
+    {
+        $movimientos = (new EjecucionGastosQuery($this->db, []))->movimientos($this->db, new FiltrosEjecucion("{$vigencia}-01-01", $corte, tipoGasto: self::INVERSION));
+
+        return $this->conEjecucion(self::delPresupuesto($movimientos), $vigencia, $hoy, $corte);
+    }
+
+    /**
+     * Sin las reservas ni las cuentas por pagar, que son del año anterior.
+     *
+     * @param  iterable<Movimiento>  $movimientos
+     * @return list<Movimiento>
+     */
+    public static function delPresupuesto(iterable $movimientos): array
+    {
+        $suyos = [];
+        foreach ($movimientos as $movimiento) {
+            if (in_array(trim($movimiento->vigenciaGasto), self::VIGENCIAS_GASTO, true)) {
+                $suyos[] = $movimiento;
+            }
+        }
+
+        return $suyos;
     }
 
     public function deProyecto(string $bpin, string $vigencia, string $hoy): ?Radiografia

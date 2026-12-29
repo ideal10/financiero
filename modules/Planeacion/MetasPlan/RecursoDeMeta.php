@@ -59,6 +59,26 @@ final readonly class RecursoDeMeta
      */
     public static function ejecucion(array $valores): ?float
     {
-        return MetaPlan::fraccion($valores['cxp'], $valores['definitivo']);
+        return self::delPresupuesto($valores, 'cxp');
+    }
+
+    /**
+     * Cuánto es un valor del presupuesto, como fracción; null sin presupuesto.
+     *
+     * @param  array<string, float>  $valores  de un recurso o de una suma
+     */
+    public static function delPresupuesto(array $valores, string $campo): ?float
+    {
+        return MetaPlan::fraccion($valores[$campo], $valores['definitivo']);
+    }
+
+    /**
+     * Lo del presupuesto que todavía no tiene RP.
+     *
+     * @param  array<string, float>  $valores  de un recurso o de una suma
+     */
+    public static function porComprometer(array $valores): float
+    {
+        return round($valores['definitivo'] - $valores['rp'], 2);
     }
 }
