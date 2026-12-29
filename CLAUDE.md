@@ -302,6 +302,18 @@ account…), through `filtros`. A document waiting for its next step says so
   `style=""` with a look of its own in the view. Say in the commit body why the
   existing classes were not enough.
 
+## PDF header panel
+
+Every new or redesigned PDF shows the data that identify it (number, date,
+fiscal year…) at the top right in the shared panel: **no background fill**, a dark
+green outline and a rule between rows, so it is still clear when printed in
+black and white. `App\Pdf\HeaderPanel` draws it:
+
+- Extend `App\Pdf\DocumentPdf` (or use `ListingPdf` for a listing) and return the
+  data, up to three, from `headerFields()`: the panel comes with the header.
+- A PDF that cannot extend it calls `HeaderPanel::print()` from its `Header()`, as
+  `CertificadoTrasladoPdf` does. Never draw another panel or give it a fill.
+
 ## PDF signatures
 
 Whenever you create or redesign a PDF, check whether the document is in the

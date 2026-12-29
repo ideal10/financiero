@@ -35,6 +35,11 @@ abstract class DocumentPdf extends TCPDF
     /** Whether the signature cards always sit at the foot of the last page. */
     protected const bool SIGNATURES_AT_FOOT = false;
 
+    /** The band behind the document title, which tells apart documents easily mistaken for one another; null prints none. */
+    protected const ?array TITLE_BAND = null;
+
+    protected const array TITLE_TEXT = Palette::WHITE;
+
     private const float SIGNATURE_GAP = 10.0;
 
     private const float SIGNATURE_ROW_GAP = 4.0;
@@ -111,33 +116,23 @@ abstract class DocumentPdf extends TCPDF
 
         $this->SetTextColor(...Palette::TEXT);
         $this->SetFont('helvetica', 'B', 12);
-        $this->SetXY(44, 12.5);
-        $this->Cell($titleWidth, 7, mb_strtoupper($this->issuer->name), 0, 0, 'C', false, '', 1);
+        IssuerHeading::print($this, $this->issuer, 44, 12.5, $titleWidth, 7);
 
         $this->SetTextColor(...Palette::MUTED);
         $this->SetFont('helvetica', '', 9);
         $this->SetXY(44, 19.5);
         $this->Cell($titleWidth, 5, 'NIT: '.$this->issuer->taxId, 0, 0, 'C');
 
-        $this->SetTextColor(...Palette::HEADER_TEXT);
+        if (static::TITLE_BAND !== null) {
+            $this->SetFillColor(...static::TITLE_BAND);
+            $this->RoundedRect(44, 27, $titleWidth, 7, 1.5, '1111', 'F');
+        }
+        $this->SetTextColor(...(static::TITLE_BAND !== null ? static::TITLE_TEXT : Palette::HEADER_TEXT));
         $this->SetFont('helvetica', 'B', 10.5);
         $this->SetXY(44, 27);
         $this->Cell($titleWidth, 7, mb_strtoupper($this->documentTitle()), 0, 0, 'C', false, '', 1);
 
-        $this->SetFillColor(...Palette::HEADER_FILL);
-        $this->RoundedRect($panelX, 12, self::PANEL_WIDTH, 23, 1.5, '1111', 'F');
-
-        $y = 13.5;
-        foreach ($this->headerFields() as $label => $value) {
-            $this->SetXY($panelX + 2, $y);
-            $this->SetTextColor(...Palette::HEADER_TEXT);
-            $this->SetFont('helvetica', 'B', 7.5);
-            $this->Cell(18, 6.5, mb_strtoupper($label), 0, 0, 'L');
-            $this->SetTextColor(...Palette::TEXT);
-            $this->SetFont('helvetica', 'B', 9.5);
-            $this->Cell(self::PANEL_WIDTH - 22, 6.5, $value, 0, 0, 'R', false, '', 1);
-            $y += 6.7;
-        }
+        HeaderPanel::print($this, $this->headerFields(), $panelX, self::PANEL_WIDTH);
     }
 
     /**
@@ -447,6 +442,7 @@ abstract class DocumentPdf extends TCPDF
      * unless the document keeps them at the foot (SIGNATURES_AT_FOOT).
      *
      * @param  list<Signatory>  $signatories
+     * @param  string  $band  over the card of each signer who brings none of their own
      */
     protected function signatures(array $signatories, string $band = 'FIRMA'): void
     {
@@ -500,7 +496,7 @@ abstract class DocumentPdf extends TCPDF
         $this->SetTextColor(...Palette::HEADER_TEXT);
         $this->SetFont('helvetica', 'B', 7.5);
         $this->SetXY($x, $y);
-        $this->Cell($width, $bandHeight, $band, 0, 0, 'C', false, '', 0, false, 'T', 'M');
+        $this->Cell($width, $bandHeight, $signatory->band ?? $band, 0, 0, 'C', false, '', 0, false, 'T', 'M');
 
         $lineY = $y + $height - 10;
         if ($signatory->signatureImage !== null && is_file($signatory->signatureImage)) {

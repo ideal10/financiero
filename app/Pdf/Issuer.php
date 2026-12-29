@@ -51,6 +51,28 @@ final readonly class Issuer
     }
 
     /**
+     * The name split at the space that leaves its two lines most even, for a
+     * heading where it does not fit on one. A single word stays whole.
+     *
+     * @return non-empty-list<string>
+     */
+    public function nameInTwoLines(): array
+    {
+        $words = preg_split('/\s+/u', trim($this->name)) ?: [''];
+        $best = [implode(' ', $words)];
+        $shortest = PHP_INT_MAX;
+        for ($cut = 1; $cut < count($words); $cut++) {
+            $lines = [implode(' ', array_slice($words, 0, $cut)), implode(' ', array_slice($words, $cut))];
+            $longest = max(array_map(mb_strlen(...), $lines));
+            if ($longest < $shortest) {
+                [$best, $shortest] = [$lines, $longest];
+            }
+        }
+
+        return $best;
+    }
+
+    /**
      * The same issuer with another email, e.g. a module's own address; an
      * empty one keeps the current email.
      */

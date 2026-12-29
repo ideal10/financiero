@@ -47,6 +47,13 @@ pantalla avisa cuántas quedan por fuera.
 - **Valores**: mayores que cero; el de la vigencia no supera el total.
 - **Vigencias futuras**: «No» exige el estado NA; «Sí», uno distinto de NA.
 - **Descripción** hasta 800 caracteres y **responsable** hasta 255.
+- Del **responsable** solo se guardan el nombre y el cargo: los correos y los
+  teléfonos (7 dígitos o más) de la celda se descartan. El formato oficial trae
+  todo en una columna; nombre y cargo se separan por una barra, un guion, un
+  salto de línea o varios espacios seguidos y, si no hay ninguno, el cargo
+  empieza en la primera palabra que nombra uno («Secretaria», «Alcalde»,
+  «Jefe»…). Si nada los distingue, todo queda como nombre: en la revisión se
+  separa escribiendo un guion (`DatosPaa::readResponsible()`).
 - **Total**: la pantalla muestra la suma de las filas. El total que declara el
   formato oficial no se lee ni se compara.
 - **Líneas que ya existen** en la vigencia (misma descripción y mismo valor):

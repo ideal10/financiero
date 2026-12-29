@@ -46,4 +46,14 @@ final class IssuerTest extends TestCase
         $this->assertSame('Calle 1', $issuer->withEmail('presupuesto@m.gov.co')->address);
         $this->assertSame($issuer, $issuer->withEmail(''));
     }
+
+    public function test_a_long_name_splits_into_its_two_most_even_lines(): void
+    {
+        $this->assertSame(
+            ['INSTITUTO MUNICIPAL DE DEPORTE, RECREACIÓN,', 'CULTURA Y TURISMO DE PUERTO LÓPEZ'],
+            (new Issuer('INSTITUTO MUNICIPAL DE DEPORTE, RECREACIÓN, CULTURA Y TURISMO DE PUERTO LÓPEZ', '1'))->nameInTwoLines(),
+        );
+        $this->assertSame(['Municipio'], (new Issuer('Municipio', '1'))->nameInTwoLines());
+        $this->assertSame([''], (new Issuer('', '1'))->nameInTwoLines());
+    }
 }

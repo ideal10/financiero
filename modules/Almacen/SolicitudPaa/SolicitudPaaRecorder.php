@@ -48,18 +48,19 @@ final readonly class SolicitudPaaRecorder
      *
      * @throws InvalidPaa
      */
-    public function create(int $planId, DatosSolicitudCertificado|DatosModificacionPaa $data, AuditContext $audit): array
+    public function create(int $planId, DatosSolicitudCertificado|DatosModificacionPaa $data, SolicitantePaa $employee, AuditContext $audit): array
     {
-        return $this->transaction(function () use ($planId, $data, $audit): array {
+        return $this->transaction(function () use ($planId, $data, $employee, $audit): array {
             $entry = $this->rules->lockEntry($planId);
             $this->rules->assertValid($entry, $data, 0);
             $this->assertChanges($entry, $data);
             $id = $this->store->insert($entry->fiscalYear, $planId, $audit->userId, $audit->recordedAt, $data);
+            $this->store->saveEmployee($id, $employee);
             $this->keepEntry($id, $planId, $data);
             $saved = $this->store->lock($id) ?? throw new InvalidPaa(self::NOT_FOUND);
             $this->record($audit, AuditAction::Create, $saved, $data instanceof DatosModificacionPaa
-                ? $this->changes($saved, $entry, $entry, $data, ['Motivo' => $data->reason])
-                : new AuditDetail([...self::context($saved, $entry), ...self::certificateFields($data)], ['Código UNSPSC'], self::lines($data->codes)));
+                ? $this->changes($saved, $entry, $entry, $data, ['Solicita' => $employee->label(), 'Motivo' => $data->reason])
+                : new AuditDetail([...self::context($saved, $entry), 'Solicita' => $employee->label(), ...self::certificateFields($data)], ['Código UNSPSC'], self::lines($data->codes)));
 
             return ['id' => $id, 'number' => $saved->number];
         });
@@ -68,10 +69,10 @@ final readonly class SolicitudPaaRecorder
     /**
      * @throws InvalidPaa
      */
-    public function update(int $id, DatosSolicitudCertificado|DatosModificacionPaa $data, AuditContext $audit): void
+    public function update(int $id, DatosSolicitudCertificado|DatosModificacionPaa $data, SolicitantePaa $employee, AuditContext $audit): void
     {
         $planId = $this->store->find($id)->planId ?? throw new InvalidPaa(self::NOT_FOUND);
-        $this->transaction(function () use ($id, $planId, $data, $audit): void {
+        $this->transaction(function () use ($id, $planId, $data, $employee, $audit): void {
             $entry = $this->rules->lockEntry($planId);
             $request = $this->open($id, $audit->userId);
             if (($request->type === TipoSolicitudPaa::Modification) !== $data instanceof DatosModificacionPaa) {
@@ -80,15 +81,17 @@ final readonly class SolicitudPaaRecorder
             $this->rules->assertValid($entry, $data, $id);
             $this->assertChanges($entry, $data);
 
+            $askedBy = ['Solicita' => $request->employee?->label() ?? ''];
+            $asksNow = ['Solicita' => $employee->label()];
             if ($data instanceof DatosModificacionPaa) {
                 $before = $this->store->proposal($request);
-                $detail = $this->changes($request, $entry, $entry->withData($before->entry), $data, [], ['Motivo' => $before->reason]);
+                $detail = $this->changes($request, $entry, $entry->withData($before->entry), $data, [], [...$askedBy, 'Motivo' => $before->reason], [...$asksNow, 'Motivo' => $data->reason]);
             } else {
                 $before = new DatosSolicitudCertificado($request->certificateDate, $request->value, $request->complement, $this->store->codes($id));
                 $detail = AuditDetail::changes(
                     self::context($request, $entry),
-                    self::certificateFields($before),
-                    self::certificateFields($data),
+                    [...$askedBy, ...self::certificateFields($before)],
+                    [...$asksNow, ...self::certificateFields($data)],
                     ['Código UNSPSC'],
                     self::lines($before->codes),
                     self::lines($data->codes),
@@ -98,6 +101,7 @@ final readonly class SolicitudPaaRecorder
                 $detail = new AuditDetail([...$detail->header, 'Estado' => 'Devuelta → Pendiente'], $detail->columns, $detail->rows);
             }
             $this->store->update($id, $data);
+            $this->store->saveEmployee($id, $employee);
             $this->keepEntry($id, $planId, $data);
             $this->record($audit, AuditAction::Edit, $request, $detail);
         });
@@ -168,16 +172,17 @@ final readonly class SolicitudPaaRecorder
     /**
      * @param  Paa  $before  the entry, or the proposal being edited
      * @param  array<string, string>  $context
-     * @param  array<string, string>  $extraBefore
+     * @param  array<string, string>  $extraBefore  what else the request had, when it is edited
+     * @param  array<string, string>  $extraAfter
      */
-    private function changes(SolicitudPaa $request, Paa $entry, Paa $before, DatosModificacionPaa $data, array $context, array $extraBefore = []): AuditDetail
+    private function changes(SolicitudPaa $request, Paa $entry, Paa $before, DatosModificacionPaa $data, array $context, array $extraBefore = [], array $extraAfter = []): AuditDetail
     {
         $after = $entry->withData($data->entry);
 
         return AuditDetail::changes(
             [...self::context($request, $entry), ...$context],
             [...$extraBefore, ...$this->fields->of($before)],
-            [...($extraBefore === [] ? [] : ['Motivo' => $data->reason]), ...$this->fields->of($after)],
+            [...$extraAfter, ...$this->fields->of($after)],
             ['Código UNSPSC'],
             CamposPaa::codes($before),
             CamposPaa::codes($after),

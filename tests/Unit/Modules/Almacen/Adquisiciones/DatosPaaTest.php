@@ -21,6 +21,35 @@ final class DatosPaaTest extends TestCase
         $this->assertSame('ANA', DatosPaa::joinResponsible('ANA', ''));
     }
 
+    #[DataProvider('contactCells')]
+    public function test_it_tells_the_name_from_the_position_in_a_sheet(string $cell, string $name, string $position): void
+    {
+        $this->assertSame(['name' => $name, 'position' => $position], DatosPaa::splitResponsible(DatosPaa::readResponsible($cell)));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function contactCells(): iterable
+    {
+        yield 'slash' => ['Ana Ruiz /  Hacienda', 'Ana Ruiz', 'Hacienda'];
+        yield 'hyphen after spaces' => ['Ana Ruiz     - Jefe de Hacienda', 'Ana Ruiz', 'Jefe de Hacienda'];
+        yield 'run of spaces, with an email' => ['Ana Ruiz              Gestora Social social@san-juan.gov.co', 'Ana Ruiz', 'Gestora Social'];
+        yield 'line break' => ["Ana Ruiz\nGestora Social", 'Ana Ruiz', 'Gestora Social'];
+        yield 'one space' => ['ANA RUIZ SECRETARIA FINANCIERA ', 'ANA RUIZ', 'SECRETARIA FINANCIERA'];
+        yield 'accents' => ['Ana Ruiz Técnica de Planeación', 'Ana Ruiz', 'Técnica de Planeación'];
+        yield 'only an email' => ['Ana Ruiz ana@san-juan.gov.co', 'Ana Ruiz', ''];
+        yield 'only a position' => ['Secretaria Financiera', 'Secretaria Financiera', ''];
+        yield 'only a name' => ['Ana  Ruiz', 'Ana Ruiz', ''];
+        yield 'phones' => ['ANA RUIZ SECRETARIA SOCIAL 6771224512 3145148684', 'ANA RUIZ', 'SECRETARIA SOCIAL'];
+        yield 'labels' => ["Ana Ruiz - Jefe de Hacienda - Tel: +57 (314) 514-8684 ext. 12\nCorreo: ana@san-juan.gov.co", 'Ana Ruiz', 'Jefe de Hacienda'];
+        yield 'contact data in between' => ['Ana Ruiz / 677 122 4512 / Gestora Social', 'Ana Ruiz', 'Gestora Social'];
+        yield 'name and phone' => ['Ana Ruiz/3145148684', 'Ana Ruiz', ''];
+        yield 'a short number is not a phone' => ['Ana Ruiz / Profesional 219-03', 'Ana Ruiz', 'Profesional 219-03'];
+        yield 'only contact data' => ['ana@san-juan.gov.co 3145148684', '', ''];
+        yield 'empty' => ['', '', ''];
+    }
+
     /**
      * @param  array<string, mixed>  $changes
      */

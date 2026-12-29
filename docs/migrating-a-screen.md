@@ -94,6 +94,10 @@ Only registration and presentation; the logic is already in `modules/`.
 PDF and Excel: the controller sets headers and writes `php://output`; the builder in
 `modules/` only returns the object.
 
+PDF header: the number, date and fiscal year go in the shared panel, with an outline and
+no fill (`headerFields()` of `DocumentPdf`, or `App\Pdf\HeaderPanel`). See "PDF header panel"
+in [CLAUDE.md](../CLAUDE.md).
+
 Signatures: check whether the document is in the "Firmas pdf" catalog (`adm_firma`). If
 it is, print the signers `getFirmaPdf()` returns; if it is not, or nobody signs on that
 date, leave the signature card blank (`signatures([])`). A new document is registered by key and

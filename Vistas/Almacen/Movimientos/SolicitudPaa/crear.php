@@ -1,12 +1,12 @@
 <?php
 /**
- * Solicitudes del PAA > Crear: qué se solicita, sobre cuál PAA y los datos
+ * Solicitudes del PAA > Crear: qué se solicita, quién, sobre cuál PAA y los datos
  * de ese tipo de solicitud (_certificado.php o _modificacion.php).
  */
 headerAdmin($data);
 ?>
     <div class="d-flex align-items-center barra-estado">
-        <p class="nota-ayuda nota-ayuda--en-linea">Elija qué solicita y sobre cuál PAA. La solicitud queda pendiente hasta que el almacenista la apruebe; mientras tanto puede cambiarla.</p>
+        <p class="nota-ayuda nota-ayuda--en-linea">Elija qué solicita, quién lo hace y sobre cuál PAA. Al guardarla puede descargarla en PDF para firmarla. La solicitud queda pendiente hasta que el almacenista la apruebe; mientras tanto puede cambiarla.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
     <div class="page-scroll-body">
@@ -21,6 +21,7 @@ headerAdmin($data);
                         <strong>Modificación</strong><span>Cambiar los datos de un PAA, aunque ya tenga certificados.</span>
                     </button>
                 </div>
+<?php require __DIR__.'/_solicitante.php'; ?>
                 <div class="selector-catalogo" :class="{ 'selector-catalogo--elegido': objPaa }" role="button" tabindex="0" @click="abrirPaas()" @keyup.enter="abrirPaas()">
                     <span class="selector-catalogo__etiqueta">PAA<span class="text-danger">*</span></span>
                     <span v-if="objPaa" class="selector-catalogo__valor"><strong>{{ objPaa.number }} · {{ objPaa.year }}</strong>{{ objPaa.description }}</span>
@@ -75,4 +76,7 @@ headerAdmin($data);
             </div>
         </div>
     </div>
-<?php footerAdmin($data); ?>
+<?php
+require __DIR__.'/_empleados.php';
+footerAdmin($data);
+?>

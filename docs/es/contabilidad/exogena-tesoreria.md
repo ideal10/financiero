@@ -125,7 +125,8 @@ Reglas que se conservan:
   imprime el tope sin pesos. No se usa `admfiscales.uvt` porque varias entidades
   lo tienen en cero o con el valor de otro año.
 - El "Lugar donde se practicó la retención" es la razón social de la entidad y
-  el DV sale de `configbasica.sigla`.
+  el DV se calcula con su NIT. Antes se imprimía `configbasica.sigla`, que es la
+  sigla de la entidad.
 - Solo aparecen los terceros que existen en `terceros`. Documentos que se
   comparan iguales (con espacios o ceros a la izquierda) son un solo tercero.
 

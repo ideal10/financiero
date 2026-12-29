@@ -7,39 +7,10 @@
                 <div class="paneles-formulario">
                     <section class="panel-formulario">
                         <header class="panel-formulario__encabezado"><h2>Datos registrados</h2></header>
-                        <dl class="datos-rubro datos-rubro--fondo">
-                            <div class="campo-ancho"><dt>Descripción</dt><dd>{{ objPaa.description }}</dd></div>
-                        </dl>
-                        <div class="resumen-modificacion">
-                            <div class="resumen-modificacion__cifra resumen-modificacion__cifra--completa">
-                                <span>Valor total estimado</span>
-                                <strong :title="$formatNumber(objPaa.total)">{{ $formatNumber(objPaa.total) }}</strong>
-                            </div>
-                            <div class="resumen-modificacion__cifra">
-                                <span>Valor en la vigencia</span>
-                                <strong :title="$formatNumber(objPaa.current_year)">{{ $formatNumber(objPaa.current_year) }}</strong>
-                            </div>
-                            <div class="resumen-modificacion__cifra">
-                                <span>Vigencias futuras</span>
-                                <strong :title="objPaa.future_status">{{ objPaa.future_years === 'Si' ? 'Sí · ' + objPaa.future_status : 'No requiere' }}</strong>
-                            </div>
-                        </div>
-                        <p class="panel-formulario__paso panel-formulario__paso--simple">Programación</p>
-                        <dl class="datos-rubro">
-                            <div><dt>Fecha de creación</dt><dd>{{ dmy(objPaa.registered_on) }}</dd></div>
-                            <div><dt>Inicio estimado</dt><dd>{{ dmy(objPaa.start_date) }}</dd></div>
-                            <div><dt>Duración estimada</dt><dd>{{ objPaa.duration }}</dd></div>
-                        </dl>
-                        <p class="panel-formulario__paso panel-formulario__paso--simple">Contratación</p>
-                        <dl class="datos-rubro">
-                            <div><dt>Modalidad de selección</dt><dd class="text-wrap">{{ objPaa.method_name }}</dd></div>
-                            <div><dt>Fuente de los recursos</dt><dd class="text-wrap">{{ objPaa.source_name }}</dd></div>
-                        </dl>
-                        <p class="panel-formulario__paso panel-formulario__paso--simple">Responsable</p>
-                        <dl class="datos-rubro">
-                            <div><dt>Nombre</dt><dd class="text-wrap">{{ objPaa.responsible_name || '—' }}</dd></div>
-                            <div><dt>Cargo</dt><dd class="text-wrap">{{ objPaa.responsible_position || '—' }}</dd></div>
-                        </dl>
+<?php
+    $paa = 'objPaa';
+    require __DIR__.'/_datos.php';
+?>
                     </section>
                     <section class="panel-formulario">
                         <header class="panel-formulario__encabezado">

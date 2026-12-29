@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\ExogenaTesoreria\Certificado;
 
 use Illuminate\Database\Connection;
+use Modules\Tesoreria\Tercero\DigitoVerificacion;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 
 /**
@@ -22,16 +23,17 @@ final class CertificadoRepository
     }
 
     /**
-     * The entity, as `configbasica` has it.
+     * The entity, as `configbasica` has it. The check digit is worked out from
+     * the NIT: the legacy screen printed `sigla`, which holds the entity's acronym.
      *
-     * @return array{nit: string, sigla: string, razonsocial: string, depto: string, mnpio: string}
+     * @return array{nit: string, dv: string, razonsocial: string, depto: string, mnpio: string}
      */
     public function retenedor(): array
     {
         $row = $this->db->table('configbasica')->where('estado', 'S')->first();
         $text = static fn (string $column): string => (string) ($row->{$column} ?? '');
 
-        return ['nit' => $text('nit'), 'sigla' => $text('sigla'), 'razonsocial' => $text('razonsocial'), 'depto' => $text('depto'), 'mnpio' => $text('mnpio')];
+        return ['nit' => $text('nit'), 'dv' => (string) DigitoVerificacion::of(trim($text('nit'))), 'razonsocial' => $text('razonsocial'), 'depto' => $text('depto'), 'mnpio' => $text('mnpio')];
     }
 
     /**

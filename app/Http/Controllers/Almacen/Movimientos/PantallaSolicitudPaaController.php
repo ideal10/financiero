@@ -6,6 +6,8 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
 use App\Identity\Identity;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use DateTimeImmutable;
 use DateTimeZone;
 use Modules\Almacen\Adquisiciones\CamposPaa;
@@ -16,10 +18,12 @@ use Modules\Almacen\Adquisiciones\PaaRepository;
 use Modules\Almacen\SolicitudPaa\EstadoSolicitudPaa;
 use Modules\Almacen\SolicitudPaa\SaldoPaaQuery;
 use Modules\Almacen\SolicitudPaa\SolicitudPaa;
+use Modules\Almacen\SolicitudPaa\SolicitudPaaPdf;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaRecorder;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaRepository;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaSearch;
 use Modules\Almacen\SolicitudPaa\TipoSolicitudPaa;
+use Modules\Mipg\AtencionCiudadano\RadicacionCatalog;
 
 /**
  * What the two screens of the procurement plan requests share: the
@@ -116,18 +120,38 @@ abstract class PantallaSolicitudPaaController extends Controller
     }
 
     /**
-     * POST id: the PDF of the certificate the request got.
+     * POST id: the PDF of the request, to be signed by the employee who asks
+     * and the warehouse keeper: who signs the certificates on the day it was
+     * made.
      */
-    public function certificado(): void
+    public function pdf(): void
     {
         $this->requirePermission('r');
 
-        $certificateId = $this->requested()?->certificateId;
-        if ($certificateId === null) {
+        $request = $this->requested();
+        $entry = $request === null ? null : $this->entries()->find($request->planId);
+        if ($request === null || $entry === null) {
             http_response_code(404);
             die();
         }
-        $this->view->getView($this, 'Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf', ['id' => $certificateId], true);
+        $isCertificate = $request->type === TipoSolicitudPaa::Certificate;
+        ['before' => $before, 'after' => $after] = $isCertificate
+            ? ['before' => $request->entry ?? $entry, 'after' => $request->entry ?? $entry]
+            : $this->repository()->modification($request, $entry);
+        $pdf = new SolicitudPaaPdf(
+            Issuer::current(Database::mysqli()),
+            $request,
+            $entry->number,
+            (new CamposPaa($this->catalog()))->of($before),
+            $isCertificate ? $this->catalog()->products($this->repository()->codes($request->id)) : [],
+            $this->differences($before, $after),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) getRealIP(),
+            'assets/img/anulado.png',
+            $this->entries()->signatories(substr($request->createdAt, 0, 10)),
+        );
+        $pdf->render()->Output("solicitud_paa_{$request->number}_{$request->fiscalYear}.pdf", 'I');
         die();
     }
 
@@ -158,11 +182,11 @@ abstract class PantallaSolicitudPaaController extends Controller
     }
 
     /**
-     * @return array{modalidades: list<array<string, string>>, fuentes: list<array<string, string>>, estados: list<string>}
+     * @return array{modalidades: list<array<string, string>>, fuentes: list<array<string, string>>, estados: list<string>, empleados: list<array<string, int|string>>}
      */
     protected function formOptions(): array
     {
-        return ['modalidades' => $this->catalog()->methods(), 'fuentes' => $this->catalog()->sources(), 'estados' => LineaPaa::FUTURE_STATUSES];
+        return ['modalidades' => $this->catalog()->methods(), 'fuentes' => $this->catalog()->sources(), 'estados' => LineaPaa::FUTURE_STATUSES, 'empleados' => $this->staff()->employees()];
     }
 
     /**
@@ -180,7 +204,7 @@ abstract class PantallaSolicitudPaaController extends Controller
         return [
             'codigos' => $this->repository()->codes($request->id),
             'certificado' => $this->repository()->certificate($request),
-            'datos_paa' => array_map(static fn (string $label): array => ['label' => $label, 'value' => $fields[$label]], array_keys($fields)),
+            'paa_solicitado' => [...$requested->toArray(), 'method_name' => $fields['Modalidad'], 'source_name' => $fields['Fuente']],
             ...$this->differences($requested, $request->status->isOpen() ? $entry : $requested),
         ];
     }
@@ -240,6 +264,12 @@ abstract class PantallaSolicitudPaaController extends Controller
     protected function catalog(): PaaCatalog
     {
         return new PaaCatalog(Database::mysqli());
+    }
+
+    /** The employees with an active position, who may make a request. */
+    protected function staff(): RadicacionCatalog
+    {
+        return new RadicacionCatalog(Database::connection());
     }
 
     protected function entries(): PaaRepository

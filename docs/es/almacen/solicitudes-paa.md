@@ -65,15 +65,37 @@ opciones anteriores, permite aprobar.
 
 ### De las dos
 
+- **Quién solicita** es obligatorio: un empleado de la entidad con un cargo activo
+  (los mismos de Atención al ciudadano). No tiene que ser el usuario que la escribe.
+  Se guardan su nombre y su cargo de ese momento, que salen en la firma. Al editar una
+  solicitud hecha antes de pedir este dato, hay que elegirlo.
 - El PAA debe estar activo y su vigencia sin bloquear.
 - El tipo y el PAA de una solicitud no se cambian; se anula y se hace otra.
 - El número es consecutivo por vigencia, común a los dos tipos.
 - Todo queda en la auditoría con su detalle: la solicitud, el certificado y el
   cambio del PAA (antes → después, con el motivo y el número de la solicitud).
 
+## PDF
+
+El título de cada documento tiene su color, para que nadie tome uno por el otro:
+
+| | Solicitud (amarillo) | Certificado (verde) |
+|---|---|---|
+| Cuándo existe | Desde que se guarda, para certificado o modificación | Al aprobar una de certificado |
+| Quién lo descarga | Quien la registró, en «Solicitudes», y el almacenista | **Solo el almacenista**, en «Aprobar solicitudes» |
+| Quién lo firma | El empleado que solicita y el almacenista | El almacenista |
+
+- La solicitud advierte que no es el certificado. La de modificación compara cada
+  dato actual con el solicitado. Una anulada lleva el sello.
+- El almacenista de la solicitud sale de «Firmas pdf», código 6, vigente el día en que
+  se hizo. Imprimirla no guarda un registro de documento firmado: su número se
+  confundiría con el de un certificado.
+- Los certificados anteriores a las solicitudes se descargan en `certificado-paa`, con
+  el permiso de «Aprobar solicitudes». Sin ese permiso, allí no sale el botón PDF.
+
 ## Certificados
 
-`certificado-paa` queda para consultar, imprimir y anular. Diferencias:
+`certificado-paa` queda para consultar y anular. Diferencias:
 
 - El certificado guarda los datos del PAA del momento en que se solicitó. Antes el
   PDF los leía del PAA, y una modificación posterior cambiaba lo ya firmado. Las
@@ -102,6 +124,8 @@ nadie firma en esa fecha, el espacio sale en blanco: hay que ampliar el rango en
 | Tablas | `inve_solicitud_paa`, `inve_solicitud_paa_codigo` (códigos pedidos o propuestos) e `inve_solicitud_paa_cambio` (datos propuestos y, al aprobar, los anteriores) |
 | Reglas y saldo | `ReglasSolicitudPaa`, `SaldoPaaQuery`, `DatosSolicitudCertificado`, `DatosModificacionPaa` en `modules/Almacen/SolicitudPaa/` |
 | Guardado | `SolicitudPaaRecorder` (crear, editar, anular) y `AprobacionPaaRecorder` (aprobar, devolver, corregir el certificado) |
+| Quién solicita | `SolicitantePaa`; los empleados, de `Modules\Mipg\AtencionCiudadano\RadicacionCatalog` |
+| PDF de la solicitud | `SolicitudPaaPdf`; los colores, en `App\Pdf\Palette` |
 | Certificado | `CertificadoPaaRecorder` en `modules/Almacen/Adquisiciones/` |
 | Consulta | `SolicitudPaaRepository`, `SolicitudPaaSearch` |
 | Controladores | `SolicitudPaaController` y `AprobarSolicitudPaaController`, con `PantallaSolicitudPaaController` en común, en `app/Http/Controllers/Almacen/Movimientos/` |
@@ -110,10 +134,10 @@ nadie firma en esa fecha, el espacio sale en blanco: hay que ampliar el rango en
 
 Rutas en `routes/almacen.php`: `almacen/movimientos/solicitud-paa/` (`buscar`,
 `crear`, `ver/{id}` y por POST `filtros`, `busqueda`, `datos-iniciales`, `paas`,
-`paa`, `productos`, `datos`, `guardar`, `anular`, `certificado`) y
+`paa`, `productos`, `datos`, `guardar`, `anular`, `pdf`) y
 `almacen/movimientos/aprobar-solicitud-paa/` (`buscar`, `ver/{id}` y por POST
 `filtros`, `busqueda`, `datos`, `aprobar`, `devolver`, `cambiar-certificado`, `anular`,
-`certificado`).
+`pdf`, `certificado`).
 
 La migración `…000112` oculta las opciones que abrían las páginas eliminadas. La
 tabla `contrasolicitudpaa` se conserva, sin uso nuevo. `serv-buscaRecaudos.php`,

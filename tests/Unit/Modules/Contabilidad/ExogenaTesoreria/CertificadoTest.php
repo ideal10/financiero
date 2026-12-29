@@ -29,6 +29,7 @@ final class CertificadoTest extends TestCase
         $this->assertSame(['101' => '300', '108' => '50'], array_column($data['tercero']['columnas_ingresos'], 'valor', 'codigo'));
         $this->assertSame('2025', $data['vigencia']);
         $this->assertSame('800', $data['retenedor']['nit']);
+        $this->assertSame('6', $data['retenedor']['dv'], 'worked out from the NIT, not read from sigla');
     }
 
     public function test_contributions_add_the_approved_payrolls_of_the_year(): void

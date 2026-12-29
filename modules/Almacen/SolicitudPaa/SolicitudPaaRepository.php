@@ -184,7 +184,7 @@ final readonly class SolicitudPaaRepository
             ->when($search->type !== null, fn (Builder $query) => $query->where('s.tipo', $search->type?->value))
             ->when($search->status !== null, fn (Builder $query) => $query->where('s.estado', $search->status?->value))
             ->when($search->text !== '', fn (Builder $query) => $query->where(
-                fn (Builder $either) => $either->where('s.consecutivo', $search->text)->orWhere('p.codplan', $search->text)->orWhere('p.descripcion', 'like', $like)->orWhereIn('s.usuario_id', $this->requestersNamed($search->text)),
+                fn (Builder $either) => $either->where('s.consecutivo', $search->text)->orWhere('p.codplan', $search->text)->orWhere('p.descripcion', 'like', $like)->orWhere('s.solicitante_nombre', 'like', $like)->orWhereIn('s.usuario_id', $this->requestersNamed($search->text)),
             ));
     }
 
