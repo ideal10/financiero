@@ -20,6 +20,9 @@ enum ConceptoNorma: string
     case FondoSolidaridad = 'base_fondo';
     case Arl = 'arl';
     case Parafiscales = 'parafiscales';
+    case BaseCotizacion = 'base_cotizacion';
+    case Salud = 'salud';
+    case Pension = 'pension';
 
     public function titulo(): string
     {
@@ -33,6 +36,9 @@ enum ConceptoNorma: string
             self::FondoSolidaridad => 'Fondo de solidaridad pensional',
             self::Arl => 'Riesgos laborales (ARL)',
             self::Parafiscales => 'Aportes parafiscales',
+            self::BaseCotizacion => 'Pagos que cotizan a salud y pensión',
+            self::Salud => 'Aporte a salud',
+            self::Pension => 'Aporte a pensión',
         };
     }
 
@@ -47,7 +53,10 @@ enum ConceptoNorma: string
             self::TopeAlimentacion => 'Lo reciben quienes tienen una asignación básica mensual que no pasa de este valor.',
             self::FondoSolidaridad => 'Es un aporte adicional a pensión, a cargo del empleado, para subsidiar a quienes no pueden cotizar solos. Se paga desde un ingreso base de cotización de cuatro salarios mínimos.',
             self::Arl => 'La entidad paga la cotización de sus empleados a la administradora de riesgos a la que los afilió. El porcentaje depende de la clase de riesgo.',
-            self::Parafiscales => 'Son los aportes que la entidad paga sobre la nómina a la caja de compensación, el ICBF, el SENA, la ESAP y los institutos técnicos. Aquí se dice a nombre de quién quedan.',
+            self::Parafiscales => 'Son los aportes que la entidad paga sobre la nómina a la caja de compensación, el ICBF, el SENA, la ESAP y los institutos técnicos. Se calculan sobre los pagos que son salario y los descansos remunerados.',
+            self::BaseCotizacion => 'No todo lo que recibe el empleado cotiza. La norma dice cuáles pagos de un servidor público forman la base; los demás se dejan sin marcar.',
+            self::Salud => 'Lo pagan la entidad y el empleado, cada uno su parte, sobre los pagos que cotizan.',
+            self::Pension => 'Lo pagan la entidad y el empleado, cada uno su parte, sobre los pagos que cotizan.',
         };
     }
 
@@ -55,7 +64,7 @@ enum ConceptoNorma: string
     public function cambiaCadaAnio(): bool
     {
         return match ($this) {
-            self::FondoSolidaridad, self::Arl, self::Parafiscales => false,
+            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension => false,
             default => true,
         };
     }
