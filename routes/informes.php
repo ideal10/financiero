@@ -2,13 +2,18 @@
 
 use App\Http\Controllers\Informes\Contabilidad\Anexo6ContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\CatalogosExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\CertificadoExogenaController;
 use App\Http\Controllers\Informes\Contabilidad\ChipController;
+use App\Http\Controllers\Informes\Contabilidad\ColumnasNominaController;
 use App\Http\Controllers\Informes\Contabilidad\ConceptosExogenaController;
 use App\Http\Controllers\Informes\Contabilidad\CuentasBancariasContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\CuentasReciprocasController;
+use App\Http\Controllers\Informes\Contabilidad\ExogenaTesoreriaController;
 use App\Http\Controllers\Informes\Contabilidad\FormatoF01ContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\FormatosExogenaController;
+use App\Http\Controllers\Informes\Contabilidad\FormatosTesoreriaController;
 use App\Http\Controllers\Informes\Contabilidad\ImportacionesChipController;
+use App\Http\Controllers\Informes\Contabilidad\ImpuestosExogenaController;
 use App\Http\Controllers\Informes\Contabilidad\InformacionExogenaController;
 use App\Http\Controllers\Informes\Contabilidad\InformesContraloriaController;
 use App\Http\Controllers\Informes\Contabilidad\RazonabilidadChipController;
@@ -89,6 +94,51 @@ Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/datos
 Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/cuentas', [FormatosExogenaController::class, 'getCuentas']);
 Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/guardar', [FormatosExogenaController::class, 'guardar']);
 Route::post('informes/contabilidad/informacion-exogena/configurar-formatos/actualizar', [FormatosExogenaController::class, 'actualizar']);
+
+/* Contabilidad: Exógena Tesorería */
+
+Route::get('informes/contabilidad/exogena-tesoreria', [ExogenaTesoreriaController::class, 'menu']);
+Route::get('informes/contabilidad/exogena-tesoreria/documento-origen', [ExogenaTesoreriaController::class, 'documentoOrigen']);
+// {impuesto}, not {formato}: a route with the same URI as another replaces it.
+Route::get('informes/contabilidad/exogena-tesoreria/{impuesto}', [ImpuestosExogenaController::class, 'index'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
+Route::post('informes/contabilidad/exogena-tesoreria/{impuesto}/datos', [ImpuestosExogenaController::class, 'datos'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
+Route::post('informes/contabilidad/exogena-tesoreria/{impuesto}/excel', [ImpuestosExogenaController::class, 'excel'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
+Route::get('informes/contabilidad/exogena-tesoreria/{certificado}', [CertificadoExogenaController::class, 'index'])->whereIn('certificado', ['certificado-220', 'certificado-220-1001']);
+Route::post('informes/contabilidad/exogena-tesoreria/{certificado}/terceros', [CertificadoExogenaController::class, 'terceros'])->whereIn('certificado', ['certificado-220', 'certificado-220-1001']);
+Route::post('informes/contabilidad/exogena-tesoreria/{certificado}/datos', [CertificadoExogenaController::class, 'datos'])->whereIn('certificado', ['certificado-220', 'certificado-220-1001']);
+Route::post('informes/contabilidad/exogena-tesoreria/{certificado}/pdf', [CertificadoExogenaController::class, 'pdf'])->whereIn('certificado', ['certificado-220', 'certificado-220-1001']);
+
+Route::controller(ColumnasNominaController::class)
+    ->prefix('informes/contabilidad/exogena-tesoreria/columnas-2276')
+    ->group(function () {
+        Route::get('buscar', 'buscar');
+        Route::get('crear', 'crear');
+        Route::get('ver/{id}', 'ver');
+        Route::post('busqueda', 'getBusqueda');
+        Route::post('datos', 'getDatos');
+        Route::post('guardar', 'guardar');
+        Route::post('actualizar', 'actualizar');
+        Route::post('estado', 'cambiarEstado');
+        Route::post('eliminar', 'eliminar');
+    });
+
+Route::controller(FormatosTesoreriaController::class)
+    ->prefix('informes/contabilidad/exogena-tesoreria/{formato}')
+    ->whereIn('formato', ['formato-1001', 'formato-1001-2276', 'formato-1009', 'formato-2276'])
+    ->group(function () {
+        Route::get('buscar', 'buscar');
+        Route::get('crear', 'crear');
+        Route::get('ver/{id}', 'ver');
+        Route::post('busqueda', 'getBusqueda');
+        Route::post('datos', 'getDatos');
+        Route::post('generar', 'generar');
+        Route::post('guardar', 'guardar');
+        Route::post('actualizar', 'actualizar');
+        Route::post('excel', 'excel');
+        Route::post('pdf', 'pdf');
+        Route::post('csv', 'csv');
+        Route::post('listado-csv', 'listadoCsv');
+    });
 
 /* Contabilidad: CHIP */
 

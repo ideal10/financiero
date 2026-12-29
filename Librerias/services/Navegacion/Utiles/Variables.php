@@ -697,7 +697,7 @@
 						"comando"=>"TIC",
 						"orden"=>5,
 						"estado"=>0,
-						"ruta"=>"teso-formatoexogena",
+						"ruta"=>"informes/contabilidad/exogena-tesoreria/documento-origen",
 					],
 					[
 						"llave"=>"opciones.legacy.74",
@@ -4395,7 +4395,7 @@
 						"comando"=>"",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"teso-gestionexogena",
+						"ruta"=>"informes/contabilidad/exogena-tesoreria",
 					],
 				]
 			],
