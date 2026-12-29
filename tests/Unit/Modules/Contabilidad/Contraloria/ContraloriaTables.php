@@ -24,7 +24,7 @@ trait ContraloriaTables
             'CREATE TABLE comprobante_det (tipo_comp int, numerotipo double, cuenta varchar(10), centrocosto varchar(2), valdebito double, valcredito double)',
             'CREATE TABLE configbasica (nit varchar(30), razonsocial varchar(200), codcontaduria varchar(20), estado varchar(1))',
             'CREATE TABLE chipcarga_cab (entidad varchar(20), nombre_entidad varchar(80), vigencia varchar(4), fecha date, periodo varchar(5), estado varchar(1))',
-            "CREATE TABLE chipcarga_det (entidad varchar(20), vigencia varchar(4), periodo varchar(5), cuenta varchar(6), saldoinicial double, debitos double, creditos double, saldofinal double, saldofincte varchar(1), saldofincteno varchar(1), id_entidad varchar(30) NOT NULL DEFAULT '')",
+            "CREATE TABLE chipcarga_det (entidad varchar(20), vigencia varchar(4), periodo varchar(5), cuenta varchar(6), saldoinicial double, debitos double, creditos double, saldofinal double, saldofincte varchar(1), saldofincteno varchar(1), id_entidad varchar(30) NOT NULL)",
             'CREATE TABLE auditoria (modulo_id int, opcion_id int, usuario_id int, accion varchar(20), ip varchar(50), nombre_funcion varchar(100), fecha datetime, consecutivo text, detalle text)',
             'CREATE TABLE tesobancosctas (cuenta varchar(20), tercero varchar(30), ncuentaban varchar(50), estado varchar(1))',
             'CREATE TABLE conciliacion_cab (cuenta varchar(10), extractobanc double, periodo1 date, periodo2 date)',

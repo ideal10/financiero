@@ -70,8 +70,7 @@ final readonly class ClasificacionRecorder
                 'estado' => 'S',
             ]);
 
-            // The legacy page saved the amounts as the screen held them: rounded to cents.
-            $amount = static fn (float $value): string => (string) round($value, 2);
+            $amount = FilaClasificacion::amount(...);
             $rows = [];
             $after = [];
             foreach ($balance->lines as $line) {
@@ -87,6 +86,7 @@ final readonly class ClasificacionRecorder
                     'saldofinal' => $amounts[3],
                     'saldofincte' => '',
                     'saldofincteno' => '',
+                    'id_entidad' => '',
                 ];
                 $after[] = self::auditLine($line->accountCode, $amounts);
             }

@@ -23,7 +23,7 @@ periodo ni reversiones.
 |---|---|---|
 | Bases de datos | miembros de la red llamados Administración central o Regalías, sumados | la de la entidad |
 | Nivel | 4 (6 dígitos) | 5 (9 dígitos) |
-| Saldo anterior | comprobantes 102 (de cualquier fecha) más movimientos desde 2018-01-01 hasta el día anterior | igual, pero **los movimientos anteriores se suman dos veces** (si no hay periodo anterior, se duplica el 102) |
+| Saldo anterior | comprobantes 102 (de cualquier fecha) más movimientos desde 2018-01-01 hasta el día anterior | igual |
 | Comprobantes de cierre (13) | cuentan en el periodo | no cuentan en el periodo; sí en el saldo anterior |
 | Tipo 19 | no cuenta | cuenta |
 | Tipo 104 | no cuenta | cuenta en el periodo, no en el saldo anterior |
@@ -40,6 +40,25 @@ Otras rarezas que se conservan:
 - Un número de comprobante con dos encabezados activos duplica sus líneas.
 - Los totales suman solo las cuentas del nivel del informe.
 
+### Corrección: el Anexo 6 sumaba dos veces lo anterior al periodo
+
+`cont-formatof01_balanceprueba.php` ejecutaba otra vez su última consulta y sumaba
+de nuevo el resultado, así que los movimientos desde 2018 hasta el día anterior
+entraban dos veces en el saldo anterior y en el final. También listaba, con
+saldos que no existen, cuentas que ya estaban en cero. Cuenta 1 en Santa Rosalía:
+
+| Periodo | Saldo anterior antes | Saldo anterior ahora | Saldo final ahora |
+|---|---|---|---|
+| Ene-Jun 2025 | 41.521.786.021,76 | 40.827.918.457,61 | 49.832.895.249,83 |
+| Jul-Dic 2025 | 59.531.739.606,20 | 49.832.895.249,83 | 47.108.386.269,18 |
+| Ene-Jun 2026 | 54.082.721.644,91 | 47.108.386.269,18 | 55.164.069.271,85 |
+
+Ahora el saldo final de un semestre es el anterior del siguiente, y coincide con
+la suma directa de los comprobantes y con el F01. Los débitos y créditos del
+periodo no cambian. No cambia ningún dato guardado: está en el commit
+`fix(contraloria): correct the Anexo 6 balances and the F01 file`,
+junto con el arreglo del TXT del F01.
+
 Cada regla tiene su prueba en `tests/Unit/Modules/Contabilidad/Contraloria/`.
 
 ## F01 AGR
@@ -48,15 +67,17 @@ Cada regla tiene su prueba en `tests/Unit/Modules/Contabilidad/Contraloria/`.
 2. **Clasificar cuentas** (con confirmación y auditoría): guarda el balance en
    `chipcarga_cab` / `chipcarga_det` como carga de la vigencia y periodo, y
    muestra las cuentas como Corriente o No corriente.
-3. **Exportar TXT**: sale de lo guardado. **Exportar PDF**: el mismo PDF del
+3. **Exportar TXT**: sale del balance de las fechas en pantalla; no hace falta
+   clasificar antes ni guarda nada. **Exportar PDF**: el mismo PDF del
    balance de prueba.
 
 Para tener en cuenta:
 
 - El periodo se forma con el mes de la fecha inicial repetido (enero a junio es
-  `10101`), sin mirar la fecha final.
-- Clasificar **reemplaza** toda la carga de esa vigencia y periodo, incluida una
-  del CHIP con el mismo código.
+  `10101`), sin mirar la fecha final. Los trimestres del CHIP usan otros códigos
+  (`10103`, `10406`, `10709`, `11012`).
+- Clasificar **reemplaza** lo guardado de esa vigencia y periodo. Por eso enero a
+  marzo, enero a junio y enero a diciembre se pisan entre sí.
 - No corriente: clases 3 a 9 y grupos 16, 17, 18 y 27. Las casillas CTE/NOCTE de
   la pantalla anterior no cambiaban el archivo; ahora es una columna de lectura.
 
@@ -123,6 +144,8 @@ texto).
 
 - Clasificar pide confirmación, va en una sola transacción, queda auditado y con
   un balance vacío no borra nada.
+- El TXT del F01 sale con las fechas en pantalla. Antes salía de lo último que se
+  clasificó, que podía ser de otra fecha final, sin avisar.
 - El TXT del F01 lleva el año en el nombre; antes salía `FORMATO__F01_AGR.csv`.
 - El TXT del F03 ya no se corta en el primer `#`.
 - El PDF del Anexo 6 muestra las fechas del periodo (antes salían en blanco).
@@ -140,8 +163,9 @@ Comparando la página anterior y la nueva sobre copias de las bases:
 - F01: 23 combinaciones de base y fechas, 5.585 filas y sus totales, sin
   diferencias.
 - Anexo 6: 24 combinaciones, 12.319 filas, totales y los 24 archivos de Excel,
-  sin diferencias.
+  sin diferencias antes de la corrección del saldo anterior.
 - F03: 24 combinaciones, 1.184 filas y sus archivos TXT, sin diferencias.
-- El TXT del F01 **no** se comparó sobre datos reales: se probó contra una muestra
-  de dos líneas del archivo anterior. Clasificar se probó solo con las pruebas
-  automáticas. Las pantallas no se probaron en el navegador.
+- Clasificar y TXT del F01: 8 combinaciones en dos bases. Lo guardado en
+  `chipcarga_cab` y `chipcarga_det` y el archivo son iguales, y solo cambia la
+  vigencia y el periodo escogidos.
+- Las pantallas no se probaron en el navegador.

@@ -18,14 +18,12 @@ final readonly class ReglasBalance
      *                                      are left out of the opening balance (not of the period)
      * @param  bool  $amountsAsRead  whether the period's amounts and the opening voucher are taken as
      *                               read (one database) instead of added up in PHP
-     * @param  bool  $repeatLastQuery  whether the movements before the period are added twice
      */
     private function __construct(
         public array $periodExcluded,
         public array $priorExcluded,
         public bool $excludeOtherEntities,
         public bool $amountsAsRead,
-        public bool $repeatLastQuery,
     ) {
     }
 
@@ -35,17 +33,16 @@ final readonly class ReglasBalance
      */
     public static function formatoF01(): self
     {
-        return new self([7, 19, 100, 101, 102, 103, 104], [7, 19, 100, 101, 102, 103, 104], true, false, false);
+        return new self([7, 19, 100, 101, 102, 103, 104], [7, 19, 100, 101, 102, 103, 104], true, false);
     }
 
     /**
      * cont-formatof01_balanceprueba.php: closing vouchers (13) are left out of
-     * the period only. The page ran its last query a second time, so the
-     * movements before the period count twice (the opening voucher does, when
-     * there is no earlier period to read).
+     * the period only. The page ran its last query a second time and added the
+     * movements before the period twice; here they count once.
      */
     public static function anexo6(): self
     {
-        return new self([7, 13, 100, 101, 102, 103], [7, 100, 101, 102, 103, 104], false, true, true);
+        return new self([7, 13, 100, 101, 102, 103], [7, 100, 101, 102, 103, 104], false, true);
     }
 }

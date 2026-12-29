@@ -112,19 +112,12 @@ final readonly class BalanceContraloria
             }
         }
 
-        $openingRows = [];
         foreach ($ledgers as $ledger) {
-            $openingRows = [...$openingRows, ...($rows = Query::select($ledger, ...$opening))];
-            $this->addToOpening($balances, $rows, $summed);
+            $this->addToOpening($balances, Query::select($ledger, ...$opening), $summed);
         }
 
-        $priorRows = [];
         foreach ($prior === null ? [] : $ledgers as $ledger) {
-            $priorRows = [...$priorRows, ...($rows = Query::select($ledger, ...$prior))];
-            $this->addToOpening($balances, $rows, true);
-        }
-        if ($rules->repeatLastQuery) {
-            $this->addToOpening($balances, $prior === null ? $openingRows : $priorRows, true);
+            $this->addToOpening($balances, Query::select($ledger, ...$prior), true);
         }
 
         $this->rollUp($balances, array_slice($digitsByPosition, 0, $level - 1));

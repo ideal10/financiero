@@ -66,7 +66,7 @@ final class ClasificacionF01Test extends TestCase
     public function test_saving_replaces_the_year_and_period_and_audits_it(): void
     {
         $con = $this->contraloriaDatabase();
-        $con->query("INSERT INTO chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal) VALUES ('900', '2026', '10101', '130505', 1, 2, 3, 0), ('900', '2026', '10103', '130505', 9, 9, 9, 9)");
+        $con->query("INSERT INTO chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, id_entidad) VALUES ('900', '2026', '10101', '130505', 1, 2, 3, 0, ''), ('900', '2026', '10103', '130505', 9, 9, 9, 9, '')");
         $con->query("INSERT INTO cuentasnicsp (cuenta, nombre) VALUES ('110501', 'CAJA, PRINCIPAL')");
         $filters = new FiltrosF01('2026-01-01', '2026-06-30');
         $recorder = new ClasificacionRecorder($this->throwawayConnection());
@@ -83,6 +83,22 @@ final class ClasificacionF01Test extends TestCase
         $this->assertSame(['editar', '2026-10101'], [$audit['accion'], $audit['consecutivo']]);
         $this->assertStringContainsString('Eliminada|130505', $audit['detalle']);
         $this->assertStringContainsString('Agregada|110501|100.01', $audit['detalle']);
+    }
+
+    public function test_the_file_is_of_the_balance_asked_for_and_not_of_the_last_one_saved(): void
+    {
+        $con = $this->contraloriaDatabase();
+        $con->query("INSERT INTO cuentasnicsp (cuenta, nombre) VALUES ('110501', 'CAJA, PRINCIPAL')");
+        $con->query("INSERT INTO chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, id_entidad) VALUES ('900', '2026', '10101', '110501', 9, 9, 9, 9, '')");
+        $repository = new ClasificacionRepository($con);
+        $balance = new BalancePruebaResult([new BalancePruebaLine('110501', 'CAJA PRINCIPAL', 100.0, 20.0, 0.0, 120.0), new BalancePruebaLine('11', 'EFECTIVO', 100.005, 20.0, 0.0, 120.005)], 6, 100.0, 20.0, 0.0, 120.0);
+
+        $rows = $repository->ofBalance($balance);
+
+        $this->assertSame([['11', '100.01'], ['110501', '100']], array_map(static fn (FilaClasificacion $row): array => [$row->code, $row->opening], $rows));
+        $this->assertSame("110501;CAJA, PRINCIPAL;100;20;0;120;0\r\n", TxtF01::build($rows, true));
+        // The file does not touch what was saved.
+        $this->assertSame('9', $repository->rows('2026', '10101')[0]->opening);
     }
 
     public function test_an_empty_balance_does_not_erase_the_period(): void

@@ -84,7 +84,7 @@ class FormatoF01ContraloriaController extends Controller
     }
 
     /**
-     * POST fecha, fecha2, reglas: the file, from the saved classification.
+     * POST fecha, fecha2, reglas: the file, from the balance of those dates.
      */
     public function txt(): void
     {
@@ -92,12 +92,12 @@ class FormatoF01ContraloriaController extends Controller
 
         try {
             $filters = FiltrosF01::fromInput($_POST);
+            $rows = (new ClasificacionRepository(Database::mysqli()))->ofBalance($this->balance($filters));
         } catch (InvalidContraloria $e) {
             $this->refuse($e->getMessage());
         }
-        $rows = (new ClasificacionRepository(Database::mysqli()))->rows($filters->year(), $filters->period());
         if ($rows === []) {
-            $this->refuse('Primero clasifique las cuentas.');
+            $this->refuse('No hay cuentas con saldo o movimientos en las fechas.');
         }
 
         $this->send(TxtF01::build($rows, $filters->chipSigns), 'text/csv; charset=utf-8', TxtF01::fileName($filters));
