@@ -8,6 +8,7 @@ use App\Database;
 use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRecorder;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
@@ -116,7 +117,7 @@ class GeneralesController extends PantallaParametroController
      */
     private static function opciones(): array
     {
-        return ['normas' => ConceptoNorma::catalogo(
+        return ['normas' => (new NormaRepository(Database::connection()))->catalogo(
             ConceptoNorma::Uvt,
             ConceptoNorma::SalarioMinimo,
             ConceptoNorma::Transporte,

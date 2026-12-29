@@ -23,15 +23,7 @@ año y falta la norma de ese, lo dice.
 La pantalla no compara lo guardado con la norma ni avisa si difiere: el valor lo
 decide la entidad.
 
-### Agregar las normas de un año nuevo
-
-En `modules/GestionHumana/Norma/ConceptoNorma.php`, que es la única fuente, se
-agrega otra `Cita` con su vigencia a cada concepto que cambia, sin quitar la
-anterior. Solo entran enlaces a páginas oficiales, y después de abrirlos y leer el
-artículo: un enlace que responde puede llevar a un buscador y no a la norma.
-
-Otra pantalla las usa pidiendo sus conceptos a `ConceptoNorma::catalogo()` y
-poniendo `<norma-consulta>` (`assets/js/Components/norma_consulta.js`) junto al campo.
+Las normas se cargan en [Normas de nómina](normas.md).
 
 ## Reglas
 
@@ -62,7 +54,7 @@ poniendo `<norma-consulta>` (`assets/js/Components/norma_consulta.js`) junto al 
 
 - `modules/GestionHumana/VariablesGenerales/`: `VariablesGenerales`,
   `VariablesGeneralesRepository`, `VariablesGeneralesRecorder` e
-  `InvalidVariablesGenerales`. `modules/GestionHumana/Norma/`: el catálogo.
+  `InvalidVariablesGenerales`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/GeneralesController.php`; lo
   común con los parámetros de Planeación, en `../PantallaParametroController.php`.
 - Vistas: `Vistas/Parametrizacion/Nomina/Generales/`. JS:

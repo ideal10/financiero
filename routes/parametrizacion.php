@@ -21,6 +21,7 @@ use App\Http\Controllers\Parametrizacion\Mipg\TiposTareaController;
 use App\Http\Controllers\Parametrizacion\Nomina\GeneralesController;
 use App\Http\Controllers\Parametrizacion\Nomina\HorasMensualesController;
 use App\Http\Controllers\Parametrizacion\Nomina\NivelSalarialController;
+use App\Http\Controllers\Parametrizacion\Nomina\NormasController;
 use App\Http\Controllers\Parametrizacion\Nomina\PagosController;
 use App\Http\Controllers\Parametrizacion\Nomina\ParafiscalesController;
 use App\Http\Controllers\Parametrizacion\Nomina\ParametrosController;
@@ -144,6 +145,14 @@ Route::post('parametrizacion/nomina/generales/getBuscar', [GeneralesController::
 Route::post('parametrizacion/nomina/generales/getDatos', [GeneralesController::class, 'getDatos']);
 Route::post('parametrizacion/nomina/generales/terceros', [GeneralesController::class, 'terceros']);
 Route::post('parametrizacion/nomina/generales/guardar', [GeneralesController::class, 'guardar']);
+Route::get('parametrizacion/nomina/normas/buscar', [NormasController::class, 'buscar']);
+Route::get('parametrizacion/nomina/normas/ver/{consecutivo?}', [NormasController::class, 'ver']);
+Route::get('parametrizacion/nomina/normas/crear', [NormasController::class, 'crear']);
+Route::post('parametrizacion/nomina/normas/getDatosIniciales', [NormasController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/normas/getBuscar', [NormasController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/normas/getDatos', [NormasController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/normas/guardar', [NormasController::class, 'guardar']);
+Route::post('parametrizacion/nomina/normas/cambiarEstado', [NormasController::class, 'cambiarEstado']);
 
 //Parafiscales
 Route::any('parametrizacion/nomina/parafiscales/buscar', [ParafiscalesController::class, 'buscar']);

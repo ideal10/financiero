@@ -4889,6 +4889,14 @@
 						"estado"=>1,
 						"ruta"=>"parametrizacion/nomina/horas-mensuales/buscar",
 					],
+					[
+						"llave"=>"opciones.normas_nomina",
+						"nombre"=>"Normas de nómina",
+						"comando"=>"",
+						"orden"=>9,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/nomina/normas/buscar",
+					],
 				]
 			],
 			[

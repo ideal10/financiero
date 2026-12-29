@@ -1,7 +1,7 @@
 /**
  * El botón "Norma" que va junto a un parámetro o un cálculo y abre una ventana
  * con el porqué, el artículo que lo dice y el enlace a la página oficial. Los
- * textos vienen del catálogo Modules\GestionHumana\Norma\ConceptoNorma; aquí no
+ * textos vienen de Modules\GestionHumana\Norma\NormaRepository::catalogo(); aquí no
  * se escribe ninguno. Va junto a la etiqueta, no dentro de ella: un clic en la
  * etiqueta lleva al campo.
  *
@@ -15,7 +15,7 @@
  */
 export const NormaConsulta = {
     props: {
-        /** Norma::toArray(), o nada mientras carga. */
+        /** Un concepto de NormaRepository::catalogo(), o nada mientras carga. */
         norma: { type: Object, default: null },
         vigencia: { type: [Number, String], default: "" },
         etiqueta: { type: String, default: "Norma" },
@@ -53,7 +53,7 @@ export const NormaConsulta = {
                     <div class="modal-body">
                         <p class="nota-ayuda">{{ norma.porque }}</p>
                         <ul v-if="arrCitas.length" class="lista-rubros">
-                            <li v-for="cita in arrCitas" :key="cita.norma">
+                            <li v-for="cita in arrCitas" :key="cita.id">
                                 <div class="lista-rubros__cuerpo">
                                     <strong>{{ cita.norma }}</strong>
                                     <div class="lista-rubros__datos"><span>{{ cita.articulo }}</span><span v-if="cita.vigencia">Vigencia {{ cita.vigencia }}</span></div>
@@ -62,7 +62,8 @@ export const NormaConsulta = {
                                 <a class="btn btn-sm btn-primary text-nowrap" :href="cita.enlace" target="_blank" rel="noopener noreferrer" :aria-label="'Leer ' + cita.norma + ' en la página oficial'" title="Abre la página oficial en otra pestaña">Leer la norma</a>
                             </li>
                         </ul>
-                        <p v-if="isSinNormaDelAnio" class="panel-formulario__vacio">La norma de {{ vigencia || 'esta vigencia' }} todavía no está en este catálogo.</p>
+                        <p v-if="isSinNormaDelAnio" class="panel-formulario__vacio">La norma de {{ vigencia || 'esta vigencia' }} todavía no está cargada.</p>
+                        <p v-else-if="!arrCitas.length" class="panel-formulario__vacio">Todavía no hay normas cargadas para este concepto.</p>
                     </div>
                 </div>
             </div>

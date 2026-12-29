@@ -114,7 +114,8 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 
 ### Gestión Humana
 
-[variables-generales.md](gestion-humana/variables-generales.md).
+[variables-generales.md](gestion-humana/variables-generales.md),
+[normas.md](gestion-humana/normas.md).
 
 ### Informes
 
