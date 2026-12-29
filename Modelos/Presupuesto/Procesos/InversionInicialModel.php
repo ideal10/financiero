@@ -1087,7 +1087,9 @@ class InversionInicialModel extends Mysql {
 
     public function getDatosPdf($pdtId, $vigencia, $secciones = []) {
 
-        $arrDetalle = $this->getDetallePdf($pdtId, $vigencia, $secciones);
+        if (empty($arrDetalle)) {
+            return [];
+        }
 
         $objRubro = new Rubros();
         $arrData = [];
@@ -1102,7 +1104,7 @@ class InversionInicialModel extends Mysql {
 
         foreach ($arrDetalle as $detalle) {
 
-            $valor = (float)$detalle['valor_presupuesto'];
+            $valor = $detalle['valor_presupuesto'];
 
             $codigoSeccion = $detalle['seccion_presupuestal'];
             $codigoDependencia = $detalle['dependencia'];
@@ -1128,8 +1130,8 @@ class InversionInicialModel extends Mysql {
 
             if (!isset($arrData[$codigoSeccion]['dependencias'][$codigoDependencia])) {
                 $arrData[$codigoSeccion]['dependencias'][$codigoDependencia] = [
-                    'codigo' => $codigoDependenciaMostrar,
-                    'nombre' => $nombreDependencia,
+                    'codigo' => $codigoDependencia,
+                    'nombre' => $detalle['nombre_dependencia'],
                     'sectores' => []
                 ];
             }

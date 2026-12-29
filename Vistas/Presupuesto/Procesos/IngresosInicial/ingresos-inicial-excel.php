@@ -5,7 +5,6 @@ $strModulo = $data['modulo'];
 $strTitulo = $data['titulo_pagina'];
 $arrData = $data['arrData'];
 $strVigencia = $data['vigencia'];
-$strCodigoVigencia = $data['codigo_vigencia_gasto'];
 
 $strFechaInicial = date('01/01/Y');
 $strFechaFinal = date('d/m/Y');
@@ -52,15 +51,13 @@ foreach ($arrData as $seccion) {
 
 $strDependencias = implode(', ', array_unique($strDependencias));
 
-$strVigenciaNombre = $strCodigoVigencia == '1'
-    ? 'Vigencia actual'
-    : 'Vigencia '.$strVigencia;
+$strVigenciasGasto = getTextoVigenciasGastoExportacion($arrData);
 
 $filtros = [
     ['Fecha', "Desde $strFechaInicial hasta $strFechaFinal"],
     ['Situación', 'Todo'],
     ['Dependencias', $strDependencias],
-    ['Vigencias del gasto', $strCodigoVigencia.' - '.$strVigenciaNombre],
+    ['Vigencias del gasto', $strVigenciasGasto],
     ['Tipos', 'Ingresos']
 ];
 

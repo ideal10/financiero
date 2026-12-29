@@ -34,14 +34,12 @@ class IngresosInicial extends Controllers{
 
     public function pdf(){
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
-            $codigoVigenciaGasto = strClean($_POST['codigo_vigencia_gasto']);
             $vigencia = strClean($_POST['vigencia']);
-            $data['arrData'] = $this->model->getDatosPdf($codigoVigenciaGasto, $vigencia);
+            $data['arrData'] = $this->model->getDatosPdf($vigencia);
             $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INGRESOS";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] = "presupuesto_inicial_ingresos_".rand()*1000;
-            $data['vigencia'] = $vigencia;
-            $data['codigo_vigencia_gasto'] = $codigoVigenciaGasto;
+            $data['vigencia'] = $vigencia; 
 
             $this->view->getView($this, "Presupuesto/Procesos/IngresosInicial/ingresos-inicial-pdf", $data, true);
         }else{
@@ -52,14 +50,12 @@ class IngresosInicial extends Controllers{
 
      public function excel(){
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
-            $codigoVigenciaGasto = strClean($_POST['codigo_vigencia_gasto']);
             $vigencia = strClean($_POST['vigencia']);
-            $data['arrData'] = $this->model->getDatosPdf($codigoVigenciaGasto, $vigencia);
+            $data['arrData'] = $this->model->getDatosPdf($vigencia);
             $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INGRESOS";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] = "presupuesto_inicial_ingresos_".rand()*1000;
             $data['vigencia'] = $vigencia;
-            $data['codigo_vigencia_gasto'] = $codigoVigenciaGasto;
             $this->view->getView($this, "Presupuesto/Procesos/IngresosInicial/ingresos-inicial-excel", $data, true);
         }else{
             header("location: ".URL);
