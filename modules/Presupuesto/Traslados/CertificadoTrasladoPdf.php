@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto\Traslados;
 
+use App\Pdf\HeaderPanel;
 use App\Pdf\Signatory;
 use App\Pdf\Issuer;
 use App\Pdf\IssuerHeading;
@@ -108,26 +109,11 @@ final class CertificadoTrasladoPdf extends TCPDF
         $this->Cell(158, 7, 'CERTIFICADO DE TRASLADO PRESUPUESTAL', 0, 0, 'C');
 
         $panelX = 206.0;
-        $panelWidth = self::MARGIN + $width - 2 - $panelX;
-        $this->SetFillColor(...Palette::HEADER_FILL);
-        $this->RoundedRect($panelX, 12, $panelWidth, 23, 1.5, '1111', 'F');
-
-        $rows = [
+        HeaderPanel::print($this, [
             'No.' => $this->certificate->number,
             'Fecha' => $this->certificate->date,
             'Vigencia' => $this->certificate->fiscalYear,
-        ];
-        $y = 13.5;
-        foreach ($rows as $label => $value) {
-            $this->SetXY($panelX + 2, $y);
-            $this->SetTextColor(...Palette::HEADER_TEXT);
-            $this->SetFont('helvetica', 'B', 7.5);
-            $this->Cell(20, 6.5, mb_strtoupper($label), 0, 0, 'L');
-            $this->SetTextColor(...Palette::TEXT);
-            $this->SetFont('helvetica', 'B', 9.5);
-            $this->Cell($panelWidth - 24, 6.5, $value, 0, 0, 'R');
-            $y += 6.7;
-        }
+        ], $panelX, self::MARGIN + $width - 2 - $panelX);
     }
 
     public function Footer(): void

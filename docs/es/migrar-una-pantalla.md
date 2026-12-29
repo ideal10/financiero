@@ -96,6 +96,10 @@ Solo registro y presentación; la lógica ya está en `modules/`.
 PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; el
 generador en `modules/` solo devuelve el objeto.
 
+Encabezado del PDF: el número, la fecha y la vigencia van en el panel compartido, con borde y
+sin fondo (`headerFields()` de `DocumentPdf`, o `App\Pdf\HeaderPanel`). Vea "PDF header panel"
+en [CLAUDE.md](../../CLAUDE.md).
+
 Firmas: revise si el documento está en el catálogo "Firmas pdf" (`adm_firma`). Si está,
 imprima los firmantes que devuelve `getFirmaPdf()`; si no está, o nadie firma en esa
 fecha, deje en blanco el recuadro de la firma (`signatures([])`). Un documento nuevo se registra
