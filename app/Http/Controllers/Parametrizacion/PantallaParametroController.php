@@ -23,7 +23,7 @@ abstract class PantallaParametroController extends Controller
     /** La carpeta de las vistas y del Vue, dentro de Parametrizacion/. */
     protected const string CARPETA = '';
 
-    /** La carpeta de la ruta. Su opción del menú, buscar, lleva los permisos. */
+    /** La carpeta de la ruta. */
     protected const string RUTA = '';
 
     protected const string TITULO = '';
@@ -36,7 +36,7 @@ abstract class PantallaParametroController extends Controller
     /** El permiso que inactiva y reactiva; vacío si la pantalla no lo hace. */
     protected const string PERMISO_ESTADO = 'd';
 
-    private const string MODULO = URL.'/principal/modulo/parametrizacion';
+    protected const string MODULO = URL.'/principal/modulo/parametrizacion';
 
     public function __construct()
     {
@@ -44,7 +44,7 @@ abstract class PantallaParametroController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:'.static::RUTA.'/buscar');
+        $this->middleware('menu:'.$this->opcion());
         if (! isset($_SESSION['login'])) {
             header('location: '.URL);
             die();
@@ -101,6 +101,12 @@ abstract class PantallaParametroController extends Controller
         ], ['consecutivo' => (string) $id, 'editable' => $editable]);
     }
 
+    /** La opción del menú que lleva los permisos: la de buscar, salvo en la pantalla que no busca. */
+    protected function opcion(): string
+    {
+        return static::RUTA.'/buscar';
+    }
+
     abstract protected function existe(int $id): bool;
 
     /**
@@ -135,9 +141,14 @@ abstract class PantallaParametroController extends Controller
         return is_scalar($_POST['id'] ?? null) ? (int) $_POST['id'] : 0;
     }
 
+    protected function texto(string $campo): string
+    {
+        return is_scalar($_POST[$campo] ?? null) ? trim((string) $_POST[$campo]) : '';
+    }
+
     protected function can(string $permission): bool
     {
-        return (bool) checkPermiso($permission, static::RUTA.'/buscar');
+        return (bool) checkPermiso($permission, $this->opcion());
     }
 
     protected function requireAction(string $permission): void
@@ -149,7 +160,7 @@ abstract class PantallaParametroController extends Controller
 
     protected function audit(): AuditContext
     {
-        $option = $_SESSION['opciones_permisos'][static::RUTA.'/buscar'] ?? [];
+        $option = $_SESSION['opciones_permisos'][$this->opcion()] ?? [];
 
         return new AuditContext(
             (int) ($option['modulo'] ?? 0),
@@ -170,12 +181,12 @@ abstract class PantallaParametroController extends Controller
         die();
     }
 
-    private function base(): string
+    protected function base(): string
     {
         return URL.'/'.static::RUTA;
     }
 
-    private function requirePage(string $permission): void
+    protected function requirePage(string $permission): void
     {
         if (! $this->can($permission)) {
             header('location: '.URL);
@@ -187,7 +198,7 @@ abstract class PantallaParametroController extends Controller
      * @param  array<string, array<string, mixed>>  $buttons
      * @param  array<string, mixed>  $extra
      */
-    private function page(string $name, int $type, string $view, array $buttons, array $extra): void
+    protected function page(string $name, int $type, string $view, array $buttons, array $extra): void
     {
         $data = $extra + [
             'botones' => $buttons,

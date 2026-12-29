@@ -43,13 +43,13 @@ class NormasController extends PantallaParametroController
         $this->requireAction('r');
 
         $this->actualizar();
-        $porPagina = self::texto('por_pagina');
+        $porPagina = $this->texto('por_pagina');
         $this->respond(['status' => true, 'data' => $this->repository()->buscar(
-            self::texto('texto'),
-            self::texto('concepto'),
-            self::texto('vigencia'),
+            $this->texto('texto'),
+            $this->texto('concepto'),
+            $this->texto('vigencia'),
             $porPagina === '' ? NormaRepository::POR_PAGINA : max(0, (int) $porPagina),
-            (int) self::texto('pagina'),
+            (int) $this->texto('pagina'),
         )]);
     }
 
@@ -109,11 +109,6 @@ class NormasController extends PantallaParametroController
     private function actualizar(): bool
     {
         return CopiaNormas::fromEnv(Database::connection())->actualizar($_SESSION, time());
-    }
-
-    private static function texto(string $campo): string
-    {
-        return is_scalar($_POST[$campo] ?? null) ? trim((string) $_POST[$campo]) : '';
     }
 
     private function repository(): NormaRepository

@@ -47,11 +47,11 @@ class GeneralesController extends PantallaParametroController
     {
         $this->requireAction('r');
 
-        $porPagina = self::texto('por_pagina');
+        $porPagina = $this->texto('por_pagina');
         $this->respond(['status' => true, 'data' => $this->repository()->buscar(
-            self::texto('texto'),
+            $this->texto('texto'),
             $porPagina === '' ? VariablesGeneralesRepository::POR_PAGINA : max(0, (int) $porPagina),
-            (int) self::texto('pagina'),
+            (int) $this->texto('pagina'),
         )]);
     }
 
@@ -83,7 +83,7 @@ class GeneralesController extends PantallaParametroController
             $this->requireAction('u');
         }
 
-        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find(self::texto('keyword'), self::texto('person'))]);
+        $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->texto('keyword'), $this->texto('person'))]);
     }
 
     /** POST id (0 para crear) y los campos de VariablesGenerales::fromInput(). */
@@ -131,11 +131,6 @@ class GeneralesController extends PantallaParametroController
             ConceptoNorma::Arl,
             ConceptoNorma::Parafiscales,
         )];
-    }
-
-    private static function texto(string $campo): string
-    {
-        return is_scalar($_POST[$campo] ?? null) ? trim((string) $_POST[$campo]) : '';
     }
 
     private function repository(): VariablesGeneralesRepository
