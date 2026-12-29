@@ -9,7 +9,7 @@ Vue.createApp({
     mixins: [reporteContraloria("f01-agr")],
     avisos: {
         inicial: "Escoja las fechas y pulse Generar. Suma la administración central y regalías.",
-        generado: "Para el TXT, primero clasifique las cuentas.",
+        generado: "El TXT y el PDF salen con las fechas de este balance.",
         exportaciones: ", el PDF y el TXT",
     },
     data() {
@@ -47,7 +47,7 @@ Vue.createApp({
 
         /** Saves the balance as the load of its year and period, as the legacy button did. */
         async clasificar() {
-            const reemplazo = this.intGuardadas > 0 ? ` Reemplaza las ${this.intGuardadas} cuentas que ya tiene, aunque se hayan cargado para el CHIP.` : "";
+            const reemplazo = this.intGuardadas > 0 ? ` Reemplaza las ${this.intGuardadas} cuentas guardadas de ese periodo, aunque sean de otra fecha final.` : "";
             if (this.isLoading || !(await this.confirmar("¿Guardar y clasificar las cuentas?", `Vigencia ${this.strVigencia}, periodo ${this.strPeriodo}.${reemplazo}`))) {
                 return;
             }
@@ -70,8 +70,8 @@ Vue.createApp({
         },
 
         exportarTxt() {
-            if (!this.arrClasificadas.length || this.isDesactualizado) {
-                this.alerta("Primero genere el balance y clasifique las cuentas.", "warning");
+            if (!this.arrFilas.length || this.isDesactualizado) {
+                this.alerta("Primero genere el balance.", "warning");
                 return;
             }
             this.enviar("txt", { reglas: this.isSignosChip ? "1" : "0" });

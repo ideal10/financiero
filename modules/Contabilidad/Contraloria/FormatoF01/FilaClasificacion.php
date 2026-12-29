@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\Contraloria\FormatoF01;
 
 /**
- * One account of a saved classification. The amounts stay as the database
- * writes them, which is what the legacy page rounded and summed.
+ * One account of the F01, classified. The amounts are the text the classification
+ * saves (see amount()), which is what the legacy page rounded and summed.
  */
 final readonly class FilaClasificacion
 {
@@ -21,6 +21,12 @@ final readonly class FilaClasificacion
         public string $credits,
         public string $closing,
     ) {
+    }
+
+    /** An amount as the legacy page saved it: rounded to cents. */
+    public static function amount(float $value): string
+    {
+        return (string) round($value, 2);
     }
 
     public function isDetail(): bool

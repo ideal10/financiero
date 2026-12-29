@@ -17,8 +17,10 @@ use App\LegacyNumber;
  * With the CHIP sign rules, the opening and closing balances of classes 2, 3
  * and 4 change sign (debits and credits do not).
  *
- * Deliberate difference: the legacy page had lost the year by then and named
- * it FORMATO__F01_AGR.csv.
+ * Deliberate differences: the legacy page wrote the last classification saved,
+ * which could be of other dates (see FiltrosF01::period()), here it is the
+ * balance of the dates asked for; and it had lost the year by then and named
+ * the file FORMATO__F01_AGR.csv.
  */
 final class TxtF01
 {

@@ -15,7 +15,7 @@ final class BalanceContraloriaTest extends TestCase
 {
     use ContraloriaTables;
 
-    public function test_the_annex_adds_the_movements_before_the_period_twice(): void
+    public function test_the_annex_adds_the_movements_before_the_period_once(): void
     {
         $con = $this->ledger();
         $this->voucher($con, 1, 102, '2025-12-31', [['110501001', 1000, 0]]);
@@ -25,16 +25,16 @@ final class BalanceContraloriaTest extends TestCase
         $annex = $this->calculate($con, ReglasBalance::anexo6(), 5, '2026-01-01', '2026-06-31');
         $f01 = $this->calculate($con, ReglasBalance::formatoF01(), 5, '2026-01-01', '2026-06-30');
 
-        $this->assertSame([1060.0, 5.0], [$annex->totalOpeningBalance, $annex->totalDebits]);
+        $this->assertSame([1030.0, 5.0], [$annex->totalOpeningBalance, $annex->totalDebits]);
         $this->assertSame([1030.0, 5.0], [$f01->totalOpeningBalance, $f01->totalDebits]);
     }
 
-    public function test_the_annex_adds_the_opening_voucher_twice_when_nothing_comes_before(): void
+    public function test_the_annex_adds_the_opening_voucher_once_when_nothing_comes_before(): void
     {
         $con = $this->ledger();
         $this->voucher($con, 1, 102, '2018-01-01', [['110501001', 1000, 0]]);
 
-        $this->assertSame(2000.0, $this->calculate($con, ReglasBalance::anexo6(), 5, '2018-01-01', '2018-06-31')->totalOpeningBalance);
+        $this->assertSame(1000.0, $this->calculate($con, ReglasBalance::anexo6(), 5, '2018-01-01', '2018-06-31')->totalOpeningBalance);
     }
 
     public function test_closing_vouchers_and_type_19_count_as_each_page_did(): void
@@ -58,7 +58,7 @@ final class BalanceContraloriaTest extends TestCase
         $annex = $this->calculate($con, ReglasBalance::anexo6(), 5, '2026-01-01', '2026-06-31');
 
         $this->assertSame([0.0, 4.0], [$f01->totalOpeningBalance, $f01->totalDebits]);
-        $this->assertSame([60.0, 4.0], [$annex->totalOpeningBalance, $annex->totalDebits]);
+        $this->assertSame([30.0, 4.0], [$annex->totalOpeningBalance, $annex->totalDebits]);
     }
 
     public function test_the_ledgers_are_added_up_into_every_level_and_names_lose_commas_and_length(): void
