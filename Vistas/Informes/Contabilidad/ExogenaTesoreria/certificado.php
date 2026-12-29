@@ -40,7 +40,7 @@ headerAdmin(['seccion' => true] + $data);
                     </div>
                     <dl class="datos-rubro">
                         <div><dt>5. NIT del retenedor</dt><dd>{{ objCertificado.retenedor.nit }}</dd></div>
-                        <div><dt>6. DV</dt><dd>{{ objCertificado.retenedor.sigla }}</dd></div>
+                        <div><dt>6. DV</dt><dd>{{ objCertificado.retenedor.dv }}</dd></div>
                         <div><dt>11. Razón social</dt><dd>{{ objCertificado.retenedor.razonsocial }}</dd></div>
                         <div><dt>24. Tipo de documento</dt><dd>{{ objCertificado.tercero.tipo_documento }}</dd></div>
                         <div><dt>25. Número de identificación</dt><dd>{{ objCertificado.tercero.documento }}</dd></div>

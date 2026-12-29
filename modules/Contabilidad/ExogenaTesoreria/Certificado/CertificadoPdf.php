@@ -109,7 +109,7 @@ final class CertificadoPdf extends TCPDF
         $pdf->MultiCell(30, 5, "10. Otros nombres", 'TR', 'L', 1, 0);
         $pdf->ln();
         $pdf->MultiCell(60, 5, "      ".$arrRetenedor['nit'], 'BRL', 'L', 1, 0);
-        $pdf->MultiCell(10, 5, $arrRetenedor['sigla'], 'BRL', 'L', 1, 0);
+        $pdf->MultiCell(10, 5, $arrRetenedor['dv'], 'BRL', 'L', 1, 0);
         $pdf->MultiCell(30, 5, "", 'BRL', 'L', 1, 0);
         $pdf->MultiCell(30, 5, "", 'BRL', 'L', 1, 0);
         $pdf->MultiCell(30, 5, "", 'BRL', 'L', 1, 0);
