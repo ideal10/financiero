@@ -7,7 +7,8 @@ namespace App\Pdf;
 /**
  * A person who signs a budget document, with the position printed under the
  * signature line and, optionally, the image of their scanned signature
- * printed above it.
+ * printed above it. $band is what they sign as, when not all the signers of
+ * a document sign as the same.
  */
 final readonly class Signatory
 {
@@ -15,6 +16,7 @@ final readonly class Signatory
         public string $name,
         public string $position,
         public ?string $signatureImage = null,
+        public ?string $band = null,
     ) {
     }
 

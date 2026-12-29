@@ -22,6 +22,11 @@ final class Palette
     /** Alternate (striped) table rows (#f0fdf4). */
     public const array STRIPE = [240, 253, 244];
 
+    /** Yellow title of the requests, so nobody takes one for the certificate it asks for (#ffff73). */
+    public const array REQUEST_BAND = [255, 255, 115];
+
+    public const array REQUEST_TEXT = [113, 63, 18];
+
     /** Primary green, for accents and rules (#00bc7d). */
     public const array PRIMARY = [0, 188, 125];
 
