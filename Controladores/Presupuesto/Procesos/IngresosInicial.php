@@ -39,7 +39,7 @@ class IngresosInicial extends Controllers{
             $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INGRESOS";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] = "presupuesto_inicial_ingresos_".rand()*1000;
-            $data['vigencia'] = $vigencia;
+            $data['vigencia'] = $vigencia; 
 
             $this->view->getView($this, "Presupuesto/Procesos/IngresosInicial/ingresos-inicial-pdf", $data, true);
         }else{
