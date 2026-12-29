@@ -53,7 +53,7 @@ date_default_timezone_set("America/Bogota");
 					<ol id="lista2">
 						<li class='icoom' onClick="location.href='parametrizacion/mipg/areas/buscar'">Areas</li>
 						<li class='icoom' onClick="location.href='parametrizacion/mipg/dependencias/buscar'">Dependencias</li>
-						<li class='icoom' onClick="location.href='mipg-nivelSalarial_buscar.php'">Nivel Salarial</li>
+						<li class='icoom' onClick="location.href='parametrizacion/nomina/nivel-salarial/buscar'">Nivel Salarial</li>
 						<li class='icoom' onClick="location.href=''">Cargos</li>
 						<li class='icoom' onClick="location.href=''">Asignar Cargos</li>
 					</ol>

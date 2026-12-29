@@ -1,4 +1,8 @@
 import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js"
+import { anioDe, usarSalarioDelAnio } from "./salario_del_anio.js"
+
+const URL_DATOS = base_url+"/GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/getData";
+
 const app = {
     data() {
         return {
@@ -20,6 +24,8 @@ const app = {
             arrConsecutivos:[],
             arrContratos:[],
             arrContratosCopy:[],
+            //El año del salario que muestran los contratos
+            strVigenciaSalario:String(new Date().getFullYear()),
             arrMeses:[],
             arrDetalle:[],
             arrPorcentajes:[],
@@ -69,7 +75,7 @@ const app = {
     methods: {
 
         getData:async function(){
-            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/getData");
+            const response = await fetch(URL_DATOS);
             const objData = await response.json();
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
@@ -128,6 +134,7 @@ const app = {
                 this.checkArl = data.paga_arl;
                 this.checkPara = data.paga_para;
                 this.txtFechaInicial = data.fecha_ini;
+                this.strVigenciaSalario = anioDe(data.fecha_ini);
                 this.txtFechaFinal = data.fecha_fin;
                 this.selectLicencia = data.tipo_inca;
                 det.forEach(e => {
@@ -314,6 +321,11 @@ const app = {
             if(this.txtFechaFinal < this.txtFechaInicial){
                 this.txtFechaFinal = "";
                 Swal.fire("Atención!","La fecha final no puede ser menor a la inicial.","warning");
+                return false;
+            }
+            if(!await usarSalarioDelAnio(this,URL_DATOS)){
+                this.txtFechaFinal = "";
+                Swal.fire("Atención!","No se pudo consultar el salario de ese año. Inténtelo de nuevo.","warning");
                 return false;
             }
             let totalDias = 0;

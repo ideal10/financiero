@@ -117,6 +117,7 @@
         }
 
         public function selectEdit(int $intConsecutivo){
+            $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT
             cab.id,
@@ -135,7 +136,7 @@
             cab.descuento,
             c.nombrecargo as nombre_cargo,
             pt.cedulanit,
-            s.valor as salario,
+            $sqlSalario as salario,
             s.id_nivel as escala,
             s.nombre as nivel_salarial,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -168,7 +169,7 @@
                 cab.contrato,
                 c.nombrecargo as nombre_cargo,
                 pt.cedulanit,
-                s.valor as salario,
+                $sqlSalario as salario,
                 s.id_nivel as escala,
                 s.nombre as nivel_salarial,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''

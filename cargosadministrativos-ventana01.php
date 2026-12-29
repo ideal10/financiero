@@ -115,7 +115,7 @@
 				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 				{
 					$ncc=$row[1];
-					$sqlrns="SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel = '$row[2]'";
+					$sqlrns='SELECT s.nombre,'.\Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'))." FROM humnivelsalarial s WHERE s.id_nivel = '$row[2]'";
 					$respns = mysqli_query($linkbd,$sqlrns);
 					$rowns = $respns instanceof \mysqli_result ? mysqli_fetch_row($respns) : null;
 					$nombreca = $row[1];

@@ -103,7 +103,7 @@
 
                 $arrComun = $arrNovedades[0];
                 $idFuncionario = $arrComun['contrato_id'];
-                $contrato = HelperNomina::getContrato($idFuncionario);
+                $contrato = HelperNomina::getContrato($idFuncionario, (int) $arrComun['vigencia']);
 
                 $seguridad = $contrato['seguridad'];
                 $presupuesto = $contrato['presupuesto'];

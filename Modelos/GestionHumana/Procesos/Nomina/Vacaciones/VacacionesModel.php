@@ -175,7 +175,9 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectContratos(){
+        /** Los contratos vigentes, con el salario del nivel en ese año. */
+        public function selectContratos(int $intVigencia){
+            $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql($intVigencia);
             $sql = "SELECT
             cab.id as codigo,
             cab.tercero,
@@ -189,7 +191,7 @@
             cab.estado,
             cab.automatico,
             c.nombrecargo as nombre_cargo,
-            s.valor as salario,
+            $sqlSalario as salario,
             s.id_nivel as escala,
             s.nombre as nivel_salarial,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -229,7 +231,7 @@
                         cab.jornada,
                         cab.contrato,
                         c.nombrecargo as nombre_cargo,
-                        s.valor as salario,
+                        $sqlSalario as salario,
                         s.id_nivel as escala,
                         s.nombre as nivel_salarial,
                         CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''

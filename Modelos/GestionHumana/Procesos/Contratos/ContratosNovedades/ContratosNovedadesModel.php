@@ -17,6 +17,7 @@
             return $request;
         }
         public function selectContratos(){
+            $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
             $sql = "SELECT
             cab.id,
             cab.tercero,
@@ -31,7 +32,7 @@
             cab.contrato,
             cab.estado,
             c.nombrecargo as nombre_cargo,
-            s.valor as salario,
+            $sqlSalario as salario,
             s.id_nivel as escala,
             s.nombre as nivel_salarial,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -75,11 +76,12 @@
             return $request;
         }
         public function selectCargos(){
+            $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
             $sql = "SELECT
             c.codcargo as codigo,
             c.nombrecargo as nombre,
             c.clasificacion,
-            s.valor,
+            $sqlSalario as valor,
             s.id_nivel as escala,
             s.nombre as nivel_salarial
             FROM planaccargos c
@@ -252,6 +254,7 @@
             $request = $this->select($sql);
             if(!empty($request)){
                 if($request['tipo']==1){
+                    $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
                     $sqlRev = "SELECT
                     cab.id,
                     cab.tercero,
@@ -266,7 +269,7 @@
                     cab.jornada,
                     cab.contrato,
                     c.nombrecargo as nombre_cargo,
-                    s.valor as salario,
+                    $sqlSalario as salario,
                     s.id_nivel as escala,
                     s.nombre as nivel_salarial,
                     CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''

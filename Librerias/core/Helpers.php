@@ -1310,6 +1310,7 @@
             $documento =" t.cedulanit = '$documento'";
         } */
         $con = getConexion();
+        $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
         $sql = "SELECT
         cab.id,
         cab.tercero,
@@ -1324,7 +1325,7 @@
         cab.estado,
         cab.automatico,
         c.nombrecargo as nombre_cargo,
-        s.valor as salario,
+        $sqlSalario as salario,
         s.id_nivel as escala,
         s.nombre as nivel_salarial,
         CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -1360,7 +1361,7 @@
                 cab.jornada,
                 cab.contrato,
                 c.nombrecargo as nombre_cargo,
-                s.valor as salario,
+                $sqlSalario as salario,
                 s.id_nivel as escala,
                 s.nombre as nivel_salarial,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''

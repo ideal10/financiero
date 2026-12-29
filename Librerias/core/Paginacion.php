@@ -140,6 +140,7 @@
 
     function getPaginacionCargos(string $intPaginas,string $intPaginaNow,string $strBuscar){
         $con = getConexion();
+        $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
         if($intPaginas != 0){
@@ -149,7 +150,7 @@
         c.codcargo as codigo,
         c.nombrecargo as nombre,
         c.clasificacion,
-        s.valor,
+        $sqlSalario as valor,
         s.id_nivel as escala,
         s.nombre as nivel_salarial,
         pa.nombrearea as dependencia,
@@ -261,6 +262,7 @@
 
     function getPaginacionContratos(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strCodigo,string $strTercero,string $strTipoContrato){
         $con = getConexion();
+        $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
         if($intPaginas != 0){
@@ -288,7 +290,7 @@
         cab.estado,
         cab.automatico,
         c.nombrecargo as nombre_cargo,
-        s.valor as salario,
+        $sqlSalario as salario,
         s.id_nivel as escala,
         s.nombre as nivel_salarial,
         CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -352,7 +354,7 @@
                     cab.jornada,
                     cab.contrato,
                     c.nombrecargo as nombre_cargo,
-                    s.valor as salario,
+                    $sqlSalario as salario,
                     s.id_nivel as escala,
                     s.nombre as nivel_salarial,
                     CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''

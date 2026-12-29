@@ -1,166 +1,133 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
-use App\Http\Controllers\Controller;
+use App\Database;
+use App\Http\Controllers\Parametrizacion\PantallaParametroController;
+use Modules\GestionHumana\NivelSalarial\NivelSalarial;
+use Modules\GestionHumana\NivelSalarial\NivelSalarialRecorder;
+use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\CopiaNormas;
+use Modules\GestionHumana\Norma\NormaRepository;
 
-class NivelSalarialController extends Controller
+/**
+ * Parametrización > Nómina > Nivel salarial: buscar, crear y ver. La lógica está en
+ * Modules\GestionHumana\NivelSalarial (ver docs/es/gestion-humana/nivel-salarial.md).
+ * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
+ */
+class NivelSalarialController extends PantallaParametroController
 {
-    public function __construct()
+    protected const string CARPETA = 'Nomina';
+
+    protected const string RUTA = 'parametrizacion/nomina/nivel-salarial';
+
+    protected const string TITULO = 'Nivel salarial';
+
+    protected const string VISTAS = 'NivelSalarial/nivel-salarial';
+
+    protected const string SCRIPT = 'nivel_salarial.js';
+
+    public function getDatosIniciales(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:parametrizacion/nomina/nivel-salarial/buscar');
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        $this->requireAction('r');
+
+        $this->respond(['status' => true, 'opciones' => $this->opciones()]);
     }
-    public function crear()
+
+    /** POST vigencia (el año del salario), texto (código o nombre) y estado (S, N o vacío). */
+    public function getBuscar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/buscar"],
-            ];
-            $data['titulo_pagina'] = "Nivel salarial";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/nivel_salarial.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/NivelSalarial/nivel-salarial-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->requireAction('r');
+
+        $vigencia = $this->texto('vigencia');
+        if (preg_match('/^20\d{2}$/', $vigencia) !== 1) {
+            $this->respond(['status' => false, 'msg' => 'Escriba el año con cuatro cifras.']);
         }
+        $filas = $this->repository()->buscar((int) $vigencia, $this->texto('texto'), $this->texto('estado'));
+        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
     }
-    public function ver(string $consecutivo = '')
+
+    /** POST id: el nivel con su salario por año, sus vecinos y los cargos que lo tienen. */
+    public function getDatos(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/crear"],
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/ver/$consecutivo"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('pdf')"],
-                "atras" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/buscar"],
-            ];
-            $data['titulo_pagina'] = "Nivel salarial";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "para";
-            $data['consecutivo'] = $consecutivo;
-            $data['js'] = "/Parametrizacion/Nomina/nivel_salarial.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/NivelSalarial/nivel-salarial-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
+        $this->requireAction('r');
+
+        $nivel = $this->repository()->encontrar($this->id());
+        if ($nivel === null) {
+            $this->respond(['status' => false, 'msg' => 'El nivel salarial no existe.']);
         }
+
+        $this->respond(['status' => true, 'data' => [
+            'registro' => $nivel->toArray(),
+            'vecinos' => $this->vecinos($this->id()),
+            'opciones' => $this->opciones(),
+            'fijo' => '',
+            'usos' => $this->repository()->cargos($this->id()),
+        ]]);
     }
-    public function buscar()
+
+    /** POST id (0 para crear) y los campos de NivelSalarial::fromInput(). */
+    public function guardar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/crear"],
-                "ventana" => ["mostrar" => true,"url" => URL."/para-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/parametrizacion/nomina/nivel-salarial/buscar"],
-                "excel" => ["mostrar" => false,"funcion" => "exportData('excel')"],
-                "pdf" => ["mostrar" => false,"funcion" => "exportData('buscar')"],
-            ];
-            $data['titulo_pagina'] = "Nivel salarial";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "para";
-            $data['js'] = "/Parametrizacion/Nomina/nivel_salarial.js";
-            $this->view->getView($this, "Parametrizacion/Nomina/NivelSalarial/nivel-salarial-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-    public function save()
-    {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                if (empty($_POST['nombre'])) {
-                    $arrResponse = ["status" => false,"msg" => "Error de datos"];
-                } else {
-                    $strNombre = ucfirst(replaceChar(strClean($_POST['nombre'])));
-                    $dblValor = doubleval($_POST['valor']);
-                    $intConsecutivo = intval($_POST['consecutivo']);
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        $opcion = 1;
-                        $request = $this->model->insertData($strNombre, $dblValor);
-                    } else {
-                        $opcion = 2;
-                        $request = $this->model->updateData($intConsecutivo, $strNombre, $dblValor);
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 12, "Crear", $request, "Nivel salarial", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                        } else {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 12, "Editar", $intConsecutivo, "Nivel salarial", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false,"msg" => "Este nombre ya existe, pruebe con otro."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $id = $this->id();
+        $this->requireAction($id > 0 ? 'u' : 'w');
+
+        $this->store(function () use ($id): array {
+            $nivel = NivelSalarial::fromInput($_POST);
+            if ($id === 0) {
+                $nuevo = $this->recorder()->crear($nivel, $this->audit());
+
+                return ['msg' => "Creado el nivel salarial {$nuevo}.", 'id' => $nuevo];
             }
-        }
-        die();
+
+            return ['msg' => $this->recorder()->editar($id, $nivel, $this->audit()) ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
+        });
     }
-    public function getEdit()
+
+    /** POST id y activo (1 reactiva, 0 inactiva). */
+    public function cambiarEstado(): void
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectEdit($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("humnivelsalarial ", "id_nivel") - 1];
-                } else {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("humnivelsalarial", "id_nivel")];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        $this->requireAction(self::PERMISO_ESTADO);
+
+        $this->store(function (): array {
+            $activar = $this->texto('activo') === '1';
+            $this->recorder()->cambiarEstado($this->id(), $activar, $this->audit());
+
+            return ['msg' => $activar ? 'Nivel reactivado.' : 'Nivel inactivado.'];
+        });
     }
-    public function getSearch()
+
+    protected function existe(int $id): bool
     {
-        if (!empty($_SESSION)) {
-            $request = $this->model->selectSearch();
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->repository()->encontrar($id) !== null;
     }
-    public function changeData()
+
+    protected function vecinos(int $id): array
     {
-        if (!empty($_SESSION)) {
-            if ($_POST) {
-                $id = intval($_POST['id']);
-                $estado = $_POST['estado'];
-                $request = $this->model->updateStatus($id, $estado);
-                if ($request != 1) {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
-                } else {
-                    insertAuditoria("hum_auditoria", "hum_funciones_id", 12, "Editar estado", $id, "Nivel salarial", "hum_funciones");
-                    $arrResponse = ["status" => true];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
+        return $this->repository()->vecinos($id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function opciones(): array
+    {
+        $db = Database::connection();
+        CopiaNormas::fromEnv($db)->actualizar($_SESSION, time());
+
+        return ['normas' => (new NormaRepository($db))->catalogo(ConceptoNorma::NivelSalarial)];
+    }
+
+    private function repository(): NivelSalarialRepository
+    {
+        return new NivelSalarialRepository(Database::connection());
+    }
+
+    private function recorder(): NivelSalarialRecorder
+    {
+        return new NivelSalarialRecorder(Database::connection());
     }
 }

@@ -89,9 +89,11 @@ class VacacionesController extends Controller
     public function getData()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            //El salario es el del año en que empieza; sin año, el actual
+            $intVigencia = intval($_POST['vigencia'] ?? date('Y'));
             $arrResponse = [
                 "meses" => $this->model->selectMeses(),
-                "contratos" => $this->model->selectContratos()
+                "contratos" => $this->model->selectContratos($intVigencia)
             ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -196,7 +198,7 @@ class VacacionesController extends Controller
                 if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_vacaciones ", "num_vaca") - 1];
                 } else {
-                    $arrContratos = $this->model->selectContratos();
+                    $arrContratos = $this->model->selectContratos((int) $request['fecha_ini']);
                     $arrMeses = $this->model->selectMeses();
                     $arrDet = $request['det'];
                     $totalDet = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);

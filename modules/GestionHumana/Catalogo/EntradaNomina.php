@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Modules\GestionHumana\Catalogo;
 
 /**
- * Lee del formulario lo que comparten las variables de pago y los parafiscales.
+ * Lee del formulario lo que comparten las pantallas de parametrización de nómina.
  */
 final class EntradaNomina
 {
-    private const int LARGO_NOMBRE = 200;
-
     /**
      * @param  array<string, mixed>  $entrada
      */
@@ -26,14 +24,14 @@ final class EntradaNomina
      *
      * @throws InvalidParametroNomina
      */
-    public static function nombre(array $entrada): string
+    public static function nombre(array $entrada, int $largo = 200): string
     {
         $nombre = (string) preg_replace('/\s+/u', ' ', self::texto($entrada, 'nombre'));
         if ($nombre === '') {
             throw new InvalidParametroNomina('Escriba el nombre.', 'nombre');
         }
-        if (mb_strlen($nombre) > self::LARGO_NOMBRE) {
-            throw new InvalidParametroNomina('El nombre tiene más de '.self::LARGO_NOMBRE.' letras.', 'nombre');
+        if (mb_strlen($nombre) > $largo) {
+            throw new InvalidParametroNomina('El nombre tiene más de '.$largo.' letras.', 'nombre');
         }
 
         return $nombre;

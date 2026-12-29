@@ -7,7 +7,7 @@ namespace Modules\GestionHumana\Catalogo;
 use RuntimeException;
 
 /**
- * Una variable de pago, un parafiscal o unos parámetros que no se pueden guardar.
+ * Un dato de la parametrización de nómina que no se puede guardar.
  * Si el problema es de un campo del formulario, `$campo` dice cuál.
  */
 final class InvalidParametroNomina extends RuntimeException

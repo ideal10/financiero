@@ -405,7 +405,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr00 = "SELECT T1.codcargo, T1.nombrecargo, T1.clasificacion FROM planaccargos T1 INNER JOIN planestructura_terceros T2 ON T1.codcargo = T2.codcargo WHERE T1.estado = 'S' AND T2.cedulanit = '" . $_POST['tercero'] . "' AND T1.estado = 'S' AND T2.estado = 'S'";
 			$resp00 = mysqli_query($linkbd, $sqlr00);
 			$row00 = $resp00 instanceof \mysqli_result ? mysqli_fetch_row($resp00) : null;
-			$sqlr01 = "SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel = '$row00[2]'";
+			$sqlr01 = 'SELECT s.nombre,'.\Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'))." FROM humnivelsalarial s WHERE s.id_nivel = '$row00[2]'";
 			$resp01 = mysqli_query($linkbd, $sqlr01);
 			$row01 = $resp01 instanceof \mysqli_result ? mysqli_fetch_row($resp01) : null;
 			$_POST['idcargoad'] = $row00[0];

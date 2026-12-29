@@ -62,7 +62,8 @@ liquidaciones y 91 retenciones de 2026. Con el nuevo, las 492 salidas comparadas
 (liquidación, retroactivo y retención de 113 preliquidaciones, y 153 aprobaciones)
 quedaron iguales a las de antes de crearlo.
 
-Todavía no cambian con el año el salario de los contratos ni las horas mensuales.
+El salario de los contratos también es por año ([nivel salarial](nivel-salarial.md)). Las
+horas mensuales no: valen las escogidas en [Parámetros de nómina](parametros-nomina.md).
 Las pantallas antiguas (`hum-*.php`) no se tocaron.
 
 ## Lo que se conserva

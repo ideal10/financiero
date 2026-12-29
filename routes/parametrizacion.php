@@ -183,9 +183,14 @@ Route::any('parametrizacion/nomina/periodos/ver/{consecutivo?}', [PeriodosContro
 Route::any('parametrizacion/nomina/periodos/crear', [PeriodosController::class, 'crear']);
 
 //Nivel salarial
-Route::any('parametrizacion/nomina/nivel-salarial/buscar', [NivelSalarialController::class, 'buscar']);
-Route::any('parametrizacion/nomina/nivel-salarial/ver/{consecutivo?}', [NivelSalarialController::class, 'ver']);
-Route::any('parametrizacion/nomina/nivel-salarial/crear', [NivelSalarialController::class, 'crear']);
+Route::get('parametrizacion/nomina/nivel-salarial/buscar', [NivelSalarialController::class, 'buscar']);
+Route::get('parametrizacion/nomina/nivel-salarial/ver/{consecutivo?}', [NivelSalarialController::class, 'ver']);
+Route::get('parametrizacion/nomina/nivel-salarial/crear', [NivelSalarialController::class, 'crear']);
+Route::post('parametrizacion/nomina/nivel-salarial/getDatosIniciales', [NivelSalarialController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/nivel-salarial/getBuscar', [NivelSalarialController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/nivel-salarial/getDatos', [NivelSalarialController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/nivel-salarial/guardar', [NivelSalarialController::class, 'guardar']);
+Route::post('parametrizacion/nomina/nivel-salarial/cambiarEstado', [NivelSalarialController::class, 'cambiarEstado']);
 
 //Horas mensuales
 Route::any('parametrizacion/nomina/horas-mensuales/buscar', [HorasMensualesController::class, 'buscar']);

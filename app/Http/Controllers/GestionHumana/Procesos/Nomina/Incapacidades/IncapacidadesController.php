@@ -92,9 +92,11 @@ class IncapacidadesController extends Controller
     public function getData()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            //El salario es el del año en que empieza; sin año, el actual
+            $intVigencia = intval($_POST['vigencia'] ?? date('Y'));
             $arrResponse = [
                 "meses" => $this->model->selectMeses(),
-                "contratos" => $this->model->selectContratos(),
+                "contratos" => $this->model->selectContratos($intVigencia),
                 "licencias" => $this->model->selectLicencias(),
                 "porcentajes" => $this->model->selectPorcentajes(),
                 "salarios_minimos" => (object) (new VariablesGeneralesRepository(Database::connection()))->salariosMinimos()
@@ -206,7 +208,7 @@ class IncapacidadesController extends Controller
                 $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_incapacidades ", "num_inca") - 1];
             } else {
                 $arrLicencias = $this->model->selectLicencias();
-                $arrContratos = $this->model->selectContratos();
+                $arrContratos = $this->model->selectContratos((int) $request['fecha_ini']);
                 $arrMeses = $this->model->selectMeses();
                 $contrato = array_first(is_array($arrContratos) ? array_filter($arrContratos, fn ($e) => $request['doc_funcionario'] == $e['tercero']) : []);
                 $contrato['salario'] = $request['salario'];
