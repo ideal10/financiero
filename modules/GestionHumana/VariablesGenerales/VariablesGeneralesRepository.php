@@ -60,6 +60,32 @@ final readonly class VariablesGeneralesRepository
     }
 
     /**
+     * Las que se usan para calcular la nómina de una vigencia.
+     *
+     * @throws SinVariablesGenerales si no se han creado: no se usan las de otro año
+     */
+    public function deVigencia(int $vigencia): VariablesGenerales
+    {
+        $fila = $this->db->table(self::TABLA)->where('vigencia', (string) $vigencia)->first();
+
+        return $fila === null ? throw new SinVariablesGenerales($vigencia) : VariablesGenerales::fromRow($fila);
+    }
+
+    /**
+     * El salario mínimo de cada vigencia, para lo que pasa de un año a otro.
+     *
+     * @return array<int, float>
+     */
+    public function salariosMinimos(): array
+    {
+        return $this->db->table(self::TABLA)->orderBy('vigencia')->get()->mapWithKeys(static function (object $fila): array {
+            $variables = VariablesGenerales::fromRow($fila);
+
+            return [$variables->vigencia => $variables->valores['salario']];
+        })->all();
+    }
+
+    /**
      * Los ids de la vigencia anterior y la siguiente; 0 si no hay. De un id
      * que no existe, la anterior es la más reciente.
      *

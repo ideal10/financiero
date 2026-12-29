@@ -36,6 +36,35 @@ Las normas las mantiene Ideal 10 y se consultan en [Normas de nómina](normas.md
   después". Guardar sin cambios no escribe nada.
 - Las nóminas ya liquidadas no cambian.
 
+## Qué año usa cada proceso
+
+Siempre el de lo que se calcula, nunca el último creado:
+
+| Proceso | Año |
+|---|---|
+| Preliquidación | El escogido en "Año" |
+| Retenciones, Liquidación, Retroactivos y Planilla | El de la preliquidación |
+| Incapacidades | El de cada día: una puede pasar de diciembre a enero |
+
+- El fondo de solidaridad y la retención toman de ahí el salario mínimo y la UVT.
+- Si ese año no tiene variables generales, no se calcula: la pantalla dice cuál falta
+  crear. Una preliquidación guardada se puede abrir, pero no guardar.
+- Si en Preliquidación se cambia el año, hay que presionar **Preparar** y generar otra
+  vez los pagos antes de guardar.
+
+Hasta diciembre de 2026, Liquidación, Retenciones, Retroactivos e Incapacidades usaban
+las del último año creado, y Preliquidación las del año del calendario: crear 2027
+cambiaba lo que se calculaba de 2026. Los días de cada mes también salían del año del
+calendario; ahora, del escogido.
+
+Se comprobó en una copia de la base: con 2027 creado, el cálculo anterior cambiaba 26
+liquidaciones y 91 retenciones de 2026. Con el nuevo, las 492 salidas comparadas
+(liquidación, retroactivo y retención de 113 preliquidaciones, y 153 aprobaciones)
+quedaron iguales a las de antes de crearlo.
+
+Todavía no cambian con el año el salario de los contratos ni las horas mensuales.
+Las pantallas antiguas (`hum-*.php`) no se tocaron.
+
 ## Lo que se conserva
 
 - "Base del fondo de solidaridad" (`bfsol`) se guarda, pero el cálculo actual no la usa.
@@ -53,8 +82,10 @@ Las normas las mantiene Ideal 10 y se consultan en [Normas de nómina](normas.md
 ## Dónde vive el código
 
 - `modules/GestionHumana/VariablesGenerales/`: `VariablesGenerales`,
-  `VariablesGeneralesRepository`, `VariablesGeneralesRecorder` e
-  `InvalidVariablesGenerales`.
+  `VariablesGeneralesRepository`, `VariablesGeneralesRecorder`,
+  `InvalidVariablesGenerales` y `SinVariablesGenerales`. Los procesos de nómina las
+  piden con `VariablesGeneralesRepository::deVigencia()`, casi siempre por medio de
+  `HelperNomina::getVariablesGenerales($vigencia)`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/GeneralesController.php`; lo
   común con los parámetros de Planeación, en `../PantallaParametroController.php`.
 - Vistas: `Vistas/Parametrizacion/Nomina/Generales/`. JS:

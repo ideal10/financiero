@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Preliquidacion;
 
 use App\Http\Controllers\Controller;
+use HelperNomina;
+use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 
 class PreliquidacionController extends Controller
 {
@@ -99,13 +101,18 @@ class PreliquidacionController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intMes = intval($_POST['mes']);
             $intAnio = intval($_POST['anio']);
-            $arrResponse = [
-                "meses" => $this->model->selectMeses(),
-                "contratos" => $this->model->selectContratos($intAnio, $intMes),
-                "hora" => $this->model->selectHorasMensuales(),
-                "variables" => $this->model->selectVariablesPago(),
-                "generales" => $this->model->selectGenerales()
-            ];
+            try {
+                $arrResponse = [
+                    "status" => true,
+                    "generales" => HelperNomina::getVariablesGenerales($intAnio),
+                    "meses" => $this->model->selectMeses($intAnio),
+                    "contratos" => $this->model->selectContratos($intAnio, $intMes),
+                    "hora" => $this->model->selectHorasMensuales(),
+                    "variables" => $this->model->selectVariablesPago()
+                ];
+            } catch (SinVariablesGenerales $error) {
+                $arrResponse = ["status" => false,"msg" => $error->getMessage()];
+            }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
     }
@@ -116,6 +123,8 @@ class PreliquidacionController extends Controller
             $arrData = json_decode($_POST['data'], true);
             if (empty($_POST['anio']) || empty($_POST['mes']) || empty($arrData) || empty($_POST['descripcion'])) {
                 $arrResponse = ["status" => false,"msg" => "Error de datos"];
+            } elseif (($strFalta = $this->sinVariables(intval($_POST['anio']))) !== null) {
+                $arrResponse = ["status" => false,"msg" => $strFalta];
             } else {
                 $strFecha = strClean($_POST['fecha']);
                 $intMes = intval($_POST['mes']);
@@ -164,9 +173,10 @@ class PreliquidacionController extends Controller
             } else {
                 $intMes = $request['mes'];
                 $intAnio = $request['vigencia'];
-                $arrMeses = $this->model->selectMeses();
+                $arrMeses = $this->model->selectMeses((int) $intAnio);
                 //$intDiasMes = array_values(array_filter($arrMeses,function($e) use($request){return $request['mes'] == $e['id'];}))[0]['dias'];
-                $arrGenerales = $this->model->selectGenerales();
+                $strAviso = $this->sinVariables((int) $intAnio);
+                $arrGenerales = $strAviso === null ? HelperNomina::getVariablesGenerales((int) $intAnio) : null;
                 $horaMensual = $this->model->selectHorasMensuales();
                 $arrDet = $request['novedad_pago'];
                 $arrDetExtras = $request['novedad_extra'];
@@ -399,6 +409,7 @@ class PreliquidacionController extends Controller
                     "hora" => $horaMensual,
                     "variables" => $arrVariables,
                     "generales" => $arrGenerales,
+                    "aviso" => $strAviso,
                     "consecutivos" => getConsecutivos("hum_novedadespagos_cab", "id")
                 ];
             }
@@ -452,5 +463,17 @@ class PreliquidacionController extends Controller
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    /** El mensaje de que faltan las variables generales de esa vigencia, o null si existen. */
+    private function sinVariables(int $intVigencia): ?string
+    {
+        try {
+            HelperNomina::getVariablesGenerales($intVigencia);
+        } catch (SinVariablesGenerales $error) {
+            return $error->getMessage();
+        }
+
+        return null;
     }
 }

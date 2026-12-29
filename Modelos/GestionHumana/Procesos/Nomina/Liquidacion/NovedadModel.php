@@ -27,7 +27,6 @@
 
         public function selectNovedad(int $intConsecutivo,$intRetroactivo = 0){
             $arrParafiscales = HelperNomina::getParafiscales();
-            $arrGenerales = HelperNomina::getVariablesGenerales();
 
             $this->intConsecutivo = $intConsecutivo;
             $requestRet = [];
@@ -84,6 +83,10 @@
 
             $request = $this->select_all($sql);
 
+            if(empty($request)){
+                return [];
+            }
+            $arrGenerales = HelperNomina::getVariablesGenerales((int) $request[0]['vigencia']);
             $strFecha = $request[0]['fecha'];
             $strMes = $request[0]['mes'];
 
@@ -218,6 +221,7 @@
                     "retenciones"=>$arrRetenciones,
                     "fecha"=>$strFecha,
                     "mes"=>$strMes,
+                    "vigencia"=>$vigencia,
                     "documento"=>$contrato['tercero'],
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ]);

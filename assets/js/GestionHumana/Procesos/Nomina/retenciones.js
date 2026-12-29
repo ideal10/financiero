@@ -54,6 +54,8 @@ var app = new Vue({
                 this.txtNom = objData.data.id_nom;
                 this.arrData = objData.data.detalle;
                 this.arrData.forEach(e => {e.retencion_formato = this.formatMoney(e.retencion);});
+            }else if(objData.msg){
+                Swal.fire("Atención!",objData.msg,"warning");
             }else{
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/retenciones/ver/'+objData.consecutivo;
             }
@@ -91,6 +93,12 @@ var app = new Vue({
                 const objData = await response.json();
                 this.isLoading = false;
 
+                if(objData.status === false){
+                    this.arrData = [];
+                    this.selectNovedad = "";
+                    Swal.fire("Atención!",objData.msg,"warning");
+                    return false;
+                }
                 this.arrData = objData;
                 this.arrData.forEach(e => {
                     e.retencion_formato = this.formatMoney(e.retencion);

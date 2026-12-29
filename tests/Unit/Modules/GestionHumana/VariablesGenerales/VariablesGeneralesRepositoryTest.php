@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\GestionHumana\VariablesGenerales;
 
+use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,29 @@ final class VariablesGeneralesRepositoryTest extends TestCase
         $this->assertSame(['code' => '860', 'name' => 'POSITIVA'], $terceros['arl']);
         $this->assertSame(['code' => '604', 'name' => ''], $terceros['inst']);
         $this->assertNull($repository->encontrar(9));
+    }
+
+    /** Antes la liquidación tomaba las del último año creado: crear 2026 cambiaba la nómina de 2025. */
+    public function test_cada_vigencia_usa_las_suyas(): void
+    {
+        $this->variablesDatabase();
+        $repository = $this->repository();
+
+        $anterior = $repository->deVigencia(2025);
+
+        $this->assertSame(2025, $anterior->vigencia);
+        $this->assertNotSame($repository->deVigencia(2026)->valores['salario'], $anterior->valores['salario']);
+        $this->assertSame([2025 => $anterior->valores['salario'], 2026 => $repository->deVigencia(2026)->valores['salario']], $repository->salariosMinimos());
+    }
+
+    public function test_sin_las_de_la_vigencia_dice_cual_falta_y_no_usa_otras(): void
+    {
+        $this->variablesDatabase();
+
+        $this->expectExceptionObject(new SinVariablesGenerales(2027));
+        $this->expectExceptionMessage('No existen las variables generales de 2027.');
+
+        $this->repository()->deVigencia(2027);
     }
 
     private function repository(): VariablesGeneralesRepository

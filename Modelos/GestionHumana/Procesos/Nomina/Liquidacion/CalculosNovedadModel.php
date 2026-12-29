@@ -242,8 +242,10 @@
         }
 
         public function getNovedadesCalculadas(array $arrNovedades,$intRetroactivo=0,$intTipo=1){
-            $arrVariablesGenerales = HelperNomina::getVariablesGenerales();
-            $arrFondoSolidario = HelperNomina::getFondoSolidario();
+            //Los de la vigencia de la preliquidación, no los del último año creado
+            $intVigencia = (int) ($arrNovedades[0]['vigencia'] ?? 0);
+            $arrVariablesGenerales = empty($arrNovedades) ? [] : HelperNomina::getVariablesGenerales($intVigencia);
+            $arrFondoSolidario = empty($arrNovedades) ? [] : HelperNomina::getFondoSolidario($intVigencia);
 
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];

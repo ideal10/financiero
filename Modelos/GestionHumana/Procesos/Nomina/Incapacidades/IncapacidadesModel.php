@@ -197,11 +197,6 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectGenerales(){
-            $sql = "SELECT salario,transporte,alimentacion FROM admfiscales ORDER BY vigencia DESC";
-            $request = $this->select($sql);
-            return $request;
-        }
         public function selectMeses(): array{
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);

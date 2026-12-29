@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use CalculosNovedadModel;
 use HelperNomina;
 use HelperVarios;
+use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use NovedadModel;
 
 HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/NovedadModel");
@@ -166,7 +167,12 @@ class RetencionesController extends Controller
             if (empty($request)) {
                 $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_retencionesfun_cab ", "id") - 1];
             } else {
-                $arrData = $this->getSelectNov($request['novedad_id'], $request['detalle']);
+                try {
+                    $arrData = $this->getSelectNov($request['novedad_id'], $request['detalle']);
+                } catch (SinVariablesGenerales $error) {
+                    echo json_encode(["status" => false,"msg" => $error->getMessage()], JSON_UNESCAPED_UNICODE);
+                    die();
+                }
                 $dataNovedad = $arrData;
                 $total = count(is_countable($dataNovedad) ? $dataNovedad : (array) $dataNovedad);
                 for ($i = 0; $i < $total ; $i++) {
@@ -229,12 +235,14 @@ class RetencionesController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $codigo = $intCodigo != "" ? $intCodigo : intval($_POST['codigo']);
             $arrRetenciones = isset($_POST['retenciones']) ? json_decode($_POST['retenciones'], true) : $arrRetenciones;
-            $intUvt = HelperNomina::getVariablesGenerales()['uvt'];
-            $arrNovedades = $this->novedad->selectNovedad($codigo);
-            $strFecha = $arrNovedades[0]['fecha'];
-            $arrPorcentajes = $this->getPorcentajesFijos($strFecha, $arrNovedades, $arrRetenciones, $intUvt);
-            $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades);
-            $arrData = $this->calculo->getCalcRetencionesT($arrNovedades, $arrPorcentajes, $arrRetenciones, $intUvt);
+            try {
+                $arrData = $this->calcularRetenciones($codigo, $arrRetenciones);
+            } catch (SinVariablesGenerales $error) {
+                if ($intCodigo != "") {
+                    throw $error;
+                }
+                $arrData = ["status" => false,"msg" => $error->getMessage()];
+            }
 
             if ($intCodigo == "") {
                 echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
@@ -243,6 +251,24 @@ class RetencionesController extends Controller
             }
         }
         die();
+    }
+
+    /**
+     * Con la UVT de la vigencia de la preliquidación.
+     *
+     * @throws SinVariablesGenerales
+     */
+    private function calcularRetenciones($codigo, $arrRetenciones): array
+    {
+        $arrNovedades = $this->novedad->selectNovedad($codigo);
+        if (empty($arrNovedades)) {
+            return [];
+        }
+        $intUvt = HelperNomina::getVariablesGenerales((int) $arrNovedades[0]['vigencia'])['uvt'];
+        $arrPorcentajes = $this->getPorcentajesFijos($arrNovedades[0]['fecha'], $arrNovedades, $arrRetenciones, $intUvt);
+        $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades);
+
+        return $this->calculo->getCalcRetencionesT($arrNovedades, $arrPorcentajes, $arrRetenciones, $intUvt);
     }
 
     private function getPorcentajesFijos($strFecha, $arrNovedades, $arrRetenciones, $intUvt)

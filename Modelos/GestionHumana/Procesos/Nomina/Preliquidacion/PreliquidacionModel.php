@@ -248,17 +248,6 @@
             $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
-        public function selectGenerales(){
-            $vigencia = getVigenciaActual();
-            $sql = "SELECT salario,
-            transporte,
-            alimentacion,
-            balimentacion as base_alimentacion,
-            btransporte as base_transporte 
-            FROM admfiscales WHERE vigencia = $vigencia";
-            $request = $this->select($sql);
-            return $request;
-        }
         public function selectHorasMensuales(){
             $sql = "SELECT h.valor
             FROM hum_horas_mesuales h
@@ -266,13 +255,14 @@
             $request = $this->select($sql);
             return !empty($request) ? $request['valor'] : 0;
         }
-        public function selectMeses(): array{
+        /** Los meses con sus días en esa vigencia. */
+        public function selectMeses(int $intVigencia): array{
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $intMes = $request[$i]['id'];
-                $intDias = date('t', mktime(0, 0, 0, $intMes, 1, date("Y")));
+                $intDias = date('t', mktime(0, 0, 0, $intMes, 1, $intVigencia));
                 $request[$i]['dias'] = $intDias;
             }
             return $request;

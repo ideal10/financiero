@@ -56,6 +56,16 @@ var app = new Vue({
                 formData.append("codigo",this.selectNovedad);
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
+                if(objData.status === false){
+                    this.arrLiquidacion = [];
+                    this.arrDescuentos = [];
+                    this.arrParafiscales = [];
+                    this.arrRetenciones = [];
+                    this.arrNeto = [];
+                    this.selectNovedad = "";
+                    Swal.fire("Atención!",objData.msg,"warning");
+                    return false;
+                }
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;

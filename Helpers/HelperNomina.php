@@ -49,9 +49,10 @@
 			return $request;
 		}
 
-        public static function getFondoSolidario(){
+        /** Los rangos del fondo de solidaridad en pesos, con el salario mínimo de esa vigencia. */
+        public static function getFondoSolidario(int $vigencia){
             $con = getConexion();
-            $salario = HelperNomina::getVariablesGenerales()['salario'];
+            $salario = HelperNomina::getVariablesGenerales($vigencia)['salario'];
             $sql = "SELECT * FROM humfondosoli WHERE estado = 'S'";
             $request = $con->select_all($sql);
             return array_map(function($e)use($salario){
@@ -62,11 +63,13 @@
             },$request);
         }
 
-        public static function getVariablesGenerales(){
-            $con = getConexion();
-            $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
-            $request = $con->select($sql);
-            return $request;
+        /**
+         * @return array<string, float> por campo de VariablesGenerales::VALORES
+         *
+         * @throws \Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales si la vigencia no las tiene
+         */
+        public static function getVariablesGenerales(int $vigencia): array{
+            return (new \Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository(\App\Database::connection()))->deVigencia($vigencia)->valores;
         }
 
         public static function getContrato($id){

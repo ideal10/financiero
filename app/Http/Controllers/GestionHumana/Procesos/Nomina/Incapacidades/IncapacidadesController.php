@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Incapacidades;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
 
 class IncapacidadesController extends Controller
 {
@@ -95,7 +97,7 @@ class IncapacidadesController extends Controller
                 "contratos" => $this->model->selectContratos(),
                 "licencias" => $this->model->selectLicencias(),
                 "porcentajes" => $this->model->selectPorcentajes(),
-                "generales" => $this->model->selectGenerales()
+                "salarios_minimos" => (object) (new VariablesGeneralesRepository(Database::connection()))->salariosMinimos()
             ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -219,7 +221,7 @@ class IncapacidadesController extends Controller
                 "contratos" => $arrContratos,
                 "licencias" => $arrLicencias,
                 "porcentajes" => $this->model->selectPorcentajes(),
-                "generales" => $this->model->selectGenerales(),
+                "salarios_minimos" => (object) (new VariablesGeneralesRepository(Database::connection()))->salariosMinimos(),
                 "consecutivos" => getConsecutivos("hum_incapacidades", "num_inca")];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

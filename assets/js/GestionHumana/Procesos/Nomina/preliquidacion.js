@@ -64,6 +64,7 @@ var app = new Vue({
             indexOtros:0,
             arrVigencias:[],
             selectVigencia:0,
+            strVigenciaPreparada:"",
         }
     },
     mounted() {
@@ -104,18 +105,26 @@ var app = new Vue({
             formData.append("mes",this.selectMes);
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
+            if(!objData.status){
+                Swal.fire("Atención!",objData.msg,"warning");
+                return false;
+            }
             this.arrVariablesPago = objData.variables;
             this.selectTipoPago = "03";
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
             this.txtResultadosContrato = objData.contratos.length;
             this.txtHoraMensual = objData.hora;
-            this.txtAuxAlimentacion = objData.generales.alimentacion;
-            this.txtAuxTransporte = objData.generales.transporte;
-            this.txtSalarioMinimo = objData.generales.salario;
-            this.txtBaseAlimentacion = objData.generales.base_alimentacion;
-            this.txtBaseTransporte = objData.generales.base_transporte;
-
+            this.setGenerales(objData.generales,formData.get("anio"));
+        },
+        /** Los valores de la vigencia de la preliquidación; save() no deja guardar con los de otra. */
+        setGenerales:function(generales,vigencia){
+            this.txtAuxAlimentacion = generales.alimentacion;
+            this.txtAuxTransporte = generales.transporte;
+            this.txtSalarioMinimo = generales.salario;
+            this.txtBaseAlimentacion = generales.base_alimentacion;
+            this.txtBaseTransporte = generales.base_transporte;
+            this.strVigenciaPreparada = String(vigencia);
         },
         search:function(type=""){
             let search = "";
@@ -144,11 +153,11 @@ var app = new Vue({
                 this.arrMeses = objData.meses;
                 this.txtHoraMensual = objData.hora;
 
-                this.txtAuxAlimentacion = objData.generales.alimentacion;
-                this.txtAuxTransporte = objData.generales.transporte;
-                this.txtSalarioMinimo = objData.generales.salario;
-                this.txtBaseAlimentacion = objData.generales.base_alimentacion;
-                this.txtBaseTransporte = objData.generales.base_transporte;
+                if(objData.generales){
+                    this.setGenerales(objData.generales,data.vigencia);
+                }else{
+                    Swal.fire("Atención!",objData.aviso,"warning");
+                }
 
                 this.txtHoraMensual = objData.hora;
                 this.txtDescripcion = data.descripcion;
@@ -251,6 +260,10 @@ var app = new Vue({
         save:async function(){
             if(this.txtAnio == "" || this.txtDescripcion == ""){
                 Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                return false;
+            }
+            if(String(this.selectVigencia) !== this.strVigenciaPreparada){
+                Swal.fire("Atención!","Los valores no son del año escogido. Presione Preparar y vuelva a generar los pagos.","warning");
                 return false;
             }
             let flag = app.arrVariablesPago.every(e=>e.detalle.length == 0);

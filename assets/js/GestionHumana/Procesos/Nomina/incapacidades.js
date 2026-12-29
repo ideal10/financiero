@@ -34,7 +34,7 @@ const app = {
             txtVigencia:new Date().getFullYear(),
             txtValor:0,
             txtDias:1,
-            txtSalarioMinimo:0,
+            objSalariosMinimos:{},
             searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             searchFechaFinal:new Date().toISOString().split("T")[0],
             searchCodigo:"",
@@ -77,7 +77,7 @@ const app = {
             this.arrPorcentajes = objData.porcentajes;
             this.selectPorcentaje = this.arrPorcentajes[0].porcentaje;
             this.selectLicencia = this.arrLicencias[0].id;
-            this.txtSalarioMinimo = parseInt(objData.generales.salario);
+            this.objSalariosMinimos = objData.salarios_minimos;
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
         },
@@ -117,7 +117,7 @@ const app = {
                 this.arrPorcentajes = objData.porcentajes;
                 this.selectPorcentaje = this.arrPorcentajes[0].porcentaje;
                 this.selectLicencia = this.arrLicencias[0].id;
-                this.txtSalarioMinimo = parseInt(objData.generales.salario);
+                this.objSalariosMinimos = objData.salarios_minimos;
                 this.objContrato = data.contrato;
                 this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
                 this.txtEstado = data.estado;
@@ -343,7 +343,16 @@ const app = {
                         diaCalculado = valorDia*0.50;
                         porcentaje = 50;
                     }
-                    if(app.objContrato.salario <= app.txtSalarioMinimo ){
+                    //El mínimo del año de ese día: una incapacidad puede pasar de un año a otro
+                    const salarioMinimo = app.objSalariosMinimos[vigencia];
+                    if(salarioMinimo === undefined){
+                        this.txtFechaFinal = "";
+                        this.arrDetalle = [];
+                        this.recalDias();
+                        Swal.fire("Atención!","No existen las variables generales de "+vigencia+". Créelas en Parametrización > Nómina > Variables generales.","warning");
+                        return false;
+                    }
+                    if(app.objContrato.salario <= salarioMinimo){
                         diaCalculado = valorDia
                     }
                 }else if(licencia == "LM" || licencia == "LP" || licencia == "LB"){

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use CalculosNovedadModel;
 use Exception;
 use HelperVarios;
+use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use NovedadModel;
 
 HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/NovedadModel");
@@ -385,12 +386,16 @@ class LiquidacionController extends Controller
                 $intCodigo = intval($_POST['codigo']);
                 $intRetroactivo = intval($_POST['retroactivo']);
                 $arrLiquidaciones = json_decode($_POST['liquidaciones'], true);
-                if (empty($arrLiquidaciones)) {
-                    $arrNovedades = $this->novedad->selectNovedad($intCodigo, $intRetroactivo);
-                    $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades, $intRetroactivo, $intTipo);
-                    $arrData = $this->calculo->getOrdenar($arrNovedades);
-                } else {
-                    $arrData = $this->getPlanillas($intRetroactivo, $intTipo, $arrLiquidaciones);
+                try {
+                    if (empty($arrLiquidaciones)) {
+                        $arrNovedades = $this->novedad->selectNovedad($intCodigo, $intRetroactivo);
+                        $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades, $intRetroactivo, $intTipo);
+                        $arrData = $this->calculo->getOrdenar($arrNovedades);
+                    } else {
+                        $arrData = $this->getPlanillas($intRetroactivo, $intTipo, $arrLiquidaciones);
+                    }
+                } catch (SinVariablesGenerales $error) {
+                    $arrData = ["status" => false,"msg" => $error->getMessage()];
                 }
                 echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
             }
