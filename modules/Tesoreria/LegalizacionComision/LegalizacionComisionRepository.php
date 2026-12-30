@@ -149,24 +149,39 @@ final readonly class LegalizacionComisionRepository
      */
     private function expenses(int $number): array
     {
-        return $this->db->table('teso_legalizacion_det as d')
+        $rows = $this->db->table('teso_legalizacion_det as d')
             ->leftJoin('conceptoscontables as c', self::onConcept(...))
-            // En las viejas `tercero` era un número: se compara como texto.
-            ->leftJoin('terceros as t', static fn ($join) => $join->on('t.cedulanit', '=', $join->raw('CAST(d.tercero AS CHAR)')))
             ->select('d.tercero', 'd.concepto', 'c.nombre as nombre_concepto', 'd.cuenta_contable', 'd.valor')
-            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre')
             ->where('d.consec_legalizacion', $number)
             ->orderBy('d.id')
-            ->get()
+            ->get();
+        $names = [];
+        foreach ($this->thirdParties($rows->pluck('tercero')->all())->get(['cedulanit', ...TerceroRecord::NAME_COLUMNS]) as $row) {
+            $names[(string) $row->cedulanit] ??= TerceroRecord::name($row);
+        }
+
+        return $rows
             ->map(static fn (object $row): array => [
                 'third_party' => (string) $row->tercero,
-                'third_party_name' => (string) $row->nombre,
+                'third_party_name' => $names[(string) $row->tercero] ?? '',
                 'concept' => (string) $row->concepto,
                 'concept_name' => (string) $row->nombre_concepto,
                 'account' => (string) $row->cuenta_contable,
                 'value' => (float) $row->valor,
             ])
             ->all();
+    }
+
+    /**
+     * Los `terceros` con esos documentos. Se buscan aparte y no con un JOIN: la
+     * collation de `terceros` cambia de una entidad a otra, y con algunas la
+     * base rechaza compararla con la de los gastos.
+     *
+     * @param  array<int, int|string>  $documents
+     */
+    private function thirdParties(array $documents): Builder
+    {
+        return $this->db->table('terceros')->whereIn('cedulanit', array_values(array_unique(array_map(strval(...), $documents))));
     }
 
     /**
@@ -214,15 +229,17 @@ final readonly class LegalizacionComisionRepository
         }
         if ($search->text !== '') {
             $like = '%'.addcslashes($search->text, '%_\\').'%';
+            $spenders = $this->thirdParties($this->db->table('teso_legalizacion_det')->distinct()->pluck('tercero')->all())
+                ->whereRaw(TerceroRecord::nameSql().' LIKE ?', [$like])
+                ->pluck('cedulanit')->all();
             $query->where(static fn (Builder $any): Builder => $any
                 ->where('l.detalle', 'like', $like)
                 ->orWhere('orden.tercero', 'like', $like)
                 ->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like])
                 ->orWhereExists(static fn (Builder $q): Builder => $q->from('teso_legalizacion_det as g')
-                    ->leftJoin('terceros as t', static fn ($join) => $join->on('t.cedulanit', '=', $join->raw('CAST(g.tercero AS CHAR)')))
                     ->selectRaw('1')
                     ->whereColumn('g.consec_legalizacion', 'l.consecutivo')
-                    ->where(static fn (Builder $who): Builder => $who->where('g.tercero', 'like', $like)->orWhereRaw(TerceroRecord::nameSql('t').' LIKE ?', [$like]))));
+                    ->where(static fn (Builder $who): Builder => $who->where('g.tercero', 'like', $like)->orWhereIn('g.tercero', $spenders))));
         }
 
         return $query->when($search->obligation !== null, static fn (Builder $q): Builder => $q->where('l.cod_obligacion', $search->obligation))

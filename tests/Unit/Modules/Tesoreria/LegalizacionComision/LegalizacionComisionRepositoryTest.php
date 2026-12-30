@@ -88,6 +88,18 @@ final class LegalizacionComisionRepositoryTest extends TestCase
     }
 
     /**
+     * Cada entidad tiene `terceros` con la collation que traía: comparar su documento
+     * con un CAST fallaba ("Illegal mix of collations") y Ver respondía un error 500.
+     */
+    public function test_it_reads_and_searches_whatever_the_collation_of_the_third_parties(): void
+    {
+        $this->throwawayConnection()->statement('ALTER TABLE terceros CONVERT TO CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish2_ci');
+
+        $this->assertSame(['ANA PEREZ', 'HOTEL CENTRAL'], array_column($this->repository->find(1)->expenses ?? [], 'third_party_name'));
+        $this->assertSame([3, 1], array_column($this->repository->search(LegalizacionComisionSearch::fromInput(['texto' => 'hotel']))['rows'], 'number'));
+    }
+
+    /**
      * Hasta diciembre de 2026 la devolución no restaba lo legalizado: las viejas
      * pueden sumar más de lo pagado, y se avisa.
      */
