@@ -43,9 +43,12 @@ final class NormaRepositoryTest extends TestCase
         $this->migrate($con, '2026_12_30_000169_insert_hum_normas_retiro');
         $this->migrate($con, '2026_12_30_000169_insert_hum_normas_retiro');
 
+        $this->migrate($con, '2026_12_30_000170_insert_hum_normas_retroactivos');
+        $this->migrate($con, '2026_12_30_000170_insert_hum_normas_retroactivos');
+
         $filas = $con->query('SELECT * FROM hum_normas ORDER BY id')->fetch_all(MYSQLI_ASSOC);
 
-        $this->assertCount(98, $filas);
+        $this->assertCount(101, $filas);
         $this->assertEqualsCanonicalizing(array_column(ConceptoNorma::cases(), 'value'), array_values(array_unique(array_column($filas, 'concepto'))));
         foreach ($filas as $fila) {
             $this->assertEquals(Cita::fromRow((object) $fila), Cita::fromApi($fila));

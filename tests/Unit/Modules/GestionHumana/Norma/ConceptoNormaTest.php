@@ -23,6 +23,6 @@ final class ConceptoNormaTest extends TestCase
     {
         $fijos = array_filter(ConceptoNorma::cases(), static fn (ConceptoNorma $concepto): bool => ! $concepto->cambiaCadaAnio());
 
-        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago', 'descuentos', 'redondeo_aportes', 'retencion_pagos', 'retencion_procedimiento', 'retencion_deducciones', 'retencion_exenta', 'retencion_tope', 'retencion_tarifa', 'horas_extras', 'incapacidades', 'tipo_vinculacion', 'prima_servicios', 'cesantias', 'intereses_cesantias', 'vacaciones', 'prima_vacaciones', 'indemnizacion_vacaciones'], array_column($fijos, 'value'));
+        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago', 'descuentos', 'redondeo_aportes', 'retencion_pagos', 'retencion_procedimiento', 'retencion_deducciones', 'retencion_exenta', 'retencion_tope', 'retencion_tarifa', 'horas_extras', 'incapacidades', 'tipo_vinculacion', 'prima_servicios', 'cesantias', 'intereses_cesantias', 'vacaciones', 'prima_vacaciones', 'indemnizacion_vacaciones', 'retroactivos'], array_column($fijos, 'value'));
     }
 }
