@@ -39,6 +39,7 @@ enum ConceptoNorma: string
     case TipoVinculacion = 'tipo_vinculacion';
     case BonificacionServicios = 'bonificacion_servicios';
     case PrimaServicios = 'prima_servicios';
+    case PrimaNavidad = 'prima_navidad';
     case Vacaciones = 'vacaciones';
     case PrimaVacaciones = 'prima_vacaciones';
     case BonificacionRecreacion = 'bonificacion_recreacion';
@@ -75,6 +76,7 @@ enum ConceptoNorma: string
             self::TipoVinculacion => 'Tipo de vinculación',
             self::BonificacionServicios => 'Bonificación por servicios prestados',
             self::PrimaServicios => 'Prima de servicios',
+            self::PrimaNavidad => 'Prima de Navidad',
             self::Vacaciones => 'Vacaciones',
             self::PrimaVacaciones => 'Prima de vacaciones',
             self::BonificacionRecreacion => 'Bonificación especial de recreación',
@@ -113,6 +115,7 @@ enum ConceptoNorma: string
             self::TipoVinculacion => 'Dice qué normas rigen a la persona y, por eso, qué prestaciones recibe y cómo se calculan.',
             self::BonificacionServicios => 'Es un porcentaje del sueldo y los gastos de representación que el empleado público recibe cada vez que cumple un año continuo en la entidad. Quien gana hasta el tope recibe el porcentaje más alto.',
             self::PrimaServicios => 'Son quince días de remuneración por el año que termina el 30 de junio, y se pagan en los primeros quince días de julio. Quien no trabajó todo el año recibe la parte de su tiempo.',
+            self::PrimaNavidad => 'Es un mes del salario que la persona tiene al 30 de noviembre. Quien no trabajó todo el año recibe la parte de sus días.',
             self::Vacaciones => 'Son quince días hábiles de descanso por cada año de servicio. Se pagan todos los días del calendario, del primero al último, con los domingos y festivos.',
             self::PrimaVacaciones => 'Son quince días de salario por cada año de servicio, con la misma base de las vacaciones. También se paga si las vacaciones se compensan en dinero.',
             self::BonificacionRecreacion => 'Son unos días de sueldo por cada periodo de vacaciones, sin auxilios ni doceavas. También se paga si las vacaciones se compensan en dinero.',
