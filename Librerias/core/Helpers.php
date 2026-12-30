@@ -218,8 +218,8 @@
             }
         }
     }
-    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = '',string $tablaFuncion=""){
-        HelperVarios::auditoria($strConsecutivo,$strAccion,$nombreFuncion);
+    function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = '',string $tablaFuncion="",array $arrDetalle=[]){
+        HelperVarios::auditoria($strConsecutivo,$strAccion,$nombreFuncion,$arrDetalle ?: "");
 
         $con = getConexion();
         $strAccion = strClean(ucwords(strtolower($strAccion)));

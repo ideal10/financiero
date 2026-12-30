@@ -14,6 +14,9 @@
         </template>
     </multiselect>
 </div>
+<div class="d-flex flex-wrap gap-2 p-1">
+    <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :etiqueta="'Norma: ' + norma.titulo" :norma="norma"></norma-consulta>
+</div>
 <div class="overflow-x">
     <table class="table fw-normal">
         <thead class="text-center">

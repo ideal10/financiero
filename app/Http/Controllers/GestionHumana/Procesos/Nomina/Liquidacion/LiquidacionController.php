@@ -2,10 +2,16 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Liquidacion;
 
+use App\Audit\AuditDetail;
+use App\Database;
 use App\Http\Controllers\Controller;
 use CalculosNovedadModel;
-use Exception;
 use HelperVarios;
+use Modules\GestionHumana\Liquidacion\AjustesManuales;
+use Modules\GestionHumana\Liquidacion\InvalidLiquidacion;
+use Modules\GestionHumana\Liquidacion\Planilla;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use NovedadModel;
 
@@ -16,6 +22,12 @@ class LiquidacionController extends Controller
 {
     private $novedad;
     private $calculo;
+
+    /** Los que la planilla muestra con formato. */
+    private const array EDITABLES = [
+        'valor_arl', 'valor_salud_empleado', 'valor_salud_empresa', 'valor_pension_empleado', 'valor_pension_empresa', 'valor_fondo',
+        'valor_aporte_ccf', 'valor_aporte_sena', 'valor_aporte_icbf', 'valor_aporte_inst', 'valor_aporte_esap',
+    ];
 
     public function __construct()
     {
@@ -249,7 +261,7 @@ class LiquidacionController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             if ($_POST) {
                 $intTipo = intval($_POST['tipo']);
-                $intRetroactivo = intval($_POST['retroactivo']);
+                $intRetroactivo = intval($_POST['retroactivo'] ?? 0);
                 if ($intTipo == 1 || $intRetroactivo == 1) {
                     $request = $this->novedad->selectNovedades($intRetroactivo);
                 } else {
@@ -261,65 +273,103 @@ class LiquidacionController extends Controller
         die();
     }
 
+    /**
+     * Guarda lo que calcula el servidor. Del navegador solo toma los aportes
+     * digitados a mano, que quedan en auditoría.
+     */
     public function save()
     {
         if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
-            $arrData = json_decode($_POST['data'], true);
-            $arrNovedad = json_decode($_POST['novedad'], true);
-            $arrLiquidaciones = json_decode($_POST['liquidaciones'], true);
-
-            if (empty($arrData)) {
-                $arrResponse = ["status" => false,"msg" => "Error de datos"];
-            } else {
-                try {
-                    $this->model->beginTransaction();
-
-                    $intConsecutivo = intval($_POST['consecutivo']);
-                    $strFecha = strClean($_POST['fecha']);
-                    $intMes = intval($arrNovedad['mes']);
-                    $intVigencia = intval($arrNovedad['vigencia']);
-                    $intRetroactivo = intval($_POST['retroactivo']);
-                    $strDescripcion = "";
-                    $intTipo = intval($_POST['tipo_pago']);
-                    $intIdNovedad = intval($arrNovedad['id']);
-                    $arrDescuentos = json_decode($_POST['descuentos'], true);
-                    $arrRetenciones = json_decode($_POST['retenciones'], true);
-                    $opcion = 2;
-                    if ($intConsecutivo == 0) {
-                        $opcion = 1;
-                        if ($intTipo == 1) {
-                            $strDescripcion = strClean($arrNovedad['descripcion']);
-                        } elseif ($intTipo == 2) {
-                            $fecha = date_create($strFecha);
-                            $intVigencia = $fecha instanceof \DateTimeInterface ? date_format($fecha, "Y") : false;
-                            $intMes = $fecha instanceof \DateTimeInterface ? date_format($fecha, "m") : false;
-                            $intMes = substr($intMes, 0, 1) == 0 ? substr($intMes, 1, 1) : $intMes;
-                            $intIdNovedad = 0;
-                            $strDescripcion = "Planilla para pagos ".implode(",", array_column($arrLiquidaciones, "id"));
-                        }
-                        $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
-                        $request = $this->model->insertLiquidacion($strFecha, $intMes, $intVigencia, $intIdNovedad, $strDescripcion, $intRetroactivo, $intTipo, $arrLiquidaciones);
-                    }
-
-                    if ($opcion == 1) {
-                        $this->model->insertLiquidacionDet($request, $arrData, $arrDescuentos, $arrRetenciones, $intTipo);
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 4, "Crear", $request, "Liquidaciones de nomina", "hum_funciones");
-                        $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                    } else {
-                        $this->model->updateLiquidacionDet($intConsecutivo, $arrData, $intTipo);
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 4, "Editar", $intConsecutivo, "Liquidaciones de nomina", "hum_funciones");
-                        $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente."];
-                    }
-
-                    $this->model->commit();
-                } catch (Exception $e) {
-                    $this->model->rollback();
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo.","error" => $e->getMessage()];
-                }
+            $intConsecutivo = intval($_POST['consecutivo'] ?? 0);
+            $intTipo = intval($_POST['tipo_pago']) === 2 ? 2 : 1;
+            $arrDigitadas = json_decode($_POST['data'], true) ?: [];
+            try {
+                $arrResponse = empty($arrDigitadas) ? ["status" => false,"msg" => "Error de datos"]
+                    : ($intConsecutivo == 0 ? $this->crearLiquidacion($intTipo, $arrDigitadas) : $this->editarLiquidacion($intConsecutivo, $arrDigitadas));
+            } catch (InvalidLiquidacion|SinVariablesGenerales $error) {
+                $arrResponse = ["status" => false,"msg" => $error->getMessage()];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    private function crearLiquidacion(int $intTipo, array $arrDigitadas): array
+    {
+        $strFecha = strClean($_POST['fecha']);
+        $fecha = \DateTimeImmutable::createFromFormat('!Y-m-d', $strFecha);
+        if ($fecha === false) {
+            throw InvalidLiquidacion::fecha();
+        }
+        $intRetroactivo = $intTipo == 1 ? intval($_POST['retroactivo'] ?? 0) : 0;
+        $arrLiquidaciones = [];
+        if ($intTipo == 1) {
+            $intIdNovedad = intval(json_decode($_POST['novedad'], true)['id'] ?? 0);
+            $arrNovedad = array_first(array_filter($this->novedad->selectNovedades($intRetroactivo), fn ($e) => $e['id'] == $intIdNovedad)) ?? throw InvalidLiquidacion::noDisponible();
+            $intMes = intval($arrNovedad['mes']);
+            $intVigencia = intval($arrNovedad['vigencia']);
+            $strDescripcion = ($intRetroactivo ? "Retroactivos - " : "").$arrNovedad['descripcion'];
+            $arrCalculo = $this->getPago($intIdNovedad, $intRetroactivo);
+        } else {
+            $arrLiquidaciones = $this->getDisponibles(json_decode($_POST['liquidaciones'], true) ?: []);
+            $intIdNovedad = 0;
+            $intMes = intval($fecha->format("n"));
+            $intVigencia = intval($fecha->format("Y"));
+            $strDescripcion = "Planilla para pagos ".implode(",", array_column($arrLiquidaciones, "id"));
+            $arrCalculo = $this->getPlanilla($arrLiquidaciones);
+        }
+        $ajustes = AjustesManuales::aplicar($arrCalculo['liquidacion'], $arrDigitadas, $intTipo == 2);
+
+        return $this->guardar("Crear", $strDescripcion, $ajustes, $intTipo, function () use ($strFecha, $intMes, $intVigencia, $intIdNovedad, $strDescripcion, $intRetroactivo, $intTipo, $arrLiquidaciones, $arrCalculo, $ajustes): int {
+            $id = $this->model->insertLiquidacion($strFecha, $intMes, $intVigencia, $intIdNovedad, $strDescripcion, $intRetroactivo, $intTipo, $arrLiquidaciones);
+            $this->model->insertLiquidacionDet($id, $ajustes->filas, $arrCalculo['descuentos'], $arrCalculo['retenciones'], $intTipo);
+
+            return $id;
+        }) + ["msg" => "Datos guardados correctamente."];
+    }
+
+    private function editarLiquidacion(int $intConsecutivo, array $arrDigitadas): array
+    {
+        $arrGuardada = $this->model->selectLiquidacion($intConsecutivo);
+        if (empty($arrGuardada) || $arrGuardada['estado'] != "S" || $arrGuardada['solicitud'] != "" || ($arrGuardada['tipo'] == 1 && $arrGuardada['planilla'])) {
+            throw InvalidLiquidacion::cerrada();
+        }
+        $intTipo = intval($arrGuardada['tipo']);
+        $arrFilas = $this->model->ordenarLiquidacion($arrGuardada)['data']['detalle']['liquidacion'];
+        $ajustes = AjustesManuales::aplicar($arrFilas, $arrDigitadas, $intTipo == 2);
+
+        $arrResponse = $this->guardar("Editar", $arrGuardada['descripcion'], $ajustes, $intTipo, function () use ($intConsecutivo, $intTipo, $ajustes): int {
+            $this->model->updateLiquidacionDet($intConsecutivo, $ajustes->filas, $intTipo);
+
+            return $intConsecutivo;
+        });
+        unset($arrResponse['id']);
+
+        return $arrResponse + ["msg" => "Datos guardados correctamente."];
+    }
+
+    /** @param  \Closure(): int  $escribir  devuelve el número de la liquidación */
+    private function guardar(string $strAccion, string $strDescripcion, AjustesManuales $ajustes, int $intTipo, \Closure $escribir): array
+    {
+        $this->model->beginTransaction();
+        try {
+            $id = $escribir();
+            $detalle = new AuditDetail([
+                'Liquidación' => $id.' - '.$strDescripcion,
+                'Empleados' => (string) count(array_unique(array_column($ajustes->filas, 'documento'))),
+                ($intTipo == 2 ? 'Aportes de la entidad' : 'Neto a pagar') => $ajustes->suma('valor_neto'),
+                'Valores digitados' => $ajustes->cambios === [] ? 'Ninguno' : (string) count($ajustes->cambios),
+            ], $ajustes->cambios === [] ? [] : AjustesManuales::COLUMNAS, $ajustes->cambios);
+            insertAuditoria("hum_auditoria", "hum_funciones_id", 4, $strAccion, (string) $id, "Liquidaciones de nomina", "hum_funciones", json_decode($detalle->toJson(), true));
+            $this->model->commit();
+
+            return ["status" => true,"id" => $id];
+        } catch (\Throwable $error) {
+            $this->model->rollback();
+            error_log((string) $error);
+
+            return ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
+        }
     }
 
     public function getEdit()
@@ -331,6 +381,7 @@ class LiquidacionController extends Controller
             if (!empty($request)) {
                 $arrResponse = $this->model->ordenarLiquidacion($request);
                 $arrResponse['consecutivos'] = $this->model->selectConsecutivos($intTipo);
+                $arrResponse['normas'] = $this->getNormas($intTipo);
             } else {
                 $consecutivo = $this->model->selectConsecutivos($intTipo);
                 $consecutivo = $consecutivo[count(is_countable($consecutivo) ? $consecutivo : (array) $consecutivo) - 1]['id'];
@@ -384,17 +435,12 @@ class LiquidacionController extends Controller
             if ($_POST) {
                 $intTipo = intval($_POST['tipo']);
                 $intCodigo = intval($_POST['codigo']);
-                $intRetroactivo = intval($_POST['retroactivo']);
+                $intRetroactivo = intval($_POST['retroactivo'] ?? 0);
                 $arrLiquidaciones = json_decode($_POST['liquidaciones'], true);
                 try {
-                    if (empty($arrLiquidaciones)) {
-                        $arrNovedades = $this->novedad->selectNovedad($intCodigo, $intRetroactivo);
-                        $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades, $intRetroactivo, $intTipo);
-                        $arrData = $this->calculo->getOrdenar($arrNovedades);
-                    } else {
-                        $arrData = $this->getPlanillas($intRetroactivo, $intTipo, $arrLiquidaciones);
-                    }
-                } catch (SinVariablesGenerales $error) {
+                    $arrData = empty($arrLiquidaciones) ? $this->getPago($intCodigo, $intRetroactivo) : $this->getPlanilla($this->getDisponibles($arrLiquidaciones));
+                    $arrData['normas'] = $this->getNormas($intTipo);
+                } catch (InvalidLiquidacion|SinVariablesGenerales $error) {
                     $arrData = ["status" => false,"msg" => $error->getMessage()];
                 }
                 echo json_encode($arrData, JSON_UNESCAPED_UNICODE);
@@ -403,172 +449,60 @@ class LiquidacionController extends Controller
         die();
     }
 
-    private function getPlanillas($intRetroactivo, $intTipo, $arrLiquidaciones)
+    private function getPago(int $intCodigo, int $intRetroactivo): array
     {
-        $arrPlanillas = [];
+        return $this->calculo->getOrdenar($this->calculo->getNovedadesCalculadas($this->novedad->selectNovedad($intCodigo, $intRetroactivo), $intRetroactivo));
+    }
+
+    /**
+     * Las escogidas, leídas otra vez: las que siguen activas y sin planilla.
+     *
+     * @throws InvalidLiquidacion si alguna ya no lo está
+     */
+    private function getDisponibles(array $arrEscogidas): array
+    {
+        $arrIds = array_unique(array_map(intval(...), array_column($arrEscogidas, "id")));
+        $arrDisponibles = array_values(array_filter($this->model->selectLiquidaciones(), fn ($e) => in_array((int) $e['id'], $arrIds, true)));
+
+        return $arrIds !== [] && count($arrDisponibles) === count($arrIds) ? $arrDisponibles : throw InvalidLiquidacion::noDisponible();
+    }
+
+    private function getPlanilla(array $arrLiquidaciones): array
+    {
+        $arrPersonas = [];
         foreach ($arrLiquidaciones as $cab) {
-            $arrNovedades = $this->novedad->selectNovedad($cab['novedad_id'], $intRetroactivo);
-            $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades, $intRetroactivo, $intTipo);
-            $arrData = $this->calculo->getOrdenar($arrNovedades, $intTipo);
-
-            array_push($arrPlanillas, [
-                "liquidacion" => $arrData['liquidacion'],
-                "liquidacion_id" => $cab['id'],
-                "neto" => $arrData['neto'],
-                "id" => $cab['novedad_id']
-            ]);
+            $arrPersonas[(int) $cab['id']] = $this->novedad->selectNovedad((int) $cab['novedad_id'], 0);
         }
+        $arrData = $this->calculo->getOrdenar($this->calculo->getNovedadesCalculadas(Planilla::unir($arrPersonas)));
+        $arrFilas = Planilla::filas(
+            array_values(array_filter($arrData['liquidacion'], fn ($e) => $e['type'] != "total")),
+            function (array $det): array {
+                $pago = $this->model->selectPagoEmpleado($det['liquidacion_id'], $det['documento'], $det['tipo_pago'], $det['nombre']) ?: [];
 
-        $arrTempData = [];
-        foreach ($arrPlanillas as $cab) {
-            $liquidacion = $cab['liquidacion'];
-            foreach ($liquidacion as $det) {
-                $det['liquidacion_id'] = $cab['liquidacion_id'];
-                if ($det['type'] != "total") {
-                    $total = count($arrTempData);
-                    if ($total > 0) {
-                        $flag = true;
-                        for ($i = 0; $i < $total; $i++) {
-                            $data = $arrTempData[$i];
-                            if ($data['documento'] == $det['documento'] && $data['tipo_pago'] == $det['tipo_pago'] &&
-                            $data['nombre'] == $det['nombre']) {
-                                $data['valor_arl'] += $det['valor_arl'];
-                                $data['valor_salud_empresa'] += $det['valor_salud_empresa'];
-                                $data['valor_pension_empresa'] += $det['valor_pension_empresa'];
-                                $data['valor_salud_empleado'] += $det['valor_salud_empleado'];
-                                $data['valor_pension_empleado'] += $det['valor_pension_empleado'];
-                                $data['valor_aporte_ccf'] += $det['valor_aporte_ccf'];
-                                $data['valor_aporte_sena'] += $det['valor_aporte_sena'];
-                                $data['valor_aporte_icbf'] += $det['valor_aporte_icbf'];
-                                $data['valor_aporte_inst'] += $det['valor_aporte_inst'];
-                                $data['valor_aporte_esap'] += $det['valor_aporte_esap'];
-                                $arrTempData[$i] = $data;
-                                $flag = false;
-                                break;
-                            }
-
-                        }
-                        if ($flag) {
-                            array_push($arrTempData, $det);
-                        }
-                    } else {
-                        array_push($arrTempData, $det);
-                    }
-                }
+                return [
+                    'salud' => (float) ($pago['valor_salud_empleado'] ?? 0),
+                    'pension' => (float) ($pago['valor_pension_empleado'] ?? 0),
+                    'fondo' => (float) ($pago['valor_fondo'] ?? 0),
+                ];
+            }
+        );
+        foreach ($arrFilas as &$fila) {
+            foreach ($fila['type'] == "total" ? [] : self::EDITABLES as $campo) {
+                $fila[$campo.'_formato'] = formatNum($fila[$campo]);
             }
         }
 
-        $arrTerceros = array_unique(array_column($arrTempData, "documento"));
-        $arrData = [];
-        foreach ($arrTerceros as $tercero) {
-            $arr = array_filter($arrTempData, fn ($e) => $tercero == $e['documento']);
-            $totalAporteCcf = 0;
-            $totalAporteEsap = 0;
-            $totalAporteIcbf = 0;
-            $totalAporteInst = 0;
-            $totalAporteSena = 0;
-            $totalArl = 0;
-            $totalPensionEmpresa = 0;
-            $totalPensionEmpleado = 0;
-            $totalSaludEmpresa = 0;
-            $totalSaludEmpleado = 0;
-            $totalPago = 0;
-            $totalValor = 0;
-            $totalEmpleado = 0;
-            $totalResultado = 0;
-            $totalFondo = 0;
-            $arrPagoSalario = array_filter($arr, fn ($e) => $e['tipo_pago'] == "01");
+        return ["liquidacion" => $arrFilas,"descuentos" => [],"retenciones" => []];
+    }
 
-            if (count($arrPagoSalario) > 0) {
-                $keys = array_keys($arrPagoSalario);
-                $diasSalario = $arrPagoSalario[$keys[1]]['dias'];
-                $diasNovedad = $arrPagoSalario[$keys[0]]['dias'];
-                $totalDias = $diasNovedad + $diasSalario;
-                if ($totalDias > 30) {
-                    $arr[$keys[1]]['dias'] = $diasSalario - 1;
-                }
-            }
-
-            foreach ($arr as $det) {
-                if ($det['tipo_pago'] != 40) {
-                    $pagosEmpleado = $this->model->selectPagoEmpleado($det['liquidacion_id'], $tercero, $det['tipo_pago'], $det['nombre']);
-                    $det['valor_fondo'] = $pagosEmpleado['valor_fondo'];
-                    $det['valor_pension_empleado'] = $pagosEmpleado['valor_pension_empleado'];
-                    $det['valor_salud_empleado'] = $pagosEmpleado['valor_salud_empleado'];
-
-                    $valorNeto = $det['valor_aporte_ccf'] + $det['valor_aporte_esap'] + $det['valor_aporte_icbf'] + $det['valor_aporte_inst']
-                    + $det['valor_aporte_sena'] + $det['valor_arl'] + $det['valor_pension_empresa'] + $det['valor_salud_empresa'];
-                    $valorNetoEmpleado = $det['valor_fondo'] + $det['valor_pension_empleado'] + $det['valor_salud_empleado'];
-                    $resultado = $valorNeto + $valorNetoEmpleado;
-                    $totalPago += $valorNeto;
-                    $totalFondo += $det['valor_fondo'];
-                    $totalAporteCcf += $det['valor_aporte_ccf'];
-                    $totalAporteEsap += $det['valor_aporte_esap'];
-                    $totalAporteIcbf += $det['valor_aporte_icbf'];
-                    $totalAporteInst += $det['valor_aporte_inst'];
-                    $totalAporteSena += $det['valor_aporte_sena'];
-                    $totalArl += $det['valor_arl'];
-                    $totalPensionEmpresa += $det['valor_pension_empresa'];
-                    $totalSaludEmpresa += $det['valor_salud_empresa'];
-                    $totalPensionEmpleado += $det['valor_pension_empleado'];
-                    $totalSaludEmpleado += $det['valor_salud_empleado'];
-                    $totalValor += $det['total'];
-                    $totalEmpleado += $valorNetoEmpleado;
-                    $totalResultado += $resultado;
-                    $det['valor_total_salud'] = $det['valor_salud_empresa'] + $det['valor_salud_empleado'];
-                    $det['valor_total_pension'] = $det['valor_fondo'] + $det['valor_pension_empleado'] + $det['valor_pension_empresa'];
-                    $det['valor_neto'] = $valorNeto;
-                    $det['valor_empleado'] = $valorNetoEmpleado;
-                    $det['resultado'] = $resultado;
-
-                    $det["valor_arl_formato"] = formatNum($det['valor_arl']);
-                    $det["valor_salud_empleado_formato"] = formatNum($det['valor_salud_empleado']);
-                    $det["valor_salud_empresa_formato"] = formatNum($det['valor_salud_empresa']);
-                    $det["valor_pension_empleado_formato"] = formatNum($det['valor_pension_empleado']);
-                    $det["valor_pension_empresa_formato"] = formatNum($det['valor_pension_empresa']);
-                    $det["valor_fondo_formato"] = formatNum($det['valor_fondo'], 0);
-                    $det["valor_aporte_ccf_formato"] = formatNum($det['valor_aporte_ccf']);
-                    $det["valor_aporte_sena_formato"] = formatNum($det['valor_aporte_sena']);
-                    $det["valor_aporte_icbf_formato"] = formatNum($det['valor_aporte_icbf']);
-                    $det["valor_aporte_inst_formato"] = formatNum($det['valor_aporte_inst']);
-                    $det["valor_aporte_esap_formato"] = formatNum($det['valor_aporte_esap']);
-                    array_push($arrData, $det);
-                }
-            }
-
-            array_push($arrData, [
-                "documento" => $tercero,
-                "type" => "total",
-                "total" => [
-                    "total_aporte_ccf" => $totalAporteCcf,
-                    "total_aporte_esap" => $totalAporteEsap,
-                    "total_aporte_icbf" => $totalAporteIcbf,
-                    "total_aporte_inst" => $totalAporteInst,
-                    "total_aporte_sena" => $totalAporteSena,
-                    "total_arl" => $totalArl,
-                    "total_fondo" => $totalFondo,
-                    "total_pension_empresa" => $totalPensionEmpresa,
-                    "total_salud_empresa" => $totalSaludEmpresa,
-                    "total_pension_empleado" => $totalPensionEmpleado,
-                    "total_salud_empleado" => $totalSaludEmpleado,
-                    "total_salud" => $totalSaludEmpresa + $totalSaludEmpleado,
-                    "total_pension" => $totalPensionEmpresa + $totalPensionEmpleado,
-                    "total_neto" => $totalPago,
-                    "total_valor" => $totalValor,
-                    "total_base_ibc" => 0,
-                    "total_base_para" => 0,
-                    "total_base_arl" => 0,
-                    "total_empleado" => $totalEmpleado,
-                    "total_resultado" => $totalResultado,
-                ]
-            ]);
+    /** Las del botón Norma; la planilla lleva además lo que paga solo la entidad. */
+    private function getNormas(int $intTipo): array
+    {
+        $conceptos = [ConceptoNorma::BaseCotizacion, ConceptoNorma::Salud, ConceptoNorma::Pension, ConceptoNorma::FondoSolidaridad, ConceptoNorma::RedondeoAportes];
+        if ($intTipo === 2) {
+            array_push($conceptos, ConceptoNorma::Arl, ConceptoNorma::Parafiscales);
         }
 
-        $data['liquidacion'] = $arrData;
-        $data['descuentos'] = [];
-        $data['retenciones'] = [];
-        $arrData = $data;
-
-        return $arrData;
+        return (new NormaRepository(Database::connection()))->catalogo(...$conceptos);
     }
 }

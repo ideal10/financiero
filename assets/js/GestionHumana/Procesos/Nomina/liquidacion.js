@@ -1,10 +1,12 @@
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
 import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js";
 var app = {
     components:{
         "multiselect":Multiselect,
         "multiselect-option":MultiselectOption,
+        "norma-consulta":NormaConsulta,
     },
     data() {
         return {
@@ -41,6 +43,7 @@ var app = {
             arrNeto:[],
             arrParafiscales:[],
             arrInfo:[],
+            objNormas:{},
             objNovedad:{det:[]},
             txtEstado:"",
             selectNovedad:"",
@@ -80,6 +83,7 @@ var app = {
                 this.arrNeto = detalle.neto;
                 this.arrLiquidacion = detalle.liquidacion;
                 this.arrInfo = objData.data;
+                this.objNormas = objData.normas;
             }else{
                 if(this.intTipoPago == 1){
                     window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.consecutivo;
@@ -154,6 +158,7 @@ var app = {
                     return false;
                 }
                 this.arrLiquidacion = objData.liquidacion;
+                this.objNormas = objData.normas;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;
                 this.arrRetenciones = objData.retenciones;
