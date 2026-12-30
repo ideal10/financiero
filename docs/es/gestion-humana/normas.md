@@ -82,6 +82,10 @@ muestra las veintiocho primeras normas.
 | `tipo_vinculacion` (Tipo de vinculación) | No, siempre `null` |
 | `bonificacion_servicios` (Bonificación por servicios prestados) | Sí, o `null` |
 | `prima_servicios` (Prima de servicios) | No, siempre `null` |
+| `vacaciones` (Vacaciones) | No, siempre `null` |
+| `prima_vacaciones` (Prima de vacaciones) | No, siempre `null` |
+| `bonificacion_recreacion` (Bonificación especial de recreación) | Sí, o `null` |
+| `indemnizacion_vacaciones` (Vacaciones compensadas en dinero) | No, siempre `null` |
 | `redondeo_aportes` (Redondeo de los aportes) | No, siempre `null` |
 | `retencion_pagos` (Pagos que tienen retención) | No, siempre `null` |
 | `retencion_procedimiento` (Procedimientos 1 y 2) | No, siempre `null` |
@@ -91,7 +95,7 @@ muestra las veintiocho primeras normas.
 | `retencion_tarifa` (Tabla de retención) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las setenta y una iniciales, así que el panel debe
+La primera respuesta reemplaza las ochenta y cuatro iniciales, así que el panel debe
 empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
 `2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario`,
 `2026_12_30_000152_insert_hum_normas_descuentos`,
@@ -99,8 +103,9 @@ empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_norma
 `2026_12_30_000156_insert_hum_normas_retencion`,
 `2026_12_30_000157_insert_hum_normas_novedades`,
 `2026_12_30_000159_insert_hum_normas_vinculacion`,
-`2026_12_30_000161_insert_hum_normas_contrato` y
-`2026_12_30_000163_insert_hum_normas_prestaciones`.
+`2026_12_30_000161_insert_hum_normas_contrato`,
+`2026_12_30_000163_insert_hum_normas_prestaciones` y
+`2026_12_30_000165_insert_hum_normas_vacaciones`.
 
 ## Reglas
 
