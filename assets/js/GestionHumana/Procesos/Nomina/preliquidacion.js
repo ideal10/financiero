@@ -89,6 +89,10 @@ const App = Vue.createApp({
         }else{
             this.initData();
         }
+        //Al volver de otra pestaña, donde se pudo cambiar una novedad
+        document.addEventListener("visibilitychange",()=>{
+            if(!document.hidden && !Swal.isVisible())this.actualizarNovedades();
+        });
     },
     methods: {
 
@@ -173,11 +177,6 @@ const App = Vue.createApp({
                 }
                 this.objFactores = objData.factores;
                 this.objNormas = objData.normas;
-                this.objPrestaciones = objData.prestaciones;
-                if(objData.aviso){
-                    Swal.fire("Atención!",objData.aviso,"warning");
-                }
-
                 this.txtHoraMensual = objData.hora;
                 this.txtDescripcion = data.descripcion;
                 this.txtFecha = data.fecha;
@@ -185,6 +184,11 @@ const App = Vue.createApp({
                 this.selectVigencia = data.vigencia;
                 this.txtEstado = data.estado;
                 this.txtPrenomina = data.prenomina;
+                //Una liquidada, una anulada o una sin variables generales muestra lo guardado
+                const strCambios = data.estado == "S" && data.prenomina == 0 && objData.generales ? this.aplicarNovedades(objData.contratos,objData.prestaciones) : "";
+                if(objData.aviso || strCambios != ""){
+                    Swal.fire("Atención!",[objData.aviso,strCambios].filter(e=>e).join(" "),"warning");
+                }
             }else if(objData.actualizar){
                 Swal.fire("Atención!",objData.msg,"warning");
             }else{
@@ -418,7 +422,7 @@ const App = Vue.createApp({
                 const e = arrDetPago[i];
                 let vacaciones = parseInt(e.dias_vacaciones);
                 let incapacidad = parseInt(e.dias_incapacidad);
-                let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
+                let diasLaborados = Math.max(0,parseInt(e.dias)-(vacaciones+incapacidad));
 
                 let salario = app.setValueElement(e.salario_formateado);
                 let valorOtros = app.setValueElement(e.valor_otros_formateado);
@@ -503,185 +507,142 @@ const App = Vue.createApp({
             this.tipoPago = this.selectTipoPago;
             const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
             this.indexOtros = indexPago;
+            this.actualizarNovedades();
         },
-        generarEmpleados(){
-            let intDiasMes = this.arrMeses.filter(function(e){return e.id == app.selectMes})[0].dias;
+        /** Los días que se pagan y su valor, sin las vacaciones e incapacidades que el contrato tiene en el mes. */
+        valoresDias:function(contrato,dias,salario){
+            const vacaciones = parseInt(contrato.dias_vacaciones);
+            const incapacidad = parseInt(contrato.dias_incapacidad);
+            const laborados = Math.max(0,parseInt(dias)-(vacaciones+incapacidad));
+            const parte = (valor)=>Math.round((valor/contrato.dias)*laborados);
+            return {
+                dias_laborados:laborados,
+                dias_vacaciones:contrato.dias_vacaciones,
+                dias_incapacidad:contrato.dias_incapacidad,
+                valor_dias:parte(salario),
+                alimentacion:Number(salario) <= Number(this.txtBaseAlimentacion) ? parte(this.txtAuxAlimentacion) : 0,
+                transporte:Number(salario) <= Number(this.txtBaseTransporte) ? parte(this.txtAuxTransporte) : 0,
+            };
+        },
+        /** Trae lo que haya cambiado en las novedades desde que se preparó, por ejemplo en otra pestaña. */
+        actualizarNovedades:async function(){
+            if(this.arrContratos.length == 0 || this.txtPrenomina > 0 || this.txtEstado == "N" || String(this.selectVigencia) != this.strVigenciaPreparada){
+                return;
+            }
+            const formData = new FormData();
+            formData.append("anio",this.selectVigencia);
+            formData.append("mes",this.selectMes);
+            formData.append("consecutivo",this.txtConsecutivo);
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/getNovedades",{method:"POST",body:formData});
+            const objData = await response.json();
+            if(!objData.status){
+                Swal.fire("Atención!",objData.msg,"warning");
+                return;
+            }
+            const strCambios = this.aplicarNovedades(objData.contratos,objData.prestaciones);
+            if(strCambios != "")Swal.fire("Pagos actualizados",strCambios,"info");
+        },
+        /** Pone los datos nuevos en los pagos ya agregados. Devuelve el aviso, o vacío si ninguno cambió. */
+        aplicarNovedades:function(arrContratos,objPrestaciones){
+            const objAnteriores = this.objPrestaciones;
+            this.objPrestaciones = objPrestaciones;
+            arrContratos.forEach(nuevo=>{
+                const contrato = this.arrContratos.find(e=>e.codigo == nuevo.codigo);
+                if(contrato)Object.assign(contrato,nuevo,{is_checked:contrato.is_checked});
+            });
+            const objCambios = {};
+            this.arrVariablesPago.forEach(variable=>variable.detalle.forEach(pago=>{
+                const isCambio = ["01","04","05"].includes(variable.codigo)
+                    ? this.actualizarDias(pago)
+                    : this.actualizarPrestacion(pago,objPrestaciones[variable.codigo]?.[pago.codigo],objAnteriores[variable.codigo]?.[pago.codigo]);
+                if(isCambio)(objCambios[pago.nombre] ??= []).push(variable.nombre.toLowerCase());
+            }));
+            const strPagos = Object.entries(objCambios).map(([nombre,variables])=>`${nombre} (${variables.join(", ")})`).join("; ");
+            return strPagos == "" ? "" : `Cambiaron las novedades. Se volvió a calcular: ${strPagos}. Presione Guardar para conservarlo.`;
+        },
+        /** Sueldo y auxilios: solo si cambiaron los días de vacaciones o de incapacidad. */
+        actualizarDias:function(pago){
+            const contrato = this.arrContratos.find(e=>e.codigo == pago.codigo);
+            if(!contrato || (Number(contrato.dias_vacaciones) == Number(pago.dias_vacaciones) && Number(contrato.dias_incapacidad) == Number(pago.dias_incapacidad))){
+                return false;
+            }
+            Object.assign(pago,this.valoresDias(contrato,pago.dias,pago.salario));
+            return true;
+        },
+        /** Una prestación: solo si tenía el valor calculado. El que se escribió a mano o lleva motivo no se toca. */
+        actualizarPrestacion:function(pago,calculo,anterior){
+            const valor = Number(pago.valor_otros);
+            const arrCalculados = [anterior?.valor,pago.valor_calculado].filter(e=>e !== undefined);
+            const isCalculado = !pago.motivo && arrCalculados.some(e=>Math.abs(Number(e)-valor) < 1);
+            if(!isCalculado || (calculo?.valor ?? null) === null || Math.abs(calculo.valor-valor) < 1){
+                return false;
+            }
+            pago.dias = calculo.dias;
+            pago.valor_otros = calculo.valor;
+            pago.valor_otros_formateado = this.formatMoney(calculo.valor);
+            return true;
+        },
+        generarEmpleados:async function(){
+            await this.actualizarNovedades();
             if(this.tipoPago != ""){
                 const arrPago = this.arrVariablesPago[app.indexOtros];
-                const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
+                const arrDetPago = arrPago.detalle;
                 const intAntes = arrDetPago.length;
-                if(arrDetPago.length > 0){
-                    const arrFilter = this.arrContratos.filter(function(e){return e.is_checked});
-                    for (let i = 0; i < arrFilter.length; i++) {
-                        const e = arrFilter[i];
-                        let arrInArray = arrDetPago.filter(function(f){return f.codigo == e.codigo});
-                        if(arrInArray.length == 0){
-                            let transporte = 0;
-                            let alimentacion = 0;
-                            let vacaciones = parseInt(e.dias_vacaciones);
-                            let incapacidad = parseInt(e.dias_incapacidad);
-                            let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
-                            
-
-                            if(e.salario <= app.txtSalarioMinimo*2){
-                                if(vacaciones > 0 && intDiasMes > 30){
-                                    diasLaborados = diasLaborados-1;
-                                }
-                            }
-
-                            if(e.salario <= app.txtBaseAlimentacion){
-                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
-                            }
-
-                            if(e.salario <= app.txtBaseTransporte){
-                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
-                            }
-
-                            arrDetPago.push({
-                                transporte:transporte,
-                                alimentacion:alimentacion,
-                                dias:e.dias,
-                                dias_original:e.dias,
-                                dias_laborados:diasLaborados,
-                                dias_vacaciones:e.dias_vacaciones,
-                                dias_incapacidad:e.dias_incapacidad,
-                                valor_dias:Math.round((e.salario/e.dias)*diasLaborados),
-                                codigo:e.codigo,
-                                nombre:e.nombre,
-                                documento:e.tercero,
-                                salario:e.salario,
-                                salario_formateado:this.formatMoney(e.salario),
-                                valor_hora_formateado:this.formatMoney(Math.round(e.salario/app.txtHoraMensual)),
-                                valor_hora:Math.round(e.salario/app.txtHoraMensual),
-                                valor_otros:0,
-                                valor_otros_formateado:this.formatMoney(0),
-                                ordinaria_diurna:0,
-                                ordinaria_nocturna:0,
-                                dominical_diurna:0,
-                                dominical_nocturna:0,
-                                recargo_nocturno:0,
-                                recargo_dominical_diurno:0,
-                                recargo_dominical_nocturno:0,
-                                valor_ordinaria_diurna:0,
-                                valor_ordinaria_nocturna:0,
-                                valor_dominical_diurna:0,
-                                valor_dominical_nocturna:0,
-                                valor_recargo_nocturno:0,
-                                valor_recargo_dominical_diurno:0,
-                                valor_recargo_dominical_nocturno:0,
-                                valor_formateado_ordinaria_diurna:this.formatMoney(0),
-                                valor_formateado_ordinaria_nocturna:this.formatMoney(0),
-                                valor_formateado_dominical_diurna:this.formatMoney(0),
-                                valor_formateado_dominical_nocturna:this.formatMoney(0),
-                                valor_formateado_recargo_nocturno:this.formatMoney(0),
-                                valor_formateado_recargo_dominical_diurno:this.formatMoney(0),
-                                valor_formateado_recargo_dominical_nocturno:this.formatMoney(0),
-                                total_extra:0,
-                                total_recargo:0,
-                                total:0,
-                                total_extra_formateado:0,
-                                total_recargo_formateado:0,
-                                total_formateado:0,
-                                is_checked_salud_empleado:arrPago.is_checked_salud_empleado,
-                                is_checked_salud_empresa:arrPago.is_checked_salud_empresa,
-                                is_checked_pension_empleado:arrPago.is_checked_pension_empleado,
-                                is_checked_pension_empresa:arrPago.is_checked_pension_empresa,
-                                is_checked_arl:arrPago.is_checked_arl,
-                                is_checked_ccf:arrPago.is_checked_ccf,
-                                is_checked_icbf:arrPago.is_checked_icbf,
-                                is_checked_sena:arrPago.is_checked_sena,
-                                is_checked_inst_tecnico:arrPago.is_checked_inst_tecnico,
-                                is_checked_esap:arrPago.is_checked_esap,
-                            });
-                        }
-                    }
-                }else{
-                    const arrFilter = this.arrContratos.filter(function(e){return e.is_checked});
-                    arrFilter.forEach(e => {
-                        if(e.is_checked){
-                            let transporte = 0;
-                            let alimentacion = 0;
-                            let vacaciones = parseInt(e.dias_vacaciones);
-                            let incapacidad = parseInt(e.dias_incapacidad);
-                            let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
-
-                            if(e.salario <= app.txtSalarioMinimo*2){
-                                if(vacaciones > 0 && intDiasMes > 30){
-                                    diasLaborados = diasLaborados-1;
-                                }
-                            }
-
-                            if(e.salario <= app.txtBaseAlimentacion){
-                                alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
-                            }
-
-                            if(e.salario <= app.txtBaseTransporte){
-                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
-                            }
-
-                            arrDetPago.push({
-                                transporte:transporte,
-                                alimentacion:alimentacion,
-                                dias:e.dias,
-                                dias_original:e.dias,
-                                dias_laborados:diasLaborados,
-                                dias_vacaciones:e.dias_vacaciones,
-                                dias_incapacidad:e.dias_incapacidad,
-                                valor_dias:Math.round((e.salario/e.dias)*diasLaborados),
-                                codigo:e.codigo,
-                                nombre:e.nombre,
-                                documento:e.tercero,
-                                salario:e.salario,
-                                salario_formateado:this.formatMoney(e.salario),
-                                valor_hora_formateado:this.formatMoney(Math.round(e.salario/app.txtHoraMensual)),
-                                valor_hora:Math.round(e.salario/app.txtHoraMensual),
-                                valor_otros:0,
-                                valor_otros_formateado:this.formatMoney(0),
-                                ordinaria_diurna:0,
-                                ordinaria_nocturna:0,
-                                dominical_diurna:0,
-                                dominical_nocturna:0,
-                                recargo_nocturno:0,
-                                recargo_dominical_diurno:0,
-                                recargo_dominical_nocturno:0,
-                                valor_ordinaria_diurna:0,
-                                valor_ordinaria_nocturna:0,
-                                valor_dominical_diurna:0,
-                                valor_dominical_nocturna:0,
-                                valor_recargo_nocturno:0,
-                                valor_recargo_dominical_diurno:0,
-                                valor_recargo_dominical_nocturno:0,
-                                valor_formateado_ordinaria_diurna:this.formatMoney(0),
-                                valor_formateado_ordinaria_nocturna:this.formatMoney(0),
-                                valor_formateado_dominical_diurna:this.formatMoney(0),
-                                valor_formateado_dominical_nocturna:this.formatMoney(0),
-                                valor_formateado_recargo_nocturno:this.formatMoney(0),
-                                valor_formateado_recargo_dominical_diurno:this.formatMoney(0),
-                                valor_formateado_recargo_dominical_nocturno:this.formatMoney(0),
-                                total_extra:0,
-                                total_recargo:0,
-                                total:0,
-                                total_extra_formateado:0,
-                                total_recargo_formateado:0,
-                                total_formateado:0,
-                                is_checked_salud_empleado:arrPago.is_checked_salud_empleado,
-                                is_checked_salud_empresa:arrPago.is_checked_salud_empresa,
-                                is_checked_pension_empleado:arrPago.is_checked_pension_empleado,
-                                is_checked_pension_empresa:arrPago.is_checked_pension_empresa,
-                                is_checked_arl:arrPago.is_checked_arl,
-                                is_checked_ccf:arrPago.is_checked_ccf,
-                                is_checked_icbf:arrPago.is_checked_icbf,
-                                is_checked_sena:arrPago.is_checked_sena,
-                                is_checked_inst_tecnico:arrPago.is_checked_inst_tecnico,
-                                is_checked_esap:arrPago.is_checked_esap,
-                            });
-                        }
+                this.arrContratos.filter(e=>e.is_checked && !arrDetPago.some(f=>f.codigo == e.codigo)).forEach(e=>{
+                    arrDetPago.push({
+                        dias:e.dias,
+                        dias_original:e.dias,
+                        ...this.valoresDias(e,e.dias,e.salario),
+                        codigo:e.codigo,
+                        nombre:e.nombre,
+                        documento:e.tercero,
+                        salario:e.salario,
+                        salario_formateado:this.formatMoney(e.salario),
+                        valor_hora_formateado:this.formatMoney(Math.round(e.salario/app.txtHoraMensual)),
+                        valor_hora:Math.round(e.salario/app.txtHoraMensual),
+                        valor_otros:0,
+                        valor_otros_formateado:this.formatMoney(0),
+                        ordinaria_diurna:0,
+                        ordinaria_nocturna:0,
+                        dominical_diurna:0,
+                        dominical_nocturna:0,
+                        recargo_nocturno:0,
+                        recargo_dominical_diurno:0,
+                        recargo_dominical_nocturno:0,
+                        valor_ordinaria_diurna:0,
+                        valor_ordinaria_nocturna:0,
+                        valor_dominical_diurna:0,
+                        valor_dominical_nocturna:0,
+                        valor_recargo_nocturno:0,
+                        valor_recargo_dominical_diurno:0,
+                        valor_recargo_dominical_nocturno:0,
+                        valor_formateado_ordinaria_diurna:this.formatMoney(0),
+                        valor_formateado_ordinaria_nocturna:this.formatMoney(0),
+                        valor_formateado_dominical_diurna:this.formatMoney(0),
+                        valor_formateado_dominical_nocturna:this.formatMoney(0),
+                        valor_formateado_recargo_nocturno:this.formatMoney(0),
+                        valor_formateado_recargo_dominical_diurno:this.formatMoney(0),
+                        valor_formateado_recargo_dominical_nocturno:this.formatMoney(0),
+                        total_extra:0,
+                        total_recargo:0,
+                        total:0,
+                        total_extra_formateado:0,
+                        total_recargo_formateado:0,
+                        total_formateado:0,
+                        is_checked_salud_empleado:arrPago.is_checked_salud_empleado,
+                        is_checked_salud_empresa:arrPago.is_checked_salud_empresa,
+                        is_checked_pension_empleado:arrPago.is_checked_pension_empleado,
+                        is_checked_pension_empresa:arrPago.is_checked_pension_empresa,
+                        is_checked_arl:arrPago.is_checked_arl,
+                        is_checked_ccf:arrPago.is_checked_ccf,
+                        is_checked_icbf:arrPago.is_checked_icbf,
+                        is_checked_sena:arrPago.is_checked_sena,
+                        is_checked_inst_tecnico:arrPago.is_checked_inst_tecnico,
+                        is_checked_esap:arrPago.is_checked_esap,
                     });
-
-                }
-                this.arrVariablesPago[app.indexOtros].detalle = arrDetPago;
+                });
                 if(this.objNormaPrestacion){
-                    this.ponerCalculados(this.arrVariablesPago[app.indexOtros].detalle.slice(intAntes));
+                    this.ponerCalculados(arrDetPago.slice(intAntes));
                 }
             }
             this.isModalContrato = false;

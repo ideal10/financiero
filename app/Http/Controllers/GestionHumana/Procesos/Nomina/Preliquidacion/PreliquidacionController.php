@@ -138,6 +138,26 @@ class PreliquidacionController extends Controller
         }
     }
 
+    /** Los días de novedades de cada contrato y sus prestaciones, sin tocar los pagos ya agregados en la pantalla. */
+    public function getNovedades()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
+            $intMes = intval($_POST['mes']);
+            $intAnio = intval($_POST['anio']);
+            try {
+                $arrResponse = [
+                    "status" => true,
+                    "contratos" => $this->model->selectContratos($intAnio, $intMes),
+                    "prestaciones" => $this->prestaciones($intAnio, $intMes, intval($_POST['consecutivo'] ?? 0))
+                ];
+            } catch (SinVariablesGenerales $error) {
+                $arrResponse = ["status" => false,"msg" => $error->getMessage()];
+            }
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+    }
+
     public function save()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {

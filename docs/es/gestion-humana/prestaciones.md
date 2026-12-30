@@ -54,8 +54,8 @@ registrarlas.
 |---|---|
 | 40 Vacaciones (disfrutadas) | Base entre 30, por los días calendario |
 | 41 Indemnización (compensadas) | La misma |
-| 16 Prima de vacaciones | Base entre 30, por 15 días de cada periodo |
-| 42 Recreación | Sueldo entre 30, por los días de [Variables generales](variables-generales.md) de cada periodo |
+| 16 Prima de vacaciones | Base entre 30, por 15 días de cada año de trabajo |
+| 42 Recreación | Sueldo entre 30, por los días de [Variables generales](variables-generales.md) de cada año de trabajo |
 
 - La **base** suma sueldo, auxilio de transporte y subsidio de alimentación (si el sueldo no
   pasa sus topes), gastos de representación y la doceava parte de la última prima de servicios
@@ -67,6 +67,19 @@ registrarlas.
   preliquidación activa, propone cero y dice en cuál.
 - Si no están guardadas la prima de servicios o la bonificación del último año, lo avisa.
 - Los días que faltaban de unas interrumpidas no pagan otra vez prima ni recreación.
+
+## Si cambia una novedad
+
+La preliquidación vuelve a leer las novedades al abrirla, al escoger el tipo de pago, al
+agregar contratos y al volver a su pestaña del navegador. Si cambiaron las vacaciones o una
+incapacidad, corrige los pagos ya agregados y dice cuáles; hay que presionar **Guardar**.
+
+- Una prestación solo cambia si tenía el valor calculado. La que se escribió a mano o tiene
+  motivo no se toca.
+- El sueldo y los auxilios solo cambian si son otros los días de vacaciones o incapacidad.
+- Una liquidada o anulada no cambia.
+- En un mes de 31 días ya no se resta un día más al agregar un contrato con vacaciones: solo
+  pasaba en Ver, y ningún pago guardado se hizo así. Los días tampoco bajan de cero.
 
 ## Al guardar
 
