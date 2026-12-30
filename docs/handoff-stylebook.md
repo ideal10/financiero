@@ -8,8 +8,8 @@ How the screens are built is in [stylebook.md](stylebook.md) and is not repeated
 
 | Repository | Branch | State |
 |---|---|---|
-| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.4.0`, pinned in `package.json` |
-| `ideal10/stylebook` | `main` | `v0.4.0`, the version the pilot uses |
+| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.5.0`, pinned in `package.json` |
+| `ideal10/stylebook` | `main` | `v0.5.0`, the version the pilot uses |
 
 Screens on the stylebook:
 
