@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaborales;
 
+use App\Database;
 use App\Http\Controllers\Controller;
 use HelperNomina;
 use HelperPaginacion;
+use Modules\GestionHumana\Contrato\ContratoRepository;
+use Modules\GestionHumana\Contrato\InvalidContrato;
+use Modules\GestionHumana\Contrato\TipoVinculacion;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
 
 class ContratosLaboralesController extends Controller
 {
@@ -32,6 +38,7 @@ class ContratosLaboralesController extends Controller
             $data['titulo_pagina'] = "Contratos laborales";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
             $this->view->getView($this, "contratos-buscar", $data);
         } else {
@@ -52,6 +59,7 @@ class ContratosLaboralesController extends Controller
             $data['titulo_pagina'] = "Contratos laborales";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
             $this->view->getView($this, "contratos-crear", $data);
         } else {
@@ -75,6 +83,7 @@ class ContratosLaboralesController extends Controller
             $data['titulo_pagina'] = "Contratos laborales";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
             $this->view->getView($this, "contratos-ver", $data);
         } else {
@@ -106,7 +115,7 @@ class ContratosLaboralesController extends Controller
                 "periodos" => $this->model->selectPeriodos(),
                 "centros" => $this->model->selectCentros(),
                 "riesgos" => $this->model->selectRiesgos(),
-            ];
+            ] + $this->vinculaciones();
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -116,6 +125,8 @@ class ContratosLaboralesController extends Controller
     {
         if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
             if ($_POST) {
+                $contratos = new ContratoRepository(Database::connection());
+                $strTipoVinculacion = strval($_POST['tipo_vinculacion'] ?? '');
                 $arrData = json_decode($_POST['data'], true);
                 if (!empty($arrData)) {
                     $intConsecutivo = intval($_POST['consecutivo']);
@@ -134,6 +145,8 @@ class ContratosLaboralesController extends Controller
                     || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['ptto_para']))) {
                         $arrResponse = ["status" => false,"msg" => "Error de datos, revise los campos"];
 
+                    } elseif ($intConsecutivo == 0 && $strTipoVinculacion == '') {
+                        $arrResponse = ["status" => false,"msg" => "Escoja el tipo de vinculación."];
                     } elseif ($intConsecutivo != 0 && (empty($arrCargo['codigo']))) {
                         $arrResponse = ["status" => false,"msg" => "Error de datos, revise los campos"];
 
@@ -171,8 +184,14 @@ class ContratosLaboralesController extends Controller
                         $floatSalud = floatval($_POST['salud']);
                         $floatPension = floatval($_POST['pension']);
                         $id = 0;
+                        $arrAntes = $intConsecutivo == 0 ? null : $contratos->foto($intConsecutivo);
                         if ($intConsecutivo == 0) {
                             if (checkPermiso("w", "gestion-humana/procesos/contratos/menu")) {
+                                try {
+                                    TipoVinculacion::leer($strTipoVinculacion, $intTipoContrato);
+                                } catch (InvalidContrato $e) {
+                                    die(json_encode(["status" => false,"msg" => $e->getMessage()], JSON_UNESCAPED_UNICODE));
+                                }
                                 $request = $this->model->insertContrato(
                                     $strTercero,
                                     $intTipoContrato,
@@ -188,9 +207,17 @@ class ContratosLaboralesController extends Controller
                                     $arrCargo['requisitos'],
                                 );
                                 $id = $request;
+                                if ($request !== "existe" && $request > 0) {
+                                    $contratos->guardarVinculacion($id, $strTipoVinculacion);
+                                }
                             }
                         } else {
                             if (checkPermiso("u", "gestion-humana/procesos/contratos/menu")) {
+                                try {
+                                    $contratos->guardarVinculacion($intConsecutivo, $strTipoVinculacion);
+                                } catch (InvalidContrato $e) {
+                                    die(json_encode(["status" => false,"msg" => $e->getMessage()], JSON_UNESCAPED_UNICODE));
+                                }
                                 if ($_FILES['pdf']) {
                                     $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
                                     uploadFile($_FILES['pdf'], $ruta);
@@ -246,9 +273,9 @@ class ContratosLaboralesController extends Controller
                                             $this->model->insertRuta($request, $ruta);
                                         }
                                         $arrResponse = ["status" => true,"msg" => "Contrato creado correctamente","id" => $request];
-                                        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Crear", $request, "Contratos laborales", "hum_funciones");
+                                        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Crear", $request, "Contratos laborales", "hum_funciones", $this->detalle($request));
                                     } else {
-                                        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intConsecutivo, "Contratos laborales", "hum_funciones");
+                                        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intConsecutivo, "Contratos laborales", "hum_funciones", $this->detalle($intConsecutivo, $arrAntes));
                                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                                     }
                                 }
@@ -339,7 +366,7 @@ class ContratosLaboralesController extends Controller
                         "periodos" => $this->model->selectPeriodos(),
                         "centros" => $this->model->selectCentros(),
                         "riesgos" => $this->model->selectRiesgos(),
-                    ];
+                    ] + $this->vinculaciones();
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -363,7 +390,8 @@ class ContratosLaboralesController extends Controller
                 $strProducto = strClean($_POST['producto']);
                 $strIndicador = strClean($_POST['indicador']);
                 if ($strTipo == "buscar") {
-                    $request = getPaginacionContratos($intPaginas, $intPaginaNow, $strBuscar, $strCodigo, $strTercero, $strTipoContrato);
+                    $request = getPaginacionContratos($intPaginas, $intPaginaNow, $strBuscar, $strCodigo, $strTercero, $strTipoContrato, $this->filtroVinculacion());
+                    $request += $this->vinculaciones() + ["por_definir" => (new ContratoRepository(Database::connection()))->porDefinir()];
                 } elseif ($strTipo == "terceros") {
                     $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
                 } elseif ($strTipo == "cargos") {
@@ -377,5 +405,51 @@ class ContratosLaboralesController extends Controller
             }
         }
         die();
+    }
+
+    /** Cambia el tipo de vinculación desde la búsqueda. POST consecutivo y tipo_vinculacion. */
+    public function saveVinculacion()
+    {
+        if (checkPermiso("u", "gestion-humana/procesos/contratos/menu") && $_POST) {
+            $contratos = new ContratoRepository(Database::connection());
+            $intId = intval($_POST['consecutivo'] ?? 0);
+            $arrAntes = $contratos->foto($intId);
+            try {
+                $tipo = $contratos->guardarVinculacion($intId, strval($_POST['tipo_vinculacion'] ?? ''));
+                insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intId, "Contratos laborales", "hum_funciones", $this->detalle($intId, $arrAntes));
+                $arrResponse = ["status" => true,"msg" => "Contrato $intId: ".$tipo->nombre().".","por_definir" => $contratos->porDefinir()];
+            } catch (InvalidContrato $e) {
+                $arrResponse = ["status" => false,"msg" => $e->getMessage()];
+            }
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    /** El filtro de la búsqueda: "sin" son los activos por definir; vacío, todos. */
+    private function filtroVinculacion(): ?TipoVinculacion
+    {
+        $strFiltro = strval($_POST['tipo_vinculacion'] ?? '');
+
+        return match ($strFiltro) {
+            '' => null,
+            'sin' => TipoVinculacion::PorDefinir,
+            default => TipoVinculacion::tryFrom($strFiltro),
+        };
+    }
+
+    /** La lista de tipos y su norma, para las tres pantallas. */
+    private function vinculaciones(): array
+    {
+        return [
+            "vinculaciones" => TipoVinculacion::opciones(),
+            "normas" => (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::TipoVinculacion),
+        ];
+    }
+
+    /** Lo que va en el detalle de la auditoría. */
+    private function detalle(int $intId, ?array $arrAntes = null): array
+    {
+        return json_decode((new ContratoRepository(Database::connection()))->auditar($intId, $arrAntes)->toJson(), true);
     }
 }

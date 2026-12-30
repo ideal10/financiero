@@ -123,6 +123,7 @@
             cab.id,
             cab.tercero,
             cab.tipo,
+            cab.tipo_vinculacion,
             cab.periodo,
             DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_inicial,
             DATE_FORMAT(cab.fecha_final,'%Y-%m-%d') as fecha_final,
@@ -188,6 +189,7 @@
                 WHERE nov.contrato_id = $this->intConsecutivo";
                 $data = $this->select($sql);
                 $data['estado'] = $request['estado'];
+                $data['tipo_vinculacion'] = $request['tipo_vinculacion'];
                 $data['descuento'] = $request['descuento'];
                 $data['automatico'] = $request['automatico'];
                 $request = $data;

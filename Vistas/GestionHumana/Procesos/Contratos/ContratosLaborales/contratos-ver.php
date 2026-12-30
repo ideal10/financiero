@@ -19,7 +19,7 @@
 <div ref="rTabsContent" class="nav-tabs-content">
     <div class="nav-content active">
         <div class="d-flex">
-            <div :class="[objCargo.requisitos && objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
+            <div :class="[objCargo.requisitos?.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                 <h2 class="titulos m-0">Contrato laboral</h2>
                 <div class="w-50 d-flex">
                     <div class="form-control">
@@ -75,6 +75,7 @@
                         </div>
                     </div>
                 </div>
+<?php require __DIR__.'/_vinculacion.php'; ?>
                 <div class="w-100 d-flex">
                     <div class="w-50">
                         <div class="d-flex">
@@ -162,7 +163,7 @@
             </div>
             <div class="w-50">
                 <h2 class="titulos m-0">Cumplimiento de requisitos del cargo</h2>
-                <div :class="[objCargo.requisitos && objCargo.requisitos.length > 0 ? 'w-50': 'd-none']">
+                <div :class="[objCargo.requisitos?.length > 0 ? 'w-50': 'd-none']">
                     <div class="overflow-auto d-flex mt-2" style="height:30vh">
                         <div v-for="(area,i) in objCargo.requisitos" :key="i" class="me-4">
                             <div class="form-control" v-if="area.is_checked" >
@@ -467,17 +468,21 @@
             <div class="w-50 me-2">
                 <h2 class="titulos m-0">Obligaciones empleador</h2>
                 <div class="overflow-auto" style="height:50vh">
-                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-for="(data,index) in arrObligaciones" :key="index" v-if="data.type == 1">
+                    <template v-for="(data,index) in arrObligaciones" :key="index">
+                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-if="data.type == 1">
                         <input type="text" :value="data.value" disabled>
                     </div>
+                    </template>
                 </div>
             </div>
             <div class="w-50">
                 <h2 class="titulos m-0">Obligaciones empleado</h2>
                 <div class="overflow-auto" style="height:50vh">
-                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-for="(data,index) in arrObligaciones" :key="index" v-if="data.type == 2">
+                    <template v-for="(data,index) in arrObligaciones" :key="index">
+                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-if="data.type == 2">
                         <input type="text" :value="data.value" disabled>
                     </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -510,7 +515,7 @@
                 <a target="_blank" :href="txtRutaAnexo != ''? storageUrl('uploads', 'informacion/proyectos/temp/'+txtRutaAnexo) : '#'" class="mb-3 fw-bolder" :class="[txtRutaAnexo !='' ? 'text-success' : 'text-danger']" >
                     {{ txtRutaAnexo != "" ? "Ver archivo actual" : "No hay archivo"}}
                 </a>
-                <input type="file" @change="uploadFile(this)" accept="application/pdf">
+                <input type="file" @change="uploadFile($event)" accept="application/pdf">
             </div>
         </div>
     </div>

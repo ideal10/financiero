@@ -1,4 +1,9 @@
 <?php headerAdmin($data);?>
+<div class="d-flex flex-wrap align-items-center gap-2 p-1">
+    <p v-if="intPorDefinir > 0" class="nota-ayuda nota-ayuda--alerta" role="status">Contratos activos sin tipo de vinculación: {{ intPorDefinir }}. Escójalo en la columna Tipo de vinculación; se guarda al escogerlo.</p>
+    <button v-if="intPorDefinir > 0" type="button" class="btn btn-primary" @click="verPorDefinir()">Ver los que faltan</button>
+    <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :norma="norma"></norma-consulta>
+</div>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label" for="">Código:</label>
@@ -14,6 +19,14 @@
             <option value="">Todo</option>
             <option value="1">Indefinido</option>
             <option value="2">Fijo</option>
+            <option value="4">Aprendiz</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="filtro_vinculacion">Tipo de vinculación:</label>
+        <select id="filtro_vinculacion" v-model="selectFiltroVinculacion">
+            <option value="">Todo</option>
+            <option v-for="tipo in arrVinculaciones" :key="tipo.codigo" :value="tipo.codigo || 'sin'">{{ tipo.codigo ? tipo.nombre : 'Por definir (activos)' }}</option>
         </select>
     </div>
     <div class="form-control">
@@ -47,6 +60,7 @@
                 <th>Fecha inicio</th>
                 <th>Fecha fin</th>
                 <th>Tipo contrato</th>
+                <th style="min-width: 11rem">Tipo de vinculación</th>
                 <th>Renovación automática</th>
                 <th>Cargo</th>
                 <th>Salario</th>
@@ -59,13 +73,22 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/contratos/contratos-laborales/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="verContrato(data.id)">
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.tercero}}</td>
                 <td>{{data.nombre_tercero}}</td>
                 <td class="text-center">{{data.fecha_inicial}}</td>
                 <td class="text-center">{{data.fecha_final}}</td>
                 <td>{{data.tipo}}</td>
+                <td @dblclick.stop>
+<?php if (checkPermiso("u", "gestion-humana/procesos/contratos/menu")) { ?>
+                    <select :value="data.tipo_vinculacion" :aria-label="'Tipo de vinculación del contrato '+data.id" @change="cambiarVinculacion(data, $event)">
+                        <option v-for="tipo in arrVinculaciones" :key="tipo.codigo" :value="tipo.codigo">{{ tipo.nombre }}</option>
+                    </select>
+<?php } else { ?>
+                    {{ nombreVinculacion(data.tipo_vinculacion) }}
+<?php } ?>
+                </td>
                 <td class="text-center">{{data.automatico}}</td>
                 <td>{{data.nombre_cargo}}</td>
                 <td class="text-right">{{formatNum(data.salario)}}</td>
@@ -75,6 +98,9 @@
                 <td class="text-center">{{data.ptto.ptto_pago}}</td>
                 <td class="text-center">{{data.ptto.ptto_para}}</td>
                 <td class="text-center"><span :class="[data.estado == 'activo'  ? 'badge-success' : data.estado == 'renovado' ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado}}</span></td>
+            </tr>
+            <tr v-if="arrData.length === 0">
+                <td colspan="16" class="text-center">{{ isLoading ? 'Cargando…' : 'No hay contratos con esos filtros.' }}</td>
             </tr>
         </tbody>
     </table>

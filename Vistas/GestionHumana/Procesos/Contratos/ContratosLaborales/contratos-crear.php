@@ -19,7 +19,7 @@
 <div ref="rTabsContent" class="nav-tabs-content">
     <div class="nav-content active">
         <div class="d-flex">
-            <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
+            <div :class="[objCargo.requisitos?.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                 <h2 class="titulos m-0">Crear contrato laboral</h2>
                 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                 <div class="d-flex w-100">
@@ -62,6 +62,7 @@
                         </div>
                     </div>
                 </div>
+<?php require __DIR__.'/_vinculacion.php'; ?>
                 <div class="w-100 d-flex">
                     <div class="w-50">
                         <div class="d-flex">
@@ -147,7 +148,7 @@
                     </div>
                 </div>
             </div>
-            <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'd-none']">
+            <div :class="[objCargo.requisitos?.length > 0 ? 'w-50': 'd-none']">
                 <h2 class="titulos m-0">Cumplimiento de requisitos del cargo</h2>
                 <div>
                     <div class="overflow-auto d-flex mt-2" style="height:30vh">
@@ -463,10 +464,12 @@
                 </div>
                 <h2 class="titulos m-0">Obligaciones creadas</h2>
                 <div class="overflow-auto" style="height:50vh">
-                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-for="(data,index) in arrObligaciones" :key="index" v-if="data.type == 1">
+                    <template v-for="(data,index) in arrObligaciones" :key="index">
+                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-if="data.type == 1">
                         <input type="text" v-model="data.value">
                         <button type="button" class="btn btn-danger" @click="delItem(index)">Eliminar</button>
                     </div>
+                    </template>
                 </div>
             </div>
             <div class="w-50">
@@ -481,10 +484,12 @@
                 </div>
                 <h2 class="titulos m-0">Obligaciones creadas</h2>
                 <div class="overflow-auto" style="height:50vh">
-                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-for="(data,index) in arrObligaciones" :key="index" v-if="data.type == 2">
+                    <template v-for="(data,index) in arrObligaciones" :key="index">
+                    <div class="form-control m-0 mb-1 mt-1 flex-row" v-if="data.type == 2">
                         <input type="text" v-model="data.value">
                         <button type="button" class="btn btn-danger" @click="delItem(index)">Eliminar</button>
                     </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -528,7 +533,7 @@
         <div class="d-flex align-items-center flex-column">
             <p class="fw-bold text-center mb-3">Descargue el contrato generado y carguelo firmado. Este proceso también lo puede hacer una vez que haya guardado el contrato.</p>
             <button type="button" @click="exportData()" class="btn btn-primary text-center">Descargar contrato</button>
-            <div class="form-control w-50"><label class="form-label">Contrato firmado:</label> <input type="file" @change="uploadFile(this)" accept="application/pdf"></div>
+            <div class="form-control w-50"><label class="form-label">Contrato firmado:</label> <input type="file" @change="uploadFile($event)" accept="application/pdf"></div>
         </div>
     </div>
 </div>

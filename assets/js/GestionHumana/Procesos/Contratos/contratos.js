@@ -1,5 +1,7 @@
-var app = new Vue({
-    el:"#myapp",
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
+
+const App = Vue.createApp({
+    components: { "norma-consulta": NormaConsulta },
     data() {
         return {
             isLoading:false,
@@ -13,6 +15,14 @@ var app = new Vue({
             intTotalBotones:1,
             selectPorPagina:25,
             selectTipoContrato:"",
+            selectFiltroVinculacion:"",
+            selectTipoVinculacion:"",
+            intPorDefinir:0,
+            arrVinculaciones:[],
+            objNormas:{},
+            arrBotones:[],
+            arrConsecutivos:[],
+            arrRequisitos:[],
             strCodigo:"",
             strTercero:"",
             strBuscar:"",
@@ -135,6 +145,12 @@ var app = new Vue({
             this.getSearch(1,"buscar");
         }
     },
+    watch:{
+        // Un contrato de aprendizaje solo puede ser de un aprendiz.
+        selectContrato:function(tipo){
+            if(tipo == 4 && this.txtConsecutivo == 0) this.selectTipoVinculacion = "aprendiz";
+        },
+    },
     methods: {
         storageUrl: (...args) => window.storageUrl(...args),
         getData: async function(){
@@ -149,6 +165,7 @@ var app = new Vue({
             this.arrPeriodos = objData.periodos;
             this.arrRiesgos = objData.riesgos;
             this.arrRequisitos = objData.requisitos;
+            this.setVinculaciones(objData);
             this.selectRiesgo = this.arrRiesgos[0].codigo;
             this.selectPeriodo = this.arrPeriodos[0].codigo;
             this.arrObligaciones.push(
@@ -196,6 +213,8 @@ var app = new Vue({
                 this.txtConsecutivo = codigo;
                 this.txtCuentaBancaria = data.cuenta;
                 this.selectContrato = data.tipo;
+                this.setVinculaciones(objData);
+                this.selectTipoVinculacion = data.tipo_vinculacion;
                 this.selectPeriodo = data.periodo;
                 this.txtFechaIngreso = data.fecha_inicial;
                 this.txtFechaTerminacion = data.fecha_final;
@@ -281,6 +300,7 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_contrato",this.selectTipoContrato);
+            formData.append("tipo_vinculacion",this.selectFiltroVinculacion);
             formData.append("fecha_final",this.strFechaFinal);
             formData.append("codigo",this.strCodigo);
             formData.append("tipo",tipoBusqueda);
@@ -299,6 +319,10 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            if(objData.vinculaciones){
+                this.setVinculaciones(objData);
+                this.intPorDefinir = objData.por_definir;
+            }
 
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 if(this.arrData.length > 0){
@@ -338,6 +362,46 @@ var app = new Vue({
             this.getBotones();
         },
 
+        setVinculaciones:function(objData){
+            this.arrVinculaciones = objData.vinculaciones;
+            this.objNormas = objData.normas;
+        },
+
+        nombreVinculacion:function(codigo){
+            return this.arrVinculaciones.find(e=>e.codigo === codigo)?.nombre ?? "";
+        },
+
+        verContrato:function(id){
+            window.location.href = base_url+"/gestion-humana/procesos/contratos/contratos-laborales/ver/"+id;
+        },
+
+        verPorDefinir:function(){
+            this.strCodigo = "";
+            this.strTercero = "";
+            this.strBuscar = "";
+            this.selectTipoContrato = "";
+            this.selectFiltroVinculacion = "sin";
+            this.getSearch(1,"buscar");
+        },
+
+        cambiarVinculacion:async function(contrato,event){
+            const select = event.target;
+            const formData = new FormData();
+            formData.append("consecutivo",contrato.id);
+            formData.append("tipo_vinculacion",select.value);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/saveVinculacion",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            if(objData.status){
+                contrato.tipo_vinculacion = select.value;
+                this.intPorDefinir = objData.por_definir;
+            }else{
+                select.value = contrato.tipo_vinculacion;
+                Swal.fire("Atención",objData.msg,"warning");
+            }
+        },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -349,6 +413,10 @@ var app = new Vue({
             let arrDescuentosNomina = [];
             if(this.objTercero.codigo == ""){
                 Swal.fire("Atención","Debe asignar el tercero.","warning");
+                return false;
+            }
+            if(this.txtConsecutivo == 0 && this.selectTipoVinculacion == ""){
+                Swal.fire("Atención","Escoja el tipo de vinculación.","warning");
                 return false;
             }
             if(this.selectVinculacion =="" || this.selectPttoSalario =="" || this.selectPttoPagos == "" || this.selectUnidad == "-1"
@@ -442,6 +510,7 @@ var app = new Vue({
                     formData.append("automatico",app.isAutomatico ? 1 : 0);
                     formData.append("descuentos",JSON.stringify(arrDescuentosNomina));
                     formData.append("forma_pago",JSON.stringify(app.arrFormasPago));
+                    formData.append("tipo_vinculacion",app.selectTipoVinculacion);
                     formData.append("vinculacion",app.selectVinculacion);
                     formData.append("ptto_salario",app.selectPttoSalario);
                     formData.append("ptto_pagos",app.selectPttoPagos);
@@ -687,7 +756,7 @@ var app = new Vue({
         },
 
         uploadFile:function(element){
-            this.pdfContrato = element.event.target.files[0];
+            this.pdfContrato = element.target.files[0];
         },
 
         formatNum: function(valor){
@@ -729,6 +798,9 @@ var app = new Vue({
         },
     },
     computed:{
+        ayudaVinculacion:function(){
+            return this.arrVinculaciones.find(e=>e.codigo === this.selectTipoVinculacion)?.ayuda ?? "";
+        },
         filteredPagoSecciones:function(){
             return this.arrSecciones.filter(e=>e.unidad == app.selectPagoUnidad)
         },
@@ -747,4 +819,6 @@ var app = new Vue({
             return total;
         }
     }
-})
+});
+
+const app = App.mount("#myapp");

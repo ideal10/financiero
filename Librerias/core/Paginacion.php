@@ -260,7 +260,7 @@
         return $arrResponse;
     }
 
-    function getPaginacionContratos(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strCodigo,string $strTercero,string $strTipoContrato){
+    function getPaginacionContratos(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strCodigo,string $strTercero,string $strTipoContrato,?\Modules\GestionHumana\Contrato\TipoVinculacion $vinculacion=null){
         $con = getConexion();
         $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql((int) date('Y'));
         $limit ="";
@@ -275,12 +275,17 @@
             $strTercero = " AND cab.tercero = '$strTercero'";
         }
         if($strTipoContrato != ""){
-            $strTipoContrato = " AND cab.tipo = '$strTipoContrato'";
+            $strTipoContrato = " AND cab.tipo = ".intval($strTipoContrato);
+        }
+        $strVinculacion = $vinculacion !== null ? " AND cab.tipo_vinculacion = '{$vinculacion->value}'" : "";
+        if($vinculacion === \Modules\GestionHumana\Contrato\TipoVinculacion::PorDefinir){
+            $strVinculacion .= " AND cab.estado IN ('ACTIVO','RENOVADO')";
         }
         $sql = "SELECT
         cab.id,
         cab.tercero,
         cab.tipo,
+        cab.tipo_vinculacion,
         cab.periodo,
         DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
         DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
@@ -307,7 +312,7 @@
         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
         WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
-        $strCodigo $strTercero
+        $strCodigo $strTercero $strTipoContrato $strVinculacion
         ORDER BY cab.id DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -318,7 +323,7 @@
         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
         WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
-        $strCodigo $strTercero
+        $strCodigo $strTercero $strTipoContrato $strVinculacion
         ORDER BY cab.id";
 
         $request = $con->select_all($sql);
