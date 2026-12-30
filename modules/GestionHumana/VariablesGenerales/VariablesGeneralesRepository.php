@@ -86,6 +86,17 @@ final readonly class VariablesGeneralesRepository
     }
 
     /**
+     * Todas, de la más antigua a la más reciente, para pasar de una a otra.
+     *
+     * @return list<array{id: int, vigencia: int}>
+     */
+    public function vigencias(): array
+    {
+        return $this->db->table(self::TABLA)->orderBy('vigencia')->get(['id', 'vigencia'])
+            ->map(static fn (object $fila): array => ['id' => (int) $fila->id, 'vigencia' => (int) $fila->vigencia])->all();
+    }
+
+    /**
      * Los ids de la vigencia anterior y la siguiente; 0 si no hay. De un id
      * que no existe, la anterior es la más reciente.
      *

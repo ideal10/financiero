@@ -11,8 +11,15 @@ horas mensuales y los terceros a los que se pagan la ARL y los parafiscales. Hay
 | Crear | `/parametrizacion/nomina/generales/crear` | `w` |
 | Ver y editar | `/parametrizacion/nomina/generales/ver/{id}` | `r`; `u` para guardar |
 
-El año entre `<` y `>` lleva a la vigencia anterior y a la siguiente. Un id que no
-existe abre la última.
+Está hecha con el [stylebook](../stylebook.md). El año entre las flechas lleva a la vigencia
+anterior y a la siguiente, y se puede escribir otro. Un id que no existe abre la última.
+Quien no tiene permiso de editar ve los valores sin campos. En Buscar, **Falta** señala lo
+que, en cero, hay que escribir a mano en la nómina.
+
+Es la primera opción del menú de Nómina, que sigue el orden en que se configura: variables
+generales, periodos, nivel salarial, variables de pago, parafiscales, variables de descuentos
+y parámetros de nómina, que escoge entre las variables de pago y los parafiscales ya creados.
+Al final van las normas, que solo se consultan. `MenuOrderTest` cuida ese orden.
 
 ## El botón Norma
 
@@ -118,16 +125,16 @@ una de 230 horas no cambió al pasar el año a 190.
   `HelperNomina::getVariablesGenerales($vigencia)`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/GeneralesController.php`; lo
   común con los parámetros de Planeación, en `../PantallaParametroController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Generales/`. JS:
-  `assets/js/Parametrizacion/Nomina/variables_generales.js` y
-  `assets/js/Parametrizacion/parametro_comun.js`.
+- Pantallas: `assets/js/Parametrizacion/Nomina/VariablesGenerales/` (`buscar.js`, `crear.js`,
+  `ver.js`). Lo que usarán las demás de Nómina al pasar al stylebook: `../comun/` (el botón
+  Norma, el tercero y la búsqueda) y `PantallaNominaController`, la barra de botones.
 - Pruebas: `tests/Unit/Modules/GestionHumana/`.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
 | POST | `…/generales/getDatosIniciales` | Las normas, para Crear |
 | POST | `…/generales/getBuscar` | Una página de vigencias |
-| POST | `…/generales/getDatos` | Una vigencia, sus vecinas y las normas |
+| POST | `…/generales/getDatos` | Una vigencia, la lista de las demás y las normas |
 | POST | `…/generales/terceros` | Los terceros de la ventana de búsqueda |
 | POST | `…/generales/guardar` | Crea (`id` 0) o edita |
 

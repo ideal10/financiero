@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\CopiaNormas;
@@ -20,21 +19,17 @@ use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
  * docs/es/gestion-humana/variables-generales.md).
  * Permisos: r para buscar y ver, w para crear, u para editar.
  */
-class GeneralesController extends PantallaParametroController
+class GeneralesController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/generales';
 
     protected const string TITULO = 'Variables generales';
 
-    protected const string VISTAS = 'Generales/generales';
-
-    protected const string SCRIPT = 'variables_generales.js';
+    protected const string SCRIPT = 'VariablesGenerales';
 
     protected const string PERMISO_ESTADO = '';
 
-    /** Las normas que se consultan en el formulario. */
+    /** Las normas que se consultan en el formulario y el máximo de horas. */
     public function getDatosIniciales(): void
     {
         $this->requireAction('r');
@@ -55,7 +50,7 @@ class GeneralesController extends PantallaParametroController
         )]);
     }
 
-    /** POST id: las variables, sus vecinas y las normas. */
+    /** POST id: las variables, las demás vigencias y las normas. */
     public function getDatos(): void
     {
         $this->requireAction('r');
@@ -69,10 +64,8 @@ class GeneralesController extends PantallaParametroController
 
         $this->respond(['status' => true, 'data' => [
             'registro' => ['vigencia' => $variables->vigencia, ...$variables->valores, 'horas_mensuales' => $variables->horasMensuales, ...$repository->terceros($variables)],
-            'vecinos' => $repository->vecinos($id),
+            'vigencias' => $repository->vigencias(),
             'opciones' => self::opciones(),
-            'fijo' => '',
-            'usos' => null,
         ]]);
     }
 
@@ -114,13 +107,13 @@ class GeneralesController extends PantallaParametroController
     }
 
     /**
-     * @return array{normas: array<string, array<string, mixed>>}
+     * @return array{normas: array<string, array<string, mixed>>, maximo_horas: int}
      */
     private static function opciones(): array
     {
         CopiaNormas::fromEnv(Database::connection())->actualizar($_SESSION, time());
 
-        return ['normas' => (new NormaRepository(Database::connection()))->catalogo(
+        return ['maximo_horas' => VariablesGenerales::MAXIMO_HORAS, 'normas' => (new NormaRepository(Database::connection()))->catalogo(
             ConceptoNorma::Uvt,
             ConceptoNorma::SalarioMinimo,
             ConceptoNorma::Transporte,

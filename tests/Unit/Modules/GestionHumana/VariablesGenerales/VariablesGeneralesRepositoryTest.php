@@ -34,6 +34,7 @@ final class VariablesGeneralesRepositoryTest extends TestCase
         $this->assertSame(['anterior' => 2, 'siguiente' => 0], $repository->vecinos(1));
         $this->assertSame(['anterior' => 0, 'siguiente' => 1], $repository->vecinos(2));
         $this->assertSame(['anterior' => 1, 'siguiente' => 0], $repository->vecinos(PHP_INT_MAX));
+        $this->assertSame([2, 1], array_column($repository->vigencias(), 'id'));
     }
 
     public function test_los_terceros_llevan_su_nombre_o_vacio_si_no_existen(): void

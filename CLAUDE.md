@@ -182,7 +182,7 @@ destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Infor
 conciliación, the menu of Reflejar documentos (not its screens), and the menus of
 Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
-Solicitudes and Aprobar solicitudes). Add each new one here.
+Solicitudes and Aprobar solicitudes); Parametrización > Nómina > Variables generales. Add each new one here.
 
 ### Screens still on the old style
 
