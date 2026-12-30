@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\GestionHumana\NivelSalarial\NivelSalarial;
 use Modules\GestionHumana\NivelSalarial\NivelSalarialRecorder;
 use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
@@ -18,17 +17,15 @@ use Modules\GestionHumana\Norma\NormaRepository;
  * Modules\GestionHumana\NivelSalarial (ver docs/es/gestion-humana/nivel-salarial.md).
  * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
  */
-class NivelSalarialController extends PantallaParametroController
+class NivelSalarialController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/nivel-salarial';
 
     protected const string TITULO = 'Nivel salarial';
 
-    protected const string VISTAS = 'NivelSalarial/nivel-salarial';
+    protected const string UNO = 'nivel salarial';
 
-    protected const string SCRIPT = 'nivel_salarial.js';
+    protected const string SCRIPT = 'NivelSalarial';
 
     public function getDatosIniciales(): void
     {
@@ -46,8 +43,7 @@ class NivelSalarialController extends PantallaParametroController
         if (preg_match('/^20\d{2}$/', $vigencia) !== 1) {
             $this->respond(['status' => false, 'msg' => 'Escriba el año con cuatro cifras.']);
         }
-        $filas = $this->repository()->buscar((int) $vigencia, $this->texto('texto'), $this->texto('estado'));
-        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
+        $this->responderFilas(fn (string $estado): array => $this->repository()->buscar((int) $vigencia, $this->texto('texto'), $estado));
     }
 
     /** POST id: el nivel con su salario por año, sus vecinos y los cargos que lo tienen. */

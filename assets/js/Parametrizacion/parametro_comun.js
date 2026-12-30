@@ -1,7 +1,7 @@
 /**
  * Lo que comparten las pantallas de Parametrización de Planeación (periodos de
- * gobierno, plan de desarrollo y líneas estratégicas) y de Nómina (normas,
- * pagos, parafiscales, variables de descuentos, parámetros, nivel salarial, periodos): crear (tipo_pagina 1), ver (2), que también edita, y buscar (3).
+ * gobierno, plan de desarrollo y líneas estratégicas): crear (tipo_pagina 1), ver
+ * (2), que también edita, y buscar (3).
  * Los datos vienen de PantallaParametroController y sus hijos.
  */
 import Button from "../Components/button.js";

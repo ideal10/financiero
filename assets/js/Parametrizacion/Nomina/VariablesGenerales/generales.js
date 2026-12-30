@@ -3,7 +3,8 @@
  * Reglas: docs/es/gestion-humana/variables-generales.md; las revisa otra vez
  * VariablesGenerales::fromInput().
  */
-import { alert, server } from "../../../stylebook/index.js";
+import { server } from "../../../stylebook/index.js";
+import { faltantes } from "../comun/guardar.js";
 
 export const api = server("parametrizacion/nomina/generales");
 
@@ -51,47 +52,10 @@ export const formularioDesdeServidor = (registro) => ({
 
 const paraServidor = (form) => ({ ...form, ...porCampo(Object.keys(TERCEROS), (campo) => form[campo]?.code) });
 
-/** El mensaje de cada campo que falta. */
-export const faltantesDe = (form) => Object.fromEntries([
+const faltantesDe = (form) => faltantes([
     ["vigencia", "Escriba la vigencia con cuatro cifras", !/^20\d{2}$/.test(form.vigencia)],
     ...VALORES.filter(({ requerido }) => requerido).map(({ campo }) => [campo, "Debe ser mayor que cero", !(Number(form[campo]) > 0)]),
     ...Object.keys(TERCEROS).map((campo) => [campo, "Escoja el tercero", !form[campo]]),
-].filter(([, , falta]) => falta));
+]);
 
-/**
- * Los errores a la vista: lo que falta, después del primer intento de guardar, y el campo que el
- * servidor no aceptó, hasta que cambie.
- */
-export function useGuardar(form) {
-    const isRevisado = Vue.ref(false);
-    const isGuardando = Vue.ref(false);
-    const rechazado = Vue.ref(null);
-    const errores = Vue.computed(() => ({
-        ...(isRevisado.value ? faltantesDe(form) : {}),
-        ...(rechazado.value && JSON.stringify(form[rechazado.value.campo]) === rechazado.value.valor ? { [rechazado.value.campo]: rechazado.value.msg } : {}),
-    }));
-
-    return {
-        errores,
-        /** @returns {Promise<{msg: string, id: number}|null>}  null si no se guardó, ya con su aviso */
-        async guardar(id) {
-            if (isGuardando.value) {
-                return null;
-            }
-            isRevisado.value = true;
-            if (Object.keys(faltantesDe(form)).length) {
-                alert({ title: "No se puede guardar todavía", message: "Complete los campos señalados.", tone: "warning" });
-                return null;
-            }
-            isGuardando.value = true;
-            const respuesta = await api.post("guardar", { ...paraServidor(form), id });
-            isGuardando.value = false;
-            if (respuesta.status) {
-                return respuesta;
-            }
-            rechazado.value = respuesta.campo ? { campo: respuesta.campo, valor: JSON.stringify(form[respuesta.campo]), msg: respuesta.msg } : null;
-            alert({ title: "No se guardó", message: respuesta.msg, tone: "danger" });
-            return null;
-        },
-    };
-}
+export const GENERALES = { api, icono: "calendar", vacio: formularioVacio, paraServidor, faltantesDe };

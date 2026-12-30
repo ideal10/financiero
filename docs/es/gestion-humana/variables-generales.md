@@ -126,7 +126,7 @@ una de 230 horas no cambió al pasar el año a 190.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/GeneralesController.php`; lo
   común con los parámetros de Planeación, en `../PantallaParametroController.php`.
 - Pantallas: `assets/js/Parametrizacion/Nomina/VariablesGenerales/` (`buscar.js`, `crear.js`,
-  `ver.js`). Lo que usarán las demás de Nómina al pasar al stylebook: `../comun/` (el botón
+  `ver.js`). Lo que comparte con las demás de Nómina: `../comun/` (el botón
   Norma, el tercero y la búsqueda) y `PantallaNominaController`, la barra de botones.
 - Pruebas: `tests/Unit/Modules/GestionHumana/`.
 

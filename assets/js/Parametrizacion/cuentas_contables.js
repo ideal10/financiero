@@ -1,7 +1,7 @@
 /**
  * La ventana para escoger una cuenta contable
  * (Vistas/Parametrizacion/Tesoreria/_ventana_cuentas.php), como mixin. La comparten
- * Medios de Pago, Cuentas Bancarias y Variables de descuentos. La pantalla pone
+ * Medios de Pago y Cuentas Bancarias. La pantalla pone
  * `post(metodo, datos)` y la ruta POST `cuentas-contables`, que responde
  * {status, data: [{code, name}], total}.
  */

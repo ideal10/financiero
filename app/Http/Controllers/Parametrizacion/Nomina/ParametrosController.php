@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\GestionHumana\Norma\CopiaNormas;
 use Modules\GestionHumana\Norma\NormaRepository;
@@ -19,30 +18,23 @@ use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
  * docs/es/gestion-humana/parametros-nomina.md).
  * Permisos: r para ver, u para guardar.
  */
-class ParametrosController extends PantallaParametroController
+class ParametrosController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/parametros';
 
     protected const string TITULO = 'Parámetros de nómina';
 
-    protected const string VISTAS = 'Parametros/parametros';
-
-    protected const string SCRIPT = 'parametros.js';
+    protected const string SCRIPT = 'Parametros';
 
     protected const string PERMISO_ESTADO = '';
+
+    protected const bool UNICA = true;
 
     public function parametros(): void
     {
         $this->requirePage('r');
 
-        $editable = $this->can('u');
-        $this->page('', 2, 'ver', [
-            'guardar' => ['mostrar' => $editable, 'funcion' => 'save()'],
-            'ventana' => ['mostrar' => true, 'url' => self::MODULO],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->base()],
-        ], ['consecutivo' => '1', 'editable' => $editable]);
+        $this->page('Ver', 2, 'ver', [], ['editable' => $this->can('u')]);
     }
 
     /** Los parámetros guardados, lo que se puede escoger y las normas. */
@@ -58,13 +50,13 @@ class ParametrosController extends PantallaParametroController
         $this->respond(['status' => true, 'data' => [
             'registro' => [...$parametros->valores, 'aprueba' => $repository->tercero($parametros->aprueba)],
             'vecinos' => $this->vecinos(0),
-            'opciones' => ['listas' => $repository->listas(), 'normas' => (new NormaRepository($db))->catalogo(...ParametrosNomina::normasDe())],
+            'opciones' => ['campos' => ParametrosNomina::formulario(), 'listas' => $repository->listas(), 'normas' => (new NormaRepository($db))->catalogo(...ParametrosNomina::normasDe())],
             'fijo' => '',
             'usos' => null,
         ]]);
     }
 
-    /** POST keyword, person: los terceros (selector_tercero.js). */
+    /** POST keyword, person: los terceros (comun/campo_tercero.js). */
     public function terceros(): void
     {
         $this->requireAction('u');

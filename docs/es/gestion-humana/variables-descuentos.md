@@ -56,10 +56,8 @@ Decreto 1848 de 1969 y Ley 1527 de 2012.
 
 - `modules/GestionHumana/VariableDescuento/` y `modules/GestionHumana/Catalogo/`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/DescuentosController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Descuentos/`. JS:
-  `assets/js/Parametrizacion/Nomina/descuentos.js`, sobre `parametro_comun.js`. La
-  ventana de cuentas, `assets/js/Parametrizacion/cuentas_contables.js`, es la misma de
-  Medios de Pago y Cuentas Bancarias.
+- Pantallas: `assets/js/Parametrizacion/Nomina/Descuentos/` (`buscar.js`, `crear.js`, `ver.js`),
+  sobre lo común de Nómina, `../comun/`, con el [stylebook](../stylebook.md).
 - Normas: migración `2026_12_30_000152_insert_hum_normas_descuentos`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/VariableDescuento/`.
 

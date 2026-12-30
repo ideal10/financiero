@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\GestionHumana\Catalogo\CodigosNomina;
 use Modules\GestionHumana\Catalogo\ConceptosContables;
 use Modules\GestionHumana\Norma\CopiaNormas;
@@ -21,17 +20,15 @@ use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
  * Modules\GestionHumana\Parafiscal (ver docs/es/gestion-humana/parafiscales.md).
  * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
  */
-class ParafiscalesController extends PantallaParametroController
+class ParafiscalesController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/parafiscales';
 
     protected const string TITULO = 'Parafiscales';
 
-    protected const string VISTAS = 'Parafiscales/parafiscales';
+    protected const string UNO = 'parafiscal';
 
-    protected const string SCRIPT = 'parafiscales.js';
+    protected const string SCRIPT = 'Parafiscales';
 
     /** Lo que se puede escoger y las normas de todos los aportes. */
     public function getDatosIniciales(): void
@@ -46,8 +43,7 @@ class ParafiscalesController extends PantallaParametroController
     {
         $this->requireAction('r');
 
-        $filas = $this->repository()->buscar($this->texto('texto'), $this->texto('estado'));
-        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
+        $this->responderFilas(fn (string $estado): array => $this->repository()->buscar($this->texto('texto'), $estado));
     }
 
     /** POST id: el parafiscal, sus vecinos, lo que se puede escoger y en qué parámetros está. */

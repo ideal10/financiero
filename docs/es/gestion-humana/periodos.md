@@ -31,8 +31,8 @@ El botón **Norma** muestra por qué el mes de nómina tiene 30 días.
 
 - `modules/GestionHumana/PeriodoPago/`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/PeriodosController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Periodos/`. JS:
-  `assets/js/Parametrizacion/Nomina/periodos.js`.
+- Pantallas: `assets/js/Parametrizacion/Nomina/Periodos/` (`buscar.js`, `crear.js`, `ver.js`),
+  sobre lo común de Nómina, `../comun/`, con el [stylebook](../stylebook.md).
 - Pruebas: `tests/Unit/Modules/GestionHumana/PeriodoPago/`.
 
 Los `POST` son `getDatosIniciales`, `getBuscar`, `getDatos`, `guardar` y

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\Contabilidad\CuentaSearch;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\GestionHumana\Catalogo\CodigosNomina;
@@ -22,17 +21,15 @@ use Modules\GestionHumana\VariableDescuento\VariableDescuentoRepository;
  * Modules\GestionHumana\VariableDescuento (ver docs/es/gestion-humana/variables-descuentos.md).
  * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
  */
-class DescuentosController extends PantallaParametroController
+class DescuentosController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/descuentos';
 
     protected const string TITULO = 'Variables de descuentos';
 
-    protected const string VISTAS = 'Descuentos/descuentos';
+    protected const string UNO = 'variable de descuento';
 
-    protected const string SCRIPT = 'descuentos.js';
+    protected const string SCRIPT = 'Descuentos';
 
     private const int LIMITE_CUENTAS = 100;
 
@@ -49,8 +46,7 @@ class DescuentosController extends PantallaParametroController
     {
         $this->requireAction('r');
 
-        $filas = $this->repository()->buscar($this->texto('texto'), $this->texto('estado'));
-        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
+        $this->responderFilas(fn (string $estado): array => $this->repository()->buscar($this->texto('texto'), $estado));
     }
 
     /** POST id: la variable, sus vecinas, las normas y cuántos descuentos tienen cuotas sin pagar. */
@@ -104,7 +100,7 @@ class DescuentosController extends PantallaParametroController
         });
     }
 
-    /** POST keyword, person: los terceros (selector_tercero.js). */
+    /** POST keyword, person: los terceros (comun/campo_tercero.js). */
     public function terceros(): void
     {
         $this->requireAction('r');
@@ -112,7 +108,7 @@ class DescuentosController extends PantallaParametroController
         $this->respond(['status' => true, ...(new TerceroSearch(Database::connection()))->find($this->texto('keyword'), $this->texto('person'))]);
     }
 
-    /** POST buscar: las cuentas contables auxiliares (cuentas_contables.js). */
+    /** POST buscar: las cuentas contables auxiliares. */
     public function cuentasContables(): void
     {
         $this->requireAction('r');

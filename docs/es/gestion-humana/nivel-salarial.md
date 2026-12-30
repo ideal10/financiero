@@ -65,9 +65,8 @@ las consultas de 2026 no cambiaron.
 
 - `modules/GestionHumana/NivelSalarial/`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/NivelSalarialController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/NivelSalarial/`. JS:
-  `assets/js/Parametrizacion/Nomina/nivel_salarial.js`, sobre
-  `assets/js/Parametrizacion/parametro_comun.js`.
+- Pantallas: `assets/js/Parametrizacion/Nomina/NivelSalarial/` (`buscar.js`, `crear.js`, `ver.js`),
+  sobre lo común de Nómina, `../comun/`, con el [stylebook](../stylebook.md).
 - Vacaciones e incapacidades: `assets/js/GestionHumana/Procesos/Nomina/salario_del_anio.js`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/NivelSalarial/`.
 

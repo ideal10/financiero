@@ -132,15 +132,16 @@ empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_norma
   llega), `NormasIdeal10` (la lee de la API), `CopiaNormas`, `NormaRepository`
   (`catalogo()` es lo que lee el botón) e `InvalidCita`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/NormasController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Normas/`. JS:
-  `assets/js/Parametrizacion/Nomina/normas.js`,
-  `assets/js/Parametrizacion/parametro_comun.js` y el botón,
-  `assets/js/Components/norma_consulta.js`.
+- Pantallas: `assets/js/Parametrizacion/Nomina/Normas/` (`buscar.js`, `ver.js`), con el
+  [stylebook](../stylebook.md).
+- El botón: `assets/js/Parametrizacion/Nomina/comun/norma.js` (`<boton-norma>`) en las
+  pantallas con el stylebook; `assets/js/Components/norma_consulta.js`
+  (`<norma-consulta>`) en las de Gestión Humana, que aún no lo usan.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Norma/`.
 
 Para usar el botón en otra pantalla: su controlador llama a
 `CopiaNormas::actualizar()`, pide los conceptos a `NormaRepository::catalogo()` y la
-vista pone `<norma-consulta>` junto al campo.
+pantalla pone el botón junto al campo.
 
 | Método | Ruta | Qué hace |
 |---|---|---|

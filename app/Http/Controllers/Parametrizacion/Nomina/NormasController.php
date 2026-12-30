@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\CopiaNormas;
 use Modules\GestionHumana\Norma\NormaRepository;
@@ -15,17 +14,15 @@ use Modules\GestionHumana\Norma\NormaRepository;
  * Norma. Solo se consultan: las administra Ideal 10 en ideal-10.com. La lógica
  * está en Modules\GestionHumana\Norma (ver docs/es/gestion-humana/normas.md).
  */
-class NormasController extends PantallaParametroController
+class NormasController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/normas';
 
     protected const string TITULO = 'Normas de nómina';
 
-    protected const string VISTAS = 'Normas/normas';
+    protected const string UNO = 'norma de nómina';
 
-    protected const string SCRIPT = 'normas.js';
+    protected const string SCRIPT = 'Normas';
 
     protected const string PERMISO_ESTADO = '';
 

@@ -42,6 +42,16 @@ final class ParametrosNominaTest extends TestCase
         $this->assertSame('crear 10', $this->auditado($con)[0]);
     }
 
+    public function test_formulario_dice_como_se_pide_cada_campo(): void
+    {
+        $campos = ParametrosNomina::formulario();
+
+        $this->assertSame(array_keys(ParametrosNomina::CAMPOS), array_keys($campos));
+        $this->assertSame(['sueldo'], array_keys(array_filter($campos, static fn (array $campo): bool => $campo['requerido'])));
+        $this->assertSame(ConceptoNorma::Arl->value, $campos['arl']['norma']);
+        $this->assertNull($campos['sueldo']['norma']);
+    }
+
     /**
      * @param  array<string, string>  $cambios
      */

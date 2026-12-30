@@ -16,7 +16,7 @@ use Throwable;
  * Lo que comparten las pantallas de Parametrización (Planeación, Nómina): la
  * sesión, los permisos, la auditoría, las páginas de crear, ver y buscar y las
  * respuestas JSON. La lógica de cada una está en su módulo; el Vue común, en
- * assets/js/Parametrizacion/parametro_comun.js.
+ * assets/js/Parametrizacion/parametro_comun.js (Planeación) y Nomina/comun/.
  */
 abstract class PantallaParametroController extends Controller
 {

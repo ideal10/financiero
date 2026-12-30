@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\GestionHumana\Catalogo\CodigosNomina;
 use Modules\GestionHumana\Catalogo\ConceptosContables;
 use Modules\GestionHumana\Norma\ConceptoNorma;
@@ -22,17 +21,15 @@ use Modules\GestionHumana\VariablePago\VariablePagoRepository;
  * docs/es/gestion-humana/variables-pago.md).
  * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
  */
-class PagosController extends PantallaParametroController
+class PagosController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/pagos';
 
     protected const string TITULO = 'Variables de pago';
 
-    protected const string VISTAS = 'Pagos/pagos';
+    protected const string UNO = 'variable de pago';
 
-    protected const string SCRIPT = 'variables_pago.js';
+    protected const string SCRIPT = 'Pagos';
 
     /** Lo que se puede escoger y las normas. */
     public function getDatosIniciales(): void
@@ -47,8 +44,7 @@ class PagosController extends PantallaParametroController
     {
         $this->requireAction('r');
 
-        $filas = $this->repository()->buscar($this->texto('texto'), $this->texto('estado'));
-        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
+        $this->responderFilas(fn (string $estado): array => $this->repository()->buscar($this->texto('texto'), $estado));
     }
 
     /** POST id: la variable, sus vecinas, lo que se puede escoger y en qué parámetros está. */

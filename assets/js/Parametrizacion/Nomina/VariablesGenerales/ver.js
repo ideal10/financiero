@@ -1,7 +1,8 @@
 /** Parametrización > Nómina > Variables generales: Ver, y Editar para quien tiene permiso (docs/es/gestion-humana/variables-generales.md). */
 import { alert, can, mountScreen, page, toast, useUnsavedChanges } from "../../../stylebook/index.js";
+import { useGuardar } from "../comun/guardar.js";
 import { AportesGenerales, FormularioGenerales } from "./formulario.js";
-import { api, formularioDesdeServidor, formularioVacio, useGuardar } from "./generales.js";
+import { GENERALES, api, formularioDesdeServidor, formularioVacio } from "./generales.js";
 
 const { computed, onMounted, reactive, ref } = Vue;
 
@@ -17,7 +18,7 @@ mountScreen({
         const vigencia = ref(null);
         const error = ref("");
         const cambios = reactive(useUnsavedChanges(() => form));
-        const { errores, guardar } = useGuardar(form);
+        const { errores, guardar } = useGuardar(form, GENERALES);
 
         async function cargar() {
             const respuesta = await api.post("getDatos", { id: page.screen.id });

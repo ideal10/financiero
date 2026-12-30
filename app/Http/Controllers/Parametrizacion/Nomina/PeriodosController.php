@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Parametrizacion\Nomina;
 
 use App\Database;
-use App\Http\Controllers\Parametrizacion\PantallaParametroController;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\CopiaNormas;
 use Modules\GestionHumana\Norma\NormaRepository;
@@ -19,17 +18,15 @@ use Modules\GestionHumana\PeriodoPago\PeriodoPagoRepository;
  * docs/es/gestion-humana/periodos.md).
  * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
  */
-class PeriodosController extends PantallaParametroController
+class PeriodosController extends PantallaNominaController
 {
-    protected const string CARPETA = 'Nomina';
-
     protected const string RUTA = 'parametrizacion/nomina/periodos';
 
     protected const string TITULO = 'Periodos';
 
-    protected const string VISTAS = 'Periodos/periodos';
+    protected const string UNO = 'periodo';
 
-    protected const string SCRIPT = 'periodos.js';
+    protected const string SCRIPT = 'Periodos';
 
     public function getDatosIniciales(): void
     {
@@ -43,8 +40,7 @@ class PeriodosController extends PantallaParametroController
     {
         $this->requireAction('r');
 
-        $filas = $this->repository()->buscar($this->texto('texto'), $this->texto('estado'));
-        $this->respond(['status' => true, 'data' => ['filas' => $filas, 'total' => count($filas), 'pagina' => 1, 'paginas' => 1]]);
+        $this->responderFilas(fn (string $estado): array => $this->repository()->buscar($this->texto('texto'), $estado));
     }
 
     /** POST id: el periodo, sus vecinos y quién lo usa. */
@@ -75,7 +71,7 @@ class PeriodosController extends PantallaParametroController
         $this->store(function () use ($id): array {
             $periodo = PeriodoPago::fromInput($_POST);
             if ($id === 0) {
-                return ['msg' => 'Creado.', 'id' => $this->recorder()->crear($periodo, $this->audit())];
+                return ['msg' => "Creado el periodo {$periodo->nombre}.", 'id' => $this->recorder()->crear($periodo, $this->audit())];
             }
 
             return ['msg' => $this->recorder()->editar($id, $periodo, $this->audit()) ? 'Cambios guardados.' : 'No había cambios que guardar.', 'id' => $id];
@@ -91,7 +87,7 @@ class PeriodosController extends PantallaParametroController
             $activar = $this->texto('activo') === '1';
             $this->recorder()->cambiarEstado($this->id(), $activar, $this->audit());
 
-            return ['msg' => $activar ? 'Reactivado.' : 'Inactivado.'];
+            return ['msg' => $activar ? 'Periodo reactivado.' : 'Periodo inactivado.'];
         });
     }
 

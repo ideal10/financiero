@@ -73,6 +73,21 @@ final readonly class ParametrosNomina
     }
 
     /**
+     * Cómo se pide cada campo; la pantalla solo dice en qué panel va.
+     *
+     * @return array<string, array{nombre: string, lista: string, norma: string|null, requerido: bool}>
+     */
+    public static function formulario(): array
+    {
+        $campos = [];
+        foreach (self::CAMPOS as $campo => [, $nombre, $lista]) {
+            $campos[$campo] = ['nombre' => $nombre, 'lista' => $lista, 'norma' => (self::NORMAS[$campo] ?? null)?->value, 'requerido' => in_array($campo, self::OBLIGATORIOS, true)];
+        }
+
+        return $campos;
+    }
+
+    /**
      * @param  array<string, mixed>  $entrada  aprueba y los campos de CAMPOS
      *
      * @throws InvalidParametroNomina con el primer campo que falla

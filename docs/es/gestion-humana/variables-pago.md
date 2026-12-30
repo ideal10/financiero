@@ -46,9 +46,8 @@ entidad. Ver [Normas de nómina](normas.md).
 - `modules/GestionHumana/VariablePago/` y `modules/GestionHumana/Catalogo/` (códigos,
   conceptos contables y validación, compartidos con Parafiscales).
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/PagosController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Pagos/`. JS:
-  `assets/js/Parametrizacion/Nomina/variables_pago.js` y `opciones_nomina.js`, sobre
-  `assets/js/Parametrizacion/parametro_comun.js`.
+- Pantallas: `assets/js/Parametrizacion/Nomina/Pagos/` (`buscar.js`, `crear.js`, `ver.js`),
+  sobre lo común de Nómina, `../comun/`, con el [stylebook](../stylebook.md).
 - Pruebas: `tests/Unit/Modules/GestionHumana/{VariablePago,Catalogo}/`.
 
 | Método | Ruta | Qué hace |

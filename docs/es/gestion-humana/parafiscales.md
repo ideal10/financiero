@@ -44,9 +44,8 @@ crear, muestra las cuatro: salud, pensión, ARL y parafiscales.
 
 - `modules/GestionHumana/Parafiscal/` y `modules/GestionHumana/Catalogo/`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/ParafiscalesController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Parafiscales/`. JS:
-  `assets/js/Parametrizacion/Nomina/parafiscales.js` y `opciones_nomina.js`, sobre
-  `assets/js/Parametrizacion/parametro_comun.js`.
+- Pantallas: `assets/js/Parametrizacion/Nomina/Parafiscales/` (`buscar.js`, `crear.js`, `ver.js`),
+  sobre lo común de Nómina, `../comun/`, con el [stylebook](../stylebook.md).
 - Pruebas: `tests/Unit/Modules/GestionHumana/Parafiscal/`.
 
 | Método | Ruta | Qué hace |

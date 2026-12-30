@@ -35,8 +35,9 @@ para guardar. Salud, pensión, ARL y parafiscales tienen su botón **Norma** (ve
 - `modules/GestionHumana/ParametrosNomina/`: `ParametrosNomina::CAMPOS` tiene el nombre,
   la columna y la lista de cada campo; `NORMAS`, su norma.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/ParametrosController.php`.
-- Vista: `Vistas/Parametrizacion/Nomina/Parametros/parametros-ver.php`. JS:
-  `assets/js/Parametrizacion/Nomina/parametros.js` y `opciones_nomina.js`.
+- Pantalla: `assets/js/Parametrizacion/Nomina/Parametros/ver.js`, sobre lo común de
+  Nómina, `../comun/`, con el [stylebook](../stylebook.md). El nombre, la lista y la norma
+  de cada campo los recibe de `ParametrosNomina::formulario()`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/ParametrosNomina/`.
 
 | Método | Ruta | Qué hace |
