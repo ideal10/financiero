@@ -39,7 +39,7 @@ mountScreen({
                 <ui-combobox label="Centro de costo" clearable placeholder="Todos" :options="(datos.centros ?? []).map(opcionDe)" :model-value="filtros.cc" @update:model-value="filtros.cc = $event ?? ''" />
             </template>
             <template #cell-estado="{ row, value }">
-                <div v-if="row.needs_review" class="burro-contador"><img class="burro-contador__imagen" :src="burro" alt="">{{ value }}</div>
+                <span v-if="row.needs_review" class="ui-record__line"><img :src="burro" width="60" height="60" alt=""><ui-status tone="warning" :label="value" /></span>
             </template>
         </informe-periodo>`,
 });
