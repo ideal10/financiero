@@ -50,7 +50,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/aprobar/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="verAprobacion(data.id)">
                 <td class="text-center">{{data.id}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td class="text-center">{{data.nomina}}</td>
@@ -65,7 +65,7 @@
                     </span>
                 </td>
                 <td>
-                    <?php if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){?>
+                    <?php if(checkPermiso("d","gestion-humana/procesos/nomina/aprobar/buscar")){?>
                     <div class="d-flex justify-center" v-if="data.estado == 'S' && data.comprobante == 0">
                         <button class="btn btn-sm btn-danger" @click="changeStatus(data)">Anular</button>
                     </div>

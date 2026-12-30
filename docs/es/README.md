@@ -124,6 +124,7 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [normas.md](gestion-humana/normas.md),
 [liquidacion.md](gestion-humana/liquidacion.md),
 [retroactivos.md](gestion-humana/retroactivos.md),
+[aprobar-nomina.md](gestion-humana/aprobar-nomina.md),
 [retencion.md](gestion-humana/retencion.md),
 [preliquidacion.md](gestion-humana/preliquidacion.md),
 [prestaciones.md](gestion-humana/prestaciones.md),

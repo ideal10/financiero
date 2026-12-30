@@ -4,17 +4,20 @@
     getModal("GestionHumana/modalAprobarLiquidaciones");
 ?>
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+<input type="hidden" ref="normas" value="<?=htmlspecialchars(json_encode($data['normas'], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8')?>">
+<div class="d-flex">
+    <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :etiqueta="'Norma: ' + norma.titulo" :norma="norma"></norma-consulta>
+</div>
 <div class="d-flex">
     <div class="form-control w-25">
         <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
         <input type="date" v-model="txtFecha">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control w-25">
         <label class="form-label">Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" class="bg-warning cursor-pointer text-center" v-model="objLiquidacion.nomina" @dblclick="isModalAprobarLiquidacion=true;getSearch(1,'aprobar_liquidaciones');" >
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.liquidacion" :key="index">{{data}}</li></ul>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cdp" :key="index">{{data}}</li></ul>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label">Modo:</label>
@@ -23,7 +26,6 @@
             <option value="2">Planilla</option>
             <option value="1">Empleados (aprobar por empleado)</option>
         </select>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modo" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control" v-if="intModo == 2">
         <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>

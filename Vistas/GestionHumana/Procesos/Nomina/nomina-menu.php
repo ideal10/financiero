@@ -10,7 +10,9 @@
 			<li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/pagos/buscar'">Crear pago empleados y descuentos</li>
 			<li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/planilla/buscar'">Crear planilla</li>
 			<li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/solicitud/buscar'">Solicitud de CDP de nómina</li>
+			<?php if(!empty($data['aprobar'])){?>
 			<li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/aprobar/buscar'">Aprobar liquidación</li>
+			<?php }?>
 		</ol>
 		<ol class="list-group w-50" >
 			<li onclick="window.location.href='<?=URL?>/hum-ams-raw_planillas'">Carga de planilla</li>

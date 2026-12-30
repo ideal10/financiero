@@ -32,6 +32,9 @@
         <input type="text"  :value="formatMoney(objLiquidacion.neto_pago)" disabled >
     </div>
 </div>
+<div class="d-flex">
+    <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :etiqueta="'Norma: ' + norma.titulo" :norma="norma"></norma-consulta>
+</div>
 <div class="form-control">
     <label class="form-label">Descripción:</label>
     <input type="text" :value="objLiquidacion.descripcion" disabled>

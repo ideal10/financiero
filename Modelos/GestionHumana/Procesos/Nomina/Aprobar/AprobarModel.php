@@ -441,6 +441,7 @@
 				$request['neto_pago'] = $netoPago;
 
 				$id = $request['id'];
+				$request['comprobante'] = empty($this->select("SELECT 1 FROM tesoegresosnomina WHERE id_orden = $id AND estado = 'S'")) ? 0 : 1;
 				$sql = "SELECT cta.nombre, 
 				sum(det.valdebito) as debito,
 				sum(det.valcredito) as credito,

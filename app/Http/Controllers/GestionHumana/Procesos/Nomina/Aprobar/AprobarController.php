@@ -2,20 +2,30 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Aprobar;
 
+use App\Audit\AuditDetail;
+use App\Database;
 use App\Http\Controllers\Controller;
 use Exception;
 use HelperPaginacion;
-use HelperVarios;
+use Modules\GestionHumana\Aprobacion\AprobacionRepository;
+use Modules\GestionHumana\Aprobacion\LiquidacionPorAprobar;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
 
 class AprobarController extends Controller
 {
+    /** La opción del menú que da permiso para aprobar; la de liquidar es otra (MENU). */
+    private const string OPCION = 'gestion-humana/procesos/nomina/aprobar/buscar';
+
+    private const string MENU = 'gestion-humana/procesos/nomina/menu';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:gestion-humana/procesos/nomina/menu');
+        $this->middleware('menu:'.self::OPCION);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -24,17 +34,18 @@ class AprobarController extends Controller
 
     public function buscar()
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("r", self::OPCION)) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/gestion-humana/procesos/nomina/aprobar/crear"],
                 "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/menu"],
+                "atras" => ["mostrar" => !empty($_SESSION['opciones_permisos'][self::MENU]['r']),"url" => URL."/".self::MENU],
             ];
             $data['titulo_pagina'] = "Aprobar liquidación";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "hum";
+            $data['vue'] = true;
             $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
             $this->view->getView($this, "aprobar-buscar", $data);
         } else {
@@ -45,7 +56,7 @@ class AprobarController extends Controller
 
     public function crear()
     {
-        if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("w", self::OPCION)) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
                 "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
@@ -56,7 +67,9 @@ class AprobarController extends Controller
             $data['titulo_pagina'] = "Aprobar liquidación";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['normas'] = $this->normas();
             $data['modulo'] = "hum";
+            $data['vue'] = true;
             $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
             $this->view->getView($this, "aprobar-crear", $data);
         } else {
@@ -67,7 +80,7 @@ class AprobarController extends Controller
 
     public function ver(string $id = '')
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("r", self::OPCION)) {
             $intId = $id;
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/gestion-humana/procesos/nomina/aprobar/crear"],
@@ -82,6 +95,7 @@ class AprobarController extends Controller
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "hum";
+            $data['vue'] = true;
             $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
             $this->view->getView($this, "aprobar-ver", $data);
         } else {
@@ -92,7 +106,7 @@ class AprobarController extends Controller
 
     public function pdf(string $id = '')
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("r", self::OPCION)) {
             $intId = intval($id);
             $request = $this->model->selectEdit($intId);
             if (!empty($request)) {
@@ -113,70 +127,74 @@ class AprobarController extends Controller
 
     public function save()
     {
-        if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("w", self::OPCION)) {
             $data = json_decode(file_get_contents("php://input"), true);
-            if (empty($data)) {
-                $arrResponse = ["status" => false,"msg" => "Error de datos"];
-            } else {
-                $vigencia = getVigenciaActual();
-                $cdp = $data["liquidacion"]["cdp"];
-                $fechaRp = HelperVarios::getFechaMaxima(
-                    "ccpetrp",
-                    "fecha",
-                    "WHERE estado NOT IN ('R','N') 
-                        AND tipo_mov = 201 
-                        AND vigencia=$vigencia 
-                        AND idcdp = $cdp"
-                );
-                if (!HelperVarios::compararFechas($data["fecha"], $fechaRp, ">=")) {
-                    $arrResponse = ["status" => false,"msg" => "La fecha no puede ser menor a la fecha del RP."];
-                } elseif (!checkBlock($_SESSION['cedulausu'], $data['fecha'])) {
-                    $arrResponse = ["status" => false,"msg" => "No es posible guardar, la fecha está bloqueada."];
-                } else {
-                    $arrTercero = $data['tercero'];
-                    $arrLiquidacion = $data['liquidacion'];
-                    $intTotalSolicitud = $arrLiquidacion['total_solicitud'];
-                    $intTotalCdp = $arrLiquidacion['total_cdp'];
-                    $intTotalRp = $arrLiquidacion['total_rp'];
-                    $intMovimiento = intval($data['movimiento']);
-                    $intModo = intval($data['modo']);
-                    $arrCampos = ["liquidacion" => $arrLiquidacion['nomina'],"modo" => $intModo];
-                    $arrValidaciones = [ "liquidacion" => "required","modo" => "required"];
-                    if ($intModo == 2) {
-                        $arrCampos['tercero'] = $arrTercero['codigo'];
-                        $arrValidaciones['tercero'] = "required";
-                    }
-                    if ($arrLiquidacion['nomina'] != "") {
-                        $arrCampos["cdp"] = $intTotalCdp;
-                        $arrCampos["rp"] = $intTotalRp;
-
-                        $arrValidaciones["cdp"] = "equal:$intTotalSolicitud";
-                        $arrValidaciones["rp"] = "equal:$intTotalSolicitud";
-                    }
-                    $errores = validator()->validate($arrValidaciones, $arrCampos)->getErrors();
-                    if (!empty($errores)) {
-                        $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
-                    } else {
-                        $request = $this->model->insertData($data, (string) $_SESSION['cedulausu']);
-                        if (is_numeric($request) && $request > 0) {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Crear", $request, "Aprobar nomina", "hum_funciones");
-                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                        } elseif ($request == "existe") {
-                            $arrResponse = ["status" => false,"msg" => "Esta liquidación ya fue aprobada, pruebe con otra."];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar: ".$request,"error" => $request];
-                        }
-                    }
-                }
-            }
+            $arrResponse = is_array($data) ? $this->aprobar($data) : ["status" => false,"msg" => "Error de datos"];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
+    /**
+     * La pantalla solo dice la liquidación, la fecha y el tercero de la planilla: los
+     * totales, el CDP y los RP se leen de la base.
+     */
+    private function aprobar(array $data): array
+    {
+        $strFecha = strClean((string) ($data['fecha'] ?? ''));
+        $strTercero = strClean((string) ($data['tercero'] ?? ''));
+        $arrErrores = validator()->validate(
+            ["liquidacion" => "required","fecha" => "required"],
+            ["liquidacion" => $data['liquidacion'] ?? '',"fecha" => $strFecha]
+        )->getErrors();
+        if (!empty($arrErrores)) {
+            return ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrErrores];
+        }
+
+        $liquidacion = (new AprobacionRepository(Database::connection()))->porAprobar(intval($data['liquidacion']));
+        if ($liquidacion === null) {
+            return ["status" => false,"msg" => "Esta liquidación ya fue aprobada, está anulada o no tiene solicitud y CDP."];
+        }
+        $strImpedimento = $liquidacion->impedimento($strFecha);
+        if ($strImpedimento !== null) {
+            return ["status" => false,"msg" => $strImpedimento];
+        }
+        $blnPlanilla = $liquidacion->tipo === LiquidacionPorAprobar::PLANILLA;
+        if ($blnPlanilla && $strTercero === '') {
+            return ["status" => false,"msg" => "Por favor, revise los campos.","errores" => ["tercero" => ["Escoja el tercero."]]];
+        }
+        if (!checkBlock($_SESSION['cedulausu'], $strFecha)) {
+            return ["status" => false,"msg" => "No es posible guardar, la fecha está bloqueada."];
+        }
+
+        $request = $this->model->insertData([
+            "fecha" => $strFecha,
+            "tercero" => ["codigo" => $strTercero],
+            "liquidacion" => $liquidacion->toLegacyRow(),
+            "movimiento" => "201",
+            "modo" => $liquidacion->tipo,
+        ], (string) $_SESSION['cedulausu']);
+        if (!is_numeric($request) || $request <= 0) {
+            return ["status" => false,"msg" => "No se ha podido guardar: ".$request,"error" => $request];
+        }
+
+        $detalle = new AuditDetail([
+            'Liquidación' => $liquidacion->nomina.' - '.$liquidacion->descripcion,
+            'Fecha' => $strFecha,
+            'Se aprobó por' => $blnPlanilla ? 'Planilla, tercero '.$strTercero : 'Empleados',
+            'Solicitud' => (string) $liquidacion->solicitud,
+            'CDP' => (string) $liquidacion->cdp,
+            'RP' => implode(', ', array_column($liquidacion->rps, 'rp')),
+            'Valor' => number_format($liquidacion->totalRp, 2, ',', '.'),
+        ]);
+        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Crear", (string) $request, "Aprobar nomina", "hum_funciones", json_decode($detalle->toJson(), true));
+
+        return ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
+    }
+
     public function update()
     {
-        if (checkPermiso("u", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("u", self::OPCION)) {
             try {
                 $request = $this->model->updateRps();
                 if (!($request > 0)) {
@@ -194,13 +212,13 @@ class AprobarController extends Controller
 
     public function getEdit()
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("r", self::OPCION)) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
             if (empty($request)) {
                 $arrResponse = ["status" => false,"consecutivo" => searchConsec("humnomina_aprobado ", "id_aprob") - 1];
             } else {
-                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("humnomina_aprobado", "id_aprob", "tipo_mov", 201)];
+                $arrResponse = ["status" => true,"data" => $request,"normas" => $this->normas(),"consecutivos" => getConsecutivos("humnomina_aprobado", "id_aprob", "tipo_mov", 201)];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -209,7 +227,7 @@ class AprobarController extends Controller
 
     public function getBuscar()
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+        if (checkPermiso("r", self::OPCION)) {
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
             $strCodigo = strClean($_POST['codigo']);
@@ -234,25 +252,43 @@ class AprobarController extends Controller
 
     public function changeData()
     {
-        if (checkPermiso("d", "gestion-humana/procesos/nomina/menu")) {
-            $strFechaFinal = strClean($_POST['fecha']);
-            if (!checkBlock($_SESSION['cedulausu'], $strFechaFinal)) {
-                $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
-            } else {
-                $id = intval($_POST['id']);
-                $nomina = intval($_POST['nomina']);
-                $request = $this->model->updateStatus($id, $nomina, (string) $_SESSION['cedulausu']);
-                if ($request == 1) {
-                    insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Anular", $id, "Aprobar nomina", "hum_funciones");
-                    $arrResponse = ["status" => true];
-                } elseif ($request == "existe") {
-                    $arrResponse = ["status" => false,"msg" => "La liquidación ".$nomina." ya tiene egreso, no puede anular."];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => is_string($request) && $request !== "" ? $request : "Error"];
-                }
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        if (checkPermiso("d", self::OPCION)) {
+            echo json_encode($this->anular(intval($_POST['id'] ?? 0)), JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    /** La liquidación y la fecha que se revisa son las de la aprobación guardada. */
+    private function anular(int $id): array
+    {
+        $arrAprobacion = (new AprobacionRepository(Database::connection()))->activa($id);
+        if ($arrAprobacion === null) {
+            return ["status" => false,"msg" => "Esta aprobación ya está anulada."];
+        }
+        if (!checkBlock($_SESSION['cedulausu'], $arrAprobacion['fecha'])) {
+            return ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+        }
+        $intNomina = $arrAprobacion['nomina'];
+        $request = $this->model->updateStatus($id, $intNomina, (string) $_SESSION['cedulausu']);
+        if ($request === "existe") {
+            return ["status" => false,"msg" => "La liquidación ".$intNomina." ya tiene egreso, no puede anular."];
+        }
+        if ($request != 1) {
+            return ["status" => false,"msg" => is_string($request) && $request !== "" ? $request : "Error"];
+        }
+
+        $detalle = AuditDetail::changes(
+            ['Liquidación' => (string) $intNomina, 'Tercero' => $arrAprobacion['tercero']],
+            ['Estado' => 'Activa'],
+            ['Estado' => 'Anulada']
+        );
+        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Anular", (string) $id, "Aprobar nomina", "hum_funciones", json_decode($detalle->toJson(), true));
+
+        return ["status" => true];
+    }
+
+    private function normas(): array
+    {
+        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::AprobacionNomina);
     }
 }

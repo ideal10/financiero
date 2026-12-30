@@ -1,6 +1,7 @@
-const URL ='gestion_humana/nomina/controllers/AprobarController.php';
-var app = new Vue({
-    el:"#myapp",
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
+
+const app = Vue.createApp({
+    components: { "norma-consulta": NormaConsulta },
     data() {
         return {
             isLoading:false,
@@ -28,19 +29,22 @@ var app = new Vue({
             arrConsecutivos:[],
             txtEstado:"",
             objTercero:{codigo:"",nombre:""},
+            objNormas:{},
             objLiquidacion:{cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""},
             txtFecha:new Date().toISOString().split("T")[0],
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
             strCodigo:"",
             strLiquidacion:"",
-            selectMovimiento:"201",
             currentController:null,
             intModo:"",
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
+        if(this.$refs.normas){
+            this.objNormas = JSON.parse(this.$refs.normas.value);
+        }
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
@@ -62,6 +66,7 @@ var app = new Vue({
                 this.objLiquidacion = objData.data;
                 this.txtFecha = objData.data.fecha;
                 this.objTercero = {codigo:objData.data.codigo,nombre:objData.data.nombre};
+                this.objNormas = objData.normas;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
@@ -132,11 +137,8 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const data = {
                         "fecha":app.txtFecha,
-                        "tercero":app.objTercero,
-                        "liquidacion":app.objLiquidacion,
-                        "consecutivo":app.txtConsecutivo,
-                        "movimiento":app.selectMovimiento,
-                        "modo":app.intModo,
+                        "tercero":app.objTercero.codigo,
+                        "liquidacion":app.objLiquidacion.nomina,
                     }
 
                     app.isLoading = true;
@@ -199,8 +201,6 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
-                    formData.append("nomina",item.nomina);
-                    formData.append("fecha",item.fecha_n);
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
@@ -214,6 +214,10 @@ var app = new Vue({
                 }
             });
 
+        },
+
+        verAprobacion:function(id){
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/aprobar/ver/'+id;
         },
 
         nextItem:function(type){
@@ -254,4 +258,4 @@ var app = new Vue({
             window.open(base_url+"/gestion-humana/procesos/nomina/aprobar/pdf/"+this.txtConsecutivo, '_blank');
         }
     },
-})
+}).mount("#myapp");
