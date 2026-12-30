@@ -50,7 +50,7 @@ const app = {
             objNormas:{},
             objModalidades:{},
             selectModalidad:"disfrutadas",
-            selectPeriodos:"1",
+            objDiasPorAnios:{},
             checkEps:true,
             checkArl:false,
             checkPara:false,
@@ -66,6 +66,10 @@ const app = {
         intDiasCalendario:function(){
             const dias = (Date.parse(this.txtFechaFinal)-Date.parse(this.txtFechaInicial))/86400000+1;
             return dias > 0 ? dias : 0;
+        },
+        /** Vacacion::anios: los años de trabajo por los que se pagan prima y recreación. */
+        intAnios:function(){
+            return Object.values(this.objDiasPorAnios).filter(dias=>this.intDiasCalendario >= dias).length;
         },
     },
 
@@ -94,6 +98,7 @@ const app = {
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
             this.objModalidades = objData.modalidades;
+            this.objDiasPorAnios = objData.diasPorAnios;
             this.objNormas = objData.normas;
         },
 
@@ -133,7 +138,7 @@ const app = {
                 this.objModalidades = objData.modalidades;
                 this.objNormas = objData.normas;
                 this.selectModalidad = data.modalidad;
-                this.selectPeriodos = String(data.periodos);
+                this.objDiasPorAnios = objData.diasPorAnios;
                 this.txtResolucion = data.num_resolucion;
                 this.selectMes = 1;
                 this.checkEps = data.paga_ibc == 1;
@@ -222,7 +227,6 @@ const app = {
                     formData.append("fecha_final",app.txtFechaFinal);
                     formData.append("resolucion",app.txtResolucion);
                     formData.append("modalidad",app.selectModalidad);
-                    formData.append("periodos",app.selectPeriodos);
                     formData.append("check_eps",app.checkEps == true? "S" : "N");
                     formData.append("check_arl",app.checkArl == true ? "S" : "N");
                     formData.append("check_para",app.checkPara == true ? "S" : "N");
@@ -289,11 +293,8 @@ const app = {
             window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+id;
         },
 
-        /** Los días que faltaban son solo de unas disfrutadas; las compensadas no llevan detalle por mes. */
+        /** Las compensadas no llevan detalle por mes. */
         cambiarModalidad:function(){
-            if(this.isCompensada && this.selectPeriodos == "0"){
-                this.selectPeriodos = "1";
-            }
             if(this.objContrato.codigo != "" && this.txtFechaFinal != ""){
                 this.calcularDias();
             }

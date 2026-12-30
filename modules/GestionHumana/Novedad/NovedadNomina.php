@@ -29,7 +29,7 @@ enum NovedadNomina
                 'dias_total' => 'Días', 'valor_total' => 'Valor', 'paga_ibc' => 'Paga EPS y AFP', 'paga_arl' => 'Paga ARL', 'paga_para' => 'Paga parafiscales', 'estado' => 'Estado',
             ]],
             self::Vacacion => ['hum_vacaciones', 'num_vaca', [
-                'doc_funcionario' => 'Empleado', 'modalidad' => 'Modalidad', 'periodos' => 'Años de trabajo', 'num_resolucion' => 'Resolución', 'salario' => 'Salario', 'fecha_ini' => 'Desde', 'fecha_fin' => 'Hasta',
+                'doc_funcionario' => 'Empleado', 'modalidad' => 'Modalidad', 'num_resolucion' => 'Resolución', 'salario' => 'Salario', 'fecha_ini' => 'Desde', 'fecha_fin' => 'Hasta',
                 'dias_total' => 'Días', 'valor_total' => 'Valor', 'paga_ibc' => 'Paga EPS y AFP', 'paga_arl' => 'Paga ARL', 'paga_para' => 'Paga parafiscales', 'estado' => 'Estado',
             ]],
             self::Descuento => ['humretenempleados', 'id', ['empleado' => 'Empleado', 'id_retencion' => 'Variable', 'modo_pago' => 'Modo de pago', 'descripcion' => 'Descripción', 'deuda' => 'Valor', 'ncuotas' => 'Cuotas', 'fecha' => 'Fecha', 'estado' => 'Estado']],

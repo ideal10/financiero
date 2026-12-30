@@ -44,14 +44,14 @@ final class CalculadoraVacacionesTest extends TestCase
         yield 'compensadas: también tienen prima' => [Prestacion::PrimaVacaciones, $compensadas, 1294508.0, 15, '15 días de '.self::BASE];
         yield 'compensadas: no van en vacaciones' => [Prestacion::Vacaciones, $compensadas, 0.0, 0, 'No hay vacaciones disfrutadas registradas que empiecen cerca de agosto de 2026. Regístrelas en Vacaciones.'];
 
-        $dos = self::contrato($pagos, [self::vacacion('2026-08-03', '2026-09-16', periodos: '2')]);
+        $dos = self::contrato($pagos, [self::vacacion('2026-08-03', '2026-09-16')]);
         $cuentaDos = str_replace('25/08', '16/09', self::BASE);
-        yield 'dos periodos: el doble de prima' => [Prestacion::PrimaVacaciones, $dos, 2589016.0, 30, '30 días de '.$cuentaDos];
-        yield 'dos periodos: el doble de recreación' => [Prestacion::BonificacionRecreacion, $dos, 408159.0, 6, '6 días de sueldo de $2.040.795. Vacaciones del 03/08/2026 al 16/09/2026.'];
+        yield 'dos años: el doble de prima' => [Prestacion::PrimaVacaciones, $dos, 2589016.0, 30, '30 días de '.$cuentaDos];
+        yield 'dos años: el doble de recreación' => [Prestacion::BonificacionRecreacion, $dos, 408159.0, 6, '6 días de sueldo de $2.040.795. Vacaciones del 03/08/2026 al 16/09/2026.'];
 
-        $faltaban = self::contrato($pagos, [self::vacacion('2026-08-03', '2026-08-07', periodos: '0')]);
-        yield 'los días que faltaban se pagan' => [Prestacion::Vacaciones, $faltaban, 431503.0, 5, '5 días de '.str_replace('25/08', '07/08', self::BASE)];
-        yield 'los días que faltaban, sin otra prima' => [Prestacion::PrimaVacaciones, $faltaban, 0.0, 0, 'Son los días que faltaban de unas vacaciones interrumpidas: se pagó con el periodo. Vacaciones del 03/08/2026 al 07/08/2026.'];
+        $faltaban = self::contrato($pagos, [self::vacacion('2026-08-03', '2026-08-07')]);
+        yield 'los que faltaban de unas interrumpidas se pagan' => [Prestacion::Vacaciones, $faltaban, 431503.0, 5, '5 días de '.str_replace('25/08', '07/08', self::BASE)];
+        yield 'los que faltaban, sin otra prima' => [Prestacion::PrimaVacaciones, $faltaban, 0.0, 0, 'Son menos de 17 días: se toman como el resto de unas vacaciones interrumpidas, que ya la pagaron. Si no, escriba el valor y el motivo. Vacaciones del 03/08/2026 al 07/08/2026.'];
 
         yield 'se pagan el mes anterior' => [Prestacion::BonificacionRecreacion, $contrato, 204080.0, 3, '3 días de sueldo de $2.040.795. Vacaciones del 03/08/2026 al 25/08/2026.', '', new Mes(2026, 7)];
         yield 'dos meses antes, no' => [Prestacion::BonificacionRecreacion, $contrato, 0.0, 0, 'No hay vacaciones registradas que empiecen cerca de junio de 2026. Regístrelas en Vacaciones.', '', new Mes(2026, 6)];
@@ -99,9 +99,9 @@ final class CalculadoraVacacionesTest extends TestCase
         return new PagoAnterior($preliquidacion, $variable, new Mes(2026, $mes), $valor);
     }
 
-    private static function vacacion(string $desde, string $hasta, string $modalidad = 'disfrutadas', string $periodos = '1'): Vacacion
+    private static function vacacion(string $desde, string $hasta, string $modalidad = 'disfrutadas'): Vacacion
     {
-        return Vacacion::fromInput(['fecha_inicial' => $desde, 'fecha_final' => $hasta, 'modalidad' => $modalidad, 'periodos' => $periodos]);
+        return Vacacion::fromInput(['fecha_inicial' => $desde, 'fecha_final' => $hasta, 'modalidad' => $modalidad]);
     }
 
     /**

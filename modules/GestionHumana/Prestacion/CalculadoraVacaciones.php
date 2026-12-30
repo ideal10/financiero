@@ -58,13 +58,13 @@ final class CalculadoraVacaciones
     {
         $fechas = " Vacaciones del {$vacacion->desde->format('d/m/Y')} al {$vacacion->hasta->format('d/m/Y')}.";
         $esDescanso = $prestacion === Prestacion::Vacaciones || $prestacion === Prestacion::IndemnizacionVacaciones;
-        if (! $esDescanso && $vacacion->periodos === 0) {
-            return ResultadoPrestacion::noSeDebe('Son los días que faltaban de unas vacaciones interrumpidas: se pagó con el periodo.'.$fechas);
+        if (! $esDescanso && $vacacion->anios() === 0) {
+            return ResultadoPrestacion::noSeDebe('Son menos de '.Vacacion::DIAS_POR_ANIOS[1].' días: se toman como el resto de unas vacaciones interrumpidas, que ya la pagaron. Si no, escriba el valor y el motivo.'.$fechas);
         }
 
         $salario = $contrato->salarios[$mes->anio] ?? 0.0;
         if ($prestacion === Prestacion::BonificacionRecreacion) {
-            $dias = (int) ($variables->valores['dias_recreacion'] ?? 0) * $vacacion->periodos;
+            $dias = (int) ($variables->valores['dias_recreacion'] ?? 0) * $vacacion->anios();
 
             return $dias === 0
                 ? ResultadoPrestacion::manual("No se calcula: faltan los días de la bonificación de recreación en las variables generales de {$mes->anio}.")
@@ -78,7 +78,7 @@ final class CalculadoraVacaciones
             'la doceava de la prima de servicios' => $prima / 12,
             'la doceava de la bonificación' => $bonificacion / 12,
         ]);
-        $dias = $esDescanso ? $vacacion->diasCalendario() : self::DIAS_PRIMA * $vacacion->periodos;
+        $dias = $esDescanso ? $vacacion->diasCalendario() : self::DIAS_PRIMA * $vacacion->anios();
         $faltan = array_keys(array_filter([
             'la prima de servicios' => $prima <= 0 && Mes::de($contrato->ingreso)->desde(self::ultimoJunio($mes)) <= 0,
             'la bonificación por servicios' => $bonificacion <= 0 && $contrato->ingreso->modify('+1 year') <= $vacacion->desde,

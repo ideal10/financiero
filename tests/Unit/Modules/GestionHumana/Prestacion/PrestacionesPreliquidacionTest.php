@@ -100,7 +100,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
         $this->assertTrue($this->prestaciones()->actualizada());
     }
 
-    public function test_la_migracion_de_vacaciones_deja_las_guardadas_como_disfrutadas_de_un_periodo(): void
+    public function test_la_migracion_de_vacaciones_deja_las_guardadas_como_disfrutadas(): void
     {
         $con = $this->variablesDatabase();
         $con->query('ALTER TABLE admfiscales DROP dias_recreacion');
@@ -111,13 +111,18 @@ final class PrestacionesPreliquidacionTest extends TestCase
         $this->assertFalse($this->prestaciones()->actualizada());
 
         $this->migrate($con, '2026_12_30_000164_add_modalidad_vacaciones');
-        $this->assertSame([['1', 'disfrutadas', '1']], $con->query('SELECT * FROM hum_vacaciones')->fetch_all());
+        $this->assertSame([['1', 'disfrutadas']], $con->query('SELECT * FROM hum_vacaciones')->fetch_all());
         $this->assertSame([['2025', '0'], ['2026', '3']], $con->query('SELECT vigencia, dias_recreacion FROM admfiscales ORDER BY vigencia')->fetch_all());
         $con->query('UPDATE admfiscales SET dias_recreacion = 2');
         $this->migrate($con, '2026_12_30_000164_add_modalidad_vacaciones');
 
         $this->assertSame([['2'], ['2']], $con->query('SELECT dias_recreacion FROM admfiscales')->fetch_all());
         $this->assertTrue($this->prestaciones()->actualizada());
+
+        $con->query('ALTER TABLE hum_vacaciones ADD periodos TINYINT NOT NULL DEFAULT 1');
+        $this->migrate($con, '2026_12_30_000166_drop_periodos_vacaciones');
+        $this->migrate($con, '2026_12_30_000166_drop_periodos_vacaciones');
+        $this->assertSame([['1', 'disfrutadas']], $con->query('SELECT * FROM hum_vacaciones')->fetch_all());
     }
 
     private function preliquidacionesDatabase(): mysqli
@@ -126,7 +131,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
         foreach ([
             "CREATE TABLE hum_contratos (id INT PRIMARY KEY, fecha_inicial DATETIME, cargo_id INT, estado VARCHAR(20), tipo_vinculacion VARCHAR(20) NOT NULL DEFAULT '')",
             "INSERT INTO hum_contratos VALUES (1, '2020-04-10', 10, 'ACTIVO', 'empleado_publico'), (2, '2024-03-01', 10, 'RENOVADO', 'empleado_publico'), (3, '2020-04-10', 10, 'ACTIVO', ''), (4, '2020-04-10', 10, 'TERMINADO', 'empleado_publico')",
-            "CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, cod_fun DOUBLE, fecha_ini DATE, fecha_fin DATE, estado VARCHAR(2), modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas', periodos TINYINT NOT NULL DEFAULT 1)",
+            "CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, cod_fun DOUBLE, fecha_ini DATE, fecha_fin DATE, estado VARCHAR(2), modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas')",
             "INSERT INTO hum_vacaciones (num_vaca, cod_fun, fecha_ini, fecha_fin, estado) VALUES (1, 1, '2026-06-09', '2026-07-01', 'S'), (2, 2, '2026-06-09', '2026-07-01', 'N')",
             'CREATE TABLE hum_contratos_novedades (id INT PRIMARY KEY, contrato_id INT)',
             'INSERT INTO hum_contratos_novedades VALUES (1, 2), (2, 2)',

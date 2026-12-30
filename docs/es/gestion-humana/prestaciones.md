@@ -66,7 +66,8 @@ registrarlas.
 - Se propone en el mes en que empiezan, en el anterior o en el siguiente. Si ya está en otra
   preliquidación activa, propone cero y dice en cuál.
 - Si no están guardadas la prima de servicios o la bonificación del último año, lo avisa.
-- Los días que faltaban de unas interrumpidas no pagan otra vez prima ni recreación.
+- Los años de trabajo salen de los días ([Vacaciones](vacaciones.md#prima-y-recreación)). El resto
+  de unas interrumpidas no paga otra vez prima ni recreación.
 
 ## Si cambia una novedad
 
@@ -118,7 +119,7 @@ guardada, y uno era de un contrato ya terminado.
 | 26 | Vacaciones de febrero a junio: falta la prima de 2025 en el sistema o se pagó con otra base; en algunos, también otros días |
 | 11 | Recreación: se pagaron 2 días y la norma de 2026 dice 3 |
 | 6 | Diciembre: diferencias de 84 a 296 pesos |
-| 3 | 45 días con una sola prima; con dos periodos se pagan dos |
+| 3 | 45 días con una sola prima; son dos años de trabajo y se pagan dos |
 | 1 | Se pagaron más días que los registrados |
 
 Una de las compensadas sin registrar, la de julio, dio los tres valores exactos al registrarla.

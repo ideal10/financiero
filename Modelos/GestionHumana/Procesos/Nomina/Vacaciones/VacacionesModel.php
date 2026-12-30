@@ -31,7 +31,7 @@
             $this->strResolucion = $strResolucion;
             $this->intVigencia = $intVigencia;
             $sql="INSERT INTO hum_vacaciones(fecha,doc_funcionario,num_resolucion,salario,fecha_ini,fecha_fin,valor_total,paga_ibc,paga_arl,paga_para,
-            meses,dias_total,estado,cod_fun,vigencia,modalidad,periodos) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            meses,dias_total,estado,cod_fun,vigencia,modalidad) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->strFecha,
                 $arrContrato['tercero'],
@@ -48,8 +48,7 @@
                 "S",
                 $arrContrato['codigo'],
                 $this->intVigencia,
-                $vacacion->modalidad->value,
-                $vacacion->periodos
+                $vacacion->modalidad->value
             ]);
             return $request;
         }
@@ -89,7 +88,7 @@
             $this->intVigencia = $intVigencia;
 
             $sql="UPDATE hum_vacaciones SET num_resolucion=?,salario=?,fecha_ini=?,fecha_fin=?,valor_total=?,paga_ibc=?,paga_arl=?,paga_para=?,
-            meses=?,dias_total=?,vigencia=?,modalidad=?,periodos=? WHERE num_vaca = $this->intConsecutivo";
+            meses=?,dias_total=?,vigencia=?,modalidad=? WHERE num_vaca = $this->intConsecutivo";
 
             $request = $this->update($sql,[
                 $this->strResolucion,
@@ -103,8 +102,7 @@
                 $this->strMeses,
                 $this->intTotalVacaciones,
                 $this->intVigencia,
-                $vacacion->modalidad->value,
-                $vacacion->periodos
+                $vacacion->modalidad->value
             ]);
             return $request;
         }
@@ -116,7 +114,7 @@
         }
         public function selectEdit($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT num_vaca,fecha,doc_funcionario,num_resolucion,salario, fecha_ini,fecha_fin, paga_ibc,paga_arl,paga_para,estado,cod_fun,modalidad,periodos
+            $sql = "SELECT num_vaca,fecha,doc_funcionario,num_resolucion,salario, fecha_ini,fecha_fin, paga_ibc,paga_arl,paga_para,estado,cod_fun,modalidad
             FROM hum_vacaciones WHERE num_vaca = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
@@ -140,7 +138,6 @@
             cab.doc_funcionario as tercero,
             cab.dias_total as dias,
             cab.modalidad,
-            cab.periodos,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,

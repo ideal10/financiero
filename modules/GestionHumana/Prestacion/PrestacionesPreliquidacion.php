@@ -177,7 +177,7 @@ final readonly class PrestacionesPreliquidacion
     {
         $vacaciones = [];
         $filas = $this->db->table('hum_vacaciones')->where('estado', 'S')->whereBetween('fecha_ini', [($anio - 1).'-12-01', ($anio + 1).'-01-31'])
-            ->orderBy('fecha_ini')->orderBy('num_vaca')->get(['cod_fun', 'fecha_ini', 'fecha_fin', 'modalidad', 'periodos']);
+            ->orderBy('fecha_ini')->orderBy('num_vaca')->get(['cod_fun', 'fecha_ini', 'fecha_fin', 'modalidad']);
         foreach ($filas as $fila) {
             $vacaciones[(int) $fila->cod_fun][] = Vacacion::fromRow($fila);
         }

@@ -20,19 +20,19 @@ Las compensadas no guardan días por mes (`hum_vacaciones_det`), que es lo que l
 para quitar días de sueldo. Las fechas son las que habría descansado: con ellas se cuentan los
 días que se pagan.
 
-## De cuántos años de trabajo son
+## Prima y recreación
 
-Por cada año trabajado se ganan quince días hábiles de vacaciones, una prima y una
-bonificación de recreación. Los días de descanso salen de las fechas; este dato dice cuántas
-primas y recreaciones se pagan (`hum_vacaciones.periodos`):
+Se pagan una vez por cada año de trabajo, y los años salen de los días calendario entre las
+fechas (`Vacacion::DIAS_POR_ANIOS`). La pantalla dice debajo qué se va a pagar.
 
-| Opción | Prima de vacaciones | Recreación |
-|---|---|---|
-| Un año (lo normal) | 15 días | Una |
-| Dos años acumulados | 30 días | Dos |
-| Son el resto de unas que se interrumpieron | No se paga otra vez | No se paga otra vez |
+| Días calendario | Qué son | Prima de vacaciones | Recreación |
+|---|---|---|---|
+| Menos de 17 | El resto de unas interrumpidas | No se paga otra vez | No se paga otra vez |
+| De 17 a 33 | Un año: quince días hábiles | 15 días | Una |
+| 34 o más | Dos años: treinta días hábiles | 30 días | Dos |
 
-La última es solo para las disfrutadas.
+Si se registran menos días de los que se conceden, la prima sale en cero: se corrigen las
+fechas o se escribe el valor en la preliquidación, con motivo.
 
 ## Reglas
 
@@ -41,8 +41,7 @@ La última es solo para las disfrutadas.
   dice el botón **Norma** y lo decide la entidad.
 - El valor de la tabla es solo el sueldo de los días descontados. No es lo que se paga.
 - Crear, editar y cambiar el estado dejan detalle en Auditoría.
-- Las que existían quedaron como disfrutadas y de un año. Si alguna fue compensada o de
-  dos, se corrige en Ver.
+- Las que existían quedaron como disfrutadas. Si alguna fue compensada, se corrige en Ver.
 
 ## Lo que se corrigió
 
@@ -57,6 +56,7 @@ La última es solo para las disfrutadas.
   `Modelos/GestionHumana/Procesos/Nomina/Vacaciones/VacacionesModel.php`,
   `assets/js/GestionHumana/Procesos/Nomina/vacaciones.js` y
   `Vistas/GestionHumana/Procesos/Nomina/Vacaciones/`.
-- Migraciones: `2026_12_30_000164_add_modalidad_vacaciones` y
-  `2026_12_30_000165_insert_hum_normas_vacaciones`.
+- Migraciones: `2026_12_30_000164_add_modalidad_vacaciones`,
+  `2026_12_30_000165_insert_hum_normas_vacaciones` y
+  `2026_12_30_000166_drop_periodos_vacaciones`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Vacacion/`.

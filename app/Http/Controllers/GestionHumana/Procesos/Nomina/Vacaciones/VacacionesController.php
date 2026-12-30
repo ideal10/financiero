@@ -104,6 +104,7 @@ class VacacionesController extends Controller
                 "meses" => $this->model->selectMeses(),
                 "contratos" => $this->model->selectContratos($intVigencia),
                 "modalidades" => Modalidad::opciones(),
+                "diasPorAnios" => Vacacion::DIAS_POR_ANIOS,
                 "normas" => $this->normas()
             ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -250,6 +251,7 @@ class VacacionesController extends Controller
                     "meses" => $arrMeses,
                     "contratos" => $arrContratos,
                     "modalidades" => Modalidad::opciones(),
+                    "diasPorAnios" => Vacacion::DIAS_POR_ANIOS,
                     "normas" => $this->normas(),
                     "consecutivos" => getConsecutivos("hum_vacaciones", "num_vaca")];
                 }
