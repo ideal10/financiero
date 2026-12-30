@@ -44,6 +44,17 @@ trait TablasInventario
         $this->createConceptAccountsTable($con);
         $this->createVoucherTables($con);
         foreach ([
+            // Migración 146.
+            'ALTER TABLE inventario_documentos ADD COLUMN rp INT NULL AFTER soporte, ADD COLUMN rp_vigencia SMALLINT NULL AFTER rp',
+            'CREATE TABLE inventario_corte (id TINYINT NOT NULL DEFAULT 1 PRIMARY KEY, fecha DATE NOT NULL, usuario_id INT NOT NULL, creado_en DATETIME NOT NULL)',
+            'CREATE TABLE ccpetrp (vigencia VARCHAR(4), consvigencia SMALLINT, estado VARCHAR(1), tercero VARCHAR(30), tipo_mov VARCHAR(3), detalle VARCHAR(800))',
+            'CREATE TABLE ccpetdc_detalle (idrp INT, vigencia VARCHAR(4), destino_compra VARCHAR(2), valor DOUBLE)',
+            'CREATE TABLE almginventario (codigo INT AUTO_INCREMENT PRIMARY KEY, fecha DATE, tipomov INT, tiporeg VARCHAR(2), codmov VARCHAR(6), valortotal DOUBLE, estado VARCHAR(1), consec DOUBLE, vigenciadoc SMALLINT)',
+            'CREATE TABLE acticrearact (codigo INT, origen VARCHAR(5), documento VARCHAR(4), valor DOUBLE, estado VARCHAR(1))',
+            'CREATE TABLE alm_salida_activos_cab (consecutivo INT, estado VARCHAR(1))',
+            "CREATE TABLE opciones (id_opcion INT AUTO_INCREMENT PRIMARY KEY, llave VARCHAR(100), estado INT DEFAULT 1, menu_principal INT DEFAULT 0, niv_opcion INT DEFAULT 0, orden INT DEFAULT 0)",
+            'CREATE TABLE rol_priv (id_rolpriv INT AUTO_INCREMENT PRIMARY KEY, id_rol INT NOT NULL, id_opcion INT NOT NULL, est_rolpriv VARCHAR(1) NOT NULL, usuario_id INT NOT NULL, r TINYINT, w TINYINT, u TINYINT, d TINYINT)',
+            "INSERT INTO opciones (llave) VALUES ('opciones.legacy.212'), ('opciones.legacy.197'), ('opciones.legacy.224'), ('opciones.inventario.1'), ('opciones.inventario.4'), ('opciones.inventario.6')",
             "CREATE TABLE auditoria (id BIGINT AUTO_INCREMENT PRIMARY KEY, modulo_id INT NOT NULL, opcion_id INT NOT NULL, usuario_id INT NOT NULL, accion ENUM('crear','editar','anular','eliminar','reversar') NULL, ip VARCHAR(100) NOT NULL, nombre_funcion VARCHAR(300) NULL, fecha DATETIME NOT NULL, consecutivo TEXT NOT NULL, detalle TEXT NOT NULL)",
             'CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50))',
             'CREATE TABLE configbasica (nit VARCHAR(20), estado VARCHAR(1))',
@@ -123,5 +134,24 @@ trait TablasInventario
     private function valor(string $sql): mixed
     {
         return $this->con->query($sql)->fetch_row()[0] ?? null;
+    }
+
+    /**
+     * Haga lo que haga una prueba, los movimientos, la existencia y las capas dicen lo mismo.
+     */
+    private function assertElKardexCuadra(): void
+    {
+        $descuadres = $this->con->query(
+            "SELECT e.id, e.cantidad, e.costo FROM inventario_existencias e
+               JOIN inventario_articulos a ON a.id = e.articulo_id JOIN inventario_grupos g ON g.id = a.grupo_id
+               LEFT JOIN (SELECT existencia_id, SUM(cantidad) q, SUM(costo) c, MAX(id) ultimo FROM inventario_movimientos GROUP BY existencia_id) m ON m.existencia_id = e.id
+               LEFT JOIN inventario_movimientos u ON u.id = m.ultimo
+               LEFT JOIN (SELECT existencia_id, SUM(cantidad) q, SUM(costo) c FROM inventario_capas GROUP BY existencia_id) k ON k.existencia_id = e.id
+              WHERE e.cantidad < 0 OR e.costo < 0 OR (e.cantidad = 0 AND e.costo <> 0)
+                 OR e.cantidad <> COALESCE(m.q, 0) OR e.costo <> COALESCE(m.c, 0) OR e.cantidad <> COALESCE(u.saldo_cantidad, 0) OR e.costo <> COALESCE(u.saldo_costo, 0)
+                 OR (g.metodo <> 'promedio' AND (e.cantidad <> COALESCE(k.q, 0) OR e.costo <> COALESCE(k.c, 0)))"
+        )->fetch_all();
+        $this->assertSame([], $descuadres);
+        $this->assertSame('0', (string) $this->valor('SELECT COUNT(*) FROM (SELECT 1 FROM comprobante_det GROUP BY tipo_comp, numerotipo HAVING ROUND(SUM(valdebito) - SUM(valcredito), 2) <> 0) d'));
     }
 }

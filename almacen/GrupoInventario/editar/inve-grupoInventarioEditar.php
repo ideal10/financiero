@@ -8,6 +8,7 @@
         if($_POST['action']=="get"){
             $obj->getData($_POST['codigo']);
         }else if($_POST['action']=="save"){
+            \Modules\Almacen\Inventario\Corte::detenerEscritura();
             $obj->save($_POST['data']);
         }
     }

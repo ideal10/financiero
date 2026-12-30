@@ -2404,7 +2404,7 @@
 			[
 				"llave"=>"menus.inventario.1",
 				"nombre"=>"Inventario permanente",
-				"estado"=>1,
+				"estado"=>0,
 				"orden"=>5,
 				"opciones"=> [
 					[
@@ -2412,7 +2412,7 @@
 						"nombre"=>"Entradas",
 						"comando"=>"",
 						"orden"=>1,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"almacen/inventario/entradas/buscar",
 					],
 					[
@@ -2420,7 +2420,7 @@
 						"nombre"=>"Salidas",
 						"comando"=>"",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"almacen/inventario/salidas/buscar",
 					],
 					[
@@ -2428,7 +2428,7 @@
 						"nombre"=>"Traslados",
 						"comando"=>"",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"almacen/inventario/traslados/buscar",
 					],
 					[
@@ -2436,7 +2436,7 @@
 						"nombre"=>"Artículos",
 						"comando"=>"",
 						"orden"=>4,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"almacen/inventario/articulos/buscar",
 					],
 					[
@@ -2444,7 +2444,7 @@
 						"nombre"=>"Kardex por artículo",
 						"comando"=>"",
 						"orden"=>5,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"almacen/inventario/kardex/buscar",
 					],
 					[
@@ -2452,10 +2452,19 @@
 						"nombre"=>"Existencias",
 						"comando"=>"",
 						"orden"=>6,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"almacen/inventario/existencias/buscar",
 					],
 				]
+			],
+
+			//Se muestra después del corte (Modules\Almacen\Inventario\Corte), con las opciones de antes que quedan para consultar
+			[
+				"llave"=>"menus.inventario.2",
+				"nombre"=>"Inventario anterior",
+				"estado"=>0,
+				"orden"=>6,
+				"opciones"=> [],
 			],
 		],
 	];

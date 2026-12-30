@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console;
 
+use App\Console\Commands\InventarioMigrarCommand;
 use App\Console\Commands\MakeControllerCommand;
 use App\Console\Commands\MakeModelCommand;
 use App\Console\Commands\MakeEntityCommand;
@@ -46,6 +47,7 @@ final class Kernel
         ModulesMapCommand::class,
         ModulesMoveCommand::class,
         ModulesVerifyCommand::class,
+        InventarioMigrarCommand::class,
     ];
 
     public function __construct(private readonly string $basePath)

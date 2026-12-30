@@ -85,6 +85,7 @@ final readonly class InventarioRecorder
                     'Tercero' => $borrador->tercero,
                     'Dependencia' => (string) $borrador->dependencia,
                     'Soporte' => $borrador->soporte,
+                    'RP' => $borrador->rp === null ? '' : "{$borrador->rp} de {$borrador->rpVigencia}",
                     'Descripción' => $borrador->descripcion,
                     'Comprobante' => $comprobante?->lineVoucherId() ?? '',
                 ], static fn (string $valor): bool => $valor !== ''),
@@ -134,7 +135,15 @@ final readonly class InventarioRecorder
                 (string) $original['tercero'],
                 $original['dependencia'] === null ? null : (int) $original['dependencia'],
                 (string) $original['soporte'],
+                $original['rp'] === null ? null : (int) $original['rp'],
+                $original['rp_vigencia'] === null ? null : (int) $original['rp_vigencia'],
             );
+            if ($borrador->tipo === TipoMovimiento::SaldoInicial) {
+                throw new InvalidInventario('El saldo inicial no se reversa: las diferencias se corrigen con una toma física.');
+            }
+            if ($borrador->tipo === TipoMovimiento::EntregaActivos && $this->uno("SELECT 1 FROM acticrearact WHERE origen = '4' AND estado = 'S' AND documento = ?", [$original['numero']]) !== null) {
+                throw new InvalidInventario('Esta entrega ya tiene una orden de activación en Activos fijos.');
+            }
             $lineas = array_column(Query::select($this->connection, 'SELECT * FROM inventario_lineas WHERE documento_id = ? ORDER BY orden', [$id]), null, 'id');
             $articulos = $this->leerArticulos(array_values(array_unique(array_map(static fn (array $linea): int => (int) $linea['articulo_id'], $lineas))));
             [$documentoId, $numero] = $this->abrir($borrador, $id);
@@ -259,14 +268,19 @@ final readonly class InventarioRecorder
      */
     private function abrir(DocumentoBorrador $borrador, ?int $reversa): array
     {
-        $numero = (int) ($this->uno('SELECT MAX(numero) AS ultimo FROM inventario_documentos WHERE tipo = ? FOR UPDATE', [$borrador->tipo->value])['ultimo'] ?? 0) + 1;
+        $ultimo = (int) ($this->uno('SELECT MAX(numero) AS ultimo FROM inventario_documentos WHERE tipo = ? FOR UPDATE', [$borrador->tipo->value])['ultimo'] ?? 0);
+        if ($ultimo === 0 && $borrador->tipo === TipoMovimiento::EntregaActivos) {
+            // Sigue la numeración de antes: activos fijos relaciona la orden de activación solo por ese número.
+            $ultimo = (int) ($this->uno('SELECT MAX(consecutivo) AS ultimo FROM alm_salida_activos_cab', [])['ultimo'] ?? 0);
+        }
+        $numero = $ultimo + 1;
         Query::execute(
             $this->connection,
-            'INSERT INTO inventario_documentos (tipo, numero, control, fecha, bodega_id, bodega_destino_id, tercero, dependencia, soporte, descripcion, reversa_id, usuario_id, creado_en)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO inventario_documentos (tipo, numero, control, fecha, bodega_id, bodega_destino_id, tercero, dependencia, soporte, rp, rp_vigencia, descripcion, reversa_id, usuario_id, creado_en)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $borrador->tipo->value, $numero, $borrador->control->value, $borrador->fecha, $borrador->bodegaId, $borrador->bodegaDestinoId, $borrador->tercero,
-                $borrador->dependencia, $borrador->soporte, $borrador->descripcion, $reversa, $this->audit->userId, $this->audit->recordedAt,
+                $borrador->dependencia, $borrador->soporte, $borrador->rp, $borrador->rpVigencia, $borrador->descripcion, $reversa, $this->audit->userId, $this->audit->recordedAt,
             ],
         );
 
@@ -382,6 +396,9 @@ final readonly class InventarioRecorder
         }
         if ($borrador->dependencia !== null && $this->uno('SELECT 1 FROM planacareas WHERE codarea = ?', [$borrador->dependencia]) === null) {
             throw new InvalidInventario('La dependencia no existe.');
+        }
+        if ($borrador->rp !== null && $this->uno('SELECT 1 FROM ccpetrp WHERE consvigencia = ? AND vigencia = ?', [$borrador->rp, $borrador->rpVigencia]) === null) {
+            throw new InvalidInventario('El registro presupuestal no existe.');
         }
     }
 

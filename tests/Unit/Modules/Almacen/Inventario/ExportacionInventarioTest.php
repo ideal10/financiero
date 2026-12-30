@@ -37,7 +37,7 @@ final class ExportacionInventarioTest extends TestCase
     {
         $documento = [
             'tipo' => 'compra', 'tipo_nombre' => 'Entrada por compra', 'numero' => 2, 'fecha' => '2026-01-05', 'control_nombre' => 'Contable', 'bodega' => 'GENERAL', 'destino' => '', 'tercero' => '123', 'tercero_nombre' => 'PAPELERIA SAS',
-            'dependencia' => '', 'soporte' => 'F1', 'comprobante' => '50 - 1', 'descripcion' => 'Resmas', 'estado' => 'registrado', 'costo' => 100.0, 'lineas' => [self::LINEA],
+            'dependencia' => '', 'soporte' => 'F1', 'rp' => '7 de 2026', 'comprobante' => '50 - 1', 'descripcion' => 'Resmas', 'estado' => 'registrado', 'costo' => 100.0, 'lineas' => [self::LINEA],
         ];
 
         $this->assertPdf(ExportacionInventario::existencias('2026-01-31', Control::Contable, [['grupo' => 'PAPELERIA', 'bodega' => 'GENERAL', 'documento' => 'Entrada por compra 2', 'fecha' => '2026-01-05'] + self::LINEA], 100.0));

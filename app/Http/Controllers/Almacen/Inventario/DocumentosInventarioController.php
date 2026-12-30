@@ -8,6 +8,7 @@ use Modules\Almacen\Inventario\DocumentoBorrador;
 use Modules\Almacen\Inventario\DocumentoGuardado;
 use Modules\Almacen\Inventario\DocumentoRepository;
 use Modules\Almacen\Inventario\DocumentoSearch;
+use Modules\Almacen\Inventario\EntradasPorRp;
 use Modules\Almacen\Inventario\ExportacionInventario;
 use Modules\Almacen\Inventario\InventarioRecorder;
 use Modules\Almacen\Inventario\Lado;
@@ -51,7 +52,7 @@ abstract class DocumentosInventarioController extends PantallaInventarioControll
             'titulo' => 'Crear '.static::NOMBRE,
             'lado' => static::LADO->value,
             'tipos' => array_map(fn (TipoMovimiento $tipo): array => [
-                'value' => $tipo->value, 'label' => $tipo->label(), 'tercero' => $tipo->pideTercero(), 'dependencia' => $tipo->pideDependencia(), 'soporte' => $tipo->pideSoporte(),
+                'value' => $tipo->value, 'label' => $tipo->label(), 'tercero' => $tipo->pideTercero(), 'dependencia' => $tipo->pideDependencia(), 'soporte' => $tipo->pideSoporte(), 'rp' => $tipo === TipoMovimiento::Compra,
                 'comprobante' => $tipo->comprobante() !== null, 'contrapartidas' => $this->catalog()->contrapartidas($tipo),
             ], static::LADO->tiposManuales()),
         ] + $this->catalog()->opciones());
@@ -120,6 +121,17 @@ abstract class DocumentosInventarioController extends PantallaInventarioControll
         $this->requirePermission('w', json: true);
 
         $this->respond(['status' => true, 'data' => $this->catalog()->capas((int) self::text('articulo'), (int) self::text('bodega'), self::control())]);
+    }
+
+    /**
+     * POST search, limite_pagina y pagina_actual: los RP de compras para el almacén.
+     */
+    public function getRegistros(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        ['filas' => $rows, 'paginacion' => $pagination] = (new EntradasPorRp(Database::connection()))->buscarRp(...self::picker());
+        $this->respondPicker($rows, $pagination);
     }
 
     /**

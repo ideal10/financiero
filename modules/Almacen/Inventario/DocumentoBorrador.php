@@ -20,6 +20,7 @@ final readonly class DocumentoBorrador
     /**
      * @param  string  $fecha  Y-m-d
      * @param  list<LineaBorrador>  $lineas
+     * @param  int|null  $rp  el registro presupuestal de una compra, con su vigencia
      */
     public function __construct(
         public TipoMovimiento $tipo,
@@ -32,11 +33,13 @@ final readonly class DocumentoBorrador
         public string $tercero = '',
         public ?int $dependencia = null,
         public string $soporte = '',
+        public ?int $rp = null,
+        public ?int $rpVigencia = null,
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $input  tipo, control, fecha, bodega, destino, tercero, dependencia, soporte, descripcion y lineas (JSON: articulo, cantidad, costo, referencia, capa, centro, cuenta)
+     * @param  array<string, mixed>  $input  tipo, control, fecha, bodega, destino, tercero, dependencia, soporte, rp, rp_vigencia, descripcion y lineas (JSON: articulo, cantidad, costo, referencia, capa, centro, cuenta)
      *
      * @throws InvalidInventario con el primer campo que falla
      */
@@ -57,6 +60,8 @@ final readonly class DocumentoBorrador
             $lineas[] = self::linea(is_array($fila) ? $fila : [], $tipo, $indice + 1);
         }
 
+        $conRp = $tipo === TipoMovimiento::Compra && $texto('rp') !== '';
+
         return new self(
             $tipo,
             Control::tryFrom($texto('control')) ?? throw new InvalidInventario('Escoja si es contable o de control administrativo.'),
@@ -68,6 +73,8 @@ final readonly class DocumentoBorrador
             $tipo->pideTercero() ? $texto('tercero') : '',
             $tipo->pideDependencia() ? ((int) $texto('dependencia') ?: null) : null,
             $texto('soporte'),
+            $conRp ? (int) $texto('rp') : null,
+            $conRp ? (int) $texto('rp_vigencia') : null,
         );
     }
 

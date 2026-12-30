@@ -17,6 +17,15 @@ const TERCEROS = {
     searchPlaceholder: "Documento o nombre",
 };
 
+const REGISTROS = {
+    api,
+    route: "registros",
+    read: ({ rp, vigencia, detalle, tercero, tercero_nombre, saldo }) => ({ code: `${rp} de ${vigencia}`, name: detalle, rp, vigencia, saldo, tercero: tercero_nombre ? { code: tercero, name: tercero_nombre } : null }),
+    columns: [{ key: "code", label: "RP", fit: true }, { key: "name", label: "Objeto" }, { key: "saldo", label: "Por entrar", format: "money", fit: true }],
+    title: "Buscar registros presupuestales",
+    searchPlaceholder: "Número u objeto",
+};
+
 /** Lo que se escribe de cada línea es de la bodega, el control y el tipo escogidos. */
 const DE_LAS_LINEAS = { tipo: "el tipo de documento", control: "el control", bodega: "la bodega" };
 
@@ -25,7 +34,7 @@ mountScreen({
     setup() {
         const datos = reactive({
             tipo: tipos.length === 1 ? tipos[0].value : "", control: "contable", fecha: hoy, bodega: bodegas.length === 1 ? bodegas[0].id : "", destino: "",
-            tercero: null, dependencia: "", soporte: "", descripcion: "",
+            tercero: null, rp: null, dependencia: "", soporte: "", descripcion: "",
         });
         const lineas = ref([]);
         const cambios = reactive(useUnsavedChanges(() => [datos, lineas.value]));
@@ -105,6 +114,8 @@ mountScreen({
             const respuesta = await api.post("guardar", {
                 ...datos,
                 tercero: datos.tercero?.code ?? "",
+                rp: datos.rp?.rp ?? "",
+                rp_vigencia: datos.rp?.vigencia ?? "",
                 lineas: JSON.stringify(lineas.value.map((linea) => ({
                     articulo: linea.articulo.id, cantidad: linea.cantidad, costo: linea.costo, referencia: linea.referencia, capa: linea.capa,
                     centro: isContable.value ? linea.centro : "", cuenta: isContable.value ? linea.cuenta?.code : "",
@@ -120,11 +131,16 @@ mountScreen({
         }
 
         return {
-            titulo, lado, hoy, isEntrada, isTraslado, datos, lineas, cambios, tipo, isContable, isVentana, abierta, errores, rechazos, cambiar, abrir, aplicar, guardar, cantidad, CONTROLES, TERCEROS,
+            titulo, lado, hoy, isEntrada, isTraslado, datos, lineas, cambios, tipo, isContable, isVentana, abierta, errores, rechazos, cambiar, abrir, aplicar, guardar, cantidad, CONTROLES, REGISTROS, TERCEROS,
             TIPOS: tipos,
             BODEGAS: bodegas.map(opcion),
             CENTROS: centros.map(opcion),
             DEPENDENCIAS: dependencias.map(({ codigo, nombre }) => ({ value: codigo, label: nombre })),
+            /** El RP ya dice a quién se le compró. */
+            escogerRp(registro) {
+                datos.rp = registro;
+                datos.tercero = registro?.tercero ?? datos.tercero;
+            },
             quitar: ({ id }) => { lineas.value = lineas.value.filter((linea) => linea.id !== id); },
             /** 1510 es de lo que se vende o se entrega gratis; no impide guardar. */
             paraDistribuir: computed(() => (isContable.value && datos.tipo === "consumo" ? lineas.value.filter(({ articulo }) => articulo.para_distribuir).map(({ articulo }) => articulo.name).join(", ") : "")),
@@ -148,6 +164,7 @@ mountScreen({
                         <ui-segmented label="Control" :options="CONTROLES" :model-value="datos.control" @update:model-value="cambiar('control', $event)" />
                         <ui-select :key="'bodega' + rechazos" :label="isTraslado ? 'Bodega de origen' : 'Bodega'" required placeholder="Seleccione" :options="BODEGAS" :error="errores.bodega" :model-value="datos.bodega" @update:model-value="cambiar('bodega', $event)" />
                         <ui-select v-if="isTraslado" v-model="datos.destino" label="Bodega de destino" required placeholder="Seleccione" :options="BODEGAS" :error="errores.destino" />
+                        <paged-lookup v-if="tipo?.rp" v-bind="REGISTROS" label="Registro presupuestal" placeholder="Clic para buscar el RP" :model-value="datos.rp" @update:model-value="escogerRp" />
                         <paged-lookup v-if="tipo?.tercero" v-bind="TERCEROS" v-model="datos.tercero" label="Tercero" required placeholder="Clic para buscar el tercero" :error="errores.tercero" />
                         <ui-combobox v-if="tipo?.dependencia" label="Dependencia" required placeholder="Seleccione" :options="DEPENDENCIAS" :error="errores.dependencia" :model-value="datos.dependencia" @update:model-value="datos.dependencia = $event ?? ''" />
                         <ui-input v-model="datos.soporte" label="Soporte" maxlength="100" autocomplete="off" placeholder="Contrato, factura o acta" :required="Boolean(tipo?.soporte)" :error="errores.soporte" />

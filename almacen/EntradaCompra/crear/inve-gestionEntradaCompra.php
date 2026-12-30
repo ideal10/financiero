@@ -15,6 +15,7 @@
         }else if($_POST['action'] =="getDebt"){
             $obj->getDebt($_POST['id'],$_POST['centro']);
         }else if($_POST['action'] == "save"){
+            \Modules\Almacen\Inventario\Corte::detenerEscritura();
             $obj->save($_POST['entrada']);
         }else if($_POST['action'] == "registros"){
             echo json_encode($obj->selectRegistros($_POST['vigencia']),JSON_UNESCAPED_UNICODE);

@@ -56,10 +56,10 @@
             foreach ($row_movimientos_no_contables as $key => $movimiento) {
                 if ($movimiento["tipo_movimiento"] == "1") {
                     $row_movimientos_no_contables[$key]["nombre_movimiento"] = "Entrada no contable";
-                    $row_movimientos_no_contables[$key]["url"] = "inve-entrada-registro-no-contable-visualizar";
+                    $row_movimientos_no_contables[$key]["url"] = "almacen/movimientos/entrada-no-contable/ver/";
                 } else if ($movimiento["tipo_movimiento"] == "2") {
                     $row_movimientos_no_contables[$key]["nombre_movimiento"] = "Salida no contable";
-                    $row_movimientos_no_contables[$key]["url"] = "inve-salida-registro-no-contable-visualizar";
+                    $row_movimientos_no_contables[$key]["url"] = "almacen/movimientos/salida-no-contable/ver/";
                 } 
             }
 

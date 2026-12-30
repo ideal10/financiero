@@ -51,6 +51,16 @@ final class CatalogoRecorderTest extends TestCase
         $this->assertSame('PAPEL', $this->valor('SELECT nombre FROM inventario_grupos WHERE id = 1'));
     }
 
+    public function test_la_unidad_por_definir_se_puede_corregir_aunque_se_haya_movido(): void
+    {
+        $articulo = $this->articulo();
+        $this->con->query("UPDATE inventario_articulos SET unidad = 'Por definir' WHERE id = {$articulo}");
+        $this->entra($articulo, 1, 100);
+        $this->catalogo()->guardarArticulo($articulo, ['unidad' => 'CAJA'] + self::ARTICULO);
+
+        $this->assertSame('CAJA', $this->valor("SELECT unidad FROM inventario_articulos WHERE id = {$articulo}"));
+    }
+
     public function test_una_bodega_con_existencias_no_se_desactiva(): void
     {
         $this->entra($this->articulo(), 1, 100);

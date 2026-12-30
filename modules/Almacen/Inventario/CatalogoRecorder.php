@@ -11,6 +11,7 @@ use App\Audit\AuditEntry;
 use App\Audit\AuditSnapshot;
 use App\Audit\ConnectionAuditLog;
 use Illuminate\Database\Connection;
+use Modules\Almacen\Inventario\Migracion\MigracionInventario;
 
 /**
  * Crea y cambia bodegas, grupos y artículos, sin tocar lo que ya dice el Kardex.
@@ -111,7 +112,7 @@ final readonly class CatalogoRecorder
                     throw new InvalidInventario('El grupo ya no tiene códigos libres.');
                 }
                 $datos = ['grupo_id' => $grupo->id, 'codigo' => $grupo->codigo.str_pad((string) ($ultimo + 1), self::CIFRAS, '0', STR_PAD_LEFT)] + $datos;
-            } elseif ($datos['unidad'] !== $antes['unidad'] && $this->seHaMovido('a.id', (int) $antes['id'])) {
+            } elseif ($datos['unidad'] !== $antes['unidad'] && $antes['unidad'] !== MigracionInventario::SIN_UNIDAD && $this->seHaMovido('a.id', (int) $antes['id'])) {
                 throw new InvalidInventario('La unidad no se puede cambiar: el artículo ya tiene movimientos.');
             }
 

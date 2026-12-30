@@ -7,6 +7,7 @@ namespace Modules\Contabilidad\TrazabilidadAlmacen;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
+use Modules\Almacen\Inventario\EntradasPorRp;
 
 /**
  * Builds Trazabilidad documentos radicados stock de almacén with the queries
@@ -20,7 +21,8 @@ use Illuminate\Database\QueryException;
  * 3. for each RP, its payment orders (`tesoordenpago`) dated in the period,
  *    by date, and its warehouse entries (`almginventario`, tipomov 1 and
  *    tiporeg 01 to 06) whose document (`codmov`) is the RP and whose
- *    document year is the first day's, by number.
+ *    document year is the first day's, by number, and after them its
+ *    purchases in the perpetual inventory, not counting the reversed ones.
  *
  * The legacy quirks are kept; each has its own test (see
  * docs/es/contabilidad/trazabilidad-almacen.md): the payment orders are taken whatever
@@ -103,6 +105,16 @@ final readonly class TrazaRadicadoCalculator
         foreach ($this->rows($query) as $entry) {
             $entriesTotal += (float) $entry['valortotal'];
             $entries[] = new DocumentoTrazado(TrazaFormat::number($entry['consec']), (string) $entry['fecha'], (float) $entry['valortotal']);
+        }
+
+        try {
+            $purchases = (new EntradasPorRp($this->db))->documentos((int) $rp, (int) $criteria->fiscalYear());
+        } catch (QueryException) {
+            $purchases = [];
+        }
+        foreach ($purchases as $purchase) {
+            $entriesTotal += $purchase['costo'];
+            $entries[] = new DocumentoTrazado((string) $purchase['numero'], $purchase['fecha'], $purchase['costo']);
         }
 
         return [$orders, $ordersTotal, $entries, $entriesTotal];

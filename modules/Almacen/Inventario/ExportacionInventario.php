@@ -112,6 +112,7 @@ final readonly class ExportacionInventario
             'Tercero' => trim("{$documento['tercero']} {$documento['tercero_nombre']}"),
             'Dependencia' => $documento['dependencia'],
             'Soporte' => $documento['soporte'],
+            'RP' => $documento['rp'],
             'Comprobante' => $documento['comprobante'],
             'Descripción' => $documento['descripcion'],
         ], static fn (string $valor): bool => $valor !== '');

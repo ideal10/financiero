@@ -173,6 +173,7 @@ class EntradaNoContableController extends Controller
 
     public function save()
     {
+        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         if (checkPermiso("w", "inve-menu-registro-no-contable")) {
             $data = $this->request["items"];
 
@@ -269,6 +270,7 @@ class EntradaNoContableController extends Controller
 
     public function anular()
     {
+        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         if (checkPermiso("u", "inve-menu-registro-no-contable")) {
             $id = (int) ($this->request["id"] ?? 0);
             if ($id <= 0) {
@@ -326,6 +328,7 @@ class EntradaNoContableController extends Controller
 
     public function update()
     {
+        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         if (checkPermiso("u", "inve-menu-registro-no-contable")) {
             $id = (int) ($this->request["id"] ?? 0);
             if ($id <= 0) {

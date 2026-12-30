@@ -57,6 +57,7 @@
                     $this->updateMenu($modulo);
                 }
             }
+            (new \Modules\Almacen\Inventario\Corte(\App\Database::connection()))->ajustarMenu();
         }
 
         private function updateMenu(array $data){

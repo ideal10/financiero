@@ -88,7 +88,7 @@ mountScreen({
                 if (!documento.value) {
                     return [];
                 }
-                const { fecha, control_nombre: control, bodega, destino, tercero, tercero_nombre: nombre, dependencia, soporte, comprobante, reversa, reversion: con, usuario, creado_en: creado, descripcion } = documento.value;
+                const { fecha, control_nombre: control, bodega, destino, tercero, tercero_nombre: nombre, dependencia, rp, soporte, comprobante, reversa, reversion: con, usuario, creado_en: creado, descripcion } = documento.value;
                 return [
                     { label: "Fecha", value: fecha, format: "date" },
                     { label: "Control", value: control },
@@ -96,6 +96,7 @@ mountScreen({
                     { label: "A la bodega", value: destino },
                     { label: "Tercero", value: `${tercero} ${nombre}`.trim() },
                     { label: "Dependencia", value: dependencia },
+                    { label: "Registro presupuestal", value: rp },
                     { label: "Soporte", value: soporte },
                     { label: "Comprobante", value: comprobante },
                     { label: "Reversa el", value: reversa?.numero ?? "", key: "reversa" },

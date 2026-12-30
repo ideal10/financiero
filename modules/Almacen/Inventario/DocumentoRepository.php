@@ -62,7 +62,7 @@ final readonly class DocumentoRepository
     public function find(Lado $lado, int $id): ?array
     {
         $fila = $this->conDatos($this->desde($lado))->where('d.id', $id)
-            ->addSelect('d.soporte', 'd.comprobante_tipo', 'd.comprobante_numero', 'd.dependencia', 'd.creado_en', 'o.numero as reversa_numero', 'o.id as reversa_id', 'r.id as reversion_id', 'r.numero as reversion_numero')
+            ->addSelect('d.soporte', 'd.rp', 'd.rp_vigencia', 'd.comprobante_tipo', 'd.comprobante_numero', 'd.dependencia', 'd.creado_en', 'o.numero as reversa_numero', 'o.id as reversa_id', 'r.id as reversion_id', 'r.numero as reversion_numero')
             ->leftJoin('inventario_documentos as o', 'o.id', '=', 'd.reversa_id')->first();
         if ($fila === null) {
             return null;
@@ -71,6 +71,7 @@ final readonly class DocumentoRepository
 
         return self::fila($fila) + [
             'soporte' => $fila->soporte,
+            'rp' => $fila->rp === null ? '' : "{$fila->rp} de {$fila->rp_vigencia}",
             'comprobante' => $fila->comprobante_numero === null ? '' : "{$fila->comprobante_tipo} - {$fila->comprobante_numero}",
             'dependencia' => $fila->dependencia === null ? '' : (string) $this->db->table('planacareas')->where('codarea', $fila->dependencia)->value('nombrearea'),
             'creado_en' => $fila->creado_en,

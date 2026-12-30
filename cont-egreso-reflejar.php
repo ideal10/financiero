@@ -785,7 +785,9 @@ date_default_timezone_set("America/Bogota");
 										$sqlrVal = "SELECT SUM(almg_det.valortotal) FROM almginventario almg, almginventario_det almg_det WHERE almg.codmov='$_POST[rp]' AND almg.consec=almg_det.codigo AND almg.tipomov='1'";
 										$respaVal = mysqli_query($linkbd, $sqlrVal);
 										$rowaVal = $respaVal instanceof \mysqli_result ? mysqli_fetch_row($respaVal) : null;
-										$rr = round((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['valor'])) * $rowaVal[0]);
+										// Las compras del inventario permanente, después del corte.
+										$entradasAlmacen = (float) ($rowaVal[0] ?? 0) + (new \Modules\Almacen\Inventario\EntradasPorRp(\App\Database::connection()))->total((int) $_POST['rp']);
+										$rr = round((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['valor'])) * $entradasAlmacen);
 										$residuoCuentaGasto = \App\LegacyNumber::of($_POST['dvalores'][$x]) - \App\LegacyNumber::of($rr);
 										if ($residuoCuentaGasto < 0) {
 											$rr = $_POST['dvalores'][$x];

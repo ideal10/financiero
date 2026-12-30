@@ -318,23 +318,4 @@ final class InventarioRecorderTest extends TestCase
         }
         $this->fail("No se rechazó: {$mensaje}.");
     }
-
-    /**
-     * Haga lo que haga una prueba, los movimientos, la existencia y las capas dicen lo mismo.
-     */
-    private function assertElKardexCuadra(): void
-    {
-        $descuadres = $this->con->query(
-            "SELECT e.id, e.cantidad, e.costo FROM inventario_existencias e
-               JOIN inventario_articulos a ON a.id = e.articulo_id JOIN inventario_grupos g ON g.id = a.grupo_id
-               LEFT JOIN (SELECT existencia_id, SUM(cantidad) q, SUM(costo) c, MAX(id) ultimo FROM inventario_movimientos GROUP BY existencia_id) m ON m.existencia_id = e.id
-               LEFT JOIN inventario_movimientos u ON u.id = m.ultimo
-               LEFT JOIN (SELECT existencia_id, SUM(cantidad) q, SUM(costo) c FROM inventario_capas GROUP BY existencia_id) k ON k.existencia_id = e.id
-              WHERE e.cantidad < 0 OR e.costo < 0 OR (e.cantidad = 0 AND e.costo <> 0)
-                 OR e.cantidad <> COALESCE(m.q, 0) OR e.costo <> COALESCE(m.c, 0) OR e.cantidad <> COALESCE(u.saldo_cantidad, 0) OR e.costo <> COALESCE(u.saldo_costo, 0)
-                 OR (g.metodo <> 'promedio' AND (e.cantidad <> COALESCE(k.q, 0) OR e.costo <> COALESCE(k.c, 0)))"
-        )->fetch_all();
-        $this->assertSame([], $descuadres);
-        $this->assertSame('0', (string) $this->valor('SELECT COUNT(*) FROM (SELECT 1 FROM comprobante_det GROUP BY tipo_comp, numerotipo HAVING ROUND(SUM(valdebito) - SUM(valcredito), 2) <> 0) d'));
-    }
 }

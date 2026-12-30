@@ -129,6 +129,8 @@ foreach (['entradas' => EntradasController::class, 'salidas' => SalidasControlle
     Route::post("almacen/inventario/{$documentos}/pdf", [$controller, 'pdf']);
 }
 
+Route::post('almacen/inventario/entradas/registros', [EntradasController::class, 'getRegistros']);
+
 Route::get('almacen/inventario/kardex/buscar', [KardexController::class, 'buscar']);
 Route::post('almacen/inventario/kardex/articulos', [KardexController::class, 'getArticulos']);
 Route::post('almacen/inventario/kardex/getReporte', [KardexController::class, 'getReporte']);

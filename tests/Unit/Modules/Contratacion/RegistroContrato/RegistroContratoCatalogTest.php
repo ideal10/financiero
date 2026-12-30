@@ -34,6 +34,23 @@ final class RegistroContratoCatalogTest extends TestCase
         );
     }
 
+    public function test_the_articles_are_those_of_the_perpetual_inventory_once_the_entity_uses_it(): void
+    {
+        $this->registroDatabase();
+        $this->db->table('almarticulos')->insert(['codigo' => '00001', 'grupoinven' => '1001', 'nombre' => 'Vieja', 'estado' => 'S']);
+        $this->db->statement('CREATE TABLE inventario_corte (id INT, fecha DATE)');
+        $this->db->statement('CREATE TABLE inventario_articulos (codigo VARCHAR(9), nombre VARCHAR(300), unspsc VARCHAR(10), unidad VARCHAR(50), activo TINYINT)');
+        $this->db->table('inventario_articulos')->insert([['codigo' => '100100001', 'nombre' => 'Resma', 'unspsc' => '14111507', 'unidad' => 'Caja', 'activo' => 1], ['codigo' => '100100002', 'nombre' => 'Retirada', 'unspsc' => '', 'unidad' => 'Caja', 'activo' => 0]]);
+        $names = fn (): array => array_column($this->catalog()->articles()['rows'], 'name');
+
+        $before = $names();
+        $this->db->table('inventario_corte')->insert(['id' => 1, 'fecha' => '2026-01-01']);
+
+        $this->assertSame([['Vieja'], ['Resma']], [$before, $names()]);
+        $this->assertContains('Caja', $this->catalog()->article('100100001') ?? []);
+        $this->assertNull($this->catalog()->article('100100009'));
+    }
+
     public function test_the_cdp_picker_filters_by_text_area_and_number(): void
     {
         $this->registroDatabase();

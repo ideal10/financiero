@@ -49,6 +49,7 @@
     }
 
     if ($action == "guardar") {
+        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $consecutivo = $_POST['consecutivo'];
         $descripcion = $_POST['descripcion'];
         $total = $_POST['total'];

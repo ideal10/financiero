@@ -235,6 +235,7 @@ if (!checkPermisoLegacy("u", "inve-buscabodegas")) {
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
 		if ($_POST['oculto'] == "2") {
+			\Modules\Almacen\Inventario\Corte::detenerEscritura();
 			$sqlr = "UPDATE almbodegas SET nombre='$_POST[nombre]',estado='$_POST[estado]' where id_cc='$_POST[codigo]'";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";

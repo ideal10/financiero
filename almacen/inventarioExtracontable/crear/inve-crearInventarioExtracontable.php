@@ -87,6 +87,7 @@
     }
 
     if ($action == "guardar") {
+        \Modules\Almacen\Inventario\Corte::detenerEscritura();
 
         $articulos = [];
         $articulos = $_POST['listaArticulosGuardar'];

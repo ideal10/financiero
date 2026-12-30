@@ -94,6 +94,19 @@ final class TrazaEntradaAlmacenCalculatorTest extends TestCase
         $this->assertSame([['6', '2102', 'STOCK DE ALMACEN']], $this->destinations($traces[2]));
     }
 
+    public function test_the_purchases_of_the_perpetual_inventory_follow_with_the_lines_of_their_own_rp(): void
+    {
+        $con = $this->database();
+        $this->filing($con, 5, 10, '2026-03-02', [['2101', 1000]]);
+        $this->warehouseEntry($con, 1, '2026-03-05', lines: [[99, 20]]);
+        $this->perpetualPurchases($con);
+
+        $traces = $this->calculate($con);
+
+        $this->assertSame([['1', 20.0, '99'], ['1', 50.0, '10'], ['4', 5.0, null]], array_map(fn (TrazaEntradaAlmacen $trace): array => [$trace->number, $trace->amount, $trace->budgetCommitment], $traces));
+        $this->assertSame([[], [['5', '2101', 'STOCK DE ALMACEN']], []], array_map($this->destinations(...), $traces));
+    }
+
     public function test_an_entity_without_warehouse_tables_lists_nothing(): void
     {
         $con = $this->database();
