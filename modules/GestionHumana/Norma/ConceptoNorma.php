@@ -37,6 +37,8 @@ enum ConceptoNorma: string
     case HorasExtras = 'horas_extras';
     case Incapacidades = 'incapacidades';
     case TipoVinculacion = 'tipo_vinculacion';
+    case BonificacionServicios = 'bonificacion_servicios';
+    case PrimaServicios = 'prima_servicios';
 
     public function titulo(): string
     {
@@ -67,6 +69,8 @@ enum ConceptoNorma: string
             self::HorasExtras => 'Horas extras y recargos',
             self::Incapacidades => 'Incapacidades y licencias',
             self::TipoVinculacion => 'Tipo de vinculación',
+            self::BonificacionServicios => 'Bonificación por servicios prestados',
+            self::PrimaServicios => 'Prima de servicios',
         };
     }
 
@@ -99,6 +103,8 @@ enum ConceptoNorma: string
             self::HorasExtras => 'La hora extra se paga completa con su recargo, porque no está en el sueldo. La hora ordinaria de noche ya está: solo se paga el recargo. El domingo o festivo trabajado se paga doble, además del sueldo del mes.',
             self::Incapacidades => 'La enfermedad general baja con los días; la laboral se paga completa. Los días de una prórroga siguen la cuenta de la incapacidad anterior.',
             self::TipoVinculacion => 'Dice qué normas rigen a la persona y, por eso, qué prestaciones recibe y cómo se calculan.',
+            self::BonificacionServicios => 'Es un porcentaje del sueldo y los gastos de representación que el empleado público recibe cada vez que cumple un año continuo en la entidad. Quien gana hasta el tope recibe el porcentaje más alto.',
+            self::PrimaServicios => 'Son quince días de remuneración por el año que termina el 30 de junio, y se pagan en los primeros quince días de julio. Quien no trabajó todo el año recibe la parte de su tiempo.',
         };
     }
 
@@ -108,7 +114,7 @@ enum ConceptoNorma: string
         return match ($this) {
             self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
             self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa,
-            self::HorasExtras, self::Incapacidades, self::TipoVinculacion => false,
+            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios => false,
             default => true,
         };
     }

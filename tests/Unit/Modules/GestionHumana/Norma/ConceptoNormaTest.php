@@ -19,10 +19,10 @@ final class ConceptoNormaTest extends TestCase
         }
     }
 
-    public function test_solo_los_aportes_las_horas_los_periodos_los_descuentos_la_retencion_las_novedades_y_la_vinculacion_no_cambian_cada_anio(): void
+    public function test_solo_los_aportes_las_horas_los_periodos_los_descuentos_la_retencion_las_novedades_la_vinculacion_y_la_prima_no_cambian_cada_anio(): void
     {
         $fijos = array_filter(ConceptoNorma::cases(), static fn (ConceptoNorma $concepto): bool => ! $concepto->cambiaCadaAnio());
 
-        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago', 'descuentos', 'redondeo_aportes', 'retencion_pagos', 'retencion_procedimiento', 'retencion_deducciones', 'retencion_exenta', 'retencion_tope', 'retencion_tarifa', 'horas_extras', 'incapacidades', 'tipo_vinculacion'], array_column($fijos, 'value'));
+        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago', 'descuentos', 'redondeo_aportes', 'retencion_pagos', 'retencion_procedimiento', 'retencion_deducciones', 'retencion_exenta', 'retencion_tope', 'retencion_tarifa', 'horas_extras', 'incapacidades', 'tipo_vinculacion', 'prima_servicios'], array_column($fijos, 'value'));
     }
 }

@@ -3,8 +3,8 @@
 Parametrización > Nómina > Normas de nómina: las normas que muestra el botón
 **Norma** de [Variables generales](variables-generales.md),
 [Variables de pago](variables-pago.md), [Parafiscales](parafiscales.md),
-[Variables de descuentos](variables-descuentos.md) y
-[Parámetros de nómina](parametros-nomina.md).
+[Variables de descuentos](variables-descuentos.md),
+[Parámetros de nómina](parametros-nomina.md) y las pantallas de nómina que calculan.
 Las escribe Ideal 10 en el panel de ideal-10.com, para todas las entidades; aquí
 **solo se consultan**, como los artículos de la Ayuda.
 
@@ -80,6 +80,8 @@ muestra las veintiocho primeras normas.
 | `horas_extras` (Horas extras y recargos) | No, siempre `null` |
 | `incapacidades` (Incapacidades y licencias) | No, siempre `null` |
 | `tipo_vinculacion` (Tipo de vinculación) | No, siempre `null` |
+| `bonificacion_servicios` (Bonificación por servicios prestados) | Sí, o `null` |
+| `prima_servicios` (Prima de servicios) | No, siempre `null` |
 | `redondeo_aportes` (Redondeo de los aportes) | No, siempre `null` |
 | `retencion_pagos` (Pagos que tienen retención) | No, siempre `null` |
 | `retencion_procedimiento` (Procedimientos 1 y 2) | No, siempre `null` |
@@ -89,15 +91,16 @@ muestra las veintiocho primeras normas.
 | `retencion_tarifa` (Tabla de retención) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las sesenta y tres iniciales, así que el panel debe
+La primera respuesta reemplaza las setenta y una iniciales, así que el panel debe
 empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
 `2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario`,
 `2026_12_30_000152_insert_hum_normas_descuentos`,
 `2026_12_30_000153_insert_hum_normas_redondeo`,
 `2026_12_30_000156_insert_hum_normas_retencion`,
 `2026_12_30_000157_insert_hum_normas_novedades`,
-`2026_12_30_000159_insert_hum_normas_vinculacion` y
-`2026_12_30_000161_insert_hum_normas_contrato`.
+`2026_12_30_000159_insert_hum_normas_vinculacion`,
+`2026_12_30_000161_insert_hum_normas_contrato` y
+`2026_12_30_000163_insert_hum_normas_prestaciones`.
 
 ## Reglas
 
