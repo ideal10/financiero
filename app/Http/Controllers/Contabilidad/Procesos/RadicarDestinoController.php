@@ -10,6 +10,7 @@ use Modules\Contabilidad\DestinoCompra\RpRepository;
 use Modules\Contabilidad\DestinoCompra\InvalidDestinoCompra;
 use Modules\Contabilidad\DestinoCompra\DestinoCompraCatalog;
 use Modules\Contabilidad\DestinoCompra\DestinoCompraEditor;
+use Modules\Contabilidad\DestinoCompra\DestinoCompraPdf;
 use Modules\Contabilidad\DestinoCompra\DestinoCompraRepository;
 use Modules\Contabilidad\DestinoCompra\DestinoCompraScreen;
 use Modules\Contabilidad\DestinoCompra\DestinoCompraSearch;
@@ -52,7 +53,7 @@ class RadicarDestinoController extends Controller
         $this->page('Buscar Destinos de Compra', 'buscar.js', $this->toolbar()
             ->link('new', 'crear', $this->can('w'))
             ->windows(URL.'/cont-principal')
-            ->action('excel'));
+            ->menu('export', ['pdf', 'excel']));
     }
 
     /**
@@ -109,6 +110,26 @@ class RadicarDestinoController extends Controller
         header('Content-Disposition: attachment;filename="'.DestinoCompraSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * POST the filters, as for the Excel: the PDF of every filing they find.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+        $search = DestinoCompraSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $connection = Database::mysqli();
+        (new DestinoCompraPdf(
+            Issuer::current($connection),
+            $search,
+            (new DestinoCompraRepository($connection))->search($search)['rows'],
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+        ))->build()->render()->Output(DestinoCompraPdf::FILE_NAME, 'I');
         die();
     }
 

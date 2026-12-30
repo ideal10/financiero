@@ -27,15 +27,12 @@ mountScreen({
         estados() {
             return this.busqueda.statuses(ESTADOS, "Todos");
         },
-        totales() {
-            return [{ label: "Radicados activos", value: this.busqueda.totals.S?.amount ?? 0, format: "money" }];
-        },
         marcado() {
             return this.busqueda.marked === null ? null : String(this.busqueda.marked);
         },
     },
     template: `
-        <app-frame @action="busqueda.excel">
+        <app-frame @action="busqueda.exportAs">
             <ui-search-page title="Buscar Destinos de Compra" :loading="busqueda.isLoading" :total="busqueda.total" :results-title="'Radicados: ' + busqueda.total" :columns="COLUMNAS" :rows="busqueda.rows" :current="marcado"
                 :empty="busqueda.empty" :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
                 <template #filters>
@@ -46,7 +43,6 @@ mountScreen({
                     <period-field class="ui-span-3" v-model:from="busqueda.filters.fecha_inicial" v-model:to="busqueda.filters.fecha_final" label="Fechas" :disabled="busqueda.isAnyDate" />
                     <ui-segmented class="ui-span-auto" label="Estado" :model-value="busqueda.filters.estado" :options="estados" @update:model-value="busqueda.setStatus" />
                 </template>
-                <template #summary><ui-summary :items="totales" /></template>
                 <template #cell-status="{ row }"><ui-status :tone="estadoDe(row.status).tone" :label="estadoDe(row.status).label" /></template>
             </ui-search-page>
         </app-frame>`,

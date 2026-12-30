@@ -83,8 +83,8 @@ El nombre del tercero es la razón social o, si no tiene, sus nombres y
 apellidos. Un radicado cuyo documento no está en `terceros` sale sin nombre.
 
 **Acciones:** doble clic en la fila abre Ver; al volver con Atrás se repite la
-última búsqueda y queda marcado el radicado. Nuevo, las ventanas y Excel están en
-la barra.
+última búsqueda y queda marcado el radicado. Nuevo, las ventanas y Exportar (PDF
+o Excel) están en la barra.
 
 ## El Excel
 
@@ -96,6 +96,14 @@ listados común (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo,
 título y filtros arriba, filas alternadas, los anulados y reversados en gris,
 el total de los activos al final (con una nota de cuántos quedan fuera),
 encabezado fijo con filtros y hoja horizontal a una página de ancho.
+
+## El PDF
+
+Las mismas filas, columnas y total del Excel, en hojas carta horizontales
+(`DestinoCompraPdf`, sobre `App\Pdf\ListingPdf`): arriba las fechas y el estado
+buscados y cuántos radicados hay; los anulados y reversados en gris y fuera del
+"Total activos". Las fechas dicen "Todas" cuando la búsqueda las ignora (código,
+RP o texto). Es un listado: no lleva firmas. La página legacy no lo tenía.
 
 ## Qué cambió
 
@@ -199,6 +207,7 @@ páginas en todos los casos.
 | JSON de la pantalla | `modules/Contabilidad/DestinoCompra/DestinoCompraScreen.php` |
 | Filtros | `modules/Contabilidad/DestinoCompra/DestinoCompraSearch.php` |
 | Excel | `modules/Contabilidad/DestinoCompra/DestinoCompraSpreadsheet.php` |
+| PDF | `modules/Contabilidad/DestinoCompra/DestinoCompraPdf.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php` |
 | Pantallas | `assets/js/Contabilidad/Procesos/RadicarDestino/`: `buscar.js`, `crear.js`, `ver.js`; `radicado.js` tiene las reglas y `detalle_radicado.js` las pestañas (`pestana_*.js`) |
 | Tests | `tests/Unit/Modules/Contabilidad/DestinoCompra/` |

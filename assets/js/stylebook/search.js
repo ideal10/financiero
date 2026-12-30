@@ -22,7 +22,7 @@ export const PAGE_SIZES = [25, 50, 100, 250, 500, 1000, 0];
 const digits = (text) => String(text ?? "").replace(/\D/g, "");
 
 /**
- * @param {ReturnType<import("./server.js").server>} api  with `busqueda` and `excel`
+ * @param {ReturnType<import("./server.js").server>} api  with `busqueda` and the formats it exports to, `excel` or `pdf`
  * @param {{one: string, many: string, numbers?: string[], lists?: string[], dateTo?: string}} options
  *   one ("la solicitud") and many ("solicitudes") write the messages; numbers
  *   are the related documents it can look for; lists, its other filters; dateTo, the end date it starts with, today unless said
@@ -80,6 +80,15 @@ export function useSearch(api, { one, many, numbers = [], lists = [], dateTo = t
         sessionStorage.setItem(key, JSON.stringify({ filters: sent, page: target, perPage: perPage.value }));
     }
 
+    /** Every page of the last search, made by the server: "excel" or "pdf", the endpoint and the action of the toolbar. */
+    function exportAs(format) {
+        if (rows.value.length) {
+            openDocument(api.urlOf(format), searched.value);
+        } else {
+            alert({ title: "No puede exportar sin datos.", tone: "warning" });
+        }
+    }
+
     return reactive({
         filters, marked, page, perPage, pages, total, rows, totals, isLoading, isExact, isAnyDate, run,
         clear() {
@@ -108,14 +117,8 @@ export function useSearch(api, { one, many, numbers = [], lists = [], dateTo = t
             const dates = searched.value && !ignoresDates(searched.value) ? dateRange(start, end) : "";
             return `No se encontraron ${many} ${dates}`.trim() + ".";
         }),
-        /** Every page of the last search, made by the server. */
-        excel() {
-            if (rows.value.length) {
-                openDocument(api.urlOf("excel"), searched.value);
-            } else {
-                alert({ title: "No puede exportar sin datos.", tone: "warning" });
-            }
-        },
+        exportAs,
+        excel: () => exportAs("excel"),
     });
 }
 
