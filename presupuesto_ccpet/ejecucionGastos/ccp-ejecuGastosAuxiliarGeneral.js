@@ -154,7 +154,7 @@ var app = new Vue({
                     break;
 
                     case 'Obligacion Nomina':
-                        var x = "hum-aprobarnominaver.php?idr="+partsAux[0];
+                        var x = "gestion-humana/procesos/nomina/aprobar/ver/"+partsAux[0];
                         window.open(x, '_blank');
                         window.focus();
                     break;

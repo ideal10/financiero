@@ -1,21 +1,10 @@
 # Aprobar nómina
 
-Gestión Humana > Procesos > Aprobar nómina. También se abre desde Menu Nomina, si la persona
-tiene permiso. Al aprobar, la liquidación queda lista para el egreso y se crea su comprobante.
+Gestión Humana > Procesos > Menu Nomina > Aprobar liquidación. Al aprobar, la liquidación
+queda lista para el egreso y se crea su comprobante.
 
-## Permisos
-
-Liquidar y aprobar son dos opciones distintas en Perfiles:
-
-| Opción | Qué permite |
-|---|---|
-| Menu Nomina | Todo lo de nómina, menos aprobar |
-| Aprobar nómina | Ver, aprobar y anular aprobaciones |
-
-- La migración le dio a cada rol y usuario, en la opción nueva, lo mismo que tenía en Menu
-  Nomina. Nadie perdió acceso. La entidad decide a quién se lo quita, en Perfiles.
-- En Aprobar nómina, **Crear** es aprobar y **Eliminar** es anular la aprobación.
-- Quien solo aprueba entra por la opción del menú, y no ve el botón para volver a Menu Nomina.
+Usa el mismo permiso de Menu Nomina: **Crear** es aprobar y **Eliminar** es anular la
+aprobación. La entidad decidió no separar los permisos de liquidar y de aprobar.
 
 ## Qué revisa el sistema
 
@@ -37,26 +26,33 @@ anular, el cambio de estado.
 
 ## Diferencias con lo anterior
 
-- El mismo permiso daba para liquidar y para aprobar.
 - Los totales, el CDP, los RP y la fecha que se revisaban los enviaba el navegador.
 - El último RP se buscaba en la vigencia actual, y no en la de la liquidación.
 - En Ver, toda aprobación activa o anulada decía "Pagado".
 
-## Pendiente
+## El menú de nómina hasta 2024
 
-La aprobación antigua (`hum-liquidarnominaaprobar.php`), del Menu Nomina hasta 2024, no pide el
-permiso nuevo.
+Se eliminó en diciembre de 2026, con sus páginas de descuentos, retenciones, incapacidades,
+vacaciones, novedades, preparación, liquidación, aprobación, ajuste de redondeos y
+funcionarios. Las tablas no se tocaron. Se conservan:
+
+- **Bancos** y **Tarifas ARL**, ahora en Menu Nomina: solo se editan allí, y las usan los
+  contratos y los terceros.
+- `hum-liquidarnominamirar.php`, con su PDF y su Excel, sin los botones para crear y buscar: es
+  de consulta, y la abre el [Auxiliar de comprobantes](../presupuesto/auxiliar-comprobantes.md).
+
+El auxiliar de ejecución de gastos abría la aprobación antigua; ahora abre esta pantalla, así
+que pide el permiso de Menu Nomina.
 
 ## Dónde vive el código
 
 - `modules/GestionHumana/Aprobacion/`: `AprobacionRepository` (lee la base) y
   `LiquidacionPorAprobar` (lo que impide aprobar).
-- `app/Navigation/SplitOption.php`: separa una opción del menú copiando sus permisos.
 - `AprobarController`, `Vistas/GestionHumana/Procesos/Nomina/Aprobar/` y
   `assets/js/GestionHumana/Procesos/Nomina/aprobar.js`.
-- Migraciones `2026_12_30_000171_split_aprobar_nomina_option` y
-  `2026_12_30_000172_insert_hum_normas_aprobacion`.
-- Pruebas: `SplitOptionTest`, `AprobacionRepositoryTest` y `LiquidacionPorAprobarTest`.
+- Migraciones `2026_12_30_000172_insert_hum_normas_aprobacion` y
+  `2026_12_30_000173_delete_nomina_hasta_2024_options`.
+- Pruebas: `AprobacionRepositoryTest`, `LiquidacionPorAprobarTest` y `NominaMenuTest`.
 
 ## Cómo se comprobó
 

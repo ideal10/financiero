@@ -16,7 +16,8 @@
 			<li onclick="window.location.href='<?=URL?>/hum-ams-raw_planillas'">Carga de planilla</li>
 			<li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/validar'">Validar liquidación</li>
 			<li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/retroactivos'">Retroactivos</li>
-			<li onclick="window.location.href='<?=URL?>/hum-menunomina_old.php'">Menu Anterior de Nomina</li>
+			<li onclick="window.location.href='<?=URL?>/hum-bancosbuscar.php'">Bancos</li>
+			<li onclick="window.location.href='<?=URL?>/hum-nivelesarlbuscar.php'">Tarifas ARL</li>
 		</ol>
 	</div>
 </div>

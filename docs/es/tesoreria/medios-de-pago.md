@@ -11,8 +11,7 @@ ministerios). Hay dos usos, cada uno con su tabla y sus números:
 
 Reemplaza `teso-mediosdepagonew.php`, `teso-mediosdepagonewbuscar.php`,
 `teso-mediosdepagoneweditar.php`, `teso-buscamediosdepago.php` y
-`vue/tesoreria/teso-mediosdepagonew.{js,php}`, que se eliminaron. La búsqueda de terceros de
-Aprobar nómina, que usaba ese último, pasó a `vue/gestion_humana/hum-aprobarnomina.php`.
+`vue/tesoreria/teso-mediosdepagonew.{js,php}`, que se eliminaron.
 
 ## Qué hace
 

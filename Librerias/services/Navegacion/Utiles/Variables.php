@@ -765,14 +765,6 @@
 						"ruta"=>"gestion-humana/procesos/nomina/menu",
 					],
 					[
-						"llave"=>"opciones.legacy.78",
-						"nombre"=>"Menu Nomina hasta 2024",
-						"comando"=>"",
-						"orden"=>3,
-						"estado"=>1,
-						"ruta"=>"hum-menunomina_old",
-					],
-					[
 						"llave"=>"opciones.legacy.79",
 						"nombre"=>"Contratos laborales",
 						"comando"=>"NPB",
@@ -4817,14 +4809,6 @@
 				"orden"=>6,
 				"estado"=>1,
 				"opciones"=>[
-					[
-						"llave"=>"opciones.legacy.431",
-						"nombre"=>"Funcionarios",
-						"comando"=>"HAK",
-						"orden"=>1,
-						"estado"=>0,
-						"ruta"=>"hum-funcionarios.php",
-					],
 					[
 						"llave"=>"opciones.legacy.432",
 						"nombre"=>"Variables Generales",
