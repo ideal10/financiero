@@ -26,6 +26,7 @@ enum ConceptoNorma: string
     case NivelSalarial = 'nivel_salarial';
     case HorasMensuales = 'horas_mensuales';
     case PeriodoPago = 'periodo_pago';
+    case Descuentos = 'descuentos';
 
     public function titulo(): string
     {
@@ -45,6 +46,7 @@ enum ConceptoNorma: string
             self::NivelSalarial => 'Salario de cada nivel',
             self::HorasMensuales => 'Horas mensuales',
             self::PeriodoPago => 'Periodo de pago',
+            self::Descuentos => 'Descuentos a favor de terceros',
         };
     }
 
@@ -66,6 +68,7 @@ enum ConceptoNorma: string
             self::NivelSalarial => 'Lo fija cada entidad para el año, sin pasar del límite del Gobierno nacional. Es la base del sueldo y de casi todos los pagos.',
             self::HorasMensuales => 'El salario se divide entre estas horas para saber cuánto vale una, y con ese valor se pagan las horas extras y los recargos. Con más horas de las debidas, cada una vale menos.',
             self::PeriodoPago => 'Sus días dividen el salario para saber cuánto vale un día.',
+            self::Descuentos => 'Son las libranzas, los embargos, las cuotas sindicales y otros pagos que la entidad descuenta del sueldo y le gira a un tercero. La norma dice cuándo se pueden hacer y hasta cuánto.',
         };
     }
 
@@ -73,7 +76,7 @@ enum ConceptoNorma: string
     public function cambiaCadaAnio(): bool
     {
         return match ($this) {
-            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago => false,
+            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos => false,
             default => true,
         };
     }

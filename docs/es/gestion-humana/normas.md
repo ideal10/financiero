@@ -2,7 +2,8 @@
 
 Parametrización > Nómina > Normas de nómina: las normas que muestra el botón
 **Norma** de [Variables generales](variables-generales.md),
-[Variables de pago](variables-pago.md), [Parafiscales](parafiscales.md) y
+[Variables de pago](variables-pago.md), [Parafiscales](parafiscales.md),
+[Variables de retención](variables-retencion.md) y
 [Parámetros de nómina](parametros-nomina.md).
 Las escribe Ideal 10 en el panel de ideal-10.com, para todas las entidades; aquí
 **solo se consultan**, como los artículos de la Ayuda.
@@ -33,7 +34,7 @@ de cada instalación. El token se genera en el panel, en Financiero > Conexión.
 ## Lo que debe entregar ideal-10.com
 
 **Pendiente en ese sitio**, que es otro proyecto. Mientras no exista, cada entidad
-muestra las veintitrés primeras normas.
+muestra las veintisiete primeras normas.
 
 `GET /api/financiero/normas-nomina`, con el mismo token de la Ayuda
 (`Authorization: Bearer …`). Todas las normas activas en una sola respuesta:
@@ -75,11 +76,13 @@ muestra las veintitrés primeras normas.
 | `nivel_salarial` (Salario de cada nivel) | Sí, o `null` |
 | `horas_mensuales` (Horas mensuales) | No, siempre `null` |
 | `periodo_pago` (Periodo de pago) | No, siempre `null` |
+| `descuentos` (Descuentos a favor de terceros) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las veintitrés iniciales, así que el panel debe empezar
+La primera respuesta reemplaza las veintisiete iniciales, así que el panel debe empezar
 con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
-`2026_12_29_000147_insert_hum_normas_aportes` y `2026_12_29_000149_insert_hum_normas_salario`.
+`2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario` y
+`2026_12_30_000152_insert_hum_normas_descuentos`.
 
 ## Reglas
 
