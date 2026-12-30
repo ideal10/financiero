@@ -85,7 +85,7 @@ final readonly class ModuleMenu
      */
     private function sectionItem(array $section): array
     {
-        return ['label' => trim((string) $section['nombre']), 'children' => array_map($this->optionItem(...), self::readable($section))];
+        return ['label' => trim((string) $section['nombre']), 'children' => array_map($this->optionItem(...), SidebarLevel::sectionOptions($section))];
     }
 
     /**
@@ -110,7 +110,7 @@ final readonly class ModuleMenu
         $options = [];
         foreach ($this->levels() as $level) {
             foreach (SidebarLevel::entries($level) as $entry) {
-                $options = [...$options, ...($entry['isSection'] ? self::readable($entry['item']) : [$entry['item']])];
+                $options = [...$options, ...($entry['isSection'] ? SidebarLevel::sectionOptions($entry['item']) : [$entry['item']])];
             }
         }
 
@@ -159,15 +159,6 @@ final readonly class ModuleMenu
         }
 
         return [];
-    }
-
-    /**
-     * @param  array<string, mixed>  $section
-     * @return list<array<string, mixed>>
-     */
-    private static function readable(array $section): array
-    {
-        return array_values(array_filter($section['opciones']['data'] ?? [], static fn (array $option): bool => (bool) ($option['r'] ?? false)));
     }
 
     /**

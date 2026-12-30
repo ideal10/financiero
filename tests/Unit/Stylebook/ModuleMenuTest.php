@@ -48,6 +48,19 @@ final class ModuleMenuTest extends TestCase
         );
     }
 
+    public function test_the_options_of_a_section_follow_their_order_and_not_their_name(): void
+    {
+        $option = static fn (string $name, int $order): array => ['r' => true, 'nombre' => $name, 'orden' => $order, 'ruta' => 'almacen/'.$order];
+        $module = ['niveles' => ['data' => [[
+            'r' => true, 'nombre' => 'Movimientos',
+            'secciones' => ['data' => [['r' => true, 'nombre' => 'Plan anual', 'opciones' => ['data' => [$option('Aprobar solicitudes', 3), $option('Cargue masivo', 1), $option('Solicitudes', 2)]]]]],
+        ]]]];
+
+        $items = (new ModuleMenu($module, 'https://app.test', OptionBadges::count([], []), 'almacen/1'))->items();
+
+        $this->assertSame(['Cargue masivo', 'Solicitudes', 'Aprobar solicitudes'], array_column($items[1]['children'][0]['children'], 'label'));
+    }
+
     public function test_a_page_without_a_module_has_no_trail(): void
     {
         $menu = new ModuleMenu([], 'https://app.test', OptionBadges::count([], []), 'x');
