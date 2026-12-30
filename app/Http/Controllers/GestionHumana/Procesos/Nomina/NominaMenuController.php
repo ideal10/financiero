@@ -28,7 +28,6 @@ class NominaMenuController extends Controller
             $data['titulo_pagina'] = "Trámites de nómina";
             $data['nombre_tipo_pagina'] = "Menú";
             $data['modulo'] = "hum";
-            $data['aprobar'] = !empty($_SESSION['opciones_permisos']['gestion-humana/procesos/nomina/aprobar/buscar']['r']);
             $data['js'] = "menu.js";
             $this->view->getView($this, "nomina-menu", $data);
         } else {

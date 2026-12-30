@@ -14,10 +14,8 @@ use Modules\GestionHumana\Norma\NormaRepository;
 
 class AprobarController extends Controller
 {
-    /** La opción del menú que da permiso para aprobar; la de liquidar es otra (MENU). */
-    private const string OPCION = 'gestion-humana/procesos/nomina/aprobar/buscar';
-
-    private const string MENU = 'gestion-humana/procesos/nomina/menu';
+    /** La opción del menú que da permiso para aprobar: la misma de toda la nómina. */
+    private const string OPCION = 'gestion-humana/procesos/nomina/menu';
 
     public function __construct()
     {
@@ -39,7 +37,7 @@ class AprobarController extends Controller
                 "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/gestion-humana/procesos/nomina/aprobar/crear"],
                 "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
-                "atras" => ["mostrar" => !empty($_SESSION['opciones_permisos'][self::MENU]['r']),"url" => URL."/".self::MENU],
+                "atras" => ["mostrar" => true,"url" => URL."/".self::OPCION],
             ];
             $data['titulo_pagina'] = "Aprobar liquidación";
             $data['nombre_tipo_pagina'] = "Buscar";
