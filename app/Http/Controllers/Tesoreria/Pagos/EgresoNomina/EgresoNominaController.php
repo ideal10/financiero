@@ -329,7 +329,7 @@ class EgresoNominaController extends Controller
                     $strFecha = strClean($data['fecha']);
                     $strFormaPago = strtolower(strClean($data['forma_pago']));
                     $strMedioPago = strtolower(strClean($data['medio_pago']));
-                    $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
+                    $strTransferencia = strtoupper(strClean($data['numero_transferencia'] ?? $data['numero_transfrencia'] ?? ''));
                     $intVigencia = $arrNomina['vigencia'];
                     $intTipoEgreso = intval($data['tipo_egreso']);
                     $intValorTotal = intval($data['total']);
@@ -361,7 +361,7 @@ class EgresoNominaController extends Controller
                         }
                         $this->model->commit();
                         $conComprobantes->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
+                    } catch (\DomainException $e) {
                         $this->model->rollback();
                         $conComprobantes->rollback();
                         \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reset();
@@ -517,6 +517,7 @@ class EgresoNominaController extends Controller
             foreach ($arrTerceros as $tercero) {
                 $detalle = array_values(is_array($arrDet) ? array_filter($arrDet, fn ($e) => $tercero == $e['documento']) : []);
                 $arrTemp = [];
+                $arrDetEmpleado = [];
 
                 $totalValor = 0;
                 $totalNeto = 0;
@@ -548,7 +549,7 @@ class EgresoNominaController extends Controller
                             ]);
                         }
                     } else {
-                        if ($intTipoEgreso == 1 && $det['valor_neto'] > 0) {
+                        if ($intTipoEgreso == 1 && (float) $det['valor_neto'] != 0) {
 
                             $arr = $det;
                             $tipoPtto = in_array($det['tipo_pago'], $arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
@@ -565,7 +566,7 @@ class EgresoNominaController extends Controller
                             $arr['nombre_tercero'] = $arr['nombre'];
                             $arr['nombre'] = $arr['descripcion'];
                             $arr['presupuesto'] = $arrPtto;
-                            array_push($arrLiquidacion, $arr);
+                            array_push($arrDetEmpleado, $arr);
                         } elseif ($intTipoEgreso == 2) {
                             $det['selected'] = 1;
                             $det['type'] = "det";
@@ -789,6 +790,7 @@ class EgresoNominaController extends Controller
                 }
 
                 if ($intTipoEgreso == 1 && $totalNeto > 0) {
+                    array_push($arrLiquidacion, ...$arrDetEmpleado);
                     array_push($arrLiquidacion, ["type" => "total","tercero" => $tercero,"selected" => 1,"total_neto" => $totalNeto,"total_valor" => $totalValor]);
                 } elseif ($intTipoEgreso == 2) {
                     $arrEntidadesTemp = [];

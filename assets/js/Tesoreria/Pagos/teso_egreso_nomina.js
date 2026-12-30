@@ -287,15 +287,17 @@ var app = new Vue({
         },
 
         formatMoney:function(valor){
-            valor = new String(valor);
+            if(valor === null || valor === undefined || valor === "") return "$0";
+            valor = String(valor).trim();
+            const prefix = valor.startsWith("-") ? "-$" : "$";
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.replace("-","").split(",");
 
             // Formatear la parte entera
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
             return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
+            ? `${prefix}${formattedInteger},${decimalPart}`
+            : `${prefix}${formattedInteger}`;
         },
 
         changeAll:function(){

@@ -58,6 +58,13 @@
                     }
                 }) : [];
 
+                if($intTipoEgreso == 1){
+                    $pago = \Modules\Tesoreria\Nomina\PagoEmpleado::of((string) $this->strTercero,$arrDet);
+                    $arrDet = $pago->lines;
+                    $this->intValorTotal = $pago->net;
+                    $this->intValorDevengado = $pago->accrued;
+                }
+
                 //Guardo egreso
                 $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
