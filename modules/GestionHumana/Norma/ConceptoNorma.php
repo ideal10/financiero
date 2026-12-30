@@ -34,6 +34,8 @@ enum ConceptoNorma: string
     case RetencionExenta = 'retencion_exenta';
     case RetencionTope = 'retencion_tope';
     case RetencionTarifa = 'retencion_tarifa';
+    case HorasExtras = 'horas_extras';
+    case Incapacidades = 'incapacidades';
 
     public function titulo(): string
     {
@@ -61,6 +63,8 @@ enum ConceptoNorma: string
             self::RetencionExenta => 'Parte exenta del 25 %',
             self::RetencionTope => 'Tope de deducciones y rentas exentas',
             self::RetencionTarifa => 'Tabla de retención',
+            self::HorasExtras => 'Horas extras y recargos',
+            self::Incapacidades => 'Incapacidades y licencias',
         };
     }
 
@@ -90,6 +94,8 @@ enum ConceptoNorma: string
             self::RetencionExenta => 'Una cuarta parte de lo que queda después de restar los aportes y las deducciones no paga impuesto, hasta un valor en el año.',
             self::RetencionTope => 'Todo lo que se resta por deducciones y rentas exentas no puede pasar de este tope.',
             self::RetencionTarifa => 'La tabla cobra por tramos, medidos en UVT. Los ingresos más bajos no tienen retención.',
+            self::HorasExtras => 'La hora extra se paga completa con su recargo, porque no está en el sueldo. La hora ordinaria de noche ya está: solo se paga el recargo. El domingo o festivo trabajado se paga doble, además del sueldo del mes.',
+            self::Incapacidades => 'La enfermedad general baja con los días; la laboral se paga completa. Los días de una prórroga siguen la cuenta de la incapacidad anterior.',
         };
     }
 
@@ -98,7 +104,8 @@ enum ConceptoNorma: string
     {
         return match ($this) {
             self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
-            self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa => false,
+            self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa,
+            self::HorasExtras, self::Incapacidades => false,
             default => true,
         };
     }

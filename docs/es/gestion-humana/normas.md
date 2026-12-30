@@ -77,14 +77,24 @@ muestra las veintiocho primeras normas.
 | `horas_mensuales` (Horas mensuales) | No, siempre `null` |
 | `periodo_pago` (Periodo de pago) | No, siempre `null` |
 | `descuentos` (Descuentos a favor de terceros) | No, siempre `null` |
+| `horas_extras` (Horas extras y recargos) | No, siempre `null` |
+| `incapacidades` (Incapacidades y licencias) | No, siempre `null` |
 | `redondeo_aportes` (Redondeo de los aportes) | No, siempre `null` |
+| `retencion_pagos` (Pagos que tienen retención) | No, siempre `null` |
+| `retencion_procedimiento` (Procedimientos 1 y 2) | No, siempre `null` |
+| `retencion_deducciones` (Deducciones del empleado) | No, siempre `null` |
+| `retencion_exenta` (Parte exenta del 25 %) | No, siempre `null` |
+| `retencion_tope` (Tope de deducciones y rentas exentas) | No, siempre `null` |
+| `retencion_tarifa` (Tabla de retención) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las veintiocho iniciales, así que el panel debe empezar
-con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
-`2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario` y
-`2026_12_30_000152_insert_hum_normas_descuentos` y
-`2026_12_30_000153_insert_hum_normas_redondeo`.
+La primera respuesta reemplaza las cincuenta y tres iniciales, así que el panel debe
+empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
+`2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario`,
+`2026_12_30_000152_insert_hum_normas_descuentos`,
+`2026_12_30_000153_insert_hum_normas_redondeo`,
+`2026_12_30_000156_insert_hum_normas_retencion` y
+`2026_12_30_000157_insert_hum_normas_novedades`.
 
 ## Reglas
 
