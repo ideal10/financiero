@@ -1,34 +1,27 @@
 /**
  * Lo que comparten Medios de Pago (medios_pago.js) y Cuentas Bancarias
- * (cuentas_bancarias.js), además del listado: pasar de una página a otra, la
- * ventana de cuentas contables, guardar y activar o desactivar. Va como mixin;
+ * (cuentas_bancarias.js), además del listado: pasar de una página a otra,
+ * guardar y activar o desactivar. Va como mixin;
  * cada pantalla pone `datosGuardar()` y `textoEstado(fila, isActivar)`.
  */
 import { permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 import { dinero } from "../../Tesoreria/Ingresos/ingreso_comun.js";
 import { BUSCAR, CREAR, EDITAR, pantallaComun } from "../../Tesoreria/pantalla_comun.js";
 import { listadoParametrizacion } from "../../Tesoreria/listado_parametrizacion.js";
+import { vacio, ventanaCuentasContables } from "../cuentas_contables.js";
 
-export const vacio = () => ({ code: "", name: "" });
+export { vacio };
 
 /**
  * @param {string} urlBase la URL de la pantalla, terminada en "/"
  * @param {string[]} filtros los propios de Buscar (listadoParametrizacion)
  */
 export const catalogoComun = (urlBase, filtros) => ({
-    mixins: [pantallaComun(urlBase), listadoParametrizacion(urlBase, filtros)],
+    mixins: [pantallaComun(urlBase), listadoParametrizacion(urlBase, filtros), ventanaCuentasContables],
     data() {
         return {
             intPagina: 0,
             objAdvertencias: { errores: [], avisos: [] },
-
-            // La cuenta contable y su ventana
-            objCuenta: vacio(),
-            isModalCuentas: false,
-            strBuscarCuenta: "",
-            arrCuentas: [],
-            intTotalCuentas: 0,
-            isBuscandoCuentas: false,
         };
     },
     mounted() {
@@ -52,43 +45,6 @@ export const catalogoComun = (urlBase, filtros) => ({
 
         abrirEditar(codigo) {
             window.location.href = urlBase + "editar/" + encodeURIComponent(codigo);
-        },
-
-        // ---------- Cuenta contable ----------
-
-        abrirCuentas() {
-            this.strBuscarCuenta = "";
-            this.arrCuentas = [];
-            this.intTotalCuentas = 0;
-            this.isModalCuentas = true;
-            this.buscarCuentas();
-            this.$nextTick(() => this.$refs.buscarCuenta?.focus());
-        },
-
-        buscarCuentasAlEscribir() {
-            clearTimeout(this.intEspera);
-            this.intEspera = setTimeout(() => this.buscarCuentas(), 300);
-        },
-
-        async buscarCuentas() {
-            clearTimeout(this.intEspera);
-            const peticion = ++this.intPeticion;
-            this.isBuscandoCuentas = true;
-            const objData = await this.post("cuentas-contables", { buscar: this.strBuscarCuenta });
-            if (peticion !== this.intPeticion) {
-                return;
-            }
-            this.isBuscandoCuentas = false;
-            this.arrCuentas = objData.status ? objData.data : [];
-            this.intTotalCuentas = objData.total ?? this.arrCuentas.length;
-            if (!objData.status) {
-                this.alerta(objData.msg);
-            }
-        },
-
-        elegirCuenta({ code, name }) {
-            this.objCuenta = { code, name };
-            this.isModalCuentas = false;
         },
 
         // ---------- Guardar ----------

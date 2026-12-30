@@ -1,6 +1,7 @@
 <?php
 /**
- * La ventana para escoger la cuenta contable (catalogo_comun.js).
+ * La ventana para escoger la cuenta contable
+ * (assets/js/Parametrizacion/cuentas_contables.js).
  *
  * @var string $strVacio  qué decir cuando no hay ninguna
  */
