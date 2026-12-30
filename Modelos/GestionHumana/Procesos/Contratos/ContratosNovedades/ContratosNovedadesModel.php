@@ -170,7 +170,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertData(int $intIdNovedad,int $intIdMotivo,array $arrContrato, array $arrData){
+        public function insertData(int $intIdNovedad,int $intIdMotivo,array $arrContrato, array $arrData, ?string $strFechaRetiro = null){
             $this->intIdNovedad = $intIdNovedad;
             $this->intIdContrato = $arrContrato['id'];
             $this->intIdMotivo = $intIdMotivo;
@@ -189,7 +189,12 @@
             $request = $this->select($sql);
             if(empty($request)){
                 $sql = "INSERT INTO hum_contratos_novedades(contrato_id, tipo,motivo_id) VALUES(?,?,?)";
-                $request = $this->insert($sql,[$this->intIdContrato,$this->intIdNovedad,$intIdMotivo]);
+                $arrValores = [$this->intIdContrato,$this->intIdNovedad,$intIdMotivo];
+                if($strFechaRetiro !== null){
+                    $sql = "INSERT INTO hum_contratos_novedades(contrato_id, tipo,motivo_id,fecha_retiro) VALUES(?,?,?,?)";
+                    $arrValores[] = $strFechaRetiro;
+                }
+                $request = $this->insert($sql,$arrValores);
                 $this->update("UPDATE hum_contratos SET estado =? WHERE id = $this->intIdContrato",[$strEstado]);
                 if($this->intIdNovedad == 1){
                     $sql = "INSERT INTO hum_contratos_renovacion(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,novedad_id)
@@ -327,6 +332,7 @@
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['novedad'] = $arrNovedad[$request[$i]['tipo']];
+                    $request[$i]['fecha_retiro'] = empty($request[$i]['fecha_retiro']) ? '' : date('d/m/Y',strtotime($request[$i]['fecha_retiro']));
                 }
             }
             return $request;

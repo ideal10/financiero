@@ -20,6 +20,10 @@
             <option v-for="(data,index) in arrMotivos" :key="index" :value="data.id">{{ data.motivo}}</option>
         </select>
     </div>
+    <div class="form-control" v-if="selectNovedad == 2">
+        <label class="form-label" for="fecha_retiro">Fecha de retiro <span class="text-danger fw-bolder">*</span>:</label>
+        <input type="date" id="fecha_retiro" v-model="txtFechaRetiro" title="El último día que trabajó. Con ella se liquidan sus prestaciones en Preliquidación.">
+    </div>
 </div>
 <div v-if="selectNovedad == 1 && objContrato.id != ''">
     <!--TABS-->

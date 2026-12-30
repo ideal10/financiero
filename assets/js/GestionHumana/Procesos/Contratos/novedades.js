@@ -55,6 +55,7 @@ var app = new Vue({
             arrContratos:[],
             arrContratosCopy:[],
             selectRetiro:0,
+            txtFechaRetiro:"",
             selectNovedad:0,
             objContrato:{id:""},
             pdfRetiro:"",
@@ -112,6 +113,7 @@ var app = new Vue({
                 this.txtConsecutivo = objData.data.id;
                 this.selectNovedad = objData.data.tipo;
                 this.selectRetiro = objData.data.motivo_id;
+                this.txtFechaRetiro = objData.data.fecha_retiro ?? "";
                 this.arrConsecutivos = objData.consecutivos;
                 this.objContrato.id = objData.data.contrato_id;
                 if(this.selectNovedad == 1){
@@ -193,6 +195,10 @@ var app = new Vue({
                         Swal.fire("Atención!","Debe seleccionar el motivo de retiro.","warning");
                         return false;
                     }
+                    if(this.txtFechaRetiro == ""){
+                        Swal.fire("Atención!","Escriba la fecha de retiro: el último día que trabajó.","warning");
+                        return false;
+                    }
                 }else if(this.selectNovedad == 1){
                     if(!this.contratoCompleto()) return false;
                     if(this.txtCuentaBancaria == ""){
@@ -236,6 +242,11 @@ var app = new Vue({
                         clausulas:this.arrClausulas.filter(function(e){return e.clausula != ""}),
                     }
                 }
+            }else if(this.selectNovedad == 2){
+                if(this.txtFechaRetiro == ""){
+                    Swal.fire("Atención!","Escriba la fecha de retiro: el último día que trabajó.","warning");
+                    return false;
+                }
             }else{
                 if(app.pdfContrato ==""){
                     Swal.fire("Atención","Debe seleccionar el archivo antes de guardar.","warning");
@@ -258,6 +269,7 @@ var app = new Vue({
                     formData.append("action","save");
                     formData.append("motivo",app.selectRetiro);
                     formData.append("novedad",app.selectNovedad);
+                    formData.append("fecha_retiro",app.txtFechaRetiro);
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("soporte",app.pdfRetiro);
                     formData.append("pdf",app.pdfContrato);

@@ -6,6 +6,7 @@ use App\Database;
 use App\Http\Controllers\Controller;
 use Modules\GestionHumana\Contrato\ContratoRepository;
 use Modules\GestionHumana\Contrato\InvalidContrato;
+use Modules\GestionHumana\Contrato\RetiroRepository;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 
 class ContratosNovedadesController extends Controller
@@ -142,6 +143,21 @@ class ContratosNovedadesController extends Controller
                     $arrContrato = json_decode($_POST['contrato'], true);
                     $arrData = json_decode($_POST['data'], true);
                     $opcion = "";
+                    $retiros = new RetiroRepository(Database::connection());
+                    $strFechaRetiro = null;
+                    if ($intNovedad == 2) {
+                        if (!$retiros->actualizada()) {
+                            die(json_encode(["status" => false,"msg" => "Falta actualizar la base de datos. Cierre sesión y vuelva a ingresar."], JSON_UNESCAPED_UNICODE));
+                        }
+                        try {
+                            if ($intConsecutivo > 0) {
+                                die(json_encode($this->corregirRetiro($retiros, $intConsecutivo, strval($_POST['fecha_retiro'] ?? '')), JSON_UNESCAPED_UNICODE));
+                            }
+                            $strFechaRetiro = $retiros->revisar(intval($arrContrato['id']), strval($_POST['fecha_retiro'] ?? ''));
+                        } catch (InvalidContrato $e) {
+                            die(json_encode(["status" => false,"msg" => $e->getMessage()], JSON_UNESCAPED_UNICODE));
+                        }
+                    }
                     if ($intConsecutivo == 0) {
                         $opcion = 1;
                         $contratos = new ContratoRepository(Database::connection());
@@ -156,7 +172,7 @@ class ContratosNovedadesController extends Controller
                                 $arrData['fecha_terminacion'] = $duracion->terminacion ?? '';
                             }
                         }
-                        $request = $this->model->insertData($intNovedad, $intIdMotivo, $arrContrato, $arrData);
+                        $request = $this->model->insertData($intNovedad, $intIdMotivo, $arrContrato, $arrData, $strFechaRetiro);
                     } else {
                         if ($_FILES['pdf']) {
                             $ruta = 'renovado_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
@@ -171,7 +187,7 @@ class ContratosNovedadesController extends Controller
                                 uploadFile($_FILES['pdf'], $ruta);
                                 $this->model->insertRuta($request, $ruta);
                             }
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 11, "Crear", $request, "Novedad de contrato", "hum_funciones");
+                            insertAuditoria("hum_auditoria", "hum_funciones_id", 11, "Crear", $request, "Novedad de contrato", "hum_funciones", $intNovedad == 2 ? json_decode($retiros->auditar((int) $request)->toJson(), true) : []);
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         } else {
                             insertAuditoria("hum_auditoria", "hum_funciones_id", 11, "Editar", $intConsecutivo, "Novedad de contrato", "hum_funciones");
@@ -192,6 +208,25 @@ class ContratosNovedadesController extends Controller
         }
         die();
     }
+    /**
+     * Cambia la fecha de un retiro guardado, que decide cómo se liquidan sus prestaciones.
+     *
+     * @return array{status: bool, msg: string}
+     *
+     * @throws InvalidContrato
+     */
+    private function corregirRetiro(RetiroRepository $retiros, int $intId, string $strFecha): array
+    {
+        if (!checkPermiso("u", "gestion-humana/procesos/contratos/menu")) {
+            return ["status" => false,"msg" => "No tiene permiso para editar."];
+        }
+        $arrAntes = $retiros->foto($intId);
+        $retiros->corregir($intId, $strFecha);
+        insertAuditoria("hum_auditoria", "hum_funciones_id", 11, "Editar", $intId, "Novedad de contrato", "hum_funciones", json_decode($retiros->auditar($intId, $arrAntes)->toJson(), true));
+
+        return ["status" => true,"msg" => "Fecha de retiro guardada."];
+    }
+
     public function getEdit()
     {
         if (!empty($_SESSION)) {

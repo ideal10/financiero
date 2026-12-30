@@ -15,6 +15,7 @@
                 <th>Novedad</th>
                 <th>Contrato</th>
                 <th>Fecha</th>
+                <th>Fecha de retiro</th>
             </tr>
         </thead>
         <tbody>
@@ -23,6 +24,7 @@
                 <td>{{data.novedad}}</td>
                 <td >{{data.contrato_id}}</td>
                 <td>{{data.fecha}}</td>
+                <td>{{data.fecha_retiro}}</td>
             </tr>
         </tbody>
     </table>

@@ -62,6 +62,20 @@ cargo no basta. En Buscar:
 - Si la base no tiene todavía la columna (se agrega al abrir la página de ingreso), Crear,
   Buscar y Ver piden cerrar la sesión y volver a entrar. No se guarda nada a medias.
 
+## Retirar
+
+Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retirar**. Pide la
+**fecha de retiro**, el último día que trabajó, además del contrato y el motivo.
+
+- Es obligatoria y no puede ser anterior al ingreso. Con ella se liquidan sus
+  [prestaciones](prestaciones.md#retiro).
+- Los retiros anteriores no la tienen y no salen en Preliquidación. Se les puede escribir en Ver,
+  donde también se corrige.
+- Se puede registrar antes de que la persona se vaya: hasta ese mes Preliquidación la trata como
+  a los demás. Vacaciones, Incapacidades y Descuentos no muestran contratos terminados, así que
+  esas novedades se registran antes del retiro.
+- Buscar muestra la fecha. Crear y corregir un retiro dejan detalle en Auditoría.
+
 ## Otras diferencias con la versión anterior
 
 - Al editar un contrato, la fecha del fondo de cesantías se reemplazaba por la del día. Ahora
@@ -78,7 +92,8 @@ cargo no basta. En Buscar:
 ## Dónde vive el código
 
 - `modules/GestionHumana/Contrato/`: `TipoVinculacion` (la lista y qué contrato admite cada una),
-  `TipoContrato`, `DuracionContrato` (el tipo y la terminación que corresponden) y
+  `TipoContrato`, `DuracionContrato` (el tipo y la terminación que corresponden), `RetiroRepository`
+  (la fecha de retiro, en `hum_contratos_novedades.fecha_retiro`) y
   `ContratoRepository` (guardar, contar los que faltan y la auditoría).
 - `hum_contratos.tipo_vinculacion`: vacío es por definir. La crea
   `2026_12_30_000160_add_tipo_vinculacion_hum_contratos`.
