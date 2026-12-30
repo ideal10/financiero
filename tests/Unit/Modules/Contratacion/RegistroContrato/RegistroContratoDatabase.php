@@ -34,7 +34,7 @@ trait RegistroContratoDatabase
                 cesion_contrato VARCHAR(50) NOT NULL, es_reserva TINYINT(1) NOT NULL DEFAULT 0
             )",
             'CREATE TABLE ccp_registro_contrato_det (
-                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo INT NOT NULL, cod_articulo INT NOT NULL, descripcion VARCHAR(300) NOT NULL,
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo INT NOT NULL, vigencia VARCHAR(5) NOT NULL, cod_articulo INT NOT NULL, descripcion VARCHAR(300) NOT NULL,
                 unidad VARCHAR(50) NOT NULL, cantidad DOUBLE NOT NULL, valor_unitario DOUBLE NOT NULL, valor_total DOUBLE NOT NULL
             )',
             "CREATE TABLE ccp_registro_contrato_adiciones (

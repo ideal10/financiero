@@ -25,9 +25,9 @@ use Modules\Presupuesto\Cdp\AuditoriaCdpLog;
  *   the year's registrations that are not annulled, for a contract (not an
  *   administrative act) that is not a reserve; an addition repeats its
  *   principal's, so it is not checked for uniqueness;
- * - the scope lines are tied to the registration by its number only
- *   (`codigo`, the table has no year): an edit replaces every line of that
- *   number; an article's code goes into an int column, so "0100001" is
+ * - the scope lines are tied to the registration by its number and year
+ *   (`codigo`, `vigencia`): an edit replaces every line of both; an
+ *   article's code goes into an int column, so "0100001" is
  *   stored as 100001;
  * - an edit writes the document type, contract type and act of the CDP's
  *   request (`plan_solicitud_cdp`), where the act is kept;
@@ -116,7 +116,7 @@ final readonly class RegistroContratoRecorder
                 'anexo' => '',
                 ...$this->columns($form),
             ]);
-            $this->insertItems($number, $form);
+            $this->insertItems($number, $fiscalYear, $form);
             if ($principalId !== null) {
                 $this->db->table('ccp_registro_contrato_adiciones')->insert([
                     'registro_id' => $id, 'registro_id_principal' => $principalId, 'cdp' => $form->cdp, 'estado' => 'S',
@@ -167,8 +167,8 @@ final readonly class RegistroContratoRecorder
             }
 
             $this->db->table('ccp_registro_contrato')->where('id', $id)->update($this->columns($form));
-            $this->db->table('ccp_registro_contrato_det')->where('codigo', $number)->delete();
-            $this->insertItems($number, $form);
+            $this->db->table('ccp_registro_contrato_det')->where('codigo', $number)->where('vigencia', $fiscalYear)->delete();
+            $this->insertItems($number, $fiscalYear, $form);
 
             if ($principalId === null) {
                 $this->db->table('ccp_registro_contrato_adiciones')->where('registro_id', $id)->update(['estado' => 'N']);
@@ -256,10 +256,11 @@ final readonly class RegistroContratoRecorder
         ];
     }
 
-    private function insertItems(int $number, RegistroContratoForm $form): void
+    private function insertItems(int $number, string $fiscalYear, RegistroContratoForm $form): void
     {
         $rows = array_map(static fn (ItemContrato $item): array => [
             'codigo' => $number,
+            'vigencia' => $fiscalYear,
             'cod_articulo' => $item->articleCode !== null ? (int) $item->articleCode : 0,
             'descripcion' => $item->description,
             'unidad' => $item->unit,
@@ -402,7 +403,7 @@ final readonly class RegistroContratoRecorder
 
         return [
             'fields' => $fields,
-            'lines' => AuditSnapshot::lines($this->db->table('ccp_registro_contrato_det')->where('codigo', $row->codigo ?? 0)->orderBy('id')->get(), self::AUDIT_LINES),
+            'lines' => AuditSnapshot::lines($this->db->table('ccp_registro_contrato_det')->where('codigo', $row->codigo ?? 0)->where('vigencia', $row->vigencia ?? '')->orderBy('id')->get(), self::AUDIT_LINES),
         ];
     }
 }

@@ -16,8 +16,8 @@ use Illuminate\Database\Connection;
  *   CDP has one, else from the registration; the act number and date only
  *   from the request;
  * - a plan code of 0, or none, reads "NO APLICA";
- * - the scope lines are those of the registration's number, whatever their
- *   year (the table has none): free items have no article code, articles do;
+ * - the scope lines are those of the registration's number and year: free
+ *   items have no article code, articles do;
  * - a principal registration lists its additions that are not annulled, in
  *   the order they were linked;
  * - the budget text lists the CDP's lines once per account, source, BPIN
@@ -62,7 +62,7 @@ final readonly class RegistroContratoQuery
         $hasRequest = $request['requestId'] !== 0;
         $supervisor = (int) $row->supervisor === 0 ? '' : (string) $row->supervisor;
         $assignee = (string) $row->cesion_contrato;
-        $lines = $this->db->table('ccp_registro_contrato_det')->where('codigo', $row->codigo)->orderBy('id')->get();
+        $lines = $this->db->table('ccp_registro_contrato_det')->where('codigo', $row->codigo)->where('vigencia', $fiscalYear)->orderBy('id')->get();
         $line = static fn (object $item): array => [
             'description' => (string) $item->descripcion,
             'unit' => (string) $item->unidad,

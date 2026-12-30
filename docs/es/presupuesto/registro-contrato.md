@@ -135,7 +135,7 @@ registro se repite la búsqueda y ese registro sale resaltado.
 | Archivo de "Otro" o "Informes" sin nombre | Cada archivo de "…" necesita un nombre. (ídem) |
 
 Crear toma el consecutivo máximo de la vigencia más uno, con estado `S`
-(pendiente). Editar actualiza por id, reemplaza los items del consecutivo y
+(pendiente). Editar actualiza por id, reemplaza los items del registro y
 escribe en la solicitud del CDP (`plan_solicitud_cdp`) el tipo de documento,
 el tipo de contrato y el número y fecha del acto (el registro no guarda el
 acto). Una adición queda enlazada en `ccp_registro_contrato_adiciones`; al
@@ -247,8 +247,9 @@ Cada uno con su prueba:
 
 - El consecutivo es por vigencia; la búsqueda lista todas las vigencias,
   del id más nuevo al más viejo (`BusquedaRegistroContratoQueryTest`).
-- Los items se enlazan solo por el consecutivo (`codigo`, la tabla no tiene
-  vigencia) y Editar reemplaza todos los de ese consecutivo
+- Los items se enlazan por el consecutivo y la vigencia (`codigo` y
+  `vigencia` de `ccp_registro_contrato_det`), y Editar reemplaza todos los
+  de ese registro, sin tocar los del mismo consecutivo de otro año
   (`RegistroContratoRecorderTest`, `RegistroContratoQueryTest`).
 - El código de artículo va a una columna entera: "0100001" queda 100001.
 - Tipo de documento y de contrato salen de la solicitud del CDP si la hay;
@@ -325,11 +326,13 @@ Cada una con su prueba:
   al primer punto del nombre); cada fila recibe el siguiente `id`.
 - **PDF** del registro guardado, no de la pantalla.
 
-## Pendiente: los items de la siguiente vigencia
+## La vigencia de los items
 
-`ccp_registro_contrato_det` no tiene vigencia y el consecutivo empieza en 1
-cada año: desde 2027, el registro 1 de 2027 y el 1 de 2026 comparten items,
-y editar uno borra los del otro. Lo mismo leen el RP, el almacén y los
-informes que consultan esa tabla. Corregirlo necesita una migración (la
-vigencia o el id del registro en `ccp_registro_contrato_det`) y cambiar
-esos lectores; no se hizo en esta migración de pantalla.
+El consecutivo empieza en 1 cada año y `ccp_registro_contrato_det` no guardaba
+la vigencia: el registro 1 de 2027 y el 1 de 2026 habrían compartido items. La
+migración `…000147_add_vigencia_registro_contrato_det` la agrega y la llena con
+la del registro de cada consecutivo; si ya hay registros de varios años con ese
+consecutivo, con la del más reciente. Por eso debe correr antes de crear el
+primer registro de una vigencia nueva. La usan el registro, su PDF y las dos
+entradas de almacén que cargan los bienes del contrato (por compra y no
+contable). Un item sin registro queda con la vigencia vacía.

@@ -26,9 +26,10 @@ final class RegistroContratoQueryTest extends TestCase
             'fecha_terminacion' => '2026-06-14', 'plazo' => '3', 'plazo_dias' => 0, 'ingresa_almacen' => 'S',
         ]);
         $this->db->table('ccp_registro_contrato_det')->insert([
-            ['codigo' => 5, 'cod_articulo' => 0, 'descripcion' => 'Servicio', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 10, 'valor_total' => 10],
-            ['codigo' => 5, 'cod_articulo' => 100001, 'descripcion' => 'Resma', 'unidad' => 'UND', 'cantidad' => 2, 'valor_unitario' => 5, 'valor_total' => 10],
-            ['codigo' => 6, 'cod_articulo' => 0, 'descripcion' => 'Otro', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
+            ['codigo' => 5, 'vigencia' => '2026', 'cod_articulo' => 0, 'descripcion' => 'Servicio', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 10, 'valor_total' => 10],
+            ['codigo' => 5, 'vigencia' => '2026', 'cod_articulo' => 100001, 'descripcion' => 'Resma', 'unidad' => 'UND', 'cantidad' => 2, 'valor_unitario' => 5, 'valor_total' => 10],
+            ['codigo' => 6, 'vigencia' => '2026', 'cod_articulo' => 0, 'descripcion' => 'Otro', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
+            ['codigo' => 5, 'vigencia' => '2027', 'cod_articulo' => 100001, 'descripcion' => 'Del 5 de 2027', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
         ]);
 
         $registration = $this->query()->find($id);

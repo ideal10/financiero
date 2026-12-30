@@ -83,7 +83,7 @@ final class RegistroContratoRepository
             bankAccount: $print->bankAccount,
             purpose: $print->purpose,
             paymentTerms: $print->paymentTerms,
-            scope: $this->scope($print->number),
+            scope: $this->scope($print->number, $fiscalYear),
             operatingLines: $operatingLines,
             investmentLines: $investmentLines,
             items: $this->items($print, $names),
@@ -135,7 +135,7 @@ final class RegistroContratoRepository
     /**
      * @return list<array{description: string, unit: string, quantity: float, unitValue: float, total: float}>
      */
-    private function scope(string $number): array
+    private function scope(string $number, string $fiscalYear): array
     {
         return array_map(fn (array $row): array => [
             'description' => (string) $row['descripcion'],
@@ -147,6 +147,7 @@ final class RegistroContratoRepository
             $this->db->table('ccp_registro_contrato_det')
                 ->select('descripcion', 'unidad', 'cantidad', 'valor_unitario', 'valor_total')
                 ->where('codigo', $number)
+                ->where('vigencia', $fiscalYear)
                 ->orderBy('id'),
             $number !== '',
         ));

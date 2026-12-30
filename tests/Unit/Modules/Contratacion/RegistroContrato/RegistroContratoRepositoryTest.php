@@ -178,8 +178,8 @@ final class RegistroContratoRepositoryTest extends TestCase
 
     private function seedRegistration(mysqli $con): void
     {
-        $con->query("INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES
-            (287, 'Resma de papel', 'UND', 10, 50, 500), (287, 'Tóner', 'UND', 2, 500, 1000), (288, 'Otro', 'UND', 1, 1, 1)");
+        $con->query("INSERT INTO ccp_registro_contrato_det (codigo, vigencia, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES
+            (287, '2026', 'Resma de papel', 'UND', 10, 50, 500), (287, '2026', 'Tóner', 'UND', 2, 500, 1000), (288, '2026', 'Otro', 'UND', 1, 1, 1), (287, '2025', 'De otro año', 'UND', 1, 1, 1)");
         $con->query("INSERT INTO ccpet_funciones VALUES (3, 'Registro Contrato'), (4, 'Otra función')");
         $con->query("INSERT INTO ccpet_auditoria (ccpet_funciones_id, usuario, cedula, consecutivo) VALUES
             (4, 'Otra persona', '1', '287'),
@@ -219,7 +219,7 @@ final class RegistroContratoRepositoryTest extends TestCase
             'CREATE TABLE ccpet_solicitud_cdp (consecutivo INT, vigencia VARCHAR(4), id_solicitud_cdp INT)',
             'CREATE TABLE plan_solicitud_cdp (id INT, tipo_presupuesto INT)',
             'CREATE TABLE plan_solicitud_cdp_det (id_solicitud_cdp INT, cuenta VARCHAR(30), cpc VARCHAR(20), fuente VARCHAR(20), indicador VARCHAR(20), id_bpin INT, meta VARCHAR(20), valor DOUBLE)',
-            'CREATE TABLE ccp_registro_contrato_det (id INT AUTO_INCREMENT PRIMARY KEY, codigo INT, descripcion VARCHAR(300), unidad VARCHAR(50), cantidad DOUBLE, valor_unitario DOUBLE, valor_total DOUBLE)',
+            'CREATE TABLE ccp_registro_contrato_det (id INT AUTO_INCREMENT PRIMARY KEY, codigo INT, vigencia VARCHAR(5), descripcion VARCHAR(300), unidad VARCHAR(50), cantidad DOUBLE, valor_unitario DOUBLE, valor_total DOUBLE)',
             'CREATE TABLE ccpet_funciones (id INT, nombre VARCHAR(100))',
             'CREATE TABLE ccpet_auditoria (id INT AUTO_INCREMENT PRIMARY KEY, ccpet_funciones_id INT, usuario VARCHAR(25), cedula VARCHAR(15), consecutivo VARCHAR(30))',
             'CREATE TABLE configbasica (estado CHAR(1), formato_rubro INT)',

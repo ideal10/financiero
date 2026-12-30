@@ -33,7 +33,7 @@ final class RegistroContratoRecorderTest extends TestCase
             array_map('strval', [$row['vigencia'], $row['codigo'], $row['cdp'], $row['estado'], $row['contrato'], $row['secop_codigo'], $row['fecha_inicio'], $row['fecha_terminacion'],
                 $row['supervisor'], $row['cuenta_banco'], $row['garantias'], $row['ingresa_almacen'], $row['id_paa'], $row['cod_paa'], $row['modalidad'], $row['anexo']]),
         );
-        $this->assertSame([['8', '0', 'Resma', 'UND', '20.5']], $this->db->table('ccp_registro_contrato_det')->get()->map(fn (object $line): array => array_map('strval', [$line->codigo, $line->cod_articulo, $line->descripcion, $line->unidad, $line->valor_total]))->all());
+        $this->assertSame([['8', '2026', '0', 'Resma', 'UND', '20.5']], $this->db->table('ccp_registro_contrato_det')->get()->map(fn (object $line): array => array_map('strval', [$line->codigo, $line->vigencia, $line->cod_articulo, $line->descripcion, $line->unidad, $line->valor_total]))->all());
         $this->assertSame(['3', 'Crear', '8', 'Ana'], array_map('strval', array_values((array) $this->db->table('ccpet_auditoria')->select('ccpet_funciones_id', 'accion', 'consecutivo', 'usuario')->first())));
         $this->assertSame(['crear', 'Registro de contratos', '8'], array_values((array) $this->db->table('auditoria')->select('accion', 'nombre_funcion', 'consecutivo')->first()));
         $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
@@ -45,7 +45,7 @@ final class RegistroContratoRecorderTest extends TestCase
     {
         $this->registroDatabase();
         $this->registration(1, ['vigencia' => '2025', 'fecha' => '2025-05-01']);
-        $this->db->table('ccp_registro_contrato_det')->insert(['codigo' => 1, 'cod_articulo' => 0, 'descripcion' => 'De 2025', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1]);
+        $this->db->table('ccp_registro_contrato_det')->insert(['codigo' => 1, 'vigencia' => '2025', 'cod_articulo' => 0, 'descripcion' => 'De 2025', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1]);
 
         $created = $this->recorder()->create($this->form(), $this->audit());
 
@@ -123,14 +123,14 @@ final class RegistroContratoRecorderTest extends TestCase
         $this->assertSame(1, $this->recorder()->create($this->form(['guarantees' => 'S']), $this->audit())['number']);
     }
 
-    public function test_an_edit_replaces_the_lines_of_the_number_and_writes_the_act_on_the_cdp_request(): void
+    public function test_an_edit_replaces_only_the_lines_of_its_year_and_writes_the_act_on_the_cdp_request(): void
     {
         $this->registroDatabase();
         $requestId = $this->seedRequest();
         $id = $this->registration(5, ['cdp' => 371, 'contrato' => 'CPS-1', 'secop_codigo' => 'CO1.1']);
         $this->db->table('ccp_registro_contrato_det')->insert([
-            ['codigo' => 5, 'cod_articulo' => 0, 'descripcion' => 'Viejo', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
-            ['codigo' => 5, 'cod_articulo' => 0, 'descripcion' => 'De otro año', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
+            ['codigo' => 5, 'vigencia' => '2026', 'cod_articulo' => 0, 'descripcion' => 'Viejo', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
+            ['codigo' => 5, 'vigencia' => '2025', 'cod_articulo' => 0, 'descripcion' => 'De otro año', 'unidad' => 'UND', 'cantidad' => 1, 'valor_unitario' => 1, 'valor_total' => 1],
         ]);
 
         $this->recorder()->update($id, $this->form([
@@ -140,14 +140,14 @@ final class RegistroContratoRecorderTest extends TestCase
 
         $row = $this->db->table('ccp_registro_contrato')->where('id', $id)->first();
         $this->assertSame(['5', '371', 'Nuevo objeto', '2', 'S'], array_map('strval', [$row->codigo, $row->cdp, $row->objeto, $row->tipo_documento, $row->ingresa_almacen]));
-        $this->assertSame([['100001', 'Resma', 'und']], $this->db->table('ccp_registro_contrato_det')->get()->map(fn (object $line): array => [(string) $line->cod_articulo, $line->descripcion, $line->unidad])->all());
+        $this->assertSame([['2025', '0', 'De otro año', 'UND'], ['2026', '100001', 'Resma', 'und']], $this->db->table('ccp_registro_contrato_det')->orderBy('vigencia')->get()->map(fn (object $line): array => [$line->vigencia, (string) $line->cod_articulo, $line->descripcion, $line->unidad])->all());
         $request = $this->db->table('plan_solicitud_cdp')->where('id', $requestId)->first();
         $this->assertSame(['2', '4', '45', '2026-03-01'], array_map('strval', [$request->tipo_contrato_o_acto, $request->tipo_contrato, $request->numero_acto, $request->fecha_acto]));
         $this->assertSame(['Editar', '5'], array_map('strval', array_values((array) $this->db->table('ccpet_auditoria')->select('accion', 'consecutivo')->first())));
         $detail = json_decode((string) $this->db->table('auditoria')->value('detalle'), true);
         $this->assertContains('Objeto|Objeto 5 → Nuevo objeto', $detail['cabecera']);
         $this->assertContains('Ingresa almacén|N → S', $detail['cabecera']);
-        $this->assertSame(['Eliminada', 'Eliminada', 'Agregada'], array_map(fn (string $row): string => explode('|', $row)[0], $detail['detalle']['contenido']));
+        $this->assertSame(['Eliminada', 'Agregada'], array_map(fn (string $row): string => explode('|', $row)[0], $detail['detalle']['contenido']));
     }
 
     public function test_an_edit_without_changes_succeeds_and_a_date_of_another_year_is_refused(): void
