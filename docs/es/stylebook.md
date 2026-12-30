@@ -21,8 +21,8 @@ Presupuesto > Solicitud de CDP.
 | Los componentes | la librería | Cada campo, tabla, ventana y página |
 | La pantalla | `assets/js/<Módulo>/…` | Solo lo suyo |
 
-`css/stylebook.css` tiene el margen de la página y los avisos de la agenda, que se
-dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la librería.
+`css/stylebook.css` tiene el margen de la página, los avisos de la agenda, que se
+dibujan fuera de Vue, y los botones a la derecha del título de una ventana, hasta que `ui-modal` los admita. **No crece**: lo que le falte a una pantalla va a la librería.
 
 ## Una pantalla nueva
 

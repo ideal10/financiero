@@ -30,5 +30,8 @@ final class ConnectionAuditLogTest extends TestCase
             [['4', '494', '7', 'crear', '10.0.0.1', 'Cuentas bancarias', '2026-12-27 10:00:00', '111005', '{"cabecera":["Tipo|Ahorros"],"detalle":{"columnas":[],"contenido":[]}}']],
             $con->query('SELECT * FROM auditoria')->fetch_all(),
         );
+
+        ConnectionAuditLog::forModuleZero($this->throwawayConnection())->record($entry(0));
+        $this->assertSame('1', $con->query('SELECT COUNT(*) FROM auditoria WHERE modulo_id = 0')->fetch_row()[0], 'Administración is the module 0');
     }
 }

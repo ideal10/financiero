@@ -1,10 +1,12 @@
 /*
  * The only styles of the stylebook screens that are not in the library
- * (docs/stylebook.md): the page without the margin of the browser, and the
+ * (docs/stylebook.md): the page without the margin of the browser, the buttons at
+ * the end of the title of a window (until <ui-modal> has a slot for them), and the
  * notices of the agenda, which assets/js/utils/avisos_agenda.js draws over any
  * page. Nothing for one screen goes here; what is missing goes to the library.
  */
 body { margin: 0; }
+.ui-modal__header > div:has(> .ui-modal__title > .ui-page__results) { flex: 1 1 auto; }
 .agenda-avisos { position: fixed; right: 1rem; bottom: 1rem; z-index: 450; display: flex; flex-direction: column; gap: 0.5rem; width: min(20rem, calc(100vw - 2rem)); max-height: 60vh; overflow-y: auto; font-family: var(--ui-font); }
 .agenda-aviso { display: flex; flex-shrink: 0; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--ui-line); border-left: 4px solid var(--ui-primary); border-radius: 8px; background: var(--ui-surface); box-shadow: 0 6px 18px rgb(0 0 0 / 18%); }
 .agenda-aviso--recordatorio { border-left-color: var(--ui-warning); }

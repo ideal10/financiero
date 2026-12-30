@@ -43,12 +43,23 @@ Route::any('administracion/sistema/ams-bridge/revelar', [AmsBridgeController::cl
 Route::any('administracion/sistema/perfiles/buscar', [PerfilesController::class, 'buscar']);
 Route::any('administracion/sistema/perfiles/crear', [PerfilesController::class, 'crear']);
 Route::any('administracion/sistema/perfiles/ver/{id?}', [PerfilesController::class, 'ver']);
+Route::post('administracion/sistema/perfiles/busqueda', [PerfilesController::class, 'busqueda']);
+Route::post('administracion/sistema/perfiles/datos', [PerfilesController::class, 'datos']);
+Route::post('administracion/sistema/perfiles/usuarios', [PerfilesController::class, 'usuarios']);
+Route::post('administracion/sistema/perfiles/asignar', [PerfilesController::class, 'asignar']);
+Route::post('administracion/sistema/perfiles/guardar', [PerfilesController::class, 'guardar']);
+Route::post('administracion/sistema/perfiles/eliminar', [PerfilesController::class, 'eliminar']);
 
 //Usuarios
 Route::any('administracion/sistema/usuarios/perfil', [UsuariosController::class, 'perfil']);
 Route::any('administracion/sistema/usuarios/buscar', [UsuariosController::class, 'buscar']);
 Route::any('administracion/sistema/usuarios/crear', [UsuariosController::class, 'crear']);
 Route::any('administracion/sistema/usuarios/ver/{id?}', [UsuariosController::class, 'ver']);
+Route::post('administracion/sistema/usuarios/busqueda', [UsuariosController::class, 'busqueda']);
+Route::post('administracion/sistema/usuarios/datos', [UsuariosController::class, 'datos']);
+Route::post('administracion/sistema/usuarios/permisos', [UsuariosController::class, 'permisos']);
+Route::post('administracion/sistema/usuarios/guardar', [UsuariosController::class, 'guardar']);
+Route::post('administracion/sistema/usuarios/eliminar', [UsuariosController::class, 'eliminar']);
 
 /* Recursos */
 
@@ -59,5 +70,11 @@ Route::any('administracion/recursos/firmas/ver/{id?}', [FirmasController::class,
 
 //Reportes
 Route::any('administracion/reportes/auditoria', [AuditoriaController::class, 'index']);
-Route::any('administracion/reportes/auditoria-pdf', [AuditoriaController::class, 'pdf']);
-Route::any('administracion/reportes/auditoria-excel', [AuditoriaController::class, 'excel']);
+Route::post('administracion/reportes/auditoria/opciones', [AuditoriaController::class, 'getOpciones']);
+Route::post('administracion/reportes/auditoria/funciones', [AuditoriaController::class, 'getFunciones']);
+Route::post('administracion/reportes/auditoria/datos', [AuditoriaController::class, 'getDatos']);
+Route::post('administracion/reportes/auditoria/graficas', [AuditoriaController::class, 'getGraficas']);
+Route::get('administracion/reportes/auditoria/detalle/{id}', [AuditoriaController::class, 'getDetalle']);
+Route::get('administracion/reportes/auditoria/historial/{id}', [AuditoriaController::class, 'getHistorial']);
+Route::post('administracion/reportes/auditoria-pdf', [AuditoriaController::class, 'pdf']);
+Route::post('administracion/reportes/auditoria-excel', [AuditoriaController::class, 'excel']);

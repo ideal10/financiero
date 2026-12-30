@@ -29,11 +29,18 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
-([almacen/](almacen/), [contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
+([administracion/](administracion/), [almacen/](almacen/), [contabilidad/](contabilidad/), [informes/](informes/), [mipg/](mipg/),
 [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
 cambiar la pantalla.
+
+### Administración
+
+[auditoria.md](administracion/auditoria.md) (las acciones registradas, su detalle, el PDF y
+el Excel), [perfiles.md](administracion/perfiles.md) (los perfiles, sus permisos y a qué
+usuarios se aplican) y [usuarios.md](administracion/usuarios.md) (los usuarios, su ficha y
+Mi perfil).
 
 ### Almacén
 
