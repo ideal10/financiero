@@ -14,19 +14,17 @@
         <input type="text" v-model="strTercero">
     </div>
     <div class="form-control">
-        <label class="form-label" for="">Tipo de contrato:</label>
-        <select v-model="selectTipoContrato">
-            <option value="">Todo</option>
-            <option value="1">Indefinido</option>
-            <option value="2">Fijo</option>
-            <option value="4">Aprendiz</option>
-        </select>
-    </div>
-    <div class="form-control">
         <label class="form-label" for="filtro_vinculacion">Tipo de vinculación:</label>
         <select id="filtro_vinculacion" v-model="selectFiltroVinculacion">
             <option value="">Todo</option>
             <option v-for="tipo in arrVinculaciones" :key="tipo.codigo" :value="tipo.codigo || 'sin'">{{ tipo.codigo ? tipo.nombre : 'Por definir (activos)' }}</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="filtro_contrato">Tipo de contrato:</label>
+        <select id="filtro_contrato" v-model="selectTipoContrato" :disabled="arrFiltroContrato.length < 2">
+            <option value="">Todo</option>
+            <option v-for="tipo in arrFiltroContrato" :key="tipo.codigo" :value="tipo.codigo">{{ tipo.nombre }}</option>
         </select>
     </div>
     <div class="form-control">
@@ -59,8 +57,8 @@
                 <th>Nombre tercero</th>
                 <th>Fecha inicio</th>
                 <th>Fecha fin</th>
-                <th>Tipo contrato</th>
                 <th style="min-width: 11rem">Tipo de vinculación</th>
+                <th>Tipo de contrato</th>
                 <th>Renovación automática</th>
                 <th>Cargo</th>
                 <th>Salario</th>
@@ -79,7 +77,6 @@
                 <td>{{data.nombre_tercero}}</td>
                 <td class="text-center">{{data.fecha_inicial}}</td>
                 <td class="text-center">{{data.fecha_final}}</td>
-                <td>{{data.tipo}}</td>
                 <td @dblclick.stop>
 <?php if (checkPermiso("u", "gestion-humana/procesos/contratos/menu")) { ?>
                     <select :value="data.tipo_vinculacion" :aria-label="'Tipo de vinculación del contrato '+data.id" @change="cambiarVinculacion(data, $event)">
@@ -89,6 +86,7 @@
                     {{ nombreVinculacion(data.tipo_vinculacion) }}
 <?php } ?>
                 </td>
+                <td>{{data.tipo}}</td>
                 <td class="text-center">{{data.automatico}}</td>
                 <td>{{data.nombre_cargo}}</td>
                 <td class="text-right">{{formatNum(data.salario)}}</td>

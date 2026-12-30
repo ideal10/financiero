@@ -35,17 +35,9 @@
                         <span :class="txtEstado == 'ACTIVO'  ? 'badge-success' : txtEstado == 'RENOVADO' ? 'badge-warning' : 'badge-danger'"class="badge">{{ txtEstado}}</span>
                     </div>
                 </div>
+<?php require __DIR__.'/_vinculacion.php'; ?>
                 <div class="d-flex w-100">
                     <div class="w-50 d-flex">
-                        <div class="form-control">
-                            <label class="form-label">Tipo de contrato:</label>
-                            <select :value="selectContrato" disabled>
-                                <option value="1">Indefinido</option>
-                                <option value="2">Fijo</option>
-                                <!--<option value="3">Obra o labor</option>-->
-                                <option value="4">Aprendiz</option>
-                            </select>
-                        </div>
                         <div class="form-control">
                             <label class="form-label">Periodo de pago:</label>
                             <select :value="selectPeriodo" disabled>
@@ -58,24 +50,8 @@
                             <label class="form-label">Fecha de ingreso:</label>
                             <input type="date" :value="txtFechaIngreso" disabled>
                         </div>
-                        <div class="form-control" v-if="selectContrato == 3">
-                            <label class="form-label">Nombre de la obra o labor:</label>
-                            <input type="text" :value="txtNombreLabor" disabled>
-                        </div>
-                        <div class="form-control" v-if="selectContrato == 2 || selectContrato == 4">
-                            <label class="form-label">Fecha de terminación:</label>
-                            <input type="date" :value="txtFechaTerminacion" disabled>
-                        </div>
-                        <div class="form-control" v-if="selectContrato == 2">
-                            <label class="form-label">Renovación automática:</label>
-                            <label for="labelCheckName" class="form-switch">
-                                <input type="checkbox" id="labelCheckName" v-model="isAutomatico">
-                                <span></span>
-                            </label>
-                        </div>
                     </div>
                 </div>
-<?php require __DIR__.'/_vinculacion.php'; ?>
                 <div class="w-100 d-flex">
                     <div class="w-50">
                         <div class="d-flex">

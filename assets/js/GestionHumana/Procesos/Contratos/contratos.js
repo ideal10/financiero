@@ -17,6 +17,7 @@ const App = Vue.createApp({
             selectTipoContrato:"",
             selectFiltroVinculacion:"",
             selectTipoVinculacion:"",
+            intContratoGuardado:"",
             intPorDefinir:0,
             arrVinculaciones:[],
             objNormas:{},
@@ -67,7 +68,7 @@ const App = Vue.createApp({
             selectSeccion:"-1",
             selectCentro:"-1",
             selectJornada:"1",
-            selectContrato:1,
+            selectContrato:"",
             selectPeriodo:"",
             selectRiesgo:"",
             selectVinculacion:"T",
@@ -146,9 +147,10 @@ const App = Vue.createApp({
         }
     },
     watch:{
-        // Un contrato de aprendizaje solo puede ser de un aprendiz.
-        selectContrato:function(tipo){
-            if(tipo == 4 && this.txtConsecutivo == 0) this.selectTipoVinculacion = "aprendiz";
+        // El tipo de contrato depende de la vinculación: si solo admite uno, queda puesto.
+        selectTipoVinculacion:"ajustarContrato",
+        selectFiltroVinculacion:function(){
+            this.selectTipoContrato = "";
         },
     },
     methods: {
@@ -214,12 +216,15 @@ const App = Vue.createApp({
                 this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
                 this.txtConsecutivo = codigo;
                 this.txtCuentaBancaria = data.cuenta;
-                this.selectContrato = data.tipo;
+                this.txtEstado = data.estado;
+                this.intContratoGuardado = parseInt(data.tipo);
+                this.selectContrato = this.intContratoGuardado;
                 this.setVinculaciones(objData);
                 this.selectTipoVinculacion = data.tipo_vinculacion;
                 this.selectPeriodo = data.periodo;
                 this.txtFechaIngreso = data.fecha_inicial;
-                this.txtFechaTerminacion = data.fecha_final;
+                this.txtFechaTerminacion = (data.fecha_final ?? "").startsWith("0000") ? "" : data.fecha_final ?? "";
+                this.ajustarContrato();
                 this.txtRutaAnexo = data.anexo;
                 this.arrObligaciones = data.contrato.obligaciones;
                 this.arrClausulas = data.contrato.clausulas;
@@ -379,6 +384,27 @@ const App = Vue.createApp({
             this.objNormas = objData.normas;
         },
 
+        ajustarContrato:function(){
+            if(this.contratoFijado){
+                const sinContrato = this.arrContratosVinculacion.length === 1 && this.arrContratosVinculacion[0].codigo === 0;
+                this.selectContrato = sinContrato ? 0 : this.intContratoGuardado;
+            }else if(this.arrContratosVinculacion.length === 1){
+                this.selectContrato = this.arrContratosVinculacion[0].codigo;
+            }else if(!this.arrContratosVinculacion.some(e=>e.codigo === this.selectContrato)){
+                this.selectContrato = "";
+            }
+        },
+
+        // El servidor vuelve a revisarlo, con el máximo de años de cada contrato.
+        contratoCompleto:function(){
+            let msg = "";
+            if(this.escogeContrato && this.selectContrato === "") msg = "Escoja el tipo de contrato.";
+            else if(this.exigeTerminacion && !this.contratoFijado && !this.txtFechaTerminacion) msg = "El contrato es a término fijo: escriba la fecha de terminación.";
+            else if(this.muestraTerminacion && this.txtFechaTerminacion && this.txtFechaTerminacion < this.txtFechaIngreso) msg = "La fecha de terminación no puede ser menor a la de ingreso.";
+            if(msg) Swal.fire("Atención",msg,"warning");
+            return msg === "";
+        },
+
         nombreVinculacion:function(codigo){
             return this.arrVinculaciones.find(e=>e.codigo === codigo)?.nombre ?? "";
         },
@@ -411,6 +437,8 @@ const App = Vue.createApp({
             this.isLoading = false;
             if(objData.status){
                 contrato.tipo_vinculacion = select.value;
+                // El de un renovado es el de la renovación: aquí solo deja de aplicar.
+                if(contrato.estado != "renovado" || objData.contrato == "No aplica") contrato.tipo = objData.contrato;
                 this.intPorDefinir = objData.por_definir;
             }else{
                 select.value = contrato.tipo_vinculacion;
@@ -435,6 +463,7 @@ const App = Vue.createApp({
                 Swal.fire("Atención","Escoja el tipo de vinculación.","warning");
                 return false;
             }
+            if(!this.contratoCompleto()) return false;
             if(this.selectVinculacion =="" || this.selectPttoSalario =="" || this.selectPttoPagos == "" || this.selectUnidad == "-1"
                 || this.selectSeccion == "-1" || this.selectCentro == "-1" || this.selectPttoPara == ""){
                 Swal.fire("Atención","Todos los campos de afectación presupuestal son obligatorios.","warning");
@@ -452,22 +481,6 @@ const App = Vue.createApp({
                 }
             }
             if(this.txtConsecutivo == 0){
-                if(this.selectContrato == 2){
-                    if(this.txtFechaTerminacion == ""){
-                        Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
-                        return false;
-                    }
-                    const fechaIngreso = new Date(this.txtFechaIngreso);
-                    const fechaTerminacion = new Date(this.txtFechaTerminacion);
-                    const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
-                    if(result > 3){
-                        Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
-                        return false;
-                    }else if(fechaTerminacion < fechaIngreso){
-                        Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
-                        return false;
-                    }
-                }
                 if(this.txtCuentaBancaria == ""){
                     Swal.fire("Atención","Debe seleccionar la cuenta bancaria.","warning");
                     return false;
@@ -484,7 +497,7 @@ const App = Vue.createApp({
             }
             const obj = {
                 fecha_ingreso:this.txtFechaIngreso,
-                fecha_terminacion:this.txtFechaTerminacion,
+                fecha_terminacion:this.muestraTerminacion ? this.txtFechaTerminacion : "",
                 labor:this.txtNombreLabor,
                 contrato:this.selectContrato,
                 periodo:app.selectPeriodo,
@@ -523,7 +536,7 @@ const App = Vue.createApp({
                     formData.append("data",JSON.stringify(obj));
                     formData.append("pdf",app.pdfContrato);
                     formData.append("consecutivo",app.txtConsecutivo);
-                    formData.append("automatico",app.isAutomatico ? 1 : 0);
+                    formData.append("automatico",app.selectContrato === 2 && app.isAutomatico ? 1 : 0);
                     formData.append("descuentos",JSON.stringify(arrDescuentosNomina));
                     formData.append("forma_pago",JSON.stringify(app.arrFormasPago));
                     formData.append("tipo_vinculacion",app.selectTipoVinculacion);
@@ -697,22 +710,11 @@ const App = Vue.createApp({
         },
 
         exportData:function(){
-            if(this.selectContrato == 2){
-                if(this.txtFechaTerminacion == ""){
-                    Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
-                    return false;
-                }
-                const fechaIngreso = new Date(this.txtFechaIngreso);
-                const fechaTerminacion = new Date(this.txtFechaTerminacion);
-                const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
-                if(result > 3){
-                    Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
-                    return false;
-                }else if(fechaTerminacion < fechaIngreso){
-                    Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
-                    return false;
-                }
+            if(this.selectTipoVinculacion && this.selectContrato === 0){
+                Swal.fire("Atención","Este tipo de vinculación no tiene contrato de trabajo para descargar.","warning");
+                return false;
             }
+            if(!this.contratoCompleto()) return false;
             if(this.txtCuentaBancaria == ""){
                 Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
                 return false;
@@ -731,7 +733,7 @@ const App = Vue.createApp({
             }
             let obj = {
                 fecha_ingreso:this.txtFechaIngreso,
-                fecha_terminacion:this.txtFechaTerminacion,
+                fecha_terminacion:this.muestraTerminacion ? this.txtFechaTerminacion : "",
                 labor:this.txtNombreLabor,
                 contrato:this.selectContrato,
                 periodo:this.arrPeriodos.filter(e=>{return e.codigo == app.selectPeriodo})[0],
@@ -815,6 +817,33 @@ const App = Vue.createApp({
         },
     },
     computed:{
+        // Sin vinculación, o con el contrato renovado, el tipo de contrato no se cambia aquí.
+        contratoFijado:function(){
+            return this.selectTipoVinculacion === "" || this.txtEstado === "RENOVADO";
+        },
+        arrContratosVinculacion:function(){
+            return this.arrVinculaciones.find(e=>e.codigo === this.selectTipoVinculacion)?.contratos ?? [];
+        },
+        arrTiposContrato:function(){
+            return this.contratoFijado ? this.arrVinculaciones[0]?.contratos ?? [] : this.arrContratosVinculacion;
+        },
+        escogeContrato:function(){
+            return !this.contratoFijado && this.arrContratosVinculacion.length > 1;
+        },
+        exigeTerminacion:function(){
+            return this.selectContrato === 2 || this.selectContrato === 4;
+        },
+        muestraTerminacion:function(){
+            return this.exigeTerminacion || (this.selectContrato === 0 && this.selectTipoVinculacion !== "");
+        },
+        ayudaContrato:function(){
+            return this.arrTiposContrato.find(e=>e.codigo === this.selectContrato)?.ayuda ?? "";
+        },
+        arrFiltroContrato:function(){
+            const codigo = this.selectFiltroVinculacion === "sin" ? "" : this.selectFiltroVinculacion;
+            const contratos = this.selectFiltroVinculacion === "" ? this.arrVinculaciones[0]?.contratos : this.arrVinculaciones.find(e=>e.codigo === codigo)?.contratos;
+            return (contratos ?? []).filter(e=>e.codigo !== 0 && e.codigo !== 3);
+        },
         ayudaVinculacion:function(){
             return this.arrVinculaciones.find(e=>e.codigo === this.selectTipoVinculacion)?.ayuda ?? "";
         },

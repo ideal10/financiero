@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosNovedades;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use Modules\GestionHumana\Contrato\ContratoRepository;
+use Modules\GestionHumana\Contrato\InvalidContrato;
+use Modules\GestionHumana\Contrato\TipoVinculacion;
 
 class ContratosNovedadesController extends Controller
 {
@@ -83,8 +87,10 @@ class ContratosNovedadesController extends Controller
             $arrContratos = $this->model->selectContratos();
             if (!empty($arrContratos)) {
                 $arrRequisitos = $this->model->selectRequisitos();
+                $vinculaciones = (new ContratoRepository(Database::connection()))->vinculaciones();
                 $total = count(is_countable($arrContratos) ? $arrContratos : (array) $arrContratos);
                 for ($p = 0; $p < $total; $p++) {
+                    $arrContratos[$p]['tipo_vinculacion'] = $vinculaciones[$arrContratos[$p]['id']] ?? '';
                     $arrCargoRequisitos = $arrContratos[$p]['requisitos'];
                     if (!empty($arrCargoRequisitos)) {
                         for ($i = 0; $i < count(is_countable($arrRequisitos) ? $arrRequisitos : (array) $arrRequisitos) ; $i++) {
@@ -118,6 +124,7 @@ class ContratosNovedadesController extends Controller
                 "terceros" => getTerceros(),
                 "bancos" => $this->model->selectBancos(),
                 "periodos" => $this->model->selectPeriodos(),
+                "vinculaciones" => TipoVinculacion::opciones(),
             ];
             echo json_encode($arrData);
         }
@@ -137,6 +144,18 @@ class ContratosNovedadesController extends Controller
                     $opcion = "";
                     if ($intConsecutivo == 0) {
                         $opcion = 1;
+                        $contratos = new ContratoRepository(Database::connection());
+                        if ($intNovedad == 1 && $contratos->actualizada()) {
+                            try {
+                                $duracion = $contratos->renovacion(intval($arrContrato['id']), intval($arrData['contrato']), strval($arrData['fecha_ingreso']), strval($arrData['fecha_terminacion'] ?? ''));
+                            } catch (InvalidContrato $e) {
+                                die(json_encode(["status" => false,"msg" => $e->getMessage()], JSON_UNESCAPED_UNICODE));
+                            }
+                            if ($duracion !== null) {
+                                $arrData['contrato'] = $duracion->tipo->value;
+                                $arrData['fecha_terminacion'] = $duracion->terminacion ?? '';
+                            }
+                        }
                         $request = $this->model->insertData($intNovedad, $intIdMotivo, $arrContrato, $arrData);
                     } else {
                         if ($_FILES['pdf']) {
@@ -207,6 +226,11 @@ class ContratosNovedadesController extends Controller
                         }
                         $request['detalle']['requisitos'] = $arrRequisitos;
                     }
+                    if (!empty($request['detalle'])) {
+                        $contratos = new ContratoRepository(Database::connection());
+                        $request['detalle']['tipo_vinculacion'] = $contratos->vinculaciones()[$request['contrato_id']] ?? '';
+                        $request['detalle']['tipo'] = (TipoVinculacion::tryFrom($request['detalle']['tipo_vinculacion']) ?? TipoVinculacion::PorDefinir)->contrato((int) $request['detalle']['tipo'])->value;
+                    }
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -215,7 +239,8 @@ class ContratosNovedadesController extends Controller
                         "terceros" => getTerceros(),
                         "bancos" => $this->model->selectBancos(),
                         "periodos" => $this->model->selectPeriodos(),
-                        "consecutivos" => getConsecutivos("hum_contratos_novedades", "id")
+                        "consecutivos" => getConsecutivos("hum_contratos_novedades", "id"),
+                        "vinculaciones" => TipoVinculacion::opciones(),
                     ];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

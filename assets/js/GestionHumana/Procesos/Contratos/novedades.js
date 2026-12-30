@@ -27,6 +27,7 @@ var app = new Vue({
             selectBancos:"00",
             selectJornada:"1",
             selectContrato:1,
+            arrVinculaciones:[],
             selectPeriodo:"",
             arrBancos:[],
             arrCargos:[],
@@ -79,6 +80,7 @@ var app = new Vue({
             const objData = await response.json();
             this.isLoading = false;
             this.arrMotivos = objData.motivos;
+            this.arrVinculaciones = objData.vinculaciones;
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
             this.arrTerceros = objData.terceros;
@@ -102,6 +104,7 @@ var app = new Vue({
             this.isLoading = false;
             if(objData.status){
                 this.arrMotivos = objData.motivos;
+                this.arrVinculaciones = objData.vinculaciones;
                 this.arrTerceros = objData.terceros;
                 this.arrCargos = objData.cargos;
                 this.arrCargosCopy = objData.cargos;
@@ -116,7 +119,7 @@ var app = new Vue({
                     this.objContrato = data;
                     this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
                     this.txtCuentaBancaria = data.cuenta;
-                    this.selectContrato = data.tipo;
+                    this.selectContrato = parseInt(data.tipo);
                     this.selectPeriodo = data.periodo;
                     this.txtFechaIngreso = data.fecha_inicial;
                     this.txtFechaTerminacion = data.fecha_final;
@@ -148,6 +151,23 @@ var app = new Vue({
             this.arrSearchCopy = objData;
             this.txtResultados = this.arrSearchCopy.length;
         },
+        // El contrato que se renueva manda: de su vinculación sale el tipo de contrato que admite.
+        escogerContrato:function(data){
+            this.selectContrato = parseInt(data.tipo);
+            if(!this.arrTiposContrato.some(e=>e.codigo === this.selectContrato)){
+                this.selectContrato = this.arrTiposContrato.length === 1 ? this.arrTiposContrato[0].codigo : "";
+            }
+        },
+        // El servidor vuelve a revisarlo, con el máximo de años de cada contrato.
+        contratoCompleto:function(){
+            let msg = "";
+            const sinFecha = !this.txtFechaTerminacion || this.txtFechaTerminacion.startsWith("0000");
+            if(this.selectContrato === "") msg = "Escoja el tipo de contrato.";
+            else if([2,4].includes(this.selectContrato) && sinFecha) msg = "El contrato es a término fijo: escriba la fecha de terminación.";
+            else if(this.muestraTerminacion && !sinFecha && this.txtFechaTerminacion < this.txtFechaIngreso) msg = "La fecha de terminación no puede ser menor a la de ingreso.";
+            if(msg) Swal.fire("Atención",msg,"warning");
+            return msg === "";
+        },
         getTipoContratos:async function(){
             if(this.selectNovedad == 1){
                 this.arrContratosCopy = [...this.arrContratos.filter(function(e){return e.estado =="TERMINADO";})];
@@ -174,22 +194,7 @@ var app = new Vue({
                         return false;
                     }
                 }else if(this.selectNovedad == 1){
-                    if(this.selectContrato == 2){
-                        if(this.txtFechaTerminacion == ""){
-                            Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
-                            return false;
-                        }
-                        const fechaIngreso = new Date(this.txtFechaIngreso);
-                        const fechaTerminacion = new Date(this.txtFechaTerminacion);
-                        const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
-                        if(result > 3){
-                            Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
-                            return false;
-                        }else if(fechaTerminacion < fechaIngreso){
-                            Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
-                            return false;
-                        }
-                    }
+                    if(!this.contratoCompleto()) return false;
                     if(this.txtCuentaBancaria == ""){
                         Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
                         return false;
@@ -208,7 +213,7 @@ var app = new Vue({
                     }
                     obj = {
                         fecha_ingreso:this.txtFechaIngreso,
-                        fecha_terminacion:this.txtFechaTerminacion,
+                        fecha_terminacion:this.muestraTerminacion ? this.txtFechaTerminacion : "",
                         labor:this.txtNombreLabor,
                         contrato:this.selectContrato,
                         periodo:app.selectPeriodo,
@@ -287,7 +292,7 @@ var app = new Vue({
             }else if(type =="contrato"){
                 this.objContrato = data;
                 this.txtCuentaBancaria = data.cuenta;
-                this.selectContrato = data.tipo;
+                this.escogerContrato(data);
                 this.selectPeriodo = data.periodo;
                 this.txtFechaIngreso = data.fecha_inicial;
                 this.txtFechaTerminacion = data.fecha_final;
@@ -340,7 +345,7 @@ var app = new Vue({
                     data = JSON.parse(JSON.stringify(data[0]));
                     this.objContrato = data;
                     this.txtCuentaBancaria = data.cuenta;
-                    this.selectContrato = data.tipo;
+                    this.escogerContrato(data);
                     this.selectPeriodo = data.periodo;
                     this.txtFechaIngreso = data.fecha_inicial;
                     this.txtFechaTerminacion = data.fecha_final;
@@ -395,22 +400,7 @@ var app = new Vue({
             this.txtParagrafo = "";
         },
         exportData:function(){
-            if(this.selectContrato == 2){
-                if(this.txtFechaTerminacion == ""){
-                    Swal.fire("Atención","El contrato a término fijo debe tener fecha de terminación.","warning");
-                    return false;
-                }
-                const fechaIngreso = new Date(this.txtFechaIngreso);
-                const fechaTerminacion = new Date(this.txtFechaTerminacion);
-                const result = fechaTerminacion.getFullYear() - fechaIngreso.getFullYear();
-                if(result > 3){
-                    Swal.fire("Atención","El contrato a término fijo no puede ser por más de 3 años.","warning");
-                    return false;
-                }else if(fechaTerminacion < fechaIngreso){
-                    Swal.fire("Atención","La fecha de terminación no puede ser menor a la de ingreso.","warning");
-                    return false;
-                }
-            }
+            if(!this.contratoCompleto()) return false;
             if(this.txtCuentaBancaria == ""){
                 Swal.fire("Atención","Debe escribir la cuenta bancaria.","warning");
                 return false;
@@ -429,7 +419,7 @@ var app = new Vue({
             }
             let obj = {
                 fecha_ingreso:this.txtFechaIngreso,
-                fecha_terminacion:this.txtFechaTerminacion,
+                fecha_terminacion:this.muestraTerminacion ? this.txtFechaTerminacion : "",
                 labor:this.txtNombreLabor,
                 contrato:this.selectContrato,
                 periodo:this.arrPeriodos.filter(e=>{return e.codigo == app.selectPeriodo})[0],
@@ -508,6 +498,22 @@ var app = new Vue({
                 id = this.arrConsecutivos[index--].id;
             }
             window.location.href=base_url+'/gestion-humana/procesos/contratos/contratos-novedades/ver/'+id;
+        },
+    },
+    computed: {
+        vinculacion:function(){
+            return this.arrVinculaciones.find(e=>e.codigo === (this.objContrato.tipo_vinculacion ?? ""));
+        },
+        nombreVinculacion:function(){
+            return this.vinculacion?.nombre ?? "";
+        },
+        // Un contrato por definir se renueva como antes, con cualquier tipo.
+        arrTiposContrato:function(){
+            const contratos = this.vinculacion?.contratos ?? [];
+            return this.vinculacion?.codigo === "" ? contratos.filter(e=>[1,2,4].includes(e.codigo)) : contratos;
+        },
+        muestraTerminacion:function(){
+            return [0,2,4].includes(this.selectContrato);
         },
     },
 })

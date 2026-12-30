@@ -275,7 +275,8 @@
             $strTercero = " AND cab.tercero = '$strTercero'";
         }
         if($strTipoContrato != ""){
-            $strTipoContrato = " AND cab.tipo = ".intval($strTipoContrato);
+            // A quien no tiene contrato de trabajo le puede quedar guardado el tipo anterior: no cuenta.
+            $strTipoContrato = " AND cab.tipo = ".intval($strTipoContrato)." AND cab.tipo_vinculacion IN ('".implode("','",\Modules\GestionHumana\Contrato\TipoVinculacion::conContrato())."')";
         }
         $strVinculacion = $vinculacion !== null ? " AND cab.tipo_vinculacion = '{$vinculacion->value}'" : "";
         if($vinculacion === \Modules\GestionHumana\Contrato\TipoVinculacion::PorDefinir){
@@ -329,12 +330,6 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
         if(!empty($request)){
-            $arrTipoContrato = [
-                1=>"INDEFINIDO",
-                2=>"FIJO",
-                3=>"OBRA O LABOR",
-                4=>"APRENDIZ",
-            ];
             $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total ; $i++) {
                 $contrato = $request[$i];
@@ -388,13 +383,15 @@
                     $request[$i]['tipo'] = $arrRev['tipo'];
 
                 }
-                if($request[$i]['tipo'] == 2 ){
+                $tipoContrato = (\Modules\GestionHumana\Contrato\TipoVinculacion::tryFrom($contrato['tipo_vinculacion']) ?? \Modules\GestionHumana\Contrato\TipoVinculacion::PorDefinir)->contrato((int) $request[$i]['tipo']);
+                if($tipoContrato === \Modules\GestionHumana\Contrato\TipoContrato::Fijo){
                     $request[$i]['automatico'] = $request[$i]['automatico'] == 1 ? "Si" : "No";
                 }else{
                     $request[$i]['automatico'] = "N/A";
                 }
-                $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
-                $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
+                $sinFecha = $tipoContrato === \Modules\GestionHumana\Contrato\TipoContrato::Indefinido || in_array($request[$i]['fecha_final'], [null, '', '00/00/0000'], true);
+                $request[$i]['fecha_final'] = $sinFecha ? "N/A" : $request[$i]['fecha_final'];
+                $request[$i]['tipo'] = $tipoContrato->nombre();
                 $request[$i]['estado'] = strtolower(($request[$i]['estado']));
                 $request[$i]['ptto'] = $ptto;
             }

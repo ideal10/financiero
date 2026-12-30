@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use HelperNomina;
 use HelperPaginacion;
 use Modules\GestionHumana\Contrato\ContratoRepository;
+use Modules\GestionHumana\Contrato\DuracionContrato;
 use Modules\GestionHumana\Contrato\InvalidContrato;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 use Modules\GestionHumana\Norma\ConceptoNorma;
@@ -157,7 +158,7 @@ class ContratosLaboralesController extends Controller
                         $intTipoContrato = intval($arrData['contrato']);
                         $intPeriodoId = intval(is_array($arrPeriodo) ? ($arrPeriodo['codigo'] ?? 0) : $arrPeriodo);
                         $strFechaInicio = $arrData['fecha_ingreso'];
-                        $strFechaFinal = $arrData['fecha_terminacion'];
+                        $strFechaFinal = strval($arrData['fecha_terminacion'] ?? '');
                         $strBancoId = $arrCuenta['banco'];
                         $strCuentaBanco = $arrCuenta['numero'];
                         $intCargoId = $arrCargo['codigo'];
@@ -190,16 +191,16 @@ class ContratosLaboralesController extends Controller
                         if ($intConsecutivo == 0) {
                             if (checkPermiso("w", "gestion-humana/procesos/contratos/menu")) {
                                 try {
-                                    TipoVinculacion::leer($strTipoVinculacion, $intTipoContrato);
+                                    $duracion = DuracionContrato::leer(TipoVinculacion::leer($strTipoVinculacion), $intTipoContrato, $strFechaInicio, $strFechaFinal);
                                 } catch (InvalidContrato $e) {
                                     die(json_encode(["status" => false,"msg" => $e->getMessage()], JSON_UNESCAPED_UNICODE));
                                 }
                                 $request = $this->model->insertContrato(
                                     $strTercero,
-                                    $intTipoContrato,
+                                    $duracion->tipo->value,
                                     $intPeriodoId,
                                     $strFechaInicio,
-                                    $strFechaFinal,
+                                    $duracion->terminacion ?? '',
                                     $strBancoId,
                                     $strCuentaBanco,
                                     $intCargoId,
@@ -216,7 +217,7 @@ class ContratosLaboralesController extends Controller
                         } else {
                             if (checkPermiso("u", "gestion-humana/procesos/contratos/menu")) {
                                 try {
-                                    $contratos->guardarVinculacion($intConsecutivo, $strTipoVinculacion);
+                                    $contratos->guardarVinculacion($intConsecutivo, $strTipoVinculacion, ['tipo' => $intTipoContrato, 'terminacion' => $strFechaFinal]);
                                 } catch (InvalidContrato $e) {
                                     die(json_encode(["status" => false,"msg" => $e->getMessage()], JSON_UNESCAPED_UNICODE));
                                 }
@@ -422,7 +423,7 @@ class ContratosLaboralesController extends Controller
             try {
                 $tipo = $contratos->guardarVinculacion($intId, strval($_POST['tipo_vinculacion'] ?? ''));
                 insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intId, "Contratos laborales", "hum_funciones", $this->detalle($intId, $arrAntes));
-                $arrResponse = ["status" => true,"msg" => "Contrato $intId: ".$tipo->nombre().".","por_definir" => $contratos->porDefinir()];
+                $arrResponse = ["status" => true,"msg" => "Contrato $intId: ".$tipo->nombre().".","contrato" => $contratos->contrato($intId)->nombre(),"por_definir" => $contratos->porDefinir()];
             } catch (InvalidContrato $e) {
                 $arrResponse = ["status" => false,"msg" => $e->getMessage()];
             }

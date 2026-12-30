@@ -22,17 +22,9 @@
             <div :class="[objCargo.requisitos?.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                 <h2 class="titulos m-0">Crear contrato laboral</h2>
                 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+<?php require __DIR__.'/_vinculacion.php'; ?>
                 <div class="d-flex w-100">
                     <div class="w-50 d-flex">
-                        <div class="form-control">
-                            <label class="form-label">Tipo de contrato <span class="text-danger fw-bolder">*</span>:</label>
-                            <select v-model="selectContrato">
-                                <option value="1">Indefinido</option>
-                                <option value="2">Fijo</option>
-                                <!--<option value="3">Obra o labor</option>-->
-                                <option value="4">Aprendiz</option>
-                            </select>
-                        </div>
                         <div class="form-control">
                             <label class="form-label">Periodo de pago <span class="text-danger fw-bolder">*</span>:</label>
                             <select v-model="selectPeriodo">
@@ -45,24 +37,8 @@
                             <label class="form-label">Fecha de ingreso <span class="text-danger fw-bolder">*</span>:</label>
                             <input type="date" v-model="txtFechaIngreso">
                         </div>
-                        <div class="form-control" v-if="selectContrato == 3">
-                            <label class="form-label">Nombre de la obra o labor <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="text" v-model="txtNombreLabor">
-                        </div>
-                        <div class="form-control" v-if="selectContrato == 2 || selectContrato == 4">
-                            <label class="form-label">Fecha de terminación <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="txtFechaTerminacion">
-                        </div>
-                        <div class="form-control" v-if="selectContrato == 2">
-                            <label class="form-label">Renovación automática:</label>
-                            <label for="labelCheckName" class="form-switch">
-                                <input type="checkbox" id="labelCheckName" v-model="isAutomatico">
-                                <span></span>
-                            </label>
-                        </div>
                     </div>
                 </div>
-<?php require __DIR__.'/_vinculacion.php'; ?>
                 <div class="w-100 d-flex">
                     <div class="w-50">
                         <div class="d-flex">

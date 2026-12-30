@@ -45,12 +45,14 @@
                     <div class="d-flex w-100">
                         <div class="w-50 d-flex">
                             <div class="form-control">
-                                <label class="form-label">Tipo de contrato:</label>
-                                <select v-model="selectContrato" disabled>
-                                    <option value="1">Indefinido</option>
-                                    <option value="2">Fijo</option>
-                                    <!--<option value="3">Obra o labor</option>-->
-                                    <option value="4">Aprendiz</option>
+                                <label class="form-label" for="vinculacion_contrato">Tipo de vinculación:</label>
+                                <input type="text" id="vinculacion_contrato" :value="nombreVinculacion" disabled>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label" for="tipo_contrato">Tipo de contrato:</label>
+                                <select id="tipo_contrato" v-model.number="selectContrato" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option v-for="tipo in arrTiposContrato" :key="tipo.codigo" :value="tipo.codigo">{{ tipo.nombre }}</option>
                                 </select>
                             </div>
                             <div class="form-control">
@@ -65,11 +67,7 @@
                                 <label class="form-label">Fecha de ingreso:</label>
                                 <input type="date" v-model="txtFechaIngreso" disabled>
                             </div>
-                            <div class="form-control" v-if="selectContrato == 3">
-                                <label class="form-label">Nombre de la obra o labor:</label>
-                                <input type="text" v-model="txtNombreLabor" disabled>
-                            </div>
-                            <div class="form-control" v-if="selectContrato == 2 || selectContrato == 4">
+                            <div class="form-control" v-if="muestraTerminacion">
                                 <label class="form-label">Fecha de terminación:</label>
                                 <input type="date" v-model="txtFechaTerminacion" disabled>
                             </div>

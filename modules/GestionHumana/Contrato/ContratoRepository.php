@@ -31,6 +31,9 @@ final class ContratoRepository
 
     private const array FORMA_PAGO = ['unidad' => 'Unidad', 'seccion' => 'Sección', 'centro' => 'Centro de costo', 'porcentaje' => 'Porcentaje'];
 
+    /** Como guarda el modelo un contrato sin fecha de terminación. */
+    private const string SIN_FECHA = '0000-00-00 00:00:00';
+
     public function __construct(private readonly Connection $db)
     {
     }
@@ -53,20 +56,60 @@ final class ContratoRepository
     }
 
     /**
-     * @param  string  $tipo  lo que manda el formulario
+     * Guarda el tipo de vinculación con el tipo de contrato y la fecha de terminación que le
+     * corresponden. En un contrato renovado esos dos son de la renovación y no se tocan aquí.
      *
-     * @throws InvalidContrato si el contrato no existe o el tipo no va con él
+     * @param  string  $tipo  lo que manda el formulario
+     * @param  array{tipo: int, terminacion: string}|null  $contrato  lo que se escogió; null deja lo guardado
+     *
+     * @throws InvalidContrato si el contrato no existe o algo no va con la vinculación
      */
-    public function guardarVinculacion(int $id, string $tipo): TipoVinculacion
+    public function guardarVinculacion(int $id, string $tipo, ?array $contrato = null): TipoVinculacion
     {
-        $contrato = $this->db->table('hum_contratos')->where('id', $id)->value('tipo');
-        if ($contrato === null) {
-            throw new InvalidContrato('El contrato no existe.');
+        $fila = $this->db->table('hum_contratos')->where('id', $id)->first(['tipo', 'fecha_inicial', 'fecha_final', 'estado']) ?? throw new InvalidContrato('El contrato no existe.');
+        $vinculacion = TipoVinculacion::leer($tipo);
+        $cambios = ['tipo_vinculacion' => $vinculacion->value];
+        if ($vinculacion !== TipoVinculacion::PorDefinir && $fila->estado !== 'RENOVADO') {
+            $duracion = DuracionContrato::leer(
+                $vinculacion,
+                $contrato['tipo'] ?? (int) $fila->tipo,
+                substr((string) $fila->fecha_inicial, 0, 10),
+                $contrato['terminacion'] ?? substr((string) $fila->fecha_final, 0, 10),
+                (int) $fila->tipo,
+            );
+            $cambios += ['tipo' => $duracion->tipo->value, 'fecha_final' => $duracion->terminacion ?? self::SIN_FECHA];
         }
-        $vinculacion = TipoVinculacion::leer($tipo, (int) $contrato);
-        $this->db->table('hum_contratos')->where('id', $id)->update(['tipo_vinculacion' => $vinculacion->value]);
+        $this->db->table('hum_contratos')->where('id', $id)->update($cambios);
 
         return $vinculacion;
+    }
+
+    /** @return array<int, string> el tipo de vinculación de cada contrato; vacío si la base no lo tiene todavía */
+    public function vinculaciones(): array
+    {
+        return $this->actualizada() ? $this->db->table('hum_contratos')->pluck('tipo_vinculacion', 'id')->all() : [];
+    }
+
+    /** El tipo de contrato para mostrar, según la vinculación guardada. */
+    public function contrato(int $id): TipoContrato
+    {
+        $fila = $this->db->table('hum_contratos')->where('id', $id)->first(['tipo', 'tipo_vinculacion']);
+
+        return $fila === null ? TipoContrato::NoAplica : (TipoVinculacion::tryFrom($fila->tipo_vinculacion) ?? TipoVinculacion::PorDefinir)->contrato((int) $fila->tipo);
+    }
+
+    /**
+     * El tipo de contrato y la terminación de una renovación, con la vinculación del contrato que
+     * se renueva. Si está por definir devuelve null: se guarda lo que se escogió.
+     *
+     * @throws InvalidContrato
+     */
+    public function renovacion(int $id, int $tipo, string $ingreso, string $terminacion): ?DuracionContrato
+    {
+        $fila = $this->db->table('hum_contratos')->where('id', $id)->first(['tipo', 'tipo_vinculacion']) ?? throw new InvalidContrato('El contrato no existe.');
+        $vinculacion = TipoVinculacion::leer((string) $fila->tipo_vinculacion);
+
+        return $vinculacion === TipoVinculacion::PorDefinir ? null : DuracionContrato::leer($vinculacion, $tipo, $ingreso, $terminacion, (int) $fila->tipo);
     }
 
     /**
@@ -78,7 +121,12 @@ final class ContratoRepository
     public function foto(int $id): array
     {
         $contrato = (array) $this->db->table('hum_contratos')->where('id', $id)->first(array_keys(self::CONTRATO));
-        $contrato['tipo_vinculacion'] = TipoVinculacion::tryFrom($contrato['tipo_vinculacion'] ?? '')?->nombre();
+        $vinculacion = TipoVinculacion::tryFrom($contrato['tipo_vinculacion'] ?? '');
+        $contrato['tipo'] = $vinculacion?->contrato((int) ($contrato['tipo'] ?? 0))->nombre();
+        $contrato['tipo_vinculacion'] = $vinculacion?->nombre();
+        if (str_starts_with((string) ($contrato['fecha_final'] ?? ''), '0000')) {
+            $contrato['fecha_final'] = null;
+        }
         $ultimo = fn (string $tabla, array $campos): array => AuditSnapshot::fields($this->db->table($tabla)->where('contrato_id', $id)->orderByDesc('id')->first(array_keys($campos)), $campos);
 
         return [
