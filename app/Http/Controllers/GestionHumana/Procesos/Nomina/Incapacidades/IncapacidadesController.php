@@ -4,6 +4,15 @@ namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Incapacidades;
 
 use App\Database;
 use App\Http\Controllers\Controller;
+use DateTimeImmutable;
+use Modules\GestionHumana\Incapacidad\CalculadoraIncapacidad;
+use Modules\GestionHumana\Incapacidad\InvalidIncapacidad;
+use Modules\GestionHumana\Incapacidad\Licencia;
+use Modules\GestionHumana\Incapacidad\ProrrogaRepository;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\Novedad\NovedadNomina;
+use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
 
 class IncapacidadesController extends Controller
@@ -99,10 +108,40 @@ class IncapacidadesController extends Controller
                 "contratos" => $this->model->selectContratos($intVigencia),
                 "licencias" => $this->model->selectLicencias(),
                 "porcentajes" => $this->model->selectPorcentajes(),
-                "salarios_minimos" => (object) (new VariablesGeneralesRepository(Database::connection()))->salariosMinimos()
+                "normas" => $this->normas()
             ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
+    }
+
+    /**
+     * Lo que se paga entre dos fechas (docs/es/gestion-humana/incapacidades.md).
+     *
+     * POST documento, salario, tipo, fecha_inicial, fecha_final (AAAA-MM-DD) y consecutivo, el que se edita o 0.
+     */
+    public function calcular()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $licencia = Licencia::tryFrom((string) ($_POST['tipo'] ?? ''));
+            $desde = DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($_POST['fecha_inicial'] ?? ''));
+            $hasta = DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($_POST['fecha_final'] ?? ''));
+            if ($licencia === null || $desde === false || $hasta === false) {
+                $arrResponse = ["status" => false,"msg" => "Escoja el tipo de incapacidad y escriba las dos fechas."];
+            } else {
+                $db = Database::connection();
+                try {
+                    $previos = (new ProrrogaRepository($db))->previos((string) ($_POST['documento'] ?? ''), $licencia, $desde, intval($_POST['consecutivo'] ?? 0));
+                    $filas = (new CalculadoraIncapacidad((new VariablesGeneralesRepository($db))->salariosMinimos()))
+                        ->calcular($licencia, floatval($_POST['salario'] ?? 0), $desde, $hasta, $previos['dias']);
+                    $arrResponse = ["status" => true,"filas" => $filas,"previos" => $previos,"pasa_norma" => $licencia->acumulaDias()
+                        && $previos['dias'] + array_sum(array_column($filas, 'dias')) > Licencia::DIAS_NORMA];
+                } catch (SinVariablesGenerales | InvalidIncapacidad $error) {
+                    $arrResponse = ["status" => false,"msg" => $error->getMessage()];
+                }
+            }
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+        die();
     }
 
     public function save()
@@ -127,14 +166,18 @@ class IncapacidadesController extends Controller
                 $arrMeses = [];
                 $totalValor = 0;
                 $totalVacaciones = 0;
-                foreach ($arrData as $data) {
+                foreach ($arrData as &$data) {
+                    $data['valor_total'] = intval($data['dias']) * intval($data['valor_dia']);
                     array_push($arrMeses, $data['nombre']);
                     $totalValor += $data['valor_total'];
                     $totalVacaciones += $data['dias'];
                 }
+                unset($data);
                 $strMeses = implode(" - ", array_unique($arrMeses));
                 $strMeses = ucwords(strtolower($strMeses));
                 $opcion = "";
+                $request = 0;
+                $arrAntes = $intConsecutivo == 0 ? null : NovedadNomina::Incapacidad->foto(Database::connection(), $intConsecutivo);
                 if ($intConsecutivo == 0) {
                     if (checkPermiso("w")) {
                         $opcion = 1;
@@ -182,10 +225,10 @@ class IncapacidadesController extends Controller
                 if ($request !== "existe" && $request > 0) {
                     $this->model->insertDet($id, $arrData, $arrContrato, $strTipo);
                     if ($opcion == 1) {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Crear", $request, "Novedad de incapacidades", "hum_funciones");
+                        insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Crear", $request, "Novedad de incapacidades", "hum_funciones", $this->detalle($id));
                         $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                     } else {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Editar", $intConsecutivo, "Novedad de incapacidades", "hum_funciones");
+                        insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Editar", $intConsecutivo, "Novedad de incapacidades", "hum_funciones", $this->detalle($id, $arrAntes));
                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                     }
                 } elseif ($request == "existe") {
@@ -223,7 +266,7 @@ class IncapacidadesController extends Controller
                 "contratos" => $arrContratos,
                 "licencias" => $arrLicencias,
                 "porcentajes" => $this->model->selectPorcentajes(),
-                "salarios_minimos" => (object) (new VariablesGeneralesRepository(Database::connection()))->salariosMinimos(),
+                "normas" => $this->normas(),
                 "consecutivos" => getConsecutivos("hum_incapacidades", "num_inca")];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -250,15 +293,27 @@ class IncapacidadesController extends Controller
         if (checkPermiso("d", "gestion-humana/procesos/nomina/menu")) {
             $id = intval($_POST['id']);
             $estado = $_POST['estado'];
+            $arrAntes = NovedadNomina::Incapacidad->foto(Database::connection(), $id);
             $request = $this->model->updateStatus($id, $estado);
             if ($request != 1) {
                 $arrResponse = ["status" => false,"msg" => "Error"];
             } else {
-                insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Editar estado", $id, "Novedad de incapacidades", "hum_funciones");
+                insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Editar", $id, "Novedad de incapacidades", "hum_funciones", $this->detalle($id, $arrAntes));
                 $arrResponse = ["status" => true];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    private function normas(): array
+    {
+        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::Incapacidades);
+    }
+
+    /** Lo que va en el detalle de la auditoría. */
+    private function detalle(int $intId, ?array $arrAntes = null): array
+    {
+        return json_decode(NovedadNomina::Incapacidad->auditar(Database::connection(), $intId, $arrAntes)->toJson(), true);
     }
 }

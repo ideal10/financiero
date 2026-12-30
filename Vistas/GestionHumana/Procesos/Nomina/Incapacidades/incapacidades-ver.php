@@ -89,6 +89,10 @@
     </div>
 </div>
 <h2 class="titulos m-0 mt-2">Detalle</h2>
+<div class="d-flex flex-wrap gap-2 p-1">
+    <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :norma="norma"></norma-consulta>
+</div>
+<p v-for="aviso in arrAvisos" :key="aviso" class="nota-ayuda nota-ayuda--alerta" role="status">{{ aviso }}</p>
 <div class="overflow-auto" style="height:40vh;">
     <table class="table fw-normal">
         <thead class="text-center">

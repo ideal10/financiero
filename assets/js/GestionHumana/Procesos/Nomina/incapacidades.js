@@ -1,9 +1,11 @@
 import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js"
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
 import { anioDe, usarSalarioDelAnio } from "./salario_del_anio.js"
 
 const URL_DATOS = base_url+"/GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/getData";
 
 const app = {
+    components: { "norma-consulta": NormaConsulta },
     data() {
         return {
             isLoading:false,
@@ -40,7 +42,10 @@ const app = {
             txtVigencia:new Date().getFullYear(),
             txtValor:0,
             txtDias:1,
-            objSalariosMinimos:{},
+            objNormas:{},
+            arrAvisos:[],
+            intConsulta:0,
+            strBuscar:"",
             searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             searchFechaFinal:new Date().toISOString().split("T")[0],
             searchCodigo:"",
@@ -83,7 +88,7 @@ const app = {
             this.arrPorcentajes = objData.porcentajes;
             this.selectPorcentaje = this.arrPorcentajes[0].porcentaje;
             this.selectLicencia = this.arrLicencias[0].id;
-            this.objSalariosMinimos = objData.salarios_minimos;
+            this.objNormas = objData.normas;
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
         },
@@ -99,7 +104,9 @@ const app = {
             }else if(type=="cod_contrato"){
                 const data = [...this.arrContratos.filter(e=>e.codigo == search)];
                 this.objContrato = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:"",salario:""};
+                this.objContrato.salario_formato = this.objContrato.salario === "" ? "" : formatNumber(this.objContrato.salario);
                 this.arrDetalle = [];
+                this.arrAvisos = [];
             }
         },
 
@@ -123,7 +130,7 @@ const app = {
                 this.arrPorcentajes = objData.porcentajes;
                 this.selectPorcentaje = this.arrPorcentajes[0].porcentaje;
                 this.selectLicencia = this.arrLicencias[0].id;
-                this.objSalariosMinimos = objData.salarios_minimos;
+                this.objNormas = objData.normas;
                 this.objContrato = data.contrato;
                 this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
                 this.txtEstado = data.estado;
@@ -328,74 +335,38 @@ const app = {
                 Swal.fire("Atención!","No se pudo consultar el salario de ese año. Inténtelo de nuevo.","warning");
                 return false;
             }
-            let totalDias = 0;
-            let totalValor = 0;
-            let licencia = this.arrLicencias.filter(function(e){return e.id == app.selectLicencia})[0].id;
-
-            let valorDia = Math.ceil(app.objContrato.salario/30);
-            const arrData = [];
-            const [vigenciaInicial,mesInicial,diaInicial] = this.txtFechaInicial.split("-");
-            const [vigenciaFinal,mesFinal,diaFinal] = this.txtFechaFinal.split("-");
-            const fechaInicial = new Date(vigenciaInicial,mesInicial-1,diaInicial);
-            const fechaFinal = new Date(vigenciaFinal,mesFinal-1,diaFinal);
-            let porcentaje = 0;
-            while (fechaInicial <= fechaFinal) {
-                let mesActual = fechaInicial.getMonth()+1;
-                let vigencia = fechaInicial.getFullYear();
-                let diaCalculado = 0;
-
-                if(licencia== "LR" || licencia=="EP" || licencia=="EG"){
-                    if(totalDias <= 1 ){
-                        diaCalculado = valorDia*1;
-                        porcentaje = 100;
-                    }else if(totalDias >= 1 && totalDias <=180){
-                        diaCalculado = valorDia*0.6667;
-                        porcentaje = 66.67;
-                    }else if(totalDias > 180){
-                        diaCalculado = valorDia*0.50;
-                        porcentaje = 50;
-                    }
-                    //El mínimo del año de ese día: una incapacidad puede pasar de un año a otro
-                    const salarioMinimo = app.objSalariosMinimos[vigencia];
-                    if(salarioMinimo === undefined){
-                        this.txtFechaFinal = "";
-                        this.arrDetalle = [];
-                        this.recalDias();
-                        Swal.fire("Atención!","No existen las variables generales de "+vigencia+". Créelas en Parametrización > Nómina > Variables generales.","warning");
-                        return false;
-                    }
-                    if(app.objContrato.salario <= salarioMinimo){
-                        diaCalculado = valorDia
-                    }
-                }else if(licencia == "LM" || licencia == "LP" || licencia == "LB"){
-                    diaCalculado = valorDia*1;
-                    porcentaje = 100;
-                }
-                
-                let objMes = arrData.find(function(e){return e.mes ==mesActual && e.vigencia == vigencia && e.porcentaje == porcentaje});
-                if(!objMes){
-                    objMes = {
-                        "mes":mesActual,
-                        "nombre":app.arrMeses.filter(function(e){return e.id == mesActual})[0].nombre,
-                        "vigencia":vigencia,
-                        "dias":0,
-                        "porcentaje":porcentaje,
-                        "valor_dia":0,
-                        "valor_dia_formato":"$0",
-                        "valor_total":0
-                    }
-                    arrData.push(objMes);
-                }
-                objMes.dias+=1;
-                objMes.valor_dia = parseInt(diaCalculado);
-                objMes.valor_total = parseInt(diaCalculado*objMes.dias);
-                fechaInicial.setDate(fechaInicial.getDate()+1);
-                totalDias += 1;
+            const formData = new FormData();
+            formData.append("documento",app.objContrato.tercero);
+            formData.append("salario",app.objContrato.salario);
+            formData.append("tipo",app.selectLicencia);
+            formData.append("fecha_inicial",app.txtFechaInicial);
+            formData.append("fecha_final",app.txtFechaFinal);
+            formData.append("consecutivo",app.txtConsecutivo);
+            const intConsulta = ++this.intConsulta;
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/calcular",{method:"POST",body:formData});
+            const objData = await response.json();
+            //Solo cuenta la última consulta
+            if(intConsulta !== this.intConsulta){
+                return false;
             }
-            arrData.forEach(e => {totalValor+=e.valor_total});
-            this.arrDetalle = arrData;
-            this.txtDias = totalDias;
-            this.txtTotal = totalValor;
+            this.arrAvisos = [];
+            if(!objData.status){
+                this.txtFechaFinal = "";
+                this.arrDetalle = [];
+                this.recalDias();
+                Swal.fire("Atención!",objData.msg,"warning");
+                return false;
+            }
+            this.arrDetalle = objData.filas.map(e => ({...e,"nombre":app.arrMeses.find(m => m.id == e.mes).nombre}));
+            if(objData.previos.dias > 0){
+                this.arrAvisos.push("Es prórroga de la incapacidad "+objData.previos.anterior+": la cuenta sigue desde el día "+(objData.previos.dias+1)+".");
+            }
+            if(objData.filas.some(e => e.minimo)){
+                this.arrAvisos.push("El valor del día se subió al del salario mínimo.");
+            }
+            if(objData.pasa_norma){
+                this.arrAvisos.push("Pasa de 180 días. La norma no dice que la entidad siga pagando; se calculó la mitad. Confirme quién la paga.");
+            }
             this.recalDias();
         },
 
@@ -403,6 +374,7 @@ const app = {
             this.objContrato = data;
             this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
             this.arrDetalle = [];
+            this.arrAvisos = [];
             this.isModalContrato = false;
         },
 
