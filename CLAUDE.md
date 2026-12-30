@@ -30,7 +30,7 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 | Register a route | `routes/<modulo>.php` (illuminate/routing), named parameters (`ver/{consecutivo}`), `Route::resource` for a CRUD | [architecture](docs/architecture.md) |
 | Add an Eloquent model (simple CRUD, route model binding) | `modules/<Modulo>/<Funcionalidad>/` (`make:model`); never for vouchers | [architecture](docs/architecture.md) |
 | Add a service provider or middleware | `app/Providers/`, `app/Http/Middleware/` (registered in `App\Foundation\Application` / `App\Http\Kernel`) | [architecture](docs/architecture.md) |
-| Write a view or its Vue file | `Vistas/`, `assets/js/` (**transitional**, see below) | [migrating-a-screen](docs/migrating-a-screen.md) |
+| Write a screen | `assets/js/<Modulo>/`, always on the Ideal 10 stylebook ([see below](#every-new-screen-uses-the-stylebook)) | [stylebook](docs/stylebook.md) |
 | Replace a legacy screen | All of the above, then delete the old page | [migrating-a-screen](docs/migrating-a-screen.md) |
 | Add a JSON endpoint AMS calls | `api/` (thin script) + `modules/` logic | [architecture](docs/architecture.md) |
 | Talk to AMS | `ams/` (`AMS\`, PSR-4) | [ams-modules](docs/ams-modules.md) |
@@ -39,12 +39,10 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Transitional
 
-`Vistas/` and `assets/js/` still host the views and Vue files of new screens
-"for the time being", until `resources/views` replaces them. They hold
-presentation only: no SQL, no business rules. Every new screen shows the
-"IDEAL 10" loading on each request: automatic under `Presupuesto/`, elsewhere with
-`$data['cargando'] = true` (see migrating-a-screen). How they must look and scroll:
-["Look of the views"](#look-of-the-views). Routes are in `routes/<modulo>.php`,
+`assets/js/` hosts the scripts of new screens, which need no view of their own
+(`Vistas/Templates/stylebook.php` is the page of all of them); `Vistas/` keeps the
+views of the screens still on the old style. Both hold presentation only: no SQL,
+no business rules. How they must look: ["Look of the views"](#look-of-the-views). Routes are in `routes/<modulo>.php`,
 read by illuminate/routing (`App\Http\Kernel`).
 
 ### Legacy: do not grow
@@ -159,18 +157,42 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 
 ## Look of the views
 
-**Screens on the Ideal 10 stylebook** (Presupuesto > Solicitud de CDP, Contabilidad >
-Comprobantes, Radicar destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Informe conciliación, the menu of Reflejar documentos (not its screens), and the menus of
-Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all their screens) follow
-[docs/stylebook.md](docs/stylebook.md) and nothing of this section: they are
-written from the start on the library and never load `css/style.css`, the button
-bar or `headerAdmin()`. The rest of this section is for all the others.
+### Every new screen uses the stylebook
 
-New and redesigned screens combine the panels of the Presupuesto screens with
-one scroll rule. **A new screen brings no new styles**: build it from the classes
-of `css/style.css` (sections "Formularios de las pantallas nuevas" and "PANTALLAS
-EN PANELES") and copy a reference screen instead of inventing a layout. If
-something seems to be missing, look for how another screen solved it first.
+**Every new, redesigned or migrated screen is built on the Ideal 10 stylebook**
+(`@ideal10/stylebook`), whoever writes it and whatever the module. It is not
+optional: do not ask which style to use, and do not start one on the old classes.
+
+- Follow [docs/stylebook.md](docs/stylebook.md) and the library's documentation
+  (<https://ideal10.github.io/stylebook/>, the same as
+  `node_modules/@ideal10/stylebook/site/`). Read them before writing the screen.
+- Only its components and `ui-…` classes: **no new CSS**, no `style=""`, no
+  SweetAlert, and never `css/style.css`, the old button bar or `headerAdmin()`.
+  Scripts import only from `assets/js/stylebook/index.js`.
+- If the library lacks something, look for how another stylebook screen solved it;
+  if none did, say so and ask. What is missing goes to the library, not to the screen.
+- Copy from Presupuesto > Solicitud de CDP
+  (`assets/js/Presupuesto/Procesos/SolicitudCdp/`) or Almacén > Plan anual de
+  adquisiciones (`assets/js/Almacen/Movimientos/{PlanAdquisiciones,SolicitudPaa}/`).
+- A small fix to a screen still on the old style stays in that style: never mix
+  both in one screen. When the request is to redesign it, write it again on the stylebook.
+
+Already on it: Presupuesto > Solicitud de CDP; Contabilidad > Comprobantes, Radicar
+destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Informe
+conciliación, the menu of Reflejar documentos (not its screens), and the menus of
+Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all
+their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
+Solicitudes and Aprobar solicitudes). Add each new one here.
+
+### Screens still on the old style
+
+**The rest of this section is only for maintaining the screens not yet on the
+stylebook.** Of it, a new screen only takes how a search behaves and its server side
+([Search screens](#search-screens)).
+
+They combine the panels of the Presupuesto screens with one scroll rule, from the
+classes of `css/style.css` (sections "Formularios de las pantallas nuevas" and
+"PANTALLAS EN PANELES"). To see how one of them solves something:
 
 | Screen | Copy from |
 |---|---|
@@ -251,11 +273,11 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
   `assets/js/utils/numeros.js`: import
   them, do not write another formatter. A value loaded from the server shows
   formatted from the start.
-- Every new or redesigned screen opens with the card `Vistas/Templates/identidad.php`
+- These screens open with the card `Vistas/Templates/identidad.php`
   instead of the title strip, and it stays in view:
   - **Buscar and Crear**: only the name of the form and the action. `headerAdmin()`
     prints it: `headerAdmin(['seccion' => true] + $data)`. **Do not write the menu
-    path** (`'Tesorería › Recaudo'`) in new screens: the top bar already shows it and
+    path** (`'Tesorería › Recaudo'`): the top bar already shows it and
     the card no longer does. `seccion` only asks for the card; the older screens that
     still pass the path are not an example to copy.
   - **Ver**: also the number between its arrows and, in columns, the status, the date
@@ -268,8 +290,9 @@ part. A small table inside a panel only gets `overflow-auto`, for its width.
 
 ### Search screens
 
-Every new or redesigned Buscar uses the shared search; do not write its filters,
-paging or state again:
+Every Buscar uses the shared search; do not write its filters, paging or state
+again. On the stylebook, the browser side is `useSearch` with `<ui-search-page>`; the
+server side and the behavior below are the same. On the old style:
 
 - **View**: fill `$busqueda` and require `Vistas/Templates/Buscar/filtros.php`, then
   the title with the totals, the table and `Vistas/Templates/Buscar/paginacion.php`.
@@ -287,7 +310,8 @@ each; Limpiar goes back to the first filters. Before finishing one, look at the
 real data and add the filters that screen needs (its related document, the bank
 account…), through `filtros`. A document waiting for its next step says so
 ("Pendiente de recaudo", not "Activa") in `badge-warning`, a finished one is
-`badge-success` and an annulled one `badge-danger`.
+`badge-success` and an annulled one `badge-danger` (on the stylebook, the tones
+`warning`, `success` and `danger`).
 
 ### Tables, states and buttons
 

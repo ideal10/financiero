@@ -30,8 +30,9 @@ technical code, or legacy.
 
 Two things to keep straight:
 
-- **`Vistas/` is transitional; the moved controllers are legacy.** Views of new
-  screens still live in `Vistas/` until `resources/views` replaces it. The
+- **`Vistas/` is transitional; the moved controllers are legacy.** New screens are
+  scripts in `assets/js/` on the [stylebook](stylebook.md); `Vistas/` keeps the others.
+  The
   controllers that were in `Controladores/` now live in `app/Http/Controllers/`
   with their bodies unchanged (SQL in the controller, model files in
   `Modelos/`): that is the old pattern and is not extended. A new controller is
@@ -52,7 +53,7 @@ browser ── GET /tesoreria/informes/recaudos-por-clasificar
 Router ── App\Http\Kernel (illuminate/routing) instantiates the controller, calls reporte()
    │        checkPermiso('r', '<menu option>'), builds $data, renders the view
    ▼
-Vistas/Tesoreria/…/reporte.php ── headerAdmin($data) … HTML + Vue directives … footerAdmin($data)
+Vistas/Templates/stylebook.php ── the page of every new screen: the data as JSON, and the library (stylebook.md)
    │        $data['js'] points at assets/js/Tesoreria/…/reporte_recaudos_por_clasificar.js
    ▼
 Vue 3 ── fetch POST <route of getReporte>

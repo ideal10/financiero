@@ -30,9 +30,9 @@ delgado alrededor de ella, código técnico compartido o legacy.
 
 Dos cosas que hay que tener claras:
 
-- **`Vistas/` es transitoria; los controladores movidos son legacy.** Las vistas de
-  las pantallas nuevas todavía viven en `Vistas/`, hasta que `resources/views` la
-  reemplace. Los controladores que estaban en `Controladores/` ahora viven en
+- **`Vistas/` es transitoria; los controladores movidos son legacy.** Las
+  pantallas nuevas son scripts en `assets/js/` con el [stylebook](stylebook.md);
+  `Vistas/` guarda las demás. Los controladores que estaban en `Controladores/` ahora viven en
   `app/Http/Controllers/` con su cuerpo sin cambios (SQL en el controlador,
   archivos de modelo en `Modelos/`): ese es el patrón viejo y no se extiende. Un
   controlador nuevo es delgado y llama clases de `Modules\`.
@@ -52,7 +52,7 @@ navegador ── GET /tesoreria/informes/recaudos-por-clasificar
 Router ── App\Http\Kernel (illuminate/routing) instancia el controlador y llama reporte()
    │        checkPermiso('r', '<opción de menú>'), arma $data, muestra la vista
    ▼
-Vistas/Tesoreria/…/reporte.php ── headerAdmin($data) … HTML + directivas Vue … footerAdmin($data)
+Vistas/Templates/stylebook.php ── la página de toda pantalla nueva: los datos en JSON y la librería (stylebook.md)
    │        $data['js'] apunta a assets/js/Tesoreria/…/reporte_recaudos_por_clasificar.js
    ▼
 Vue 3 ── fetch POST <ruta de getReporte>

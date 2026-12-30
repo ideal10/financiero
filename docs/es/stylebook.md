@@ -7,7 +7,8 @@ Financiero y AMS. Una pantalla que lo usa se **escribe de nuevo desde cero**: no
 comparte hojas de estilo, barra de botones ni componentes con las demás. Lo que se
 decidió sobre el aspecto, y por qué, está en `docs/DECISIONS.md` de la librería.
 
-La referencia es Presupuesto > Solicitud de CDP.
+**Toda pantalla nueva, rediseñada o migrada lo usa**, en cualquier módulo. La referencia es
+Presupuesto > Solicitud de CDP.
 
 ## Las partes
 
@@ -67,7 +68,7 @@ dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la libre
 | `page`, `can` | Lo que escribió el servidor, y si una acción está permitida |
 | `server(ruta)` | `post(ruta, datos)`, que siempre responde `{status, msg, …}`, y `urlOf(ruta)`. El cargando sale solo |
 | `openDocument` | Un PDF o un Excel en otra pestaña |
-| `useSearch` | La búsqueda estándar de Buscar, para `<ui-search-page>` |
+| `useSearch` | La búsqueda estándar de Buscar, para `<ui-search-page>`; `start` da los filtros que empiezan con un valor, como la vigencia del usuario |
 | `useToolbar` | Dejar en la barra solo lo que se puede hacer ahora con el documento abierto |
 | `PagedLookup` | Un `<ui-lookup>` cuyas filas da el servidor por páginas |
 | `useRowBlocks` | Una lista larga que ya llegó, pintada por bloques a medida que se baja |

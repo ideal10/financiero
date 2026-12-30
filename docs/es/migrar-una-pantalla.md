@@ -74,24 +74,11 @@ Solo registro y presentación; la lógica ya está en `modules/`.
   una ruta por página **y por endpoint al que envía Vue**
   (`Route::get('<url>', [XController::class, 'index'])`, `Route::post('<url>/ver/{consecutivo}', …)`;
   los valores son parámetros con nombre que la acción recibe por nombre).
-- **Vista**: `Vistas/<Modulo>/…` (transitoria): `headerAdmin($data)` …
-  `footerAdmin($data)`, directivas Vue, rótulos en español. El estado vacío y el de
-  carga son obligatorios. Se muestra con `getView(..., manual: true)`.
-- **Loading**: toda consulta al servidor muestra el loading "IDEAL 10". Las pantallas
-  cuyo script está en una carpeta `Presupuesto/` lo tienen automático
-  (`App\Html::showsLoading()`; `assets/js/utils/cargando.js` envuelve `fetch`): no se
-  escribe código para eso y se usa `fetch`, no axios ni jQuery. Una pantalla nueva de
-  otro módulo lo activa con `$data['cargando'] = true` en su controlador.
-- **Vue**: `assets/js/<Modulo>/…` (transitorio): envía a la ruta, muestra los errores
-  con `Swal`. Una pantalla Buscar usa la búsqueda compartida
-  (`assets/js/utils/buscador.js`, `Vistas/Templates/Buscar/`, `App\Search`): vea
-  "Search screens" en [CLAUDE.md](../../CLAUDE.md). Toda pantalla abre con la ficha
-  `Vistas/Templates/identidad.php` ("Panels and fields"). Un formulario
-  de creación o edición usa `assets/js/utils/cambios_sin_guardar.js`: un computed
-  `hayCambios`, `protegerSalida()` en `mounted`, `confirmarDescartar()` antes de
-  reemplazar el formulario en la misma página, `permitirSalida()` antes de
-  redirigir después de guardar, y la etiqueta `<estado-formulario>`. Un PDF imprime
-  el registro guardado, no la pantalla.
+- **Pantalla**: siempre con el stylebook de Ideal 10: `assets/js/<Modulo>/…`, que
+  muestra `Templates/stylebook`, solo con los componentes de la librería y sin CSS
+  nuevo. El loading, la búsqueda, los avisos y los cambios sin guardar salen de
+  `assets/js/stylebook/index.js`. Vea [stylebook.md](stylebook.md). Los rótulos van en
+  español. Un PDF imprime el registro guardado, no la pantalla.
 
 PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; el
 generador en `modules/` solo devuelve el objeto.

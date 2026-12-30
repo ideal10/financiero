@@ -73,23 +73,11 @@ Only registration and presentation; the logic is already in `modules/`.
   route per page **and per endpoint Vue posts to**
   (`Route::get('<url>', [XController::class, 'index'])`, `Route::post('<url>/ver/{consecutivo}', …)`;
   values are named parameters the action receives by name).
-- **View**: `Vistas/<Modulo>/…` (transitional): `headerAdmin($data)` …
-  `footerAdmin($data)`, Vue directives, Spanish labels. Empty and loading states are
-  mandatory. Render with `getView(..., manual: true)`.
-- **Loading**: every request to the server shows the "IDEAL 10" loading. Screens whose
-  script is under a `Presupuesto/` folder get it automatically
-  (`App\Html::showsLoading()`, `assets/js/utils/cargando.js` wraps `fetch`): write no
-  code for it and use `fetch`, not axios or jQuery. A new screen of another module
-  turns it on with `$data['cargando'] = true` in its controller.
-- **Vue**: `assets/js/<Modulo>/…` (transitional): post to the route, show errors with
-  `Swal`. A search screen uses the shared search (`assets/js/utils/buscador.js`,
-  `Vistas/Templates/Buscar/`, `App\Search`): see "Search screens" in
-  [CLAUDE.md](../CLAUDE.md). Every screen opens with the card
-  `Vistas/Templates/identidad.php` ("Panels and fields"). A create or edit form
-  uses `assets/js/utils/cambios_sin_guardar.js`: a `hayCambios` computed,
-  `protegerSalida()` in `mounted`, `confirmarDescartar()` before replacing the form
-  in place, `permitirSalida()` before a redirect after saving, and the
-  `<estado-formulario>` badge. A PDF prints the saved record, not the screen.
+- **Screen**: always on the Ideal 10 stylebook: `assets/js/<Modulo>/…`, rendered by
+  `Templates/stylebook`, with only the components of the library and no new CSS. The
+  loading, the search, the notices and the unsaved changes come from
+  `assets/js/stylebook/index.js`. See [stylebook.md](stylebook.md). Labels are in
+  Spanish. A PDF prints the saved record, not the screen.
 
 PDF and Excel: the controller sets headers and writes `php://output`; the builder in
 `modules/` only returns the object.

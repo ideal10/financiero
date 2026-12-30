@@ -7,7 +7,8 @@ Financiero and AMS. A screen that uses it is **written again from the start**: i
 shares no style sheet, button bar or component with the other screens. What was
 decided about the look, and why, is in the library's `docs/DECISIONS.md`.
 
-The reference is Presupuesto > Solicitud de CDP.
+**Every new, redesigned or migrated screen uses it**, in any module. The reference is
+Presupuesto > Solicitud de CDP.
 
 ## The parts
 
@@ -67,7 +68,7 @@ outside Vue. **It does not grow**: what a screen lacks goes to the library.
 | `page`, `can` | What the server printed, and whether an action is allowed |
 | `server(path)` | `post(route, data)`, always answering `{status, msg, …}`, and `urlOf(route)`. The loading shows by itself |
 | `openDocument` | A PDF or an Excel in another tab |
-| `useSearch` | The standard search of Buscar, for `<ui-search-page>` |
+| `useSearch` | The standard search of Buscar, for `<ui-search-page>`; `start` gives the filters that begin with a value, such as the year of the user |
 | `useToolbar` | Leaves in the toolbar only what can be done now with the open document |
 | `PagedLookup` | A `<ui-lookup>` whose rows the server gives in pages |
 | `useRowBlocks` | A long list already here, drawn in blocks as it is scrolled |
