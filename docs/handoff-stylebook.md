@@ -8,8 +8,8 @@ How the screens are built is in [stylebook.md](stylebook.md) and is not repeated
 
 | Repository | Branch | State |
 |---|---|---|
-| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.5.1`, pinned in `package.json` |
-| `ideal10/stylebook` | `main` | `v0.5.1`, the version the pilot uses |
+| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.6.0`, pinned in `package.json` |
+| `ideal10/stylebook` | `main` | `v0.6.0`, the version the pilot uses |
 
 Screens on the stylebook:
 
@@ -92,7 +92,7 @@ Asked for by the user, so not to be undone:
 4. Keep the choices of Apariencia in the settings of the user before more screens move (now they are in the browser).
 5. Choose between the current and the proposed colors, and between the two fonts, once they are tried in Apariencia.
 
-In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.5.1`, and the
+In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.6.0`, and the
 empty "Actividades" bar of ICA is in its own `IcaActivityPicker.vue`, not in the library.
 
 ## See a screen without the database
