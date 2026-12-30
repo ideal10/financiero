@@ -28,6 +28,12 @@ enum ConceptoNorma: string
     case PeriodoPago = 'periodo_pago';
     case Descuentos = 'descuentos';
     case RedondeoAportes = 'redondeo_aportes';
+    case RetencionPagos = 'retencion_pagos';
+    case RetencionProcedimiento = 'retencion_procedimiento';
+    case RetencionDeducciones = 'retencion_deducciones';
+    case RetencionExenta = 'retencion_exenta';
+    case RetencionTope = 'retencion_tope';
+    case RetencionTarifa = 'retencion_tarifa';
 
     public function titulo(): string
     {
@@ -49,6 +55,12 @@ enum ConceptoNorma: string
             self::PeriodoPago => 'Periodo de pago',
             self::Descuentos => 'Descuentos a favor de terceros',
             self::RedondeoAportes => 'Redondeo de los aportes',
+            self::RetencionPagos => 'Pagos que tienen retención',
+            self::RetencionProcedimiento => 'Procedimientos 1 y 2',
+            self::RetencionDeducciones => 'Deducciones del empleado',
+            self::RetencionExenta => 'Parte exenta del 25 %',
+            self::RetencionTope => 'Tope de deducciones y rentas exentas',
+            self::RetencionTarifa => 'Tabla de retención',
         };
     }
 
@@ -72,6 +84,12 @@ enum ConceptoNorma: string
             self::PeriodoPago => 'Sus días dividen el salario para saber cuánto vale un día.',
             self::Descuentos => 'Son las libranzas, los embargos, las cuotas sindicales y otros pagos que la entidad descuenta del sueldo y le gira a un tercero. La norma dice cuándo se pueden hacer y hasta cuánto.',
             self::RedondeoAportes => 'Cada aporte se lleva a la centena siguiente. Se redondea el aporte completo; la entidad paga lo que falta después de lo que se le descontó al empleado.',
+            self::RetencionPagos => 'La retención es un anticipo del impuesto de renta. Se calcula sobre lo que el empleado recibe por su trabajo, sin sus aportes a salud y pensión. Las libranzas y los embargos no se restan.',
+            self::RetencionProcedimiento => 'La entidad escoge uno. El 1 busca en la tabla lo pagado en el mes. El 2 aplica un porcentaje fijo, que se calcula en junio y en diciembre con lo pagado en los doce meses anteriores.',
+            self::RetencionDeducciones => 'El empleado puede restar estos gastos si entrega los soportes. Cada uno tiene un tope mensual.',
+            self::RetencionExenta => 'Una cuarta parte de lo que queda después de restar los aportes y las deducciones no paga impuesto, hasta un valor en el año.',
+            self::RetencionTope => 'Todo lo que se resta por deducciones y rentas exentas no puede pasar de este tope.',
+            self::RetencionTarifa => 'La tabla cobra por tramos, medidos en UVT. Los ingresos más bajos no tienen retención.',
         };
     }
 
@@ -79,7 +97,8 @@ enum ConceptoNorma: string
     public function cambiaCadaAnio(): bool
     {
         return match ($this) {
-            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes => false,
+            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
+            self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa => false,
             default => true,
         };
     }
