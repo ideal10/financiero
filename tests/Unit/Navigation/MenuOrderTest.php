@@ -41,6 +41,8 @@ final class MenuOrderTest extends TestCase
             'por clasificar' => [['tesoreria/recaudos/por-clasificar/crear', 'tesoreria/recaudos/identificar/crear']],
             'proyecto' => [['planeacion/procesos/solicitud-proyecto/crear', 'planeacion/procesos/certificado-proyecto/crear']],
             'ciclo presupuestal' => [['presupuesto/procesos/solicitud-cdp/crear', 'presupuesto/procesos/cdp/menu', 'presupuesto/procesos/registro-contrato/crear', 'presupuesto/procesos/registro-presupuestal/menu']],
+            // Parámetros escoge entre las variables de pago y los parafiscales que ya existen.
+            'configuración de la nómina' => [['parametrizacion/nomina/generales/buscar', 'parametrizacion/nomina/periodos/buscar', 'parametrizacion/nomina/nivel-salarial/buscar', 'parametrizacion/nomina/pagos/buscar', 'parametrizacion/nomina/parafiscales/buscar', 'parametrizacion/nomina/descuentos/buscar', 'parametrizacion/nomina/parametros', 'parametrizacion/nomina/normas/buscar']],
             'plan de adquisiciones' => [['almacen/movimientos/solicitud-paa/buscar', 'almacen/movimientos/aprobar-solicitud-paa/buscar']],
         ];
     }
