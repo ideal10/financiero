@@ -610,6 +610,8 @@ Route::post('tesoreria/informes/retenciones/exportar', [InformeRetencionesContro
 Route::post('tesoreria/informes/retenciones/terceros', [InformeRetencionesController::class, 'getTerceros']);
 
 Route::any('tesoreria/informes/reporte-legalizaciones/reporte', [ReporteLegalizacionesController::class, 'reporte']);
+Route::post('tesoreria/informes/reporte-legalizaciones/busqueda', [ReporteLegalizacionesController::class, 'getBusqueda']);
+Route::post('tesoreria/informes/reporte-legalizaciones/excel', [ReporteLegalizacionesController::class, 'excel']);
 
 //Informes de Tesorería: el menú y sus once informes
 Route::get('tesoreria/informes/tesoreria', [InformesTesoreriaController::class, 'menu']);

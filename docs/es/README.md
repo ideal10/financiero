@@ -177,6 +177,7 @@ cargos y su asignación, tipos de tareas y de eventos), [entidad.md](mipg/entida
 [egresos.md](tesoreria/egresos.md),
 [informes-tesoreria.md](tesoreria/informes-tesoreria.md),
 [informes-retenciones.md](tesoreria/informes-retenciones.md),
+[reporte-legalizaciones.md](tesoreria/reporte-legalizaciones.md),
 [informe-actividad-ica.md](tesoreria/informe-actividad-ica.md),
 [notas-bancarias.md](tesoreria/notas-bancarias.md),
 [codigos-notas-bancarias.md](tesoreria/codigos-notas-bancarias.md),

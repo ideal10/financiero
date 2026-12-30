@@ -275,7 +275,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `Vistas/Tesoreria/Informes/informe-cargue-contratos-excel.php`
 - [x] `Vistas/Tesoreria/Informes/informe-egresos-excel.php`
 - [x] `Vistas/Tesoreria/Informes/informe-pagos-rubros-banco-excel.php`
-- [x] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php`
+- [x] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php` (deleted: replaced by `modules/Tesoreria/ReporteLegalizaciones/ReporteLegalizacionesSpreadsheet.php`)
 - [x] `Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel.php`
 - [x] `Vistas/Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar.php`
 - [x] `Vistas/Tesoreria/Recaudos/liquidacion-ingresos-internos-excel.php` (deleted: replaced by `modules/Tesoreria/IngresosInternos/LiquidacionSpreadsheet.php`)
