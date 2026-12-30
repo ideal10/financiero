@@ -136,7 +136,7 @@ final class CalculadoraAportesTest extends TestCase
     /** @param  list<array<string, mixed>>  $filas */
     private function calcular(array $filas, AportesDelMes $otras = new AportesDelMes()): array
     {
-        return (new CalculadoraAportes(self::MINIMO, $this->fondo()))->calcular(array_map(static fn (array $fila): RenglonNomina => RenglonNomina::fromRow($fila, self::MINIMO, false), $filas), $otras);
+        return (new CalculadoraAportes(self::MINIMO, $this->fondo()))->calcular(array_map(static fn (array $fila): RenglonNomina => RenglonNomina::fromRow($fila, self::MINIMO), $filas), $otras);
     }
 
     private function fondo(): FondoSolidaridad

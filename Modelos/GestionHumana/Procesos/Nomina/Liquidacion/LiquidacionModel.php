@@ -297,7 +297,7 @@
 
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,cab.tipo,
+            $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,cab.tipo,cab.retroactivo,
             cab.vigencia,cab.estado,cab.descripcion,COALESCE(sol.id,'') as solicitud
             FROM humnomina cab
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
@@ -421,7 +421,7 @@
 
         public function selectLiquidaciones(){
             $sql="SELECT cab.id_nom as id,cab.fecha,m.nombre as mes,cab.novedad_id,
-            cab.vigencia,cab.estado,cab.descripcion
+            cab.vigencia,cab.estado,cab.descripcion,cab.retroactivo
             FROM humnomina cab
             LEFT JOIN meses m ON cab.mes = m.id
             WHERE cab.estado != 'N' AND cab.tipo = 1 ORDER BY cab.id_nom DESC";

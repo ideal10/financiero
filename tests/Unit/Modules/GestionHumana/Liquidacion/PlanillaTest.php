@@ -16,7 +16,7 @@ final class PlanillaTest extends TestCase
         $empleados = Planilla::unir([188 => [$persona('10', 1, '01', '04'), $persona('20', 1, '01')], 190 => [$persona('10', 2, '07')]]);
 
         $this->assertSame(['10', '20'], array_column($empleados, 'documento'));
-        $this->assertSame([[1, 2], [1]], array_column($empleados, 'novedades_id'));
+        $this->assertSame([[188, 190], [188]], array_column($empleados, 'liquidaciones_id'));
         $this->assertSame([['tipo' => '01', 'liquidacion_id' => 188], ['tipo' => '04', 'liquidacion_id' => 188], ['tipo' => '07', 'liquidacion_id' => 190]], $empleados[0]['novedades']);
     }
 

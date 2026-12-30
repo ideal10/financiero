@@ -1,12 +1,17 @@
-<?php headerAdmin($data);?>
+<?php headerAdmin($data); $retroactivo = !empty($data['retroactivo']);?>
 <input type="hidden" value = "1" ref="tipoPago">
+<?php if($retroactivo){ ?>
+<input type="hidden" value="1" ref="retroactivo">
+<p class="nota-ayuda">Escoja una nómina que se liquidó antes del aumento. Se paga la diferencia del sueldo, las incapacidades y los auxilios. Las vacaciones, primas y bonificaciones se ajustan en una preliquidación.</p>
+<p v-for="aviso in arrAvisos" :key="aviso" class="nota-ayuda nota-ayuda--alerta" role="status">{{ aviso }} Revise que no se paguen dos veces.</p>
+<?php } ?>
 <div class="d-flex">
     <div class="form-control w-25">
         <label class="form-label">Fecha:</label>
         <input type="date" v-model="txtFecha">
     </div>
     <div class="form-control">
-        <label class="form-label">Preliquidaciones:</label>
+        <label class="form-label"><?= $retroactivo ? "Nóminas liquidadas:" : "Preliquidaciones:" ?></label>
         <select v-model="selectNovedad" @change="getSelectedNovedad">
             <option value="">Seleccione</option>
             <option v-for="(data,index) in arrNovedades" :value="data.id">{{data.id+" - "+data.nombre+" - "+data.vigencia+" - "+data.descripcion}}</option>
@@ -19,7 +24,7 @@
 <!--TABS-->
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1);">Pagos</div>
-    <div class="nav-item" @click="showTab(2);">Descuentos</div>
+    <div class="nav-item" @click="showTab(2);"><?= $retroactivo ? "Aportes parafiscales" : "Descuentos" ?></div>
 </div>
 <div ref="rTabsContent" class="nav-tabs-content">
     <div class="nav-content active">
@@ -104,6 +109,20 @@
     <div class="nav-content">
         <div class="overflow-auto" style="height:60vh">
             <table class="table fw-normal">
+                <?php if($retroactivo){ ?>
+                <thead class="text-center">
+                    <tr>
+                        <th>Aportes parafiscales</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(data,index) in arrParafiscales" :key="index">
+                        <td>{{data.nombre}}</td>
+                        <td class="text-right">{{formatMoney(data.valor)}}</td>
+                    </tr>
+                </tbody>
+                <?php }else{ ?>
                 <thead class="text-center">
                     <tr>
                         <th>Empleado</th>
@@ -124,6 +143,7 @@
                         <td v-if="data.type == 'total'" class="fw-bold text-right">{{formatMoney(data.valor)}}</td>
                     </tr>
                 </tbody>
+                <?php } ?>
             </table>
         </div>
     </div>

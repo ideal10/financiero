@@ -123,6 +123,7 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [periodos.md](gestion-humana/periodos.md),
 [normas.md](gestion-humana/normas.md),
 [liquidacion.md](gestion-humana/liquidacion.md),
+[retroactivos.md](gestion-humana/retroactivos.md),
 [retencion.md](gestion-humana/retencion.md),
 [preliquidacion.md](gestion-humana/preliquidacion.md),
 [prestaciones.md](gestion-humana/prestaciones.md),

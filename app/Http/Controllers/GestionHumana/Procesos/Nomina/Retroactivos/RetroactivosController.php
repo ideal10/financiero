@@ -24,13 +24,17 @@ class RetroactivosController extends Controller
         if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true,"funcion" => "save()"],
+                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                 "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retroactivos"],
                 "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/menu"],
             ];
+            $data['vue'] = true;
             $data['titulo_pagina'] = "Retroactivos";
+            $data['nombre_tipo_pagina'] = "Crear";
+            $data['tipo_pagina'] = 1;
             $data['modulo'] = "hum";
-            $data['js'] = "/GestionHumana/Procesos/Nomina/retroactivos.js";
+            $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
             $this->view->getView($this, "retroactivos-crear", $data);
         } else {
             header("location: ".URL);

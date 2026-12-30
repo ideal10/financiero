@@ -21,17 +21,18 @@ final readonly class AportesDelMesRepository
      * en que se disfrutan. Tampoco los renglones que no cotizan a pensión, que
      * también se guardan con su valor en `ibc`.
      *
-     * @param  list<int>  $novedades  las preliquidaciones que se calculan: si ya están liquidadas, no se cuentan
-     * @param  bool  $esRetroactivo  si lo es, la liquidación original de esas mismas sí cuenta
+     * @param  list<int>  $novedades  las preliquidaciones que se calculan: si ya están liquidadas, no se cuentan; sus retroactivos sí
+     * @param  list<int>  $liquidaciones  otras que tampoco se cuentan, por ejemplo las de la planilla que se calcula
      * @return array<string, AportesDelMes>  por 'd' y el documento
      */
-    public function otras(int $vigencia, int $mes, array $novedades, bool $esRetroactivo = false): array
+    public function otras(int $vigencia, int $mes, array $novedades, array $liquidaciones = []): array
     {
         $filas = $this->db->table('humnomina_det as d')
             ->join('humnomina as h', 'h.id_nom', '=', 'd.id_nom')
             ->where('h.tipo', 1)->where('h.estado', '<>', 'N')
             ->where('h.vigencia', (string) $vigencia)->where('h.mes', $mes)
-            ->whereNot(static fn (Builder $q): Builder => $q->whereIn('h.novedad_id', $novedades)->where('h.retroactivo', (int) $esRetroactivo))
+            ->whereNot(static fn (Builder $q): Builder => $q->whereIn('h.novedad_id', $novedades)->where('h.retroactivo', 0))
+            ->whereNotIn('h.id_nom', $liquidaciones)
             ->where('d.tipopago', '<>', RenglonNomina::VACACIONES)
             ->where(fn (Builder $q): Builder => $q->where('d.pension', '>', 0)
                 ->orWhere(fn (Builder $q): Builder => $q->where('d.detalle', self::VACACIONES)->whereIn('d.cedulanit', $this->conVacacionesQueCotizan($vigencia, $mes))))

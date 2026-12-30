@@ -44,6 +44,8 @@ var app = {
             arrParafiscales:[],
             arrInfo:[],
             objNormas:{},
+            intRetroactivo:0,
+            arrAvisos:[],
             objNovedad:{det:[]},
             txtEstado:"",
             selectNovedad:"",
@@ -53,6 +55,7 @@ var app = {
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         this.intTipoPago = this.$refs.tipoPago.value;
+        this.intRetroactivo = this.$refs.retroactivo ? 1 : 0;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
@@ -125,6 +128,7 @@ var app = {
             const formData = new FormData();
             formData.append("action","get");
             formData.append("tipo",this.intTipoPago);
+            formData.append("retroactivo",this.intRetroactivo);
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
@@ -141,6 +145,7 @@ var app = {
                 const formData = new FormData();
                 formData.append("tipo",this.intTipoPago);
                 formData.append("codigo",this.selectNovedad);
+                formData.append("retroactivo",this.intRetroactivo);
                 formData.append("liquidaciones",JSON.stringify(this.filterLiquidaciones));
                 this.isLoading = true;
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
@@ -152,6 +157,7 @@ var app = {
                     this.arrParafiscales = [];
                     this.arrRetenciones = [];
                     this.arrNeto = [];
+                    this.arrAvisos = [];
                     this.selectNovedad = "";
                     this.selectLiquidaciones = [];
                     Swal.fire("Atención!",objData.msg,"warning");
@@ -159,6 +165,7 @@ var app = {
                 }
                 this.arrLiquidacion = objData.liquidacion;
                 this.objNormas = objData.normas;
+                this.arrAvisos = objData.avisos;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;
                 this.arrRetenciones = objData.retenciones;
@@ -202,7 +209,7 @@ var app = {
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
-                text:"",
+                text:this.arrAvisos.join(" "),
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -219,6 +226,7 @@ var app = {
                     formData.append("retenciones",JSON.stringify(vueObject.arrRetenciones));
                     formData.append("liquidaciones",JSON.stringify(vueObject.filterLiquidaciones));
                     formData.append("tipo_pago",vueObject.intTipoPago);
+                    formData.append("retroactivo",vueObject.intRetroactivo);
                     formData.append("consecutivo",vueObject.txtConsecutivo);
                     formData.append("fecha",vueObject.txtFecha);
                     vueObject.isLoading = true;
@@ -402,6 +410,9 @@ var app = {
             });
 
             const index = this.arrLiquidacion.findIndex(function(e){return e.documento == data.documento && e.type == "total"});
+            if(index < 0){
+                return;
+            }
             this.arrLiquidacion[index].total.total_pension_empleado = totalPensionEmpleado;
             this.arrLiquidacion[index].total.valor_total_pension = totalPensionEmpleado;
             this.arrLiquidacion[index].total.total_salud_empleado = totalSaludEmpleado;

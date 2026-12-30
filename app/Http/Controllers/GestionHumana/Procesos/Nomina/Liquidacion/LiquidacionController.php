@@ -10,8 +10,11 @@ use HelperVarios;
 use Modules\GestionHumana\Liquidacion\AjustesManuales;
 use Modules\GestionHumana\Liquidacion\InvalidLiquidacion;
 use Modules\GestionHumana\Liquidacion\Planilla;
+use Modules\GestionHumana\Liquidacion\Retroactivo;
+use Modules\GestionHumana\Liquidacion\RetroactivoRepository;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use NovedadModel;
 
@@ -381,7 +384,7 @@ class LiquidacionController extends Controller
             if (!empty($request)) {
                 $arrResponse = $this->model->ordenarLiquidacion($request);
                 $arrResponse['consecutivos'] = $this->model->selectConsecutivos($intTipo);
-                $arrResponse['normas'] = $this->getNormas($intTipo);
+                $arrResponse['normas'] = $this->getNormas($intTipo, (int) $request['retroactivo']);
             } else {
                 $consecutivo = $this->model->selectConsecutivos($intTipo);
                 $consecutivo = $consecutivo[count(is_countable($consecutivo) ? $consecutivo : (array) $consecutivo) - 1]['id'];
@@ -439,7 +442,8 @@ class LiquidacionController extends Controller
                 $arrLiquidaciones = json_decode($_POST['liquidaciones'], true);
                 try {
                     $arrData = empty($arrLiquidaciones) ? $this->getPago($intCodigo, $intRetroactivo) : $this->getPlanilla($this->getDisponibles($arrLiquidaciones));
-                    $arrData['normas'] = $this->getNormas($intTipo);
+                    $arrData['normas'] = $this->getNormas($intTipo, $intRetroactivo);
+                    $arrData['avisos'] = $intRetroactivo ? $this->getAvisos($intCodigo, $arrData['liquidacion']) : [];
                 } catch (InvalidLiquidacion|SinVariablesGenerales $error) {
                     $arrData = ["status" => false,"msg" => $error->getMessage()];
                 }
@@ -451,7 +455,27 @@ class LiquidacionController extends Controller
 
     private function getPago(int $intCodigo, int $intRetroactivo): array
     {
-        return $this->calculo->getOrdenar($this->calculo->getNovedadesCalculadas($this->novedad->selectNovedad($intCodigo, $intRetroactivo), $intRetroactivo));
+        $arrNovedades = $this->novedad->selectNovedad($intCodigo, $intRetroactivo);
+        if ($intRetroactivo && empty($arrNovedades)) {
+            throw InvalidLiquidacion::sinDiferencias();
+        }
+
+        return $this->calculo->getOrdenar($this->calculo->getNovedadesCalculadas($arrNovedades));
+    }
+
+    /**
+     * Los retroactivos que ya se escribieron a mano a esos empleados.
+     *
+     * @param  list<array<string, mixed>>  $arrLiquidacion
+     * @return list<string>
+     */
+    private function getAvisos(int $intCodigo, array $arrLiquidacion): array
+    {
+        $db = Database::connection();
+        $intVigencia = (int) $db->table('hum_novedadespagos_cab')->where('id', $intCodigo)->value('vigencia');
+        $arrVariables = array_values(Retroactivo::variables((new ParametrosNominaRepository($db))->actuales()));
+
+        return (new RetroactivoRepository($db))->avisos($intVigencia, $arrVariables, array_values(array_unique(array_map(intval(...), array_column($arrLiquidacion, 'id')))));
     }
 
     /**
@@ -471,7 +495,7 @@ class LiquidacionController extends Controller
     {
         $arrPersonas = [];
         foreach ($arrLiquidaciones as $cab) {
-            $arrPersonas[(int) $cab['id']] = $this->novedad->selectNovedad((int) $cab['novedad_id'], 0);
+            $arrPersonas[(int) $cab['id']] = $this->novedad->selectNovedad((int) $cab['novedad_id'], (int) $cab['retroactivo'], (int) $cab['id']);
         }
         $arrData = $this->calculo->getOrdenar($this->calculo->getNovedadesCalculadas(Planilla::unir($arrPersonas)));
         $arrFilas = Planilla::filas(
@@ -496,9 +520,12 @@ class LiquidacionController extends Controller
     }
 
     /** Las del botón Norma; la planilla lleva además lo que paga solo la entidad. */
-    private function getNormas(int $intTipo): array
+    private function getNormas(int $intTipo, int $intRetroactivo = 0): array
     {
         $conceptos = [ConceptoNorma::BaseCotizacion, ConceptoNorma::Salud, ConceptoNorma::Pension, ConceptoNorma::FondoSolidaridad, ConceptoNorma::RedondeoAportes];
+        if ($intRetroactivo) {
+            array_unshift($conceptos, ConceptoNorma::Retroactivos);
+        }
         if ($intTipo === 2) {
             array_push($conceptos, ConceptoNorma::Arl, ConceptoNorma::Parafiscales);
         }

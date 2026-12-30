@@ -24,13 +24,25 @@ final class AportesDelMesRepositoryTest extends TestCase
         ], $repositorio->otras(2026, 5, [99]));
     }
 
-    public function test_no_cuenta_la_que_se_calcula_pero_si_la_original_de_un_retroactivo(): void
+    public function test_no_cuenta_la_que_se_calcula_ni_las_de_la_planilla(): void
     {
         $this->nominas();
         $repositorio = new AportesDelMesRepository($this->throwawayConnection());
 
         $this->assertEquals(['d10' => new AportesDelMes(base: 1_000_000, fondo: 10_000)], $repositorio->otras(2026, 5, [1]));
-        $this->assertEquals(6_000_000, $repositorio->otras(2026, 5, [1], true)['d10']->base);
+        $this->assertSame([], $repositorio->otras(2026, 5, [], [1, 2]));
+    }
+
+    /** Un segundo retroactivo cuenta el primero; la original de un retroactivo cuenta siempre. */
+    public function test_cuenta_los_retroactivos_de_la_misma_preliquidacion(): void
+    {
+        $this->nominas();
+        $this->throwawayConnection()->unprepared("INSERT INTO humnomina (id_nom, mes, vigencia, estado, novedad_id, retroactivo) VALUES (7,5,'2026','S',1,1);
+            INSERT INTO humnomina_det VALUES (7,'10','45','AJUSTE',300000,12000,3000)");
+        $repositorio = new AportesDelMesRepository($this->throwawayConnection());
+
+        $this->assertEquals(6_300_000, $repositorio->otras(2026, 5, [])['d10']->base);
+        $this->assertEquals(1_300_000, $repositorio->otras(2026, 5, [1])['d10']->base);
     }
 
     private function nominas(): void

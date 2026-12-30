@@ -140,8 +140,8 @@
             ];
         }
 
-        public function getNovedadesCalculadas(array $arrNovedades,$intRetroactivo=0){
-            $arrAportes = $this->getAportes($arrNovedades,(bool) $intRetroactivo);
+        public function getNovedadesCalculadas(array $arrNovedades){
+            $arrAportes = $this->getAportes($arrNovedades);
 
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];
@@ -367,9 +367,11 @@
          * Los aportes de cada renglón, con los valores y el salario mínimo de la
          * vigencia de su preliquidación y lo que el empleado ya cotizó en el mes.
          */
-        private function getAportes(array $arrNovedades,bool $esRetroactivo): array{
+        private function getAportes(array $arrNovedades): array{
             $repositorio = new AportesDelMesRepository(\App\Database::connection());
-            $arrIds = array_values(array_unique(array_merge(...array_map(fn($e) => $e['novedades_id'] ?? [$e['novedad_id']],$arrNovedades))));
+            //Una planilla no cuenta las liquidaciones que une. Un pago, la suya si ya existe; un retroactivo sí cuenta la original.
+            $arrLiquidaciones = array_values(array_unique(array_merge(...array_map(fn($e) => $e['liquidaciones_id'] ?? [],$arrNovedades))));
+            $arrIds = empty($arrLiquidaciones) ? array_values(array_unique(array_column(array_filter($arrNovedades,fn($e) => !$e['retroactivo']),'novedad_id'))) : [];
             $arrCalculadoras = [];
             $arrOtras = [];
             $arrData = [];
@@ -378,8 +380,8 @@
                 $strMes = $intVigencia."-".(int) $empleado['mes'];
                 $floatMinimo = HelperNomina::getVariablesGenerales($intVigencia)['salario'];
                 $arrCalculadoras[$intVigencia] ??= new CalculadoraAportes($floatMinimo,FondoSolidaridad::fromRows(HelperNomina::getFondoSolidario($intVigencia)));
-                $arrOtras[$strMes] ??= $repositorio->otras($intVigencia,(int) $empleado['mes'],$arrIds,$esRetroactivo);
-                $arrRenglones = array_map(fn($e) => RenglonNomina::fromRow($e,$floatMinimo,$esRetroactivo),array_values($empleado['novedades']));
+                $arrOtras[$strMes] ??= $repositorio->otras($intVigencia,(int) $empleado['mes'],$arrIds,$arrLiquidaciones);
+                $arrRenglones = array_map(fn($e) => RenglonNomina::fromRow($e,$floatMinimo),array_values($empleado['novedades']));
                 $arrData[] = $arrCalculadoras[$intVigencia]->calcular($arrRenglones,$arrOtras[$strMes]['d'.$empleado['documento']] ?? new AportesDelMes());
             }
             return $arrData;

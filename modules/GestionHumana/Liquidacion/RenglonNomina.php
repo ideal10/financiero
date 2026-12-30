@@ -41,21 +41,24 @@ final readonly class RenglonNomina
      * Desde un renglón de NovedadModel::selectNovedad().
      *
      * El sueldo y las vacaciones cotizan sobre el salario por los días; lo
-     * demás, sobre lo pagado. Un retroactivo, sobre la diferencia, salvo sus
-     * vacaciones e incapacidades. Al aprendiz se le toma al menos el salario
+     * demás, sobre lo pagado. Al aprendiz se le toma al menos el salario
      * mínimo, y sus parafiscales van sobre el mes completo.
+     *
+     * Un retroactivo trae `salario_anterior` y todo va sobre la diferencia,
+     * también los días de vacaciones y de incapacidad: lo demás ya cotizó.
      *
      * @param  array<string, mixed>  $fila
      */
-    public static function fromRow(array $fila, float $salarioMinimo, bool $esRetroactivo): self
+    public static function fromRow(array $fila, float $salarioMinimo): self
     {
         $marcado = static fn (string $campo): bool => ($fila[$campo] ?? '') === 'S';
         $tarifa = static fn (string $campo): float => (float) ($fila[$campo] ?? 0);
 
         $total = $tarifa('total');
+        $esRetroactivo = isset($fila['salario_anterior']);
         $esAprendiz = (int) ($fila['tipo_contrato'] ?? 0) === self::APRENDIZ;
         $salario = $esAprendiz ? max($tarifa('salario'), $salarioMinimo) : $tarifa('salario');
-        $porDias = $tarifa('periodo') > 0 ? $salario / $tarifa('periodo') * $tarifa('dias') : 0.0;
+        $porDias = $tarifa('periodo') > 0 ? max(0.0, $salario - $tarifa('salario_anterior')) / $tarifa('periodo') * $tarifa('dias') : 0.0;
 
         $registro = match (true) {
             (int) ($fila['novedad'] ?? 0) === 2 => Registro::Vacaciones,
@@ -89,7 +92,7 @@ final readonly class RenglonNomina
             baseParafiscal: match (true) {
                 ! $tieneParafiscales => 0.0,
                 $esNovedad => $porDias,
-                $esAprendiz => $esRetroactivo ? ($total > 0 ? $tarifa('salario_nuevo') : 0.0) : $salario,
+                $esAprendiz && ! $esRetroactivo => $salario,
                 default => $base,
             },
             saludEmpleado: $registro === Registro::Vacaciones ? 0.0 : $saludEmpleado,

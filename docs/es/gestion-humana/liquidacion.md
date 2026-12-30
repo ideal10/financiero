@@ -36,6 +36,8 @@ En la planilla el mismo pago en dos liquidaciones se suma, también en su base. 
 empleado es lo que de verdad se le descontó en el pago, aunque se haya digitado. El pago de
 las vacaciones (variable 40) no aparece: sus días están en la nómina del mes.
 
+Un retroactivo tiene sus reglas en [retroactivos.md](retroactivos.md).
+
 ## Al guardar
 
 - El servidor vuelve a calcular. De la pantalla solo toma los aportes que se pueden
@@ -52,7 +54,6 @@ las vacaciones (variable 40) no aparece: sus días están en la nómina del mes.
 - Una variable que solo marca la parte de la entidad en pensión también le descuenta al
   empleado. En salud no.
 - Un pago que no cotiza guarda su valor en `ibc`.
-- En un retroactivo, los días de vacaciones usan la base completa.
 
 ## Diferencias con el cálculo anterior
 

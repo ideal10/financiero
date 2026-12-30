@@ -1,4 +1,7 @@
 <?php
+    use Modules\GestionHumana\Liquidacion\{Retroactivo, RetroactivoRepository};
+    use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
+
     class NovedadModel extends Mysql{
         private $intConsecutivo;
         private $strFecha;
@@ -10,7 +13,7 @@
         public function selectNovedades($intRetroactivo=0){
             $cond="cab.estado ='S' AND cab.prenomina =0";
             if($intRetroactivo){
-                $cond = "cab.estado ='S' AND cab.prenomina > 0";
+                $cond = "cab.estado ='S' AND cab.prenomina > 0 AND EXISTS (SELECT 1 FROM hum_novedadespagos det WHERE det.codigo = cab.id AND det.tipo IN ('01','04','05'))";
             }
             $sql = "SELECT
             cab.id,
@@ -25,7 +28,10 @@
             return $request;
         }
 
-        public function selectNovedad(int $intConsecutivo,$intRetroactivo = 0){
+        /**
+         * @param int $intLiquidacion en la planilla, el retroactivo ya guardado: sale igual aunque el salario haya cambiado después
+         */
+        public function selectNovedad(int $intConsecutivo,$intRetroactivo = 0,int $intLiquidacion = 0){
             $arrParafiscales = HelperNomina::getParafiscales();
 
             $this->intConsecutivo = $intConsecutivo;
@@ -87,6 +93,17 @@
                 return [];
             }
             $arrGenerales = HelperNomina::getVariablesGenerales((int) $request[0]['vigencia']);
+            $arrRetroactivo = [];
+            $arrSalarios = null;
+            if($intRetroactivo){
+                $repositorio = new RetroactivoRepository(\App\Database::connection());
+                $arrRetroactivo = [
+                    "variables"=>Retroactivo::variables((new ParametrosNominaRepository(\App\Database::connection()))->actuales()),
+                    "nombres"=>array_column($this->select_all("SELECT codigo,nombre FROM ccpethumvariables"),"nombre","codigo"),
+                    "pagados"=>$repositorio->pagados($intConsecutivo,$intLiquidacion ?: null)
+                ];
+                $arrSalarios = $intLiquidacion ? $repositorio->salarios($intLiquidacion) : null;
+            }
             $strFecha = $request[0]['fecha'];
             $strMes = $request[0]['mes'];
 
@@ -105,6 +122,11 @@
                 $idFuncionario = $arrComun['contrato_id'];
                 $contrato = HelperNomina::getContrato($idFuncionario, (int) $arrComun['vigencia']);
 
+                if($arrSalarios !== null && !isset($arrSalarios[$idFuncionario])){
+                    continue;
+                }
+                $floatSalarioNuevo = $arrSalarios[$idFuncionario] ?? (float) $contrato['salario'];
+
                 $seguridad = $contrato['seguridad'];
                 $presupuesto = $contrato['presupuesto'];
                 $floatPension = floatval($seguridad['pension']);
@@ -120,7 +142,6 @@
                     "mes"=>$mes,
                     "vigencia"=>$vigencia,
                     "tercero"=>$tercero,
-                    "retroactivo"=>$intRetroactivo,
                     "contrato"=>$contrato,
                     "novedades"=>$arrNovedades
                 ]);
@@ -134,15 +155,11 @@
                 ]);
 
                 $isNovedadSalario = empty(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => !isset($e['novedad']) && $e['tipo'] == "01") : []);
+                $floatMayorSalario = (float) max(array_map(fn($e) => !isset($e['novedad']) && $e['tipo'] == "01" ? $e['salario'] : 0,$arrNovedades));
                 $totalNovedades = count(is_countable($arrNovedades) ? $arrNovedades : (array) $arrNovedades);
 
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $novedad = $arrNovedades[$j];
-                    $salarioAnterior = $novedad['total'];
-                    $salarioNuevo = $contrato['salario'];
-                    $novedad['salario_nuevo'] = $salarioNuevo;
-
-                    $arrNovedadDescuento = [];
                     $novedad = $this->setDescuentosNovedad([
                         "is_salario"=>$isNovedadSalario,
                         "descuentos"=>$arrDescuentos,
@@ -151,33 +168,13 @@
                     ]);
                     
 
-                    if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
-                        if($intRetroactivo){
-                            $dias = $contrato['dias'];
-                            $devengado = round(($salarioNuevo/$dias)*$novedad['dias_laborados']);
-                            $retroactivo = $devengado-$salarioAnterior;
-                            $novedad['total'] = $retroactivo;
-                        }
-                        $novedad['dias'] = $novedad['dias_laborados'];
-                    }else if(($novedad['tipo'] == "04" || $novedad['tipo'] == "05")){
-                        if($intRetroactivo && ($arrGenerales['salario']*2) > $salarioNuevo){
-                            if($novedad['tipo']=="04"){
-                                $valor = $arrGenerales['alimentacion'];
-                                $dias = $contrato['dias'];
-                                $devengado = round(($valor/$dias)*$novedad['dias_laborados']);
-                                $retroactivo = $devengado-$novedad['total'];
-                                $novedad['total'] = $retroactivo;
-                            }else{
-                                $valor = $arrGenerales['transporte'];
-                                $dias = $contrato['dias'];
-                                $devengado = round(($valor/$dias)*$novedad['dias_laborados']);
-                                $retroactivo = $devengado-$novedad['total'];
-                                $novedad['total'] = $retroactivo;
-                            }
-                        }
+                    if(!isset($novedad['novedad']) && in_array($novedad['tipo'],["01","04","05"])){
                         $novedad['dias'] = $novedad['dias_laborados'];
                     }
-                    
+                    if($intRetroactivo){
+                        $novedad = $this->setRetroactivo($novedad,$arrRetroactivo,$floatSalarioNuevo,$floatMayorSalario,(int) $contrato['dias'],$arrGenerales);
+                    }
+
                     $novedad['pension'] = $floatPension/100;
                     $novedad['salud'] = $floatSalud/100;
                     $novedad['arl'] = $floatArl/100;
@@ -210,6 +207,13 @@
 
                 }
 
+                if($intRetroactivo){
+                    $arrNovedades = array_values(array_filter($arrNovedades,fn($e) => $e['total'] > 0 || $e['cotiza_diferencia']));
+                    if(empty($arrNovedades)){
+                        continue;
+                    }
+                }
+
                 $arrNovedades = array_values(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
                 || $this->validarPagosActivados($e))) : []);
                 
@@ -223,11 +227,43 @@
                     "mes"=>$strMes,
                     "vigencia"=>$vigencia,
                     "novedad_id"=>$intConsecutivo,
+                    "retroactivo"=>(bool) $intRetroactivo,
                     "documento"=>$contrato['tercero'],
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ]);
             }
             return $arrData;
+        }
+
+        /**
+         * Deja el renglón con lo que falta por pagar. El sueldo y los auxilios van con su variable de retroactivo.
+         * Los días de vacaciones no pagan aquí, pero sí cotizan la diferencia.
+         */
+        private function setRetroactivo(array $novedad,array $arrRetroactivo,float $floatNuevo,float $floatMayor,int $intPeriodo,array $arrGenerales): array{
+            $arrPagado = $arrRetroactivo['pagados'][$novedad['contrato_id']] ?? ["salario"=>0,"pagos"=>[]];
+            $floatSalario = (float) $novedad['salario'];
+            $floatAnterior = max($floatSalario,$arrPagado['salario']);
+            if(!isset($novedad['novedad']) && $floatMayor >= $floatNuevo){
+                //Ya se pagaron días con el salario actual: el otro es de otro cargo, no del aumento
+                $floatAnterior = max($floatAnterior,$floatMayor);
+            }
+            $retroactivo = new Retroactivo($floatAnterior,$floatNuevo,$intPeriodo);
+            $strPago = $novedad['tipo'];
+            $strVariable = $arrRetroactivo['variables'][$strPago];
+            $novedad['total'] = match(true){
+                ($novedad['novedad'] ?? 0) == 2 => 0,
+                ($novedad['novedad'] ?? 0) == 1 => $retroactivo->incapacidad((float) $novedad['total'],$floatSalario),
+                $strPago == "01" => $retroactivo->sueldo((int) $novedad['dias']),
+                default => $retroactivo->auxilio($strPago,$arrGenerales,(int) $novedad['dias'],$novedad['total']+($arrPagado['pagos'][$strVariable] ?? 0))
+            };
+            $novedad['cotiza_diferencia'] = ($novedad['novedad'] ?? 0) == 2 && $retroactivo->subio() > 0;
+            if(!isset($novedad['novedad'])){
+                $novedad['tipo'] = $strVariable;
+                $novedad['nombre'] = $arrRetroactivo['nombres'][$strVariable] ?? $novedad['nombre'];
+            }
+            $novedad['salario'] = $floatNuevo;
+            $novedad['salario_anterior'] = $floatAnterior;
+            return $novedad;
         }
 
         private function setDescuentosNovedad($data){
@@ -285,7 +321,6 @@
         }
 
         private function getNovedades($data){
-            $intRetroactivo = $data['retroactivo'];
             $mes = $data['mes'];
             $vigencia = $data['vigencia'];
             $arrNovedades = $data['novedades'];
@@ -321,14 +356,6 @@
                     $totalDiasNovedad += $arrVacaciones['dias'];
                     $tipoVacaciones = is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => $e['tipo'] == 40) : [];
                     if(empty($tipoVacaciones)){
-                        if($intRetroactivo){
-                            $salarioNuevo = $contrato['salario'];
-                            $dias = $contrato['dias'];
-                            $devengado = round(($salarioNuevo/$dias)*$arrVacaciones['dias']);
-                            $retroactivo = $devengado-$arrVacaciones['total'];
-                            $arrVacaciones['total'] = $retroactivo >= 0 ? $retroactivo : 0 ;
-                            $arrVacaciones['salario'] = $salarioNuevo;
-                        }
                         array_push($arrNovedades,[
                             "documento"=>$tercero,
                             "salario"=>$arrVacaciones['salario'],

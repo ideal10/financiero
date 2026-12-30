@@ -29,6 +29,16 @@ final class InvalidLiquidacion extends DomainException
         return new self('Escriba la fecha de la liquidación.');
     }
 
+    public static function sinVariable(string $parametro): self
+    {
+        return new self("Escoja la variable de {$parametro} en Parámetros de nómina.");
+    }
+
+    public static function sinDiferencias(): self
+    {
+        return new self('No hay retroactivo por pagar: se liquidó con los valores actuales o la diferencia ya se pagó.');
+    }
+
     public static function valor(string $empleado, string $aporte): self
     {
         return new self("El valor de {$aporte} de {$empleado} no es válido.");

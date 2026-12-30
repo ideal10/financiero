@@ -36,12 +36,12 @@ final class Planilla
                 $renglones = array_map(static fn (array $renglon): array => [...$renglon, 'liquidacion_id' => $id], $persona['novedades']);
                 $clave = implode('|', [$persona['documento'], $persona['vigencia'], (int) $persona['mes']]);
                 if (! isset($empleados[$clave])) {
-                    $empleados[$clave] = [...$persona, 'novedades' => $renglones, 'novedades_id' => [$persona['novedad_id']]];
+                    $empleados[$clave] = [...$persona, 'novedades' => $renglones, 'liquidaciones_id' => [$id]];
 
                     continue;
                 }
                 $empleados[$clave]['novedades'] = [...$empleados[$clave]['novedades'], ...$renglones];
-                $empleados[$clave]['novedades_id'][] = $persona['novedad_id'];
+                $empleados[$clave]['liquidaciones_id'][] = $id;
             }
         }
 
