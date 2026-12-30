@@ -46,8 +46,7 @@ mountScreen({
                     <ui-input v-model="busqueda.filters.certificado" label="Cert. de proyecto" type="search" inputmode="numeric" maxlength="9" placeholder="Exacto" :disabled="busqueda.isExact" />
                     <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Objeto o proyecto" type="search" placeholder="Objeto, BPIN o nombre del proyecto" :disabled="busqueda.isExact" />
                     <ui-money-input v-model="busqueda.filters.valor" label="Valor exacto" :disabled="busqueda.isExact" />
-                    <ui-date-input v-model="busqueda.filters.fecha_inicial" label="Fecha inicial" :disabled="busqueda.isAnyDate" />
-                    <ui-date-input v-model="busqueda.filters.fecha_final" label="Fecha final" :disabled="busqueda.isAnyDate" />
+                    <period-field class="ui-span-3" v-model:from="busqueda.filters.fecha_inicial" v-model:to="busqueda.filters.fecha_final" label="Fechas" :disabled="busqueda.isAnyDate" />
                     <ui-segmented class="ui-span-auto" label="Estado" :model-value="busqueda.filters.estado" :options="estados" @update:model-value="busqueda.setStatus" />
                     <ui-select v-model="busqueda.filters.area" label="Área" placeholder="Todas" :options="areas" :disabled="busqueda.isExact" @update:model-value="busqueda.run()" />
                     <ui-select v-model="busqueda.filters.tipo" label="Tipo de presupuesto" placeholder="Todos" :options="TIPOS_PRESUPUESTO" :disabled="busqueda.isExact" @update:model-value="busqueda.run()" />

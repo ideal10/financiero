@@ -74,7 +74,7 @@ del código más alto al más bajo, paginados.
 - **Objeto, tercero o contrato:** contiene el texto (en el tercero, su documento,
   razón social o nombre completo), en cualquier fecha.
 - **Valor exacto:** se suma a los demás.
-- **Fecha inicial** y **fecha final:** cada una filtra sola. Abre sin fecha
+- **Fechas** (desde y hasta)**:** cada una filtra sola y limita a la otra. Abre sin fecha
   inicial y hasta hoy.
 - **Estado:** Todos, Activo (`S`) o Anulado (`N`), con cuántos hay en cada uno.
 - **Por página:** 25 (el de entrada), 50, 100, 250, 500, 1000 o Todos.

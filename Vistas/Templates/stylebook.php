@@ -10,9 +10,11 @@
  *     js: string,
  *     acciones: list<array<string, mixed>>,
  *     pantalla?: array<string, mixed>,
+ *     menu_option?: string,
  * } $data  titulo_pagina: the tab; js: the script of the screen, under
  *     assets/js; acciones: the toolbar, as <ui-toolbar> takes it; pantalla: what
- *     only this screen needs
+ *     only this screen needs; menu_option: the option of the menu a page hangs
+ *     from, when its address does not tell
  */
 use App\Database;
 use App\Html;
@@ -24,7 +26,7 @@ header('Content-Type: text/html;charset=utf8');
 $frame = (new FrameFactory(Database::connection(), URL))->make(
     $_SESSION,
     $_SERVER['SCRIPT_NAME'],
-    request_scheme().'://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'],
+    isset($data['menu_option']) ? URL.'/'.$data['menu_option'] : request_scheme().'://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'],
     getRutaLogo(),
 );
 $page = ['url' => URL, 'actions' => $data['acciones'], 'frame' => $frame->toArray(), 'screen' => $data['pantalla'] ?? []];

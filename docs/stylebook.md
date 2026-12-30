@@ -38,7 +38,14 @@ outside Vue. **It does not grow**: what a screen lacks goes to the library.
 
    `Toolbar` makes the buttons of the bar: `link()` opens a page and `action()`
    reaches the screen. **The ones the user may not use are left out**:
-   `can("save")` in the browser reads the same list.
+   `can("save")` in the browser reads the same list. `custom()` is an action with
+   its own text and icon, for one the library does not name.
+   Two or more formats of an export go in one menu, `->menu('export', ['pdf', 'excel'])`;
+   a single one is an `action()`. The screen gets the key of the format either way.
+
+   A page that hangs from the menu option of another address (the auxiliares, from
+   `contabilidad/reportes/auxiliares/menu`) sends it in `menu_option`, so the menu
+   and the trail mark that option.
 
 2. **The script** is a component inside the frame:
 
@@ -69,6 +76,7 @@ outside Vue. **It does not grow**: what a screen lacks goes to the library.
 | `useSteps` | A form in steps, for `<ui-step-form>` |
 | `useUnsavedChanges` | The notice in the title and the questions before losing changes |
 | `round2`, `sumOf` | Sums of money as the server rounds them |
+| `<period-field>` | From and to in one field, over `<ui-date-range>`: `v-model:from` and `v-model:to`. It needs no import |
 | `dateRange` | "desde el … hasta el …" |
 | `alert`, `confirm`, `toast`, `formatMoney`… | The ones of the library |
 
@@ -77,7 +85,12 @@ moves here; it is not copied.
 
 ## Rules
 
+The library's site has the best practices, in **Guías › Buenas prácticas**. The ones that are seen most here:
+
 - **Titles say what the screen does**: "Crear …", "Editar …", "Ver …", "Buscar …".
+- **`icon` of the title** says what the screen is; without it, the receipt of a document.
+- **From and to are one field** (`<period-field>`), and `quick` is only for a date that is almost always yesterday or today.
+- **A button that confirms says what it does**: "Anular la solicitud", never "Aceptar" nor "Sí".
 - **Rows open with a double click**, never with a pencil.
 - **A link to another document opens another tab** (`target="_blank"`), so nothing being written is lost.
 - **Taking out a row with a value asks first**; one without a value goes at once.
@@ -102,7 +115,8 @@ That is only for the pilot: before more screens move, it goes to the settings of
 
 ## The version of the library
 
-`package.json` pins it. The `overrides` entry is there because `vue` is Vue 2 in
+`package.json` pins it, by its tag. To update, follow **Guías › Actualizar de versión** of the library's site, one
+section for each version, and put `financiero` back in line 2 of `package-lock.json`, which `npm install` renames to `html`. The `overrides` entry is there because `vue` is Vue 2 in
 this repository and the library asks for Vue 3, which is here as `vue3`.
 
 npm 12 refuses packages that come from a URL, which is how this one is installed. The line

@@ -21,7 +21,7 @@ export const PartesRubro = {
     },
     methods: {
         async quitar({ indice, account, value }) {
-            if (await confirm({ title: `¿Quitar la parte de la cuenta ${account}?`, message: `Tiene un valor de ${formatMoney(value)}.`, tone: "danger", confirmText: "Quitar" })) {
+            if (await confirm({ title: `¿Quitar la parte de la cuenta ${account}?`, message: `Tiene un valor de ${formatMoney(value)}.`, tone: "danger", confirmText: "Quitar la parte" })) {
                 this.$emit("quitar", indice);
             }
         },

@@ -8,8 +8,8 @@ How the screens are built is in [stylebook.md](stylebook.md) and is not repeated
 
 | Repository | Branch | State |
 |---|---|---|
-| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.4.0`, pinned in `package.json` |
-| `ideal10/stylebook` | `main` | `v0.4.0`, the version the pilot uses |
+| `ideal10/financiero` | `feature/stylebook-pilot` | Uses the library `v0.5.0`, pinned in `package.json` |
+| `ideal10/stylebook` | `main` | `v0.5.0`, the version the pilot uses |
 
 Screens on the stylebook:
 
@@ -69,7 +69,7 @@ Asked for by the user, so not to be undone:
 - The density `normal` is the default. There is no `comfortable`.
 - The side menu follows the one of Financiero's `main`, and the calendar the one Financiero and AMS have.
 - The calendar has no Hoy button, though the one of `main` has it since `aa82ae8f9`: a field that needs it uses
-  `quick`, which puts Ayer and Hoy beside it.
+  `quick`, which puts Ayer and Hoy at the foot of its calendar.
 - Catálogo de cuentas has no pages. Its original had no bold rows; the Mayor accounts are bold by request.
 - Some greens and the weekend of the calendar have low contrast, as in Financiero. It is known and kept.
 
@@ -84,7 +84,7 @@ Asked for by the user, so not to be undone:
 4. Keep the choices of Apariencia in the settings of the user before more screens move (now they are in the browser).
 5. Choose between the current and the proposed colors, and between the two fonts, once they are tried in Apariencia.
 
-In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.4.0`, and the
+In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.5.0`, and the
 empty "Actividades" bar of ICA is in its own `IcaActivityPicker.vue`, not in the library.
 
 ## See a screen without the database

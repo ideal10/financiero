@@ -87,8 +87,7 @@ class ComprobanteController extends Controller
             ->action('save', (bool) checkPermiso('u', self::OPTION))
             ->action('void', (bool) checkPermiso('d', self::OPTION))
             ->windows(URL.'/cont-principal')
-            ->action('excel')
-            ->action('pdf');
+            ->menu('export', ['pdf', 'excel']);
 
         $this->view->getView($this, 'Templates/stylebook', [
             'titulo_pagina' => 'Buscar Comprobantes Contables',

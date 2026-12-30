@@ -109,7 +109,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="excel">
-            <ui-search-page title="Buscar Cuentas NICSP" :loading="isBuscando" :results-title="titulo" :columns="COLUMNAS" :rows="visibles" empty="No se encontraron cuentas."
+            <ui-search-page icon="book" title="Buscar Cuentas NICSP" :loading="isBuscando" :results-title="titulo" :columns="COLUMNAS" :rows="visibles" empty="No se encontraron cuentas."
                 dense row-key="code" @search="buscar" @clear="limpiar" @open="abrir" @end="mostrarMas">
                 <template #note><ui-alert tone="warning">Abra una cuenta con doble clic. «Con auxiliares» muestra las cuentas auxiliares y las mayores que tienen alguna debajo; «Todas» muestra el catálogo completo.</ui-alert></template>
                 <template #filters>

@@ -63,7 +63,7 @@ export const TablaRubros = {
         /** Asks only when there is a value to lose. */
         async quitar({ indice, account, value }) {
             const linea = this.formulario.lineas[indice];
-            if (!value || await confirm({ title: account ? `¿Quitar el rubro ${account}?` : "¿Quitar este rubro?", message: `Tiene un valor de ${formatMoney(value)}.`, tone: "danger", confirmText: "Quitar" })) {
+            if (!value || await confirm({ title: account ? `¿Quitar el rubro ${account}?` : "¿Quitar este rubro?", message: `Tiene un valor de ${formatMoney(value)}.`, tone: "danger", confirmText: "Quitar el rubro" })) {
                 this.formulario.lineas.splice(this.formulario.lineas.indexOf(linea), 1);
             }
         },

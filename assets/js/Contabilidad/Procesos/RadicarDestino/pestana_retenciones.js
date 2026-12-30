@@ -48,13 +48,13 @@ export const PestanaRetenciones = {
         },
         /** Asks only when there is a value to lose. */
         async quitar({ id, nombre, valor }) {
-            if (!valor || await confirm({ title: "¿Quitar la retención?", message: `${nombre}, por ${formatMoney(valor)}.`, tone: "danger", confirmText: "Quitar" })) {
+            if (!valor || await confirm({ title: "¿Quitar la retención?", message: `${nombre}, por ${formatMoney(valor)}.`, tone: "danger", confirmText: "Quitar la retención" })) {
                 this.form.retenciones = this.form.retenciones.filter((retencion) => retencion.id !== id);
             }
         },
         async marcarNoAplica(noAplica) {
             const cuantas = this.form.retenciones.length;
-            if (noAplica && cuantas && !await confirm({ title: "¿No aplican retenciones?", message: cuantas === 1 ? "Se quitará la retención que ya agregó." : `Se quitarán las ${cuantas} retenciones que ya agregó.`, tone: "danger", confirmText: "Quitarlas" })) {
+            if (noAplica && cuantas && !await confirm({ title: "¿No aplican retenciones?", message: cuantas === 1 ? "Se quitará la retención que ya agregó." : `Se quitarán las ${cuantas} retenciones que ya agregó.`, tone: "danger", confirmText: cuantas === 1 ? "Quitar la retención" : "Quitar las retenciones" })) {
                 return;
             }
             Object.assign(this.form, { noAplica, retenciones: noAplica ? [] : this.form.retenciones });

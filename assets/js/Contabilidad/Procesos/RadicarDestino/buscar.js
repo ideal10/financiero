@@ -43,8 +43,7 @@ mountScreen({
                     <ui-input v-model="busqueda.filters.rp" label="N.º de RP" type="search" inputmode="numeric" maxlength="9" placeholder="Exacto" :disabled="busqueda.isExact" />
                     <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Objeto, tercero o contrato" type="search" placeholder="Objeto, documento o nombre del tercero, o contrato" :disabled="busqueda.isExact" />
                     <ui-money-input v-model="busqueda.filters.valor" label="Valor exacto" :disabled="busqueda.isExact" />
-                    <ui-date-input v-model="busqueda.filters.fecha_inicial" label="Fecha inicial" :disabled="busqueda.isAnyDate" />
-                    <ui-date-input v-model="busqueda.filters.fecha_final" label="Fecha final" :disabled="busqueda.isAnyDate" />
+                    <period-field class="ui-span-3" v-model:from="busqueda.filters.fecha_inicial" v-model:to="busqueda.filters.fecha_final" label="Fechas" :disabled="busqueda.isAnyDate" />
                     <ui-segmented class="ui-span-auto" label="Estado" :model-value="busqueda.filters.estado" :options="estados" @update:model-value="busqueda.setStatus" />
                 </template>
                 <template #summary><ui-summary :items="totales" /></template>

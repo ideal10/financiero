@@ -29,7 +29,7 @@ mountScreen({
         const isPrimero = ({ id }) => busqueda.page === 1 && !busqueda.isLoading && busqueda.rows[0]?.id === id;
 
         async function deshacer({ id, concept: concepto }) {
-            if (!await confirm({ title: `¿Borrar el cierre ${id}?`, message: `Se borrarán el comprobante ${tipo} - ${id} (${concepto}) y todas sus líneas. No se puede recuperar.`, tone: "danger", confirmText: "Borrar" })) {
+            if (!await confirm({ title: `¿Borrar el cierre ${id}?`, message: `Se borrarán el comprobante ${tipo} - ${id} (${concepto}) y todas sus líneas. No se puede recuperar.`, tone: "danger", confirmText: "Borrar el cierre" })) {
                 return;
             }
             const respuesta = await api.post("deshacer", { numero: id });
@@ -57,14 +57,13 @@ mountScreen({
     },
     template: `
         <app-frame>
-            <ui-search-page :title="titulo" :loading="busqueda.isLoading" :total="busqueda.total" :results-title="'Cierres: ' + busqueda.total" :columns="COLUMNAS" :rows="busqueda.rows" :openable="seAbre"
+            <ui-search-page icon="lock" :title="titulo" :loading="busqueda.isLoading" :total="busqueda.total" :results-title="'Cierres: ' + busqueda.total" :columns="COLUMNAS" :rows="busqueda.rows" :openable="seAbre"
                 :empty="busqueda.empty" :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
                 <template #filters>
                     <ui-input v-model="busqueda.filters.numero" label="Consecutivo" type="search" inputmode="numeric" maxlength="9" placeholder="Búsqueda exacta" />
                     <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Descripción" type="search" placeholder="Cualquier parte de la descripción" :disabled="busqueda.isExact" />
                     <ui-money-input v-model="busqueda.filters.valor" label="Valor exacto" :disabled="busqueda.isExact" />
-                    <ui-date-input v-model="busqueda.filters.fecha_inicial" label="Fecha inicial" :disabled="busqueda.isAnyDate" />
-                    <ui-date-input v-model="busqueda.filters.fecha_final" label="Fecha final" :disabled="busqueda.isAnyDate" />
+                    <period-field class="ui-span-3" v-model:from="busqueda.filters.fecha_inicial" v-model:to="busqueda.filters.fecha_final" label="Fechas" :disabled="busqueda.isAnyDate" />
                     <ui-segmented class="ui-span-auto" label="Estado" :model-value="busqueda.filters.estado" :options="estados" @update:model-value="busqueda.setStatus" />
                 </template>
                 <template #cell-status="{ row }"><ui-status v-bind="estadoDe(row.status)" /></template>

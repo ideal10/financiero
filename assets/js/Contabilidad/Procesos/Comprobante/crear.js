@@ -42,7 +42,7 @@ mountScreen({
         /** The template replaces the lines there are. */
         async function cargarPlantilla() {
             const cuantas = form.lineas.length;
-            if (isOcupado.value || (cuantas && !await confirm({ title: "¿Reemplazar las líneas?", message: `La plantilla reemplaza ${cuantas === 1 ? "la línea que ya agregó" : `las ${cuantas} líneas que ya agregó`}.`, confirmText: "Reemplazar" }))) {
+            if (isOcupado.value || (cuantas && !await confirm({ title: "¿Reemplazar las líneas?", message: `La plantilla reemplaza ${cuantas === 1 ? "la línea que ya agregó" : `las ${cuantas} líneas que ya agregó`}.`, confirmText: "Reemplazar las líneas" }))) {
                 return;
             }
             isOcupado.value = true;

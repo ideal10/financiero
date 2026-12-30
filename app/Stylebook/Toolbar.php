@@ -13,7 +13,7 @@ final readonly class Toolbar
 {
     /**
      * @param  string  $base  what the pages of the screen start with, ending in a slash
-     * @param  list<array<string, string>>  $actions
+     * @param  list<array<string, mixed>>  $actions
      */
     public function __construct(private string $base, private array $actions = [])
     {
@@ -36,6 +36,26 @@ final readonly class Toolbar
     }
 
     /**
+     * An action with its own text and icon, for one the library does not name.
+     */
+    public function custom(string $key, string $label, string $icon, bool $allowed = true): self
+    {
+        return $this->with(['key' => $key, 'label' => $label, 'icon' => $icon], $allowed);
+    }
+
+    /**
+     * Several actions that do almost the same under one button, such as the
+     * formats of an export: the script answers to the one chosen. A format
+     * alone is an action().
+     *
+     * @param  list<string|array{key: string, label: string, icon: string}>  $items  a key the library names, or one with its own text and icon
+     */
+    public function menu(string $key, array $items, bool $allowed = true): self
+    {
+        return $this->with(['key' => $key, 'items' => array_map(static fn (string|array $item): array => is_string($item) ? ['key' => $item] : $item, $items)], $allowed);
+    }
+
+    /**
      * The module in another window, and this same page in another one.
      */
     public function windows(string $module): self
@@ -44,7 +64,7 @@ final readonly class Toolbar
     }
 
     /**
-     * @return list<array<string, string>>
+     * @return list<array<string, mixed>>
      */
     public function toArray(): array
     {
@@ -52,7 +72,7 @@ final readonly class Toolbar
     }
 
     /**
-     * @param  array<string, string>  $action
+     * @param  array<string, mixed>  $action
      */
     private function with(array $action, bool $allowed = true): self
     {

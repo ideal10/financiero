@@ -139,7 +139,7 @@ mountScreen({
             }
             const { id, number } = formulario.guardada;
             const isConfirmada = await cambios.canDiscard()
-                && await confirm({ title: `¿Anular la solicitud ${number}?`, message: "El saldo que reserva vuelve a quedar disponible, también en sus certificados.", tone: "danger", confirmText: "Anular" });
+                && await confirm({ title: `¿Anular la solicitud ${number}?`, message: "El saldo que reserva vuelve a quedar disponible, también en sus certificados.", tone: "danger", confirmText: "Anular la solicitud" });
             if (!isConfirmada) {
                 return;
             }

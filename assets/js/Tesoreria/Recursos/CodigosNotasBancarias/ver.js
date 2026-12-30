@@ -73,7 +73,7 @@ mountScreen({
     },
     template: `
         <app-frame>
-            <ui-form-page title="Ver Código de Nota Bancaria" v-bind="ficha" :note="error || 'Así se contabiliza y se lleva al presupuesto lo que se registre con este código en Notas DB y CR Bancos.'" :note-tone="error ? 'danger' : 'warning'" @go="irA">
+            <ui-form-page icon="money" title="Ver Código de Nota Bancaria" v-bind="ficha" :note="error || 'Así se contabiliza y se lleva al presupuesto lo que se registre con este código en Notas DB y CR Bancos.'" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template v-if="datos && editable" #actions>
                     <ui-button :label="codigo.active ? 'Desactivar' : 'Activar'" @click="cambiarEstado(codigo)" />
                     <ui-button variant="primary" label="Editar" :href="urlEditar" />

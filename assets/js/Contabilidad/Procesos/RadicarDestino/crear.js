@@ -38,7 +38,7 @@ mountScreen({
 
         /** What was filled in belongs to the RP: with another one it starts again. */
         const puedeCambiarRp = async () => !form.rubros.some(({ destino }) => destino !== "")
-            || confirm({ title: "¿Cambiar el registro presupuestal?", message: "Se perderán los destinos y las cuentas que ya escogió.", tone: "danger", confirmText: "Cambiarlo" });
+            || confirm({ title: "¿Cambiar el registro presupuestal?", message: "Se perderán los destinos y las cuentas que ya escogió.", tone: "danger", confirmText: "Cambiar el registro" });
 
         function limpiar() {
             turno++;

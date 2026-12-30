@@ -180,7 +180,7 @@ mountScreen({
         async function anular() {
             const { tipo, numero } = guardado.value;
             if (!isOcupado.value && await cambios.canDiscard()
-                && await confirm({ title: `¿Anular el comprobante ${tipo} - ${numero}?`, message: "Quedan anulados el comprobante y sus líneas, con sus valores.", tone: "danger", confirmText: "Anular" })) {
+                && await confirm({ title: `¿Anular el comprobante ${tipo} - ${numero}?`, message: "Quedan anulados el comprobante y sus líneas, con sus valores.", tone: "danger", confirmText: "Anular el comprobante" })) {
                 cambiar("anular", llave(), "No se anuló");
             }
         }

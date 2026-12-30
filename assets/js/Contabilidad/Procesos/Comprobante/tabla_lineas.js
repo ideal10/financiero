@@ -24,7 +24,7 @@ export const TablaLineas = {
         /** Asks only when there is a value to lose. */
         async quitar(linea) {
             const valor = linea.debito || linea.credito;
-            if (!valor || await confirm({ title: "¿Quitar la línea?", message: `${linea.cuenta.code} ${linea.cuenta.name}, por ${formatMoney(valor)}.`, tone: "danger", confirmText: "Quitar" })) {
+            if (!valor || await confirm({ title: "¿Quitar la línea?", message: `${linea.cuenta.code} ${linea.cuenta.name}, por ${formatMoney(valor)}.`, tone: "danger", confirmText: "Quitar la línea" })) {
                 this.$emit("quitar", linea);
             }
         },
