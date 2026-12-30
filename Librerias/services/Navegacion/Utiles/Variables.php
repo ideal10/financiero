@@ -4879,7 +4879,7 @@
 						"comando"=>"HAB",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"hum-buscavariablesretenciones.php",
+						"ruta"=>"parametrizacion/nomina/retenciones/buscar",
 					],
 					[
 						"llave"=>"opciones.normas_nomina",

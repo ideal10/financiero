@@ -27,15 +27,23 @@ final readonly class CodigosNomina
         return $numero < 1 ? '' : (string) $this->db->table($this->tabla)->whereRaw('CAST(codigo AS UNSIGNED) = ?', [$numero])->value('codigo');
     }
 
-    /** El siguiente al mayor. Va dentro de la transacción que lo guarda. */
-    public function siguiente(): string
+    /**
+     * El siguiente al mayor. Va dentro de la transacción que lo guarda.
+     *
+     * @param  list<int>  $ocupados  números que no se usan aunque estén libres en la tabla
+     */
+    public function siguiente(array $ocupados = []): string
     {
         $mayor = (int) $this->db->table($this->tabla)->lockForUpdate()->selectRaw('MAX(CAST(codigo AS UNSIGNED)) AS mayor')->value('mayor');
-        if ($mayor >= self::MAXIMO) {
+        $siguiente = $mayor + 1;
+        while (in_array($siguiente, $ocupados, true)) {
+            $siguiente++;
+        }
+        if ($siguiente > self::MAXIMO) {
             throw new RuntimeException("No quedan códigos de dos cifras en {$this->tabla}.");
         }
 
-        return str_pad((string) ($mayor + 1), 2, '0', STR_PAD_LEFT);
+        return str_pad((string) $siguiente, 2, '0', STR_PAD_LEFT);
     }
 
     /**

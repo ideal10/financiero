@@ -117,6 +117,7 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [variables-generales.md](gestion-humana/variables-generales.md),
 [variables-pago.md](gestion-humana/variables-pago.md),
 [parafiscales.md](gestion-humana/parafiscales.md),
+[variables-retencion.md](gestion-humana/variables-retencion.md),
 [parametros-nomina.md](gestion-humana/parametros-nomina.md),
 [nivel-salarial.md](gestion-humana/nivel-salarial.md),
 [periodos.md](gestion-humana/periodos.md),

@@ -25,6 +25,7 @@ use App\Http\Controllers\Parametrizacion\Nomina\PagosController;
 use App\Http\Controllers\Parametrizacion\Nomina\ParafiscalesController;
 use App\Http\Controllers\Parametrizacion\Nomina\ParametrosController;
 use App\Http\Controllers\Parametrizacion\Nomina\PeriodosController;
+use App\Http\Controllers\Parametrizacion\Nomina\RetencionesController;
 use App\Http\Controllers\Parametrizacion\Planeacion\LineasEstrategicasController;
 use App\Http\Controllers\Parametrizacion\Planeacion\PeriodosGobiernoController;
 use App\Http\Controllers\Parametrizacion\Planeacion\PlanDesarrolloController;
@@ -159,6 +160,18 @@ Route::post('parametrizacion/nomina/parafiscales/getBuscar', [ParafiscalesContro
 Route::post('parametrizacion/nomina/parafiscales/getDatos', [ParafiscalesController::class, 'getDatos']);
 Route::post('parametrizacion/nomina/parafiscales/guardar', [ParafiscalesController::class, 'guardar']);
 Route::post('parametrizacion/nomina/parafiscales/cambiarEstado', [ParafiscalesController::class, 'cambiarEstado']);
+
+//Variables de retención
+Route::get('parametrizacion/nomina/retenciones/buscar', [RetencionesController::class, 'buscar']);
+Route::get('parametrizacion/nomina/retenciones/ver/{consecutivo?}', [RetencionesController::class, 'ver']);
+Route::get('parametrizacion/nomina/retenciones/crear', [RetencionesController::class, 'crear']);
+Route::post('parametrizacion/nomina/retenciones/getDatosIniciales', [RetencionesController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/nomina/retenciones/getBuscar', [RetencionesController::class, 'getBuscar']);
+Route::post('parametrizacion/nomina/retenciones/getDatos', [RetencionesController::class, 'getDatos']);
+Route::post('parametrizacion/nomina/retenciones/guardar', [RetencionesController::class, 'guardar']);
+Route::post('parametrizacion/nomina/retenciones/cambiarEstado', [RetencionesController::class, 'cambiarEstado']);
+Route::post('parametrizacion/nomina/retenciones/terceros', [RetencionesController::class, 'terceros']);
+Route::post('parametrizacion/nomina/retenciones/cuentas-contables', [RetencionesController::class, 'cuentasContables']);
 
 //Variables de pago
 Route::get('parametrizacion/nomina/pagos/buscar', [PagosController::class, 'buscar']);
