@@ -49,7 +49,7 @@ $errorDe = static fn (string $campo): string => '<span v-if="objErrores.'.$campo
                     <table class="table fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th style="width: 1%">Desde</th>
+                                <th style="width: 15%">Desde</th>
                                 <th>Cuenta</th>
                                 <th style="width: <?= $editable ? '8rem' : '1%' ?>">Tipo</th>
 <?php if ($editable) { ?>
