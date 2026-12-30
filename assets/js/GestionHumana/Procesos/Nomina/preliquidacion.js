@@ -1,5 +1,7 @@
-var app = new Vue({
-    el:"#myapp",
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
+
+const App = Vue.createApp({
+    components: { "norma-consulta": NormaConsulta },
     data() {
         return {
             isLoading:false,
@@ -45,7 +47,6 @@ var app = new Vue({
             searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             searchFechaFinal:new Date().toISOString().split("T")[0],
             arrVariablesPago:[{detalle:[]},{detalle:[]},{detalle:[]},],
-            arrSelectVariablesPago:[],
             searchCodigo:"",
             selectMes:1,
             selectTipoPago:"",
@@ -65,6 +66,9 @@ var app = new Vue({
             arrVigencias:[],
             selectVigencia:0,
             strVigenciaPreparada:"",
+            //Lo que vale cada clase de hora frente a una ordinaria (TipoHora)
+            objFactores:{},
+            objNormas:{},
         }
     },
     mounted() {
@@ -116,6 +120,8 @@ var app = new Vue({
             this.arrContratosCopy = objData.contratos;
             this.txtResultadosContrato = objData.contratos.length;
             this.txtHoraMensual = objData.hora;
+            this.objFactores = objData.factores;
+            this.objNormas = objData.normas;
             this.setGenerales(objData.generales,formData.get("anio"));
         },
         /** Los valores de la vigencia de la preliquidación; save() no deja guardar con los de otra. */
@@ -155,7 +161,10 @@ var app = new Vue({
 
                 if(objData.generales){
                     this.setGenerales(objData.generales,data.vigencia);
-                }else{
+                }
+                this.objFactores = objData.factores;
+                this.objNormas = objData.normas;
+                if(objData.aviso){
                     Swal.fire("Atención!",objData.aviso,"warning");
                 }
 
@@ -169,6 +178,9 @@ var app = new Vue({
             }else{
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/preliquidacion/ver/'+objData.consecutivo;
             }
+        },
+        verPreliquidacion:function(id){
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/preliquidacion/ver/'+id;
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
@@ -396,25 +408,20 @@ var app = new Vue({
                 let incapacidad = parseInt(e.dias_incapacidad);
                 let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
 
-                let valor_ordinaria_diurna= app.setValueElement(e.valor_formateado_ordinaria_diurna);
-                let valor_ordinaria_nocturna= app.setValueElement(e.valor_formateado_ordinaria_nocturna);
-                let valor_dominical_diurna= app.setValueElement(e.valor_formateado_dominical_diurna);
-                let valor_dominical_nocturna= app.setValueElement(e.valor_formateado_dominical_nocturna);
-                let valor_recargo_nocturno= app.setValueElement(e.valor_formateado_recargo_nocturno);
-                let valor_recargo_dominical_diurno= app.setValueElement(e.valor_formateado_recargo_dominical_diurno);
-                let valor_recargo_dominical_nocturno = app.setValueElement(e.valor_formateado_recargo_dominical_nocturno);
                 let salario = app.setValueElement(e.salario_formateado);
                 let valorOtros = app.setValueElement(e.valor_otros_formateado);
                 let valorHora = Math.round(salario/app.txtHoraMensual);
                 let valorDias = Math.round((salario/e.dias_original)*diasLaborados);
+                //Igual que PagoHoras: save() vuelve a calcularlo
+                const valorDeHoras = (tipo) => Math.round(valorHora*app.objFactores[tipo]*(parseInt(e[tipo]) || 0));
 
-                valor_ordinaria_diurna = parseInt((valorHora*1.25) * parseInt(e.ordinaria_diurna));
-                valor_ordinaria_nocturna = parseInt((valorHora*1.75) * parseInt(e.ordinaria_nocturna));
-                valor_dominical_diurna = parseInt((valorHora*2) * parseInt(e.dominical_diurna));
-                valor_dominical_nocturna = parseInt((valorHora*2.5) * parseInt(e.dominical_nocturna));
-                valor_recargo_nocturno = parseInt((valorHora*1.35) * parseInt(e.recargo_nocturno));
-                valor_recargo_dominical_diurno = parseInt((valorHora*1.75) * parseInt(e.recargo_dominical_diurno));
-                valor_recargo_dominical_nocturno = parseInt((valorHora*2.1) * parseInt(e.recargo_dominical_nocturno));
+                const valor_ordinaria_diurna = valorDeHoras("ordinaria_diurna");
+                const valor_ordinaria_nocturna = valorDeHoras("ordinaria_nocturna");
+                const valor_dominical_diurna = valorDeHoras("dominical_diurna");
+                const valor_dominical_nocturna = valorDeHoras("dominical_nocturna");
+                const valor_recargo_nocturno = valorDeHoras("recargo_nocturno");
+                const valor_recargo_dominical_diurno = valorDeHoras("recargo_dominical_diurno");
+                const valor_recargo_dominical_nocturno = valorDeHoras("recargo_dominical_nocturno");
 
                 let totalExtra = valor_ordinaria_diurna+valor_ordinaria_nocturna+valor_dominical_diurna+valor_dominical_nocturna;
                 let totalRecargo = valor_recargo_nocturno+valor_recargo_dominical_diurno+valor_recargo_dominical_nocturno;
@@ -670,4 +677,6 @@ var app = new Vue({
             tabsContent[tab-1].classList.add("active")
         },
     },
-})
+});
+
+const app = App.mount("#myapp");

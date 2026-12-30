@@ -5,11 +5,20 @@ namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Preliquidacion;
 use App\Database;
 use App\Http\Controllers\Controller;
 use HelperNomina;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\Novedad\NovedadNomina;
 use Modules\GestionHumana\Preliquidacion\HorasPreliquidacion;
+use Modules\GestionHumana\Preliquidacion\InvalidHoras;
+use Modules\GestionHumana\Preliquidacion\PagoHoras;
+use Modules\GestionHumana\Preliquidacion\TipoHora;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 
 class PreliquidacionController extends Controller
 {
+    /** Hasta un peso por clase de hora: antes se quitaban los decimales y ahora se redondean. */
+    private const int REDONDEO = 7;
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -36,6 +45,7 @@ class PreliquidacionController extends Controller
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "hum";
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Nomina/preliquidacion.js";
             $this->view->getView($this, "preliquidacion-buscar", $data);
         } else {
@@ -58,6 +68,7 @@ class PreliquidacionController extends Controller
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
             $data['modulo'] = "hum";
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Nomina/preliquidacion.js";
             $this->view->getView($this, "preliquidacion-crear", $data);
         } else {
@@ -90,6 +101,7 @@ class PreliquidacionController extends Controller
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "hum";
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Nomina/preliquidacion.js";
             $this->view->getView($this, "preliquidacion-ver", $data);
         } else {
@@ -110,7 +122,9 @@ class PreliquidacionController extends Controller
                     "meses" => $this->model->selectMeses($intAnio),
                     "contratos" => $this->model->selectContratos($intAnio, $intMes),
                     "hora" => $this->horas($intAnio, intval($_POST['consecutivo'] ?? 0)),
-                    "variables" => $this->model->selectVariablesPago()
+                    "variables" => $this->model->selectVariablesPago(),
+                    "factores" => TipoHora::factores(),
+                    "normas" => $this->normas()
                 ];
             } catch (SinVariablesGenerales $error) {
                 $arrResponse = ["status" => false,"msg" => $error->getMessage()];
@@ -130,6 +144,8 @@ class PreliquidacionController extends Controller
             } elseif (($intHoras = $this->horas(intval($_POST['anio']), intval($_POST['consecutivo']))) !== intval($_POST['horas'] ?? 0)) {
                 // Los valores vienen calculados de la pantalla: con otras horas no se guardan.
                 $arrResponse = ["status" => false,"msg" => "Las horas mensuales son {$intHoras} y los pagos se calcularon con otras. Presione Preparar y vuelva a generarlos."];
+            } elseif (($strError = $this->calcularHoras($arrData, $intHoras)) !== null) {
+                $arrResponse = ["status" => false,"msg" => $strError];
             } else {
                 $strFecha = strClean($_POST['fecha']);
                 $intMes = intval($_POST['mes']);
@@ -137,6 +153,8 @@ class PreliquidacionController extends Controller
                 $intConsecutivo = intval($_POST['consecutivo']);
                 $strDescripcion = replaceChar(strClean($_POST['descripcion']));
                 $opcion = "";
+                $request = 0;
+                $arrAntes = $intConsecutivo == 0 ? null : NovedadNomina::Preliquidacion->foto(Database::connection(), $intConsecutivo);
                 if ($intConsecutivo == 0) {
                     if (checkPermiso("w")) {
                         $opcion = 1;
@@ -155,10 +173,10 @@ class PreliquidacionController extends Controller
                 } else {
                     $this->model->insertDet($id, $strDescripcion, $arrData);
                     if ($opcion == 1) {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Crear", $request, "Preliquidaciones de nomina", "hum_funciones");
+                        insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Crear", $request, "Preliquidaciones de nomina", "hum_funciones", $this->detalle($id));
                         $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                     } else {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Editar", $intConsecutivo, "Preliquidaciones de nomina", "hum_funciones");
+                        insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Editar", $intConsecutivo, "Preliquidaciones de nomina", "hum_funciones", $this->detalle($id, $arrAntes));
                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                     }
                 }
@@ -191,6 +209,7 @@ class PreliquidacionController extends Controller
                 $arrDet = $request['novedad_pago'];
                 $arrDetExtras = $request['novedad_extra'];
                 $arrDetSueldo = array_values(is_array($arrDet) ? array_filter($arrDet, fn ($e) => $e['tipo'] == "01") : []);
+                $esOtroRecargo = false;
                 $arrVariables = $this->model->selectVariablesPago();
                 $totalVariables = count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables);
                 $arrContratos = $this->model->selectContratos($intAnio, $intMes);
@@ -268,14 +287,8 @@ class PreliquidacionController extends Controller
                         for ($j = 0; $j < $totalDetVar; $j++) {
                             $extra = $arrDetExtras[$j];
                             $contrato = array_first(is_array($arrContratos) ? array_filter($arrContratos, fn ($co) => $co['codigo'] == $extra['contrato_id']) : []);
-                            $valorHora = $calcularHora($extra['salario']);
-                            $valorExtraDiurna = ($valorHora * 1.25) * $extra['ord_diurna'];
-                            $valorExtraNocturna = ($valorHora * 1.75) * $extra['ord_nocturna'];
-                            $valorExtraDomDiurna = ($valorHora * 2) * $extra['dom_diurna'];
-                            $valorExtraDomNocturna = ($valorHora * 2.5) * $extra['dom_nocturna'];
-                            $valorRecNocturno = ($valorHora * 1.35) * $extra['rec_nocturna'];
-                            $valorRecDomNocturno = ($valorHora * 1.75) * $extra['rec_dom_diurna'];
-                            $valorRecDomDiurno = ($valorHora * 2.1) * $extra['rec_dom_nocturna'];
+                            $pago = PagoHoras::fromRow($extra, $horaMensual);
+                            $esOtroRecargo = $esOtroRecargo || abs($pago->total() - $extra['total']) > self::REDONDEO;
                             array_push($detalle, [
                                 "transporte" => 0,
                                 "alimentacion" => 0,
@@ -287,8 +300,8 @@ class PreliquidacionController extends Controller
                                 "documento" => $contrato['tercero'],
                                 "salario" => $extra['salario'],
                                 "salario_formateado" => formatNum($extra['salario'], 0, ',', '.'),
-                                "valor_hora_formateado" => formatNum($valorHora, 0, ',', '.'),
-                                "valor_hora" => $valorHora,
+                                "valor_hora_formateado" => formatNum($pago->valorHora, 0, ',', '.'),
+                                "valor_hora" => $pago->valorHora,
                                 "valor_otros" => 0,
                                 "valor_otros_formateado" => formatNum(0),
                                 "ordinaria_diurna" => $extra['ord_diurna'],
@@ -298,20 +311,20 @@ class PreliquidacionController extends Controller
                                 "recargo_nocturno" => $extra['rec_nocturna'],
                                 "recargo_dominical_diurno" => $extra['rec_dom_diurna'],
                                 "recargo_dominical_nocturno" => $extra['rec_dom_nocturna'],
-                                "valor_ordinaria_diurna" => $valorExtraDiurna,
-                                "valor_ordinaria_nocturna" => $valorExtraNocturna,
-                                "valor_dominical_diurna" => $valorExtraDomDiurna,
-                                "valor_dominical_nocturna" => $valorExtraDomNocturna,
-                                "valor_recargo_nocturno" => $valorRecNocturno,
-                                "valor_recargo_dominical_diurno" => $valorRecDomDiurno,
-                                "valor_recargo_dominical_nocturno" => $valorRecDomNocturno,
-                                "valor_formateado_ordinaria_diurna" => formatNum($valorExtraDiurna, 0, ',', '.'),
-                                "valor_formateado_ordinaria_nocturna" => formatNum($valorExtraNocturna, 0, ',', '.'),
-                                "valor_formateado_dominical_diurna" => formatNum($valorExtraDomDiurna, 0, ',', '.'),
-                                "valor_formateado_dominical_nocturna" => formatNum($valorExtraDomNocturna, 0, ',', '.'),
-                                "valor_formateado_recargo_nocturno" => formatNum($valorRecNocturno, 0, ',', '.'),
-                                "valor_formateado_recargo_dominical_diurno" => formatNum($valorRecDomDiurno, 0, ',', '.'),
-                                "valor_formateado_recargo_dominical_nocturno" => formatNum($valorRecDomNocturno, 0, ',', '.'),
+                                "valor_ordinaria_diurna" => $pago->valores['ordinaria_diurna'],
+                                "valor_ordinaria_nocturna" => $pago->valores['ordinaria_nocturna'],
+                                "valor_dominical_diurna" => $pago->valores['dominical_diurna'],
+                                "valor_dominical_nocturna" => $pago->valores['dominical_nocturna'],
+                                "valor_recargo_nocturno" => $pago->valores['recargo_nocturno'],
+                                "valor_recargo_dominical_diurno" => $pago->valores['recargo_dominical_diurno'],
+                                "valor_recargo_dominical_nocturno" => $pago->valores['recargo_dominical_nocturno'],
+                                "valor_formateado_ordinaria_diurna" => formatNum($pago->valores['ordinaria_diurna'], 0, ',', '.'),
+                                "valor_formateado_ordinaria_nocturna" => formatNum($pago->valores['ordinaria_nocturna'], 0, ',', '.'),
+                                "valor_formateado_dominical_diurna" => formatNum($pago->valores['dominical_diurna'], 0, ',', '.'),
+                                "valor_formateado_dominical_nocturna" => formatNum($pago->valores['dominical_nocturna'], 0, ',', '.'),
+                                "valor_formateado_recargo_nocturno" => formatNum($pago->valores['recargo_nocturno'], 0, ',', '.'),
+                                "valor_formateado_recargo_dominical_diurno" => formatNum($pago->valores['recargo_dominical_diurno'], 0, ',', '.'),
+                                "valor_formateado_recargo_dominical_nocturno" => formatNum($pago->valores['recargo_dominical_nocturno'], 0, ',', '.'),
                                 "total_extra" => $extra['total_extra'],
                                 "total_recargo" => $extra['total_recargo'],
                                 "total" => $extra['total'],
@@ -419,7 +432,9 @@ class PreliquidacionController extends Controller
                     "hora" => $horaMensual,
                     "variables" => $arrVariables,
                     "generales" => $arrGenerales,
-                    "aviso" => $strAviso,
+                    "factores" => TipoHora::factores(),
+                    "normas" => $this->normas(),
+                    "aviso" => $strAviso ?? ($esOtroRecargo ? "Las horas extras se guardaron con otros recargos. Los totales son los guardados; si la vuelve a guardar, se calculan con los vigentes." : null),
                     "consecutivos" => getConsecutivos("hum_novedadespagos_cab", "id")
                 ];
             }
@@ -447,11 +462,12 @@ class PreliquidacionController extends Controller
         if (checkPermiso("u", "gestion-humana/procesos/nomina/menu")) {
             $id = intval($_POST['id']);
             $estado = $_POST['estado'];
+            $arrAntes = NovedadNomina::Preliquidacion->foto(Database::connection(), $id);
             $request = $this->model->updateStatus($id, $estado);
             if ($request != 1) {
                 $arrResponse = ["status" => false,"msg" => "Error"];
             } else {
-                insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Editar estado", $id, "Preliquidaciones de nomina", "hum_funciones");
+                insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Editar", $id, "Preliquidaciones de nomina", "hum_funciones", $this->detalle($id, $arrAntes));
                 $arrResponse = ["status" => true];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -463,16 +479,55 @@ class PreliquidacionController extends Controller
     {
         if (checkPermiso("d", "gestion-humana/procesos/nomina/menu")) {
             $id = intval($_POST['id']);
+            $arrBorrada = $this->detalle($id);
             $request = $this->model->deleteData($id);
             if ($request != "ok") {
                 $arrResponse = ["status" => false,"msg" => "Error"];
             } else {
-                insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Eliminar", $id, "Preliquidaciones de nomina", "hum_funciones");
+                insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Eliminar", $id, "Preliquidaciones de nomina", "hum_funciones", $arrBorrada);
                 $arrResponse = ["status" => true,"msg" => "Se ha eliminado correctamente."];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    /**
+     * Pone en las horas extras y recargos los totales que calcula el servidor, no los del navegador.
+     *
+     * @return string|null el mensaje si alguna no se puede pagar
+     */
+    private function calcularHoras(array &$arrData, int $intHoras): ?string
+    {
+        foreach ($arrData as &$variable) {
+            if ($variable['codigo'] !== '02') {
+                continue;
+            }
+            foreach ($variable['detalle'] as &$empleado) {
+                try {
+                    $pago = PagoHoras::calcular((float) $empleado['salario'], $intHoras, $empleado);
+                } catch (InvalidHoras $error) {
+                    return $empleado['nombre'].": ".$error->getMessage();
+                }
+                $empleado['total_extra'] = $pago->extras;
+                $empleado['total_recargo'] = $pago->recargos;
+                $empleado['total'] = $pago->total();
+            }
+            unset($empleado);
+        }
+
+        return null;
+    }
+
+    private function normas(): array
+    {
+        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::HorasExtras, ConceptoNorma::HorasMensuales);
+    }
+
+    /** Lo que va en el detalle de la auditoría. */
+    private function detalle(int $intId, ?array $arrAntes = null): array
+    {
+        return json_decode(NovedadNomina::Preliquidacion->auditar(Database::connection(), $intId, $arrAntes)->toJson(), true);
     }
 
     /**

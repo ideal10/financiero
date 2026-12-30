@@ -53,7 +53,7 @@
         <div class="nav-item" @click="showTab(2);indexOtros=4">Auxilio de transporte</div>
         <div class="nav-item" @click="showTab(3);indexOtros=3">Subsidio de alimentación</div>
         <div class="nav-item" @click="showTab(4);indexOtros=1">Horas extras</div>
-        <div class="nav-item" @click="showTab(5);indexOtros=2;selectTipoPago=arrSelectVariablesPago[0].codigo">Otros pagos</div>
+        <div class="nav-item" @click="showTab(5);changeTipoPago()">Otros pagos</div>
     </div>
     <div ref="rTabsContent" class="nav-tabs-content">
         <div class="nav-content active">
@@ -931,6 +931,7 @@
                 <div class="form-control">
                     <span class="text-primary fw-bold text-center">Calculada con {{ txtHoraMensual }} horas mensuales</span>
                 </div>
+                <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :etiqueta="'Norma: ' + norma.titulo" :norma="norma" :vigencia="selectVigencia"></norma-consulta>
             </div>
             <div class="overflow-auto" style="height:40vh">
                 <table class="table fw-normal">
@@ -1299,8 +1300,9 @@
                     <div class="form-control">
                         <label class="form-label">Tipo de pago:</label>
                         <select v-model="selectTipoPago" @change="changeTipoPago">
-                            <option :class="data.detalle.length > 0 ? 'bg-success text-white' : ''" v-if="data.codigo != '01' && data.codigo != '02' && data.codigo != '04' && data.codigo != '05'"
-                            v-for="(data,index) in arrVariablesPago" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                            <template v-for="(data,index) in arrVariablesPago" :key="index">
+                                <option :class="data.detalle.length > 0 ? 'bg-success text-white' : ''" v-if="data.codigo != '01' && data.codigo != '02' && data.codigo != '04' && data.codigo != '05'" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                            </template>
                         </select>
                     </div>
                     <div class="form-control justify-between">

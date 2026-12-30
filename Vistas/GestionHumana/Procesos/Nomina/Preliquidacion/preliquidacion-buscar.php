@@ -43,7 +43,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/preliquidacion/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="verPreliquidacion(data.id)">
                 <td class="text-center">{{data.id}} </td>
                 <td>{{data.fecha}}</td>
                 <td>{{data.mes}}</td>
