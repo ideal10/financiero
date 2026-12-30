@@ -36,6 +36,7 @@ enum ConceptoNorma: string
     case RetencionTarifa = 'retencion_tarifa';
     case HorasExtras = 'horas_extras';
     case Incapacidades = 'incapacidades';
+    case TipoVinculacion = 'tipo_vinculacion';
 
     public function titulo(): string
     {
@@ -65,6 +66,7 @@ enum ConceptoNorma: string
             self::RetencionTarifa => 'Tabla de retención',
             self::HorasExtras => 'Horas extras y recargos',
             self::Incapacidades => 'Incapacidades y licencias',
+            self::TipoVinculacion => 'Tipo de vinculación',
         };
     }
 
@@ -96,6 +98,7 @@ enum ConceptoNorma: string
             self::RetencionTarifa => 'La tabla cobra por tramos, medidos en UVT. Los ingresos más bajos no tienen retención.',
             self::HorasExtras => 'La hora extra se paga completa con su recargo, porque no está en el sueldo. La hora ordinaria de noche ya está: solo se paga el recargo. El domingo o festivo trabajado se paga doble, además del sueldo del mes.',
             self::Incapacidades => 'La enfermedad general baja con los días; la laboral se paga completa. Los días de una prórroga siguen la cuenta de la incapacidad anterior.',
+            self::TipoVinculacion => 'Dice qué normas rigen a la persona y, por eso, qué prestaciones recibe y cómo se calculan.',
         };
     }
 
@@ -105,7 +108,7 @@ enum ConceptoNorma: string
         return match ($this) {
             self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
             self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa,
-            self::HorasExtras, self::Incapacidades => false,
+            self::HorasExtras, self::Incapacidades, self::TipoVinculacion => false,
             default => true,
         };
     }
