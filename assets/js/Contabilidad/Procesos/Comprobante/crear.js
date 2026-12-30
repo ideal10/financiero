@@ -18,8 +18,10 @@ mountScreen({
         /** The number it would get now; saving takes it again. */
         const consecutivo = ref("");
         const form = reactive({ fecha: toDateInput(new Date()), concepto: "", lineas: [] });
+        /** A line is written that is not in the voucher yet. */
+        const isPendiente = ref(false);
         const plantilla = ref(null);
-        const cambios = reactive(useUnsavedChanges(() => [form.fecha, form.concepto.trim(), form.lineas.map(paraServidor)]));
+        const cambios = reactive(useUnsavedChanges(() => [form.fecha, form.concepto.trim(), form.lineas.map(paraServidor), isPendiente.value]));
         const isRevisado = ref(false);
         const isOcupado = ref(false);
         /** Only the number of the last type chosen is shown, whatever order the answers come in. */
@@ -64,10 +66,13 @@ mountScreen({
             isRevisado.value = true;
             const motivo = problemaDe(faltas.value, form.lineas);
             if (motivo) {
-                alert({ title: "No se puede guardar todavía", message: motivo, tone: "warning" });
+                alert({ title: "No se puede guardar todavía", message: isPendiente.value ? `${motivo} Hay una línea escrita sin agregar.` : motivo, tone: "warning" });
                 return;
             }
-            if (!await confirm({ title: "¿Guardar el comprobante?", message: "El número se asigna al guardar.", confirmText: "Guardar" })) {
+            const pregunta = isPendiente.value
+                ? { title: "Hay una línea sin agregar", message: "Lo que escribió en la línea nueva no queda en el comprobante. Para incluirlo, agréguelo antes de guardar.", confirmText: "Guardar sin esa línea" }
+                : { title: "¿Guardar el comprobante?", message: "El número se asigna al guardar.", confirmText: "Guardar" };
+            if (!await confirm(pregunta)) {
                 return;
             }
             isOcupado.value = true;
@@ -97,7 +102,7 @@ mountScreen({
         const acciones = { save: guardar };
 
         return {
-            tipos, centros, tipo, consecutivo, form, plantilla, cambios, isOcupado, elegirTipo, cargarPlantilla,
+            tipos, centros, tipo, consecutivo, form, isPendiente, plantilla, cambios, isOcupado, elegirTipo, cargarPlantilla,
             errores: computed(() => (isRevisado.value ? faltas.value : {})),
             hacer: (accion) => acciones[accion](),
             descargarPlantilla: () => openDocument(api.urlOf("excelFormato"), {}),
@@ -105,7 +110,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page title="Crear Comprobante Contable" :dirty="cambios.isDirty" note="Agregue las líneas una por una o cárguelas con la plantilla. Los valores también se escriben en la tabla; lo demás de una línea se abre con doble clic.">
+            <ui-form-page title="Crear Comprobante Contable" :dirty="cambios.isDirty" note="Escriba cada línea y oprima Enter para agregarla, o cárguelas con la plantilla. En la tabla se cambian los valores; lo demás de una línea se abre con doble clic.">
                 <ui-panel>
                     <ui-form-grid>
                         <ui-combobox class="ui-span-2" label="Tipo de comprobante" required placeholder="Seleccione" :model-value="tipo" :options="tipos" :error="errores.tipo" @update:model-value="elegirTipo" />
@@ -124,7 +129,7 @@ mountScreen({
                     </ui-panel>
                 </template>
                 <template #bottom>
-                    <lineas-comprobante v-model="form.lineas" :centros="centros" editable />
+                    <lineas-comprobante v-model="form.lineas" v-model:pendiente="isPendiente" :centros="centros" editable digitable />
                 </template>
             </ui-form-page>
         </app-frame>`,

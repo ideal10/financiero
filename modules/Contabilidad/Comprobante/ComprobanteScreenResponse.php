@@ -129,6 +129,35 @@ final class ComprobanteScreenResponse
     }
 
     /**
+     * The name of a typed account, which must be auxiliary.
+     *
+     * @param  array{name: string, type: string}|null  $account
+     * @return array{status: true, nombre: string}|array{status: false, msg: string}
+     */
+    public static function accountName(?array $account): array
+    {
+        if ($account === null) {
+            return ['status' => false, 'msg' => 'Esta cuenta no existe'];
+        }
+
+        return strtolower($account['type']) === 'auxiliar'
+            ? ['status' => true, 'nombre' => $account['name']]
+            : ['status' => false, 'msg' => 'Esta cuenta no es auxiliar'];
+    }
+
+    /**
+     * The name of a typed third party.
+     *
+     * @return array{status: true, nombre: string}|array{status: false, msg: string}
+     */
+    public static function thirdPartyName(?string $name): array
+    {
+        return $name === null
+            ? ['status' => false, 'msg' => 'Este tercero no existe']
+            : ['status' => true, 'nombre' => $name];
+    }
+
+    /**
      * The line as the screen's table reads it, the names after their codes.
      *
      * @return array<string, string>

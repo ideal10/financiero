@@ -188,6 +188,16 @@ class ComprobanteController extends Controller
     }
 
     /**
+     * The name of a typed account: POST cuenta.
+     */
+    public function nombreCuentaContable()
+    {
+        $this->requirePermission('r', json: true);
+        $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
+        $this->respond(ComprobanteScreenResponse::accountName((new ComprobanteNames(Database::connection()))->account($account)));
+    }
+
+    /**
      * The third party picker: POST search, limite_pagina and pagina_actual.
      */
     public function terceros()
@@ -196,6 +206,16 @@ class ComprobanteController extends Controller
         $page = ComprobanteScreenRequest::pickerPage($_POST);
         $search = (new ComprobantePickerSearch(Database::connection()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
         $this->respond(ComprobanteScreenResponse::thirdParties($search));
+    }
+
+    /**
+     * The name of a typed third party: POST documento.
+     */
+    public function nombreTercero()
+    {
+        $this->requirePermission('r', json: true);
+        $document = replaceChar(strClean($_POST['documento'] ?? ''));
+        $this->respond(ComprobanteScreenResponse::thirdPartyName((new ComprobanteNames(Database::connection()))->thirdParty($document)));
     }
 
     /**

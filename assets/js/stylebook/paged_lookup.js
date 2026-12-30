@@ -19,6 +19,10 @@ export const PagedLookup = {
     },
     data: () => ({ text: "", page: 1, pages: 1, perPage: PAGE_SIZES[0], PAGE_SIZES }),
     methods: {
+        /** Opens the search window from outside, through a ref. */
+        open() {
+            this.$refs.lookup.open();
+        },
         async find(text) {
             if (text !== this.text) {
                 Object.assign(this, { text, page: 1 });
@@ -36,7 +40,7 @@ export const PagedLookup = {
         },
     },
     template: `
-        <ui-lookup v-bind="$attrs" :search="find" @update:model-value="page = 1">
+        <ui-lookup ref="lookup" v-bind="$attrs" :search="find" @update:model-value="page = 1">
             <template #filters="{ search }">
                 <ui-pagination class="ui-span-full" :page="page" :pages="pages" :per-page="perPage" :per-page-options="PAGE_SIZES" @change="change({ page: $event }, search)" @per-page="change({ perPage: $event, page: 1 }, search)" />
             </template>

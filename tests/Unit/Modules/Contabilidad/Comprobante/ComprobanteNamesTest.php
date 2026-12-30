@@ -25,6 +25,16 @@ final class ComprobanteNamesTest extends TestCase
         $this->assertNull($names->auxiliaryAccount('9999'));
     }
 
+    public function test_a_typed_account_gives_its_name_and_type(): void
+    {
+        $con = $this->voucherDatabase();
+        $con->query("INSERT INTO cuentasnicsp VALUES ('1105', 'CAJA', 'DEBITO', 'N', 'N', 'Mayor', 'S')");
+        $names = new ComprobanteNames($this->throwawayConnection());
+
+        $this->assertSame(['name' => 'CAJA', 'type' => 'Mayor'], $names->account('1105'));
+        $this->assertNull($names->account('9999'));
+    }
+
     public function test_a_third_party_is_named_by_the_shared_rule(): void
     {
         $con = $this->voucherDatabase();

@@ -78,6 +78,20 @@ final class ComprobanteScreenResponseTest extends TestCase
         $this->assertNull($response['fijo']);
     }
 
+    public function test_a_typed_account_must_exist_and_be_auxiliary(): void
+    {
+        $this->assertSame(['status' => true, 'nombre' => 'CAJA'], ComprobanteScreenResponse::accountName(['name' => 'CAJA', 'type' => 'Auxiliar']));
+        $this->assertSame(['status' => true, 'nombre' => 'CAJA'], ComprobanteScreenResponse::accountName(['name' => 'CAJA', 'type' => 'AUXILIAR']));
+        $this->assertSame(['status' => false, 'msg' => 'Esta cuenta no es auxiliar'], ComprobanteScreenResponse::accountName(['name' => 'CAJA', 'type' => 'Mayor']));
+        $this->assertSame(['status' => false, 'msg' => 'Esta cuenta no existe'], ComprobanteScreenResponse::accountName(null));
+    }
+
+    public function test_a_typed_third_party_must_exist(): void
+    {
+        $this->assertSame(['status' => true, 'nombre' => 'ANA PEREZ'], ComprobanteScreenResponse::thirdPartyName('ANA PEREZ'));
+        $this->assertSame(['status' => false, 'msg' => 'Este tercero no existe'], ComprobanteScreenResponse::thirdPartyName(null));
+    }
+
     public function test_the_search_options_and_types_keep_the_legacy_keys(): void
     {
         $this->assertSame(

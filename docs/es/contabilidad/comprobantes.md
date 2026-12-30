@@ -63,9 +63,13 @@ y la ventana que las escribe (`lineas_comprobante.js`). Las reglas del servidor,
 PDF, el Excel, la plantilla y los enlaces no cambiaron.
 
 **Crear** abre con el tipo 16 (el manual), si existe, y la fecha de hoy. Muestra el
-consecutivo que seguiría; el definitivo se asigna al guardar. "Agregar línea" abre la
-ventana de la línea, que sigue abierta para escribir otra:
+consecutivo que seguiría; el definitivo se asigna al guardar. La línea nueva se escribe
+en los campos que están siempre encima de la tabla (`linea_nueva.js`), sin abrir una
+ventana. Enter en el detalle o en el valor la agrega y deja el cursor en la cuenta:
 
+- la cuenta y el tercero se escriben por su número y el nombre sale debajo
+  (`nombreCuentaContable`, `nombreTercero`); la lupa, la flecha abajo o un doble clic
+  abren el buscador para quien no sabe el número;
 - el tercero, el centro de costo y el detalle quedan puestos para la siguiente;
 - el valor que falta para cuadrar se propone, y se puede escribir otro encima;
 - lleva débito o crédito, no los dos, y uno de ellos es obligatorio (solo lo
@@ -74,11 +78,11 @@ ventana de la línea, que sigue abierta para escribir otra:
 
 Encima de la tabla dice cuánto falta para cuadrar. La plantilla se descarga y se
 carga al lado de los datos, y pregunta antes de reemplazar las líneas ya agregadas.
-Al guardar, el comprobante se abre en Buscar.
+Si queda una línea escrita sin agregar, lo dice antes de guardar. Al guardar, el
+comprobante se abre en Buscar.
 
-Diferencias con la pantalla anterior: la línea nueva se escribe en la ventana y no
-en la última fila de la tabla, así que ya no pregunta por una línea sin agregar; la
-cuenta y el tercero se escriben en el buscador (Enter elige el número exacto); y
+Diferencias con la pantalla anterior: la línea nueva se escribe encima de la tabla y no
+en su última fila; un número que no existe se marca en rojo y no se borra; y
 quitar una línea con valor pregunta antes.
 
 **Buscar** abre un comprobante, no una lista. Se elige la categoría y el tipo, que se buscan al escribir, y se abre el
@@ -92,7 +96,7 @@ Si se puede cambiar:
 - la fecha, el concepto y los valores se escriben en la pantalla;
 - la cuenta, el tercero, el centro de costo y el detalle de una línea se cambian en
   una ventana, que abre con doble clic;
-- "Agregar línea" abre la misma ventana, con las reglas de Crear: conserva el
+- "Agregar línea" abre la misma ventana, que sigue abierta para escribir otra, con las reglas de Crear: conserva el
   tercero, el centro de costo y el detalle para la siguiente y propone lo que falta
   para cuadrar;
 - quitar una línea con valor pregunta antes.
@@ -119,7 +123,7 @@ Errores corregidos:
 - La etiqueta "Comprobante cerrado" salía sin su texto.
 
 Aviso de cambios sin guardar: "Cambios sin guardar", al lado del título. Cuentan, en
-Crear, la fecha, el concepto o alguna línea; en Buscar, una fecha,
+Crear, la fecha, el concepto, alguna línea o la que se está escribiendo; en Buscar, una fecha,
 concepto o línea distinta de la cargada o guardada la última vez. Mientras tanto, el navegador pide confirmar antes de salir de la página, y en Buscar cambiar
 la categoría, el tipo o el consecutivo (también con las flechas) pide descartar los
 cambios. Exportar avisa que se exporta lo guardado.
