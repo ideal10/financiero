@@ -55,6 +55,7 @@
                 <th>Código</th>
                 <th>Tercero</th>
                 <th>Nombre tercero</th>
+                <th>Certificado laboral</th>
                 <th>Fecha inicio</th>
                 <th>Fecha fin</th>
                 <th style="min-width: 11rem">Tipo de vinculación</th>
@@ -75,6 +76,7 @@
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.tercero}}</td>
                 <td>{{data.nombre_tercero}}</td>
+                <td class="text-center" @dblclick.stop><button type="button" class="btn btn-sm btn-primary" :aria-label="'Certificado laboral de '+data.nombre_tercero" @click="verContrato(data.id+'#certificado')">Certificado</button></td>
                 <td class="text-center">{{data.fecha_inicial}}</td>
                 <td class="text-center">{{data.fecha_final}}</td>
                 <td @dblclick.stop>
@@ -98,7 +100,7 @@
                 <td class="text-center"><span :class="[data.estado == 'activo'  ? 'badge-success' : data.estado == 'renovado' ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado}}</span></td>
             </tr>
             <tr v-if="arrData.length === 0">
-                <td colspan="16" class="text-center">{{ isLoading ? 'Cargando…' : 'No hay contratos con esos filtros.' }}</td>
+                <td colspan="17" class="text-center">{{ isLoading ? 'Cargando…' : 'No hay contratos con esos filtros.' }}</td>
             </tr>
         </tbody>
     </table>

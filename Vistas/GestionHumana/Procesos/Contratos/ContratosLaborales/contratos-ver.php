@@ -13,6 +13,7 @@
     <div class="nav-item" @click="showTab(4)">Clausula de obligaciones</div>
     <div class="nav-item" @click="showTab(5)">Otras cláusulas</div>
     <div class="nav-item" @click="showTab(6)">Contrato</div>
+    <div class="nav-item" @click="showTab(7); $refs.certificado.cargar()">Certificado laboral</div>
 </div>
 
 <!--CONTENIDO TABS-->
@@ -494,6 +495,9 @@
                 <input type="file" @change="uploadFile($event)" accept="application/pdf">
             </div>
         </div>
+    </div>
+    <div class="nav-content">
+        <certificado-laboral ref="certificado" :contrato="<?=intval($data['consecutivo'])?>"></certificado-laboral>
     </div>
 </div>
 <?php footerAdmin($data); ?>

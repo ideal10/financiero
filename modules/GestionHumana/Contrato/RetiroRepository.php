@@ -84,6 +84,17 @@ final readonly class RetiroRepository
             ->pluck('n.fecha_retiro', 'c.id')->map(strval(...))->all();
     }
 
+    /** La fecha de retiro de un contrato terminado (Y-m-d); null si no la tiene. */
+    public function fecha(int $contrato): ?string
+    {
+        if (! $this->actualizada()) {
+            return null;
+        }
+        $fecha = $this->db->table(self::TABLA)->where('contrato_id', $contrato)->where('tipo', self::RETIRO)->orderByDesc('id')->value('fecha_retiro');
+
+        return $fecha === null ? null : (string) $fecha;
+    }
+
     /** @return array<string, string>  cómo está guardado, para auditar() */
     public function foto(int $novedad): array
     {

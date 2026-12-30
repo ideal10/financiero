@@ -62,6 +62,11 @@ cargo no basta. En Buscar:
 - Si la base no tiene todavía la columna (se agrega al abrir la página de ingreso), Crear,
   Buscar y Ver piden cerrar la sesión y volver a entrar. No se guarda nada a medias.
 
+## Certificado laboral
+
+La pestaña **Certificado laboral** de Ver, y el botón **Certificado** de Buscar, expiden el
+[certificado laboral](certificado-laboral.md).
+
 ## Retirar
 
 Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retirar**. Pide la

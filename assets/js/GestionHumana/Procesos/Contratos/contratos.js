@@ -1,7 +1,8 @@
 import { NormaConsulta } from "../../../Components/norma_consulta.js";
+import { CertificadoLaboral } from "./certificado_laboral.js";
 
 const App = Vue.createApp({
-    components: { "norma-consulta": NormaConsulta },
+    components: { "norma-consulta": NormaConsulta, "certificado-laboral": CertificadoLaboral },
     data() {
         return {
             isLoading:false,
@@ -142,6 +143,8 @@ const App = Vue.createApp({
             this.getData();
         }else if(intPageVal == 2){
             this.getEdit();
+            // Desde el botón Certificado de Buscar.
+            if(window.location.hash === "#certificado") this.showTab(7);
         }else{
             this.getSearch(1,"buscar");
         }

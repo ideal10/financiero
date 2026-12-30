@@ -131,7 +131,8 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [vacaciones.md](gestion-humana/vacaciones.md),
 [incapacidades.md](gestion-humana/incapacidades.md),
 [descuentos.md](gestion-humana/descuentos.md),
-[contratos.md](gestion-humana/contratos.md).
+[contratos.md](gestion-humana/contratos.md),
+[certificado-laboral.md](gestion-humana/certificado-laboral.md).
 
 ### Informes
 

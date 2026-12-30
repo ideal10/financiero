@@ -91,6 +91,7 @@ muestra las veintiocho primeras normas.
 | `indemnizacion_vacaciones` (Vacaciones compensadas en dinero) | No, siempre `null` |
 | `retroactivos` (Retroactivos) | No, siempre `null` |
 | `aprobacion_nomina` (Aprobar nómina) | No, siempre `null` |
+| `certificado_laboral` (Certificado laboral) | No, siempre `null` |
 | `redondeo_aportes` (Redondeo de los aportes) | No, siempre `null` |
 | `retencion_pagos` (Pagos que tienen retención) | No, siempre `null` |
 | `retencion_procedimiento` (Procedimientos 1 y 2) | No, siempre `null` |
@@ -100,7 +101,7 @@ muestra las veintiocho primeras normas.
 | `retencion_tarifa` (Tabla de retención) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las ciento dos iniciales, así que el panel debe
+La primera respuesta reemplaza las ciento cuatro iniciales, así que el panel debe
 empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
 `2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario`,
 `2026_12_30_000152_insert_hum_normas_descuentos`,
@@ -113,8 +114,9 @@ empezar con ellas: están en las migraciones `2026_12_29_000145_create_hum_norma
 `2026_12_30_000165_insert_hum_normas_vacaciones`,
 `2026_12_30_000167_insert_hum_normas_navidad`,
 `2026_12_30_000169_insert_hum_normas_retiro`,
-`2026_12_30_000170_insert_hum_normas_retroactivos` y
-`2026_12_30_000172_insert_hum_normas_aprobacion`.
+`2026_12_30_000170_insert_hum_normas_retroactivos`,
+`2026_12_30_000172_insert_hum_normas_aprobacion` y
+`2026_12_30_000174_create_hum_certificados_laborales`.
 
 ## Reglas
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\GestionHumana\Procesos\Contratos\CertificadoLaboralController;
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaborales\ContratosLaboralesController;
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosMenuController;
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosNovedades\ContratosNovedadesController;
@@ -31,6 +32,10 @@ Route::any('gestion-humana/procesos/contratos/contratos-laborales/crear', [Contr
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/ver/{id?}', [ContratosLaboralesController::class, 'ver']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/buscar', [ContratosLaboralesController::class, 'buscar']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/pdf', [ContratosLaboralesController::class, 'pdf']);
+
+Route::get('gestion-humana/procesos/contratos/certificado-laboral/datos/{contrato}', [CertificadoLaboralController::class, 'datos'])->whereNumber('contrato');
+Route::post('gestion-humana/procesos/contratos/certificado-laboral/expedir', [CertificadoLaboralController::class, 'expedir']);
+Route::get('gestion-humana/procesos/contratos/certificado-laboral/pdf/{numero}', [CertificadoLaboralController::class, 'pdf'])->whereNumber('numero');
 
 Route::any('gestion-humana/procesos/contratos/motivos-retiro/buscar', [MotivosRetiroController::class, 'buscar']);
 Route::any('gestion-humana/procesos/contratos/motivos-retiro/crear', [MotivosRetiroController::class, 'crear']);
