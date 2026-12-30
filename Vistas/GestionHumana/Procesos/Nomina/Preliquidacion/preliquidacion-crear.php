@@ -1612,7 +1612,7 @@
                             <tr v-for="(data,index) in arrContratosCopy" :key="index">
                                 <td>{{data.codigo}}</td>
                                 <td>{{data.tercero}}</td>
-                                <td>{{data.nombre}}</td>
+                                <td>{{data.nombre}}<div v-if="data.retiro" class="celda-secundaria">Se retira el {{data.retiro}}</div></td>
                                 <td>
                                     <div class="d-flex justify-center align-items-center">
                                         <label :for="'labelCheckName'+index" class="form-switch">

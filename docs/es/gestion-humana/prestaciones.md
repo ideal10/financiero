@@ -1,9 +1,9 @@
-# Prestaciones: bonificación por servicios, primas de servicios y de Navidad, y vacaciones
+# Prestaciones: bonificación por servicios, primas, vacaciones, cesantías y retiro
 
 Gestión Humana > Procesos > Nómina > Preliquidación, pestaña **Otros pagos**, variables
 **07** (bonificación por servicios prestados), **06** (prima de servicio), **15** (prima de
-Navidad), **40** (vacaciones), **41** (indemnización por vacaciones), **16** (prima de vacaciones) y **42**
-(bonificación de recreación). Antes se escribía el valor; ahora el sistema lo calcula, muestra
+Navidad), **40** (vacaciones), **41** (indemnización por vacaciones), **16** (prima de vacaciones), **42**
+(bonificación de recreación), **27** (cesantías) y **52** (intereses de las cesantías). Antes se escribía el valor; ahora el sistema lo calcula, muestra
 la cuenta y su norma, y deja cambiarlo con un motivo.
 
 ## A quién se le calcula
@@ -84,6 +84,42 @@ registrarlas.
 - Los años de trabajo salen de los días ([Vacaciones](vacaciones.md#prima-y-recreación)). El resto
   de unas interrumpidas no paga otra vez prima ni recreación.
 
+## Cesantías e intereses
+
+Las anualizadas, que se liquidan el 31 de diciembre. Se proponen en diciembre y, por el año
+anterior, en enero y febrero.
+
+- **27 Cesantías**: un mes de salario por el año, o la parte de los días de quien ingresó en él.
+  Van al fondo, también al Fondo Nacional del Ahorro, y no a la persona: la pantalla lo avisa.
+- **52 Intereses**: el 12 % al año de esas cesantías, por los mismos días. Se le pagan a la persona.
+- El salario suma sueldo, auxilio de transporte y subsidio de alimentación (si el sueldo no
+  pasa sus topes), gastos de representación, el promedio de horas extras y recargos de los
+  últimos doce meses y la doceava parte de las primas de servicios, vacaciones y Navidad y de la
+  bonificación por servicios.
+- Usa el último sueldo. Si cambió en los tres últimos meses, la norma pide el promedio: hay
+  que escribirlo, con motivo.
+- Si el contrato dice que las cesantías se pagan cada mes, no calcula.
+
+## Retiro
+
+Con la **fecha de retiro** de [Novedades de contratos](contratos.md#retirar), la persona sigue saliendo
+en Preliquidación hasta doce meses después, con esa fecha debajo de su nombre. "Seleccionar
+todos" no la incluye: se escoge a mano. Desde el mes del retiro cada variable propone la parte
+de sus días, con meses de 30:
+
+| Variable | Cuenta desde |
+|---|---|
+| 07, 41, 16 y 42 | El último aniversario de su ingreso |
+| 06 | El 1 de julio |
+| 15, 27 y 52 | El 1 de enero |
+
+- Si ingresó después de esa fecha, cuenta desde el ingreso.
+- Las vacaciones sin disfrutar van en la **41**, no en la 40: son 21 días calendario por año, que es lo
+  que ocupan quince hábiles sin contar festivos.
+- Las cesantías y sus intereses se le pagan a la persona. No suman lo de la misma liquidación.
+- Solo propone el año sin terminar. Si no encuentra pagado el anterior, lo avisa para que se sume.
+- Lo que ya se pagó desde el mes del retiro propone cero y dice en qué preliquidación está.
+
 ## Si cambia una novedad
 
 La preliquidación vuelve a leer las novedades al abrirla, al escoger el tipo de pago, al
@@ -109,7 +145,11 @@ incapacidad, corrige los pagos ya agregados y dice cuáles; hay que presionar **
 
 ## Lo que no hace todavía
 
-- La parte proporcional por retiro, incluidas las vacaciones y la prima de Navidad, se escribe a mano, con motivo.
+- Las cesantías retroactivas, de quien se vinculó antes del 31 de diciembre de 1996 y no se cambió de
+  régimen: el contrato no dice quién las tiene y propone las anualizadas.
+- Los viáticos de más de 180 días no se suman a las cesantías.
+- El sueldo del mes del retiro: los días trabajados se escriben a mano.
+- No quita la prima de vacaciones a quien se retira por destitución o abandono del cargo.
 - Los retroactivos de vacaciones se escriben a mano, con motivo.
 - No descuenta licencias no remuneradas ni suspensiones.
 - Las primas no cuentan lo que esté en la misma preliquidación sin guardar.
@@ -149,17 +189,34 @@ el mismo valor (hasta un peso), 11 difieren en 4 o 5 pesos y 11 no:
 | 1 | Tiene en la variable 07 otro pago de marzo: 7.851 pesos |
 | 2 | Diferencias de 504 y 1.637 pesos, sin explicación en los datos |
 
-Los otros 12 pagos de 2026 son de retiros y no se calculan todavía.
+**Retiro.** Se compararon los 100 pagos de los 13 retiros de 2026 de la misma copia. La fecha de
+retiro no estaba guardada: se dedujo de los días pagados. 39 dieron el mismo valor (hasta un
+peso) y 61 no:
+
+| Pagos | Por qué |
+|---|---|
+| 24 | Tres retiros pagados con un sueldo más alto que el del cargo de su contrato (39, 41 y 45) |
+| 16 | Dos retiros pagados con el sueldo de 2025 (1 y 35) |
+| 8 | El contrato 24: la bonificación por servicios y la de recreación están cambiadas entre sí, y otras se pagaron con otros días o factores |
+| 5 | El contrato 29, pagado con otros días y otra base |
+| 4 | Recreación: se pagaron 2 días y la norma de 2026 dice 3 |
+| 2 | Cesantías e intereses del contrato 3: la prima de Navidad de 2025 no está guardada |
+| 2 | Primas de servicios y bonificación del contrato 43: 80 pesos, y 19 días en vez de 22 |
+
+Las cesantías del 31 de diciembre no tienen con qué compararse: ninguna está guardada.
 
 ## Dónde vive el código
 
 - `modules/GestionHumana/Prestacion/`: `CalculadoraBonificacion`,
-  `CalculadoraPrimaServicios`, `CalculadoraPrimaNavidad` y `CalculadoraVacaciones` (las reglas,
-  sin base de datos), `Factores` (lo que suma la base), `DiasTrabajados`,
+  `CalculadoraPrimaServicios`, `CalculadoraPrimaNavidad`, `CalculadoraVacaciones`,
+  `CalculadoraCesantias` y `CalculadoraRetiro` (las reglas, sin base de datos), `Factores` (lo que
+  suma la base), `Doceavas` (la parte de lo pagado en el año), `DiasTrabajados`,
   `PrestacionesPreliquidacion` (lee los datos y revisa lo que se guarda), `Prestacion`
   (las variables que se calculan) y sus valores.
 - Pantalla: la de [Preliquidación](preliquidacion.md); la columna está en `_prestacion.php`.
 - Migraciones: `2026_12_30_000162_add_calculo_prestaciones`,
   `2026_12_30_000163_insert_hum_normas_prestaciones`,
-  `2026_12_30_000167_insert_hum_normas_navidad` y las de [Vacaciones](vacaciones.md).
+  `2026_12_30_000167_insert_hum_normas_navidad`,
+  `2026_12_30_000168_add_fecha_retiro_contratos`,
+  `2026_12_30_000169_insert_hum_normas_retiro` y las de [Vacaciones](vacaciones.md).
 - Pruebas: `tests/Unit/Modules/GestionHumana/Prestacion/`.

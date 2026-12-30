@@ -6,6 +6,7 @@ namespace Modules\GestionHumana\Prestacion;
 
 use DateTimeImmutable;
 use Illuminate\Database\Connection;
+use Modules\GestionHumana\Contrato\RetiroRepository;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
 use Modules\GestionHumana\Vacacion\Vacacion;
@@ -34,11 +35,11 @@ final readonly class PrestacionesPreliquidacion
     {
         $esquema = $this->db->getSchemaBuilder();
 
-        return $esquema->hasColumn('hum_novedadespagos', 'motivo') && $esquema->hasColumn(VariablesGeneralesRepository::TABLA, 'dias_recreacion') && $esquema->hasColumn('hum_vacaciones', 'modalidad') && $esquema->hasColumn('hum_contratos', 'tipo_vinculacion');
+        return $esquema->hasColumn('hum_novedadespagos', 'motivo') && $esquema->hasColumn(VariablesGeneralesRepository::TABLA, 'dias_recreacion') && $esquema->hasColumn('hum_vacaciones', 'modalidad') && $esquema->hasColumn('hum_contratos', 'tipo_vinculacion') && (new RetiroRepository($this->db))->actualizada();
     }
 
     /**
-     * Lo que se debe a cada contrato sin terminar.
+     * Lo que se debe a cada contrato sin terminar y a los que se retiraron con fecha.
      *
      * @param  int  $id  la preliquidación que se calcula, para no contar sus propios pagos; 0 si es nueva
      * @return array<string, array<int, ResultadoPrestacion>>  por Prestacion::value y contrato
@@ -50,10 +51,20 @@ final readonly class PrestacionesPreliquidacion
         $periodo = new Mes($anio, $mes);
         $variables = $this->variables($anio);
         $resultados = [];
-        foreach ($this->contratos($anio, $id) as $codigo => $contrato) {
+        foreach ($this->contratos($periodo, $id) as $codigo => $contrato) {
+            if ($contrato->retiro !== null && $periodo->desde(Mes::de($contrato->retiro)) >= 0) {
+                foreach (Prestacion::cases() as $prestacion) {
+                    $resultados[$prestacion->value][$codigo] = CalculadoraRetiro::calcular($prestacion, $contrato, $contrato->retiro, $variables);
+                }
+
+                continue;
+            }
             $resultados[Prestacion::BonificacionServicios->value][$codigo] = CalculadoraBonificacion::calcular($contrato, $periodo, $variables);
             $resultados[Prestacion::PrimaServicios->value][$codigo] = CalculadoraPrimaServicios::calcular($contrato, $periodo, $variables[$anio]);
             $resultados[Prestacion::PrimaNavidad->value][$codigo] = CalculadoraPrimaNavidad::calcular($contrato, $periodo, $variables[$anio]);
+            foreach ([Prestacion::Cesantias, Prestacion::InteresesCesantias] as $prestacion) {
+                $resultados[$prestacion->value][$codigo] = CalculadoraCesantias::calcular($prestacion, $contrato, $periodo, $variables);
+            }
             foreach (Prestacion::deVacaciones() as $prestacion) {
                 $resultados[$prestacion->value][$codigo] = CalculadoraVacaciones::calcular($prestacion, $contrato, $periodo, $variables[$anio]);
             }
@@ -138,13 +149,18 @@ final readonly class PrestacionesPreliquidacion
     }
 
     /**
-     * Los contratos sin terminar, con el cargo de la última renovación si se renovaron. El
-     * ingreso es el del contrato inicial: una renovación no interrumpe el año.
+     * Los contratos sin terminar y los que se retiraron con fecha, con el cargo de la última
+     * renovación si se renovaron. El ingreso es el del contrato inicial: una renovación no
+     * interrumpe el año.
      *
      * @return array<int, ContratoPrestacion>
      */
-    private function contratos(int $anio, int $id): array
+    private function contratos(Mes $periodo, int $id): array
     {
+        $anio = $periodo->anio;
+        $retiros = (new RetiroRepository($this->db))->pagables($anio, $periodo->mes);
+        // El modelo agrega un renglón en cada guardado: vale el último.
+        $cesantias = $this->db->table('hum_contratos_seguridad')->orderBy('id')->pluck('cesantias', 'contrato_id');
         $cargos = $this->db->table('hum_contratos_renovacion AS r')->join('hum_contratos_novedades AS n', 'n.id', '=', 'r.novedad_id')
             ->orderBy('n.id')->orderBy('r.fecha_inicial')->pluck('r.cargo_id', 'n.contrato_id');
         $salarios = $this->db->table('planaccargos AS c')->join(NivelSalarialRepository::TABLA.' AS s', 's.id_nivel', '=', 'c.clasificacion')
@@ -154,14 +170,16 @@ final readonly class PrestacionesPreliquidacion
         $vacaciones = $this->vacaciones($anio);
 
         $contratos = [];
-        foreach ($this->db->table('hum_contratos')->where('estado', '!=', 'TERMINADO')->get(['id', 'fecha_inicial', 'cargo_id', 'estado', 'tipo_vinculacion']) as $fila) {
-            $cargo = $fila->estado === 'RENOVADO' ? $cargos[$fila->id] ?? $fila->cargo_id : $fila->cargo_id;
+        foreach ($this->db->table('hum_contratos')->where('estado', '!=', 'TERMINADO')->orWhereIn('id', array_keys($retiros))->get(['id', 'fecha_inicial', 'cargo_id', 'estado', 'tipo_vinculacion']) as $fila) {
+            $cargo = $fila->estado === 'ACTIVO' ? $fila->cargo_id : $cargos[$fila->id] ?? $fila->cargo_id;
             $contratos[(int) $fila->id] = new ContratoPrestacion(
                 TipoVinculacion::tryFrom((string) $fila->tipo_vinculacion) ?? TipoVinculacion::PorDefinir,
                 new DateTimeImmutable(substr((string) $fila->fecha_inicial, 0, 10)),
                 [$anio => (float) ($salarios[$cargo]->actual ?? 0), $anio - 1 => (float) ($salarios[$cargo]->anterior ?? 0)],
                 $pagos[(int) $fila->id] ?? [],
                 $vacaciones[(int) $fila->id] ?? [],
+                isset($retiros[$fila->id]) ? new DateTimeImmutable($retiros[$fila->id]) : null,
+                ($cesantias[$fila->id] ?? '') === 'M',
             );
         }
 
@@ -169,15 +187,15 @@ final readonly class PrestacionesPreliquidacion
     }
 
     /**
-     * Las vacaciones activas que se pueden pagar ese año: también las que empiezan en el mes
-     * anterior o en el siguiente.
+     * Las vacaciones activas que se pueden pagar ese año, con las del anterior para saber si
+     * disfrutó las del último año, y las que empiezan en el mes siguiente.
      *
      * @return array<int, list<Vacacion>>  por contrato
      */
     private function vacaciones(int $anio): array
     {
         $vacaciones = [];
-        $filas = $this->db->table('hum_vacaciones')->where('estado', 'S')->whereBetween('fecha_ini', [($anio - 1).'-12-01', ($anio + 1).'-01-31'])
+        $filas = $this->db->table('hum_vacaciones')->where('estado', 'S')->whereBetween('fecha_ini', [($anio - 1).'-01-01', ($anio + 1).'-01-31'])
             ->orderBy('fecha_ini')->orderBy('num_vaca')->get(['cod_fun', 'fecha_ini', 'fecha_fin', 'modalidad']);
         foreach ($filas as $fila) {
             $vacaciones[(int) $fila->cod_fun][] = Vacacion::fromRow($fila);
@@ -201,6 +219,13 @@ final readonly class PrestacionesPreliquidacion
             ->get(['c.id', 'c.vigencia', 'c.mes', 'p.tipo', 'p.idfun', 'p.valord']);
         foreach ($filas as $fila) {
             $pagos[(int) $fila->idfun][] = new PagoAnterior((int) $fila->id, (string) $fila->tipo, new Mes((int) $fila->vigencia, (int) $fila->mes), (float) $fila->valord);
+        }
+
+        $horas = $this->db->table('hum_novedadextras AS h')->join('hum_novedadespagos_cab AS c', 'c.id', '=', 'h.cab_id')
+            ->where('c.estado', '!=', 'N')->where('c.id', '!=', $id)->where('c.vigencia', '>=', (string) ($anio - 2))
+            ->get(['c.id', 'c.vigencia', 'c.mes', 'h.contrato_id', 'h.total']);
+        foreach ($horas as $fila) {
+            $pagos[(int) $fila->contrato_id][] = new PagoAnterior((int) $fila->id, ContratoPrestacion::HORAS, new Mes((int) $fila->vigencia, (int) $fila->mes), (float) $fila->total);
         }
 
         return $pagos;

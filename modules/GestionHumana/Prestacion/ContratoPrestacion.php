@@ -14,13 +14,34 @@ final readonly class ContratoPrestacion
     /** La variable de los gastos de representación en `ccpethumvariables`. */
     public const string GASTOS_REPRESENTACION = '03';
 
+    /** La de las horas extras, dominicales y recargos. */
+    public const string HORAS = '02';
+
     /**
      * @param  array<int, float>  $salarios  la asignación básica por año
      * @param  list<PagoAnterior>  $pagos  del más antiguo al más reciente, sin los de la preliquidación que se calcula
      * @param  list<Vacacion>  $vacaciones  las activas, de la que empieza primero a la última
+     * @param  DateTimeImmutable|null  $retiro  el último día que trabajó, si se retiró o ya se sabe cuándo se retira
+     * @param  bool  $cesantiasMensuales  si el contrato dice que se pagan cada mes
      */
-    public function __construct(public TipoVinculacion $vinculacion, public DateTimeImmutable $ingreso, public array $salarios, public array $pagos = [], public array $vacaciones = [])
+    public function __construct(
+        public TipoVinculacion $vinculacion,
+        public DateTimeImmutable $ingreso,
+        public array $salarios,
+        public array $pagos = [],
+        public array $vacaciones = [],
+        public ?DateTimeImmutable $retiro = null,
+        public bool $cesantiasMensuales = false,
+    ) {
+    }
+
+    /** El día en que cumple años de servicio ese año; quien ingresó un 29 de febrero, el 28 si no es bisiesto. */
+    public function aniversario(int $anio): DateTimeImmutable
     {
+        $mes = (int) $this->ingreso->format('n');
+        $ultimo = (int) (new Mes($anio, $mes))->ultimoDia()->format('j');
+
+        return $this->ingreso->setDate($anio, $mes, min((int) $this->ingreso->format('j'), $ultimo));
     }
 
     /** Por qué el sistema no calcula las prestaciones de este contrato, o null si las calcula. */
@@ -68,6 +89,24 @@ final readonly class ContratoPrestacion
     public function ultimaPrimaVacaciones(Mes $hasta): float
     {
         return $this->ultima(Prestacion::PrimaVacaciones, 1, $hasta);
+    }
+
+    /** La última prima de Navidad pagada hasta un mes, con sus retroactivos: se paga en diciembre. 0 si no hay. */
+    public function ultimaPrimaNavidad(Mes $hasta): float
+    {
+        return $this->ultima(Prestacion::PrimaNavidad, 12, $hasta);
+    }
+
+    /** Lo que recibió en promedio cada mes por horas extras y recargos, en el año que termina ese mes o desde que ingresó. */
+    public function promedioHoras(Mes $hasta): float
+    {
+        $meses = min(12, max(1, $hasta->desde(Mes::de($this->ingreso)) + 1));
+        $total = array_sum(array_map(
+            static fn (PagoAnterior $pago): float => $pago->variable === self::HORAS && $hasta->desde($pago->mes) >= 0 && $hasta->desde($pago->mes) < 12 ? $pago->valor : 0.0,
+            $this->pagos,
+        ));
+
+        return $total / $meses;
     }
 
     /** @param  int  $causacion  el mes en que se causa cada año */

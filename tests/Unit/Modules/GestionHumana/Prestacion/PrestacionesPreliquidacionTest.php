@@ -28,10 +28,28 @@ final class PrestacionesPreliquidacionTest extends TestCase
         // Las vacaciones del 1 empiezan en junio; las del 2 están anuladas.
         $this->assertSame([
             '07' => [1 => 0.0, 2 => 1520000.0, 3 => null], '06' => [1 => 0.0, 2 => 0.0, 3 => null], '15' => [1 => 0.0, 2 => 0.0, 3 => null],
+            '27' => [1 => 0.0, 2 => 0.0, 3 => null], '52' => [1 => 0.0, 2 => 0.0, 3 => null],
             '16' => [1 => 1177514.0, 2 => 0.0, 3 => null], '40' => [1 => 1805521.0, 2 => 0.0, 3 => null], '41' => [1 => 0.0, 2 => 0.0, 3 => null], '42' => [1 => 200000.0, 2 => 0.0, 3 => null],
         ], $valores($prestaciones->calcular(2026, 5)));
         // Sin contar la suya. La 6, anulada, no cuenta.
         $this->assertSame(1060000.0, $prestaciones->calcular(2026, 5, 5)['07'][1]->valor);
+    }
+
+    /** El 4 está terminado: sale desde que tiene fecha de retiro, y se liquida cuando llega ese mes. */
+    public function test_liquida_a_quien_se_retiro_con_fecha(): void
+    {
+        $con = $this->preliquidacionesDatabase();
+        $con->query("INSERT INTO hum_contratos_novedades VALUES (3, 4, 2, '2026-05-20')");
+        $con->query('INSERT INTO hum_novedadextras VALUES (5, 4, 400000), (6, 4, 999999)');
+
+        $antes = $this->prestaciones()->calcular(2026, 4);
+        $this->assertSame([1060000.0, 0.0], [$antes['07'][4]->valor, $antes['27'][4]->valor]);
+
+        $mayo = $this->prestaciones()->calcular(2026, 5);
+        // Del 1 de enero al 20 de mayo; las horas de la 5 se reparten en doce meses y la 6 está anulada.
+        $this->assertSame(140, $mayo['27'][4]->dias);
+        $this->assertStringContainsString('+ $33.333 de promedio de horas extras y recargos', $mayo['27'][4]->cuenta);
+        $this->assertSame(41, $mayo['07'][4]->dias);
     }
 
     public function test_otro_valor_necesita_motivo(): void
@@ -88,6 +106,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
         $con->query('ALTER TABLE admfiscales DROP tope_bonificacion, DROP bonificacion_menor, DROP bonificacion_mayor');
         $con->query('CREATE TABLE hum_novedadespagos (id INT)');
         $con->query('CREATE TABLE hum_contratos (id INT, tipo_vinculacion VARCHAR(20))');
+        $con->query('CREATE TABLE hum_contratos_novedades (fecha_retiro DATE)');
         $con->query("CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas')");
         $this->assertFalse($this->prestaciones()->actualizada());
 
@@ -106,6 +125,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
         $con->query('ALTER TABLE admfiscales DROP dias_recreacion');
         $con->query("CREATE TABLE hum_novedadespagos (id INT, motivo VARCHAR(250))");
         $con->query('CREATE TABLE hum_contratos (id INT, tipo_vinculacion VARCHAR(20))');
+        $con->query('CREATE TABLE hum_contratos_novedades (fecha_retiro DATE)');
         $con->query('CREATE TABLE hum_vacaciones (num_vaca INT)');
         $con->query('INSERT INTO hum_vacaciones VALUES (1)');
         $this->assertFalse($this->prestaciones()->actualizada());
@@ -133,8 +153,11 @@ final class PrestacionesPreliquidacionTest extends TestCase
             "INSERT INTO hum_contratos VALUES (1, '2020-04-10', 10, 'ACTIVO', 'empleado_publico'), (2, '2024-03-01', 10, 'RENOVADO', 'empleado_publico'), (3, '2020-04-10', 10, 'ACTIVO', ''), (4, '2020-04-10', 10, 'TERMINADO', 'empleado_publico')",
             "CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, cod_fun DOUBLE, fecha_ini DATE, fecha_fin DATE, estado VARCHAR(2), modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas')",
             "INSERT INTO hum_vacaciones (num_vaca, cod_fun, fecha_ini, fecha_fin, estado) VALUES (1, 1, '2026-06-09', '2026-07-01', 'S'), (2, 2, '2026-06-09', '2026-07-01', 'N')",
-            'CREATE TABLE hum_contratos_novedades (id INT PRIMARY KEY, contrato_id INT)',
-            'INSERT INTO hum_contratos_novedades VALUES (1, 2), (2, 2)',
+            'CREATE TABLE hum_contratos_novedades (id INT PRIMARY KEY, contrato_id INT, tipo INT NOT NULL DEFAULT 1, fecha_retiro DATE NULL)',
+            'INSERT INTO hum_contratos_novedades (id, contrato_id) VALUES (1, 2), (2, 2)',
+            'CREATE TABLE hum_contratos_seguridad (id INT PRIMARY KEY, contrato_id INT, cesantias VARCHAR(1))',
+            "INSERT INTO hum_contratos_seguridad VALUES (1, 1, 'M'), (2, 1, 'A')",
+            'CREATE TABLE hum_novedadextras (cab_id INT, contrato_id INT, total DOUBLE)',
             'CREATE TABLE hum_contratos_renovacion (id INT PRIMARY KEY, novedad_id INT, fecha_inicial DATETIME, cargo_id INT)',
             "INSERT INTO hum_contratos_renovacion VALUES (1, 1, '2025-03-01', 10), (2, 2, '2026-03-01', 20)",
             'CREATE TABLE planaccargos (codcargo INT PRIMARY KEY, clasificacion INT)',

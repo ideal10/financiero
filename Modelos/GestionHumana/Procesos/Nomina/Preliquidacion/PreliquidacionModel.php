@@ -294,6 +294,9 @@
             $sqlSalario = \Modules\GestionHumana\NivelSalarial\NivelSalarialRepository::valorSql($intAnio);
             $this->intMes = $intMes;
             $this->intAnio = $intAnio;
+            // Los retirados con fecha siguen saliendo un tiempo, para pagarles lo que se les debe.
+            $arrRetiros = (new \Modules\GestionHumana\Contrato\RetiroRepository(\App\Database::connection()))->pagables($intAnio,$intMes);
+            $strRetiros = implode(',',[0,...array_keys($arrRetiros)]);
             $sql = "SELECT
             cab.id as codigo,
             cab.tercero,
@@ -324,14 +327,16 @@
             LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
             LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-            WHERE cab.estado != 'TERMINADO'
+            WHERE cab.estado != 'TERMINADO' OR cab.id IN ($strRetiros)
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {
                     $contrato = $request[$i];
-                    if($contrato['estado'] =="RENOVADO"){
+                    $strRetiro = $arrRetiros[$contrato['codigo']] ?? '';
+                    $request[$i]['retiro'] = $strRetiro == '' ? '' : date('d/m/Y',strtotime($strRetiro));
+                    if($contrato['estado'] != "ACTIVO"){
                         $idContrato = $contrato['codigo'];
                         $sqlRev = "SELECT
                         cab.id,
@@ -369,13 +374,12 @@
                         AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.novedad_id = cab.novedad_id)
                         ORDER BY nov.id DESC";
                         $arrRev = $this->select($sqlRev);
-                        $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
-                        $request[$i]['fecha_final'] = $arrRev['fecha_final'];
-                        $request[$i]['salario'] = $arrRev['salario'];
-                        $request[$i]['nombre_cargo'] = $arrRev['nombre_cargo'];
-                        $request[$i]['nombre_periodo'] = $arrRev['nombre_periodo'];
-                        $request[$i]['tipo'] = $arrRev['tipo'];
-
+                        // Un retirado pudo no renovarse nunca: vale el contrato inicial.
+                        if(!empty($arrRev)){
+                            foreach (['fecha_inicial','fecha_final','salario','nombre_cargo','nombre_periodo','tipo'] as $strCampo) {
+                                $request[$i][$strCampo] = $arrRev[$strCampo];
+                            }
+                        }
                     }
                     $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as vacaciones
                     FROM hum_vacaciones_det det

@@ -13,9 +13,11 @@ enum Prestacion: string
     case BonificacionServicios = '07';
     case PrimaNavidad = '15';
     case PrimaVacaciones = '16';
+    case Cesantias = '27';
     case Vacaciones = '40';
     case IndemnizacionVacaciones = '41';
     case BonificacionRecreacion = '42';
+    case InteresesCesantias = '52';
 
     /** @return list<self>  las que salen de unas vacaciones registradas */
     public static function deVacaciones(): array
@@ -30,6 +32,8 @@ enum Prestacion: string
             self::BonificacionServicios => ConceptoNorma::BonificacionServicios,
             self::PrimaNavidad => ConceptoNorma::PrimaNavidad,
             self::PrimaVacaciones => ConceptoNorma::PrimaVacaciones,
+            self::Cesantias => ConceptoNorma::Cesantias,
+            self::InteresesCesantias => ConceptoNorma::InteresesCesantias,
             self::Vacaciones => ConceptoNorma::Vacaciones,
             self::IndemnizacionVacaciones => ConceptoNorma::IndemnizacionVacaciones,
             self::BonificacionRecreacion => ConceptoNorma::BonificacionRecreacion,

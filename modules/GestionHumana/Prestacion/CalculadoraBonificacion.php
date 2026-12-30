@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Prestacion;
 
-use DateTimeImmutable;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 
 /**
@@ -26,13 +25,13 @@ final class CalculadoraBonificacion
             return ResultadoPrestacion::manual($manual);
         }
 
-        $causacion = self::aniversario($contrato->ingreso, $mes->anio);
+        $causacion = $contrato->aniversario($mes->anio);
         // El de diciembre se puede pagar en enero.
         if ($causacion > $mes->ultimoDia() && $mes->mes === 1 && (int) $contrato->ingreso->format('n') === 12) {
-            $causacion = self::aniversario($contrato->ingreso, $mes->anio - 1);
+            $causacion = $contrato->aniversario($mes->anio - 1);
         }
         if ($causacion <= $contrato->ingreso) {
-            return ResultadoPrestacion::noSeDebe('Cumple su primer año el '.self::aniversario($contrato->ingreso, (int) $contrato->ingreso->format('Y') + 1)->format('d/m/Y').'.');
+            return ResultadoPrestacion::noSeDebe('Cumple su primer año el '.$contrato->aniversario((int) $contrato->ingreso->format('Y') + 1)->format('d/m/Y').'.');
         }
         if ($causacion > $mes->ultimoDia()) {
             return ResultadoPrestacion::noSeDebe('Cumple otro año el '.$causacion->format('d/m/Y').'.');
@@ -43,26 +42,30 @@ final class CalculadoraBonificacion
             return ResultadoPrestacion::noSeDebe("La del año que cumplió el {$causacion->format('d/m/Y')} ya está en la preliquidación {$pago->preliquidacion}, de {$pago->mes->nombre()}.");
         }
 
-        $anio = (int) $causacion->format('Y');
-        $valores = ($variables[$anio] ?? null)?->valores;
+        $anual = self::anual($contrato, Mes::de($causacion), $variables[(int) $causacion->format('Y')] ?? null);
+
+        return is_string($anual)
+            ? ResultadoPrestacion::manual($anual)
+            : ResultadoPrestacion::calculado($anual[0], DiasTrabajados::ANIO, "{$anual[1]}. Cumplió otro año el {$causacion->format('d/m/Y')}.");
+    }
+
+    /**
+     * La de un año completo, con el sueldo y los gastos de representación de ese mes.
+     *
+     * @return array{float, string}|string  el valor y su cuenta, o por qué no se puede calcular
+     */
+    public static function anual(ContratoPrestacion $contrato, Mes $mes, ?VariablesGenerales $variables): array|string
+    {
+        $valores = $variables?->valores;
         if (($valores['tope_bonificacion'] ?? 0.0) <= 0 || $valores['bonificacion_menor'] <= 0 || $valores['bonificacion_mayor'] <= 0) {
-            return ResultadoPrestacion::manual("No se calcula: faltan el tope o los porcentajes de la bonificación en las variables generales de {$anio}.");
+            return "No se calcula: faltan el tope o los porcentajes de la bonificación en las variables generales de {$mes->anio}.";
         }
 
-        $salario = $contrato->salarios[$anio] ?? 0.0;
-        $gastos = $contrato->gastosRepresentacion(Mes::de($causacion));
+        $salario = $contrato->salarios[$mes->anio] ?? 0.0;
+        $gastos = $contrato->gastosRepresentacion($mes);
         $porcentaje = $valores[$salario + $gastos <= $valores['tope_bonificacion'] ? 'bonificacion_menor' : 'bonificacion_mayor'];
         $base = Pesos::escribir($salario).($gastos > 0 ? ' de sueldo y '.Pesos::escribir($gastos).' de gastos de representación' : '');
 
-        return ResultadoPrestacion::calculado(($salario + $gastos) * $porcentaje / 100, 360, Pesos::numero($porcentaje)." % de {$base}. Cumplió otro año el {$causacion->format('d/m/Y')}.");
-    }
-
-    /** El día en que cumple años de servicio ese año; quien ingresó un 29 de febrero, el 28 si no es bisiesto. */
-    private static function aniversario(DateTimeImmutable $ingreso, int $anio): DateTimeImmutable
-    {
-        $mes = (int) $ingreso->format('n');
-        $ultimo = (int) (new Mes($anio, $mes))->ultimoDia()->format('j');
-
-        return $ingreso->setDate($anio, $mes, min((int) $ingreso->format('j'), $ultimo));
+        return [($salario + $gastos) * $porcentaje / 100, Pesos::numero($porcentaje)." % de {$base}"];
     }
 }

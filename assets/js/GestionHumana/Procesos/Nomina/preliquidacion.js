@@ -229,7 +229,7 @@ const App = Vue.createApp({
             if(type=="contratos"){
                 const index = this.arrContratos.findIndex(e=>e.codigo == codigo);
                 this.arrContratos[index].is_checked = !this.arrContratos[index].is_checked;
-                const flag = this.arrContratos.every((e)=>e.is_checked == true);
+                const flag = this.arrContratos.every((e)=>e.is_checked == true || e.retiro);
                 this.isCheckAll = flag;
             }else if("sueldo"){
                 const arrCabPago = this.arrVariablesPago[app.indexOtros];
@@ -264,7 +264,8 @@ const App = Vue.createApp({
         changeAll:function(type="contratos"){
             if(type=="contratos"){
                 this.arrContratos.forEach(e => {
-                    e.is_checked = this.isCheckAll;
+                    // A un retirado se le paga aparte: se escoge a mano.
+                    e.is_checked = this.isCheckAll && !e.retiro;
                 });
             }else{
                 const arrCabPago = this.arrVariablesPago[app.indexOtros];
