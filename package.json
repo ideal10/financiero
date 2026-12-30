@@ -4,7 +4,7 @@
     "@fontsource/open-sans": "5.2.6",
     "@fontsource/oswald": "5.2.6",
     "@fontsource/roboto": "5.2.6",
-    "@ideal10/stylebook": "https://github.com/ideal10/stylebook/archive/refs/tags/v0.5.0.tar.gz",
+    "@ideal10/stylebook": "https://github.com/ideal10/stylebook/archive/refs/tags/v0.5.1.tar.gz",
     "autonumeric": "1.9.42",
     "axios": "1.21.1",
     "bootstrap": "4.5.0",
