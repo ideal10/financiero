@@ -45,20 +45,17 @@ final class CalculadoraPrimaServicios
         $desde = new Mes($mes->anio - 1, 7);
         $hasta = Mes::de($corte);
         $bonificacion = $contrato->pagado(Prestacion::BonificacionServicios, $desde, $hasta);
-        $factores = array_filter([
-            'sueldo' => $salario,
-            'transporte' => $salario <= $variables->valores['base_transporte'] ? $variables->valores['transporte'] : 0.0,
-            'alimentación' => $salario <= $variables->valores['base_alimentacion'] ? $variables->valores['alimentacion'] : 0.0,
+        $factores = Factores::de($salario, $variables, [
             // Solo son factor para gobernadores y alcaldes.
             'gastos de representación' => $contrato->vinculacion === TipoVinculacion::EleccionPopular ? $contrato->gastosRepresentacion($hasta) : 0.0,
             'la doceava de la bonificación' => $bonificacion / 12,
-        ], static fn (float $valor): bool => $valor > 0);
+        ]);
         $dias = self::dias($contrato->ingreso, $corte);
 
         return ResultadoPrestacion::calculado(
-            array_sum($factores) / 2 * $dias / self::DIAS_ANIO,
+            $factores->total() / 2 * $dias / self::DIAS_ANIO,
             $dias,
-            'La mitad de '.Pesos::escribir(array_sum($factores)).' ('.implode(' + ', array_map(static fn (string $nombre, float $valor): string => Pesos::escribir($valor)." de {$nombre}", array_keys($factores), $factores)).')'
+            'La mitad de '.Pesos::escribir($factores->total())." ({$factores->cuenta()})"
                 .($dias < self::DIAS_ANIO ? ", por {$dias} de ".self::DIAS_ANIO.' días' : '').'.',
             $bonificacion <= 0 && $contrato->ingreso->modify('+1 year') <= $corte
                 ? "No hay una bonificación por servicios guardada entre {$desde->nombre()} y {$hasta->nombre()}. Si la recibió, falta su doceava parte."

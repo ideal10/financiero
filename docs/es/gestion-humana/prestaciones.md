@@ -1,9 +1,10 @@
-# Prestaciones: bonificación por servicios y prima de servicios
+# Prestaciones: bonificación por servicios, prima de servicios y vacaciones
 
 Gestión Humana > Procesos > Nómina > Preliquidación, pestaña **Otros pagos**, variables
-**07** (bonificación por servicios prestados) y **06** (prima de servicio). Antes se
-escribía el valor; ahora el sistema lo calcula, muestra la cuenta y su norma, y deja
-cambiarlo con un motivo.
+**07** (bonificación por servicios prestados), **06** (prima de servicio), **40**
+(vacaciones), **41** (indemnización por vacaciones), **16** (prima de vacaciones) y **42**
+(bonificación de recreación). Antes se escribía el valor; ahora el sistema lo calcula, muestra
+la cuenta y su norma, y deja cambiarlo con un motivo.
 
 ## A quién se le calcula
 
@@ -44,6 +45,29 @@ desde junio.
 - Si no hay bonificación guardada en ese año y la persona ya había cumplido uno, lo avisa:
   puede haberse pagado antes de usar el sistema.
 
+## Vacaciones
+
+Salen de las fechas registradas en [Vacaciones](vacaciones.md). Sin ellas propone cero y pide
+registrarlas.
+
+| Variable | Cuenta |
+|---|---|
+| 40 Vacaciones (disfrutadas) | Base entre 30, por los días calendario |
+| 41 Indemnización (compensadas) | La misma |
+| 16 Prima de vacaciones | Base entre 30, por 15 días de cada periodo |
+| 42 Recreación | Sueldo entre 30, por los días de [Variables generales](variables-generales.md) de cada periodo |
+
+- La **base** suma sueldo, auxilio de transporte y subsidio de alimentación (si el sueldo no
+  pasa sus topes), gastos de representación y la doceava parte de la última prima de servicios
+  y de la última bonificación. La recreación usa solo el sueldo.
+- Los días calendario son todos, del primero al último, con domingos y festivos.
+- Usa el sueldo y los topes del año de la preliquidación, aunque el descanso termine en el
+  siguiente.
+- Se propone en el mes en que empiezan, en el anterior o en el siguiente. Si ya está en otra
+  preliquidación activa, propone cero y dice en cuál.
+- Si no están guardadas la prima de servicios o la bonificación del último año, lo avisa.
+- Los días que faltaban de unas interrumpidas no pagan otra vez prima ni recreación.
+
 ## Al guardar
 
 - El servidor vuelve a calcular. Si el valor es otro, pide el motivo (hasta 250 letras).
@@ -56,27 +80,44 @@ desde junio.
 
 ## Lo que no hace todavía
 
-- La parte proporcional por retiro se escribe a mano, con motivo.
+- La parte proporcional por retiro, incluidas las vacaciones, se escribe a mano, con motivo.
+- Los retroactivos de vacaciones se escriben a mano, con motivo.
 - No descuenta licencias no remuneradas ni suspensiones.
 - La prima no cuenta una bonificación que esté en la misma preliquidación sin guardar.
 - No suma el tiempo de un contrato anterior de la misma persona.
 
 ## Cómo se verificó
 
-Se comparó con las preliquidaciones de abril a septiembre de 2026 de una entidad, en una
+**Bonificación y prima de servicios.** Se comparó con las preliquidaciones de abril a septiembre de 2026 de una entidad, en una
 copia de sus datos y con los contratos clasificados: 23 pagos dieron el mismo valor (hasta
 un peso) y 17 no. De esos, 7 no tenían guardada la bonificación de 2025; 4 son de tres
 contratos con ingreso en 2026 a los que se pagó el año completo; 2 seguían por definir; 2 tenían en
 la variable 07 otro pago de marzo; uno había contado una bonificación que no estaba
 guardada, y uno era de un contrato ya terminado.
 
+**Vacaciones.** Se compararon los 133 pagos de 2026 de la misma copia. 17 dieron el mismo valor
+(hasta un peso) y 116 no:
+
+| Pagos | Por qué |
+|---|---|
+| 48 | No tienen vacaciones registradas en esas fechas: retiros y compensadas |
+| 21 | Son el retroactivo de abril |
+| 26 | Vacaciones de febrero a junio: falta la prima de 2025 en el sistema o se pagó con otra base; en algunos, también otros días |
+| 11 | Recreación: se pagaron 2 días y la norma de 2026 dice 3 |
+| 6 | Diciembre: diferencias de 84 a 296 pesos |
+| 3 | 45 días con una sola prima; con dos periodos se pagan dos |
+| 1 | Se pagaron más días que los registrados |
+
+Una de las compensadas sin registrar, la de julio, dio los tres valores exactos al registrarla.
+
 ## Dónde vive el código
 
-- `modules/GestionHumana/Prestacion/`: `CalculadoraBonificacion` y
-  `CalculadoraPrimaServicios` (las reglas, sin base de datos),
+- `modules/GestionHumana/Prestacion/`: `CalculadoraBonificacion`,
+  `CalculadoraPrimaServicios` y `CalculadoraVacaciones` (las reglas, sin base de datos),
+  `Factores` (lo que suma la base),
   `PrestacionesPreliquidacion` (lee los datos y revisa lo que se guarda), `Prestacion`
   (las variables que se calculan) y sus valores.
 - Pantalla: la de [Preliquidación](preliquidacion.md); la columna está en `_prestacion.php`.
-- Migraciones: `2026_12_30_000162_add_calculo_prestaciones` y
-  `2026_12_30_000163_insert_hum_normas_prestaciones`.
+- Migraciones: `2026_12_30_000162_add_calculo_prestaciones`,
+  `2026_12_30_000163_insert_hum_normas_prestaciones` y las de [Vacaciones](vacaciones.md).
 - Pruebas: `tests/Unit/Modules/GestionHumana/Prestacion/`.

@@ -2,8 +2,8 @@
 
 Parametrización > Nómina > Variables generales: los valores que el Gobierno fija
 cada año (UVT, salario mínimo, auxilios y sus topes, y el tope y los porcentajes de la
-[bonificación por servicios](prestaciones.md)), las horas mensuales y los
-terceros a los que se pagan la ARL y los parafiscales. Hay una fila de `admfiscales` por vigencia.
+[bonificación por servicios](prestaciones.md)), los días de la bonificación de recreación, las
+horas mensuales y los terceros a los que se pagan la ARL y los parafiscales. Hay una fila de `admfiscales` por vigencia.
 
 | Pantalla | Ruta | Permiso |
 |---|---|---|
@@ -33,6 +33,8 @@ Las normas las mantiene Ideal 10 y se consultan en [Normas de nómina](normas.md
   cero. Ninguno es negativo y todos llevan dos decimales como máximo.
 - Los porcentajes de la bonificación van de 0 a 100. Si faltan ellos o el tope, la
   bonificación de ese año no se calcula y se escribe a mano.
+- Los días de recreación son un entero de 0 a 30. En cero, la recreación de ese año no se
+  calcula y se escribe a mano.
 - Las horas mensuales son un entero de 1 a 240, obligatorio.
 - Los seis terceros son obligatorios. Uno nuevo debe existir y estar activo. Uno que
   ya estaba no se revisa, para que un código antiguo no impida corregir otro valor.

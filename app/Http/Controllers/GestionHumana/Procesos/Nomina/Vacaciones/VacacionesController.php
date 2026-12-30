@@ -2,7 +2,15 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Vacaciones;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\Novedad\NovedadNomina;
+use Modules\GestionHumana\Prestacion\PrestacionesPreliquidacion;
+use Modules\GestionHumana\Vacacion\InvalidVacacion;
+use Modules\GestionHumana\Vacacion\Modalidad;
+use Modules\GestionHumana\Vacacion\Vacacion;
 
 class VacacionesController extends Controller
 {
@@ -89,11 +97,14 @@ class VacacionesController extends Controller
     public function getData()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
             //El salario es el del año en que empieza; sin año, el actual
             $intVigencia = intval($_POST['vigencia'] ?? date('Y'));
             $arrResponse = [
                 "meses" => $this->model->selectMeses(),
-                "contratos" => $this->model->selectContratos($intVigencia)
+                "contratos" => $this->model->selectContratos($intVigencia),
+                "modalidades" => Modalidad::opciones(),
+                "normas" => $this->normas()
             ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -103,9 +114,21 @@ class VacacionesController extends Controller
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             if ($_POST) {
+                $this->exigirActualizada();
                 $arrData = json_decode($_POST['data'], true);
                 $arrContrato = json_decode($_POST['contrato'], true);
-                if (empty($_POST['fecha_final'])  || empty($arrData) || empty($arrContrato)) {
+                try {
+                    $vacacion = Vacacion::fromInput($_POST);
+                    $strError = null;
+                } catch (InvalidVacacion $error) {
+                    $strError = $error->getMessage();
+                }
+                // Las compensadas no quitan días de sueldo: no llevan el detalle por mes que lee la nómina.
+                $esCompensada = $strError === null && $vacacion->modalidad === Modalidad::Compensadas;
+                $arrData = $esCompensada ? [] : $arrData;
+                if ($strError !== null) {
+                    $arrResponse = ["status" => false,"msg" => $strError];
+                } elseif ((empty($arrData) && !$esCompensada) || empty($arrContrato)) {
                     $arrResponse = ["status" => false,"msg" => "Error de datos"];
                 } else {
                     $strFecha = strClean($_POST['fecha']);
@@ -119,7 +142,7 @@ class VacacionesController extends Controller
                     $intVigencia = explode("-", $strFecha)[0];
                     $arrMeses = [];
                     $totalValor = 0;
-                    $totalVacaciones = 0;
+                    $totalVacaciones = $esCompensada ? $vacacion->diasCalendario() : 0;
                     foreach ($arrData as $data) {
                         array_push($arrMeses, $data['nombre']);
                         $totalValor += $data['valor_total'];
@@ -128,6 +151,8 @@ class VacacionesController extends Controller
                     $strMeses = implode(" - ", array_unique($arrMeses));
                     $strMeses = ucwords(strtolower($strMeses));
                     $opcion = "";
+                    $request = 0;
+                    $arrAntes = $intConsecutivo == 0 ? null : NovedadNomina::Vacacion->foto(Database::connection(), $intConsecutivo);
                     if ($intConsecutivo == 0) {
                         if (checkPermiso("w")) {
                             $opcion = 1;
@@ -143,7 +168,8 @@ class VacacionesController extends Controller
                                 $totalVacaciones,
                                 $arrContrato,
                                 $strResolucion,
-                                $intVigencia
+                                $intVigencia,
+                                $vacacion
                             );
                             $id = $request;
                         }
@@ -164,17 +190,18 @@ class VacacionesController extends Controller
                                 $totalVacaciones,
                                 $arrContrato,
                                 $strResolucion,
-                                $intVigencia
+                                $intVigencia,
+                                $vacacion
                             );
                         }
                     }
                     if ($request !== "existe" && $request > 0) {
                         $this->model->insertDet($id, $arrData, $arrContrato);
                         if ($opcion == 1) {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Crear", $request, "Novedad de vacaciones", "hum_funciones");
+                            insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Crear", $request, "Novedad de vacaciones", "hum_funciones", $this->detalle($id));
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         } else {
-                            insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Editar", $intConsecutivo, "Novedad de vacaciones", "hum_funciones");
+                            insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Editar", $intConsecutivo, "Novedad de vacaciones", "hum_funciones", $this->detalle($id, $arrAntes));
                             $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                         }
                     } elseif ($request == "existe") {
@@ -193,6 +220,7 @@ class VacacionesController extends Controller
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             if ($_POST) {
+                $this->exigirActualizada();
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if (empty($request)) {
@@ -221,6 +249,8 @@ class VacacionesController extends Controller
                     "status" => true,
                     "meses" => $arrMeses,
                     "contratos" => $arrContratos,
+                    "modalidades" => Modalidad::opciones(),
+                    "normas" => $this->normas(),
                     "consecutivos" => getConsecutivos("hum_vacaciones", "num_vaca")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -233,6 +263,7 @@ class VacacionesController extends Controller
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             if ($_POST) {
+                $this->exigirActualizada();
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -249,18 +280,40 @@ class VacacionesController extends Controller
     {
         if (checkPermiso("u", "gestion-humana/procesos/nomina/menu")) {
             if ($_POST) {
+                $this->exigirActualizada();
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
+                $arrAntes = NovedadNomina::Vacacion->foto(Database::connection(), $id);
                 $request = $this->model->updateStatus($id, $estado);
                 if ($request != 1) {
                     $arrResponse = ["status" => false,"msg" => "Error"];
                 } else {
-                    insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Editar estado", $id, "Novedad de vacaciones", "hum_funciones");
+                    insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Editar", $id, "Novedad de vacaciones", "hum_funciones", $this->detalle($id, $arrAntes));
                     $arrResponse = ["status" => true];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
         }
         die();
+    }
+
+    /** Responde un aviso y termina si faltan las columnas de una migración: corre al abrir la página de ingreso. */
+    private function exigirActualizada(): void
+    {
+        if (!(new PrestacionesPreliquidacion(Database::connection()))->actualizada()) {
+            die(json_encode(["status" => false,"actualizar" => true,"msg" => "Hay una actualización pendiente. Cierre la sesión y vuelva a entrar para terminarla."], JSON_UNESCAPED_UNICODE));
+        }
+    }
+
+    /** Las del botón Norma. */
+    private function normas(): array
+    {
+        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::Vacaciones, ConceptoNorma::IndemnizacionVacaciones);
+    }
+
+    /** Lo que va en el detalle de la auditoría. */
+    private function detalle(int $intId, ?array $arrAntes = null): array
+    {
+        return json_decode(NovedadNomina::Vacacion->auditar(Database::connection(), $intId, $arrAntes)->toJson(), true);
     }
 }

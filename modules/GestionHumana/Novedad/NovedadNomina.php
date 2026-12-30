@@ -16,6 +16,7 @@ enum NovedadNomina
 {
     case Preliquidacion;
     case Incapacidad;
+    case Vacacion;
     case Descuento;
 
     /** @return array{string, string, array<string, string>}  tabla, llave y columna => nombre */
@@ -25,6 +26,10 @@ enum NovedadNomina
             self::Preliquidacion => ['hum_novedadespagos_cab', 'id', ['fecha_nueva' => 'Fecha', 'vigencia' => 'Año', 'mes' => 'Mes', 'descripcion' => 'Descripción', 'horas_mensuales' => 'Horas mensuales', 'estado' => 'Estado']],
             self::Incapacidad => ['hum_incapacidades', 'num_inca', [
                 'doc_funcionario' => 'Empleado', 'tipo_inca' => 'Tipo', 'cod_inca_n' => 'Código EPS', 'cod_inca_a' => 'Código EPS anterior', 'salario' => 'Salario', 'fecha_ini' => 'Desde', 'fecha_fin' => 'Hasta',
+                'dias_total' => 'Días', 'valor_total' => 'Valor', 'paga_ibc' => 'Paga EPS y AFP', 'paga_arl' => 'Paga ARL', 'paga_para' => 'Paga parafiscales', 'estado' => 'Estado',
+            ]],
+            self::Vacacion => ['hum_vacaciones', 'num_vaca', [
+                'doc_funcionario' => 'Empleado', 'modalidad' => 'Modalidad', 'periodos' => 'Periodos', 'num_resolucion' => 'Resolución', 'salario' => 'Salario', 'fecha_ini' => 'Desde', 'fecha_fin' => 'Hasta',
                 'dias_total' => 'Días', 'valor_total' => 'Valor', 'paga_ibc' => 'Paga EPS y AFP', 'paga_arl' => 'Paga ARL', 'paga_para' => 'Paga parafiscales', 'estado' => 'Estado',
             ]],
             self::Descuento => ['humretenempleados', 'id', ['empleado' => 'Empleado', 'id_retencion' => 'Variable', 'modo_pago' => 'Modo de pago', 'descripcion' => 'Descripción', 'deuda' => 'Valor', 'ncuotas' => 'Cuotas', 'fecha' => 'Fecha', 'estado' => 'Estado']],
@@ -37,6 +42,7 @@ enum NovedadNomina
         return match ($this) {
             self::Preliquidacion => ['hum_novedadespagos', 'codigo', ['tipo' => 'Variable', 'documento' => 'Empleado', 'dias' => 'Días', 'valorb' => 'Básico', 'valord' => 'Valor', 'valor_calculado' => 'Calculado', 'motivo' => 'Motivo del cambio']],
             self::Incapacidad => ['hum_incapacidades_det', 'num_inca', ['vigencia' => 'Año', 'mes' => 'Mes', 'porcentaje' => 'Porcentaje', 'dias_inca' => 'Días', 'valor_dia' => 'Valor día', 'valor_total' => 'Valor']],
+            self::Vacacion => ['hum_vacaciones_det', 'num_vaca', ['vigencia' => 'Año', 'mes' => 'Mes', 'dias_vaca' => 'Días', 'valor_dia' => 'Valor día', 'valor_total' => 'Valor']],
             self::Descuento => ['humretenempleados_det', 'cab_id', ['cuota' => 'Cuota', 'mes' => 'Mes', 'tipo_pago' => 'Tipo de pago', 'valor' => 'Valor', 'estado' => 'Estado']],
         };
     }

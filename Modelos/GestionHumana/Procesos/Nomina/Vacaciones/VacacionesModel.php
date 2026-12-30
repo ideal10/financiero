@@ -18,7 +18,7 @@
 
         public function insertData(string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
         string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,
-        array $arrContrato,string $strResolucion,int $intVigencia){
+        array $arrContrato,string $strResolucion,int $intVigencia,\Modules\GestionHumana\Vacacion\Vacacion $vacacion){
             $this->strFecha = $strFecha;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
@@ -31,7 +31,7 @@
             $this->strResolucion = $strResolucion;
             $this->intVigencia = $intVigencia;
             $sql="INSERT INTO hum_vacaciones(fecha,doc_funcionario,num_resolucion,salario,fecha_ini,fecha_fin,valor_total,paga_ibc,paga_arl,paga_para,
-            meses,dias_total,estado,cod_fun,vigencia) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            meses,dias_total,estado,cod_fun,vigencia,modalidad,periodos) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->strFecha,
                 $arrContrato['tercero'],
@@ -47,7 +47,9 @@
                 $this->intTotalVacaciones,
                 "S",
                 $arrContrato['codigo'],
-                $this->intVigencia
+                $this->intVigencia,
+                $vacacion->modalidad->value,
+                $vacacion->periodos
             ]);
             return $request;
         }
@@ -72,7 +74,7 @@
         }
         public function updateData(int $intConsecutivo,string $strFecha,string $strFechaInicial,string $strFechaFinal, string $strCheckArl,
         string $strCheckEps,string $strCheckPara,$strMeses,int $intTotal,int $intTotalVacaciones,
-        array $arrContrato,string $strResolucion,int $intVigencia){
+        array $arrContrato,string $strResolucion,int $intVigencia,\Modules\GestionHumana\Vacacion\Vacacion $vacacion){
             $this->strFecha = $strFecha;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
@@ -87,7 +89,7 @@
             $this->intVigencia = $intVigencia;
 
             $sql="UPDATE hum_vacaciones SET num_resolucion=?,salario=?,fecha_ini=?,fecha_fin=?,valor_total=?,paga_ibc=?,paga_arl=?,paga_para=?,
-            meses=?,dias_total=?,vigencia=? WHERE num_vaca = $this->intConsecutivo";
+            meses=?,dias_total=?,vigencia=?,modalidad=?,periodos=? WHERE num_vaca = $this->intConsecutivo";
 
             $request = $this->update($sql,[
                 $this->strResolucion,
@@ -100,7 +102,9 @@
                 $this->strCheckPara,
                 $this->strMeses,
                 $this->intTotalVacaciones,
-                $this->intVigencia
+                $this->intVigencia,
+                $vacacion->modalidad->value,
+                $vacacion->periodos
             ]);
             return $request;
         }
@@ -112,7 +116,7 @@
         }
         public function selectEdit($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT num_vaca,fecha,doc_funcionario,num_resolucion,salario, fecha_ini,fecha_fin, paga_ibc,paga_arl,paga_para,estado,cod_fun
+            $sql = "SELECT num_vaca,fecha,doc_funcionario,num_resolucion,salario, fecha_ini,fecha_fin, paga_ibc,paga_arl,paga_para,estado,cod_fun,modalidad,periodos
             FROM hum_vacaciones WHERE num_vaca = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
@@ -135,6 +139,8 @@
             cab.meses,
             cab.doc_funcionario as tercero,
             cab.dias_total as dias,
+            cab.modalidad,
+            cab.periodos,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
@@ -143,20 +149,20 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM hum_vacaciones cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%'
-            AND cab.doc_funcionario LIKE '$strTercero%'  ORDER BY cab.num_vaca DESC $limit";
+            WHERE cab.fecha BETWEEN ? AND ? AND cab.num_vaca LIKE ? AND cab.doc_funcionario LIKE ?  ORDER BY cab.num_vaca DESC $limit";
 
 
             $sqlTotal = "SELECT count(*) as total
             FROM hum_vacaciones cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%'
-            AND cab.doc_funcionario LIKE '$strTercero%'  ORDER BY cab.num_vaca DESC";
-            $request = $this->select_all($sql);
-            $totalRecords = $this->select($sqlTotal)['total'];
+            WHERE cab.fecha BETWEEN ? AND ? AND cab.num_vaca LIKE ? AND cab.doc_funcionario LIKE ?  ORDER BY cab.num_vaca DESC";
+            $arrFiltros = [$strFechaInicial,$strFechaFinal,"$strCodigo%","$strTercero%"];
+            $request = $this->select_all($sql,$arrFiltros);
+            $totalRecords = $this->select($sqlTotal,$arrFiltros)['total'];
 
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
+                $request[$i]['nombre_modalidad'] = \Modules\GestionHumana\Vacacion\Modalidad::from($request[$i]['modalidad'])->nombre();
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }
             $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);

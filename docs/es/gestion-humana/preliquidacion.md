@@ -1,7 +1,7 @@
 # Preliquidación: horas extras y recargos
 
 Gestión Humana > Procesos > Nómina > Preliquidación, pestaña **Horas extras**. Esta guía
-cubre solo esa pestaña. La bonificación y la prima de servicios, en **Otros pagos**, tienen
+cubre solo esa pestaña. La bonificación, la prima de servicios y las vacaciones, en **Otros pagos**, tienen
 [su guía](prestaciones.md); lo demás de la pantalla no ha cambiado.
 
 ## Cómo se calcula

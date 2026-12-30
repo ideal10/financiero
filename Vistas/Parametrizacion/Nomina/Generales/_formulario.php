@@ -22,9 +22,10 @@ $grupos = [
     'Bonificación por servicios' => [
         'tope_bonificacion' => ['Tope mensual', false], 'bonificacion_menor' => ['Porcentaje hasta el tope', false], 'bonificacion_mayor' => ['Porcentaje si pasa del tope', false],
     ],
+    'Vacaciones' => ['dias_recreacion' => ['Días de bonificación de recreación', false]],
 ];
 // Los tres valores de la bonificación salen de la misma norma: el botón va en el primero.
-$normas = ['tope_bonificacion' => 'bonificacion_servicios'];
+$normas = ['tope_bonificacion' => 'bonificacion_servicios', 'dias_recreacion' => 'bonificacion_recreacion'];
 $terceros = ['arl' => 'ARL', 'ccf' => 'Caja de compensación', 'icbf' => 'ICBF', 'sena' => 'SENA', 'esap' => 'ESAP', 'inst' => 'Institutos técnicos'];
 ?>
             <div class="paneles-formulario">

@@ -29,7 +29,8 @@
         <input type="text" v-model="txtDias" disabled>
     </div>
 </div>
-<div class="d-flex">
+<?php require __DIR__.'/_modalidad.php'; ?>
+<div v-if="!isCompensada" class="d-flex">
     <div class="form-control">
         <label for="labelCheckEps" class="form-label">Pagar EPS y AFP</label>
         <div class="d-flex align-items-center" >
@@ -58,8 +59,8 @@
         </div>
     </div>
 </div>
-<h2 class="titulos m-0 mt-2">Detalle</h2>
-<div class="overflow-auto" style="height:40vh;">
+<h2 v-if="!isCompensada" class="titulos m-0 mt-2">Días de sueldo que se descuentan</h2>
+<div v-if="!isCompensada" class="overflow-auto" style="height:40vh;">
     <table class="table fw-normal">
         <thead class="text-center">
             <th>Mes</th>

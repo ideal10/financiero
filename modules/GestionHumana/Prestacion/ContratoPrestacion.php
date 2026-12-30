@@ -6,6 +6,7 @@ namespace Modules\GestionHumana\Prestacion;
 
 use DateTimeImmutable;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
+use Modules\GestionHumana\Vacacion\Vacacion;
 
 /** Lo que hay que saber de un contrato para calcular sus prestaciones. */
 final readonly class ContratoPrestacion
@@ -16,8 +17,9 @@ final readonly class ContratoPrestacion
     /**
      * @param  array<int, float>  $salarios  la asignación básica por año
      * @param  list<PagoAnterior>  $pagos  del más antiguo al más reciente, sin los de la preliquidación que se calcula
+     * @param  list<Vacacion>  $vacaciones  las activas, de la que empieza primero a la última
      */
-    public function __construct(public TipoVinculacion $vinculacion, public DateTimeImmutable $ingreso, public array $salarios, public array $pagos = [])
+    public function __construct(public TipoVinculacion $vinculacion, public DateTimeImmutable $ingreso, public array $salarios, public array $pagos = [], public array $vacaciones = [])
     {
     }
 
@@ -45,6 +47,30 @@ final readonly class ContratoPrestacion
             static fn (PagoAnterior $pago): float => $pago->variable === $prestacion->value && $pago->mes->desde($desde) >= 0 && $hasta->desde($pago->mes) >= 0 ? $pago->valor : 0.0,
             $this->pagos,
         ));
+    }
+
+    /**
+     * La última prima de servicios pagada hasta un mes, con sus retroactivos: la de este año, que
+     * se paga desde junio, o la del anterior. 0 si no hay.
+     */
+    public function ultimaPrimaServicios(Mes $hasta): float
+    {
+        return $this->ultima(Prestacion::PrimaServicios, 6, $hasta);
+    }
+
+    /** La última bonificación por servicios pagada hasta un mes, con sus retroactivos: la del último año que cumplió o la del anterior. 0 si no hay. */
+    public function ultimaBonificacion(Mes $hasta): float
+    {
+        return $this->ultima(Prestacion::BonificacionServicios, (int) $this->ingreso->format('n'), $hasta);
+    }
+
+    /** @param  int  $causacion  el mes en que se causa cada año */
+    private function ultima(Prestacion $prestacion, int $causacion, Mes $hasta): float
+    {
+        $anio = $hasta->mes >= $causacion ? $hasta->anio : $hasta->anio - 1;
+
+        return $this->pagado($prestacion, new Mes($anio, $causacion), $hasta)
+            ?: $this->pagado($prestacion, new Mes($anio - 1, $causacion), $hasta);
     }
 
     /** Los últimos gastos de representación pagados en el año que termina ese mes; 0 si no los recibe. */

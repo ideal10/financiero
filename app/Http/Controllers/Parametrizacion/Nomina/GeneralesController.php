@@ -132,6 +132,7 @@ class GeneralesController extends PantallaParametroController
             ConceptoNorma::Parafiscales,
             ConceptoNorma::HorasMensuales,
             ConceptoNorma::BonificacionServicios,
+            ConceptoNorma::BonificacionRecreacion,
         )];
     }
 

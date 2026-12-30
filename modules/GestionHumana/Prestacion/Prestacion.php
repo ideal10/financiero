@@ -11,12 +11,26 @@ enum Prestacion: string
 {
     case PrimaServicios = '06';
     case BonificacionServicios = '07';
+    case PrimaVacaciones = '16';
+    case Vacaciones = '40';
+    case IndemnizacionVacaciones = '41';
+    case BonificacionRecreacion = '42';
+
+    /** @return list<self>  las que salen de unas vacaciones registradas */
+    public static function deVacaciones(): array
+    {
+        return [self::PrimaVacaciones, self::Vacaciones, self::IndemnizacionVacaciones, self::BonificacionRecreacion];
+    }
 
     public function norma(): ConceptoNorma
     {
         return match ($this) {
             self::PrimaServicios => ConceptoNorma::PrimaServicios,
             self::BonificacionServicios => ConceptoNorma::BonificacionServicios,
+            self::PrimaVacaciones => ConceptoNorma::PrimaVacaciones,
+            self::Vacaciones => ConceptoNorma::Vacaciones,
+            self::IndemnizacionVacaciones => ConceptoNorma::IndemnizacionVacaciones,
+            self::BonificacionRecreacion => ConceptoNorma::BonificacionRecreacion,
         };
     }
 }

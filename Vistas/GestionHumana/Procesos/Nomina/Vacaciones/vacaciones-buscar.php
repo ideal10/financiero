@@ -43,6 +43,7 @@
                 <th>Fecha</th>
                 <th>Fecha inicial</th>
                 <th>Fecha final</th>
+                <th>Modalidad</th>
                 <th>Meses</th>
                 <th>Dias</th>
                 <th>Total</th>
@@ -58,6 +59,7 @@
                 <td class="text-center">{{data.fecha}}</td>
                 <td class="text-center">{{data.fecha_inicial}}</td>
                 <td class="text-center">{{data.fecha_final}}</td>
+                <td>{{data.nombre_modalidad}}<template v-if="data.periodos == 2">, dos periodos</template><template v-if="data.periodos == 0">, días que faltaban</template></td>
                 <td>{{data.meses}}</td>
                 <td class="text-center">{{data.dias}}</td>
                 <td class="text-right">{{$formatNumber(data.valor_total)}}</td>

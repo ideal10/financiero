@@ -1,9 +1,11 @@
 import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js"
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
 import { anioDe, usarSalarioDelAnio } from "./salario_del_anio.js"
 
 const URL_DATOS = base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/getData";
 
 const app = {
+    components: { "norma-consulta": NormaConsulta },
     data() {
         return {
             isLoading:false,
@@ -45,11 +47,26 @@ const app = {
             searchCodigo:"",
             searchTercero:"",
             selectMes:1,
+            objNormas:{},
+            objModalidades:{},
+            selectModalidad:"disfrutadas",
+            selectPeriodos:"1",
             checkEps:true,
             checkArl:false,
             checkPara:false,
             txtTotal:0,
         }
+    },
+
+    computed: {
+        isCompensada:function(){
+            return this.selectModalidad == "compensadas";
+        },
+        /** Los que se pagan en Preliquidación (Vacacion::diasCalendario); 0 si faltan las fechas o están al revés. */
+        intDiasCalendario:function(){
+            const dias = (Date.parse(this.txtFechaFinal)-Date.parse(this.txtFechaInicial))/86400000+1;
+            return dias > 0 ? dias : 0;
+        },
     },
 
     mounted() {
@@ -68,10 +85,16 @@ const app = {
         getData:async function(){
             const response = await fetch(URL_DATOS);
             const objData = await response.json();
+            if(objData.actualizar){
+                Swal.fire("Atención!",objData.msg,"warning");
+                return false;
+            }
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
+            this.objModalidades = objData.modalidades;
+            this.objNormas = objData.normas;
         },
 
         search:function(type=""){
@@ -107,6 +130,10 @@ const app = {
                 this.objContrato = data.contrato;
                 this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
                 this.txtEstado = data.estado;
+                this.objModalidades = objData.modalidades;
+                this.objNormas = objData.normas;
+                this.selectModalidad = data.modalidad;
+                this.selectPeriodos = String(data.periodos);
                 this.txtResolucion = data.num_resolucion;
                 this.selectMes = 1;
                 this.checkEps = data.paga_ibc == 1;
@@ -126,6 +153,8 @@ const app = {
                     });
                 });
                 this.recalDias();
+            }else if(objData.actualizar){
+                Swal.fire("Atención!",objData.msg,"warning");
             }else{
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+objData.consecutivo;
             }
@@ -146,6 +175,10 @@ const app = {
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
+            if(objData.actualizar){
+                Swal.fire("Atención!",objData.msg,"warning");
+                return false;
+            }
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
@@ -166,7 +199,7 @@ const app = {
                 Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                 return false;
             }
-            if(app.arrVacaciones.length == 0){
+            if(app.arrVacaciones.length == 0 && !app.isCompensada){
                 Swal.fire("Atención!","Debe agregar al menos un detalle.","warning");
                 return false;
             }
@@ -188,6 +221,8 @@ const app = {
                     formData.append("fecha_inicial",app.txtFechaInicial);
                     formData.append("fecha_final",app.txtFechaFinal);
                     formData.append("resolucion",app.txtResolucion);
+                    formData.append("modalidad",app.selectModalidad);
+                    formData.append("periodos",app.selectPeriodos);
                     formData.append("check_eps",app.checkEps == true? "S" : "N");
                     formData.append("check_arl",app.checkArl == true ? "S" : "N");
                     formData.append("check_para",app.checkPara == true ? "S" : "N");
@@ -254,6 +289,16 @@ const app = {
             window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+id;
         },
 
+        /** Los días que faltaban son solo de unas disfrutadas; las compensadas no llevan detalle por mes. */
+        cambiarModalidad:function(){
+            if(this.isCompensada && this.selectPeriodos == "0"){
+                this.selectPeriodos = "1";
+            }
+            if(this.objContrato.codigo != "" && this.txtFechaFinal != ""){
+                this.calcularDias();
+            }
+        },
+
         recalDias: function(){
             const app = this;
             this.txtDias = 0;
@@ -270,6 +315,9 @@ const app = {
                 this.txtTotal += intValorTotal;
                 app.arrVacaciones[i] = e;
             }
+            if(this.isCompensada){
+                this.txtDias = this.intDiasCalendario;
+            }
         },
 
         calcularDias: async function(){
@@ -283,6 +331,11 @@ const app = {
                 this.txtFechaFinal = "";
                 Swal.fire("Atención!","No se pudo consultar el salario de ese año. Inténtelo de nuevo.","warning");
                 return false;
+            }
+            if(this.isCompensada){
+                this.arrVacaciones = [];
+                this.recalDias();
+                return true;
             }
             let totalDias = 0;
             let totalValor = 0;

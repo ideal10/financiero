@@ -8,7 +8,7 @@ import { SelectorTercero } from "../../Components/selector_tercero.js";
 import { enMiles, parseNumber } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { montarParametro } from "../parametro_comun.js";
 
-const VALORES = ["uvt", "salario", "transporte", "base_transporte", "alimentacion", "base_alimentacion", "base_fondo", "tope_bonificacion", "bonificacion_menor", "bonificacion_mayor"];
+const VALORES = ["uvt", "salario", "transporte", "base_transporte", "alimentacion", "base_alimentacion", "base_fondo", "tope_bonificacion", "bonificacion_menor", "bonificacion_mayor", "dias_recreacion"];
 
 const TERCEROS = { arl: "ARL", icbf: "ICBF", sena: "SENA", inst: "Institutos técnicos", ccf: "Caja de compensación", esap: "ESAP" };
 

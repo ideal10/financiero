@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Database\Connection;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
+use Modules\GestionHumana\Vacacion\Vacacion;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
@@ -33,7 +34,7 @@ final readonly class PrestacionesPreliquidacion
     {
         $esquema = $this->db->getSchemaBuilder();
 
-        return $esquema->hasColumn('hum_novedadespagos', 'motivo') && $esquema->hasColumn(VariablesGeneralesRepository::TABLA, 'tope_bonificacion') && $esquema->hasColumn('hum_contratos', 'tipo_vinculacion');
+        return $esquema->hasColumn('hum_novedadespagos', 'motivo') && $esquema->hasColumn(VariablesGeneralesRepository::TABLA, 'dias_recreacion') && $esquema->hasColumn('hum_vacaciones', 'modalidad') && $esquema->hasColumn('hum_contratos', 'tipo_vinculacion');
     }
 
     /**
@@ -52,6 +53,9 @@ final readonly class PrestacionesPreliquidacion
         foreach ($this->contratos($anio, $id) as $codigo => $contrato) {
             $resultados[Prestacion::BonificacionServicios->value][$codigo] = CalculadoraBonificacion::calcular($contrato, $periodo, $variables);
             $resultados[Prestacion::PrimaServicios->value][$codigo] = CalculadoraPrimaServicios::calcular($contrato, $periodo, $variables[$anio]);
+            foreach (Prestacion::deVacaciones() as $prestacion) {
+                $resultados[$prestacion->value][$codigo] = CalculadoraVacaciones::calcular($prestacion, $contrato, $periodo, $variables[$anio]);
+            }
         }
 
         return $resultados;
@@ -146,6 +150,7 @@ final readonly class PrestacionesPreliquidacion
             ->select('c.codcargo')->selectRaw(NivelSalarialRepository::valorSql($anio).' AS actual, '.NivelSalarialRepository::valorSql($anio - 1).' AS anterior')
             ->get()->keyBy('codcargo');
         $pagos = $this->pagos($anio, $id);
+        $vacaciones = $this->vacaciones($anio);
 
         $contratos = [];
         foreach ($this->db->table('hum_contratos')->where('estado', '!=', 'TERMINADO')->get(['id', 'fecha_inicial', 'cargo_id', 'estado', 'tipo_vinculacion']) as $fila) {
@@ -155,6 +160,7 @@ final readonly class PrestacionesPreliquidacion
                 new DateTimeImmutable(substr((string) $fila->fecha_inicial, 0, 10)),
                 [$anio => (float) ($salarios[$cargo]->actual ?? 0), $anio - 1 => (float) ($salarios[$cargo]->anterior ?? 0)],
                 $pagos[(int) $fila->id] ?? [],
+                $vacaciones[(int) $fila->id] ?? [],
             );
         }
 
@@ -162,7 +168,25 @@ final readonly class PrestacionesPreliquidacion
     }
 
     /**
-     * Los pagos de los dos últimos años que entran en alguna cuenta, solo de preliquidaciones activas.
+     * Las vacaciones activas que se pueden pagar ese año: también las que empiezan en el mes
+     * anterior o en el siguiente.
+     *
+     * @return array<int, list<Vacacion>>  por contrato
+     */
+    private function vacaciones(int $anio): array
+    {
+        $vacaciones = [];
+        $filas = $this->db->table('hum_vacaciones')->where('estado', 'S')->whereBetween('fecha_ini', [($anio - 1).'-12-01', ($anio + 1).'-01-31'])
+            ->orderBy('fecha_ini')->orderBy('num_vaca')->get(['cod_fun', 'fecha_ini', 'fecha_fin', 'modalidad', 'periodos']);
+        foreach ($filas as $fila) {
+            $vacaciones[(int) $fila->cod_fun][] = Vacacion::fromRow($fila);
+        }
+
+        return $vacaciones;
+    }
+
+    /**
+     * Los pagos de los tres últimos años que entran en alguna cuenta, solo de preliquidaciones activas.
      *
      * @return array<int, list<PagoAnterior>>  por contrato
      */
@@ -170,7 +194,7 @@ final readonly class PrestacionesPreliquidacion
     {
         $pagos = [];
         $filas = $this->db->table('hum_novedadespagos AS p')->join('hum_novedadespagos_cab AS c', 'c.id', '=', 'p.codigo')
-            ->where('c.estado', '!=', 'N')->where('c.id', '!=', $id)->where('c.vigencia', '>=', (string) ($anio - 1))
+            ->where('c.estado', '!=', 'N')->where('c.id', '!=', $id)->where('c.vigencia', '>=', (string) ($anio - 2))
             ->whereIn('p.tipo', [ContratoPrestacion::GASTOS_REPRESENTACION, ...array_column(Prestacion::cases(), 'value')])
             ->orderBy('c.vigencia')->orderByRaw('CAST(c.mes AS UNSIGNED)')->orderBy('c.id')
             ->get(['c.id', 'c.vigencia', 'c.mes', 'p.tipo', 'p.idfun', 'p.valord']);

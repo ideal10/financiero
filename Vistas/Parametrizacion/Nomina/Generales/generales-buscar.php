@@ -33,6 +33,7 @@ headerAdmin(['seccion' => true] + $data);
                     <th>Auxilio de transporte</th>
                     <th>Subsidio de alimentación</th>
                     <th>Bonificación por servicios</th>
+                    <th>Días de recreación</th>
                     <th>Horas mensuales</th>
                     <th style="width: 1%">Opciones</th>
                 </tr>
@@ -45,6 +46,7 @@ headerAdmin(['seccion' => true] + $data);
                     <td class="text-right text-nowrap">${{ pesos(fila.transporte) }}</td>
                     <td class="text-right text-nowrap">${{ pesos(fila.alimentacion) }}</td>
                     <td class="text-center text-nowrap">{{ fila.tope_bonificacion > 0 ? fila.bonificacion_menor + ' % y ' + fila.bonificacion_mayor + ' %' : 'Falta' }}</td>
+                    <td class="text-center">{{ fila.dias_recreacion > 0 ? fila.dias_recreacion : 'Faltan' }}</td>
                     <td class="text-center">{{ fila.horas_mensuales || 'Faltan' }}</td>
                     <td @dblclick.stop>
                         <div class="d-flex justify-center gap-2">
@@ -53,7 +55,7 @@ headerAdmin(['seccion' => true] + $data);
                     </td>
                 </tr>
                 <tr v-if="arrFilas.length === 0">
-                    <td colspan="8" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay vigencias con ese filtro.' }}</td>
+                    <td colspan="9" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay vigencias con ese filtro.' }}</td>
                 </tr>
             </tbody>
         </table>
