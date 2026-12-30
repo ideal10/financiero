@@ -2400,6 +2400,63 @@
 					],
 				]
 			],
+
+			[
+				"llave"=>"menus.inventario.1",
+				"nombre"=>"Inventario permanente",
+				"estado"=>1,
+				"orden"=>5,
+				"opciones"=> [
+					[
+						"llave"=>"opciones.inventario.1",
+						"nombre"=>"Entradas",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"almacen/inventario/entradas/buscar",
+					],
+					[
+						"llave"=>"opciones.inventario.2",
+						"nombre"=>"Salidas",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"almacen/inventario/salidas/buscar",
+					],
+					[
+						"llave"=>"opciones.inventario.3",
+						"nombre"=>"Traslados",
+						"comando"=>"",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"almacen/inventario/traslados/buscar",
+					],
+					[
+						"llave"=>"opciones.inventario.4",
+						"nombre"=>"Artículos",
+						"comando"=>"",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"almacen/inventario/articulos/buscar",
+					],
+					[
+						"llave"=>"opciones.inventario.5",
+						"nombre"=>"Kardex por artículo",
+						"comando"=>"",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"almacen/inventario/kardex/buscar",
+					],
+					[
+						"llave"=>"opciones.inventario.6",
+						"nombre"=>"Existencias",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"almacen/inventario/existencias/buscar",
+					],
+				]
+			],
 		],
 	];
 
@@ -4573,6 +4630,22 @@
 						"orden"=>3,
 						"estado"=>1,
 						"ruta"=>"inve-buscabodegas",
+					],
+					[
+						"llave"=>"opciones.inventario.7",
+						"nombre"=>"Bodegas del inventario permanente",
+						"comando"=>"",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/almacen/inventario-bodegas/buscar",
+					],
+					[
+						"llave"=>"opciones.inventario.8",
+						"nombre"=>"Grupos del inventario permanente",
+						"comando"=>"",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/almacen/inventario-grupos/buscar",
 					],
 				]
 			],

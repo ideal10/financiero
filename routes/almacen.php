@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers\Almacen\Informes\SeguimientoPaaController;
+use App\Http\Controllers\Almacen\Inventario\ArticulosController;
+use App\Http\Controllers\Almacen\Inventario\EntradasController;
+use App\Http\Controllers\Almacen\Inventario\ExistenciasController;
+use App\Http\Controllers\Almacen\Inventario\KardexController;
+use App\Http\Controllers\Almacen\Inventario\SalidasController;
+use App\Http\Controllers\Almacen\Inventario\TrasladosController;
 use App\Http\Controllers\Almacen\Movimientos\AprobarSolicitudPaaController;
 use App\Http\Controllers\Almacen\Movimientos\CarguePaaController;
 use App\Http\Controllers\Almacen\Movimientos\CertificadoPaaController;
@@ -98,3 +104,38 @@ Route::any('almacen/movimientos/certificado-paa/ver/{consecutivo?}', [Certificad
 
 /* Seguimiento de plan anual de adquisiciones */
 Route::any('almacen/informes/seguimiento/paa', [SeguimientoPaaController::class, 'buscar']);
+
+/* INVENTARIO PERMANENTE */
+
+Route::get('almacen/inventario/articulos/buscar', [ArticulosController::class, 'buscar']);
+Route::post('almacen/inventario/articulos/busqueda', [ArticulosController::class, 'getBusqueda']);
+Route::post('almacen/inventario/articulos/guardar', [ArticulosController::class, 'guardar']);
+
+/* Entradas, salidas y traslados: la misma pantalla para los tres */
+foreach (['entradas' => EntradasController::class, 'salidas' => SalidasController::class, 'traslados' => TrasladosController::class] as $documentos => $controller) {
+    Route::get("almacen/inventario/{$documentos}/buscar", [$controller, 'buscar']);
+    Route::get("almacen/inventario/{$documentos}/crear", [$controller, 'crear']);
+    Route::get("almacen/inventario/{$documentos}/ver/{id}", [$controller, 'ver'])->whereNumber('id');
+    Route::post("almacen/inventario/{$documentos}/busqueda", [$controller, 'getBusqueda']);
+    Route::post("almacen/inventario/{$documentos}/datos", [$controller, 'getDatos']);
+    Route::post("almacen/inventario/{$documentos}/numero", [$controller, 'getNumero']);
+    Route::post("almacen/inventario/{$documentos}/articulos", [$controller, 'getArticulos']);
+    Route::post("almacen/inventario/{$documentos}/capas", [$controller, 'getCapas']);
+    Route::post("almacen/inventario/{$documentos}/terceros", [$controller, 'getTerceros']);
+    Route::post("almacen/inventario/{$documentos}/cuentas", [$controller, 'getCuentas']);
+    Route::post("almacen/inventario/{$documentos}/guardar", [$controller, 'guardar']);
+    Route::post("almacen/inventario/{$documentos}/reversar", [$controller, 'reversar']);
+    Route::post("almacen/inventario/{$documentos}/excel", [$controller, 'excel']);
+    Route::post("almacen/inventario/{$documentos}/pdf", [$controller, 'pdf']);
+}
+
+Route::get('almacen/inventario/kardex/buscar', [KardexController::class, 'buscar']);
+Route::post('almacen/inventario/kardex/articulos', [KardexController::class, 'getArticulos']);
+Route::post('almacen/inventario/kardex/getReporte', [KardexController::class, 'getReporte']);
+Route::post('almacen/inventario/kardex/excel', [KardexController::class, 'excel']);
+Route::post('almacen/inventario/kardex/pdf', [KardexController::class, 'pdf']);
+
+Route::get('almacen/inventario/existencias/buscar', [ExistenciasController::class, 'buscar']);
+Route::post('almacen/inventario/existencias/busqueda', [ExistenciasController::class, 'getBusqueda']);
+Route::post('almacen/inventario/existencias/excel', [ExistenciasController::class, 'excel']);
+Route::post('almacen/inventario/existencias/pdf', [ExistenciasController::class, 'pdf']);

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Almacen\Inventario\BodegasController;
+use App\Http\Controllers\Almacen\Inventario\GruposController;
 use App\Http\Controllers\Parametrizacion\Almacen\BodegaController;
 use App\Http\Controllers\Parametrizacion\Almacen\GrupoInventarioController;
 use App\Http\Controllers\Parametrizacion\Almacen\TipoMovimientoController;
@@ -182,6 +184,13 @@ Route::any('parametrizacion/almacen/bodega/ver/{consecutivo?}', [BodegaControlle
 Route::any('parametrizacion/almacen/grupo-inventario/crear', [GrupoInventarioController::class, 'crear']);
 Route::any('parametrizacion/almacen/grupo-inventario/buscar', [GrupoInventarioController::class, 'buscar']);
 Route::any('parametrizacion/almacen/grupo-inventario/ver/{consecutivo?}', [GrupoInventarioController::class, 'ver']);
+
+/* Bodegas y grupos del inventario permanente */
+foreach (['inventario-bodegas' => BodegasController::class, 'inventario-grupos' => GruposController::class] as $catalogo => $controller) {
+    Route::get("parametrizacion/almacen/{$catalogo}/buscar", [$controller, 'buscar']);
+    Route::post("parametrizacion/almacen/{$catalogo}/busqueda", [$controller, 'getBusqueda']);
+    Route::post("parametrizacion/almacen/{$catalogo}/guardar", [$controller, 'guardar']);
+}
 
 /* ACTIVOS FIJOS */
 
