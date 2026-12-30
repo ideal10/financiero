@@ -1,4 +1,6 @@
 <?php
+    use Modules\GestionHumana\Liquidacion\{AportesDelMes, AportesDelMesRepository, CalculadoraAportes, FondoSolidaridad, RenglonNomina};
+
     class CalculosNovedadModel extends Mysql{
         private $intConsecutivo;
         private $strFecha;
@@ -63,6 +65,8 @@
                 foreach ($arrNovDet as $det) {
                     array_push($arrLiquidacion,[
                         "type"=>"det",
+                        "liquidacion_id"=>$det['liquidacion_id'] ?? 0,
+                        "fondo_vacaciones"=>$det['fondo_vacaciones'],
                         "tipo_pago"=>$det['tipo'],
                         "id"=>$det['contrato_id'],
                         "nombre"=>$det['nombre'],
@@ -108,17 +112,17 @@
                         "seccion"=>$det['seccion'],
                         "meta"=>$det['meta'],
                         "tipo_contrato"=>$det['tipo_contrato'],
-                        "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
-                        "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),
-                        "valor_salud_empresa_formato"=>formatNum($det['valor_salud_empresa'],0,",","."),
-                        "valor_pension_empleado_formato"=>formatNum($det['valor_pension_empleado'],0,",","."),
-                        "valor_pension_empresa_formato"=>formatNum($det['valor_pension_empresa'],0,",","."),
-                        "valor_fondo_formato"=>formatNum($det['valor_fondo'],0,",","."),
-                        "valor_aporte_ccf_formato"=>formatNum($det['valor_aporte_ccf'],0,",","."),
-                        "valor_aporte_sena_formato"=>formatNum($det['valor_aporte_sena'],0,",","."),
-                        "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf'],0,",","."),
-                        "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst'],0,",","."),
-                        "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap'],0,",","."),
+                        "valor_arl_formato"=>formatNum($det['valor_arl']),
+                        "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado']),
+                        "valor_salud_empresa_formato"=>formatNum($det['valor_salud_empresa']),
+                        "valor_pension_empleado_formato"=>formatNum($det['valor_pension_empleado']),
+                        "valor_pension_empresa_formato"=>formatNum($det['valor_pension_empresa']),
+                        "valor_fondo_formato"=>formatNum($det['valor_fondo']),
+                        "valor_aporte_ccf_formato"=>formatNum($det['valor_aporte_ccf']),
+                        "valor_aporte_sena_formato"=>formatNum($det['valor_aporte_sena']),
+                        "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf']),
+                        "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst']),
+                        "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap']),
                     ]);
                 }
                 if($arrNovedades[$i]['totales']['total_valor'] > 0){
@@ -241,11 +245,8 @@
             return $totalUvt;
         }
 
-        public function getNovedadesCalculadas(array $arrNovedades,$intRetroactivo=0,$intTipo=1){
-            //Los de la vigencia de la preliquidación, no los del último año creado
-            $intVigencia = (int) ($arrNovedades[0]['vigencia'] ?? 0);
-            $arrVariablesGenerales = empty($arrNovedades) ? [] : HelperNomina::getVariablesGenerales($intVigencia);
-            $arrFondoSolidario = empty($arrNovedades) ? [] : HelperNomina::getFondoSolidario($intVigencia);
+        public function getNovedadesCalculadas(array $arrNovedades,$intRetroactivo=0){
+            $arrAportes = $this->getAportes($arrNovedades,(bool) $intRetroactivo);
 
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];
@@ -314,7 +315,7 @@
                     $intAporteEsap = 0;
                     $intArl = 0;
 
-                    $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo,$intTipo);
+                    $data = $arrAportes[$i][$j];
                     
                     $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
@@ -335,9 +336,9 @@
 
                     $intTotalDescuentos = $intDescuento+$intFondoSolidario+$intSaludEmpleado+$intPensionEmpleado+$intRetencion;
                     if(isset($det['novedad']) && $det['novedad'] == 2){
+                        //Los días de vacaciones ya se pagaron: no suman ni restan
                         $intValor = 0;
-                        $intNeto = $intValor-$intTotalDescuentos;
-                        $totalNeto+=0;
+                        $intNeto = 0;
                     }else{
                         //$intValor = $det['tipo'] == "40" ? $intValor : $intValor;
                         $intNeto = $intValor-$intTotalDescuentos;
@@ -374,6 +375,7 @@
                     $det['valor_pension_empresa'] = $intPensionEmpresa;
                     $det['valor_total_pension'] = $intTotalPension;
                     $det['valor_fondo'] = $intFondoSolidario;
+                    $det['fondo_vacaciones'] = $data['fondo_vacaciones'];
                     $det['valor_descuento'] = $intDescuento;
                     $det['valor_retencion'] = $intRetencion;
                     $det['valor_total_descuentos'] = $intTotalDescuentos;
@@ -466,156 +468,26 @@
             return $arrData;
         }
 
-        private function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
-            $intDias = $det['dias'];
-            $intSalario = 0;
-            $intBaseIBC = 0;
-            $intBasePara = 0;
-            $intBaseArl = 0;
-            $intSaludEmpleado = 0;
-            $intSaludEmpresa = 0;
-            $intPensionEmpleado = 0;
-            $intPensionEmpresa = 0;
-            $intTotalSalud = 0;
-            $intTotalPension = 0;
-            $intFondoSolidario = 0;
-            $intAporteCcf=0;
-            $intAporteSena = 0;
-            $intAporteIcbf = 0;
-            $intAporteInst = 0;
-            $intAporteEsap = 0;
-            $intArl = 0;
-            $totalPorcentajeSalud = $det['salud']+$det['salud_empresa'];
-            $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
-
-            if($det['tipo_contrato'] != 4 || $det['salario'] >= $arrVariablesGenerales['salario']){
-                $intSalario = $det['salario'];
-            }else{
-                $intSalario = $arrVariablesGenerales['salario'];
+        /**
+         * Los aportes de cada renglón, con los valores y el salario mínimo de la
+         * vigencia de su preliquidación y lo que el empleado ya cotizó en el mes.
+         */
+        private function getAportes(array $arrNovedades,bool $esRetroactivo): array{
+            $repositorio = new AportesDelMesRepository(\App\Database::connection());
+            $arrIds = array_values(array_unique(array_merge(...array_map(fn($e) => $e['novedades_id'] ?? [$e['novedad_id']],$arrNovedades))));
+            $arrCalculadoras = [];
+            $arrOtras = [];
+            $arrData = [];
+            foreach ($arrNovedades as $empleado) {
+                $intVigencia = (int) $empleado['vigencia'];
+                $strMes = $intVigencia."-".(int) $empleado['mes'];
+                $floatMinimo = HelperNomina::getVariablesGenerales($intVigencia)['salario'];
+                $arrCalculadoras[$intVigencia] ??= new CalculadoraAportes($floatMinimo,FondoSolidaridad::fromRows(HelperNomina::getFondoSolidario($intVigencia)));
+                $arrOtras[$strMes] ??= $repositorio->otras($intVigencia,(int) $empleado['mes'],$arrIds,$esRetroactivo);
+                $arrRenglones = array_map(fn($e) => RenglonNomina::fromRow($e,$floatMinimo,$esRetroactivo),array_values($empleado['novedades']));
+                $arrData[] = $arrCalculadoras[$intVigencia]->calcular($arrRenglones,$arrOtras[$strMes]['d'.$empleado['documento']] ?? new AportesDelMes());
             }
-            $baseIBCDias = ($intSalario/$det['periodo'])*$intDias;
-            $baseIBCTotal = $det['total'];
-
-            //Calculo de IBC para pagos
-            if($det['tipo'] == "01" || $det['tipo'] == "40"){
-                $intBaseIBC = $baseIBCDias;
-            }else{
-                $intBaseIBC = $baseIBCTotal;
-            }
-
-            if($intRetroactivo){
-                $intSalario = $det['total'] > 0 ? $det['salario_nuevo'] : 0;
-                $intBaseIBC = $baseIBCTotal;
-            }
-            
-            //Calculo de seguirdad social
-            if($det['pse'] == "S"){
-                $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                $intSaludEmpleado = $intBaseIBC*$det['salud'];
-            }
-
-            if($det['psr']=="S"){
-                $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
-            }
-
-            //Calculo de pensión y fondo solidario
-            if($det['ppe'] == "S"){
-                $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                $arrPorcentajeFondo = array_values(is_array($arrFondoSolidario) ? array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']) : []);
-                if(!empty($arrPorcentajeFondo)){
-                    $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
-                }
-            }
-            
-            if($det['ppr'] == "S"){
-                $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
-            }
-            
-            //ARL
-            if($det['parl'] =="S"){
-                $intBaseArl = $intBaseIBC;
-                $intArl = $intBaseArl*$det['arl'];
-            }
-            
-            //Parafiscales
-            if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
-                $intBasePara = $det['tipo_contrato'] != 4 ? $intBaseIBC : $intSalario;
-                if($det['pccf'] =="S"){$intAporteCcf = $intBasePara*$det['aporte_ccf'];}
-                if($det['picbf'] =="S"){$intAporteIcbf = $intBasePara*$det['aporte_icbf'];}
-                if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
-                if($det['pitec'] =="S"){$intAporteInst = $intBasePara*$det['aporte_inst'];}
-                if($det['pesap'] =="S"){$intAporteEsap = $intBasePara*$det['aporte_esap'];}
-            }
-            
-            //Calculo de seguridad social y para fiscales cuando hay novedades como vacaciones e incapacidades
-            if(isset($det['novedad'])){
-                if($det['pse'] =="S"){
-                    $intBaseIBC = $baseIBCDias;
-                    if($det['novedad'] == 2){
-                        $intSaludEmpleado = 0;
-                        $intPensionEmpleado = 0;
-                    }
-                    $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                    $intSaludEmpresa = $intTotalSalud;
-                    $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intPensionEmpresa = $intTotalPension;
-
-                    //Fondo Solidario
-                    $arrPorcentajeFondo = array_values(is_array($arrFondoSolidario) ? array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']) : []);
-                    if(!empty($arrPorcentajeFondo)){
-                        $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
-                    }
-                }
-                if($det['parl']=="S"){
-                    $intBaseArl = $baseIBCDias;
-                    $intArl = 0; // PHP 7.4 evaluated "S" * base as 0; kept so ARL stays 0 on vacation and leave novelties
-                }
-                if($det['pccf']=="S"){
-                    $intBasePara = $baseIBCDias;
-                    //Parafiscales
-                    $intAporteCcf = $intBasePara*$det['aporte_ccf'];
-                    $intAporteIcbf = $intBasePara*$det['aporte_icbf'];
-                    $intAporteSena = $intBasePara*$det['aporte_sena'];
-                    $intAporteInst = $intBasePara*$det['aporte_inst'];
-                    $intAporteEsap = $intBasePara*$det['aporte_esap'];
-                }
-            }
-
-            $intSaludEmpleado = ceil($intSaludEmpleado/100)*100;
-            $intPensionEmpleado = ceil($intPensionEmpleado/100)*100;
-            $intFondoSolidario = ceil($intFondoSolidario/100)*100;
-
-            $intSaludEmpresa = ceil($intSaludEmpresa/100)*100;
-            $intPensionEmpresa = ceil($intPensionEmpresa/100)*100;
-            $intArl = ceil($intArl/100)*100;
-            $intAporteCcf = ceil($intAporteCcf/100)*100;
-            $intAporteSena = ceil($intAporteSena/100)*100;
-            $intAporteIcbf = ceil($intAporteIcbf/100)*100;
-            $intAporteInst = ceil($intAporteInst/100)*100;
-            $intAporteEsap = ceil($intAporteEsap/100)*100;
-            return [
-                "base_ibc"=>round($intBaseIBC),
-                "base_para"=>round($intBasePara),
-                "base_arl"=>round($intBaseArl),
-                "valor_arl"=>$intArl,
-                "valor_salud_empleado"=>$intSaludEmpleado,
-                "valor_salud_empresa"=>$intSaludEmpresa,
-                "valor_total_salud"=>$intSaludEmpleado+$intSaludEmpresa,
-                "valor_pension_empleado"=>$intPensionEmpleado,
-                "valor_pension_empresa"=>$intPensionEmpresa,
-                "valor_total_pension"=>$intPensionEmpleado+$intPensionEmpresa,
-                "valor_fondo"=>$intFondoSolidario,
-                "valor_aporte_ccf"=>$intAporteCcf,
-                "valor_aporte_sena"=>$intAporteSena,
-                "valor_aporte_icbf"=>$intAporteIcbf,
-                "valor_aporte_inst"=>$intAporteInst,
-                "valor_aporte_esap"=>$intAporteEsap
-            ];
+            return $arrData;
         }
     }
 ?>

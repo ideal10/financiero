@@ -222,6 +222,7 @@
                     "fecha"=>$strFecha,
                     "mes"=>$strMes,
                     "vigencia"=>$vigencia,
+                    "novedad_id"=>$intConsecutivo,
                     "documento"=>$contrato['tercero'],
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ]);
