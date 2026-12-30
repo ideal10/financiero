@@ -1,5 +1,5 @@
 /** Contabilidad > Estado de comprobantes > Razonabilidad saldos finales (docs/es/contabilidad/razonabilidad-saldos-finales.md). */
-import { mountScreen } from "../../../stylebook/index.js";
+import { mountScreen, page } from "../../../stylebook/index.js";
 import { opcionDe } from "../../Reportes/comun/reporte.js";
 import { InformePeriodo, PERIODO, abrirAuxiliar, leerDireccion, servidor, valor } from "./comun/informe.js";
 
@@ -11,13 +11,15 @@ mountScreen({
         const filtros = leerDireccion({ ...PERIODO, cc: "" });
         return {
             filtros, opcionDe,
+            /** The accountant donkey of the legacy screen, which the users asked to keep. */
+            burro: `${page.url}/imagenes/burro_contador_sin_fondo.png`,
             informe: {
                 api: servidor("RazonabilidadSaldosFinales"),
                 columnas: [
                     { key: "account", label: "Cuenta", fit: true },
                     { key: "name", label: "Nombre" },
                     valor("closing_balance", "Saldo final"),
-                    { key: "estado", label: "Estado saldo" },
+                    { key: "estado", label: "Estado saldo", nowrap: true, fit: true },
                 ],
                 nombre: ["cuenta", "cuentas"],
                 vacio: "No hay cuentas con saldo o movimientos.",
@@ -35,6 +37,9 @@ mountScreen({
         <informe-periodo v-bind="informe" :filtros="filtros">
             <template #filtros="{ datos }">
                 <ui-combobox label="Centro de costo" clearable placeholder="Todos" :options="(datos.centros ?? []).map(opcionDe)" :model-value="filtros.cc" @update:model-value="filtros.cc = $event ?? ''" />
+            </template>
+            <template #cell-estado="{ row, value }">
+                <div v-if="row.needs_review" class="burro-contador"><img class="burro-contador__imagen" :src="burro" alt="">{{ value }}</div>
             </template>
         </informe-periodo>`,
 });

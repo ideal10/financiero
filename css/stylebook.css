@@ -2,7 +2,8 @@
  * The only styles of the stylebook screens that are not in the library
  * (docs/stylebook.md): the page without the margin of the browser, and the
  * notices of the agenda, which assets/js/utils/avisos_agenda.js draws over any
- * page. Nothing for one screen goes here; what is missing goes to the library.
+ * page. Nothing else for one screen goes here than the donkey at the end; what is
+ * missing goes to the library.
  */
 body { margin: 0; }
 .agenda-avisos { position: fixed; right: 1rem; bottom: 1rem; z-index: 450; display: flex; flex-direction: column; gap: 0.5rem; width: min(20rem, calc(100vw - 2rem)); max-height: 60vh; overflow-y: auto; font-family: var(--ui-font); }
@@ -13,3 +14,7 @@ body { margin: 0; }
 .agenda-aviso__titulo { overflow-wrap: anywhere; }
 .agenda-aviso__detalle { color: var(--ui-muted); }
 .agenda-aviso__cerrar { border: 0; background: none; color: var(--ui-muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+
+/* Razonabilidad saldos finales: the accountant donkey beside what to check. Asked for by the user; no piece of the library does it. */
+.burro-contador { display: flex; align-items: center; gap: 0.75rem; color: var(--ui-warning-text); font-weight: 600; }
+.burro-contador__imagen { flex: none; width: 3.75rem; height: 3.75rem; }

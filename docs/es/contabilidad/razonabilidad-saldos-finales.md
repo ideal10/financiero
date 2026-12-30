@@ -17,7 +17,9 @@ su propio test, así que corregirlo es un cambio deliberado.
 
 Lista el saldo final de cada cuenta, desde la clase (1 dígito) hasta el
 auxiliar (9 dígitos), en orden de código, y marca en amarillo, con "Revisar
-saldo o naturaleza de la cuenta", los auxiliares cuyo saldo va contra su
+saldo o naturaleza de la cuenta" y el burro contador
+(`imagenes/burro_contador_sin_fondo.png`, `.burro-contador` en
+`css/stylebook.css`), los auxiliares cuyo saldo va contra su
 naturaleza:
 
 - cuentas que empiezan por 2, 3 o 4, de naturaleza **crédito**, con saldo
