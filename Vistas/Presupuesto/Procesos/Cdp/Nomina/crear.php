@@ -2,7 +2,8 @@
 /**
  * Presupuesto > Gestión CDP > CDP nómina: la solicitud de nómina, los datos
  * del CDP y los rubros de la nómina, a los que se les escoge la fuente (a
- * todo el rubro o a cada funcionario). A la derecha, el resumen con lo que
+ * todo el rubro o a cada funcionario) y que se reparten entre varios rubros
+ * cuando el saldo no alcanza. A la derecha, el resumen con lo que
  * falta para guardar. Estilos: "Pantallas en paneles" y "RP básico" de
  * css/style.css; datos y métodos:
  * assets/js/Presupuesto/Procesos/Cdp/cdp_nomina.js.
@@ -73,7 +74,7 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="linea in funcionariosFiltrados" :key="linea.key">
+                                <tr v-for="linea in funcionariosFiltrados" :key="[linea.key, linea.account, linea.source].join('|')">
                                     <td>{{ linea.employeeName }}<div class="celda-secundaria">{{ linea.document }}</div></td>
                                     <td>{{ linea.paymentName }}</td>
                                     <td class="text-center">{{ linea.costCenter }}</td>
@@ -83,23 +84,80 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
                                             <span v-if="linea.source" class="selector-catalogo__valor">{{ linea.source }}</span>
                                             <span v-else class="selector-catalogo__vacio">Escoger fuente</span>
                                         </div>
+                                        <div v-if="linea.account !== linea.accountBase" class="celda-secundaria">Cuenta {{ linea.account }}</div>
                                     </td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
                                 </tr>
                             </tbody>
                         </table>
+                        <template v-else-if="strModal == 'repartir'">
+                            <p class="nota-ayuda">Los pagos se cargan en este orden: primero se llena el primer rubro y lo que falte pasa al siguiente. Reemplaza lo que haya escogido por funcionario.</p>
+                            <table class="table fw-normal">
+                                <thead>
+                                    <tr>
+                                        <th>Rubro</th>
+                                        <th>Fuente</th>
+                                        <th class="text-right text-nowrap" style="width: 1%;">Saldo disponible</th>
+                                        <th class="text-right">Valor</th>
+                                        <th style="width: 1%;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="parte in arrPartes" :key="parte.clave">
+                                        <td>{{ parte.account }}<div class="celda-secundaria">{{ parte.nombreCuenta }}</div></td>
+                                        <td>{{ parte.source }}<div class="celda-secundaria">{{ parte.nombreFuente }}</div></td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(parte.disponible) }}</td>
+                                        <td>
+                                            <div class="form-control">
+                                                <input type="text" class="text-right" inputmode="decimal" autocomplete="off" :aria-label="'Valor de la cuenta ' + parte.account + ', fuente ' + parte.source" :value="parte.valor" @input="escribirParte(parte, $event)">
+                                            </div>
+                                            <div v-if="pasaDelSaldo(parte)" class="celda-secundaria text-danger">Pasa del saldo</div>
+                                        </td>
+                                        <td><button type="button" class="btn btn-danger btn-sm" @click="quitarParte(parte)">Quitar</button></td>
+                                    </tr>
+                                    <tr v-if="!arrPartes.length"><td colspan="5" class="text-center">Agregue abajo los rubros que cubren el valor.</td></tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td colspan="3" class="text-right">{{ faltaRepartir < 0 ? 'Sobran' : 'Falta por repartir' }}</td>
+                                        <td class="text-right text-nowrap" :class="{ 'text-danger': faltaRepartir !== 0 }">${{ $formatNumber(Math.abs(faltaRepartir)) }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr>
+                                        <th>Rubros con saldo para agregar</th>
+                                        <th>Fuente</th>
+                                        <th class="text-right text-nowrap" style="width: 1%;">Saldo disponible</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="opcion in opcionesRepartir" :key="opcion.clave" class="cursor-pointer" title="Clic para agregar el rubro" @click="agregarParte(opcion)">
+                                        <td>{{ opcion.account }}<div class="celda-secundaria">{{ opcion.nombreCuenta }}</div></td>
+                                        <td>{{ opcion.source }}<div class="celda-secundaria">{{ opcion.nombreFuente }}</div></td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(opcion.disponible) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </template>
                         <p v-if="isLoading" class="text-center fw-normal">Cargando…</p>
                         <p v-else-if="strModal == 'solicitud' && !solicitudesFiltradas.length" class="text-center fw-normal">No hay solicitudes de nómina pendientes con esa búsqueda.</p>
                         <p v-else-if="strModal == 'fuente' && !fuentesFiltradas.length" class="text-center fw-normal">El presupuesto no tiene fuentes para este rubro con esa búsqueda.</p>
                         <p v-else-if="strModal == 'funcionarios' && !funcionariosFiltrados.length" class="text-center fw-normal">No hay funcionarios con esa búsqueda.</p>
+                        <p v-else-if="strModal == 'repartir' && !opcionesRepartir.length" class="text-center fw-normal">No hay más rubros con saldo con esa búsqueda.</p>
                     </div>
+                </div>
+                <div v-if="strModal == 'repartir'" class="modal-footer">
+                    <button type="button" class="btn btn-primary" :disabled="!repartoListo" @click="aplicarReparto()">Aplicar reparto</button>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="d-flex align-items-center barra-estado">
-        <p class="nota-ayuda nota-ayuda--en-linea">Escoja la solicitud y la fuente de cada rubro. Los valores salen de la nómina y no se cambian aquí. El número del CDP se asigna al guardar.</p>
+        <p class="nota-ayuda nota-ayuda--en-linea">Escoja la solicitud y la fuente de cada rubro. Si el saldo no alcanza, repártalo entre varios rubros. Los valores salen de la nómina. El número del CDP se asigna al guardar.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
     <?php /* Solo esta parte se desplaza: el título y la nota quedan a la vista. */ ?>
@@ -144,7 +202,7 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
                 <section class="panel-formulario rp-basico__resumen">
                     <header class="panel-formulario__encabezado">
                         <h2>Resumen</h2>
-                        <span v-if="arrGrupos.length" class="panel-formulario__contador">{{ arrGrupos.length }} {{ arrGrupos.length == 1 ? 'rubro' : 'rubros' }}</span>
+                        <span v-if="arrGrupos.length" class="panel-formulario__contador">{{ totalRubros }} {{ totalRubros == 1 ? 'rubro' : 'rubros' }}</span>
                     </header>
                     <div class="resumen-modificacion">
                         <div class="resumen-modificacion__cifra" :class="{ 'resumen-modificacion__cifra--completa': totalLineas > 0 && coincideTotal, 'resumen-modificacion__cifra--error': objSolicitud && !coincideTotal }">
@@ -203,6 +261,7 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
                                 <td>
                                     <div class="fw-bold text-nowrap">{{ grupo.account || 'Sin cuenta' }}</div>
                                     <div class="celda-secundaria">{{ grupo.nombres.account }}</div>
+                                    <div v-if="grupo.account !== grupo.accountBase" class="celda-secundaria">Cubre parte de {{ grupo.accountBase }}</div>
                                 </td>
                                 <td v-if="hayInversion">
                                     <template v-if="grupo.project">
@@ -226,6 +285,7 @@ $puedeGuardar = !empty($data['botones']['guardar']['mostrar']);
                                         <div v-if="grupo.faltante > 0" class="celda-secundaria text-danger">Faltan ${{ $formatNumber(grupo.faltante) }}</div>
                                     </template>
                                     <span v-else class="celda-secundaria">Sin fuente</span>
+                                    <div><button v-if="grupo.accountBase" type="button" class="btn btn-primary btn-sm" title="Completar el valor con otras fuentes o cuentas" @click="abrirRepartir(grupo)">Repartir</button></div>
                                 </td>
                                 <td class="text-right text-nowrap">${{ $formatNumber(grupo.valor) }}</td>
                             </tr>

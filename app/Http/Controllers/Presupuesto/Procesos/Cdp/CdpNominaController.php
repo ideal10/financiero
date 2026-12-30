@@ -105,7 +105,29 @@ class CdpNominaController extends Controller
     }
 
     /**
-     * POST request_id, date, requested_by, purpose, sources (ver CdpNomina::fromInput()).
+     * POST request_id, line (LineaNominaCdp::$key): los rubros de otras
+     * cuentas con saldo, para cubrir lo que no alcanza en el de esa línea.
+     */
+    public function getOtrosRubros(): void
+    {
+        $this->requirePermission('r', json: true);
+        $input = $this->validate($_POST, ['request_id' => 'required|integer|min:1', 'line' => 'required|string']);
+
+        $request = (new SolicitudNominaPendienteQuery($this->connection()))->find((int) $input['request_id']);
+        $payroll = $this->payroll();
+        $line = $request === null ? null : array_find(
+            $payroll->lines($request->payrollId),
+            static fn (LineaNominaCdp $line): bool => $line->key === $input['line'],
+        );
+        if ($line === null) {
+            $this->respond(['status' => false, 'msg' => 'La solicitud ya no está pendiente o su nómina cambió. Escójala otra vez.']);
+        }
+
+        $this->respond(['status' => true, 'rubros' => (object) $payroll->otherRubros($line, $request->fiscalYear)]);
+    }
+
+    /**
+     * POST request_id, date, requested_by, purpose, sources, splits (ver CdpNomina::fromInput()).
      */
     public function guardar(): void
     {

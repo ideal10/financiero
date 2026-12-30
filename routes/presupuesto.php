@@ -97,6 +97,7 @@ Route::post('presupuesto/procesos/cdp/solicitud/reversar', [CdpSolicitudControll
 Route::get('presupuesto/procesos/cdp/nomina/crear', [CdpNominaController::class, 'crear']);
 Route::post('presupuesto/procesos/cdp/nomina/solicitudes', [CdpNominaController::class, 'getSolicitudes']);
 Route::post('presupuesto/procesos/cdp/nomina/solicitud', [CdpNominaController::class, 'getSolicitud']);
+Route::post('presupuesto/procesos/cdp/nomina/otros-rubros', [CdpNominaController::class, 'getOtrosRubros']);
 Route::post('presupuesto/procesos/cdp/nomina/guardar', [CdpNominaController::class, 'guardar']);
 
 //Rp

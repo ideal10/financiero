@@ -27,7 +27,8 @@ use Illuminate\Database\Connection;
  * necesita una fuente de su rubro; el saldo se revisa por lo que suman
  * todas las líneas que gastan de él; el número se toma con bloqueo; los
  * centros de costo de un mismo rubro van en una sola línea del CDP (en
- * varias, el RP de nómina las contaba dos veces); y queda auditado.
+ * varias, el RP de nómina las contaba dos veces); el pago de un funcionario
+ * se puede repartir entre varias fuentes y cuentas; y queda auditado.
  */
 final readonly class CdpNominaRecorder
 {
@@ -104,7 +105,8 @@ final readonly class CdpNominaRecorder
     }
 
     /**
-     * Las líneas de la nómina con la fuente que escogió el usuario.
+     * Las líneas de la nómina con la fuente que escogió el usuario; de una
+     * línea repartida, una por cada parte.
      *
      * @return non-empty-list<LineaNominaCdp>
      *
@@ -124,27 +126,62 @@ final readonly class CdpNominaRecorder
 
         $total = array_sum(array_map(static fn (LineaNominaCdp $line): float => $line->value, $lines));
         $keys = array_map(static fn (LineaNominaCdp $line): string => $line->key, $lines);
-        $posted = array_map(strval(...), array_keys($cdp->sources));
+        $posted = array_map(strval(...), [...array_keys($cdp->sources), ...array_keys($cdp->splits)]);
         if (abs($total - $request->total) > self::TOTAL_TOLERANCE) {
             throw new InvalidCdpNomina('La nómina suma $'.self::money($total).' y la solicitud es de $'.self::money($request->total).'. Anule la solicitud y hágala otra vez.');
         }
-        if (array_diff($keys, $posted) !== [] || array_diff($posted, $keys) !== []) {
+        if (array_diff($keys, $posted) !== [] || array_diff($posted, $keys) !== [] || count($posted) !== count($keys)) {
             throw new InvalidCdpNomina('La nómina cambió desde que se abrió la solicitud. Escójala otra vez.');
         }
 
-        $offered = $this->payroll->sources($lines);
-
-        return array_map(static function (LineaNominaCdp $line) use ($cdp, $offered): LineaNominaCdp {
-            $source = $cdp->sources[$line->key];
-            if ($source === '') {
+        $chosen = [];
+        foreach ($lines as $line) {
+            if (isset($cdp->splits[$line->key])) {
+                array_push($chosen, ...$this->split($line, $cdp->splits[$line->key]));
+                continue;
+            }
+            if ($cdp->sources[$line->key] === '') {
                 throw new InvalidCdpNomina("Falta la fuente de la cuenta {$line->account} ({$line->employeeName}).");
             }
-            if (! in_array($source, array_column($offered[$line->rubroKey()], 'code'), true)) {
-                throw new InvalidCdpNomina("La fuente {$source} no es de la cuenta {$line->account}.");
-            }
+            $chosen[] = $line->withSource($cdp->sources[$line->key]);
+        }
 
-            return $line->withSource($source);
-        }, $lines);
+        $offered = $this->payroll->sources($chosen);
+        foreach ($chosen as $line) {
+            if (! in_array($line->source, array_column($offered[$line->rubroKey()], 'code'), true)) {
+                throw new InvalidCdpNomina("La fuente {$line->source} no es de la cuenta {$line->account}.");
+            }
+        }
+
+        return $chosen;
+    }
+
+    /**
+     * Las partes de una línea: suman su valor, no repiten cuenta y fuente, y
+     * van a su cuenta o a una de LineasNominaQuery::otherAccounts().
+     *
+     * @param  non-empty-list<ParteNominaCdp>  $parts
+     * @return non-empty-list<LineaNominaCdp>
+     *
+     * @throws InvalidCdpNomina
+     */
+    private function split(LineaNominaCdp $line, array $parts): array
+    {
+        $who = "{$line->employeeName}, {$line->paymentName}";
+        $sum = round(array_sum(array_column($parts, 'value')), 2);
+        if ($sum !== round($line->value, 2)) {
+            throw new InvalidCdpNomina("{$who}: lo repartido suma \$".self::money($sum).' y el valor es de $'.self::money($line->value).'.');
+        }
+        $rubros = array_map(static fn (ParteNominaCdp $part): string => $part->account.'|'.$part->source, $parts);
+        if (count(array_unique($rubros)) !== count($rubros)) {
+            throw new InvalidCdpNomina("{$who}: hay una cuenta repetida con la misma fuente.");
+        }
+        $refused = array_diff(array_column($parts, 'account'), [$line->account, ...$this->payroll->otherAccounts($line)]);
+        if ($refused !== []) {
+            throw new InvalidCdpNomina("{$who}: no se puede cargar a la cuenta ".reset($refused).'.');
+        }
+
+        return array_map($line->withPart(...), $parts);
     }
 
     /**

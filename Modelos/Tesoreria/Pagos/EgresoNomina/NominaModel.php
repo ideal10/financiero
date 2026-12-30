@@ -137,7 +137,7 @@
             GROUP BY aux.tipoPago,aux.documento,aux.seccionPresu,aux.centroCosto,
             aux.cuentaPresu,aux.proyecto,aux.programatico,aux.fuente,aux.tipoGasto,aux.meta";
             $request = $this->select_all($sql);
-            return $request;
+            return \Modules\Tesoreria\Nomina\PorcentajeRubroNomina::apply(is_array($request) ? $request : []);
         }
 
         private function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){

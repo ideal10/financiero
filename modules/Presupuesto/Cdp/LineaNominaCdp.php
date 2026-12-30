@@ -57,6 +57,19 @@ final readonly class LineaNominaCdp
         return new self(...[...get_object_vars($this), 'source' => $source]);
     }
 
+    /**
+     * La parte de la línea que se carga a esa cuenta y fuente.
+     */
+    public function withPart(ParteNominaCdp $part): self
+    {
+        return new self(...[...get_object_vars($this), 'account' => $part->account, 'source' => $part->source, 'value' => $part->value]);
+    }
+
+    public function withAccount(string $account): self
+    {
+        return new self(...[...get_object_vars($this), 'account' => $account, 'source' => '']);
+    }
+
     public function isInvestment(): bool
     {
         return $this->expenseType === self::INVESTMENT;

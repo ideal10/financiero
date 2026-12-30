@@ -13,6 +13,7 @@ use Modules\Presupuesto\Cdp\InvalidCdpNomina;
 use Modules\Presupuesto\Cdp\LineasNominaQuery;
 use Modules\Presupuesto\Cdp\SaldoRubroQuery;
 use Modules\Presupuesto\Cdp\SolicitudNominaPendienteQuery;
+use Modules\Presupuesto\Cdp\ParteNominaCdp;
 use PHPUnit\Framework\TestCase;
 
 final class CdpNominaRecorderTest extends TestCase
@@ -199,6 +200,41 @@ final class CdpNominaRecorderTest extends TestCase
         $this->assertSame(1, $this->save($sources));
     }
 
+    public function test_a_payment_may_be_split_among_other_sources_and_accounts(): void
+    {
+        $this->pendingPayroll(budget: 600);
+        $this->seedOperatingBudget(self::SALARY_ACCOUNT, self::OTHER_SOURCE, 300);
+        $this->seedOperatingBudget(self::BONUS_ACCOUNT, self::SOURCE, 100);
+
+        $this->assertInvalid('tiene un saldo de $600,00', fn () => $this->save());
+        $this->save([], splits: [self::LINE => [
+            new ParteNominaCdp(self::SALARY_ACCOUNT, self::SOURCE, 600.0),
+            new ParteNominaCdp(self::SALARY_ACCOUNT, self::OTHER_SOURCE, 300.0),
+            new ParteNominaCdp(self::BONUS_ACCOUNT, self::SOURCE, 100.0),
+        ]]);
+
+        $expected = [[self::SALARY_ACCOUNT, self::SOURCE, 600.0], [self::SALARY_ACCOUNT, self::OTHER_SOURCE, 300.0], [self::BONUS_ACCOUNT, self::SOURCE, 100.0]];
+        $this->assertSame(1000.0, $this->db->table('ccpetcdp')->value('valor'));
+        $this->assertSame($expected, $this->db->table('ccpetcdp_detalle')->orderBy('id_cdpdetalle')->get()->map(static fn ($row): array => [$row->cuenta, $row->fuente, $row->valor])->all());
+        $this->assertSame($expected, $this->db->table('ccpetcdp_proyecto_aux')->orderBy('id')->get()->map(static fn ($row): array => [$row->cuentaPresu, $row->fuente, $row->valor])->all());
+        $this->assertSame(['01'], $this->db->table('ccpetcdp_proyecto_aux')->distinct()->pluck('tipoPago')->all());
+    }
+
+    public function test_the_parts_must_add_up_and_go_to_rubros_that_are_allowed(): void
+    {
+        $this->pendingPayroll();
+        $this->seedOperatingBudget(self::BONUS_ACCOUNT, self::SOURCE, 5000);
+        $this->seedOperatingBudget('2.1.1.99', self::SOURCE, 5000);
+        $part = static fn (string $account, float $value, string $source = self::SOURCE): ParteNominaCdp => new ParteNominaCdp($account, $source, $value);
+        $split = fn (ParteNominaCdp ...$parts): int => $this->save([], splits: [self::LINE => $parts]);
+
+        $this->assertInvalid('lo repartido suma $900,00 y el valor es de $1.000,00', fn () => $split($part(self::SALARY_ACCOUNT, 500), $part(self::BONUS_ACCOUNT, 400)));
+        $this->assertInvalid('repetida', fn () => $split($part(self::SALARY_ACCOUNT, 500), $part(self::SALARY_ACCOUNT, 500)));
+        $this->assertInvalid('no se puede cargar a la cuenta 2.1.1.99', fn () => $split($part(self::SALARY_ACCOUNT, 500), $part('2.1.1.99', 500)));
+        $this->assertInvalid('no es de la cuenta '.self::BONUS_ACCOUNT, fn () => $split($part(self::SALARY_ACCOUNT, 500), $part(self::BONUS_ACCOUNT, 500, self::OTHER_SOURCE)));
+        $this->assertInvalid('La nómina cambió', fn () => $this->save(splits: [self::LINE => [$part(self::SALARY_ACCOUNT, 1000)]]));
+    }
+
     private function pendingPayroll(float $total = 1000, float $budget = 5000): void
     {
         $this->payrollDatabase();
@@ -209,8 +245,9 @@ final class CdpNominaRecorderTest extends TestCase
 
     /**
      * @param  array<string, string>  $sources
+     * @param  array<string, non-empty-list<ParteNominaCdp>>  $splits
      */
-    private function save(array $sources = [self::LINE => self::SOURCE], string $date = '2026-12-10'): int
+    private function save(array $sources = [self::LINE => self::SOURCE], string $date = '2026-12-10', array $splits = []): int
     {
         $recorder = new CdpNominaRecorder(
             $this->db,
@@ -220,7 +257,7 @@ final class CdpNominaRecorderTest extends TestCase
         );
 
         return $recorder->create(
-            new CdpNomina(7, $date, 'Talento humano', 'Nómina', $sources),
+            new CdpNomina(7, $date, 'Talento humano', 'Nómina', $sources, $splits),
             'cvega',
             new AuditoriaCdp(new AuditContext(11, 6593, 1, '127.0.0.1', '2026-12-10 10:00:00'), '10', 'CARLOS VEGA', 'Certificado'),
         );

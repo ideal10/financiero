@@ -64,6 +64,16 @@ final readonly class ParametrosNominaCdp
     }
 
     /**
+     * Los tipos de cuenta de un tipo de gasto, con cualquier vinculación.
+     *
+     * @return list<string>
+     */
+    public static function accountTypes(string $expenseType): array
+    {
+        return [self::accountType('P', $expenseType), self::accountType('', $expenseType)];
+    }
+
+    /**
      * La cuenta de un pago, vacía si falta parametrizarla.
      */
     public function paymentAccount(string $code, string $accountType): string

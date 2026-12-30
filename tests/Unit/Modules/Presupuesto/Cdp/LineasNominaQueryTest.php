@@ -88,6 +88,35 @@ final class LineasNominaQueryTest extends TestCase
         $this->assertSame([['code' => self::SOURCE, 'name' => 'Libre destinación', 'balance' => 3600.0]], $rubro['sources']);
     }
 
+    public function test_what_does_not_fit_may_go_to_other_payroll_accounts_of_the_same_section_with_balance(): void
+    {
+        $this->payrollDatabase();
+        $this->seedPayment();
+        $this->seedOperatingBudget(self::SALARY_ACCOUNT, self::SOURCE, 100);
+        $this->seedOperatingBudget(self::BONUS_ACCOUNT, self::SOURCE, 700);
+        $this->seedOperatingBudget(self::BONUS_ACCOUNT, self::OTHER_SOURCE, 0);
+        $this->seedOperatingBudget(self::HEALTH_ACCOUNT, self::SOURCE, 500, section: '17');
+        $this->seedOperatingBudget('2.1.1.99', self::SOURCE, 900);
+
+        $query = $this->query();
+        [$line] = $query->lines(668);
+        $rubros = $query->otherRubros($line, '2026');
+
+        $this->assertSame([self::BONUS_ACCOUNT], array_column($rubros, 'code'));
+        $this->assertSame([[['code' => self::SOURCE, 'name' => 'Libre destinación', 'balance' => 700.0]]], array_column($rubros, 'sources'));
+        $this->assertSame($line->withAccount(self::BONUS_ACCOUNT)->balanceKey(), array_first($rubros)['balanceKey']);
+    }
+
+    public function test_an_investment_line_has_no_other_accounts(): void
+    {
+        $this->payrollDatabase();
+        $this->seedPayment(['ptto_salario' => 'I', 'bpin' => self::PROJECT, 'indicador_producto' => self::PROGRAM, 'fuente' => self::SOURCE]);
+        $this->seed('ccpetcuentas_concepto_contable', ['cuenta_p' => '2.3.9', 'concepto_cont' => '02', 'concepto_nom' => '02', 'tipo' => 'IN', 'estado' => 'S']);
+
+        $query = $this->query();
+        $this->assertSame([], $query->otherAccounts($query->lines(668)[0]));
+    }
+
     private function query(): LineasNominaQuery
     {
         return new LineasNominaQuery($this->db, new CdpBasicoCatalog($this->db), new SaldoRubroQuery($this->db));

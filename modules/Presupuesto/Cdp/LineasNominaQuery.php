@@ -110,7 +110,7 @@ final readonly class LineasNominaQuery
      * con su saldo en la vigencia.
      *
      * @param  list<LineaNominaCdp>  $lines
-     * @return array<string, array{account: string, budgetSection: string, project: string, program: string, sources: list<array{code: string, name: string, balance: float}>}>
+     * @return array<string, array{code: string, balanceKey: string, account: string, budgetSection: string, project: string, program: string, sources: list<array{code: string, name: string, balance: float}>}>
      */
     public function rubros(array $lines, string $fiscalYear): array
     {
@@ -119,6 +119,8 @@ final readonly class LineasNominaQuery
         $rubros = [];
         foreach ($lines as $line) {
             $rubros[$line->rubroKey()] ??= [
+                'code' => $line->account,
+                'balanceKey' => $line->balanceKey(),
                 'account' => (string) ($this->catalog->findAccount($line->account)['name'] ?? ''),
                 'budgetSection' => (string) ($sections[$line->budgetSection] ?? ''),
                 'project' => $line->project === '' ? '' : (string) $this->catalog->projectName($line->project),
@@ -130,6 +132,48 @@ final readonly class LineasNominaQuery
         }
 
         return $rubros;
+    }
+
+    /**
+     * Las otras cuentas a las que se puede cargar parte de una línea cuando
+     * su rubro no alcanza: las del mismo tipo de gasto con concepto de nómina
+     * y concepto contable, que el egreso de nómina necesita para contabilizar.
+     * En inversión no hay: el saldo es del proyecto y su indicador, no de la
+     * cuenta, y solo se puede cambiar de fuente.
+     *
+     * @return list<string>
+     */
+    public function otherAccounts(LineaNominaCdp $line): array
+    {
+        if ($line->isInvestment() || $line->account === '') {
+            return [];
+        }
+
+        return $this->db->table('ccpetcuentas_concepto_contable')
+            ->where('estado', 'S')
+            ->whereIn('tipo', ParametrosNominaCdp::accountTypes($line->expenseType))
+            ->where('concepto_nom', '<>', '')
+            ->where('concepto_cont', '<>', '')
+            ->where('cuenta_p', '<>', $line->account)
+            ->distinct()->orderBy('cuenta_p')
+            ->pluck('cuenta_p')->map(strval(...))->all();
+    }
+
+    /**
+     * Los rubros de otherAccounts() con saldo en la vigencia, en la sección
+     * de la línea, como los devuelve rubros() y solo con las fuentes que
+     * tienen saldo.
+     *
+     * @return array<string, array{code: string, balanceKey: string, account: string, budgetSection: string, project: string, program: string, sources: list<array{code: string, name: string, balance: float}>}>
+     */
+    public function otherRubros(LineaNominaCdp $line, string $fiscalYear): array
+    {
+        $rubros = $this->rubros(array_map($line->withAccount(...), $this->otherAccounts($line)), $fiscalYear);
+        foreach ($rubros as $key => $rubro) {
+            $rubros[$key]['sources'] = array_values(array_filter($rubro['sources'], static fn (array $source): bool => $source['balance'] > 0));
+        }
+
+        return array_filter($rubros, static fn (array $rubro): bool => $rubro['sources'] !== []);
     }
 
     /**
