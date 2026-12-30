@@ -47,6 +47,7 @@ enum ConceptoNorma: string
     case BonificacionRecreacion = 'bonificacion_recreacion';
     case IndemnizacionVacaciones = 'indemnizacion_vacaciones';
     case Retroactivos = 'retroactivos';
+    case AprobacionNomina = 'aprobacion_nomina';
 
     public function titulo(): string
     {
@@ -87,6 +88,7 @@ enum ConceptoNorma: string
             self::BonificacionRecreacion => 'Bonificación especial de recreación',
             self::IndemnizacionVacaciones => 'Vacaciones compensadas en dinero',
             self::Retroactivos => 'Retroactivos',
+            self::AprobacionNomina => 'Aprobación de la nómina',
         };
     }
 
@@ -129,6 +131,7 @@ enum ConceptoNorma: string
             self::BonificacionRecreacion => 'Son unos días de sueldo por cada periodo de vacaciones, sin auxilios ni doceavas. También se paga si las vacaciones se compensan en dinero.',
             self::IndemnizacionVacaciones => 'Se pagan los días que la persona habría descansado, contados igual que en unas vacaciones disfrutadas. Solo se permite en los casos que dice la norma.',
             self::Retroactivos => 'Cuando el aumento del año se aprueba después de pagar algunas nóminas, se paga la diferencia desde el 1 de enero, con sus aportes.',
+            self::AprobacionNomina => 'Una liquidación se aprueba cuando su solicitud, su CDP y sus RP valen lo mismo.',
         };
     }
 
@@ -138,7 +141,7 @@ enum ConceptoNorma: string
         return match ($this) {
             self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
             self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa,
-            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios, self::Cesantias, self::InteresesCesantias, self::Vacaciones, self::PrimaVacaciones, self::IndemnizacionVacaciones, self::Retroactivos => false,
+            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios, self::Cesantias, self::InteresesCesantias, self::Vacaciones, self::PrimaVacaciones, self::IndemnizacionVacaciones, self::Retroactivos, self::AprobacionNomina => false,
             default => true,
         };
     }
