@@ -161,19 +161,21 @@ final class InversionInicialQueryTest extends TestCase
         $reporte = $this->query()->reporte(new FiltroInversionInicial(1, '2026'));
 
         $this->assertSame([
-            ['unidad', 'Sección 16', 280.0],
-            ['dependencia', 'Dependencia 16', 280.0],
-            ['nivel', '45', 280.0],
-            ['nivel', '45.99', 280.0],
-            ['nivel', '1000', 280.0],
-            ['nivel', '45.99.031', 280.0],
-            ['nivel', '45.99.031.00', 280.0],
-            ['rubro', '45.99.1000.031.00-B2-1.2.1-16-1-CSF', 250.0],
+            ['unidad', 'Sección 16', 1361.0],
+            ['dependencia', 'Dependencia 16', 1361.0],
+            ['nivel', '45', 1361.0],
+            ['nivel', '45.99', 1361.0],
+            ['nivel', '1000', 1361.0],
+            ['nivel', '45.99.031', 1361.0],
+            ['nivel', '45.99.031', 5.0],
+            ['rubro', '45.99.1000.031.-B2-1.2.1-16-1-CSF', 5.0],
+            ['nivel', '45.99.031.00', 1356.0],
+            ['rubro', '45.99.1000.031.00-B2-1.2.1-16-1-CSF', 1326.0],
             ['rubro', '45.99.1000.031.00-B2-1.2.1-16-1-SSF', 30.0],
         ], array_map(fn (array $f): array => [$f['tipo'], $f['rubro'], $f['valor']], $reporte->filas()));
-        $this->assertSame('Proyecto gobierno  -1.2.1-ICLD viejo / Sin situación de fondos', $reporte->filas()[8]['nombre']);
+        $this->assertSame('Proyecto gobierno  -1.2.1-ICLD viejo / Sin situación de fondos', $reporte->filas()[10]['nombre']);
         $this->assertSame('Sector: Gobierno', $reporte->filas()[2]['nombre']);
-        $this->assertSame(['Plan 2024-2027', 'Todas', ['1 - VIGENCIA ACTUAL'], 280.0], [$reporte->pdt, $reporte->seccion, $reporte->vigenciasGasto, $reporte->total()]);
+        $this->assertSame(['Plan 2024-2027', 'Todas', ['1 - VIGENCIA ACTUAL'], 1361.0], [$reporte->pdt, $reporte->seccion, $reporte->vigenciasGasto, $reporte->total()]);
     }
 
     /** Un id igual al código de otra dependencia le ponía el nombre equivocado. */
@@ -198,5 +200,43 @@ final class InversionInicialQueryTest extends TestCase
         $this->assertTrue($reporte->vacio());
         $this->assertSame('18 - Concejo', $reporte->seccion);
         $this->assertSame(ReporteInversionInicial::TIPOS, '2.3 - Inversión');
+    }
+
+    /** Partir de la planeación omitía lo que no la tiene y repetía el BPIN de dos dependencias. */
+    public function test_el_reporte_sale_del_presupuesto_guardado_y_no_de_la_planeacion(): void
+    {
+        $query = $this->query();
+        $proyecto = fn (int $id, string $dependencia, string $bpin): array => [
+            'id' => $id, 'idunidadej' => $dependencia, 'codigo' => $bpin, 'vigencia' => 2027, 'nombre' => $bpin, 'descripcion' => '', 'valortotal' => 0, 'aprobado' => 'N', 'estado' => 'S',
+        ];
+        $this->db->table('ccpproyectospresupuesto')->insert([$proyecto(10, '16', 'B2'), $proyecto(11, '21', 'B2'), $proyecto(12, '99', 'SIN-PLAN')]);
+        $plantilla = (array) $this->db->table('ccpproyectospresupuesto_presupuesto')->where('id', 1)->first();
+        unset($plantilla['id']);
+        foreach ([[10, 100, '1'], [10, 7, '2'], [11, 200, '1'], [12, 400, '1']] as [$id, $valor, $vigenciaGasto]) {
+            $this->db->table('ccpproyectospresupuesto_presupuesto')->insert(['codproyecto' => $id, 'valorcsf' => $valor, 'vigencia_gasto' => $vigenciaGasto] + $plantilla);
+        }
+        $totales = fn (FiltroInversionInicial $filtro): array => array_merge(...array_map(
+            fn (array $s): array => array_map(fn (array $d): array => [$s['codigo'], $d['codigo'], $d['nombre'], $d['total']], $s['dependencias']),
+            $query->reporte($filtro)->secciones,
+        ));
+
+        $this->assertSame([
+            ['16', '16', 'Administración central', 107.0], ['16', '21', 'Fondo de salud', 200.0], ['', '99', 'DEPENDENCIA SIN CONFIGURAR', 400.0],
+        ], $totales(new FiltroInversionInicial(1, '2027')));
+        $this->assertSame(['1 - VIGENCIA ACTUAL', '2 - RESERVAS'], $query->reporte(new FiltroInversionInicial(1, '2027'))->vigenciasGasto);
+        $this->assertSame(307.0, $query->reporte(new FiltroInversionInicial(1, '2027', '16'))->total());
+        $this->assertSame(200.0, $query->reporte(new FiltroInversionInicial(1, '2027', '16', '21'))->total());
+    }
+
+    public function test_el_reporte_separa_las_metas_si_la_entidad_las_maneja(): void
+    {
+        $query = $this->query();
+        $this->db->table('configbasica')->update(['meta' => 1]);
+
+        $reporte = $query->reporte(new FiltroInversionInicial(1, '2026'));
+
+        $this->assertSame(1361.0, $reporte->total());
+        $rubros = array_filter($reporte->filas(), fn (array $f): bool => $f['tipo'] === 'rubro');
+        $this->assertEqualsCanonicalizing([5.0, 30.0, 250.0, 77.0, 999.0], array_column($rubros, 'valor'));
     }
 }

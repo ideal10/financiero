@@ -19,7 +19,7 @@ final class ReportePresupuestoInicialTest extends TestCase
 {
     private static function reporte(): ReportePresupuestoInicial
     {
-        return new ReportePresupuestoInicial(CatalogoPresupuestal::Ingresos, '2026', '1', 'VIGENCIA ACTUAL', [[
+        return new ReportePresupuestoInicial(CatalogoPresupuestal::Ingresos, '2026', ['1 - VIGENCIA ACTUAL', '2 - RESERVAS'], [[
             'codigo' => '16', 'nombre' => 'Unidad central', 'total' => 1500.0, 'dependencias' => [[
                 'codigo' => '16', 'nombre' => 'Administración central', 'total' => 1500.0, 'cuentas' => [
                     ['tipo' => 'A', 'rubro' => '1.1', 'nombre' => 'Ingresos corrientes', 'valor' => 1500.0],
@@ -38,7 +38,7 @@ final class ReportePresupuestoInicialTest extends TestCase
             ['tipo' => ReportePresupuestoInicial::RUBRO, 'rubro' => '1.1.01-1.2.1-16-1-CSF', 'nombre' => 'Predial -1.2.1-ICLD', 'valor' => 1500.0],
         ], self::reporte()->filas());
         $this->assertSame(1500.0, self::reporte()->total());
-        $this->assertSame('1 - VIGENCIA ACTUAL', self::reporte()->vigenciaGastoMostrada());
+        $this->assertSame('1 - VIGENCIA ACTUAL, 2 - RESERVAS', self::reporte()->vigenciasGastoMostradas());
     }
 
     public function test_el_excel_tiene_las_filas_con_los_valores_como_numeros_y_el_total(): void

@@ -39,10 +39,13 @@ para abrir la pantalla.
    aviso. Se avisa al cerrar con cambios sin guardar. Sin permiso `w`, los
    campos se ven pero no se editan.
 
-**PDF** y **Excel** (barra) traen el presupuesto del plan y la vigencia, de la
+**PDF** y **Excel** (barra) traen el presupuesto guardado en la vigencia, de la
 sección elegida o de todas, por unidad ejecutora y dependencia, con el árbol
 sector > programa > subprograma > producto > indicador y un rubro por
-proyecto, fuente y situación de fondos.
+proyecto, fuente, vigencia del gasto y situación de fondos. No parten de la
+planeación: incluyen el presupuesto que no la tiene, el de una dependencia sin
+configurar en la vigencia y el guardado con meta aunque la entidad no las
+maneje. El plan de desarrollo solo va en el encabezado.
 
 ## Reglas
 

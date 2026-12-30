@@ -34,7 +34,7 @@ final readonly class ReportePresupuestoInicialSpreadsheet
         return (new ListingSpreadsheet(
             $this->issuer,
             $this->reporte->titulo(),
-            'Vigencia '.$this->reporte->vigencia.' · Vigencia del gasto '.$this->reporte->vigenciaGastoMostrada().' · '.$this->reporte->tipos(),
+            'Vigencia '.$this->reporte->vigencia.' · Vigencias del gasto '.$this->reporte->vigenciasGastoMostradas().' · '.$this->reporte->tipos(),
             [
                 ['title' => 'Rubro', 'width' => 45, 'type' => ListingSpreadsheet::CODE],
                 ['title' => 'Nombre', 'width' => 80, 'type' => ListingSpreadsheet::TEXT],

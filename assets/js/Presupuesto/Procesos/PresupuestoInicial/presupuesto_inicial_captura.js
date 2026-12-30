@@ -324,7 +324,7 @@ const app = {
                 alerta("Seleccione la vigencia.");
                 return;
             }
-            const parametros = new URLSearchParams({ vigencia: this.objFiltro.vigencia, vigencia_gasto: this.objFiltro.vigencia_gasto });
+            const parametros = new URLSearchParams({ vigencia: this.objFiltro.vigencia });
             window.open(base(this.catalogo) + formatoArchivo + "?" + parametros.toString(), "_blank");
         },
     },

@@ -47,9 +47,11 @@ para abrir la pantalla.
    o nombre. Se avisa al cerrar con cambios sin guardar. Sin permiso `w`,
    los campos se ven pero no se editan.
 
-**PDF** y **Excel** (barra) traen lo capturado de la vigencia y la vigencia
-del gasto elegidas, de todas las dependencias y las dos situaciones de
-fondos. El encabezado lleva los *Tipos*: "Ingresos", o en gastos las
+**PDF** y **Excel** (barra) traen todo lo capturado en la vigencia elegida,
+sin los demás filtros de la pantalla: todas las dependencias, vigencias del
+gasto y las dos situaciones de fondos. Salen de lo guardado, así que incluyen
+lo de una dependencia sin configurar en esa vigencia, lo guardado por CPC y
+lo de cuentas que ya no están seleccionadas. El encabezado lleva los *Tipos*: "Ingresos", o en gastos las
 cuentas 2.1 y 2.2 que aparecen ("2.1 - Funcionamiento, 2.2 - Servicio de la
 deuda pública"), como el PDF legacy de gastos.
 
@@ -175,8 +177,8 @@ filtro es `dependencia`, `vigencia`, `vigencia_gasto` y `medio_pago`
 | Método | Ruta | Qué hace |
 |---|---|---|
 | GET | `buscar` | la pantalla |
-| GET | `pdf?vigencia=&vigencia_gasto=` | el PDF de todas las dependencias |
-| GET | `excel?vigencia=&vigencia_gasto=` | el Excel, con las mismas filas |
+| GET | `pdf?vigencia=` | el PDF de todas las dependencias |
+| GET | `excel?vigencia=` | el Excel, con las mismas filas |
 | POST | `datos` | listas de la pantalla, vigencia actual y si el usuario puede guardar |
 | POST | `cuentas` | filtro → cuentas con su valor y el total |
 | POST | `fuentes` | filtro y `cuenta` → todas las fuentes con su valor |

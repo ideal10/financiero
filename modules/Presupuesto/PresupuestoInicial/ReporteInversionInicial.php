@@ -108,7 +108,8 @@ final readonly class ReporteInversionInicial
                 continue;
             }
             $codigo = isset(self::TRAMOS[$nodo['nivel']]) ? self::formato((string) $nodo['codigo'], self::TRAMOS[$nodo['nivel']]) : (string) $nodo['codigo'];
-            $filas[] = ['tipo' => self::NIVEL, 'rubro' => $codigo, 'nombre' => ucfirst((string) $nodo['nivel']).': '.$nodo['nombre'], 'valor' => (float) $nodo['valor']];
+            // Lo guardado por producto no trae el tramo del indicador.
+            $filas[] = ['tipo' => self::NIVEL, 'rubro' => rtrim($codigo, '.'), 'nombre' => ucfirst((string) $nodo['nivel']).': '.$nodo['nombre'], 'valor' => (float) $nodo['valor']];
             $this->agregarNodos($filas, $nodo['hijos']);
         }
     }

@@ -52,6 +52,24 @@ final readonly class CatalogoDependencias
     }
 
     /**
+     * Todas las dependencias por código, también las inactivas y las de otras
+     * vigencias, para nombrar valores ya guardados: la fila de la vigencia
+     * pedida y, si no hay, la activa más reciente o la última.
+     *
+     * @return array<array-key, array{codigo: string, nombre: string, unidad: string}>
+     */
+    public function paraVigencia(string $vigencia): array
+    {
+        $dependencias = [];
+        foreach ($this->db->select("SELECT id_seccion_presupuestal AS codigo, nombre, id_unidad_ejecutora AS unidad FROM pptoseccion_presupuestal
+            ORDER BY (vigencia = ?) DESC, (estado = 'S') DESC, vigencia DESC, id DESC", [$vigencia]) as $fila) {
+            $dependencias[(string) $fila->codigo] ??= ['codigo' => (string) $fila->codigo, 'nombre' => (string) $fila->nombre, 'unidad' => (string) $fila->unidad];
+        }
+
+        return $dependencias;
+    }
+
+    /**
      * @return list<array{codigo: string, nombre: string}>
      */
     private function lista(string $orden): array

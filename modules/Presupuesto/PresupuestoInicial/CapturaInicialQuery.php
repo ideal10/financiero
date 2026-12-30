@@ -30,9 +30,9 @@ use Modules\Presupuesto\SeleccionCuentas\CatalogoPresupuestal;
  *   el código completo ("1.1.01.02.201-01") sin producto (ver rubro());
  * - los atributos (solo de ingresos) son de la cuenta, la fuente y la
  *   dependencia;
- * - el reporte (PDF y Excel) es de todas las dependencias de la vigencia
- *   (`pptoseccion_presupuestal.vigencia`), por unidad ejecutora, con las
- *   dos situaciones de fondos (ver reporte()).
+ * - el reporte (PDF y Excel) es de todo lo capturado en la vigencia, por
+ *   unidad ejecutora y dependencia, con las dos situaciones de fondos y
+ *   todas las vigencias del gasto (ver reporte()).
  */
 final class CapturaInicialQuery
 {
@@ -275,102 +275,93 @@ final class CapturaInicialQuery
     }
 
     /**
-     * Lo capturado de la vigencia y la vigencia del gasto, para el PDF y el
-     * Excel, como getDatosPdf() de los modelos legacy:
-     * - las dependencias activas de la vigencia, por código numérico,
-     *   agrupadas por unidad ejecutora; se saltan las que no tienen valores;
-     * - de cada una, lo capturado por cuenta, fuente, situación de fondos y
-     *   vigencia del gasto (sin separar el producto o servicio) que no suma
-     *   cero, solo de las cuentas que la dependencia tiene seleccionadas; un
-     *   rubro por fila, con su código y nombre (CatalogoRubros);
-     * - las cuentas de agrupación con algún valor debajo, con la suma de los
-     *   rubros que se muestran.
+     * El PDF y el Excel: todos los valores guardados de la vigencia, sin los
+     * demás filtros de la pantalla. Sale de lo capturado y no de la
+     * configuración, para no omitir nada: también lo de una dependencia sin
+     * configurar en la vigencia, lo guardado por CPC y lo de cuentas que la
+     * dependencia ya no tiene seleccionadas.
      */
-    public function reporte(string $vigencia, string $vigenciaGasto): ReportePresupuestoInicial
+    public function reporte(string $vigencia): ReportePresupuestoInicial
     {
+        $porDependencia = [];
+        foreach ($this->db->table($this->catalogo->tablaInicial())->where('vigencia', $vigencia)
+            ->groupBy('seccion_presupuestal', 'cuenta', 'fuente', 'medio_pago', 'vigencia_gasto')
+            ->havingRaw('SUM(valor) <> 0')
+            ->orderBy('cuenta')->orderBy('fuente')->orderBy('medio_pago')->orderBy('vigencia_gasto')
+            ->selectRaw('seccion_presupuestal AS dependencia, cuenta, fuente, medio_pago, vigencia_gasto, SUM(valor) AS valor')
+            ->get() as $fila) {
+            $porDependencia[(string) $fila->dependencia][] = $fila;
+        }
+        ksort($porDependencia, SORT_NUMERIC);
+
         $rubros = new CatalogoRubros($this->db);
-        $dependencias = $this->db->table('pptoseccion_presupuestal')->where('estado', 'S')->where('vigencia', $vigencia)
-            ->orderBy('id')->get(['id_seccion_presupuestal AS codigo', 'nombre', 'id_unidad_ejecutora AS unidad'])->all();
-        usort($dependencias, fn (object $a, object $b): int => (int) $a->codigo <=> (int) $b->codigo);
+        $dependencias = (new CatalogoDependencias($this->db))->paraVigencia($vigencia);
         $unidades = $this->db->table('pptouniejecu')->pluck('nombre', 'id_cc')->all();
+        $mayores = $this->db->table($this->catalogo->tablaCuentas())->where('tipo', 'A')
+            ->where('version', $this->db->table($this->catalogo->tablaCuentas())->max('version'))->pluck('nombre', 'codigo')->all();
 
         $secciones = [];
-        foreach ($dependencias as $dependencia) {
-            $codigo = (string) $dependencia->codigo;
-            $detalle = $this->db->table($this->catalogo->tablaInicial().' AS i')
-                ->leftJoin('ccpet_fuentes_cuipo AS f', 'f.codigo_fuente', '=', 'i.fuente')
-                ->where('i.seccion_presupuestal', $codigo)->where('i.vigencia_gasto', $vigenciaGasto)->where('i.vigencia', $vigencia)
-                ->groupBy('i.cuenta', 'i.fuente', 'f.nombre', 'i.medio_pago', 'i.vigencia_gasto')
-                ->havingRaw('SUM(i.valor) <> 0')
-                ->orderBy('i.cuenta')->orderBy('i.fuente')->orderBy('i.medio_pago')
-                ->selectRaw('i.cuenta, i.fuente, i.medio_pago, i.vigencia_gasto, SUM(i.valor) AS valor')
-                ->get()->all();
-            if ($detalle === []) {
-                continue;
+        $vigenciasGasto = [];
+        foreach ($porDependencia as $codigo => $detalle) {
+            $codigo = (string) $codigo;
+            $dependencia = $dependencias[$codigo] ?? ['codigo' => $codigo, 'nombre' => ReportePresupuestoInicial::SIN_CONFIGURAR, 'unidad' => ''];
+            $agrupaciones = [];
+            $capturadas = [];
+            $total = 0.0;
+            foreach ($detalle as $fila) {
+                $cuenta = (string) $fila->cuenta;
+                $valor = (float) $fila->valor;
+                $total += $valor;
+                $vigenciasGasto[(string) $fila->vigencia_gasto] = true;
+                $partes = explode('.', $cuenta);
+                while (array_pop($partes) !== null && $partes !== []) {
+                    $mayor = implode('.', $partes);
+                    if (isset($mayores[$mayor])) {
+                        $agrupaciones[$mayor] = ($agrupaciones[$mayor] ?? 0.0) + $valor;
+                    }
+                }
+                $linea = $rubros->describir(new LineaModificacion(
+                    $codigo,
+                    $this->catalogo === CatalogoPresupuestal::Ingresos ? LineaModificacion::INGRESO : LineaModificacion::GASTO,
+                    '',
+                    $codigo,
+                    (string) $fila->vigencia_gasto,
+                    (string) $fila->medio_pago,
+                    $cuenta,
+                    (string) $fila->fuente,
+                    '',
+                    '',
+                    '',
+                    $valor,
+                ));
+                $capturadas[$cuenta][] = ['tipo' => 'C', 'rubro' => $linea->nombres['rubro'], 'nombre' => $linea->nombres['nombre_rubro'], 'valor' => $valor];
             }
 
+            $codigos = array_map(strval(...), array_keys($agrupaciones + $capturadas));
+            sort($codigos, SORT_STRING);
             $cuentas = [];
-            foreach ($this->catalogo($codigo) as $cuenta) {
-                if ($cuenta['tipo'] === 'A') {
-                    foreach ($detalle as $fila) {
-                        if (str_starts_with((string) $fila->cuenta, $cuenta['codigo'])) {
-                            $cuentas[] = ['tipo' => 'A', 'codigo' => $cuenta['codigo'], 'rubro' => $cuenta['codigo'], 'nombre' => $cuenta['nombre'], 'valor' => 0.0];
-                            break;
-                        }
-                    }
-
-                    continue;
+            foreach ($codigos as $cuenta) {
+                // El redondeo evita una agrupación en cero por residuos de decimales.
+                if (round($agrupaciones[$cuenta] ?? 0.0, 2) != 0.0) {
+                    $cuentas[] = ['tipo' => 'A', 'rubro' => $cuenta, 'nombre' => (string) $mayores[$cuenta], 'valor' => $agrupaciones[$cuenta]];
                 }
-                foreach ($detalle as $fila) {
-                    if ((string) $fila->cuenta !== $cuenta['codigo']) {
-                        continue;
-                    }
-                    $linea = $rubros->describir(new LineaModificacion(
-                        $codigo,
-                        $this->catalogo === CatalogoPresupuestal::Ingresos ? LineaModificacion::INGRESO : LineaModificacion::GASTO,
-                        '',
-                        $codigo,
-                        (string) $fila->vigencia_gasto,
-                        (string) $fila->medio_pago,
-                        (string) $fila->cuenta,
-                        (string) $fila->fuente,
-                        '',
-                        '',
-                        '',
-                        (float) $fila->valor,
-                    ));
-                    $cuentas[] = [
-                        'tipo' => 'C', 'codigo' => $cuenta['codigo'], 'rubro' => $linea->nombres['rubro'], 'nombre' => $linea->nombres['nombre_rubro'],
-                        'valor' => (float) $fila->valor,
-                    ];
-                }
-            }
-            if ($cuentas === []) {
-                continue;
+                array_push($cuentas, ...($capturadas[$cuenta] ?? []));
             }
 
-            $captura = array_filter($cuentas, fn (array $c): bool => $c['tipo'] === 'C');
-            foreach ($cuentas as $i => $cuenta) {
-                if ($cuenta['tipo'] === 'A') {
-                    $cuentas[$i]['valor'] = array_sum(array_map(
-                        fn (array $c): float => str_starts_with($c['codigo'], $cuenta['codigo'].'.') ? $c['valor'] : 0.0,
-                        $captura,
-                    ));
-                }
-            }
-            $total = array_sum(array_column($captura, 'valor'));
-            $unidad = (string) $dependencia->unidad;
-            $secciones[$unidad] ??= ['codigo' => $unidad, 'nombre' => (string) ($unidades[$unidad] ?? $dependencia->nombre), 'total' => 0.0, 'dependencias' => []];
-            $secciones[$unidad]['dependencias'][] = [
-                'codigo' => $codigo,
-                'nombre' => (string) $dependencia->nombre,
-                'total' => $total,
-                'cuentas' => array_map(fn (array $c): array => ['tipo' => $c['tipo'], 'rubro' => $c['rubro'], 'nombre' => $c['nombre'], 'valor' => $c['valor']], $cuentas),
-            ];
+            $unidad = $dependencia['unidad'];
+            $secciones[$unidad] ??= ['codigo' => $unidad, 'nombre' => (string) ($unidades[$unidad] ?? $dependencia['nombre']), 'total' => 0.0, 'dependencias' => []];
+            $secciones[$unidad]['dependencias'][] = ['codigo' => $codigo, 'nombre' => $dependencia['nombre'], 'total' => $total, 'cuentas' => $cuentas];
             $secciones[$unidad]['total'] += $total;
         }
 
-        return new ReportePresupuestoInicial($this->catalogo, $vigencia, $vigenciaGasto, (string) ($this->nombreVigenciaGasto($vigenciaGasto) ?? ''), array_values($secciones));
+        ksort($vigenciasGasto, SORT_STRING);
+        $vigencias = [];
+        foreach (array_keys($vigenciasGasto) as $codigo) {
+            $nombre = (string) ($this->nombreVigenciaGasto((string) $codigo) ?? '');
+            $vigencias[] = $nombre === '' ? (string) $codigo : $codigo.' - '.$nombre;
+        }
+
+        return new ReportePresupuestoInicial($this->catalogo, $vigencia, $vigencias, array_values($secciones));
     }
 
     /**

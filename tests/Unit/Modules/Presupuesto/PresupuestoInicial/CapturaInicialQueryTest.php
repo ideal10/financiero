@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Presupuesto\PresupuestoInicial;
 
 use Modules\Presupuesto\PresupuestoInicial\FiltroCapturaInicial;
+use Modules\Presupuesto\PresupuestoInicial\ReportePresupuestoInicial;
 use Modules\Presupuesto\SeleccionCuentas\CatalogoPresupuestal;
 use PHPUnit\Framework\TestCase;
 
@@ -147,31 +148,34 @@ final class CapturaInicialQueryTest extends TestCase
         $this->assertSame(['1', '2'], array_column($datos['vigencias_gasto'], 'codigo'));
     }
 
-    public function test_el_reporte_por_unidad_y_dependencia_con_los_rubros_de_las_cuentas_seleccionadas(): void
+    public function test_el_reporte_lleva_todo_lo_capturado_por_unidad_y_dependencia(): void
     {
         $this->capturaDatabase();
 
-        $reporte = $this->query()->reporte('2026', '1');
+        $reporte = $this->query()->reporte('2026');
 
-        $this->assertSame('1 - VIGENCIA ACTUAL', $reporte->vigenciaGastoMostrada());
+        $this->assertSame('1 - VIGENCIA ACTUAL', $reporte->vigenciasGastoMostradas());
         $this->assertCount(1, $reporte->secciones);
-        $this->assertSame(['16', 'Unidad central', 2670.0], [$reporte->secciones[0]['codigo'], $reporte->secciones[0]['nombre'], $reporte->secciones[0]['total']]);
+        $this->assertSame(['16', 'Unidad central', 3010.0], [$reporte->secciones[0]['codigo'], $reporte->secciones[0]['nombre'], $reporte->secciones[0]['total']]);
         [$central, $salud] = $reporte->secciones[0]['dependencias'];
-        $this->assertSame(['16', 1770.0], [$central['codigo'], $central['total']], 'Por código numérico; sin 1.1.01.09 (no seleccionada) ni el CPC.');
+        $this->assertSame(['16', 2110.0], [$central['codigo'], $central['total']], 'Con 1.1.01.09 (no seleccionada) y lo guardado por CPC.');
         $this->assertSame([
-            ['A', '1', 1770.0],
-            ['A', '1.1', 1770.0],
-            ['A', '1.1.01', 1770.0],
+            ['A', '1', 2110.0],
+            ['A', '1.1', 2110.0],
+            ['A', '1.1.01', 1810.0],
             ['C', '1.1.01.01-1.2.1-16-1-CSF', 1000.0],
             ['C', '1.1.01.01-1.2.1-16-1-SSF', 70.0],
             ['C', '1.1.01.01-1.3.2-16-1-CSF', 500.0],
             ['C', '1.1.01.02-01-1.2.1-16-1-CSF', 200.0],
-            ['A', '1.1.02', 0.0],
+            ['C', '1.1.01.09-1.2.1-16-1-CSF', 40.0],
+            ['A', '1.1.02', 300.0],
+            ['C', '1.1.02.01-1.2.1-16-1-CSF', 300.0],
         ], array_map(fn (array $c): array => [$c['tipo'], $c['rubro'], $c['valor']], $central['cuentas']));
         $this->assertSame('Predial  -1.2.1-ICLD / Sin situación de fondos', $central['cuentas'][4]['nombre']);
         $this->assertSame('Industria-Avisos  -1.2.1-ICLD', $central['cuentas'][6]['nombre']);
         $this->assertSame(['21', 900.0], [$salud['codigo'], $salud['total']]);
-        $this->assertSame(2670.0, $reporte->total());
+        $this->assertSame(3010.0, $reporte->total());
+        $this->assertSame((float) $this->db->table('ccpetinicialing')->where('vigencia', '2026')->sum('valor'), $reporte->total());
     }
 
     public function test_gastos_lee_su_catalogo_sus_seleccionadas_y_su_tabla(): void
@@ -196,7 +200,7 @@ final class CapturaInicialQueryTest extends TestCase
         $this->capturaDatabase();
         $this->db->table('ccpet_parametros_rubro')->where('tipo', 'funcionamiento')->update(['dependencia' => 0, 'vigencia' => 0]);
 
-        $reporte = $this->query(CatalogoPresupuestal::Gastos)->reporte('2026', '1');
+        $reporte = $this->query(CatalogoPresupuestal::Gastos)->reporte('2026');
 
         $this->assertSame([
             ['A', '2.1', 800.0], ['A', '2.1.1', 800.0], ['C', '2.1.1.01-1.2.1-CSF', 800.0], ['A', '2.2', 100.0], ['C', '2.2.1-1.2.1-CSF', 100.0],
@@ -205,13 +209,40 @@ final class CapturaInicialQueryTest extends TestCase
         $this->assertSame('2.1 - Funcionamiento, 2.2 - Servicio de la deuda', $reporte->tipos());
         $this->assertSame('Captura inicial del presupuesto de gastos', $reporte->titulo());
         $this->assertSame('presupuesto_inicial_gastos.pdf', $reporte->nombreArchivo('pdf'));
-        $this->assertSame('Ingresos', $this->query()->reporte('2026', '1')->tipos());
+        $this->assertSame('Ingresos', $this->query()->reporte('2026')->tipos());
     }
 
-    public function test_el_reporte_solo_toma_las_dependencias_de_la_vigencia(): void
+    /** La exportación de 2027 salía vacía: las dependencias seguían configuradas en 2026. */
+    public function test_el_reporte_trae_las_dependencias_sin_configurar_en_la_vigencia(): void
     {
         $this->capturaDatabase();
+        $valor = fn (string $dependencia, float $valor, string $vigenciaGasto = '1'): array => [
+            'cuenta' => '1.1.01.01', 'fuente' => '1.2.1', 'seccion_presupuestal' => $dependencia, 'vigencia_gasto' => $vigenciaGasto, 'medio_pago' => 'CSF',
+            'vigencia' => '2027', 'producto_servicio' => '', 'valor' => $valor, 'finalizar' => 'N',
+        ];
+        $this->db->table('ccpetinicialing')->insert([$valor('16', 10), $valor('16', 3, '2'), $valor('17', 20), $valor('99', 40), $valor('21', 0)]);
 
-        $this->assertTrue($this->query()->reporte('2025', '1')->vacio(), 'En 2025 hay valores pero ninguna dependencia es de esa vigencia.');
+        $reporte = $this->query()->reporte('2027');
+
+        $this->assertSame([['16', 'Unidad central', 33.0], ['', ReportePresupuestoInicial::SIN_CONFIGURAR, 40.0]], array_map(
+            fn (array $s): array => [$s['codigo'], $s['nombre'], $s['total']],
+            $reporte->secciones,
+        ));
+        $this->assertSame([['16', 'Administración central', 13.0], ['17', 'Inactiva', 20.0]], array_map(
+            fn (array $d): array => [$d['codigo'], $d['nombre'], $d['total']],
+            $reporte->secciones[0]['dependencias'],
+        ));
+        $this->assertSame('1 - VIGENCIA ACTUAL, 2 - RESERVAS', $reporte->vigenciasGastoMostradas());
+        $this->assertSame(5.0, $this->query()->reporte('2025')->total());
+        $this->assertTrue($this->query()->reporte('2024')->vacio());
+    }
+
+    public function test_el_reporte_nombra_la_dependencia_con_la_fila_de_su_vigencia(): void
+    {
+        $this->capturaDatabase();
+        $this->db->table('pptoseccion_presupuestal')->insert(['id_seccion_presupuestal' => '16', 'nombre' => 'Nombre de 2027', 'estado' => 'S', 'vigencia' => 2027, 'id_unidad_ejecutora' => '16']);
+
+        $this->assertSame('Administración central', $this->query()->reporte('2026')->secciones[0]['dependencias'][0]['nombre']);
+        $this->assertCount(2, $this->query()->reporte('2026')->secciones[0]['dependencias'], 'Un código en dos vigencias no se repite.');
     }
 }

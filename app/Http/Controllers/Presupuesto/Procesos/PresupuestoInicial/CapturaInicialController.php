@@ -187,13 +187,12 @@ abstract class CapturaInicialController extends Controller
     private function reporte(): ReportePresupuestoInicial
     {
         $vigencia = mb_substr(trim((string) ($_GET['vigencia'] ?? '')), 0, 4);
-        $vigenciaGasto = mb_substr(trim((string) ($_GET['vigencia_gasto'] ?? '1')), 0, 50);
         if (preg_match('/^\d{4}$/', $vigencia) !== 1) {
             http_response_code(422);
             die('Seleccione la vigencia.');
         }
 
-        return $this->query()->reporte($vigencia, $vigenciaGasto);
+        return $this->query()->reporte($vigencia);
     }
 
     /** El `auditoria.nombre_funcion`: el nombre de la pantalla. */

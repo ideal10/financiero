@@ -39,7 +39,7 @@ final readonly class ReportePresupuestoInicialPdf
             $this->reporte->titulo(),
             [
                 'Vigencia' => $this->reporte->vigencia,
-                'Vigencia del gasto' => $this->reporte->vigenciaGastoMostrada(),
+                'Vigencias del gasto' => $this->reporte->vigenciasGastoMostradas(),
                 'Tipos' => $this->reporte->tipos(),
             ],
             [

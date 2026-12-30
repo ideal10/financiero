@@ -283,107 +283,111 @@ final class InversionInicialQuery
     }
 
     /**
-     * El PDF y el Excel, como getDatosPdf(): por unidad ejecutora (todas las
-     * activas o la del filtro) y dependencia, el árbol sector > programa >
-     * subprograma > producto > indicador con los rubros que tienen
-     * presupuesto, uno por proyecto, meta, fuente y situación de fondos.
+     * El PDF y el Excel: todo el presupuesto de inversión guardado en la
+     * vigencia (o el de la sección y la dependencia del filtro), por unidad
+     * ejecutora y dependencia del proyecto, el árbol sector > programa >
+     * subprograma > producto > indicador con un rubro por proyecto, meta,
+     * fuente, vigencia del gasto y situación de fondos.
+     *
+     * Sale de lo guardado y no de rubros(): partir de la planeación omitía el
+     * presupuesto sin planeación, y repetía uno que estuviera en varias
+     * dependencias. El plan de desarrollo solo va en el encabezado.
      */
     public function reporte(FiltroInversionInicial $filtro): ReporteInversionInicial
     {
+        $usaMeta = $this->usaMeta();
+        $filas = $this->db->table('ccpproyectospresupuesto AS cab')
+            ->join('ccpproyectospresupuesto_presupuesto AS det', 'cab.id', '=', 'det.codproyecto')
+            ->where('cab.vigencia', $filtro->vigencia)->where('cab.estado', 'S')->where('det.estado', 'S')
+            ->when($filtro->dependencia !== '', fn (Builder $q) => $q->where('cab.idunidadej', $filtro->dependencia))
+            ->groupBy('cab.idunidadej', 'cab.codigo', 'det.id_fuente', 'det.indicador_producto', 'det.vigencia_gasto', ...($usaMeta ? ['det.metas'] : []))
+            ->havingRaw('SUM(det.valorcsf) <> 0 OR SUM(det.valorssf) <> 0')
+            ->orderByRaw('CAST(cab.idunidadej AS UNSIGNED), cab.idunidadej, det.indicador_producto, '.($usaMeta ? 'det.metas, ' : '').'MIN(cab.id), det.id_fuente, det.vigencia_gasto')
+            ->selectRaw('cab.idunidadej AS dependencia, cab.codigo AS bpin, det.id_fuente AS fuente, det.indicador_producto AS indicador, '.($usaMeta ? 'det.metas' : "''").' AS meta,
+                det.vigencia_gasto, SUM(det.valorcsf) AS csf, SUM(det.valorssf) AS ssf')
+            ->get();
+
         $catalogo = new CatalogoRubros($this->db);
-        // El proyecto guarda el código; algunos viejos, el id. Manda el código.
-        $dependencias = array_column((new CatalogoDependencias($this->db))->activas(), null, 'codigo');
-        foreach ($this->db->table('pptoseccion_presupuestal')->where('estado', 'S')->orderBy('id')->get(['id', 'id_seccion_presupuestal AS codigo', 'nombre']) as $fila) {
-            $dependencias[(string) $fila->id] ??= ['codigo' => (string) $fila->codigo, 'nombre' => (string) $fila->nombre];
-        }
-        $unidades = $this->db->table('pptouniejecu')->where('estado', 'S')
-            ->when($filtro->seccion !== '', fn (Builder $q) => $q->where('id_cc', $filtro->seccion))
-            ->orderBy('id')->get(['id_cc', 'nombre'])->all();
+        $dependencias = (new CatalogoDependencias($this->db))->paraVigencia($filtro->vigencia);
+        $unidades = $this->db->table('pptouniejecu')->pluck('nombre', 'id_cc')->all();
+        $sectores = $this->db->table('ccpetsectores')->pluck('nombre', 'codigo')->all();
+        $programas = $this->db->table('ccpetprogramas')->get(['codigo', 'nombre', 'codigo_subprograma', 'nombre_subprograma'])->keyBy('codigo')->all();
+        ['productos' => $productos, 'indicadores' => $indicadores] = $this->nombresProductos();
 
         $secciones = [];
         $vigenciasGasto = [];
-        foreach ($unidades as $unidad) {
-            $codigoSeccion = (string) $unidad->id_cc;
-            $rubros = $this->rubros(new FiltroInversionInicial($filtro->pdt, $filtro->vigencia, $codigoSeccion, $filtro->dependencia));
-            $porDependencia = [];
-            foreach ($rubros as $rubro) {
-                if ((float) $rubro['valor_presupuesto'] == 0.0) {
+        foreach ($filas as $fila) {
+            $codigoDependencia = (string) $fila->dependencia;
+            $datos = $dependencias[$codigoDependencia] ?? ['codigo' => $codigoDependencia, 'nombre' => ReportePresupuestoInicial::SIN_CONFIGURAR, 'unidad' => ''];
+            $unidad = $datos['unidad'];
+            if ($filtro->seccion !== '' && $unidad !== $filtro->seccion) {
+                continue;
+            }
+            $valorFila = (float) $fila->csf + (float) $fila->ssf;
+            $secciones[$unidad] ??= ['codigo' => $unidad, 'nombre' => (string) ($unidades[$unidad] ?? $datos['nombre']), 'total' => 0.0, 'dependencias' => []];
+            $secciones[$unidad]['total'] += $valorFila;
+            $secciones[$unidad]['dependencias'][$codigoDependencia] ??= ['codigo' => $codigoDependencia, 'nombre' => $datos['nombre'], 'total' => 0.0, 'sectores' => []];
+            $secciones[$unidad]['dependencias'][$codigoDependencia]['total'] += $valorFila;
+
+            $indicador = (string) $fila->indicador;
+            $sector = substr($indicador, 0, 2);
+            $programa = substr($indicador, 0, 4);
+            $producto = substr($indicador, 0, 7);
+            $nodo = &$secciones[$unidad]['dependencias'][$codigoDependencia]['sectores'];
+            foreach ([
+                ['sector', $sector, $sectores[$sector] ?? ''],
+                ['programa', $programa, $programas[$programa]->nombre ?? ''],
+                ['subprograma', (string) ($programas[$programa]->codigo_subprograma ?? ''), $programas[$programa]->nombre_subprograma ?? ''],
+                ['producto', $producto, $productos[$producto] ?? ''],
+                ['indicador', $indicador, $indicadores[$indicador] ?? ''],
+            ] as [$nivel, $codigo, $nombre]) {
+                $nodo[$codigo] ??= ['nivel' => $nivel, 'codigo' => $codigo, 'nombre' => (string) $nombre, 'valor' => 0.0, 'hijos' => []];
+                $nodo[$codigo]['valor'] += $valorFila;
+                $nodo = &$nodo[$codigo]['hijos'];
+            }
+
+            $meta = (string) $fila->meta;
+            foreach (['CSF' => (float) $fila->csf, 'SSF' => (float) $fila->ssf] as $medioPago => $valor) {
+                if ($valor == 0.0) {
                     continue;
                 }
-                $codigoDependencia = $rubro['dependencia'];
-                $porDependencia[$codigoDependencia] ??= [
-                    'codigo' => $dependencias[$codigoDependencia]['codigo'] ?? $codigoDependencia,
-                    'nombre' => $dependencias[$codigoDependencia]['nombre'] ?? $codigoDependencia,
-                    'total' => 0.0,
-                    'sectores' => [],
-                ];
-                $dependencia = &$porDependencia[$codigoDependencia];
-                $niveles = [
-                    ['sector', $rubro['sector'], $rubro['nombre_sector']],
-                    ['programa', $rubro['programa'], $rubro['nombre_programa']],
-                    ['subprograma', $rubro['subprograma'], $rubro['nombre_subprograma']],
-                    ['producto', $rubro['producto'], $rubro['nombre_producto']],
-                    ['indicador', $rubro['indicador'], $rubro['nombre_indicador']],
-                ];
-                $nodo = &$dependencia['sectores'];
-                foreach ($niveles as [$nivel, $codigo, $nombre]) {
-                    $nodo[$codigo] ??= ['nivel' => $nivel, 'codigo' => $codigo, 'nombre' => $nombre, 'valor' => 0.0, 'hijos' => []];
-                    $nodo[$codigo]['valor'] += (float) $rubro['valor_presupuesto'];
-                    $nodo = &$nodo[$codigo]['hijos'];
-                }
-                foreach (['CSF' => $rubro['valor_csf'], 'SSF' => $rubro['valor_ssf']] as $medioPago => $valor) {
-                    if ($valor == 0.0) {
-                        continue;
-                    }
+                $vigenciasGasto[(string) $fila->vigencia_gasto] = true;
+                $clave = implode('|', [$fila->bpin, $meta, $fila->fuente, $fila->vigencia_gasto, $medioPago]);
+                if (! isset($nodo[$clave])) {
                     $linea = $catalogo->describir(new LineaModificacion(
-                        $codigoSeccion,
+                        $unidad,
                         LineaModificacion::GASTO,
                         '',
                         $codigoDependencia,
-                        $rubro['vigencia_gasto'],
+                        (string) $fila->vigencia_gasto,
                         $medioPago,
                         '',
-                        $rubro['fuente'],
-                        $rubro['bpin'],
-                        $rubro['indicador'],
-                        $rubro['meta'],
+                        (string) $fila->fuente,
+                        (string) $fila->bpin,
+                        $indicador,
+                        $meta,
                         $valor,
                     ));
-                    $nodo[] = ['nivel' => 'rubro', 'codigo' => $linea->nombres['rubro'], 'nombre' => $linea->nombres['nombre_rubro'], 'valor' => $valor, 'hijos' => []];
-                    if ($rubro['vigencia_gasto'] !== '') {
-                        $vigenciasGasto[$rubro['vigencia_gasto']] = true;
-                    }
+                    $nodo[$clave] = ['nivel' => 'rubro', 'codigo' => $linea->nombres['rubro'], 'nombre' => $linea->nombres['nombre_rubro'], 'valor' => 0.0, 'hijos' => []];
                 }
-                $dependencia['total'] += (float) $rubro['valor_presupuesto'];
-                unset($nodo, $dependencia);
+                $nodo[$clave]['valor'] += $valor;
             }
-            if ($porDependencia === []) {
-                continue;
-            }
-            foreach ($porDependencia as &$dependencia) {
-                ksort($dependencia['sectores'], SORT_NUMERIC);
-            }
-            unset($dependencia);
-            $secciones[] = [
-                'codigo' => $codigoSeccion,
-                'nombre' => (string) $unidad->nombre,
-                'total' => array_sum(array_column($porDependencia, 'total')),
-                'dependencias' => array_values($porDependencia),
-            ];
+            unset($nodo);
         }
 
         $nombresVigencia = [];
         foreach (array_keys($vigenciasGasto) as $codigo) {
-            $nombresVigencia[] = $codigo.' - '.($this->nombreVigenciaGasto((string) $codigo) ?? '');
+            $nombre = (string) ($this->nombreVigenciaGasto((string) $codigo) ?? '');
+            $nombresVigencia[] = $nombre === '' ? (string) $codigo : $codigo.' - '.$nombre;
         }
         sort($nombresVigencia);
 
         return new ReporteInversionInicial(
             (string) ($this->nombrePdt($filtro->pdt) ?? ''),
             $filtro->vigencia,
-            $filtro->seccion === '' ? 'Todas' : implode(' - ', [$filtro->seccion, (string) ($unidades[0]->nombre ?? '')]),
+            $filtro->seccion === '' ? 'Todas' : implode(' - ', [$filtro->seccion, (string) ($unidades[$filtro->seccion] ?? '')]),
             $nombresVigencia,
-            $secciones,
+            array_map(fn (array $s): array => ['dependencias' => array_values($s['dependencias'])] + $s, array_values($secciones)),
         );
     }
 

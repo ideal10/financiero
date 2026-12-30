@@ -7,8 +7,8 @@ namespace Modules\Presupuesto\PresupuestoInicial;
 use Modules\Presupuesto\SeleccionCuentas\CatalogoPresupuestal;
 
 /**
- * Lo capturado en Inicial de ingresos o de gastos de una vigencia y una
- * vigencia del gasto, por unidad ejecutora y dependencia
+ * Lo capturado en Inicial de ingresos o de gastos de una vigencia, por
+ * unidad ejecutora y dependencia
  * (CapturaInicialQuery::reporte()), para el PDF y el Excel.
  */
 final readonly class ReportePresupuestoInicial
@@ -22,7 +22,11 @@ final readonly class ReportePresupuestoInicial
 
     public const string RUBRO = 'rubro';
 
+    /** El nombre de una dependencia con valores que no está en `pptoseccion_presupuestal`. */
+    public const string SIN_CONFIGURAR = 'DEPENDENCIA SIN CONFIGURAR';
+
     /**
+     * @param  list<string>  $vigenciasGasto  "1 - VIGENCIA ACTUAL"
      * @param  list<array{codigo: string, nombre: string, total: float, dependencias: list<array{
      *     codigo: string, nombre: string, total: float,
      *     cuentas: list<array{tipo: string, rubro: string, nombre: string, valor: float}>
@@ -31,8 +35,7 @@ final readonly class ReportePresupuestoInicial
     public function __construct(
         public CatalogoPresupuestal $catalogo,
         public string $vigencia,
-        public string $vigenciaGasto,
-        public string $nombreVigenciaGasto,
+        public array $vigenciasGasto,
         public array $secciones,
     ) {
     }
@@ -78,10 +81,10 @@ final readonly class ReportePresupuestoInicial
         return $this->secciones === [];
     }
 
-    /** La vigencia del gasto como se muestra: "1 - VIGENCIA ACTUAL". */
-    public function vigenciaGastoMostrada(): string
+    /** Las vigencias del gasto que aparecen: "1 - VIGENCIA ACTUAL, 2 - RESERVAS". */
+    public function vigenciasGastoMostradas(): string
     {
-        return $this->nombreVigenciaGasto === '' ? $this->vigenciaGasto : $this->vigenciaGasto.' - '.$this->nombreVigenciaGasto;
+        return implode(', ', $this->vigenciasGasto);
     }
 
     /**
