@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Identity\Identity;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
 use Modules\Almacen\Adquisiciones\CamposPaa;
@@ -15,7 +16,6 @@ use Modules\Almacen\Adquisiciones\LineaPaa;
 use Modules\Almacen\Adquisiciones\Paa;
 use Modules\Almacen\Adquisiciones\PaaCatalog;
 use Modules\Almacen\Adquisiciones\PaaRepository;
-use Modules\Almacen\SolicitudPaa\EstadoSolicitudPaa;
 use Modules\Almacen\SolicitudPaa\SaldoPaaQuery;
 use Modules\Almacen\SolicitudPaa\SolicitudPaa;
 use Modules\Almacen\SolicitudPaa\SolicitudPaaPdf;
@@ -57,26 +57,6 @@ abstract class PantallaSolicitudPaaController extends Controller
     abstract protected function requesterId(): ?int;
 
     /**
-     * What the search and view screens filter by; `vigencia` is the user's,
-     * chosen at first.
-     */
-    public function getFiltros(): void
-    {
-        $this->requirePermission('r', json: true);
-
-        $current = (string) (getVigenciaUsuario((string) $_SESSION['cedulausu']) ?: $this->now()->format('Y'));
-        $years = array_values(array_unique([...$this->repository()->fiscalYears(), ...$this->catalog()->fiscalYears(), $current]));
-        rsort($years);
-        $this->respond([
-            'status' => true,
-            'vigencia' => $current,
-            'vigencias' => $years,
-            'tipos' => array_map(static fn (TipoSolicitudPaa $type): array => ['code' => $type->value, 'label' => $type->label()], TipoSolicitudPaa::cases()),
-            'estados' => array_map(static fn (EstadoSolicitudPaa $status): array => ['code' => $status->value, 'label' => $status->label()], EstadoSolicitudPaa::cases()),
-        ]);
-    }
-
-    /**
      * POST the filters (see SolicitudPaaSearch::fromInput()): one page.
      */
     public function getBusqueda(): void
@@ -89,6 +69,7 @@ abstract class PantallaSolicitudPaaController extends Controller
             'status' => true,
             'data' => $result['rows'],
             'total' => $result['total'],
+            'estados' => $this->repository()->statusTotals($search),
             'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
         ]);
     }
@@ -117,6 +98,18 @@ abstract class PantallaSolicitudPaaController extends Controller
                 : $this->modificationData($request, $entry)),
             ...($this->isEditable($request) ? $this->formOptions() : []),
         ]);
+    }
+
+    /**
+     * POST vigencia and numero: the id that number has in that year, among
+     * the requests the user sees.
+     */
+    public function getNumero(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $id = $this->repository()->idOf($this->text('vigencia'), $this->text('numero'), $this->requesterId());
+        $this->respond($id === null ? ['status' => false, 'msg' => "La solicitud {$this->text('numero')} no existe en la vigencia {$this->text('vigencia')}."] : ['status' => true, 'id' => $id]);
     }
 
     /**
@@ -241,24 +234,37 @@ abstract class PantallaSolicitudPaaController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * The search, whose filters start in the user's year.
      */
-    protected function render(string $view, string $title, string $pageName, int $pageType, array $data): void
+    protected function searchPage(string $title, Toolbar $toolbar): void
     {
-        $data['titulo_pagina'] = $title;
-        $data['nombre_tipo_pagina'] = $pageName;
-        $data['tipo_pagina'] = $pageType;
-        $data['modulo'] = 'inve';
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['js'] = 'Almacen/Movimientos/solicitud_paa.js';
-        $data['revisor'] = $this->requesterId() === null;
-        $this->view->getView($this, 'Almacen/Movimientos/SolicitudPaa/'.$view, $data, true);
+        $current = (string) (getVigenciaUsuario((string) $_SESSION['cedulausu']) ?: $this->now()->format('Y'));
+        $years = array_values(array_unique([...$this->repository()->fiscalYears(), ...$this->catalog()->fiscalYears(), $current]));
+        rsort($years);
+        $this->page($title, 'buscar.js', $toolbar, [
+            'vigencia' => $current,
+            'vigencias' => $years,
+            'tipos' => array_map(static fn (TipoSolicitudPaa $type): array => ['code' => $type->value, 'label' => $type->label()], TipoSolicitudPaa::cases()),
+        ]);
     }
 
-    protected function url(string $page): string
+    /**
+     * @param  array<string, mixed>  $screen  what the script needs from the server
+     */
+    protected function page(string $title, string $script, Toolbar $toolbar, array $screen = []): void
     {
-        return URL.'/'.substr($this->option(), 0, -strlen('buscar')).$page;
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Almacen/Movimientos/SolicitudPaa/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => ['ruta' => dirname($this->option()), 'es_revisor' => $this->requesterId() === null, ...$screen],
+            'menu_option' => $this->option(),
+        ], true);
+    }
+
+    protected function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.'/'.dirname($this->option()).'/');
     }
 
     protected function catalog(): PaaCatalog

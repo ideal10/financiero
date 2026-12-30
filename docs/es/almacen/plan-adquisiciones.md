@@ -13,8 +13,8 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
 - **Buscar**: los PAA de una vigencia, por código o descripción, modalidad,
   fuente, responsable y estado. Muestra activos o anulados, nunca juntos, para
   que los totales tengan sentido. El **Excel** y el **PDF** llevan todos los
-  resultados del filtro, no solo la página visible. El botón de **editar** de cada
-  fila y el doble clic abren Visualizar.
+  resultados del filtro, no solo la página visible. El doble clic en una fila abre
+  Visualizar.
 - **Crear**: pide los datos y por lo menos un código UNSPSC. El número se asigna
   al guardar: el mayor de la vigencia más uno, contando los anulados. El
   buscador de códigos trae clases (`tipo` 4, terminadas en 00) y productos (`tipo` 5).
@@ -59,7 +59,7 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
 - El cargo es opcional, como en el cargue masivo.
 - La vigencia se elige al crear; antes era la del usuario, que sigue siendo la
   inicial al buscar.
-- `<` y `>` recorren los PAA de la misma vigencia; antes, los de todas.
+- `<`, `>` y el número recorren los PAA de la misma vigencia; antes, los de todas.
 - Permisos y reglas se validan en el servidor, y todo queda en la auditoría.
 
 Se conserva: el orden por registro, las columnas y los formatos de Excel y PDF, y
@@ -74,11 +74,11 @@ las fechas de creación e inicio libres.
 | Documentos | `ConstanciaPaaPdf`, `ListadoPaaPdf`, `ListadoPaaSpreadsheet` |
 | Controlador | `app/Http/Controllers/Almacen/Movimientos/PlanAdquisicionesController.php` |
 | Rutas | `routes/almacen.php` |
-| Vistas y Vue | `Vistas/Almacen/Movimientos/PlanAdquisiciones/`, `plan_adquisiciones.js` y `paa_formulario.js` (el formulario, compartido con las solicitudes) en `assets/js/Almacen/Movimientos/` |
+| Pantallas | `assets/js/Almacen/Movimientos/PlanAdquisiciones/`, con la librería ([stylebook](../stylebook.md)): `buscar.js`, `crear.js` y `ver.js`; el formulario, los códigos y los datos (`formulario_paa.js`, `codigos_paa.js`, `datos_paa.js`) se comparten con las solicitudes |
 | Pruebas | `tests/Unit/Modules/Almacen/Adquisiciones/` |
 
 Rutas, bajo `almacen/movimientos/plan-adquisiciones/`: `buscar`, `crear` y
-`ver/{id}` (el `id`, no el número); y por POST `filtros`, `busqueda`,
+`ver/{id}` (el `id`, no el número); y por POST `busqueda`,
 `datos-iniciales`, `productos`, `datos`, `numero`, `guardar`, `anular`, `excel`,
 `pdf-listado` y `constancia`.
 

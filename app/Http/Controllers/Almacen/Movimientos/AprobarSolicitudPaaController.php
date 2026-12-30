@@ -19,8 +19,6 @@ class AprobarSolicitudPaaController extends PantallaSolicitudPaaController
     /** Whoever is granted it is the warehouse keeper. */
     public const string OPTION = 'almacen/movimientos/aprobar-solicitud-paa/buscar';
 
-    private const string TITLE = 'Aprobar solicitudes del plan anual de adquisiciones';
-
     protected function option(): string
     {
         return self::OPTION;
@@ -35,11 +33,7 @@ class AprobarSolicitudPaaController extends PantallaSolicitudPaaController
     {
         $this->requirePermission('r');
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('buscar')],
-        ];
-        $this->render('buscar', self::TITLE, 'Buscar', 3, $data);
+        $this->searchPage('Aprobar Solicitudes del PAA', $this->toolbar()->windows(URL.'/inve-principal'));
     }
 
     public function ver(string $id): void
@@ -49,20 +43,19 @@ class AprobarSolicitudPaaController extends PantallaSolicitudPaaController
         $request = $this->repository()->find((int) $id, null);
         $canWrite = $this->canWrite();
         $certificate = $request === null ? null : $this->repository()->certificate($request);
-        $data['botones'] = [
-            'guardar' => ['mostrar' => $canWrite && $certificate !== null && ! $certificate['annulled'], 'funcion' => 'guardarCertificado()'],
-            'anular' => ['mostrar' => $canWrite && $request !== null && $request->status->isOpen(), 'funcion' => 'anular()'],
-            'buscar' => ['mostrar' => true, 'url' => $this->url('buscar')],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('ver/'.(int) $id)],
-            'pdf' => ['mostrar' => $request?->certificateId !== null, 'funcion' => 'certificado()'],
-            'atras' => ['mostrar' => true, 'url' => $this->url('buscar')],
-        ];
-        $data['id'] = (int) $id;
-        $data['tipo_solicitud'] = $request?->type->value ?? '';
-        $data['editable'] = false;
-        $data['puede_revisar'] = $canWrite;
-        $this->render('ver', self::TITLE, 'Visualizar', 2, $data);
+        $hasCertificate = $request?->certificateId !== null;
+        $canReview = $canWrite && $request !== null && $request->status->isOpen();
+        $this->page($canReview ? 'Aprobar Solicitud del PAA' : 'Ver Solicitud del PAA', 'ver.js', $this->toolbar()
+            ->action('save', $canWrite && $certificate !== null && ! $certificate['annulled'])
+            ->link('search', 'buscar')
+            ->windows(URL.'/inve-principal')
+            ->action('void', $canReview)
+            ->menu('export', [
+                ['key' => 'pdf', 'label' => 'PDF de la solicitud', 'icon' => 'pdf'],
+                ['key' => 'certificado', 'label' => 'PDF del certificado', 'icon' => 'pdf'],
+            ], $hasCertificate)
+            ->custom('pdf', 'PDF de la solicitud', 'pdf', $request !== null && ! $hasCertificate)
+            ->link('back', 'buscar?documento='.(int) $id), ['id' => (int) $id, 'editable' => false, 'puede_revisar' => $canWrite]);
     }
 
     /**

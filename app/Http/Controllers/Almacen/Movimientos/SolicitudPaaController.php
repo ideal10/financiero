@@ -19,8 +19,6 @@ class SolicitudPaaController extends PantallaSolicitudPaaController
 {
     private const string OPTION = 'almacen/movimientos/solicitud-paa/buscar';
 
-    private const string TITLE = 'Solicitudes del plan anual de adquisiciones';
-
     private const int ENTRIES_SHOWN = 50;
 
     private const int PRODUCTS_SHOWN = 50;
@@ -44,27 +42,19 @@ class SolicitudPaaController extends PantallaSolicitudPaaController
     {
         $this->requirePermission('r');
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => $this->canWrite(), 'url' => $this->url('crear')],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('buscar')],
-        ];
-        $this->render('buscar', self::TITLE, 'Buscar', 3, $data);
+        $this->searchPage('Buscar Solicitudes del PAA', $this->toolbar()->link('new', 'crear', $this->canWrite())->windows(URL.'/inve-principal'));
     }
 
     public function crear(): void
     {
         $this->requirePermission('w');
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => $this->url('crear')],
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => $this->url('buscar')],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('crear')],
-            'atras' => ['mostrar' => true, 'url' => $this->url('buscar')],
-        ];
-        $this->render('crear', self::TITLE, 'Crear', 1, $data);
+        $this->page('Crear Solicitud del PAA', 'crear.js', $this->toolbar()
+            ->link('new', 'crear')
+            ->action('save')
+            ->link('search', 'buscar')
+            ->windows(URL.'/inve-principal')
+            ->link('back', 'buscar'));
     }
 
     public function ver(string $id): void
@@ -73,20 +63,14 @@ class SolicitudPaaController extends PantallaSolicitudPaaController
 
         $request = $this->repository()->find((int) $id, $this->requesterId());
         $isEditable = $request !== null && $this->isEditable($request);
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => $this->canWrite(), 'url' => $this->url('crear')],
-            'guardar' => ['mostrar' => $isEditable, 'funcion' => 'save()'],
-            'anular' => ['mostrar' => $isEditable, 'funcion' => 'anular()'],
-            'buscar' => ['mostrar' => true, 'url' => $this->url('buscar')],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $this->url('ver/'.(int) $id)],
-            'pdf' => ['mostrar' => $request !== null, 'funcion' => 'solicitudPdf()'],
-            'atras' => ['mostrar' => true, 'url' => $this->url('buscar')],
-        ];
-        $data['id'] = (int) $id;
-        $data['tipo_solicitud'] = $request?->type->value ?? '';
-        $data['editable'] = $isEditable;
-        $this->render('ver', self::TITLE, 'Visualizar', 2, $data);
+        $this->page($isEditable ? 'Editar Solicitud del PAA' : 'Ver Solicitud del PAA', 'ver.js', $this->toolbar()
+            ->link('new', 'crear', $this->canWrite())
+            ->action('save', $isEditable)
+            ->link('search', 'buscar')
+            ->windows(URL.'/inve-principal')
+            ->action('void', $isEditable)
+            ->custom('pdf', 'PDF de la solicitud', 'pdf', $request !== null)
+            ->link('back', 'buscar?documento='.(int) $id), ['id' => (int) $id, 'editable' => $isEditable, 'puede_revisar' => false]);
     }
 
     /**

@@ -13,7 +13,8 @@ visualizar uno, [plan-adquisiciones.md](plan-adquisiciones.md).
 1. **Archivo**: se elige la vigencia (solo las que no están bloqueadas), la fecha
    de creación y el archivo `.xls` o `.xlsx`.
 2. **Revisión**: aparecen todas las líneas, repartidas en Todas, Correctas,
-   Incorrectas y Excluidas. Cada error se explica en su celda y se corrige ahí.
+   Incorrectas y Excluidas. Cada error se explica en su celda y se corrige ahí;
+   el doble clic abre toda la fila para editarla.
    El servidor revisa de nuevo cada cambio.
 3. **Guardar**: solo cuando no quedan líneas incorrectas. Se guardan todas las
    incluidas o ninguna.
@@ -79,7 +80,7 @@ pantalla avisa cuántas quedan por fuera.
 | Lógica | `modules/Almacen/Adquisiciones/` (`CarguePaaReader`, `CarguePaaValidator`, `PaaCatalog`, `PaaRecorder`, `PaaStore`, `PlantillaPaaSpreadsheet`) |
 | Controlador | `app/Http/Controllers/Almacen/Movimientos/CarguePaaController.php` |
 | Rutas | `routes/almacen.php` |
-| Vista y Vue | `Vistas/Almacen/Movimientos/PlanAdquisiciones/cargue.php`, `assets/js/Almacen/Movimientos/cargue_paa.js` |
+| Pantalla | `cargue.js`, `tabla_cargue.js` y `linea_cargue.js` en `assets/js/Almacen/Movimientos/PlanAdquisiciones/`, con la librería ([stylebook](../stylebook.md)) |
 | Pruebas | `tests/Unit/Modules/Almacen/Adquisiciones/` |
 
 Rutas, bajo `almacen/movimientos/plan-adquisiciones/cargue`: la página;

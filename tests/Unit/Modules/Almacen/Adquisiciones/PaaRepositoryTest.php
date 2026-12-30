@@ -25,6 +25,8 @@ final class PaaRepositoryTest extends TestCase
         $this->assertSame([['9', '10'], [false, true], 3, 10.0, 5.0], [array_column($page['rows'], 'number'), array_column($page['rows'], 'in_use'), $page['total'], $page['estimated'], $page['current_year']]);
         $this->assertSame(['11'], $numbers(new PaaSearch('2026', page: 2, perPage: 2)));
         $this->assertSame(['12'], $numbers(new PaaSearch('2026', 'N')));
+        $this->assertEquals(['S' => ['count' => 3], 'N' => ['count' => 1]], $repository->statusTotals(new PaaSearch('2026')));
+        $this->assertSame(['S' => ['count' => 1]], $repository->statusTotals(new PaaSearch('2026', 'N', 'DOS')));
         $this->assertSame(['11'], $numbers(new PaaSearch('2026', text: '%')));
         $this->assertSame(['10'], $numbers(new PaaSearch('2026', text: 'DOS')));
         $this->assertSame(['9', '10'], $numbers(new PaaSearch('2026', method: '12', source: '1')));
@@ -40,7 +42,7 @@ final class PaaRepositoryTest extends TestCase
         $entry = $repository->find(2);
         $this->assertNotNull($entry);
         $this->assertSame(['10', '2026', 'Contratación directa', 'Recursos propios'], [$entry->number, $entry->fiscalYear, $entry->methodName, $entry->sourceName]);
-        $this->assertSame(['previous' => 1, 'next' => null], $repository->neighbors($entry));
+        $this->assertSame(['previous' => 9, 'next' => null], $repository->neighbors($entry));
         $this->assertSame([2, null], [$repository->idOf('2026', '10'), $repository->idOf('2025', '10')]);
         $this->assertSame(['2026', '2025'], $repository->fiscalYears());
         $this->assertNull($repository->find(99));

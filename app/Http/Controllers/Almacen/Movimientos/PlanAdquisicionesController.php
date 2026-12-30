@@ -7,6 +7,7 @@ use App\Database;
 use App\Http\Controllers\Controller;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
 use Modules\Almacen\Adquisiciones\ConstanciaPaaPdf;
@@ -64,31 +65,31 @@ class PlanAdquisicionesController extends Controller
     {
         $this->requirePermission('r');
 
-        $canWrite = $this->canWrite();
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::BASE_URL.'crear'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'pdf' => ['mostrar' => true, 'funcion' => 'pdfListado()'],
-            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/'.self::LEGACY_OPTION],
-        ];
-        $this->render('buscar', 'Buscar', 3, $data);
+        $catalog = $this->catalog();
+        $current = (string) (getVigenciaUsuario((string) $_SESSION['cedulausu']) ?: $this->now()->format('Y'));
+        $years = array_values(array_unique([...$this->repository()->fiscalYears(), ...$catalog->fiscalYears(), $current]));
+        rsort($years);
+        $this->page('Buscar PAA', 'buscar.js', $this->toolbar()
+            ->link('new', 'crear', $this->canWrite())
+            ->windows(URL.'/inve-principal')
+            ->menu('export', ['pdf', 'excel']), [
+                'vigencia' => $current,
+                'vigencias' => $years,
+                'modalidades' => $catalog->methods(),
+                'fuentes' => $catalog->sources(),
+            ]);
     }
 
     public function crear(): void
     {
         $this->requirePermission('w');
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'crear'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-        ];
-        $this->render('crear', 'Crear', 1, $data);
+        $this->page('Crear PAA', 'crear.js', $this->toolbar()
+            ->link('new', 'crear')
+            ->action('save')
+            ->link('search', 'buscar')
+            ->windows(URL.'/inve-principal')
+            ->link('back', 'buscar'));
     }
 
     /**
@@ -102,33 +103,14 @@ class PlanAdquisicionesController extends Controller
         $entry = $this->repository()->find((int) $id);
         $canWrite = $this->canWrite();
         $isEditable = $canWrite && $entry !== null && $this->lockReason($entry) === '';
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => $canWrite, 'url' => URL.self::BASE_URL.'crear'],
-            'guardar' => ['mostrar' => $isEditable, 'funcion' => 'save()'],
-            'anular' => ['mostrar' => $isEditable, 'funcion' => 'anular()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'ver/'.(int) $id],
-            'pdf' => ['mostrar' => $entry !== null, 'funcion' => 'constancia()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'buscar'],
-        ];
-        $data['id'] = (int) $id;
-        $data['editable'] = $isEditable;
-        $this->render('ver', 'Visualizar', 2, $data);
-    }
-
-    /**
-     * What Buscar filters by; `vigencia` is the user's, chosen at first.
-     */
-    public function getFiltros(): void
-    {
-        $this->requirePermission('r', json: true);
-
-        $catalog = $this->catalog();
-        $current = (string) (getVigenciaUsuario((string) $_SESSION['cedulausu']) ?: $this->now()->format('Y'));
-        $years = array_values(array_unique([...$this->repository()->fiscalYears(), ...$catalog->fiscalYears(), $current]));
-        rsort($years);
-        $this->respond(['status' => true, 'vigencia' => $current, 'vigencias' => $years, 'modalidades' => $catalog->methods(), 'fuentes' => $catalog->sources()]);
+        $this->page($isEditable ? 'Editar PAA' : 'Ver PAA', 'ver.js', $this->toolbar()
+            ->link('new', 'crear', $canWrite)
+            ->action('save', $isEditable)
+            ->link('search', 'buscar')
+            ->windows(URL.'/inve-principal')
+            ->action('void', $isEditable)
+            ->custom('pdf', 'Imprimir constancia', 'pdf', $entry !== null)
+            ->link('back', 'buscar?documento='.(int) $id), ['id' => (int) $id]);
     }
 
     /**
@@ -144,6 +126,7 @@ class PlanAdquisicionesController extends Controller
             'status' => true,
             'data' => $result['rows'],
             'total' => $result['total'],
+            'estados' => $this->repository()->statusTotals($search),
             'estimado' => $result['estimated'],
             'vigente' => $result['current_year'],
             'paginas' => $search->perPage === null ? 1 : max(1, (int) ceil($result['total'] / $search->perPage)),
@@ -343,18 +326,22 @@ class PlanAdquisicionesController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $screen  what the script needs from the server
      */
-    private function render(string $view, string $pageName, int $pageType, array $data): void
+    private function page(string $title, string $script, Toolbar $toolbar, array $screen = []): void
     {
-        $data['titulo_pagina'] = 'Plan anual de adquisiciones';
-        $data['nombre_tipo_pagina'] = $pageName;
-        $data['tipo_pagina'] = $pageType;
-        $data['modulo'] = 'inve';
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['js'] = 'Almacen/Movimientos/plan_adquisiciones.js';
-        $this->view->getView($this, 'Almacen/Movimientos/PlanAdquisiciones/'.$view, $data, true);
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Almacen/Movimientos/PlanAdquisiciones/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => $screen,
+            'menu_option' => self::OPTION,
+        ], true);
+    }
+
+    private function toolbar(): Toolbar
+    {
+        return new Toolbar(URL.self::BASE_URL);
     }
 
     private function catalog(): PaaCatalog

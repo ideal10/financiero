@@ -316,6 +316,10 @@ final class SolicitudPaaTest extends TestCase
         $this->assertSame(['User 5', ''], [$repository->find(2, null)?->requesterName, $repository->find(2, null)?->reviewerName]);
         $this->assertNull($repository->find(2, self::REQUESTER));
         $this->assertSame(EstadoSolicitudPaa::Pending, $repository->find(2, null)?->status);
+        $this->assertSame(['P' => ['count' => 2]], $repository->statusTotals(SolicitudPaaSearch::fromInput(['estado' => 'A'], null)));
+        $this->assertSame(['P' => ['count' => 1]], $repository->statusTotals(SolicitudPaaSearch::fromInput([], self::REQUESTER)));
+        $this->assertSame([2, null], [$repository->idOf('2026', '2', null), $repository->idOf('2026', '2', self::REQUESTER)]);
+        $this->assertSame(['previous' => null, 'next' => 2], $repository->neighbors($repository->find(1, null) ?? $this->fail(), null));
         $this->assertSame(['previous' => null, 'next' => null], $repository->neighbors($repository->find(1, null) ?? $this->fail(), self::REQUESTER));
         $this->assertSame([['11', 1000.0, 800.0]], array_map(static fn (array $row): array => [$row['number'], $row['current_year'], $row['available']], $repository->entries('2026', 'asesoría', 50)));
     }

@@ -43,7 +43,6 @@ Route::any('almacen/movimientos/salida-no-contable/pdf/{identificador?}', [Salid
 Route::get('almacen/movimientos/plan-adquisiciones/buscar', [PlanAdquisicionesController::class, 'buscar']);
 Route::get('almacen/movimientos/plan-adquisiciones/crear', [PlanAdquisicionesController::class, 'crear']);
 Route::get('almacen/movimientos/plan-adquisiciones/ver/{id}', [PlanAdquisicionesController::class, 'ver'])->whereNumber('id');
-Route::post('almacen/movimientos/plan-adquisiciones/filtros', [PlanAdquisicionesController::class, 'getFiltros']);
 Route::post('almacen/movimientos/plan-adquisiciones/busqueda', [PlanAdquisicionesController::class, 'getBusqueda']);
 Route::post('almacen/movimientos/plan-adquisiciones/datos-iniciales', [PlanAdquisicionesController::class, 'getDatosIniciales']);
 Route::post('almacen/movimientos/plan-adquisiciones/productos', [PlanAdquisicionesController::class, 'getProductos']);
@@ -67,13 +66,13 @@ Route::post('almacen/movimientos/plan-adquisiciones/cargue/guardar', [CarguePaaC
 Route::get('almacen/movimientos/solicitud-paa/buscar', [SolicitudPaaController::class, 'buscar']);
 Route::get('almacen/movimientos/solicitud-paa/crear', [SolicitudPaaController::class, 'crear']);
 Route::get('almacen/movimientos/solicitud-paa/ver/{id}', [SolicitudPaaController::class, 'ver'])->whereNumber('id');
-Route::post('almacen/movimientos/solicitud-paa/filtros', [SolicitudPaaController::class, 'getFiltros']);
 Route::post('almacen/movimientos/solicitud-paa/busqueda', [SolicitudPaaController::class, 'getBusqueda']);
 Route::post('almacen/movimientos/solicitud-paa/datos-iniciales', [SolicitudPaaController::class, 'getDatosIniciales']);
 Route::post('almacen/movimientos/solicitud-paa/paas', [SolicitudPaaController::class, 'getPaas']);
 Route::post('almacen/movimientos/solicitud-paa/paa', [SolicitudPaaController::class, 'getPaa']);
 Route::post('almacen/movimientos/solicitud-paa/productos', [SolicitudPaaController::class, 'getProductos']);
 Route::post('almacen/movimientos/solicitud-paa/datos', [SolicitudPaaController::class, 'getDatos']);
+Route::post('almacen/movimientos/solicitud-paa/numero', [SolicitudPaaController::class, 'getNumero']);
 Route::post('almacen/movimientos/solicitud-paa/guardar', [SolicitudPaaController::class, 'guardar']);
 Route::post('almacen/movimientos/solicitud-paa/anular', [SolicitudPaaController::class, 'anular']);
 Route::post('almacen/movimientos/solicitud-paa/pdf', [SolicitudPaaController::class, 'pdf']);
@@ -81,9 +80,9 @@ Route::post('almacen/movimientos/solicitud-paa/pdf', [SolicitudPaaController::cl
 /* Aprobación de las solicitudes del PAA */
 Route::get('almacen/movimientos/aprobar-solicitud-paa/buscar', [AprobarSolicitudPaaController::class, 'buscar']);
 Route::get('almacen/movimientos/aprobar-solicitud-paa/ver/{id}', [AprobarSolicitudPaaController::class, 'ver'])->whereNumber('id');
-Route::post('almacen/movimientos/aprobar-solicitud-paa/filtros', [AprobarSolicitudPaaController::class, 'getFiltros']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/busqueda', [AprobarSolicitudPaaController::class, 'getBusqueda']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/datos', [AprobarSolicitudPaaController::class, 'getDatos']);
+Route::post('almacen/movimientos/aprobar-solicitud-paa/numero', [AprobarSolicitudPaaController::class, 'getNumero']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/aprobar', [AprobarSolicitudPaaController::class, 'aprobar']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/devolver', [AprobarSolicitudPaaController::class, 'devolver']);
 Route::post('almacen/movimientos/aprobar-solicitud-paa/cambiar-certificado', [AprobarSolicitudPaaController::class, 'cambiarCertificado']);

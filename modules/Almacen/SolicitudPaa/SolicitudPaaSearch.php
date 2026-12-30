@@ -29,8 +29,8 @@ final readonly class SolicitudPaaSearch
     }
 
     /**
-     * Reads vigencia, tipo, estado, texto, pagina and por_pagina ("0" for
-     * every row).
+     * Reads vigencia, tipo, estado, texto, pagina and por_pagina (empty
+     * or "0" for every row).
      *
      * @param  array<array-key, mixed>  $input
      * @param  ?int  $requesterId  who may see only their own; it never comes from the request
@@ -47,7 +47,7 @@ final readonly class SolicitudPaaSearch
             $text('texto'),
             $requesterId,
             max(1, (int) $text('pagina')),
-            $perPage === '0' ? null : ((int) $perPage ?: self::DEFAULT_PER_PAGE),
+            isset($input['por_pagina']) && (int) $perPage === 0 ? null : ((int) $perPage ?: self::DEFAULT_PER_PAGE),
         );
     }
 }

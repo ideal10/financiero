@@ -23,15 +23,17 @@ const digits = (text) => String(text ?? "").replace(/\D/g, "");
 
 /**
  * @param {ReturnType<import("./server.js").server>} api  with `busqueda` and the formats it exports to, `excel` or `pdf`
- * @param {{one: string, many: string, numbers?: string[], lists?: string[], dateTo?: string}} options
+ * @param {{one: string, many: string, numbers?: string[], lists?: string[], dateTo?: string, start?: Object<string, string>}} options
  *   one ("la solicitud") and many ("solicitudes") write the messages; numbers
- *   are the related documents it can look for; lists, its other filters; dateTo, the end date it starts with, today unless said
+ *   are the related documents it can look for; lists, its other filters; dateTo, the end date it starts with, today unless said;
+ *   start, the filters that start with a value, such as the year of the user, to which clearing goes back
  */
-export function useSearch(api, { one, many, numbers = [], lists = [], dateTo = toDateInput(new Date()) }) {
+export function useSearch(api, { one, many, numbers = [], lists = [], dateTo = toDateInput(new Date()), start = {} }) {
     const key = `buscar:${api.urlOf("")}`;
     const blank = () => ({
         numero: "", texto: "", valor: null, estado: "", fecha_inicial: "", fecha_final: dateTo,
         ...Object.fromEntries([...numbers, ...lists].map((name) => [name, ""])),
+        ...start,
     });
     const ignoresDates = (values) => ["texto", ...numbers].some((name) => String(values[name] ?? "").trim() !== "");
     const marked = Number(new URLSearchParams(window.location.search).get("documento")) || null;

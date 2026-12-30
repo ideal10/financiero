@@ -47,6 +47,17 @@ final readonly class PaaRepository
     }
 
     /**
+     * How many entries the other filters find in each status.
+     *
+     * @return array<string, array{count: int}>
+     */
+    public function statusTotals(PaaSearch $search): array
+    {
+        return $this->filtered($search, anyStatus: true)->groupBy('p.estado')->selectRaw('p.estado, COUNT(*) AS cantidad')->get()
+            ->mapWithKeys(static fn (object $row): array => [(string) $row->estado => ['count' => (int) $row->cantidad]])->all();
+    }
+
+    /**
      * Every entry the filters find, to export.
      */
     public function listing(PaaSearch $search): ListadoPaa
@@ -74,15 +85,15 @@ final readonly class PaaRepository
     }
 
     /**
-     * The ids registered before and after it in its year.
+     * The numbers registered before and after it in its year.
      *
      * @return array{previous: ?int, next: ?int}
      */
     public function neighbors(Paa $entry): array
     {
         $year = fn (): Builder => $this->db->table('contraplancompras')->where('vigencia', $entry->fiscalYear);
-        $previous = $year()->where('id', '<', $entry->id)->max('id');
-        $next = $year()->where('id', '>', $entry->id)->min('id');
+        $previous = $year()->where('id', '<', $entry->id)->orderByDesc('id')->value('codplan');
+        $next = $year()->where('id', '>', $entry->id)->orderBy('id')->value('codplan');
 
         return ['previous' => $previous === null ? null : (int) $previous, 'next' => $next === null ? null : (int) $next];
     }
@@ -131,13 +142,13 @@ final readonly class PaaRepository
             ->all();
     }
 
-    private function filtered(PaaSearch $search): Builder
+    private function filtered(PaaSearch $search, bool $anyStatus = false): Builder
     {
         $like = static fn (string $text): string => '%'.addcslashes($text, '%_\\').'%';
 
         return $this->db->table('contraplancompras as p')
             ->where('p.vigencia', $search->fiscalYear)
-            ->where('p.estado', $search->status)
+            ->when(! $anyStatus, fn (Builder $query) => $query->where('p.estado', $search->status))
             ->when($search->text !== '', fn (Builder $query) => $query->where(
                 fn (Builder $either) => $either->where('p.codplan', 'like', $like($search->text))->orWhere('p.descripcion', 'like', $like($search->text)),
             ))

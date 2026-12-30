@@ -129,14 +129,14 @@ nadie firma en esa fecha, el espacio sale en blanco: hay que ampliar el rango en
 | Certificado | `CertificadoPaaRecorder` en `modules/Almacen/Adquisiciones/` |
 | Consulta | `SolicitudPaaRepository`, `SolicitudPaaSearch` |
 | Controladores | `SolicitudPaaController` y `AprobarSolicitudPaaController`, con `PantallaSolicitudPaaController` en común, en `app/Http/Controllers/Almacen/Movimientos/` |
-| Vistas y Vue | `Vistas/Almacen/Movimientos/SolicitudPaa/` y `assets/js/Almacen/Movimientos/solicitud_paa.js`, compartidas por las dos opciones |
+| Pantallas | `buscar.js`, `crear.js` y `ver.js` en `assets/js/Almacen/Movimientos/SolicitudPaa/`, compartidas por las dos opciones, con la librería ([stylebook](../stylebook.md)) |
 | Pruebas | `tests/Unit/Modules/Almacen/SolicitudPaa/` |
 
 Rutas en `routes/almacen.php`: `almacen/movimientos/solicitud-paa/` (`buscar`,
-`crear`, `ver/{id}` y por POST `filtros`, `busqueda`, `datos-iniciales`, `paas`,
-`paa`, `productos`, `datos`, `guardar`, `anular`, `pdf`) y
+`crear`, `ver/{id}` y por POST `busqueda`, `datos-iniciales`, `paas`,
+`paa`, `productos`, `datos`, `numero`, `guardar`, `anular`, `pdf`) y
 `almacen/movimientos/aprobar-solicitud-paa/` (`buscar`, `ver/{id}` y por POST
-`filtros`, `busqueda`, `datos`, `aprobar`, `devolver`, `cambiar-certificado`, `anular`,
+`busqueda`, `datos`, `numero`, `aprobar`, `devolver`, `cambiar-certificado`, `anular`,
 `pdf`, `certificado`).
 
 La migración `…000112` oculta las opciones que abrían las páginas eliminadas. La

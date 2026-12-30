@@ -30,7 +30,7 @@ final readonly class PaaSearch
 
     /**
      * Reads vigencia, estado, texto, modalidad, fuente, responsable, pagina
-     * and por_pagina ("0" for every row).
+     * and por_pagina (empty or "0" for every row).
      *
      * @param  array<array-key, mixed>  $input
      */
@@ -47,7 +47,7 @@ final readonly class PaaSearch
             $text('fuente'),
             $text('responsable'),
             max(1, (int) $text('pagina')),
-            $perPage === '0' ? null : ((int) $perPage ?: self::DEFAULT_PER_PAGE),
+            isset($input['por_pagina']) && (int) $perPage === 0 ? null : ((int) $perPage ?: self::DEFAULT_PER_PAGE),
         );
     }
 

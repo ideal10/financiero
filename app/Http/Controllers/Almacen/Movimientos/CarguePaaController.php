@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Almacen\Movimientos;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
 use Modules\Almacen\Adquisiciones\CarguePaaReader;
@@ -52,21 +53,16 @@ class CarguePaaController extends Controller
     {
         $this->requirePermission('w');
 
-        $data['botones'] = [
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => true, 'url' => URL.'/almacen/movimientos/plan-adquisiciones/buscar'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/inve-principal'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/'.self::OPTION],
-            'atras' => ['mostrar' => true, 'url' => URL.'/'.self::LEGACY_OPTION],
-        ];
-        $data['titulo_pagina'] = 'Cargue masivo del plan anual de adquisiciones';
-        $data['nombre_tipo_pagina'] = 'Crear';
-        $data['tipo_pagina'] = 1;
-        $data['modulo'] = 'inve';
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['js'] = 'Almacen/Movimientos/cargue_paa.js';
-        $this->view->getView($this, 'Almacen/Movimientos/PlanAdquisiciones/cargue', $data, true);
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Cargar PAA',
+            'js' => 'Almacen/Movimientos/PlanAdquisiciones/cargue.js',
+            'acciones' => (new Toolbar(URL.'/almacen/movimientos/plan-adquisiciones/'))
+                ->action('save')
+                ->link('search', 'buscar')
+                ->windows(URL.'/inve-principal')
+                ->toArray(),
+            'menu_option' => self::OPTION,
+        ], true);
     }
 
     /**

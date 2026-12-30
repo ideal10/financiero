@@ -51,6 +51,17 @@ final readonly class SolicitudPaaRepository
     }
 
     /**
+     * How many requests the other filters find in each status.
+     *
+     * @return array<string, array{count: int}>
+     */
+    public function statusTotals(SolicitudPaaSearch $search): array
+    {
+        return $this->filtered($search, anyStatus: true)->groupBy('s.estado')->selectRaw('s.estado, COUNT(*) AS cantidad')->get()
+            ->mapWithKeys(static fn (object $row): array => [(string) $row->estado => ['count' => (int) $row->cantidad]])->all();
+    }
+
+    /**
      * @param  ?int  $requesterId  null when the user may see everybody's
      */
     public function find(int $id, ?int $requesterId): ?SolicitudPaa
@@ -68,7 +79,7 @@ final readonly class SolicitudPaaRepository
     }
 
     /**
-     * The ids made before and after it in its year, among those the user sees.
+     * The numbers made before and after it in its year, among those the user sees.
      *
      * @return array{previous: ?int, next: ?int}
      */
@@ -76,10 +87,24 @@ final readonly class SolicitudPaaRepository
     {
         $year = fn (): Builder => $this->db->table('inve_solicitud_paa')->where('vigencia', $request->fiscalYear)
             ->when($requesterId !== null, fn (Builder $query) => $query->where('usuario_id', $requesterId));
-        $previous = $year()->where('id', '<', $request->id)->max('id');
-        $next = $year()->where('id', '>', $request->id)->min('id');
+        $previous = $year()->where('id', '<', $request->id)->orderByDesc('id')->value('consecutivo');
+        $next = $year()->where('id', '>', $request->id)->orderBy('id')->value('consecutivo');
 
         return ['previous' => $previous === null ? null : (int) $previous, 'next' => $next === null ? null : (int) $next];
+    }
+
+    /**
+     * The id of the request with that number in the year, or null.
+     *
+     * @param  ?int  $requesterId  null when the user may see everybody's
+     */
+    public function idOf(string $fiscalYear, string $number, ?int $requesterId): ?int
+    {
+        $id = $this->db->table('inve_solicitud_paa')->where('vigencia', $fiscalYear)->where('consecutivo', $number)
+            ->when($requesterId !== null, fn (Builder $query) => $query->where('usuario_id', $requesterId))
+            ->max('id');
+
+        return $id === null ? null : (int) $id;
     }
 
     /**
@@ -172,7 +197,7 @@ final readonly class SolicitudPaaRepository
         return $this->db->table('inve_solicitud_paa')->distinct()->orderByDesc('vigencia')->pluck('vigencia')->map(static fn (mixed $year): string => (string) $year)->values()->all();
     }
 
-    private function filtered(SolicitudPaaSearch $search): Builder
+    private function filtered(SolicitudPaaSearch $search, bool $anyStatus = false): Builder
     {
         $like = '%'.addcslashes($search->text, '%_\\').'%';
 
@@ -182,7 +207,7 @@ final readonly class SolicitudPaaRepository
             ->when($search->requesterId !== null, fn (Builder $query) => $query->where('s.usuario_id', $search->requesterId))
             ->when($search->fiscalYear !== '', fn (Builder $query) => $query->where('s.vigencia', $search->fiscalYear))
             ->when($search->type !== null, fn (Builder $query) => $query->where('s.tipo', $search->type?->value))
-            ->when($search->status !== null, fn (Builder $query) => $query->where('s.estado', $search->status?->value))
+            ->when($search->status !== null && ! $anyStatus, fn (Builder $query) => $query->where('s.estado', $search->status?->value))
             ->when($search->text !== '', fn (Builder $query) => $query->where(
                 fn (Builder $either) => $either->where('s.consecutivo', $search->text)->orWhere('p.codplan', $search->text)->orWhere('p.descripcion', 'like', $like)->orWhere('s.solicitante_nombre', 'like', $like)->orWhereIn('s.usuario_id', $this->requestersNamed($search->text)),
             ));

@@ -83,6 +83,6 @@ final class DatosPaaTest extends TestCase
 
         $this->assertSame(['2026', 'S', 'aseo', 1, null], [$search->fiscalYear, $search->status, $search->text, $search->page, $search->perPage]);
         $this->assertTrue(PaaSearch::fromInput(['estado' => 'N'])->isAnnulled());
-        $this->assertSame(25, PaaSearch::fromInput([])->perPage);
+        $this->assertSame([25, null, 50], [PaaSearch::fromInput([])->perPage, PaaSearch::fromInput(['por_pagina' => ''])->perPage, PaaSearch::fromInput(['por_pagina' => '50'])->perPage]);
     }
 }
