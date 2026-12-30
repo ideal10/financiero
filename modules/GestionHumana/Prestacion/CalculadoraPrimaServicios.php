@@ -16,8 +16,6 @@ use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
  */
 final class CalculadoraPrimaServicios
 {
-    private const int DIAS_ANIO = 360;
-
     /**
      * @param  Mes  $mes  el de la preliquidación
      * @param  VariablesGenerales  $variables  las del año de la preliquidación
@@ -50,25 +48,16 @@ final class CalculadoraPrimaServicios
             'gastos de representación' => $contrato->vinculacion === TipoVinculacion::EleccionPopular ? $contrato->gastosRepresentacion($hasta) : 0.0,
             'la doceava de la bonificación' => $bonificacion / 12,
         ]);
-        $dias = self::dias($contrato->ingreso, $corte);
+        $dias = DiasTrabajados::entre($contrato->ingreso, new DateTimeImmutable(($mes->anio - 1).'-07-01'), $corte);
 
         return ResultadoPrestacion::calculado(
-            $factores->total() / 2 * $dias / self::DIAS_ANIO,
+            $factores->total() / 2 * $dias / DiasTrabajados::ANIO,
             $dias,
             'La mitad de '.Pesos::escribir($factores->total())." ({$factores->cuenta()})"
-                .($dias < self::DIAS_ANIO ? ", por {$dias} de ".self::DIAS_ANIO.' días' : '').'.',
+                .($dias < DiasTrabajados::ANIO ? ", por {$dias} de ".DiasTrabajados::ANIO.' días' : '').'.',
             $bonificacion <= 0 && $contrato->ingreso->modify('+1 year') <= $corte
                 ? "No hay una bonificación por servicios guardada entre {$desde->nombre()} y {$hasta->nombre()}. Si la recibió, falta su doceava parte."
                 : '',
         );
-    }
-
-    /** Los días trabajados en el año que termina en el corte, con meses de 30. */
-    private static function dias(DateTimeImmutable $ingreso, DateTimeImmutable $corte): int
-    {
-        $anio = (int) $corte->format('Y');
-        $desde = max($ingreso->setTime(0, 0), new DateTimeImmutable(($anio - 1).'-07-01'));
-
-        return ($anio - (int) $desde->format('Y')) * 360 + (6 - (int) $desde->format('n')) * 30 + 30 - min(30, (int) $desde->format('j')) + 1;
     }
 }
