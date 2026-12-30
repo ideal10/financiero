@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
+use App\Stylebook\Toolbar;
 
 /**
  * Contabilidad > Reportes > Libros oficiales: the menu of the Libro mayor y
@@ -35,14 +36,12 @@ class LibrosOficialesController extends Controller
             die();
         }
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/libros-oficiales/menu'],
-        ];
-        $data['titulo_pagina'] = 'Libros oficiales';
-        $data['nombre_tipo_pagina'] = 'Menú';
-        $data['modulo'] = 'cont';
-        $data['js'] = 'menu.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/LibrosOficiales/menu', $data, true);
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))->windows(URL.'/cont-principal');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Libros Oficiales',
+            'js' => 'Contabilidad/Reportes/LibrosOficiales/menu.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 }

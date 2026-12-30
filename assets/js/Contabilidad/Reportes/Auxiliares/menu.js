@@ -1,9 +1,7 @@
 /** Contabilidad > Reportes > Auxiliares: the reports of the option, in groups. */
-import { mountScreen, page } from "../../../stylebook/index.js";
+import { montarMenu, reporte } from "../comun/menu_reportes.js";
 
-const reporte = (ruta, name, icon, text) => ({ name, icon, text, href: `${page.url}/contabilidad/reportes/${ruta}` });
-
-const GRUPOS = [
+montarMenu("Auxiliares de Contabilidad", [
     {
         titulo: "Por cuenta",
         reportes: [
@@ -26,21 +24,4 @@ const GRUPOS = [
             reporte("balance-prueba-terceros", "Balance de prueba por tercero", "users", "Los saldos de las cuentas, con los terceros de cada una."),
         ],
     },
-];
-
-mountScreen({
-    setup: () => ({ GRUPOS }),
-    template: `
-        <app-frame>
-            <div class="ui-page">
-                <ui-page-title title="Auxiliares de Contabilidad" icon="book" />
-                <div class="ui-page__body">
-                    <div class="ui-home-panels">
-                        <ui-panel plain v-for="{ titulo, reportes } in GRUPOS" :key="titulo" :title="titulo">
-                            <div class="ui-modules"><ui-module-card v-for="tarjeta in reportes" :key="tarjeta.href" row v-bind="tarjeta" /></div>
-                        </ui-panel>
-                    </div>
-                </div>
-            </div>
-        </app-frame>`,
-});
+]);

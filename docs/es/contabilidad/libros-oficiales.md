@@ -21,13 +21,13 @@ cada una tiene su propio test, así que corregirla es un cambio deliberado.
 ## Permisos
 
 Las tres pantallas piden el permiso de lectura (`r`) de la opción de menú
-**Libros Oficiales** (`cont-librosoficiales`), el mismo que pedía el menú
+**Libros Oficiales** (`contabilidad/reportes/libros-oficiales/menu`), el mismo que pedía el menú
 legacy. Las páginas legacy del libro mayor y del diario no revisaban permisos.
 
 ## Filtros de los dos libros
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
 
@@ -140,7 +140,7 @@ siguiente:
 
 Lista las líneas de comprobante del mes: fecha, tipo y número de comprobante,
 cuenta y su nombre, centro de costo, tercero, detalle, débito y crédito, con
-los totales al final. La tabla pinta las filas de 100 en 100 a medida que se
+los totales al final. La tabla pinta las filas de 200 en 200 a medida que se
 baja; los totales y las exportaciones usan siempre todas.
 
 **Filtros:** mes, año (los no bloqueados), **Ordenar** (el dominio
@@ -235,9 +235,9 @@ mismos. Cambió lo siguiente:
 
 | Página | Ahora |
 |---|---|
-| `cont-librosoficiales.php` | Redirige al menú nuevo. Sigue siendo la ruta de la opción de menú, que lleva los permisos. |
-| `cont-mayorybalance.php` | Redirige al libro mayor nuevo. Solo la enlazaba el menú, sin parámetros. |
-| `cont-librodiario.php` | Redirige al libro diario nuevo. Solo la enlazaba el menú, sin parámetros. |
+| `cont-librosoficiales.php` | Se eliminó; la opción de menú abre el menú nuevo. |
+| `cont-mayorybalance.php` | Se eliminó. Solo la enlazaba el menú, sin parámetros. |
+| `cont-librodiario.php` | Se eliminó. Solo la enlazaba el menú, sin parámetros. |
 | `pdflibrodiario.php` | Solo la llamaba `cont-librodiario.php`; se eliminó el 2026-12-20. |
 | `pdfmayorybalance.php` | Solo la usaba `cont-libromayorybalance.php`, a la que ya no se llegaba; ambas se eliminaron el 2026-12-20. |
 | `cont-balancepruebaexcel.php` | Sigue igual: la usan otras pantallas. |
@@ -271,6 +271,13 @@ san_juan, santa_rosalia y financiero):
   totales), con el CSV byte a byte y los órdenes Comprobantes y Cuenta con
   las mismas líneas y totales: **cero diferencias**.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+Las tres pantallas usan solo las piezas del [stylebook](../stylebook.md). No
+cambian los números, los filtros, los permisos ni los archivos. Exportar es un
+solo botón que sale cuando ya hay un informe, y los nombres se ven como están
+guardados, casi siempre en mayúsculas, igual que en los auxiliares.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -282,6 +289,5 @@ san_juan, santa_rosalia y financiero):
 | Compartido | `Modules\Contabilidad\BalancePrueba\Valor`, `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\MesRepository`, `Modules\Contabilidad\VigenciaDesbloqueadaRepository`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/LibrosOficialesController.php`, `LibroMayorController.php`, `LibroDiarioController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/libros-oficiales/menu`, `libro-mayor`, `libro-diario` |
-| Vistas | `Vistas/Contabilidad/Reportes/LibrosOficiales/menu.php`, `LibroMayor/reporte.php`, `LibroDiario/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/libro_mayor.js` y `libro_diario.js` |
+| Pantallas (stylebook) | `assets/js/Contabilidad/Reportes/LibrosOficiales/`: `menu.js`, `libro_mayor.js`, `libro_diario.js` y `meses.js` |
 | Tests | `tests/Unit/Modules/Contabilidad/LibroMayor/`, `tests/Unit/Modules/Contabilidad/LibroDiario/`, `tests/Unit/Modules/Contabilidad/VigenciaDesbloqueadaRepositoryTest.php` |

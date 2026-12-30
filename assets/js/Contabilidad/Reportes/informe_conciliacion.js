@@ -1,129 +1,110 @@
 /**
- * Contabilidad > Reportes > Informe Conciliación. The report comes from
- * app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php, which computes
- * it through Modules\Contabilidad\ConciliacionBancaria like the legacy
- * cont-buscaconciliacion.php. Opened with ?fechai=&fechaf= (as the screen
- * leaves its URL after Buscar) it searches right away. The screen keeps the
- * legacy rules on purpose (see docs/es/tesoreria/informe-conciliacion.md).
+ * Contabilidad > Reportes > Informe conciliación (docs/es/tesoreria/informe-conciliacion.md).
+ * The rows come from Modules\Contabilidad\ConciliacionBancaria. Opened with
+ * ?fechai=&fechaf= it generates right away.
  */
-const urlControlador = base_url + "/Contabilidad/Reportes/InformeConciliacion";
-const urlReporte = base_url + "/contabilidad/reportes/informe-conciliacion";
+import { alert, dateRange, mountScreen, page, server, toDateInput } from "../../stylebook/index.js";
+import { useObligatorios } from "./comun/obligatorios.js";
+import { cuantos, pedidos, useReporte } from "./comun/reporte.js";
 
-/** Y-m-d of a Date, in local time. */
-const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+const { computed, onMounted, reactive } = Vue;
 
-const app = {
-    data() {
-        const params = new URLSearchParams(window.location.search);
-        return {
-            isLoading: false,
-            objFiltros: {
-                fechai: params.get("fechai") ?? "",
-                fechaf: params.get("fechaf") ?? "",
+const api = server("Contabilidad/Reportes/InformeConciliacion");
+
+const COLUMNAS = [
+    { key: "numero", label: "No.", align: "center", fit: true },
+    { key: "account", label: "Cuenta contable", nowrap: true, fit: true },
+    { key: "bank_name", label: "Banco" },
+    { key: "statement_balance", label: "Saldo extracto", format: "money", fit: true },
+    { key: "calculated_balance", label: "Saldo extracto calc", format: "money", fit: true },
+    { key: "difference", label: "Diferencia", format: "money", fit: true },
+    { key: "book_balance", label: "Saldo libros", format: "money", fit: true },
+    { key: "status", label: "Estado", nowrap: true, fit: true },
+    { key: "statement_url", label: "Extracto", align: "center", nowrap: true, fit: true },
+];
+
+/** ConciliacionBancariaStatus */
+const TONOS = { reconciled: "success", in_progress: "warning", not_reconciled: "danger" };
+
+/** The report is of one month: it ends on the last day of the one it starts in. */
+function ultimoDiaDelMes(fecha) {
+    const [anio, mes] = fecha.split("-").map(Number);
+    return anio && mes ? toDateInput(new Date(anio, mes, 0)) : "";
+}
+
+mountScreen({
+    setup() {
+        const filtros = reactive({ fechai: pedidos.get("fechai") ?? "", fechaf: pedidos.get("fechaf") ?? "" });
+        const { errores, revisar } = useObligatorios(filtros, { fechai: "Escoja la fecha inicial" });
+        const { generar, ...tabla } = useReporte(api, {
+            ruta: "informe-conciliacion",
+            /** ConciliacionBancariaRequest */
+            leerFiltros: () => ({ ...filtros }),
+            leer: ({ data }) => ({ lineas: data.map((linea, indice) => ({ ...linea, numero: indice + 1 })) }),
+            notas: {
+                inicial: "Escoja la fecha inicial y pulse Generar. El informe va hasta el último día de ese mes.",
+                generado: () => "Doble clic en una cuenta para abrir su conciliación.",
             },
-            arrLineas: null,
-            /** The filters of the last Buscar, which the exports compute the report with. */
-            objGenerado: null,
-            /** The row colours of the legacy screen. */
-            colores: { reconciled: "#e2e8f0", in_progress: "#fef3c7", not_reconciled: "" },
-            insignias: { reconciled: "badge-success", in_progress: "badge-warning", not_reconciled: "badge-danger" },
+            formatos: ["pdf", "excel"],
+            rutaDe: (formato) => formato,
+        });
+        const { reporte } = tabla;
+
+        onMounted(async () => {
+            const datos = await api.post("getDatos");
+            if (!datos.status) {
+                alert({ title: datos.msg, tone: "danger" });
+                return;
+            }
+            filtros.fechai ||= datos.fechai;
+            filtros.fechaf ||= datos.fechaf;
+            if (pedidos.has("fechai")) {
+                generar();
+            }
+        });
+
+        return {
+            ...tabla, COLUMNAS, TONOS, errores, filtros,
+            elegirFecha(fecha) {
+                filtros.fechai = fecha;
+                filtros.fechaf = ultimoDiaDelMes(fecha);
+            },
+            generar() {
+                if (revisar()) {
+                    generar();
+                }
+            },
+            /** With the dates in the filters, not the ones of the report, as the legacy screen did. */
+            abrir({ account: cod }) {
+                if (revisar()) {
+                    window.open(`${page.url}/contabilidad/procesos/conciliacion-bancaria?${new URLSearchParams({ cod, fec: filtros.fechai, fec1: filtros.fechaf })}`, "_blank");
+                }
+            },
+            titulo: computed(() => {
+                if (reporte.value === null) {
+                    return "Cuentas bancarias";
+                }
+                const { filtros: { fechai, fechaf }, lineas } = reporte.value;
+                return `${cuantos(lineas.length, "cuenta bancaria", "cuentas bancarias")} ${dateRange(fechai, fechaf)}`;
+            }),
+            vacio: computed(() => (reporte.value ? "No hay cuentas bancarias con saldo o movimiento en el periodo." : "Genere el informe para ver las cuentas bancarias.")),
         };
     },
-    async mounted() {
-        await this.getDatos();
-        if (new URLSearchParams(window.location.search).has("fechai")) {
-            this.generar();
-        }
-    },
-    methods: {
-        /** The legacy default dates (the first and the last day of this month) for the empty ones. */
-        async getDatos() {
-            const objData = await this.post("/getDatos", {});
-            if (objData?.status) {
-                this.objFiltros.fechai ||= objData.fechai;
-                this.objFiltros.fechaf ||= objData.fechaf;
-            }
-        },
-
-        /** As the legacy screen did when the start date changed: the end date is the last day of its month. */
-        ultimoDiaMes() {
-            const [anio, mes] = this.objFiltros.fechai.split("-").map(Number);
-            this.objFiltros.fechaf = anio && mes ? ymd(new Date(anio, mes, 0)) : "";
-        },
-
-        async generar() {
-            if (this.objFiltros.fechai === "" || this.objFiltros.fechaf === "") {
-                Swal.fire({ icon: "info", title: "Debe ingresar fechas para el informe", confirmButtonText: "Continuar", timer: 2500 });
-                return;
-            }
-            this.isLoading = true;
-            const objData = await this.post("/getReporte", this.objFiltros);
-            this.isLoading = false;
-            if (!objData) {
-                return;
-            }
-            if (!objData.status) {
-                Swal.fire("Atención!", objData.msg, "warning");
-                return;
-            }
-            this.arrLineas = objData.data;
-            this.objGenerado = { ...this.objFiltros };
-            window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(this.objFiltros).toString());
-        },
-
-        /**
-         * The account's reconciliation (Contabilidad > Procesos > Conciliación
-         * bancaria, the legacy cont-conciliacionNuevo.php) in another
-         * window, with the dates in the filters at the time of the double
-         * click, as the legacy screen read them.
-         */
-        abrirConciliacion(linea) {
-            if (this.objFiltros.fechai === "") {
-                Swal.fire("Atención!", "Falta digitar las fechas", "warning");
-                return;
-            }
-            const params = new URLSearchParams({ cod: linea.account, fec: this.objFiltros.fechai, fec1: this.objFiltros.fechaf });
-            window.open(base_url + "/contabilidad/procesos/conciliacion-bancaria?" + params.toString());
-        },
-
-        /**
-         * The PDF or the Excel, computed again on the server with the filters
-         * of the last Buscar.
-         */
-        exportar(tipo) {
-            if (!this.objGenerado) {
-                Swal.fire("Atención!", "Genere el informe primero.", "warning");
-                return;
-            }
-            const datos = { ...this.objGenerado };
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlControlador + "/" + (tipo === "pdf" ? "pdf" : "excel");
-            Object.entries(datos).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
-
-        async post(ruta, datos) {
-            const formData = new FormData();
-            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
-            try {
-                const response = await fetch(urlControlador + ruta, { method: "POST", body: formData });
-                return await response.json();
-            } catch (error) {
-                Swal.fire("Error", "No se pudo consultar el reporte.", "error");
-                return null;
-            }
-        },
-    },
-};
-
-Vue.createApp(app).mount("#myapp");
+    template: `
+        <app-frame @action="exportar">
+            <div class="ui-page">
+                <ui-page-title title="Ver Informe de Conciliación" icon="tasks" />
+                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-filters :buttons="false" @search="generar">
+                    <ui-date-input label="Fecha inicial" required :error="errores.fechai" :model-value="filtros.fechai" @update:model-value="elegirFecha" />
+                    <ui-date-input label="Fecha final" disabled :model-value="filtros.fechaf" />
+                    <ui-button type="submit" variant="primary" label="Generar" :loading="isGenerando" />
+                </ui-filters>
+                <div class="ui-page__results"><h2 class="ui-page__title">{{ titulo }}</h2></div>
+                <ui-table fill row-key="account" caption="Informe de conciliación" :columns="COLUMNAS" :rows="visibles" :empty="vacio" openable open-text="Doble clic para abrir la conciliación de la cuenta" @open="abrir" @end="mostrarMas">
+                    <template #cell-status="{ row }"><ui-status :tone="TONOS[row.status]" :label="row.status_label" /></template>
+                    <template #cell-statement_url="{ value }"><ui-button v-if="value" variant="ghost" size="sm" icon="download" icon-only label="Descargar el extracto" :href="value" target="_blank" /><template v-else>Sin extracto</template></template>
+                </ui-table>
+            </div>
+        </app-frame>`,
+});

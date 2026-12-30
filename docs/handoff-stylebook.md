@@ -17,6 +17,11 @@ Screens on the stylebook:
 |---|---|
 | Presupuesto > Solicitud de CDP: Crear, Buscar, Ver | `assets/js/Presupuesto/Procesos/SolicitudCdp/` |
 | Contabilidad > Catálogo de cuentas: Crear, Buscar, Ver | `assets/js/Contabilidad/Recursos/catalogo_cuentas*.js` |
+| Contabilidad > Nivel de cuentas | `assets/js/Contabilidad/Herramientas/nivel_cuentas.js` |
+| Contabilidad > Reflejar documentos: only the menu | `assets/js/Contabilidad/Herramientas/Reflejar/menu_reflejar.js` |
+| Contabilidad > Informe conciliación | `assets/js/Contabilidad/Reportes/informe_conciliacion.js` |
+| Contabilidad > Estados financieros: menu and both statements | `assets/js/Contabilidad/Reportes/EstadosFinancieros/` |
+| Contabilidad > Libros oficiales: menu, Mayor and Diario | `assets/js/Contabilidad/Reportes/LibrosOficiales/` |
 | Tesorería > Códigos de notas bancarias: Crear, Buscar, Editar, Ver | `assets/js/Tesoreria/Recursos/CodigosNotasBancarias/` |
 | Planeación > POAI, summary and detail | `assets/js/Planeacion/Reportes/poai/` |
 

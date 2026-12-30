@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
+use App\Stylebook\Toolbar;
 use Exception;
 
 class EstadosFinancierosController extends Controller
 {
+    /** The menu option the screens hang from, which carries their permissions. */
+    private const string OPTION = 'contabilidad/reportes/estados-financieros/menu';
+
+    private const string BASE_URL = URL.'/contabilidad/reportes/estados-financieros/';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -21,63 +27,53 @@ class EstadosFinancierosController extends Controller
 
     }
 
-    public function menu()
+    public function menu(): void
     {
-        if (checkPermiso("r", "contabilidad/reportes/estados-financieros/menu")) {
-            $data['botones'] = [
-                "ventana" => ["mostrar" => true,"url" => URL."/cont-principal.php"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/reportes/estados-financieros/menu"],
-            ];
-            $data['titulo_pagina'] = "Estados financieros";
-            $data['nombre_tipo_pagina'] = "Menú";
-            $data['js'] = "menu.js";
-            $this->view->getView($this, "estados-financieros-menu", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->screen('Estados Financieros', 'menu.js', (new Toolbar(self::BASE_URL))->windows(URL.'/cont-principal'));
     }
 
-    public function situacionFinanciera()
+    public function situacionFinanciera(): void
     {
-        if (checkPermiso("r", "contabilidad/reportes/estados-financieros/menu")) {
-
-            $data['botones'] = [
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/reportes/estados-financieros/situacion-financiera"],
-                "pdf" => ["mostrar" => true,"funcion" => "pdf()"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/reportes/estados-financieros/menu"],
-            ];
-
-            $data['titulo_pagina'] = "Estado de situación financiera";
-            $data['tipo_pagina'] = "situacion_financiera";
-            $data['vue'] = 1;
-            $data['js'] = "/Contabilidad/Reportes/situacion_financiera.js";
-            $this->view->getView($this, "Contabilidad/Reportes/estados-situacion-financiera", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->statement('Ver Estado de Situación Financiera', 'situacion-financiera', 'situacion_financiera');
     }
 
-    public function resultados()
+    public function resultados(): void
     {
-        if (checkPermiso("r", "contabilidad/reportes/estados-financieros/menu")) {
+        $this->statement('Ver Estado de Resultados', 'resultados', 'resultados');
+    }
 
-            $data['botones'] = [
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/reportes/estados-financieros/resultados"],
-                "pdf" => ["mostrar" => true,"funcion" => "pdf()"],
-                "atras" => ["mostrar" => true,"url" => URL."/contabilidad/reportes/estados-financieros/menu"],
-            ];
+    /**
+     * @param  string  $type  the tipo_reporte that getReporte() and pdf() take
+     */
+    private function statement(string $title, string $page, string $type): void
+    {
+        /* The PDF is of the statement on screen, so the script shows it once there is one. */
+        $toolbar = (new Toolbar(self::BASE_URL))
+            ->link('new', $page)
+            ->windows(URL.'/cont-principal')
+            ->action('pdf')
+            ->link('back', 'menu');
 
-            $data['titulo_pagina'] = "Estado de resultados";
-            $data['tipo_pagina'] = "resultados";
-            $data['vue'] = 1;
-            $data['js'] = "/Contabilidad/Reportes/situacion_financiera.js";
-            $this->view->getView($this, "Contabilidad/Reportes/estados-resultados", $data, true);
-        } else {
-            header("location: ".URL);
+        $this->screen($title, 'estado_financiero.js', $toolbar, ['tipo' => $type]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $screen  what the script needs to know
+     */
+    private function screen(string $title, string $script, Toolbar $toolbar, array $screen = []): void
+    {
+        if (! checkPermiso('r', self::OPTION)) {
+            header('location: '.URL);
             die();
         }
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'js' => 'Contabilidad/Reportes/EstadosFinancieros/'.$script,
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => $screen,
+            'menu_option' => self::OPTION,
+        ], true);
     }
 
     public function pdf()
@@ -105,15 +101,14 @@ class EstadosFinancierosController extends Controller
     public function getDatosIniciales()
     {
         if (checkPermiso("r", "contabilidad/reportes/estados-financieros/menu")) {
-            $request = getAllCentroCostos();
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
+            echo json_encode(["status" => true, "centros" => getAllCentroCostos()], JSON_UNESCAPED_UNICODE);
         }
     }
 
     public function getReporte()
     {
         if (checkPermiso("r", "contabilidad/reportes/estados-financieros/menu")) {
-            $data = json_decode(file_get_contents("php://input"), true);
+            $data = $_POST;
 
             if (empty($data)) {
                 $arrResponse = ["status" => false,"msg" => "Error de datos"];

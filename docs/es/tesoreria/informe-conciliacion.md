@@ -27,7 +27,7 @@ Para cada cuenta auxiliar del plan (`cuentasnicsp`) que empieza por **1110**
 | Saldo extracto calc | el que calcula la conciliación de la cuenta para el periodo, hoy: saldo final en libros − débitos no conciliados + créditos no conciliados (0 si no hay conciliación) |
 | Diferencia | saldo extracto − saldo extracto calc, con signo, como en la conciliación; de $0 a $1 se muestra $0,00 (una negativa se muestra siempre) |
 | Saldo libros | débitos − créditos de la cuenta en los comprobantes activos hasta la fecha final, desde el principio |
-| Estado | ver abajo; la página legacy lo mostraba solo con el color de la fila y el título |
+| Estado | ver abajo, en un recuadro de color |
 | Extractos | el extracto subido para el periodo (`cont_extractos_conciliacion`, activo), para descargar |
 
 Solo se listan las cuentas con **saldo en libros** o con **movimiento** en el
@@ -35,11 +35,11 @@ periodo (débitos + créditos de los comprobantes activos del periodo).
 
 **Estado** (`Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaLine::compute()`):
 
-- **Sin Conciliar** (blanco): no hay conciliación guardada para exactamente
+- **Sin Conciliar** (rojo): no hay conciliación guardada para exactamente
   ese periodo.
 - **En Proceso** (amarillo): hay conciliación y queda diferencia (más de $1,
   o cualquier diferencia negativa).
-- **Conciliado** (gris): hay conciliación, la diferencia es $0,00 y el
+- **Conciliado** (verde): hay conciliación, la diferencia es $0,00 y el
   saldo extracto no es cero; o los dos saldos del extracto y el saldo en
   libros son cero.
 - En cualquier otro caso con conciliación: **Sin Conciliar**.
@@ -49,7 +49,7 @@ mes actual. La fecha final no se digita: al cambiar la inicial pasa a ser el
 último día de su mes, como en la página legacy.
 
 **Doble clic** sobre una fila: abre la conciliación de la cuenta
-(`cont-conciliacionNuevo.php?cod=&fec=&fec1=`) en otra ventana, con las fechas
+(`/contabilidad/procesos/conciliacion-bancaria?cod=&fec=&fec1=`) en otra ventana, con las fechas
 de los filtros.
 
 **Exportar PDF / Excel:** piden antes Buscar y recalculan el informe en el
@@ -77,8 +77,7 @@ página legacy no revisaba permisos.
 | Dominio | `modules/Contabilidad/ConciliacionBancaria/`: `ConciliacionBancariaCalculator` (las consultas; la conciliación de cada cuenta la calcula `ConciliacionCalculator`, el de la pantalla de conciliación), `ConciliacionBancariaLine` (diferencia y estado), `ConciliacionBancariaStatus`, `ConciliacionBancariaCriteria`, `ConciliacionBancariaRequest`, `ConciliacionBancariaPdf`, `ConciliacionBancariaSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
-| Vista | `Vistas/Contabilidad/Reportes/InformeConciliacion/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/informe_conciliacion.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/informe_conciliacion.js` |
 | Pruebas | `tests/Unit/Modules/Contabilidad/ConciliacionBancaria/` |
 
 ## Endpoints
@@ -88,7 +87,7 @@ Todos son `POST` a `/Contabilidad/Reportes/InformeConciliacion/<método>`.
 | Método | Recibe | Responde |
 |---|---|---|
 | `getDatos` | — | `fechai`, `fechaf` (primer y último día del mes) |
-| `getReporte` | `fechai`, `fechaf` (Y-m-d) | `data`: las filas, con los valores formateados (`*_formato`) y `statement_url` |
+| `getReporte` | `fechai`, `fechaf` (Y-m-d) | `data`: las filas, con los valores como números, a centavos, y `statement_url` |
 | `pdf` | `fechai`, `fechaf` (los de la última búsqueda) | `informe_conciliacion_bancaria.pdf` |
 | `excel` | `fechai`, `fechaf` (los de la última búsqueda) | `informe_conciliacion_bancaria.xlsx` |
 
@@ -212,7 +211,7 @@ Además de la diferencia (ver arriba), cambia:
   formulario iban pegadas a la consulta.
 - **Permisos:** se revisa `w` de la opción del menú. Antes cualquiera que
   abriera la página la veía.
-- **Estado:** se muestra en su propia columna, además del color de la fila.
+- **Estado:** se muestra en su propia columna, con su color.
   Las filas "Sin Conciliar" que sí tenían conciliación ya no toman el color
   de la fila alterna.
 - **PDF:** usa el diseño de listados común (`App\Pdf\ListingPdf`), con
@@ -229,7 +228,14 @@ Además de la diferencia (ver arriba), cambia:
 - **Fechas inválidas:** se rechazan con un mensaje. Antes, una fecha mal
   digitada se consultaba como `--`.
 - **Agenda** no aparece, como en las demás pantallas nuevas.
-- **Extracto que no está guardado:** sale el ícono "Sin Extracto". Antes se
+- **Extracto que no está guardado:** sale "Sin extracto". Antes se
   enlazaba igual y la descarga fallaba. El archivo se busca como lo dejó el
   legacy (ver *Archivos de los extractos* en
   [conciliacion-bancaria.md](conciliacion-bancaria.md)).
+
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian el
+cálculo, los permisos ni los archivos. Exportar es un solo botón que sale cuando
+ya hay un informe, el color del estado va en su celda y no en toda la fila, y
+los valores se escriben como en las demás pantallas (`$ 1,234.56`).

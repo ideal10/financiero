@@ -17,11 +17,13 @@ use App\Database;
 use App\Pdf\Issuer;
 use Modules\Contabilidad\ConciliacionBancaria\ExtractoStorage;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Contabilidad > Reportes > Informe Conciliación. Replaces
- * cont-buscaconciliacion.php, which now forwards here, and the
+ * cont-buscaconciliacion.php and the
  * cont-conciliacionexcel.php and pdfreporteconciliacion.php exports it posted
  * to; the rows come from Modules\Contabilidad\ConciliacionBancaria, which reproduces
  * the legacy screen. This controller only reads the request and answers.
@@ -31,7 +33,7 @@ class InformeConciliacionController extends Controller
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/informe-conciliacion';
 
-    private const string URL_PATH = '/contabilidad/reportes/informe-conciliacion';
+    private const array AMOUNTS = ['statement_balance', 'calculated_balance', 'difference', 'book_balance'];
 
     public function __construct()
     {
@@ -50,20 +52,18 @@ class InformeConciliacionController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => 'exportar(\'pdf\')'],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar(\'excel\')'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/procesos/conciliacion-bancaria'],
-        ];
-        $data['titulo_pagina'] = 'Informe conciliación';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Reportes/informe_conciliacion.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/InformeConciliacion/reporte', $data, true);
+        /* The files are of the report on screen, so the script shows them once there is one. */
+        $toolbar = (new Toolbar(URL.'/contabilidad/'))
+            ->link('new', 'reportes/informe-conciliacion')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel'])
+            ->link('back', 'procesos/conciliacion-bancaria');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Informe de Conciliación',
+            'js' => 'Contabilidad/Reportes/informe_conciliacion.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
@@ -97,12 +97,7 @@ class InformeConciliacionController extends Controller
 
         $lines = $this->calculator()->calculate($criteria);
         $this->respond(['status' => true, 'data' => array_map(fn (ConciliacionBancariaLine $line): array => [
-            ...$line->toArray(),
-            /* As the legacy screen showed them: "$1.234,56". */
-            'statement_balance_formato' => ConciliacionBancariaLine::money($line->statementBalance),
-            'calculated_balance_formato' => ConciliacionBancariaLine::money($line->calculatedBalance),
-            'difference_formato' => ConciliacionBancariaLine::money($line->difference),
-            'book_balance_formato' => ConciliacionBancariaLine::money($line->bookBalance),
+            ...Amounts::rounded($line->toArray(), self::AMOUNTS),
             'statement_url' => $line->statementFile !== '' ? $this->statementUrl($line->statementFile) : '',
         ], $lines)]);
     }
