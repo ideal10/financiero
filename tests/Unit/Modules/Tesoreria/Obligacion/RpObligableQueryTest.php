@@ -27,6 +27,15 @@ final class RpObligableQueryTest extends TestCase
         $this->assertSame(['5'], array_map('strval', $data['withholdings']), 'la 6 está anulada en el destino');
     }
 
+    public function test_las_cuentas_no_toman_los_renglones_anulados_del_destino(): void
+    {
+        $con = $this->obligationDatabase();
+        $con->query("INSERT INTO ccpetdc_detalle (id, consvigencia, cuenta, medio_pago, cuenta_debito, cuenta_credito, fuente, productoservicio, bpim, seccion_presupuestal, estado) VALUES (4, 9, '2.3.01', 'CSF', '5188', '2488', '1.2.1', '83112', '2024001', '16', 'N')");
+        $con->query("UPDATE ccpetdc_detalle SET estado = 'S' WHERE id = 1");
+
+        $this->assertSame([['debit' => '5101', 'credit' => '2401'], ['debit' => '5102', 'credit' => '2402']], (new RpObligableQuery($con))->find(70, '2026')->toArray()['lines'][0]['accounts']);
+    }
+
     public function test_el_saldo_no_cuenta_la_obligacion_que_se_edita_ni_las_anuladas(): void
     {
         $con = $this->obligationDatabase();

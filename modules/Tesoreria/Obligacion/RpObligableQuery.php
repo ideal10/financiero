@@ -146,7 +146,7 @@ final readonly class RpObligableQuery
     private function accounts(int $filing): array
     {
         $accounts = [];
-        foreach ($this->select('SELECT * FROM ccpetdc_detalle WHERE consvigencia = ? ORDER BY id', [$filing]) as $row) {
+        foreach ($this->select("SELECT * FROM ccpetdc_detalle WHERE consvigencia = ? AND (estado IS NULL OR estado <> 'N') ORDER BY id", [$filing]) as $row) {
             $key = RubroRp::key(['codigo_vigenciag' => $row['cod_vigenciag']] + $row);
             $accounts[$key] ??= ['pairs' => [], 'posted' => (string) $row['contabiliza'] !== 'N'];
             $added = $this->select("SELECT cuenta_debito, cuenta_credito FROM ccpetdc_cuentasadd WHERE id_detalle = ? AND (estado IS NULL OR estado <> 'N') ORDER BY id", [$row['id']]);
