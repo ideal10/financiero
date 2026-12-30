@@ -1,5 +1,5 @@
 /** Contabilidad > Procesos > Comprobantes: Crear (docs/es/contabilidad/comprobantes.md). */
-import { alert, confirm, mountScreen, openDocument, page, toDateInput, toast, useUnsavedChanges } from "../../../stylebook/index.js";
+import { alert, confirm, formatDate, mountScreen, openDocument, page, toDateInput, toast, useUnsavedChanges } from "../../../stylebook/index.js";
 import { faltasDe, problemaDe } from "./formulario.js";
 import { api, desdeServidor, opcionDe, paraServidor } from "./linea.js";
 import { LineasComprobante } from "./lineas_comprobante.js";
@@ -24,10 +24,15 @@ mountScreen({
         const cambios = reactive(useUnsavedChanges(() => [form.fecha, form.concepto.trim(), form.lineas.map(paraServidor), isPendiente.value]));
         const isRevisado = ref(false);
         const isOcupado = ref(false);
+        /** The data is folded, to leave the height to the lines. */
+        const isRecogido = ref(false);
         /** Only the number of the last type chosen is shown, whatever order the answers come in. */
         let turno = 0;
 
         const faltas = computed(() => ({ tipo: tipo.value ? "" : "Escoja el tipo de comprobante", ...faltasDe(form) }));
+
+        /** What the folded card says of the voucher. */
+        const resumen = computed(() => [tipos.value.find(({ value }) => value === tipo.value)?.label, consecutivo.value && `Consecutivo ${consecutivo.value}`, formatDate(form.fecha)].filter(Boolean).join(" · "));
 
         cambios.markSaved();
 
@@ -66,6 +71,9 @@ mountScreen({
             isRevisado.value = true;
             const motivo = problemaDe(faltas.value, form.lineas);
             if (motivo) {
+                if (Object.values(faltas.value).some(Boolean)) {
+                    isRecogido.value = false;
+                }
                 alert({ title: "No se puede guardar todavía", message: isPendiente.value ? `${motivo} Hay una línea escrita sin agregar.` : motivo, tone: "warning" });
                 return;
             }
@@ -102,7 +110,7 @@ mountScreen({
         const acciones = { save: guardar };
 
         return {
-            tipos, centros, tipo, consecutivo, form, isPendiente, plantilla, cambios, isOcupado, elegirTipo, cargarPlantilla,
+            tipos, centros, tipo, consecutivo, form, isPendiente, plantilla, cambios, isOcupado, isRecogido, resumen, elegirTipo, cargarPlantilla,
             errores: computed(() => (isRevisado.value ? faltas.value : {})),
             hacer: (accion) => acciones[accion](),
             descargarPlantilla: () => openDocument(api.urlOf("excelFormato"), {}),
@@ -111,13 +119,14 @@ mountScreen({
     template: `
         <app-frame @action="hacer">
             <ui-form-page title="Crear Comprobante Contable" :dirty="cambios.isDirty" note="Escriba cada línea y oprima Enter para agregarla, o cárguelas con la plantilla. En la tabla se cambian los valores; lo demás de una línea se abre con doble clic.">
-                <ui-panel>
-                    <ui-form-grid>
+                <ui-panel class="ui-fold" :class="{ 'ui-fold--folded': isRecogido }" :title="isRecogido ? resumen || 'Datos del comprobante' : ''">
+                    <ui-form-grid v-show="!isRecogido">
                         <ui-combobox class="ui-span-2" label="Tipo de comprobante" required placeholder="Seleccione" :model-value="tipo" :options="tipos" :error="errores.tipo" @update:model-value="elegirTipo" />
                         <ui-input label="Consecutivo" disabled :model-value="consecutivo" />
                         <ui-date-input v-model="form.fecha" label="Fecha" required :error="errores.fecha" />
                         <ui-input v-model="form.concepto" class="ui-span-2" label="Concepto" required autocomplete="off" placeholder="Descripción del comprobante contable" :error="errores.concepto" />
                     </ui-form-grid>
+                    <button type="button" class="ui-fold-handle" :title="isRecogido ? 'Mostrar los datos del comprobante' : 'Recoger los datos del comprobante'" :aria-label="isRecogido ? 'Mostrar los datos del comprobante' : 'Recoger los datos del comprobante'" :aria-expanded="String(!isRecogido)" @click="isRecogido = !isRecogido"><ui-icon name="chevron-up" size="sm" /></button>
                 </ui-panel>
                 <template #aside>
                     <ui-panel title="Cargar con plantilla">
@@ -125,7 +134,7 @@ mountScreen({
                             <ui-button size="sm" label="Descargar plantilla" @click="descargarPlantilla" />
                             <ui-button v-if="plantilla" size="sm" variant="primary" label="Cargar las líneas" :loading="isOcupado" @click="cargarPlantilla" />
                         </template>
-                        <ui-file-input v-model="plantilla" accept=".xlsx" aria-label="Plantilla diligenciada" placeholder="Elegir la plantilla diligenciada" />
+                        <ui-file-input v-show="!isRecogido" v-model="plantilla" accept=".xlsx" aria-label="Plantilla diligenciada" placeholder="Elegir la plantilla diligenciada" />
                     </ui-panel>
                 </template>
                 <template #bottom>

@@ -81,6 +81,10 @@ carga al lado de los datos, y pregunta antes de reemplazar las líneas ya agrega
 Si queda una línea escrita sin agregar, lo dice antes de guardar. Al guardar, el
 comprobante se abre en Buscar.
 
+La pestaña debajo de los datos los recoge, junto con el campo de la plantilla, para
+dejarles el alto a las líneas. Recogidos, se ven en un renglón el tipo, el consecutivo
+y la fecha. Si al guardar falta uno de los datos, se abren otra vez.
+
 Diferencias con la pantalla anterior: la línea nueva se escribe encima de la tabla y no
 en su última fila; un número que no existe se marca en rojo y no se borra; y
 quitar una línea con valor pregunta antes.
