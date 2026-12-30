@@ -37,10 +37,10 @@ final readonly class Vacacion
         }
         $modalidad = Modalidad::tryFrom($texto('modalidad')) ?? throw new InvalidVacacion('Escoja si las vacaciones son disfrutadas o compensadas en dinero.');
         if (preg_match('/^[0-'.self::MAXIMO_PERIODOS.']$/D', $texto('periodos')) !== 1) {
-            throw new InvalidVacacion('Escoja cuántos periodos se pagan.');
+            throw new InvalidVacacion('Escoja de cuántos años de trabajo son.');
         }
         if ($modalidad === Modalidad::Compensadas && $texto('periodos') === '0') {
-            throw new InvalidVacacion('Las compensadas en dinero son de un periodo completo. Los días que faltaban son solo de unas disfrutadas.');
+            throw new InvalidVacacion('El resto de unas interrumpidas solo puede ser de vacaciones disfrutadas, no compensadas en dinero.');
         }
 
         return new self($desde, $hasta, $modalidad, (int) $texto('periodos'));

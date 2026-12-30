@@ -39,7 +39,7 @@ final class VacacionTest extends TestCase
         yield 'una fecha que no existe' => [['fecha_inicial' => '2026-02-30'], 'Escriba la fecha inicial y la final.'];
         yield 'al revés' => [['fecha_final' => '2026-12-20'], 'La fecha final no puede ser anterior a la inicial.'];
         yield 'otra modalidad' => [['modalidad' => 'x'], 'Escoja si las vacaciones son disfrutadas o compensadas en dinero.'];
-        yield 'tres periodos' => [['periodos' => '3'], 'Escoja cuántos periodos se pagan.'];
-        yield 'compensadas sin periodo' => [['modalidad' => 'compensadas', 'periodos' => '0'], 'Las compensadas en dinero son de un periodo completo. Los días que faltaban son solo de unas disfrutadas.'];
+        yield 'tres periodos' => [['periodos' => '3'], 'Escoja de cuántos años de trabajo son.'];
+        yield 'compensadas sin periodo' => [['modalidad' => 'compensadas', 'periodos' => '0'], 'El resto de unas interrumpidas solo puede ser de vacaciones disfrutadas, no compensadas en dinero.'];
     }
 }
