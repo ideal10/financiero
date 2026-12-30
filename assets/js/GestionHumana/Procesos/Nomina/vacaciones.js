@@ -109,9 +109,9 @@ const app = {
                 this.txtEstado = data.estado;
                 this.txtResolucion = data.num_resolucion;
                 this.selectMes = 1;
-                this.checkEps = data.paga_ibc;
-                this.checkArl = data.paga_arl;
-                this.checkPara = data.paga_para;
+                this.checkEps = data.paga_ibc == 1;
+                this.checkArl = data.paga_arl == 1;
+                this.checkPara = data.paga_para == 1;
                 this.txtFechaInicial = data.fecha_ini;
                 this.strVigenciaSalario = anioDe(data.fecha_ini);
                 this.txtFechaFinal = data.fecha_fin;
