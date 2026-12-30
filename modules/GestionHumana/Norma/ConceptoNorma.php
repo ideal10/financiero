@@ -40,6 +40,8 @@ enum ConceptoNorma: string
     case BonificacionServicios = 'bonificacion_servicios';
     case PrimaServicios = 'prima_servicios';
     case PrimaNavidad = 'prima_navidad';
+    case Cesantias = 'cesantias';
+    case InteresesCesantias = 'intereses_cesantias';
     case Vacaciones = 'vacaciones';
     case PrimaVacaciones = 'prima_vacaciones';
     case BonificacionRecreacion = 'bonificacion_recreacion';
@@ -77,6 +79,8 @@ enum ConceptoNorma: string
             self::BonificacionServicios => 'Bonificación por servicios prestados',
             self::PrimaServicios => 'Prima de servicios',
             self::PrimaNavidad => 'Prima de Navidad',
+            self::Cesantias => 'Cesantías',
+            self::InteresesCesantias => 'Intereses de las cesantías',
             self::Vacaciones => 'Vacaciones',
             self::PrimaVacaciones => 'Prima de vacaciones',
             self::BonificacionRecreacion => 'Bonificación especial de recreación',
@@ -116,6 +120,8 @@ enum ConceptoNorma: string
             self::BonificacionServicios => 'Es un porcentaje del sueldo y los gastos de representación que el empleado público recibe cada vez que cumple un año continuo en la entidad. Quien gana hasta el tope recibe el porcentaje más alto.',
             self::PrimaServicios => 'Son quince días de remuneración por el año que termina el 30 de junio, y se pagan en los primeros quince días de julio. Quien no trabajó todo el año recibe la parte de su tiempo.',
             self::PrimaNavidad => 'Es un mes del salario que la persona tiene al 30 de noviembre. Quien no trabajó todo el año recibe la parte de sus días.',
+            self::Cesantias => 'Son un mes de salario por cada año, o la parte de los días trabajados. Las del año van al fondo; las de quien se retira se le pagan directamente.',
+            self::InteresesCesantias => 'Son el 12 % al año de las cesantías, y se le pagan a la persona.',
             self::Vacaciones => 'Son quince días hábiles de descanso por cada año de servicio. Se pagan todos los días del calendario, del primero al último, con los domingos y festivos.',
             self::PrimaVacaciones => 'Son quince días de salario por cada año de servicio, con la misma base de las vacaciones. También se paga si las vacaciones se compensan en dinero.',
             self::BonificacionRecreacion => 'Son unos días de sueldo por cada periodo de vacaciones, sin auxilios ni doceavas. También se paga si las vacaciones se compensan en dinero.',
@@ -129,7 +135,7 @@ enum ConceptoNorma: string
         return match ($this) {
             self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
             self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa,
-            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios, self::Vacaciones, self::PrimaVacaciones, self::IndemnizacionVacaciones => false,
+            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios, self::Cesantias, self::InteresesCesantias, self::Vacaciones, self::PrimaVacaciones, self::IndemnizacionVacaciones => false,
             default => true,
         };
     }
